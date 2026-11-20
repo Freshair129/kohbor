@@ -25,13 +25,18 @@ import { logHostInvoke } from "./logs/host";
 
 const root = document.getElementById("root");
 const params = new URLSearchParams(window.location.search);
-const overlayView = params.get("view") === "overlay";
+const requestedOverlayView = params.get("view") === "overlay";
 const hudView = params.get("view") === "hud";
+const orbProbeView = params.get("view") === "orb-probe" && import.meta.env.VITE_KOHBOR_LAB === "1";
+// Probe pages share the overlay's no-frontend-logging path, but keep their own renderer route.
+const overlayView = requestedOverlayView || orbProbeView;
 if (!overlayView && !hudView) installFrontendLogging(window, logHostInvoke);
 document.documentElement.classList.toggle("overlay-body", overlayView);
 document.body.classList.toggle("overlay-body", overlayView);
 document.documentElement.classList.toggle("hud-body", hudView);
 document.body.classList.toggle("hud-body", hudView);
+document.documentElement.classList.toggle("orb-probe-body", orbProbeView);
+document.body.classList.toggle("orb-probe-body", orbProbeView);
 
 function mediaFromOverlayStatus(payload: unknown): RuntimeStatus["media"] | null {
   if (typeof payload !== "object" || payload === null || Array.isArray(payload)) return null;
@@ -152,6 +157,17 @@ function OverlayView({ MockHarness }: { MockHarness?: ComponentType }) {
 }
 
 async function start() {
+  if (orbProbeView) {
+    if (!root) return;
+    const { OrbProbePage } = await import("./OrbProbePage");
+    createRoot(root).render(
+      <StrictMode>
+        <OrbProbePage />
+      </StrictMode>,
+    );
+    return;
+  }
+
   if (import.meta.env.DEV && params.get("view") === "s1c-native") {
     if (!root) return;
     const { mountNativeAccount } = await import("./account/s1c/native-account.mjs");

@@ -17,6 +17,7 @@ import {
 import { labApplyEdits, labExport, labLastTrace, labStatus, stopLabHudMockEvents } from "./labRuntime";
 import { OverlayEditor } from "./OverlayEditor";
 import { HudLayoutEditor } from "./HudLayoutEditor";
+import { OrbFocusProbeControls } from "./OrbFocusProbeControls";
 import "./lab.css";
 
 const POLL_MS = 1000;
@@ -158,6 +159,8 @@ function LabStudio({
           Override rejected ({description.rejected.code}): {description.rejected.detail}. The embedded default is in force.
         </p>
       )}
+
+      {import.meta.env.VITE_KOHBOR_LAB === "1" && <OrbFocusProbeControls />}
 
       <ul className="lab-safety" aria-label="Safety readiness">
         {safety.map((item) => (

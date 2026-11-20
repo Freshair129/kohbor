@@ -1,0 +1,96 @@
+html.orb-probe-body,
+body.orb-probe-body,
+body.orb-probe-body #root {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.orb-probe-root {
+  position: relative;
+  width: 380px;
+  height: 460px;
+  overflow: hidden;
+  background: transparent;
+  color: #ede6d8;
+  font-family: "Segoe UI", sans-serif;
+  user-select: none;
+}
+
+.orb-probe-disc {
+  position: absolute;
+  top: 204px;
+  left: 8px;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #46433e;
+  border-radius: 50%;
+  background: #1c1c1c;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 32%);
+  cursor: pointer;
+}
+
+.orb-probe-disc img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+}
+
+.orb-probe-panel {
+  position: absolute;
+  top: 30px;
+  left: 72px;
+  box-sizing: border-box;
+  display: flex;
+  width: 300px;
+  height: 400px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px;
+  border: 1px solid #47433d;
+  border-radius: 18px;
+  background: #20201f;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 40%);
+}
+
+.orb-probe-actions {
+  display: grid;
+  gap: 14px;
+}
+
+.orb-probe-actions button {
+  min-height: 76px;
+  border: 1px solid #625a50;
+  border-radius: 12px;
+  background: #302d29;
+  color: #ede6d8;
+  cursor: pointer;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.orb-probe-disc:focus,
+.orb-probe-actions button:focus {
+  outline: none;
+}
+
+.orb-probe-counter {
+  margin: 0;
+  color: #c9c0b2;
+  font-size: 16px;
+  text-align: center;
+}
+
+.orb-probe-notice {
+  margin: 8px 0 0;
+  color: #f2a38c;
+  font-size: 12px;
+}

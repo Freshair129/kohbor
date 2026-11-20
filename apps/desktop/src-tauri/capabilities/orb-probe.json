@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "orb-probe",
+  "description": "Lab orb probe: listen for host activation fail-closed events.",
+  "windows": ["orb-probe"],
+  "permissions": ["core:event:default"]
+}

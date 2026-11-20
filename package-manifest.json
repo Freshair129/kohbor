@@ -112,6 +112,11 @@
       "sha256": "df9810d7f0f4f782638b20e7372b529bd977e128296a2b6b9c4658d3ec7d53c6"
     },
     {
+      "path": "apps/desktop/src-tauri/capabilities/orb-probe.json",
+      "bytes": 234,
+      "sha256": "9b1b676e2d6ea186bb9c3b902feb4d8fca755fc667c87056a246f163cbc01cde"
+    },
+    {
       "path": "apps/desktop/src-tauri/capabilities/overlay.json",
       "bytes": 210,
       "sha256": "50dca67cae49a29f8a8ff625abdf09eccd10f2f88482b4026f33a702b5acd46f"
@@ -358,8 +363,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 55489,
-      "sha256": "8ec0d20ef36d65729bea503148fcacd6c4bb9b4bac4761580c8d5b47e7fd7b2c"
+      "bytes": 56029,
+      "sha256": "d71f63d846ac5edd0cfd0157e476ba8a720c0aed8ad69be28a7660264b374459"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -405,6 +410,11 @@
       "path": "apps/desktop/src-tauri/src/media/service.rs",
       "bytes": 141149,
       "sha256": "77bb2f6c64da56896e23190e4ac535b201d0abb5003f4380545a8558afac63f5"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/orb_probe.rs",
+      "bytes": 33748,
+      "sha256": "b0545022101fed8a3e0da3977ae1036929821a9e7f4111549156017e15f37422"
     },
     {
       "path": "apps/desktop/src-tauri/src/overlay.rs",
@@ -505,6 +515,11 @@
       "path": "apps/desktop/src/MediaProbeContext.tsx",
       "bytes": 7577,
       "sha256": "ffabe95d30c60953c8b6d50442270c56ca0f8de9950a8415fb146695e3b67519"
+    },
+    {
+      "path": "apps/desktop/src/OrbProbePage.tsx",
+      "bytes": 2310,
+      "sha256": "37791c588398bf742853748b70ef39cd478824cd50b8b7b953839159ee54c34a"
     },
     {
       "path": "apps/desktop/src/OverlayChip.tsx",
@@ -763,8 +778,13 @@
     },
     {
       "path": "apps/desktop/src/lab/Lab.tsx",
-      "bytes": 12351,
-      "sha256": "5ddd95d43df740cb7856a881a19216a59577f04f3be6cf33ac21470cfa8a012c"
+      "bytes": 12494,
+      "sha256": "5debac366046babe5a83b11f413864d2d331fe302478d358fa738a7e54a6f2f6"
+    },
+    {
+      "path": "apps/desktop/src/lab/OrbFocusProbeControls.tsx",
+      "bytes": 3471,
+      "sha256": "1609532255566fee8c3003442a0ac827d4d4ab6629f1b4c35c573c4c213106d3"
     },
     {
       "path": "apps/desktop/src/lab/OverlayEditor.tsx",
@@ -773,8 +793,8 @@
     },
     {
       "path": "apps/desktop/src/lab/lab.css",
-      "bytes": 7334,
-      "sha256": "b70635b508d76a82ffe225a61304a1fd29bd332991d07a97a9c9697fac10cdb6"
+      "bytes": 7642,
+      "sha256": "193b29301420507fefe91c51411ffedb93f0b7a329fc6eccd853199fe649b24a"
     },
     {
       "path": "apps/desktop/src/lab/labHudLayout.ts",
@@ -1033,13 +1053,13 @@
     },
     {
       "path": "apps/desktop/src/main.tsx",
-      "bytes": 7386,
-      "sha256": "295e6066f985a8481fd334e73c20c568cd13ffe5d11b8d6b493d9128e9b399f6"
+      "bytes": 8012,
+      "sha256": "fb832fea361710ce97100526a4d18da64dd192e28ae0877071f474f63efdc2ed"
     },
     {
       "path": "apps/desktop/src/mediaPackSummaries.ts",
-      "bytes": 10833,
-      "sha256": "63ea7736acc891ab7f78a924762cc3ad1cdd88db559bf7702a504d8146942b34"
+      "bytes": 11033,
+      "sha256": "5e373686039dc4fdd08ac62396812e236119c74232bd4a62256dd69047a5bf08"
     },
     {
       "path": "apps/desktop/src/mediaStatus.ts",
@@ -1070,6 +1090,16 @@
       "path": "apps/desktop/src/mock/updateHarness.ts",
       "bytes": 2105,
       "sha256": "fa9359c2493ca7aaf0c5b5aed9e805a3f3ede6d0cd93899f68f3325d5f27f4e0"
+    },
+    {
+      "path": "apps/desktop/src/orbProbe.css",
+      "bytes": 1637,
+      "sha256": "a2f4e3c000f40c61f883b01b610c13137f7a1cde7abbaedc009cfa78e82c8fe0"
+    },
+    {
+      "path": "apps/desktop/src/orbProbeModel.ts",
+      "bytes": 567,
+      "sha256": "34d0514cad0720d6726163cc5c25eff9cbb4e37a0f41394ab87e5df548b452dc"
     },
     {
       "path": "apps/desktop/src/overlayModel.ts",
@@ -1188,8 +1218,8 @@
     },
     {
       "path": "apps/desktop/src/packs/model.ts",
-      "bytes": 4828,
-      "sha256": "6b2789454d91c92e573daa2f301177cd55160de8553c9f7ecce2c90d18ca9376"
+      "bytes": 4907,
+      "sha256": "970b409dc5b22163c6812e2aaebf8711dcc1a5d3329a946d433bf29f20bdc2f5"
     },
     {
       "path": "apps/desktop/src/packs/previewModel.ts",
@@ -1258,8 +1288,8 @@
     },
     {
       "path": "apps/desktop/src/runtime.ts",
-      "bytes": 16944,
-      "sha256": "d1e803611fca14ecf62150365447d59d0594958912d3934879607297c966ce44"
+      "bytes": 17365,
+      "sha256": "b0d5f109b5e818353c87461ea8bef4be86ad8620562e6ee81e3f45ec595316f4"
     },
     {
       "path": "apps/desktop/src/settings.ts",
@@ -1650,6 +1680,11 @@
       "path": "apps/desktop/tests/mediaUrl.test.ts",
       "bytes": 2021,
       "sha256": "f294f465258d7f7591bc6220ad110f88e5b47d7722d8190119e5a57c67dc2f92"
+    },
+    {
+      "path": "apps/desktop/tests/orb-probe.test.ts",
+      "bytes": 1231,
+      "sha256": "3841465fcec09f34110cda53be18bae79d235d08293e65fa66245a5ef72f5f4f"
     },
     {
       "path": "apps/desktop/tests/overlayModel.test.ts",

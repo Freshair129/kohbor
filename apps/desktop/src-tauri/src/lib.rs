@@ -83,6 +83,8 @@ pub(crate) struct AppState {
     pub(crate) audio_prefs: audio_prefs::AudioPrefsService,
     pub(crate) hotkeys: Mutex<hotkeys::Controller>,
     pub(crate) hud: Mutex<hud::Controller>,
+    #[cfg(feature = "lab")]
+    pub(crate) orb_probe: Mutex<orb_probe::Controller>,
     pub(crate) audition: commands::AuditionTracker,
     /// Serializes all commands that may replace user-settings.json.
     pub(crate) settings_gate: Mutex<()>,
@@ -1193,6 +1195,8 @@ pub fn run() {
                 audio_prefs,
                 hotkeys: Mutex::new(hotkeys::Controller::default()),
                 hud: Mutex::new(hud::Controller::default()),
+                #[cfg(feature = "lab")]
+                orb_probe: Mutex::new(orb_probe::Controller::default()),
                 audition: commands::AuditionTracker::default(),
                 settings_gate: Mutex::new(()),
                 sample,
@@ -1287,7 +1291,13 @@ pub fn run() {
         lab::dev::lab_hud_layout_apply,
         lab::dev::lab_hud_layout_reset,
         lab::dev::lab_hud_preview,
-        lab::dev::lab_reference_image
+        lab::dev::lab_reference_image,
+        #[cfg(feature = "lab")]
+        orb_probe::orb_probe_start,
+        #[cfg(feature = "lab")]
+        orb_probe::orb_probe_stop,
+        #[cfg(feature = "lab")]
+        orb_probe::orb_probe_click
     ]);
     #[cfg(not(any(feature = "demo", debug_assertions)))]
     let builder = builder.invoke_handler(generate_handler_with_updater_commands![
@@ -1355,6 +1365,8 @@ pub fn run() {
             if matches!(event, tauri::RunEvent::Exit) {
                 crate::log_info!("app", "exit", "Kohbor is exiting");
                 let state = handle.state::<AppState>();
+                #[cfg(feature = "lab")]
+                intake::lock(&state.orb_probe).stop(handle);
                 intake::lock(&state.hud).stop();
                 intake::lock(&state.hotkeys).stop();
                 state.host.shutdown();
@@ -1486,6 +1498,8 @@ mod containment_failure_tests {
 
 mod demo;
 mod lab;
+#[cfg(feature = "lab")]
+mod orb_probe;
 mod overlay;
 
 #[cfg(test)]

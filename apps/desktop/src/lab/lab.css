@@ -83,3 +83,8 @@
 .lab-overlay { margin-top: 0; border-top: 0; padding-top: 0; }
 .lab-canvas { width: min(100%, calc((100dvh - 170px) * 16 / 9)); }
 .lab-canvas-wrap:fullscreen .lab-canvas { width: min(100vw, calc(100vh * 16 / 9)); }
+
+.lab-orb-probe { margin: 8px 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.lab-orb-probe h3 { margin: 0 0 8px; font-size: 15px; }
+.lab-orb-probe-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lab-orb-probe-counts { margin: 8px 0 0; color: var(--text-2); font-size: 12px; }
