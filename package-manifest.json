@@ -15263,8 +15263,8 @@
     },
     {
       "path": "docs/design/UX-SPEC.md",
-      "bytes": 38380,
-      "sha256": "f65af5cebc748ebbf53a5b23fc1b2990895ecac9a5a550f9a4018fbf043ed5da"
+      "bytes": 38138,
+      "sha256": "3613e8c8fd4d4d7772be636f6b2a24a0898346d52e091a7a66df7062e18050e5"
     },
     {
       "path": "docs/design/VISUAL-DESIGN-PROPOSAL.md",
@@ -15805,6 +15805,11 @@
       "path": "docs/security/SECURITY-PRIVACY.md",
       "bytes": 22238,
       "sha256": "d76cd992c2425f2cf600e937cffcab9549760c1389785982c29bf90bfcd2f7c0"
+    },
+    {
+      "path": "docs/spikes/MINIMAP-HERO-ID-SPIKE.md",
+      "bytes": 24543,
+      "sha256": "4c62e2b659da26f08a5a812c944c910d6eeb032bfa6c88e45f29eb39e17c8595"
     },
     {
       "path": "fixtures/audio-outcome-admitted-valid.json",
@@ -16775,6 +16780,31 @@
       "path": "tools/run_record.py",
       "bytes": 9297,
       "sha256": "3ce35a14c5f4a4d1813312e81c0280236386f4db7fe52df1434f1873f1d704e6"
+    },
+    {
+      "path": "tools/spikes/minimap-hero-id/README.md",
+      "bytes": 1815,
+      "sha256": "590a76412c2cb13168b0b481a345940f40f8feb0818da3f6514e9c183745c56a"
+    },
+    {
+      "path": "tools/spikes/minimap-hero-id/dataset-manifest.json",
+      "bytes": 2596,
+      "sha256": "080c51f7bfc60769a7cba7f7dc807ab0d72ee075f06bd7a17961b49eee9f39ea"
+    },
+    {
+      "path": "tools/spikes/minimap-hero-id/evaluate.mjs",
+      "bytes": 25623,
+      "sha256": "e50448036a301bededdc71bff158beea4273136b5f06028ce7a51e11342bd84e"
+    },
+    {
+      "path": "tools/spikes/minimap-hero-id/evaluate.test.mjs",
+      "bytes": 3354,
+      "sha256": "be2a7667e2359542502c4eb9756450fa5ee6774e6a854c72f4c46722b469f847"
+    },
+    {
+      "path": "tools/spikes/minimap-hero-id/results.json",
+      "bytes": 8468,
+      "sha256": "f3bb5ebc7da938a0a83e7251827988e4f619c6fe67a9bd6c183a213f1bd9de5b"
     },
     {
       "path": "tools/tagpool.py",
