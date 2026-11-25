@@ -423,7 +423,7 @@ test("the icon set is bound once through import.meta.glob and the card source ho
   assert.doesNotMatch(sources, /Math\.random|invoke\(/);
   const css = readFileSync(new URL("../src/live/heroCard.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   // The .rc rules are the replay/Analytics reference card and carry the approved 12 px-floor exemption; Live keeps the floor.
-  const liveCards = css.split("}").filter(rule => !/^\s*[^{}]*\.rc/.test(rule.slice(0, rule.indexOf("{")))).join("}");
+  const liveCards = css.split("}").filter(rule => !/^\s*[^{}]*\.rc\b/.test(rule.slice(0, rule.indexOf("{")))).join("}");
   assert.doesNotMatch(liveCards, /font-size:\s*(?:[0-9]|1[01])px/, "no text below 12 px on the Live cards");
   assert.doesNotMatch(liveCards, /font:\s*(?:\d+\s+)?(?:[0-9]|1[01])px/, "no text below 12 px on the Live cards (shorthand)");
   assert.doesNotMatch(css, /overflow-x:\s*(?:auto|scroll)/, "no horizontal scrolling");
