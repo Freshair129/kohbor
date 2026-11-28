@@ -169,6 +169,26 @@ test("a wrong type on a schema 3.1 field is rejected", async () => {
   assert.deepEqual(!result.ok && result.error, { code: "shape", file: "match.json", path: "heroes[0].dmg_out.total" });
 });
 
+test("schema 3.3 hash-linked library bundles retain neutral-gold rows", () => {
+  const base = schema32Match();
+  const matchData = {
+    ...base,
+    meta: { ...base.meta, schema: "3.3", camps: [{ id: 0, x: -8313, y: -553, type: "large" }], gold_unattached: 0, neut_gold_unattached: 1 },
+    heroes: base.heroes.map((h, index) => ({
+      ...h,
+      neut_gold: index === 0 ? [[5, 0, 100], [6, null, 20], [7, 0, null]] : [],
+      neut_gold_unattached: index === 0 ? 1 : 0,
+    })),
+  };
+  const opened = admitLibraryBundle({
+    manifest: { schema: "3.3", match_id: 1, files: { "match.json": { bytes: 1, sha256: "0".repeat(64) }, "world.json": { bytes: 1, sha256: "0".repeat(64) } } },
+    match_data: matchData,
+    world,
+  });
+  assert.equal(opened.ok, true);
+  if (opened.ok) assert.deepEqual(opened.bundle.match.heroes[0]?.neut_gold, [[5, 0, 100], [6, null, 20], [7, 0, null]]);
+});
+
 test("schema 3.3 and mismatched manifest/match schemas are rejected", async () => {
   const badManifest = await admitMatchBundle(bundle({ manifest: { schema: "3.3" } }));
   assert.deepEqual(!badManifest.ok && badManifest.error, { code: "schema", file: "manifest.json", found: "3.3" });

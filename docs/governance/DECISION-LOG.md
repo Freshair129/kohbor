@@ -517,4 +517,25 @@ Decided by the product owner 2026-11-28 in the lead session, recorded by an agen
 
 In-game measurement found that the first banner after each app start drops frames: 8/106, 11/165 and 7/69, with stalls of 287 to 300 ms. Later banners are clean. An invisible one-shot warm-up clip removed the stall in two runs (0/96 and 0/106). Route 1: the overlay plays a bundled, original, transparent 15 KB clip once after the host is ready. The overlay CSP `media-src` gains `'self'` for that bundled asset only; it is otherwise unchanged.
 
-A related finding stays open as separate work: `media_protocol_handler` reads `AppState` before `setup()` manages it. A media request in the first seconds after start therefore aborts the app (observed 2026-11-28 during measurement).
+A related finding stays open as separate work: `media_protocol_handler` reads `AppState` before `setup()` manages it. A media request in the first seconds after start therefore aborts the app (observed 2026-11-28 during measurement). Fixed 2026-11-29 in 164f4dc4 on the owner's word (“แก้บั๊กแอปปิดตัวเองตอนเปิดต่อเลย”): the handler uses `try_state` and answers the existing 503 `MEDIA_SERVICE_UNAVAILABLE`.
+
+### Owner decision: Analytics jungle map (DEC-JUNGLE-MAP-20261129, 2026-11-29)
+
+Decided by the product owner 2026-11-29 in the lead session, recorded by an agent. Owner words: “Build like this” for the lead's scratchpad mockup, then “Approve UI-024” for the draft requirement text.
+
+Adds UI-024: an Analytics “ป่า” tab that works without a replay. It has:
+- the current patch's map with the owner's zones;
+- a per-camp tooltip with its possible creep groups, chance, gold range and expected gold at a chosen game time;
+- zone full-clear totals;
+- a manual route builder, with local saved routes;
+- the own hero's actual camp order from hash-linked 3.3 replays.
+
+Data rules:
+- Unit gold comes from the installed game's files, and camp positions and sizes from a parsed replay of the same patch.
+- Creep group lists come from Valve's patch notes and Liquipedia, with the source recorded.
+- The even-pick chance is shown as an assumption.
+- Camps whose game-file totals disagree with the cited source carry a “ต้องตรวจ” mark.
+- No route is called best without a current-patch source.
+- No network request is made.
+
+Open, not blocking: verify five camp unit lists, identify the flooded camps, and confirm whether group selection is weighted.

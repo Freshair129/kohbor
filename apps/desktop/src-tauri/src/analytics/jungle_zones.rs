@@ -1,54 +1,48 @@
 use serde_json::Value;
 use std::collections::BTreeMap;
+use std::sync::OnceLock;
 
-#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
-pub(crate) struct ZoneId(&'static str);
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub(crate) struct ZoneId(String);
 
 impl ZoneId {
-    pub(crate) fn as_str(self) -> &'static str {
-        self.0
+    pub(crate) fn as_str(&self) -> &str {
+        &self.0
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Debug)]
 struct ReferenceCamp {
+    id: u64,
     x: i32,
     y: i32,
-    zone: &'static str,
+    zone: String,
+    size: String,
 }
 
-// Owner decision 2026-11-28; reference positions and camp grouping are from the 7.42 camp table
-// supplied with replay-engine-rs 0.5.0 / bundle schema 3.3. Runtime camp ids are resolved by position.
-const CAMPS_742: [ReferenceCamp; 28] = [
-    ReferenceCamp { x: -8313, y: -553, zone: "R2" },
-    ReferenceCamp { x: -8023, y: -1838, zone: "R2" },
-    ReferenceCamp { x: -6408, y: 7816, zone: "D5" },
-    ReferenceCamp { x: -5024, y: -96, zone: "R1" },
-    ReferenceCamp { x: -4824, y: 3915, zone: "R1" },
-    ReferenceCamp { x: -4228, y: 8140, zone: "D5" },
-    ReferenceCamp { x: -4013, y: 992, zone: "R1" },
-    ReferenceCamp { x: -3911, y: 4829, zone: "D5" },
-    ReferenceCamp { x: -2596, y: 3850, zone: "D3" },
-    ReferenceCamp { x: -2415, y: -8402, zone: "R4" },
-    ReferenceCamp { x: -1983, y: -4815, zone: "R3" },
-    ReferenceCamp { x: -1454, y: -3356, zone: "R3" },
-    ReferenceCamp { x: -852, y: 4940, zone: "D3" },
-    ReferenceCamp { x: -720, y: -7696, zone: "R4" },
-    ReferenceCamp { x: 186, y: -5197, zone: "R3" },
-    ReferenceCamp { x: 336, y: 7696, zone: "D4" },
-    ReferenceCamp { x: 1064, y: 2580, zone: "D3" },
-    ReferenceCamp { x: 1224, y: 4176, zone: "D3" },
-    ReferenceCamp { x: 1922, y: -3975, zone: "R3" },
-    ReferenceCamp { x: 2016, y: 7896, zone: "D4" },
-    ReferenceCamp { x: 3392, y: -1408, zone: "D1" },
-    ReferenceCamp { x: 3978, y: -5027, zone: "R5" },
-    ReferenceCamp { x: 4352, y: 48, zone: "D1" },
-    ReferenceCamp { x: 4520, y: -8336, zone: "R6" },
-    ReferenceCamp { x: 4649, y: -3699, zone: "R5" },
-    ReferenceCamp { x: 6712, y: -7632, zone: "R6" },
-    ReferenceCamp { x: 7928, y: -120, zone: "D2" },
-    ReferenceCamp { x: 8430, y: 1263, zone: "D2" },
-];
+// One patch-scoped data file feeds the renderer and this host lookup, so camp positions have one home.
+// The source file contains the parsed 7.42 replay positions, their size, and the owner-defined zone.
+const JUNGLE_DATA_742: &str = include_str!("../../../src/assets/replay-packs/7.42/jungle-data.json");
+static CAMPS_742: OnceLock<Vec<ReferenceCamp>> = OnceLock::new();
+
+fn reference_camps_742() -> &'static [ReferenceCamp] {
+    CAMPS_742.get_or_init(|| {
+        let data: Value = serde_json::from_str(JUNGLE_DATA_742).expect("embedded 7.42 jungle data is valid JSON");
+        data.get("camps")
+            .and_then(Value::as_array)
+            .expect("embedded 7.42 jungle data contains camp rows")
+            .iter()
+            .map(|camp| ReferenceCamp {
+                id: camp.get("id").and_then(Value::as_u64).expect("camp id is an unsigned integer"),
+                x: camp.get("x").and_then(Value::as_i64).and_then(|value| i32::try_from(value).ok()).expect("camp x is an i32"),
+                y: camp.get("y").and_then(Value::as_i64).and_then(|value| i32::try_from(value).ok()).expect("camp y is an i32"),
+                zone: camp.get("zone").and_then(Value::as_str).expect("camp zone is text").to_owned(),
+                size: camp.get("size").and_then(Value::as_str).expect("camp size is text").to_owned(),
+            })
+            .collect()
+    })
+}
+
 
 pub(crate) fn zone_for_camp(camp_id: u64, bundle_camps: &Value) -> Option<ZoneId> {
     let camp = bundle_camps
@@ -57,18 +51,18 @@ pub(crate) fn zone_for_camp(camp_id: u64, bundle_camps: &Value) -> Option<ZoneId
         .find(|camp| camp.get("id").and_then(Value::as_u64) == Some(camp_id))?;
     let x = camp.get("x")?.as_i64()? as f64;
     let y = camp.get("y")?.as_i64()? as f64;
-    let mut nearest = CAMPS_742
+    let mut nearest = reference_camps_742()
         .iter()
         .map(|reference| {
             let dx = x - f64::from(reference.x);
             let dy = y - f64::from(reference.y);
-            (dx.hypot(dy), reference.zone)
+            (dx.hypot(dy), reference)
         })
         .collect::<Vec<_>>();
     nearest.sort_by(|left, right| left.0.total_cmp(&right.0));
-    let (distance, zone) = *nearest.first()?;
+    let &(distance, camp) = nearest.first()?;
     let next_distance = nearest.get(1)?.0;
-    (distance <= 600.0 && next_distance - distance > 600.0).then_some(ZoneId(zone))
+    (distance <= 600.0 && next_distance - distance > 600.0).then(|| ZoneId(camp.zone.clone()))
 }
 
 pub(crate) fn zone_names() -> BTreeMap<String, String> {
@@ -92,8 +86,16 @@ pub(crate) fn zone_names() -> BTreeMap<String, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{zone_for_camp, zone_names};
+    use super::{reference_camps_742, zone_for_camp, zone_names};
     use serde_json::json;
+
+    #[test]
+    fn v742_reference_table_exposes_size_for_every_camp() {
+        let camps = reference_camps_742();
+        assert_eq!(camps.len(), 28);
+        assert!(camps.iter().all(|camp| matches!(camp.size.as_str(), "small" | "medium" | "large" | "ancient")));
+        assert_eq!(camps.iter().find(|camp| camp.id == 0).unwrap().size, "large");
+    }
 
     #[test]
     fn v742_reference_camps_map_to_the_owner_zones() {

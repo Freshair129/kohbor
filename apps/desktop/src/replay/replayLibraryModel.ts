@@ -35,7 +35,7 @@ export interface ReplayListItem {
   canParse: boolean;
   showReparse: boolean;
   canReparse: boolean;
-  bundleSchema: "3.0" | "3.1" | null;
+  bundleSchema: "3.0" | "3.1" | "3.2" | "3.3" | null;
   sourceLabel: string;
   addedDateLabel: string;
   matchDateLabel: string;

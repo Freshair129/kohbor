@@ -2,7 +2,7 @@
   "schema_version": "1.3.0",
   "spec_version": "0.3.6",
   "status": "draft",
-  "updated": "2026-11-27",
+  "updated": "2026-11-29",
   "all_new_build_evidence": "NOT_RUN",
   "target_milestone_rule": "Earliest docs/delivery/SDP.md milestone that must deliver an implementation of the requirement. Planning metadata only: it does not change scope, priority or acceptance, and final release acceptance remains M8.",
   "requirements": [
@@ -8163,6 +8163,78 @@
       "design_refs": [
         "docs/design/DESIGN-IMPLEMENTATION.md",
         "docs/design/UX-SPEC.md"
+      ],
+      "primary_design_component_id": "CMP-READMODEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "UI-024",
+      "title": "Analytics jungle map",
+      "module": "ui",
+      "scope": "extension",
+      "priority": "extension",
+      "target_milestone": "M6",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-JUNGLE-MAP-20261129",
+      "statement": "\nAnalytics shall have a \"ป่า\" (Jungle) tab that works without a replay. It draws the current patch's map from its replay pack, with each neutral camp placed by the pack calibration and coloured by its owner-defined zone (DEC-REPLAY-UX-20261128).\n\n**Camp data.** A host-side data file holds the camp data for each supported patch:\n\n| Data | Source |\n|---|---|\n| Camp positions and size (small, medium, large or ancient) | A parsed replay of that patch (`CDOTA_NeutralSpawner.m_Type`) |\n| Unit gold, min and max | The installed game's `scripts/npc/npc_units.txt`, with the game build recorded |\n| The creep groups each camp size can spawn, per side | Valve's patch notes and Liquipedia, with the source and access date recorded |\n\nEvery value records its source. A value with no source is shown as unknown, never estimated.\n\n**Camp tooltip.** Pointing at a camp, or focusing it with the keyboard, shows:\n- the camp id, size and zone;\n- each creep group that can spawn there, with its units, its chance and its gold range;\n- the expected gold at the selected game time, shown as the mean over the groups, with the range;\n- when a hash-linked 3.3 replay of the user's own match is open, the neutral gold the user actually earned from that camp in that match.\n\n**Chance.** The chance is labelled as an assumption until a source confirms it: an even pick among the camp's groups, with the previous group excluded on later spawns.\n\n**Gold over time.** A time control from 0:00 to 60:00 sets the game time. Gold follows the 7.42 upgrade rule: one upgrade every 450 s, at most 30. After n upgrades, a unit's minimum rises by ceil(n/2) and its maximum by floor(n/2).\n\n**Zone totals.** A zone table shows the minimum, mean and maximum gold for one full clear of each zone at the selected time.\n\n**Route builder.** The user clicks camps in order to build a route. It shows:\n- the order;\n- the total expected gold;\n- the straight-line distance, and the walking time at a labelled 310 movement speed, marked as excluding fight time and detours.\n\nThe user can undo the last step and clear the route. Saved routes are kept locally, with up to 20 named routes.\n\n**Routes from the user's own replays.** For each hash-linked 3.3 replay of the user's own match, the tab can show the order in which the own hero took camps before a chosen minute (default 10:00), built from `neut_gold` rows grouped per camp visit. Rows with no camp are counted and reported, not placed.\n\n**Unconfirmed data.**\n- No farming route is suggested as \"best\" unless a source written for the current patch supports it.\n- Flooded (river) camps are shown only when their identity is known; otherwise the tab says they are not yet identified.\n- A camp whose game-file total disagrees with the cited source total carries a \"ต้องตรวจ\" mark.\n\n**Network.** No network request is made.",
+      "failure_behavior": "Values without source data remain unknown and show a reason. Rows with a null camp or null gold are counted and never placed; bundles below schema 3.3 show a reason instead of an own route. Route time excludes fights and detours, and the tab makes no network request.",
+      "acceptance": {
+        "scenario_id": "AC-UI-024",
+        "given": "a data file with complete, partial and missing values;; camp positions for two patches;; times of 0:00, 7:29, 7:30, 15:00 and 60:00;; routes of zero, one and several camps;; a 3.3 replay with camp-attached and unattached neutral gold, and a 3.2 replay;",
+        "when": "the user selects a game time, reviews camp tooltips and zone totals, builds a route, and opens a matching own replay",
+        "then": "tooltips, zone totals and route totals match the formula exactly;; missing values show the unknown mark with a reason;; the 3.2 replay shows no observed gold and no own route, with a reason;; assumptions and \"ต้องตรวจ\" marks are visible;; tooltips are reachable by keyboard;; nothing overflows at 1366×768 and 1920×1080;; no network request is made."
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "evidence_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/analytics/AnalyticsPage.tsx",
+          "apps/desktop/src/analytics/JungleMapTab.tsx",
+          "apps/desktop/src/analytics/jungleMap.css",
+          "apps/desktop/src/analytics/jungleMapModel.mjs",
+          "apps/desktop/src/analytics/jungleMapModel.d.mts",
+          "apps/desktop/src/assets/replay-packs/7.42/jungle-data.json",
+          "apps/desktop/src/replay/matchBundle.ts",
+          "apps/desktop/src/replay/replayLibraryClient.ts",
+          "apps/desktop/src/replay/replayLibraryModel.ts",
+          "apps/desktop/src/copy.ts",
+          "apps/desktop/src-tauri/src/analytics/jungle_zones.rs",
+          "apps/desktop/tests/jungle-map-model.test.mjs",
+          "apps/desktop/tests/match-bundle.test.ts"
+        ],
+        "procedure_ids": [
+          "TP-05",
+          "UAT-05"
+        ]
+      },
+      "contract_refs": [
+        "contracts/replay-bundle.schema.json"
+      ],
+      "spec_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/design/DESIGN-IMPLEMENTATION.md"
+      ],
+      "open_decisions": [],
+      "implementation_freedom": "Choose the local model and Command Deck presentation details while preserving the approved data sources, formulas, unknown reasons, privacy boundary, and tab behavior.",
+      "product_need_ids": [
+        "PN-008"
+      ],
+      "design_component_ids": [
+        "CMP-READMODEL",
+        "CMP-MEMORY"
+      ],
+      "design_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/design/DESIGN-IMPLEMENTATION.md"
       ],
       "primary_design_component_id": "CMP-READMODEL",
       "diagram_ids": [],

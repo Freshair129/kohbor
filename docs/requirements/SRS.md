@@ -1373,6 +1373,65 @@ The Analytics summary tab shall show, for the selected local match and from its 
 
 **Implementation freedom:** Reuse the current replay library and match viewer; keep policy and view-model logic testable without launching the app, and preserve unknown values. Use one hashed constants table and preserve source provenance, unknown reasons and the raw result.
 
+#### UI-024 — Analytics jungle map
+
+**Scope:** extension · **Priority:** extension · **Target milestone:** M6 · **Basis:** owner_decision / DEC-JUNGLE-MAP-20261129
+
+**Product needs:** PN-008 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL, CMP-MEMORY
+
+
+Analytics shall have a "ป่า" (Jungle) tab that works without a replay. It draws the current patch's map from its replay pack, with each neutral camp placed by the pack calibration and coloured by its owner-defined zone (DEC-REPLAY-UX-20261128).
+
+**Camp data.** A host-side data file holds the camp data for each supported patch:
+
+| Data | Source |
+|---|---|
+| Camp positions and size (small, medium, large or ancient) | A parsed replay of that patch (`CDOTA_NeutralSpawner.m_Type`) |
+| Unit gold, min and max | The installed game's `scripts/npc/npc_units.txt`, with the game build recorded |
+| The creep groups each camp size can spawn, per side | Valve's patch notes and Liquipedia, with the source and access date recorded |
+
+Every value records its source. A value with no source is shown as unknown, never estimated.
+
+**Camp tooltip.** Pointing at a camp, or focusing it with the keyboard, shows:
+- the camp id, size and zone;
+- each creep group that can spawn there, with its units, its chance and its gold range;
+- the expected gold at the selected game time, shown as the mean over the groups, with the range;
+- when a hash-linked 3.3 replay of the user's own match is open, the neutral gold the user actually earned from that camp in that match.
+
+**Chance.** The chance is labelled as an assumption until a source confirms it: an even pick among the camp's groups, with the previous group excluded on later spawns.
+
+**Gold over time.** A time control from 0:00 to 60:00 sets the game time. Gold follows the 7.42 upgrade rule: one upgrade every 450 s, at most 30. After n upgrades, a unit's minimum rises by ceil(n/2) and its maximum by floor(n/2).
+
+**Zone totals.** A zone table shows the minimum, mean and maximum gold for one full clear of each zone at the selected time.
+
+**Route builder.** The user clicks camps in order to build a route. It shows:
+- the order;
+- the total expected gold;
+- the straight-line distance, and the walking time at a labelled 310 movement speed, marked as excluding fight time and detours.
+
+The user can undo the last step and clear the route. Saved routes are kept locally, with up to 20 named routes.
+
+**Routes from the user's own replays.** For each hash-linked 3.3 replay of the user's own match, the tab can show the order in which the own hero took camps before a chosen minute (default 10:00), built from `neut_gold` rows grouped per camp visit. Rows with no camp are counted and reported, not placed.
+
+**Unconfirmed data.**
+- No farming route is suggested as "best" unless a source written for the current patch supports it.
+- Flooded (river) camps are shown only when their identity is known; otherwise the tab says they are not yet identified.
+- A camp whose game-file total disagrees with the cited source total carries a "ต้องตรวจ" mark.
+
+**Network.** No network request is made.
+
+**Failure behavior:** Values without source data remain unknown and show a reason. Rows with a null camp or null gold are counted and never placed; bundles below schema 3.3 show a reason instead of an own route. Route time excludes fights and detours, and the tab makes no network request.
+
+**AC-UI-024:** Given a data file with complete, partial and missing values;; camp positions for two patches;; times of 0:00, 7:29, 7:30, 15:00 and 60:00;; routes of zero, one and several camps;; a 3.3 replay with camp-attached and unattached neutral gold, and a 3.2 replay;; when the user selects a game time, reviews camp tooltips and zone totals, builds a route, and opens a matching own replay; then tooltips, zone totals and route totals match the formula exactly;; missing values show the unknown mark with a reason;; the 3.2 replay shows no observed gold and no own route, with a reason;; assumptions and "ต้องตรวจ" marks are visible;; tooltips are reachable by keyboard;; nothing overflows at 1366×768 and 1920×1080;; no network request is made..
+
+**Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
+
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DESIGN-IMPLEMENTATION.md](../design/DESIGN-IMPLEMENTATION.md)
+
+**Contracts:** [replay-bundle.schema.json](../../contracts/replay-bundle.schema.json)
+
+**Implementation freedom:** Choose the local model and Command Deck presentation details while preserving the approved data sources, formulas, unknown reasons, privacy boundary, and tab behavior.
+
 ### STATS
 
 #### STATS-001 — Separate consent for public hero statistics

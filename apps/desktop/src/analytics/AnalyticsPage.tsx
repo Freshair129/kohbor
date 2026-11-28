@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { AI_PROVIDER_COPY, ANALYTICS_MATCH_LIST_COPY, copy, type Locale } from "../copy";
+import { AI_PROVIDER_COPY, ANALYTICS_MATCH_LIST_COPY, JUNGLE_MAP_COPY, copy, type Locale } from "../copy";
 import {
   analyticsPaneLayout, analyticsShortcut, analyticsSizeClass, analyticsTopBarLayout, toggleCardColumns,
   defaultPanePreferences, readPanePreferences, resetPanePreferences, writePanePreferences,
@@ -19,6 +19,7 @@ import {
   type ReplayDateFilter, type ReplayResultFilter,
 } from "../replay/replayLibraryModel";
 import { MatchViewerSurface, analyticsPlayerShadowCss } from "../replay/MatchViewPanel";
+import { JungleMapTab } from "./JungleMapTab";
 import { BUNDLED } from "../replay/bundledIcons";
 import { admitLibraryBundle, type MatchBundle } from "../replay/matchBundle";
 import { chooseMapCalibration, replayPackForPatch } from "../replay/replayPack.mjs";
@@ -224,6 +225,7 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
   const [specificDay, setSpecificDay] = useState("");
   const [filterNow, setFilterNow] = useState(() => Date.now());
   const [showList, setShowList] = useState(false);
+  const [primaryTab, setPrimaryTab] = useState<"replay" | "jungle">("replay");
   const [pageSize, setPageSize] = useState({ width: 0, height: 0 });
   const pageRef = useRef<HTMLDivElement>(null);
   const focusRegion = useRef(-1);
@@ -935,7 +937,7 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
   const actualRightCollapsed = rightCollapsed;
   const layout = analyticsPaneLayout({
     width: pageSize.width || 1366,
-    height: pageSize.height || 768,
+    height: Math.max(0, (pageSize.height || 768) - 48),
     preferences: panePreferences,
   });
   const sideCollapsed = layout.collapsed.side;
@@ -1137,7 +1139,7 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
         </div>
       </div>
     </>, playerSlot) : null;
-  const shellToolbar = shellToolsTarget ? createPortal(
+  const shellToolbar = primaryTab === "replay" && shellToolsTarget ? createPortal(
     <div className="analytics-topbar" data-toolbar-size={shellBarWidth >= 1181 ? "wide" : shellBarWidth >= 981 ? "medium" : shellBarWidth >= 760 ? "narrow" : "compact"}>
       <div className="analytics-replay-select">
         <button type="button" className="analytics-match-step" aria-label={ANALYTICS_MATCH_LIST_COPY.previous} title={ANALYTICS_MATCH_LIST_COPY.previous} onClick={() => {
@@ -1218,9 +1220,22 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
   return <div ref={pageRef} className="analytics-page" style={layoutStyle} data-state={state} data-layout={layout.density}
     data-size-class={layout.sizeClass} data-side-collapsed={sideCollapsed} data-summary-collapsed={leftCollapsed}
     data-assistant-collapsed={actualRightCollapsed} data-assistant-unavailable={String(!developerMode)}
+    data-primary-tab={primaryTab} data-too-small={String(layout.tooSmall && primaryTab === "replay")}
     data-cards-collapsed={layout.collapsed.radiant && layout.collapsed.dire}
     data-selection-action={selectionAction ? "open" : "closed"}>
     {shellToolbar}
+    <div className="analytics-primary-tabs" role="tablist" aria-label={JUNGLE_MAP_COPY[locale].tabList}>
+      <button id="analytics-tab-replay" type="button" role="tab" aria-selected={primaryTab === "replay"}
+        aria-controls="analytics-primary-panel" onClick={() => setPrimaryTab("replay")}>{JUNGLE_MAP_COPY[locale].replayTab}</button>
+      <button id="analytics-tab-jungle" type="button" role="tab" aria-selected={primaryTab === "jungle"}
+        aria-controls="analytics-primary-panel" onClick={() => setPrimaryTab("jungle")}>{JUNGLE_MAP_COPY[locale].tab}</button>
+    </div>
+    <div id="analytics-primary-panel" className="analytics-primary-content" role="tabpanel"
+      aria-labelledby={primaryTab === "jungle" ? "analytics-tab-jungle" : "analytics-tab-replay"}
+      data-too-small={String(layout.tooSmall && primaryTab === "replay")}>
+    {primaryTab === "jungle" ? <JungleMapTab locale={locale} replayBundle={bundle}
+      replayHashLinked={selected?.status.state === "ready" && Boolean(selected.bundle_hash)}
+      replayOwnHeroId={selected?.bundle_identity?.own_hero ?? null} /> : <>
     {layout.tooSmall ? <div className="analytics-enlarge" role="status">
       <strong>{t(locale, "ขยายหน้าต่างเพื่อดู Analytics", "Enlarge the window to view Analytics")}</strong>
       <span>{t(locale, "แผงจะยุบเป็นแถบเมื่อพื้นที่ไม่พอ และการ์ดจะคงขนาดอย่างน้อย 85%", "Panels collapse to rails when space is limited; cards stay at least 85% scale")}</span>
@@ -1453,6 +1468,8 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
         </div>
       </section>
     </div>}
+    </>}
+    </div>
   </div>;
 }
 

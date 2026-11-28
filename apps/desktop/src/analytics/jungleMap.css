@@ -1,0 +1,102 @@
+.analytics-page { grid-template-rows: auto minmax(0, 1fr); }
+.analytics-primary-tabs { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 38px; padding: 2px 4px; border-bottom: 1px solid var(--line); }
+.analytics-primary-tabs button { min-width: 78px; padding: 6px 12px; border: 1px solid transparent; border-radius: 8px 8px 0 0; color: var(--text-2); background: transparent; cursor: pointer; }
+.analytics-primary-tabs button[aria-selected="true"] { border-color: var(--line); border-bottom-color: var(--surface); color: var(--text); background: var(--surface); font-weight: 650; }
+.analytics-primary-content { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.analytics-primary-content[data-too-small="true"] { display: grid; grid-template-rows: minmax(0, 1fr); }
+.analytics-primary-content[data-too-small="true"] .analytics-enlarge { min-height: 0; }
+.analytics-page[data-too-small="true"] .analytics-columns { display: none; }
+
+.jungle-tab { --jungle-r1: color-mix(in srgb, var(--ally, #7fb0e6) 48%, white); --jungle-r2: color-mix(in srgb, var(--ally, #7fb0e6) 40%, white); --jungle-r3: color-mix(in srgb, var(--ally, #7fb0e6) 32%, white); --jungle-r4: color-mix(in srgb, var(--ally, #7fb0e6) 24%, white); --jungle-r5: color-mix(in srgb, var(--ally, #7fb0e6) 16%, white); --jungle-r6: color-mix(in srgb, var(--ally, #7fb0e6) 8%, white); --jungle-d1: color-mix(in srgb, var(--enemy, #f0914f) 48%, white); --jungle-d2: color-mix(in srgb, var(--enemy, #f0914f) 38%, white); --jungle-d3: color-mix(in srgb, var(--enemy, #f0914f) 28%, white); --jungle-d4: color-mix(in srgb, var(--enemy, #f0914f) 18%, white); --jungle-d5: color-mix(in srgb, var(--enemy, #f0914f) 8%, white); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 9px; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
+.jungle-timebar { display: grid; grid-template-columns: minmax(150px, auto) minmax(100px, 1fr); align-items: center; column-gap: 14px; row-gap: 2px; min-width: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.jungle-timebar__label { display: flex; align-items: baseline; gap: 10px; min-width: 0; font-weight: 600; }
+.jungle-timebar__label output { color: var(--ally); font: 600 15px var(--font-mono); }
+.jungle-timebar input { width: 100%; min-width: 80px; accent-color: var(--ally); }
+.jungle-timebar small { grid-column: 2; min-width: 0; color: var(--text-2); font-size: 11px; }
+.jungle-workspace { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(355px, .85fr); gap: 10px; min-width: 0; min-height: 0; overflow: hidden; }
+.jungle-map-column { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; min-width: 0; min-height: 0; }
+.jungle-map-panel { display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--ground, var(--surface)); }
+.jungle-map-canvas { position: relative; flex: none; overflow: hidden; }
+.jungle-map-image { display: block; object-fit: fill; user-select: none; pointer-events: none; }
+.jungle-marker-layer { position: absolute; top: 0; left: 0; overflow: visible; }
+.jungle-map-marker { --jungle-zone-color: var(--ally); position: absolute; z-index: 1; display: grid; place-items: center; box-sizing: border-box; width: var(--jungle-marker-size, 20px); height: var(--jungle-marker-size, 20px); min-width: 20px; min-height: 20px; padding: 0; transform: translate(-50%, -50%); border: 2px solid var(--surface); border-radius: 50%; color: #111; background: var(--jungle-zone-color); box-shadow: 0 1px 5px #000b; cursor: pointer; font: 700 10px var(--font-mono); line-height: 1; }
+.jungle-map-marker[data-zone="R1"],.jungle-zone-swatch[data-zone="R1"],.jungle-camp-tooltip [data-zone="R1"] { --jungle-zone-color: var(--jungle-r1); }
+.jungle-map-marker[data-zone="R2"],.jungle-zone-swatch[data-zone="R2"],.jungle-camp-tooltip [data-zone="R2"] { --jungle-zone-color: var(--jungle-r2); }
+.jungle-map-marker[data-zone="R3"],.jungle-zone-swatch[data-zone="R3"],.jungle-camp-tooltip [data-zone="R3"] { --jungle-zone-color: var(--jungle-r3); }
+.jungle-map-marker[data-zone="R4"],.jungle-zone-swatch[data-zone="R4"],.jungle-camp-tooltip [data-zone="R4"] { --jungle-zone-color: var(--jungle-r4); }
+.jungle-map-marker[data-zone="R5"],.jungle-zone-swatch[data-zone="R5"],.jungle-camp-tooltip [data-zone="R5"] { --jungle-zone-color: var(--jungle-r5); }
+.jungle-map-marker[data-zone="R6"],.jungle-zone-swatch[data-zone="R6"],.jungle-camp-tooltip [data-zone="R6"] { --jungle-zone-color: var(--jungle-r6); }
+.jungle-map-marker[data-zone="D1"],.jungle-zone-swatch[data-zone="D1"],.jungle-camp-tooltip [data-zone="D1"] { --jungle-zone-color: var(--jungle-d1); }
+.jungle-map-marker[data-zone="D2"],.jungle-zone-swatch[data-zone="D2"],.jungle-camp-tooltip [data-zone="D2"] { --jungle-zone-color: var(--jungle-d2); }
+.jungle-map-marker[data-zone="D3"],.jungle-zone-swatch[data-zone="D3"],.jungle-camp-tooltip [data-zone="D3"] { --jungle-zone-color: var(--jungle-d3); }
+.jungle-map-marker[data-zone="D4"],.jungle-zone-swatch[data-zone="D4"],.jungle-camp-tooltip [data-zone="D4"] { --jungle-zone-color: var(--jungle-d4); }
+.jungle-map-marker[data-zone="D5"],.jungle-zone-swatch[data-zone="D5"],.jungle-camp-tooltip [data-zone="D5"] { --jungle-zone-color: var(--jungle-d5); }
+.jungle-map-marker:hover,.jungle-map-marker:focus-visible { z-index: 3; outline: 3px solid var(--text); outline-offset: 2px; }
+.jungle-map-marker__id { pointer-events: none; }
+.jungle-map-marker__step { position: absolute; top: -3px; right: -3px; display: grid; place-items: center; width: var(--jungle-marker-step-size, 14px); height: var(--jungle-marker-step-size, 14px); border: 1px solid var(--surface); border-radius: 50%; color: var(--text); background: var(--accent); font-size: 9px; }
+.jungle-map-marker__gold { position: absolute; bottom: -17px; left: 50%; padding: 1px 3px; transform: translateX(-50%); border-radius: 4px; color: var(--text); background: #111d; font-size: 10px; white-space: nowrap; pointer-events: none; }
+.jungle-camp-tooltip { position: absolute; z-index: 4; width: min(440px, calc(100% - 12px)); max-height: min(88%, 560px); overflow: auto; padding: 10px; border: 1px solid var(--line-strong, var(--line)); border-radius: 10px; color: var(--text); background: var(--surface); box-shadow: 0 8px 28px #0009; }
+.jungle-camp-tooltip header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+.jungle-camp-tooltip header [data-zone] { color: var(--jungle-zone-color); }
+.jungle-camp-tooltip p { margin: 7px 0; }
+.jungle-camp-tooltip__expected { font: 600 15px var(--font-mono); }
+.jungle-camp-tooltip__observed { color: var(--text-2); }
+.jungle-camp-tooltip table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
+.jungle-camp-tooltip th,.jungle-camp-tooltip td { padding: 4px; border: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.jungle-camp-tooltip th:nth-child(1) { width: 53%; }
+.jungle-camp-tooltip th:nth-child(2) { width: 22%; }
+.jungle-camp-tooltip th:nth-child(3) { width: 25%; }
+.jungle-camp-tooltip td small,.jungle-camp-tooltip td strong,.jungle-needs-check,.jungle-group-note { display: block; margin-top: 3px; }
+.jungle-camp-tooltip td small { color: var(--text-2); font-size: 10px; }
+.jungle-needs-check { color: var(--warning); font-weight: 650; }
+.jungle-group-note { color: var(--text-2); }
+.jungle-assumption,.jungle-provenance { display: block; margin-top: 6px; color: var(--text-2); font-size: 10px; }
+.jungle-map-unavailable { padding: 18px; color: var(--text-2); }
+.jungle-map-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 10px; min-width: 0; color: var(--text-2); font-size: 11px; }
+.jungle-map-caption span { overflow-wrap: anywhere; }
+.jungle-info-scroll { display: flex; flex-direction: column; gap: 9px; min-width: 0; min-height: 0; overflow: auto; padding: 1px 3px 4px 0; scrollbar-gutter: stable; }
+.jungle-card { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.jungle-card h2 { margin: 0 0 7px; font-size: 15px; }
+.jungle-zone-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
+.jungle-zone-table th,.jungle-zone-table td { padding: 4px 3px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.jungle-zone-table thead th { color: var(--text-2); font-weight: 600; }
+.jungle-zone-table thead th:first-child,.jungle-zone-table tbody th { width: 42%; text-align: left; }
+.jungle-zone-table tbody th { overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.jungle-zone-table tbody th small { display: block; margin: 2px 0 0 13px; color: var(--text-2); font-weight: 400; white-space: normal; }
+.jungle-zone-table td { font-variant-numeric: tabular-nums; }
+.jungle-zone-swatch { --jungle-zone-color: var(--ally); display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--jungle-zone-color); }
+.jungle-observed-list { margin-top: 8px; color: var(--text-2); font-size: 11px; }
+.jungle-observed-list summary { cursor: pointer; }
+.jungle-observed-list ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; max-height: 145px; overflow: auto; margin: 6px 0 0; padding: 0; list-style: none; }
+.jungle-observed-list li { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jungle-observed-list b { color: var(--text); }
+.jungle-route-card p { margin: 6px 0; }
+.jungle-route-list,.jungle-own-route ol { display: grid; gap: 3px; margin: 0; padding-left: 24px; }
+.jungle-route-list li { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
+.jungle-route-list li span { min-width: 0; overflow-wrap: anywhere; }
+.jungle-route-list button,.jungle-saved-routes li > button:last-child { flex: none; width: 26px; min-height: 24px; padding: 0; }
+.jungle-route-total { display: grid; gap: 3px; font-size: 12px; }
+.jungle-route-total b { color: var(--ally); font: 650 16px var(--font-mono); }
+.jungle-route-total small { color: var(--text-2); }
+.jungle-route-actions,.jungle-route-save { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
+.jungle-route-save label { width: 100%; }
+.jungle-route-save input { flex: 1 1 130px; min-width: 0; }
+.jungle-route-save small,.jungle-route-save p { flex-basis: 100%; margin: 0; color: var(--text-2); font-size: 11px; }
+.jungle-saved-routes h3 { margin: 8px 0 4px; font-size: 13px; }
+.jungle-saved-routes ul { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.jungle-saved-routes li { display: flex; gap: 5px; min-width: 0; }
+.jungle-saved-routes li .jungle-saved-route-name { flex: 1; min-width: 0; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.jungle-own-route { font-size: 11px; }
+.jungle-own-route > p { margin: 5px 0; }
+.jungle-own-route ol { max-height: 170px; overflow: auto; }
+.jungle-own-route-counts { color: var(--text-2); }
+.jungle-route-unavailable { color: var(--text-2); }
+
+@media (max-width: 1050px) {
+  .jungle-workspace { grid-template-columns: minmax(0, 1fr); overflow: auto; }
+  .jungle-map-column { min-height: min(70vw, 540px); }
+  .jungle-info-scroll { overflow: visible; }
+}
+@media (max-height: 700px) {
+  .jungle-card { padding: 7px; }
+}
