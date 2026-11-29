@@ -14768,8 +14768,8 @@
     },
     {
       "path": "apps/website/changelog.html",
-      "bytes": 16636,
-      "sha256": "8891af219f4744d62d1234ce0d4b10de945c07f77455e7b5641f8312cdd870a4"
+      "bytes": 22879,
+      "sha256": "47fae29280d43bb94337e6fd309530c284e594ff6437d695a67848780801fa58"
     },
     {
       "path": "apps/website/css/admin.css",

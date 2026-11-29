@@ -50,8 +50,40 @@
     <span class="en">Changes in each version released to testers. This is a closed alpha: new versions come through your existing download link and as an in-app update.</span>
   </p>
 
+  <section class="rg-card cl-rel" id="v0.4.0-alpha.4">
+    <div class="cl-head"><h2>0.4.0-alpha.4</h2><span class="cl-date">29 Nov 2026</span><span class="cl-tag"><span class="th">ล่าสุด</span><span class="en">Latest</span></span></div>
+    <p class="cl-note">
+      <span class="th">ถ้าคุณมี 0.4.0-alpha.3 อยู่แล้ว เปิดหน้า About แล้วกดตรวจหาอัปเดตได้เลย ถ้ายังเป็น 0.4.0-alpha.1 ให้ติดตั้งเวอร์ชันนี้เองหนึ่งครั้งจากลิงก์ดาวน์โหลดของคุณ</span>
+      <span class="en">If you have 0.4.0-alpha.3, open About and check for updates. If you still have 0.4.0-alpha.1, install this version once by hand from your download link.</span>
+    </p>
+    <h3><span class="th">เพิ่มใหม่</span><span class="en">Added</span></h3>
+    <ul>
+      <li><span class="th">โมดูล "ข้อมูลเกม" ในแถบซ้าย สำหรับวางแผนนอกเกม</span><span class="en">A new Game Data (ข้อมูลเกม) module in the left rail, for planning outside the game.</span>
+        <ul>
+          <li><span class="th">ป่า: แผนที่แคมป์ ทองรวมแต่ละโซน ตัวเลือกเวลา ตัวสร้างเส้นทางฟาร์ม และแผงครีปพร้อมรูป ค่าสถานะตามเวลา และสกิล อ่านจาก Dota 2 ที่ติดตั้งในเครื่อง</span><span class="en">Jungle: camp map, zone gold totals, a time control, a route builder and a creep panel with portraits, stats over time and abilities read from your installed Dota 2.</span></li>
+          <li><span class="th">เลน: การ์ดครีปเลน 10 เวฟถัดไป ทองและ XP ต่อเวฟ และทองต่อนาทีของเลน</span><span class="en">Lane: lane creep cards, the next 10 waves, wave gold and XP and lane gold per minute.</span></li>
+        </ul>
+      </li>
+      <li><span class="th">รายละเอียดรีเพลย์มีส่วน "ป่า" แสดงทองที่ได้จริงต่อแคมป์ และลำดับแคมป์ที่คุณเก็บ</span><span class="en">Replay detail gains a Jungle section: observed gold per camp and your own camp order.</span></li>
+      <li><span class="th">สรุปหลังเกมแบบละเอียด พร้อมการ์ดที่ตรึงไว้และ Match ID</span><span class="en">Post-game breakdown with frozen cards and the match ID.</span></li>
+      <li><span class="th">ดึงรีเพลย์จาก OpenDota (ไม่บังคับ ปิดไว้เป็นค่าเริ่มต้น)</span><span class="en">Optional replay fetch from OpenDota (off by default).</span></li>
+      <li><span class="th">เอนจินรีเพลย์ 0.5.0: ค่าสถิติฝ่ายตรงข้าม โซนป่า และแผนที่ย่อ 7.42</span><span class="en">Replay engine 0.5.0: opponent stats, jungle zones and the 7.42 minimap.</span></li>
+    </ul>
+    <h3><span class="th">แก้ไข</span><span class="en">Fixed</span></h3>
+    <ul>
+      <li><span class="th">แอปไม่ปิดตัวเองตอนเปิดอีกแล้ว</span><span class="en">The app no longer closes itself at start.</span></li>
+      <li><span class="th">แบนเนอร์แรกบนโอเวอร์เลย์ไม่กระตุกแล้ว</span><span class="en">The first overlay banner no longer stutters.</span></li>
+      <li><span class="th">แก้สรุปหลังเกมจากการเล่นจริงครั้งแรก</span><span class="en">Post-game fixes from the first real match.</span></li>
+    </ul>
+    <h3><span class="th">ข้อจำกัดที่รู้แล้ว</span><span class="en">Known limits</span></h3>
+    <ul>
+      <li><span class="th">ข้อมูลเกมต้องมี Dota 2 ติดตั้งในเครื่อง ถ้าไม่มี ค่าสถานะ สกิล และรูปจะแสดงเป็น "—"</span><span class="en">Game Data needs Dota 2 installed on this PC; without it, stats, abilities and portraits show "—".</span></li>
+      <li><span class="th">ค่าที่ติด "ต้องตรวจ" คือค่าที่แหล่งข้อมูลขัดกัน ได้แก่ ทองของ siege mega ฝั่ง Dire, XP ของครีปถือธง และการเติบโตของ super creep ส่วนครีปในแคมป์แม่น้ำยังไม่ทราบ</span><span class="en">Values marked "ต้องตรวจ" have sources that disagree: Dire mega siege bounty, flagbearer XP and super creep growth. River camp units are unknown.</span></li>
+    </ul>
+  </section>
+
   <section class="rg-card cl-rel" id="v0.4.0-alpha.3">
-    <div class="cl-head"><h2>0.4.0-alpha.3</h2><span class="cl-date">29 Nov 2026</span><span class="cl-tag"><span class="th">ล่าสุด</span><span class="en">Latest</span></span></div>
+    <div class="cl-head"><h2>0.4.0-alpha.3</h2><span class="cl-date">29 Nov 2026</span></div>
     <p class="cl-note">
       <span class="th">ถ้าคุณติดตั้ง 0.4.0-alpha.1 ไว้ ให้ติดตั้งเวอร์ชันนี้เองหนึ่งครั้งจากลิงก์ดาวน์โหลดของคุณ (เราเปลี่ยนกุญแจเซ็นอัปเดต) ครั้งต่อไปอัปเดตในแอปได้ตามปกติ ข้อมูลและการตั้งค่าของคุณยังอยู่</span>
       <span class="en">If you have 0.4.0-alpha.1, install this version once by hand from your download link (the update signing key changed). Later updates arrive in the app again. Your data and settings are kept.</span>
@@ -98,21 +130,24 @@
   <h2 class="cl-section"><span class="th">ฟีเจอร์ในแต่ละเวอร์ชัน</span><span class="en">Features by version</span></h2>
   <div class="cl-tablewrap">
     <table>
-      <thead><tr><th><span class="th">ฟีเจอร์</span><span class="en">Feature</span></th><th>alpha.1</th><th>alpha.3</th></tr></thead>
+      <thead><tr><th><span class="th">ฟีเจอร์</span><span class="en">Feature</span></th><th>alpha.1</th><th>alpha.3</th><th>alpha.4</th></tr></thead>
       <tbody>
-        <tr><td><span class="th">เสียงพากย์และแพ็กเสียง</span><span class="en">Announcer voices and packs</span></td><td class="ok">●</td><td class="ok"><span class="th">● สูงสุด 4 แพ็ก</span><span class="en">● up to 4 packs</span></td></tr>
-        <tr><td><span class="th">แนะนำฮีโร่ตอนดราฟต์</span><span class="en">Draft hero suggestions</span></td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">เตือนรูนและ HP ต่ำ</span><span class="en">Rune and low-HP alerts</span></td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">มาตรวัดความเสี่ยง</span><span class="en">Risk meter</span></td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">ล็อกอิน Google</span><span class="en">Google sign-in</span></td><td class="pv">◐</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">หน้าภาพรวม</span><span class="en">Overview</span></td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">หน้า Live แบบไม่ต้องเลื่อน และสรุปหลังเกม</span><span class="en">No-scroll Live and post-game summary</span></td><td class="no">—</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">โหมดจอที่สอง</span><span class="en">Second-monitor mode</span></td><td class="no">—</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">คลังรีเพลย์</span><span class="en">Replay library</span></td><td class="no">—</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">หน้าวิเคราะห์</span><span class="en">Analytics</span></td><td class="no">—</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">ผู้ช่วย AI</span><span class="en">AI assistant</span></td><td class="no">—</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">หน้าตั้งค่าแบบใหม่</span><span class="en">New Settings page</span></td><td class="no">—</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">อัปเดตในแอป</span><span class="en">In-app updates</span></td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">เสียงพากย์และแพ็กเสียง</span><span class="en">Announcer voices and packs</span></td><td class="ok">●</td><td class="ok"><span class="th">● สูงสุด 4 แพ็ก</span><span class="en">● up to 4 packs</span></td><td class="ok">●</td></tr>
+        <tr><td><span class="th">แนะนำฮีโร่ตอนดราฟต์</span><span class="en">Draft hero suggestions</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">เตือนรูนและ HP ต่ำ</span><span class="en">Rune and low-HP alerts</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">มาตรวัดความเสี่ยง</span><span class="en">Risk meter</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">ล็อกอิน Google</span><span class="en">Google sign-in</span></td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">หน้าภาพรวม</span><span class="en">Overview</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">หน้า Live แบบไม่ต้องเลื่อน และสรุปหลังเกม</span><span class="en">No-scroll Live and post-game summary</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">โหมดจอที่สอง</span><span class="en">Second-monitor mode</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">คลังรีเพลย์</span><span class="en">Replay library</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">หน้าวิเคราะห์</span><span class="en">Analytics</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">ผู้ช่วย AI</span><span class="en">AI assistant</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">หน้าตั้งค่าแบบใหม่</span><span class="en">New Settings page</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">อัปเดตในแอป</span><span class="en">In-app updates</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">สรุปหลังเกมแบบละเอียด</span><span class="en">Post-game breakdown</span></td><td class="no">—</td><td class="no">—</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">ดึงรีเพลย์จาก OpenDota</span><span class="en">Replay fetch from OpenDota</span></td><td class="no">—</td><td class="no">—</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">ข้อมูลเกม: ป่า และ เลน</span><span class="en">Game Data: Jungle and Lane</span></td><td class="no">—</td><td class="no">—</td><td class="ok">●</td></tr>
       </tbody>
     </table>
   </div>
