@@ -452,3 +452,11 @@ grant all on all sequences in schema game to service_role;
 grant execute on all functions in schema game to service_role;
 alter default privileges for role postgres in schema game revoke all on tables from anon, authenticated;
 alter default privileges for role postgres in schema game revoke all on functions from public, anon, authenticated;
+
+-- Migration game_camp_zone_code (applied 2026-11-29): camps carry a display code zone-ordinal (e.g. R1-1).
+alter table game.camps
+  add column ordinal smallint not null check (ordinal > 0),
+  add column code text generated always as (zone || '-' || ordinal) stored,
+  add constraint camps_zone_ordinal_no_overlap exclude using gist (zone with =, ordinal with =, build_range with &&);
+comment on column game.camps.camp_id is 'Stable internal camp id; never reused. Display code (zone-ordinal) may change when zones are redrawn.';
+comment on column game.camps.code is 'Display code, e.g. R1-1: zone plus 1-based order of the camp inside its zone for that build.';
