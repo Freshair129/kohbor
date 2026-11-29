@@ -1,4 +1,4 @@
-import type { LaneWaveComposition, LaneWaveGold, JungleUnitValue, GameDataRules, GameDataUnit, JungleGroup, MergedUnit, NeutralStats } from "./gameDataModel.mjs";
+import type { JungleCamp, JungleData, CampGold, ZoneGoldTotal, LaneWaveComposition, LaneWaveGold, JungleUnitValue, GameDataRules, GameDataUnit, JungleGroup, MergedUnit, NeutralStats } from "./gameDataModel.mjs";
 
 export interface CreepCardRow {
   key: "hp" | "mana" | "armor" | "magic_resist" | "damage" | "attack_rate" | "attack_range" | "move_speed" | "vision_day" | "vision_night" | "bounty_gold" | "bounty_xp" | "attack_speed_bonus";
@@ -54,3 +54,9 @@ export interface LaneWaveCard<A = unknown> {
 }
 export function laneWaveCards<A = unknown>(firstWave: number, count: number, units: Record<string, JungleUnitValue | GameDataUnit | MergedUnit>, rules: GameDataRules, options?: { arrival?: (waveNumber: number) => A }): Array<LaneWaveCard<A>>;
 export function creepDisplayName(unit: { name_th?: string | null; name_en?: string | null } | null | undefined, id: string, locale: "th" | "en"): { text: string; source: "game" | "unit_id" };
+export function campChanceSummary(groupCount: number): { first: number | null; later: number | null; groups: number };
+export function campOverviewByZone(camps: JungleCamp[], data: JungleData, timeSeconds: number): Array<{ zone: string; side: "radiant" | "dire"; total: ZoneGoldTotal | undefined; camps: Array<{ camp: JungleCamp; gold: CampGold }> }>;
+export function routeLegs(campIds: number[], camps: JungleCamp[]): Array<{ from: number; to: number; distance: number }>;
+export function nearestCampInDirection(campId: number, direction: "up" | "down" | "left" | "right", camps: JungleCamp[], project?: (camp: JungleCamp) => { x: number; y: number } | null): number | null;
+export function campMarkerDiameter(size: string, mapSide: number): number;
+export function campUsesFallbackGold(groups: JungleGroup[], units: Record<string, { bounty_source?: string } | unknown>): boolean;

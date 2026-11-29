@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { GAME_DATA_COPY, JUNGLE_MAP_COPY } from "../src/copy.ts";
 
@@ -27,7 +27,7 @@ test("Game Data UI renders untrusted game strings as text and has explicit sourc
   assert.match(ui, /ability\.description/);
   assert.match(page, /text\.noInstall/);
   assert.match(page, /text\.buildMismatch/);
-  assert.match(ui, /text\.portraitMissing/);
+  assert.match(source("../src/gamedata/CreepPortrait.tsx"), /text\.noPortrait/);
   assert.match(ui, /text\.unknownReason/);
 });
 
@@ -88,4 +88,21 @@ test("Lane wave strip is a tablist of eleven cards and the detail is its tabpane
   const css = source("../src/gamedata/gameData.css");
   assert.match(css, /\.gamedata-wave-strip \{[^}]*grid-template-columns: repeat\(11,/);
   assert.match(css, /\.gamedata-lane-page \{[^}]*overflow: hidden/);
+});
+
+test("Jungle has no floating tooltip and selection never edits the route", () => {
+  const dir = new URL("../src/gamedata/", import.meta.url);
+  for (const file of readdirSync(dir).filter(name => name.endsWith(".tsx"))) {
+    assert.doesNotMatch(source(`../src/gamedata/${file}`), /role="tooltip"/, file);
+  }
+  const page = source("../src/gamedata/JunglePage.tsx");
+  const map = source("../src/gamedata/JungleMap.tsx");
+  assert.doesNotMatch(page, /jungleMap\.css/, "the shared replay map CSS is not used by Game Data");
+  assert.match(page, /function selectCamp\(id: number\) \{\n    setSelectedCampId\(id\);/);
+  assert.doesNotMatch(page.slice(page.indexOf("function selectCamp"), page.indexOf("function addCamp")), /setRouteIds/);
+  assert.match(map, /if \(event\.shiftKey\) onAdd\(camp\.id\); else onSelect\(camp\.id\);/);
+  assert.match(map, /tabIndex=\{tabStop === camp\.id \? 0 : -1\}/);
+  assert.match(map, /nearestCampInDirection/);
+  assert.match(source("../src/gamedata/JungleInspector.tsx"), /role="tablist"/);
+  assert.doesNotMatch(source("../src/gamedata/CreepPanel.tsx"), /<small>\{id\}<\/small>|role="listitem"/);
 });

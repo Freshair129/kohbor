@@ -1,4 +1,4 @@
-import { groupGoldRange, laneUnitBountyAt, laneWaveAt, laneWaveGold, neutralStatsAt } from "./gameDataModel.mjs";
+import { campExpectedGold, groupGoldRange, laneUnitBountyAt, laneWaveAt, laneWaveGold, neutralStatsAt, zoneGoldTotals } from "./gameDataModel.mjs";
 
 const CREEP_STAT_KEYS = [
   "hp", "mana", "armor", "magic_resist", "damage", "attack_rate", "attack_range",
@@ -351,4 +351,75 @@ export function creepDisplayName(unit, id, locale) {
   const raw = typeof id === "string" ? id.replace(/^npc_dota_neutral_/, "").replace(/^npc_dota_/, "") : "";
   const text = raw.split("_").filter(Boolean).map(part => part[0].toUpperCase() + part.slice(1)).join(" ");
   return { text: text || String(id ?? ""), source: "unit_id" };
+}
+
+export function campChanceSummary(groupCount) {
+  if (!Number.isInteger(groupCount) || groupCount <= 0) return { first: null, later: null, groups: 0 };
+  return { first: 1 / groupCount, later: groupCount > 1 ? 1 / (groupCount - 1) : null, groups: groupCount };
+}
+
+export function campOverviewByZone(camps, data, timeSeconds) {
+  const totals = zoneGoldTotals(camps, data, timeSeconds);
+  const zones = new Map();
+  for (const camp of camps ?? []) {
+    if (typeof camp?.zone !== "string") continue;
+    const entry = zones.get(camp.zone) ?? { zone: camp.zone, side: camp.zone.startsWith("R") ? "radiant" : "dire", total: totals[camp.zone], camps: [] };
+    entry.camps.push({ camp, gold: campExpectedGold(camp, data, camps, timeSeconds) });
+    zones.set(camp.zone, entry);
+  }
+  return [...zones.values()]
+    .map(entry => ({ ...entry, camps: entry.camps.sort((left, right) => left.camp.id - right.camp.id) }))
+    .sort((left, right) => left.zone.localeCompare(right.zone, "en", { numeric: true }));
+}
+
+export function routeLegs(campIds, camps) {
+  const byId = new Map((camps ?? []).map(camp => [camp.id, camp]));
+  const legs = [];
+  let previous = null;
+  for (const id of campIds ?? []) {
+    const camp = byId.get(id);
+    if (!camp) { previous = null; continue; }
+    if (previous) legs.push({ from: previous.id, to: camp.id, distance: Math.hypot(camp.x - previous.x, camp.y - previous.y) });
+    previous = camp;
+  }
+  return legs;
+}
+
+const DIRECTIONS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+/** Nearest camp in an arrow-key direction. `project` maps a camp to screen space (y grows downwards). */
+export function nearestCampInDirection(campId, direction, camps, project = camp => ({ x: camp.x, y: -camp.y })) {
+  const vector = DIRECTIONS[direction];
+  const points = (camps ?? []).map(camp => ({ id: camp.id, point: project(camp) })).filter(entry => entry.point && finite(entry.point.x) && finite(entry.point.y));
+  const origin = points.find(entry => entry.id === campId);
+  if (!vector || !origin) return null;
+  let best = null;
+  for (const entry of points) {
+    if (entry.id === campId) continue;
+    const dx = entry.point.x - origin.point.x;
+    const dy = entry.point.y - origin.point.y;
+    const along = dx * vector[0] + dy * vector[1];
+    if (along <= 0) continue;
+    const across = Math.abs(dx * vector[1] - dy * vector[0]);
+    const score = along + across * 2;
+    if (!best || score < best.score) best = { id: entry.id, score };
+  }
+  return best?.id ?? null;
+}
+
+const MARKER_STEPS = {
+  small: [22, 26], medium: [24, 30], large: [26, 34], ancient: [28, 39],
+};
+
+/** Four clear marker sizes: 22/24/26/28 px on a 540 px map, 26/30/34/39 px on an 852 px map. */
+export function campMarkerDiameter(size, mapSide) {
+  const steps = MARKER_STEPS[size] ?? MARKER_STEPS.small;
+  const side = finite(mapSide) ? mapSide : 0;
+  if (side <= 540) return Math.max(16, Math.round(steps[0] * Math.max(side, 380) / 540));
+  const t = Math.min(1, (side - 540) / (852 - 540));
+  return Math.round(steps[0] + (steps[1] - steps[0]) * t);
+}
+
+export function campUsesFallbackGold(groups, units) {
+  return (groups ?? []).some(group => (group?.units ?? []).some(([id]) => units?.[id]?.bounty_source === "fallback"));
 }
