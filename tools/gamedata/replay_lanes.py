@@ -418,7 +418,7 @@ def measure(docs: list[dict], lane_paths: list[dict], unit_versions: list[dict],
                          "are within the melee creep attack range (horizontal distance between unit origins)",
                 "speed": "lead creep from first move to river entry: ground = summed 2D displacement / time, route = "
                          "route-distance gain / time; sustained = fastest wave creep's ground speed over [first move + 1 s, "
-                         "+ 11 s] (excludes start-up, before any clash in every observed wave)",
+                         "+ 11 s] (excludes the start-up)",
             },
             "river": {f"{k[0]}.{k[1]}": v for k, v in sorted(profiles.items())},
             "replays": per_replay}
@@ -589,8 +589,8 @@ def rules_source(obs: dict) -> dict:
             "parser": obs["replays"][0]["parser"] if obs["replays"] else None,
             "method": obs["method"], "contact_distance": obs["contact_distance"],
             "note": "Derived from %d replay(s) of build %d; medians over waves %s. Route distances are along the dataset "
-                    "lane polyline from the spawner origin (it includes the step back to the first path_corner that "
-                    "creeps do not walk); walked_distance_to_river is the lead creep's own 2D path." % (
+                    "lane polyline from the spawner origin, which can include a step back to the first path_corner "
+                    "that creeps do not walk; walked_distance_to_river is the lead creep's own 2D path." % (
                         len(obs["replays"]), obs["build"], "1-4")}
 
 
@@ -612,7 +612,7 @@ def write_rules(path: Path, obs: dict, summary: dict) -> None:
                                      "the lead creeps up to the river entry."}
     lane["speed_modifiers"] = modifiers
     rules.setdefault("sources", {})["lane_paths"] = rules_source(obs)
-    path.write_text(json.dumps(rules, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(rules, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 # ------------------------------------------------------------------------------------------------ CLI
