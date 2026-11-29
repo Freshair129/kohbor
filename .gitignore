@@ -29,3 +29,7 @@ apps/desktop/src-tauri/gen/
 apps/desktop/src-tauri/resources/gamedata/*
 # Tracked placeholder so the bundle.resources path exists in a fresh clone (tauri-build needs it).
 !apps/desktop/src-tauri/resources/gamedata/README.md
+# Built-in announcer packs (voice audio; never committed, DEC-BUILTIN-PACKS-20261130). Only the README and the hash manifest are tracked.
+apps/desktop/src-tauri/resources/builtin-packs/*
+!apps/desktop/src-tauri/resources/builtin-packs/README.md
+!apps/desktop/src-tauri/resources/builtin-packs/manifest.json

@@ -5,7 +5,7 @@ import { soundLabel, type SoundKey, type SoundSelection } from "./eventMap.ts";
 // @ts-ignore Explicit source extensions support the Node test runner.
 import { parseMediaPackSummaries } from "../mediaPackSummaries.ts";
 // @ts-ignore Explicit source extensions support the Node test runner.
-import type { MediaPackSummaries, MediaPackSummaryV1_1, MediaPackSummaryV1_2 } from "../mediaPackSummaries.ts";
+import type { MediaPackSummaries, MediaPackSummaryV1_1, MediaPackSummaryV1_2, MediaPackSummaryV1_3 } from "../mediaPackSummaries.ts";
 
 export const PACKS_TABS = ["installed", "events", "recap"] as const;
 export type PacksTab = (typeof PACKS_TABS)[number];
@@ -39,6 +39,8 @@ export interface PackSummary {
   counts: { events: number; voices: number; banners: number } | null;
   bindings: PackBinding[];
   authorityClass: "system" | "local_import" | "unknown";
+  /** Shipped with the app (DEC-BUILTIN-PACKS-20261130); shown in the library, never in the store. */
+  builtin: boolean;
   publisherClaim: string | null;
   installedAt: string | null;
   sizeBytes: number | null;
@@ -127,7 +129,8 @@ export function parsePackSummaries(value: unknown): PackSummary[] | null {
 export function mapPackSummaries(source: MediaPackSummaries): PackSummary[] {
   return source.records.map(row => {
     const modern = source.schema_version === "1.0.0" ? null : row as MediaPackSummaryV1_1;
-    const equipped = source.schema_version === "1.2.0" ? row as MediaPackSummaryV1_2 : null;
+    const equipped = source.schema_version === "1.2.0" || source.schema_version === "1.3.0" ? row as MediaPackSummaryV1_2 : null;
+    const builtin = source.schema_version === "1.3.0" ? (row as MediaPackSummaryV1_3).builtin : false;
     const bindings: PackBinding[] = row.bindings.map(binding => ({
       event_id: binding.event_id, tier: binding.tier, selection: binding.selection,
       variantCount: binding.variant_count, bannerCount: binding.banner_count,
@@ -144,7 +147,7 @@ export function mapPackSummaries(source: MediaPackSummaries): PackSummary[] {
       problem: row.problem === "METADATA_UNAVAILABLE" ? "metadata" : row.problem === "COVER_INVALID" ? "cover" : null,
       coverUrl, counts: row.problem === "METADATA_UNAVAILABLE" ? null : { events, voices, banners },
       bindings: row.problem === "METADATA_UNAVAILABLE" ? [] : bindings,
-      authorityClass: modern?.authority_class ?? "unknown", publisherClaim: modern?.publisher_claim ?? null,
+      authorityClass: modern?.authority_class ?? "unknown", builtin, publisherClaim: modern?.publisher_claim ?? null,
       installedAt: modern?.installed_at == null ? null : new Date(modern.installed_at).toISOString(),
       sizeBytes: modern?.size_bytes ?? null, gameId: modern?.game_id ?? null,
       presentation: {

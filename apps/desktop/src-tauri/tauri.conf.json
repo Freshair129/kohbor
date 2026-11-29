@@ -40,7 +40,7 @@
   "bundle": {
     "active": false,
     "externalBin": ["binaries/replay-engine-rs"],
-    "resources": { "resources/gamedata/": "gamedata/" },
+    "resources": { "resources/gamedata/": "gamedata/", "resources/builtin-packs/": "builtin-packs/" },
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"]
   }
 }

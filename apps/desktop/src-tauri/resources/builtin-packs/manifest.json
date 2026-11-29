@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "note": "Announcer packs shipped with the app (DEC-BUILTIN-PACKS-20261130). The package files are not in git; this list pins their exact bytes. Order is the default-activation order.",
+  "packs": [
+    {
+      "file": "kohbor-banner-lab-vrzo-th-r5.zip",
+      "package_id": "kohbor-banner-lab-vrzo-th",
+      "revision": 5,
+      "container_sha256": "ec87b16112cf0be66444d56a9216fd8eb803e32eb062d8b6517c1751a7368fed",
+      "size_bytes": 18248473
+    },
+    {
+      "file": "kohbor-banner-lab-nakom-r4.zip",
+      "package_id": "kohbor-banner-lab-nakom",
+      "revision": 4,
+      "container_sha256": "af5573a446039d6521f29ac1a32cc94b749bc03f62d99159fba84e3034afa5ee",
+      "size_bytes": 12480713
+    },
+    {
+      "file": "kohbor-banner-lab-sniper-ult-r1.zip",
+      "package_id": "kohbor-banner-lab-sniper-ult",
+      "revision": 1,
+      "container_sha256": "de9072361f3a916ba609a37f48cf61f219990891069d78e9c835a227b18f953a",
+      "size_bytes": 289556
+    }
+  ]
+}
