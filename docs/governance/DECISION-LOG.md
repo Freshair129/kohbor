@@ -603,3 +603,13 @@ Owner words: “ไม่ต้องไปสนใจ API ของตัว W
 2. The pipeline runs once per game build (re-run on a patch), each run with a run ID, recording the build and a hash of every input file.
 3. The lead chose ELT (keep raw extracts, transform with repeatable code), as recommended in `F:\kohbor-coord\design\game-data-pipeline-20261129\DESIGN.md`.
 
+### Owner decision: built-in announcer packs and Blink booster (DEC-BUILTIN-PACKS-20261130, 2026-11-30)
+
+Decided by the product owner on 2026-11-30 in the lead session, recorded by an agent. Not legal advice and not a rights-team clearance.
+
+Owner words: “อยากให้ built in ติดไปด้วยในตัวที่กำลัง build อยู่ในแพ็คคลังแพ็คเหมือนเดิมนะไม่ใช่อยู่ในสโตร์ของเรานะเพราะเราไม่ได้ขาย”, “ผมรับความเสี่ยงเองเอาตามผมบอกก่อนเพราะว่าตัวเนี้ยมันไม่ใช่เป็นร้านค้า Official”, and the Blink request that follows it.
+
+1. The three announcer packs installed on the owner's machine (VRZO, Nakom, Sniper meme) ship built in with the app and appear in the pack library, not in a store. They are not sold. The owner accepts the rights risk personally. This knowingly departs from the AGENTS.md exclusion of real-person voices; AGENTS.md text is unchanged and remains the owner's to edit.
+2. Pack audio stays out of the source repository (bundled as installer resources, like the game dataset images).
+3. A Blink booster: when the player's own Blink Dagger goes on cooldown (GSI), the app plays the game's blink sound louder (custom sound allowed later). A separate spike tests detecting anyone's blink from system audio (WASAPI loopback, no game process access).
+
