@@ -9,6 +9,7 @@ mod analytics;
 pub mod atomic;
 mod audio;
 mod audio_prefs;
+mod booster;
 mod capture_host;
 mod clock;
 mod commands;
@@ -1167,6 +1168,7 @@ pub fn run() {
                 crate::log_error!("app", "setup_failed", "APP_DATA_DIR_UNAVAILABLE");
             })?;
             let settings_dir = dir.clone();
+            let booster_dir = dir.clone();
             let layout = layout::LayoutService::open(&dir);
             let orb_host = orb::host::OrbHost::open(&dir);
             let orb_prefs = orb_host.prefs();
@@ -1200,7 +1202,19 @@ pub fn run() {
                 true,
             )));
             let emitter: Arc<dyn host::Emitter> = Arc::new(app.handle().clone());
-            let host = host::Host::start(dir, runtime.clone(), sample.clone(), emitter)
+            // Shipped announcer packs (DEC-BUILTIN-PACKS-20261130); absent in builds without them.
+            let builtin_packs_dir = app
+                .path()
+                .resource_dir()
+                .ok()
+                .map(|resources| resources.join("builtin-packs"));
+            let host = host::Host::start(
+                dir,
+                builtin_packs_dir,
+                runtime.clone(),
+                sample.clone(),
+                emitter,
+            )
                 .inspect_err(|_error| {
                     crate::log_error!("app", "setup_failed", "HOST_SETUP_FAILED");
                 })?;
@@ -1446,6 +1460,20 @@ pub fn run() {
             );
             start_overlay_status_mirror(app_handle, last_overlay_status, initial_overlay_status);
             objectives::start_alert_worker(app.handle().clone(), objective_alert_receiver);
+            {
+                let booster_app = app.handle().clone();
+                booster::start(
+                    &booster_dir,
+                    Arc::new(move |pcm| {
+                        let state = booster_app.state::<AppState>();
+                        let receiver = state.host.try_play_booster_cue(pcm)?;
+                        receiver
+                            .recv_timeout(std::time::Duration::from_secs(1))
+                            .ok()
+                            .map(|outcome| outcome.as_str())
+                    }),
+                );
+            }
             crate::log_info!("app", "setup_complete", "application setup completed");
             Ok(())
         });
@@ -1463,6 +1491,9 @@ pub fn run() {
         portraits::hero_portrait,
         portraits::creep_portrait,
         game_data::game_data_snapshot,
+        booster::booster_status,
+        booster::booster_set,
+        booster::booster_test,
         gamedata_bundle::gamedata_text,
         gamedata_bundle::gamedata_image,
         steam::launch_dota,
@@ -1641,6 +1672,9 @@ pub fn run() {
         portraits::hero_portrait,
         portraits::creep_portrait,
         game_data::game_data_snapshot,
+        booster::booster_status,
+        booster::booster_set,
+        booster::booster_test,
         gamedata_bundle::gamedata_text,
         gamedata_bundle::gamedata_image,
         steam::launch_dota,

@@ -243,6 +243,15 @@ The host persists a schema-versioned `match-recap.json` in the application data 
 
 The Packs recap shows admitted/preempted announcer events with their tier/variant provenance and playback end. Dropped outcomes remain available in the local outcome record but are not listed as played. The page uses the owner wording “เล่นแล้ว” and one footnote explaining that admission does not prove the player heard it, and that a cut or failed playback did not finish normally.
 
+### Blink booster (DEC-BUILTIN-PACKS-20261130 item 3)
+
+An opt-in cue outside the event catalog: it is not an announcer event, has no outcome record and never enters match recap. Off by default; preferences `booster-prefs.json` (`enabled`, `gain_db` 0 to 12, `custom_wav` reserved and always null).
+
+- **Detection** (`apps/desktop/src-tauri/src/booster.rs`): verified own-hero items from GSI in the pre-game or live phase only. A Blink Dagger family item (`item_blink`, `item_overwhelming_blink`, `item_swift_blink`, `item_arcane_blink`) fires when the same item kind stays in the same inventory slot (0 to 5) and its cooldown rises from at most 3 s (the damage lock) to above 3 s. Slot moves, backpack swaps, item swaps and upgrades change slot or kind and never fire; refresher and cooldown resets only lower the cooldown; the hero must be alive in both snapshots; the first snapshot after any intake reset (start, stale source gap, new, changed or resumed session) only primes; spectating, replays and custom games carry no loadout and reset; at most one cue per 2 s.
+- **Sound**: the game's own files read at runtime from the installed game's VPK (read-only): `sounds/weapons/hero/antimage/blink_out.vsnd_c` for Blink Dagger and `sounds/items/blink_{overwhelming,swift,arcane}.vsnd_c` for the upgrades (fallback: the base blink). Only raw 16-bit PCM is decoded; it is down-mixed to mono and resampled to 48 kHz, then amplified with hard clipping. Unavailable reasons: `GAME_NOT_FOUND`, `VPK_UNREADABLE`, `BLINK_SOUND_UNREADABLE`.
+- **Playback**: `Control::BoosterCue` on the objective-cue path: idle single-slot sink only, never preempts announcer media, honours mute and device state, and is dropped (`suppressed`) after waiting 250 ms.
+- **Delay**: GSI delivery dominates. Recommended GSI values: throttle 0.1, buffer 0 (the shipped template uses buffer 0.1). The app states this and never edits the GSI file silently. No live delay has been measured.
+
 ### Audition lifecycle result (H5)
 
 `media_audition` returns a caller-visible result with `audio_started`, `audio_ended`, and `audio_end_reason`, plus `visual_status`, `visual_reason`, and `video_error_code`. `media_audition_variant(event_id, tier, variant_id)` uses the same lifecycle result while selecting the named variant exactly. These active-pack commands accept `overlay: boolean`, default false; callers opt in to the existing in-game overlay behavior only for the active pack.
@@ -329,5 +338,6 @@ The Windows transport framing (named pipe, 16 KiB frames, handshake) stays with 
 
 ## Change history
 
+- **2026-11-30 (owner decision DEC-BUILTIN-PACKS-20261130):** Blink booster cue specified (own Blink Dagger family from GSI, game sound, idle-sink cue with a 250 ms wait). Agent-written; not a requirement change.
 - **2026-11-20 (P5, owner approved audio-outcome 1.1.0):** local last-five-match recap, local epoch-derived match keys, game-clock provenance and final playback status. The integration lead relayed the contract approval.
 - **2026-11-19 (owner decision, “Queue and log”):** C4 requests during C1/C2 use one rank-prioritized queue slot with a 3,000 ms TTL; expiry or replacement records `critical_active`. Event drop and queue logging are specified without adding an outcome reason.

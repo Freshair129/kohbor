@@ -111,6 +111,12 @@ pub enum Control {
         pcm: kohbor_audio::pcm::Pcm,
         reply: SyncSender<ObjectiveToneOutcome>,
     },
+    /// Blink booster cue: like an objective cue (idle sink only, never replaces game media),
+    /// but dropped after `BOOSTER_CUE_WAIT_MS` because a late blink sound is misleading.
+    BoosterCue {
+        pcm: kohbor_audio::pcm::Pcm,
+        reply: SyncSender<ObjectiveToneOutcome>,
+    },
     Shutdown,
 }
 

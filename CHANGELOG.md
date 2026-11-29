@@ -13,6 +13,15 @@ has passed a native acceptance test; the RTM records that.
 
 ## [Unreleased]
 
+### Added
+- Built-in announcer packs: VRZO, Nakom (น้าค่อม) and Sniper meme ship with the app and appear in the pack library
+  marked "ติดมากับแอป" (Built in). They are installed on first start through the normal pack install checks, never
+  appear in the store, are activated only when no pack is active, and a pack you remove is not reinstalled
+  (DEC-BUILTIN-PACKS-20261130).
+- Blink booster (Preview, off by default): when your own Blink Dagger (or Overwhelming, Swift or Arcane Blink)
+  goes on cooldown, the app plays the game's blink sound again, louder (0 to +12 dB). The sound is read from your
+  installed game; without it the booster shows why it is unavailable. Turn it on in Packs > Library > Booster.
+
 ### Changed
 - Game Data (ข้อมูลเกม) redesign (UI-025, UI-026):
   - One toolbar with the Jungle / Lane tabs, one game time shared by both pages, and a source chip.
@@ -32,6 +41,10 @@ has passed a native acceptance test; the RTM records that.
 ### Known limits
 - River times come from two 7.42 replays and stay marked "ต้องตรวจ" on the side lanes until the speed rule is confirmed.
 - Checked in a browser build at 1366×768 and 1920×1080 only; the native check on a real install is pending.
+- Blink booster: detects only your own blink from GSI (not other players'); it plays only when no announcer clip is
+  playing and is skipped after 0.25 s of waiting. Not yet measured in a live match; for the lowest delay set GSI
+  throttle 0.1 and buffer 0 (the app does not change your GSI file).
+- Built-in packs are bundled only in builds made with the pack files present; a build without them skips this step.
 
 ## [0.4.0-alpha.4] — 2026-11-29
 

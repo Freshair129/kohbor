@@ -1891,3 +1891,58 @@ export const STORE_COPY = {
 export function storeCopy(locale: Locale = "th") {
   return STORE_COPY[locale] ?? STORE_COPY.th;
 }
+
+const BOOSTER_COPY = {
+  th: {
+    title: "Booster: เสียง Blink ดังขึ้น",
+    subtitle: "เมื่อ Blink Dagger ของคุณเริ่มคูลดาวน์ (จาก GSI) แอปจะเล่นเสียง Blink ของเกมซ้ำให้ดังขึ้น รวมถึง Overwhelming, Swift และ Arcane Blink",
+    badge: "Booster",
+    enable: "เปิด Booster",
+    gain: "ความดังเพิ่ม",
+    gainValue: (db: number) => `+${db.toFixed(0)} dB`,
+    test: "ลองฟัง",
+    testing: "กำลังเล่น…",
+    available: "อ่านเสียง Blink จากเกมที่ติดตั้งในเครื่องนี้ได้แล้ว",
+    unavailable: "ใช้ไม่ได้ตอนนี้",
+    reasons: {
+      GAME_NOT_FOUND: "ไม่พบ Dota 2 ในเครื่องนี้",
+      VPK_UNREADABLE: "อ่านไฟล์เกมไม่ได้",
+      BLINK_SOUND_UNREADABLE: "อ่านเสียง Blink จากไฟล์เกมไม่ได้",
+      CAPABILITY_UNAVAILABLE: "Booster ยังไม่พร้อม",
+    } as Record<string, string>,
+    reasonFallback: "Booster ยังไม่พร้อม",
+    saveFailed: "บันทึกการตั้งค่าไม่สำเร็จ ลองอีกครั้ง",
+    latency: (throttle: number, buffer: number) =>
+      `ให้เสียงช้าน้อยที่สุด: ตั้ง GSI เป็น throttle ${throttle} และ buffer ${buffer} (แอปไม่แก้ไฟล์ตั้งค่า GSI ให้เอง) เสียงจะดังได้เมื่อไม่มีเสียงพากย์กำลังเล่นอยู่ และถูกข้ามถ้ารอนานเกิน 0.25 วินาที`,
+    customLater: "เลือกไฟล์เสียง WAV ของตัวเอง: เร็ว ๆ นี้",
+    ownOnly: "จับได้เฉพาะ Blink ของคุณเอง (ไม่ใช่ของผู้เล่นอื่น)",
+  },
+  en: {
+    title: "Booster: louder Blink",
+    subtitle: "When your own Blink Dagger goes on cooldown (from GSI), the app plays the game's blink sound again, louder. Overwhelming, Swift and Arcane Blink too.",
+    badge: "Booster",
+    enable: "Enable booster",
+    gain: "Extra loudness",
+    gainValue: (db: number) => `+${db.toFixed(0)} dB`,
+    test: "Test",
+    testing: "Playing…",
+    available: "Blink sound read from the game installed on this PC.",
+    unavailable: "Unavailable right now",
+    reasons: {
+      GAME_NOT_FOUND: "Dota 2 was not found on this PC.",
+      VPK_UNREADABLE: "The game files could not be read.",
+      BLINK_SOUND_UNREADABLE: "The blink sound could not be read from the game files.",
+      CAPABILITY_UNAVAILABLE: "The booster is not ready.",
+    } as Record<string, string>,
+    reasonFallback: "The booster is not ready.",
+    saveFailed: "Couldn't save the setting. Try again.",
+    latency: (throttle: number, buffer: number) =>
+      `Lowest delay: set GSI throttle ${throttle} and buffer ${buffer} (the app does not change your GSI config file). The sound plays only when no announcer clip is playing and is skipped if it would wait more than 0.25 s.`,
+    customLater: "Choose your own WAV: coming later",
+    ownOnly: "Detects only your own blink, not other players'.",
+  },
+} as const;
+
+export function boosterCopy(locale: Locale = "th") {
+  return BOOSTER_COPY[locale] ?? BOOSTER_COPY.th;
+}

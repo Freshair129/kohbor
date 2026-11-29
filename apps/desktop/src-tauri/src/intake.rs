@@ -203,6 +203,8 @@ pub struct Shared {
     last_admitted: Option<(Instant, Outcome)>,
     auth_reject_log: AuthRejectLogLimiter,
     last_loadout: OwnLoadout,
+    /// Own Blink Dagger activation edge detector (Blink booster).
+    blink: crate::booster::BlinkDetector,
     sessions: SessionTracker,
     detector: Detector,
     detector_epoch: Option<u64>,
@@ -746,6 +748,7 @@ impl Shared {
             last_admitted: None,
             auth_reject_log: AuthRejectLogLimiter::default(),
             last_loadout: OwnLoadout::unknown(),
+            blink: crate::booster::BlinkDetector::default(),
             sessions,
             detector: Detector::with_config(crate::lab::current_config()),
             detector_epoch: None,
@@ -1163,6 +1166,7 @@ impl Shared {
     fn reset_detector(&mut self) {
         self.detector = Detector::with_config(crate::lab::current_config());
         self.detector_epoch = None;
+        self.blink.reset();
     }
 
     fn store_events(&mut self, detected: impl IntoIterator<Item = Event>, arrival: Instant) {
@@ -1351,6 +1355,18 @@ impl Shared {
         }
         if reset_detector {
             self.reset_detector();
+        }
+        let blink_snapshot = match &outcome {
+            Outcome::Admitted(admitted)
+                if admitted.ownership == Ownership::Verified
+                    && matches!(admitted.phase, Phase::Pregame | Phase::Live) =>
+            {
+                crate::booster::snapshot_from(&loadout, &admitted.hero)
+            }
+            _ => None,
+        };
+        if let Some(kind) = self.blink.observe(blink_snapshot, arrival) {
+            crate::booster::offer(kind);
         }
         match &outcome {
             Outcome::Admitted(admitted) if admitted.ownership == Ownership::Verified => {
