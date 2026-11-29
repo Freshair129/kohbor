@@ -141,11 +141,32 @@ function fixtureRules({ length = 3000, observed = null, status = "unverified" } 
 const speed300 = { source: "fixture", build: 1, melee: { radiant: 300, dire: 300 } };
 
 test("arrival_unknown_without_path", () => {
+  const unsourced = fixtureRules({ length: null });
   for (const lane of ["top", "mid", "bot"]) for (const side of ["radiant", "dire"]) {
-    const arrival = laneWaveArrivalSeconds({ waveNumber: 11, lane, side }, speed300, rules);
+    const arrival = laneWaveArrivalSeconds({ waveNumber: 11, lane, side }, speed300, unsourced);
     assert.equal(arrival.reason, "lane_path_unknown");
     assert.equal(arrival.arrivalSeconds, null);
     assert.equal(arrival.spawnSeconds, 300);
+  }
+});
+
+test("arrival_uses_the_replay_measurement_in_rules", () => {
+  // rules.json lane.paths holds replay-derived values: observed travel where a wave reached the river midpoint
+  // before meeting the enemy, the measured length only where it never did.
+  assert.equal(rules.sources.lane_paths.source, "replay.measurement");
+  for (const lane of ["top", "mid", "bot"]) for (const side of ["radiant", "dire"]) {
+    const path = rules.lane.paths[lane][side];
+    assert.equal(typeof path.length_to_river, "number", `${lane}.${side} length`);
+    const arrival = laneWaveArrivalSeconds({ waveNumber: 2, lane, side }, speed300, rules);
+    assert.equal(arrival.spawnSeconds, 30);
+    if (typeof path.observed_travel_s === "number") {
+      assert.equal(arrival.basis, "observed");
+      assert.equal(arrival.arrivalSeconds, 30 + path.observed_travel_s);
+    } else {
+      assert.equal(path.reason, "wave_meets_enemy_before_river");
+      assert.equal(arrival.basis, "computed");
+      assert.equal(arrival.needsCheck, true, "side lanes stay needs-check while speed modifiers are unverified");
+    }
   }
 });
 

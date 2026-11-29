@@ -5506,16 +5506,46 @@
  "bundle_id": "gamedata-b6997-r1",
  "counts": {
   "assumed": 0,
-  "derived": 6,
+  "derived": 62,
   "known": 1834,
   "needs_check": 38,
-  "unknown": 55
+  "unknown": 53
  },
  "lane_paths": {
   "bot": {
    "dire": {
+    "clash_after_spawn_s": {
+     "max": 41.43,
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins); median over waves [1, 2, 3, 4] of 2 replay(s)",
+     "min": 29.2,
+     "n": 8,
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 30.7
+    },
+    "clash_position": {
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": [
+      5686.4,
+      -5513.1
+     ]
+    },
+    "clash_route_distance": {
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 9930.9
+    },
     "length_to_river": {
-     "reason": "RIVER_REFERENCE_NOT_IN_MAP_ENTITIES",
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 14720.0
+    },
+    "observed_travel_s": {
+     "reason": "WAVE_MEETS_ENEMY_BEFORE_RIVER",
      "st": "unknown",
      "v": null
     },
@@ -5585,11 +5615,62 @@
       ]
      ]
     },
+    "river_entry_route_distance": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 14336.0
+    },
+    "river_entry_travel_s": {
+     "reason": "WAVE_MEETS_ENEMY_BEFORE_RIVER",
+     "st": "unknown",
+     "v": null
+    },
+    "river_exit_route_distance": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 15104.0
+    },
+    "river_mid_point": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": [
+      1267.4,
+      -6412.4
+     ]
+    },
     "route_length_2d": {
      "method": "sum of horizontal (x, y) segment lengths, spawner origin then path_corner chain via NPCFirstWaypoint/target to the last corner",
      "src": "map_entities",
      "st": "derived",
      "v": 21869.787
+    },
+    "sustained_speed_by_wave": {
+     "method": "lead creep from first move to river entry: ground = summed 2D displacement / time, route = route-distance gain / time; sustained = fastest wave creep's ground speed over [first move + 1 s, + 11 s] (excludes the start-up)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": {
+      "1": 301.4,
+      "10": 300.3,
+      "11": 302.3,
+      "12": 301.8,
+      "13": 302.1,
+      "14": 301.6,
+      "15": 301.8,
+      "16": 301.8,
+      "17": 323.9,
+      "18": 324.7,
+      "2": 301.4,
+      "3": 301.5,
+      "4": 302.4,
+      "5": 301.4,
+      "6": 301.9,
+      "7": 301.7,
+      "8": 301.6,
+      "9": 302.1
+     }
     },
     "waypoints": {
      "src": "map_entities",
@@ -5611,10 +5692,42 @@
     }
    },
    "radiant": {
+    "clash_after_spawn_s": {
+     "max": 41.43,
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins); median over waves [1, 2, 3, 4] of 2 replay(s)",
+     "min": 29.2,
+     "n": 8,
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 30.7
+    },
+    "clash_position": {
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": [
+      5686.4,
+      -5513.1
+     ]
+    },
+    "clash_route_distance": {
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 10373.4
+    },
     "length_to_river": {
-     "reason": "RIVER_REFERENCE_NOT_IN_MAP_ENTITIES",
-     "st": "unknown",
-     "v": null
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 5696.0
+    },
+    "observed_travel_s": {
+     "method": "first interpolated time any creep of the wave reaches the route distance (alive, on lane); travel = that time minus the lead creep's first move (the wave spawn); median over waves [1, 2, 3, 4] of 2 replay(s)",
+     "n": 8,
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 14.34
     },
     "polyline": {
      "src": "map_entities",
@@ -5687,11 +5800,64 @@
       ]
      ]
     },
+    "river_entry_route_distance": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 5312.0
+    },
+    "river_entry_travel_s": {
+     "method": "first interpolated time any creep of the wave reaches the route distance (alive, on lane); travel = that time minus the lead creep's first move (the wave spawn); median over waves [1, 2, 3, 4] of 2 replay(s)",
+     "n": 8,
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 13.16
+    },
+    "river_exit_route_distance": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 6080.0
+    },
+    "river_mid_point": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": [
+      1280.4,
+      -6395.3
+     ]
+    },
     "route_length_2d": {
      "method": "sum of horizontal (x, y) segment lengths, spawner origin then path_corner chain via NPCFirstWaypoint/target to the last corner",
      "src": "map_entities",
      "st": "derived",
      "v": 21196.598
+    },
+    "sustained_speed_by_wave": {
+     "method": "lead creep from first move to river entry: ground = summed 2D displacement / time, route = route-distance gain / time; sustained = fastest wave creep's ground speed over [first move + 1 s, + 11 s] (excludes the start-up)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": {
+      "1": 340.9,
+      "10": 344.1,
+      "11": 344.1,
+      "12": 344.1,
+      "13": 344.2,
+      "14": 344.1,
+      "15": 343.6,
+      "16": 344.3,
+      "17": 324.9,
+      "18": 324.5,
+      "2": 343.9,
+      "3": 344.1,
+      "4": 344.3,
+      "5": 344.2,
+      "6": 344.1,
+      "7": 343.8,
+      "8": 343.9,
+      "9": 344.1
+     }
     },
     "waypoints": {
      "src": "map_entities",
@@ -5716,10 +5882,42 @@
   },
   "mid": {
    "dire": {
+    "clash_after_spawn_s": {
+     "max": 21.97,
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins); median over waves [1, 2, 3, 4] of 2 replay(s)",
+     "min": 19.13,
+     "n": 8,
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 20.4
+    },
+    "clash_position": {
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": [
+      -463.4,
+      -307.5
+     ]
+    },
+    "clash_route_distance": {
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 6719.9
+    },
     "length_to_river": {
-     "reason": "RIVER_REFERENCE_NOT_IN_MAP_ENTITIES",
-     "st": "unknown",
-     "v": null
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 6448.0
+    },
+    "observed_travel_s": {
+     "method": "first interpolated time any creep of the wave reaches the route distance (alive, on lane); travel = that time minus the lead creep's first move (the wave spawn); median over waves [1, 2, 3, 4] of 2 replay(s)",
+     "n": 6,
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 19.21
     },
     "polyline": {
      "src": "map_entities",
@@ -5772,11 +5970,64 @@
       ]
      ]
     },
+    "river_entry_route_distance": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 6080.0
+    },
+    "river_entry_travel_s": {
+     "method": "first interpolated time any creep of the wave reaches the route distance (alive, on lane); travel = that time minus the lead creep's first move (the wave spawn); median over waves [1, 2, 3, 4] of 2 replay(s)",
+     "n": 7,
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 18.07
+    },
+    "river_exit_route_distance": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 6816.0
+    },
+    "river_mid_point": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": [
+      -260.5,
+      -131.7
+     ]
+    },
     "route_length_2d": {
      "method": "sum of horizontal (x, y) segment lengths, spawner origin then path_corner chain via NPCFirstWaypoint/target to the last corner",
      "src": "map_entities",
      "st": "derived",
      "v": 13639.048
+    },
+    "sustained_speed_by_wave": {
+     "method": "lead creep from first move to river entry: ground = summed 2D displacement / time, route = route-distance gain / time; sustained = fastest wave creep's ground speed over [first move + 1 s, + 11 s] (excludes the start-up)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": {
+      "1": 325.0,
+      "10": 325.0,
+      "11": 324.4,
+      "12": 325.0,
+      "13": 325.0,
+      "14": 325.0,
+      "15": 325.0,
+      "16": 325.0,
+      "17": 325.0,
+      "18": 325.0,
+      "2": 325.0,
+      "3": 325.0,
+      "4": 325.0,
+      "5": 325.0,
+      "6": 325.0,
+      "7": 325.0,
+      "8": 325.0,
+      "9": 325.0
+     }
     },
     "waypoints": {
      "src": "map_entities",
@@ -5795,10 +6046,42 @@
     }
    },
    "radiant": {
+    "clash_after_spawn_s": {
+     "max": 21.97,
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins); median over waves [1, 2, 3, 4] of 2 replay(s)",
+     "min": 19.13,
+     "n": 8,
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 20.4
+    },
+    "clash_position": {
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": [
+      -463.4,
+      -307.5
+     ]
+    },
+    "clash_route_distance": {
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 6012.9
+    },
     "length_to_river": {
-     "reason": "RIVER_REFERENCE_NOT_IN_MAP_ENTITIES",
-     "st": "unknown",
-     "v": null
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 6288.0
+    },
+    "observed_travel_s": {
+     "method": "first interpolated time any creep of the wave reaches the route distance (alive, on lane); travel = that time minus the lead creep's first move (the wave spawn); median over waves [1, 2, 3, 4] of 2 replay(s)",
+     "n": 1,
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 19.29
     },
     "polyline": {
      "src": "map_entities",
@@ -5856,11 +6139,64 @@
       ]
      ]
     },
+    "river_entry_route_distance": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 5920.0
+    },
+    "river_entry_travel_s": {
+     "method": "first interpolated time any creep of the wave reaches the route distance (alive, on lane); travel = that time minus the lead creep's first move (the wave spawn); median over waves [1, 2, 3, 4] of 2 replay(s)",
+     "n": 5,
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 18.5
+    },
+    "river_exit_route_distance": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 6656.0
+    },
+    "river_mid_point": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": [
+      -227.7,
+      -163.2
+     ]
+    },
     "route_length_2d": {
      "method": "sum of horizontal (x, y) segment lengths, spawner origin then path_corner chain via NPCFirstWaypoint/target to the last corner",
      "src": "map_entities",
      "st": "derived",
      "v": 13751.417
+    },
+    "sustained_speed_by_wave": {
+     "method": "lead creep from first move to river entry: ground = summed 2D displacement / time, route = route-distance gain / time; sustained = fastest wave creep's ground speed over [first move + 1 s, + 11 s] (excludes the start-up)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": {
+      "1": 324.6,
+      "10": 324.8,
+      "11": 324.6,
+      "12": 324.5,
+      "13": 324.6,
+      "14": 324.9,
+      "15": 324.9,
+      "16": 324.8,
+      "17": 324.9,
+      "18": 324.6,
+      "2": 324.9,
+      "3": 324.9,
+      "4": 324.9,
+      "5": 323.8,
+      "6": 324.9,
+      "7": 324.5,
+      "8": 324.2,
+      "9": 324.5
+     }
     },
     "waypoints": {
      "src": "map_entities",
@@ -5883,10 +6219,42 @@
   "reference_point": "river_midpoint_of_lane",
   "top": {
    "dire": {
+    "clash_after_spawn_s": {
+     "max": 33.83,
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins); median over waves [1, 2, 3, 4] of 2 replay(s)",
+     "min": 29.0,
+     "n": 7,
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 30.5
+    },
+    "clash_position": {
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": [
+      -5962.4,
+      5044.4
+     ]
+    },
+    "clash_route_distance": {
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 10842.2
+    },
     "length_to_river": {
-     "reason": "RIVER_REFERENCE_NOT_IN_MAP_ENTITIES",
-     "st": "unknown",
-     "v": null
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 6048.0
+    },
+    "observed_travel_s": {
+     "method": "first interpolated time any creep of the wave reaches the route distance (alive, on lane); travel = that time minus the lead creep's first move (the wave spawn); median over waves [1, 2, 3, 4] of 2 replay(s)",
+     "n": 8,
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 14.43
     },
     "polyline": {
      "src": "map_entities",
@@ -5939,11 +6307,64 @@
       ]
      ]
     },
+    "river_entry_route_distance": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 5664.0
+    },
+    "river_entry_travel_s": {
+     "method": "first interpolated time any creep of the wave reaches the route distance (alive, on lane); travel = that time minus the lead creep's first move (the wave spawn); median over waves [1, 2, 3, 4] of 2 replay(s)",
+     "n": 8,
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 13.25
+    },
+    "river_exit_route_distance": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 6432.0
+    },
+    "river_mid_point": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": [
+      -1795.0,
+      6138.8
+     ]
+    },
     "route_length_2d": {
      "method": "sum of horizontal (x, y) segment lengths, spawner origin then path_corner chain via NPCFirstWaypoint/target to the last corner",
      "src": "map_entities",
      "st": "derived",
      "v": 21295.575
+    },
+    "sustained_speed_by_wave": {
+     "method": "lead creep from first move to river entry: ground = summed 2D displacement / time, route = route-distance gain / time; sustained = fastest wave creep's ground speed over [first move + 1 s, + 11 s] (excludes the start-up)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": {
+      "1": 344.1,
+      "10": 344.3,
+      "11": 343.6,
+      "12": 343.8,
+      "13": 343.4,
+      "14": 344.1,
+      "15": 344.1,
+      "16": 344.2,
+      "17": 325.0,
+      "18": 324.7,
+      "2": 343.5,
+      "3": 343.5,
+      "4": 344.0,
+      "5": 344.1,
+      "6": 344.3,
+      "7": 344.2,
+      "8": 344.1,
+      "9": 343.4
+     }
     },
     "waypoints": {
      "src": "map_entities",
@@ -5962,8 +6383,38 @@
     }
    },
    "radiant": {
+    "clash_after_spawn_s": {
+     "max": 33.83,
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins); median over waves [1, 2, 3, 4] of 2 replay(s)",
+     "min": 29.0,
+     "n": 7,
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 30.5
+    },
+    "clash_position": {
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": [
+      -5962.4,
+      5044.4
+     ]
+    },
+    "clash_route_distance": {
+     "method": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 9627.2
+    },
     "length_to_river": {
-     "reason": "RIVER_REFERENCE_NOT_IN_MAP_ENTITIES",
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 14400.0
+    },
+    "observed_travel_s": {
+     "reason": "WAVE_MEETS_ENEMY_BEFORE_RIVER",
      "st": "unknown",
      "v": null
     },
@@ -6043,11 +6494,62 @@
       ]
      ]
     },
+    "river_entry_route_distance": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 14016.0
+    },
+    "river_entry_travel_s": {
+     "reason": "WAVE_MEETS_ENEMY_BEFORE_RIVER",
+     "st": "unknown",
+     "v": null
+    },
+    "river_exit_route_distance": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": 14784.0
+    },
+    "river_mid_point": {
+     "method": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": [
+      -1793.0,
+      6100.5
+     ]
+    },
     "route_length_2d": {
      "method": "sum of horizontal (x, y) segment lengths, spawner origin then path_corner chain via NPCFirstWaypoint/target to the last corner",
      "src": "map_entities",
      "st": "derived",
      "v": 21795.895
+    },
+    "sustained_speed_by_wave": {
+     "method": "lead creep from first move to river entry: ground = summed 2D displacement / time, route = route-distance gain / time; sustained = fastest wave creep's ground speed over [first move + 1 s, + 11 s] (excludes the start-up)",
+     "src": "lane_replays",
+     "st": "derived",
+     "v": {
+      "1": 302.2,
+      "10": 301.7,
+      "11": 301.6,
+      "12": 301.8,
+      "13": 301.8,
+      "14": 301.9,
+      "15": 300.6,
+      "16": 301.8,
+      "17": 324.5,
+      "18": 324.5,
+      "2": 301.4,
+      "3": 302.4,
+      "4": 302.0,
+      "5": 302.2,
+      "6": 302.4,
+      "7": 302.0,
+      "8": 302.1,
+      "9": 301.6
+     }
     },
     "waypoints": {
      "src": "map_entities",
@@ -6076,9 +6578,33 @@
  "patch_confidence": "unknown",
  "patch_source": "rules.json patch field (Kohbor); the game files carry only the build number",
  "profile": "numbers",
- "run_id": "4db62813-9f4d-4a42-bfc1-463d7ac54a04",
+ "run_id": "4dc05d8f-8c2e-4d15-9a9d-3372899e16b1",
  "schema": 1,
  "sources": {
+  "lane_replays": {
+   "build": 6997,
+   "collector_version": 1,
+   "parser": {
+    "distribution": "gem-dota",
+    "record_sha256": "c16baea0d5ca6055531992f7e9fb4d9d6b821c5209a177cfc120e65047eb8ca9",
+    "version": "0.14.0"
+   },
+   "replays": [
+    {
+     "dem_sha256": "d51e789be835804e3ebb1791a34a6913cbea90f4c01a352e21e493d26ae609bf",
+     "game_build": 6997,
+     "match_id": 9106707862,
+     "samples_sha256": "577deb2c511f5424912e8e2310052f7949b3c168b43b6c1d05718e482c1881b6"
+    },
+    {
+     "dem_sha256": "ff8aa8f9707d58fb9d8f649c11e952d8d989219c369839b967ef94c109790ca7",
+     "game_build": 6997,
+     "match_id": 9107073923,
+     "samples_sha256": "ccdd1540d679d101bd8725299b69556c4d69e6de1b8030d746827d244f83b501"
+    }
+   ],
+   "source": "replay.measurement"
+  },
   "map_entities": {
    "build": 6997,
    "path": "game/dota/maps/dota.vpk:maps/dota/entities/default_ents.vents_c",
@@ -6118,7 +6644,7 @@
   "rules_json": {
    "build": null,
    "path": "apps/desktop/src/assets/game-data/7.42/rules.json",
-   "sha256": "23396678faf57cbe75333b57305a81ca47346336f955ab3ead0549dea700b991",
+   "sha256": "6c6b826f5d0821d8f9199d906f701fe39af720831531901757c85071ad2fc58c",
    "source": "kohbor.rules"
   },
   "steam_inf": {
@@ -6128,7 +6654,7 @@
    "source": "valve.install"
   }
  },
- "tool_commit": "f9224df18dae4c8e36b1913ec9b9ae1307e62177",
+ "tool_commit": "e4dd629826ea5de2c68ddd180a09803a48ef8268+dirty",
  "units": {
   "npc_dota_badguys_siege": {
    "abilities": [
