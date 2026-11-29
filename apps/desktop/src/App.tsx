@@ -48,6 +48,7 @@ import { steamPersonaName } from "./steam/model";
 import { StartDotaBar } from "./steam/StartDotaBar";
 import { useMatchEnded } from "./replay/admission";
 import { AnalyticsPage } from "./analytics/AnalyticsPage";
+import { GameDataPage } from "./gamedata/GameDataPage";
 import { returnToAnalytics as analyticsReturnContext, type AnalyticsReplayDetailsRoute, type AnalyticsReturnContext } from "./analytics/analyticsModel";
 import { AnalyticsSettings } from "./analytics/AnalyticsSettings";
 import { RailLeft } from "./shell/RailLeft";
@@ -333,6 +334,8 @@ export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: {
           {activePage === "insights" && analyticsDetail && <Suspense fallback={<p role="status">{text.loading}</p>}>
             <AnalyticsDetailsPanel locale={displayLocale} detail={analyticsDetail} onBack={returnToAnalyticsPage} />
           </Suspense>}
+
+          {activePage === "gamedata" && <GameDataPage locale={displayLocale} active />}
 
           {activePage === "settings" && (
             <div className="shell-screen shell-settings">

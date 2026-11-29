@@ -15,6 +15,7 @@ mod commands;
 pub mod containment;
 mod draft_bar;
 mod draft_roster;
+mod game_data;
 mod hero_stats;
 pub mod host;
 mod hotkeys;
@@ -1459,6 +1460,8 @@ pub fn run() {
         commands::update_status,
         commands::update_open_release_page,
         portraits::hero_portrait,
+        portraits::creep_portrait,
+        game_data::game_data_snapshot,
         steam::launch_dota,
         steam::steam_status,
         commands::log_tail,
@@ -1633,6 +1636,8 @@ pub fn run() {
         commands::update_status,
         commands::update_open_release_page,
         portraits::hero_portrait,
+        portraits::creep_portrait,
+        game_data::game_data_snapshot,
         steam::launch_dota,
         steam::steam_status,
         commands::log_tail,

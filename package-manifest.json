@@ -83,8 +83,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 94405,
-      "sha256": "1ce942655f5a8cfeabfb3b87d9dde4973ae97c81b5558f22d696c1f9ef294016"
+      "bytes": 95555,
+      "sha256": "38df86f76452425d5db96c7fe621c3462c0d50f4c608f6c1f81908e5f5dec40f"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -283,8 +283,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/jungle_zones.rs",
-      "bytes": 5023,
-      "sha256": "0e271e0a14551d12c438204294881ceaa12502e692006d985063827e67855cfa"
+      "bytes": 5014,
+      "sha256": "83cc45f90922275f15447f96560ad65307e45a850684b327497b593a9e64bc2d"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/knowledge.rs",
@@ -472,6 +472,11 @@
       "sha256": "a6c022fec5e1ae5dd94310ad6f90a8ed1a67b3cd9052386b857bab8e89e1c9ea"
     },
     {
+      "path": "apps/desktop/src-tauri/src/game_data.rs",
+      "bytes": 29463,
+      "sha256": "adac4372044b2967c9e574e0f79705d55f18178ac0bafeca80541b23989e473a"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/hero_stats/benchmarks.rs",
       "bytes": 38697,
       "sha256": "01ad2091865983e16d94a6ea093c43edf5f50e88004b8f1414fc8d11d7b6679b"
@@ -593,8 +598,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 75748,
-      "sha256": "28e8c5e34e6697814a38ef3320786f5dc07715eea98f5b8b86e43394f32c52fe"
+      "bytes": 75911,
+      "sha256": "969be852cb4b6594cd659da98659f95cd728eeafd6bca2317d3e09cf4abc3c67"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -723,8 +728,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/portraits.rs",
-      "bytes": 28973,
-      "sha256": "f3373042a373f097dbc667bbfcb59ce4bf4031e6d329e638532c4cc509829a62"
+      "bytes": 33854,
+      "sha256": "10680dbe9b9f49ed3d9de97331d2e56276a0b05f050ae95bb39fcf5eec905644"
     },
     {
       "path": "apps/desktop/src-tauri/src/post_game_replay.rs",
@@ -808,8 +813,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 28476,
-      "sha256": "f8e56f69facbdb4efbec8183469ffa295dc89dea337aaf35dfbe362f9ab20198"
+      "bytes": 28621,
+      "sha256": "676a0178b1566c4f0b28a5c96aaa399db261fffba7be806bca69126e264ad0cc"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -983,18 +988,13 @@
     },
     {
       "path": "apps/desktop/src/analytics/AnalyticsPage.tsx",
-      "bytes": 111560,
-      "sha256": "4a321cf15687ee112532885acd5d195ab0cc814cef8c66db208c9ae0810eaa7e"
+      "bytes": 110552,
+      "sha256": "fdb254505f5e97f8ff733f97e78ea0b684baca4bb32df6fe3bb6720c593fcf5e"
     },
     {
       "path": "apps/desktop/src/analytics/AnalyticsSettings.tsx",
       "bytes": 12181,
       "sha256": "19fa65d8ac90cb93d71fe7cc55b1b8809e67b6d963b74db558f9620a9f7f2b7e"
-    },
-    {
-      "path": "apps/desktop/src/analytics/JungleMapTab.tsx",
-      "bytes": 19381,
-      "sha256": "5ffe9e850a76135bd30abc61bd05a5092c7514263c565763e14c50a839ba9491"
     },
     {
       "path": "apps/desktop/src/analytics/LaneReviewPage.tsx",
@@ -1038,8 +1038,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/analyticsModel.ts",
-      "bytes": 9504,
-      "sha256": "efe875d84e77d949270eecb1d73c3a507b3c9c25d348530df5dc5b7843810192"
+      "bytes": 9631,
+      "sha256": "33b92ea3a21b9396ca331bd1254a49a28ed86f92b8e030bafb2d19f35c00252e"
     },
     {
       "path": "apps/desktop/src/analytics/analyticsSettings.css",
@@ -1068,18 +1068,18 @@
     },
     {
       "path": "apps/desktop/src/analytics/jungleMap.css",
-      "bytes": 11555,
-      "sha256": "8aa9324337d88273f0fd19265ffb5dda1f93e3f16821b381497c431bd7e0ffd1"
+      "bytes": 11012,
+      "sha256": "3921503ac57df5d47251f7c26081b78202fbf21ec3eb9d1075e0ba9ce0a3ae96"
     },
     {
       "path": "apps/desktop/src/analytics/jungleMapModel.d.mts",
-      "bytes": 4155,
-      "sha256": "5ab29d7fe5e2bd6ea8f833294837144ba8e78e5e8c1dccd2fc8afa02e903efb5"
+      "bytes": 1276,
+      "sha256": "0c07c1b9f04845efc94e2bcf259dda18d314c01a5ce5a954e38ed870d371f167"
     },
     {
       "path": "apps/desktop/src/analytics/jungleMapModel.mjs",
-      "bytes": 11064,
-      "sha256": "40c2ee1da8f35fd4dc44dc27de8f6c8de82b91a7bd1597bb15d9f85c54d9799f"
+      "bytes": 5755,
+      "sha256": "4e00c62b6303145993db0b594672d6d8d0c7e05adb13382c2e6e16d1e4f53d46"
     },
     {
       "path": "apps/desktop/src/analytics/knowledge/HeroBenchmarksPanel.tsx",
@@ -12587,6 +12587,11 @@
       "sha256": "e989e489bd4a4519c9b2b8b346ecee290e6c1495248b4bf3729d4345f1f223ce"
     },
     {
+      "path": "apps/desktop/src/assets/game-data/7.42/rules.json",
+      "bytes": 29937,
+      "sha256": "26b501b4ab09a3137fb269c052a099b9946e2bb2b121683db40c6b7f5c8d8a34"
+    },
+    {
       "path": "apps/desktop/src/assets/overlay/banner-warmup.webm",
       "bytes": 15176,
       "sha256": "b61694603c69e768296d48bc2128ce81216d679268ed0c9973b86f1d26a6025d"
@@ -12605,11 +12610,6 @@
       "path": "apps/desktop/src/assets/replay-packs/7.41f/replay-data.json",
       "bytes": 129858,
       "sha256": "e39752d20bab1a6c330c1d2bb3ab8d0e4eddbf77d4ead12664176b5d1b42ba1c"
-    },
-    {
-      "path": "apps/desktop/src/assets/replay-packs/7.42/jungle-data.json",
-      "bytes": 22436,
-      "sha256": "94ccd8355a9a675927ee196e205f685d7e0110fb46424f84917c97d150e0674b"
     },
     {
       "path": "apps/desktop/src/assets/replay-packs/7.42/map.png",
@@ -12638,8 +12638,8 @@
     },
     {
       "path": "apps/desktop/src/copy.ts",
-      "bytes": 113025,
-      "sha256": "ac24f53cd6188720774b91650c40daf195ca6a436b2c6d205f0ec3913d267449"
+      "bytes": 121686,
+      "sha256": "9c4da958945d2cca807a570cadcffe257aaa01589d7c5794d2ad83832666eafc"
     },
     {
       "path": "apps/desktop/src/critical-stack.css",
@@ -12825,6 +12825,61 @@
       "path": "apps/desktop/src/eventLabels.ts",
       "bytes": 629,
       "sha256": "47755da11c609efc4543fa96584178caadcaf4e6f2283cfec9fa1680fd565d09"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/CreepCard.tsx",
+      "bytes": 5559,
+      "sha256": "6d336843d582ef5082f13b85127af623fe54f2fd778712aed412a4c0f68859f4"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/CreepPanel.tsx",
+      "bytes": 5339,
+      "sha256": "6a9de2811dc8032483df92198ae2b661188d002f6aec8eaddc945e3df3ae2e7c"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/GameDataPage.tsx",
+      "bytes": 3669,
+      "sha256": "f4b922950d56b7924589172628d4a94c33a85fa502d4d909c9e0d50810e34770"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/JunglePage.tsx",
+      "bytes": 18592,
+      "sha256": "842f839278fde828184fc6a9557aff9f710533cf8be9a6df36d92b5a26851845"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/LanePage.tsx",
+      "bytes": 8593,
+      "sha256": "3ae4574972b70f3cc3dec8c34d2befe38e7d2e716172a96ee62faa7812bd56b6"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/gameData.css",
+      "bytes": 14897,
+      "sha256": "f280fdc37396b5fc5968da61bc17fbc2bd0e46e03eb0d71023cc0a0172763371"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/gameDataModel.d.mts",
+      "bytes": 7100,
+      "sha256": "200124321bc4203d13109a3f8b73decd42d14b53adbba57e56a713d256d9638d"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/gameDataModel.mjs",
+      "bytes": 15216,
+      "sha256": "713dfd077dddab0b14ec7381b8a7320db452eb6ebc335cc812a0183480d9a731"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/gameDataViewModel.d.mts",
+      "bytes": 2627,
+      "sha256": "33b72421761770c00def14a61cbf1a6a2d3f700e70143b947ce69f0c54fa6431"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/gameDataViewModel.mjs",
+      "bytes": 10255,
+      "sha256": "394215bec7bad20f9d6a75822dc805cff41f1639cc744951d9cad623b0d8bbb6"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/useCreepPortrait.ts",
+      "bytes": 1371,
+      "sha256": "c845a7e3609cf29e2169c85696593e001149bc688d01d48bd3e6c5037202b180"
     },
     {
       "path": "apps/desktop/src/history.ts",
@@ -13648,13 +13703,18 @@
     },
     {
       "path": "apps/desktop/src/replay/MatchViewPanel.tsx",
-      "bytes": 21897,
-      "sha256": "1cd5d369fa91707161f5eb0cb150e0c749cbc632b8400a92189523c77485074a"
+      "bytes": 22176,
+      "sha256": "cbe078c387fb6e014ee0026f29bdcb169fc0e915bfa3b7829c1f94aa7707be9f"
+    },
+    {
+      "path": "apps/desktop/src/replay/ReplayJungleSection.tsx",
+      "bytes": 6719,
+      "sha256": "e36587262c0ff94ecf0482724726cf8764058eae03573c42353e09a1305ef8f4"
     },
     {
       "path": "apps/desktop/src/replay/ReplayPanel.tsx",
-      "bytes": 849,
-      "sha256": "6ee99fec188d6c1845438ad2c22ad6249ec194c0ddd4a82265886049603e185c"
+      "bytes": 909,
+      "sha256": "9a2ed4febb7ae062fc0d191d8f35a419043e2eea8884692dbe3318be9ab2af83"
     },
     {
       "path": "apps/desktop/src/replay/admission.ts",
@@ -13813,8 +13873,8 @@
     },
     {
       "path": "apps/desktop/src/shell/RailLeft.tsx",
-      "bytes": 5891,
-      "sha256": "864cbf403af30d238ac869f0d5c33b12478362e94e6928b4098d5f17e0a57dd1"
+      "bytes": 6072,
+      "sha256": "b2207e6e6f69e0857ba68e56066c16ea654ead0c3441c2aec165c505ead24a0d"
     },
     {
       "path": "apps/desktop/src/shell/RailRibbon.tsx",
@@ -13898,8 +13958,8 @@
     },
     {
       "path": "apps/desktop/src/shell/state.ts",
-      "bytes": 5918,
-      "sha256": "a1143d88f8676c3ac7cd4355b34dcb2ccf2596b0bf43a3afe47d27543b9228f2"
+      "bytes": 5971,
+      "sha256": "a4fa63963e6373c9c4044d09f188608f171d62483442d8f48a83ebab6e9e02f4"
     },
     {
       "path": "apps/desktop/src/shell/statusFooter.css",
@@ -14222,6 +14282,31 @@
       "sha256": "813bc0f8527a0779e421fe83df1bc8b596fbc79e0ffd40d8ec702968ca4f0a9e"
     },
     {
+      "path": "apps/desktop/tests/game-data-jungle.test.mjs",
+      "bytes": 2094,
+      "sha256": "910c1104d87ff1284b1780c6633e9cca1fea5ab3dff72150aa123bfdba7a3bde"
+    },
+    {
+      "path": "apps/desktop/tests/game-data-lane.test.mjs",
+      "bytes": 3222,
+      "sha256": "ef719a5c5b0b9ca6495c3ee2687b6f050b775f2bc6d34058924480125bb7df0d"
+    },
+    {
+      "path": "apps/desktop/tests/game-data-model.test.mjs",
+      "bytes": 4287,
+      "sha256": "f99b393d6e8d93b9d6955c65b3b7f5a468083c68252fbf44844d426419d82d36"
+    },
+    {
+      "path": "apps/desktop/tests/game-data-rules.test.mjs",
+      "bytes": 2960,
+      "sha256": "73bcdeedece20812a7d2c6a4210cf8553f07699c06e6f988686bfae3de34bae7"
+    },
+    {
+      "path": "apps/desktop/tests/game-data-shell.test.mjs",
+      "bytes": 1811,
+      "sha256": "bce195edf3c02493da67c7cdcd29a9d6495269f6dd7aad6f8ffeca307e9da15c"
+    },
+    {
       "path": "apps/desktop/tests/gsi-first-run.test.ts",
       "bytes": 3274,
       "sha256": "19b2fb2ecf020f6323387a2a21874e4452f479e1f1b59240fe5673cf8f1693d4"
@@ -14268,8 +14353,8 @@
     },
     {
       "path": "apps/desktop/tests/jungle-map-model.test.mjs",
-      "bytes": 9555,
-      "sha256": "8922e1cfb139c17dbfb3288b5ca938531f234f2cadb1f264913ffa8e98b1074e"
+      "bytes": 9638,
+      "sha256": "648f44786cda3eb2ee69b3e343c6a39cd289552f880de5e6b44b8bddd344b659"
     },
     {
       "path": "apps/desktop/tests/lab-hud-layout.test.ts",
@@ -14368,8 +14453,8 @@
     },
     {
       "path": "apps/desktop/tests/logs.test.ts",
-      "bytes": 11554,
-      "sha256": "455ba2a5c69139cf12d5b30a795822d439697f730dc21c7e782d8f091a6b0796"
+      "bytes": 11566,
+      "sha256": "e06affba856a5c02cd9b762ea0baf5e6980616ef201c532ebadc6f2c874f1e57"
     },
     {
       "path": "apps/desktop/tests/match-bundle.test.ts",
@@ -14522,6 +14607,11 @@
       "sha256": "bf765971b9a98a59dbf3ee68f61157462f5794101a2ed0dbe355860dc528e64c"
     },
     {
+      "path": "apps/desktop/tests/replay-jungle.test.mjs",
+      "bytes": 391,
+      "sha256": "4cd6e57ef2b6db1bcad7ce80a8c5baf85445bc34012a7e635d7159dbc735ffac"
+    },
+    {
       "path": "apps/desktop/tests/replay-library-client.test.ts",
       "bytes": 4853,
       "sha256": "904c8c5799d49bdb85a71a1e94b2ea83ebb2babe163c2007dc258178fa0e8bfa"
@@ -14543,8 +14633,8 @@
     },
     {
       "path": "apps/desktop/tests/round2.test.ts",
-      "bytes": 18117,
-      "sha256": "5b7c190d12f2e8163a9454881f931776e443ded84e243e42daeaf6d3c57f8f20"
+      "bytes": 18129,
+      "sha256": "673f76bbbb470c80e541cd853f302695a68726108d7a25649e86e25e9ed32f4b"
     },
     {
       "path": "apps/desktop/tests/settings-layout.test.ts",
@@ -14563,8 +14653,8 @@
     },
     {
       "path": "apps/desktop/tests/shell-state.test.ts",
-      "bytes": 4814,
-      "sha256": "8c68a275fb8ce4b45d0a27037f58222990806c6577c392eeb73483f09798bb96"
+      "bytes": 4968,
+      "sha256": "e77ee659b438397367548a15eab8e48e8e3c779153e36911aec6607062b91291"
     },
     {
       "path": "apps/desktop/tests/show-hotkey.test.ts",
@@ -14868,8 +14958,8 @@
     },
     {
       "path": "contracts/product-needs.json",
-      "bytes": 10178,
-      "sha256": "8f1a029daa017d0ead56f7eb82fa3901cf93ef1efcbc21d7a5abf1b60ddc0521"
+      "bytes": 10214,
+      "sha256": "5666152b65e9b1138bed17967a5d7cd0fd1291ebebbd1b93f3fbf5871bc4b6e6"
     },
     {
       "path": "contracts/replay-bundle.schema.json",
@@ -14883,8 +14973,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 388925,
-      "sha256": "b9c9f556a525c2f2de0b3c51a5470192a988a9054a30dcb973b4e384dca39156"
+      "bytes": 396849,
+      "sha256": "a774bd799210425f0c481430e086ec2c937f72586273306aef0d065685f004fd"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -15788,8 +15878,8 @@
     },
     {
       "path": "docs/design/ANALYTICS-HOST-API.md",
-      "bytes": 9648,
-      "sha256": "0428a1df37f39e835ca78a664776d4075fd9f6855086be72da5d33332d342efb"
+      "bytes": 11662,
+      "sha256": "58618270aa82c3dafd73919d62af91178ac80d8da25b21129202a1d0545afa19"
     },
     {
       "path": "docs/design/BACKEND-STACK.md",
@@ -15808,8 +15898,8 @@
     },
     {
       "path": "docs/design/DESIGN-IMPLEMENTATION.md",
-      "bytes": 5402,
-      "sha256": "bf05c97b6bbf2685aaa3c0c365d68a0c933380037c2d7ff9bd8df55d405901c8"
+      "bytes": 5510,
+      "sha256": "e2db5a43589dafa7cf90b990d4c72fa5639214ad8ce84dbf4c2cc5ebb7611963"
     },
     {
       "path": "docs/design/DRAFT-BAR-SPEC.md",
@@ -15918,8 +16008,8 @@
     },
     {
       "path": "docs/design/SDD.md",
-      "bytes": 37170,
-      "sha256": "f669c125968190acdf0a98f2d603be3f0954a03ca8777579951de3a4db544c72"
+      "bytes": 37190,
+      "sha256": "6eedb7c5e67801ec724eddcac3f67f354edc81a75479a20ab3cb383fee770fdb"
     },
     {
       "path": "docs/design/SHARING-MODEL-REVIEW.md",
@@ -15938,8 +16028,8 @@
     },
     {
       "path": "docs/design/UX-SPEC.md",
-      "bytes": 59299,
-      "sha256": "c5f9204e0d8f4c612e3801f05693d848abfc16da54b179f3718684ab25160f2f"
+      "bytes": 60072,
+      "sha256": "b93e673fbea6cbd9e11d2fba65a83bce31032877c823086c44e456b4613b8d34"
     },
     {
       "path": "docs/design/VISUAL-DESIGN-PROPOSAL.md",
@@ -16343,8 +16433,8 @@
     },
     {
       "path": "docs/domains/ui-overlay/state.json",
-      "bytes": 6858,
-      "sha256": "1853b7c049dd8a9e0f7a2ba71ff3bb3167aeb23da59ab8ec9617dc038027799a"
+      "bytes": 6914,
+      "sha256": "c166fb195b4caf3c758ca3e000f5a58ed03a5d00e3340dc042b0cf905119384a"
     },
     {
       "path": "docs/domains/vision-risk/CARD.md",
@@ -16383,8 +16473,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 137480,
-      "sha256": "40c5fc48cad661332ff85882b92c3b80c1010f170d5d48bee5b95cdfaa46a8c6"
+      "bytes": 139738,
+      "sha256": "1da86be763848ec912d2efa3a858d13371b4f2cafbd5a3729a409a5d3cd9d784"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -16443,8 +16533,8 @@
     },
     {
       "path": "docs/product/PRD.md",
-      "bytes": 16930,
-      "sha256": "280077dcfe9ab5074b57b4a1c6afd3f934eee1b597841423f63f182cbf035bd0"
+      "bytes": 16946,
+      "sha256": "fd93ef1a6c04e894f4c7710f0a88c4711ebdecde8e6faf28d15f264220677d0a"
     },
     {
       "path": "docs/product/USE-CASES.md",
@@ -16468,13 +16558,13 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 72904,
-      "sha256": "afefab2195c83abd47292babfcc78c834418ddf24468d3f990693729681f50a9"
+      "bytes": 75003,
+      "sha256": "a879cb24490740af1d48bb2748ff4535ab32e30ee3856a776994336222e6849d"
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 271415,
-      "sha256": "db1b5fa05df8303daf91d7ee722cf02b2e2ee88b38ad1c3428e459d69ba58130"
+      "bytes": 275831,
+      "sha256": "97d8df295e5ecb745e8aa2b3c1356d4fd1b74baed8a8cf7f8fe0211955739402"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",

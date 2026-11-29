@@ -41,7 +41,11 @@
     "STATS-002",
     "STATS-003",
     "UI-021",
-    "UI-022"
+    "UI-022",
+    "UI-023",
+    "UI-024",
+    "UI-025",
+    "UI-026"
   ],
   "proposed_requirement_ids": [],
   "decision_ids": [

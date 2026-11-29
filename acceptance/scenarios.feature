@@ -829,11 +829,25 @@ Feature: Brand-neutral desktop companion target behavior
     And failure behavior is: Every value absent from the digest renders “—” or “— ไม่ทราบ” with the digest's reason where one exists, never zero or an estimate. Team totals render only when all five heroes have the value. Unknown items differ from an empty item list. A building whose state is unknown is counted as unknown, not standing. Without map calibration or positions the building map is replaced by a list with the stated reason. A missing draft, series or outcome shows an unknown state; the tab never infers a winner. The “คู่ปรับ” section never attributes non-enemy deaths to a hero. Tied leaders all remain visible and zero event counts say “ไม่มี”. Stats 2, 4 and 5 without complete engine values render — with “ต้องแยกรีเพลย์ด้วยเอนจินรุ่นใหม่”; missing, incomplete or malformed values never become an estimate or zero. The post-game summary shows this section only when the just-finished match has a parsed, hash-linked replay.
 
   @UI-024 @extension
-  Scenario: AC-UI-024 Analytics jungle map
-    Given a data file with complete, partial and missing values;; camp positions for two patches;; times of 0:00, 7:29, 7:30, 15:00 and 60:00;; routes of zero, one and several camps;; a 3.3 replay with camp-attached and unattached neutral gold, and a 3.2 replay;
-    When the user selects a game time, reviews camp tooltips and zone totals, builds a route, and opens a matching own replay
-    Then tooltips, zone totals and route totals match the formula exactly;; missing values show the unknown mark with a reason;; the 3.2 replay shows no observed gold and no own route, with a reason;; assumptions and "ต้องตรวจ" marks are visible;; tooltips are reachable by keyboard;; nothing overflows at 1366×768 and 1920×1080;; no network request is made.
-    And failure behavior is: Values without source data remain unknown and show a reason. Rows with a null camp or null gold are counted and never placed; bundles below schema 3.3 show a reason instead of an own route. Route time excludes fights and detours, and the tab makes no network request.
+  Scenario: AC-UI-024 Analytics replay jungle section
+    Given a 3.3 replay with camp-attached and unattached neutral gold, and a 3.2 replay
+    When the user opens the matching own replay and its jungle section
+    Then the open 3.3 replay shows the user's observed gold per camp and the own hero's camp order; the 3.2 replay shows no observed gold and no own route, with a reason; nothing overflows at 1366×768 and 1920×1080; no network request is made
+    And failure behavior is: For schema 3.3 or later and a ready, hash-linked own replay, the jungle section shows observed gold per camp and the own hero camp order. Bundles below schema 3.3 show no observed gold or own route, with a reason. The section makes no network request.
+
+  @UI-025 @extension
+  Scenario: AC-UI-025 ข้อมูลเกม (Game Data) module
+    Given an installed-game fixture; no install; an unreadable VPK; a build newer than the rules file; an ability with a missing token, a missing Thai string and markup; portraits present and missing; and 1366×768 and 1920×1080
+    When the user selects ข้อมูลเกม from the left rail
+    Then the module opens from the rail in every case; values match the fixture and the rules file exactly; the warning and no-install states appear as stated; substitution, fallback and markup handling are as stated; no network request is made; and nothing overflows
+    And failure behavior is: Without a readable install, the page says "ไม่พบเกมในเครื่อง": stats, abilities and portraits show "—"; gold uses the labelled fallback. When the installed build is not listed by the rules file, every page shows the stated warning while values still display.
+
+  @UI-026 @extension
+  Scenario: AC-UI-026 Lane sub-module
+    Given times of 0:00, 2:00, 2:30, 5:00, 7:30, 15:00, 30:00, 32:30, 35:00, 45:00 and 60:00
+    When the user selects each listed time in the Lane sub-module
+    Then the composition, gold and XP match the rules exactly, and the labels and "ต้องตรวจ" marks are visible
+    And failure behavior is: Values whose sources disagree carry "ต้องตรวจ" with both sources. A denied creep gives the enemy no gold, and the flagbearer bonus is lost.
 
   @MEM-007 @mvp
   Scenario: AC-MEM-007 Replay analysis and bounded bundle retention

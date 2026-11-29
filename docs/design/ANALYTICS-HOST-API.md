@@ -1,6 +1,6 @@
 # Analytics host API for W4
 
-This note records the host wire shapes affected by W3. Tauri invoke argument names use camelCase; JSON reply fields and event payloads use the names shown below.
+This note records the host wire shapes affected by W3. Existing Analytics Tauri invoke arguments use camelCase; the Game Data commands below use snake_case as declared by their command wrappers. JSON reply fields and event payloads use the names shown below.
 
 ## Changed command replies
 
@@ -184,4 +184,30 @@ Cancellation completions may include a stable `reason_code`; a match barrier use
 ```kohbor-chart
 {"type":"line","from":0,"to":600,"series":[{"name":"Axe","points":[{"x":0,"y":300},{"x":600,"y":4200}]}]}
 ```
+
+## Game Data commands (UI-025)
+
+These commands serve the separate ข้อมูลเกม planning module. They read the local installed game and do not make network requests. The renderer combines the snapshot with the patch-versioned `apps/desktop/src/assets/game-data/7.42/rules.json` file.
+
+### `game_data_snapshot`
+
+The request uses the exact `unit_ids` key:
+
+```json
+{"unit_ids":["<unit-id>"]}
+```
+
+The reply is a `GameDataSnapshot` with snake_case fields: `available`, `reason`, `game_build`, `sources` (`path` and `sha256` for each source file) and `units` keyed by unit ID. Each unit can carry Thai and English localized names, stats, bounty and ability data. An ability carries its ID, localized name/description/notes, per-level values and selected text locale. Missing values remain null or absent according to their field type. The host caches parsed data by game build and returns only requested unit IDs.
+
+An unavailable install returns `available: false` with `INSTALL_UNAVAILABLE`; a missing build returns `BUILD_UNAVAILABLE`; an unreadable VPK returns `VPK_UNREADABLE`; a failed blocking worker returns `WORKER_FAILED`. Ability text selects Thai first and English as fallback, substitutes value tokens, renders unresolved values as “—”, and strips game markup to plain text. The UI shows the patch/build warning when the installed build is not named by the rules file while retaining the values.
+
+### `creep_portrait`
+
+The request also uses a snake_case key:
+
+```json
+{"unit_id":"<creep-unit-id>"}
+```
+
+The reply is either null or a `PortraitResponse` containing `width`, `height`, `mime` and `base64`. The host accepts neutral and lane creep IDs, loads candidate portrait files from the local game package, bounds the decoded image and response size, and keeps decoded data in the in-memory portrait cache. Missing local portraits return null; no game image is stored in the repository.
 

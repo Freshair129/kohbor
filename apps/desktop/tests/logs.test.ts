@@ -112,7 +112,7 @@ test("developer mode defaults on, persists explicit off and tolerates unavailabl
 });
 
 test("shell navigation keeps Logs and Settings in the second rail group", () => {
-  assert.deepEqual(SHELL_NAV_ITEMS.map(({ id }) => id), ["overview", "live", "packs", "insights", "store", "status", "logs", "settings"]);
+  assert.deepEqual(SHELL_NAV_ITEMS.map(({ id }) => id), ["overview", "live", "packs", "insights", "gamedata", "store", "status", "logs", "settings"]);
   assert.equal(nextShellDestination("overview", "End"), "settings");
   assert.equal(nextShellDestination("status", "ArrowDown"), "logs");
   assert.equal(nextShellDestination("settings", "ArrowDown"), "overview");

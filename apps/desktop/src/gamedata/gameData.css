@@ -1,0 +1,145 @@
+.gamedata-page { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 8px; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; color: var(--text); }
+.gamedata-page__header { display: flex; align-items: end; justify-content: space-between; gap: 12px; min-width: 0; padding: 2px 2px 0; }
+.gamedata-page__header h2 { margin: 0; font-size: 20px; }
+.gamedata-page__header p { margin: 3px 0 0; color: var(--text-2); font-size: 12px; }
+.gamedata-subnav { display: flex; flex: none; gap: 6px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.gamedata-subnav button { min-width: 84px; min-height: 34px; padding: 5px 12px; border: 1px solid transparent; border-radius: 7px; color: var(--text-2); background: transparent; font: 600 13px/1.2 var(--font-body); cursor: pointer; }
+.gamedata-subnav button[aria-selected="true"] { border-color: var(--line); color: var(--text); background: var(--surface-raised, var(--ground)); }
+.gamedata-state-banner { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 0; padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; color: var(--text); background: var(--surface); font-size: 12px; }
+.gamedata-state-banner--warning { border-color: color-mix(in srgb, var(--warning) 62%, var(--line)); color: var(--warning); }
+.gamedata-subpage { min-width: 0; min-height: 0; overflow: hidden; }
+.gamedata-page small { font-size: 12px; }
+
+.gamedata-jungle-page { position: relative; grid-template-rows: auto minmax(0, 1fr); }
+.jungle-workspace.gamedata-jungle-workspace { position: relative; grid-template-columns: minmax(0, 1.1fr) minmax(270px, .78fr) minmax(300px, .9fr); }
+.gamedata-jungle-info { min-width: 0; }
+.gamedata-jungle-page .jungle-camp-tooltip { font-size: 12px; }
+.gamedata-jungle-page .jungle-camp-tooltip table { font-size: 12px; }
+.gamedata-jungle-page .jungle-camp-tooltip td small { font-size: 12px; }
+.gamedata-jungle-page .jungle-zone-table { font-size: 12px; }
+.gamedata-jungle-page .jungle-zone-table tbody th { white-space: normal; overflow-wrap: anywhere; }
+.gamedata-jungle-page .jungle-zone-table th,.gamedata-jungle-page .jungle-zone-table td { white-space: normal; }
+.gamedata-jungle-page .jungle-map-caption,.gamedata-jungle-page .jungle-info-scroll { font-size: 12px; }
+.gamedata-jungle-page .jungle-assumption,.gamedata-jungle-page .jungle-provenance { font-size: 12px; }
+.gamedata-jungle-page .jungle-route-save small { font-size: 12px; }
+.gamedata-creep-open { display: none; }
+.gamedata-fallback-tooltip { display: block; margin: 0 0 5px; color: var(--warning); }
+.gamedata-tooltip-creeps { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.gamedata-tooltip-creep { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 36px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); background: var(--ground, var(--surface)); cursor: pointer; }
+.gamedata-tooltip-creep:focus-visible { outline: 2px solid var(--ally); outline-offset: 2px; }
+.gamedata-tooltip-creep__portrait,.gamedata-creep-portrait { display: grid; flex: none; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; color: var(--text-2); background: var(--surface); }
+.gamedata-tooltip-creep__portrait { width: 32px; height: 28px; }
+.gamedata-tooltip-creep__portrait img,.gamedata-creep-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gamedata-tooltip-creep__id { min-width: 0; overflow-wrap: anywhere; font-size: 12px; }
+.gamedata-tooltip-preview { position: sticky; bottom: -10px; z-index: 1; margin: 8px -10px -10px; padding: 8px 10px 10px; border-top: 1px solid var(--line); background: var(--surface); box-shadow: 0 -6px 16px #0007; }
+.gamedata-creep-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--ground, var(--surface)); box-shadow: 0 8px 22px #0004; }
+.gamedata-creep-panel__header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; padding: 9px 10px 6px; border-bottom: 1px solid var(--line); }
+.gamedata-creep-panel__header h2 { margin: 0; font-size: 15px; }
+.gamedata-creep-panel__header small { display: block; margin-top: 2px; color: var(--text-2); }
+.gamedata-creep-panel__close { display: none; width: 30px; min-height: 30px; padding: 0; }
+.gamedata-creep-search { display: grid; gap: 4px; flex: none; padding: 8px 10px; color: var(--text-2); font-size: 12px; }
+.gamedata-creep-search input { width: 100%; min-width: 0; min-height: 34px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); background: var(--surface); font: 12px/1.3 var(--font-body); }
+.gamedata-creep-panel__body { display: grid; grid-template-rows: minmax(110px, .42fr) minmax(0, .58fr); flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+.gamedata-creep-list { min-width: 0; min-height: 0; overflow: auto; padding: 0 8px 8px; }
+.gamedata-creep-group { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.gamedata-creep-group h3 { margin: 2px 0 5px; color: var(--ally); font-size: 13px; }
+.gamedata-creep-group__note { margin: 4px 0; color: var(--text-2); font-size: 12px; }
+.gamedata-creep-list-item { display: grid; gap: 2px; min-width: 0; }
+.gamedata-creep-list-item > button { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; width: 100%; min-width: 0; min-height: 30px; padding: 4px 6px; border: 1px solid transparent; border-radius: 6px; color: var(--text); background: transparent; text-align: left; font: 12px/1.25 var(--font-body); cursor: pointer; }
+.gamedata-creep-list-item > button[aria-current="true"] { border-color: var(--line); background: var(--surface); }
+.gamedata-creep-list-item > button > span,.gamedata-creep-list-item > button > small { min-width: 0; overflow-wrap: anywhere; }
+.gamedata-creep-list-item > button > small { color: var(--text-2); font-family: var(--font-mono); }
+.gamedata-creep-list-item > .gamedata-creep-list-item__summon { justify-content: flex-start; padding-left: 18px; color: var(--text-2); }
+.gamedata-creep-panel__detail { min-width: 0; min-height: 0; overflow: auto; padding: 8px; border-top: 1px solid var(--line); }
+.gamedata-creep-select-prompt { display: grid; min-height: 100%; place-items: center; margin: 0; color: var(--text-2); text-align: center; }
+
+.gamedata-creep-card { min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); background: var(--surface); }
+.gamedata-creep-card__header { display: flex; align-items: center; gap: 9px; min-width: 0; margin-bottom: 8px; }
+.gamedata-creep-portrait { width: 64px; height: 48px; }
+.gamedata-creep-portrait span { font-size: 12px; }
+.gamedata-creep-card__names { min-width: 0; }
+.gamedata-creep-card__names h3 { margin: 0; overflow-wrap: anywhere; font-size: 15px; line-height: 1.25; }
+.gamedata-creep-card__names p { display: flex; flex-wrap: wrap; gap: 3px; margin: 3px 0 0; color: var(--text-2); font-size: 12px; overflow-wrap: anywhere; }
+.gamedata-creep-card__names small { display: block; margin-top: 3px; color: var(--text-2); overflow-wrap: anywhere; }
+.gamedata-creep-side { display: block; margin-bottom: 3px; color: var(--ally); }
+.gamedata-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 0; }
+.gamedata-stat-grid > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 3px 8px; min-width: 0; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--ground, var(--surface)); }
+.gamedata-stat-grid dt { min-width: 0; color: var(--text-2); overflow-wrap: anywhere; font-size: 12px; }
+.gamedata-stat-grid dd { min-width: 0; margin: 0; text-align: right; font: 600 12px/1.25 var(--font-mono); overflow-wrap: anywhere; }
+.gamedata-stat-grid small { grid-column: 1 / -1; color: var(--warning); overflow-wrap: anywhere; }
+.gamedata-card-section { margin-top: 9px; }
+.gamedata-card-section h4 { margin: 0 0 5px; font-size: 13px; }
+.gamedata-card-section p { margin: 4px 0; overflow-wrap: anywhere; font-size: 12px; }
+.gamedata-ability-list { display: grid; gap: 7px; margin: 0; padding-left: 18px; }
+.gamedata-ability-list > li { min-width: 0; overflow-wrap: anywhere; font-size: 12px; }
+.gamedata-ability-list strong { display: block; font-size: 12px; }
+.gamedata-ability-list p { margin: 3px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gamedata-ability-list ul { margin: 3px 0; padding-left: 16px; }
+.gamedata-ability-values { display: grid; gap: 3px; margin-top: 5px; }
+.gamedata-ability-values p { display: flex; justify-content: space-between; gap: 8px; padding: 3px 5px; border-radius: 5px; background: var(--ground, var(--surface)); }
+.gamedata-ability-values b { text-align: right; font-family: var(--font-mono); }
+
+.gamedata-lane-page { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 8px; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: auto; padding-right: 3px; }
+.gamedata-lane-timebar { flex: none; }
+.gamedata-wave-summary,.gamedata-wave-strip,.gamedata-lane-type { min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.gamedata-wave-summary header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+.gamedata-wave-summary h2,.gamedata-wave-strip h2,.gamedata-lane-type h2 { margin: 0 0 7px; font-size: 15px; }
+.gamedata-wave-summary header small { color: var(--ally); }
+.gamedata-wave-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 7px; }
+.gamedata-wave-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: 7px; }
+.gamedata-wave-side h3 { grid-column: 1 / -1; margin: 0; color: var(--ally); font-size: 13px; }
+.gamedata-wave-side p { display: grid; gap: 4px; min-width: 0; margin: 0; padding: 5px; border-radius: 5px; background: var(--ground, var(--surface)); }
+.gamedata-wave-totals span { color: var(--text-2); font-size: 12px; overflow-wrap: anywhere; }
+.gamedata-wave-totals b { font: 650 14px/1.2 var(--font-mono); overflow-wrap: anywhere; }
+.gamedata-wave-note { margin: 6px 0 0; color: var(--text-2); font-size: 12px; }
+.gamedata-wave-strip { min-height: 0; }
+.gamedata-wave-strip ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(154px, 1fr)); gap: 6px; max-height: 168px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.gamedata-wave-strip li { display: grid; gap: 3px; min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--ground, var(--surface)); font-size: 12px; }
+.gamedata-wave-strip li[data-selected="true"] { border-color: var(--ally); box-shadow: inset 0 0 0 1px var(--ally); }
+.gamedata-wave-strip li strong { font-size: 12px; }
+.gamedata-wave-strip li small { color: var(--text-2); }
+.gamedata-wave-strip li span { overflow-wrap: anywhere; }
+.gamedata-lane-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); align-content: start; gap: 8px; min-width: 0; min-height: 0; }
+.gamedata-lane-type { min-width: 0; }
+.gamedata-lane-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: start; gap: 6px; }
+.gamedata-needs-check { margin-top: 7px; padding: 7px; border: 1px solid color-mix(in srgb, var(--warning) 65%, var(--line)); border-radius: 7px; color: var(--text); background: color-mix(in srgb, var(--warning) 8%, var(--surface)); font-size: 12px; overflow-wrap: anywhere; }
+.gamedata-needs-check strong { margin-right: 6px; color: var(--warning); }
+.gamedata-needs-check p { margin: 4px 0 0; color: var(--text-2); }
+
+@media (max-width: 1500px) {
+  .jungle-workspace.gamedata-jungle-workspace { grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr); }
+  .gamedata-creep-open { position: sticky; z-index: 5; top: 0; display: block; margin: 0 0 6px auto; min-height: 32px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); background: var(--surface); font: 600 12px/1.2 var(--font-body); cursor: pointer; }
+  .gamedata-creep-panel { position: absolute; z-index: 6; top: 2px; right: 2px; bottom: 2px; display: none; width: min(480px, 46%); }
+  .gamedata-creep-panel[data-open="true"] { display: flex; }
+  .gamedata-creep-panel__close { display: block; }
+}
+@media (max-width: 1050px) {
+  .gamedata-page { overflow: auto; }
+  .gamedata-subpage { overflow: auto; }
+  .jungle-workspace.gamedata-jungle-workspace { grid-template-columns: minmax(0, 1fr); overflow: auto; }
+  .gamedata-jungle-page .jungle-map-column { min-height: min(70vw, 540px); }
+  .gamedata-jungle-page .jungle-info-scroll { overflow: visible; }
+  .gamedata-creep-panel { width: min(94%, 480px); }
+  .gamedata-wave-side { grid-template-columns: minmax(0, 1fr); }
+  .gamedata-wave-side h3 { grid-column: auto; }
+}
+
+.replay-jungle-section { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+.replay-jungle-section > summary { min-height: 36px; padding: 9px 11px; cursor: pointer; font-size: 14px; font-weight: 650; }
+.replay-jungle-content { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr); gap: 10px; padding: 0 10px 10px; }
+.replay-jungle-map-column,.replay-jungle-route { display: grid; align-content: start; gap: 7px; min-width: 0; }
+.replay-jungle-map { min-height: 320px; }
+.replay-jungle-map .jungle-map-marker { pointer-events: none; }
+.replay-jungle-observed-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 9px; max-height: 230px; overflow: auto; margin: 0; padding: 0; list-style: none; font-size: 12px; }
+.replay-jungle-observed-list li { display: flex; justify-content: space-between; gap: 6px; min-width: 0; padding: 4px 6px; border-radius: 5px; background: var(--ground, var(--surface)); }
+.replay-jungle-observed-list span { min-width: 0; overflow-wrap: anywhere; }
+.replay-jungle-observed-list b { flex: none; font-family: var(--font-mono); }
+.replay-jungle-route h3 { margin: 0; font-size: 14px; }
+.replay-jungle-route input { width: 100%; accent-color: var(--ally); }
+.replay-jungle-route ol { display: grid; gap: 4px; max-height: 350px; overflow: auto; margin: 0; padding-left: 24px; font-size: 12px; }
+.replay-jungle-route p { margin: 3px 0; font-size: 12px; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  .replay-jungle-content { grid-template-columns: minmax(0, 1fr); }
+  .replay-jungle-map { min-height: min(80vw, 500px); }
+}

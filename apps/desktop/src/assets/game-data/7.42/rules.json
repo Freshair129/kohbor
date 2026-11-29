@@ -1,0 +1,1431 @@
+{
+  "patch": "7.42",
+  "builds": [
+    6997
+  ],
+  "camps": [
+    {
+      "id": 0,
+      "x": -8313,
+      "y": -553,
+      "size": "large",
+      "zone": "R2",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 1,
+      "x": -8023,
+      "y": -1838,
+      "size": "small",
+      "zone": "R2",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 2,
+      "x": -6408,
+      "y": 7816,
+      "size": "medium",
+      "zone": "D5",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 3,
+      "x": -5024,
+      "y": -96,
+      "size": "ancient",
+      "zone": "R1",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 4,
+      "x": -4824,
+      "y": 3915,
+      "size": "large",
+      "zone": "R1",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 5,
+      "x": -4228,
+      "y": 8140,
+      "size": "small",
+      "zone": "D5",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 6,
+      "x": -4013,
+      "y": 992,
+      "size": "medium",
+      "zone": "R1",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 7,
+      "x": -3911,
+      "y": 4829,
+      "size": "small",
+      "zone": "D5",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 8,
+      "x": -2596,
+      "y": 3850,
+      "size": "medium",
+      "zone": "D3",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 9,
+      "x": -2415,
+      "y": -8402,
+      "size": "medium",
+      "zone": "R4",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 10,
+      "x": -1983,
+      "y": -4815,
+      "size": "medium",
+      "zone": "R3",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 11,
+      "x": -1454,
+      "y": -3356,
+      "size": "large",
+      "zone": "R3",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 12,
+      "x": -852,
+      "y": 4940,
+      "size": "medium",
+      "zone": "D3",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 13,
+      "x": -720,
+      "y": -7696,
+      "size": "medium",
+      "zone": "R4",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 14,
+      "x": 186,
+      "y": -5197,
+      "size": "medium",
+      "zone": "R3",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 15,
+      "x": 336,
+      "y": 7696,
+      "size": "medium",
+      "zone": "D4",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 16,
+      "x": 1064,
+      "y": 2580,
+      "size": "large",
+      "zone": "D3",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 17,
+      "x": 1224,
+      "y": 4176,
+      "size": "medium",
+      "zone": "D3",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 18,
+      "x": 1922,
+      "y": -3975,
+      "size": "medium",
+      "zone": "R3",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 19,
+      "x": 2016,
+      "y": 7896,
+      "size": "medium",
+      "zone": "D4",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 20,
+      "x": 3392,
+      "y": -1408,
+      "size": "medium",
+      "zone": "D1",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 21,
+      "x": 3978,
+      "y": -5027,
+      "size": "small",
+      "zone": "R5",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 22,
+      "x": 4352,
+      "y": 48,
+      "size": "ancient",
+      "zone": "D1",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 23,
+      "x": 4520,
+      "y": -8336,
+      "size": "small",
+      "zone": "R6",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 24,
+      "x": 4649,
+      "y": -3699,
+      "size": "large",
+      "zone": "R5",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 25,
+      "x": 6712,
+      "y": -7632,
+      "size": "medium",
+      "zone": "R6",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 26,
+      "x": 7928,
+      "y": -120,
+      "size": "large",
+      "zone": "D2",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    },
+    {
+      "id": 27,
+      "x": 8430,
+      "y": 1263,
+      "size": "small",
+      "zone": "D2",
+      "source": "camp_positions_and_size",
+      "zone_source": "DEC-REPLAY-UX-20261128"
+    }
+  ],
+  "groups": {
+    "radiant": {
+      "small": [
+        {
+          "name": "Kobold",
+          "units": [
+            [
+              "kobold",
+              2
+            ],
+            [
+              "kobold_tunneler",
+              1
+            ],
+            [
+              "kobold_taskmaster",
+              1
+            ]
+          ],
+          "source": "groups"
+        },
+        {
+          "name": "Hill Troll",
+          "units": [
+            [
+              "forest_troll_berserker",
+              2
+            ],
+            [
+              "forest_troll_high_priest",
+              1
+            ]
+          ],
+          "source": "groups",
+          "needs_check": {
+            "game_file_total": {
+              "min": 48,
+              "max": 54,
+              "source": "unit_bounty"
+            },
+            "liquipedia_total": {
+              "min": 52,
+              "max": 58,
+              "source": "groups"
+            }
+          }
+        },
+        {
+          "name": "Hill Troll + Kobold",
+          "units": [
+            [
+              "forest_troll_berserker",
+              2
+            ],
+            [
+              "kobold_taskmaster",
+              1
+            ]
+          ],
+          "source": "groups"
+        }
+      ],
+      "medium": [
+        {
+          "name": "Wolf",
+          "units": [
+            [
+              "giant_wolf",
+              2
+            ],
+            [
+              "alpha_wolf",
+              1
+            ]
+          ],
+          "source": "groups"
+        },
+        {
+          "name": "Ogre",
+          "units": [
+            [
+              "ogre_mauler",
+              2
+            ],
+            [
+              "ogre_magi",
+              1
+            ]
+          ],
+          "source": "groups"
+        },
+        {
+          "name": "Radigull",
+          "units": [
+            [
+              "radigull",
+              2
+            ]
+          ],
+          "source": "groups"
+        }
+      ],
+      "large": [
+        {
+          "name": "Centaur",
+          "units": [
+            [
+              "centaur_outrunner",
+              2
+            ],
+            [
+              "centaur_khan",
+              1
+            ]
+          ],
+          "source": "groups",
+          "needs_check": {
+            "game_file_total": {
+              "min": 81,
+              "max": 90,
+              "source": "unit_bounty"
+            },
+            "liquipedia_total": {
+              "min": 92,
+              "max": 102,
+              "source": "groups"
+            }
+          }
+        },
+        {
+          "name": "Wildwing",
+          "units": [
+            [
+              "wildkin",
+              2
+            ],
+            [
+              "enraged_wildkin",
+              1
+            ]
+          ],
+          "source": "groups"
+        },
+        {
+          "name": "Eimermole",
+          "units": [
+            [
+              "eimermole",
+              1
+            ],
+            [
+              "eimermole_foreman",
+              1
+            ]
+          ],
+          "source": "groups"
+        }
+      ]
+    },
+    "dire": {
+      "small": [
+        {
+          "name": "Vhoul",
+          "units": [
+            [
+              "gnoll_assassin",
+              3
+            ]
+          ],
+          "source": "groups",
+          "needs_check": {
+            "game_file_total": {
+              "min": 48,
+              "max": 54,
+              "source": "unit_bounty"
+            },
+            "liquipedia_total": {
+              "min": 54,
+              "max": 60,
+              "source": "groups"
+            }
+          }
+        },
+        {
+          "name": "Ghost",
+          "units": [
+            [
+              "fel_beast",
+              2
+            ],
+            [
+              "ghost",
+              1
+            ]
+          ],
+          "source": "groups"
+        },
+        {
+          "name": "Harpy",
+          "units": [
+            [
+              "harpy_scout",
+              2
+            ],
+            [
+              "harpy_storm",
+              1
+            ]
+          ],
+          "source": "groups",
+          "needs_check": {
+            "game_file_total": {
+              "min": 53,
+              "max": 59,
+              "source": "unit_bounty"
+            },
+            "liquipedia_total": {
+              "min": 59,
+              "max": 65,
+              "source": "groups"
+            }
+          }
+        }
+      ],
+      "medium": [
+        {
+          "name": "Satyr",
+          "units": [
+            [
+              "satyr_trickster",
+              2
+            ],
+            [
+              "satyr_soulstealer",
+              2
+            ]
+          ],
+          "source": "groups",
+          "needs_check": {
+            "game_file_total": {
+              "min": 62,
+              "max": 70,
+              "source": "unit_bounty"
+            },
+            "liquipedia_total": {
+              "min": 72,
+              "max": 84,
+              "source": "groups"
+            }
+          }
+        },
+        {
+          "name": "Mud Golem",
+          "units": [
+            [
+              "mud_golem",
+              2
+            ],
+            [
+              "mud_golem_split",
+              6
+            ]
+          ],
+          "source": "groups"
+        },
+        {
+          "name": "Odobenus",
+          "units": [
+            [
+              "odobenus_footman",
+              2
+            ],
+            [
+              "odobenus_frostmage",
+              1
+            ]
+          ],
+          "source": "groups"
+        }
+      ],
+      "large": [
+        {
+          "name": "Large Satyr",
+          "units": [
+            [
+              "satyr_soulstealer",
+              2
+            ],
+            [
+              "satyr_hellcaller",
+              1
+            ]
+          ],
+          "source": "groups"
+        },
+        {
+          "name": "Hellbear",
+          "units": [
+            [
+              "polar_furbolg_champion",
+              1
+            ],
+            [
+              "polar_furbolg_ursa_warrior",
+              1
+            ]
+          ],
+          "source": "groups"
+        },
+        {
+          "name": "Dark Troll",
+          "units": [
+            [
+              "dark_troll",
+              2
+            ],
+            [
+              "dark_troll_warlord",
+              1
+            ]
+          ],
+          "source": "groups",
+          "note": "Skeleton gold is excluded.",
+          "note_source": "groups"
+        }
+      ]
+    },
+    "ancient": [
+      {
+        "name": "Black Dragon",
+        "units": [
+          [
+            "black_drake",
+            2
+          ],
+          [
+            "black_dragon",
+            1
+          ]
+        ],
+        "source": "groups"
+      },
+      {
+        "name": "Ancient Golem",
+        "units": [
+          [
+            "rock_golem",
+            2
+          ],
+          [
+            "granite_golem",
+            1
+          ]
+        ],
+        "source": "groups"
+      },
+      {
+        "name": "Ogre Seal",
+        "units": [
+          [
+            "ogre_seal_pup",
+            2
+          ],
+          [
+            "ogre_seal",
+            1
+          ]
+        ],
+        "source": "groups"
+      },
+      {
+        "name": "Frostbitten",
+        "units": [
+          [
+            "frostbitten_golem",
+            2
+          ],
+          [
+            "ice_shaman",
+            1
+          ]
+        ],
+        "source": "groups"
+      },
+      {
+        "name": "Prowler",
+        "units": [
+          [
+            "prowler_acolyte",
+            2
+          ],
+          [
+            "prowler_shaman",
+            1
+          ]
+        ],
+        "source": "groups"
+      }
+    ]
+  },
+  "flooded": [
+    {
+      "name": "Flooded camp frogs",
+      "position_known": false,
+      "units": null,
+      "reason": "The approved 7.42 DESIGN.md and LANE-RULES.md do not specify the flooded-frog unit list."
+    }
+  ],
+  "summons": {
+    "npc_dota_neutral_mud_golem": [
+      "npc_dota_neutral_mud_golem_split"
+    ],
+    "npc_dota_neutral_dark_troll_warlord": [
+      "npc_dota_dark_troll_warlord_skeleton_warrior"
+    ]
+  },
+  "neutral_upgrade": {
+    "every_s": 450,
+    "max": 30,
+    "per_upgrade": {
+      "hp": 30,
+      "armor": 0.5,
+      "damage": 3,
+      "attack_speed": 5,
+      "xp": 4
+    },
+    "gold": "min+ceil(n/2), max+floor(n/2)"
+  },
+  "lane": {
+    "wave_every_s": 30,
+    "melee": {
+      "0": 3,
+      "900": 4,
+      "2700": 5
+    },
+    "ranged": {
+      "0": 1,
+      "2100": 2
+    },
+    "flagbearer": {
+      "120": {
+        "first_wave": 5,
+        "every_n_waves": 2
+      },
+      "1800": {
+        "first_wave": 61,
+        "every_n_waves": 1
+      }
+    },
+    "siege": {
+      "300": {
+        "first_wave": 11,
+        "every_n_waves": 10,
+        "count": 1
+      },
+      "1800": {
+        "first_wave": 61,
+        "every_n_waves": 5,
+        "count": 1
+      },
+      "3600": {
+        "first_wave": 121,
+        "every_n_waves": 5,
+        "count": 2
+      }
+    },
+    "creep_upgrade_every_s": 450,
+    "gold_growth": {
+      "melee": 1,
+      "ranged": 3,
+      "siege": 0,
+      "flagbearer": 1,
+      "super_melee": 0,
+      "super_ranged": 3
+    },
+    "xp_growth": {
+      "ranged": 8
+    },
+    "flagbearer_bonus": {
+      "flat": 10,
+      "bounty_pct": 100
+    },
+    "super_bounty": {
+      "melee": [
+        20,
+        26,
+        25
+      ],
+      "ranged": [
+        19,
+        25,
+        22
+      ],
+      "siege": [
+        59,
+        72,
+        88
+      ]
+    },
+    "mega_bounty": {
+      "melee": [
+        20,
+        26,
+        25
+      ],
+      "ranged": [
+        19,
+        25,
+        22
+      ],
+      "siege": [
+        59,
+        72,
+        88
+      ]
+    },
+    "mega_siege_damage_bonus": 16,
+    "unit_ids": {
+      "melee": {
+        "radiant": "npc_dota_creep_goodguys_melee",
+        "dire": "npc_dota_creep_badguys_melee"
+      },
+      "ranged": {
+        "radiant": "npc_dota_creep_goodguys_ranged",
+        "dire": "npc_dota_creep_badguys_ranged"
+      },
+      "siege": {
+        "radiant": "npc_dota_goodguys_siege",
+        "dire": "npc_dota_badguys_siege"
+      },
+      "flagbearer": {
+        "radiant": "npc_dota_creep_goodguys_flagbearer",
+        "dire": "npc_dota_creep_badguys_flagbearer"
+      },
+      "super_melee": {
+        "radiant": "npc_dota_creep_goodguys_melee_upgraded",
+        "dire": "npc_dota_creep_badguys_melee_upgraded"
+      },
+      "super_ranged": {
+        "radiant": "npc_dota_creep_goodguys_ranged_upgraded",
+        "dire": "npc_dota_creep_badguys_ranged_upgraded"
+      },
+      "super_siege": {
+        "radiant": "npc_dota_goodguys_siege_upgraded",
+        "dire": "npc_dota_badguys_siege_upgraded"
+      },
+      "super_flagbearer": {
+        "radiant": "npc_dota_creep_goodguys_flagbearer_upgraded",
+        "dire": "npc_dota_creep_badguys_flagbearer_upgraded"
+      },
+      "mega_melee": {
+        "radiant": "npc_dota_creep_goodguys_melee_upgraded_mega",
+        "dire": "npc_dota_creep_badguys_melee_upgraded_mega"
+      },
+      "mega_ranged": {
+        "radiant": "npc_dota_creep_goodguys_ranged_upgraded_mega",
+        "dire": "npc_dota_creep_badguys_ranged_upgraded_mega"
+      },
+      "mega_siege": {
+        "radiant": "npc_dota_goodguys_siege_upgraded_mega",
+        "dire": "npc_dota_badguys_siege_upgraded_mega"
+      },
+      "mega_flagbearer": {
+        "radiant": "npc_dota_creep_goodguys_flagbearer_upgraded_mega",
+        "dire": "npc_dota_creep_badguys_flagbearer_upgraded_mega"
+      }
+    }
+  },
+  "fallback_bounty": {
+    "build": 6997,
+    "units": {
+      "kobold": [
+        6,
+        8,
+        18
+      ],
+      "kobold_tunneler": [
+        11,
+        13,
+        17
+      ],
+      "kobold_taskmaster": [
+        19,
+        21,
+        30
+      ],
+      "centaur_outrunner": [
+        16,
+        18,
+        32
+      ],
+      "centaur_khan": [
+        49,
+        54,
+        90
+      ],
+      "fel_beast": [
+        16,
+        18,
+        26
+      ],
+      "polar_furbolg_champion": [
+        30,
+        38,
+        66
+      ],
+      "polar_furbolg_ursa_warrior": [
+        62,
+        66,
+        90
+      ],
+      "warpine_raider": [
+        43,
+        45,
+        76
+      ],
+      "mud_golem": [
+        19,
+        21,
+        32
+      ],
+      "radigull": [
+        34,
+        36,
+        62
+      ],
+      "mud_golem_split": [
+        6,
+        10,
+        18
+      ],
+      "mud_golem_split_doom": [
+        6,
+        10,
+        18
+      ],
+      "ogre_mauler": [
+        22,
+        26,
+        32
+      ],
+      "ogre_magi": [
+        28,
+        32,
+        48
+      ],
+      "giant_wolf": [
+        18,
+        22,
+        40
+      ],
+      "alpha_wolf": [
+        32,
+        34,
+        60
+      ],
+      "wildkin": [
+        16,
+        18,
+        26
+      ],
+      "enraged_wildkin": [
+        52,
+        58,
+        90
+      ],
+      "satyr_soulstealer": [
+        16,
+        18,
+        40
+      ],
+      "satyr_hellcaller": [
+        60,
+        66,
+        90
+      ],
+      "jungle_stalker": [
+        36,
+        49,
+        95
+      ],
+      "elder_jungle_stalker": [
+        108,
+        121,
+        124
+      ],
+      "prowler_acolyte": [
+        37,
+        43,
+        95
+      ],
+      "prowler_shaman": [
+        76,
+        80,
+        124
+      ],
+      "eimermole": [
+        30,
+        38,
+        66
+      ],
+      "eimermole_foreman": [
+        62,
+        66,
+        90
+      ],
+      "odobenus_footman": [
+        18,
+        22,
+        40
+      ],
+      "odobenus_frostmage": [
+        32,
+        34,
+        60
+      ],
+      "rock_golem": [
+        33,
+        39,
+        95
+      ],
+      "granite_golem": [
+        68,
+        72,
+        124
+      ],
+      "ice_shaman": [
+        76,
+        80,
+        124
+      ],
+      "frostbitten_golem": [
+        37,
+        43,
+        95
+      ],
+      "big_thunder_lizard": [
+        68,
+        72,
+        124
+      ],
+      "ogre_seal": [
+        68,
+        72,
+        124
+      ],
+      "ogre_seal_pup": [
+        38,
+        44,
+        95
+      ],
+      "small_thunder_lizard": [
+        38,
+        44,
+        95
+      ],
+      "gnoll_assassin": [
+        16,
+        18,
+        30
+      ],
+      "ghost": [
+        23,
+        25,
+        42
+      ],
+      "dark_troll": [
+        17,
+        19,
+        42
+      ],
+      "dark_troll_warlord": [
+        40,
+        46,
+        90
+      ],
+      "satyr_trickster": [
+        15,
+        17,
+        30
+      ],
+      "forest_troll_berserker": [
+        16,
+        18,
+        28
+      ],
+      "forest_troll_high_priest": [
+        16,
+        18,
+        28
+      ],
+      "harpy_scout": [
+        14,
+        16,
+        26
+      ],
+      "harpy_storm": [
+        25,
+        27,
+        42
+      ],
+      "black_drake": [
+        37,
+        43,
+        95
+      ],
+      "black_dragon": [
+        76,
+        80,
+        124
+      ],
+      "tadpole": [
+        17,
+        19,
+        30
+      ],
+      "froglet": [
+        25,
+        29,
+        42
+      ],
+      "grown_frog": [
+        37,
+        41,
+        55
+      ],
+      "ancient_frog": [
+        53,
+        56,
+        104
+      ],
+      "froglet_mage": [
+        25,
+        29,
+        42
+      ],
+      "grown_frog_mage": [
+        37,
+        41,
+        55
+      ],
+      "ancient_frog_mage": [
+        53,
+        56,
+        104
+      ],
+      "npc_dota_dark_troll_warlord_skeleton_warrior": [
+        2,
+        4,
+        4
+      ],
+      "npc_dota_creep_goodguys_melee": [
+        34,
+        39,
+        57
+      ],
+      "npc_dota_creep_badguys_melee": [
+        34,
+        39,
+        57
+      ],
+      "npc_dota_creep_goodguys_ranged": [
+        43,
+        52,
+        69
+      ],
+      "npc_dota_creep_badguys_ranged": [
+        43,
+        52,
+        69
+      ],
+      "npc_dota_goodguys_siege": [
+        59,
+        72,
+        88
+      ],
+      "npc_dota_badguys_siege": [
+        59,
+        72,
+        88
+      ],
+      "npc_dota_creep_goodguys_flagbearer": [
+        34,
+        39,
+        57
+      ],
+      "npc_dota_creep_badguys_flagbearer": [
+        34,
+        39,
+        57
+      ],
+      "npc_dota_creep_goodguys_melee_upgraded": [
+        20,
+        26,
+        25
+      ],
+      "npc_dota_creep_badguys_melee_upgraded": [
+        20,
+        26,
+        25
+      ],
+      "npc_dota_creep_goodguys_ranged_upgraded": [
+        19,
+        25,
+        22
+      ],
+      "npc_dota_creep_badguys_ranged_upgraded": [
+        19,
+        25,
+        22
+      ],
+      "npc_dota_goodguys_siege_upgraded": [
+        59,
+        72,
+        88
+      ],
+      "npc_dota_badguys_siege_upgraded": [
+        59,
+        72,
+        88
+      ],
+      "npc_dota_creep_goodguys_flagbearer_upgraded": [
+        20,
+        26,
+        25
+      ],
+      "npc_dota_creep_badguys_flagbearer_upgraded": [
+        20,
+        26,
+        25
+      ],
+      "npc_dota_creep_goodguys_melee_upgraded_mega": [
+        20,
+        26,
+        25
+      ],
+      "npc_dota_creep_badguys_melee_upgraded_mega": [
+        20,
+        26,
+        25
+      ],
+      "npc_dota_creep_goodguys_ranged_upgraded_mega": [
+        19,
+        25,
+        22
+      ],
+      "npc_dota_creep_badguys_ranged_upgraded_mega": [
+        19,
+        25,
+        22
+      ],
+      "npc_dota_goodguys_siege_upgraded_mega": [
+        59,
+        72,
+        88
+      ],
+      "npc_dota_badguys_siege_upgraded_mega": [
+        59,
+        72,
+        88
+      ],
+      "npc_dota_creep_goodguys_flagbearer_upgraded_mega": [
+        20,
+        26,
+        25
+      ],
+      "npc_dota_creep_badguys_flagbearer_upgraded_mega": [
+        20,
+        26,
+        25
+      ]
+    }
+  },
+  "needs_check": [
+    {
+      "kind": "camp_group_total",
+      "side": "radiant",
+      "size": "small",
+      "group": "Hill Troll",
+      "game_file_total": {
+        "min": 48,
+        "max": 54,
+        "source": "unit_bounty"
+      },
+      "liquipedia_total": {
+        "min": 52,
+        "max": 58,
+        "source": "groups"
+      },
+      "label": "ต้องตรวจ"
+    },
+    {
+      "kind": "camp_group_total",
+      "side": "radiant",
+      "size": "large",
+      "group": "Centaur",
+      "game_file_total": {
+        "min": 81,
+        "max": 90,
+        "source": "unit_bounty"
+      },
+      "liquipedia_total": {
+        "min": 92,
+        "max": 102,
+        "source": "groups"
+      },
+      "label": "ต้องตรวจ"
+    },
+    {
+      "kind": "camp_group_total",
+      "side": "dire",
+      "size": "small",
+      "group": "Vhoul",
+      "game_file_total": {
+        "min": 48,
+        "max": 54,
+        "source": "unit_bounty"
+      },
+      "liquipedia_total": {
+        "min": 54,
+        "max": 60,
+        "source": "groups"
+      },
+      "label": "ต้องตรวจ"
+    },
+    {
+      "kind": "camp_group_total",
+      "side": "dire",
+      "size": "small",
+      "group": "Harpy",
+      "game_file_total": {
+        "min": 53,
+        "max": 59,
+        "source": "unit_bounty"
+      },
+      "liquipedia_total": {
+        "min": 59,
+        "max": 65,
+        "source": "groups"
+      },
+      "label": "ต้องตรวจ"
+    },
+    {
+      "kind": "camp_group_total",
+      "side": "dire",
+      "size": "medium",
+      "group": "Satyr",
+      "game_file_total": {
+        "min": 62,
+        "max": 70,
+        "source": "unit_bounty"
+      },
+      "liquipedia_total": {
+        "min": 72,
+        "max": 84,
+        "source": "groups"
+      },
+      "label": "ต้องตรวจ"
+    },
+    {
+      "kind": "lane_value",
+      "field": "flagbearer_xp",
+      "game_value": 57,
+      "conflicting_value": 60,
+      "game_source": "scripts/npc/npc_units.txt, build 6997",
+      "conflicting_source": "Valve 7.41 patch notes",
+      "label": "ต้องตรวจ"
+    },
+    {
+      "kind": "lane_growth",
+      "field": "super_melee_gold_per_upgrade",
+      "game_value": 0,
+      "conflicting_value": 1.5,
+      "game_source": "Valve 7.33 patch notes",
+      "conflicting_source": "Liquipedia Lane Creeps (appears stale)",
+      "label": "ต้องตรวจ"
+    },
+    {
+      "kind": "lane_growth",
+      "field": "super_ranged_gold_per_upgrade",
+      "game_value": 3,
+      "conflicting_value": 6,
+      "game_source": "Valve 7.33 patch notes",
+      "conflicting_source": "Liquipedia Lane Creeps (appears stale)",
+      "label": "ต้องตรวจ"
+    },
+    {
+      "kind": "lane_value",
+      "field": "dire_mega_siege_bounty",
+      "game_value": [
+        0,
+        0,
+        0
+      ],
+      "conflicting_value": [
+        59,
+        72,
+        88
+      ],
+      "game_source": "installed scripts/npc/npc_units.txt, build 6997",
+      "conflicting_source": "LANE-RULES.md super/mega siege bounty",
+      "label": "ต้องตรวจ"
+    }
+  ],
+  "sources": {
+    "patch": {
+      "source": "Approved DESIGN.md, DEC-GAME-DATA-20261129"
+    },
+    "builds": {
+      "source": "Installed game/dota/steam.inf ClientVersion and npc_units.txt",
+      "build": 6997
+    },
+    "camps": {
+      "source": "CDOTA_NeutralSpawner m_Type and position in a parsed 7.42 replay (bundle schema 3.3), same ids as CAMPS_742 in jungle_zones.rs"
+    },
+    "groups": {
+      "sources": [
+        "https://www.dota2.com/datafeed/patchnotes?version=7.42&language=english",
+        "https://liquipedia.net/dota2/api.php?action=parse&page=Neutral_Creeps&prop=text&format=json"
+      ],
+      "accessed": "2026-11-29",
+      "note": "Group lists per side and size from Valve 7.42 notes and Liquipedia; the mapping from display names to npc unit names was made by the lead and is unverified for Hill Troll, Centaur, Vhoul, Harpy and medium Satyr, whose game-file totals are below Liquipedia totals (Liquipedia totals: Hill Troll 52-58, Centaur 92-102, Vhoul 54-60, Harpy 59-65, Satyr 72-84). Dark Troll skeleton gold is not included."
+    },
+    "flooded": {
+      "source": "Approved DESIGN.md, settled decision item 3",
+      "unit_list": "unknown; reason recorded on flooded row"
+    },
+    "summons": {
+      "source": "Approved DESIGN.md, settled decision item 3; ids verified in npc_units.txt build 6997"
+    },
+    "neutral_upgrade": {
+      "rule": "upgrade every 450 s, max 30; after n upgrades unit min += ceil(n/2), max += floor(n/2)",
+      "source": "Liquipedia Neutral Creeps (7.42 content), consistent with Valve 7.42 notes"
+    },
+    "lane": {
+      "source": "F:/kohbor-coord/design/game-data-20261129/LANE-RULES.md",
+      "game_bounty_file": "scripts/npc/npc_units.txt",
+      "game_build": 6997,
+      "patch_note_sources": [
+        "https://www.dota2.com/datafeed/patchnotes?version=7.42&language=english"
+      ],
+      "liquipedia_sources": [
+        "https://liquipedia.net/dota2/api.php?action=parse&page=Lane_Creeps&prop=text&format=json",
+        "https://liquipedia.net/dota2/api.php?action=parse&page=Lane_Creeps/Changelogs&prop=text&format=json",
+        "https://liquipedia.net/dota2/api.php?action=parse&page=Flagbearer_Creep&prop=text&format=json",
+        "https://liquipedia.net/dota2/api.php?action=parse&page=Gold&prop=text&format=json",
+        "https://liquipedia.net/dota2/api.php?action=parse&page=Experience&prop=text&format=json",
+        "https://liquipedia.net/dota2/api.php?action=parse&page=Denying&prop=text&format=json"
+      ],
+      "game_file_build": "steam.inf ClientVersion=6997"
+    },
+    "fallback_bounty": {
+      "source": "scripts/npc/npc_units.txt in pak01_dir.vpk",
+      "build": 6997,
+      "neutral_source": {
+        "file": "scripts/npc/npc_units.txt in game/dota/pak01_dir.vpk",
+        "game_build": 6997,
+        "patch": "7.42",
+        "sha256_of_extracted_text": "9d2d35fcd4ce37cf3017cce45146c1cb8ff3ab2e20809ff46d108d0c2485d14c",
+        "fields": "[BountyGoldMin, BountyGoldMax, BountyXP]"
+      },
+      "lane_source": "LANE-RULES.md base bounty table"
+    },
+    "needs_check": {
+      "source": "existing five group total checks; LANE-RULES.md conflicts; installed build 6997 side-value comparison"
+    },
+    "chance": {
+      "rule": "ASSUMPTION: even pick among the camp groups; later spawns exclude the previous group",
+      "status": "unconfirmed"
+    }
+  }
+}

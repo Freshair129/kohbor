@@ -22,7 +22,7 @@ struct ReferenceCamp {
 
 // One patch-scoped data file feeds the renderer and this host lookup, so camp positions have one home.
 // The source file contains the parsed 7.42 replay positions, their size, and the owner-defined zone.
-const JUNGLE_DATA_742: &str = include_str!("../../../src/assets/replay-packs/7.42/jungle-data.json");
+const JUNGLE_DATA_742: &str = include_str!("../../../src/assets/game-data/7.42/rules.json");
 static CAMPS_742: OnceLock<Vec<ReferenceCamp>> = OnceLock::new();
 
 fn reference_camps_742() -> &'static [ReferenceCamp] {

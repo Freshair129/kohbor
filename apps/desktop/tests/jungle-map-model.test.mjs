@@ -5,19 +5,22 @@ import { test } from "node:test";
 import {
   campExpectedGold,
   groupGoldRange,
-  markerDiameter,
-  observedCampGold,
-  ownJungleRoute,
   readSavedJungleRoutes,
   routeTotals,
-  squareMapGeometry,
   upsertSavedJungleRoute,
   writeSavedJungleRoutes,
   upgradeCount,
   zoneGoldTotals,
+} from "../src/gamedata/gameDataModel.mjs";
+import {
+  markerDiameter,
+  observedCampGold,
+  ownJungleRoute,
+  squareMapGeometry,
 } from "../src/analytics/jungleMapModel.mjs";
 
-const data = JSON.parse(readFileSync(new URL("../src/assets/replay-packs/7.42/jungle-data.json", import.meta.url), "utf8"));
+const rules = JSON.parse(readFileSync(new URL("../src/assets/game-data/7.42/rules.json", import.meta.url), "utf8"));
+const data = { ...rules, units: rules.fallback_bounty.units };
 const allGroups = [
   ...Object.values(data.groups.radiant).flat(),
   ...Object.values(data.groups.dire).flat(),
@@ -156,21 +159,21 @@ test("observed camp gold is aggregated by position-matched camp", () => {
 });
 
 test("jungle data has all sourced units and all 28 positioned, sized and zoned camps", () => {
-  const source = JSON.parse(readFileSync(new URL("../src/assets/replay-packs/7.42/jungle-data.json", import.meta.url), "utf8"));
+  const source = rules;
   const groups = [
     ...Object.values(source.groups.radiant).flat(),
     ...Object.values(source.groups.dire).flat(),
     ...source.groups.ancient,
   ];
   for (const group of groups) {
-    for (const [unitId] of group.units) assert.ok(Object.hasOwn(source.units, unitId), `${group.name} references missing ${unitId}`);
+    for (const [unitId] of group.units) assert.ok(Object.hasOwn(source.fallback_bounty.units, unitId), `${group.name} references missing ${unitId}`);
   }
   assert.equal(source.camps.length, 28);
   assert.ok(source.camps.every(camp => ["small", "medium", "large", "ancient"].includes(camp.size) && /^([RD][1-6])$/.test(camp.zone)));
-  assert.equal(groupGoldRange(groups.find(group => group.name === "Eimermole"), source.units, 0).min, 92);
-  assert.equal(groupGoldRange(groups.find(group => group.name === "Eimermole"), source.units, 0).max, 104);
-  assert.equal(groupGoldRange(groups.find(group => group.name === "Ogre Seal"), source.units, 0).min, 144);
-  assert.equal(groupGoldRange(groups.find(group => group.name === "Ogre Seal"), source.units, 0).max, 160);
+  assert.equal(groupGoldRange(groups.find(group => group.name === "Eimermole"), source.fallback_bounty.units, 0).min, 92);
+  assert.equal(groupGoldRange(groups.find(group => group.name === "Eimermole"), source.fallback_bounty.units, 0).max, 104);
+  assert.equal(groupGoldRange(groups.find(group => group.name === "Ogre Seal"), source.fallback_bounty.units, 0).min, 144);
+  assert.equal(groupGoldRange(groups.find(group => group.name === "Ogre Seal"), source.fallback_bounty.units, 0).max, 160);
   assert.ok(source.sources.chance.rule.startsWith("ASSUMPTION:"));
   assert.ok(groups.filter(group => ["Hill Troll", "Centaur", "Vhoul", "Harpy", "Satyr"].includes(group.name)).every(group => group.needs_check));
   assert.match(groups.find(group => group.name === "Dark Troll").note, /skeleton gold is excluded/i);

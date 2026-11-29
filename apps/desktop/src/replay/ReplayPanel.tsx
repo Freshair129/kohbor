@@ -13,7 +13,7 @@ export function AnalyticsReplayDetailPanel({ locale, detail, onBack }: {
         <button type="button" onClick={onBack}>{copy(locale).analyticsPlayer.back}</button>
       </header>
       <MatchViewPanel locale={locale} initialBundle={detail.bundle} initialMatchId={detail.matchId}
-        initialTime={detail.initialTime} />
+        initialTime={detail.initialTime} ownHeroId={detail.ownHeroId} hashLinked={detail.hashLinked} />
     </div>
   );
 }

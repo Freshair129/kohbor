@@ -1,7 +1,4 @@
 export const JUNGLE_MAP_PATCH = "7.42";
-export const JUNGLE_ROUTE_SPEED = 310;
-export const SAVED_JUNGLE_ROUTE_LIMIT = 20;
-const SAVED_ROUTE_KEY = "kohbor.analytics.jungle.routes.v1";
 
 export function squareMapGeometry(containerWidth, containerHeight) {
   const width = Number.isFinite(containerWidth) && containerWidth > 0 ? containerWidth : 0;
@@ -23,97 +20,6 @@ export function markerDiameter(size, mapSize) {
   return Math.max(minimum, Math.round(safeMapSize * ratio));
 }
 
-export function upgradeCount(timeSeconds) {
-  if (!Number.isFinite(timeSeconds) || timeSeconds <= 0) return 0;
-  return Math.min(30, Math.floor(timeSeconds / 450));
-}
-
-export function groupGoldRange(group, units, timeSeconds) {
-  if (!group || !Array.isArray(group.units) || group.units.length === 0) return null;
-  const upgrades = upgradeCount(timeSeconds);
-  let min = 0;
-  let max = 0;
-  for (const row of group.units) {
-    if (!Array.isArray(row) || row.length !== 2) return null;
-    const [unitId, count] = row;
-    const bountyRecord = units?.[unitId];
-    const bounty = Array.isArray(bountyRecord) ? bountyRecord : bountyRecord?.bounty;
-    if (!Array.isArray(bounty) || bounty.length < 2 || !bounty.slice(0, 2).every(value => Number.isFinite(value) && value >= 0)
-      || !Number.isInteger(count) || count < 0) return null;
-    min += (bounty[0] + Math.ceil(upgrades / 2)) * count;
-    max += (bounty[1] + Math.floor(upgrades / 2)) * count;
-  }
-  return { min, max };
-}
-
-export function groupsForCamp(camp, data) {
-  if (!camp || !data?.groups) return [];
-  if (camp.size === "ancient") return Array.isArray(data.groups.ancient) ? data.groups.ancient : [];
-  const side = typeof camp.zone === "string" && camp.zone.startsWith("R") ? "radiant"
-    : typeof camp.zone === "string" && camp.zone.startsWith("D") ? "dire" : null;
-  const groups = side ? data.groups[side]?.[camp.size] : null;
-  return Array.isArray(groups) ? groups : [];
-}
-
-export function campExpectedGold(camp, data, _camps, timeSeconds) {
-  const groups = groupsForCamp(camp, data);
-  if (!groups.length) return { min: null, mean: null, max: null, groupGold: [], chance: null, reason: "camp_groups_unknown" };
-  const ranges = groups.map(group => groupGoldRange(group, data.units, timeSeconds));
-  if (ranges.some(range => !range)) return { min: null, mean: null, max: null, groupGold: ranges, chance: null, reason: "unit_bounty_unknown" };
-  const groupGold = ranges;
-  const mean = ranges.reduce((sum, range) => sum + (range.min + range.max) / 2, 0) / ranges.length;
-  return {
-    min: Math.min(...ranges.map(range => range.min)),
-    mean,
-    max: Math.max(...ranges.map(range => range.max)),
-    groupGold,
-    chance: {
-      first: 1 / groups.length,
-      later: groups.length > 1 ? 1 / (groups.length - 1) : null,
-      laterAvailableGroups: Math.max(0, groups.length - 1),
-    },
-    reason: null,
-  };
-}
-
-export function zoneGoldTotals(camps, data, timeSeconds) {
-  const totals = {};
-  for (const camp of camps ?? []) {
-    if (typeof camp.zone !== "string") continue;
-    const entry = totals[camp.zone] ??= { min: 0, mean: 0, max: 0, campCount: 0, reason: null };
-    const value = campExpectedGold(camp, data, camps, timeSeconds);
-    entry.campCount += 1;
-    if (value.reason) {
-      entry.min = null; entry.mean = null; entry.max = null;
-      entry.reason ??= value.reason;
-    } else if (entry.reason === null) {
-      entry.min += value.min;
-      entry.mean += value.mean;
-      entry.max += value.max;
-    }
-  }
-  return totals;
-}
-
-export function routeTotals(campIds, camps, data, timeSeconds) {
-  const byId = new Map((camps ?? []).map(camp => [camp.id, camp]));
-  let expectedGold = 0;
-  let distance = 0;
-  let reason = null;
-  let previous = null;
-  for (const id of campIds ?? []) {
-    const camp = byId.get(id);
-    if (!camp) { reason ??= "camp_position_unknown"; previous = null; continue; }
-    const value = campExpectedGold(camp, data, camps, timeSeconds);
-    if (value.reason) reason ??= value.reason;
-    else if (reason === null) expectedGold += value.mean;
-    if (previous) distance += Math.hypot(camp.x - previous.x, camp.y - previous.y);
-    previous = camp;
-  }
-  if (reason) expectedGold = null;
-  return { expectedGold, distance, walkSeconds: distance / JUNGLE_ROUTE_SPEED, ...(reason ? { reason } : {}) };
-}
-
 export function campMapPoint(camp, calibration) {
   if (!camp || !calibration || !Number.isFinite(calibration.size) || calibration.size <= 0
     || ![calibration.a, calibration.b, calibration.c, calibration.d, camp.x, camp.y].every(Number.isFinite)) return null;
@@ -130,6 +36,11 @@ export function schemaAtLeast33(schema) {
   const major = Number(match[1]);
   const minor = Number(match[2]);
   return major > 3 || (major === 3 && minor >= 3);
+}
+
+export function replayJungleSectionVisible(bundle) {
+  const schema = bundle?.manifest?.schema ?? bundle?.match?.meta?.schema;
+  return schemaAtLeast33(schema);
 }
 
 function referenceForBundleCamp(campId, bundleCamps, referenceCamps) {
@@ -210,39 +121,4 @@ export function observedCampGold({ bundle, ownHeroId, hashLinked, referenceCamps
     unplacedRows: route.unplacedRows,
     unresolvedRows: route.unresolvedRows,
   };
-}
-
-export function readSavedJungleRoutes(storage) {
-  try {
-    const parsed = JSON.parse(storage.getItem(SAVED_ROUTE_KEY) ?? "[]");
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(route => route && typeof route.name === "string" && route.name.trim()
-      && Array.isArray(route.campIds) && route.campIds.every(id => Number.isInteger(id) && id >= 0))
-      .slice(0, SAVED_JUNGLE_ROUTE_LIMIT)
-      .map(route => ({ name: route.name.trim(), campIds: route.campIds.slice() }));
-  } catch {
-    return [];
-  }
-}
-
-export function writeSavedJungleRoutes(storage, routes) {
-  try {
-    storage.setItem(SAVED_ROUTE_KEY, JSON.stringify((routes ?? []).slice(0, SAVED_JUNGLE_ROUTE_LIMIT)));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function upsertSavedJungleRoute(routes, name, campIds) {
-  const cleanName = typeof name === "string" ? name.trim() : "";
-  if (!cleanName) return { ok: false, reason: "name_required", routes };
-  const current = Array.isArray(routes) ? routes : [];
-  const found = current.findIndex(route => route.name.toLocaleLowerCase() === cleanName.toLocaleLowerCase());
-  if (found < 0 && current.length >= SAVED_JUNGLE_ROUTE_LIMIT) return { ok: false, reason: "route_limit", routes: current };
-  const next = current.slice();
-  const saved = { name: cleanName, campIds: (campIds ?? []).filter(id => Number.isInteger(id) && id >= 0) };
-  if (found >= 0) next[found] = saved;
-  else next.push(saved);
-  return { ok: true, routes: next };
 }

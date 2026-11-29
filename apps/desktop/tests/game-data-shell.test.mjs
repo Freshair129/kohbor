@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+const source = path => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("Game Data keeps one session snapshot and persists the last subview safely", () => {
+  const page = source("../src/gamedata/GameDataPage.tsx");
+  assert.match(page, /gameDataUnitIds\(RULES\)/);
+  assert.match(page, /mergeGameData\(snapshot, RULES\)/);
+  assert.match(page, /invoke<GameDataSnapshot>\("game_data_snapshot", \{ unit_ids: UNIT_IDS \}\)/);
+  assert.match(page, /let sessionSnapshot: Promise/);
+  assert.match(page, /kohbor\.gamedata\.subnav\.v1/);
+  assert.match(page, /try \{ window\.localStorage\.setItem/);
+});
+
+test("Game Data UI renders untrusted game strings as text and has explicit source states", () => {
+  const ui = [
+    "../src/gamedata/CreepCard.tsx",
+    "../src/gamedata/CreepPanel.tsx",
+    "../src/gamedata/JunglePage.tsx",
+    "../src/gamedata/LanePage.tsx",
+  ].map(source).join("\n");
+  const page = source("../src/gamedata/GameDataPage.tsx");
+  assert.doesNotMatch(ui, /dangerouslySetInnerHTML/);
+  assert.match(ui, /ability\.description/);
+  assert.match(page, /text\.noInstall/);
+  assert.match(page, /text\.buildMismatch/);
+  assert.match(ui, /text\.portraitMissing/);
+  assert.match(ui, /text\.unknownReason/);
+});
+
+test("Analytics removes its Jungle tab and replay detail contains the schema-gated section", () => {
+  const analytics = source("../src/analytics/AnalyticsPage.tsx");
+  const detail = source("../src/replay/ReplayJungleSection.tsx");
+  assert.doesNotMatch(analytics, /analytics-tab-jungle|JungleMapTab/);
+  assert.match(detail, /replayJungleSectionVisible\(bundle\)/);
+  assert.match(detail, /observedCampGold/);
+  assert.match(detail, /ownJungleRoute/);
+});

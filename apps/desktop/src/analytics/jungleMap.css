@@ -1,7 +1,4 @@
 .analytics-page { grid-template-rows: auto minmax(0, 1fr); }
-.analytics-primary-tabs { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 38px; padding: 2px 4px; border-bottom: 1px solid var(--line); }
-.analytics-primary-tabs button { min-width: 78px; padding: 6px 12px; border: 1px solid transparent; border-radius: 8px 8px 0 0; color: var(--text-2); background: transparent; cursor: pointer; }
-.analytics-primary-tabs button[aria-selected="true"] { border-color: var(--line); border-bottom-color: var(--surface); color: var(--text); background: var(--surface); font-weight: 650; }
 .analytics-primary-content { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
 .analytics-primary-content[data-too-small="true"] { display: grid; grid-template-rows: minmax(0, 1fr); }
 .analytics-primary-content[data-too-small="true"] .analytics-enlarge { min-height: 0; }

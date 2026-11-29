@@ -175,7 +175,7 @@ test("all state transitions cancel reveal appropriately and stale completion can
 });
 
 test("two-rail shell exposes the agreed destinations and keeps reserved social items absent", () => {
-  assert.deepEqual(SHELL_NAV_ITEMS.map(({ id }) => id), ["overview", "live", "packs", "insights", "store", "status", "logs", "settings"]);
+  assert.deepEqual(SHELL_NAV_ITEMS.map(({ id }) => id), ["overview", "live", "packs", "insights", "gamedata", "store", "status", "logs", "settings"]);
   const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
   assert.match(app, /<RailLeft/); assert.match(app, /<RailRight/); assert.match(app, /<StatusLine/);
   assert.doesNotMatch(app, /<FriendsPage|<FriendsTab|FriendsPage/);

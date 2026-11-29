@@ -539,3 +539,34 @@ Data rules:
 - No network request is made.
 
 Open, not blocking: verify five camp unit lists, identify the flooded camps, and confirm whether group selection is weighted.
+
+### Owner decision: ข้อมูลเกม (Game Data) module (DEC-GAME-DATA-20261129, 2026-11-29)
+
+Decided by the product owner on 2026-11-29 in the lead session, recorded by an agent. The design and the build plan are at `F:\kohbor-coord\design\game-data-20261129\` (DESIGN.md, LANE-RULES.md, PLAN.md, REQ-DRAFT.md).
+
+Owner words, in order:
+- the module name: “ข้อมูลเกม วางเมนูใหม่ในแถบซ้ายตามที่เสนอ”;
+- the data source: “เอาแบบ 1”;
+- where the replay parts go: “เอาแบบ 1 ไว้ในหน้าวิเคราะห์”;
+- the design: “Approve design”;
+- the plan and requirement text: “Approve both”.
+
+1. **Purpose and placement.** A left-rail “ข้อมูลเกม” module, apart from Analytics, for planning games outside the game.
+   - It shows game data correctly by the game's logic. The values are estimates: players discount them by their own last-hit rate.
+   - The sub-modules for now are ป่า and เลน.
+   - Out of scope for now: items, objectives, the goal planner and per-player last-hit rates.
+2. **Data source.** Game data is read at runtime from the installed Dota 2: unit stats, abilities, Thai and English localized text, portraits and the build.
+   - No Valve art or game text goes into the repository. Bundled numeric fallbacks are allowed, labelled with their build.
+   - Facts that are not in the game files come from a sourced rules file for each patch.
+   - A build newer than the rules file shows a warning but still shows the values.
+3. **Jungle.**
+   - The UI-024 planning content moves into the module.
+   - Camp tooltips show creep portraits for each group.
+   - A creep panel lists every camp creep, with its stats, abilities and the camps where it spawns.
+   - The replay-based observed camp gold and own route stay in Analytics' replay view.
+4. **Lane.**
+   - Lane creep cards.
+   - Wave composition by time.
+   - Gold and XP per wave and lane gold per minute, all labelled “ถ้าเก็บได้ครบ 100%”, with conflicting sources marked “ต้องตรวจ”.
+
+Adds UI-025 and UI-026 and amends UI-024, using the text in REQ-DRAFT.md.
