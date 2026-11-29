@@ -23,6 +23,10 @@ REASONS = {
     "INHERITED_FROM_UNITS_BASE": "Absent on the unit; the value is the npc_dota_units_base default. The game's inheritance rule is not verified from the files.",
     "SOURCES_DISAGREE": "Another named source gives a different value.",
     "RIVER_REFERENCE_NOT_IN_MAP_ENTITIES": "The map entity data has no entity that marks where a lane meets the river.",
+    "WAVE_MEETS_ENEMY_BEFORE_RIVER": "In every measured replay wave this side's creeps met the enemy wave before the river point, so no travel time to it was observed.",
+    "RIVER_BAND_NOT_CLOSED": "The replay creeps did not cover the river on both banks along this route, so its extent is not measured.",
+    "NO_RIVER_DEPRESSION": "The replay creep heights along this route show no river level below the lane level.",
+    "NO_SAMPLES": "The measured replays hold no usable creep samples for this lane and side.",
 }
 
 

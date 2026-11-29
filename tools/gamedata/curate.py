@@ -191,8 +191,47 @@ def curate(norm: Path, out: Path, rules: dict, rules_path: str, rules_sha256: st
         }
 
     lanes_out: dict = {"reference_point": "river_midpoint_of_lane"}
+    replay_inputs = run.get("lane_replay_inputs") or []
+    if replay_inputs:
+        sources["lane_replays"] = {"source": "replay.measurement", "build": build,
+                                   "replays": [{k: r[k] for k in ("match_id", "dem_sha256", "game_build", "samples_sha256")}
+                                               for r in replay_inputs],
+                                   "parser": replay_inputs[0]["parser"], "collector_version": replay_inputs[0]["collector_version"]}
     for p in lane_paths:
         entry = {"length_to_river": R.unknown("RIVER_REFERENCE_NOT_IN_MAP_ENTITIES")}
+        obs = p.get("observation")
+        if obs and replay_inputs:
+            method = obs["method"]
+            n = obs["replay_count"]
+            if p.get("length_to_river") is not None:
+                entry["length_to_river"] = R.derived(p["length_to_river"], "lane_replays", method["river"])
+                entry["river_entry_route_distance"] = R.derived(p["river_entry_route_distance"], "lane_replays", method["river"])
+                entry["river_exit_route_distance"] = R.derived(p["river_exit_route_distance"], "lane_replays", method["river"])
+                entry["river_mid_point"] = R.derived(p["river_mid_point"], "lane_replays", method["river"])
+            else:
+                entry["length_to_river"] = R.unknown(p["reason"])
+            note = f"median over waves {p['observed_waves']} of {n} replay(s)"
+            if p.get("observed_travel_s") is not None:
+                entry["observed_travel_s"] = R.derived(p["observed_travel_s"], "lane_replays", f"{method['reach']}; {note}")
+                entry["observed_travel_s"]["n"] = p["observed_travel_n"]
+            else:
+                entry["observed_travel_s"] = R.unknown(p["observed_travel_reason"])
+            if p.get("river_entry_travel_s") is not None:
+                entry["river_entry_travel_s"] = R.derived(p["river_entry_travel_s"], "lane_replays", f"{method['reach']}; {note}")
+                entry["river_entry_travel_s"]["n"] = p["river_entry_travel_n"]
+            else:
+                entry["river_entry_travel_s"] = R.unknown("WAVE_MEETS_ENEMY_BEFORE_RIVER")
+            speeds = {str(w): v for w, v in p["sustained_speed_by_wave"].items() if v is not None}
+            entry["sustained_speed_by_wave"] = (R.derived(speeds, "lane_replays", method["speed"]) if speeds
+                                                else R.unknown("NO_SAMPLES"))
+            clash = p.get("clash") or {}
+            if clash.get("after_spawn_s") is not None:
+                entry["clash_after_spawn_s"] = R.derived(clash["after_spawn_s"], "lane_replays", f"{method['clash']}; {note}")
+                entry["clash_after_spawn_s"].update({"n": clash["n"], "min": clash["min_s"], "max": clash["max_s"]})
+                entry["clash_position"] = R.derived(clash["position"], "lane_replays", method["clash"])
+                entry["clash_route_distance"] = R.derived(clash["route_distance"], "lane_replays", method["clash"])
+            else:
+                entry["clash_after_spawn_s"] = R.unknown("NO_SAMPLES")
         if p["route_length_2d"] is not None:
             entry["route_length_2d"] = R.derived(p["route_length_2d"], "map_entities", p["route_method"])
             entry["polyline"] = R.known(p["polyline"], "map_entities")
