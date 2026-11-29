@@ -215,7 +215,8 @@ _t("lane_paths", [
     _c("route_length", "numeric", True, _gt0, "route_length > 0"),
     _c("length_to_river", "numeric", True, _gt0, "length_to_river > 0"),
     _c("observed_travel_s", "numeric", True, _gt0, "observed_travel_s > 0"),
-    _c("clash", "jsonb"), _c("polyline", "jsonb"), _c("source", "text"), _c("run_id", "uuid", False), *_status_cols()],
+    _c("clash", "jsonb"), _c("polyline", "jsonb"), _c("attrs", "jsonb", False), _c("source", "text"),
+    _c("run_id", "uuid", False), *_status_cols()],
     pk=("lane", "side", "valid_from_build"),
     fks=[(("valid_from_build",), "game_builds", ("build_id",)), (("valid_to_build",), "game_builds", ("build_id",)),
          (("run_id",), "pipeline_runs", ("run_id",))],
@@ -664,13 +665,24 @@ def map_run(run_dir: Path, rules_path: Path | None) -> Mapping:
 
     # lane_paths
     lp = table("lane_paths")
+    lane_known = {"lane", "side", "valid_from_build", "valid_to_build", "route_length", "route_length_2d",
+                  "length_to_river", "observed_travel_s", "clash", "polyline", "source", "run_id", "status", "reason"}
     for r in lp:
+        reason = r.get("reason")
+        if r["status"] != "known" and not reason and r.get("observation"):
+            reason = "REPLAY_MEASURED: %s replay(s); method and replays in attrs.observation" % (
+                r["observation"].get("replay_count", "?"))
+        attrs = {k: v for k, v in r.items() if k not in lane_known and v is not None}
         m.rows["lane_paths"].append({
+            "attrs": attrs,
             "lane": r["lane"], "side": r["side"], "valid_from_build": r["valid_from_build"],
             "valid_to_build": r.get("valid_to_build"), "route_length": r.get("route_length", r.get("route_length_2d")),
             "length_to_river": r.get("length_to_river"), "observed_travel_s": r.get("observed_travel_s"),
             "clash": r.get("clash"), "polyline": r.get("polyline"), "source": r.get("source"), "run_id": r["run_id"],
-            "status": r["status"], "reason": r.get("reason")})
+            "status": r["status"], "reason": reason})
+    m.decide("LANE_REPLAY_REASON", "derived lane rows without a reason get REPLAY_MEASURED; all other "
+             "lane fields (observation, route_method, waypoints, ...) go to lane_paths.attrs",
+             sum(1 for r in lp if r["status"] != "known" and not r.get("reason") and r.get("observation")))
     m.decide("LANE_ROUTE_LENGTH", "lane_paths.route_length_2d -> route_length (horizontal length, see route_method)",
              sum(1 for r in lp if "route_length_2d" in r))
     _drop_extras(m, "lane_paths", lp, set(TABLES["lane_paths"].colmap) | {"route_length_2d"},
