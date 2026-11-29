@@ -2,7 +2,7 @@ import { useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEve
 import type { GAME_DATA_COPY, JUNGLE_MAP_COPY, Locale } from "../copy";
 import { campMapPoint } from "../analytics/jungleMapModel.mjs";
 import type { CampGold, JungleCamp } from "./gameDataModel.mjs";
-import { campMarkerDiameter, nearestCampInDirection } from "./gameDataViewModel.mjs";
+import { campCode, campMarkerDiameter, nearestCampInDirection } from "./gameDataViewModel.mjs";
 
 type Calibration = Parameters<typeof campMapPoint>[1];
 const ARROWS: Record<string, "up" | "down" | "left" | "right"> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
@@ -45,7 +45,7 @@ export function JungleMap({ camps, calibration, mapUrl, side, selectedId, routeI
     const gold = goldFor(camp);
     const value = gold.mean === null ? text.unknown
       : `${Math.round(gold.mean)} (${Math.round(gold.min!)}–${Math.round(gold.max!)})`;
-    return text.campTag(camp.id, mapText[camp.size], camp.zone, value);
+    return text.campTag(campCode(camp), mapText[camp.size], value);
   }
   function onKey(event: KeyboardEvent<HTMLButtonElement>, camp: JungleCamp) {
     const direction = ARROWS[event.key];
@@ -85,7 +85,8 @@ export function JungleMap({ camps, calibration, mapUrl, side, selectedId, routeI
         onMouseEnter={() => setHoverId(camp.id)} onMouseLeave={() => setHoverId(current => current === camp.id ? null : current)}
         onFocus={() => setFocusId(camp.id)} onBlur={() => setFocusId(current => current === camp.id ? null : current)}
         onClick={event => onClick(event, camp)} onKeyDown={event => onKey(event, camp)}>
-        <span aria-hidden="true">{camp.id}</span>
+        <span className="gamedata-marker__dot" aria-hidden="true" />
+        <span className="gamedata-marker__code" aria-hidden="true">{campCode(camp)}</span>
         {step >= 0 && <span className="gamedata-marker__step" aria-hidden="true">{step + 1}</span>}
       </button>;
     })}

@@ -3,6 +3,7 @@ export type ZoneId = `R${1 | 2 | 3 | 4 | 5 | 6}` | `D${1 | 2 | 3 | 4 | 5}`;
 
 export interface JungleCamp {
   id: number;
+  code?: string;
   x: number;
   y: number;
   size: CampSize;

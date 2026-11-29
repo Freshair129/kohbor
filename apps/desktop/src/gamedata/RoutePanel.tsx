@@ -4,6 +4,7 @@ import {
   readSavedJungleRoutes, routeTotals, SAVED_JUNGLE_ROUTE_LIMIT, upsertSavedJungleRoute, writeSavedJungleRoutes,
   type JungleCamp, type JungleData, type JungleSavedRoute,
 } from "./gameDataModel.mjs";
+import { campCode } from "./gameDataViewModel.mjs";
 import { clock } from "./TimeControl";
 
 function readRoutes(): JungleSavedRoute[] {
@@ -45,7 +46,7 @@ export function RoutePanel({ routeIds, setRouteIds, camps, jungleData, timeSecon
       const camp = byId.get(id);
       return <li key={`${id}-${index}`}>
         <button type="button" className="gamedata-overview__camp" onClick={() => onSelect(id)}>
-          <span>{index + 1}. {camp ? text.campTitle(camp.id, mapText[camp.size]) : `${mapText.camp} ${id}`}{camp ? ` · ${camp.zone}` : ""}</span>
+          <span>{index + 1}. {camp ? text.campTitle(campCode(camp), mapText[camp.size]) : `${mapText.camp} ${id}`}</span>
         </button>
         <button type="button" className="gamedata-button" aria-label={text.removeStep(index + 1)} onClick={() => setRouteIds(current => current.filter((_, i) => i !== index))}>×</button>
       </li>;

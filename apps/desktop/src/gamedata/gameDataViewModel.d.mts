@@ -60,3 +60,4 @@ export function routeLegs(campIds: number[], camps: JungleCamp[]): Array<{ from:
 export function nearestCampInDirection(campId: number, direction: "up" | "down" | "left" | "right", camps: JungleCamp[], project?: (camp: JungleCamp) => { x: number; y: number } | null): number | null;
 export function campMarkerDiameter(size: string, mapSide: number): number;
 export function campUsesFallbackGold(groups: JungleGroup[], units: Record<string, { bounty_source?: string } | unknown>): boolean;
+export function campCode(camp: { id: number; code?: string } | null | undefined): string;

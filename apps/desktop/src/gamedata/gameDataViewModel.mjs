@@ -408,18 +408,23 @@ export function nearestCampInDirection(campId, direction, camps, project = camp 
 }
 
 const MARKER_STEPS = {
-  small: [22, 26], medium: [24, 30], large: [26, 34], ancient: [28, 39],
+  small: [10, 13], medium: [12, 15], large: [14, 18], ancient: [16, 20],
 };
 
-/** Four clear marker sizes: 22/24/26/28 px on a 540 px map, 26/30/34/39 px on an 852 px map. */
+/** Four marker sizes: 10/12/14/16 px on a 540 px map, 13/15/18/20 px on an 852 px map. The hit target is padded to 24 px in CSS. */
 export function campMarkerDiameter(size, mapSide) {
   const steps = MARKER_STEPS[size] ?? MARKER_STEPS.small;
   const side = finite(mapSide) ? mapSide : 0;
-  if (side <= 540) return Math.max(16, Math.round(steps[0] * Math.max(side, 380) / 540));
+  if (side <= 540) return Math.max(8, Math.round(steps[0] * Math.max(side, 380) / 540));
   const t = Math.min(1, (side - 540) / (852 - 540));
   return Math.round(steps[0] + (steps[1] - steps[0]) * t);
 }
 
 export function campUsesFallbackGold(groups, units) {
   return (groups ?? []).some(group => (group?.units ?? []).some(([id]) => units?.[id]?.bounty_source === "fallback"));
+}
+
+/** Display code of a camp, e.g. "R1-1" (zone + order inside the zone). The numeric id stays the internal key. */
+export function campCode(camp) {
+  return typeof camp?.code === "string" && camp.code ? camp.code : String(camp?.id ?? "");
 }

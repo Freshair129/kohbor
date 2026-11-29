@@ -6,6 +6,7 @@
   "camps": [
     {
       "id": 0,
+      "code": "R2-1",
       "x": -8313,
       "y": -553,
       "size": "large",
@@ -15,6 +16,7 @@
     },
     {
       "id": 1,
+      "code": "R2-2",
       "x": -8023,
       "y": -1838,
       "size": "small",
@@ -24,6 +26,7 @@
     },
     {
       "id": 2,
+      "code": "D5-1",
       "x": -6408,
       "y": 7816,
       "size": "medium",
@@ -33,6 +36,7 @@
     },
     {
       "id": 3,
+      "code": "R1-1",
       "x": -5024,
       "y": -96,
       "size": "ancient",
@@ -42,6 +46,7 @@
     },
     {
       "id": 4,
+      "code": "R1-2",
       "x": -4824,
       "y": 3915,
       "size": "large",
@@ -51,6 +56,7 @@
     },
     {
       "id": 5,
+      "code": "D5-2",
       "x": -4228,
       "y": 8140,
       "size": "small",
@@ -60,6 +66,7 @@
     },
     {
       "id": 6,
+      "code": "R1-3",
       "x": -4013,
       "y": 992,
       "size": "medium",
@@ -69,6 +76,7 @@
     },
     {
       "id": 7,
+      "code": "D5-3",
       "x": -3911,
       "y": 4829,
       "size": "small",
@@ -78,6 +86,7 @@
     },
     {
       "id": 8,
+      "code": "D3-1",
       "x": -2596,
       "y": 3850,
       "size": "medium",
@@ -87,6 +96,7 @@
     },
     {
       "id": 9,
+      "code": "R4-1",
       "x": -2415,
       "y": -8402,
       "size": "medium",
@@ -96,6 +106,7 @@
     },
     {
       "id": 10,
+      "code": "R3-1",
       "x": -1983,
       "y": -4815,
       "size": "medium",
@@ -105,6 +116,7 @@
     },
     {
       "id": 11,
+      "code": "R3-2",
       "x": -1454,
       "y": -3356,
       "size": "large",
@@ -114,6 +126,7 @@
     },
     {
       "id": 12,
+      "code": "D3-2",
       "x": -852,
       "y": 4940,
       "size": "medium",
@@ -123,6 +136,7 @@
     },
     {
       "id": 13,
+      "code": "R4-2",
       "x": -720,
       "y": -7696,
       "size": "medium",
@@ -132,6 +146,7 @@
     },
     {
       "id": 14,
+      "code": "R3-3",
       "x": 186,
       "y": -5197,
       "size": "medium",
@@ -141,6 +156,7 @@
     },
     {
       "id": 15,
+      "code": "D4-1",
       "x": 336,
       "y": 7696,
       "size": "medium",
@@ -150,6 +166,7 @@
     },
     {
       "id": 16,
+      "code": "D3-3",
       "x": 1064,
       "y": 2580,
       "size": "large",
@@ -159,6 +176,7 @@
     },
     {
       "id": 17,
+      "code": "D3-4",
       "x": 1224,
       "y": 4176,
       "size": "medium",
@@ -168,6 +186,7 @@
     },
     {
       "id": 18,
+      "code": "R3-4",
       "x": 1922,
       "y": -3975,
       "size": "medium",
@@ -177,6 +196,7 @@
     },
     {
       "id": 19,
+      "code": "D4-2",
       "x": 2016,
       "y": 7896,
       "size": "medium",
@@ -186,6 +206,7 @@
     },
     {
       "id": 20,
+      "code": "D1-1",
       "x": 3392,
       "y": -1408,
       "size": "medium",
@@ -195,6 +216,7 @@
     },
     {
       "id": 21,
+      "code": "R5-1",
       "x": 3978,
       "y": -5027,
       "size": "small",
@@ -204,6 +226,7 @@
     },
     {
       "id": 22,
+      "code": "D1-2",
       "x": 4352,
       "y": 48,
       "size": "ancient",
@@ -213,6 +236,7 @@
     },
     {
       "id": 23,
+      "code": "R6-1",
       "x": 4520,
       "y": -8336,
       "size": "small",
@@ -222,6 +246,7 @@
     },
     {
       "id": 24,
+      "code": "R5-2",
       "x": 4649,
       "y": -3699,
       "size": "large",
@@ -231,6 +256,7 @@
     },
     {
       "id": 25,
+      "code": "R6-2",
       "x": 6712,
       "y": -7632,
       "size": "medium",
@@ -240,6 +266,7 @@
     },
     {
       "id": 26,
+      "code": "D2-1",
       "x": 7928,
       "y": -120,
       "size": "large",
@@ -249,6 +276,7 @@
     },
     {
       "id": 27,
+      "code": "D2-2",
       "x": 8430,
       "y": 1263,
       "size": "small",
@@ -1425,7 +1453,8 @@
       "build": 6997
     },
     "camps": {
-      "source": "CDOTA_NeutralSpawner m_Type and position in a parsed 7.42 replay (bundle schema 3.3), same ids as CAMPS_742 in jungle_zones.rs"
+      "source": "CDOTA_NeutralSpawner m_Type and position in a parsed 7.42 replay (bundle schema 3.3), same ids as CAMPS_742 in jungle_zones.rs",
+      "code_rule": "Display code = zone + '-' + 1-based order of the camp inside its zone by ascending numeric id (e.g. R1-1); zone from zone_source. The numeric id stays the stable internal key."
     },
     "groups": {
       "sources": [

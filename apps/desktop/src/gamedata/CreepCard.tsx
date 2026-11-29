@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Locale, GAME_DATA_COPY } from "../copy";
 import { neutralTierAt, type GameDataRules, type MergedGameData, type MergedUnit } from "./gameDataModel.mjs";
-import { campIdsForUnit, creepCardRows, creepDisplayName, type CreepCardRow } from "./gameDataViewModel.mjs";
+import { campCode, campIdsForUnit, creepCardRows, creepDisplayName, type CreepCardRow } from "./gameDataViewModel.mjs";
 import { CreepPortrait, type CreepKind } from "./CreepPortrait";
 import { UnknownReason } from "./UnknownReason";
 import { clock } from "./TimeControl";
@@ -104,9 +104,13 @@ export function CreepCard({
     </details>
     {growth === "neutral" && <section className="gamedata-card-section">
       <h4>{text.camps}</h4>
-      {camps.length ? <div className="gamedata-camp-chips">{camps.map(id => onCampSelect
-        ? <button type="button" key={id} className="gamedata-chip" onClick={() => onCampSelect(id)}>{id}</button>
-        : <span key={id} className="gamedata-chip">{id}</span>)}</div> : <p>{text.noCamps}</p>}
+      {camps.length ? <div className="gamedata-camp-chips">{camps.map(id => {
+        const camp = rules.camps?.find(candidate => candidate.id === id);
+        const label = camp ? campCode(camp) : String(id);
+        return onCampSelect
+          ? <button type="button" key={id} className="gamedata-chip" onClick={() => onCampSelect(id)}>{label}</button>
+          : <span key={id} className="gamedata-chip">{label}</span>;
+      })}</div> : <p>{text.noCamps}</p>}
     </section>}
   </article>;
 }

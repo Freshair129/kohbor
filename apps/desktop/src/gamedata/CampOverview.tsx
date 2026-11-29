@@ -1,6 +1,6 @@
 import type { GAME_DATA_COPY, JUNGLE_MAP_COPY, Locale } from "../copy";
 import type { JungleCamp, JungleData } from "./gameDataModel.mjs";
-import { campOverviewByZone } from "./gameDataViewModel.mjs";
+import { campCode, campOverviewByZone } from "./gameDataViewModel.mjs";
 import { clock } from "./TimeControl";
 
 type Text = typeof GAME_DATA_COPY[Locale];
@@ -30,7 +30,7 @@ export function CampOverview({ camps, jungleData, timeSeconds, onSelect, text, m
           {zone.total?.reason && <p className="gamedata-unknown-reason">{reasons[zone.total.reason] ?? mapText.unknownReason}</p>}
           <ul>{zone.camps.map(({ camp, gold: campGold }) => <li key={camp.id}>
             <button type="button" className="gamedata-overview__camp" onClick={() => onSelect(camp.id)}>
-              <span>{text.campTitle(camp.id, mapText[camp.size])}</span><b>≈ {gold(campGold.mean, text)}</b>
+              <span>{text.campTitle(campCode(camp), mapText[camp.size])}</span><b>≈ {gold(campGold.mean, text)}</b>
             </button>
           </li>)}</ul>
         </div>)}

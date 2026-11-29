@@ -105,3 +105,26 @@ test("neutral_tier_boundaries", () => {
   assert.deepEqual(neutralTierAt(450, rules), { upgrades: 1, nextAtSeconds: 900 });
   assert.deepEqual(neutralTierAt(30 * 450 + 1000, rules), { upgrades: 30, nextAtSeconds: null });
 });
+
+import { campCode, campMarkerDiameter } from "../src/gamedata/gameDataViewModel.mjs";
+
+test("camp markers are small with four distinct size steps", () => {
+  for (const side of [540, 852]) {
+    const sizes = ["small", "medium", "large", "ancient"].map(size => campMarkerDiameter(size, side));
+    assert.deepEqual([...sizes].sort((a, b) => a - b), sizes);
+    assert.equal(new Set(sizes).size, 4);
+    assert.ok(sizes.at(-1) <= 20, `largest marker ${sizes.at(-1)} px at ${side}`);
+  }
+  assert.deepEqual(["small", "medium", "large", "ancient"].map(size => campMarkerDiameter(size, 540)), [10, 12, 14, 16]);
+  assert.deepEqual(["small", "medium", "large", "ancient"].map(size => campMarkerDiameter(size, 852)), [13, 15, 18, 20]);
+  const css = readFileSync(new URL("../src/gamedata/gameData.css", import.meta.url), "utf8");
+  assert.match(css, /\.gamedata-marker \{[^}]*width: max\(24px, var\(--gamedata-marker/, "24 px hit target");
+});
+
+test("camp code is the display label, the id stays the key", () => {
+  assert.equal(campCode({ id: 3, code: "R1-1" }), "R1-1");
+  assert.equal(campCode(rules.camps.find(camp => camp.id === 4)), "R1-2");
+  for (const file of ["JungleMap.tsx", "CampCard.tsx", "CampOverview.tsx", "RoutePanel.tsx", "CreepCard.tsx"]) {
+    assert.match(readFileSync(new URL(`../src/gamedata/${file}`, import.meta.url), "utf8"), /campCode\(/, file);
+  }
+});

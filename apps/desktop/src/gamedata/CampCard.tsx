@@ -1,7 +1,7 @@
 import type { GAME_DATA_COPY, JUNGLE_MAP_COPY, Locale } from "../copy";
 import type { GameDataRules, JungleCamp, JungleData, MergedGameData } from "./gameDataModel.mjs";
 import { campExpectedGold, groupsForCamp } from "./gameDataModel.mjs";
-import { campChanceSummary, campTooltipRows, campUsesFallbackGold, creepDisplayName } from "./gameDataViewModel.mjs";
+import { campChanceSummary, campCode, campTooltipRows, campUsesFallbackGold, creepDisplayName } from "./gameDataViewModel.mjs";
 import { CreepCard } from "./CreepCard";
 import { CreepPortrait } from "./CreepPortrait";
 import { NeedsCheckBlock, NeedsCheckMark } from "./NeedsCheck";
@@ -33,10 +33,10 @@ export function CampCard({ camp, jungleData, data, rules, timeSeconds, routeIds,
   const unitId = selectedUnitId && rows.some(row => row.units.some(unit => unit.id === selectedUnitId)) ? selectedUnitId : firstUnit;
   const reasons = mapText.reasons as Record<string, string>;
 
-  return <article className="gamedata-camp-card" aria-label={text.campTitle(camp.id, mapText[camp.size])}>
+  return <article className="gamedata-camp-card" aria-label={text.campTitle(campCode(camp), mapText[camp.size])}>
     <header className="gamedata-camp-card__header">
       <button type="button" className="gamedata-button" aria-label={text.allCampsLabel} onClick={onBack}>{text.allCamps}</button>
-      <h2>{text.campTitle(camp.id, mapText[camp.size])}</h2>
+      <h2>{text.campTitle(campCode(camp), mapText[camp.size])}</h2>
       <span className="gamedata-chip gamedata-zone-chip" data-side={side}>{text.zoneChip(camp.zone, mapText[side])}</span>
       {step >= 0 && <span className="gamedata-chip">{text.routeStepChip(step + 1)}</span>}
       <span className="gamedata-camp-card__actions">

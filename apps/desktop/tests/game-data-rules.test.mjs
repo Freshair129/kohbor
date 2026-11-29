@@ -109,3 +109,16 @@ test("every_needs_check_source_has_a_copy_key", () => {
     assert.ok(GAME_DATA_COPY.en.sourceLabels[id], `en ${id}`);
   }
 });
+
+test("camp_codes_are_unique_zone_ordinals", () => {
+  const codes = rules.camps.map(camp => camp.code);
+  assert.equal(new Set(codes).size, codes.length, "codes are unique");
+  assert.equal(new Set(rules.camps.map(camp => camp.id)).size, rules.camps.length, "numeric ids stay unique");
+  for (const camp of rules.camps) {
+    assert.match(camp.code, /^[RD]\d+-\d+$/, `camp ${camp.id}`);
+    assert.match(camp.zone, /^[RD]\d+$/);
+    const inZone = rules.camps.filter(other => other.zone === camp.zone).map(other => other.id).sort((a, b) => a - b);
+    assert.equal(camp.code, `${camp.zone}-${inZone.indexOf(camp.id) + 1}`, `camp ${camp.id} follows zone order by id`);
+  }
+  assert.deepEqual(rules.camps.filter(camp => camp.zone === "R1").map(camp => camp.code).sort(), ["R1-1", "R1-2", "R1-3"]);
+});

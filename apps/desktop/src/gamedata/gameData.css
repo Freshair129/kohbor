@@ -30,12 +30,16 @@
 .gamedata-map__image { display: block; width: 100%; height: 100%; object-fit: fill; user-select: none; pointer-events: none; }
 .gamedata-map__route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .gamedata-map__route polyline { fill: none; stroke: var(--text); stroke-width: .45; stroke-dasharray: 1.2 1; opacity: .85; }
-.gamedata-marker { --gamedata-marker-color: var(--ally); position: absolute; z-index: 1; display: grid; place-items: center; box-sizing: border-box; width: var(--gamedata-marker, 24px); height: var(--gamedata-marker, 24px); padding: 0; transform: translate(-50%, -50%); border: 2px solid var(--surface); border-radius: 50%; color: #111; background: var(--gamedata-marker-color); box-shadow: 0 1px 5px #000b; cursor: pointer; font: 700 12px/1 var(--font-mono); }
+.gamedata-marker { --gamedata-marker-color: var(--ally); position: absolute; z-index: 1; display: grid; place-items: center; box-sizing: border-box; width: max(24px, var(--gamedata-marker, 12px)); height: max(24px, var(--gamedata-marker, 12px)); min-width: 0; min-height: 0; padding: 0; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
 .gamedata-marker[data-side="dire"] { --gamedata-marker-color: var(--enemy); }
-.gamedata-marker[data-size="ancient"] { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--text-2), 0 1px 5px #000b; }
-.gamedata-marker[data-selected="true"] { z-index: 2; box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--text); }
+.gamedata-marker__dot { width: var(--gamedata-marker, 12px); height: var(--gamedata-marker, 12px); box-sizing: border-box; border: 2px solid var(--surface); border-radius: 50%; background: var(--gamedata-marker-color); box-shadow: 0 1px 4px #000b; pointer-events: none; }
+.gamedata-marker[data-size="ancient"] .gamedata-marker__dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text-2), 0 1px 4px #000b; }
+.gamedata-marker[data-selected="true"] { z-index: 2; }
+.gamedata-marker[data-selected="true"] .gamedata-marker__dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
 .gamedata-marker:hover { z-index: 3; }
-.gamedata-marker__step { position: absolute; top: -7px; right: -7px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px; border: 1px solid var(--surface); border-radius: 8px; color: var(--ground, #111); background: var(--text); font-size: 12px; }
+.gamedata-marker:focus-visible { outline-offset: 0; }
+.gamedata-marker__code { position: absolute; top: calc(50% + var(--gamedata-marker, 12px) / 2 + 1px); left: 50%; transform: translateX(-50%); padding: 0 3px; border-radius: 4px; color: var(--text); background: #000a; font: 600 12px/1.2 var(--font-mono); white-space: nowrap; pointer-events: none; }
+.gamedata-marker__step { position: absolute; top: -6px; right: -8px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px; border: 1px solid var(--surface); border-radius: 8px; color: var(--ground, #111); background: var(--text); font: 600 12px/1 var(--font-mono); }
 .gamedata-map__tag { position: absolute; z-index: 4; padding: 3px 7px; transform: translate(-50%, calc(-100% - 18px)); border: 1px solid var(--line); border-radius: 6px; color: var(--text); background: var(--surface); box-shadow: 0 3px 10px #0008; font-size: 12px; white-space: nowrap; pointer-events: none; }
 .gamedata-map__tag[data-below="true"] { transform: translate(-50%, 18px); }
 .gamedata-map-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-height: 30px; color: var(--text-2); font-size: 12px; }
