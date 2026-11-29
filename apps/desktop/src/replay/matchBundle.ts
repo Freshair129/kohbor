@@ -5,7 +5,7 @@
 export const BUNDLE_SCHEMA = "3.2" as const;
 export const BUNDLE_FILES = ["manifest.json", "match.json", "world.json"] as const;
 export type BundleFileName = (typeof BUNDLE_FILES)[number];
-export type BundleSchema = "3.0" | "3.1" | "3.2";
+export type BundleSchema = "3.0" | "3.1" | "3.2" | "3.3";
 
 /** Per-file read limits. A 37-minute match is about 5.2 MB (match) and 1.5 MB (world). */
 export const MAX_BUNDLE_BYTES: Record<BundleFileName, number> = {
@@ -51,8 +51,19 @@ export interface DamageOut extends Obj {
   u: number;
 }
 
+export interface BundleCamp extends Obj {
+  id: number;
+  x: number;
+  y: number;
+  type: "small" | "medium" | "large" | "ancient";
+}
+
 export interface BundleMeta extends Obj {
   schema: BundleSchema;
+  camps?: BundleCamp[] | null;
+  camps_reason?: string;
+  gold_unattached?: number;
+  neut_gold_unattached?: number;
   winner?: DraftTeam | null;
   winner_reason?: string;
   draft?: DraftEntry[] | null;
@@ -65,6 +76,9 @@ export interface BundleHero extends Obj {
   id: string;
   gold_earned?: Array<number | null>;
   gold_earned_final?: number | null;
+  neut_gold?: Array<[number, number | null, number | null]> | null;
+  neut_gold_reason?: string;
+  neut_gold_unattached?: number;
   dmg_out?: DamageOut;
   mods_long?: Array<[number, number | null, string, string | null | { unit: string; team: "radiant" | "dire" | "neutral" | null }, Array<"aura" | "permanent" | "stacking" | "subtle">]>;
   mod_stacks?: Array<[number, string, number]>;
@@ -75,7 +89,7 @@ export interface BundleMatch extends Obj {
   heroes: BundleHero[];
 }
 
-const SUPPORTED_BUNDLE_SCHEMAS: ReadonlySet<unknown> = new Set(["3.0", "3.1", "3.2"]);
+const SUPPORTED_BUNDLE_SCHEMAS: ReadonlySet<unknown> = new Set(["3.0", "3.1", "3.2", "3.3"]);
 const isBundleSchema = (value: Json): value is BundleSchema => SUPPORTED_BUNDLE_SCHEMAS.has(value);
 
 export interface MatchBundle {
@@ -183,7 +197,27 @@ function checkNewMetaFields(meta: Obj, schema: BundleSchema): void {
   }
   checkReasonedNullableField(meta, "daynight", "daynight_reason", value => Array.isArray(value)
     && value.length >= 1 && value.every(row => Array.isArray(row) && row.length === 2 && isNum(row[0]) && (row[1] === "day" || row[1] === "night")));
-  if (schema === "3.2") need(Object.prototype.hasOwnProperty.call(meta, "daynight"), "match.json", "meta.daynight");
+  if (schema === "3.3") {
+    need(Object.prototype.hasOwnProperty.call(meta, "camps"), "match.json", "meta.camps");
+    if (meta.camps === null) {
+      need(typeof meta.camps_reason === "string" && meta.camps_reason.length > 0, "match.json", "meta.camps_reason");
+    } else {
+      need(Array.isArray(meta.camps), "match.json", "meta.camps");
+      need(!Object.prototype.hasOwnProperty.call(meta, "camps_reason"), "match.json", "meta.camps_reason");
+      (meta.camps as Json[]).forEach((camp, index) => {
+        const path = `meta.camps[${index}]`;
+        need(isObj(camp), "match.json", path);
+        const row = camp as Obj;
+        need(Number.isInteger(row.id) && (row.id as number) >= 0, "match.json", `${path}.id`);
+        need(isNum(row.x) && isNum(row.y), "match.json", `${path}.x/y`);
+        need(["small", "medium", "large", "ancient"].includes(row.type as string), "match.json", `${path}.type`);
+      });
+    }
+    for (const key of ["gold_unattached", "neut_gold_unattached"]) {
+      need(Number.isInteger(meta[key]) && (meta[key] as number) >= 0, "match.json", `meta.${key}`);
+    }
+  }
+  if (schema === "3.2" || schema === "3.3") need(Object.prototype.hasOwnProperty.call(meta, "daynight"), "match.json", "meta.daynight");
 }
 
 function checkModifierSource(value: Json): boolean {
@@ -240,9 +274,27 @@ function checkNewHeroFields(hero: Obj, path: string, schema: BundleSchema): void
       need(Number.isInteger(parts[2]) && (parts[2] as number) >= 0, "match.json", `${rowPath}[2]`);
     });
   }
-  if (schema === "3.2") {
+  if (schema === "3.2" || schema === "3.3") {
     need(Object.prototype.hasOwnProperty.call(hero, "mods_long"), "match.json", `${path}.mods_long`);
     need(Object.prototype.hasOwnProperty.call(hero, "mod_stacks"), "match.json", `${path}.mod_stacks`);
+  }
+  if (schema === "3.3") {
+    need(Object.prototype.hasOwnProperty.call(hero, "neut_gold"), "match.json", `${path}.neut_gold`);
+    if (hero.neut_gold === null) {
+      need(typeof hero.neut_gold_reason === "string" && hero.neut_gold_reason.length > 0, "match.json", `${path}.neut_gold_reason`);
+    } else {
+      need(Array.isArray(hero.neut_gold), "match.json", `${path}.neut_gold`);
+      need(!Object.prototype.hasOwnProperty.call(hero, "neut_gold_reason"), "match.json", `${path}.neut_gold_reason`);
+      (hero.neut_gold as Json[]).forEach((row, index) => {
+        const rowPath = `${path}.neut_gold[${index}]`;
+        need(Array.isArray(row) && row.length === 3, "match.json", rowPath);
+        const parts = row as Json[];
+        need(isNum(parts[0]), "match.json", `${rowPath}[0]`);
+        need(parts[1] === null || (Number.isInteger(parts[1]) && (parts[1] as number) >= 0), "match.json", `${rowPath}[1]`);
+        need(parts[2] === null || (Number.isInteger(parts[2]) && (parts[2] as number) >= 0), "match.json", `${rowPath}[2]`);
+      });
+    }
+    need(Number.isInteger(hero.neut_gold_unattached) && (hero.neut_gold_unattached as number) >= 0, "match.json", `${path}.neut_gold_unattached`);
   }
 }
 
@@ -317,11 +369,11 @@ export function checkWorld(world: Json): void {
   need(Array.isArray(w.runes), F, "runes");
 }
 
-function checkManifest(manifest: Json): Obj {
+function checkManifest(manifest: Json, allowSchema33 = false): Obj {
   const F = "manifest.json";
   need(isObj(manifest), F, "$");
   const m = manifest as Obj;
-  if (!isBundleSchema(m.schema)) throw { code: "schema", file: F, found: String(m.schema ?? "missing") } satisfies BundleError;
+  if (!isBundleSchema(m.schema) || (m.schema === "3.3" && !allowSchema33)) throw { code: "schema", file: F, found: String(m.schema ?? "missing") } satisfies BundleError;
   need(isObj(m.files), F, "files");
   for (const name of ["match.json", "world.json"]) {
     const entry = (m.files as Obj)[name];
@@ -337,9 +389,12 @@ function buildBundle(manifest: Obj, match: Obj, world: Obj): MatchBundle {
   if (meta && !isBundleSchema(meta.schema)) {
     throw { code: "schema", file: "match.json", found: String(meta.schema ?? "missing") } satisfies BundleError;
   }
+  if (!isObj(match.meta)) throw { code: "schema", file: "match.json", found: "missing meta" } satisfies BundleError;
+  const matchMeta = match.meta as Obj;
+  if (manifest.schema !== matchMeta.schema) {
+    throw { code: "schema", file: "match.json", found: String(matchMeta.schema ?? "missing") } satisfies BundleError;
+  }
   checkMatch(match);
-  const matchMeta = match.meta;
-  need(manifest.schema === matchMeta.schema, "match.json", "meta.schema");
   need(String(matchMeta.match_id) === String(manifest.match_id), "match.json", "meta.match_id");
   checkWorld(world);
   const map = isObj(manifest.map) ? manifest.map : null;
@@ -364,7 +419,7 @@ export function admitLibraryBundle(value: unknown): Admission {
   try {
     need(isObj(value), "manifest.json", "$");
     const raw = value as Obj;
-    const manifest = checkManifest(raw.manifest);
+    const manifest = checkManifest(raw.manifest, true);
     need(isObj(raw.match_data), "match.json", "$");
     need(isObj(raw.world), "world.json", "$");
     return { ok: true, bundle: buildBundle(manifest, raw.match_data as Obj, raw.world as Obj) };
@@ -453,7 +508,7 @@ export function iconKey(path: string, mapNames: readonly string[] = ["map.png"])
 export function placeholderIcon(kind: IconKind, name: string): string {
   const label = name.replace(/^npc_dota_hero_|^item_/, "").replace(/_/g, " ").slice(0, kind === "hero" ? 12 : 18);
   const safe = label.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  // Hero tiles keep the 256 x 144 portrait shape: the map view crops its centre 144 x 144 square.
+  // Hero tiles use the same centered square crop as bundled portraits, at any natural image size.
   const [w, h] = kind === "hero" ? [256, 144] : kind === "item" ? [88, 64] : kind === "map" ? [256, 256] : [64, 64];
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`
     + `<rect width="${w}" height="${h}" fill="#3b3936"/><rect x="1" y="1" width="${w - 2}" height="${h - 2}" fill="none" stroke="#8f897e" stroke-dasharray="4 3"/>`

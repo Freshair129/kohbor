@@ -25,3 +25,15 @@ The Analytics compare tab's optional all-rank hero benchmark behavior, consent, 
 The summary tab combines the match header, two five-player hero-card strips, the existing advantage and lane views, destroyed-building map/list, team scoreboards, grouped draft, teamfights and remaining objective tracks. Its view model reads the local knowledge digest as-is: K/D/NW/LH/DN, GPM/XPM, hero damage, purchase timings, final inventory, lanes and result provenance stay attached to their source fields. Assists stay unknown with the digest reason; totals are shown only when five observed heroes have known values. Final-item minutes are matched by item ID and omitted when no purchase time is recorded.
 
 Destroyed-building markers use the local replay map calibration and bundled map icon; if either is unavailable or a position cannot be mapped, the page shows the loss list with the reason. No replay fields are added to provider context. The page uses the existing Command Deck tokens and a 12 px minimum for its text. Node fixture checks are synthetic; renderer and Windows native acceptance remain separate.
+
+## Analytics replay jungle section (UI-024)
+
+`ReplayJungleSection.tsx` presents replay-derived observed neutral gold by camp and the own hero's camp order inside an open replay. Planning views have moved to the separate Game Data module. The replay section retains the verified replay-library and schema-3.3 rules, counts rows it cannot place, and does not substitute a manually selected hero. It reads patch camp coordinates and zones from `apps/desktop/src/assets/game-data/7.42/rules.json`; `apps/desktop/src-tauri/src/analytics/jungle_zones.rs` includes the same file. The replay section makes no network request.
+
+## Game Data module (UI-025, UI-026)
+
+`GameDataPage.tsx` adds the left-rail module and remembered Jungle/Lane sub-navigation. `game_data_snapshot` reads requested units from the local install and returns build/source hashes, stats, ability values and Thai/English localized text. `creep_portrait` loads only from the local game package and returns an in-memory image response. The bundled `apps/desktop/src/assets/game-data/7.42/rules.json` contains patch-versioned rules and numeric fallbacks; it does not contain Valve artwork or localized text.
+
+`JunglePage.tsx`, `CreepPanel.tsx` and `CreepCard.tsx` provide the planning map, sourced group and gold details, search and unit stats. Tooltip creep names use the game's localized names, and the compact creep card stays visible at the bottom of the tooltip. `LanePage.tsx` shows wave composition, gold and XP, lane gold per minute and lane creep cards; those cards omit the camp list. The 1920×1080 Jungle workspace uses three columns.
+
+The Node and TypeScript checks exercise synthetic fixtures. The lead's browser preview uses a synthetic mock and is not native evidence. The owner's native check on the real install is pending; no native PASS is recorded.

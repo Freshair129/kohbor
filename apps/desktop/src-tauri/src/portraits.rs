@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 const PORTRAIT_CACHE_CAPACITY: usize = 40;
 const HERO_ID_PREFIX: &str = "npc_dota_hero_";
+const CREEP_ID_PREFIXES: [&str; 2] = ["npc_dota_neutral_", "npc_dota_creep_"];
 const MAX_PORTRAIT_WIDTH: u32 = 128;
 const MAX_IMAGE_DIMENSION: u32 = 256;
 const MAX_ENCODED_PNG_BYTES: usize = 256 * 1024;
@@ -34,6 +35,52 @@ fn valid_hero_id(hero_id: &str) -> bool {
         && suffix
             .bytes()
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
+}
+
+fn valid_creep_id(unit_id: &str) -> bool {
+    unit_id.len() <= 60
+        && CREEP_ID_PREFIXES
+            .iter()
+            .any(|prefix| unit_id.strip_prefix(prefix).is_some_and(|suffix| !suffix.is_empty()))
+        && unit_id
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
+}
+
+#[derive(Clone, Copy)]
+enum PortraitKind {
+    Hero,
+    Creep,
+}
+
+impl PortraitKind {
+    fn valid_id(self, id: &str) -> bool {
+        match self {
+            Self::Hero => valid_hero_id(id),
+            Self::Creep => valid_creep_id(id),
+        }
+    }
+
+    fn warning_title(self) -> &'static str {
+        match self {
+            Self::Hero => "Local hero portrait unavailable",
+            Self::Creep => "Local creep portrait unavailable",
+        }
+    }
+}
+
+fn creep_portrait_candidates(unit_id: &str) -> Vec<String> {
+    if !valid_creep_id(unit_id) {
+        return Vec::new();
+    }
+    [
+        "panorama/images/heroes/selection/",
+        "panorama/images/heroes/",
+        "panorama/images/heroes/icons/",
+    ]
+    .into_iter()
+    .map(|folder| format!("{folder}{unit_id}_png.vtex_c"))
+    .collect()
 }
 
 struct LruCache<T> {
@@ -85,15 +132,15 @@ struct PortraitState {
 }
 
 impl PortraitState {
-    fn warn_once(&mut self, hero_id: &str, reason: &'static str) {
-        if valid_hero_id(hero_id)
+    fn warn_once(&mut self, id: &str, kind: PortraitKind, reason: &'static str) {
+        if kind.valid_id(id)
             && self.warned.len() < MAX_WARNED_HERO_IDS
-            && self.warned.insert(hero_id.to_owned())
+            && self.warned.insert(id.to_owned())
         {
             crate::log_warn!(
                 "portraits",
                 "portrait_unavailable",
-                "Local hero portrait unavailable",
+                kind.warning_title(),
                 reason = reason
             );
         }
@@ -122,11 +169,19 @@ impl PortraitService {
     /// Called only by the blocking worker in production. The VPK handle and
     /// cache share one mutex so concurrent requests cannot open duplicate VPKs.
     fn load(&self, hero_id: &str) -> Option<PortraitResponse> {
-        if !valid_hero_id(hero_id) {
+        self.load_kind(hero_id, PortraitKind::Hero)
+    }
+
+    fn load_creep(&self, unit_id: &str) -> Option<PortraitResponse> {
+        self.load_kind(unit_id, PortraitKind::Creep)
+    }
+
+    fn load_kind(&self, id: &str, kind: PortraitKind) -> Option<PortraitResponse> {
+        if !kind.valid_id(id) {
             return None;
         }
         let mut state = crate::intake::lock(&self.state);
-        if let Some(cached) = state.cache.get(hero_id) {
+        if let Some(cached) = state.cache.get(id) {
             return Some(cached.clone());
         }
         if !state.open_attempted {
@@ -140,12 +195,22 @@ impl PortraitService {
         }
         let result = (|| {
             let vpk = state.vpk.as_ref().ok_or(state.open_failure)?;
-            // The exact host validator runs before the crate builds any path.
-            // This command intentionally uses only the upright selection image.
-            let path = hero_portrait_path(hero_id)
+            let candidates = match kind {
+                PortraitKind::Hero => hero_portrait_path(id),
+                PortraitKind::Creep => creep_portrait_candidates(id),
+            };
+            let path = candidates
                 .into_iter()
-                .find(|path| path.starts_with("panorama/images/heroes/selection/"))
-                .ok_or("INVALID_HERO_ID")?;
+                .find(|path| {
+                    let preferred_kind = match kind {
+                        PortraitKind::Hero => {
+                            path.starts_with("panorama/images/heroes/selection/")
+                        }
+                        PortraitKind::Creep => true,
+                    };
+                    preferred_kind && vpk.find(path).is_some()
+                })
+                .ok_or("ENTRY_UNAVAILABLE")?;
             let entry = vpk.find(&path).ok_or("ENTRY_UNAVAILABLE")?;
             let bytes = vpk.read(&entry).map_err(|_| "READ_FAILED")?;
             let image = decode_vtex_c_for_display(&bytes).map_err(|_| "DECODE_FAILED")?;
@@ -160,11 +225,11 @@ impl PortraitService {
         })();
         match result {
             Ok(portrait) => {
-                state.cache.insert(hero_id.to_owned(), portrait.clone());
+                state.cache.insert(id.to_owned(), portrait.clone());
                 Some(portrait)
             }
             Err(reason) => {
-                state.warn_once(hero_id, reason);
+                state.warn_once(id, kind, reason);
                 None
             }
         }
@@ -175,15 +240,35 @@ async fn load_on_worker(
     service: Arc<PortraitService>,
     hero_id: String,
 ) -> Option<PortraitResponse> {
-    if !valid_hero_id(&hero_id) {
+    load_on_worker_kind(service, hero_id, PortraitKind::Hero).await
+}
+
+async fn load_creep_on_worker(
+    service: Arc<PortraitService>,
+    unit_id: String,
+) -> Option<PortraitResponse> {
+    load_on_worker_kind(service, unit_id, PortraitKind::Creep).await
+}
+
+async fn load_on_worker_kind(
+    service: Arc<PortraitService>,
+    id: String,
+    kind: PortraitKind,
+) -> Option<PortraitResponse> {
+    if !kind.valid_id(&id) {
         return None;
     }
-    let failed_hero_id = hero_id.clone();
+    let failed_id = id.clone();
     let failures = service.clone();
-    match tauri::async_runtime::spawn_blocking(move || service.load(&hero_id)).await {
+    match tauri::async_runtime::spawn_blocking(move || match kind {
+        PortraitKind::Hero => service.load(&id),
+        PortraitKind::Creep => service.load_creep(&id),
+    })
+    .await
+    {
         Ok(result) => result,
         Err(_) => {
-            crate::intake::lock(&failures.state).warn_once(&failed_hero_id, "WORKER_FAILED");
+            crate::intake::lock(&failures.state).warn_once(&failed_id, kind, "WORKER_FAILED");
             None
         }
     }
@@ -195,6 +280,14 @@ pub(crate) async fn hero_portrait(hero_id: String) -> Option<PortraitResponse> {
         .get_or_init(|| Arc::new(PortraitService::new(|| crate::intake::locate_game().ok())))
         .clone();
     load_on_worker(service, hero_id).await
+}
+
+#[tauri::command(rename_all = "snake_case")]
+pub(crate) async fn creep_portrait(unit_id: String) -> Option<PortraitResponse> {
+    let service = PORTRAITS
+        .get_or_init(|| Arc::new(PortraitService::new(|| crate::intake::locate_game().ok())))
+        .clone();
+    load_creep_on_worker(service, unit_id).await
 }
 
 fn resize_portrait(image: Image) -> Option<Image> {
@@ -292,8 +385,8 @@ fn bounded_dimensions(width: u32, height: u32) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        load_on_worker, valid_hero_id, LruCache, PortraitResponse, PortraitService,
-        PORTRAIT_CACHE_CAPACITY,
+        load_creep_on_worker, load_on_worker, valid_hero_id, LruCache, PortraitResponse,
+        PortraitService, PORTRAIT_CACHE_CAPACITY,
     };
     use base64::Engine;
     use std::collections::BTreeMap;
@@ -463,6 +556,45 @@ mod tests {
                 .count(),
             1
         );
+    }
+
+    #[test]
+    fn creep_command_uses_background_worker_and_the_bounded_portrait_cache() {
+        let _gate = crate::intake::lock(&SERVICE_TEST_GATE);
+        let game = TempGame::new();
+        game.write_vpk(vec![(
+            "panorama/images/heroes/selection/npc_dota_neutral_kobold_png.vtex_c".into(),
+            make_vtex(1, 1, 28, &[1, 2, 3, 255]),
+        )]);
+        let root = game.root.clone();
+        let service = Arc::new(PortraitService::new(move || Some(root.clone())));
+        let response = tauri::async_runtime::block_on(load_creep_on_worker(
+            service.clone(),
+            "npc_dota_neutral_kobold".into(),
+        ))
+        .expect("synthetic creep portrait is available");
+        assert_eq!((response.width, response.height), (1, 1));
+        assert_eq!(service.load_creep("npc_dota_neutral_kobold"), Some(response));
+        assert_eq!(crate::intake::lock(&service.state).cache.len(), 1);
+        std::fs::remove_file(game.vpk_path()).expect("remove only this test VPK");
+        assert!(service.load_creep("npc_dota_neutral_kobold").is_some());
+    }
+
+    #[test]
+    fn missing_creep_portrait_warns_once_without_logging_the_unit_id() {
+        let _gate = crate::intake::lock(&SERVICE_TEST_GATE);
+        let service = PortraitService::new(|| None);
+        let logs = crate::logging::collect_test_logs(|| {
+            for _ in 0..2 {
+                assert!(service.load_creep("npc_dota_neutral_kobold").is_none());
+            }
+        });
+        assert_eq!(logs.len(), 1);
+        assert!(logs[0].msg.contains("Local creep portrait unavailable"));
+        assert!(!serde_json::to_string(&logs)
+            .unwrap()
+            .contains("npc_dota_neutral_kobold"));
+        assert_eq!(crate::intake::lock(&service.state).warned.len(), 1);
     }
 
     #[test]
@@ -737,6 +869,15 @@ mod tests {
                 "unexpected valid hero id: {invalid}"
             );
         }
+    }
+
+    #[test]
+    fn creep_portrait_validator_accepts_creep_names_and_rejects_unsafe_ids() {
+        assert!(super::valid_creep_id("npc_dota_neutral_kobold"));
+        assert!(super::valid_creep_id("npc_dota_creep_goodguys_melee"));
+        assert!(!super::valid_creep_id("../x"));
+        assert!(!super::valid_creep_id(""));
+        assert!(!super::valid_creep_id(&format!("npc_dota_creep_{}", "a".repeat(60))));
     }
 
     #[test]

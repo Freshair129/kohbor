@@ -489,3 +489,84 @@ Decided by the product owner 2026-11-27 in the lead session, recorded by an agen
 
 Also adopted from the CR: after match end the ten hero cards keep their last observed state with a Final mark (own card from host-recorded end values, others unknown), and Stage 2 fills all ten cards from the digest and embeds the UI-023 summary blocks. UI-002 is amended; UX-SPEC and REPLAY-PIPELINE are aligned. No diagram change. UI-002 remains NOT_RUN; nothing is implemented yet.
 
+### Owner decision: opt-in replay fetch via OpenDota (DEC-REPLAY-AUTOFETCH, 2026-11-27)
+
+Decided by the product owner 2026-11-27 in the lead session, recorded by an agent. Owner words: “Approve as recommended”. The owner approved CR-REPLAY-AUTOFETCH (`F:\kohbor-coord\designeplay-autofetch-20261127\CR.md`) after the first real-match test of the post-game summary, where the replay arrived only after a manual download in Dota.
+
+1. **Option B.** An opt-in switch fetches the player's own replay after the match: OpenDota lookup with the session's in-memory match ID, download from Valve's replay host, local decompression and the existing local parse. No OpenDota match statistics are displayed.
+2. **Off by default**, as a consent separate from the OpenDota history and benchmark switches.
+3. **Delete** the download after a successful parse.
+4. **Automatic** at match end, after the barrier clears.
+5. **Measured first** under DEC-REPLAY-INTEGRATION item 12 (`F:\kohbor-coordunseplay-autofetch-measure-20261127\RESULT.md`): replay_url present without a parse request about 1 h after the match; 60 per minute and 3,000 per day rate-limit headers; plain-HTTP replay host; the `.dem.bz2` file is Zstandard; 46.4 MB in 8.6 s; the decompressed `.dem` is byte-identical to Dota's own download. Not yet measured: how soon after match end the URL appears, and Valve retention.
+
+Adds MEM-008 and amends MEM-007 (network exception) and UI-002 (the in-memory match ID may also feed the opt-in fetch). Amends DEC-REPLAY-INTEGRATION item 6 from later/on demand to automatic under the opt-in. REPLAY-PIPELINE and UX-SPEC aligned. OpenDota flows are not drawn in the diagrams (as for MEM-006); no diagram change. MEM-008 is NOT_RUN; nothing is implemented yet.
+
+Amendment (owner 2026-11-27, “Approve ruzstd”): the owner approved adding the ruzstd crate (0.9.1, MIT, default features off, no transitive dependencies) from crates.io as the Zstandard decoder. No bzip2 decoder is added: since the measured container is Zstandard, a bzip2 or unknown container fails and is deleted.
+
+### Owner decision: jungle zones, 7.42 minimap and engine 0.5.0 (DEC-REPLAY-UX-20261128, 2026-11-28)
+
+Decided by the product owner 2026-11-28 in the lead session, recorded by an agent.
+
+1. **Jungle zones.** The owner set the zone map in an interactive picker over the 7.42 camps: R1 to R6 and D1 to D5, with every camp in a zone. Camps are resolved by position, never by bundle camp id, because ids change between patches. Neutral gold that cannot be placed in a camp is excluded and its count is shown.
+2. **Engine re-pin.** Kohbor pins replay-engine-rs 0.5.0 (bundle schema 3.3), which adds per-death gold and neutral camp fields, and keeps admitting schemas 3.0 to 3.2. Replays parsed earlier need a re-parse to show the new values.
+3. **7.42 minimap.** The previous image was the stale 7.37 overview with a guessed calibration. The owner chose the detailed real-game overview: “เอาแบบ 1 ก่อน แบบ 2 ค่อยทำทีหลัง”. Kohbor uses the game's 1024 px detailed overview, registered to the official `resource/overviews/dota.txt` calibration. A 3D top-down render is deferred to the path and ward-vision work.
+
+### Owner decision: banner cold-start warm-up and CSP media-src (DEC-BANNER-WARMUP, 2026-11-28)
+
+Decided by the product owner 2026-11-28 in the lead session, recorded by an agent. Owner words: “เอาทาง 1”.
+
+In-game measurement found that the first banner after each app start drops frames: 8/106, 11/165 and 7/69, with stalls of 287 to 300 ms. Later banners are clean. An invisible one-shot warm-up clip removed the stall in two runs (0/96 and 0/106). Route 1: the overlay plays a bundled, original, transparent 15 KB clip once after the host is ready. The overlay CSP `media-src` gains `'self'` for that bundled asset only; it is otherwise unchanged.
+
+A related finding stays open as separate work: `media_protocol_handler` reads `AppState` before `setup()` manages it. A media request in the first seconds after start therefore aborts the app (observed 2026-11-28 during measurement). Fixed 2026-11-29 in 164f4dc4 on the owner's word (“แก้บั๊กแอปปิดตัวเองตอนเปิดต่อเลย”): the handler uses `try_state` and answers the existing 503 `MEDIA_SERVICE_UNAVAILABLE`.
+
+### Owner decision: Analytics jungle map (DEC-JUNGLE-MAP-20261129, 2026-11-29)
+
+Decided by the product owner 2026-11-29 in the lead session, recorded by an agent. Owner words: “Build like this” for the lead's scratchpad mockup, then “Approve UI-024” for the draft requirement text.
+
+Adds UI-024: an Analytics “ป่า” tab that works without a replay. It has:
+- the current patch's map with the owner's zones;
+- a per-camp tooltip with its possible creep groups, chance, gold range and expected gold at a chosen game time;
+- zone full-clear totals;
+- a manual route builder, with local saved routes;
+- the own hero's actual camp order from hash-linked 3.3 replays.
+
+Data rules:
+- Unit gold comes from the installed game's files, and camp positions and sizes from a parsed replay of the same patch.
+- Creep group lists come from Valve's patch notes and Liquipedia, with the source recorded.
+- The even-pick chance is shown as an assumption.
+- Camps whose game-file totals disagree with the cited source carry a “ต้องตรวจ” mark.
+- No route is called best without a current-patch source.
+- No network request is made.
+
+Open, not blocking: verify five camp unit lists, identify the flooded camps, and confirm whether group selection is weighted.
+
+### Owner decision: ข้อมูลเกม (Game Data) module (DEC-GAME-DATA-20261129, 2026-11-29)
+
+Decided by the product owner on 2026-11-29 in the lead session, recorded by an agent. The design and the build plan are at `F:\kohbor-coord\design\game-data-20261129\` (DESIGN.md, LANE-RULES.md, PLAN.md, REQ-DRAFT.md).
+
+Owner words, in order:
+- the module name: “ข้อมูลเกม วางเมนูใหม่ในแถบซ้ายตามที่เสนอ”;
+- the data source: “เอาแบบ 1”;
+- where the replay parts go: “เอาแบบ 1 ไว้ในหน้าวิเคราะห์”;
+- the design: “Approve design”;
+- the plan and requirement text: “Approve both”.
+
+1. **Purpose and placement.** A left-rail “ข้อมูลเกม” module, apart from Analytics, for planning games outside the game.
+   - It shows game data correctly by the game's logic. The values are estimates: players discount them by their own last-hit rate.
+   - The sub-modules for now are ป่า and เลน.
+   - Out of scope for now: items, objectives, the goal planner and per-player last-hit rates.
+2. **Data source.** Game data is read at runtime from the installed Dota 2: unit stats, abilities, Thai and English localized text, portraits and the build.
+   - No Valve art or game text goes into the repository. Bundled numeric fallbacks are allowed, labelled with their build.
+   - Facts that are not in the game files come from a sourced rules file for each patch.
+   - A build newer than the rules file shows a warning but still shows the values.
+3. **Jungle.**
+   - The UI-024 planning content moves into the module.
+   - Camp tooltips show creep portraits for each group.
+   - A creep panel lists every camp creep, with its stats, abilities and the camps where it spawns.
+   - The replay-based observed camp gold and own route stay in Analytics' replay view.
+4. **Lane.**
+   - Lane creep cards.
+   - Wave composition by time.
+   - Gold and XP per wave and lane gold per minute, all labelled “ถ้าเก็บได้ครบ 100%”, with conflicting sources marked “ต้องตรวจ”.
+
+Adds UI-025 and UI-026 and amends UI-024, using the text in REQ-DRAFT.md.

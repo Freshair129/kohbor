@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="th" data-lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>มีอะไรใหม่ · เกาะเบาะ Kohbor</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141414">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/register.css">
+<style>
+  .cl-main { width: min(760px, 100%); }
+  .cl-rel { margin: 0 0 20px; }
+  .cl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 12px; }
+  .cl-head h2 { margin: 0; font-family: var(--mono); font-size: 1.125rem; }
+  .cl-date { color: var(--muted); font-size: 0.875rem; }
+  .cl-tag { padding: 2px 8px; border: 1px solid var(--ink); border-radius: 999px; font-size: 0.75rem; }
+  .cl-rel h3 { margin: 16px 0 6px; font-size: 0.9375rem; color: var(--ink); }
+  .cl-rel ul { margin: 0; padding-left: 1.2em; color: var(--ink2); }
+  .cl-rel li { margin: 2px 0; }
+  .cl-note { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--warning); background: var(--raised); color: var(--ink); font-size: 0.9375rem; }
+  .cl-tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  thead th { color: var(--muted); font-weight: 500; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.ok { color: var(--ink); }
+  td.pv { color: var(--warning); }
+  td.no { color: var(--muted); }
+  .cl-legend { margin: 10px 0 28px; font-size: 0.8125rem; color: var(--muted); }
+  .cl-section { margin: 32px 0 12px; font-size: 1.25rem; }
+</style>
+</head>
+<body>
+<header class="rg-top">
+  <a class="rg-brand" href="./"><img src="assets/mark.svg" alt="" width="26" height="26"><span class="th">เกาะเบาะ</span><span class="en">Kohbor</span></a>
+  <div class="rg-lang" role="group" aria-label="ภาษา / Language">
+    <button type="button" data-set-lang="th" aria-pressed="true">ไทย</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<main class="rg-main cl-main">
+  <h1><span class="th">มีอะไรใหม่</span><span class="en">What's new</span></h1>
+  <p class="rg-lead">
+    <span class="th">บันทึกการเปลี่ยนแปลงของแต่ละเวอร์ชันที่ปล่อยให้ผู้ทดสอบ ช่วงนี้เป็น alpha แบบปิด เวอร์ชันใหม่จะส่งผ่านลิงก์ดาวน์โหลดเดิมของคุณ และอัปเดตในแอปได้</span>
+    <span class="en">Changes in each version released to testers. This is a closed alpha: new versions come through your existing download link and as an in-app update.</span>
+  </p>
+
+  <section class="rg-card cl-rel" id="v0.4.0-alpha.3">
+    <div class="cl-head"><h2>0.4.0-alpha.3</h2><span class="cl-date">29 Nov 2026</span><span class="cl-tag"><span class="th">ล่าสุด</span><span class="en">Latest</span></span></div>
+    <p class="cl-note">
+      <span class="th">ถ้าคุณติดตั้ง 0.4.0-alpha.1 ไว้ ให้ติดตั้งเวอร์ชันนี้เองหนึ่งครั้งจากลิงก์ดาวน์โหลดของคุณ (เราเปลี่ยนกุญแจเซ็นอัปเดต) ครั้งต่อไปอัปเดตในแอปได้ตามปกติ ข้อมูลและการตั้งค่าของคุณยังอยู่</span>
+      <span class="en">If you have 0.4.0-alpha.1, install this version once by hand from your download link (the update signing key changed). Later updates arrive in the app again. Your data and settings are kept.</span>
+    </p>
+    <h3><span class="th">เพิ่มใหม่</span><span class="en">Added</span></h3>
+    <ul>
+      <li><span class="th">หน้า Live แบบใหม่ ไม่ต้องเลื่อน การ์ดฮีโร่ 10 ใบเท่ากัน แถบสกอร์ด้านบน แดชบอร์ดก่อนเกม และสรุปหลังเกม</span><span class="en">A new no-scroll Live page: ten equal hero cards, a scoreboard header, a pre-game dashboard and a post-game summary.</span></li>
+      <li><span class="th">โหมดจอที่สอง มีแผงด้านข้าง จุดรูนและโรชาน และนับถอยหลังหลุมโรชานกลางวันกลางคืน ทั้งห้าแผงพอดีจอ 1920×1080</span><span class="en">Second-monitor mode with side panels, rune and Roshan markers and the Roshan day/night pit countdown; all five panels fit on 1920×1080.</span></li>
+      <li><span class="th">คลังรีเพลย์ ติดตามโฟลเดอร์รีเพลย์และวิเคราะห์ด้วยเอนจินในตัว (ข้อมูล 7.42) เลือกไฟล์ .dem เองได้</span><span class="en">A replay library that watches your replay folder and parses replays with a built-in engine (7.42 data); you can pick a .dem by hand.</span></li>
+      <li><span class="th">หน้าวิเคราะห์ใหม่ แผงปรับขนาดได้ แผนที่ใหญ่ การอ่านเลน และสรุปหลังแมตช์รวม (ผู้ชนะ การ์ด 5 ต่อ 5 กราฟความได้เปรียบ สิ่งก่อสร้าง เลน สกอร์บอร์ดพร้อมไอเทม ดราฟต์ และช่วงสำคัญ)</span><span class="en">A new Analytics page: resizable panes, a large map, lane readings and a combined post-match summary (winner, 5 v 5 cards, advantage chart, buildings, lanes, scoreboards with items, draft and key moments).</span></li>
+      <li><span class="th">ผู้ช่วย AI (ไม่บังคับ ปิดไว้เป็นค่าเริ่มต้น) ใช้ API key ของคุณเอง ตอบหลังจบแมตช์เท่านั้น</span><span class="en">An AI assistant (optional, off by default) that uses your own API key and only answers after the match.</span></li>
+      <li><span class="th">แพ็กเสียงพากย์ ใส่ได้พร้อมกันสูงสุด 4 แพ็ก และลบแพ็กที่ติดตั้งได้</span><span class="en">Announcer packs: equip up to four at once and remove installed packs.</span></li>
+      <li><span class="th">ภาพรวม: แมตช์ล่าสุดเลื่อนดูได้ ฮีโร่ที่ดีที่สุดวันนี้ และคู่ปรับในเลน</span><span class="en">Overview: scrollable recent matches, best hero today and lane nemesis.</span></li>
+      <li><span class="th">หน้าตั้งค่าแบ่งหมวด พร้อมตัวแก้เลย์เอาต์โอเวอร์เลย์เต็มความกว้าง</span><span class="en">A sectioned Settings page with a full-width overlay layout editor.</span></li>
+    </ul>
+    <h3><span class="th">ปรับปรุง</span><span class="en">Changed</span></h3>
+    <ul>
+      <li><span class="th">การ์ดฮีโร่ของคุณแสดงอัตราฟื้น HP</span><span class="en">Your own hero card shows HP regen.</span></li>
+      <li><span class="th">กุญแจเซ็นอัปเดตใหม่</span><span class="en">A new update signing key.</span></li>
+    </ul>
+    <h3><span class="th">ข้อจำกัดที่รู้แล้ว</span><span class="en">Known limits</span></h3>
+    <ul>
+      <li><span class="th">หน้า Live ยังไม่รู้ค่าของฮีโร่เพื่อนร่วมทีมและฝ่ายตรงข้าม (GSI ให้ข้อมูลเฉพาะฮีโร่ของคุณ)</span><span class="en">On Live, ally and enemy card values are unknown (GSI covers only your hero).</span></li>
+      <li><span class="th">การวิเคราะห์รีเพลย์ต้องมีไฟล์รีเพลย์ในเครื่อง ดาวน์โหลดใน Dota ก่อน</span><span class="en">Replay analysis needs the replay file on your PC; download it in Dota first.</span></li>
+      <li><span class="th">อัตราชนะในภาพรวมนับทุกโหมด การนำเข้าประวัติจาก OpenDota และค่าเปรียบเทียบฮีโร่ต้องเปิดเอง</span><span class="en">Overview win rate counts all modes; OpenDota import and hero benchmarks are opt-in.</span></li>
+      <li><span class="th">ร้านค้ายังเป็นตัวอย่างในโหมดนักพัฒนา ซื้ออะไรไม่ได้</span><span class="en">The Store is a preview in Developer mode; nothing can be bought.</span></li>
+      <li><span class="th">Windows อาจเตือน SmartScreen เพราะตัวติดตั้งยังไม่มีลายเซ็น Authenticode ดาวน์โหลดจากลิงก์ของเราเท่านั้น แล้วเลือก "ข้อมูลเพิ่มเติม" และ "เรียกใช้ต่อไป"</span><span class="en">Windows may show a SmartScreen warning because the installer is not Authenticode-signed. Download only from our link, then choose "More info" and "Run anyway".</span></li>
+    </ul>
+  </section>
+
+  <section class="rg-card cl-rel" id="v0.4.0-alpha.1">
+    <div class="cl-head"><h2>0.4.0-alpha.1</h2><span class="cl-date">24 Nov 2026</span></div>
+    <h3><span class="th">เพิ่มใหม่</span><span class="en">Added</span></h3>
+    <ul>
+      <li><span class="th">เสียงพากย์และแพ็กเสียงที่ติดตั้งได้</span><span class="en">Announcer voices with installable packs.</span></li>
+      <li><span class="th">แนะนำฮีโร่ตอนดราฟต์</span><span class="en">Draft hero suggestions.</span></li>
+      <li><span class="th">เตือนรูนและ HP ต่ำ</span><span class="en">Rune and low-HP alerts.</span></li>
+      <li><span class="th">มาตรวัดความเสี่ยง</span><span class="en">Risk meter.</span></li>
+      <li><span class="th">ล็อกอิน Google (ไม่บังคับ) ปิดระหว่างดราฟต์และแมตช์</span><span class="en">Optional Google sign-in, blocked during draft and matches.</span></li>
+      <li><span class="th">หน้าภาพรวม พร้อมนำเข้าประวัติจาก OpenDota แบบเลือกเปิดเอง</span><span class="en">Overview, with an opt-in OpenDota history import.</span></li>
+    </ul>
+  </section>
+
+  <h2 class="cl-section"><span class="th">ฟีเจอร์ในแต่ละเวอร์ชัน</span><span class="en">Features by version</span></h2>
+  <div class="cl-tablewrap">
+    <table>
+      <thead><tr><th><span class="th">ฟีเจอร์</span><span class="en">Feature</span></th><th>alpha.1</th><th>alpha.3</th></tr></thead>
+      <tbody>
+        <tr><td><span class="th">เสียงพากย์และแพ็กเสียง</span><span class="en">Announcer voices and packs</span></td><td class="ok">●</td><td class="ok"><span class="th">● สูงสุด 4 แพ็ก</span><span class="en">● up to 4 packs</span></td></tr>
+        <tr><td><span class="th">แนะนำฮีโร่ตอนดราฟต์</span><span class="en">Draft hero suggestions</span></td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">เตือนรูนและ HP ต่ำ</span><span class="en">Rune and low-HP alerts</span></td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">มาตรวัดความเสี่ยง</span><span class="en">Risk meter</span></td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">ล็อกอิน Google</span><span class="en">Google sign-in</span></td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">หน้าภาพรวม</span><span class="en">Overview</span></td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">หน้า Live แบบไม่ต้องเลื่อน และสรุปหลังเกม</span><span class="en">No-scroll Live and post-game summary</span></td><td class="no">—</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">โหมดจอที่สอง</span><span class="en">Second-monitor mode</span></td><td class="no">—</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">คลังรีเพลย์</span><span class="en">Replay library</span></td><td class="no">—</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">หน้าวิเคราะห์</span><span class="en">Analytics</span></td><td class="no">—</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">ผู้ช่วย AI</span><span class="en">AI assistant</span></td><td class="no">—</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">หน้าตั้งค่าแบบใหม่</span><span class="en">New Settings page</span></td><td class="no">—</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">อัปเดตในแอป</span><span class="en">In-app updates</span></td><td class="ok">●</td><td class="ok">●</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cl-legend">
+    <span class="th">● พร้อมใช้ เปิดให้ทุกคน · ◐ ทดลอง ต้องเปิดเอง หรืออยู่ในโหมด Lab · — ยังไม่มีในเวอร์ชันนั้น</span>
+    <span class="en">● Ready, on for everyone · ◐ Preview: opt-in or in Lab mode · — not in that version</span>
+  </p>
+</main>
+
+<footer class="rg-foot">
+  <span class="th">Dota 2 เป็นเครื่องหมายการค้าของ Valve Corporation เกาะเบาะเป็นโปรแกรมของบุคคลที่สาม ไม่ได้รับการรับรองจากและไม่มีส่วนเกี่ยวข้องกับ Valve</span>
+  <span class="en">Dota 2 is a trademark of Valve Corporation. Kohbor is a third-party program, not endorsed by or affiliated with Valve.</span>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement, lang = 'th';
+  try { if (window.localStorage.getItem('kohbor.lang') === 'en') lang = 'en'; } catch (e) {}
+  function setLang(l) {
+    lang = l; root.dataset.lang = l; root.lang = l;
+    try { window.localStorage.setItem('kohbor.lang', l); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === l)); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.addEventListener('click', function () { setLang(b.dataset.setLang); }); });
+  setLang(lang);
+})();
+</script>
+</body>
+</html>

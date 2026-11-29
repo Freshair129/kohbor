@@ -13,10 +13,9 @@ const ALLOWED_GRAPHQL_FUNCTION = Object.freeze({
 
 // Tables that exist only in the hosted Supabase project and are not broker
 // migrations. Owner decision 2026-11-22: alpha_invites (alpha download gate).
-// Owner request 2026-11-26: alpha_waitlist (Google sign-up queue) and alpha_download_links (shared no-code link)
-// is allowed in public, but it must still have row level security on and no
-// anon/authenticated grants, like every broker table.
-export const SUPABASE_ONLY_PUBLIC_TABLES = Object.freeze(['alpha_invites', 'alpha_waitlist', 'alpha_download_links', 'alpha_admins', 'alpha_invite_template']);
+// Supabase-managed alpha tables may exist in public, but each must retain row level
+// security and no anon/authenticated grants, like every broker table.
+export const SUPABASE_ONLY_PUBLIC_TABLES = Object.freeze(['alpha_invites', 'alpha_waitlist', 'alpha_download_links', 'alpha_admins', 'alpha_invite_template', 'alpha_auto_invite']);
 
 const TRANSACTION_STATE_SQL = `
   SELECT current_setting('transaction_read_only') = 'on' AS read_only,

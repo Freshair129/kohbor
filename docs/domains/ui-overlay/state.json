@@ -41,7 +41,11 @@
     "STATS-002",
     "STATS-003",
     "UI-021",
-    "UI-022"
+    "UI-022",
+    "UI-023",
+    "UI-024",
+    "UI-025",
+    "UI-026"
   ],
   "proposed_requirement_ids": [],
   "decision_ids": [
@@ -203,6 +207,12 @@
       "type": "design",
       "role": "reference",
       "reviewed_sha256": "8e020ed5179037ce58d383eb5edf2ec5dccf3abb36e80e7652f112eec778820f"
+    },
+    {
+      "path": "tools/banner-warmup/README.md",
+      "type": "code",
+      "role": "reference",
+      "reviewed_sha256": "b5dcb2c7d13a2f1c9493436ff6a8647fac6d1a108ce94696c19e07431498a6d8"
     }
   ],
   "open_questions": [

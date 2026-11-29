@@ -201,10 +201,12 @@ export type AnalyticsReplayDetailsRoute = {
   bundle: MatchBundle;
   initialTime: number;
   returnTo: AnalyticsReturnContext;
+  ownHeroId: string | null;
+  hashLinked: boolean;
 };
 
-export function enterAnalyticsReplayDetails(bundle: MatchBundle, context: AnalyticsReturnContext): AnalyticsReplayDetailsRoute {
-  return { matchId: context.matchId, bundle, initialTime: context.timeS, returnTo: { ...context } };
+export function enterAnalyticsReplayDetails(bundle: MatchBundle, context: AnalyticsReturnContext, ownHeroId: string | null = null, hashLinked = false): AnalyticsReplayDetailsRoute {
+  return { matchId: context.matchId, bundle, initialTime: context.timeS, returnTo: { ...context }, ownHeroId, hashLinked };
 }
 
 export function returnToAnalytics(route: AnalyticsReplayDetailsRoute): AnalyticsReturnContext {
