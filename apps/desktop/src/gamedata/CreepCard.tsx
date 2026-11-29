@@ -58,7 +58,6 @@ export function CreepCard({
         <h3>{name}</h3>
         {!title && <p><span lang="th">{thName ?? text.unknown}</span><span aria-hidden="true"> · </span><span lang="en">{enName ?? text.unknown}</span></p>}
         {!portrait && <small>{gameAvailable ? text.portraitMissing : snapshotSettled ? text.noInstall : text.loading}</small>}
-        {data.buildLabel && !compact && <small>{text.buildLabel(data.buildLabel)}</small>}
       </div>
     </header>
 

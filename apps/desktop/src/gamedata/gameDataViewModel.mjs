@@ -227,7 +227,7 @@ export function laneConflictRows(rules, type) {
   return rows.map(row => ({
     field: row.field,
     kind: row.kind,
-    label: row.label ?? "ต้องตรวจ",
+    label: row.label ?? null,
     gameValue: row.game_value,
     conflictingValue: row.conflicting_value,
     gameSource: row.game_source,

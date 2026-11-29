@@ -80,12 +80,11 @@ function TooltipCreepButton({ id, name, count, locale, gameAvailable, snapshotSe
   </button>;
 }
 
-export function JunglePage({ locale, data, rules, gameAvailable, snapshotSettled }: {
-  locale: Locale; data: MergedGameData; rules: GameDataRules; gameAvailable: boolean; snapshotSettled: boolean;
+export function JunglePage({ locale, data, rules, gameAvailable, snapshotSettled, timeSeconds }: {
+  locale: Locale; data: MergedGameData; rules: GameDataRules; gameAvailable: boolean; snapshotSettled: boolean; timeSeconds: number;
 }) {
   const text = JUNGLE_MAP_COPY[locale];
   const gameText = GAME_DATA_COPY[locale];
-  const [timeSeconds, setTimeSeconds] = useState(600);
   const [routeIds, setRouteIds] = useState<number[]>([]);
   const [activeCampId, setActiveCampId] = useState<number | null>(null);
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
@@ -114,7 +113,7 @@ export function JunglePage({ locale, data, rules, gameAvailable, snapshotSettled
     return () => window.removeEventListener("resize", measure);
   }, []);
 
-  const jungleData = useMemo(() => ({ ...rules, game_build: data.buildLabel, units: data.units }) as unknown as JungleData, [data, rules]);
+  const jungleData = useMemo(() => ({ ...rules, game_build: data.gameBuild ?? data.fallbackBuild, units: data.units }) as unknown as JungleData, [data, rules]);
   const pack = useMemo(() => replayPackForPatch(rules.patch), [rules.patch]);
   const calibration = useMemo(() => pack.state === "ready" ? chooseMapCalibration(null, null, pack.pack.map).calibration : null, [pack]);
   const mapUrl = replayMapUrlForPatch(rules.patch);
@@ -160,14 +159,7 @@ export function JunglePage({ locale, data, rules, gameAvailable, snapshotSettled
     setPanelOpen(true);
   }
 
-  return <div className="jungle-tab gamedata-jungle-page" role="tabpanel" aria-label={gameText.jungle}>
-    <section className="jungle-timebar" aria-label={gameText.time}>
-      <div className="jungle-timebar__label"><label htmlFor="gamedata-jungle-time">{gameText.time}</label><output htmlFor="gamedata-jungle-time">{formatClock(timeSeconds)}</output></div>
-      <input id="gamedata-jungle-time" type="range" min={0} max={60} step={0.5} value={timeSeconds / 60}
-        onChange={event => setTimeSeconds(Number(event.currentTarget.value) * 60)} aria-label={`${gameText.time}: ${formatClock(timeSeconds)}`} />
-      <small>{gameText.neutralGrowth}</small>
-    </section>
-
+  return <div className="jungle-tab gamedata-jungle-page">
     <div className="jungle-workspace gamedata-jungle-workspace">
       <section className="jungle-map-column" aria-label={gameText.jungle}>
         <div className="jungle-map-panel" ref={mapPanelRef} onMouseLeave={() => { setActiveCampId(null); setHoverUnitId(null); }}>

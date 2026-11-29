@@ -26,12 +26,13 @@ test("merge_without_snapshot_uses_fallback_bounty_with_label", () => {
   assert.equal(kobold.bounty_gold_max, 8);
   assert.equal(kobold.bounty_xp, 18);
   assert.equal(kobold.source, "fallback");
-  assert.match(merged.buildLabel, /6997/);
+  assert.equal(merged.fallbackBuild, 6997);
+  assert.equal(merged.gameBuild, null);
 });
 
 test("build_mismatch_sets_warning", () => {
   const merged = mergeGameData({ available: true, game_build: 7001, units: {} }, rules);
-  assert.equal(merged.warning, "กติกามาจากแพตช์ 7.42 (build 6997) อาจไม่ตรงกับเกมที่ติดตั้ง (build 7001)");
+  assert.deepEqual(merged.buildMismatch, { patch: "7.42", fallbackBuild: 6997, installedBuild: 7001 });
 });
 
 test("neutral_stats_scale_and_cap", () => {

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { GAME_DATA_COPY, JUNGLE_MAP_COPY } from "../src/copy.ts";
 
 const source = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -21,7 +22,7 @@ test("Game Data UI renders untrusted game strings as text and has explicit sourc
     "../src/gamedata/JunglePage.tsx",
     "../src/gamedata/LanePage.tsx",
   ].map(source).join("\n");
-  const page = source("../src/gamedata/GameDataPage.tsx");
+  const page = source("../src/gamedata/GameDataPage.tsx") + source("../src/gamedata/GameSourceChip.tsx");
   assert.doesNotMatch(ui, /dangerouslySetInnerHTML/);
   assert.match(ui, /ability\.description/);
   assert.match(page, /text\.noInstall/);
@@ -37,4 +38,39 @@ test("Analytics removes its Jungle tab and replay detail contains the schema-gat
   assert.match(detail, /replayJungleSectionVisible\(bundle\)/);
   assert.match(detail, /observedCampGold/);
   assert.match(detail, /ownJungleRoute/);
+});
+
+test("Game Data has one toolbar, shared time and a real tab list", () => {
+  const page = source("../src/gamedata/GameDataPage.tsx");
+  assert.doesNotMatch(page, /<h2>/);
+  assert.match(page, /const \[timeSeconds, setTimeSeconds\] = useState/);
+  assert.match(page, /role="toolbar"/);
+  assert.match(page, /aria-controls="gamedata-subpage"/);
+  assert.match(page, /tabIndex=\{subnav === id \? 0 : -1\}/);
+  assert.match(page, /ArrowRight/);
+  assert.equal((page.match(/role="tabpanel"/g) ?? []).length, 1);
+  for (const file of ["JunglePage.tsx", "LanePage.tsx"]) {
+    const ui = source(`../src/gamedata/${file}`);
+    assert.doesNotMatch(ui, /useState\(600\)|useState\(0\)/, `${file} must not own the time`);
+    assert.doesNotMatch(ui, /role="tabpanel"/);
+  }
+});
+
+test("Game Data model files carry no Thai literals", () => {
+  for (const file of ["gameDataModel.mjs", "gameDataViewModel.mjs"]) {
+    assert.doesNotMatch(source(`../src/gamedata/${file}`), /[฀-๿]/, file);
+  }
+});
+
+function sameShape(left, right, path) {
+  assert.equal(typeof left, typeof right, path);
+  if (left && typeof left === "object") {
+    assert.deepEqual(Object.keys(left).sort(), Object.keys(right).sort(), path);
+    for (const key of Object.keys(left)) sameShape(left[key], right[key], `${path}.${key}`);
+  }
+}
+
+test("every Game Data copy key exists in Thai and English", () => {
+  sameShape(GAME_DATA_COPY.th, GAME_DATA_COPY.en, "GAME_DATA_COPY");
+  sameShape(JUNGLE_MAP_COPY.th, JUNGLE_MAP_COPY.en, "JUNGLE_MAP_COPY");
 });

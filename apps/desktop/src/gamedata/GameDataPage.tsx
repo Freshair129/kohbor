@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import rulesJson from "../assets/game-data/7.42/rules.json" with { type: "json" };
 import { GAME_DATA_COPY, type Locale } from "../copy";
-import { mergeGameData, type GameDataRules, type GameDataSnapshot } from "./gameDataModel.mjs";
+import { laneRuleChangeTimes, laneWaveAt, mergeGameData, neutralTierAt, type GameDataRules, type GameDataSnapshot } from "./gameDataModel.mjs";
 import { gameDataUnitIds } from "./gameDataViewModel.mjs";
 import { JunglePage } from "./JunglePage";
 import { LanePage } from "./LanePage";
+import { BuildMismatchRow, GameSourceChip } from "./GameSourceChip";
+import { clock, TimeControl } from "./TimeControl";
 import "./gameData.css";
 
 const SUBNAV_KEY = "kohbor.gamedata.subnav.v1";
@@ -29,11 +31,17 @@ function readSubnav(): "jungle" | "lane" {
   }
 }
 
+const SUBNAVS = ["jungle", "lane"] as const;
+const LANE_CHANGES = laneRuleChangeTimes(RULES);
+const JUNGLE_CHANGES = Array.from({ length: Math.floor(3600 / RULES.neutral_upgrade.every_s) + 1 }, (_, index) => index * RULES.neutral_upgrade.every_s);
+
 export function GameDataPage({ locale, active }: { locale: Locale; active: boolean }) {
   const text = GAME_DATA_COPY[locale];
   const [subnav, setSubnav] = useState<"jungle" | "lane">(readSubnav);
+  const [timeSeconds, setTimeSeconds] = useState(0);
   const [snapshot, setSnapshot] = useState<GameDataSnapshot | null>(null);
   const [settled, setSettled] = useState(false);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   useEffect(() => {
     let mounted = true;
     void snapshotForSession().then(value => {
@@ -49,32 +57,45 @@ export function GameDataPage({ locale, active }: { locale: Locale; active: boole
 
   const data = useMemo(() => mergeGameData(snapshot, RULES), [snapshot]);
   const gameAvailable = settled && snapshot?.available === true;
-  const noInstall = settled && !gameAvailable;
-  const build = snapshot?.game_build ?? null;
-  const buildMismatch = build !== null && !RULES.builds.includes(build)
-    ? text.buildMismatch(RULES.patch, RULES.fallback_bounty.build, build)
-    : null;
-  const displayedBuild = build === null ? data.buildLabel : `build ${build}`;
+  const tier = neutralTierAt(timeSeconds, RULES);
+  const wave = laneWaveAt(timeSeconds, RULES);
+  const chip = subnav === "lane"
+    ? text.waveChip(wave.waveNumber ?? 1)
+    : text.jungleUpgrades(tier.upgrades ?? 0, tier.nextAtSeconds === null ? null : clock(tier.nextAtSeconds));
+
+  function onTabKey(event: KeyboardEvent<HTMLButtonElement>) {
+    const index = SUBNAVS.indexOf(subnav);
+    const next = event.key === "ArrowRight" ? SUBNAVS[(index + 1) % SUBNAVS.length]
+      : event.key === "ArrowLeft" ? SUBNAVS[(index + SUBNAVS.length - 1) % SUBNAVS.length]
+        : event.key === "Home" ? SUBNAVS[0] : event.key === "End" ? SUBNAVS[SUBNAVS.length - 1] : null;
+    if (!next) return;
+    event.preventDefault();
+    setSubnav(next);
+    tabRefs.current[next]?.focus();
+  }
 
   if (!active) return null;
   return <div className="gamedata-page" data-subnav={subnav}>
-    <header className="gamedata-page__header">
-      <div>
-        <h2>{text.title}</h2>
-        <p>{text.buildLabel(displayedBuild)}</p>
+    <div className="gamedata-top">
+      <div className="gamedata-toolbar" role="toolbar" aria-label={text.toolbarLabel}>
+        <div className="gamedata-subnav" role="tablist" aria-label={text.subnavLabel}>
+          {SUBNAVS.map(id => <button key={id} type="button" role="tab" id={`gamedata-tab-${id}`} aria-controls="gamedata-subpage"
+            aria-selected={subnav === id} tabIndex={subnav === id ? 0 : -1} ref={element => { tabRefs.current[id] = element; }}
+            onClick={() => setSubnav(id)} onKeyDown={onTabKey}>{text[id]}</button>)}
+        </div>
+        <TimeControl id="gamedata-time" value={timeSeconds} onChange={setTimeSeconds} changes={subnav === "lane" ? LANE_CHANGES : JUNGLE_CHANGES}
+          label={text.time} sliderLabel={text.timeSlider} backLabel={text.timeBack} forwardLabel={text.timeForward}
+          prevChangeLabel={text.prevChange[subnav]} nextChangeLabel={text.nextChange[subnav]} chip={chip} />
+        <div className="gamedata-toolbar__end">
+          <GameSourceChip text={text} settled={settled} gameAvailable={gameAvailable} data={data} />
+        </div>
       </div>
-      <nav className="gamedata-subnav" role="tablist" aria-label={text.subnavLabel}>
-        <button type="button" role="tab" aria-selected={subnav === "jungle"} onClick={() => setSubnav("jungle")}>{text.jungle}</button>
-        <button type="button" role="tab" aria-selected={subnav === "lane"} onClick={() => setSubnav("lane")}>{text.lane}</button>
-      </nav>
-    </header>
-    {noInstall && <p className="gamedata-state-banner" role="status"><strong>{text.noInstall}</strong><span>{text.fallbackBounty(RULES.fallback_bounty.build)}</span></p>}
-    {!settled && <p className="gamedata-state-banner" role="status">{text.loading}</p>}
-    {buildMismatch && <p className="gamedata-state-banner gamedata-state-banner--warning" role="status">{buildMismatch}</p>}
-    <section className="gamedata-subpage" role="tabpanel" aria-label={text[subnav]}>
+      <BuildMismatchRow text={text} data={data} />
+    </div>
+    <section className="gamedata-subpage" id="gamedata-subpage" role="tabpanel" aria-labelledby={`gamedata-tab-${subnav}`}>
       {subnav === "jungle"
-        ? <JunglePage locale={locale} data={data} rules={RULES} gameAvailable={gameAvailable} snapshotSettled={settled} />
-        : <LanePage locale={locale} data={data} rules={RULES} gameAvailable={gameAvailable} snapshotSettled={settled} />}
+        ? <JunglePage locale={locale} data={data} rules={RULES} gameAvailable={gameAvailable} snapshotSettled={settled} timeSeconds={timeSeconds} />
+        : <LanePage locale={locale} data={data} rules={RULES} gameAvailable={gameAvailable} snapshotSettled={settled} timeSeconds={timeSeconds} onTimeChange={setTimeSeconds} />}
     </section>
   </div>;
 }

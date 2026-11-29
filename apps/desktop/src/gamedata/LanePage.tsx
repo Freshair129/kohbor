@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { GAME_DATA_COPY, type Locale } from "../copy";
 import { laneWaveAt, type GameDataRules, type LaneWaveGold, type MergedGameData, type MergedUnit } from "./gameDataModel.mjs";
 import { laneConflictRows, laneGoldPerMinuteForView, laneUnitAtTime, laneViewRows, laneWaveGoldForView } from "./gameDataViewModel.mjs";
@@ -49,11 +49,11 @@ function rangeFormatted(min: number | null, max: number | null, locale: Locale):
   return min === null || max === null ? GAME_DATA_COPY[locale].unknown : `${formatted(min, locale)}–${formatted(max, locale)}`;
 }
 
-export function LanePage({ locale, data, rules, gameAvailable, snapshotSettled }: {
+export function LanePage({ locale, data, rules, gameAvailable, snapshotSettled, timeSeconds }: {
   locale: Locale; data: MergedGameData; rules: GameDataRules; gameAvailable: boolean; snapshotSettled: boolean;
+  timeSeconds: number; onTimeChange: (seconds: number) => void;
 }) {
   const text = GAME_DATA_COPY[locale];
-  const [timeSeconds, setTimeSeconds] = useState(0);
   const selectedWave = useMemo(() => laneWaveAt(timeSeconds, rules), [timeSeconds, rules]);
   const totals = useMemo(() => {
     const sides = (["radiant", "dire"] as const).map(side => {
@@ -80,13 +80,6 @@ export function LanePage({ locale, data, rules, gameAvailable, snapshotSettled }
   }), [rules, selectedWaveNumber]);
 
   return <div className="gamedata-lane-page">
-    <section className="jungle-timebar gamedata-lane-timebar" aria-label={text.time}>
-      <div className="jungle-timebar__label"><label htmlFor="gamedata-lane-time">{text.time}</label><output htmlFor="gamedata-lane-time">{clock(timeSeconds)}</output></div>
-      <input id="gamedata-lane-time" type="range" min={0} max={60} step={0.5} value={timeSeconds / 60}
-        onChange={event => setTimeSeconds(Number(event.currentTarget.value) * 60)} aria-label={`${text.time}: ${clock(timeSeconds)}`} />
-      <small>{text.laneGrowth}</small>
-    </section>
-
     <section className="gamedata-wave-summary" aria-label={text.selectedWave}>
       <header><h2>{text.selectedWave} · {text.wave} {selectedWave.waveNumber ?? text.unknown} · {clock(timeSeconds)}</h2><small>{text.fullLastHits}</small></header>
       <div className="gamedata-wave-totals">

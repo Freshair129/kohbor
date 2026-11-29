@@ -16,4 +16,4 @@ export function laneViewRows(type: string, rules: GameDataRules, units: Record<s
 export function laneUnitAtTime(type: string, unit: GameDataUnit | MergedUnit | null, timeSeconds: number, rules: GameDataRules): GameDataUnit | MergedUnit | null;
 export function laneWaveGoldForView(wave: LaneWaveComposition, timeSeconds: number, units: Record<string, JungleUnitValue | GameDataUnit | MergedUnit>, rules: GameDataRules): LaneWaveGold;
 export function laneGoldPerMinuteForView(minute: number, units: Record<string, JungleUnitValue | GameDataUnit | MergedUnit>, rules: GameDataRules): LaneWaveGold;
-export function laneConflictRows(rules: GameDataRules, type: string): Array<{ field: string; kind: string; label: string; gameValue: unknown; conflictingValue: unknown; gameSource: string; conflictingSource: string }>;
+export function laneConflictRows(rules: GameDataRules, type: string): Array<{ field: string; kind: string; label: string | null; gameValue: unknown; conflictingValue: unknown; gameSource: string; conflictingSource: string }>;

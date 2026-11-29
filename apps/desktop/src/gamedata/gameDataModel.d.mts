@@ -143,8 +143,9 @@ export interface MergedUnit extends GameDataUnit {
 }
 export interface MergedGameData {
   units: Record<string, MergedUnit>;
-  warning: string | null;
-  buildLabel: string;
+  gameBuild: number | null;
+  fallbackBuild: number | null;
+  buildMismatch: { patch: string | null; fallbackBuild: number | null; installedBuild: number } | null;
 }
 export interface NeutralStats {
   hp: number | null;
@@ -188,3 +189,5 @@ export function routeTotals(campIds: number[], camps: JungleCamp[], data: Jungle
 export function readSavedJungleRoutes(storage: { getItem(key: string): string | null }): JungleSavedRoute[];
 export function writeSavedJungleRoutes(storage: { setItem(key: string, value: string): void }, routes: JungleSavedRoute[]): boolean;
 export function upsertSavedJungleRoute(routes: JungleSavedRoute[], name: string, campIds: number[]): { ok: true; routes: JungleSavedRoute[] } | { ok: false; reason: string; routes: JungleSavedRoute[] };
+export function laneRuleChangeTimes(rules: GameDataRules): number[];
+export function neutralTierAt(seconds: number, rules: GameDataRules): { upgrades: number | null; nextAtSeconds: number | null };

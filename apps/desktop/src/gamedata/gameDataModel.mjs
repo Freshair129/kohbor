@@ -80,18 +80,14 @@ export function mergeGameData(snapshot, rules) {
     };
   }
 
-  const fallbackBuild = rules?.fallback_bounty?.build;
+  const fallbackBuild = finite(rules?.fallback_bounty?.build) ? rules.fallback_bounty.build : null;
   const gameBuild = snapshotAvailable && finite(snapshot?.game_build) ? snapshot.game_build : null;
   const supportedBuilds = Array.isArray(rules?.builds) ? rules.builds : [];
-  const warning = gameBuild !== null && !supportedBuilds.includes(gameBuild)
-    ? `กติกามาจากแพตช์ ${rules.patch} (build ${fallbackBuild}) อาจไม่ตรงกับเกมที่ติดตั้ง (build ${gameBuild})`
+  const buildMismatch = gameBuild !== null && !supportedBuilds.includes(gameBuild)
+    ? { patch: rules?.patch ?? null, fallbackBuild, installedBuild: gameBuild }
     : null;
 
-  return {
-    units,
-    warning,
-    buildLabel: gameBuild === null ? `build ${fallbackBuild} (fallback)` : `build ${gameBuild}`,
-  };
+  return { units, gameBuild, fallbackBuild, buildMismatch };
 }
 
 export function upgradeCount(timeSeconds) {
@@ -354,4 +350,23 @@ export function neutralStatsAt(unit, seconds, rules) {
     gold_max: finite(baseMax) ? baseMax + bonusMax : null,
     grown: upgrades > 0,
   };
+}
+
+export function laneRuleChangeTimes(rules) {
+  const times = new Set();
+  for (const key of ["melee", "ranged", "flagbearer", "siege"]) {
+    for (const time of Object.keys(rules?.lane?.[key] ?? {})) {
+      const value = Number(time);
+      if (finite(value) && value >= 0) times.add(value);
+    }
+  }
+  return [...times].sort((left, right) => left - right);
+}
+
+export function neutralTierAt(seconds, rules) {
+  const every = rules?.neutral_upgrade?.every_s;
+  const max = rules?.neutral_upgrade?.max;
+  if (!finite(every) || every <= 0 || !finite(max) || max < 0) return { upgrades: null, nextAtSeconds: null };
+  const upgrades = neutralUpgradeCount(seconds, rules);
+  return { upgrades, nextAtSeconds: upgrades >= max ? null : (upgrades + 1) * every };
 }
