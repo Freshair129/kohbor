@@ -24,3 +24,6 @@ spike-out/
 
 # Tauri generated schemas
 apps/desktop/src-tauri/gen/
+
+# Game dataset text + images built by tools/gamedata (Valve text and art; never committed, DEC-GAME-ASSETS-20261129)
+apps/desktop/src-tauri/resources/gamedata/
