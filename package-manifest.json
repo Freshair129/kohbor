@@ -23,18 +23,18 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 6561,
-      "sha256": "60942c0e1358c5448f02ac13096ba61736729a0136067d7d13377b7c84ad802f"
+      "bytes": 6504,
+      "sha256": "e14220623bcec2022931ea4d7767f0fde17e75bb6a791cf4a1884291032ddee0"
     },
     {
       "path": "Cargo.lock",
       "bytes": 136021,
-      "sha256": "91e307ea03068956164edfbbcf93b9cede46a95e101c62e8b5e6302b2961d2e2"
+      "sha256": "c6cbe371a57f5e1140ae54d235b561c1c61b6b80443648d415840ca6c608f424"
     },
     {
       "path": "Cargo.toml",
       "bytes": 880,
-      "sha256": "2343a0dceccb00c6afacc50754a65d800c0ff19c5f02213824b511f206b6b0af"
+      "sha256": "1754606201f8af735af0181661aeb37f41c8df432e358ff6141f406c094fa25c"
     },
     {
       "path": "GUIDE-TH.md",
@@ -104,7 +104,7 @@
     {
       "path": "apps/desktop/package.json",
       "bytes": 684,
-      "sha256": "ee5b763b60301a5432d1b1b85f4c33e1f51cbbafe1c43a61d18b41d1044b4a4a"
+      "sha256": "291ba33f1599db1b3caf0543d1f1ca6d1a3d288b5d66080e6323ee1c909f49dd"
     },
     {
       "path": "apps/desktop/pnpm-lock.yaml",
@@ -789,7 +789,7 @@
     {
       "path": "apps/desktop/src-tauri/src/update.rs",
       "bytes": 42025,
-      "sha256": "111b7c0f6a8dc3ae9a11bc16947b1c5f170e01eec77d9092e067bedc241072d4"
+      "sha256": "a63d13011859aa1b7aad5949658cac01643fcd1a26395589dcbe8407b3eee110"
     },
     {
       "path": "apps/desktop/src-tauri/src/update/plugin.rs",
@@ -804,7 +804,7 @@
     {
       "path": "apps/desktop/src-tauri/tauri.conf.json",
       "bytes": 1748,
-      "sha256": "22fbbb02383f2660ed4895c83509b3be1805589035a95cf1531cd63f6ad9dc4e"
+      "sha256": "8812a8e1f741b81f6c789aeba9ac229ce2359c5fd66eb7f6107417a5109c21a9"
     },
     {
       "path": "apps/desktop/src-tauri/tests/latency_harness.rs",
@@ -14768,8 +14768,8 @@
     },
     {
       "path": "apps/website/changelog.html",
-      "bytes": 16636,
-      "sha256": "8891af219f4744d62d1234ce0d4b10de945c07f77455e7b5641f8312cdd870a4"
+      "bytes": 22879,
+      "sha256": "47fae29280d43bb94337e6fd309530c284e594ff6437d695a67848780801fa58"
     },
     {
       "path": "apps/website/css/admin.css",
