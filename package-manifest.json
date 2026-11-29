@@ -24,12 +24,12 @@
     {
       "path": "Cargo.lock",
       "bytes": 135820,
-      "sha256": "9fe412613165e4f6605ec6b39bb12083943cefdafbecb06b8565f38d546fe22b"
+      "sha256": "4692dcbcf9b5713fa680be594d3b0b61d397f1757b0398b06c6f99bcef2dd7d6"
     },
     {
       "path": "Cargo.toml",
       "bytes": 880,
-      "sha256": "2343a0dceccb00c6afacc50754a65d800c0ff19c5f02213824b511f206b6b0af"
+      "sha256": "881cc31cb43c451dd2820b7e628062ec527b2640488bdbe521a56d28c5c69679"
     },
     {
       "path": "GUIDE-TH.md",
@@ -99,7 +99,7 @@
     {
       "path": "apps/desktop/package.json",
       "bytes": 684,
-      "sha256": "ee5b763b60301a5432d1b1b85f4c33e1f51cbbafe1c43a61d18b41d1044b4a4a"
+      "sha256": "c35f2b1abd9a9ed8dd207a8aeebb5ad2426bc61d9e8f7db65ecdb1c44ece90d9"
     },
     {
       "path": "apps/desktop/pnpm-lock.yaml",
@@ -769,7 +769,7 @@
     {
       "path": "apps/desktop/src-tauri/src/update.rs",
       "bytes": 42025,
-      "sha256": "111b7c0f6a8dc3ae9a11bc16947b1c5f170e01eec77d9092e067bedc241072d4"
+      "sha256": "a63d13011859aa1b7aad5949658cac01643fcd1a26395589dcbe8407b3eee110"
     },
     {
       "path": "apps/desktop/src-tauri/src/update/plugin.rs",
@@ -784,7 +784,7 @@
     {
       "path": "apps/desktop/src-tauri/tauri.conf.json",
       "bytes": 1741,
-      "sha256": "149190e0c27cd53a308634007c8cbac23269f2a47fc1660c426d2181866b5d59"
+      "sha256": "07f56574ff2b35ccefdb161d84b9c48bf53b411a61fd8f44a53c3a2b906ee34f"
     },
     {
       "path": "apps/desktop/src-tauri/tests/latency_harness.rs",

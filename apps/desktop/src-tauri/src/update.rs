@@ -23,7 +23,7 @@ pub const BAD_RESPONSE: &str = "BAD_RESPONSE";
 pub const UPDATE_ENDPOINT: Option<&str> =
     Some("https://github.com/Freshair129/kohbor-updates/releases/latest/download/latest.json");
 pub const UPDATE_PUBKEY: Option<&str> = Some(
-    "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ2RjBDRDgzQjI5RDQ2NzcKUldSM1JwMnlnODN3UmxvTlNiRnplNDlsV3hCVE5iN0ZqUWoyZWdscXVHQVZZRGEyNkU5NTUvSGUK",
+    "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlBNUYwNkU0QUM2NjQ4NDAKUldSQVNHYXM1QVpmbWptYU5EU0VqMWkzbndZK05RMW8zbU1PWEFZdHpPZFhzSnNzOGp2VjRIa1oK",
 );
 
 /// Owner decision: the fallback only opens the fixed release page. The renderer cannot select a URL.
