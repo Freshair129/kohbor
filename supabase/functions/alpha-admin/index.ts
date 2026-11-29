@@ -9,12 +9,11 @@
 // Mail goes out through Gmail SMTP (smtp.gmail.com:465) with the secrets KOHBOR_GMAIL_USER and
 // KOHBOR_GMAIL_APP_PASSWORD, which the owner sets in the Supabase dashboard.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { ADDRESS, SmtpClient, SmtpError, buildMessage, fill } from "./mail.ts";
+import { ADDRESS, SmtpClient, SmtpError, buildMessage, fill } from "../_shared/mail.ts";
+import { FROM_NAME, SITE, newKey, sha256Hex } from "../_shared/invite.ts";
 
 const ALLOWED_ORIGIN = /^https:\/\/(kohbor-site-prototype\.vercel\.app|kohbor-site-prototype-[a-z0-9]+-pornpons-projects\.vercel\.app)$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const SITE = "https://kohbor-site-prototype.vercel.app";
-const FROM_NAME = "เกาะเบาะ Kohbor";
 const MAX_INVITES = 20;
 
 function cors(origin: string | null): Record<string, string> {
@@ -55,16 +54,6 @@ function mailError(e: unknown, origin: string | null) {
   return reply(502, { error: login ? "mail_login" : "mail_failed" }, origin);
 }
 
-function newKey(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-async function sha256Hex(text: string): Promise<string> {
-  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
-  return Array.from(d, b => b.toString(16).padStart(2, "0")).join("");
-}
-
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
@@ -81,6 +70,25 @@ Deno.serve(async (req: Request) => {
   const { data: who, error: authError } = await db.auth.getUser(token);
   if (authError || !who?.user?.id) return reply(401, { error: "signin" }, origin);
   const admin = who.user.id;
+
+  if (body.action === "get_auto") {
+    const r = await db.rpc("alpha_admin_get_auto_invite", { p_admin: admin });
+    if (r.error) return failed(r.error, origin);
+    return reply(200, { auto_invite: (r.data ?? [])[0] ?? null }, origin);
+  }
+
+  if (body.action === "set_auto") {
+    if (typeof body.enabled !== "boolean" || !Number.isInteger(body.daily_cap) || (body.daily_cap as number) < 1 || (body.daily_cap as number) > 400) {
+      return reply(400, { error: "bad_request" }, origin);
+    }
+    const r = await db.rpc("alpha_admin_set_auto_invite", {
+      p_admin: admin,
+      p_enabled: body.enabled,
+      p_daily_cap: body.daily_cap,
+    });
+    if (r.error) return failed(r.error, origin);
+    return reply(200, { auto_invite: (r.data ?? [])[0] ?? null }, origin);
+  }
 
   if (body.action === "queue") {
     const q = await db.rpc("alpha_admin_queue", { p_admin: admin });

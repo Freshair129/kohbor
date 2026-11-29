@@ -1,4 +1,4 @@
-// node --test supabase/functions/alpha-admin/mail.test.mjs  (Node 24 strips the TypeScript types)
+// node --test --test-isolation=none supabase/functions/_shared/mail.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import net from 'node:net';

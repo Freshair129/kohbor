@@ -14708,8 +14708,8 @@
     },
     {
       "path": "apps/website/admin.html",
-      "bytes": 9395,
-      "sha256": "502372718db5c1429b8ae1659fe94771853e85bbaaa0afe1a59a61340143ce76"
+      "bytes": 11632,
+      "sha256": "1a77ba6d26472f719b4f0df6caebca8d379aa5bb7c68e5217ea19bbb10101dce"
     },
     {
       "path": "apps/website/assets/film/poster.jpg",
@@ -14773,8 +14773,8 @@
     },
     {
       "path": "apps/website/css/admin.css",
-      "bytes": 4133,
-      "sha256": "74b1fd8050a3a697ad0db037ae316cf696a9d13207e00eadef098ff53ac20387"
+      "bytes": 5172,
+      "sha256": "2cc0a42256e6bc63f707f0237bf8699a0fc3ab5d9b08f7d06b40e7f214537e4d"
     },
     {
       "path": "apps/website/css/register.css",
@@ -14798,8 +14798,8 @@
     },
     {
       "path": "apps/website/js/admin.js",
-      "bytes": 16694,
-      "sha256": "9ae8cfb0d909933e1677b63062b23eb0ffee537b68ee7ce2aff29523d98c8166"
+      "bytes": 18430,
+      "sha256": "5243473b702487cccc71b6026efdb6dffdeae722f5fa84383b23245e3c32d410"
     },
     {
       "path": "apps/website/js/film.js",
@@ -15883,8 +15883,8 @@
     },
     {
       "path": "docs/design/ALPHA-LAUNCH.md",
-      "bytes": 10184,
-      "sha256": "6143ba8fd2eebfbcd485831e58ed2ae5bc55c919dca4433ee15ff2898f87dbfc"
+      "bytes": 11753,
+      "sha256": "26c9cd394c3a8a77321be1086130bd12c33b186a399330933bd918828220d5e8"
     },
     {
       "path": "docs/design/ANALYTICS-HOST-API.md",
@@ -17198,8 +17198,8 @@
     },
     {
       "path": "services/kohbor-broker/scripts/check-supabase.mjs",
-      "bytes": 17345,
-      "sha256": "9ae8b18b512c112c51f8fc672b83bf8b7ad99db25d172388f96e8fbc245db667"
+      "bytes": 17276,
+      "sha256": "cbb43a664f0f499b86026697cd715a4c8d8a7a0f7f20ce0ec741e9060d5e24fc"
     },
     {
       "path": "services/kohbor-broker/scripts/create-local-fixture.mjs",
@@ -17328,23 +17328,43 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 5986,
-      "sha256": "765a269652fe60465d6d14b4b4f10af74895b6662df3f1cdd5bf3c35983b26a3"
+      "bytes": 8013,
+      "sha256": "1a0858fcfff3b99d094e0f3077a40ea1b08852c93df0dd0bd49cbd7c4b041641"
+    },
+    {
+      "path": "supabase/functions/_shared/invite.ts",
+      "bytes": 648,
+      "sha256": "306bc8f9e589224e2e26df226010fe0bcd881954b856406053f0796220e3d067"
+    },
+    {
+      "path": "supabase/functions/_shared/mail.test.mjs",
+      "bytes": 5250,
+      "sha256": "da90b74a6fe33c00b559959d49b5058a73834fd72a15393b5034fa50a44fbfb5"
+    },
+    {
+      "path": "supabase/functions/_shared/mail.ts",
+      "bytes": 5088,
+      "sha256": "5ecf79af9300a1bb8faa6bc8eab406e830e4c9ddcb2906415a1efe31f88f2b15"
     },
     {
       "path": "supabase/functions/alpha-admin/index.ts",
-      "bytes": 9896,
-      "sha256": "a91c3d678e7d35fa5e0f14e75f87299f0fd43023ef7dc585261885e0c7479e09"
+      "bytes": 10225,
+      "sha256": "02e6358768c64c1b5ef176cf532102dc80448941495b28ce70df8f853e8fed8d"
     },
     {
-      "path": "supabase/functions/alpha-admin/mail.test.mjs",
-      "bytes": 5271,
-      "sha256": "d3050ba886a8c6abffb3ebe88725ce8b0948bcc0dea2f1e28d7c8d94602757a0"
+      "path": "supabase/functions/alpha-auto-invite/index.ts",
+      "bytes": 2804,
+      "sha256": "a0e76ec24546e6b460504ae7762b4a5ff798f4e87e727f42062a3d2c4059d6ed"
     },
     {
-      "path": "supabase/functions/alpha-admin/mail.ts",
-      "bytes": 5088,
-      "sha256": "5ecf79af9300a1bb8faa6bc8eab406e830e4c9ddcb2906415a1efe31f88f2b15"
+      "path": "supabase/functions/alpha-auto-invite/run.mjs",
+      "bytes": 4067,
+      "sha256": "03c61c12e8efd73641a563ffb61f72f557173d826642cb031f199f27afd146ba"
+    },
+    {
+      "path": "supabase/functions/alpha-auto-invite/run.test.mjs",
+      "bytes": 4699,
+      "sha256": "7889b57b7e1db876491eddc985af13fd43ae3ed7653874214812ad5725d3c899"
     },
     {
       "path": "supabase/functions/alpha-download/index.ts",
@@ -17385,6 +17405,11 @@
       "path": "supabase/sql/20261126140813_alpha_invite_mail.sql",
       "bytes": 6904,
       "sha256": "9b304088dd6a5a08ae8c65d725305c46fb23317d68f5c5dd057240b954330981"
+    },
+    {
+      "path": "supabase/sql/20261129120000_alpha_auto_invite.sql",
+      "bytes": 9799,
+      "sha256": "5261cc03dbcaa6b69f9c0b23e8b7aa187a25415fdf932fd058be1d8f9d7b1fd1"
     },
     {
       "path": "supabase/tools/make-invite-codes.mjs",

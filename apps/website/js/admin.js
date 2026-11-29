@@ -43,13 +43,16 @@
     bad_request: ['ข้อมูลไม่ถูกต้อง', 'That was not accepted.'],
     tplSaved: ['บันทึกเทมเพลตแล้ว', 'Template saved.'],
     tplNeedsLink: ['เนื้อหาต้องมี {link}', 'The body must contain {link}.'],
-    testSent: ['ส่งอีเมลทดสอบแล้ว ดูในกล่องจดหมายของคุณ', 'Test sent. Check your inbox.']
+    testSent: ['ส่งอีเมลทดสอบแล้ว ดูในกล่องจดหมายของคุณ', 'Test sent. Check your inbox.'],
+    autoSaved: ['บันทึกการตั้งค่าคำเชิญอัตโนมัติแล้ว', 'Automatic invite settings saved.'],
+    autoBadCap: ['จำนวนต้องอยู่ระหว่าง 1 ถึง 400', 'The daily cap must be between 1 and 400.'],
+    autoNever: ['ยังไม่มีการทำงาน', 'No run yet']
   };
   function t(k, n) { return T[k][lang === 'th' ? 0 : 1].replace('{n}', String(n)); }
   var shown = null;
   function say(k) { shown = k; $('adMsg').textContent = k ? t(k) : ''; }
 
-  var token = null, queue = [], links = [], batch = [], batchNote = null, mailReady = false, busy = false;
+  var token = null, queue = [], links = [], batch = [], batchNote = null, mailReady = false, busy = false, autoBusy = false;
   var notes = {};
 
   function setLang(l) {
@@ -117,7 +120,21 @@
       }
       $('adSignin').hidden = true; $('adPanel').hidden = false;
       say(null); render();
+      return call({ action: 'get_auto' }).then(function (settings) {
+        renderAuto(settings.auto_invite);
+        render();
+      });
     }).catch(fail);
+  }
+
+  function renderAuto(settings) {
+    if (!settings) return;
+    $('adAutoEnabled').checked = settings.enabled === true;
+    $('adAutoCap').value = String(Number(settings.daily_cap) || 20);
+    $('adAutoLastRun').textContent = settings.last_run_at ? fmt(settings.last_run_at) : t('autoNever');
+    $('adAutoSent').textContent = settings.last_sent == null ? '—' : String(settings.last_sent);
+    $('adAutoFailed').textContent = settings.last_failed == null ? '—' : String(settings.last_failed);
+    $('adAutoError').textContent = settings.last_error || '—';
   }
 
   function render() {
@@ -128,6 +145,9 @@
     $('adMailSetup').hidden = mailReady;
     $('adSend').disabled = !mailReady || busy || !waiting.length;
     $('adTest').disabled = !mailReady || busy;
+    $('adAutoEnabled').disabled = autoBusy;
+    $('adAutoCap').disabled = autoBusy;
+    $('adAutoSave').disabled = autoBusy;
     $('stDownloads').textContent = String(links.reduce(function (s, l) { return s + (Number(l.downloads) || 0); }, 0));
     var body = $('adRows'); body.textContent = '';
     queue.forEach(function (q) {
@@ -250,6 +270,15 @@
   });
 
   $('adRefresh').addEventListener('click', function () { load(); });
+
+  $('adAutoSave').addEventListener('click', function () {
+    var cap = Number($('adAutoCap').value);
+    if (!Number.isInteger(cap) || cap < 1 || cap > 400) { noteIn('adAutoMsg', 'autoBadCap'); return; }
+    autoBusy = true; render();
+    call({ action: 'set_auto', enabled: $('adAutoEnabled').checked, daily_cap: cap })
+      .then(function (b) { renderAuto(b.auto_invite); noteIn('adAutoMsg', 'autoSaved'); }, failIn('adAutoMsg'))
+      .then(function () { autoBusy = false; render(); });
+  });
 
   $('adGoogle').addEventListener('click', function () {
     if (!window.crypto || !crypto.subtle) { say('nocrypto'); return; }

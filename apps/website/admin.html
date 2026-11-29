@@ -58,6 +58,7 @@
       <p id="adSendMsg" class="ad-note" role="status" aria-live="polite"></p>
     </section>
 
+    <div class="ad-settings-grid">
     <section class="rg-card ad-batch">
       <h2><span class="th">เทมเพลตอีเมล</span><span class="en">Email template</span></h2>
       <p class="rg-small"><span class="th">ช่องเติมอัตโนมัติ: <code>{name}</code> ชื่อ, <code>{email}</code> อีเมล, <code>{link}</code> ลิงก์ดาวน์โหลด (ต้องมี)</span><span class="en">Filled in per person: <code>{name}</code>, <code>{email}</code>, <code>{link}</code> (required).</span></p>
@@ -71,6 +72,29 @@
       </div>
       <p id="adTplMsg" class="ad-note" role="status" aria-live="polite"></p>
     </section>
+
+    <section class="rg-card ad-batch ad-auto">
+      <h2><span class="th">คำเชิญอัตโนมัติ</span><span class="en">Automatic invites</span></h2>
+      <p class="rg-small"><span class="th">เลือกเปิดหรือปิด และกำหนดจำนวนสูงสุดต่อ 24 ชั่วโมง</span><span class="en">Turn automatic invites on or off and set the rolling 24-hour limit.</span></p>
+      <label class="ad-switch" for="adAutoEnabled">
+        <input id="adAutoEnabled" type="checkbox">
+        <span class="th">เปิดส่งคำเชิญอัตโนมัติ</span><span class="en">Enable automatic invites</span>
+      </label>
+      <div class="ad-row">
+        <label for="adAutoCap"><span class="th">จำนวนสูงสุดต่อวัน</span><span class="en">Daily cap</span></label>
+        <input id="adAutoCap" type="number" min="1" max="400" value="20" inputmode="numeric">
+        <button type="button" class="ad-btn" id="adAutoSave"><span class="th">บันทึก</span><span class="en">Save</span></button>
+      </div>
+      <p class="ad-smallprint"><span class="th">ระบบจะตรวจคิวทุกชั่วโมง และส่งเมลจากที่อยู่ใน <code>KOHBOR_GMAIL_USER</code></span><span class="en">The queue runs hourly; email is sent from the address in <code>KOHBOR_GMAIL_USER</code>.</span></p>
+      <dl class="ad-auto-run">
+        <div><dt><span class="th">รันล่าสุด</span><span class="en">Last run</span></dt><dd id="adAutoLastRun">—</dd></div>
+        <div><dt><span class="th">ส่งแล้ว</span><span class="en">Sent</span></dt><dd id="adAutoSent">—</dd></div>
+        <div><dt><span class="th">ไม่สำเร็จ</span><span class="en">Failed</span></dt><dd id="adAutoFailed">—</dd></div>
+        <div><dt><span class="th">รหัสข้อผิดพลาด</span><span class="en">Error code</span></dt><dd id="adAutoError">—</dd></div>
+      </dl>
+      <p id="adAutoMsg" class="ad-note" role="status" aria-live="polite"></p>
+    </section>
+    </div>
 
     <section class="rg-card ad-batch">
       <h2><span class="th">เชิญเอง (ไม่ผ่าน Gmail)</span><span class="en">Invite by hand (without Gmail)</span></h2>
