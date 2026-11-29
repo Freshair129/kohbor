@@ -52,7 +52,7 @@ test("Game Data has one toolbar, shared time and a real tab list", () => {
   for (const file of ["JunglePage.tsx", "LanePage.tsx"]) {
     const ui = source(`../src/gamedata/${file}`);
     assert.doesNotMatch(ui, /useState\(600\)|useState\(0\)/, `${file} must not own the time`);
-    assert.doesNotMatch(ui, /role="tabpanel"/);
+    assert.doesNotMatch(ui, /role="tabpanel" aria-label=\{(text|gameText)\.(jungle|lane)\}/, `${file} must not declare a second module tabpanel`);
   }
 });
 
@@ -73,4 +73,19 @@ function sameShape(left, right, path) {
 test("every Game Data copy key exists in Thai and English", () => {
   sameShape(GAME_DATA_COPY.th, GAME_DATA_COPY.en, "GAME_DATA_COPY");
   sameShape(JUNGLE_MAP_COPY.th, JUNGLE_MAP_COPY.en, "JUNGLE_MAP_COPY");
+});
+
+test("Lane wave strip is a tablist of eleven cards and the detail is its tabpanel", () => {
+  const page = source("../src/gamedata/LanePage.tsx");
+  const strip = source("../src/gamedata/WaveStrip.tsx");
+  assert.match(page, /const WAVE_COUNT = 11;/);
+  assert.match(strip, /role="tablist"/);
+  assert.match(strip, /role="tab"/);
+  assert.match(strip, /tabIndex=\{isSelected \? 0 : -1\}/);
+  assert.match(strip, /ArrowRight[\s\S]*onShift\(1\)/);
+  assert.match(page, /role="tabpanel" aria-labelledby=\{`gamedata-wave-\$\{selectedWave\}`\}/);
+  assert.doesNotMatch(page, /LANE_TYPES\.map/, "the twelve stacked creep cards are gone");
+  const css = source("../src/gamedata/gameData.css");
+  assert.match(css, /\.gamedata-wave-strip \{[^}]*grid-template-columns: repeat\(11,/);
+  assert.match(css, /\.gamedata-lane-page \{[^}]*overflow: hidden/);
 });

@@ -269,9 +269,20 @@ function addNullable(current, value) {
   return current === null || value === null ? null : current + value;
 }
 
+export function laneUnitBountyAt(type, seconds, units, rules) {
+  const upgrades = Math.floor(nonNegativeSeconds(seconds) / (rules?.lane?.creep_upgrade_every_s ?? 450));
+  const [baseMin, baseMax, baseXp] = laneBountyForType(type, units, rules);
+  const goldGrowth = rules?.lane?.gold_growth?.[type];
+  const xpGrowth = rules?.lane?.xp_growth?.[type] ?? 0;
+  return {
+    goldMin: finite(baseMin) && finite(goldGrowth) ? baseMin + goldGrowth * upgrades : null,
+    goldMax: finite(baseMax) && finite(goldGrowth) ? baseMax + goldGrowth * upgrades : null,
+    xp: finite(baseXp) && finite(xpGrowth) ? baseXp + xpGrowth * upgrades : null,
+  };
+}
+
 export function laneWaveGold(wave, seconds, units, rules) {
   const composition = typeof wave === "number" ? laneWaveAt((wave - 1) * (rules?.lane?.wave_every_s ?? 30), rules) : wave;
-  const upgrades = Math.floor(nonNegativeSeconds(seconds) / (rules?.lane?.creep_upgrade_every_s ?? 450));
   let goldMin = 0;
   let goldMax = 0;
   let xp = 0;
@@ -283,12 +294,7 @@ export function laneWaveGold(wave, seconds, units, rules) {
       continue;
     }
     if (rawCount === 0) continue;
-    const [baseMin, baseMax, baseXp] = laneBountyForType(type, units, rules);
-    const goldGrowth = rules?.lane?.gold_growth?.[type];
-    const xpGrowth = rules?.lane?.xp_growth?.[type] ?? 0;
-    const unitMin = finite(baseMin) && finite(goldGrowth) ? baseMin + goldGrowth * upgrades : null;
-    const unitMax = finite(baseMax) && finite(goldGrowth) ? baseMax + goldGrowth * upgrades : null;
-    const unitXp = finite(baseXp) && finite(xpGrowth) ? baseXp + xpGrowth * upgrades : null;
+    const { goldMin: unitMin, goldMax: unitMax, xp: unitXp } = laneUnitBountyAt(type, seconds, units, rules);
     goldMin = addNullable(goldMin, unitMin === null ? null : unitMin * rawCount);
     goldMax = addNullable(goldMax, unitMax === null ? null : unitMax * rawCount);
     xp = addNullable(xp, unitXp === null ? null : unitXp * rawCount);

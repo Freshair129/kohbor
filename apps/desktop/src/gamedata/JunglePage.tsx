@@ -208,7 +208,7 @@ export function JunglePage({ locale, data, rules, gameAvailable, snapshotSettled
               <small className="jungle-assumption">{text.chanceAssumption}</small>
               <small className="jungle-provenance">{text.dataSource}</small>
               {hoverUnitId && <div className="gamedata-tooltip-preview"><CreepCard unitId={hoverUnitId} locale={locale} data={data} rules={rules}
-                gameAvailable={gameAvailable} snapshotSettled={snapshotSettled} timeSeconds={timeSeconds} text={gameText} compact /></div>}
+                gameAvailable={gameAvailable} snapshotSettled={snapshotSettled} timeSeconds={timeSeconds} text={gameText} /></div>}
             </div>}
           </div> : <div className="jungle-map-unavailable" role="status">{gameText.unknown} · {text.reasons.camp_positions_unknown}</div>}
         </div>

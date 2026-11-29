@@ -191,3 +191,4 @@ export function writeSavedJungleRoutes(storage: { setItem(key: string, value: st
 export function upsertSavedJungleRoute(routes: JungleSavedRoute[], name: string, campIds: number[]): { ok: true; routes: JungleSavedRoute[] } | { ok: false; reason: string; routes: JungleSavedRoute[] };
 export function laneRuleChangeTimes(rules: GameDataRules): number[];
 export function neutralTierAt(seconds: number, rules: GameDataRules): { upgrades: number | null; nextAtSeconds: number | null };
+export function laneUnitBountyAt(type: string, seconds: number, units: Record<string, JungleUnitValue | GameDataUnit | MergedUnit>, rules: GameDataRules): { goldMin: number | null; goldMax: number | null; xp: number | null };

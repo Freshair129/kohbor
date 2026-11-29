@@ -62,3 +62,69 @@ test("60:00 wave gold uses mega siege bounty and preserves the Dire zero conflic
   assert.deepEqual([radiant.goldMin, radiant.goldMax, radiant.xp], [118, 144, 176]);
   assert.deepEqual([dire.goldMin, dire.goldMax, dire.xp], [0, 0, 0]);
 });
+
+import { laneWaveAt as modelWaveAt, laneRuleChangeTimes, mergeGameData } from "../src/gamedata/gameDataModel.mjs";
+import { laneRulesForSide, laneWaveBreakdown, laneWaveCards, sourceLabelId } from "../src/gamedata/gameDataViewModel.mjs";
+
+const merged = mergeGameData(null, rules);
+
+test("wave_cards_return_eleven_from_first_wave", () => {
+  for (const side of ["radiant", "dire"]) {
+    const sideRules = laneRulesForSide(rules, side);
+    // Waves 10..20 cross the 7:30 upgrade (wave 16 spawns at 7:30).
+    const cards = laneWaveCards(10, 11, merged.units, sideRules);
+    assert.equal(cards.length, 11);
+    assert.deepEqual(cards.map(card => card.number), [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+    for (const card of cards) {
+      const spawn = (card.number - 1) * rules.lane.wave_every_s;
+      assert.equal(card.spawnSeconds, spawn);
+      const expected = laneWaveGoldForView(modelWaveAt(spawn, sideRules), spawn, merged.units, sideRules);
+      assert.deepEqual(card.gold, { min: expected.goldMin, max: expected.goldMax, mean: expected.goldMean });
+      assert.equal(card.xp, expected.xp);
+    }
+    const before = cards.find(card => card.number === 14);
+    const after = cards.find(card => card.number === 16);
+    assert.notDeepEqual(before.gold, after.gold, "gold must be computed at each wave's own spawn time");
+  }
+});
+
+test("breakdown_rows_sum_to_wave_total", () => {
+  const times = [0, 120, 300, 900, 1800, 2100, 2700, 3600];
+  for (const side of ["radiant", "dire"]) {
+    const sideRules = laneRulesForSide(rules, side);
+    for (const seconds of times) {
+      const wave = seconds / rules.lane.wave_every_s + 1;
+      const breakdown = laneWaveBreakdown(wave, merged.units, sideRules);
+      const parts = [...breakdown.rows.map(row => row.gold), ...(breakdown.bonus ? [breakdown.bonus.gold] : [])];
+      const min = parts.reduce((sum, part) => sum + part[0], 0);
+      const max = parts.reduce((sum, part) => sum + part[1], 0);
+      const xp = breakdown.rows.reduce((sum, row) => sum + row.xp, 0);
+      assert.equal(min, breakdown.total.goldMin, `${side} ${seconds} min`);
+      assert.equal(max, breakdown.total.goldMax, `${side} ${seconds} max`);
+      assert.equal(xp, breakdown.total.xp, `${side} ${seconds} xp`);
+      const expected = laneWaveGoldForView(modelWaveAt(seconds, sideRules), seconds, merged.units, sideRules);
+      assert.deepEqual(breakdown.total, expected);
+    }
+  }
+  const sixty = laneWaveBreakdown(121, merged.units, laneRulesForSide(rules, "dire"));
+  const siege = sixty.rows.find(row => row.type === "siege");
+  assert.equal(siege.unitType, "mega_siege");
+  assert.equal(siege.count, 2);
+  assert.equal(siege.unitId, rules.lane.unit_ids.mega_siege.dire);
+  assert.deepEqual(siege.needsCheck, ["dire_mega_siege_bounty"]);
+  const flag = laneWaveBreakdown(5, merged.units, laneRulesForSide(rules, "radiant"));
+  assert.ok(flag.bonus && flag.bonus.count === 1);
+  assert.deepEqual(flag.rows.find(row => row.type === "flagbearer").needsCheck, ["flagbearer_xp"]);
+});
+
+test("rule_change_times_match_schedule", () => {
+  assert.deepEqual(laneRuleChangeTimes(rules), [0, 120, 300, 900, 1800, 2100, 2700, 3600]);
+});
+
+test("lane needs-check sources map to source ids, not raw strings", () => {
+  for (const row of rules.needs_check.filter(entry => entry.kind !== "camp_group_total")) {
+    assert.notEqual(sourceLabelId(row.game_source), "unknown_source", row.game_source);
+    assert.notEqual(sourceLabelId(row.conflicting_source), "unknown_source", row.conflicting_source);
+  }
+  assert.equal(sourceLabelId("something else"), "unknown_source");
+});

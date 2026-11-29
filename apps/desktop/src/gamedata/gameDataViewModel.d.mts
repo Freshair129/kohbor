@@ -1,4 +1,4 @@
-import type { GameDataRules, GameDataUnit, JungleGroup, MergedUnit, NeutralStats } from "./gameDataModel.mjs";
+import type { LaneWaveComposition, LaneWaveGold, JungleUnitValue, GameDataRules, GameDataUnit, JungleGroup, MergedUnit, NeutralStats } from "./gameDataModel.mjs";
 
 export interface CreepCardRow {
   key: "hp" | "mana" | "armor" | "magic_resist" | "damage" | "attack_rate" | "attack_range" | "move_speed" | "vision_day" | "vision_night" | "bounty_gold" | "bounty_xp" | "attack_speed_bonus";
@@ -17,3 +17,40 @@ export function laneUnitAtTime(type: string, unit: GameDataUnit | MergedUnit | n
 export function laneWaveGoldForView(wave: LaneWaveComposition, timeSeconds: number, units: Record<string, JungleUnitValue | GameDataUnit | MergedUnit>, rules: GameDataRules): LaneWaveGold;
 export function laneGoldPerMinuteForView(minute: number, units: Record<string, JungleUnitValue | GameDataUnit | MergedUnit>, rules: GameDataRules): LaneWaveGold;
 export function laneConflictRows(rules: GameDataRules, type: string): Array<{ field: string; kind: string; label: string | null; gameValue: unknown; conflictingValue: unknown; gameSource: string; conflictingSource: string }>;
+export type SourceLabelId = "game_file_npc_units_6997" | "installed_game_file_npc_units_6997" | "valve_patch_notes_741" | "valve_patch_notes_733" | "liquipedia_lane_creeps_stale" | "lane_rules_super_mega_siege" | "game_file_unit_bounty_total" | "liquipedia_group_total" | "unknown_source";
+export function sourceLabelId(rawSource: unknown): SourceLabelId;
+export function laneRulesForSide(rules: GameDataRules, side: "radiant" | "dire"): GameDataRules;
+export interface LaneBreakdownRow {
+  type: "melee" | "ranged" | "flagbearer" | "siege";
+  unitType: string;
+  unitId: string | null;
+  count: number;
+  goldEach: [number | null, number | null];
+  xpEach: number | null;
+  gold: [number | null, number | null];
+  xp: number | null;
+  needsCheck: string[];
+}
+export interface LaneWaveBreakdown {
+  waveNumber: number;
+  spawnSeconds: number | null;
+  composition: LaneWaveComposition | null;
+  rows: LaneBreakdownRow[];
+  bonus: { count: number; flat: number | null; bountyPct: number | null; gold: [number | null, number | null] } | null;
+  total: LaneWaveGold;
+  upgrades: number | null;
+}
+export function laneWaveBreakdown(waveNumber: number, units: Record<string, JungleUnitValue | GameDataUnit | MergedUnit>, rules: GameDataRules): LaneWaveBreakdown;
+export interface LaneWaveCard<A = unknown> {
+  number: number;
+  spawnSeconds: number | null;
+  composition: LaneWaveComposition | null;
+  gold: { min: number | null; max: number | null; mean: number | null };
+  xp: number | null;
+  hasFlagbearer: boolean;
+  siegeCount: number | null;
+  needsCheck: boolean;
+  arrival: A | null;
+}
+export function laneWaveCards<A = unknown>(firstWave: number, count: number, units: Record<string, JungleUnitValue | GameDataUnit | MergedUnit>, rules: GameDataRules, options?: { arrival?: (waveNumber: number) => A }): Array<LaneWaveCard<A>>;
+export function creepDisplayName(unit: { name_th?: string | null; name_en?: string | null } | null | undefined, id: string, locale: "th" | "en"): { text: string; source: "game" | "unit_id" };

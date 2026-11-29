@@ -1,4 +1,4 @@
-import { groupGoldRange, laneWaveAt, laneWaveGold, neutralStatsAt } from "./gameDataModel.mjs";
+import { groupGoldRange, laneUnitBountyAt, laneWaveAt, laneWaveGold, neutralStatsAt } from "./gameDataModel.mjs";
 
 const CREEP_STAT_KEYS = [
   "hp", "mana", "armor", "magic_resist", "damage", "attack_rate", "attack_range",
@@ -233,4 +233,122 @@ export function laneConflictRows(rules, type) {
     gameSource: row.game_source,
     conflictingSource: row.conflicting_source,
   }));
+}
+
+const SOURCE_LABEL_IDS = {
+  "scripts/npc/npc_units.txt, build 6997": "game_file_npc_units_6997",
+  "installed scripts/npc/npc_units.txt, build 6997": "installed_game_file_npc_units_6997",
+  "Valve 7.41 patch notes": "valve_patch_notes_741",
+  "Valve 7.33 patch notes": "valve_patch_notes_733",
+  "Liquipedia Lane Creeps (appears stale)": "liquipedia_lane_creeps_stale",
+  "LANE-RULES.md super/mega siege bounty": "lane_rules_super_mega_siege",
+  unit_bounty: "game_file_unit_bounty_total",
+  groups: "liquipedia_group_total",
+};
+
+export function sourceLabelId(rawSource) {
+  return typeof rawSource === "string" && Object.hasOwn(SOURCE_LABEL_IDS, rawSource) ? SOURCE_LABEL_IDS[rawSource] : "unknown_source";
+}
+
+export function laneRulesForSide(rules, side) {
+  const unitIds = Object.fromEntries(Object.entries(rules?.lane?.unit_ids ?? {}).map(([type, mapping]) => {
+    if (mapping && !Array.isArray(mapping) && typeof mapping === "object") {
+      const sideId = mapping[side];
+      return [type, typeof sideId === "string" ? sideId : mapping];
+    }
+    return [type, mapping];
+  }));
+  return { ...rules, lane: { ...rules?.lane, unit_ids: unitIds } };
+}
+
+function firstLaneId(mapping) {
+  return laneUnitIds(mapping)[0] ?? null;
+}
+
+function timesNullable(value, count) {
+  return finite(value) ? value * count : null;
+}
+
+const LANE_BREAKDOWN_TYPES = ["melee", "ranged", "flagbearer", "siege"];
+
+export function laneWaveBreakdown(waveNumber, units, rules) {
+  const every = rules?.lane?.wave_every_s;
+  const spawnSeconds = finite(every) && every > 0 && Number.isInteger(waveNumber) && waveNumber >= 1 ? (waveNumber - 1) * every : null;
+  if (spawnSeconds === null) {
+    return { waveNumber, spawnSeconds: null, composition: null, rows: [], bonus: null, upgrades: null,
+      total: { goldMin: null, goldMax: null, goldMean: null, xp: null, flagbearerBonusMean: null } };
+  }
+  const composition = laneWaveAt(spawnSeconds, rules);
+  const megaSiege = spawnSeconds >= 3600 && composition.siege > 0 ? rules?.lane?.unit_ids?.mega_siege : null;
+  const effective = megaSiege ? { ...rules, lane: { ...rules.lane, unit_ids: { ...rules.lane.unit_ids, siege: megaSiege } } } : rules;
+  const rows = [];
+  let bonus = null;
+  for (const type of LANE_BREAKDOWN_TYPES) {
+    const count = composition[type];
+    if (!finite(count) || count <= 0) continue;
+    const each = laneUnitBountyAt(type, spawnSeconds, units, effective);
+    const unitType = type === "siege" && megaSiege ? "mega_siege" : type;
+    rows.push({
+      type,
+      unitType,
+      unitId: firstLaneId(effective?.lane?.unit_ids?.[type]),
+      count,
+      goldEach: [each.goldMin, each.goldMax],
+      xpEach: each.xp,
+      gold: [timesNullable(each.goldMin, count), timesNullable(each.goldMax, count)],
+      xp: timesNullable(each.xp, count),
+      needsCheck: laneConflictRows(rules, unitType).map(row => row.field),
+    });
+    if (type === "flagbearer") {
+      const rule = rules?.lane?.flagbearer_bonus;
+      const ok = finite(each.goldMin) && finite(each.goldMax) && finite(rule?.flat) && finite(rule?.bounty_pct);
+      bonus = {
+        count,
+        flat: finite(rule?.flat) ? rule.flat : null,
+        bountyPct: finite(rule?.bounty_pct) ? rule.bounty_pct : null,
+        gold: ok
+          ? [(rule.flat + each.goldMin * rule.bounty_pct / 100) * count, (rule.flat + each.goldMax * rule.bounty_pct / 100) * count]
+          : [null, null],
+      };
+    }
+  }
+  return {
+    waveNumber,
+    spawnSeconds,
+    composition,
+    rows,
+    bonus,
+    total: laneWaveGoldForView(composition, spawnSeconds, units, rules),
+    upgrades: Math.floor(spawnSeconds / (rules?.lane?.creep_upgrade_every_s ?? 450)),
+  };
+}
+
+export function laneWaveCards(firstWave, count, units, rules, options = {}) {
+  const cards = [];
+  for (let offset = 0; offset < count; offset += 1) {
+    const number = firstWave + offset;
+    const breakdown = laneWaveBreakdown(number, units, rules);
+    cards.push({
+      number,
+      spawnSeconds: breakdown.spawnSeconds,
+      composition: breakdown.composition,
+      gold: { min: breakdown.total.goldMin, max: breakdown.total.goldMax, mean: breakdown.total.goldMean },
+      xp: breakdown.total.xp,
+      hasFlagbearer: (breakdown.composition?.flagbearer ?? 0) > 0,
+      siegeCount: breakdown.composition?.siege ?? null,
+      needsCheck: breakdown.rows.some(row => row.needsCheck.length > 0),
+      arrival: typeof options.arrival === "function" ? options.arrival(number) : null,
+    });
+  }
+  return cards;
+}
+
+export function creepDisplayName(unit, id, locale) {
+  const thai = typeof unit?.name_th === "string" && unit.name_th.trim() ? unit.name_th : null;
+  const english = typeof unit?.name_en === "string" && unit.name_en.trim() ? unit.name_en : null;
+  const name = locale === "th" ? thai ?? english : english ?? thai;
+  if (name) return { text: name, source: "game" };
+  const raw = typeof id === "string" ? id.replace(/^npc_dota_neutral_/, "").replace(/^npc_dota_/, "") : "";
+  const text = raw.split("_").filter(Boolean).map(part => part[0].toUpperCase() + part.slice(1)).join(" ");
+  return { text: text || String(id ?? ""), source: "unit_id" };
 }
