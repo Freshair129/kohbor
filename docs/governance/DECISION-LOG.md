@@ -491,13 +491,16 @@ Also adopted from the CR: after match end the ten hero cards keep their last obs
 
 ### Owner decision: opt-in replay fetch via OpenDota (DEC-REPLAY-AUTOFETCH, 2026-11-27)
 
-Decided by the product owner 2026-11-27 in the lead session, recorded by an agent. Owner words: “Approve as recommended”. The owner approved CR-REPLAY-AUTOFETCH (`F:\kohbor-coord\designeplay-autofetch-20261127\CR.md`) after the first real-match test of the post-game summary, where the replay arrived only after a manual download in Dota.
+Decided by the product owner 2026-11-27 in the lead session, recorded by an agent. Owner words: “Approve as recommended”. The owner approved CR-REPLAY-AUTOFETCH (`F:\kohbor-coord\design
+eplay-autofetch-20261127\CR.md`) after the first real-match test of the post-game summary, where the replay arrived only after a manual download in Dota.
 
 1. **Option B.** An opt-in switch fetches the player's own replay after the match: OpenDota lookup with the session's in-memory match ID, download from Valve's replay host, local decompression and the existing local parse. No OpenDota match statistics are displayed.
 2. **Off by default**, as a consent separate from the OpenDota history and benchmark switches.
 3. **Delete** the download after a successful parse.
 4. **Automatic** at match end, after the barrier clears.
-5. **Measured first** under DEC-REPLAY-INTEGRATION item 12 (`F:\kohbor-coordunseplay-autofetch-measure-20261127\RESULT.md`): replay_url present without a parse request about 1 h after the match; 60 per minute and 3,000 per day rate-limit headers; plain-HTTP replay host; the `.dem.bz2` file is Zstandard; 46.4 MB in 8.6 s; the decompressed `.dem` is byte-identical to Dota's own download. Not yet measured: how soon after match end the URL appears, and Valve retention.
+5. **Measured first** under DEC-REPLAY-INTEGRATION item 12 (`F:\kohbor-coord
+uns
+eplay-autofetch-measure-20261127\RESULT.md`): replay_url present without a parse request about 1 h after the match; 60 per minute and 3,000 per day rate-limit headers; plain-HTTP replay host; the `.dem.bz2` file is Zstandard; 46.4 MB in 8.6 s; the decompressed `.dem` is byte-identical to Dota's own download. Not yet measured: how soon after match end the URL appears, and Valve retention.
 
 Adds MEM-008 and amends MEM-007 (network exception) and UI-002 (the in-memory match ID may also feed the opt-in fetch). Amends DEC-REPLAY-INTEGRATION item 6 from later/on demand to automatic under the opt-in. REPLAY-PIPELINE and UX-SPEC aligned. OpenDota flows are not drawn in the diagrams (as for MEM-006); no diagram change. MEM-008 is NOT_RUN; nothing is implemented yet.
 
@@ -570,3 +573,13 @@ Owner words, in order:
    - Gold and XP per wave and lane gold per minute, all labelled “ถ้าเก็บได้ครบ 100%”, with conflicting sources marked “ต้องตรวจ”.
 
 Adds UI-025 and UI-026 and amends UI-024, using the text in REQ-DRAFT.md.
+### Owner decision: game data without an installed game (DEC-GAME-DATASET-20261129, 2026-11-29)
+
+Decided by the product owner on 2026-11-29 in the lead session, recorded by an agent. Amends item 2 of DEC-GAME-DATA-20261129.
+
+Owner words: “เอากดUI 025ออกเอาออกไปเลยและเปลี่ยน ให้มันใช้ข้อมูลจาก ฐานข้อมูลกลางของเกาะเบาะ” and “แก้ UI-025 ใน SRS ไปก่อนเลย”.
+
+1. UI-025 no longer requires an installed Dota 2. Game values come from a versioned Kohbor game dataset for each patch, built from named sources, with source, patch, build and time on every value; disagreeing sources stay “ต้องตรวจ”; a missing value stays “—” with a reason.
+2. An installed game is an optional extra source only.
+3. Open, not decided here: the data pipeline and its sources (design in progress at `F:\kohbor-coord\design\game-data-pipeline-20261129\`), how updated datasets reach the app, and which sources Kohbor may redistribute (rights questions for the owner's rights team, including portraits and localized text).
+

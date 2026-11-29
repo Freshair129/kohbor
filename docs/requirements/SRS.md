@@ -1409,16 +1409,16 @@ Their source and schema-3.3 rules are unchanged.
 
 The camp tooltip shows each possible creep group as creep portraits with counts, plus its chance (labelled as an assumption) and its gold range at the selected time.
 
-Unit gold comes from the installed game at runtime. When no installed value is available, it falls back to the bundled values, labelled with their build.
+Unit gold, like every other game value, comes from the Kohbor game dataset (below). An installed Dota 2 is never required.
 
 The left rail shall have a ข้อมูลเกม item after Analytics. It opens a planning module that does not depend on the replay library. The module has a sub-navigation with ป่า (Jungle) and เลน (Lane), and it remembers the last one used.
 
-**Reading the game.**
-- **Read time.** The host reads the installed Dota 2 at runtime. It reads nothing over the network.
-- **Unit data.** It reads unit stats, bounty and ability lists from `npc_units.txt`, and ability values from the game's ability files.
-- **Text.** It reads localized names, descriptions and notes from the game's Thai files, falling back to English.
-- **Portraits.** It reads portraits from the game's panorama images.
-- **Provenance.** It records the game build and a SHA-256 of each source file.
+**Game dataset.**
+- **Source.** Unit stats, bounty, move speed, ability lists and values, and localized names, descriptions and notes come from the Kohbor game dataset: a versioned dataset for each patch, built by Kohbor's data pipeline from named sources and bundled with the app. How updated datasets reach the app is specified separately.
+- **Provenance.** Every value names its source, the game patch and build it describes, and when it was taken. Where sources disagree, the value is marked "ต้องตรวจ" and both sources are named.
+- **Unknown.** A value no source provides shows "—" with its reason. No default value stands in for a missing one.
+- **Installed game, optional.** When a readable Dota 2 install is present, the host may read it as one more source and show values from it with its build. It reads nothing over the network for this.
+- **Portraits.** Portraits come only from a source Kohbor may display; without one, a placeholder is shown.
 - **Not in the repository.** No portrait, localized text or other Valve art is stored in the repository.
 
 **Rendering game text.**
@@ -1430,11 +1430,9 @@ The left rail shall have a ข้อมูลเกม item after Analytics. It 
 - the neutral upgrade rule;
 - lane wave timing, composition and gold growth.
 
-**Build mismatch.** When the installed build is not one the rules file names, every page shows: "กติกามาจากแพตช์ <patch> (build <b>) อาจไม่ตรงกับเกมที่ติดตั้ง (build <n>)". Values still display.
+**Build mismatch.** When an installed build is detected that the dataset does not describe, every page shows: "ข้อมูลมาจากแพตช์ <patch> (build <b>) อาจไม่ตรงกับเกมที่ติดตั้ง (build <n>)". Values still display.
 
-**No install.** Without a readable install, the page says "ไม่พบเกมในเครื่อง":
-- stats, abilities and portraits show "—";
-- gold uses the labelled fallback.
+**No install.** Without an install, the module works the same from the dataset and shows no install warning.
 
 **Creep panel.** The Jungle sub-module has a creep panel listing every unit in the rules file's camp groups. The units are grouped as small, medium, large and ancient, plus a "แคมป์ในแม่น้ำ" group marked "ยังไม่ระบุตำแหน่งแคมป์"; summons appear under their parent. The panel can be searched by Thai or English name.
 
@@ -1448,9 +1446,9 @@ Each creep shows:
 
 **From camp to creep.** Pointing at a creep portrait in a camp tooltip shows a compact card. Selecting it opens that creep in the panel.
 
-**Failure behavior:** Without a readable install, the page says "ไม่พบเกมในเครื่อง": stats, abilities and portraits show "—"; gold uses the labelled fallback. When the installed build is not listed by the rules file, every page shows the stated warning while values still display.
+**Failure behavior:** A value the dataset does not provide shows "—" with its reason; disagreeing sources show "ต้องตรวจ" with both sources. When an installed build is detected that the dataset does not describe, every page shows the stated warning while values still display. A missing install changes nothing.
 
-**AC-UI-025:** Given an installed-game fixture; no install; an unreadable VPK; a build newer than the rules file; an ability with a missing token, a missing Thai string and markup; portraits present and missing; and 1366×768 and 1920×1080; when the user selects ข้อมูลเกม from the left rail; then the module opens from the rail in every case; values match the fixture and the rules file exactly; the warning and no-install states appear as stated; substitution, fallback and markup handling are as stated; no network request is made; and nothing overflows.
+**AC-UI-025:** Given a dataset fixture with sourced, conflicting and missing values; no install; an installed-game fixture with a build the dataset does not describe; an ability with a missing token, a missing Thai string and markup; portraits present and missing; and 1366×768 and 1920×1080; when the user selects ข้อมูลเกม from the left rail; then the module opens from the rail in every case; values match the dataset fixture and the rules file exactly, each with its source and build; missing values show "—" with a reason and conflicting values show "ต้องตรวจ"; without an install every value from the dataset still displays and no install warning appears; the build-mismatch warning appears as stated; substitution, fallback and markup handling are as stated; no network request is made; and nothing overflows..
 
 **Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
 

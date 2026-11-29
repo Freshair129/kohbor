@@ -837,10 +837,10 @@ Feature: Brand-neutral desktop companion target behavior
 
   @UI-025 @extension
   Scenario: AC-UI-025 ข้อมูลเกม (Game Data) module
-    Given an installed-game fixture; no install; an unreadable VPK; a build newer than the rules file; an ability with a missing token, a missing Thai string and markup; portraits present and missing; and 1366×768 and 1920×1080
+    Given a dataset fixture with sourced, conflicting and missing values; no install; an installed-game fixture with a build the dataset does not describe; an ability with a missing token, a missing Thai string and markup; portraits present and missing; and 1366×768 and 1920×1080
     When the user selects ข้อมูลเกม from the left rail
-    Then the module opens from the rail in every case; values match the fixture and the rules file exactly; the warning and no-install states appear as stated; substitution, fallback and markup handling are as stated; no network request is made; and nothing overflows
-    And failure behavior is: Without a readable install, the page says "ไม่พบเกมในเครื่อง": stats, abilities and portraits show "—"; gold uses the labelled fallback. When the installed build is not listed by the rules file, every page shows the stated warning while values still display.
+    Then the module opens from the rail in every case; values match the dataset fixture and the rules file exactly, each with its source and build; missing values show "—" with a reason and conflicting values show "ต้องตรวจ"; without an install every value from the dataset still displays and no install warning appears; the build-mismatch warning appears as stated; substitution, fallback and markup handling are as stated; no network request is made; and nothing overflows.
+    And failure behavior is: A value the dataset does not provide shows "—" with its reason; disagreeing sources show "ต้องตรวจ" with both sources. When an installed build is detected that the dataset does not describe, every page shows the stated warning while values still display. A missing install changes nothing.
 
   @UI-026 @extension
   Scenario: AC-UI-026 Lane sub-module
