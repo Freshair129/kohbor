@@ -192,3 +192,17 @@ export function upsertSavedJungleRoute(routes: JungleSavedRoute[], name: string,
 export function laneRuleChangeTimes(rules: GameDataRules): number[];
 export function neutralTierAt(seconds: number, rules: GameDataRules): { upgrades: number | null; nextAtSeconds: number | null };
 export function laneUnitBountyAt(type: string, seconds: number, units: Record<string, JungleUnitValue | GameDataUnit | MergedUnit>, rules: GameDataRules): { goldMin: number | null; goldMax: number | null; xp: number | null };
+export interface LaneMoveSpeedSource { source: string | null; build: number | null; melee: { radiant: number | null; dire: number | null } }
+export interface LaneArrival {
+  spawnSeconds: number | null;
+  travelSeconds: number | null;
+  arrivalSeconds: number | null;
+  basis: "observed" | "computed" | null;
+  speed: number | null;
+  pathLength: number | null;
+  speedSource: { source: string | null; build: number | null } | null;
+  needsCheck: boolean;
+  reason: "wave_schedule_unknown" | "lane_path_unknown" | "move_speed_unknown" | null;
+}
+export function laneMoveSpeedFromUnits(units: Record<string, { move_speed?: number | null } | unknown>, rules: GameDataRules, label: { source: string | null; build: number | null }): LaneMoveSpeedSource;
+export function laneWaveArrivalSeconds(wave: { waveNumber: number; lane: "top" | "mid" | "bot"; side: "radiant" | "dire" }, speedSource: LaneMoveSpeedSource | null, rules: GameDataRules): LaneArrival;

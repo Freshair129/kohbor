@@ -13,7 +13,19 @@ has passed a native acceptance test; the RTM records that.
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+- Game Data (ข้อมูลเกม) redesign (UI-025, UI-026):
+  - One toolbar with the Jungle / Lane tabs, one game time shared by both pages, and a source chip.
+  - Lane: eleven wave cards in one row; click or arrow keys select a wave and its detail appears below
+    (totals, per-type gold and XP that add up to the totals, both sources of each conflict) with one
+    creep card and a normal / Super / Mega switch instead of twelve stacked cards.
+  - Jungle: clicking a camp shows a fixed camp card beside the map instead of a hover popup; creep list
+    and route are tabs in the same area; adding to the route is an explicit action; markers are coloured
+    by side; the map works with the keyboard.
+
+### Known limits
+- The time a wave reaches the river shows "—" with its reason: no sourced lane length exists yet.
+- Checked in a browser build at 1366×768 and 1920×1080 only; the native check on a real install is pending.
 
 ## [0.4.0-alpha.4] — 2026-11-29
 

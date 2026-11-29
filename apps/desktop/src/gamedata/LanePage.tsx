@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { GAME_DATA_COPY, type Locale } from "../copy";
-import { laneWaveAt, type GameDataRules, type MergedGameData } from "./gameDataModel.mjs";
+import { laneMoveSpeedFromUnits, laneWaveArrivalSeconds, laneWaveAt, type GameDataRules, type LaneArrival, type LaneMoveSpeedSource, type MergedGameData } from "./gameDataModel.mjs";
 import { laneGoldPerMinuteForView, laneRulesForSide, laneWaveBreakdown, laneWaveCards } from "./gameDataViewModel.mjs";
 import { WaveStrip } from "./WaveStrip";
 import { WaveBreakdown, WaveDetailHeader, WaveSummary } from "./WaveDetail";
 import { LaneCreepDock, type LaneBaseType, type LaneTier } from "./LaneCreepDock";
+import { ArrivalCardRow, ArrivalTable, LANES, type LaneId } from "./RiverArrival";
 
 const WAVE_COUNT = 11;
 type Side = "radiant" | "dire";
@@ -13,6 +14,21 @@ function laneId(mapping: unknown): string | null {
   if (typeof mapping === "string") return mapping;
   if (Array.isArray(mapping)) return typeof mapping[0] === "string" ? mapping[0] : null;
   return null;
+}
+
+/**
+ * The move-speed source for river arrival. Today the only source is the installed game's unit data;
+ * a central game database can return the same block here later.
+ */
+function laneSpeedSource(data: MergedGameData, gameAvailable: boolean, rules: GameDataRules): LaneMoveSpeedSource | null {
+  return gameAvailable ? laneMoveSpeedFromUnits(data.units, rules, { source: "installed_game", build: data.gameBuild }) : null;
+}
+
+function arrivalsFor(waveNumber: number, speedSource: LaneMoveSpeedSource | null, rules: GameDataRules): Record<LaneId, Record<Side, LaneArrival>> {
+  return Object.fromEntries(LANES.map(lane => [lane, {
+    radiant: laneWaveArrivalSeconds({ waveNumber, lane, side: "radiant" }, speedSource, rules),
+    dire: laneWaveArrivalSeconds({ waveNumber, lane, side: "dire" }, speedSource, rules),
+  }])) as Record<LaneId, Record<Side, LaneArrival>>;
 }
 
 export function LanePage({ locale, data, rules, gameAvailable, snapshotSettled, timeSeconds, onTimeChange }: {
@@ -25,6 +41,7 @@ export function LanePage({ locale, data, rules, gameAvailable, snapshotSettled, 
   const lastWindowStart = Math.floor(3600 / every) + 1;
   const [selected, setSelected] = useState(timeWave);
   const [side, setSide] = useState<Side>("radiant");
+  const [lane, setLane] = useState<LaneId>("mid");
   const [base, setBase] = useState<LaneBaseType>("melee");
   const [tier, setTier] = useState<LaneTier>("normal");
   const keepSelection = useRef(false);
@@ -36,9 +53,13 @@ export function LanePage({ locale, data, rules, gameAvailable, snapshotSettled, 
   }, [timeWave]);
 
   const sideRules = useMemo(() => laneRulesForSide(rules, side), [rules, side]);
-  const cards = useMemo(() => laneWaveCards(timeWave, WAVE_COUNT, data.units, sideRules), [timeWave, data.units, sideRules]);
+  const speedSource = useMemo(() => laneSpeedSource(data, gameAvailable, rules), [data, gameAvailable, rules]);
+  const cards = useMemo(() => laneWaveCards(timeWave, WAVE_COUNT, data.units, sideRules, {
+    arrival: (waveNumber: number) => laneWaveArrivalSeconds({ waveNumber, lane, side }, speedSource, rules),
+  }), [timeWave, data.units, sideRules, lane, side, speedSource, rules]);
   const selectedWave = Math.min(Math.max(selected, timeWave), timeWave + WAVE_COUNT - 1);
   const breakdown = useMemo(() => laneWaveBreakdown(selectedWave, data.units, sideRules), [selectedWave, data.units, sideRules]);
+  const arrivals = useMemo(() => arrivalsFor(selectedWave, speedSource, rules), [selectedWave, speedSource, rules]);
   const minuteIndex = Math.floor((breakdown.spawnSeconds ?? 0) / 60);
   const minute = useMemo(() => laneGoldPerMinuteForView(minuteIndex, data.units, sideRules), [minuteIndex, data.units, sideRules]);
   const baseInWave = breakdown.rows.some(row => row.type === base) ? base : breakdown.rows[0]?.type ?? "melee";
@@ -68,17 +89,23 @@ export function LanePage({ locale, data, rules, gameAvailable, snapshotSettled, 
       <h2>{text.nextWaves}</h2>
       <span className="gamedata-chip">{text.fullLastHits}</span>
       <div className="gamedata-strip-header__end">
+        <span>{text.arrivalOf}</span>
+        <div className="gamedata-segmented" role="radiogroup" aria-label={text.laneLabel}>
+          {LANES.map(id => <button key={id} type="button" role="radio" aria-checked={lane === id} onClick={() => setLane(id)}>{text.lanes[id]}</button>)}
+        </div>
         <div className="gamedata-segmented" role="radiogroup" aria-label={text.sideLabel}>
           {(["radiant", "dire"] as const).map(id => <button key={id} type="button" role="radio" aria-checked={side === id} onClick={() => setSide(id)}>{text[id]}</button>)}
         </div>
       </div>
     </header>
-    <WaveStrip cards={cards} selected={selectedWave} onSelect={select} onShift={shift} unitIds={unitIds} gameAvailable={gameAvailable} text={text} />
+    <WaveStrip cards={cards} selected={selectedWave} onSelect={select} onShift={shift} unitIds={unitIds} gameAvailable={gameAvailable} text={text}
+      renderArrival={card => <ArrivalCardRow arrival={card.arrival} text={text} />} />
     <section className="gamedata-wave-detail" id="gamedata-wave-detail" role="tabpanel" aria-labelledby={`gamedata-wave-${selectedWave}`}
       style={{ "--gamedata-caret": `${((selectedWave - timeWave) + 0.5) / WAVE_COUNT * 100}%` } as CSSProperties}>
       <WaveDetailHeader breakdown={breakdown} text={text} canPrev={selectedWave > 1} onPrev={() => select(selectedWave - 1)} onNext={() => select(selectedWave + 1)} />
       <div className="gamedata-wave-detail__columns">
-        <WaveSummary breakdown={breakdown} minute={minute} minuteIndex={minuteIndex} text={text} />
+        <WaveSummary breakdown={breakdown} minute={minute} minuteIndex={minuteIndex} text={text}
+          arrival={<ArrivalTable arrivals={arrivals} lane={lane} spawnSeconds={breakdown.spawnSeconds} text={text} />} />
         <WaveBreakdown breakdown={breakdown} rules={sideRules} selectedType={baseInWave} onSelectType={type => setBase(type as LaneBaseType)} gameAvailable={gameAvailable} text={text} />
         <LaneCreepDock base={baseInWave} tier={effectiveTier} onTier={setTier} side={side} locale={locale} data={data} rules={rules}
           gameAvailable={gameAvailable} snapshotSettled={snapshotSettled} timeSeconds={breakdown.spawnSeconds ?? 0} text={text} />

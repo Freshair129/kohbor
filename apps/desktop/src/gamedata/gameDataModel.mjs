@@ -376,3 +376,54 @@ export function neutralTierAt(seconds, rules) {
   const upgrades = neutralUpgradeCount(seconds, rules);
   return { upgrades, nextAtSeconds: upgrades >= max ? null : (upgrades + 1) * every };
 }
+
+const LANE_IDS = ["top", "mid", "bot"];
+const LANE_SIDES = ["radiant", "dire"];
+
+/**
+ * A move-speed data source for lane arrival: { source, build, melee: { radiant, dire } }.
+ * The installed game is one possible source; a central game database can supply the same block later.
+ */
+export function laneMoveSpeedFromUnits(units, rules, label) {
+  const ids = rules?.lane?.unit_ids?.melee;
+  const speed = side => {
+    const id = ids && typeof ids === "object" && !Array.isArray(ids) ? ids[side] : null;
+    const value = typeof id === "string" ? units?.[id]?.move_speed : null;
+    return finite(value) && value > 0 ? value : null;
+  };
+  return { source: label?.source ?? null, build: finite(label?.build) ? label.build : null, melee: { radiant: speed("radiant"), dire: speed("dire") } };
+}
+
+/**
+ * Seconds from a wave's spawn until its lead creep reaches the river midpoint of its lane, per side.
+ * Pure; no default speed or distance: a missing input is an unknown with a reason.
+ */
+export function laneWaveArrivalSeconds({ waveNumber, lane, side }, speedSource, rules) {
+  const unknown = reason => ({ spawnSeconds, travelSeconds: null, arrivalSeconds: null, basis: null, speed: null, pathLength: null,
+    speedSource: null, needsCheck: false, reason });
+  const every = rules?.lane?.wave_every_s;
+  const spawnSeconds = finite(every) && every > 0 && Number.isInteger(waveNumber) && waveNumber >= 1 ? (waveNumber - 1) * every : null;
+  if (spawnSeconds === null) return unknown("wave_schedule_unknown");
+  if (!LANE_IDS.includes(lane) || !LANE_SIDES.includes(side)) return unknown("lane_path_unknown");
+  const path = rules?.lane?.paths?.[lane]?.[side];
+  const modifiersUnverified = rules?.lane?.speed_modifiers?.status !== "verified";
+  const sideLaneCheck = modifiersUnverified && lane !== "mid";
+  const speed = speedSource?.melee?.[side];
+  const knownSpeed = finite(speed) && speed > 0 ? speed : null;
+  const length = finite(path?.length_to_river) && path.length_to_river > 0 ? path.length_to_river : null;
+  const computed = length !== null && knownSpeed !== null ? length / knownSpeed : null;
+  const label = knownSpeed === null ? null : { source: speedSource?.source ?? null, build: speedSource?.build ?? null };
+  if (finite(path?.observed_travel_s) && path.observed_travel_s >= 0) {
+    const travelSeconds = path.observed_travel_s;
+    return {
+      spawnSeconds, travelSeconds, arrivalSeconds: spawnSeconds + travelSeconds, basis: "observed", speed: knownSpeed, pathLength: length,
+      speedSource: label, needsCheck: sideLaneCheck || (computed !== null && Math.abs(computed - travelSeconds) > 1), reason: null,
+    };
+  }
+  if (length === null) return unknown("lane_path_unknown");
+  if (knownSpeed === null) return unknown("move_speed_unknown");
+  return {
+    spawnSeconds, travelSeconds: computed, arrivalSeconds: spawnSeconds + computed, basis: "computed", speed: knownSpeed, pathLength: length,
+    speedSource: label, needsCheck: sideLaneCheck, reason: null,
+  };
+}

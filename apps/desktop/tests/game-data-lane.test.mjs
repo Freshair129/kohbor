@@ -128,3 +128,83 @@ test("lane needs-check sources map to source ids, not raw strings", () => {
   }
   assert.equal(sourceLabelId("something else"), "unknown_source");
 });
+
+import { laneMoveSpeedFromUnits, laneWaveArrivalSeconds } from "../src/gamedata/gameDataModel.mjs";
+
+function fixtureRules({ length = 3000, observed = null, status = "unverified" } = {}) {
+  const path = { length_to_river: length, observed_travel_s: observed, reason: length === null && observed === null ? "not_sourced" : null };
+  return {
+    ...rules,
+    lane: { ...rules.lane, paths: { top: { radiant: path, dire: path }, mid: { radiant: path, dire: path }, bot: { radiant: path, dire: path } }, speed_modifiers: { status } },
+  };
+}
+const speed300 = { source: "fixture", build: 1, melee: { radiant: 300, dire: 300 } };
+
+test("arrival_unknown_without_path", () => {
+  for (const lane of ["top", "mid", "bot"]) for (const side of ["radiant", "dire"]) {
+    const arrival = laneWaveArrivalSeconds({ waveNumber: 11, lane, side }, speed300, rules);
+    assert.equal(arrival.reason, "lane_path_unknown");
+    assert.equal(arrival.arrivalSeconds, null);
+    assert.equal(arrival.spawnSeconds, 300);
+  }
+});
+
+test("arrival_unknown_without_speed", () => {
+  const fixture = fixtureRules();
+  assert.equal(laneWaveArrivalSeconds({ waveNumber: 1, lane: "mid", side: "radiant" }, null, fixture).reason, "move_speed_unknown");
+  const missing = { source: "fixture", build: 1, melee: { radiant: null, dire: 300 } };
+  assert.equal(laneWaveArrivalSeconds({ waveNumber: 1, lane: "mid", side: "radiant" }, missing, fixture).reason, "move_speed_unknown");
+  assert.equal(laneWaveArrivalSeconds({ waveNumber: 1, lane: "mid", side: "dire" }, missing, fixture).reason, null);
+});
+
+test("arrival_computed_from_fixture_path_and_speed", () => {
+  const arrival = laneWaveArrivalSeconds({ waveNumber: 11, lane: "mid", side: "dire" }, speed300, fixtureRules({ length: 3000 }));
+  assert.deepEqual(arrival, {
+    spawnSeconds: 300, travelSeconds: 10, arrivalSeconds: 310, basis: "computed", speed: 300, pathLength: 3000,
+    speedSource: { source: "fixture", build: 1 }, needsCheck: false, reason: null,
+  });
+});
+
+test("arrival_prefers_observed", () => {
+  const arrival = laneWaveArrivalSeconds({ waveNumber: 1, lane: "mid", side: "radiant" }, null, fixtureRules({ length: null, observed: 24 }));
+  assert.equal(arrival.basis, "observed");
+  assert.equal(arrival.arrivalSeconds, 24);
+  assert.equal(arrival.needsCheck, false);
+  const disagree = laneWaveArrivalSeconds({ waveNumber: 1, lane: "mid", side: "radiant" }, speed300, fixtureRules({ length: 3000, observed: 24 }));
+  assert.equal(disagree.basis, "observed");
+  assert.equal(disagree.needsCheck, true, "observed 24 s and computed 10 s differ by more than 1 s");
+});
+
+test("arrival_flags_unverified_modifiers", () => {
+  const fixture = fixtureRules();
+  assert.equal(laneWaveArrivalSeconds({ waveNumber: 1, lane: "top", side: "radiant" }, speed300, fixture).needsCheck, true);
+  assert.equal(laneWaveArrivalSeconds({ waveNumber: 1, lane: "bot", side: "dire" }, speed300, fixture).needsCheck, true);
+  assert.equal(laneWaveArrivalSeconds({ waveNumber: 1, lane: "mid", side: "radiant" }, speed300, fixture).needsCheck, false);
+  assert.equal(laneWaveArrivalSeconds({ waveNumber: 1, lane: "top", side: "radiant" }, speed300, fixtureRules({ status: "verified" })).needsCheck, false);
+});
+
+test("arrival_never_uses_a_default_speed", () => {
+  const fixture = fixtureRules();
+  const ids = rules.lane.unit_ids.melee;
+  const noSpeed = laneMoveSpeedFromUnits({ [ids.radiant]: { hp: 550 }, [ids.dire]: { move_speed: 0 } }, fixture, { source: "fixture", build: 1 });
+  assert.deepEqual(noSpeed.melee, { radiant: null, dire: null });
+  for (const side of ["radiant", "dire"]) {
+    const arrival = laneWaveArrivalSeconds({ waveNumber: 1, lane: "mid", side }, noSpeed, fixture);
+    assert.equal(arrival.reason, "move_speed_unknown");
+    assert.equal(arrival.speed, null);
+    assert.equal(arrival.arrivalSeconds, null);
+  }
+  const fromUnits = laneMoveSpeedFromUnits({ [ids.radiant]: { move_speed: 325 } }, fixture, { source: "installed_game", build: 6997 });
+  assert.deepEqual(fromUnits, { source: "installed_game", build: 6997, melee: { radiant: 325, dire: null } });
+  const model = readFileSync(new URL("../src/gamedata/gameDataModel.mjs", import.meta.url), "utf8");
+  const body = model.slice(model.indexOf("export function laneWaveArrivalSeconds"));
+  assert.doesNotMatch(body, /\?\?\s*\d|\|\|\s*\d/, "no numeric default in the arrival function");
+});
+
+test("wave cards carry the arrival of their own wave", () => {
+  const fixture = fixtureRules();
+  const cards = laneWaveCards(1, 11, merged.units, laneRulesForSide(fixture, "radiant"), {
+    arrival: waveNumber => laneWaveArrivalSeconds({ waveNumber, lane: "mid", side: "radiant" }, speed300, fixture),
+  });
+  assert.deepEqual(cards.map(card => card.arrival.arrivalSeconds), cards.map(card => card.spawnSeconds + 10));
+});

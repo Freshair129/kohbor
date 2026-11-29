@@ -76,3 +76,36 @@ test("conflict_labels_are_the_thai_needs_check_mark", () => {
     assert.equal(entry.label, "ต้องตรวจ");
   }
 });
+
+import { sourceLabelId } from "../src/gamedata/gameDataViewModel.mjs";
+import { GAME_DATA_COPY } from "../src/copy.ts";
+
+test("lane_paths_are_sourced_or_explicitly_unknown", () => {
+  for (const lane of ["top", "mid", "bot"]) for (const side of ["radiant", "dire"]) {
+    const path = rules.lane.paths[lane][side];
+    assert.ok(path, `${lane}.${side} exists`);
+    const hasValue = typeof path.length_to_river === "number" || typeof path.observed_travel_s === "number";
+    if (hasValue) {
+      assert.ok(rules.sources.lane_paths?.source, `${lane}.${side} has a value, so it needs a named source`);
+    } else {
+      assert.equal(path.length_to_river, null);
+      assert.equal(path.observed_travel_s, null);
+      assert.equal(typeof path.reason, "string");
+      assert.ok(path.reason.length > 0);
+    }
+  }
+  assert.ok(["verified", "unverified"].includes(rules.lane.speed_modifiers.status));
+  assert.ok("source" in rules.sources.lane_paths);
+});
+
+test("every_needs_check_source_has_a_copy_key", () => {
+  const raw = rules.needs_check.flatMap(row => row.kind === "camp_group_total"
+    ? [row.game_file_total.source, row.liquipedia_total.source]
+    : [row.game_source, row.conflicting_source]);
+  for (const source of raw) {
+    const id = sourceLabelId(source);
+    assert.notEqual(id, "unknown_source", source);
+    assert.ok(GAME_DATA_COPY.th.sourceLabels[id], `th ${id}`);
+    assert.ok(GAME_DATA_COPY.en.sourceLabels[id], `en ${id}`);
+  }
+});

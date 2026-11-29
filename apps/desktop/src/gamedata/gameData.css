@@ -222,11 +222,6 @@
 .gamedata-camp-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .gamedata-camp-chips .gamedata-chip { min-width: 32px; min-height: 28px; justify-content: center; color: var(--text); cursor: pointer; font-family: var(--font-mono); }
 
-  .gamedata-creep-open { position: sticky; z-index: 5; top: 0; display: block; margin: 0 0 6px auto; min-height: 32px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); background: var(--surface); font: 600 12px/1.2 var(--font-body); cursor: pointer; }
-  .gamedata-creep-panel { position: absolute; z-index: 6; top: 2px; right: 2px; bottom: 2px; display: none; width: min(480px, 46%); }
-  .gamedata-creep-panel[data-open="true"] { display: flex; }
-  .gamedata-creep-panel__close { display: block; }
-}
 @media (max-width: 1500px) {
   .gamedata-wave-detail__columns { grid-template-columns: minmax(200px, .85fr) minmax(0, 1.9fr) minmax(250px, 1.1fr); }
   .gamedata-wave-detail__note { display: none; }
@@ -260,4 +255,20 @@
 @media (max-width: 900px) {
   .replay-jungle-content { grid-template-columns: minmax(0, 1fr); }
   .replay-jungle-map { min-height: min(80vw, 500px); }
+}
+
+.gamedata-arrival { gap: 4px; }
+.gamedata-arrival header { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.gamedata-arrival header > span:first-child { color: var(--text); font-size: 12px; font-weight: 650; }
+.gamedata-arrival header small { margin-left: auto; color: var(--text-2); }
+.gamedata-arrival > small { color: var(--text-2); font-size: 12px; }
+.gamedata-arrival__table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.gamedata-arrival__table th,.gamedata-arrival__table td { padding: 3px 5px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.gamedata-arrival__table td { font-family: var(--font-mono); }
+.gamedata-arrival__table td small { color: var(--text-2); }
+.gamedata-arrival__table thead th { color: var(--text-2); font-weight: 500; }
+.gamedata-arrival__table tr[data-selected="true"] { background: var(--surface); }
+.gamedata-stat-grid dd .gamedata-chip--fallback { display: flex; width: fit-content; margin: 2px 0 0 auto; color: var(--text-2); }
+@media (max-width: 1500px) {
+  .gamedata-group__creeps { grid-template-columns: minmax(0, 1fr); }
 }

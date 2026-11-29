@@ -823,6 +823,61 @@
         "radiant": "npc_dota_creep_goodguys_flagbearer_upgraded_mega",
         "dire": "npc_dota_creep_badguys_flagbearer_upgraded_mega"
       }
+    },
+    "paths": {
+      "reference_point": "river_midpoint_of_lane",
+      "top": {
+        "radiant": {
+          "length_to_river": null,
+          "observed_travel_s": null,
+          "reason": "not_sourced"
+        },
+        "dire": {
+          "length_to_river": null,
+          "observed_travel_s": null,
+          "reason": "not_sourced"
+        },
+        "clash": {
+          "observed_s": null,
+          "reason": "not_sourced"
+        }
+      },
+      "mid": {
+        "radiant": {
+          "length_to_river": null,
+          "observed_travel_s": null,
+          "reason": "not_sourced"
+        },
+        "dire": {
+          "length_to_river": null,
+          "observed_travel_s": null,
+          "reason": "not_sourced"
+        },
+        "clash": {
+          "observed_s": null,
+          "reason": "not_sourced"
+        }
+      },
+      "bot": {
+        "radiant": {
+          "length_to_river": null,
+          "observed_travel_s": null,
+          "reason": "not_sourced"
+        },
+        "dire": {
+          "length_to_river": null,
+          "observed_travel_s": null,
+          "reason": "not_sourced"
+        },
+        "clash": {
+          "observed_s": null,
+          "reason": "not_sourced"
+        }
+      }
+    },
+    "speed_modifiers": {
+      "status": "unverified",
+      "note": "No sourced 7.42 lane-creep movement modifier; side-lane arrival values carry needs-check until verified."
     }
   },
   "fallback_bounty": {
@@ -1426,6 +1481,11 @@
     "chance": {
       "rule": "ASSUMPTION: even pick among the camp groups; later spawns exclude the previous group",
       "status": "unconfirmed"
+    },
+    "lane_paths": {
+      "source": null,
+      "reason": "not_sourced",
+      "note": "Lane path lengths and observed travel times are not measured yet; a replay measurement is a separate data task. Arrival times show unknown until then."
     }
   }
 }
