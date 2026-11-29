@@ -13,8 +13,8 @@
     },
     {
       "path": ".gitignore",
-      "bytes": 366,
-      "sha256": "9c6c73aa4df9a2cb9bbf8cc234de34b836c2a819e064ea811b1d81c869ee7e8c"
+      "bytes": 680,
+      "sha256": "3c0357c05427f5d320f20dce5739bdd18c35f9bde51e198435382a92ca351d1c"
     },
     {
       "path": "AGENTS.md",
@@ -23,8 +23,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 6504,
-      "sha256": "e14220623bcec2022931ea4d7767f0fde17e75bb6a791cf4a1884291032ddee0"
+      "bytes": 7968,
+      "sha256": "99ddd6de4b97e3c9dc2d8c855e0c03a8a354eb8950ffe434e8f59b32f48bfdd1"
     },
     {
       "path": "Cargo.lock",
@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 95555,
-      "sha256": "38df86f76452425d5db96c7fe621c3462c0d50f4c608f6c1f81908e5f5dec40f"
+      "bytes": 95847,
+      "sha256": "e586189728b9aa40d30488dd086c1be0428a6238a768767ef3da04a9b5614038"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -250,6 +250,11 @@
       "path": "apps/desktop/src-tauri/icons/icon.png",
       "bytes": 9672,
       "sha256": "542423d4c23ebcf19c0222231b16db30d66f5992a1a3759091eac728015d63d5"
+    },
+    {
+      "path": "apps/desktop/src-tauri/resources/gamedata/README.md",
+      "bytes": 543,
+      "sha256": "fe5710511590493871211e45b3d7a528e293696620a393cff7133fc9f35f5530"
     },
     {
       "path": "apps/desktop/src-tauri/src/account_fake_native.rs",
@@ -482,6 +487,11 @@
       "sha256": "adac4372044b2967c9e574e0f79705d55f18178ac0bafeca80541b23989e473a"
     },
     {
+      "path": "apps/desktop/src-tauri/src/gamedata_bundle.rs",
+      "bytes": 5084,
+      "sha256": "c0bc88acfac651c6076aed9d6c8739cccc288b8ad042ff95bcd1c01919e5fb34"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/hero_stats/benchmarks.rs",
       "bytes": 38697,
       "sha256": "01ad2091865983e16d94a6ea093c43edf5f50e88004b8f1414fc8d11d7b6679b"
@@ -603,8 +613,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 75911,
-      "sha256": "969be852cb4b6594cd659da98659f95cd728eeafd6bca2317d3e09cf4abc3c67"
+      "bytes": 76094,
+      "sha256": "aec92714d8d92ffff0bef9484050d2700edaab02c326cf3817821b7610f05371"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -803,8 +813,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tauri.conf.json",
-      "bytes": 1748,
-      "sha256": "8812a8e1f741b81f6c789aeba9ac229ce2359c5fd66eb7f6107417a5109c21a9"
+      "bytes": 1805,
+      "sha256": "d768fff9f6df84259434e26a0481572c00dea66e4b0295e3ebbb8f572cf22245"
     },
     {
       "path": "apps/desktop/src-tauri/tests/latency_harness.rs",
@@ -12592,9 +12602,14 @@
       "sha256": "e989e489bd4a4519c9b2b8b346ecee290e6c1495248b4bf3729d4345f1f223ce"
     },
     {
+      "path": "apps/desktop/src/assets/game-data/7.42/gamedata-b6997.numbers.json",
+      "bytes": 255327,
+      "sha256": "e7eadd3d69443a8f79f1c6b73d10d5c21abd3691edd520eab200e06bd63925af"
+    },
+    {
       "path": "apps/desktop/src/assets/game-data/7.42/rules.json",
-      "bytes": 29937,
-      "sha256": "26b501b4ab09a3137fb269c052a099b9946e2bb2b121683db40c6b7f5c8d8a34"
+      "bytes": 41757,
+      "sha256": "6c6b826f5d0821d8f9199d906f701fe39af720831531901757c85071ad2fc58c"
     },
     {
       "path": "apps/desktop/src/assets/overlay/banner-warmup.webm",
@@ -12643,8 +12658,8 @@
     },
     {
       "path": "apps/desktop/src/copy.ts",
-      "bytes": 121686,
-      "sha256": "9c4da958945d2cca807a570cadcffe257aaa01589d7c5794d2ad83832666eafc"
+      "bytes": 144233,
+      "sha256": "33f424057cf7861fe4f211d10dde633f2a709095a5ba1023a69d649da977dc2e"
     },
     {
       "path": "apps/desktop/src/critical-stack.css",
@@ -12832,59 +12847,139 @@
       "sha256": "47755da11c609efc4543fa96584178caadcaf4e6f2283cfec9fa1680fd565d09"
     },
     {
+      "path": "apps/desktop/src/gamedata/CampCard.tsx",
+      "bytes": 5935,
+      "sha256": "cf685f32671a1f7617d80359d6934bc2dd6e7796a9ae87d7fb46e47f556b4708"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/CampOverview.tsx",
+      "bytes": 2286,
+      "sha256": "5d4bf93d9c634a2930922e599678ae86d6ae38584f44f8bfb9c9357518fb191d"
+    },
+    {
       "path": "apps/desktop/src/gamedata/CreepCard.tsx",
-      "bytes": 5559,
-      "sha256": "6d336843d582ef5082f13b85127af623fe54f2fd778712aed412a4c0f68859f4"
+      "bytes": 7257,
+      "sha256": "9201eaecaa312b5d05fc0fcf51f8fffe733df096a68091833d32c95c1a00203a"
     },
     {
       "path": "apps/desktop/src/gamedata/CreepPanel.tsx",
-      "bytes": 5339,
-      "sha256": "6a9de2811dc8032483df92198ae2b661188d002f6aec8eaddc945e3df3ae2e7c"
+      "bytes": 4800,
+      "sha256": "03b9d9880cf10ced80219421f26f962323fbd24cc50488b87d182b944714da67"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/CreepPortrait.tsx",
+      "bytes": 1433,
+      "sha256": "effa52f60f637a75d75d2ceaa348c976d7a885345c316c81695872ec4dd55aa0"
     },
     {
       "path": "apps/desktop/src/gamedata/GameDataPage.tsx",
-      "bytes": 3669,
-      "sha256": "f4b922950d56b7924589172628d4a94c33a85fa502d4d909c9e0d50810e34770"
+      "bytes": 7287,
+      "sha256": "3c7ed3d6ed3ca5931126f5f5a475e48dff3efeab163991b8b9d1fab72ca436a7"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/GameSourceChip.tsx",
+      "bytes": 1857,
+      "sha256": "53eb073869fa4f26896fd405d3c270e480d32090110d2ebf4fb7ca6db1a92e49"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/JungleInspector.tsx",
+      "bytes": 1889,
+      "sha256": "efef8ad0c4582e073f7f4d91def04ea4ab6d4804307bf6b59e4e2c5d90d16bd6"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/JungleMap.tsx",
+      "bytes": 5399,
+      "sha256": "89dc102154828ad83367a123a8dae4bc8862984b6295dd2d09cddb022f05f748"
     },
     {
       "path": "apps/desktop/src/gamedata/JunglePage.tsx",
-      "bytes": 18592,
-      "sha256": "842f839278fde828184fc6a9557aff9f710533cf8be9a6df36d92b5a26851845"
+      "bytes": 7105,
+      "sha256": "cdd9d8c3f85e583bda8f5fca803187d64534cf4fe2db86f8384985180b2dd29f"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/LaneCreepDock.tsx",
+      "bytes": 2609,
+      "sha256": "f1d1d930ce1215a0d31fb302eb41fad4947687eb17f97c4d2faa38e7b3b49f49"
     },
     {
       "path": "apps/desktop/src/gamedata/LanePage.tsx",
-      "bytes": 8593,
-      "sha256": "3ae4574972b70f3cc3dec8c34d2befe38e7d2e716172a96ee62faa7812bd56b6"
+      "bytes": 7474,
+      "sha256": "70cf388e20f302a2b5bbc7d15d75e491770bfe7f7ebdf21d7892f3941b106cf2"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/NeedsCheck.tsx",
+      "bytes": 1469,
+      "sha256": "d8fdfefcc023c3164c1075f4ef7e77c1421607f0c1a01f93c72a863a7e977ebd"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/RiverArrival.tsx",
+      "bytes": 3436,
+      "sha256": "56e74c1eef47c0d1ed7e1d170fe80c0ffc07890e6345ac2a88a443a3dc6dabc9"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/RoutePanel.tsx",
+      "bytes": 5058,
+      "sha256": "ae0b10e8b5b4e9a637cb6551cc8c47fd8ddcae11ad3a6e0fce1a6067a57995e1"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/TimeControl.tsx",
+      "bytes": 2901,
+      "sha256": "a98e238cfeab379ced00a21865bf877ef05adb5ef57146c6b735ddd31bcffe28"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/UnknownReason.tsx",
+      "bytes": 278,
+      "sha256": "e3285da9759e7f61765c63655089a4901f9c511c25095d4c6535ecd1814e1f19"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/WaveDetail.tsx",
+      "bytes": 6172,
+      "sha256": "c06a9ca55f1d5e6138c9c31e4296cb4f34b883e9d1daf10f45feb02c9bbcc321"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/WaveStrip.tsx",
+      "bytes": 4400,
+      "sha256": "386848c53e209f9ec47fa981f5746a3a846a1f1e2624b2367f30f8b590084f50"
     },
     {
       "path": "apps/desktop/src/gamedata/gameData.css",
-      "bytes": 14897,
-      "sha256": "f280fdc37396b5fc5968da61bc17fbc2bd0e46e03eb0d71023cc0a0172763371"
+      "bytes": 29532,
+      "sha256": "c8d9a15b6d660d6927c3c6e73fcbdc525def7fbe30c428e05e68c9d4b9f1815a"
     },
     {
       "path": "apps/desktop/src/gamedata/gameDataModel.d.mts",
-      "bytes": 7100,
-      "sha256": "200124321bc4203d13109a3f8b73decd42d14b53adbba57e56a713d256d9638d"
+      "bytes": 9267,
+      "sha256": "86ca871f9a135b9703b5e1b69a0aff904c5b5fd2d06fb65c061ae9586113e8dc"
     },
     {
       "path": "apps/desktop/src/gamedata/gameDataModel.mjs",
-      "bytes": 15216,
-      "sha256": "713dfd077dddab0b14ec7381b8a7320db452eb6ebc335cc812a0183480d9a731"
+      "bytes": 21623,
+      "sha256": "776449bbcc9e39be98c03f6ebadd07399cbee82d234ac3465819ccd03c0af49a"
     },
     {
       "path": "apps/desktop/src/gamedata/gameDataViewModel.d.mts",
-      "bytes": 2627,
-      "sha256": "33b72421761770c00def14a61cbf1a6a2d3f700e70143b947ce69f0c54fa6431"
+      "bytes": 5949,
+      "sha256": "10cf36afd867fd6c8b9e550ee511d72f275287e2c9725741bc87fb54830a1996"
     },
     {
       "path": "apps/desktop/src/gamedata/gameDataViewModel.mjs",
-      "bytes": 10255,
-      "sha256": "394215bec7bad20f9d6a75822dc805cff41f1639cc744951d9cad623b0d8bbb6"
+      "bytes": 20760,
+      "sha256": "9f93280dec67d338e01cc206517e8ebdd6b491e40f2fd98f25762c2a9b3747af"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/gameDataset.d.mts",
+      "bytes": 1385,
+      "sha256": "74c8dd28988ba05e323aef58ad1a4909d2b2f320ce10da84e4fb8bf410a0ce83"
+    },
+    {
+      "path": "apps/desktop/src/gamedata/gameDataset.mjs",
+      "bytes": 7448,
+      "sha256": "6d4739adaa77b64d95e852d9dc5398f17c0d14b8f70f4d6c047398bf689b2240"
     },
     {
       "path": "apps/desktop/src/gamedata/useCreepPortrait.ts",
-      "bytes": 1371,
-      "sha256": "c845a7e3609cf29e2169c85696593e001149bc688d01d48bd3e6c5037202b180"
+      "bytes": 2696,
+      "sha256": "35947b5cafda29f79f74717d03946d3487796f22232af21d407065129160fa7f"
     },
     {
       "path": "apps/desktop/src/history.ts",
@@ -14287,29 +14382,34 @@
       "sha256": "813bc0f8527a0779e421fe83df1bc8b596fbc79e0ffd40d8ec702968ca4f0a9e"
     },
     {
+      "path": "apps/desktop/tests/game-data-dataset.test.mjs",
+      "bytes": 10899,
+      "sha256": "f112473419f9abe0b84b68a785345e9410ef0af2b3d4b9d01e3471631aa00fa3"
+    },
+    {
       "path": "apps/desktop/tests/game-data-jungle.test.mjs",
-      "bytes": 2094,
-      "sha256": "910c1104d87ff1284b1780c6633e9cca1fea5ab3dff72150aa123bfdba7a3bde"
+      "bytes": 6729,
+      "sha256": "6650196735ee6c371c7af738a9e856af40b06465437126561147f70a2a0da828"
     },
     {
       "path": "apps/desktop/tests/game-data-lane.test.mjs",
-      "bytes": 3222,
-      "sha256": "ef719a5c5b0b9ca6495c3ee2687b6f050b775f2bc6d34058924480125bb7df0d"
+      "bytes": 13070,
+      "sha256": "d0e77451c590be7021b156e27748192ad66e8b551e4036bd7a4247ae30d754f8"
     },
     {
       "path": "apps/desktop/tests/game-data-model.test.mjs",
-      "bytes": 4287,
-      "sha256": "f99b393d6e8d93b9d6955c65b3b7f5a468083c68252fbf44844d426419d82d36"
+      "bytes": 4358,
+      "sha256": "67320f293071886a1ee88e0cba40cf60ef8b526ee989da9743f27697a0e745af"
     },
     {
       "path": "apps/desktop/tests/game-data-rules.test.mjs",
-      "bytes": 2960,
-      "sha256": "73bcdeedece20812a7d2c6a4210cf8553f07699c06e6f988686bfae3de34bae7"
+      "bytes": 5218,
+      "sha256": "d5ad804f96e73ec802832f2483b6bfcc6b8cfd7f10ef51123b327a0698669b42"
     },
     {
       "path": "apps/desktop/tests/game-data-shell.test.mjs",
-      "bytes": 1811,
-      "sha256": "bce195edf3c02493da67c7cdcd29a9d6495269f6dd7aad6f8ffeca307e9da15c"
+      "bytes": 6023,
+      "sha256": "63a4e9303f6ec3f5c8d0af0977993289a4e7bd73cf0ffe92d1181508fce0920f"
     },
     {
       "path": "apps/desktop/tests/gsi-first-run.test.ts",
@@ -14983,8 +15083,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 396849,
-      "sha256": "a774bd799210425f0c481430e086ec2c937f72586273306aef0d065685f004fd"
+      "bytes": 397501,
+      "sha256": "19e6eda77156c9e517d10dcd3ca307c9a421b45473ea920b6bd91eb90370771c"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -16038,8 +16138,8 @@
     },
     {
       "path": "docs/design/UX-SPEC.md",
-      "bytes": 60072,
-      "sha256": "b93e673fbea6cbd9e11d2fba65a83bce31032877c823086c44e456b4613b8d34"
+      "bytes": 63794,
+      "sha256": "cb76de52ea9f4e540954233bc47a3fe32df67613d516a88763835b7c04d72653"
     },
     {
       "path": "docs/design/VISUAL-DESIGN-PROPOSAL.md",
@@ -16483,8 +16583,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 139738,
-      "sha256": "1da86be763848ec912d2efa3a858d13371b4f2cafbd5a3729a409a5d3cd9d784"
+      "bytes": 142959,
+      "sha256": "89a790c36f59d61adcf3e3517d89ab8a3ca538857dee5572beec585309c55656"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -16573,8 +16673,8 @@
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 275831,
-      "sha256": "97d8df295e5ecb745e8aa2b3c1356d4fd1b74baed8a8cf7f8fe0211955739402"
+      "bytes": 276481,
+      "sha256": "02b45ed6829f420c79248420cacc8df112499ba4c00bfbf08027f6488cef0dbc"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
@@ -17412,6 +17512,11 @@
       "sha256": "5261cc03dbcaa6b69f9c0b23e8b7aa187a25415fdf932fd058be1d8f9d7b1fd1"
     },
     {
+      "path": "supabase/sql/20261129200000_game_dataset.sql",
+      "bytes": 24536,
+      "sha256": "f68520df3d66fe7bf7cf0a387d019c29798aa3268ec4db2f964523458be6dd15"
+    },
+    {
       "path": "supabase/tools/make-invite-codes.mjs",
       "bytes": 6031,
       "sha256": "6a5736ab9556cf613abf40ae4ef2073f2c02bbb4719c81b5a615c52f3321df1a"
@@ -17495,6 +17600,71 @@
       "path": "tools/fonts/LICENSE.txt",
       "bytes": 3859,
       "sha256": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9"
+    },
+    {
+      "path": "tools/gamedata/build.py",
+      "bytes": 10328,
+      "sha256": "b0edd97cc2c811d4118107dc990fb97d0c5afa7a2b6652482c41f9963640c041"
+    },
+    {
+      "path": "tools/gamedata/curate.py",
+      "bytes": 18183,
+      "sha256": "c2234f111d4c879e6a31fc10ecb6b3ae5b2605a873261204cd6156278b497ac0"
+    },
+    {
+      "path": "tools/gamedata/extract.py",
+      "bytes": 8272,
+      "sha256": "7c686b303e35b98e55fc6b82f12d721881a4719781f06af2fdfdc791fe07c698"
+    },
+    {
+      "path": "tools/gamedata/keyvalues.py",
+      "bytes": 5202,
+      "sha256": "54705eba6ac7648a9bcd1af0df72510d0569016e4d4f054cf95179954e092e60"
+    },
+    {
+      "path": "tools/gamedata/kv3.py",
+      "bytes": 9296,
+      "sha256": "c8d191a9fc33b77f6b2d71b8029aa3d6f484ceaeba5d04f92907dc3ef03bb255"
+    },
+    {
+      "path": "tools/gamedata/load_supabase.py",
+      "bytes": 63315,
+      "sha256": "6e815860ad10418c843a9ec6de8b89d308b964e963339611c5ed62245e77b9dc"
+    },
+    {
+      "path": "tools/gamedata/normalize.py",
+      "bytes": 23171,
+      "sha256": "afadddd8601feae7891bd72b2dea7d0a0ee750c6fc3f7fc7ae2d32f3ace393e5"
+    },
+    {
+      "path": "tools/gamedata/records.py",
+      "bytes": 5333,
+      "sha256": "6a409798f9b75058e5b64dcc73b4485a63e10245e11a644153d91f17f71cde9f"
+    },
+    {
+      "path": "tools/gamedata/replay_lanes.py",
+      "bytes": 34972,
+      "sha256": "3ba8043d7eb6ea7261634b5b82c3dfa8b7d64745f1ff8c64dc206cee5b465163"
+    },
+    {
+      "path": "tools/gamedata/s2resource.py",
+      "bytes": 1762,
+      "sha256": "41ba7112f7ad4b59ca7485ea25b9697879e17b0bb97139980c4b937f9b59c3eb"
+    },
+    {
+      "path": "tools/gamedata/texture.py",
+      "bytes": 6791,
+      "sha256": "ba6e350019c82b73de775f08aea2967d2651716ff243e6f002372560d84c8362"
+    },
+    {
+      "path": "tools/gamedata/upload_storage.py",
+      "bytes": 4895,
+      "sha256": "be9c274a4a4396f713bae59acd7198d5c26956482e1fe9e247b756fc3b20a136"
+    },
+    {
+      "path": "tools/gamedata/vpk.py",
+      "bytes": 6129,
+      "sha256": "5ee9e2a188f5a35ed1aa4965a4d476413cf4f0ea64107f977b4684bac5e196b2"
     },
     {
       "path": "tools/gate.py",
@@ -17682,6 +17852,16 @@
       "sha256": "fd353c569a5012fc75416e9801357437323ae4c23bd53721348a1af85eecf170"
     },
     {
+      "path": "tools/tests/test_gamedata.py",
+      "bytes": 19414,
+      "sha256": "b3bbaa4c3e64edd6e6400b25650551f2c001f3d2a1cf6763159b84dab3bdb4d9"
+    },
+    {
+      "path": "tools/tests/test_gamedata_load.py",
+      "bytes": 25479,
+      "sha256": "9b233d3c7e49c87717ce67e6d16f507df901b1417e70387ce43d37d4d86ca759"
+    },
+    {
       "path": "tools/tests/test_gate_args.py",
       "bytes": 1520,
       "sha256": "8e6dca9fabf01b57254e58856dedabcac1a9e43aa983f1de64ff3ff4b45846a3"
@@ -17725,6 +17905,11 @@
       "path": "tools/tests/test_replay_export.py",
       "bytes": 10017,
       "sha256": "3f92b18e03fcbb305603f935985f14cad323b35ee3846462fe964ea05770405b"
+    },
+    {
+      "path": "tools/tests/test_replay_lanes.py",
+      "bytes": 10501,
+      "sha256": "95f7975536756b12308ecbeef8f8c7ea48674a4c85c9cf4827a59a04b270a33f"
     },
     {
       "path": "tools/tests/test_run_record.py",
