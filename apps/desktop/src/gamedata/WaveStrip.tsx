@@ -11,25 +11,25 @@ function goldRange(min: number | null, max: number | null, text: Text): string {
   return min === null || max === null ? text.unknown : `${Math.round(min)}–${Math.round(max)}`;
 }
 
-function Slot({ kind, count, unitId, gameAvailable, text, marker = false }: {
-  kind: CreepKind; count: number | null; unitId: string | null; gameAvailable: boolean; text: Text; marker?: boolean;
+function Slot({ kind, count, unitId, dataAvailable, text, marker = false }: {
+  kind: CreepKind; count: number | null; unitId: string | null; dataAvailable: boolean; text: Text; marker?: boolean;
 }) {
   const empty = count === 0;
   return <span className="gamedata-wave-slot" data-empty={empty ? "true" : undefined} data-marker={marker && !empty ? "true" : undefined}
     aria-hidden={empty ? "true" : undefined}>
-    <CreepPortrait unitId={unitId} kind={kind} gameAvailable={gameAvailable} size="sm" text={text} />
+    <CreepPortrait unitId={unitId} kind={kind} dataAvailable={dataAvailable} size="sm" text={text} />
     <b>×{count ?? text.unknown}</b>
   </span>;
 }
 
 /** Eleven wave cards in one row: a tablist with roving tabindex; the detail is the tabpanel. */
-export function WaveStrip<A>({ cards, selected, onSelect, onShift, unitIds, gameAvailable, text, renderArrival }: {
+export function WaveStrip<A>({ cards, selected, onSelect, onShift, unitIds, dataAvailable, text, renderArrival }: {
   cards: Array<LaneWaveCard<A>>;
   selected: number;
   onSelect: (wave: number) => void;
   onShift: (delta: number) => void;
   unitIds: Record<"melee" | "ranged" | "flagbearer" | "siege", string | null>;
-  gameAvailable: boolean;
+  dataAvailable: boolean;
   text: Text;
   renderArrival?: (card: LaneWaveCard<A>) => ReactNode;
 }) {
@@ -65,10 +65,10 @@ export function WaveStrip<A>({ cards, selected, onSelect, onShift, unitIds, game
         onClick={() => onSelect(card.number)} onKeyDown={event => onKey(event, index)}>
         <span className="gamedata-wave-card__head"><strong>{text.wave} {card.number}</strong><small>{clock(card.spawnSeconds ?? 0)}</small></span>
         <span className="gamedata-wave-card__slots">
-          <Slot kind="melee" count={c?.melee ?? null} unitId={unitIds.melee} gameAvailable={gameAvailable} text={text} />
-          <Slot kind="ranged" count={c?.ranged ?? null} unitId={unitIds.ranged} gameAvailable={gameAvailable} text={text} />
-          <Slot kind="flagbearer" count={c?.flagbearer ?? null} unitId={unitIds.flagbearer} gameAvailable={gameAvailable} text={text} marker />
-          <Slot kind="siege" count={c?.siege ?? null} unitId={unitIds.siege} gameAvailable={gameAvailable} text={text} marker />
+          <Slot kind="melee" count={c?.melee ?? null} unitId={unitIds.melee} dataAvailable={dataAvailable} text={text} />
+          <Slot kind="ranged" count={c?.ranged ?? null} unitId={unitIds.ranged} dataAvailable={dataAvailable} text={text} />
+          <Slot kind="flagbearer" count={c?.flagbearer ?? null} unitId={unitIds.flagbearer} dataAvailable={dataAvailable} text={text} marker />
+          <Slot kind="siege" count={c?.siege ?? null} unitId={unitIds.siege} dataAvailable={dataAvailable} text={text} marker />
         </span>
         <span className="gamedata-wave-card__row"><span>{text.cardGold}</span><b>{goldRange(card.gold.min, card.gold.max, text)}</b></span>
         <span className="gamedata-wave-card__row"><span>{text.cardXp}</span><b>{card.xp === null ? text.unknown : Math.round(card.xp)}{card.needsCheck && <> <NeedsCheckMark text={text} compact /></>}</b></span>

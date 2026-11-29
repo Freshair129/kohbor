@@ -14,12 +14,12 @@ export function laneTypeFor(base: LaneBaseType, tier: LaneTier): keyof Text["lan
 }
 
 /** The single docked lane creep card, with a normal / Super / Mega switch. */
-export function LaneCreepDock({ base, tier, onTier, side, locale, data, rules, gameAvailable, snapshotSettled, timeSeconds, text }: {
+export function LaneCreepDock({ base, tier, onTier, side, locale, data, rules, dataAvailable, snapshotSettled, timeSeconds, text }: {
   base: LaneBaseType; tier: LaneTier; onTier: (tier: LaneTier) => void; side: "radiant" | "dire";
-  locale: Locale; data: MergedGameData; rules: GameDataRules; gameAvailable: boolean; snapshotSettled: boolean; timeSeconds: number; text: Text;
+  locale: Locale; data: MergedGameData; rules: GameDataRules; dataAvailable: boolean; snapshotSettled: boolean; timeSeconds: number; text: Text;
 }) {
   const type = laneTypeFor(base, tier);
-  const rows = laneViewRows(type, rules, data.units, gameAvailable);
+  const rows = laneViewRows(type, rules, data.units, dataAvailable);
   const row = rows.find(candidate => candidate.side === "both") ?? rows.find(candidate => candidate.side === side) ?? rows[0];
   const grown = row ? laneUnitAtTime(type, row.unit, timeSeconds, rules) as MergedUnit | null : null;
   const cardData: MergedGameData = row && grown ? { ...data, units: { ...data.units, [row.id]: grown } } : data;
@@ -34,7 +34,7 @@ export function LaneCreepDock({ base, tier, onTier, side, locale, data, rules, g
     </header>
     <div className="gamedata-creep-dock__body">
       {row
-        ? <CreepCard unitId={row.id} locale={locale} data={cardData} rules={rules} gameAvailable={gameAvailable} snapshotSettled={snapshotSettled}
+        ? <CreepCard unitId={row.id} locale={locale} data={cardData} rules={rules} dataAvailable={dataAvailable} snapshotSettled={snapshotSettled}
           timeSeconds={timeSeconds} text={text} growth="lane" title={text.laneTypes[type]} subtitle={subtitle} kind={creepKindForType(base)} />
         : <p className="gamedata-unknown-reason">{text.unknown} · {text.unknownReason}</p>}
     </div>

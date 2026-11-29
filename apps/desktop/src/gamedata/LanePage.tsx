@@ -17,11 +17,16 @@ function laneId(mapping: unknown): string | null {
 }
 
 /**
- * The move-speed source for river arrival. Today the only source is the installed game's unit data;
- * a central game database can return the same block here later.
+ * The move-speed source for river arrival: the melee creeps' move speed from the merged units, i.e. the
+ * Kohbor game dataset, or the installed game when it is newer and supplied the value.
  */
-function laneSpeedSource(data: MergedGameData, gameAvailable: boolean, rules: GameDataRules): LaneMoveSpeedSource | null {
-  return gameAvailable ? laneMoveSpeedFromUnits(data.units, rules, { source: "installed_game", build: data.gameBuild }) : null;
+function laneSpeedSource(data: MergedGameData, rules: GameDataRules): LaneMoveSpeedSource {
+  const meleeIds = rules.lane.unit_ids?.melee;
+  const radiantId = meleeIds && typeof meleeIds === "object" && !Array.isArray(meleeIds) ? meleeIds.radiant : undefined;
+  const fromInstalled = typeof radiantId === "string" && data.units[radiantId]?.field_status?.move_speed?.source === "installed_game";
+  return fromInstalled
+    ? laneMoveSpeedFromUnits(data.units, rules, { source: "installed_game", build: data.gameBuild })
+    : laneMoveSpeedFromUnits(data.units, rules, { source: "dataset", build: data.datasetBuild });
 }
 
 function arrivalsFor(waveNumber: number, speedSource: LaneMoveSpeedSource | null, rules: GameDataRules): Record<LaneId, Record<Side, LaneArrival>> {
@@ -31,8 +36,8 @@ function arrivalsFor(waveNumber: number, speedSource: LaneMoveSpeedSource | null
   }])) as Record<LaneId, Record<Side, LaneArrival>>;
 }
 
-export function LanePage({ locale, data, rules, gameAvailable, snapshotSettled, timeSeconds, onTimeChange }: {
-  locale: Locale; data: MergedGameData; rules: GameDataRules; gameAvailable: boolean; snapshotSettled: boolean;
+export function LanePage({ locale, data, rules, dataAvailable, snapshotSettled, timeSeconds, onTimeChange }: {
+  locale: Locale; data: MergedGameData; rules: GameDataRules; dataAvailable: boolean; snapshotSettled: boolean;
   timeSeconds: number; onTimeChange: (seconds: number) => void;
 }) {
   const text = GAME_DATA_COPY[locale];
@@ -53,7 +58,7 @@ export function LanePage({ locale, data, rules, gameAvailable, snapshotSettled, 
   }, [timeWave]);
 
   const sideRules = useMemo(() => laneRulesForSide(rules, side), [rules, side]);
-  const speedSource = useMemo(() => laneSpeedSource(data, gameAvailable, rules), [data, gameAvailable, rules]);
+  const speedSource = useMemo(() => laneSpeedSource(data, rules), [data, rules]);
   const cards = useMemo(() => laneWaveCards(timeWave, WAVE_COUNT, data.units, sideRules, {
     arrival: (waveNumber: number) => laneWaveArrivalSeconds({ waveNumber, lane, side }, speedSource, rules),
   }), [timeWave, data.units, sideRules, lane, side, speedSource, rules]);
@@ -98,7 +103,7 @@ export function LanePage({ locale, data, rules, gameAvailable, snapshotSettled, 
         </div>
       </div>
     </header>
-    <WaveStrip cards={cards} selected={selectedWave} onSelect={select} onShift={shift} unitIds={unitIds} gameAvailable={gameAvailable} text={text}
+    <WaveStrip cards={cards} selected={selectedWave} onSelect={select} onShift={shift} unitIds={unitIds} dataAvailable={dataAvailable} text={text}
       renderArrival={card => <ArrivalCardRow arrival={card.arrival} text={text} />} />
     <section className="gamedata-wave-detail" id="gamedata-wave-detail" role="tabpanel" aria-labelledby={`gamedata-wave-${selectedWave}`}
       style={{ "--gamedata-caret": `${((selectedWave - timeWave) + 0.5) / WAVE_COUNT * 100}%` } as CSSProperties}>
@@ -106,9 +111,9 @@ export function LanePage({ locale, data, rules, gameAvailable, snapshotSettled, 
       <div className="gamedata-wave-detail__columns">
         <WaveSummary breakdown={breakdown} minute={minute} minuteIndex={minuteIndex} text={text}
           arrival={<ArrivalTable arrivals={arrivals} lane={lane} spawnSeconds={breakdown.spawnSeconds} text={text} />} />
-        <WaveBreakdown breakdown={breakdown} rules={sideRules} selectedType={baseInWave} onSelectType={type => setBase(type as LaneBaseType)} gameAvailable={gameAvailable} text={text} />
+        <WaveBreakdown breakdown={breakdown} rules={sideRules} selectedType={baseInWave} onSelectType={type => setBase(type as LaneBaseType)} dataAvailable={dataAvailable} text={text} />
         <LaneCreepDock base={baseInWave} tier={effectiveTier} onTier={setTier} side={side} locale={locale} data={data} rules={rules}
-          gameAvailable={gameAvailable} snapshotSettled={snapshotSettled} timeSeconds={breakdown.spawnSeconds ?? 0} text={text} />
+          dataAvailable={dataAvailable} snapshotSettled={snapshotSettled} timeSeconds={breakdown.spawnSeconds ?? 0} text={text} />
       </div>
     </section>
   </div>;

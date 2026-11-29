@@ -48,9 +48,9 @@ export function WaveSummary({ breakdown, minute, minuteIndex, text, arrival }: {
   </div>;
 }
 
-export function WaveBreakdown({ breakdown, rules, selectedType, onSelectType, gameAvailable, text }: {
+export function WaveBreakdown({ breakdown, rules, selectedType, onSelectType, dataAvailable, text }: {
   breakdown: LaneWaveBreakdown; rules: GameDataRules; selectedType: string; onSelectType: (type: string) => void;
-  gameAvailable: boolean; text: Text;
+  dataAvailable: boolean; text: Text;
 }) {
   const conflicts = breakdown.rows.flatMap(row => laneConflictRows(rules, row.unitType));
   return <div className="gamedata-wave-breakdown">
@@ -65,7 +65,7 @@ export function WaveBreakdown({ breakdown, rules, selectedType, onSelectType, ga
           {breakdown.rows.map(row => <tr key={row.type} aria-selected={row.type === selectedType} data-selected={row.type === selectedType ? "true" : undefined}>
             <th scope="row">
               <button type="button" className="gamedata-row-button" aria-pressed={row.type === selectedType} onClick={() => onSelectType(row.type)}>
-                <CreepPortrait unitId={row.unitId} kind={creepKindForType(row.type)} gameAvailable={gameAvailable} size="sm" text={text} />
+                <CreepPortrait unitId={row.unitId} kind={creepKindForType(row.type)} dataAvailable={dataAvailable} size="sm" text={text} />
                 <span>{text.laneTypes[row.unitType as keyof typeof text.laneTypes] ?? text.laneTypes[row.type]}</span>
               </button>
             </th>

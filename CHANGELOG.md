@@ -22,9 +22,15 @@ has passed a native acceptance test; the RTM records that.
   - Jungle: clicking a camp shows a fixed camp card beside the map instead of a hover popup; creep list
     and route are tabs in the same area; adding to the route is an explicit action; markers are coloured
     by side; the map works with the keyboard.
+  - Game Data reads the bundled Kohbor game dataset (build 6997): stats, bounty, move speed and abilities
+    no longer need Dota installed, and the "Dota not found" notice is gone. Names, ability text and portraits
+    come from the dataset's text and image files shipped with the app; an installed game is used only when
+    it is newer than the dataset.
+  - Lane river time uses the measured lane paths; where a wave meets the enemy before the river it says so
+    with the clash time.
 
 ### Known limits
-- The time a wave reaches the river shows "—" with its reason: no sourced lane length exists yet.
+- River times come from two 7.42 replays and stay marked "ต้องตรวจ" on the side lanes until the speed rule is confirmed.
 - Checked in a browser build at 1366×768 and 1920×1080 only; the native check on a real install is pending.
 
 ## [0.4.0-alpha.4] — 2026-11-29

@@ -8,7 +8,8 @@ const source = path => readFileSync(new URL(path, import.meta.url), "utf8");
 test("Game Data keeps one session snapshot and persists the last subview safely", () => {
   const page = source("../src/gamedata/GameDataPage.tsx");
   assert.match(page, /gameDataUnitIds\(RULES\)/);
-  assert.match(page, /mergeGameData\(snapshot, RULES\)/);
+  assert.match(page, /mergeGameData\(snapshot, RULES, NUMBERS \? \{ numbers: NUMBERS, text: datasetText \} : null\)/);
+  assert.match(page, /invoke<string \| null>\("gamedata_text", \{ build: DATASET_BUILD \}\)/);
   assert.match(page, /invoke<GameDataSnapshot>\("game_data_snapshot", \{ unit_ids: UNIT_IDS \}\)/);
   assert.match(page, /let sessionSnapshot: Promise/);
   assert.match(page, /kohbor\.gamedata\.subnav\.v1/);
@@ -25,7 +26,11 @@ test("Game Data UI renders untrusted game strings as text and has explicit sourc
   const page = source("../src/gamedata/GameDataPage.tsx") + source("../src/gamedata/GameSourceChip.tsx");
   assert.doesNotMatch(ui, /dangerouslySetInnerHTML/);
   assert.match(ui, /ability\.description/);
-  assert.match(page, /text\.noInstall/);
+  // The dataset is primary: Game Data never shows the "no install" state (UI-025).
+  for (const file of readdirSync(new URL("../src/gamedata/", import.meta.url)).filter(name => name.endsWith(".tsx"))) {
+    assert.doesNotMatch(source(`../src/gamedata/${file}`), /text\.noInstall/, file);
+  }
+  assert.match(page, /text\.textMissing/);
   assert.match(page, /text\.buildMismatch/);
   assert.match(source("../src/gamedata/CreepPortrait.tsx"), /text\.noPortrait/);
   assert.match(ui, /text\.unknownReason/);

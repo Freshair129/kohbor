@@ -13,7 +13,7 @@ const rules = JSON.parse(readFileSync(new URL("../src/assets/game-data/7.42/rule
 test("creep_card_rows_use_unknown_dash", () => {
   const rows = creepCardRows(null, 0, rules, false);
   assert.ok(rows.length >= 12);
-  assert.ok(rows.every(row => row.value === null && row.reason === "game_unavailable"));
+  assert.ok(rows.every(row => row.value === null && row.reason === "unit_unknown"));
 });
 
 test("tooltip_groups_list_portrait_ids_and_counts", () => {

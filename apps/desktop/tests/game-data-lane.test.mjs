@@ -163,8 +163,11 @@ test("arrival_uses_the_replay_measurement_in_rules", () => {
       assert.equal(arrival.basis, "observed");
       assert.equal(arrival.arrivalSeconds, 30 + path.observed_travel_s);
     } else {
+      // Off-lane side: the wave meets the enemy before the river, so the clash is shown, never length / speed.
       assert.equal(path.reason, "wave_meets_enemy_before_river");
-      assert.equal(arrival.basis, "computed");
+      assert.equal(arrival.basis, "clash");
+      assert.equal(arrival.clashSeconds, rules.lane.paths[lane].clash.observed_s);
+      assert.equal(arrival.arrivalSeconds, null);
       assert.equal(arrival.needsCheck, true, "side lanes stay needs-check while speed modifiers are unverified");
     }
   }
@@ -181,7 +184,7 @@ test("arrival_unknown_without_speed", () => {
 test("arrival_computed_from_fixture_path_and_speed", () => {
   const arrival = laneWaveArrivalSeconds({ waveNumber: 11, lane: "mid", side: "dire" }, speed300, fixtureRules({ length: 3000 }));
   assert.deepEqual(arrival, {
-    spawnSeconds: 300, travelSeconds: 10, arrivalSeconds: 310, basis: "computed", speed: 300, pathLength: 3000,
+    spawnSeconds: 300, travelSeconds: 10, arrivalSeconds: 310, basis: "computed", clashSeconds: null, speed: 300, pathLength: 3000,
     speedSource: { source: "fixture", build: 1 }, needsCheck: false, reason: null,
   });
 });

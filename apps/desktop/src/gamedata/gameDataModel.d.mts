@@ -133,7 +133,8 @@ export interface GameDataRules {
   fallback_bounty: { build: number; units: Record<string, [number, number, number]> };
   [key: string]: unknown;
 }
-export type GameDataValueSource = "runtime" | "fallback" | "unknown";
+export type GameDataValueSource = "runtime" | "dataset" | "fallback" | "unknown";
+export type DatasetFieldStatus = { status: "known" | "needs_check" | "derived" | "assumed" | "unknown"; reason: string | null; source: string | null; alt: Array<{ value: unknown; source: string | null; note: string | null }> };
 export interface MergedUnit extends GameDataUnit {
   bounty_gold_min: number | null;
   bounty_gold_max: number | null;
@@ -141,11 +142,17 @@ export interface MergedUnit extends GameDataUnit {
   bounty: [number | null, number | null, number | null];
   source: GameDataValueSource;
   bounty_source: GameDataValueSource;
+  field_status?: Record<string, DatasetFieldStatus>;
+  dataset_id?: string;
+  abilities_by_locale?: Record<"th" | "en", AbilityData[]>;
 }
 export interface MergedGameData {
   units: Record<string, MergedUnit>;
   gameBuild: number | null;
+  datasetBuild: number | null;
   fallbackBuild: number | null;
+  installedNewer: boolean;
+  textAvailable: boolean;
   buildMismatch: { patch: string | null; fallbackBuild: number | null; installedBuild: number } | null;
 }
 export interface NeutralStats {
@@ -176,7 +183,7 @@ export interface LaneWaveGold {
 
 export const JUNGLE_ROUTE_SPEED: number;
 export const SAVED_JUNGLE_ROUTE_LIMIT: number;
-export function mergeGameData(snapshot: GameDataSnapshot | null, rules: GameDataRules): MergedGameData;
+export function mergeGameData(snapshot: GameDataSnapshot | null, rules: GameDataRules, dataset?: { numbers: unknown; text: unknown } | null): MergedGameData;
 export function neutralStatsAt(unit: GameDataUnit | MergedUnit, seconds: number, rules: GameDataRules): NeutralStats;
 export function laneWaveAt(seconds: number, rules: GameDataRules): LaneWaveComposition;
 export function laneWaveGold(wave: LaneWaveComposition | number, seconds: number, units: Record<string, JungleUnitValue | GameDataUnit | MergedUnit>, rules: GameDataRules): LaneWaveGold;
@@ -198,7 +205,9 @@ export interface LaneArrival {
   spawnSeconds: number | null;
   travelSeconds: number | null;
   arrivalSeconds: number | null;
-  basis: "observed" | "computed" | null;
+  basis: "observed" | "computed" | "clash" | null;
+  /** Seconds after spawn at which the wave meets the enemy wave, when that happens before the river. */
+  clashSeconds: number | null;
   speed: number | null;
   pathLength: number | null;
   speedSource: { source: string | null; build: number | null } | null;

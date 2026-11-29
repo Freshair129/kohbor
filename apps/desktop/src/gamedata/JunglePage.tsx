@@ -21,8 +21,8 @@ export function jungleMapSide(width: number, height: number): number {
   return Math.max(0, Math.floor(Math.min(height - LEGEND_HEIGHT, Math.max(width * 0.4, width - INSPECTOR_MIN))));
 }
 
-export function JunglePage({ locale, data, rules, gameAvailable, snapshotSettled, timeSeconds }: {
-  locale: Locale; data: MergedGameData; rules: GameDataRules; gameAvailable: boolean; snapshotSettled: boolean; timeSeconds: number;
+export function JunglePage({ locale, data, rules, dataAvailable, snapshotSettled, timeSeconds }: {
+  locale: Locale; data: MergedGameData; rules: GameDataRules; dataAvailable: boolean; snapshotSettled: boolean; timeSeconds: number;
 }) {
   const text = GAME_DATA_COPY[locale];
   const mapText = JUNGLE_MAP_COPY[locale];
@@ -108,9 +108,9 @@ export function JunglePage({ locale, data, rules, gameAvailable, snapshotSettled
       {inspectorTab === "camp" && (selectedCamp
         ? <CampCard camp={selectedCamp} jungleData={jungleData} data={data} rules={rules} timeSeconds={timeSeconds} routeIds={routeIds}
           selectedUnitId={campUnitId} onSelectUnit={setCampUnitId} onBack={clearSelection} onStep={stepCamp} onAdd={() => addCamp(selectedCamp.id)}
-          onCampSelect={selectCamp} gameAvailable={gameAvailable} snapshotSettled={snapshotSettled} locale={locale} text={text} mapText={mapText} />
+          onCampSelect={selectCamp} dataAvailable={dataAvailable} snapshotSettled={snapshotSettled} locale={locale} text={text} mapText={mapText} />
         : <CampOverview camps={camps} jungleData={jungleData} timeSeconds={timeSeconds} onSelect={selectCamp} text={text} mapText={mapText} />)}
-      {inspectorTab === "creeps" && <CreepPanel locale={locale} data={data} rules={rules} gameAvailable={gameAvailable} snapshotSettled={snapshotSettled}
+      {inspectorTab === "creeps" && <CreepPanel locale={locale} data={data} rules={rules} dataAvailable={dataAvailable} snapshotSettled={snapshotSettled}
         timeSeconds={timeSeconds} selectedUnitId={browserUnitId} onSelect={setBrowserUnitId} onCampSelect={selectCamp} />}
       {inspectorTab === "route" && <RoutePanel routeIds={routeIds} setRouteIds={setRouteIds} camps={camps} jungleData={jungleData}
         timeSeconds={timeSeconds} onSelect={selectCamp} text={text} mapText={mapText} />}

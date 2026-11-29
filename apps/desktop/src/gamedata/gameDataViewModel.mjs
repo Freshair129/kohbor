@@ -63,9 +63,27 @@ export function gameDataUnitIds(rules) {
   return [...ids].sort();
 }
 
-export function creepCardRows(unit, timeSeconds, rules, gameAvailable = true, growth = "neutral") {
-  const stats = gameAvailable && unit && growth === "neutral" ? neutralStatsAt(unit, timeSeconds, rules) : null;
-  const values = gameAvailable && unit ? {
+const STAT_FIELDS = {
+  damage: ["damage_min", "damage_max"],
+  bounty_gold: ["bounty_gold_min", "bounty_gold_max"],
+};
+const STATUS_RANK = { unknown: 4, needs_check: 3, derived: 2, assumed: 2, known: 0 };
+
+function statStatus(unit, key) {
+  const fields = STAT_FIELDS[key] ?? [key];
+  const statuses = fields.map(field => unit?.field_status?.[field]).filter(Boolean);
+  if (!statuses.length) return null;
+  return statuses.reduce((worst, entry) => (STATUS_RANK[entry.status] ?? 0) > (STATUS_RANK[worst.status] ?? 0) ? entry : worst);
+}
+
+/**
+ * Card rows for one creep. `available` is false only when no source has this unit; values otherwise come
+ * from the merged unit (dataset first). Each row carries its dataset status and reason.
+ */
+export function creepCardRows(unit, timeSeconds, rules, available = true, growth = "neutral") {
+  const present = Boolean(available && unit);
+  const stats = present && growth === "neutral" ? neutralStatsAt(unit, timeSeconds, rules) : null;
+  const values = present ? {
     hp: stats?.hp ?? unit.hp ?? null,
     mana: unit.mana ?? null,
     armor: stats?.armor ?? unit.armor ?? null,
@@ -80,12 +98,20 @@ export function creepCardRows(unit, timeSeconds, rules, gameAvailable = true, gr
     bounty_xp: stats?.xp ?? bountyParts(unit)[2],
     attack_speed_bonus: stats?.attack_speed_bonus ?? null,
   } : {};
-  return CREEP_STAT_KEYS.map(key => ({
-    key,
-    value: values[key] ?? null,
-    reason: values[key] == null ? gameAvailable ? "value_unknown" : "game_unavailable" : null,
-    grown: Boolean(stats?.grown && ["hp", "armor", "damage", "bounty_gold", "bounty_xp", "attack_speed_bonus"].includes(key)),
-  }));
+  return CREEP_STAT_KEYS.map(key => {
+    const value = values[key] ?? null;
+    const missing = value === null || (Array.isArray(value) && value.includes(null));
+    const status = present ? statStatus(unit, key) : null;
+    const fallback = present && (key === "bounty_gold" || key === "bounty_xp") && unit.bounty_source === "fallback";
+    return {
+      key,
+      value: missing && !Array.isArray(value) ? null : value,
+      reason: missing ? present ? status?.reason ?? "value_unknown" : "unit_unknown" : null,
+      status: missing ? "unknown" : fallback ? "fallback" : status?.status ?? null,
+      check: !missing && status?.status === "needs_check" ? { reason: status.reason, source: status.source, alt: status.alt ?? [] } : null,
+      grown: Boolean(stats?.grown && ["hp", "armor", "damage", "bounty_gold", "bounty_xp", "attack_speed_bonus"].includes(key)),
+    };
+  });
 }
 
 export function campTooltipRows(groups, units, timeSeconds, chance = null) {

@@ -1,3 +1,4 @@
+import { datasetBuild, datasetUnit } from "./gameDataset.mjs";
 export const JUNGLE_ROUTE_SPEED = 310;
 export const SAVED_JUNGLE_ROUTE_LIMIT = 20;
 const SAVED_ROUTE_KEY = "kohbor.analytics.jungle.routes.v1";
@@ -51,43 +52,79 @@ function liveUnitForId(snapshotUnits, id) {
   return null;
 }
 
-export function mergeGameData(snapshot, rules) {
+const LIVE_FIELDS = [
+  "level", "hp", "mana", "armor", "magic_resist", "damage_min", "damage_max", "attack_rate", "attack_range",
+  "move_speed", "vision_day", "vision_night",
+];
+
+/**
+ * Merges the game data sources into one unit map.
+ * - `dataset` ({ numbers, text }) is the primary source: values with per-field status, names and abilities.
+ * - The installed game (`snapshot`) is an optional extra source, used only when its build is newer than the
+ *   dataset build (or when there is no dataset).
+ * - The rules file's fallback bounty fills a bounty no other source provides, labelled with its build.
+ */
+export function mergeGameData(snapshot, rules, dataset = null) {
   const fallbackUnits = rules?.fallback_bounty?.units ?? {};
+  const numbers = dataset?.numbers ?? null;
+  const text = dataset?.text ?? null;
+  const dataBuild = datasetBuild(numbers);
   const snapshotAvailable = snapshot?.available === true;
-  const snapshotUnits = snapshotAvailable && snapshot?.units && typeof snapshot.units === "object" ? snapshot.units : {};
-  const ids = new Set([...Object.keys(fallbackUnits), ...Object.keys(snapshotUnits)]);
+  const gameBuild = snapshotAvailable && finite(snapshot?.game_build) ? snapshot.game_build : null;
+  const installedNewer = snapshotAvailable && (dataBuild === null || (gameBuild !== null && gameBuild > dataBuild));
+  const snapshotUnits = installedNewer && snapshot?.units && typeof snapshot.units === "object" ? snapshot.units : {};
+  const ids = new Set([...Object.keys(fallbackUnits), ...Object.keys(snapshotUnits), ...Object.keys(numbers?.units ?? {})]);
   const units = {};
 
   for (const id of ids) {
+    const base = numbers ? datasetUnit(numbers, text, id) : null;
     const live = liveUnitForId(snapshotUnits, id);
     const fallback = fallbackBountyForId(fallbackUnits, id);
+    const status = { ...(base?.field_status ?? {}) };
+    const merged = { ...(base ?? {}) };
+    if (live) {
+      for (const key of LIVE_FIELDS) {
+        if (finite(live[key])) { merged[key] = live[key]; status[key] = { status: "known", reason: null, source: "installed_game", alt: [] }; }
+      }
+      for (const key of ["name_th", "name_en"]) if (typeof live[key] === "string" && live[key]) merged[key] = live[key];
+      if (Array.isArray(live.abilities) && live.abilities.length) { merged.abilities = live.abilities; delete merged.abilities_by_locale; }
+    }
+    const baseBounty = [base?.bounty_gold_min ?? null, base?.bounty_gold_max ?? null, base?.bounty_xp ?? null];
     const liveBounty = bountyParts(live);
-    const usedFallback = [0, 1, 2].map(index => !finite(liveBounty[index]) && finite(fallback?.[index]));
-    const values = [0, 1, 2].map(index => finite(liveBounty[index])
-      ? liveBounty[index]
-      : finite(fallback?.[index]) ? fallback[index] : null);
-    const source = usedFallback.some(Boolean)
-      ? "fallback"
-      : liveBounty.some(finite) ? "runtime" : "unknown";
+    const values = [0, 1, 2].map(index => finite(liveBounty[index]) ? liveBounty[index]
+      : finite(baseBounty[index]) ? baseBounty[index]
+        : finite(fallback?.[index]) ? fallback[index] : null);
+    const usedFallback = [0, 1, 2].some(index => !finite(liveBounty[index]) && !finite(baseBounty[index]) && finite(fallback?.[index]));
+    const source = liveBounty.some(finite) ? "runtime"
+      : usedFallback ? "fallback"
+        : baseBounty.some(finite) ? "dataset" : "unknown";
     units[id] = {
-      ...(live ?? {}),
+      ...merged,
       bounty_gold_min: values[0],
       bounty_gold_max: values[1],
       bounty_xp: values[2],
       bounty: values,
+      field_status: status,
       source,
       bounty_source: source,
     };
   }
 
   const fallbackBuild = finite(rules?.fallback_bounty?.build) ? rules.fallback_bounty.build : null;
-  const gameBuild = snapshotAvailable && finite(snapshot?.game_build) ? snapshot.game_build : null;
-  const supportedBuilds = Array.isArray(rules?.builds) ? rules.builds : [];
-  const buildMismatch = gameBuild !== null && !supportedBuilds.includes(gameBuild)
-    ? { patch: rules?.patch ?? null, fallbackBuild, installedBuild: gameBuild }
+  const describedBuilds = dataBuild !== null ? [dataBuild] : Array.isArray(rules?.builds) ? rules.builds : [];
+  const buildMismatch = gameBuild !== null && !describedBuilds.includes(gameBuild)
+    ? { patch: numbers?.patch ?? rules?.patch ?? null, fallbackBuild: dataBuild ?? fallbackBuild, installedBuild: gameBuild }
     : null;
 
-  return { units, gameBuild, fallbackBuild, buildMismatch };
+  return {
+    units,
+    gameBuild,
+    datasetBuild: dataBuild,
+    fallbackBuild,
+    installedNewer,
+    textAvailable: Boolean(text && typeof text === "object" && text.units),
+    buildMismatch,
+  };
 }
 
 export function upgradeCount(timeSeconds) {
@@ -399,7 +436,7 @@ export function laneMoveSpeedFromUnits(units, rules, label) {
  * Pure; no default speed or distance: a missing input is an unknown with a reason.
  */
 export function laneWaveArrivalSeconds({ waveNumber, lane, side }, speedSource, rules) {
-  const unknown = reason => ({ spawnSeconds, travelSeconds: null, arrivalSeconds: null, basis: null, speed: null, pathLength: null,
+  const unknown = reason => ({ spawnSeconds, travelSeconds: null, arrivalSeconds: null, basis: null, clashSeconds: null, speed: null, pathLength: null,
     speedSource: null, needsCheck: false, reason });
   const every = rules?.lane?.wave_every_s;
   const spawnSeconds = finite(every) && every > 0 && Number.isInteger(waveNumber) && waveNumber >= 1 ? (waveNumber - 1) * every : null;
@@ -416,14 +453,22 @@ export function laneWaveArrivalSeconds({ waveNumber, lane, side }, speedSource, 
   if (finite(path?.observed_travel_s) && path.observed_travel_s >= 0) {
     const travelSeconds = path.observed_travel_s;
     return {
-      spawnSeconds, travelSeconds, arrivalSeconds: spawnSeconds + travelSeconds, basis: "observed", speed: knownSpeed, pathLength: length,
+      spawnSeconds, travelSeconds, arrivalSeconds: spawnSeconds + travelSeconds, basis: "observed", clashSeconds: null, speed: knownSpeed, pathLength: length,
       speedSource: label, needsCheck: sideLaneCheck || (computed !== null && Math.abs(computed - travelSeconds) > 1), reason: null,
+    };
+  }
+  // An off-lane wave that meets the enemy before the river never reaches it: report the clash instead of length / speed.
+  const clash = rules?.lane?.paths?.[lane]?.clash?.observed_s;
+  if (finite(clash) && clash >= 0 && (computed === null || clash < computed)) {
+    return {
+      spawnSeconds, travelSeconds: null, arrivalSeconds: null, basis: "clash", clashSeconds: clash, speed: knownSpeed, pathLength: length,
+      speedSource: label, needsCheck: sideLaneCheck, reason: null,
     };
   }
   if (length === null) return unknown("lane_path_unknown");
   if (knownSpeed === null) return unknown("move_speed_unknown");
   return {
-    spawnSeconds, travelSeconds: computed, arrivalSeconds: spawnSeconds + computed, basis: "computed", speed: knownSpeed, pathLength: length,
+    spawnSeconds, travelSeconds: computed, arrivalSeconds: spawnSeconds + computed, basis: "computed", clashSeconds: null, speed: knownSpeed, pathLength: length,
     speedSource: label, needsCheck: sideLaneCheck, reason: null,
   };
 }

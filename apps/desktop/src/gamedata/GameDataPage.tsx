@@ -1,19 +1,42 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import rulesJson from "../assets/game-data/7.42/rules.json" with { type: "json" };
+import numbersJson from "../assets/game-data/7.42/gamedata-b6997.numbers.json" with { type: "json" };
 import { GAME_DATA_COPY, type Locale } from "../copy";
 import { laneRuleChangeTimes, laneWaveAt, mergeGameData, neutralTierAt, type GameDataRules, type GameDataSnapshot } from "./gameDataModel.mjs";
 import { gameDataUnitIds } from "./gameDataViewModel.mjs";
+import { datasetBuild, datasetUnitId, rulesWithDatasetLanePaths } from "./gameDataset.mjs";
+import { PortraitSourcesContext, type PortraitSources } from "./useCreepPortrait";
 import { JunglePage } from "./JunglePage";
 import { LanePage } from "./LanePage";
-import { BuildMismatchRow, GameSourceChip } from "./GameSourceChip";
+import { BuildMismatchRow, GameSourceChip, TextMissingRow } from "./GameSourceChip";
 import { clock, TimeControl } from "./TimeControl";
 import "./gameData.css";
 
 const SUBNAV_KEY = "kohbor.gamedata.subnav.v1";
 const RULES = rulesJson as unknown as GameDataRules;
 const UNIT_IDS = gameDataUnitIds(RULES);
+const NUMBERS: unknown = numbersJson;
+const DATASET_BUILD = datasetBuild(NUMBERS);
+/** Lane rules with the dataset's measured lane paths (river point, travel, clash) for river arrival. */
+const LANE_RULES = rulesWithDatasetLanePaths(RULES, NUMBERS);
 let sessionSnapshot: Promise<GameDataSnapshot | null> | null = null;
+let sessionText: Promise<unknown | null> | null = null;
+
+/** The dataset's text + images bundle from the app's resources (offline host read); null when it is not shipped. */
+function textForSession(): Promise<unknown | null> {
+  if (!sessionText) {
+    sessionText = DATASET_BUILD === null ? Promise.resolve(null)
+      : invoke<string | null>("gamedata_text", { build: DATASET_BUILD })
+        .then(raw => {
+          if (typeof raw !== "string") return null;
+          const parsed: unknown = JSON.parse(raw);
+          return parsed && typeof parsed === "object" && (parsed as { build?: unknown }).build === DATASET_BUILD ? parsed : null;
+        })
+        .catch(() => null);
+  }
+  return sessionText;
+}
 
 function snapshotForSession(): Promise<GameDataSnapshot | null> {
   if (!sessionSnapshot) {
@@ -41,6 +64,8 @@ export function GameDataPage({ locale, active }: { locale: Locale; active: boole
   const [timeSeconds, setTimeSeconds] = useState(0);
   const [snapshot, setSnapshot] = useState<GameDataSnapshot | null>(null);
   const [settled, setSettled] = useState(false);
+  const [datasetText, setDatasetText] = useState<unknown | null>(null);
+  const [textSettled, setTextSettled] = useState(false);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   useEffect(() => {
     let mounted = true;
@@ -49,14 +74,25 @@ export function GameDataPage({ locale, active }: { locale: Locale; active: boole
       setSnapshot(value);
       setSettled(true);
     });
+    void textForSession().then(value => {
+      if (!mounted) return;
+      setDatasetText(value);
+      setTextSettled(true);
+    });
     return () => { mounted = false; };
   }, []);
   useEffect(() => {
     try { window.localStorage.setItem(SUBNAV_KEY, subnav); } catch { /* storage is optional */ }
   }, [subnav]);
 
-  const data = useMemo(() => mergeGameData(snapshot, RULES), [snapshot]);
-  const gameAvailable = settled && snapshot?.available === true;
+  const data = useMemo(() => mergeGameData(snapshot, RULES, NUMBERS ? { numbers: NUMBERS, text: datasetText } : null), [snapshot, datasetText]);
+  // Values come from the bundled dataset; the installed game is only an optional extra source.
+  const dataAvailable = data.datasetBuild !== null || (settled && snapshot?.available === true);
+  const portraitSources = useMemo<PortraitSources>(() => ({
+    datasetBuild: data.textAvailable ? data.datasetBuild : null,
+    installedNewer: data.installedNewer,
+    resolveId: (unitId: string) => datasetUnitId(NUMBERS, unitId),
+  }), [data.textAvailable, data.datasetBuild, data.installedNewer]);
   const tier = neutralTierAt(timeSeconds, RULES);
   const wave = laneWaveAt(timeSeconds, RULES);
   const chip = subnav === "lane"
@@ -87,15 +123,18 @@ export function GameDataPage({ locale, active }: { locale: Locale; active: boole
           label={text.time} sliderLabel={text.timeSlider} backLabel={text.timeBack} forwardLabel={text.timeForward}
           prevChangeLabel={text.prevChange[subnav]} nextChangeLabel={text.nextChange[subnav]} chip={chip} />
         <div className="gamedata-toolbar__end">
-          <GameSourceChip text={text} settled={settled} gameAvailable={gameAvailable} data={data} />
+          <GameSourceChip text={text} settled={settled && textSettled} data={data} />
         </div>
       </div>
       <BuildMismatchRow text={text} data={data} />
+      <TextMissingRow text={text} data={data} settled={textSettled} />
     </div>
+    <PortraitSourcesContext.Provider value={portraitSources}>
     <section className="gamedata-subpage" id="gamedata-subpage" role="tabpanel" aria-labelledby={`gamedata-tab-${subnav}`}>
       {subnav === "jungle"
-        ? <JunglePage locale={locale} data={data} rules={RULES} gameAvailable={gameAvailable} snapshotSettled={settled} timeSeconds={timeSeconds} />
-        : <LanePage locale={locale} data={data} rules={RULES} gameAvailable={gameAvailable} snapshotSettled={settled} timeSeconds={timeSeconds} onTimeChange={setTimeSeconds} />}
+        ? <JunglePage locale={locale} data={data} rules={RULES} dataAvailable={dataAvailable} snapshotSettled={settled && textSettled} timeSeconds={timeSeconds} />
+        : <LanePage locale={locale} data={data} rules={LANE_RULES} dataAvailable={dataAvailable} snapshotSettled={settled && textSettled} timeSeconds={timeSeconds} onTimeChange={setTimeSeconds} />}
     </section>
+    </PortraitSourcesContext.Provider>
   </div>;
 }

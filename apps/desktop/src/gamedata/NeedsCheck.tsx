@@ -15,13 +15,14 @@ export function NeedsCheckMark({ text, compact = false }: { text: Text; compact?
 }
 
 /** Both sources of a conflict, always visible together. */
-export function NeedsCheckBlock({ text, title, usedValue, usedSource, conflictValue, conflictSource }: {
+export function NeedsCheckBlock({ text, title, usedValue, usedSource, conflictValue, conflictSource, usedLabel, conflictLabel }: {
   text: Text; title: string; usedValue: string; usedSource: unknown; conflictValue: string; conflictSource: unknown;
+  usedLabel?: string; conflictLabel?: string;
 }) {
   return <div className="gamedata-needs-check">
     <p><NeedsCheckMark text={text} /> <strong>{title}</strong></p>
-    <p><span>{text.checkUsing}</span> <b>{usedValue}</b> · {sourceLabel(usedSource, text)}</p>
-    <p><span>{text.checkConflict}</span> <b>{conflictValue}</b> · {sourceLabel(conflictSource, text)}</p>
+    <p><span>{text.checkUsing}</span> <b>{usedValue}</b> · {usedLabel ?? sourceLabel(usedSource, text)}</p>
+    <p><span>{text.checkConflict}</span> <b>{conflictValue}</b> · {conflictLabel ?? sourceLabel(conflictSource, text)}</p>
   </div>;
 }
 

@@ -3,18 +3,25 @@ import type { MergedGameData } from "./gameDataModel.mjs";
 
 type Text = typeof GAME_DATA_COPY[Locale];
 
-export function GameSourceChip({ text, settled, gameAvailable, data }: {
-  text: Text; settled: boolean; gameAvailable: boolean; data: MergedGameData;
-}) {
+/** Where the values come from: the Kohbor game dataset, plus the installed game only when it is newer. No install warning. */
+export function GameSourceChip({ text, settled, data }: { text: Text; settled: boolean; data: MergedGameData }) {
   if (!settled) return <span className="gamedata-chip gamedata-source-chip" role="status">{text.loading}</span>;
-  if (!gameAvailable) {
-    return <span className="gamedata-chip gamedata-source-chip gamedata-chip--warning" role="status">
-      <span aria-hidden="true">! </span>{text.noInstall} · {data.fallbackBuild === null ? text.unknown : text.fallbackBounty(data.fallbackBuild)}
+  if (data.datasetBuild === null) {
+    return <span className="gamedata-chip gamedata-source-chip" role="status">
+      {data.gameBuild !== null ? text.sourceGame(data.gameBuild) : text.sourceNoDataset}
     </span>;
   }
-  return <span className="gamedata-chip gamedata-source-chip" role="status">
-    <span className="gamedata-source-chip__dot" aria-hidden="true" />{text.sourceGame(data.gameBuild)}
+  const label = data.installedNewer && data.gameBuild !== null
+    ? text.sourceDatasetInstalled(data.datasetBuild, data.gameBuild) : text.sourceDataset(data.datasetBuild);
+  return <span className="gamedata-chip gamedata-source-chip" role="status" title={data.textAvailable ? undefined : text.textMissing}>
+    <span className="gamedata-source-chip__dot" aria-hidden="true" />{label}
   </span>;
+}
+
+/** One line when the dataset's text + images bundle is missing from this build. */
+export function TextMissingRow({ text, data, settled }: { text: Text; data: MergedGameData; settled: boolean }) {
+  if (!settled || data.textAvailable || data.datasetBuild === null) return null;
+  return <p className="gamedata-mismatch-row gamedata-mismatch-row--info" role="status">{text.textMissing}</p>;
 }
 
 export function BuildMismatchRow({ text, data }: { text: Text; data: MergedGameData }) {

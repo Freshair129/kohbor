@@ -17,10 +17,10 @@ function range(min: number | null, max: number | null, text: Text): string {
 
 /** The static camp card: header, expected gold with the assumption stated once, groups, and a docked creep card. */
 export function CampCard({ camp, jungleData, data, rules, timeSeconds, routeIds, selectedUnitId, onSelectUnit, onBack, onStep, onAdd, onCampSelect,
-  gameAvailable, snapshotSettled, locale, text, mapText }: {
+  dataAvailable, snapshotSettled, locale, text, mapText }: {
   camp: JungleCamp; jungleData: JungleData; data: MergedGameData; rules: GameDataRules; timeSeconds: number; routeIds: number[];
   selectedUnitId: string | null; onSelectUnit: (id: string) => void; onBack: () => void; onStep: (delta: number) => void; onAdd: () => void;
-  onCampSelect: (id: number) => void; gameAvailable: boolean; snapshotSettled: boolean; locale: Locale; text: Text; mapText: MapText;
+  onCampSelect: (id: number) => void; dataAvailable: boolean; snapshotSettled: boolean; locale: Locale; text: Text; mapText: MapText;
 }) {
   const gold = campExpectedGold(camp, jungleData, rules.camps ?? [], timeSeconds);
   const groups = groupsForCamp(camp, jungleData);
@@ -60,9 +60,9 @@ export function CampCard({ camp, jungleData, data, rules, timeSeconds, routeIds,
         {rows.map(row => <div className="gamedata-group" key={`${row.name}-${row.index}`}>
           <header><strong>{row.name}</strong>{row.needsCheck && <NeedsCheckMark text={text} />}<b>{row.gold ? range(row.gold.min, row.gold.max, text) : text.unknown} <small>{text.goldUnit}</small></b></header>
           <div className="gamedata-group__creeps">{row.units.map(unit => {
-            const name = creepDisplayName(gameAvailable ? data.units[unit.id] : null, unit.id, locale);
+            const name = creepDisplayName(data.units[unit.id], unit.id, locale);
             return <button type="button" key={unit.id} className="gamedata-creep-chip" aria-pressed={unitId === unit.id} onClick={() => onSelectUnit(unit.id)}>
-              <b>{unit.count}×</b><CreepPortrait unitId={unit.id} kind="neutral" gameAvailable={gameAvailable} size="md" text={text} /><span>{name.text}</span>
+              <b>{unit.count}×</b><CreepPortrait unitId={unit.id} kind="neutral" dataAvailable={dataAvailable} size="md" text={text} /><span>{name.text}</span>
             </button>;
           })}</div>
           {row.needsCheck && <NeedsCheckBlock text={text} title={text.groupTotalCheck}
@@ -72,7 +72,7 @@ export function CampCard({ camp, jungleData, data, rules, timeSeconds, routeIds,
         </div>)}
       </section>
       <div className="gamedata-camp-creep">
-        {unitId && <CreepCard unitId={unitId} locale={locale} data={data} rules={rules} gameAvailable={gameAvailable} snapshotSettled={snapshotSettled}
+        {unitId && <CreepCard unitId={unitId} locale={locale} data={data} rules={rules} dataAvailable={dataAvailable} snapshotSettled={snapshotSettled}
           timeSeconds={timeSeconds} text={text} onCampSelect={onCampSelect} />}
       </div>
     </div>

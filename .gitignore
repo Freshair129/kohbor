@@ -26,4 +26,6 @@ spike-out/
 apps/desktop/src-tauri/gen/
 
 # Game dataset text + images built by tools/gamedata (Valve text and art; never committed, DEC-GAME-ASSETS-20261129)
-apps/desktop/src-tauri/resources/gamedata/
+apps/desktop/src-tauri/resources/gamedata/*
+# Tracked placeholder so the bundle.resources path exists in a fresh clone (tauri-build needs it).
+!apps/desktop/src-tauri/resources/gamedata/README.md

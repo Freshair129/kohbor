@@ -8,11 +8,11 @@ import { CreepPortrait } from "./CreepPortrait";
 type PanelEntry = { id: string; name_th: string | null; name_en: string | null; group: string; parentId?: string };
 
 /** The "all neutral creeps" tab: search, a list with portraits and names (no raw ids), and a creep card. Never empty. */
-export function CreepPanel({ locale, data, rules, gameAvailable, snapshotSettled, timeSeconds, selectedUnitId, onSelect, onCampSelect }: {
+export function CreepPanel({ locale, data, rules, dataAvailable, snapshotSettled, timeSeconds, selectedUnitId, onSelect, onCampSelect }: {
   locale: Locale;
   data: MergedGameData;
   rules: GameDataRules;
-  gameAvailable: boolean;
+  dataAvailable: boolean;
   snapshotSettled: boolean;
   timeSeconds: number;
   selectedUnitId: string | null;
@@ -23,7 +23,7 @@ export function CreepPanel({ locale, data, rules, gameAvailable, snapshotSettled
   const mapText = JUNGLE_MAP_COPY[locale];
   const [query, setQuery] = useState("");
   const groups = useMemo(() => creepPanelGroups(rules) as Array<{ size: string; units: Array<string | { id: string; summons: string[] }>; reason?: string }>, [rules]);
-  const nameOf = (id: string) => creepDisplayName(gameAvailable ? data.units[id] : null, id, locale);
+  const nameOf = (id: string) => creepDisplayName(data.units[id], id, locale);
   const allEntries = useMemo(() => groups.flatMap(group => group.units.flatMap(entry => {
     const id = typeof entry === "string" ? entry : entry.id;
     const unit = data.units[id];
@@ -42,7 +42,7 @@ export function CreepPanel({ locale, data, rules, gameAvailable, snapshotSettled
     return <li key={id}>
       <button type="button" className={`gamedata-creep-row${summon ? " gamedata-creep-row--summon" : ""}`} aria-pressed={selected === id} onClick={() => onSelect(id)}>
         {summon && <span aria-hidden="true">↳</span>}
-        <CreepPortrait unitId={id} kind="neutral" gameAvailable={gameAvailable} size="md" text={text} />
+        <CreepPortrait unitId={id} kind="neutral" dataAvailable={dataAvailable} size="md" text={text} />
         <span>{name.text}{name.source === "unit_id" && <small>{text.nameFromId}</small>}</span>
       </button>
     </li>;
@@ -76,7 +76,7 @@ export function CreepPanel({ locale, data, rules, gameAvailable, snapshotSettled
       </div>
     </div>
     <div className="gamedata-creep-browser__detail">
-      {selected && <CreepCard unitId={selected} locale={locale} data={data} rules={rules} gameAvailable={gameAvailable}
+      {selected && <CreepCard unitId={selected} locale={locale} data={data} rules={rules} dataAvailable={dataAvailable}
         snapshotSettled={snapshotSettled} timeSeconds={timeSeconds} text={text} onCampSelect={onCampSelect} />}
     </div>
   </div>;

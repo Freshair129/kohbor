@@ -3,11 +3,13 @@ import type { JungleCamp, JungleData, CampGold, ZoneGoldTotal, LaneWaveCompositi
 export interface CreepCardRow {
   key: "hp" | "mana" | "armor" | "magic_resist" | "damage" | "attack_rate" | "attack_range" | "move_speed" | "vision_day" | "vision_night" | "bounty_gold" | "bounty_xp" | "attack_speed_bonus";
   value: number | [number | null, number | null] | null;
-  reason: "game_unavailable" | "value_unknown" | null;
+  reason: string | null;
+  status: "known" | "needs_check" | "derived" | "assumed" | "unknown" | "fallback" | null;
+  check: { reason: string | null; source: string | null; alt: Array<{ value: unknown; source: string | null; note: string | null }> } | null;
   grown: boolean;
 }
 export function gameDataUnitIds(rules: GameDataRules): string[];
-export function creepCardRows(unit: GameDataUnit | MergedUnit | null, timeSeconds: number, rules: GameDataRules, gameAvailable?: boolean, growth?: "neutral" | "none"): CreepCardRow[];
+export function creepCardRows(unit: GameDataUnit | MergedUnit | null, timeSeconds: number, rules: GameDataRules, available?: boolean, growth?: "neutral" | "none"): CreepCardRow[];
 export function campTooltipRows(groups: JungleGroup[], units: Record<string, unknown>, timeSeconds: number, chance?: { first?: number | null; later?: number | null } | null): Array<{ name: string; units: Array<{ id: string; count: number }>; chance: number | null; laterChance: number | null; gold: { min: number; max: number } | null; needsCheck: { game_file_total: { min: number; max: number }; liquipedia_total: { min: number; max: number } } | null; note: string | null; index: number }>;
 export function filterCreepUnits<T extends { id: string; name_th?: string | null; name_en?: string | null }>(units: T[], query: string): T[];
 export function creepPanelGroups(rules: GameDataRules): Array<{ size: string; units: Array<string | { id: string; summons: string[] }>; reason?: string }>;

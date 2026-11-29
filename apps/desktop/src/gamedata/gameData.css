@@ -276,3 +276,6 @@
 @media (max-width: 1500px) {
   .gamedata-group__creeps { grid-template-columns: minmax(0, 1fr); }
 }
+.gamedata-mismatch-row--info { border-color: var(--line); color: var(--text-2); }
+.gamedata-check-line { margin: 3px 0; color: var(--text-2); font-size: 12px; }
+.gamedata-arrival__table td { white-space: normal; }
