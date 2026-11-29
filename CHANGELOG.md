@@ -1,0 +1,128 @@
+# Changelog
+
+All notable changes to Kohbor (เกาะเบาะ) are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/). Each release lists **Added**, **Changed**,
+**Fixed** and **Known limits**. The GitHub release notes, the in-app update text and
+the website changelog page are made from this file.
+
+Status labels used in the feature table: **Ready** (in the release and on for everyone),
+**Preview** (in the release but opt-in, off by default, or shown only in the Lab build or
+Developer mode), **—** (not in that release). The labels say what ships, not how much of it
+has passed a native acceptance test; the RTM records that.
+
+## [Unreleased]
+
+Committed on `integ/combined-evening`, not yet in a release.
+
+### Added
+- Game Data (ข้อมูลเกม) module in the left rail, a planning tool used outside the game (UI-025):
+  - Jungle: camp map, zone gold totals, time control, route builder, creep panel with
+    portraits, stats over time and abilities read from the installed game (UI-024 planning part).
+  - Lane: lane creep cards, wave composition for the next 10 waves, wave gold, XP and lane
+    gold per minute (UI-026).
+- Replay detail gains a Jungle section: observed gold per camp and your own camp order.
+- Optional replay fetch through OpenDota (MEM-008); off by default.
+- Post-game breakdown with frozen cards and the match ID (UI-002).
+- Replay engine 0.5.0: opponent stats, jungle zones and the 7.42 minimap.
+
+### Changed
+- The jungle map moved from Analytics into Game Data; Analytics keeps only the replay parts.
+
+### Fixed
+- The app no longer closes itself at start when a media request arrives before setup.
+- The first overlay banner no longer stutters.
+- Post-game fixes from the first real match.
+
+### Known limits
+- Game Data is checked with synthetic tests and a browser preview only; the check on a real
+  install is pending.
+- Values marked "ต้องตรวจ": Dire mega siege bounty (0 in the game file), flagbearer XP (57 vs 60),
+  super creep growth. River (flooded) camp units are unknown.
+
+## [0.4.0-alpha.3] — 2026-11-29
+
+Same content as 0.4.0-alpha.2 (source commit 8255870), tagged `v0.4.0-alpha.3` at commit b6efe6b with a new updater signing key. Installer SHA-256 `f9f900d9efbdd6bf2f7e7bc4e887c3b56c06b1d4ee246a4c2d99efb5e39a3139`.
+
+### Changed
+- New updater signing key. **If you have 0.4.0-alpha.1, install 0.4.0-alpha.3 once by hand**
+  from your download link; later updates arrive in the app again.
+
+All features of 0.4.0-alpha.2 below are in this release.
+
+## [0.4.0-alpha.2] — tagged 2026-11-27, not released
+
+Tag `v0.4.0-alpha.2` (commit 8255870) was never published; its content shipped as 0.4.0-alpha.3.
+
+### Added
+- Live: no-scroll layout with ten equal hero cards, a scoreboard header, a pre-game dashboard
+  and a post-game summary.
+- Live: pinned second-monitor mode with side panels, rune and Roshan markers and the Roshan
+  day/night pit countdown; all five panels fit on 1920×1080.
+- Replays: a replay library that watches your replay folder and parses replays with a bundled
+  engine (7.42 data); pick a .dem by hand or re-parse a match.
+- Analytics: new page with resizable panes, a large map, a buff tray, card display settings,
+  lane expectation readings, opt-in hero benchmarks (OpenDota, off by default) and a combined
+  post-match summary (winner, 5 v 5 cards, advantage chart, buildings, lanes, scoreboards with
+  items, draft and key moments).
+- AI assistant (optional, off by default): your own API key from several providers; it only
+  answers after the match.
+- Announcer packs: equip up to four packs at once and remove installed packs; Sniper ultimate
+  kills have their own events.
+- Overview: scrollable recent matches, best hero today and lane nemesis.
+- Settings: a sectioned page with a full-width overlay layout editor.
+
+### Changed
+- Your own hero card shows HP regen.
+
+### Known limits
+- On Live, ally and enemy card values are unknown (GSI covers only your hero).
+- Replay analysis needs the replay file on your PC.
+- Overview win rate counts all modes; OpenDota import and benchmarks are opt-in.
+- The Store is a preview behind Developer mode; nothing can be bought.
+- The Overview news column is empty until news is published.
+
+## [0.4.0-alpha.1] — 2026-11-24
+
+First closed super-user alpha (commit e704af2). Lab build.
+
+### Added
+- Announcer voices with installable packs.
+- Draft hero suggestions.
+- Rune and low-HP alerts.
+- Risk meter.
+- Optional Google sign-in from the right rail; blocked during draft and matches.
+- Overview with win rate and recent matches; opt-in OpenDota history import.
+- In-app update check (signed updates).
+
+### Known limits
+- Overview win rate counts all modes until match types are known.
+- On Live, ally and enemy card values are unknown.
+- The Overview news column is empty.
+
+## Feature availability
+
+| Feature | 0.4.0-alpha.1 | 0.4.0-alpha.3 | Unreleased |
+|---|---|---|---|
+| Announcer voices and packs | Ready | Ready (up to 4 packs) | Ready |
+| Draft hero suggestions | Ready | Ready | Ready |
+| Rune and low-HP alerts | Ready | Ready | Ready |
+| Risk meter | Ready | Ready | Ready |
+| Google sign-in (optional) | Ready | Ready | Ready |
+| Overview | Ready | Ready (best hero, lane nemesis) | Ready |
+| Live no-scroll layout and post-game summary | — | Ready | Ready (post-game breakdown) |
+| Second-monitor mode | — | Ready | Ready |
+| Replay library and parsing | — | Preview (Lab) | Preview (Lab) |
+| Analytics page | — | Preview | Preview (jungle moved to Game Data) |
+| Hero benchmarks (OpenDota, opt-in) | — | Preview | Preview |
+| AI assistant (own key, opt-in) | — | Preview | Preview |
+| Sectioned Settings and layout editor | — | Ready | Ready |
+| Replay fetch via OpenDota (opt-in) | — | — | Preview |
+| Game Data: Jungle and Lane | — | — | Preview |
+| In-app signed updates | Ready (old key) | Ready (new key) | Ready |
+| Store | — | Preview (Developer mode) | Preview (Developer mode) |
+
+[Unreleased]: https://github.com/Freshair129/kohbor/compare/v0.4.0-alpha.3...integ/combined-evening
+[0.4.0-alpha.3]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.3
+[0.4.0-alpha.2]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.2
+[0.4.0-alpha.1]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.1
