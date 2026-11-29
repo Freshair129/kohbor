@@ -13,7 +13,11 @@ has passed a native acceptance test; the RTM records that.
 
 ## [Unreleased]
 
-Committed on `integ/combined-evening`, not yet in a release.
+Nothing yet.
+
+## [0.4.0-alpha.4] — 2026-11-29
+
+Built from `main` after PR #88, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 update in the app.
 
 ### Added
 - Game Data (ข้อมูลเกม) module in the left rail, a planning tool used outside the game (UI-025):
@@ -25,9 +29,6 @@ Committed on `integ/combined-evening`, not yet in a release.
 - Optional replay fetch through OpenDota (MEM-008); off by default.
 - Post-game breakdown with frozen cards and the match ID (UI-002).
 - Replay engine 0.5.0: opponent stats, jungle zones and the 7.42 minimap.
-
-### Changed
-- The jungle map moved from Analytics into Game Data; Analytics keeps only the replay parts.
 
 ### Fixed
 - The app no longer closes itself at start when a media request arrives before setup.
@@ -102,7 +103,7 @@ First closed super-user alpha (commit e704af2). Lab build.
 
 ## Feature availability
 
-| Feature | 0.4.0-alpha.1 | 0.4.0-alpha.3 | Unreleased |
+| Feature | 0.4.0-alpha.1 | 0.4.0-alpha.3 | 0.4.0-alpha.4 |
 |---|---|---|---|
 | Announcer voices and packs | Ready | Ready (up to 4 packs) | Ready |
 | Draft hero suggestions | Ready | Ready | Ready |
@@ -113,16 +114,17 @@ First closed super-user alpha (commit e704af2). Lab build.
 | Live no-scroll layout and post-game summary | — | Ready | Ready (post-game breakdown) |
 | Second-monitor mode | — | Ready | Ready |
 | Replay library and parsing | — | Preview (Lab) | Preview (Lab) |
-| Analytics page | — | Preview | Preview (jungle moved to Game Data) |
+| Analytics page | — | Preview | Preview (replay jungle section) |
 | Hero benchmarks (OpenDota, opt-in) | — | Preview | Preview |
 | AI assistant (own key, opt-in) | — | Preview | Preview |
 | Sectioned Settings and layout editor | — | Ready | Ready |
 | Replay fetch via OpenDota (opt-in) | — | — | Preview |
-| Game Data: Jungle and Lane | — | — | Preview |
+| Game Data: Jungle and Lane | — | — | Ready |
 | In-app signed updates | Ready (old key) | Ready (new key) | Ready |
 | Store | — | Preview (Developer mode) | Preview (Developer mode) |
 
-[Unreleased]: https://github.com/Freshair129/kohbor/compare/v0.4.0-alpha.3...integ/combined-evening
+[Unreleased]: https://github.com/Freshair129/kohbor/compare/v0.4.0-alpha.4...main
+[0.4.0-alpha.4]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.4
 [0.4.0-alpha.3]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.3
 [0.4.0-alpha.2]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.2
 [0.4.0-alpha.1]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.1
