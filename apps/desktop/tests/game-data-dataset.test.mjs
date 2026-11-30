@@ -165,7 +165,8 @@ test("shipped text bundle, when present locally, matches the numbers build", { s
 
 test("tauri bundles the dataset resources and the host reads them offline", () => {
   const conf = read("../src-tauri/tauri.conf.json");
-  assert.deepEqual(conf.bundle.resources, { "resources/gamedata/": "gamedata/" });
+  // Other features (built-in packs) add their own resource folders; this test owns only the dataset mapping.
+  assert.equal(conf.bundle.resources["resources/gamedata/"], "gamedata/");
   assert.ok(existsSync(new URL("../src-tauri/resources/gamedata/README.md", import.meta.url)), "tracked placeholder keeps the resource path in a fresh clone");
   const host = readFileSync(new URL("../src-tauri/src/gamedata_bundle.rs", import.meta.url), "utf8");
   assert.match(host, /resource_dir\(\)/);
