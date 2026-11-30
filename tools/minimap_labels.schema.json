@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kohbor.minimap-labels/1",
+  "title": "Kohbor minimap label file (one recorded match)",
+  "description": "Labelling format for S5-2 / QUALITY-004. Positions are integer thousandths of the calibrated minimap rect (kohbor_vision::MapPoint). A null class means the annotator could not tell; it is never a guess. Scored by tools/minimap_quality.py.",
+  "type": "object",
+  "required": ["schema", "match_id", "annotators", "frames"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "kohbor.minimap-labels/1" },
+    "match_id": { "type": "string", "minLength": 1, "description": "Local opaque id; the whole match goes to one split." },
+    "recording": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": { "type": ["string", "null"] },
+        "game_patch": { "type": ["string", "null"] },
+        "capture_profile": { "type": ["string", "null"] }
+      }
+    },
+    "annotators": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["frame_id", "coverage", "markers"],
+        "additionalProperties": false,
+        "properties": {
+          "frame_id": { "type": "string", "minLength": 1 },
+          "t_ms": { "type": ["integer", "null"], "minimum": 0 },
+          "coverage": { "enum": ["valid", "invalid"] },
+          "markers": {
+            "type": "object",
+            "description": "Annotator name (or \"adjudicated\") to that annotator's markers.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["x_milli", "y_milli", "class"],
+                "additionalProperties": false,
+                "properties": {
+                  "x_milli": { "type": "integer", "minimum": 0, "maximum": 1000 },
+                  "y_milli": { "type": "integer", "minimum": 0, "maximum": 1000 },
+                  "class": { "type": ["string", "null"] },
+                  "episode": { "type": "string", "minLength": 1, "description": "One independent appearance episode of one enemy." }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
