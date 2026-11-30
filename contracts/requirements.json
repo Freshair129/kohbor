@@ -694,7 +694,10 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-vision/src/lib.rs",
+          "crates/kohbor-vision/tests/boundary.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-02",
@@ -1190,7 +1193,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-risk/src/admission.rs",
+          "crates/kohbor-risk/tests/admission_fixtures.rs",
+          "fixtures/risk-admission/index.json"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-03",
@@ -1258,7 +1265,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-risk/src/admission.rs",
+          "crates/kohbor-risk/tests/admission_fixtures.rs",
+          "fixtures/risk-admission/index.json"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-03",
@@ -1330,7 +1341,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-risk/src/admission.rs",
+          "crates/kohbor-risk/tests/admission_fixtures.rs",
+          "fixtures/risk-admission/index.json"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-03",
@@ -1400,7 +1415,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-risk/src/admission.rs",
+          "crates/kohbor-risk/tests/admission_fixtures.rs",
+          "fixtures/risk-admission/index.json"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-03",
@@ -2455,7 +2474,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/live/mockMode.ts",
+          "apps/desktop/src/live/mock.ts",
+          "apps/desktop/src/live/heroCardModel.ts"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-05",
