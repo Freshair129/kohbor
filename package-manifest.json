@@ -803,8 +803,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/risk_test_cue.rs",
-      "bytes": 12919,
-      "sha256": "600bcdeeac2175a6fe053d3df25344bbdd8df241433c751fffbf77e7c67d6ed1"
+      "bytes": 13022,
+      "sha256": "5a08aea51faa8ebd5f4bb3f913450db27118173e42f14479f18c20e8aa526605"
     },
     {
       "path": "apps/desktop/src-tauri/src/secrets.rs",
@@ -13983,8 +13983,8 @@
     },
     {
       "path": "apps/desktop/src/settings/RiskTestCueSetting.tsx",
-      "bytes": 2019,
-      "sha256": "5e850b60355f3eb07c2b16c1bd5815558173a010710f21f4fda4848c9a308678"
+      "bytes": 2021,
+      "sha256": "d23bc02ef88282dfd7d433dc1d09afbb92d91b6f5b1f47f16c32d9e892ad6b79"
     },
     {
       "path": "apps/desktop/src/settings/SettingsPage.tsx",
