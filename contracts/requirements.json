@@ -7269,20 +7269,20 @@
     },
     {
       "id": "QUALITY-002",
-      "title": "Whole-app CPU and memory",
+      "title": "Whole-app CPU and memory (ceilings suspended as gates)",
       "module": "quality",
       "scope": "mvp",
       "priority": "P0",
       "target_milestone": "M1",
       "basis": "inherited_target",
-      "decision_basis": "DEC-BASELINE; DEC-RESOURCE-BUDGET",
-      "statement": "Every 1s normalized app-group CPU sample shall be ≤10%. Aggregate peak full Working Set and, when the app group uses the GPU, peak dedicated GPU memory (VRAM) shall be measured and reported with raw receipts; they have no pass/fail limit until the product owner sets one from the first measured baseline. GPU use is allowed. A value that was not measured is unknown, never zero or within budget.",
-      "failure_behavior": "No excluding model/shared pages or substituting private/PSS/forced trim. A RAM or VRAM value that was not measured is unknown, never zero or within budget. No RAM or VRAM limit is applied or claimed until the owner sets one.",
+      "decision_basis": "DEC-BASELINE; DEC-RESOURCE-BUDGET; DEC-RESOURCE-BUDGET-DEFER-20261130",
+      "statement": "Every 1s normalized app-group CPU sample shall be ≤10%. Aggregate peak full Working Set and, when the app group uses the GPU, peak dedicated GPU memory (VRAM) shall be measured and reported with raw receipts; they have no pass/fail limit until the product owner sets one from the first measured baseline. GPU use is allowed. A value that was not measured is unknown, never zero or within budget. Suspended by DEC-RESOURCE-BUDGET-DEFER-20261130 (owner decision 2026-11-30) until every Full MVP feature works: the CPU ≤10% per-sample ceiling, and any RAM or VRAM ceiling, are not MVP acceptance gates or design constraints; the numbers are kept for later. Resource use is still measured and recorded with raw receipts. Game FPS impact (QUALITY-003) is unchanged and governs: the app may use spare capacity the game does not use, and the runtime mechanisms that keep the app off the game's resources (CORE-002 Job Object CPU cap, soft throttle, below-normal priorities, capture-rate limits) stay in force.",
+      "failure_behavior": "No excluding model/shared pages or substituting private/PSS/forced trim. A RAM or VRAM value that was not measured is unknown, never zero or within budget. No RAM or VRAM limit is applied or claimed until the owner sets one. While DEC-RESOURCE-BUDGET-DEFER-20261130 is in force, a resource measurement is never reported as PASS against a suspended ceiling.",
       "acceptance": {
         "scenario_id": "AC-QUALITY-002",
         "given": "host, WebView, sidecars and active external model processes are measured",
         "when": "warmup and idle/live/voice-alert profiles run",
-        "then": "all included process samples satisfy the fixed CPU limit with raw receipts; app-group full Working Set and, when the GPU is used, VRAM are measured per process and reported with raw receipts for the idle, live and voice-alert profiles, as the baseline from which the owner sets a limit"
+        "then": "all included process samples satisfy the fixed CPU limit with raw receipts; app-group full Working Set and, when the GPU is used, VRAM are measured per process and reported with raw receipts for the idle, live and voice-alert profiles, as the baseline from which the owner sets a limit; while DEC-RESOURCE-BUDGET-DEFER-20261130 is in force the CPU limit is recorded, not gated, and no result is reported as PASS against it"
       },
       "verification": {
         "required_evidence": [

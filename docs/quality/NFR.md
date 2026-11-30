@@ -3,7 +3,7 @@ title: "Nonfunctional Requirements and Measurement Specification"
 doc_id: "NFR"
 status: "draft"
 version: "0.3.6"
-updated: "2026-11-11"
+updated: "2026-11-30"
 owner: "Product Owner"
 approval_status: "not_approved"
 ---
@@ -46,6 +46,8 @@ At least ten live sessions are required per required OS/mode/geometry cell. Enum
 | Cold model preparation | ≤10 seconds | Visible preparing state; separate from warm-turn result |
 | Loaded memory query | ≤5 ms | Query after a valid derived snapshot is loaded |
 | Memory storage | ≤5 MB per 1,000 contributing matches | Bounded derived memory; define exact byte unit in storage ADR before measurement |
+
+**Application ceilings suspended as gates (DEC-RESOURCE-BUDGET-DEFER-20261130, owner decision 2026-11-30).** Until every Full MVP feature works, the application's own resource ceilings in this table (the CPU ≤10% per-sample ceiling, and any RAM or VRAM ceiling, including the withdrawn 900,000,000-byte whole-app Working Set figure) are not MVP acceptance gates and not design constraints. Their numbers stay for later. Resource use is still measured and recorded with raw receipts, and a measurement is never reported as PASS against a suspended ceiling. **Game performance comes first:** the Game FPS impact limit (≤3% loss per pair, QUALITY-003) is unchanged and is the binding constraint. The application may use spare capacity the game does not use, such as RAM headroom and idle cores. The runtime mechanisms that keep the application off the game's resources stay in force: the Job Object CPU hard cap (CORE-002) and its soft throttle, below-normal thread and child-process priorities, capture and analysis rate limits, and replay parsing only outside a match. Optimization happens after feature-complete. Critical alert latency and the other rows of this table are unchanged.
 
 Report the RAM measurement in decimal bytes. No RAM or VRAM limit applies yet: the owner sets it from the first measured baseline of the idle, live and voice-alert profiles (DEC-RESOURCE-BUDGET); a value that was not measured is unknown, never zero or within budget. Do not substitute private bytes, proportional set size or host-only usage. Sum full Working Set for the declared process set, including shared resident pages according to that method. Include external STT/model processes actually serving the application and a relay if it runs on the gaming computer. Do not trim Working Set, trigger special garbage collection or omit child processes merely to pass.
 

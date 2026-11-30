@@ -738,11 +738,11 @@ Feature: Brand-neutral desktop companion target behavior
     And failure behavior is: Do not move T0 after frame-ready or replace hard maximum with p99.
 
   @QUALITY-002 @mvp
-  Scenario: AC-QUALITY-002 Whole-app CPU and memory
+  Scenario: AC-QUALITY-002 Whole-app CPU and memory (ceilings suspended as gates)
     Given host, WebView, sidecars and active external model processes are measured
     When warmup and idle/live/voice-alert profiles run
-    Then all included process samples satisfy the fixed CPU limit with raw receipts; app-group full Working Set and, when the GPU is used, VRAM are measured per process and reported with raw receipts for the idle, live and voice-alert profiles, as the baseline from which the owner sets a limit
-    And failure behavior is: No excluding model/shared pages or substituting private/PSS/forced trim. A RAM or VRAM value that was not measured is unknown, never zero or within budget. No RAM or VRAM limit is applied or claimed until the owner sets one.
+    Then all included process samples satisfy the fixed CPU limit with raw receipts; app-group full Working Set and, when the GPU is used, VRAM are measured per process and reported with raw receipts for the idle, live and voice-alert profiles, as the baseline from which the owner sets a limit; while DEC-RESOURCE-BUDGET-DEFER-20261130 is in force the CPU limit is recorded, not gated, and no result is reported as PASS against it
+    And failure behavior is: No excluding model/shared pages or substituting private/PSS/forced trim. A RAM or VRAM value that was not measured is unknown, never zero or within budget. No RAM or VRAM limit is applied or claimed until the owner sets one. While DEC-RESOURCE-BUDGET-DEFER-20261130 is in force, a resource measurement is never reported as PASS against a suspended ceiling.
 
   @QUALITY-003 @mvp
   Scenario: AC-QUALITY-003 FPS preservation

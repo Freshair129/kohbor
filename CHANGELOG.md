@@ -48,6 +48,11 @@ has passed a native acceptance test; the RTM records that.
   sound to be on the approved list. The low-health beep both built-in packs use is approved, so nothing changes with
   them; a pack that binds a different health-danger sound now reports "not on the approved list" instead of ready.
 
+- Resource limits (owner decision DEC-RESOURCE-BUDGET-DEFER-20261130): the app's own RAM, CPU and VRAM ceilings are
+  no longer acceptance gates until every Full MVP feature works; usage is still measured and shown. Game frame rate comes
+  first and its limit is unchanged, and the app keeps its CPU cap, low thread priorities and capture rate limits so it
+  stays off the game's resources.
+
 ### Known limits
 - River times come from two 7.42 replays and stay marked "ต้องตรวจ" on the side lanes until the speed rule is confirmed.
 - Checked in a browser build at 1366×768 and 1920×1080 only; the native check on a real install is pending.

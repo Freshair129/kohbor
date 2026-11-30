@@ -1309,6 +1309,27 @@
       ]
     },
     {
+      "id": "DEC-RESOURCE-BUDGET-DEFER-20261130",
+      "status": "decided",
+      "milestone": "M1-M4b (Full MVP)",
+      "blocks": "Nothing. Suspends the app's own CPU, RAM and VRAM ceilings as acceptance gates and design constraints until every Full MVP feature works.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-30",
+      "channel": "Owner messages in the lead session on 2026-11-30 (instruction and same-day clarification), relayed by the lead in English translation; recorded by an agent.",
+      "decision": "The application's own resource ceilings (RAM including the withdrawn 900,000,000-byte figure, the CPU <=10% per-sample acceptance ceiling, GPU/VRAM budgets) are suspended as MVP acceptance gates and design constraints until every Full MVP feature works; numbers are kept for later. Game performance comes first: QUALITY-003 (game FPS loss <=3% per matched pair) is unchanged and governs; the app may use spare capacity the game does not use. Mechanisms that keep the app off the game's resources stay (CORE-002 Job Object CPU hard cap and soft throttle, below-normal priorities, capture/analysis rate limits, replay parsing only outside a match). Resource use is still measured and recorded and never reported as PASS against a suspended ceiling. Optimization happens after feature-complete.",
+      "safe_interim": "Measure and record resource use with raw receipts; claim no PASS against a suspended ceiling; keep every game-protection mechanism; QUALITY-003 binds.",
+      "closure_evidence": "Every Full MVP feature works; then the owner sets or restores ceilings from measured baselines.",
+      "related": [
+        "DEC-RESOURCE-BUDGET",
+        "DEC-OBS-BUDGET",
+        "DEC-MODELS"
+      ],
+      "open_questions": [
+        "Should the 10% Job Object CPU cap be expressed as a core count (the owner described 2 or 4 cores)?"
+      ]
+    },
+    {
       "id": "DEC-OWN-SNAPSHOT-2-1",
       "status": "decided",
       "milestone": "M2",
