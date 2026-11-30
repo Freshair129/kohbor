@@ -9082,4 +9082,263 @@ mod tests {
             let _ = std::fs::remove_dir_all(&worker.config.data_dir);
         }
     }
+
+    // ---- Presence-only vision path (DATA-005, VISION-002, ALERT-006) through the real RiskEngine ----
+    // The host feeds anonymous blob counts (no track key, no identity) into kohbor-risk. These tests drive
+    // analysis_tick end to end with a scripted analyzer, so the host gating and the engine rules are
+    // checked together. Synthetic evidence only.
+
+    /// Returns a fixed sequence of anonymous blob counts, one per analysis call; repeats the last.
+    #[derive(Default)]
+    struct ScriptedCounts {
+        counts: VecDeque<usize>,
+        last: usize,
+    }
+
+    impl FrameAnalyzer for ScriptedCounts {
+        fn structural_check(
+            &mut self,
+            _bgra: &[u8],
+            _width: u32,
+            _height: u32,
+            _stride: u32,
+            _mode: StructuralMode,
+        ) -> bool {
+            true
+        }
+
+        fn analyze(
+            &mut self,
+            _bgra: &[u8],
+            _width: u32,
+            _height: u32,
+            _stride: u32,
+            _enemy: Option<Team>,
+        ) -> PixelReport {
+            if let Some(next) = self.counts.pop_front() {
+                self.last = next;
+            }
+            PixelReport {
+                structural_ok: true,
+                enemy_blobs: (0..self.last)
+                    .map(|index| Blob {
+                        x_milli: 100 + 150 * index as u16,
+                        y_milli: 700,
+                        area: 6,
+                    })
+                    .collect(),
+            }
+        }
+    }
+
+    type PresenceWorker = CaptureHostWorker<
+        FakeFrameSource,
+        FakeCaptureAccess,
+        ScriptedCounts,
+        RiskEngine,
+        FakeEvents,
+        MvpFrameHeaderCodec,
+    >;
+
+    type Emitted = Arc<Mutex<Vec<(String, Value)>>>;
+
+    fn presence_worker(counts: impl IntoIterator<Item = usize>) -> (PresenceWorker, Emitted) {
+        let emitted: Emitted = Arc::new(Mutex::new(Vec::new()));
+        let mut worker = CaptureHostWorker::new(
+            FakeFrameSource::supported(),
+            WorkerServices {
+                analyzer: ScriptedCounts {
+                    counts: counts.into_iter().collect(),
+                    last: 0,
+                },
+                risk: RiskEngine::new(),
+                events: FakeEvents(Arc::clone(&emitted)),
+                header_codec: MvpFrameHeaderCodec,
+                gsi: GsiView::new(GsiSnapshot::default),
+                resources: ResourceView::new(ResourceSample::default),
+                capture_enabled: true,
+                config: Arc::new(CaptureConfigStore::open(test_config_dir("presence"))),
+                proposer: Box::new(FakeFrameProposer::default()),
+            },
+            Instant::now(),
+        );
+        worker.game_phase = Some(GamePhase::Live);
+        let mut controller = FakeCaptureAccess::unvalidated(7);
+        controller.validated = true;
+        worker.controller = Some(controller);
+        (worker, emitted)
+    }
+
+    fn in_match_gsi() -> GsiSnapshot {
+        GsiSnapshot {
+            team: Some("radiant".to_owned()),
+            alive: Some(true),
+            hp_pct: Some(100),
+            in_match: true,
+            game_phase: Some(GamePhase::Live),
+            age_ms: Some(0),
+            ..GsiSnapshot::default()
+        }
+    }
+
+    /// One analysis tick with a healthy admitted frame acquired at `now_ms`.
+    fn covered_tick(worker: &mut PresenceWorker, sequence: u64, now_ms: u64, gsi: &GsiSnapshot) {
+        worker.controller.as_mut().unwrap().last_healthy_ms = Some(now_ms);
+        worker
+            .latest_admitted
+            .replace(admitted_pixels(sequence, now_ms));
+        worker.analysis_tick(now_ms, Some(gsi));
+    }
+
+    fn risk_payloads(emitted: &Emitted) -> Vec<Value> {
+        lock(emitted)
+            .iter()
+            .filter(|(event, _)| event == "risk://state")
+            .map(|(_, value)| value.clone())
+            .collect()
+    }
+
+    fn has_event(payload: &Value, name: &str) -> bool {
+        payload["events"]
+            .as_array()
+            .is_some_and(|events| events.iter().any(|event| event == name))
+    }
+
+    #[test]
+    fn vision_002_coverage_loss_after_presence_manufactures_no_missing_and_no_all_clear() {
+        let gsi = in_match_gsi();
+        let (mut worker, emitted) = presence_worker([3; 11]);
+        for (index, now_ms) in (0..=1_000_u64).step_by(100).enumerate() {
+            covered_tick(&mut worker, index as u64 + 1, now_ms, &gsi);
+        }
+        let seen = risk_payloads(&emitted);
+        assert_eq!(seen.last().unwrap()["visible"], 3, "enemies were observed");
+        let before_loss = seen.len();
+
+        // The camera stops yielding valid frames: no new admitted frame and no healthy cycle. The last
+        // frame stays valid coverage for its 2000 ms freshness window, then coverage turns stale and,
+        // after 5000 ms, unavailable.
+        for now_ms in (1_100..=3_000_u64).step_by(100) {
+            worker.analysis_tick(now_ms, Some(&gsi));
+        }
+        let fresh_window = risk_payloads(&emitted).len();
+        for now_ms in (3_100..=8_000_u64).step_by(100) {
+            worker.analysis_tick(now_ms, Some(&gsi));
+        }
+        let all = risk_payloads(&emitted);
+        assert!(
+            !all[before_loss..]
+                .iter()
+                .any(|payload| has_event(payload, "enemy_missing")),
+            "no missing episode from absent frames"
+        );
+        let after = &all[fresh_window..];
+        assert!(!after.is_empty(), "the coverage change is published");
+        for payload in after {
+            assert_eq!(
+                payload["visible"],
+                Value::Null,
+                "no count, and never 0: {payload}"
+            );
+            assert_eq!(payload["baseline"], Value::Null, "{payload}");
+            assert_eq!(payload["vision_source"], false, "{payload}");
+        }
+        assert!(
+            after
+                .iter()
+                .any(|payload| has_event(payload, "risk_unavailable")),
+            "coverage becomes unavailable rather than safe"
+        );
+    }
+
+    #[test]
+    fn alert_006_missing_notice_is_strictly_after_5000ms_of_covered_absence_and_once_per_episode() {
+        // Five covered counts of 3 build the baseline; from t=500 one enemy leaves the map. The median
+        // reaches 2 at t=700, so the absence episode starts there.
+        let gsi = in_match_gsi();
+        let counts = std::iter::repeat_n(3, 5).chain(std::iter::repeat_n(2, 200));
+        let (mut worker, emitted) = presence_worker(counts);
+        let mut sequence = 0_u64;
+        for now_ms in (0..=5_700_u64).step_by(100) {
+            sequence += 1;
+            covered_tick(&mut worker, sequence, now_ms, &gsi);
+        }
+        let at_5000 = risk_payloads(&emitted);
+        assert!(
+            !at_5000
+                .iter()
+                .any(|payload| has_event(payload, "enemy_missing")),
+            "no threshold event at exactly 5000 ms of absence"
+        );
+        let mark = at_5000.len();
+
+        sequence += 1;
+        covered_tick(&mut worker, sequence, 5_701, &gsi);
+        let all = risk_payloads(&emitted);
+        assert!(
+            all[mark..]
+                .iter()
+                .any(|payload| has_event(payload, "enemy_missing")),
+            "an eligible event after 5000 ms"
+        );
+
+        for now_ms in (5_800..=12_000_u64).step_by(100) {
+            sequence += 1;
+            covered_tick(&mut worker, sequence, now_ms, &gsi);
+        }
+        let total = risk_payloads(&emitted)
+            .iter()
+            .filter(|payload| has_event(payload, "enemy_missing"))
+            .count();
+        assert_eq!(total, 1, "once per absence episode");
+    }
+
+    #[test]
+    fn data_005_risk_payload_carries_only_anonymous_counts_never_position_or_identity() {
+        let gsi = in_match_gsi();
+        let (mut worker, emitted) = presence_worker([2, 2, 2, 2, 2, 1, 1, 1]);
+        for (index, now_ms) in (0..800_u64).step_by(100).enumerate() {
+            covered_tick(&mut worker, index as u64 + 1, now_ms, &gsi);
+        }
+        let allowed = [
+            "meter",
+            "gsi_source",
+            "vision_source",
+            "sources",
+            "visible",
+            "baseline",
+            "events",
+        ];
+        let payloads = risk_payloads(&emitted);
+        assert!(!payloads.is_empty());
+        for payload in payloads {
+            for key in payload.as_object().unwrap().keys() {
+                assert!(allowed.contains(&key.as_str()), "unexpected field {key}");
+            }
+            let text = payload.to_string();
+            for forbidden in [
+                "x_milli", "y_milli", "hero", "track", "identity", "class", "hp",
+            ] {
+                assert!(!text.contains(forbidden), "{forbidden} in {text}");
+            }
+        }
+    }
+
+    #[test]
+    fn data_005_unknown_enemy_team_never_counts_sightings_even_with_blobs() {
+        let gsi = GsiSnapshot {
+            team: None,
+            ..in_match_gsi()
+        };
+        let (mut worker, emitted) = presence_worker([4; 6]);
+        for (index, now_ms) in (0..600_u64).step_by(100).enumerate() {
+            covered_tick(&mut worker, index as u64 + 1, now_ms, &gsi);
+        }
+        let payloads = risk_payloads(&emitted);
+        assert!(!payloads.is_empty());
+        for payload in payloads {
+            assert_eq!(payload["visible"], Value::Null, "{payload}");
+            assert!(!has_event(&payload, "enemy_missing"));
+        }
+    }
 }
