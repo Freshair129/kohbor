@@ -15103,8 +15103,8 @@
     },
     {
       "path": "contracts/event-catalog.json",
-      "bytes": 17475,
-      "sha256": "492f52897908acb7ac5b5e64441164b6cc01ecd5ff128dc3671a87f504f9385e"
+      "bytes": 17552,
+      "sha256": "6d688fea842dc7b0713ac3fee908bdc29c7b95766e4ac6748ab2bc6032893d25"
     },
     {
       "path": "contracts/event-catalog.schema.json",
