@@ -15443,8 +15443,8 @@
     },
     {
       "path": "crates/kohbor-events/src/bin/kohbor-replay.rs",
-      "bytes": 36392,
-      "sha256": "0f60ea77aaec2014e84ea06032417be7488e4196ef458025ce44fb77fb5e503e"
+      "bytes": 36740,
+      "sha256": "d948f974d21217d1397d9a448f4e1854c9443f5e7148530ade6776867e9c0463"
     },
     {
       "path": "crates/kohbor-events/src/lib.rs",
