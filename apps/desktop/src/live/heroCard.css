@@ -116,6 +116,8 @@
 .lhc-ic.is-nt.is-unknown, .lhc-ic.is-nt.is-empty { border-width: 1px; border-color: var(--accent); }
 .lhc-ic.is-ult { border-color: var(--warning); }
 .lhc-ic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Item art is 88x64: never crop it, whatever box a size variant gives it. */
+.lhc-ic.is-it > img { object-fit: contain; }
 .lhc-ic > b { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; color: var(--text-2); font: 600 12px "IBM Plex Mono", Consolas, monospace; text-transform: uppercase; white-space: nowrap; }
 .lhc-ic.is-bk > b, .lhc-ic.is-tp > b { font-size: 12px; letter-spacing: -0.04em; }
 .lhc-ic.cast-not_learned { opacity: 0.35; filter: grayscale(1); }
@@ -323,7 +325,7 @@
 .lhc-field-card.lhc-field-own.is-own-two-row-24 .lhc-ic.is-ab,
 .lhc-field-card.lhc-field-own.is-own-two-row-24 .lhc-ic.is-it { width: 22px; }
 .lhc-field-card.lhc-field-own.is-own-two-row-24 .lhc-ic.is-ab { height: 22px; }
-.lhc-field-card.lhc-field-own.is-own-two-row-24 .lhc-ic.is-it { height: 18px; aspect-ratio: auto; }
+.lhc-field-card.lhc-field-own.is-own-two-row-24 .lhc-ic.is-it { height: 16px; aspect-ratio: auto; }
 .lhc-field-card.lhc-field-own.is-own-two-row-24 .lhc-main { flex: 0 0 auto; grid-template-columns: repeat(6, 24px); gap: 1px; max-width: none; }
 .lhc-field-card.lhc-field-own.is-own-two-row-24 .lhc-it { gap: 1px; }
 .lhc-field-card.lhc-field-own.is-own-two-row-24 .lhc-ic.is-bk { width: 16px; height: 12px; }
@@ -333,8 +335,8 @@
 .lhc-field-card.lhc-field-own.is-own-two-row-24 .lhc-bp { gap: 1px; margin-right: 0; }
 .lhc-field-card.lhc-field-own.is-own-two-row-22 .lhc-ic.is-ab,
 .lhc-field-card.lhc-field-own.is-own-two-row-22 .lhc-ic.is-it { width: 18px; }
-.lhc-field-card.lhc-field-own.is-own-two-row-22 .lhc-ic.is-ab,
-.lhc-field-card.lhc-field-own.is-own-two-row-22 .lhc-ic.is-it { height: 16px; aspect-ratio: auto; }
+.lhc-field-card.lhc-field-own.is-own-two-row-22 .lhc-ic.is-ab { height: 16px; }
+.lhc-field-card.lhc-field-own.is-own-two-row-22 .lhc-ic.is-it { height: 13px; aspect-ratio: auto; }
 .lhc-field-card.lhc-field-own.is-own-two-row-22 .lhc-main { flex: 0 0 auto; grid-template-columns: repeat(6, 18px); gap: 0; max-width: none; }
 .lhc-field-card.lhc-field-own.is-own-two-row-22 .lhc-it { gap: 0; }
 .lhc-field-card.lhc-field-own.is-own-two-row-22 .lhc-ic.is-bk { width: 14px; height: 11px; }
@@ -352,7 +354,7 @@
 .lhc-field-card.lhc-field-own.is-own-compact.is-own-one-row-28 { grid-template-rows: 24px 24px 28px 24px; gap: 0 2px; padding-block: 0; }
 .lhc-field-card.lhc-field-own.is-own-compact.is-own-two-row-24 { grid-template-rows: 20px 24px 21px 21px 24px; gap: 0 4px; }
 .lhc-field-card.lhc-field-own.is-own-compact.is-own-two-row-24 .lhc-ic.is-ab { width: 21px; height: 21px; }
-.lhc-field-card.lhc-field-own.is-own-compact.is-own-two-row-24 .lhc-ic.is-it { width: 21px; }
+.lhc-field-card.lhc-field-own.is-own-compact.is-own-two-row-24 .lhc-ic.is-it { width: 21px; height: 15px; }
 .lhc-field-card.lhc-field-own .lhc-stats.is-own-compact { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(12px, 1fr)); align-content: stretch; gap: 0 4px; font-size: 12px; line-height: 12px; }
 .lhc-field-card.lhc-field-own .lhc-stats.is-own-compact .lhc-stat { display: flex; align-items: center; gap: 2px; min-width: 0; line-height: 12px; }
 .lhc-field-card.is-compact-fit {
@@ -435,6 +437,7 @@
 .rc .ic.empty { border-style: dashed; background: transparent; }
 .rc .ic > b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-2); font: 600 10px var(--f-mono); text-transform: uppercase; }
 .rc .ic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rc .ic.it > img { object-fit: contain; }
 .rc .ic.off { opacity: .35; filter: grayscale(1); }
 .rc .ic.nomana { box-shadow: inset 0 0 0 2px var(--mp); }
 .rc .ic.oncd::after { position: absolute; z-index: 2; inset: 0; background: conic-gradient(rgba(0,0,0,.68) var(--p),rgba(0,0,0,.15) 0); content: ""; }
@@ -479,6 +482,7 @@
 .rc.lhc-live .lhc-ic.is-empty,.rc.lhc-live .lhc-ic.is-unknown { border-style: dashed; background: transparent; }
 .rc.lhc-live .lhc-ic > b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-2); font: 600 10px var(--f-mono); text-transform: uppercase; }
 .rc.lhc-live .lhc-ic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rc.lhc-live .lhc-ic.is-it > img { object-fit: contain; }
 .rc.lhc-live .lhc-ic.cast-not_learned { opacity: .35; filter: grayscale(1); }
 .rc.lhc-live .lhc-ic.cast-cooldown::after { position: absolute; z-index: 2; inset: 0; background: rgba(0,0,0,.62); content: ""; }
 .rc.lhc-live .lhc-ic > s { position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; color: #fff; font: 700 9px var(--f-mono); text-decoration: none; text-shadow: 0 1px 2px #000; }

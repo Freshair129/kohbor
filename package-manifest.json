@@ -13273,8 +13273,8 @@
     },
     {
       "path": "apps/desktop/src/live/heroCard.css",
-      "bytes": 40911,
-      "sha256": "bd37ebffea36ce82e03972bb101a141cde8f3f40ace08142c09464ccab0d03d9"
+      "bytes": 41165,
+      "sha256": "1cf5dc55467c30939b5bdd7558456ec6e888c05ac9a8a9d203c991a6af8c7927"
     },
     {
       "path": "apps/desktop/src/live/heroCardModel.ts",
@@ -13288,8 +13288,8 @@
     },
     {
       "path": "apps/desktop/src/live/live.css",
-      "bytes": 39968,
-      "sha256": "ccb6608b24e1b52863310aea7a7447ffbb036718ffa36a6b91daa40b20c83e03"
+      "bytes": 40237,
+      "sha256": "c0e5a5919a7d79b6b091728c2bbdf61afd702d985a8544e8b40e536a000d5f5f"
     },
     {
       "path": "apps/desktop/src/live/mapFrameModel.ts",
@@ -14512,6 +14512,11 @@
       "sha256": "99cc9f051152deaecf64c99e164a6438d5d652ce8fdb51f474f1345a89ffaa3b"
     },
     {
+      "path": "apps/desktop/tests/item-icon-aspect.test.ts",
+      "bytes": 4757,
+      "sha256": "d8ba014af9561945af163d225ddb4bed42ebd8a931701c81c9a9f880c25ac5bf"
+    },
+    {
       "path": "apps/desktop/tests/jungle-map-model.test.mjs",
       "bytes": 9638,
       "sha256": "648f44786cda3eb2ee69b3e343c6a39cd289552f880de5e6b44b8bddd344b659"
@@ -14559,7 +14564,7 @@
     {
       "path": "apps/desktop/tests/live-layout.test.ts",
       "bytes": 13349,
-      "sha256": "346fee922e59882f73ca8746ad71c7506055a2f5ee823c090dd5d38618f8f082"
+      "sha256": "b5a48053760ccb144a037563e55b7d6f1787d2310341120f364020dd9fc79b94"
     },
     {
       "path": "apps/desktop/tests/live-postgame-summary.test.ts",
