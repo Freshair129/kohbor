@@ -2481,7 +2481,8 @@
         "implementation_refs": [
           "apps/desktop/src/live/mockMode.ts",
           "apps/desktop/src/live/mock.ts",
-          "apps/desktop/src/live/heroCardModel.ts"
+          "apps/desktop/src/live/heroCardModel.ts",
+          "apps/desktop/tests/ui-003-live-mock-guard.test.mjs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
