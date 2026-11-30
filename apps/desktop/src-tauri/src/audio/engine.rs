@@ -87,6 +87,8 @@ struct PendingClip {
 const OBJECTIVE_TONE_WAIT_MS: u64 = 5_000;
 /// A blink booster cue is useful only right after the blink; drop it after this wait.
 pub(crate) const BOOSTER_CUE_WAIT_MS: u64 = 250;
+/// The test-only missing-enemy siren waits this long for an idle sink, then is dropped.
+pub(crate) const RISK_TEST_CUE_WAIT_MS: u64 = 1_000;
 
 struct PendingObjectiveTone {
     pcm: Pcm,
@@ -342,6 +344,9 @@ impl Engine {
             }
             Control::BoosterCue { pcm, reply } => {
                 self.queue_cue(pcm, reply, now_ms, BOOSTER_CUE_WAIT_MS);
+            }
+            Control::RiskTestCue { pcm, reply } => {
+                self.queue_cue(pcm, reply, now_ms, RISK_TEST_CUE_WAIT_MS);
             }
             Control::Shutdown => {
                 self.shutdown = true;

@@ -1094,6 +1094,23 @@ impl Host {
             .map(|()| receiver)
     }
 
+    /// Test-only missing-enemy siren: voice priority through the same engine sink, so mute is
+    /// honoured and an announcer clip preempts it. Dropped after `RISK_TEST_CUE_WAIT_MS`.
+    pub(crate) fn try_play_risk_test_cue(
+        &self,
+        pcm: Pcm,
+    ) -> Option<Receiver<crate::audio::lanes::ObjectiveToneOutcome>> {
+        if self.shutdown_started() {
+            return None;
+        }
+        let (reply, receiver) = mpsc::sync_channel(1);
+        self.commands
+            .engine
+            .control(Control::RiskTestCue { pcm, reply })
+            .ok()
+            .map(|()| receiver)
+    }
+
     pub fn shutdown(&self) {
         if !begin_shutdown(&self.shutting_down) {
             return;

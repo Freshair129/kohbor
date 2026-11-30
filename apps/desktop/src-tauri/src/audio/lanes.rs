@@ -117,6 +117,13 @@ pub enum Control {
         pcm: kohbor_audio::pcm::Pcm,
         reply: SyncSender<ObjectiveToneOutcome>,
     },
+    /// Test-only missing-enemy siren (owner instruction 2026-11-30): like a booster cue (idle sink
+    /// only, voice priority, an announcer clip preempts it, mute honoured) but with its own wait,
+    /// because a late warning is misleading.
+    RiskTestCue {
+        pcm: kohbor_audio::pcm::Pcm,
+        reply: SyncSender<ObjectiveToneOutcome>,
+    },
     Shutdown,
 }
 
