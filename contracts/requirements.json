@@ -1487,7 +1487,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-risk/src/lib.rs",
+          "crates/kohbor-risk/tests/rules.rs",
+          "apps/desktop/src-tauri/src/capture_host.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-03",

@@ -310,6 +310,32 @@ fn higher_rank_multi_kill_preempts_hero_kill_with_a_fade_and_no_drop() {
 }
 
 #[test]
+fn admitted_health_danger_reports_clip_played_with_its_event_id() {
+    // The publisher turns ClipPlayed into the `audio/clip_played` log line with `event_id`,
+    // so the critical cue is reconcilable from the app log like any announcer clip.
+    let (mut h, _log) = setup();
+    assert!(
+        h.tx.control(Control::SwapTable {
+            table: table(7, &[(EventId::HealthDanger, None, 48_000, 0, None)]),
+        })
+        .is_ok()
+    );
+    h.engine.step(0);
+    h.drain();
+    offer(&h, 1, &[(EventId::HealthDanger, None)]);
+    h.engine.step(1);
+    let played: Vec<_> = h
+        .drain()
+        .into_iter()
+        .filter_map(|output| match output {
+            EngineOut::ClipPlayed { event_id, .. } => Some(event_id),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(played, ["health_danger"]);
+}
+
+#[test]
 fn health_danger_preempts_hero_kill_with_a_fade_and_starts_immediately() {
     let (mut h, log) = setup();
     assert!(

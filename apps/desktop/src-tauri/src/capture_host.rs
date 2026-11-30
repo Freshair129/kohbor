@@ -917,12 +917,7 @@ fn risk_payload(output: &RiskOutput) -> Value {
     let events = output
         .events
         .iter()
-        .map(|event| match event {
-            RiskEvent::EnemyMissing => "enemy_missing",
-            RiskEvent::RiskAlert => "risk_alert",
-            RiskEvent::RiskRevision => "risk_revision",
-            RiskEvent::RiskUnavailable => "risk_unavailable",
-        })
+        .map(risk_event_name)
         .collect::<Vec<_>>();
     json!({
         "meter": meter,
@@ -933,6 +928,69 @@ fn risk_payload(output: &RiskOutput) -> Value {
         "baseline": output.baseline,
         "events": events,
     })
+}
+
+fn risk_event_name(event: &RiskEvent) -> &'static str {
+    match event {
+        RiskEvent::EnemyMissing => "enemy_missing",
+        RiskEvent::RiskAlert => "risk_alert",
+        RiskEvent::RiskRevision => "risk_revision",
+        RiskEvent::RiskUnavailable => "risk_unavailable",
+    }
+}
+
+/// One evidence log line for one risk event occurrence. The engine emits each event once per
+/// occurrence (episode latches and cooldowns live in `kohbor-risk`), so one line per event lets a
+/// recorded match be reconciled with on-screen notices. Fields are anonymous counts, the meter
+/// and the game clock only: no hero, player or account data.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct RiskEventLine {
+    /// The `risk://state` event id, used as the log event name.
+    event: &'static str,
+    /// Meter level after this tick; None is unknown, never 0.
+    meter: Option<u8>,
+    /// Game clock (seconds, negative before the horn) from the own snapshot; None when unknown.
+    game_clock_s: Option<i64>,
+    /// Age of the GSI payload the clock came from; None when unknown.
+    gsi_age_ms: Option<u64>,
+    visible: Option<u8>,
+    baseline: Option<u8>,
+}
+
+fn risk_event_lines(output: &RiskOutput, gsi: Option<&GsiSnapshot>) -> Vec<RiskEventLine> {
+    let meter = match output.meter {
+        Meter::Level(level) => Some(level),
+        Meter::Unknown => None,
+    };
+    output
+        .events
+        .iter()
+        .map(|event| RiskEventLine {
+            event: risk_event_name(event),
+            meter,
+            game_clock_s: gsi.and_then(|snapshot| snapshot.game_clock_s),
+            gsi_age_ms: gsi.and_then(|snapshot| snapshot.age_ms),
+            visible: output.visible,
+            baseline: output.baseline,
+        })
+        .collect()
+}
+
+fn log_risk_events(output: &RiskOutput, gsi: Option<&GsiSnapshot>) -> usize {
+    let lines = risk_event_lines(output, gsi);
+    for line in &lines {
+        crate::log_info!(
+            "capture_host",
+            line.event,
+            "risk event emitted",
+            meter = line.meter,
+            game_clock_s = line.game_clock_s,
+            gsi_age_ms = line.gsi_age_ms,
+            visible = line.visible,
+            baseline = line.baseline,
+        );
+    }
+    lines.len()
 }
 
 fn enemy_team(own_team: Option<&str>) -> Option<Team> {
@@ -3187,6 +3245,7 @@ where
         };
         let output = self.risk.tick(&input);
         self.log_risk_sources(risk_source_state(&output, coverage, gsi, vision_reason));
+        log_risk_events(&output, gsi);
         let payload = risk_payload(&output);
         let changed = self.last_risk_payload.as_ref() != Some(&payload);
         let heartbeat_due = self
@@ -3713,6 +3772,8 @@ pub struct GsiSnapshot {
     pub own_hero_key: Option<String>,
     /// Health events detected in the recent GSI window. Defaults to empty.
     pub recent_events: Vec<GsiEvent>,
+    /// Game clock in seconds (`map.clock_time.value`, negative before the horn); evidence log only.
+    pub game_clock_s: Option<i64>,
 }
 
 impl GsiSnapshot {
@@ -3741,6 +3802,7 @@ impl GsiSnapshot {
             own_side: None,
             own_hero_key: None,
             recent_events: Vec::new(),
+            game_clock_s: snapshot["map"]["clock_time"]["value"].as_i64(),
         }
     }
 }
@@ -6304,6 +6366,106 @@ mod tests {
                 state.meter
             ),
             (None, None, None, Some(0))
+        );
+    }
+
+    #[test]
+    fn each_risk_event_occurrence_gets_one_line_with_clock_and_meter() {
+        let output = RiskOutput {
+            meter: Meter::Level(2),
+            gsi_source: true,
+            vision_source: true,
+            visible: Some(2),
+            baseline: Some(4),
+            events: vec![
+                RiskEvent::EnemyMissing,
+                RiskEvent::RiskAlert,
+                RiskEvent::RiskRevision,
+                RiskEvent::RiskUnavailable,
+            ],
+        };
+        let gsi = GsiSnapshot {
+            game_clock_s: Some(754),
+            age_ms: Some(120),
+            ..GsiSnapshot::default()
+        };
+        let lines = risk_event_lines(&output, Some(&gsi));
+        assert_eq!(
+            lines.iter().map(|line| line.event).collect::<Vec<_>>(),
+            [
+                "enemy_missing",
+                "risk_alert",
+                "risk_revision",
+                "risk_unavailable"
+            ]
+        );
+        for line in &lines {
+            assert_eq!(
+                line,
+                &RiskEventLine {
+                    event: line.event,
+                    meter: Some(2),
+                    game_clock_s: Some(754),
+                    gsi_age_ms: Some(120),
+                    visible: Some(2),
+                    baseline: Some(4),
+                }
+            );
+        }
+        // The names match the `risk://state` payload the webview reads.
+        assert_eq!(
+            risk_payload(&output)["events"],
+            json!([
+                "enemy_missing",
+                "risk_alert",
+                "risk_revision",
+                "risk_unavailable"
+            ])
+        );
+
+        // Unknown stays unknown: no meter, no GSI, no clock, never 0.
+        let unknown = RiskOutput {
+            meter: Meter::Unknown,
+            visible: None,
+            baseline: None,
+            events: vec![RiskEvent::RiskUnavailable],
+            ..output.clone()
+        };
+        assert_eq!(
+            risk_event_lines(&unknown, None),
+            [RiskEventLine {
+                event: "risk_unavailable",
+                meter: None,
+                game_clock_s: None,
+                gsi_age_ms: None,
+                visible: None,
+                baseline: None,
+            }]
+        );
+
+        // No event, no line; one line per event otherwise.
+        let quiet = RiskOutput {
+            events: Vec::new(),
+            ..output.clone()
+        };
+        assert_eq!(log_risk_events(&quiet, Some(&gsi)), 0);
+        assert_eq!(log_risk_events(&output, Some(&gsi)), 4);
+    }
+
+    #[test]
+    fn snapshot_game_clock_is_read_and_negative_before_the_horn() {
+        let clock = |value: Value| {
+            GsiSnapshot::from_snapshot(
+                &json!({"map": {"clock_time": {"value": value, "availability": "fresh"}}}),
+            )
+            .game_clock_s
+        };
+        assert_eq!(clock(json!(754)), Some(754));
+        assert_eq!(clock(json!(-75)), Some(-75));
+        assert_eq!(clock(Value::Null), None);
+        assert_eq!(
+            GsiSnapshot::from_snapshot(&json!({"map": null})).game_clock_s,
+            None
         );
     }
 
