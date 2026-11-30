@@ -66,6 +66,7 @@ export function chipForStatus(media: RuntimeStatus["media"] | null): ChipView {
       MEDIA_UNMAPPED: "ยังไม่มีเสียงเตือนสำคัญ",
       MEDIA_INVALID: "สื่อไม่ผ่านการตรวจ",
       MEDIA_PROBE_FAILED: "ยังยืนยันภาพไม่ได้",
+      MEDIA_UNAUTHORIZED: "เสียงเตือนสำคัญยังไม่ได้รับอนุมัติ",
     };
     const text = media.reason ? copy[media.reason] : undefined;
     if (text) return { kind: "not_ready", reason: media.reason, text_th: text };

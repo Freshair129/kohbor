@@ -78,6 +78,84 @@ pub fn available_critical() -> Vec<EventId> {
 pub struct MediaFacts {
     pub store_ok: bool,
     pub critical: Vec<CriticalMedia>,
+    /// Critical events whose binding is mapped and verified but whose audio is not on the authorized
+    /// list (`contracts/critical-media-authorized.json`, DEC-CRITICAL-MEDIA amendment 2026-11-30).
+    pub unauthorized: Vec<String>,
+}
+
+/// Reason code for a verified critical binding whose audio is not authorized.
+pub const MEDIA_UNAUTHORIZED: &str = "MEDIA_UNAUTHORIZED";
+
+/// The authorized critical clip list, compiled in from the contract so a build cannot drift from it.
+const AUTHORIZED_CONTRACT: &str =
+    include_str!("../../../../../contracts/critical-media-authorized.json");
+
+fn parse_hex32(text: &str) -> Option<[u8; 32]> {
+    let bytes = text.as_bytes();
+    if bytes.len() != 64 {
+        return None;
+    }
+    let mut out = [0_u8; 32];
+    for (index, pair) in bytes.chunks(2).enumerate() {
+        let high = (pair[0] as char).to_digit(16)?;
+        let low = (pair[1] as char).to_digit(16)?;
+        out[index] = u8::try_from(high * 16 + low).ok()?;
+    }
+    Some(out)
+}
+
+/// `(event_id, audio SHA-256)` pairs from the contract. A malformed entry is skipped, so it can only
+/// remove an authorization, never add one.
+fn authorized_list() -> &'static [(String, [u8; 32])] {
+    static LIST: std::sync::OnceLock<Vec<(String, [u8; 32])>> = std::sync::OnceLock::new();
+    LIST.get_or_init(|| {
+        let Ok(value) = serde_json::from_str::<serde_json::Value>(AUTHORIZED_CONTRACT) else {
+            return Vec::new();
+        };
+        value["authorized"]
+            .as_array()
+            .map(|entries| {
+                entries
+                    .iter()
+                    .filter_map(|entry| {
+                        let event = entry["event_id"].as_str()?;
+                        let hash = parse_hex32(entry["audio_sha256"].as_str()?)?;
+                        Some((event.to_owned(), hash))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    })
+}
+
+/// True when `audio_sha256` is authorized for `event`. Unknown hashes are never authorized.
+pub fn audio_authorized(event: EventId, audio_sha256: Option<[u8; 32]>) -> bool {
+    audio_sha256.is_some_and(|hash| {
+        authorized_list()
+            .iter()
+            .any(|(id, listed)| id == event.as_str() && *listed == hash)
+    })
+}
+
+/// Every audio file the tier-less binding of `id` can play is authorized. A variant set needs every
+/// playable variant on the list, because any of them may be selected.
+fn binding_authorized(table: &crate::audio::resolve::PrewarmTable, id: EventId) -> bool {
+    match table.lookup_binding(id, None) {
+        crate::audio::resolve::BindingLookup::Ready { clip, .. } => {
+            audio_authorized(id, clip.audio_sha256)
+        }
+        crate::audio::resolve::BindingLookup::Variants { binding, .. } => {
+            let mut playable = binding
+                .variants
+                .iter()
+                .filter_map(|variant| variant.media.as_ref().ok())
+                .peekable();
+            playable.peek().is_some()
+                && playable.all(|clip| audio_authorized(id, clip.audio_sha256))
+        }
+        crate::audio::resolve::BindingLookup::Unmapped
+        | crate::audio::resolve::BindingLookup::Invalid => false,
+    }
 }
 
 /// Build readiness facts from the engine-held table for the complete host inventory.
@@ -88,6 +166,7 @@ pub fn facts_from_table(
 ) -> MediaFacts {
     let available = available_critical();
     let mut critical = Vec::with_capacity(available.len());
+    let mut unauthorized = Vec::new();
 
     for id in available {
         let media = match table.lookup(id, None) {
@@ -98,6 +177,9 @@ pub fn facts_from_table(
                 } else {
                     probe(id)
                 };
+                if !binding_authorized(table, id) {
+                    unauthorized.push(id.as_str().to_owned());
+                }
                 CriticalMedia {
                     event_id: id.as_str().to_owned(),
                     mapped: true,
@@ -124,7 +206,11 @@ pub fn facts_from_table(
         critical.push(media);
     }
 
-    MediaFacts { store_ok, critical }
+    MediaFacts {
+        store_ok,
+        critical,
+        unauthorized,
+    }
 }
 
 /// Assess runtime media readiness using the complete host inventory and engine state.
@@ -169,6 +255,15 @@ pub fn media_status(
     if !facts.store_ok && !muted && device_available {
         return ("not_ready", Some("MEDIA_INVALID"));
     }
+    // DEC-CRITICAL-MEDIA amendment (2026-11-30): verified is not authorized. Only media that would
+    // otherwise be ready is checked, so every earlier, more specific reason still wins.
+    if readiness.state == kohbor_audio::ReadinessState::Ready
+        && self::available_critical()
+            .iter()
+            .any(|id| facts.unauthorized.iter().any(|event| event == id.as_str()))
+    {
+        return ("not_ready", Some(MEDIA_UNAUTHORIZED));
+    }
 
     (readiness.state.as_str(), readiness.reason)
 }
@@ -208,10 +303,23 @@ mod tests {
         }
     }
 
+    /// The `health_danger` lab effect both built-in packs bind (contracts/critical-media-authorized.json).
+    const AUTHORIZED_HEALTH_DANGER: &str =
+        "55bdf7534ddaa75ba84e673899fdb8a793ccd49ded779b3506839613972f0b56";
+
+    fn hash(hex: &str) -> [u8; 32] {
+        super::parse_hex32(hex).expect("valid hex")
+    }
+
     fn ready_clip(visual_url: Option<&str>) -> Clip {
+        ready_clip_with(visual_url, Some(hash(AUTHORIZED_HEALTH_DANGER)))
+    }
+
+    fn ready_clip_with(visual_url: Option<&str>, audio_sha256: Option<[u8; 32]>) -> Clip {
         Clip {
             pcm: Arc::from([0_i16]),
             bound_tier: None,
+            audio_sha256,
             audio_ms: 1,
             visual_tail_ms: 0,
             visual_url: visual_url.map(Arc::<str>::from),
@@ -224,6 +332,7 @@ mod tests {
 
     fn all_good_facts() -> MediaFacts {
         MediaFacts {
+            unauthorized: Vec::new(),
             store_ok: true,
             critical: vec![critical_media(true, true, true, Some(true))],
         }
@@ -460,6 +569,81 @@ mod tests {
     }
 
     #[test]
+    fn authorized_contract_lists_only_the_health_danger_effect() {
+        let list = super::authorized_list();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].0, "health_danger");
+        assert_eq!(list[0].1, hash(AUTHORIZED_HEALTH_DANGER));
+        // risk_alert has no recorded hash and risk_revision is unmapped: neither is authorized.
+        assert!(
+            !list
+                .iter()
+                .any(|(id, _)| id == "risk_alert" || id == "risk_revision")
+        );
+    }
+
+    #[test]
+    fn authorized_clip_is_ready() {
+        let table = table(vec![(
+            EventId::HealthDanger,
+            None,
+            Entry::Ready(ready_clip(None)),
+        )]);
+        let facts = facts_from_table(&table, &|_| Some(true), true);
+        assert!(facts.unauthorized.is_empty());
+        let shared = engine_shared(10_000, false, true, false, 0);
+        assert_eq!(media_status(&facts, &shared, 10_000), ("ready", None));
+    }
+
+    #[test]
+    fn verified_but_unlisted_clip_is_not_ready() {
+        let other = hash("00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff");
+        let table = table(vec![(
+            EventId::HealthDanger,
+            None,
+            Entry::Ready(ready_clip_with(None, Some(other))),
+        )]);
+        let facts = facts_from_table(&table, &|_| Some(true), true);
+        assert_eq!(
+            facts.critical,
+            vec![critical_media(true, true, true, Some(true))],
+            "the binding itself is mapped, verified and prewarmed"
+        );
+        assert_eq!(facts.unauthorized, vec!["health_danger".to_owned()]);
+        let shared = engine_shared(10_000, false, true, false, 0);
+        assert_eq!(
+            media_status(&facts, &shared, 10_000),
+            ("not_ready", Some(super::MEDIA_UNAUTHORIZED))
+        );
+    }
+
+    #[test]
+    fn unknown_audio_hash_is_not_authorized() {
+        let table = table(vec![(
+            EventId::HealthDanger,
+            None,
+            Entry::Ready(ready_clip_with(None, None)),
+        )]);
+        let facts = facts_from_table(&table, &|_| Some(true), true);
+        assert_eq!(facts.unauthorized, vec!["health_danger".to_owned()]);
+    }
+
+    #[test]
+    fn mute_and_device_reasons_still_win_over_authorization() {
+        let other = hash("00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff");
+        let table = table(vec![(
+            EventId::HealthDanger,
+            None,
+            Entry::Ready(ready_clip_with(None, Some(other))),
+        )]);
+        let facts = facts_from_table(&table, &|_| Some(true), true);
+        assert_eq!(
+            media_status(&facts, &engine_shared(10_000, true, true, false, 0), 10_000),
+            ("unavailable", Some("AUDIO_MUTED"))
+        );
+    }
+
+    #[test]
     fn empty_table_produces_an_unmapped_critical_fact() {
         let table = PrewarmTable::empty();
         let facts = facts_from_table(&table, &|_| Some(true), true);
@@ -613,37 +797,37 @@ mod tests {
             all_good_facts(), engine_shared(10_000, false, true, false, 1), 10_000
         ) => ("unavailable", Some("CAPABILITY_UNAVAILABLE")),
         failed_store_with_device_is_media_invalid => (
-            MediaFacts { store_ok: false, critical: all_good_facts().critical },
+            MediaFacts { unauthorized: Vec::new(), store_ok: false, critical: all_good_facts().critical },
             engine_shared(10_000, false, true, false, 0),
             10_000
         ) => ("not_ready", Some("MEDIA_INVALID")),
         failed_store_preserves_muted_reason => (
-            MediaFacts { store_ok: false, critical: all_good_facts().critical },
+            MediaFacts { unauthorized: Vec::new(), store_ok: false, critical: all_good_facts().critical },
             engine_shared(10_000, true, true, false, 0),
             10_000
         ) => ("unavailable", Some("AUDIO_MUTED")),
         failed_store_preserves_missing_device_reason => (
-            MediaFacts { store_ok: false, critical: all_good_facts().critical },
+            MediaFacts { unauthorized: Vec::new(), store_ok: false, critical: all_good_facts().critical },
             engine_shared(10_000, false, false, false, 0),
             10_000
         ) => ("unavailable", Some("CAPABILITY_UNAVAILABLE")),
         visual_probe_pending_is_not_ready => (
-            MediaFacts { store_ok: true, critical: vec![critical_media(true, true, true, None)] },
+            MediaFacts { unauthorized: Vec::new(), store_ok: true, critical: vec![critical_media(true, true, true, None)] },
             engine_shared(10_000, false, true, false, 0),
             10_000
         ) => ("not_ready", Some("MEDIA_PROBE_FAILED")),
         visual_probe_failure_is_not_ready => (
-            MediaFacts { store_ok: true, critical: vec![critical_media(true, true, true, Some(false))] },
+            MediaFacts { unauthorized: Vec::new(), store_ok: true, critical: vec![critical_media(true, true, true, Some(false))] },
             engine_shared(10_000, false, true, false, 0),
             10_000
         ) => ("not_ready", Some("MEDIA_PROBE_FAILED")),
         missing_inventory_facts_are_not_vacuously_ready => (
-            MediaFacts { store_ok: true, critical: Vec::new() },
+            MediaFacts { unauthorized: Vec::new(), store_ok: true, critical: Vec::new() },
             engine_shared(10_000, false, true, false, 0),
             10_000
         ) => ("not_ready", Some("MEDIA_UNMAPPED")),
         wrong_event_fact_does_not_shorten_inventory => (
-            MediaFacts { store_ok: true, critical: vec![CriticalMedia {
+            MediaFacts { unauthorized: Vec::new(), store_ok: true, critical: vec![CriticalMedia {
                 event_id: "risk_revision".to_owned(), mapped: true, verified: true,
                 prewarmed: true, probe_ok: Some(true),
             }] },
@@ -651,7 +835,7 @@ mod tests {
             10_000
         ) => ("not_ready", Some("MEDIA_UNMAPPED")),
         first_duplicate_fact_wins_and_later_ready_duplicate_is_ignored => (
-            MediaFacts { store_ok: true, critical: vec![
+            MediaFacts { unauthorized: Vec::new(), store_ok: true, critical: vec![
                 critical_media(false, false, false, None),
                 critical_media(true, true, true, Some(true)),
             ] },
@@ -659,7 +843,7 @@ mod tests {
             10_000
         ) => ("not_ready", Some("MEDIA_UNMAPPED")),
         noninventory_extra_fact_is_ignored => (
-            MediaFacts { store_ok: true, critical: vec![
+            MediaFacts { unauthorized: Vec::new(), store_ok: true, critical: vec![
                 critical_media(false, false, false, None),
                 CriticalMedia {
                     event_id: "risk_alert".to_owned(), mapped: true, verified: true,
@@ -670,12 +854,12 @@ mod tests {
             10_000
         ) => ("not_ready", Some("MEDIA_UNMAPPED")),
         invalid_inventory_fact_is_media_invalid => (
-            MediaFacts { store_ok: true, critical: vec![critical_media(true, false, false, None)] },
+            MediaFacts { unauthorized: Vec::new(), store_ok: true, critical: vec![critical_media(true, false, false, None)] },
             engine_shared(10_000, false, true, false, 0),
             10_000
         ) => ("not_ready", Some("MEDIA_INVALID")),
         store_failure_overrides_unmapped_when_audio_is_unmuted_and_available => (
-            MediaFacts { store_ok: false, critical: vec![critical_media(false, false, false, None)] },
+            MediaFacts { unauthorized: Vec::new(), store_ok: false, critical: vec![critical_media(false, false, false, None)] },
             engine_shared(10_000, false, true, false, 0),
             10_000
         ) => ("not_ready", Some("MEDIA_INVALID")),

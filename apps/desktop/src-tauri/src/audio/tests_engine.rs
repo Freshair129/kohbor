@@ -545,6 +545,7 @@ fn offer_drawer_preview(
         media: Clip {
             pcm: Arc::from(vec![0_i16; 480]),
             bound_tier: None,
+            audio_sha256: None,
             audio_ms: 10,
             visual_tail_ms: 900,
             visual_url: Some(Arc::from(
@@ -1282,6 +1283,7 @@ fn variant_table(variants: &[(&str, Result<usize, &'static str>)]) -> Arc<Prewar
                         media: media.map(|samples| Clip {
                             pcm: Arc::from(vec![0_i16; samples]),
                             bound_tier: None,
+                            audio_sha256: None,
                             audio_ms: 20,
                             visual_tail_ms: 0,
                             visual_url: None,

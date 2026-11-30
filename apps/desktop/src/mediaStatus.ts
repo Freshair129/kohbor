@@ -5,7 +5,7 @@ import type { RuntimeStatus } from "./types";
  *
  * The host's readiness check tests mute before anything else, so a reason of
  * AUDIO_MUTED means muted, and a missing reason or any media reason
- * (MEDIA_UNMAPPED, MEDIA_INVALID, MEDIA_PROBE_FAILED) means not muted.
+ * (MEDIA_UNMAPPED, MEDIA_INVALID, MEDIA_PROBE_FAILED, MEDIA_UNAUTHORIZED) means not muted.
  * CAPABILITY_UNAVAILABLE is different: it is also reported while the audio engine
  * is unresponsive, when mute may be set but cannot be read. Then the last known
  * value (for example from a set_muted acknowledgement) is kept, and `null` means
@@ -20,6 +20,7 @@ export function deriveMuted(media: RuntimeStatus["media"] | null, previous: bool
     case "MEDIA_UNMAPPED":
     case "MEDIA_INVALID":
     case "MEDIA_PROBE_FAILED":
+    case "MEDIA_UNAUTHORIZED":
       return false;
     default:
       return previous;

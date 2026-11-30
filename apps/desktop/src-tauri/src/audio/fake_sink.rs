@@ -86,6 +86,7 @@ pub fn table(fence: u64, rows: &[Row<'_>]) -> Arc<PrewarmTable> {
                     Entry::Ready(Clip {
                         pcm: Arc::from(vec![0_i16; *count]),
                         bound_tier: *tier,
+                        audio_sha256: None,
                         audio_ms: ((*count as u64 * 1000).div_ceil(48000)) as u32,
                         visual_tail_ms: *tail,
                         visual_url: url.map(Arc::from),

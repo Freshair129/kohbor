@@ -13,7 +13,7 @@ test("AUDIO_MUTED means muted, whatever was known before", () => {
 
 test("ready and media reasons mean not muted, because the host tests mute first", () => {
   assert.equal(status.deriveMuted(media("ready", null), true), false);
-  for (const reason of ["MEDIA_UNMAPPED", "MEDIA_INVALID", "MEDIA_PROBE_FAILED"]) {
+  for (const reason of ["MEDIA_UNMAPPED", "MEDIA_INVALID", "MEDIA_PROBE_FAILED", "MEDIA_UNAUTHORIZED"]) {
     assert.equal(status.deriveMuted(media("not_ready", reason), true), false);
   }
 });
@@ -38,7 +38,7 @@ test("media reasons are worded for audio, not as a missing build feature", () =>
     assert.notEqual(copy.mediaReason("CAPABILITY_UNAVAILABLE", locale), copy.reason("CAPABILITY_UNAVAILABLE", locale));
     assert.equal(copy.mediaReason("MEDIA_UNMAPPED", locale), copy.reason("MEDIA_UNMAPPED", locale));
     assert.equal(copy.mediaReason(null, locale), "");
-    for (const code of ["MEDIA_UNMAPPED", "MEDIA_INVALID", "MEDIA_PROBE_FAILED", "AUDIO_MUTED", "CAPABILITY_UNAVAILABLE"]) {
+    for (const code of ["MEDIA_UNMAPPED", "MEDIA_INVALID", "MEDIA_PROBE_FAILED", "MEDIA_UNAUTHORIZED", "AUDIO_MUTED", "CAPABILITY_UNAVAILABLE"]) {
       assert.ok(copy.mediaHint(code, locale), `hint for ${code} in ${locale}`);
     }
     assert.equal(copy.mediaHint("SOMETHING_NEW", locale), null);

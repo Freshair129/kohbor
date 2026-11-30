@@ -283,7 +283,7 @@
       "milestone": "M2-M4",
       "blocks": "critical audio readiness",
       "owner_role": "media/product owner",
-      "safe_interim": "Critical audio remains not ready until verified clips are mapped and the owner confirms the prepared clip list. Do not use a visual-only or synthesized fallback.",
+      "safe_interim": "Critical audio remains not ready until verified clips are mapped and the owner confirms the prepared clip list. Do not use a visual-only or synthesized fallback. Since 2026-11-30 readiness also requires the bound audio SHA-256 to be on contracts/critical-media-authorized.json.",
       "closure_evidence": "Team-prepared critical clip list confirmed by the owner, verified clips and mappings, plus the required native/acoustic latency evidence.",
       "decided_by": "product_owner",
       "decided_on": "2026-11-21",
@@ -291,7 +291,23 @@
       "owner_statement_th": "คลิปจากแพ็กพากย์ที่มี (แนะนำ)",
       "decision": "Critical gank, danger and risk-revision alerts use clips from announcer packs the owner already has. The owner states the rights team handles rights; this is an unverified owner statement and is not a rights grant. A clip list is ready only after the owner confirms the list prepared by the team. Visual-only and synthesized fallbacks are not selected.",
       "rights_status": "Owner statement that the rights team handles rights; unverified, not a rights grant.",
-      "clip_readiness_rule": "The owner must confirm the clip list prepared by the team before any clip counts as ready."
+      "clip_readiness_rule": "The owner must confirm the clip list prepared by the team before any clip counts as ready.",
+      "amendments": [
+        {
+          "amended_on": "2026-11-30",
+          "decided_by": "agent (Fable 5.2) at the owner's request; accepted by the owner in chat on 2026-11-30",
+          "source": "coord:reports/2026-11-30-fable-m3-decisions.md section 2",
+          "decision": "Critical cues use the lab's original non-voice effects, not announcer voice clips. Ready requires the bound audio SHA-256 to be listed for the event in contracts/critical-media-authorized.json; a verified but unlisted binding is not_ready with MEDIA_UNAUTHORIZED. health_danger is authorized (55bdf753...0b56); risk_alert is authorized by clip id with its hash pending, so it is not listed and not ready; risk_revision is unmapped.",
+          "authorized_list": "contracts/critical-media-authorized.json",
+          "open": [
+            "Owner listening and taste",
+            "Origin and rights of the lab effects",
+            "risk_alert SHA-256",
+            "A risk_revision effect",
+            "QUALITY-001 acoustic evidence"
+          ]
+        }
+      ]
     },
     {
       "id": "DEC-NATIVE-EVIDENCE",

@@ -422,7 +422,8 @@ fn kohbor_channel(state: &crate::AppState) -> Value {
     // Same rule as the deck's deriveMuted: only these reasons say anything about mute.
     let muted = match reason {
         Some("AUDIO_MUTED") => Value::Bool(true),
-        None | Some("MEDIA_UNMAPPED" | "MEDIA_INVALID" | "MEDIA_PROBE_FAILED") => {
+        None
+        | Some("MEDIA_UNMAPPED" | "MEDIA_INVALID" | "MEDIA_PROBE_FAILED" | "MEDIA_UNAUTHORIZED") => {
             Value::Bool(false)
         }
         Some(_) => Value::Null,

@@ -36,6 +36,9 @@ pub struct Clip {
     pub pcm: Pcm,
     /// The tier the binding was authored for (`None` for a tier-less binding).
     pub bound_tier: Option<u8>,
+    /// SHA-256 of the bound audio file as read at prewarm; `None` when unknown. Critical readiness
+    /// requires it to be on the authorized list (DEC-CRITICAL-MEDIA amendment, 2026-11-30).
+    pub audio_sha256: Option<[u8; 32]>,
     /// `ceil(samples * 1000 / 48000)`, the owner's audio deadline.
     pub audio_ms: u32,
     pub visual_tail_ms: u32,
@@ -330,6 +333,7 @@ impl PrewarmTable {
                     Entry::Ready(clip) if ids.contains(id) => Entry::Ready(Clip {
                         pcm: clip.pcm.clone(),
                         bound_tier: clip.bound_tier,
+                        audio_sha256: clip.audio_sha256,
                         audio_ms: clip.audio_ms,
                         visual_tail_ms: clip.visual_tail_ms,
                         visual_url: None,

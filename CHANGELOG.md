@@ -44,6 +44,10 @@ has passed a native acceptance test; the RTM records that.
   full admission check (gate B); the anonymous count warning is shown as a notice. With today's inputs (no certified
   enemy identity) no warning passes that check in a real match, and the warning sound stays off.
 
+- Critical alert sound readiness (DEC-CRITICAL-MEDIA amendment, 2026-11-30): "ready" now also requires the alert
+  sound to be on the approved list. The low-health beep both built-in packs use is approved, so nothing changes with
+  them; a pack that binds a different health-danger sound now reports "not on the approved list" instead of ready.
+
 ### Known limits
 - River times come from two 7.42 replays and stay marked "ต้องตรวจ" on the side lanes until the speed rule is confirmed.
 - Checked in a browser build at 1366×768 and 1920×1080 only; the native check on a real install is pending.

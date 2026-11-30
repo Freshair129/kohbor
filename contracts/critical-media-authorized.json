@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "decision": "DEC-CRITICAL-MEDIA",
+  "amended_on": "2026-11-30",
+  "rule": "A critical event is ready only when every audio file its active binding can play has a SHA-256 listed here for that event. A verified binding whose audio is not listed is not ready (reason MEDIA_UNAUTHORIZED). An event with no entry has no authorized clip.",
+  "authorized": [
+    {
+      "event_id": "health_danger",
+      "audio_sha256": "55bdf7534ddaa75ba84e673899fdb8a793ccd49ded779b3506839613972f0b56",
+      "clip_id": "lab-fable-health_danger",
+      "authorized_on": "2026-11-30",
+      "authorized_by": "Fable 5.2 at the owner's request; accepted by the owner in chat on 2026-11-30",
+      "decision": "DEC-CRITICAL-MEDIA",
+      "note": "1500 ms non-voice lab effect, onset 0 ms; the clip both built-in packs (vrzo-th-r5, nakom-r4) bind to health_danger. Hash computed from both pack archives on 2026-11-30. The clip_id to lab-source link is from the 2026-11-21 report; the lab source file itself was not hashed."
+    }
+  ],
+  "pending": [
+    {
+      "event_id": "risk_alert",
+      "clip_id": "lab-fable-risk_alert",
+      "state": "authorized by clip id; SHA-256 not yet recorded, so not ready",
+      "note": "Audio only. The lab banner text 'อันตราย ถอยก่อน' is not adopted (DEC-RISK-DETAIL wording)."
+    },
+    {
+      "event_id": "risk_revision",
+      "clip_id": null,
+      "state": "unmapped: no adopted effect yet",
+      "note": "Needs a new original non-voice 'all clear' effect from the same lab family. The 'out.' voice clip is not a stand-in."
+    }
+  ]
+}

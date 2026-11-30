@@ -38,6 +38,7 @@ const MAX_INSPECT_PATH_CHARS: usize = 1_024;
 
 pub fn new_facts_handle() -> FactsHandle {
     Arc::new(Mutex::new(MediaFacts {
+        unauthorized: Vec::new(),
         store_ok: false,
         critical: Vec::new(),
     }))
@@ -451,6 +452,7 @@ fn run_service(
             replace_mutex_value(
                 &state.config.facts,
                 MediaFacts {
+                    unauthorized: Vec::new(),
                     store_ok: false,
                     critical: Vec::new(),
                 },
@@ -3883,7 +3885,7 @@ mod tests {
     }
 
     #[test]
-    fn healthy_engine_can_report_prepared_critical_audio_ready() {
+    fn healthy_engine_reports_verified_but_unauthorized_critical_audio_not_ready() {
         let temp = TempDir::new("healthy-readiness");
         let pkg = wav_fixture(&temp, "healthy-readiness-pack", "health_danger");
         let service = default_service(&temp.path().join("store"));
@@ -3903,10 +3905,13 @@ mod tests {
             .device_available
             .store(true, Ordering::Release);
         let facts = snapshot_facts(&service.facts);
+        // DEC-CRITICAL-MEDIA amendment (2026-11-30): the synthetic fixture clip is verified and
+        // prewarmed but not on the authorized list, so a healthy engine still reports not ready.
+        assert_eq!(facts.unauthorized, vec!["health_danger".to_owned()]);
         assert_eq!(
             media_status(&facts, &service.shared, 50),
-            ("ready", None),
-            "prepared critical clip is ready only with a healthy engine and device"
+            ("not_ready", Some("MEDIA_UNAUTHORIZED")),
+            "a verified but unlisted critical clip is not ready, even with a healthy engine and device"
         );
         finish(service);
     }

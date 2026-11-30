@@ -1874,6 +1874,7 @@ mod tests {
                 Entry::Ready(Clip {
                     pcm: Arc::from(vec![0_i16; 480]),
                     bound_tier: None,
+                    audio_sha256: None,
                     audio_ms: 10,
                     visual_tail_ms: 0,
                     visual_url: None,

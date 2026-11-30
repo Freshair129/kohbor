@@ -286,6 +286,7 @@ mod tests {
             engine.degraded.store(degraded, Ordering::Relaxed);
             engine.critical_overflow.store(overflow, Ordering::Relaxed);
             let facts = MediaFacts {
+                unauthorized: Vec::new(),
                 store_ok,
                 critical: Vec::new(),
             };

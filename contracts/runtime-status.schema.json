@@ -121,7 +121,8 @@
                 "GSI_UNSUPPORTED_SCOPE",
                 "GSI_SECRET_UNAVAILABLE",
                 "AUDIO_MUTED",
-                "MEDIA_PROBE_FAILED"
+                "MEDIA_PROBE_FAILED",
+                "MEDIA_UNAUTHORIZED"
               ]
             },
             {
@@ -236,7 +237,8 @@
                   "GSI_UNSUPPORTED_SCOPE",
                   "GSI_SECRET_UNAVAILABLE",
                   "AUDIO_MUTED",
-                  "MEDIA_PROBE_FAILED"
+                  "MEDIA_PROBE_FAILED",
+                  "MEDIA_UNAUTHORIZED"
                 ]
               }
             }
@@ -297,7 +299,8 @@
                 "GSI_UNSUPPORTED_SCOPE",
                 "GSI_SECRET_UNAVAILABLE",
                 "AUDIO_MUTED",
-                "MEDIA_PROBE_FAILED"
+                "MEDIA_PROBE_FAILED",
+                "MEDIA_UNAUTHORIZED"
               ]
             },
             {
@@ -626,7 +629,8 @@
                 "GSI_UNSUPPORTED_SCOPE",
                 "GSI_SECRET_UNAVAILABLE",
                 "AUDIO_MUTED",
-                "MEDIA_PROBE_FAILED"
+                "MEDIA_PROBE_FAILED",
+                "MEDIA_UNAUTHORIZED"
               ]
             },
             {
@@ -688,7 +692,8 @@
                 "GSI_UNSUPPORTED_SCOPE",
                 "GSI_SECRET_UNAVAILABLE",
                 "AUDIO_MUTED",
-                "MEDIA_PROBE_FAILED"
+                "MEDIA_PROBE_FAILED",
+                "MEDIA_UNAUTHORIZED"
               ]
             },
             {
