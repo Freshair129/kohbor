@@ -640,7 +640,7 @@ fn synthetic_dota_gsi_items_and_abilities_match_the_own_snapshot_golden() {
     });
 
     let snapshot = snapshot(&p, 2000);
-    assert_eq!(snapshot["schema_version"], "2.2.0");
+    assert_eq!(snapshot["schema_version"], "2.3.0");
     assert_eq!(
         snapshot["own"]["fields"]["items"],
         json!({

@@ -352,3 +352,113 @@ fn the_player_identifiers_are_not_part_of_the_parsed_model() {
     assert!(!text.contains("<redacted>"));
     assert!(!text.contains("accountid"));
 }
+
+mod snapshot_contract {
+    use super::*;
+    use kohbor_gsi::admission::OwnLoadout;
+    use kohbor_gsi::{
+        admit, build_snapshot_with_observed, steamid64_from_account_id, Outcome, SourceState,
+    };
+
+    const TOKEN: &str = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO-_";
+
+    fn source() -> SourceState {
+        SourceState {
+            generation: 2,
+            sequence: Some(15),
+            age_ms: Some(100),
+            session_epoch: Some(3),
+            identity_revision: 1,
+        }
+    }
+
+    fn live_body() -> (Value, u64) {
+        let owner = steamid64_from_account_id(12_345);
+        let mut body = fixture();
+        body["auth"] = json!({"token": TOKEN});
+        body["player"]["steamid"] = json!(owner.to_string());
+        body["map"]["matchid"] = json!("8000000001");
+        (body, owner)
+    }
+
+    fn validator() -> jsonschema::Validator {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../contracts/own-snapshot.schema.json"
+        );
+        let schema: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        jsonschema::validator_for(&schema).unwrap()
+    }
+
+    #[test]
+    fn a_real_payload_builds_a_2_3_0_snapshot_that_satisfies_the_schema() {
+        let (body, owner) = live_body();
+        let outcome = admit(&body, TOKEN, Some(owner), None);
+        assert!(matches!(outcome, Outcome::Admitted(_)));
+        let extras = parse_observed_extras(&body);
+        let snapshot = build_snapshot_with_observed(
+            &outcome,
+            &OwnLoadout::unknown(),
+            Some(&extras),
+            source(),
+        );
+        let errors: Vec<String> = validator()
+            .iter_errors(&snapshot)
+            .map(|error| error.to_string())
+            .collect();
+        assert!(errors.is_empty(), "{errors:?}\n{snapshot:#}");
+        assert_eq!(snapshot["schema_version"], "2.3.0");
+        assert_eq!(snapshot["observed"]["hero"]["xp"]["value"], 16_469);
+        assert_eq!(snapshot["observed"]["hero"]["xp"]["availability"], "fresh");
+        assert_eq!(snapshot["observed"]["hero"]["talents"][1]["value"], true);
+        assert_eq!(snapshot["observed"]["map"]["win_team"]["value"], "none");
+        assert_eq!(
+            snapshot["observed"]["player"]["kill_list"]["value"][1],
+            json!({"victim_id": 1, "count": 4})
+        );
+        let text = snapshot.to_string();
+        assert!(!text.contains("accountid") && !text.contains("<redacted>"));
+    }
+
+    #[test]
+    fn without_observed_extras_the_block_is_null_and_still_valid() {
+        let (body, owner) = live_body();
+        let outcome = admit(&body, TOKEN, Some(owner), None);
+        let snapshot =
+            build_snapshot_with_observed(&outcome, &OwnLoadout::unknown(), None, source());
+        assert!(snapshot["observed"].is_null());
+        assert!(validator().is_valid(&snapshot));
+    }
+
+    #[test]
+    fn a_stale_snapshot_marks_observed_values_stale_not_fresh() {
+        let (body, owner) = live_body();
+        let outcome = admit(&body, TOKEN, Some(owner), None);
+        let extras = parse_observed_extras(&body);
+        let mut state = source();
+        state.age_ms = Some(2_001);
+        let snapshot = build_snapshot_with_observed(
+            &outcome,
+            &OwnLoadout::unknown(),
+            Some(&extras),
+            state,
+        );
+        assert_eq!(snapshot["observed"]["hero"]["xp"]["availability"], "stale");
+        assert!(validator().is_valid(&snapshot));
+    }
+
+    #[test]
+    fn an_unverified_owner_never_exposes_observed_values() {
+        let (body, _) = live_body();
+        let other = steamid64_from_account_id(99);
+        let outcome = admit(&body, TOKEN, Some(other), None);
+        let extras = parse_observed_extras(&body);
+        let snapshot = build_snapshot_with_observed(
+            &outcome,
+            &OwnLoadout::unknown(),
+            Some(&extras),
+            source(),
+        );
+        assert!(snapshot["observed"].is_null());
+    }
+}

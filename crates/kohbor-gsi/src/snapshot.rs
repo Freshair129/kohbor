@@ -1,9 +1,10 @@
-//! Own-snapshot read model, contracts/own-snapshot.schema.json 2.2.0.
+//! Own-snapshot read model, contracts/own-snapshot.schema.json 2.3.0.
 
 use crate::admission::{
     AbilityObservation, Admitted, Field, ItemObservation, ObjectiveMapFields, Outcome, OwnLoadout,
     Ownership, Phase, Team,
 };
+use crate::observed::{ObservedExtras, WinTeam};
 use serde::Serialize;
 use serde_json::{json, Value};
 
@@ -150,6 +151,120 @@ fn abilities_json(field: &Field<Vec<AbilityObservation>>, observed: Availability
     }
 }
 
+fn array_json<T, F: Fn(&T) -> Value>(
+    field: &Field<Vec<T>>,
+    observed: Availability,
+    entry: F,
+) -> Value {
+    match field {
+        Field::Missing => json!({"value": null, "availability": Availability::Unknown}),
+        Field::Invalid => json!({"value": null, "availability": Availability::Invalid}),
+        Field::Value(entries) => {
+            let value: Vec<Value> = entries.iter().map(entry).collect();
+            json!({"value": value, "availability": observed})
+        }
+    }
+}
+
+/// The additive 2.3.0 `observed` block: every GSI field the admission stage does not carry.
+/// Unknown stays unknown; nothing is defaulted.
+fn observed_json(extras: &ObservedExtras, observed: Availability) -> Value {
+    let e = extras;
+    let win_team = match &e.map.win_team {
+        Field::Value(team) => json!({
+            "value": match team {
+                WinTeam::None => "none",
+                WinTeam::Radiant => "radiant",
+                WinTeam::Dire => "dire",
+            },
+            "availability": observed,
+        }),
+        Field::Missing => json!({"value": null, "availability": Availability::Unknown}),
+        Field::Invalid => json!({"value": null, "availability": Availability::Invalid}),
+    };
+    let talents: Vec<Value> = e
+        .hero
+        .talents
+        .iter()
+        .map(|talent| field_json(talent, observed))
+        .collect();
+    json!({
+        "provider": {
+            "name": field_json(&e.provider.name, observed),
+            "version": field_json(&e.provider.version, observed),
+            "timestamp": field_json(&e.provider.timestamp, observed),
+        },
+        "hero": {
+            "id": field_json(&e.hero.id, observed),
+            "xp": field_json(&e.hero.xp, observed),
+            "xpos": field_json(&e.hero.xpos, observed),
+            "ypos": field_json(&e.hero.ypos, observed),
+            "mana": field_json(&e.hero.mana, observed),
+            "max_mana": field_json(&e.hero.max_mana, observed),
+            "health_percent": field_json(&e.hero.health_percent, observed),
+            "buyback_cost": field_json(&e.hero.buyback_cost, observed),
+            "buyback_cooldown": field_json(&e.hero.buyback_cooldown, observed),
+            "attributes_level": field_json(&e.hero.attributes_level, observed),
+            "facet": field_json(&e.hero.facet, observed),
+            "aghanims_scepter": field_json(&e.hero.aghanims_scepter, observed),
+            "aghanims_shard": field_json(&e.hero.aghanims_shard, observed),
+            "breaked": field_json(&e.hero.breaked, observed),
+            "disarmed": field_json(&e.hero.disarmed, observed),
+            "has_debuff": field_json(&e.hero.has_debuff, observed),
+            "hexed": field_json(&e.hero.hexed, observed),
+            "magic_immune": field_json(&e.hero.magic_immune, observed),
+            "muted": field_json(&e.hero.muted, observed),
+            "silenced": field_json(&e.hero.silenced, observed),
+            "smoked": field_json(&e.hero.smoked, observed),
+            "stunned": field_json(&e.hero.stunned, observed),
+            "talents": talents,
+            "permanent_buffs": array_json(&e.hero.permanent_buffs, observed, |buff| {
+                json!({"modifier": buff.modifier, "stack_count": buff.stack_count})
+            }),
+        },
+        "player": {
+            "player_slot": field_json(&e.player.player_slot, observed),
+            "team_slot": field_json(&e.player.team_slot, observed),
+            "commands_issued": field_json(&e.player.commands_issued, observed),
+            "gold_reliable": field_json(&e.player.gold_reliable, observed),
+            "gold_unreliable": field_json(&e.player.gold_unreliable, observed),
+            "gold_from_creep_kills": field_json(&e.player.gold_from_creep_kills, observed),
+            "gold_from_hero_kills": field_json(&e.player.gold_from_hero_kills, observed),
+            "gold_from_income": field_json(&e.player.gold_from_income, observed),
+            "gold_from_shared": field_json(&e.player.gold_from_shared, observed),
+            "gold_from_summon_kills": field_json(&e.player.gold_from_summon_kills, observed),
+            "kill_list": array_json(&e.player.kill_list, observed, |entry| {
+                json!({"victim_id": entry.victim_id, "count": entry.count})
+            }),
+        },
+        "map": {
+            "game_time": field_json(&e.map.game_time, observed),
+            "name": field_json(&e.map.name, observed),
+            "paused": field_json(&e.map.paused, observed),
+            "win_team": win_team,
+            "ward_purchase_cooldown": field_json(&e.map.ward_purchase_cooldown, observed),
+        },
+        "abilities": array_json(&e.abilities, observed, |ability| {
+            json!({
+                "slot": ability.slot,
+                "max_cooldown": scalar_value(&ability.max_cooldown),
+                "charges": scalar_value(&ability.charges),
+                "max_charges": scalar_value(&ability.max_charges),
+                "charge_cooldown": scalar_value(&ability.charge_cooldown),
+            })
+        }),
+        "items": array_json(&e.items, observed, |item| {
+            json!({
+                "key": item.key,
+                "empty": item.empty,
+                "item_level": scalar_value(&item.item_level),
+                "purchaser": scalar_value(&item.purchaser),
+                "max_cooldown": scalar_value(&item.max_cooldown),
+            })
+        }),
+    })
+}
+
 /// Build the snapshot for the latest admission outcome. Values are only exposed for
 /// verified ownership in pregame/live phases; everything else is an explicit state.
 pub fn build(outcome: &Outcome, src: SourceState) -> Value {
@@ -158,6 +273,17 @@ pub fn build(outcome: &Outcome, src: SourceState) -> Value {
 
 /// Build a snapshot with a separately parsed, ownership-gated own-hero loadout.
 pub fn build_with_loadout(outcome: &Outcome, loadout: &OwnLoadout, src: SourceState) -> Value {
+    build_with_observed(outcome, loadout, None, src)
+}
+
+/// Build a snapshot with the loadout and the additive `observed` block. `None` leaves the block
+/// null (unknown); it is only filled for verified ownership in pregame or live phases.
+pub fn build_with_observed(
+    outcome: &Outcome,
+    loadout: &OwnLoadout,
+    extras: Option<&ObservedExtras>,
+    src: SourceState,
+) -> Value {
     let base = |availability: Availability,
                 own: Value,
                 map: Value,
@@ -165,7 +291,8 @@ pub fn build_with_loadout(outcome: &Outcome, loadout: &OwnLoadout, src: SourceSt
                 seq: Option<u64>,
                 age: Option<u64>| {
         json!({
-            "schema_version": "2.2.0",
+            "schema_version": "2.3.0",
+            "observed": Value::Null,
             "session_epoch": epoch,
             "availability": availability,
             "source": {"kind": "gsi", "generation": src.generation, "sequence": seq, "age_ms": age},
@@ -221,7 +348,11 @@ pub fn build_with_loadout(outcome: &Outcome, loadout: &OwnLoadout, src: SourceSt
         "dire_score": field_json(&admitted.map.dire_score, observed),
         "clock_time": field_json(&admitted.map.clock_time, observed),
     });
-    base(observed, own, map, Some(epoch), Some(seq), Some(age))
+    let mut snapshot = base(observed, own, map, Some(epoch), Some(seq), Some(age));
+    if let Some(extras) = extras {
+        snapshot["observed"] = observed_json(extras, observed);
+    }
+    snapshot
 }
 
 #[cfg(test)]

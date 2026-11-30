@@ -59,7 +59,7 @@ fn assert_contract(snapshot: &Value) {
     let errors: Vec<String> = v.iter_errors(snapshot).map(|e| e.to_string()).collect();
     assert!(
         errors.is_empty(),
-        "snapshot violates own-snapshot 2.2.0: {errors:?}\n{snapshot:#}"
+        "snapshot violates own-snapshot 2.3.0: {errors:?}\n{snapshot:#}"
     );
 }
 
@@ -128,7 +128,7 @@ fn admitted(p: &Value) -> Outcome {
 fn fresh_snapshot_matches_contract() {
     let s = build_snapshot(&admitted(&payload()), src(2000));
     assert_eq!(s["availability"], "fresh");
-    assert_eq!(s["schema_version"], "2.2.0");
+    assert_eq!(s["schema_version"], "2.3.0");
     assert_eq!(s["own"]["fields"]["hp"]["value"], 850);
     assert_eq!(s["map"]["radiant_score"], json!({"value": 9, "availability": "fresh"}));
     assert_eq!(s["map"]["dire_score"], json!({"value": 8, "availability": "fresh"}));
@@ -235,14 +235,15 @@ fn own_player_stats_reject_negative_out_of_range_and_overflow_values() {
 }
 
 #[test]
-fn captured_style_payload_produces_the_own_snapshot_2_2_golden() {
+fn captured_style_payload_produces_the_own_snapshot_2_3_golden() {
     let mut body = payload();
     for (key, value, _) in OWN_STAT_CASES {
         body["player"][key] = json!(value);
     }
     let snapshot = build_snapshot(&admitted(&body), src(2000));
     let expected = json!({
-        "schema_version": "2.2.0",
+        "schema_version": "2.3.0",
+        "observed": null,
         "session_epoch": 3,
         "availability": "fresh",
         "source": {"kind": "gsi", "generation": 2, "sequence": 15, "age_ms": 2000},
