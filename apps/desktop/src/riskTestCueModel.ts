@@ -1,4 +1,4 @@
-// Status of the test-only audible missing-enemy warning from the host command `risk_test_cue_status`.
+// Status of the test-only audible warning for 2 or more enemies missing together from the host command `risk_test_cue_status`.
 
 export interface RiskTestCueStatus {
   enabled: boolean;

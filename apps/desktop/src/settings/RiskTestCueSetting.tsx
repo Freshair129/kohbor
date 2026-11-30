@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { riskTestCueCopy, type Locale } from "../copy";
 import { parseRiskTestCueStatus, riskTestCueToggleAllowed, type RiskTestCueStatus } from "../riskTestCueModel";
 
-/** Settings entry for the test-only audible missing-enemy warning (on by default in the test build). */
+/** Settings entry for the test-only audible warning for 2 or more enemies missing together (on by default in the test build). */
 export function RiskTestCueSetting({ locale }: { locale: Locale }) {
   const text = riskTestCueCopy(locale);
   const id = useId();

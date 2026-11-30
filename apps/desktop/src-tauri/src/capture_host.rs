@@ -1124,18 +1124,20 @@ fn admission_input(
     }
 }
 
-/// Test-only audible cue (owner instruction 2026-11-30, `risk_test_cue`). It rides on the existing
-/// count-based `enemy_missing` notice (ALERT-006: anonymous visible count below the baseline for more
-/// than 5 s, 10 s cooldown, once per episode) and adds guards of its own: the capture must be valid
-/// this tick, a verified live match must be in progress (intake phase Live with own-hero data, which
-/// replay, spectate and demo never provide), and the own snapshot must be fresh. Stale, interrupted
-/// or unknown data offers nothing. This is not the gank detector and feeds nothing to it.
-fn missing_notice_for_test_cue(
+/// Test-only audible cue (owner instruction 2026-11-30, `risk_test_cue`). It rides on the engine's
+/// count-based group event `risk_alert`: 2 or more enemies missing together (deficit of at least 2
+/// within 3 s of the drop starting, held for more than 5 s, own hero alive, 30 s cooldown). A single
+/// missing enemy never offers it (owner choice, "Need 2+ missing"). It adds guards of its own: the
+/// capture must be valid this tick, a verified live match must be in progress (intake phase Live with
+/// own-hero data, which replay, spectate and demo never provide), and the own snapshot must be fresh.
+/// Stale, interrupted or unknown data offers nothing. This is not the gank detector and feeds
+/// nothing to it.
+fn group_missing_notice_for_test_cue(
     output: &RiskOutput,
     coverage: Coverage,
     gsi: Option<&GsiSnapshot>,
-) -> Option<crate::risk_test_cue::MissingNotice> {
-    if !output.events.contains(&RiskEvent::EnemyMissing) || coverage != Coverage::Valid {
+) -> Option<crate::risk_test_cue::GroupMissingNotice> {
+    if !output.events.contains(&RiskEvent::RiskAlert) || coverage != Coverage::Valid {
         return None;
     }
     let snapshot = gsi?;
@@ -1149,7 +1151,7 @@ fn missing_notice_for_test_cue(
     {
         return None;
     }
-    Some(crate::risk_test_cue::MissingNotice {
+    Some(crate::risk_test_cue::GroupMissingNotice {
         game_clock_s: snapshot.game_clock_s,
         visible: output.visible,
         baseline: output.baseline,
@@ -3312,7 +3314,7 @@ where
         let output = self.risk.tick(&input);
         self.log_risk_sources(risk_source_state(&output, coverage, gsi, vision_reason));
         log_risk_events(&output, gsi);
-        if let Some(notice) = missing_notice_for_test_cue(&output, coverage, gsi) {
+        if let Some(notice) = group_missing_notice_for_test_cue(&output, coverage, gsi) {
             crate::risk_test_cue::offer(notice);
         }
         let admission = self.admission.tick(&admission_input(now_ms, coverage, gsi));
@@ -9407,41 +9409,93 @@ mod tests {
         assert_eq!(total, 1, "once per absence episode");
     }
 
-    /// Drives the ALERT-006 scenario (baseline 3, one enemy leaves) and returns what the test-only
-    /// audible cue was offered, plus the number of `enemy_missing` notices on `risk://state`.
-    fn run_missing_scenario(gsi: &GsiSnapshot, until_ms: u64) -> (Vec<crate::risk_test_cue::MissingNotice>, usize) {
-        let counts = std::iter::repeat_n(3, 5).chain(std::iter::repeat_n(2, 400));
+    /// Drives a scripted anonymous-count scenario (`plan` is `(ticks, count)` runs at 100 ms per
+    /// tick; the last count repeats) and returns what the test-only audible cue was offered, the
+    /// number of `enemy_missing` notices and the number of `risk_alert` events on `risk://state`.
+    fn run_group_scenario(
+        plan: &[(usize, usize)],
+        gsi: &GsiSnapshot,
+        until_ms: u64,
+    ) -> (Vec<crate::risk_test_cue::GroupMissingNotice>, usize, usize) {
+        let mut counts: Vec<usize> = plan
+            .iter()
+            .flat_map(|&(ticks, count)| std::iter::repeat_n(count, ticks))
+            .collect();
+        counts.extend(std::iter::repeat_n(plan.last().map_or(0, |run| run.1), 600));
         let (mut worker, emitted) = presence_worker(counts);
         crate::risk_test_cue::take_offered_for_test();
         for (index, now_ms) in (0..=until_ms).step_by(100).enumerate() {
             covered_tick(&mut worker, index as u64 + 1, now_ms, gsi);
         }
-        let notices = risk_payloads(&emitted)
-            .iter()
-            .filter(|payload| has_event(payload, "enemy_missing"))
-            .count();
-        (crate::risk_test_cue::take_offered_for_test(), notices)
+        let payloads = risk_payloads(&emitted);
+        let count = |name: &str| payloads.iter().filter(|payload| has_event(payload, name)).count();
+        (
+            crate::risk_test_cue::take_offered_for_test(),
+            count("enemy_missing"),
+            count("risk_alert"),
+        )
+    }
+
+    /// Baseline 3, two enemies leave together and stay away.
+    fn run_group_missing_scenario(gsi: &GsiSnapshot, until_ms: u64) -> Vec<crate::risk_test_cue::GroupMissingNotice> {
+        run_group_scenario(&[(5, 3), (400, 1)], gsi, until_ms).0
     }
 
     #[test]
-    fn test_cue_is_offered_once_with_the_notice_and_never_before_it() {
+    fn test_cue_is_never_offered_for_a_single_missing_enemy() {
         let mut gsi = in_match_gsi();
         gsi.game_clock_s = Some(612);
-        let (before, notices) = run_missing_scenario(&gsi, 5_700);
-        assert_eq!(notices, 0);
-        assert!(before.is_empty(), "no sound at or before 5000 ms of absence: {before:?}");
+        let (offered, notices, alerts) = run_group_scenario(&[(5, 3), (600, 2)], &gsi, 60_000);
+        assert_eq!(notices, 1, "ALERT-006 notice behaviour on risk://state is unchanged");
+        assert_eq!(alerts, 0, "one missing enemy is never a group alert");
+        assert!(offered.is_empty(), "no sound for one missing enemy: {offered:?}");
+    }
 
-        let (offered, notices) = run_missing_scenario(&gsi, 25_000);
-        assert_eq!(notices, 1, "ALERT-006 notice behaviour is unchanged");
+    #[test]
+    fn test_cue_is_offered_once_for_two_enemies_missing_together_and_never_before() {
+        let mut gsi = in_match_gsi();
+        gsi.game_clock_s = Some(612);
+        let before = run_group_missing_scenario(&gsi, 5_500);
+        assert!(before.is_empty(), "no sound at or before 5000 ms of a coordinated drop: {before:?}");
+
+        let offered = run_group_missing_scenario(&gsi, 25_000);
         assert_eq!(
             offered,
-            vec![crate::risk_test_cue::MissingNotice {
+            vec![crate::risk_test_cue::GroupMissingNotice {
                 game_clock_s: Some(612),
-                visible: Some(2),
+                visible: Some(1),
                 baseline: Some(3),
             }],
-            "one cue per episode, with counts and clock only"
+            "one cue per group drop, with counts and clock only"
         );
+
+        let (offered, _, alerts) = run_group_scenario(&[(5, 4), (400, 2)], &gsi, 25_000);
+        assert_eq!(alerts, 1);
+        assert_eq!(offered.len(), 1, "baseline 4, two leave: {offered:?}");
+        assert_eq!((offered[0].visible, offered[0].baseline), (Some(2), Some(4)));
+
+        // Two enemies leave one after the other, still inside the 3 s window: one cue.
+        let (offered, _, alerts) = run_group_scenario(&[(5, 3), (15, 2), (400, 1)], &gsi, 25_000);
+        assert_eq!((alerts, offered.len()), (1, 1), "staggered inside 3 s: {offered:?}");
+    }
+
+    #[test]
+    fn test_cue_is_not_offered_when_the_count_recovers_before_five_seconds() {
+        let gsi = in_match_gsi();
+        // Two leave at 0.5 s and the count is back at 3 s later (well under the 5 s hold).
+        let (offered, _, alerts) = run_group_scenario(&[(5, 3), (40, 1), (600, 3)], &gsi, 30_000);
+        assert_eq!(alerts, 0);
+        assert!(offered.is_empty(), "{offered:?}");
+    }
+
+    #[test]
+    fn test_cue_respects_the_thirty_second_alert_cooldown() {
+        let gsi = in_match_gsi();
+        // Group drop at 0.5 s (cue near 5.6 s), full recovery at 7 s, second group drop at 10 s.
+        let plan = [(5, 3), (65, 1), (30, 3), (600, 1)];
+        let (offered, _, alerts) = run_group_scenario(&plan, &gsi, 30_000);
+        assert_eq!(alerts, 1, "second drop inside the 30 s cooldown raises no second alert");
+        assert_eq!(offered.len(), 1, "{offered:?}");
     }
 
     #[test]
@@ -9478,7 +9532,7 @@ mod tests {
             ("no own hero (replay or spectate)", no_own_hero),
             ("post game", post_game),
         ] {
-            let (offered, _) = run_missing_scenario(&gsi, 25_000);
+            let offered = run_group_missing_scenario(&gsi, 25_000);
             assert!(offered.is_empty(), "{label}: {offered:?}");
         }
     }
@@ -9494,21 +9548,21 @@ mod tests {
             events,
         };
         let gsi = in_match_gsi();
-        let missing = output(vec![RiskEvent::EnemyMissing]);
-        assert!(missing_notice_for_test_cue(&missing, Coverage::Valid, Some(&gsi)).is_some());
+        let missing = output(vec![RiskEvent::RiskAlert]);
+        assert!(group_missing_notice_for_test_cue(&missing, Coverage::Valid, Some(&gsi)).is_some());
         for coverage in [Coverage::Stale, Coverage::Unavailable] {
-            assert!(missing_notice_for_test_cue(&missing, coverage, Some(&gsi)).is_none());
+            assert!(group_missing_notice_for_test_cue(&missing, coverage, Some(&gsi)).is_none());
         }
-        assert!(missing_notice_for_test_cue(&missing, Coverage::Valid, None).is_none());
+        assert!(group_missing_notice_for_test_cue(&missing, Coverage::Valid, None).is_none());
         for other in [
-            RiskEvent::RiskAlert,
+            RiskEvent::EnemyMissing,
             RiskEvent::RiskRevision,
             RiskEvent::RiskUnavailable,
         ] {
             let quiet = output(vec![other]);
             assert!(
-                missing_notice_for_test_cue(&quiet, Coverage::Valid, Some(&gsi)).is_none(),
-                "only the count-based enemy_missing notice triggers the test cue: {other:?}"
+                group_missing_notice_for_test_cue(&quiet, Coverage::Valid, Some(&gsi)).is_none(),
+                "only the count-based group risk_alert triggers the test cue (one missing enemy never does): {other:?}"
             );
         }
     }

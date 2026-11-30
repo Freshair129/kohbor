@@ -1094,7 +1094,7 @@ impl Host {
             .map(|()| receiver)
     }
 
-    /// Test-only missing-enemy siren: voice priority through the same engine sink, so mute is
+    /// Test-only group-missing siren (2 or more enemies missing together): voice priority through the same engine sink, so mute is
     /// honoured and an announcer clip preempts it. Dropped after `RISK_TEST_CUE_WAIT_MS`.
     pub(crate) fn try_play_risk_test_cue(
         &self,

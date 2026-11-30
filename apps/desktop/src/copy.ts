@@ -1951,23 +1951,23 @@ export function boosterCopy(locale: Locale = "th") {
   return BOOSTER_COPY[locale] ?? BOOSTER_COPY.th;
 }
 
-/** Test-only audible missing-enemy warning (owner instruction 2026-11-30). Not the gank detector. */
+/** Test-only audible warning for 2 or more enemies missing together (owner choice 2026-11-30). Not the gank detector. */
 const RISK_TEST_CUE_COPY = {
   th: {
-    title: "ทดสอบ: เสียงเตือนศัตรูหาย (ตามจำนวนศัตรู)",
+    title: "ทดสอบ: เสียงเตือนศัตรูหายพร้อมกัน 2 คนขึ้นไป (นับจำนวนศัตรู)",
     badge: "ทดสอบ",
-    enable: "เล่นเสียงไซเรนทดสอบเมื่อมีแจ้งเตือน “ศัตรูหาย”",
-    help: "เป็นเสียงทดสอบที่อิงจำนวนศัตรูที่เห็นบนมินิแมปลดลงเกิน 5 วินาที ไม่ใช่ตัวตรวจจับแกงค์ และไม่ได้บอกว่าศัตรูกำลังมาหาคุณ เปิดไว้เป็นค่าเริ่มต้นในรุ่นทดสอบนี้",
-    limits: "เล่นเฉพาะตอนแมตช์สดที่ข้อมูลยังใหม่ ไม่เล่นเมื่อปิดเสียง เสียงประกาศมาก่อนและตัดเสียงนี้ได้ ไม่เล่นในรีเพลย์หรือโหมดสาธิต",
+    enable: "เล่นเสียงไซเรนทดสอบเมื่อศัตรูอย่างน้อย 2 คนหายไปจากแผนที่พร้อมกัน",
+    help: "เป็นเสียงทดสอบที่นับเฉพาะจำนวนศัตรูที่เห็นบนมินิแมป เล่นเมื่อศัตรู 2 คนขึ้นไปหายไปพร้อมกันและหายต่อเนื่องเกิน 5 วินาที ศัตรูหายคนเดียวจะไม่มีเสียง ไม่ใช่ตัวตรวจจับแกงค์ และไม่ได้บอกว่าศัตรูกำลังมาหาคุณ เปิดไว้เป็นค่าเริ่มต้นในรุ่นทดสอบนี้",
+    limits: "เล่นเฉพาะตอนแมตช์สดที่ข้อมูลยังใหม่ และเว้นอย่างน้อย 30 วินาทีระหว่างครั้ง ไม่เล่นเมื่อปิดเสียง เสียงประกาศมาก่อนและตัดเสียงนี้ได้ ไม่เล่นในรีเพลย์หรือโหมดสาธิต",
     unavailable: "เสียงทดสอบยังไม่พร้อม",
     saveFailed: "บันทึกการตั้งค่าไม่สำเร็จ ลองอีกครั้ง",
   },
   en: {
-    title: "Test: audible missing-enemy warning (enemy count)",
+    title: "Test: audible warning when 2+ enemies go missing together (enemy count)",
     badge: "Test",
-    enable: "Play a test siren with the “enemies missing” notice",
-    help: "A test cue based on the visible enemy count on the minimap staying below normal for more than 5 s. It is not the gank detector and does not say enemies are coming for you. On by default in this test build.",
-    limits: "Plays only in a live match with fresh data. Silent when muted; announcer clips take priority and can cut it. Never plays in replays or demo.",
+    enable: "Play a test siren when 2 or more enemies vanish from the map together",
+    help: "A test cue that only counts the visible enemies on the minimap. It plays when 2 or more enemies vanish together and stay away for more than 5 s; one missing enemy makes no sound. It is not the gank detector and does not say enemies are coming for you. On by default in this test build.",
+    limits: "Plays only in a live match with fresh data, at most once every 30 s. Silent when muted; announcer clips take priority and can cut it. Never plays in replays or demo.",
     unavailable: "The test siren is not available.",
     saveFailed: "Couldn't save the setting. Try again.",
   },

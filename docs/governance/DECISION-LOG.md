@@ -654,3 +654,9 @@ Recorded by an agent. This is an owner instruction to enable audible testing, no
 - Packaging: the pack route was blocked because the audio engine's event set has no `risk_alert` or `enemy_missing` event to bind a pack clip to, so the siren ships as an app-compiled lab effect through the engine's cue path instead.
 
 Still with the owner: whether the lab effect's origin is acceptable (rights), whether the sound is liked (taste), authorizing the siren for the real `risk_alert`, and the follow-ups listed under DEC-RISK-DETAIL. Documents outside this task's write area that still say the cue stays off (`docs/design/RISK-ADMISSION-SPEC.md` lines 13, 15 and 169) need the same correction by their owner.
+
+**Amendment, 2026-11-30: the test cue needs 2 or more enemies missing**
+
+- After the owner heard the test siren six times in 100 s in a real match, each time for ONE enemy missing (visible 3 of baseline 4), the owner chose in chat: "Need 2+ missing". Recorded by an agent as an owner choice.
+- The test cue is now keyed to the engine's count-based group event `risk_alert` (deficit of at least 2 within 3 s of the drop starting, held for more than 5 s, own hero alive and in a match, 30 s cooldown) instead of the single-enemy `enemy_missing` notice. A single missing enemy no longer produces sound. The `enemy_missing` notice on `risk://state` is unchanged. All other cue guards (valid capture, fresh GSI, Live phase, own-hero data, mute, preemption) are unchanged; the log event is still `risk_test_cue_played`.
+- Nothing in `kohbor-risk`, no threshold, and no part of the fail-closed audible decision changed. The test cue is still not the gank detector and the siren is still not authorized critical media.

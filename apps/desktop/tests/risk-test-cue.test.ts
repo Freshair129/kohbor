@@ -24,11 +24,17 @@ test("the label is marked as a test, based on enemy count, and not the gank dete
   assert.match(th.title, /ทดสอบ/u);
   assert.match(th.title, /จำนวนศัตรู/u);
   assert.match(th.help, /ไม่ใช่ตัวตรวจจับแกงค์/u);
+  assert.match(th.title, /2 คนขึ้นไป/u);
+  assert.match(th.enable, /อย่างน้อย 2 คน/u);
+  assert.match(th.help, /คนเดียวจะไม่มีเสียง/u);
   assert.equal(th.badge, "ทดสอบ");
   const en = riskTestCueCopy("en");
   assert.match(en.title, /^Test:/u);
   assert.match(en.title, /enemy count/u);
   assert.match(en.help, /not the gank detector/u);
+  assert.match(en.title, /2\+ enemies/u);
+  assert.match(en.enable, /2 or more enemies vanish from the map together/u);
+  assert.match(en.help, /one missing enemy makes no sound/u);
   for (const text of [th.enable, en.enable]) assert.doesNotMatch(text, /gank|แกงค์|ETA/iu);
 });
 

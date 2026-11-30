@@ -21,9 +21,10 @@ has passed a native acceptance test; the RTM records that.
 - Blink booster (Preview, off by default): when your own Blink Dagger (or Overwhelming, Swift or Arcane Blink)
   goes on cooldown, the app plays the game's blink sound again, louder (0 to +12 dB). The sound is read from your
   installed game; without it the booster shows why it is unavailable. Turn it on in Packs > Library > Booster.
-- Test: audible missing-enemy warning (Preview, on by default in this test build). When the existing "enemies
-  missing" notice fires (the visible enemy count on the minimap stays below normal for more than 5 s), the app
-  plays a short test siren. It is based on the enemy count only; it is not the gank detector and it shows no ETA.
+- Test: audible warning when 2 or more enemies go missing together (Preview, on by default in this test build).
+  When 2 or more enemies vanish from the minimap together (the visible enemy count drops by 2 or more within
+  3 s and stays down for more than 5 s), the app plays a short test siren, at most once every 30 s. One missing
+  enemy makes no sound. It is based on the enemy count only; it is not the gank detector and it shows no ETA.
   It plays only in a live match with fresh data, honours mute, never cuts an announcer clip and is never played
   in a replay or demo. Turn it off in Settings > Alerts & objectives. Log line: `risk_test_cue_played`.
 

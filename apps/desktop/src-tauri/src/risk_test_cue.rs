@@ -1,4 +1,4 @@
-//! Test-only audible cue for the count-based enemy-missing notice.
+//! Test-only audible cue for 2 or more enemies missing together (count-based, test only).
 //!
 //! Owner instruction in chat, 2026-11-30 (translated): "Turn on the gank warning so we can test it."
 //! The audible decision path of the gank evaluator (`kohbor_risk::admission`) cannot fire in a real
@@ -6,15 +6,17 @@
 //! pause flag, no kills/assists, no authorized critical media for `risk_alert`). This module is a
 //! clearly labelled stand-in for listening tests and nothing else:
 //!
-//! * the trigger is the ALERT-006 count-based `enemy_missing` notice (anonymous visible enemy count
-//!   below the baseline for more than 5 s, 10 s cooldown, once per episode), not the gank detector;
+//! * the trigger is the engine's count-based group event `risk_alert`: 2 or more enemies missing
+//!   together (anonymous visible enemy count 2 or more below the baseline within 3 s of the drop
+//!   starting, held for more than 5 s, own hero alive and in a match, 30 s cooldown). One missing
+//!   enemy never plays it (owner choice 2026-11-30, "Need 2+ missing"). It is not the gank detector;
 //! * the sound is the lab's original non-voice siren `lab-fable-risk_alert` (1600 ms, onset 0 ms),
 //!   compiled into the app; it is NOT in `contracts/critical-media-authorized.json`, so readiness
 //!   for `risk_alert` is unchanged and the siren is not authorized for the real gank cue;
 //! * the audio goes through the normal audio engine at voice priority (`Control::RiskTestCue`): mute
 //!   is honoured, an announcer clip preempts it, it never replaces a playing clip, and it is dropped
 //!   after `RISK_TEST_CUE_WAIT_MS` rather than sounding late;
-//! * the setting "Test: audible missing-enemy warning" is on by default in this test build.
+//! * the setting "Test: audible group-missing warning" is on by default in this test build.
 //!
 //! Nothing here reads or writes evaluator inputs, and no evaluator gate or threshold changes.
 
@@ -79,10 +81,10 @@ pub(crate) fn siren_pcm() -> Option<Mono48> {
     decode_wav(WAV)
 }
 
-/// What the capture host knows when the count-based notice fires. Anonymous counts and the game
+/// What the capture host knows when the count-based group-missing alert fires. Anonymous counts and the game
 /// clock only, for the evidence log line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct MissingNotice {
+pub(crate) struct GroupMissingNotice {
     pub game_clock_s: Option<i64>,
     pub visible: Option<u8>,
     pub baseline: Option<u8>,
@@ -122,7 +124,7 @@ fn prefs_json(prefs: &Prefs) -> Value {
 struct Service {
     prefs_path: PathBuf,
     prefs: Mutex<Prefs>,
-    sender: SyncSender<MissingNotice>,
+    sender: SyncSender<GroupMissingNotice>,
 }
 
 static SERVICE: OnceLock<Arc<Service>> = OnceLock::new();
@@ -142,16 +144,16 @@ impl Service {
 #[cfg(test)]
 thread_local! {
     /// Offers made on this thread, so a capture-host test can observe them without an audio engine.
-    static OFFERED: std::cell::RefCell<Vec<MissingNotice>> = const { std::cell::RefCell::new(Vec::new()) };
+    static OFFERED: std::cell::RefCell<Vec<GroupMissingNotice>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 #[cfg(test)]
-pub(crate) fn take_offered_for_test() -> Vec<MissingNotice> {
+pub(crate) fn take_offered_for_test() -> Vec<GroupMissingNotice> {
     OFFERED.with(|offered| std::mem::take(&mut *offered.borrow_mut()))
 }
 
 /// Called by the capture host when the count-based notice fires under its guards; never blocks.
-pub(crate) fn offer(notice: MissingNotice) {
+pub(crate) fn offer(notice: GroupMissingNotice) {
     #[cfg(test)]
     OFFERED.with(|offered| offered.borrow_mut().push(notice));
     if let Some(service) = SERVICE.get() {
@@ -184,7 +186,7 @@ pub(crate) fn start(data_dir: &Path, player: Player) {
     }
 }
 
-fn worker(service: Arc<Service>, receiver: Receiver<MissingNotice>, player: Player) {
+fn worker(service: Arc<Service>, receiver: Receiver<GroupMissingNotice>, player: Player) {
     while let Ok(notice) = receiver.recv() {
         if !crate::intake::lock(&service.prefs).enabled {
             continue;
@@ -194,7 +196,7 @@ fn worker(service: Arc<Service>, receiver: Receiver<MissingNotice>, player: Play
 }
 
 /// Play once and log the outcome. Split from `worker` so a test can drive it with a fake player.
-fn play(notice: MissingNotice, player: &Player) -> Option<&'static str> {
+fn play(notice: GroupMissingNotice, player: &Player) -> Option<&'static str> {
     let Some(pcm) = siren_pcm() else {
         crate::log_warn!(
             "audio",
@@ -208,7 +210,7 @@ fn play(notice: MissingNotice, player: &Player) -> Option<&'static str> {
         crate::log_info!(
             "audio",
             LOG_EVENT,
-            "test cue played for the count-based enemy-missing notice (not the gank detector)",
+            "test cue played for 2 or more enemies missing together (count-based, test only; not the gank detector)",
             clip_id = CLIP_ID,
             outcome = outcome,
             game_clock_s = notice.game_clock_s,
@@ -308,7 +310,7 @@ mod tests {
             sink.lock().unwrap().push(pcm.len());
             Some("played")
         });
-        let notice = MissingNotice {
+        let notice = GroupMissingNotice {
             game_clock_s: Some(612),
             visible: Some(2),
             baseline: Some(4),
