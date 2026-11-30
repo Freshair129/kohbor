@@ -181,7 +181,7 @@ The local core shall start without account, network or premium authority.
 
 **Product needs:** PN-005 · **Primary design:** CMP-STARTUP · **Design components:** CMP-STARTUP, CMP-PERFORMANCE
 
-The application shall establish the 10% Windows CPU Job Object cap before creating UI or sidecars.
+The application shall establish the 25% Windows CPU Job Object cap before creating UI or sidecars.
 
 **Failure behavior:** Do not continue with an uncontained runtime.
 

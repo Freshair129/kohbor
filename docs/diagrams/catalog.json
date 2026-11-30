@@ -310,7 +310,7 @@
       ],
       "notes": [
         "Draft design view of the current specification baseline; application verification NOT_RUN and no approval implied.",
-        "Creating, configuring and assigning the 10% Windows CPU Job Object cap must succeed before WebView or sidecars exist. A safe error and exit code 1 are required on setup failure.",
+        "Creating, configuring and assigning the 25% Windows CPU Job Object cap must succeed before WebView or sidecars exist. A safe error and exit code 1 are required on setup failure.",
         "The mandatory ordering is containment before UI/helpers. The diagram does not freeze a separate process per participant or a new scheduler for local startup.",
         "Account, network and premium authority do not gate the local core. Each source, model and media capability still reports its actual availability; offline startup does not imply audible safety readiness.",
         "A later metric-query failure is unavailable measurement, not proof that the existing cap has stopped. Actual child membership, accounting and cleanup need native evidence. External OBS is outside this application Job."

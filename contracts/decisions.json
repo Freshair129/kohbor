@@ -1326,7 +1326,7 @@
         "DEC-MODELS"
       ],
       "open_questions": [
-        "Should the 10% Job Object CPU cap be expressed as a core count (the owner described 2 or 4 cores)?"
+        "Resolved 2026-11-30: the owner asked the lead to choose the standard; the Job Object CPU cap is 25% of total logical CPU (about 3 of 12 logical CPUs on the reference i7-8700K) with the soft throttle at 90%/80% of the cap; below-normal priorities stay; QUALITY-003 governs."
       ]
     },
     {

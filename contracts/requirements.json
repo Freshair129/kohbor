@@ -84,7 +84,7 @@
       "target_milestone": "M1",
       "basis": "inherited_target",
       "decision_basis": "DEC-BASELINE",
-      "statement": "The application shall establish the 10% Windows CPU Job Object cap before creating UI or sidecars.",
+      "statement": "The application shall establish the 25% Windows CPU Job Object cap before creating UI or sidecars.",
       "failure_behavior": "Do not continue with an uncontained runtime.",
       "acceptance": {
         "scenario_id": "AC-CORE-002",

@@ -478,8 +478,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/containment.rs",
-      "bytes": 15779,
-      "sha256": "f0b83c2117ff6af730c526b5237d23d3d4c301e25cbd3611a3e6f83810742ed4"
+      "bytes": 16674,
+      "sha256": "7b5419ecd4e2d039e5d9057bb31e0aa49867d33ccb346e8fabacf703b9f5b448"
     },
     {
       "path": "apps/desktop/src-tauri/src/demo.rs",
@@ -15053,8 +15053,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 197260,
-      "sha256": "1351387b1a501655cc1bd15fff0fa7c105b9d8e8d7bfccbfa249dfed9a55a5bc"
+      "bytes": 197434,
+      "sha256": "1b2ee486e07ce468e7d90a1fe84998a0912e236e2dd4c7dc2ba9a46308027d3a"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -15159,7 +15159,7 @@
     {
       "path": "contracts/requirements.json",
       "bytes": 401487,
-      "sha256": "c947e4db90afbd48ea7955fbdc6e9b95b63d164dea099795967af69bd5b05782"
+      "sha256": "c1c6cc44adf8ca41c85e26ea626b5501e3a021afb7f51814104b1aabdb609af7"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -16344,7 +16344,7 @@
     {
       "path": "docs/diagrams/catalog.json",
       "bytes": 50218,
-      "sha256": "e546364c08145836cea76acd9f58c54dc1b1988e4dc82b0c999ef4b9ac858fa1"
+      "sha256": "d4a477da165f9c03900034dea2a13ce10469ea87dab8001c0bf2b010591c07c6"
     },
     {
       "path": "docs/diagrams/rendered/DGM-001-system-context.svg",
@@ -16663,8 +16663,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 154934,
-      "sha256": "fde4815555a5e40d93b40d22ebdb451d95ef75b577cd9747432657e5f1d88c86"
+      "bytes": 155971,
+      "sha256": "e24afd88efa5152217c87976a4611ff7a73e19bb828cc279e086315196d46073"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -16754,7 +16754,7 @@
     {
       "path": "docs/requirements/SRS.md",
       "bytes": 278402,
-      "sha256": "804fce8540f05ea68549206d86898922bd0caf529e4afd3d1d3a8554bf1bce83"
+      "sha256": "87b2a1becd7d54672d1163262b643c08d98ad10360e269f1d7fa8d4ef41ab204"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",

@@ -5,8 +5,16 @@
 
 use std::sync::OnceLock;
 
-/// CPU hard cap in 1/100 percent units: 1000 = 10% of total system CPU.
-pub const CPU_RATE_HARD_CAP: u32 = 1000;
+/// CPU hard cap in 1/100 percent units: 2500 = 25% of total system CPU (about 3 of 12
+/// logical CPUs on the reference i7-8700K). Raised from 10% on 2026-11-30 under
+/// DEC-RESOURCE-BUDGET-DEFER-20261130: the app's own CPU ceiling is suspended, and this
+/// cap remains only as a safety net so the app can never take more than a few cores from
+/// the game. Game FPS impact (QUALITY-003) stays the binding limit.
+pub const CPU_RATE_HARD_CAP: u32 = 2500;
+
+/// Soft throttle enters at 90% of the hard cap and exits at 80% of it.
+pub const THROTTLE_ENTER_PERCENT: f64 = CPU_RATE_HARD_CAP as f64 / 100.0 * 0.9;
+pub const THROTTLE_EXIT_PERCENT: f64 = CPU_RATE_HARD_CAP as f64 / 100.0 * 0.8;
 
 /// Operations required to establish the process Job Object containment boundary.
 ///
@@ -255,8 +263,8 @@ impl Sampler {
     }
 }
 
-/// Soft throttle with hysteresis (SDD §14): enter at ≥9.0%, metric loss or memory
-/// over budget; exit after three consecutive samples ≤8.0% with memory in budget.
+/// Soft throttle with hysteresis (SDD §14): enter at ≥THROTTLE_ENTER_PERCENT or on metric
+/// loss; exit after three consecutive samples ≤THROTTLE_EXIT_PERCENT. Memory never throttles.
 #[derive(Debug, Default)]
 pub struct Throttle {
     pub throttled: bool,
@@ -271,11 +279,11 @@ impl Throttle {
                 self.throttled = true;
                 self.calm_samples = 0;
             }
-            Some(c) if c >= 9.0 => {
+            Some(c) if c >= THROTTLE_ENTER_PERCENT => {
                 self.throttled = true;
                 self.calm_samples = 0;
             }
-            Some(c) if self.throttled && c <= 8.0 => {
+            Some(c) if self.throttled && c <= THROTTLE_EXIT_PERCENT => {
                 self.calm_samples += 1;
                 if self.calm_samples >= 3 {
                     self.throttled = false;
@@ -368,12 +376,13 @@ mod tests {
 
     #[test]
     fn resource_window_summarizes_every_30_samples_and_keeps_missing_cpu_unknown() {
+        const NEAR: f64 = CPU_RATE_HARD_CAP as f64 / 100.0 * 0.96;
         let mut w = ResourceWindow::default();
         for i in 0..29 {
             let cpu = if i == 0 {
                 None
             } else {
-                Some(if i == 1 { 9.6 } else { 2.0 })
+                Some(if i == 1 { NEAR } else { 2.0 })
             };
             let sample = Sample {
                 cpu_percent: cpu,
@@ -395,8 +404,8 @@ mod tests {
         assert_eq!(summary.samples, 30);
         assert_eq!(summary.cpu_missing, 1);
         let mean = summary.cpu_mean.unwrap();
-        assert!((mean - (9.6 + 2.0 * 28.0) / 29.0).abs() < 1e-9);
-        assert_eq!(summary.cpu_max, Some(9.6));
+        assert!((mean - (NEAR + 2.0 * 28.0) / 29.0).abs() < 1e-9);
+        assert_eq!(summary.cpu_max, Some(NEAR));
         assert_eq!(summary.near_cap_samples, 1);
         assert_eq!(summary.throttled_samples, 3);
         assert_eq!(summary.working_set_mb_max, Some(300.0));
@@ -434,15 +443,17 @@ mod tests {
     }
 
     #[test]
-    fn throttle_enters_at_9_and_needs_three_calm_samples_to_exit() {
+    fn throttle_enters_at_90pct_of_cap_and_needs_three_calm_samples_to_exit() {
+        let (enter, exit) = (THROTTLE_ENTER_PERCENT, THROTTLE_EXIT_PERCENT);
+        assert!((enter - 22.5).abs() < 1e-9 && (exit - 20.0).abs() < 1e-9);
         let mut t = Throttle::default();
-        assert!(!t.update(&s(Some(8.9), 1)));
-        assert!(t.update(&s(Some(9.0), 1)));
-        assert!(t.update(&s(Some(8.0), 1)));
-        assert!(t.update(&s(Some(7.0), 1)));
+        assert!(!t.update(&s(Some(enter - 0.1), 1)));
+        assert!(t.update(&s(Some(enter), 1)));
+        assert!(t.update(&s(Some(exit), 1)));
+        assert!(t.update(&s(Some(exit - 1.0), 1)));
         assert!(
-            t.update(&s(Some(8.5), 1)),
-            "8.5 is above the exit threshold and resets"
+            t.update(&s(Some(exit + 0.5), 1)),
+            "above the exit threshold resets the calm count"
         );
         assert!(t.update(&s(Some(1.0), 1)));
         assert!(t.update(&s(Some(1.0), 1)));
