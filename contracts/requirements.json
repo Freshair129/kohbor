@@ -696,7 +696,8 @@
         ],
         "implementation_refs": [
           "crates/kohbor-vision/src/lib.rs",
-          "crates/kohbor-vision/tests/boundary.rs"
+          "crates/kohbor-vision/tests/boundary.rs",
+          "apps/desktop/src-tauri/src/capture_host.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -905,7 +906,8 @@
           "crates/kohbor-vision/src/lib.rs",
           "crates/kohbor-vision/tests/boundary.rs",
           "crates/kohbor-risk/src/lib.rs",
-          "crates/kohbor-risk/tests/rules.rs"
+          "crates/kohbor-risk/tests/rules.rs",
+          "apps/desktop/src-tauri/src/capture_host.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -2680,7 +2682,11 @@
           "apps/desktop/src/shell/GameSelector.tsx",
           "apps/desktop/tests/browse-ui-components.test.ts",
           "apps/desktop/src/packs/previewModel.ts",
-          "apps/desktop/tests/browse-ui-models.test.ts"
+          "apps/desktop/tests/browse-ui-models.test.ts",
+          "apps/desktop/src/shared/Dialog.tsx",
+          "apps/desktop/src/shared/dialogModel.ts",
+          "apps/desktop/src/live/MinimapPanel.tsx",
+          "apps/desktop/tests/ui-006-keyboard.test.ts"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -2809,7 +2815,14 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/live/mapFrameModel.ts",
+          "apps/desktop/src/live/useSightingMark.ts",
+          "apps/desktop/src/live/MinimapPanel.tsx",
+          "apps/desktop/src/live/MinimapStage.tsx",
+          "apps/desktop/src/live/minimapStage.css",
+          "apps/desktop/tests/ui-008-map-frame.test.ts"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-05",
@@ -7346,7 +7359,10 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "tools/fps_receipt.py",
+          "tools/tests/test_fps_receipt.py"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-13",
@@ -7405,7 +7421,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "tools/minimap_quality.py",
+          "tools/minimap_labels.schema.json",
+          "tools/tests/test_minimap_quality.py"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-13",
@@ -7462,7 +7482,10 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "tools/warning_quality.py",
+          "tools/tests/test_warning_quality.py"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-13",
