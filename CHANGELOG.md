@@ -21,8 +21,17 @@ has passed a native acceptance test; the RTM records that.
 - Blink booster (Preview, off by default): when your own Blink Dagger (or Overwhelming, Swift or Arcane Blink)
   goes on cooldown, the app plays the game's blink sound again, louder (0 to +12 dB). The sound is read from your
   installed game; without it the booster shows why it is unavailable. Turn it on in Packs > Library > Booster.
+- Test: audible missing-enemy warning (Preview, on by default in this test build). When the existing "enemies
+  missing" notice fires (the visible enemy count on the minimap stays below normal for more than 5 s), the app
+  plays a short test siren. It is based on the enemy count only; it is not the gank detector and it shows no ETA.
+  It plays only in a live match with fresh data, honours mute, never cuts an announcer clip and is never played
+  in a replay or demo. Turn it off in Settings > Alerts & objectives. Log line: `risk_test_cue_played`.
 
 ### Changed
+- The audible cue switch of the gank evaluator (`AUDIBLE_MISSING_GANK_APPROVED`) is on, at the owner's request, for
+  testing. It only allows a sound on a tick the evaluator itself admitted, and the evaluator still fails closed:
+  certified enemy identity, own map position, pause and kill data and authorized critical media do not exist yet,
+  so the real gank cue cannot sound in a match today (DEC-GANK-TEST-CUE-20261130).
 - Game Data (ข้อมูลเกม) redesign (UI-025, UI-026):
   - One toolbar with the Jungle / Lane tabs, one game time shared by both pages, and a source chip.
   - Lane: eleven wave cards in one row; click or arrow keys select a wave and its detail appears below

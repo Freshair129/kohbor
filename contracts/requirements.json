@@ -1270,7 +1270,8 @@
         "implementation_refs": [
           "crates/kohbor-risk/src/admission.rs",
           "crates/kohbor-risk/tests/admission_fixtures.rs",
-          "fixtures/risk-admission/index.json"
+          "fixtures/risk-admission/index.json",
+          "apps/desktop/src-tauri/src/risk_admission.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -1492,7 +1493,12 @@
         "implementation_refs": [
           "crates/kohbor-risk/src/lib.rs",
           "crates/kohbor-risk/tests/rules.rs",
-          "apps/desktop/src-tauri/src/capture_host.rs"
+          "apps/desktop/src-tauri/src/capture_host.rs",
+          "apps/desktop/src-tauri/src/risk_test_cue.rs",
+          "apps/desktop/src-tauri/src/audio/engine.rs",
+          "apps/desktop/src-tauri/resources/lab-sfx/lab-fable-risk_alert.wav",
+          "apps/desktop/src/settings/RiskTestCueSetting.tsx",
+          "apps/desktop/tests/risk-test-cue.test.ts"
         ],
         "evidence_refs": [],
         "procedure_ids": [
