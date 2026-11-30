@@ -78,6 +78,7 @@ const MESSAGES = {
       risk_alert: "เสี่ยงโดนเก็ง (ทดลอง)",
       risk_revision: "ศัตรูกลับมาในแผนที่ (ทดลอง)",
     } satisfies Record<VisionEvent, string>,
+    newSighting: (added: number) => `เห็นศัตรูเพิ่ม +${added} (ทดลอง)`,
     resourceTitle: "ทรัพยากร",
     reset: "ล้างสถิติในเซสชัน",
     metric: {
@@ -199,6 +200,7 @@ const MESSAGES = {
       risk_alert: "Possible gank (experimental)",
       risk_revision: "Enemies back on map (experimental)",
     } satisfies Record<VisionEvent, string>,
+    newSighting: (added: number) => `New enemy sighting +${added} (experimental)`,
     resourceTitle: "Resources",
     reset: "Reset session statistics",
     metric: {

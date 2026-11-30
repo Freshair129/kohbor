@@ -28,6 +28,8 @@ import { PreviewDiagnosticsPanel } from "./PreviewDiagnosticsPanel";
 import { deriveMinimapPresentation } from "./minimapPresentation";
 import { MinimapStage } from "./MinimapStage";
 import { deriveMinimapState } from "./minimapStageModel";
+import { deriveMapFrame } from "./mapFrameModel";
+import { useSightingMark } from "./useSightingMark";
 import type { OwnSnapshot } from "../types";
 import { ScoreboardHeader } from "./ScoreboardHeader";
 import type { ScoreSample } from "./scoreboardModel";
@@ -155,6 +157,12 @@ export function MinimapPanel({
   const displayedRisk = userInvalidated
     ? captureGatedRiskView(risk?.state ?? null, risk?.lastVisionEvent ?? null, null)
     : risk;
+  const captureLive = phase === "live" && !paused;
+  const mapFrame = deriveMapFrame({
+    risk: displayedRisk, phase, paused: paused || userInvalidated, hasFrame: minimap.hasFrame,
+    frameAgeMs: capture?.frame_age_ms ?? null, locale,
+  });
+  const sightingMark = useSightingMark(displayedRisk?.state ?? null, captureLive && !userInvalidated);
   const mockReason = reason ?? (phase === "unsupported" ? "none" : "live");
   const mockReasonOptions: readonly string[] = [...UNSUPPORTED_CAPTURE_REASONS, "waiting_for_game", "occluded", "paused", "reopening", "access_lost", "calibrating", "unknown_mock_reason"];
   const proposal = config?.proposal ?? null;
@@ -300,7 +308,7 @@ export function MinimapPanel({
     </header>
   );
   const stage = pinned && stageOverride ? <div className="live-map-stage live-map-override">{stageOverride}{pinnedAlerts}</div> : <MinimapStage source={mapSource} hasFrame={minimap.hasFrame} covered={presentation.coveredBadge !== null && !paused && !userInvalidated}
-    stageRef={canvasBox.stageRef} locale={locale}>
+    stageRef={canvasBox.stageRef} locale={locale} threat={mapFrame.threat} stale={mapFrame.stale}>
     <canvas
       ref={minimap.canvasRef}
       style={canvasBox.canvasStyle}
@@ -309,6 +317,15 @@ export function MinimapPanel({
     />
     {stackedPinned && (gamePhase === "pregame" || gamePhase === "live") && minimap.hasFrame && !stageOverride && mapOverlay
       && <div className="sm-map-overlay" style={{ width: "100%", height: "100%" }}>{mapOverlay}</div>}
+    {mapFrame.banner && (
+      <p className="live-map-threat-banner" data-threat={mapFrame.threat} role={mapFrame.threat === "critical" ? "alert" : "status"}>
+        {mapFrame.banner}
+      </p>
+    )}
+    {mapFrame.staleLabel && <p className="live-map-stale-label" role="status">{mapFrame.staleLabel}</p>}
+    {sightingMark && !mapFrame.stale && (
+      <p className="live-map-sighting-mark" key={sightingMark.id} role="status">{text.newSighting(sightingMark.added)}</p>
+    )}
     {pinnedAlerts}
   </MinimapStage>;
   const mapPane = (

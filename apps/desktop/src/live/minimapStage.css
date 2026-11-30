@@ -21,3 +21,14 @@
   .minimap-stage[data-state="first_frame"] .minimap-cover { animation: kb-fade-cover var(--kb-reduced-duration) linear both; }
 }
 @media (max-height: 850px) { .minimap-wait-mark { width: 76px; height: 76px; margin-bottom: 18px; font-size: 36px; } .minimap-placeholder { padding: 14px; } }
+/* UI-008 peripheral salience. Static emphasis only: no flash, pulse or motion, so reduced motion needs no override.
+   Colours reuse the Command Deck --critical / --warning / --stale tokens; widths and offsets are interim. // DEC-VISUALS */
+.minimap-stage[data-threat="critical"] { border: 2px solid var(--critical); }
+.minimap-stage[data-threat="notice"] { border: 2px solid var(--warning); }
+.minimap-stage[data-stale="true"] { border-style: dashed; border-color: var(--stale); }
+.live-map-threat-banner, .live-map-stale-label, .live-map-sighting-mark { position: absolute; left: 8px; right: 8px; z-index: 2; margin: 0; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+.live-map-threat-banner { top: 8px; }
+.live-map-threat-banner[data-threat="critical"] { background: var(--critical); color: var(--critical-ink); }
+.live-map-threat-banner[data-threat="notice"] { background: var(--warning-surface); color: var(--warning); border: 1px solid var(--warning); }
+.live-map-stale-label { top: 8px; background: var(--ground); color: var(--text-2); border: 1px dashed var(--stale); }
+.live-map-sighting-mark { bottom: 8px; background: var(--enemy-surface); color: var(--enemy); border: 1px solid var(--enemy); }
