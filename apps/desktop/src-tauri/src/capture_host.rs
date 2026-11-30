@@ -9387,6 +9387,8 @@ mod tests {
             "visible",
             "baseline",
             "events",
+            // DEC-RISK-DETAIL: a boolean admission state, no position or identity.
+            "admitted_alert",
         ];
         let payloads = risk_payloads(&emitted);
         assert!(!payloads.is_empty());
