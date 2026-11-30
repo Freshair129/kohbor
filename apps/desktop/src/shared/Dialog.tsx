@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { dialogKeyAction, isBackdropClick, wrapFocusIndex } from "./dialogModel";
+import { dialogKeyAction, escapeStep, isBackdropClick, wrapFocusIndex } from "./dialogModel";
 import "./dialog.css";
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -9,18 +9,23 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
  * restoration to the element that opened it. It lives in the normal DOM tree (fixed layer),
  * so it can never trap the user without an exit.
  */
-export function Dialog({ title, closeLabel, onClose, children, className }: {
+export function Dialog({ title, closeLabel, onClose, children, className, inlineOpen, onCollapseInline }: {
   title: string;
   closeLabel: string;
   onClose: () => void;
   children: ReactNode;
   className?: string;
+  /** UI-006: an inline detail inside this dialog is open; Escape collapses it before closing the dialog. */
+  inlineOpen?: boolean;
+  onCollapseInline?: () => void;
 }) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement | null>(null);
   const backdrop = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const inlineRef = useRef({ open: inlineOpen === true, collapse: onCollapseInline });
+  inlineRef.current = { open: inlineOpen === true && onCollapseInline !== undefined, collapse: onCollapseInline };
 
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -31,7 +36,8 @@ export function Dialog({ title, closeLabel, onClose, children, className }: {
       if (action === "close") {
         event.preventDefault();
         event.stopPropagation();
-        closeRef.current();
+        if (escapeStep(inlineRef.current.open) === "collapse-inline") inlineRef.current.collapse?.();
+        else closeRef.current();
         return;
       }
       const items = Array.from(panel.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
@@ -66,18 +72,21 @@ export function Dialog({ title, closeLabel, onClose, children, className }: {
 }
 
 /** A trigger button that opens a {@link Dialog}; focus returns to the button on close. */
-export function DialogButton({ label, title, closeLabel, className, children }: {
+export function DialogButton({ label, title, closeLabel, className, children, inlineOpen, onCollapseInline }: {
   label: string;
   title?: string;
   closeLabel: string;
   className?: string;
   children: ReactNode;
+  inlineOpen?: boolean;
+  onCollapseInline?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button type="button" className="dialog-trigger" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>{label}</button>
-      {open && <Dialog title={title ?? label} closeLabel={closeLabel} className={className} onClose={() => setOpen(false)}>{children}</Dialog>}
+      {open && <Dialog title={title ?? label} closeLabel={closeLabel} className={className} onClose={() => setOpen(false)}
+        inlineOpen={inlineOpen} onCollapseInline={onCollapseInline}>{children}</Dialog>}
     </>
   );
 }

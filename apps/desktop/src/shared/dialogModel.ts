@@ -18,3 +18,11 @@ export function wrapFocusIndex(action: "tab-forward" | "tab-backward", activeInd
 export function isBackdropClick(target: unknown, backdrop: unknown): boolean {
   return target !== null && target === backdrop;
 }
+
+/**
+ * UI-006 ordered Escape: an open inline detail inside a surface collapses first; only the next Escape closes the
+ * surface (which then restores focus to its opener). An editing control may consume Escape for its own operation.
+ */
+export function escapeStep(inlineOpen: boolean): "collapse-inline" | "close-surface" {
+  return inlineOpen ? "collapse-inline" : "close-surface";
+}

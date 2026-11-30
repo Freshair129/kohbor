@@ -182,7 +182,8 @@ export function MinimapPanel({
   const stackedPinned = layout === "pinned";
   const actions = (
         <div className="live-sidebar-actions">
-          <DialogButton label={text.cropSettings} closeLabel={text.closeDialog} className="live-dialog">
+          <DialogButton label={text.cropSettings} closeLabel={text.closeDialog} className="live-dialog"
+            inlineOpen={armedUntil !== null} onCollapseInline={() => setArmedUntil(null)}>
             <div className="live-controls-popover">
               <section className="live-capture-controls" aria-labelledby="live-capture-controls-heading">
                 <h3 id="live-capture-controls-heading">{text.captureControls}</h3>
