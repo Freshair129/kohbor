@@ -1,0 +1,331 @@
+{
+  "abilities": {
+    "ability0": {
+      "ability_active": true,
+      "can_cast": true,
+      "cooldown": 0,
+      "level": 4,
+      "max_cooldown": 13,
+      "name": "pudge_meat_hook",
+      "passive": false,
+      "ultimate": false
+    },
+    "ability1": {
+      "ability_active": true,
+      "can_cast": true,
+      "cooldown": 0,
+      "level": 4,
+      "max_cooldown": 0,
+      "name": "pudge_rot",
+      "passive": false,
+      "ultimate": false
+    },
+    "ability2": {
+      "ability_active": true,
+      "can_cast": true,
+      "cooldown": 0,
+      "level": 4,
+      "max_cooldown": 18,
+      "name": "pudge_flesh_heap",
+      "passive": false,
+      "ultimate": false
+    },
+    "ability3": {
+      "ability_active": true,
+      "can_cast": true,
+      "cooldown": 0,
+      "level": 2,
+      "max_cooldown": 26,
+      "name": "pudge_dismember",
+      "passive": false,
+      "ultimate": true
+    },
+    "ability4": {
+      "ability_active": true,
+      "can_cast": true,
+      "cooldown": 0,
+      "level": 1,
+      "max_cooldown": 0,
+      "name": "plus_high_five",
+      "passive": false,
+      "ultimate": false
+    },
+    "ability5": {
+      "ability_active": true,
+      "can_cast": true,
+      "charge_cooldown": 0,
+      "charges": 45,
+      "cooldown": 0,
+      "level": 12,
+      "max_charges": 45,
+      "max_cooldown": 0,
+      "name": "seasonal_dark_carnival_balloon",
+      "passive": false,
+      "ultimate": false
+    },
+    "ability6": {
+      "ability_active": true,
+      "can_cast": true,
+      "charge_cooldown": 0,
+      "charges": 50,
+      "cooldown": 0,
+      "level": 13,
+      "max_charges": 50,
+      "max_cooldown": 0,
+      "name": "seasonal_dark_carnival_firework",
+      "passive": false,
+      "ultimate": false
+    },
+    "ability7": {
+      "ability_active": true,
+      "can_cast": true,
+      "charge_cooldown": 0,
+      "charges": 45,
+      "cooldown": 0,
+      "level": 12,
+      "max_charges": 45,
+      "max_cooldown": 0,
+      "name": "seasonal_dark_carnival_pie",
+      "passive": false,
+      "ultimate": false
+    }
+  },
+  "auth": {
+    "token": "<TOKEN>"
+  },
+  "hero": {
+    "aghanims_scepter": false,
+    "aghanims_shard": false,
+    "alive": true,
+    "attributes_level": 2,
+    "break": false,
+    "buyback_cooldown": 0,
+    "buyback_cost": 875,
+    "disarmed": false,
+    "facet": 0,
+    "has_debuff": false,
+    "health": 2895,
+    "health_percent": 100,
+    "hexed": false,
+    "id": 14,
+    "level": 16,
+    "magicimmune": false,
+    "mana": 874,
+    "mana_percent": 100,
+    "max_health": 2895,
+    "max_mana": 874,
+    "muted": false,
+    "name": "npc_dota_hero_pudge",
+    "permanent_buffs": {
+      "modifier_item_foragers_nuts_consumed": {
+        "stack_count": 3
+      },
+      "modifier_pudge_innate_graft_flesh": {
+        "stack_count": 12
+      }
+    },
+    "respawn_seconds": 0,
+    "silenced": false,
+    "smoked": false,
+    "stunned": false,
+    "talent_1": false,
+    "talent_2": true,
+    "talent_3": true,
+    "talent_4": false,
+    "talent_5": false,
+    "talent_6": false,
+    "talent_7": false,
+    "talent_8": false,
+    "xp": 16469,
+    "xpos": -288,
+    "ypos": 480
+  },
+  "items": {
+    "neutral0": {
+      "item_level": 1,
+      "name": "item_foragers_kit",
+      "passive": true,
+      "purchaser": 6
+    },
+    "neutral1": {
+      "item_level": 2,
+      "name": "item_enhancement_brawny",
+      "passive": true,
+      "purchaser": 6
+    },
+    "preserved_neutral10": {
+      "name": "empty"
+    },
+    "preserved_neutral6": {
+      "name": "empty"
+    },
+    "preserved_neutral7": {
+      "name": "empty"
+    },
+    "preserved_neutral8": {
+      "name": "empty"
+    },
+    "preserved_neutral9": {
+      "name": "empty"
+    },
+    "slot0": {
+      "item_level": 1,
+      "name": "item_point_booster",
+      "passive": true,
+      "purchaser": 6
+    },
+    "slot1": {
+      "item_level": 1,
+      "name": "item_bracer",
+      "passive": true,
+      "purchaser": 6
+    },
+    "slot2": {
+      "can_cast": true,
+      "cooldown": 0,
+      "item_level": 1,
+      "max_cooldown": 31,
+      "name": "item_soul_ring",
+      "passive": false,
+      "purchaser": 6
+    },
+    "slot3": {
+      "can_cast": true,
+      "cooldown": 0,
+      "item_level": 1,
+      "max_cooldown": 9,
+      "name": "item_phase_boots",
+      "passive": false,
+      "purchaser": 6
+    },
+    "slot4": {
+      "can_cast": true,
+      "charges": 11,
+      "cooldown": 0,
+      "item_charges": 11,
+      "item_level": 1,
+      "max_cooldown": 16,
+      "name": "item_magic_wand",
+      "passive": false,
+      "purchaser": 6
+    },
+    "slot5": {
+      "can_cast": true,
+      "cooldown": 0,
+      "item_level": 1,
+      "max_cooldown": 4,
+      "name": "item_blink",
+      "passive": false,
+      "purchaser": 6
+    },
+    "slot6": {
+      "can_cast": true,
+      "charges": 1,
+      "cooldown": 0,
+      "item_charges": 1,
+      "item_level": 1,
+      "max_cooldown": 0,
+      "name": "item_ward_dispenser",
+      "passive": false,
+      "purchaser": 6
+    },
+    "slot7": {
+      "can_cast": true,
+      "charges": 3,
+      "cooldown": 0,
+      "item_charges": 3,
+      "item_level": 1,
+      "max_cooldown": 0,
+      "name": "item_foragers_mana",
+      "passive": false,
+      "purchaser": 6
+    },
+    "slot8": {
+      "name": "empty"
+    },
+    "stash0": {
+      "item_level": 1,
+      "name": "item_ogre_axe",
+      "passive": true,
+      "purchaser": 6
+    },
+    "stash1": {
+      "name": "empty"
+    },
+    "stash2": {
+      "name": "empty"
+    },
+    "stash3": {
+      "name": "empty"
+    },
+    "stash4": {
+      "name": "empty"
+    },
+    "stash5": {
+      "name": "empty"
+    },
+    "teleport0": {
+      "can_cast": false,
+      "charges": 1,
+      "cooldown": 54,
+      "item_charges": 1,
+      "item_level": 1,
+      "max_cooldown": 81,
+      "name": "item_tpscroll",
+      "passive": false,
+      "purchaser": 6
+    }
+  },
+  "map": {
+    "clock_time": 1755,
+    "customgamename": "",
+    "daytime": false,
+    "dire_score": 29,
+    "game_state": "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS",
+    "game_time": 2054,
+    "matchid": "<match:9a848d44>",
+    "name": "start",
+    "nightstalker_night": false,
+    "paused": false,
+    "radiant_score": 16,
+    "ward_purchase_cooldown": 45,
+    "win_team": "none"
+  },
+  "player": {
+    "accountid": "<redacted>",
+    "activity": "playing",
+    "assists": 8,
+    "commands_issued": 3568,
+    "deaths": 5,
+    "denies": 0,
+    "gold": 958,
+    "gold_from_creep_kills": 2275,
+    "gold_from_hero_kills": 3305,
+    "gold_from_income": 2560,
+    "gold_from_shared": 1615,
+    "gold_from_summon_kills": 0,
+    "gold_reliable": 688,
+    "gold_unreliable": 270,
+    "gpm": 331,
+    "kill_list": {
+      "victimid_0": 3,
+      "victimid_1": 4,
+      "victimid_4": 2
+    },
+    "kill_streak": 0,
+    "kills": 9,
+    "last_hits": 76,
+    "name": "<redacted>",
+    "player_slot": 3,
+    "steamid": "<redacted>",
+    "team_name": "dire",
+    "team_slot": 1,
+    "xpm": 562
+  },
+  "provider": {
+    "appid": 570,
+    "name": "Dota 2",
+    "timestamp": 1796077184,
+    "version": 48
+  }
+}
