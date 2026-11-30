@@ -20,8 +20,12 @@
 //! - critical media for `risk_alert` is not authorized (DEC-CRITICAL-MEDIA amendment), so
 //!   `media_ready` is false.
 //!
-//! The audible decision stays `UnavailableDecisionOpen` while `AUDIBLE_MISSING_GANK_APPROVED` is
-//! false. This module never plays audio.
+//! The owner approved the audible cue for testing in chat on 2026-11-30
+//! (`AUDIBLE_MISSING_GANK_APPROVED = true`). `audible_decision` then returns `Play` only on a tick
+//! where the evaluator itself admitted; with today's inputs it never does, so `AdmissionStep::audible`
+//! stays `Silent` in a real match. This module never plays audio and nothing consumes `audible`:
+//! the only audible test cue in the host is the count-based one in `risk_test_cue`, which does not
+//! use this module and is not the gank detector.
 
 use kohbor_capture::Coverage;
 use kohbor_risk::admission::{
@@ -219,13 +223,14 @@ mod tests {
     }
 
     #[test]
-    fn m3_configuration_is_gate_b_and_audible_stays_off() {
+    fn m3_configuration_is_gate_b_and_the_owner_approval_is_recorded() {
         assert!(!m3_params().player_relative_gate);
         assert!(
             Params::default().player_relative_gate,
             "the evaluator default stays gate A"
         );
-        assert!(!kohbor_risk::admission::AUDIBLE_MISSING_GANK_APPROVED);
+        // Owner instruction, chat 2026-11-30: enable the audible cue for testing.
+        assert!(kohbor_risk::admission::AUDIBLE_MISSING_GANK_APPROVED);
     }
 
     #[test]
@@ -246,7 +251,7 @@ mod tests {
             });
             assert!(!out.admitted && !out.alert_active);
             assert!(matches!(out.gate, Gate::Blocked(_)));
-            assert_eq!(out.audible, AudibleDecision::UnavailableDecisionOpen);
+            assert_eq!(out.audible, AudibleDecision::Silent);
         }
     }
 
@@ -278,7 +283,14 @@ mod tests {
         assert_eq!(admitted.len(), 1, "one admission for one group vanish");
         let (at, first) = admitted[0];
         assert!(first.alert_active);
-        assert_eq!(first.audible, AudibleDecision::UnavailableDecisionOpen);
+        // With certified sightings (which the host cannot supply today) the evaluator admits and the
+        // decision is `Play` on exactly that tick. Nothing in the host consumes it.
+        assert_eq!(first.audible, AudibleDecision::Play);
+        for (t, step) in &steps {
+            if t != at {
+                assert_eq!(step.audible, AudibleDecision::Silent, "only the admission tick sounds ({t})");
+            }
+        }
         // Active from the admission until COORD_MAX_AGE_MS after the last member vanished.
         for (t, step) in &steps {
             if t < at {

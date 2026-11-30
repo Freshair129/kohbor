@@ -5,15 +5,23 @@
 //! proposed numbers are adopted unchanged as provisional defaults. The default
 //! here stays gate A (`PLAYER_RELATIVE_GATE = true`) so the frozen fixtures
 //! stay byte-identical; the host wires gate B explicitly as the M3
-//! configuration. The audible cue stays off until the owner flips
-//! `AUDIBLE_MISSING_GANK_APPROVED` in their own words.
+//! configuration. The owner flipped `AUDIBLE_MISSING_GANK_APPROVED` in chat on
+//! 2026-11-30 ("turn on the gank warning so we can test it"). That makes an
+//! audible `Play` possible, and only on a tick where the evaluator itself
+//! admitted (gate `Admit` and a `would_admit` event); every other tick stays
+//! `Silent`. No gate and no number changed. Whether such a tick can occur in a
+//! real match depends on inputs the host does not have yet (see
+//! `risk_admission.rs` in the desktop host).
 
 use kohbor_capture::Coverage;
 use std::collections::{BTreeMap, BTreeSet};
 
-/// RISK-ADMISSION-SPEC section 1. DEC-RISK-DETAIL (2026-11-30) leaves this
-/// false: only the owner's own word flips the audible cue.
-pub const AUDIBLE_MISSING_GANK_APPROVED: bool = false;
+/// RISK-ADMISSION-SPEC section 1. The owner said in chat on 2026-11-30, in
+/// translation, "turn on the gank warning so we can test it", so this is true.
+/// It only permits a `Play` decision on a tick the evaluator admitted; it does
+/// not loosen any gate, and it does not authorize critical media for
+/// `risk_alert` (`contracts/critical-media-authorized.json` is unchanged).
+pub const AUDIBLE_MISSING_GANK_APPROVED: bool = true;
 
 /// INHERITED: FEATURE-CATALOG.md, “Missing-time heuristic”, section 4.1.
 const DEFAULT_RAMP_START_S: f64 = 5.0;
@@ -485,20 +493,28 @@ pub struct TickOutput {
     pub events: Vec<Event>,
 }
 
-/// Production audible decision. It stays unavailable until the owner flips
-/// `AUDIBLE_MISSING_GANK_APPROVED`, independent of the evaluator's output.
+/// Production audible decision for one tick.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AudibleDecision {
-    UnavailableDecisionOpen,
+    /// Nothing to sound: the evaluator did not admit on this tick (or the cue is not approved).
+    Silent,
+    /// The evaluator admitted on this tick and the owner approved the audible cue.
     Play,
 }
 
-/// Return the production audible decision. The cue is unreachable by default.
-pub fn audible_decision(_out: &TickOutput) -> AudibleDecision {
-    if AUDIBLE_MISSING_GANK_APPROVED {
+/// Return the production audible decision. It fails closed: `Play` needs the owner's approval
+/// AND an admission by the evaluator on this very tick (gate `Admit` with a `would_admit` event).
+/// A blocked gate, unknown inputs, a correction or a silent latch clear never sound.
+pub fn audible_decision(out: &TickOutput) -> AudibleDecision {
+    let admitted = out.gate == Gate::Admit
+        && out
+            .events
+            .iter()
+            .any(|event| event.kind == EventKind::WouldAdmit);
+    if AUDIBLE_MISSING_GANK_APPROVED && admitted {
         AudibleDecision::Play
     } else {
-        AudibleDecision::UnavailableDecisionOpen
+        AudibleDecision::Silent
     }
 }
 
