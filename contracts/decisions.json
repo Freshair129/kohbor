@@ -340,7 +340,7 @@
       "id": "DEC-SESSION-MONITOR",
       "status": "decided",
       "milestone": "M3",
-      "blocks": "Live destination layout and peripheral threat salience (UI-002, UI-008)",
+      "blocks": "Live destination layout and peripheral threat salience (UI-002, UI-008); UI-004 and UI-005 retired 2026-11-30",
       "owner_role": "product owner",
       "decided_by": "product_owner",
       "decided_on": "2026-11-11",
@@ -351,6 +351,19 @@
       "related": [
         "DEC-VISUALS",
         "DEC-PEER-ABILITIES"
+      ],
+      "amendments": [
+        {
+          "amended_on": "2026-11-30",
+          "decided_by": "agent (Fable 5.2) on the product owner's instruction 'ให้ fable ตัดสิน'",
+          "owner_confirmation": "\"Accept all four\", owner in chat on 2026-11-30",
+          "source": "coord:reports/2026-11-30-fable-m3-decisions.md section 3",
+          "decision": "Also supersedes UI-004 and UI-005. Both IDs are kept with retired text; their safety rules (no castability from cooldown zero; passive/unlearned/unknown/stale distinct; no inference from account or premium; no question-mark tiles; session/slot/identity fencing) move into UI-017. UI-006 acceptance loses its inspector step.",
+          "open": [
+            "Base/Pro inspector entitlement text in UX-SPEC section 7 is product scope for the owner",
+            "Per-card visibility/age from AC-UI-004 would be a new requirement"
+          ]
+        }
       ]
     },
     {

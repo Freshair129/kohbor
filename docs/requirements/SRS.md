@@ -955,21 +955,21 @@ Production shall begin without fixture roster, fake inventory or preselected her
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
-#### UI-004 — Compact unknown cards
+#### UI-004 — Compact unknown cards (retired)
 
-**Scope:** mvp · **Priority:** P0 · **Target milestone:** M3 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** mvp · **Priority:** P0 · **Target milestone:** M3 · **Basis:** owner_decision / DEC-SESSION-MONITOR
 
 **Product needs:** PN-005 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL
 
-Enemy and unknown ally cards shall omit unknown-only skill/item rows.
+Retired 2026-11-30: superseded by DEC-SESSION-MONITOR. Card layout is governed by UI-002 and UI-017 (full replay-card structure; unknown values as em dashes or dashed slots). No behavior is required under this ID.
 
-**Failure behavior:** Do not create four question-mark skill tiles or infer values from account/premium.
+**Failure behavior:** None under this ID. The safety rules it carried (no question-mark tiles; no value inferred from account or premium status) are in UI-017.
 
-**AC-UI-004:** Given no admitted skills/items exist for a visible card; when the card renders; then it shows admitted portrait/visibility/age with unknown age as an em dash.
+**AC-UI-004:** Given UI-004 is retired and superseded by DEC-SESSION-MONITOR; when acceptance is assessed; then no separate check applies; it is covered by AC-UI-002 and AC-UI-017.
 
-**Verification:** synthetic, native, live; procedures TP-05, UAT-05; status NOT_RUN.
+**Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
 
-**Elaboration:** [USE-CASES.md](../product/USE-CASES.md), [UX-SPEC.md](../design/UX-SPEC.md), [VISUAL-DESIGN-PROPOSAL.md](../design/VISUAL-DESIGN-PROPOSAL.md)
+**Elaboration:** [USE-CASES.md](../product/USE-CASES.md), [UX-SPEC.md](../design/UX-SPEC.md), [VISUAL-DESIGN-PROPOSAL.md](../design/VISUAL-DESIGN-PROPOSAL.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 
 **Contracts:** [own-snapshot.schema.json](../../contracts/own-snapshot.schema.json), [design-tokens.json](../../contracts/design-tokens.json)
 
@@ -977,21 +977,21 @@ Enemy and unknown ally cards shall omit unknown-only skill/item rows.
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
-#### UI-005 — Selected inspector and ownership
+#### UI-005 — Selected inspector and ownership (retired)
 
-**Scope:** mvp · **Priority:** P0 · **Target milestone:** M3 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** mvp · **Priority:** P0 · **Target milestone:** M3 · **Basis:** owner_decision / DEC-SESSION-MONITOR
 
 **Product needs:** PN-005 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL, CMP-ENTITLEMENT
 
-Detailed inspector shall open only after explicit selection and show only admitted data.
+Retired 2026-11-30: superseded by DEC-SESSION-MONITOR. Live has no inspector or side panel (UI-002); value ownership and source fencing are governed by UI-017. No behavior is required under this ID.
 
-**Failure behavior:** Cooldown zero is not proof of castability; distinguish passive/unlearned/unknown/stale.
+**Failure behavior:** None under this ID. The safety rules it carried (cooldown zero is not castability; passive, unlearned, unknown and stale stay distinct; values fenced by session, slot and identity) are in UI-017.
 
-**AC-UI-005:** Given an ability comes from an unverified selected unit; when the user opens the corresponding hero view; then unowned ability data is not exposed; selection is fenced by session/slot/identity.
+**AC-UI-005:** Given UI-005 is retired and superseded by DEC-SESSION-MONITOR; when acceptance is assessed; then no separate check applies; it is covered by AC-UI-002 and AC-UI-017.
 
-**Verification:** synthetic, native, live; procedures TP-05, UAT-05; status NOT_RUN.
+**Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
 
-**Elaboration:** [USE-CASES.md](../product/USE-CASES.md), [UX-SPEC.md](../design/UX-SPEC.md)
+**Elaboration:** [USE-CASES.md](../product/USE-CASES.md), [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 
 **Contracts:** [own-snapshot.schema.json](../../contracts/own-snapshot.schema.json)
 
@@ -1009,7 +1009,7 @@ Keyboard interaction shall use visible focus, meaningful names and ordered Escap
 
 **Failure behavior:** Do not steal focus from the game or announce every timer tick.
 
-**AC-UI-006:** Given inline inspector details are expanded; when Escape is pressed twice; then first close inline detail then inspector, restoring control focus safely.
+**AC-UI-006:** Given an inline detail is expanded inside an open panel or dialog (for example the Live crop dialog); when Escape is pressed twice; then first close the inline detail, then its parent surface, restoring control focus safely; Live has no inspector step (UI-005 retired).
 
 **Verification:** synthetic, native, live; procedures TP-05, UAT-05; status NOT_RUN.
 
@@ -1187,7 +1187,7 @@ The Live page shall offer a per-device second-monitor setting: off by default, m
 
 In either in-match Live layout, all ten hero slots shall use the replay viewer's shared full card structure, ordered by slot ID. The own hero occupies one of the five slots on its team, is subtly highlighted with a 'You' chip, and takes admitted values from GSI. Other ally identities come only from same-session Draft Bar memory; HP, mana and skills remain em dashes or dashed slots until a consented peer source is admitted (PEER-003, PEER-010), and an ultimate-dot state appears only from an admitted topbar.ally_ult_state source. Enemy identity comes only from same-session draft memory; HP, mana, skills and stats remain unknown unless an admitted source supplies them. Every value retains its source meaning; ally HP is never read from the in-game top bar and abnormal states (stuns, targeting) are not shown.
 
-**Failure behavior:** Unknown is an em dash, never zero, never a guessed side and never a guessed cooldown. If the own team or own hero cannot be matched, the ally cards stay unknown and no ultimate-dot state is bound to a guessed ally. An unrecognised dot value is unknown.
+**Failure behavior:** Unknown is an em dash, never zero, never a guessed side and never a guessed cooldown. If the own team or own hero cannot be matched, the ally cards stay unknown and no ultimate-dot state is bound to a guessed ally. An unrecognised dot value is unknown. Cooldown zero is not proof of castability; passive, unlearned, unknown and stale remain distinct. No value is inferred from account or premium status. An unknown slot is a dash or a dashed slot, never a question-mark tile. A value is bound to a card only when its session, slot and identity all match; data from an unverified unit is never shown.
 
 **AC-UI-017:** Given a session with and without admitted draft identities, a known and unknown own team, risk counts present and absent, no objective source, own GSI abilities, ally ultimate-dot inputs present and absent, and peer data present and absent; when the second-monitor Live page renders; then both layouts show exactly five own-team slots and five enemy slots in slot order using the shared replay-card structure; the own hero appears once in its team row and its admitted values come from GSI; ally vitals/cooldowns appear only with admitted peer sharing; enemy values remain unknown without an admitted source; unknowns render as em dashes or dashed slots, no enemy value is inferred, and abnormal states are absent.
 

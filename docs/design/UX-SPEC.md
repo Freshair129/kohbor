@@ -2,8 +2,8 @@
 title: "User Experience Specification"
 doc_id: "UX-SPEC"
 status: draft
-version: "0.3.14"
-updated: "2026-11-25"
+version: "0.3.15"
+updated: "2026-11-30"
 baseline: "DEC-BASELINE"
 owner_role: "UX owner; people not assigned"
 approval_status: "not_approved"
@@ -142,6 +142,8 @@ Only while this pinned mode is active does the navigation rail move to the outer
 
 ## 5. Selection and inspector behavior
 
+> **Retired 2026-11-30 (UI-004, UI-005).** Superseded by DEC-SESSION-MONITOR; decided by Fable 5.2 at the owner's request and accepted by the owner in chat on 2026-11-30. Live has no inspector or side panel (UI-002), and every hero slot uses the full replay-card structure with unknown values as em dashes or dashed slots (UI-017). The text of this section is kept as history and requires no behavior. Its safety rules survive in UI-017: cooldown zero is not castability; passive, unlearned, unknown and stale stay distinct; no value is inferred from account or premium status; no question-mark tiles; a value binds to a card only when session, slot and identity all match. Escape order (UI-006) applies to the panels and dialogs that exist; there is no inspector step.
+
 Begin with no hero selected. Live refresh cannot open an inspector or move focus. Clicking a hero card or a known marker selects the same stable entity key. An unknown marker cannot guess an identity.
 
 The selected entity key contains session epoch, team and player slot, with hero identity/revision guards. Switching hero resets inline detail, expanded backpack and local scroll. Session/source/identity changes invalidate stale selection and reject late responses.
@@ -183,6 +185,9 @@ Parsed selected-unit skills remain unavailable until ownership admission succeed
 |---|---|
 | Signed-out / absent authority | Base field, neutral inspector, available event feed |
 | Valid Pro | Enable eligible inspector, timers, peer detail and reviewed review integration |
+
+The inspector named in these two rows does not exist while UI-005 is retired (2026-11-30, section 5). Whether Pro should gain any per-hero detail surface is product scope and stays the owner's open question; these rows are not changed by the retirement.
+
 | Offline with valid lease | Retain Pro; evaluate source freshness separately |
 | Lapsed / revoked / unverifiable | Immediately return to base presentation |
 | Pro regained | Restore available actions; keep selection neutral |
@@ -241,7 +246,7 @@ Suggested Thai state copy includes “รอเข้าเกม”, “ยั�
 | Final neutral screens | Annotated empty/live/stale/error/base/Pro mockups for affected destinations |
 | Native safe areas | Measure actual window chrome, scaled content and game HUD clearance |
 | Readability and targets | Set measured minimum typography/target sizes under supported scaling |
-| Compact field dimensions | Measure revised compact cards and bounded inspector; keep map invariant |
+| Compact field dimensions | Measure the full replay-structure cards (UI-002, UI-017); keep map invariant. No inspector exists (UI-005 retired 2026-11-30) |
 | Local clips placement | Choose an existing destination and document entry/exit without silent navigation expansion |
 
 Deliver deterministic interaction fixtures, keyboard checks, frozen-input geometry measurements and viewport captures. Keep native overlay/focus/audio/game/resource evidence separate. Every visual acceptance claim identifies the tested build and environment.

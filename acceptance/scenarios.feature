@@ -241,24 +241,24 @@ Feature: Brand-neutral desktop companion target behavior
     And failure behavior is: Fixture play/reset/seed controls cannot ship as production authority.
 
   @UI-004 @mvp
-  Scenario: AC-UI-004 Compact unknown cards
-    Given no admitted skills/items exist for a visible card
-    When the card renders
-    Then it shows admitted portrait/visibility/age with unknown age as an em dash
-    And failure behavior is: Do not create four question-mark skill tiles or infer values from account/premium.
+  Scenario: AC-UI-004 Compact unknown cards (retired)
+    Given UI-004 is retired and superseded by DEC-SESSION-MONITOR
+    When acceptance is assessed
+    Then no separate check applies; it is covered by AC-UI-002 and AC-UI-017
+    And failure behavior is: None under this ID. The safety rules it carried (no question-mark tiles; no value inferred from account or premium status) are in UI-017.
 
   @UI-005 @mvp
-  Scenario: AC-UI-005 Selected inspector and ownership
-    Given an ability comes from an unverified selected unit
-    When the user opens the corresponding hero view
-    Then unowned ability data is not exposed; selection is fenced by session/slot/identity
-    And failure behavior is: Cooldown zero is not proof of castability; distinguish passive/unlearned/unknown/stale.
+  Scenario: AC-UI-005 Selected inspector and ownership (retired)
+    Given UI-005 is retired and superseded by DEC-SESSION-MONITOR
+    When acceptance is assessed
+    Then no separate check applies; it is covered by AC-UI-002 and AC-UI-017
+    And failure behavior is: None under this ID. The safety rules it carried (cooldown zero is not castability; passive, unlearned, unknown and stale stay distinct; values fenced by session, slot and identity) are in UI-017.
 
   @UI-006 @mvp
   Scenario: AC-UI-006 Keyboard and focus
-    Given inline inspector details are expanded
+    Given an inline detail is expanded inside an open panel or dialog (for example the Live crop dialog)
     When Escape is pressed twice
-    Then first close inline detail then inspector, restoring control focus safely
+    Then first close the inline detail, then its parent surface, restoring control focus safely; Live has no inspector step (UI-005 retired)
     And failure behavior is: Do not steal focus from the game or announce every timer tick.
 
   @UI-007 @deferred
@@ -315,7 +315,7 @@ Feature: Brand-neutral desktop companion target behavior
     Given a session with and without admitted draft identities, a known and unknown own team, risk counts present and absent, no objective source, own GSI abilities, ally ultimate-dot inputs present and absent, and peer data present and absent
     When the second-monitor Live page renders
     Then both layouts show exactly five own-team slots and five enemy slots in slot order using the shared replay-card structure; the own hero appears once in its team row and its admitted values come from GSI; ally vitals/cooldowns appear only with admitted peer sharing; enemy values remain unknown without an admitted source; unknowns render as em dashes or dashed slots, no enemy value is inferred, and abnormal states are absent
-    And failure behavior is: Unknown is an em dash, never zero, never a guessed side and never a guessed cooldown. If the own team or own hero cannot be matched, the ally cards stay unknown and no ultimate-dot state is bound to a guessed ally. An unrecognised dot value is unknown.
+    And failure behavior is: Unknown is an em dash, never zero, never a guessed side and never a guessed cooldown. If the own team or own hero cannot be matched, the ally cards stay unknown and no ultimate-dot state is bound to a guessed ally. An unrecognised dot value is unknown. Cooldown zero is not proof of castability; passive, unlearned, unknown and stale remain distinct. No value is inferred from account or premium status. An unknown slot is a dash or a dashed slot, never a question-mark tile. A value is bound to a card only when its session, slot and identity all match; data from an unverified unit is never shown.
 
   @UI-018 @mvp
   Scenario: AC-UI-018 Second-monitor rune countdowns on the minimap
