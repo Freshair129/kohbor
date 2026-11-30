@@ -16,7 +16,7 @@
 //! * the audio goes through the normal audio engine at voice priority (`Control::RiskTestCue`): mute
 //!   is honoured, an announcer clip preempts it, it never replaces a playing clip, and it is dropped
 //!   after `RISK_TEST_CUE_WAIT_MS` rather than sounding late;
-//! * the setting "Test: audible group-missing warning" is on by default in this test build.
+//! * the setting "Test: audible group-missing warning" is OFF by default (paused by the owner 2026-12-01: too many false alarms; thresholds need rework).
 //!
 //! Nothing here reads or writes evaluator inputs, and no evaluator gate or threshold changes.
 
@@ -96,9 +96,9 @@ pub(crate) struct Prefs {
 }
 
 impl Default for Prefs {
-    /// On by default in this test build, as the owner asked.
+    /// Off by default: the owner paused the test siren on 2026-12-01 ("too many false alarms").
     fn default() -> Self {
-        Self { enabled: true }
+        Self { enabled: false }
     }
 }
 
@@ -113,7 +113,7 @@ fn parse_prefs(bytes: &[u8]) -> Prefs {
         enabled: value
             .get("enabled")
             .and_then(Value::as_bool)
-            .unwrap_or(true),
+            .unwrap_or(false),
     }
 }
 
@@ -294,10 +294,10 @@ mod tests {
     }
 
     #[test]
-    fn prefs_default_on_and_corrupt_files_fall_back_to_on() {
-        assert!(Prefs::default().enabled);
-        assert!(parse_prefs(b"nope").enabled);
-        assert!(parse_prefs(br#"{"schema_version":9,"enabled":false}"#).enabled);
+    fn prefs_default_off_and_corrupt_files_fall_back_to_off() {
+        assert!(!Prefs::default().enabled);
+        assert!(!parse_prefs(b"nope").enabled);
+        assert!(!parse_prefs(br#"{"schema_version":9,"enabled":true}"#).enabled);
         assert!(!parse_prefs(br#"{"schema_version":1,"enabled":false}"#).enabled);
         assert!(parse_prefs(br#"{"schema_version":1,"enabled":true}"#).enabled);
     }
