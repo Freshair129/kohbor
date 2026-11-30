@@ -6,10 +6,12 @@ version: "0.3.9"
 updated: "2026-11-26"
 authority: "DEC-BASELINE; elaborates MEDIA-001..008, ALERT-001, ALERT-007, VOICE-006, QUALITY-001, QUALITY-007 under DEC-EVENT-AUDIO and DEC-HEALTH-DANGER"
 owner_role: "Integration owner (catalog, arbitration, formats); product owner (health danger, mute)"
-approval_status: "not_approved"
+approval_status: "agent_decided_owner_accepted_2026-11-30"
 ---
 
 # Event and Audio Specification (M2)
+
+**Decision, 2026-11-30.** DEC-EVENT-AUDIO was decided as proposed by Fable 5.2 at the owner's request and accepted by the owner in chat on 2026-11-30. E-2 is confirmed; `first_blood` (E-1) stays unavailable until a capture shows first blood credited to the player. Higher multi-kill and streak tiers stay enabled with no PASS claimed until a capture covers them. Where this document says "proposed" or "not approved", this note governs.
 
 ## 1. Status and authority
 

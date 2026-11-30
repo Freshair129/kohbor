@@ -54,11 +54,11 @@
     },
     {
       "id": "DEC-EVENT-AUDIO",
-      "status": "proposed",
+      "status": "decided",
       "milestone": "M2",
       "blocks": "M2 exit: event catalog freeze, ordinary arbitration, audio priority/preemption, outcome history, media decode checks and install contracts",
       "owner_role": "integration owner (builder-delegated); product owner acknowledges mute semantics",
-      "safe_interim": "Implement against docs/design/EVENT-AUDIO-SPEC.md and contracts/event-catalog.json. Events whose detector assumption (E-1, E-2) is unconfirmed stay unavailable; latency_probe evidence is engineering-only.",
+      "safe_interim": "first_blood stays in EVENT_UNAVAILABLE and the runtime events.unavailable report. No code change.",
       "closure_evidence": "Capture corpus confirming E-1/E-2 (or affected events left unavailable), reviewed catalog/contracts/fixtures, priority-matrix and preemption fixtures. Mute semantics and ordinary ranks: acknowledged 2026-11-11 (owner_acknowledgements).",
       "proposed_on": "2026-11-11",
       "proposal_ref": "docs/design/EVENT-AUDIO-SPEC.md",
@@ -96,7 +96,11 @@
           "channel": "Owner reply in the engineering chat session about announcer packs (\"follow Dota 2 as the reference\")",
           "scope": "Counting semantics and catalog scope of multi_kill and streak in EVENT-AUDIO-SPEC section 2 only. Detector assumptions E-3 and E-4 stay unconfirmed until a capture shows them."
         }
-      ]
+      ],
+      "decided_by": "agent (Fable 5.2) at the owner's request; accepted by the owner in chat on 2026-11-30",
+      "decided_on": "2026-11-30",
+      "channel": "Owner asked Fable 5.2 to decide ('ให้ fable ตัดสิน'); owner accepted in chat on 2026-11-30 ('Accept all four'). Source: coord:reports/2026-11-30-fable-m3-decisions.md section 4. Recorded by an agent.",
+      "decision": "EVENT-AUDIO-SPEC and contracts/event-catalog.json approved as proposed. E-2 confirmed from capture (match_started and match_ended available). first_blood (E-1) stays unavailable until a capture shows first blood credited to the player. Evidence boundary: E-3 to streak tier 4; E-4 single and double kills; higher tiers enabled on the same rule with no PASS claimed until captured."
     },
     {
       "id": "DEC-MULTI-PACK",
