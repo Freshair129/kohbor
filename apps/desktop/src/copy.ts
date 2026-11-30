@@ -1950,3 +1950,29 @@ const BOOSTER_COPY = {
 export function boosterCopy(locale: Locale = "th") {
   return BOOSTER_COPY[locale] ?? BOOSTER_COPY.th;
 }
+
+/** Test-only audible missing-enemy warning (owner instruction 2026-11-30). Not the gank detector. */
+const RISK_TEST_CUE_COPY = {
+  th: {
+    title: "ทดสอบ: เสียงเตือนศัตรูหาย (ตามจำนวนศัตรู)",
+    badge: "ทดสอบ",
+    enable: "เล่นเสียงไซเรนทดสอบเมื่อมีแจ้งเตือน “ศัตรูหาย”",
+    help: "เป็นเสียงทดสอบที่อิงจำนวนศัตรูที่เห็นบนมินิแมปลดลงเกิน 5 วินาที ไม่ใช่ตัวตรวจจับแกงค์ และไม่ได้บอกว่าศัตรูกำลังมาหาคุณ เปิดไว้เป็นค่าเริ่มต้นในรุ่นทดสอบนี้",
+    limits: "เล่นเฉพาะตอนแมตช์สดที่ข้อมูลยังใหม่ ไม่เล่นเมื่อปิดเสียง เสียงประกาศมาก่อนและตัดเสียงนี้ได้ ไม่เล่นในรีเพลย์หรือโหมดสาธิต",
+    unavailable: "เสียงทดสอบยังไม่พร้อม",
+    saveFailed: "บันทึกการตั้งค่าไม่สำเร็จ ลองอีกครั้ง",
+  },
+  en: {
+    title: "Test: audible missing-enemy warning (enemy count)",
+    badge: "Test",
+    enable: "Play a test siren with the “enemies missing” notice",
+    help: "A test cue based on the visible enemy count on the minimap staying below normal for more than 5 s. It is not the gank detector and does not say enemies are coming for you. On by default in this test build.",
+    limits: "Plays only in a live match with fresh data. Silent when muted; announcer clips take priority and can cut it. Never plays in replays or demo.",
+    unavailable: "The test siren is not available.",
+    saveFailed: "Couldn't save the setting. Try again.",
+  },
+} as const;
+
+export function riskTestCueCopy(locale: Locale = "th") {
+  return RISK_TEST_CUE_COPY[locale] ?? RISK_TEST_CUE_COPY.th;
+}

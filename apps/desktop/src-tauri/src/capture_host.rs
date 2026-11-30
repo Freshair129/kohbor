@@ -1124,6 +1124,38 @@ fn admission_input(
     }
 }
 
+/// Test-only audible cue (owner instruction 2026-11-30, `risk_test_cue`). It rides on the existing
+/// count-based `enemy_missing` notice (ALERT-006: anonymous visible count below the baseline for more
+/// than 5 s, 10 s cooldown, once per episode) and adds guards of its own: the capture must be valid
+/// this tick, a verified live match must be in progress (intake phase Live with own-hero data, which
+/// replay, spectate and demo never provide), and the own snapshot must be fresh. Stale, interrupted
+/// or unknown data offers nothing. This is not the gank detector and feeds nothing to it.
+fn missing_notice_for_test_cue(
+    output: &RiskOutput,
+    coverage: Coverage,
+    gsi: Option<&GsiSnapshot>,
+) -> Option<crate::risk_test_cue::MissingNotice> {
+    if !output.events.contains(&RiskEvent::EnemyMissing) || coverage != Coverage::Valid {
+        return None;
+    }
+    let snapshot = gsi?;
+    let fresh = snapshot
+        .age_ms
+        .is_some_and(|age| age <= kohbor_risk::rules::GSI_STALE_MS);
+    if !fresh
+        || !snapshot.in_match
+        || snapshot.game_phase != Some(GamePhase::Live)
+        || snapshot.alive.is_none()
+    {
+        return None;
+    }
+    Some(crate::risk_test_cue::MissingNotice {
+        game_clock_s: snapshot.game_clock_s,
+        visible: output.visible,
+        baseline: output.baseline,
+    })
+}
+
 fn own_gsi(snapshot: Option<&GsiSnapshot>) -> Option<OwnGsi> {
     let snapshot = snapshot?;
     Some(OwnGsi {
@@ -3280,6 +3312,9 @@ where
         let output = self.risk.tick(&input);
         self.log_risk_sources(risk_source_state(&output, coverage, gsi, vision_reason));
         log_risk_events(&output, gsi);
+        if let Some(notice) = missing_notice_for_test_cue(&output, coverage, gsi) {
+            crate::risk_test_cue::offer(notice);
+        }
         let admission = self.admission.tick(&admission_input(now_ms, coverage, gsi));
         self.log_admission(&admission);
         let mut payload = risk_payload(&output);
@@ -9370,6 +9405,112 @@ mod tests {
             .filter(|payload| has_event(payload, "enemy_missing"))
             .count();
         assert_eq!(total, 1, "once per absence episode");
+    }
+
+    /// Drives the ALERT-006 scenario (baseline 3, one enemy leaves) and returns what the test-only
+    /// audible cue was offered, plus the number of `enemy_missing` notices on `risk://state`.
+    fn run_missing_scenario(gsi: &GsiSnapshot, until_ms: u64) -> (Vec<crate::risk_test_cue::MissingNotice>, usize) {
+        let counts = std::iter::repeat_n(3, 5).chain(std::iter::repeat_n(2, 400));
+        let (mut worker, emitted) = presence_worker(counts);
+        crate::risk_test_cue::take_offered_for_test();
+        for (index, now_ms) in (0..=until_ms).step_by(100).enumerate() {
+            covered_tick(&mut worker, index as u64 + 1, now_ms, gsi);
+        }
+        let notices = risk_payloads(&emitted)
+            .iter()
+            .filter(|payload| has_event(payload, "enemy_missing"))
+            .count();
+        (crate::risk_test_cue::take_offered_for_test(), notices)
+    }
+
+    #[test]
+    fn test_cue_is_offered_once_with_the_notice_and_never_before_it() {
+        let mut gsi = in_match_gsi();
+        gsi.game_clock_s = Some(612);
+        let (before, notices) = run_missing_scenario(&gsi, 5_700);
+        assert_eq!(notices, 0);
+        assert!(before.is_empty(), "no sound at or before 5000 ms of absence: {before:?}");
+
+        let (offered, notices) = run_missing_scenario(&gsi, 25_000);
+        assert_eq!(notices, 1, "ALERT-006 notice behaviour is unchanged");
+        assert_eq!(
+            offered,
+            vec![crate::risk_test_cue::MissingNotice {
+                game_clock_s: Some(612),
+                visible: Some(2),
+                baseline: Some(3),
+            }],
+            "one cue per episode, with counts and clock only"
+        );
+    }
+
+    #[test]
+    fn test_cue_is_never_offered_for_unknown_stale_or_non_live_data() {
+        let stale = GsiSnapshot {
+            age_ms: Some(kohbor_risk::rules::GSI_STALE_MS + 1),
+            ..in_match_gsi()
+        };
+        let unknown_age = GsiSnapshot {
+            age_ms: None,
+            ..in_match_gsi()
+        };
+        let not_in_match = GsiSnapshot {
+            in_match: false,
+            ..in_match_gsi()
+        };
+        let pregame = GsiSnapshot {
+            game_phase: Some(GamePhase::Pregame),
+            ..in_match_gsi()
+        };
+        let no_own_hero = GsiSnapshot {
+            alive: None,
+            ..in_match_gsi()
+        };
+        let post_game = GsiSnapshot {
+            game_phase: Some(GamePhase::PostGame),
+            ..in_match_gsi()
+        };
+        for (label, gsi) in [
+            ("stale", stale),
+            ("unknown age", unknown_age),
+            ("not in match", not_in_match),
+            ("pregame", pregame),
+            ("no own hero (replay or spectate)", no_own_hero),
+            ("post game", post_game),
+        ] {
+            let (offered, _) = run_missing_scenario(&gsi, 25_000);
+            assert!(offered.is_empty(), "{label}: {offered:?}");
+        }
+    }
+
+    #[test]
+    fn test_cue_guard_refuses_interrupted_coverage_and_a_missing_snapshot() {
+        let output = |events: Vec<RiskEvent>| RiskOutput {
+            meter: Meter::Unknown,
+            gsi_source: true,
+            vision_source: true,
+            visible: Some(2),
+            baseline: Some(3),
+            events,
+        };
+        let gsi = in_match_gsi();
+        let missing = output(vec![RiskEvent::EnemyMissing]);
+        assert!(missing_notice_for_test_cue(&missing, Coverage::Valid, Some(&gsi)).is_some());
+        for coverage in [Coverage::Stale, Coverage::Unavailable] {
+            assert!(missing_notice_for_test_cue(&missing, coverage, Some(&gsi)).is_none());
+        }
+        assert!(missing_notice_for_test_cue(&missing, Coverage::Valid, None).is_none());
+        for other in [
+            RiskEvent::RiskAlert,
+            RiskEvent::RiskRevision,
+            RiskEvent::RiskUnavailable,
+        ] {
+            let quiet = output(vec![other]);
+            assert!(
+                missing_notice_for_test_cue(&quiet, Coverage::Valid, Some(&gsi)).is_none(),
+                "only the count-based enemy_missing notice triggers the test cue: {other:?}"
+            );
+        }
     }
 
     #[test]

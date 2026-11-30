@@ -40,6 +40,7 @@ mod post_game_replay;
 mod replay_autofetch;
 mod replay_library;
 mod risk_admission;
+mod risk_test_cue;
 pub mod secrets;
 pub mod settings;
 mod show_hotkey;
@@ -1475,6 +1476,20 @@ pub fn run() {
                     }),
                 );
             }
+            {
+                let cue_app = app.handle().clone();
+                risk_test_cue::start(
+                    &booster_dir,
+                    Arc::new(move |pcm| {
+                        let state = cue_app.state::<AppState>();
+                        let receiver = state.host.try_play_risk_test_cue(pcm)?;
+                        receiver
+                            .recv_timeout(std::time::Duration::from_secs(2))
+                            .ok()
+                            .map(|outcome| outcome.as_str())
+                    }),
+                );
+            }
             crate::log_info!("app", "setup_complete", "application setup completed");
             Ok(())
         });
@@ -1495,6 +1510,8 @@ pub fn run() {
         booster::booster_status,
         booster::booster_set,
         booster::booster_test,
+        risk_test_cue::risk_test_cue_status,
+        risk_test_cue::risk_test_cue_set,
         gamedata_bundle::gamedata_text,
         gamedata_bundle::gamedata_image,
         steam::launch_dota,
@@ -1676,6 +1693,8 @@ pub fn run() {
         booster::booster_status,
         booster::booster_set,
         booster::booster_test,
+        risk_test_cue::risk_test_cue_status,
+        risk_test_cue::risk_test_cue_set,
         gamedata_bundle::gamedata_text,
         gamedata_bundle::gamedata_image,
         steam::launch_dota,
