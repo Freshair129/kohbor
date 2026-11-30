@@ -143,6 +143,9 @@ export function parseRiskState(input: unknown): RiskState | null {
   ) return null;
   const events = input.events;
   if (!Array.isArray(events) || events.some((event) => typeof event !== "string" || !RISK_EVENTS.has(event))) return null;
+  // DEC-RISK-DETAIL: absent means no admitted alert; any non-boolean value rejects the payload.
+  const admittedAlert = input.admitted_alert === undefined ? false : input.admitted_alert;
+  if (typeof admittedAlert !== "boolean") return null;
   return {
     meter,
     visible,
@@ -150,6 +153,7 @@ export function parseRiskState(input: unknown): RiskState | null {
     gsi_source: gsiSource,
     vision_source: visionSource,
     events: events as RiskState["events"],
+    admitted_alert: admittedAlert,
   };
 }
 
@@ -208,6 +212,7 @@ export function captureGatedRiskView(
           vision_source: false,
           visible: null,
           events: state.events.filter((event) => event === "risk_unavailable"),
+          admitted_alert: false,
         }
       : null,
     lastVisionEvent: null,

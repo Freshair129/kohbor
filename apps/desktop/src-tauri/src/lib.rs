@@ -39,6 +39,7 @@ mod portraits;
 mod post_game_replay;
 mod replay_autofetch;
 mod replay_library;
+mod risk_admission;
 pub mod secrets;
 pub mod settings;
 mod show_hotkey;

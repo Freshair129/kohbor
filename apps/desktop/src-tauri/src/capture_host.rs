@@ -1095,6 +1095,35 @@ fn risk_source_state(
     }
 }
 
+/// The admission input the host can supply today (DEC-RISK-DETAIL). The own snapshot carries no
+/// pause flag and no kills/assists, so those stay unknown and the evaluator fails closed. Critical
+/// media for `risk_alert` is not authorized (DEC-CRITICAL-MEDIA amendment, 2026-11-30), so media is
+/// not ready. Nothing is filled in.
+fn admission_input(
+    now_ms: u64,
+    coverage: Coverage,
+    gsi: Option<&GsiSnapshot>,
+) -> crate::risk_admission::AdmissionInput {
+    let own = gsi.and_then(|snapshot| {
+        Some(crate::risk_admission::OwnInput {
+            fresh: snapshot
+                .age_ms
+                .is_some_and(|age| age <= kohbor_risk::rules::GSI_STALE_MS),
+            in_match: snapshot.in_match,
+            alive: snapshot.alive?,
+            paused: None,
+            kills: None,
+            assists: None,
+        })
+    });
+    crate::risk_admission::AdmissionInput {
+        now_ms,
+        coverage,
+        own,
+        media_ready: false,
+    }
+}
+
 fn own_gsi(snapshot: Option<&GsiSnapshot>) -> Option<OwnGsi> {
     let snapshot = snapshot?;
     Some(OwnGsi {
@@ -1818,6 +1847,9 @@ struct CaptureHostWorker<S, C, A, R, E, H> {
     last_risk_payload: Option<Value>,
     last_risk_emit_ms: Option<u64>,
     last_risk_sources: Option<RiskSourceState>,
+    /// DEC-RISK-DETAIL gate-B admission (S6-4). Only its active alert is critical for UI-008.
+    admission: crate::risk_admission::AdmissionGate,
+    last_admission_active: bool,
     seen_gsi_event_keys: HashSet<(&'static str, u64)>,
     seen_gsi_epoch: Option<u64>,
     gsi_event_order: VecDeque<(&'static str, u64)>,
@@ -1922,6 +1954,8 @@ where
             last_risk_payload: None,
             last_risk_emit_ms: None,
             last_risk_sources: None,
+            admission: crate::risk_admission::AdmissionGate::new(),
+            last_admission_active: false,
             seen_gsi_event_keys: HashSet::new(),
             gsi_event_order: VecDeque::new(),
             seen_gsi_epoch: None,
@@ -3246,7 +3280,10 @@ where
         let output = self.risk.tick(&input);
         self.log_risk_sources(risk_source_state(&output, coverage, gsi, vision_reason));
         log_risk_events(&output, gsi);
-        let payload = risk_payload(&output);
+        let admission = self.admission.tick(&admission_input(now_ms, coverage, gsi));
+        self.log_admission(&admission);
+        let mut payload = risk_payload(&output);
+        payload["admitted_alert"] = json!(admission.alert_active);
         let changed = self.last_risk_payload.as_ref() != Some(&payload);
         let heartbeat_due = self
             .last_risk_emit_ms
@@ -3257,6 +3294,30 @@ where
             self.last_risk_payload = Some(payload);
             self.last_risk_emit_ms = Some(now_ms);
         }
+    }
+
+    /// Logs an admission, a correction and every change of the admitted alert state. The fields are
+    /// the gate result only: no hero, player or account data.
+    fn log_admission(&mut self, step: &crate::risk_admission::AdmissionStep) -> bool {
+        if !step.admitted && !step.revised && step.alert_active == self.last_admission_active {
+            return false;
+        }
+        let gate = match step.gate {
+            kohbor_risk::admission::Gate::Admit => "admit",
+            kohbor_risk::admission::Gate::Blocked(reason) => reason.as_str(),
+        };
+        crate::log_info!(
+            "capture_host",
+            "risk_admission",
+            "risk admission changed",
+            gate = gate,
+            admitted = step.admitted,
+            revised = step.revised,
+            alert_active = step.alert_active,
+            player_relative_gate = crate::risk_admission::M3_PLAYER_RELATIVE_GATE,
+        );
+        self.last_admission_active = step.alert_active;
+        true
     }
 
     /// Logs the risk sources when they change (not every tick), so a live log shows
@@ -9202,6 +9263,24 @@ mod tests {
         payload["events"]
             .as_array()
             .is_some_and(|events| events.iter().any(|event| event == name))
+    }
+
+    #[test]
+    fn dec_risk_detail_anonymous_group_drop_is_never_an_admitted_alert() {
+        // Five enemies seen, then three vanish together and stay gone: the anonymous rule may raise
+        // its experimental alert, but with no certified identity the gate-B admission never admits,
+        // so the UI-008 frame has nothing critical to show.
+        let gsi = in_match_gsi();
+        let counts = std::iter::repeat_n(5, 60).chain(std::iter::repeat_n(2, 400));
+        let (mut worker, emitted) = presence_worker(counts);
+        for (index, now_ms) in (0..=40_000_u64).step_by(100).enumerate() {
+            covered_tick(&mut worker, index as u64 + 1, now_ms, &gsi);
+        }
+        let all = risk_payloads(&emitted);
+        assert!(!all.is_empty());
+        for payload in &all {
+            assert_eq!(payload["admitted_alert"], false, "{payload}");
+        }
     }
 
     #[test]

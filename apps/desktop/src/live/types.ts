@@ -39,6 +39,11 @@ export interface RiskState {
   visible: number | null;
   baseline: number | null;
   events: RiskEvent[];
+  /**
+   * DEC-RISK-DETAIL: true only while the host's gate-B admission holds an admitted risk alert. The anonymous-count
+   * `risk_alert` event never sets it. Absent or false is "no admitted alert".
+   */
+  admitted_alert?: boolean;
 }
 
 export interface RiskView {

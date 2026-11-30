@@ -4,38 +4,68 @@ import { test } from "node:test";
 
 const model = await import("../src/live/mapFrameModel.ts");
 const state = await import("../src/live/state.ts");
+const copyModule = await import("../src/live/copy.ts");
+const await_copy = (locale: "en" | "th") => copyModule.liveCopy(locale);
 
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const panel = source("../src/live/MinimapPanel.tsx");
 const stage = source("../src/live/MinimapStage.tsx");
 const css = source("../src/live/minimapStage.css").replace(/\/\*[\s\S]*?\*\//g, "");
 
-const riskState = (visible: number | null, events: string[] = []) => ({
-  meter: 1, gsi_source: true, vision_source: visible !== null, visible, baseline: visible, events,
+const riskState = (visible: number | null, events: string[] = [], admitted = false) => ({
+  meter: 1, gsi_source: true, vision_source: visible !== null, visible, baseline: visible, events, admitted_alert: admitted,
 });
 const live = { phase: "live", paused: false, hasFrame: true, frameAgeMs: 30, locale: "en" } as const;
-const view = (lastVisionEvent: string | null, visible: number | null = 3) => ({
-  state: riskState(visible, lastVisionEvent ? [lastVisionEvent] : []), lastVisionEvent,
+const view = (lastVisionEvent: string | null, visible: number | null = 3, admitted = false) => ({
+  state: riskState(visible, lastVisionEvent ? [lastVisionEvent] : [], admitted), lastVisionEvent,
 }) as never;
 
-test("AC-UI-008: an admitted risk alert puts the map frame and a labelled banner in the critical state", () => {
-  const frame = model.deriveMapFrame({ ...live, risk: view("risk_alert") });
+test("AC-UI-008 / DEC-RISK-DETAIL: only an admitted risk alert makes the frame and banner critical", () => {
+  const frame = model.deriveMapFrame({ ...live, risk: view("risk_alert", 3, true) });
   assert.equal(frame.threat, "critical");
-  assert.equal(frame.banner, "Possible gank (experimental)");
+  assert.equal(frame.banner, "Enemies missing as a group");
   assert.equal(frame.stale, false);
+  const th = model.deriveMapFrame({ ...live, locale: "th", risk: view(null, 3, true) });
+  assert.equal(th.threat, "critical");
+  assert.equal(th.banner, "ศัตรูหายเป็นกลุ่ม");
+});
+
+test("DEC-RISK-DETAIL: the anonymous-count risk_alert is a notice, never critical", () => {
+  const frame = model.deriveMapFrame({ ...live, risk: view("risk_alert") });
+  assert.equal(frame.threat, "notice");
+  assert.equal(frame.banner, "Enemies missing as a group (experimental)");
+});
+
+test("DEC-RISK-DETAIL gate B: no gank or retreat wording and no ETA in any warning text", () => {
+  for (const locale of ["en", "th"] as const) {
+    const copy = await_copy(locale);
+    for (const text of [copy.admittedAlert, ...Object.values(copy.visionEvent)]) {
+      assert.doesNotMatch(text as string, /gank|แกงค์|เก็ง|ถอย|coming for you|ETA|\d+\s*(s|วิ)/i, text as string);
+    }
+  }
 });
 
 test("AC-UI-008: a revision clears the critical state in the same admission", () => {
-  const frame = model.deriveMapFrame({ ...live, risk: view("risk_revision") });
+  // The host clears admitted_alert on the correction tick; the revision itself is no threat.
+  const frame = model.deriveMapFrame({ ...live, risk: view("risk_revision", 3, false) });
   assert.equal(frame.threat, "none");
   assert.equal(frame.banner, null);
 });
 
-test("AC-UI-008: expiry clears the critical state (the read model drops the event after its lifetime)", () => {
+test("AC-UI-008: expiry clears the anonymous notice (the read model drops the event after its lifetime)", () => {
   assert.equal(state.expireVisionEvent("risk_alert", 1_000, 1_000 + state.VISION_EVENT_MS), "risk_alert");
   const expired = state.expireVisionEvent("risk_alert", 1_000, 1_001 + state.VISION_EVENT_MS);
   assert.equal(expired, null);
   assert.equal(model.deriveMapFrame({ ...live, risk: view(expired) }).threat, "none");
+});
+
+test("DEC-RISK-DETAIL: the risk payload parser reads admitted_alert, defaults it to false and rejects a non-boolean", () => {
+  const base = { meter: 1, gsi_source: true, vision_source: true, visible: 3, baseline: 3, events: [] };
+  assert.equal(state.parseRiskState(base)?.admitted_alert, false);
+  assert.equal(state.parseRiskState({ ...base, admitted_alert: true })?.admitted_alert, true);
+  assert.equal(state.parseRiskState({ ...base, admitted_alert: "yes" }), null);
+  const gated = state.captureGatedRiskView(state.parseRiskState({ ...base, admitted_alert: true }), null, null);
+  assert.equal(gated.state?.admitted_alert, false, "a map that is not live keeps no admitted alert");
 });
 
 test("enemy-missing is a labelled notice on the frame, not a critical warning", () => {
@@ -45,7 +75,7 @@ test("enemy-missing is a labelled notice on the frame, not a critical warning", 
 });
 
 test("AC-UI-008: stale capture dims and labels the map and keeps no threat or live state", () => {
-  const stale = model.deriveMapFrame({ ...live, phase: "stale", frameAgeMs: 2400, risk: view("risk_alert") });
+  const stale = model.deriveMapFrame({ ...live, phase: "stale", frameAgeMs: 2400, risk: view("risk_alert", 3, true) });
   assert.deepEqual(stale, { threat: "none", banner: null, stale: true, staleLabel: "Stale picture · 2400 ms" });
   const unknownAge = model.deriveMapFrame({ ...live, phase: "coverage_unavailable", frameAgeMs: null, risk: view("risk_alert") });
   assert.equal(unknownAge.stale, true);

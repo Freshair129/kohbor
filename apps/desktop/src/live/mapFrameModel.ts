@@ -7,9 +7,13 @@ import { VISION_EVENT_MS } from "./state.ts";
 import type { CapturePhase, RiskView } from "./types.ts";
 
 /**
- * "critical" is the admitted risk alert (the warning the Danger Meter already shows as critical).
- * "notice" is the visual, experimental enemy-missing notice: it marks the frame but is not a critical warning.
- * Which admitted warnings are critical stays open under DEC-RISK-DETAIL; nothing here creates a warning.
+ * DEC-RISK-DETAIL (decided 2026-11-30 by Fable 5.2 at the owner's request; accepted by the owner in chat):
+ * "critical" is exactly one thing, an admitted risk alert (the host's gate-B admission passed all 15 gates and
+ * reports `admitted_alert`). The host clears it on a correction, a silent latch clear, a stale or interrupted
+ * capture, or when the group ages past COORD_MAX_AGE_MS.
+ * "notice" is the experimental enemy-missing notice and the anonymous-count `risk_alert`: they mark the frame but
+ * are not critical. health_danger, the Danger Meter and any score by itself are not map-frame events.
+ * Nothing here creates a warning.
  */
 export type MapThreat = "none" | "notice" | "critical";
 
@@ -49,8 +53,11 @@ export function deriveMapFrame(input: MapFrameInput): MapFrameView {
       : text.phase.stale
     : null;
   if (!live) return { threat: "none", banner: null, stale, staleLabel };
+  if (input.risk?.state?.admitted_alert === true) {
+    return { threat: "critical", banner: text.admittedAlert, stale: false, staleLabel: null };
+  }
   const event = input.risk?.lastVisionEvent ?? null;
-  if (event === "risk_alert") return { threat: "critical", banner: text.visionEvent.risk_alert, stale: false, staleLabel: null };
+  if (event === "risk_alert") return { threat: "notice", banner: text.visionEvent.risk_alert, stale: false, staleLabel: null };
   if (event === "enemy_missing") return { threat: "notice", banner: text.visionEvent.enemy_missing, stale: false, staleLabel: null };
   return { threat: "none", banner: null, stale: false, staleLabel: null };
 }

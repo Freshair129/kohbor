@@ -256,15 +256,26 @@
     },
     {
       "id": "DEC-RISK-DETAIL",
-      "status": "open",
+      "status": "decided",
       "milestone": "M3",
       "blocks": "complete heuristic parity",
       "owner_role": "algorithm owner",
-      "safe_interim": "Until owner approval of the complete admission rules and frozen fixtures, the score remains informational and audible missing-gank remains unavailable.",
-      "closure_evidence": "Team draft of the complete admission rules and frozen fixtures for coordinated motion/reappearance, death window, heading, ETA and thresholds, reviewed and approved by the owner; retain positive and negative golden traces.",
+      "safe_interim": "AUDIBLE_MISSING_GANK_APPROVED stays false until the owner says otherwise. The evaluator is wired with gate B on today's inputs (anonymous counts, no certified identity, no own position, no pause or kill data) and fails closed: no admitted alert in a real match until those inputs exist.",
+      "closure_evidence": "Decided 2026-11-30. Open follow-ups: owner word to flip the audible cue; certified identity (VISION-003, QUALITY-004); S6-5 warning-quality measurement; gate-A switch when own position is admitted.",
       "owner_review_approach": "The team drafts the complete admission rules and frozen fixtures covering coordinated motion/reappearance, death window, heading, ETA and thresholds; the owner reviews and approves them.",
       "owner_statement_th": "ให้ทีมร่างแล้วคุณตรวจ (แนะนำ)",
-      "owner_decided_on": "2026-11-21"
+      "owner_decided_on": "2026-11-21",
+      "decided_by": "agent (Fable 5.2) at the owner's request; accepted by the owner in chat on 2026-11-30",
+      "decided_on": "2026-11-30",
+      "channel": "Owner asked Fable 5.2 to decide ('ให้ fable ตัดสิน'); owner accepted in chat on 2026-11-30 ('Accept all four'). Source: coord:reports/2026-11-30-fable-m3-decisions.md section 1. Recorded by an agent.",
+      "decision": "RISK-ADMISSION-SPEC 0.1.1 rules 1-9 and the proposed numbers are adopted unchanged as provisional defaults (re-measured with the S6-5 harness; a change may only make the cue stricter or follow a prior measurement). M3 product configuration is gate B (PLAYER_RELATIVE_GATE = false at the host wiring; evaluator default and fixtures stay gate A), worded 'ศัตรูหายเป็นกลุ่ม' / 'Enemies missing as a group', with no gank/retreat wording and no ETA shown or spoken. Gate A turns on when a trusted own-position source is admitted. Only an admitted risk_alert is critical for the UI-008 map frame; it clears on correction_would_admit, latch_cleared_silent, interruption/stale capture, or ageing past COORD_MAX_AGE_MS.",
+      "related": [
+        "DEC-CRITICAL-MEDIA",
+        "DEC-MODELS",
+        "DEC-GAME-DATA",
+        "DEC-SESSION-MONITOR"
+      ],
+      "proposal_ref": "docs/design/RISK-ADMISSION-SPEC.md"
     },
     {
       "id": "DEC-CRITICAL-MEDIA",

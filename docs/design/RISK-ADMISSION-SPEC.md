@@ -5,10 +5,12 @@ status: draft
 version: "0.1.1"
 updated: "2026-11-21"
 authority: "Team draft under the owner instruction of 2026-11-21 for DEC-RISK-DETAIL ('ให้ทีมร่างแล้วคุณตรวจ'). Extends FEATURE-CATALOG 'Missing-time heuristic' and 'Hysteresis' and SDD section 6; it changes neither."
-approval_status: "not_approved"
+approval_status: "agent_decided_owner_accepted_2026-11-30"
 ---
 
 # Risk admission (DEC-RISK-DETAIL draft)
+
+**Decision, 2026-11-30.** DEC-RISK-DETAIL was decided by Fable 5.2 at the owner's request and accepted by the owner in chat on 2026-11-30 (source: `coord:reports/2026-11-30-fable-m3-decisions.md`, section 1). Rules 1–9 and every **[P]** number below are adopted unchanged as provisional defaults: a later change may only make the cue stricter or follow a measurement taken before the change. The M3 product configuration is gate **B** (`PLAYER_RELATIVE_GATE = false`, set at the host wiring; the evaluator default and the fixtures stay at gate A), worded "ศัตรูหายเป็นกลุ่ม" / "Enemies missing as a group", with no "gank", "แกงค์", "ถอย" or "coming for you" wording and no ETA shown or spoken. Gate A turns on when a trusted own-position source is admitted. Only an admitted `risk_alert` is critical for the UI-008 map frame. `AUDIBLE_MISSING_GANK_APPROVED` stays false until the owner says otherwise. The text below is the draft as reviewed; where its status lines say "not approved", this note governs.
 
 **Status.** Agent draft for owner review. Nothing here is approved. Every number marked **[P]** is a team proposal that the owner must approve or change. A number marked **[I]** is inherited from the baseline (FEATURE-CATALOG, SDD section 6, ALERT-002/003/004) and is repeated here only so the rules are complete; this draft does not change it. Until the owner closes DEC-RISK-DETAIL, the score stays informational and the audible missing-gank cue stays unavailable (`AUDIBLE_MISSING_GANK_APPROVED = false` in `crates/kohbor-risk/src/admission.rs`).
 

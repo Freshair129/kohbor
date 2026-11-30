@@ -38,6 +38,12 @@ has passed a native acceptance test; the RTM records that.
   - Lane river time uses the measured lane paths; where a wave meets the enemy before the river it says so
     with the clash time.
 
+- Missing-enemy warning wording (DEC-RISK-DETAIL, decided 2026-11-30 by Fable 5.2 at the owner's request and
+  accepted by the owner): the experimental warning now says "ศัตรูหายเป็นกลุ่ม" / "Enemies missing as a group" instead
+  of "possible gank", and shows no arrival time. The live map frame turns critical only for a warning that passed the
+  full admission check (gate B); the anonymous count warning is shown as a notice. With today's inputs (no certified
+  enemy identity) no warning passes that check in a real match, and the warning sound stays off.
+
 ### Known limits
 - River times come from two 7.42 replays and stay marked "ต้องตรวจ" on the side lanes until the speed rule is confirmed.
 - Checked in a browser build at 1366×768 and 1920×1080 only; the native check on a real install is pending.
