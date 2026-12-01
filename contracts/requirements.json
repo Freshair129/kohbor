@@ -8063,7 +8063,7 @@
         "docs/design/SDD.md",
         "docs/design/DDD.md",
         "docs/design/LANE-EXPECTATION.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md"
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md"
       ],
       "open_decisions": [
         "DEC-NATIVE-EVIDENCE"
@@ -8081,7 +8081,7 @@
         "docs/design/SDD.md",
         "docs/design/DDD.md",
         "docs/design/LANE-EXPECTATION.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md"
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md"
       ],
       "primary_design_component_id": "CMP-READMODEL",
       "diagram_ids": [
@@ -8263,7 +8263,7 @@
         "contracts/replay-bundle.schema.json"
       ],
       "spec_refs": [
-        "docs/design/DESIGN-IMPLEMENTATION.md",
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
         "docs/design/UX-SPEC.md"
       ],
       "open_decisions": [
@@ -8278,7 +8278,7 @@
         "CMP-MEMORY"
       ],
       "design_refs": [
-        "docs/design/DESIGN-IMPLEMENTATION.md",
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
         "docs/design/UX-SPEC.md"
       ],
       "primary_design_component_id": "CMP-READMODEL",
@@ -8335,7 +8335,7 @@
       ],
       "spec_refs": [
         "docs/design/UX-SPEC.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md"
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md"
       ],
       "open_decisions": [
         "DEC-NATIVE-EVIDENCE"
@@ -8350,7 +8350,7 @@
       ],
       "design_refs": [
         "docs/design/UX-SPEC.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md"
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md"
       ],
       "primary_design_component_id": "CMP-READMODEL",
       "diagram_ids": [],
@@ -8416,7 +8416,7 @@
       "contract_refs": [],
       "spec_refs": [
         "docs/design/UX-SPEC.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md",
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
         "docs/design/ANALYTICS-HOST-API.md"
       ],
       "open_decisions": [
@@ -8431,7 +8431,7 @@
       ],
       "design_refs": [
         "docs/design/UX-SPEC.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md",
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
         "docs/design/ANALYTICS-HOST-API.md"
       ],
       "primary_design_component_id": "CMP-READMODEL",
@@ -8489,7 +8489,7 @@
       "contract_refs": [],
       "spec_refs": [
         "docs/design/UX-SPEC.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md",
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
         "docs/design/ANALYTICS-HOST-API.md"
       ],
       "open_decisions": [
@@ -8504,7 +8504,7 @@
       ],
       "design_refs": [
         "docs/design/UX-SPEC.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md",
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
         "docs/design/ANALYTICS-HOST-API.md"
       ],
       "primary_design_component_id": "CMP-READMODEL",

@@ -15208,8 +15208,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 405296,
-      "sha256": "6ffcbb4a1d4331b18b09eda190f0fa0ecfced88ca62ff158b3eb574dcd890cb9"
+      "bytes": 405396,
+      "sha256": "43ef9afe62eeac1990a72843607f902e90a5c4ee96ce82c3d5559675a8d58286"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -16043,8 +16043,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 34696,
-      "sha256": "3d901821936a8443a6b5d1d1b25130090e7b716b61cf1453461a47fc85adafc8"
+      "bytes": 34716,
+      "sha256": "28a22d5d41d0654ccfe74163671d64b5a3be5508ebad16789c828ff220d18d7e"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -16182,6 +16182,11 @@
       "sha256": "c72d7d9dd68973eadd9ef50cdd95d7831f939e35388ce24ce619a25d7d8d8c16"
     },
     {
+      "path": "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
+      "bytes": 5977,
+      "sha256": "bcb322f6dbc262617c8c5d26a0cd256fba1124b90513a3f67ffb416ff0f32bd9"
+    },
+    {
       "path": "docs/design/BACKEND-STACK.md",
       "bytes": 23247,
       "sha256": "9787e9481b2fc59753ca276094f629d497a9e083b4cd8ce39ba20c4939c2de31"
@@ -16195,11 +16200,6 @@
       "path": "docs/design/DERIVED-STATS.md",
       "bytes": 9853,
       "sha256": "1f4cc29040abe9048bbce029ff227bc57da919cc3791b8c2edbce1a80edd5f0a"
-    },
-    {
-      "path": "docs/design/DESIGN-IMPLEMENTATION.md",
-      "bytes": 5977,
-      "sha256": "bcb322f6dbc262617c8c5d26a0cd256fba1124b90513a3f67ffb416ff0f32bd9"
     },
     {
       "path": "docs/design/DRAFT-BAR-SPEC.md",
@@ -16708,13 +16708,13 @@
     },
     {
       "path": "docs/domains/host-core/CARD.md",
-      "bytes": 5525,
-      "sha256": "f9c3fa5e4cfa52b671eeb7ab8badb3aa0920e89cead4b3bd7fd3e2a56f91cf6c"
+      "bytes": 5535,
+      "sha256": "d005cb9a121052f5a4d4aa656344fa6807696a744d63224fdf76be83346a733f"
     },
     {
       "path": "docs/domains/host-core/state.json",
-      "bytes": 7842,
-      "sha256": "2175c9800cbb1151fdf9403bb3e43fb5a33256cbc0198f2612bf5ae7c211a8c9"
+      "bytes": 7852,
+      "sha256": "eabd7148098e1f6cd93e60d578e7715dc1803d91afbf4d5d4e5fa5829bf6acc6"
     },
     {
       "path": "docs/domains/packs/CARD.md",
@@ -16728,13 +16728,13 @@
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 6306,
-      "sha256": "05f527fe0ad8eec919fb30ce2106d45e7cc0134409646210cb07bd9fa79b328e"
+      "bytes": 6326,
+      "sha256": "f29e9c9880fcb889a430ba95f382e4e1e2517db536d86ee1e2a3d9cb1c01a561"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",
-      "bytes": 6914,
-      "sha256": "c166fb195b4caf3c758ca3e000f5a58ed03a5d00e3340dc042b0cf905119384a"
+      "bytes": 6924,
+      "sha256": "a907151c2d887c3981cfc7dd9e9440a2b3da29781fc0965896ba1020df332f6f"
     },
     {
       "path": "docs/domains/vision-risk/CARD.md",
@@ -16863,13 +16863,13 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 77125,
-      "sha256": "46efb9bf0d93413eb24373cd34ab0bf9f33909018fe30b8c2fd608307e30718e"
+      "bytes": 77225,
+      "sha256": "5a440424e665e074f0146aeda0f92519409149f88c9d71e071052cf695f67b68"
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 281022,
-      "sha256": "11661ea29b048328de6ef1d9991ca53c5d6393793cdd4c10ff3333d4126e6f60"
+      "bytes": 281122,
+      "sha256": "4507125d266443ffa06639321248b00235c392ed96183890f99b0c41e94ef104"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",

@@ -1339,7 +1339,7 @@ The Analytics destination shall retain the `insights` route and provide a measur
 
 **Open dependencies:** DEC-NATIVE-EVIDENCE.
 
-**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [SDD.md](../design/SDD.md), [DDD.md](../design/DDD.md), [LANE-EXPECTATION.md](../design/LANE-EXPECTATION.md), [DESIGN-IMPLEMENTATION.md](../design/DESIGN-IMPLEMENTATION.md)
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [SDD.md](../design/SDD.md), [DDD.md](../design/DDD.md), [LANE-EXPECTATION.md](../design/LANE-EXPECTATION.md), [ANALYTICS-LAYOUT-IMPLEMENTATION.md](../design/ANALYTICS-LAYOUT-IMPLEMENTATION.md)
 
 **Contracts:** [replay-bundle.schema.json](../../contracts/replay-bundle.schema.json)
 
@@ -1387,7 +1387,7 @@ The Analytics summary tab shall show, for the selected local match and from its 
 
 **Open dependencies:** DEC-NATIVE-EVIDENCE.
 
-**Elaboration:** [DESIGN-IMPLEMENTATION.md](../design/DESIGN-IMPLEMENTATION.md), [UX-SPEC.md](../design/UX-SPEC.md)
+**Elaboration:** [ANALYTICS-LAYOUT-IMPLEMENTATION.md](../design/ANALYTICS-LAYOUT-IMPLEMENTATION.md), [UX-SPEC.md](../design/UX-SPEC.md)
 
 **Contracts:** [replay-bundle.schema.json](../../contracts/replay-bundle.schema.json)
 
@@ -1415,7 +1415,7 @@ Their source and schema-3.3 rules are unchanged.
 
 **Open dependencies:** DEC-NATIVE-EVIDENCE.
 
-**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DESIGN-IMPLEMENTATION.md](../design/DESIGN-IMPLEMENTATION.md)
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [ANALYTICS-LAYOUT-IMPLEMENTATION.md](../design/ANALYTICS-LAYOUT-IMPLEMENTATION.md)
 
 **Contracts:** [replay-bundle.schema.json](../../contracts/replay-bundle.schema.json)
 
@@ -1474,7 +1474,7 @@ Each creep shows:
 
 **Open dependencies:** DEC-NATIVE-EVIDENCE.
 
-**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DESIGN-IMPLEMENTATION.md](../design/DESIGN-IMPLEMENTATION.md), [ANALYTICS-HOST-API.md](../design/ANALYTICS-HOST-API.md)
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [ANALYTICS-LAYOUT-IMPLEMENTATION.md](../design/ANALYTICS-LAYOUT-IMPLEMENTATION.md), [ANALYTICS-HOST-API.md](../design/ANALYTICS-HOST-API.md)
 
 **Implementation freedom:** Choose implementation details while preserving the approved behavior and its stated evidence boundary.
 
@@ -1518,7 +1518,7 @@ These figures:
 
 **Open dependencies:** DEC-NATIVE-EVIDENCE.
 
-**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DESIGN-IMPLEMENTATION.md](../design/DESIGN-IMPLEMENTATION.md), [ANALYTICS-HOST-API.md](../design/ANALYTICS-HOST-API.md)
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [ANALYTICS-LAYOUT-IMPLEMENTATION.md](../design/ANALYTICS-LAYOUT-IMPLEMENTATION.md), [ANALYTICS-HOST-API.md](../design/ANALYTICS-HOST-API.md)
 
 **Implementation freedom:** Choose implementation details while preserving the approved behavior and its stated evidence boundary.
 
