@@ -12,7 +12,7 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 
 | Document | Type | Status / approval | Governs or elaborates | Reader |
 | --- | --- | --- | --- | --- |
-| [PRD](product/PRD.md) | spec | draft 0.3.9, not approved | Problem, users, 16 product needs (PN-001..PN-016), outcomes, priorities and scope | Product, engineering, QA |
+| [PRD](product/PRD.md) | spec | draft 0.3.9, not approved | Problem, users, 17 product needs (PN-001..PN-017), outcomes, priorities and scope | Product, engineering, QA |
 | [SRS](requirements/SRS.md) | spec | draft 0.3.8, not approved | Context, constraints and all 125 atomic software requirements (count from `contracts/requirements.json`, 2026-12-01) | Engineering, QA |
 | [RTM](requirements/RTM.csv) | registry (generated) | generated from the requirement registry | Need → requirement → design → test → evidence linkage | Engineering, QA, reviewers |
 | [Document Control](governance/DOCUMENT-CONTROL.md) | spec (process) | draft 0.3.8, not approved | Authority, baseline versions, review and change control (DEC-BASELINE) | All contributors |

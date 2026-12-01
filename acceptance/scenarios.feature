@@ -366,6 +366,13 @@ Feature: Brand-neutral desktop companion target behavior
     Then each shown value carries source, window or unspecified label, fetch time and its sample size, every state is distinct, and insufficient or expired data produces no unsupported value. No invented value, silent fallback or win-chance percentage appears; the suggestions list shows source and sample, low-data below 1,000 games, labels estimated five-position groups, discloses possible banned/picked heroes, shows no win-chance percentage, and never fills unknown provider metadata
     And failure behavior is: Withhold unsupported or undersampled values. Use eligible cached values only with explicit age and stale labelling when applicable. Never silently fall back, invent a number, reuse another hero's results or interpret missing data as zero.
 
+  @STATS-004 @extension
+  Scenario: AC-STATS-004 Own-hero item popularity request and honest values
+    Given consent off, then on, an admitted own hero, a mocked provider with valid, extra-field, oversized, unknown-ID, empty-phase and below-minimum fixtures, and a pending request at revocation
+    When the host builds, sends and parses the request
+    Then only hero_id leaves the machine; the request is not sent with consent off or before an admitted own hero; every displayed item shows provider, population, window label, fetch time and count; below-minimum and unknown values are withheld or labelled; no win rate, win chance or "best build" claim appears; revocation discards the late response and deletes the cached lists
+    And failure behavior is: Consent off, no admitted own hero, provider error, 429, invalid or oversized response, unknown hero, or an empty phase each give their own state with no list. Never fill a phase from another hero, an older patch, a default build or general knowledge. Never retry automatically after a failure (the same latches as the draft column). Revocation follows STATS-001: discard a late response and delete the cached lists. Never show a win rate, win chance or "best build" claim.
+
   @VOICE-001 @mvp
   Scenario: AC-VOICE-001 Explicit microphone consent
     Given mic consent is false
@@ -855,6 +862,13 @@ Feature: Brand-neutral desktop companion target behavior
     When the user selects each listed time in the Lane sub-module
     Then the composition, gold and XP match the rules exactly, and the labels and "ต้องตรวจ" marks are visible
     And failure behavior is: Values whose sources disagree carry "ต้องตรวจ" with both sources. A denied creep gives the enemy no gold, and the flagbearer bonus is lost.
+
+  @UI-014 @extension
+  Scenario: AC-UI-014 Display-only item popularity
+    Given each STATS-004 state, own items present and absent, a repick, and 1920x1080 with and without strategy time
+    When the deck and the in-game column render
+    Then the deck shows only admitted lists with their footer; the column shows only the start phase in STRATEGY_TIME; the list content does not change with inventory or gold; no element is focusable in game; no win-chance or "recommended build" wording appears; and no input reaches the game
+    And failure behavior is: Hide on no admitted own hero, a repick or swap (drop the old lists immediately), an unsupported placement, or any non-live state. Show stale lists only with the stale label. No auto-buy, quick-buy, shop interaction, key or mouse output, or game or config file write.
 
   @MEM-007 @mvp
   Scenario: AC-MEM-007 Replay analysis and bounded bundle retention
