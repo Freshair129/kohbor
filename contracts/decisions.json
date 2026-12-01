@@ -310,6 +310,23 @@
             "A risk_revision effect",
             "QUALITY-001 acoustic evidence"
           ]
+        },
+        {
+          "amended_on": "2026-12-02",
+          "decided_by": "product_owner",
+          "owner_words": "ฟังแล้วใช้ได้",
+          "channel": "owner answer in chat on 2026-12-02 to the PM agent (Dek Kohbor, OpenBot). Context: after rehearsal match 1 the owner said the warning sound they heard had no speech (\"ไม่มีคำพูด\"); the PM then asked the owner, if they had listened to the health_danger effect and were satisfied, to say so in their own words; the owner answered with the phrase quoted here. The owner did not name the cue or the game time. Recorded by the PM agent.",
+          "decision": "Owner listening and taste: the owner listened to the critical warning sound in the rehearsal build and found it fine. The PM records this as the owner's listening and taste confirmation for the health_danger lab effect (1500 ms, non-voice, SHA-256 55bdf753...0b56, already authorized in contracts/critical-media-authorized.json). No audio file, hash or authorized-list entry changes in this amendment.",
+          "closes": [
+            "Owner listening and taste (for health_danger)"
+          ],
+          "not_decided": [
+            "Origin and rights of the lab effects: still open, the owner has not spoken to it; the lab-sfx README names it a rights question that stays with the owner",
+            "risk_alert SHA-256 and a risk_revision effect: still pending; the M4a demo subset shows both as unavailable (DEC-M4A-DEMO-SUBSET-20261201); the audible missing-gank cue is not authorized",
+            "QUALITY-001 acoustic latency evidence: NOT_RUN; the 0.3 to 2 ms values in the app log are host-side render start, not acoustic",
+            "Whether the owner's wording covers any cue other than health_danger, such as an objective tone: not stated"
+          ],
+          "evidence_note": "Rehearsal match 1, build c37c8a5 (unsigned, not the frozen candidate): log shows health_danger played 9 times with outcome admitted; critical readiness row showed ready after the pack store was repaired. Reconciliation file: coord:runs/m4a-rehearsal-c37c8a57-20261201/rehearsal-match-1/timeline.md"
         }
       ]
     },
