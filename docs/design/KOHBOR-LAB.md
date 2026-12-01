@@ -241,7 +241,7 @@ Owner decisions required (PROPOSED ids, not yet in DECISION-LOG):
 
 - **DEC-LAB-LOGIC**: stay at tier 1 only, or approve tier 2 (reinterpret MP-01 for a bounded, reviewed evaluator). Recommendation: tier 1 now; revisit after L2 shows what the owner actually wants to change.
 - **DEC-LAB-GATE**: gating mechanism (new cargo feature `lab` vs reusing `demo`) and whether Lab may exist in a release-profile dev build. Recommendation: reuse the demo gating pattern with a separate `lab` feature.
-- **DEC-LAB-CONTRACTS**: the owner-reserved changes below.
+- **Owner-reserved changes**: the contract and registry changes below (this label was formerly written as DEC-LAB-CONTRACTS, which is not a decision id).
 
 ### 7.1 Proposed owner-reserved contract changes (not made here)
 

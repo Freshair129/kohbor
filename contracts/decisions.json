@@ -2370,6 +2370,60 @@
       ],
       "safe_interim": "Closed group only; no general-public release.",
       "closure_evidence": "the DECISION-LOG entry; tools/release/build_candidate.py:35 cites it."
+    },
+    {
+      "id": "DEC-BASELINE",
+      "status": "proposed",
+      "milestone": "M0",
+      "blocks": "Nothing by itself; it is the named target that the PRD, SRS and requirements registry elaborate.",
+      "owner_role": "product owner",
+      "proposed_on": "2026-11-10",
+      "proposal_ref": "docs/governance/DOCUMENT-CONTROL.md",
+      "decision": "DEC-BASELINE identifies the normalized target extracted from supplied reference material reviewed on 2026-11-10 (reference snapshot 0f7ccd768bf18faa7dca36256470008c2a5f9c81). A local-recording owner issue was also reviewed that day; mutable issue text is outside that snapshot. Source product or module branding, links and assets are removed; no binary, private signing key or inherited compatibility promise is supplied. This is a baseline marker, not a normal decision, and it is not owner approval of the requirements.",
+      "safe_interim": "Treat the PRD and SRS as a reviewable baseline, not approved.",
+      "closure_evidence": "Owner approval of the PRD and SRS baseline. DOCUMENT-CONTROL approval_status is not_approved."
+    },
+    {
+      "id": "DEC-LAB-GATE",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Availability of Kohbor Lab in builds.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-15",
+      "channel": "owner statement relayed by the coordinator session, recorded by an agent in docs/design/KOHBOR-LAB.md (Owner decision record)",
+      "owner_words": "เปิดให้ใช้เฉพาะเดฟก่อน แล้วเริ่มเลย",
+      "decision": "Kohbor Lab is dev-only (demo and debug gating, absent from release builds), and building starts now with stage L1, then L2 if L1 is green. The gating mechanism (a separate cargo feature `lab` reusing the demo gating pattern) is the agent recommendation in KOHBOR-LAB.md, not an owner choice. The closed super-user alpha of DEC-ALPHA-SUPERUSER ships the lab feature; whether that amends this decision is for the owner to confirm.",
+      "related": [
+        "DEC-LAB-LOGIC",
+        "DEC-COACH-REVIEW",
+        "DEC-ALPHA-SUPERUSER"
+      ],
+      "safe_interim": "Lab builds are dev and test only.",
+      "closure_evidence": "docs/design/KOHBOR-LAB.md, Owner decision record."
+    },
+    {
+      "id": "DEC-LAB-LOGIC",
+      "status": "open",
+      "milestone": "M3",
+      "blocks": "Tier-2 user-composed conditions in Kohbor Lab (stage L6); tier 1 (parameters) proceeds.",
+      "owner_role": "product owner",
+      "proposed_on": "2026-11-15",
+      "proposal_ref": "docs/design/KOHBOR-LAB.md",
+      "safe_interim": "Tier 1 only: events.<id>.params. No condition evaluator; MP-01 (not a runtime rule engine) is unchanged.",
+      "closure_evidence": "Owner reading of MP-01 and a bounded, reviewed evaluator with a parity suite against the native detectors."
+    },
+    {
+      "id": "DEC-PACK-FORMAT",
+      "status": "proposed",
+      "milestone": "M3",
+      "blocks": "Package file type and extension; rejection wording for repacked files.",
+      "owner_role": "product owner",
+      "proposed_on": "2026-11-12",
+      "proposal_ref": "docs/design/PACKAGE-FORMAT-REVIEW.md",
+      "decision": "Proposed by an agent review (option A2), not decided: the package stays a strict one-file container, gets Kohbor's own extension recorded in contracts/product-identity.json (proposed .kohborpack), no file association in the first release, identity (package_id, revision, descriptor_sha256), repacked-file rejection wording, no encryption in the first release.",
+      "safe_interim": "Packages stay as built; the extension is unchanged.",
+      "closure_evidence": "Owner confirms the extension spelling, audio-only bindings (partly answered by DEC-PACK-AUDIO-OPTIONAL-VISUAL), in-app folder import scope, paid-pack protection option and the rights position (PACKAGE-FORMAT-REVIEW section 11)."
     }
   ]
 }

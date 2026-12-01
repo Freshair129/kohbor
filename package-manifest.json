@@ -15103,8 +15103,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 224277,
-      "sha256": "553ba78fbe5e9698a57cfba1089b0e8d9ce41ceb8a19d1151620e01494da5761"
+      "bytes": 228223,
+      "sha256": "9bff52b7df5927bc291be99c718e4a2fd8fd64ea5c275f73f4ac63e2242ad86e"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16233,8 +16233,8 @@
     },
     {
       "path": "docs/design/KOHBOR-LAB.md",
-      "bytes": 42216,
-      "sha256": "8eab700a3a1bfce4050e216dad25401b9af6dee049c068bb7c57d37d6358b7bc"
+      "bytes": 42311,
+      "sha256": "c5448bfd4b6ef407b39826afca0b01b5afe42bd18676150b8ae636fbec5601cf"
     },
     {
       "path": "docs/design/LANE-EXPECTATION.md",
@@ -16773,8 +16773,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 173312,
-      "sha256": "b1c0bb337a228baaafc33beccc1ce11f233d59a5968dc83fec6f717cc46e9c50"
+      "bytes": 174774,
+      "sha256": "9797f2398d4b7372a9c171bab07abde2bc8a2c2ffd4244ef6ea5e726f014c441"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
