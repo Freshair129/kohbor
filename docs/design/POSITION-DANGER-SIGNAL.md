@@ -54,7 +54,19 @@ The rule was not changed. One new match (Drow Ranger, 39.1 live minutes) gave 3 
 | Outnumbered, R = 1,500 | 5.9 | 1 of 23 (4 percent) | 1 of 3 |
 | One enemy within 1,000 (reference) | 18.1 | 3 of 71 (4 percent) | 3 of 3 |
 
-All 3 deaths were by one hero without assists, and in 2 of 3 an enemy was within 1,500 units 10 s before the death. Pooled with section 4 (5 matches of deaths: 16 deaths), outnumbered at R = 1,000 is 11 of 34 alerts followed by a death (32 percent) and outnumbered and closing is 10 of 24 (42 percent), against a base rate of about 4 percent. The direction holds but the new match is lower than the first two (17 to 20 percent against 41 to 57 percent) on only two hits, so the rule is not validated. About 17 more deaths are needed for the planned held-out set of 20.
+All 3 deaths were by one hero without assists, and in 2 of 3 an enemy was within 1,500 units 10 s before the death. Pooled with section 4 (3 matches, 16 deaths), outnumbered at R = 1,000 is 11 of 34 alerts followed by a death (32 percent) and outnumbered and closing is 10 of 24 (42 percent), against a base rate of about 4 percent. The direction holds but the new match is lower than the first two (17 to 20 percent against 41 to 57 percent) on only two hits, so the rule is not validated. About 17 more deaths are needed for the planned held-out set of 20.
+
+## 4.2 Held-out check, second new match (Ogre Magi, 2026-12-01)
+
+The rule was not changed. One more match (Ogre Magi, 44.9 live minutes) gave 11 own deaths (base rate 6.1 percent). All 11 were killed by one hero without assists. Together with section 4.1 the held-out set is two matches and 14 deaths (the plan asked for 20).
+
+| Rule | Ogre Magi alerts per 10 min | Followed by death within 15 s | Held-out total (Drow Ranger and Ogre Magi) | 95% interval | Deaths with an earlier alert |
+| --- | --- | --- | --- | --- | --- |
+| Outnumbered, R = 1,000 | 2.9 | 8 of 13 (62 percent) | 10 of 25 (40 percent) | 23 to 59 | 10 of 14 |
+| Outnumbered and closing, R = 1,000 | 2.2 | 7 of 10 (70 percent) | 9 of 20 (45 percent) | 26 to 66 | 9 of 14 |
+| Outnumbered, R = 1,500 | 3.6 | 7 of 16 (44 percent) | 8 of 39 (21 percent) | 11 to 36 | 8 of 14 |
+
+Pooled over the four matches evaluated so far (27 deaths: 13 in the two matches of section 4, 3 in section 4.1 and 11 here), outnumbered at R = 1,000 is 19 of 47 alerts followed by a death (40 percent, interval 28 to 55) and outnumbered and closing is 17 of 34 (50 percent, interval 34 to 66), against base rates of 2 to 6 percent. The held-out matches agree with the first two in direction and in rate (about 3 alerts per 10 minutes), and the R = 1,000 radius again beats R = 1,500. The rule is still not validated: 14 held-out deaths, three heroes in total, and the death count in each match is small. One Ogre Magi death was at game clock 6 seconds (cause not checked).
 
 ## 5. Limits
 

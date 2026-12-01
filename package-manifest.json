@@ -16057,6 +16057,11 @@
       "sha256": "9e3fc8a092e96149d671e6c058688b6eb4ceaa0ee03d520a37aff741caa8c67d"
     },
     {
+      "path": "docs/data/gsi-binary-fields.json",
+      "bytes": 6335,
+      "sha256": "dad020c4c8abf3b49c6353c3c8419eb1413ad410d9cd5e28244d8c8b59248b80"
+    },
+    {
       "path": "docs/data/gsi-blocks.json",
       "bytes": 6501,
       "sha256": "a8b849ef8332459158a73a8f88c00df896f3cd5523d8db794de214be6af831e9"
@@ -16243,8 +16248,8 @@
     },
     {
       "path": "docs/design/POSITION-DANGER-SIGNAL.md",
-      "bytes": 6027,
-      "sha256": "02ee6bbf5eda32747f2108eb671cff9e68000a8951e91dfb198595c6d244c65c"
+      "bytes": 7533,
+      "sha256": "96307c95386bceb7c59645d2ce5daea4a795187f032d09726f341c3bbf772c58"
     },
     {
       "path": "docs/design/POST-MATCH-REPLAY-PREVIEW.md",
