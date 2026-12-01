@@ -160,7 +160,21 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 
 ### Records
 
-Promoted owner records (copies of coordination-ledger files that hold owner words, kept in the repository with a provenance line) would live in `docs/governance/records/`. That folder does not exist: creating it and promoting records is an owner decision (docs structure audit 2026-12-01, move M6). There are no repository records yet.
+Promoted owner records are copies of coordination-ledger files that hold owner words which a requirement, decision record or specification depends on. Each copy starts with a provenance line (coord path and sha256 of the original) and is not edited; the repository decision record governs where they differ. Rule: [DOCUMENT-CONTROL](governance/DOCUMENT-CONTROL.md) section 6.1. Promoted 2026-12-01 under the owner instruction to carry out item 4 of the docs structure audit.
+
+| Record | Original | sha256 (first 12) |
+| --- | --- | --- |
+| [Owner approvals of the 2026-11-20 contracts](governance/records/2026-11-20-contract-approvals.md) | `coord:reports/2026-11-20-contract-approvals.md` | 536a82653d4d |
+| [Owner decision text for the UI core (Command Deck)](governance/records/2026-11-20-dec-visuals-ui-core.md) | `coord:reports/2026-11-20-dec-visuals-ui-core.md` | ebeadc7a24eb |
+| [Change request: item suggestions](governance/records/2026-11-22-cr-item-suggestions.md) | `coord:reports/2026-11-22-cr-item-suggestions.md` | ad3984820033 |
+| [Change request: counter picks](governance/records/2026-11-22-cr-counter-picks.md) | `coord:reports/2026-11-22-cr-counter-picks.md` | 4ecdd4c5ddc8 |
+| [Change request: in-game top-bar CV (DEC-TOPBAR-CV)](governance/records/2026-11-22-cr-ingame-topbar-cv.md) | `coord:reports/2026-11-22-cr-ingame-topbar-cv.md` | b23f77390d19 |
+| [Top-bar spec proposal approved 2026-11-23](governance/records/2026-11-22-topbar-spec-proposal.md) | `coord:reports/2026-11-22-topbar-spec-proposal.md` | ab810899bb6a |
+| [M3 decisions by Fable 5.2 accepted by the owner (DEC-RISK-DETAIL)](governance/records/2026-11-30-fable-m3-decisions.md) | `coord:reports/2026-11-30-fable-m3-decisions.md` | bea078f6fb0c |
+| [Packs page redesign decisions](governance/records/2026-11-20-packs-page-redesign-decisions.md) | `coord:design/packs-page-redesign-20261120/DECISIONS.md` | 7c7e459a1322 |
+| [Packs browse decisions](governance/records/2026-11-20-packs-browse-decisions.md) | `coord:design/packs-browse-20261120/DECISIONS.md` | 6010d65ffbae |
+| [GoVibe reference owner decisions](governance/records/2026-11-20-govibe-ref-owner-decisions.md) | `coord:design/govibe-ref/OWNER-DECISIONS.md` | a2e815911d7f |
+| [Voice assistant owner decisions](governance/records/2026-11-20-voice-assistant-owner-decisions.md) | `coord:design/voice-assistant-20261120/OWNER-DECISIONS.md` | 3742dadc3ca9 |
 
 ### External records
 

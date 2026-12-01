@@ -15103,8 +15103,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 203045,
-      "sha256": "292dd063e1f24ab4491407087ed3e28494ad11592e56a18e2b5ae0eb96e54e2a"
+      "bytes": 202863,
+      "sha256": "20990dfa158b8d1251cee0bf3784f1d860a3ba4a5d7608656220873460f0e1e7"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16043,8 +16043,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 34716,
-      "sha256": "28a22d5d41d0654ccfe74163671d64b5a3be5508ebad16789c828ff220d18d7e"
+      "bytes": 36785,
+      "sha256": "3c310ce209f3ef1447114eb5e22ddf20b2de0feba65ef394f307ae66cc41b59a"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -16773,13 +16773,13 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 166925,
-      "sha256": "599452c4d1e585cc4b9f28e060879de21c5845af5d368bc099d42d6c552bf278"
+      "bytes": 166786,
+      "sha256": "91770117e1b2dde49a148f2a2a1e3399cf43cc39894699fe471a9ae2ae97c1f2"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
-      "bytes": 12333,
-      "sha256": "5b3d96f8d1efb9bbf5d509fa03fbcc31688afc907d6862c98b1095555bcbba9b"
+      "bytes": 13497,
+      "sha256": "07bf6c4f127168e7c810604452fa9f97e38d371c58c7680490e5a1bd30c336cf"
     },
     {
       "path": "docs/governance/GLOSSARY.md",
@@ -16810,6 +16810,61 @@
       "path": "docs/governance/proposals/PROGRESS-CHASE-STAGE1-PROPOSAL.md",
       "bytes": 6305,
       "sha256": "074581df74fb0fc2c0e9a0374f0766d66526725d5543196d64d1eddf9c96de30"
+    },
+    {
+      "path": "docs/governance/records/2026-11-20-contract-approvals.md",
+      "bytes": 1500,
+      "sha256": "43473439d60553e0cbad9899acb5d9336db83509426f200c3ed2f047d927dc2d"
+    },
+    {
+      "path": "docs/governance/records/2026-11-20-dec-visuals-ui-core.md",
+      "bytes": 3765,
+      "sha256": "99def08ee6c35f989a31c231a9ae45d992fb37ff066884a32be6f4f113fec0a3"
+    },
+    {
+      "path": "docs/governance/records/2026-11-20-govibe-ref-owner-decisions.md",
+      "bytes": 1358,
+      "sha256": "c9f6d82e915661a09632fc55eba9cbc47b6e11f0c0a4876d058d219caecf03fd"
+    },
+    {
+      "path": "docs/governance/records/2026-11-20-packs-browse-decisions.md",
+      "bytes": 8831,
+      "sha256": "926be3c526bd2dcb707fb5204e04277c4b55da1f44d07f5bfc428325ef19d633"
+    },
+    {
+      "path": "docs/governance/records/2026-11-20-packs-page-redesign-decisions.md",
+      "bytes": 2631,
+      "sha256": "f0cc4a9713e99d7ef61d2a8d5878f5150223726815cc18b4651b3e60d5c3c015"
+    },
+    {
+      "path": "docs/governance/records/2026-11-20-voice-assistant-owner-decisions.md",
+      "bytes": 1730,
+      "sha256": "b76dbbdcd6b68a3e74cd99e3864c542a793a1b1cb17e5d4e41fe826eb1a5b466"
+    },
+    {
+      "path": "docs/governance/records/2026-11-22-cr-counter-picks.md",
+      "bytes": 13226,
+      "sha256": "a223faa40931b2104d249f2625b286462b313af565ae183118f9bdfe705d8003"
+    },
+    {
+      "path": "docs/governance/records/2026-11-22-cr-ingame-topbar-cv.md",
+      "bytes": 23838,
+      "sha256": "1080eb2050daeb9559c99138b878eb8c4cc530caebf1669f6272f91c86a8acc1"
+    },
+    {
+      "path": "docs/governance/records/2026-11-22-cr-item-suggestions.md",
+      "bytes": 16654,
+      "sha256": "d7722ee3c5230594251fa491ee08c229eefcb2b202e0ce687e46d7e53a9352ab"
+    },
+    {
+      "path": "docs/governance/records/2026-11-22-topbar-spec-proposal.md",
+      "bytes": 39464,
+      "sha256": "44ec5c5a8d0055436d95115a6bff4e7325ec239696d3099bfbc661199b96cc2a"
+    },
+    {
+      "path": "docs/governance/records/2026-11-30-fable-m3-decisions.md",
+      "bytes": 23822,
+      "sha256": "258121a1ab3e523ec1289112afbb8be3f17e9aaa64f57df6726df7710e1aa1c3"
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",

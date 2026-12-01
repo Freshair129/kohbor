@@ -86,6 +86,13 @@ Schemas provide neutral shapes and closed allowlists, not complete production pr
 
 Where information is incomplete, resolve the named decision into a concrete neutral specification. No original repository or hidden historical document is required to understand an obligation already stated here.
 
+### 6.1 Coordination-ledger files and promoted records
+
+1. A coordination-ledger file (`coord:`, outside the repository) that holds an owner approval, acceptance or decision text on which a requirement, decision record, specification or code depends is promoted: copied unchanged into `docs/governance/records/YYYY-MM-DD-<slug>.md` with a first provenance line (coord path and sha256 of the original) and linked in INDEX section 12.
+2. Large or binary design bundles and governing agent reports that the repository cites are listed in the INDEX "External records" table without being copied. Handovers, morning summaries, past release checklists, RCAs after the fix, translations, generated pages, scripts, run folders and evidence corpora stay in the ledger and are not indexed.
+3. A repository document cites a coord file only through the logical root `coord:`, never an absolute drive path. A coord file is not evidence of approval by itself.
+4. Once a decision text is transcribed into DECISION-LOG and decisions.json, the coord original may carry a first line "transcribed into <DEC id> on <date>; the repository record governs" (a ledger edit by the lead).
+
 ## Change record for DEC-REPLAY-AUTOFETCH (2026-11-27, same baseline version)
 
 The 2026-11-27 owner-approved CR-REPLAY-AUTOFETCH adds DEC-REPLAY-AUTOFETCH and requirement MEM-008 (opt-in replay fetch via OpenDota and Valve's replay host, off by default, automatic at match end, download deleted after parse), and amends MEM-007's no-network rule and UI-002's match ID use to allow that fetch only. REPLAY-PIPELINE and UX-SPEC are aligned. SRS, RTM and Gherkin are regenerated. No diagram changes. Runtime and native evidence remain NOT_RUN.

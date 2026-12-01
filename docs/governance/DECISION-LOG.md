@@ -21,7 +21,7 @@ approval_status: "not_approved"
 
 ## Multi-pack announcer equipment — 2026-11-25
 
-- **DEC-MULTI-PACK** (decided by the product owner on 2026-11-25; relayed by the lead and recorded by an agent). Owner words: “Approve D1–D7”, approving the recommendations in `F:\kohbor-coord\design\multi-pack-20261125\DESIGN.md`: mapped-aware arbitration skips any event without ready sound and tries the next-ranked mapped event; loadouts hold at most four packs and retain the 40,000,000-sample PCM cap with priority-round prewarm and visible skipped clips; same voice is sticky per event per match and off by default; the first special events are `clutch_kill` (75), `posthumous_kill` (65), and `comeback_kill` (62) under DESIGN 6.3; pack kind derives from bindings with no manifest or signature change; replay-only events stay outside voice packs; and an unsatisfied event lock falls back to the mix with disclosure on Packs. The prior owner choice also stands: random selection over the union by default, per-event lock, history keyed by `(pack, variant)`. New detectors remain `proposed_unavailable` until live captures confirm true positives. This records the stated decision, not native/live/acoustic acceptance or a Store feature approval.
+- **DEC-MULTI-PACK** (decided by the product owner on 2026-11-25; relayed by the lead and recorded by an agent). Owner words: “Approve D1–D7”, approving the recommendations in `coord:design/multi-pack-20261125/DESIGN.md`: mapped-aware arbitration skips any event without ready sound and tries the next-ranked mapped event; loadouts hold at most four packs and retain the 40,000,000-sample PCM cap with priority-round prewarm and visible skipped clips; same voice is sticky per event per match and off by default; the first special events are `clutch_kill` (75), `posthumous_kill` (65), and `comeback_kill` (62) under DESIGN 6.3; pack kind derives from bindings with no manifest or signature change; replay-only events stay outside voice packs; and an unsatisfied event lock falls back to the mix with disclosure on Packs. The prior owner choice also stands: random selection over the union by default, per-event lock, history keyed by `(pack, variant)`. New detectors remain `proposed_unavailable` until live captures confirm true positives. This records the stated decision, not native/live/acoustic acceptance or a Store feature approval.
 
 ## Implementation corrections recorded 2026-11-25
 
@@ -259,7 +259,7 @@ The existing persisted `auto_analyse` preference in Analytics Settings (default 
 
 ### Analytics v2 renderer decisions (DEC-ANALYTICS-V2, 2026-11-25)
 
-**DEC-ANALYTICS-V2** — decided by the product owner 2026-11-25, relayed by the lead, recorded by an agent. Owner words: “Approve all 13”. This records the 13 approved choices in `F:\kohbor-coord\design\analytics-v2-20261125\DESIGN.md` section H and amends DEC-COACH-REVIEW item 1 and DEC-REPLAY-INTEGRATION item 2 below.
+**DEC-ANALYTICS-V2** — decided by the product owner 2026-11-25, relayed by the lead, recorded by an agent. Owner words: “Approve all 13”. This records the 13 approved choices in `coord:design/analytics-v2-20261125/DESIGN.md` section H and amends DEC-COACH-REVIEW item 1 and DEC-REPLAY-INTEGRATION item 2 below.
 
 1. Scope of AI analysis: hero-level analysis may use observed data for all ten heroes; do not use player names or make claims about people. Per-person analysis still requires that player's consent.
 2. Card labels: use text labels in Analytics and icons on Live.
@@ -279,7 +279,7 @@ Decision 9 amends UI-021 and UI-022: remove context chips, make safe `#doc=` lin
 
 ### Lane expectation decisions (DEC-LANE-EXPECTATION, 2026-11-25)
 
-**DEC-LANE-EXPECTATION** — decided by the product owner 2026-11-25, relayed by the lead, recorded by an agent. Owner words: “Approve all 12”. This records all 12 approved choices in `F:\kohbor-coord\design\lane-expectation-20261125\DESIGN.md` and amends DEC-COACH-REVIEW item 6 as stated above.
+**DEC-LANE-EXPECTATION** — decided by the product owner 2026-11-25, relayed by the lead, recorded by an agent. Owner words: “Approve all 12”. This records all 12 approved choices in `coord:design/lane-expectation-20261125/DESIGN.md` and amends DEC-COACH-REVIEW item 6 as stated above.
 
 1. (a) Add "against expectation" as a second reading. The approved raw lane result stays unchanged.
 2. (a) Expert table plus role baseline first; statistics later. No AI-estimated expectations.
@@ -327,7 +327,7 @@ Product owner, relayed by the lead session. Owner proposal: “ไม่งั�
 - Audio first and unchanged: the critical cue plays at once and preempts any announcer clip with the 100 ms fade (see the announcer preemption decision above).
 - With an event banner showing: the banner keeps playing, moves up 8 % of its height and shrinks to 88 % over 180 ms (eased; no motion with reduced motion), and a compact critical strip, 40 px at 1080p and scaled like the banner, shows 4 px below it. The strip keeps the critical cue's normal lifetime; when the banner ends it fades out and the strip does not move. With no banner showing, the full critical warning shows as before.
 - Limit: the only extra overlap of the announcement region is the strip; its bottom may sit at most 32 px (at 1080p, scaled like the banner) below the normal bottom of the banner stage, i.e. y 190 at the default layout. The overlay window grows from 256 to 295 logical units for this; everything else stays clamped as before. The critical warning is never hidden or delayed.
-- Subject to the owner's review of the mock (`F:\kohbor-coord\design\banner-critical-stack-20261123\`). The strip text is Thai only ("เลือดน้อย! ถอยก่อน", "อันตราย! ระวังตัว"), like the overlay's other labels; an English overlay is a localisation gap. ALERT-001 and MEDIA-005 updated. Evidence: synthetic and browser mock only.
+- Subject to the owner's review of the mock (`coord:design/banner-critical-stack-20261123/`). The strip text is Thai only ("เลือดน้อย! ถอยก่อน", "อันตราย! ระวังตัว"), like the overlay's other labels; an English overlay is a localisation gap. ALERT-001 and MEDIA-005 updated. Evidence: synthetic and browser mock only.
 
 
 ### Owner decision: replay engine integration (2026-11-23)
@@ -358,7 +358,7 @@ The decision adds no requirement yet. Contracts (`replay-engine`, bundle schema)
 
 ### Owner decision: Overview player dashboard and news (2026-11-23)
 
-**DEC-OVERVIEW** (decided by the product owner; relayed by the lead session local_e6af3702 and recorded by an agent; not an owner-authored text). The owner chose variant D from the Overview designs in `F:\kohbor-coord\design\overview-20261123\` (`mock-de.html`, `README.th.md`) and answered its open questions:
+**DEC-OVERVIEW** (decided by the product owner; relayed by the lead session local_e6af3702 and recorded by an agent; not an owner-authored text). The owner chose variant D from the Overview designs in `coord:design/overview-20261123/` (`mock-de.html`, `README.th.md`) and answered its open questions:
 
 1. **Page content.** The Overview is a player data dashboard plus community news, with no readiness or GSI content on the page. Variant D: statistics in the main column, news in the side column, a type filter at the head of the news column and a "ข่าวทั้งหมด" (all news) link. Until a full feed page exists, the link expands the list in place.
 2. **Statistics source "both".** Kohbor records its own local match history from GSI from now on (MEM-006). OpenDota opt-in history is slice 2 and is not built in slice 1; the page shows its card disabled and honestly labelled as coming soon.
@@ -440,7 +440,7 @@ The requirement changes are recorded in UI-002, UI-018, UI-021, UI-022 and MEM-0
 
 ### Owner decision: Analytics layout redesign (DEC-ANALYTICS-LAYOUT, 2026-11-25)
 
-Decided by the product owner 2026-11-25, relayed by the lead, recorded by an agent. Owner words: “Approve D1–D8”. The owner approved each recommended choice (ก) in `F:\kohbor-coord\design\analytics-layout-20261125\README.th.md`; the detailed design source is `DESIGN.md`, sections 2–8.
+Decided by the product owner 2026-11-25, relayed by the lead, recorded by an agent. Owner words: “Approve D1–D8”. The owner approved each recommended choice (ก) in `coord:design/analytics-layout-20261125/README.th.md`; the detailed design source is `DESIGN.md`, sections 2–8.
 
 1. **D1 — Shell header.** Put Analytics controls in one row in the shell header. Keep labels whole by removing complete picker segments in the specified order or moving controls into a menu.
 2. **D2 — Replay stage.** Use a square centre map, place the timeline directly below it, remove the lane strip from the replay stage, and put the summary above the assistant in the right pane.
@@ -461,7 +461,7 @@ For the second-monitor minimap, use the measured 7.41f replay rule: Roshan stays
 
 ### Owner decision: product positioning and rights-review inventory (DEC-POSITIONING-20261125)
 
-Decided by the product owner 2026-11-25, relayed by the lead, recorded by an agent. Owner words: “Approve all 5”. The five recommendations are from `F:\kohbor-coord\reports\2026-11-25-positioning-decisions-and-rights-inventory.md`:
+Decided by the product owner 2026-11-25, relayed by the lead, recorded by an agent. Owner words: “Approve all 5”. The five recommendations are from `coord:reports/2026-11-25-positioning-decisions-and-rights-inventory.md`:
 
 1. **Replay acquisition.** Use the merged three-step in-app guidance: download the replay in Dota, let Kohbor find and parse it, then open the analysis. A later opt-in OpenDota download stays under DEC-REPLAY-INTEGRATION item 6 and awaits measured limits, retention and size.
 2. **Benchmarks.** Bracket benchmarks may use OpenDota with only a hero ID, under DEC-PICK-STATS: separate opt-in off by default, no user or match data, local filtering, at most four requests per 24 hours, attribution and cache deletion on withdrawal. This is not built and follows the Analytics layout merge.
@@ -471,7 +471,7 @@ Decided by the product owner 2026-11-25, relayed by the lead, recorded by an age
 
 ### Owner decision: Analytics match summary requirement (DEC-MATCH-SUMMARY, 2026-11-26)
 
-Decided by the product owner 2026-11-26 in the lead session, recorded by an agent. Owner words: “Approve as recommended”. The owner approved CR-MATCH-SUMMARY (`F:\kohbor-coord\design\match-summary-cr-20261126\CR.md`; decision sheet `OWNER-QUESTIONS.md`).
+Decided by the product owner 2026-11-26 in the lead session, recorded by an agent. Owner words: “Approve as recommended”. The owner approved CR-MATCH-SUMMARY (`coord:design/match-summary-cr-20261126/CR.md`; decision sheet `OWNER-QUESTIONS.md`).
 
 1. **New requirement.** Add UI-023 for the Analytics match summary tab rather than amending UI-021. UI-023 states what the tab shows from the local replay digest only, that selections seek the replay, and that missing values render as unknown with their reason and are never inferred.
 2. **Priority.** UI-023 is P1, milestone M5, like UI-021.
@@ -481,7 +481,7 @@ The page follows the owner's 2026-11-26 request for a post-match summary modelle
 
 ### Owner decision: post-game summary breakdown (DEC-POSTGAME-BREAKDOWN, 2026-11-27)
 
-Decided by the product owner 2026-11-27 in the lead session, recorded by an agent. Owner words: “Approve as recommended”. The owner approved CR-POSTGAME-BREAKDOWN (`F:\kohbor-coord\design\postgame-redesign-20261127\CR.md`; draft page `draft.html`).
+Decided by the product owner 2026-11-27 in the lead session, recorded by an agent. Owner words: “Approve as recommended”. The owner approved CR-POSTGAME-BREAKDOWN (`coord:design/postgame-redesign-20261127/CR.md`; draft page `draft.html`).
 
 1. **Match ID (option A).** The post-game summary shows the match ID with a copy action, from the linked replay bundle or the current session's in-memory GSI value. It is never written to logs, GSI or session history or settings. This replaces UI-002's rule that raw match IDs are never displayed; the never-logged rule stays.
 2. **Gold sources and hero damage (G1).** Not shown from GSI; no intake change.
@@ -492,14 +492,14 @@ Also adopted from the CR: after match end the ten hero cards keep their last obs
 
 ### Owner decision: opt-in replay fetch via OpenDota (DEC-REPLAY-AUTOFETCH, 2026-11-27)
 
-Decided by the product owner 2026-11-27 in the lead session, recorded by an agent. Owner words: “Approve as recommended”. The owner approved CR-REPLAY-AUTOFETCH (`F:\kohbor-coord\design
+Decided by the product owner 2026-11-27 in the lead session, recorded by an agent. Owner words: “Approve as recommended”. The owner approved CR-REPLAY-AUTOFETCH (`coord:design
 eplay-autofetch-20261127\CR.md`) after the first real-match test of the post-game summary, where the replay arrived only after a manual download in Dota.
 
 1. **Option B.** An opt-in switch fetches the player's own replay after the match: OpenDota lookup with the session's in-memory match ID, download from Valve's replay host, local decompression and the existing local parse. No OpenDota match statistics are displayed.
 2. **Off by default**, as a consent separate from the OpenDota history and benchmark switches.
 3. **Delete** the download after a successful parse.
 4. **Automatic** at match end, after the barrier clears.
-5. **Measured first** under DEC-REPLAY-INTEGRATION item 12 (`F:\kohbor-coord
+5. **Measured first** under DEC-REPLAY-INTEGRATION item 12 (`coord:
 uns
 eplay-autofetch-measure-20261127\RESULT.md`): replay_url present without a parse request about 1 h after the match; 60 per minute and 3,000 per day rate-limit headers; plain-HTTP replay host; the `.dem.bz2` file is Zstandard; 46.4 MB in 8.6 s; the decompressed `.dem` is byte-identical to Dota's own download. Not yet measured: how soon after match end the URL appears, and Valve retention.
 
@@ -546,7 +546,7 @@ Open, not blocking: verify five camp unit lists, identify the flooded camps, and
 
 ### Owner decision: ข้อมูลเกม (Game Data) module (DEC-GAME-DATA-20261129, 2026-11-29)
 
-Decided by the product owner on 2026-11-29 in the lead session, recorded by an agent. The design and the build plan are at `F:\kohbor-coord\design\game-data-20261129\` (DESIGN.md, LANE-RULES.md, PLAN.md, REQ-DRAFT.md).
+Decided by the product owner on 2026-11-29 in the lead session, recorded by an agent. The design and the build plan are at `coord:design/game-data-20261129/` (DESIGN.md, LANE-RULES.md, PLAN.md, REQ-DRAFT.md).
 
 Owner words, in order:
 - the module name: “ข้อมูลเกม วางเมนูใหม่ในแถบซ้ายตามที่เสนอ”;
@@ -582,7 +582,7 @@ Owner words: “เอากดUI 025ออกเอาออกไปเลย�
 
 1. UI-025 no longer requires an installed Dota 2. Game values come from a versioned Kohbor game dataset for each patch, built from named sources, with source, patch, build and time on every value; disagreeing sources stay “ต้องตรวจ”; a missing value stays “—” with a reason.
 2. An installed game is an optional extra source only.
-3. Open, not decided here: the data pipeline and its sources (design in progress at `F:\kohbor-coord\design\game-data-pipeline-20261129\`), how updated datasets reach the app, and which sources Kohbor may redistribute (rights questions for the owner's rights team, including portraits and localized text).
+3. Open, not decided here: the data pipeline and its sources (design in progress at `coord:design/game-data-pipeline-20261129/`), how updated datasets reach the app, and which sources Kohbor may redistribute (rights questions for the owner's rights team, including portraits and localized text).
 
 ### Owner decision: game images in the Kohbor game dataset (DEC-GAME-ASSETS-20261129, 2026-11-29)
 
@@ -602,7 +602,7 @@ Owner words: “ไม่ต้องไปสนใจ API ของตัว W
 
 1. Game values, text and images come from the Dota 2 game files only. No Liquipedia API pull.
 2. The pipeline runs once per game build (re-run on a patch), each run with a run ID, recording the build and a hash of every input file.
-3. The lead chose ELT (keep raw extracts, transform with repeatable code), as recommended in `F:\kohbor-coord\design\game-data-pipeline-20261129\DESIGN.md`.
+3. The lead chose ELT (keep raw extracts, transform with repeatable code), as recommended in `coord:design/game-data-pipeline-20261129/DESIGN.md`.
 
 ### Owner decision: built-in announcer packs and Blink booster (DEC-BUILTIN-PACKS-20261130, 2026-11-30)
 
