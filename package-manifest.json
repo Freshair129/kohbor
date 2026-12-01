@@ -16042,6 +16042,36 @@
       "sha256": "dcd000472488624f5b0161df2d725eac9bc55434cea7a8552b6de5e98f35827d"
     },
     {
+      "path": "docs/data/README.md",
+      "bytes": 3536,
+      "sha256": "9baf0f24ebb0ab46dbd157c54ae9acbfa8dd65014efad9ad801986dc48b4518f"
+    },
+    {
+      "path": "docs/data/capture-findings.json",
+      "bytes": 2901,
+      "sha256": "58006551e28e2d95570de1ee8d3352c040cac7452d12b7a32048ad903093ba6e"
+    },
+    {
+      "path": "docs/data/event-detection.json",
+      "bytes": 7966,
+      "sha256": "9e3fc8a092e96149d671e6c058688b6eb4ceaa0ee03d520a37aff741caa8c67d"
+    },
+    {
+      "path": "docs/data/gsi-blocks.json",
+      "bytes": 6501,
+      "sha256": "a8b849ef8332459158a73a8f88c00df896f3cd5523d8db794de214be6af831e9"
+    },
+    {
+      "path": "docs/data/gsi-captured-paths.json",
+      "bytes": 19090,
+      "sha256": "9559d9e4e5ff8a7a0c0bf0463b09bf5c4497d99ff194018f4d8d6f280d67db0b"
+    },
+    {
+      "path": "docs/data/gsi-read-paths.json",
+      "bytes": 9444,
+      "sha256": "7dfeee0851a1905bc2f98048bf95f54c526eb9d298314132ed86f9cd36068803"
+    },
+    {
       "path": "docs/delivery/AGENT-WORKFLOW.md",
       "bytes": 28329,
       "sha256": "69561e2ed614de2e538e72c67f51a1ad8f2bac43eca6b5065ebf4d277e84fdf6"
