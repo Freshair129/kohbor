@@ -2400,7 +2400,20 @@
         "DEC-ALPHA-SUPERUSER"
       ],
       "safe_interim": "Lab builds are dev and test only.",
-      "closure_evidence": "docs/design/KOHBOR-LAB.md, Owner decision record."
+      "closure_evidence": "docs/design/KOHBOR-LAB.md, Owner decision record.",
+      "amendments": [
+        {
+          "amended_on": "2026-12-01",
+          "decided_by": "product_owner",
+          "owner_words": "ตามที่แนะนำ",
+          "channel": "owner answer 'ตามที่แนะนำ' in chat on 2026-12-01, given to the PM agent (Dek Kohbor, OpenBot) after it listed its recommendation for each question; recorded by the PM agent. The owner words are the short phrase quoted here; the decision text below restates the PM recommendation the owner accepted.",
+          "decision": "Kohbor Lab stays dev-only in ordinary builds. The only exception is the closed super-user alpha of DEC-ALPHA-SUPERUSER, whose installer may be built with the `lab` feature. This answers the open question in the original decision text (whether DEC-ALPHA-SUPERUSER amends DEC-LAB-GATE): it does, for that closed group only. No general-public build includes the Lab.",
+          "not_decided": [
+            "DEC-LAB-LOGIC (tier-2 conditions) stays open",
+            "Which later alpha or beta builds count as the closed group: a new owner statement is needed for any build beyond the DEC-ALPHA-SUPERUSER group"
+          ]
+        }
+      ]
     },
     {
       "id": "DEC-LAB-LOGIC",
@@ -2451,6 +2464,56 @@
       ],
       "safe_interim": "Nothing is built or sent. The provider's data licence, free-tier quota, data window and match count, and the /constants resource name are UNVERIFIED; STATS-002 needs the new request kind added when implementation starts.",
       "closure_evidence": "Owner words in chat, record coord:reports/2026-11-22-cr-item-suggestions.md promoted to docs/governance/records/2026-11-22-cr-item-suggestions.md. Native and live evidence: NOT_RUN. Code: not started."
+    },
+    {
+      "id": "DEC-M4A-DEMO-SUBSET-20261201",
+      "status": "decided",
+      "milestone": "M4a",
+      "blocks": "M4a first demonstration: which capabilities the one recorded live evidence match must show and how an unclosed M3 capability is presented.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-01",
+      "channel": "owner answer 'ตามที่แนะนำ' in chat on 2026-12-01, given to the PM agent (Dek Kohbor, OpenBot) after it listed its recommendation for each question; recorded by the PM agent. The owner words are the short phrase quoted here; the decision text below restates the PM recommendation the owner accepted.",
+      "owner_words": "ตามที่แนะนำ",
+      "decision": "M4a may proceed on a declared subset instead of waiting for every M1 to M3 requirement to close. A capability whose required evidence is not closed (for example QUALITY-004, QUALITY-005 and VISION-003, which need about 25 labelled matches) is shown in the demo as a truthful 'unavailable' state and the report names each evidence class that is NOT_RUN. No threshold is lowered, and an 'unavailable' state is never recorded as PASS of the capability (UAT-PLAN section 3 allows unavailable-state behaviour to be accepted separately). This replaces the strict reading (all M1 to M3 closed first) of the 2026-11-30 M3 gap report, whose 'decision E' had no DEC id.",
+      "not_decided": [
+        "The subset itself is not declared. The PM or lead drafts the list of capabilities from coord:reports/2026-11-30-m3-gaps-m4a-checklist.md and the owner confirms it before the rehearsal match",
+        "The demo acceptance criteria (no document lists them today)",
+        "Whether DEC-CRITICAL-MEDIA readiness and DEC-VISUALS must close first for the demo"
+      ],
+      "related": [
+        "DEC-RISK-DETAIL",
+        "DEC-CRITICAL-MEDIA",
+        "DEC-VISUALS",
+        "DEC-NATIVE-EVIDENCE",
+        "DEC-MODELS",
+        "DEC-GAME-DATA"
+      ],
+      "safe_interim": "No M4a demo or receipt is claimed until the owner confirms the declared subset and a recorded match meets it.",
+      "closure_evidence": "The owner-confirmed subset list, then one recorded live evidence match whose receipt is bound to the exact revision and artifact hash (SDP M4a exit gate)."
+    },
+    {
+      "id": "DEC-DOCS-STRUCTURE-20261201",
+      "status": "decided",
+      "milestone": "M3-M6 / alpha",
+      "blocks": "How documentation stays in step with code: the ownership gate, the feature index and the lookup step before new documentation is written.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-01",
+      "channel": "owner answer 'ตามที่แนะนำ' in chat on 2026-12-01, given to the PM agent (Dek Kohbor, OpenBot) after it listed its recommendation for each question; recorded by the PM agent. The owner words are the short phrase quoted here; the decision text below restates the PM recommendation the owner accepted.",
+      "owner_words": "ตามที่แนะนำ",
+      "decision": "Adopt the staged plan recommended by the PM (variant A, then C of the Fable 5.2 review in coord:reports/2026-12-01-docs-architecture-review-fable.md). Step 1: tools/validate_domains.py fails on tracked code with no domain owner, first for apps/desktop/src-tauri/src (57 host files on 2026-12-01), with a short reviewed allowlist; other folders stay warnings. Step 2: a `features[]` list inside each domain state.json (names in English, Thai and code terms, primary domain, touched domains, requirements, decisions, documents, code), one generated page docs/domains/FEATURES.md, and a lookup command tools/find_feature.py. Every task brief carries the lookup result. The 13 hand-written capability pages of the lead proposal are not adopted. Baseline files are not moved. See coord:reports/2026-12-01-docs-structure-outline.md.",
+      "not_decided": [
+        "The tools are not written: changes to tools/validate_domains.py and the new tools/find_feature.py need a claim, a worker and an owner-reviewed PR",
+        "The allowlist content",
+        "Front-matter and version-scheme rules beyond today's practice",
+        "Promotion of coordination-ledger owner decisions into the repository (rule 3.5 of the structure audit) stays a separate owner decision"
+      ],
+      "related": [
+        "DEC-BASELINE"
+      ],
+      "safe_interim": "Cards stay maps, not evidence; the PM keeps the register of stale cards; agents search INDEX, requirements, decisions and docs/data before saying a feature does not exist.",
+      "closure_evidence": "validate_domains.py fails on an unowned host source file in a test; find_feature.py returns the spec, requirement, decision, code and owner domain for 'top bar', 'draft bar' and the Thai term for the top bar."
     }
   ]
 }
