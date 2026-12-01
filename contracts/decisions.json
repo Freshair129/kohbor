@@ -2102,6 +2102,28 @@
       ],
       "safe_interim": "Until MEM-008 ships and its switch is turned on, replays arrive only through Dota's own download and the watched folder; no match ID leaves the device.",
       "closure_evidence": "Owner words “Approve as recommended” in the lead session on 2026-11-27, recorded by an agent; measurement receipt RESULT.md. No implementation exists yet."
+    },
+    {
+      "id": "DEC-OWN-SNAPSHOT-OBSERVED-20261201",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Where the newly read GSI fields are exposed inside the app (own-snapshot 2.3.0 observed block) only.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-01",
+      "channel": "owner in chat with the lead session 2026-12-01, recorded by an agent",
+      "owner_words": "ปรับให้code อ่านทุกฟีลที่จับได้ / ต่อฟิลด์ใหม่เข้ากับแอป / ใส่ใน own-snapshot",
+      "decision": "Captured GSI fields the code did not read are read into an additive, local-only `observed` block of own-snapshot 2.3.0, with per-field availability and freshness. No new requested block, event, threshold or alert.",
+      "reason": "The owner wanted the app to read every field the captures contain and to know the boundary of what GSI offers.",
+      "affected_requirement_ids": [
+        "DATA-001",
+        "DATA-005"
+      ],
+      "related": [
+        "DEC-TOPBAR-CV"
+      ],
+      "safe_interim": "Values stay on the machine; nothing consumes them for a detector or an alert.",
+      "closure_evidence": "Owner words in chat on 2026-12-01 recorded by an agent; schema contracts/own-snapshot.schema.json 2.3.0; test crates/kohbor-gsi/tests/observed_extras.rs."
     }
   ]
 }

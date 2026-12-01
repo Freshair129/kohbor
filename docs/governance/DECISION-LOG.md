@@ -661,3 +661,17 @@ Still with the owner: whether the lab effect's origin is acceptable (rights), wh
 - After the owner heard the test siren six times in 100 s in a real match, each time for ONE enemy missing (visible 3 of baseline 4), the owner chose in chat: "Need 2+ missing". Recorded by an agent as an owner choice.
 - The test cue is now keyed to the engine's count-based group event `risk_alert` (deficit of at least 2 within 3 s of the drop starting, held for more than 5 s, own hero alive and in a match, 30 s cooldown) instead of the single-enemy `enemy_missing` notice. A single missing enemy no longer produces sound. The `enemy_missing` notice on `risk://state` is unchanged. All other cue guards (valid capture, fresh GSI, Live phase, own-hero data, mute, preemption) are unchanged; the log event is still `risk_test_cue_played`.
 - Nothing in `kohbor-risk`, no threshold, and no part of the fail-closed audible decision changed. The test cue is still not the gank detector and the siren is still not authorized critical media.
+
+**Amendment, 2026-12-01: the test cue is off by default (owner pause)**
+
+- After real matches with many false alarms the owner said in chat, as translated: "It has too many false alarms and warns too often; the criteria must be reworked. Turn this feature off for now." Recorded by an agent as an owner instruction.
+- The setting "Test: audible group-missing warning" is now OFF by default, and a missing or corrupt preference file also gives OFF (`apps/desktop/src-tauri/src/risk_test_cue.rs`, commit 0a83fd83). The owner can still switch it on in Settings. This replaces the earlier text "default on in this test build" above.
+- Not changed: the `risk_alert` trigger rule of the 2026-11-30 amendment, every threshold, `AUDIBLE_MISSING_GANK_APPROVED`, and the status of the siren as test-only, unauthorized media. Reworking the criteria is open; [POSITION-DANGER-SIGNAL](../design/POSITION-DANGER-SIGNAL.md) holds a proposed replacement signal that is not validated and is not approved.
+
+### Owner instruction: put the newly read GSI fields in the own-snapshot (DEC-OWN-SNAPSHOT-OBSERVED-20261201, 2026-12-01)
+
+Recorded by an agent. Owner words in chat on 2026-12-01, as translated: "Adjust the code to read every field that was captured", then "Connect the new fields to the app", and, asked where they should go, the owner chose "put them in the own-snapshot".
+
+**What was done:** own-snapshot schema 2.3.0 adds an additive `observed` block (`contracts/own-snapshot.schema.json`, `crates/kohbor-gsi/src/observed.rs`). Each field carries its own availability (missing, invalid or value; unknown is never filled with a default) and freshness. The block is built only for an own-player-verified payload, stays on the machine and is never sent to the cloud, a peer or telemetry. The UI accepts snapshot versions 2.0 to 2.3 and rejects a malformed `observed`. Fields the code deliberately never reads (the token, the player name and the account id) and fields it does not read yet (`NOT_READ_YET`) are listed in [docs/data](../data/README.md). No requested GSI block, event, threshold or UI changed.
+
+**Not decided here:** whether to request more GSI blocks (the `events` block still needs its own owner decision, see DEC-TOPBAR-CV), and whether any observed field becomes an input of a detector or an alert.
