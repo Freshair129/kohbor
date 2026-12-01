@@ -4,895 +4,1023 @@
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 132088,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "abilities.abilityN.can_cast",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 132088,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "abilities.abilityN.charge_cooldown",
   "type": "int",
   "seen": "0 ถึง 0",
   "count": 49533,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "abilities.abilityN.charges",
   "type": "int",
   "seen": "45 ถึง 50",
   "count": 49533,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "abilities.abilityN.cooldown",
   "type": "int",
   "seen": "0 ถึง 30",
   "count": 132088,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "abilities.abilityN.level",
   "type": "int",
   "seen": "0 ถึง 13",
   "count": 132088,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "abilities.abilityN.max_charges",
   "type": "int",
   "seen": "45 ถึง 50",
   "count": 49533,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "abilities.abilityN.max_cooldown",
   "type": "int",
   "seen": "0 ถึง 31",
   "count": 132088,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "abilities.abilityN.name",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 132088,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "abilities.abilityN.passive",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 132088,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "abilities.abilityN.ultimate",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 132088,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "abilities{}",
   "type": "dict",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 353,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "hero.aghanims_scepter",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.aghanims_shard",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.alive",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "hero.attributes_level",
   "type": "int",
   "seen": "0 ถึง 7",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.break",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.buyback_cooldown",
   "type": "int",
   "seen": "0 ถึง 0",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.buyback_cost",
   "type": "int",
   "seen": "245 ถึง 2177",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.disarmed",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.facet",
   "type": "int",
   "seen": "0 ถึง 0",
   "count": 16681,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.has_debuff",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.health",
   "type": "int",
   "seen": "0 ถึง 5495",
   "count": 16511,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "hero.health_percent",
   "type": "int",
   "seen": "0 ถึง 100",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.hexed",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.id",
   "type": "int",
   "seen": "0 ถึง 35",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.level",
   "type": "int",
   "seen": "1 ถึง 28",
   "count": 16511,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "hero.magicimmune",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.mana",
   "type": "int",
   "seen": "0 ถึง 1306",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.mana_percent",
   "type": "int",
   "seen": "0 ถึง 100",
   "count": 16511,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "hero.max_health",
   "type": "int",
   "seen": "700 ถึง 5495",
   "count": 16511,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "hero.max_mana",
   "type": "int",
   "seen": "267 ถึง 1306",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.muted",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.name",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16681,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "hero.permanent_buffs.modifier_item_foragers_nuts_consumed.stack_count",
   "type": "int",
   "seen": "1 ถึง 4",
   "count": 11966,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.permanent_buffs.modifier_pudge_innate_graft_flesh.stack_count",
   "type": "int",
   "seen": "0 ถึง 26",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.respawn_seconds",
   "type": "int",
   "seen": "0 ถึง 99",
   "count": 16511,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "hero.silenced",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.smoked",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.stunned",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.talent_1",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.talent_2",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.talent_3",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.talent_4",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.talent_5",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.talent_6",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.talent_7",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.talent_8",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.xp",
   "type": "int",
   "seen": "0 ถึง 56622",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.xpos",
   "type": "int",
   "seen": "-8222 ถึง 8409",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "hero.ypos",
   "type": "int",
   "seen": "-8270 ถึง 7890",
   "count": 16511,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "items.neutralN.item_level",
   "type": "int",
   "seen": "1 ถึง 3",
   "count": 26328,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "items.neutralN.name",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 33022,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "items.neutralN.passive",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 26328,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "items.neutralN.purchaser",
   "type": "int",
   "seen": "6 ถึง 6",
   "count": 26328,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "items.preserved_neutralN.name",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 82555,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "items.slotN.can_cast",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 91902,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "items.slotN.charges",
   "type": "int",
   "seen": "0 ถึง 20",
   "count": 48506,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "items.slotN.cooldown",
   "type": "int",
   "seen": "0 ถึง 30",
   "count": 91902,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "items.slotN.item_charges",
   "type": "int",
   "seen": "0 ถึง 20",
   "count": 48506,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "items.slotN.item_level",
   "type": "int",
   "seen": "1 ถึง 1",
   "count": 123062,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "items.slotN.max_cooldown",
   "type": "int",
   "seen": "0 ถึง 31",
   "count": 91902,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "items.slotN.name",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 148599,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "items.slotN.passive",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 123062,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "items.slotN.purchaser",
   "type": "int",
   "seen": "5 ถึง 9",
   "count": 123062,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "items.stashN.can_cast",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 392,
-  "read": "ไม่ได้อ่าน"
+  "read": "ไม่ได้อ่าน",
+  "reader": "none"
  },
  {
   "path": "items.stashN.charges",
   "type": "int",
   "seen": "1 ถึง 3",
   "count": 45,
-  "read": "ไม่ได้อ่าน"
+  "read": "ไม่ได้อ่าน",
+  "reader": "none"
  },
  {
   "path": "items.stashN.cooldown",
   "type": "int",
   "seen": "0 ถึง 60",
   "count": 392,
-  "read": "ไม่ได้อ่าน"
+  "read": "ไม่ได้อ่าน",
+  "reader": "none"
  },
  {
   "path": "items.stashN.item_charges",
   "type": "int",
   "seen": "1 ถึง 3",
   "count": 45,
-  "read": "ไม่ได้อ่าน"
+  "read": "ไม่ได้อ่าน",
+  "reader": "none"
  },
  {
   "path": "items.stashN.item_level",
   "type": "int",
   "seen": "1 ถึง 1",
   "count": 3367,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "items.stashN.max_cooldown",
   "type": "int",
   "seen": "0 ถึง 80",
   "count": 392,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "items.stashN.name",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 99066,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "items.stashN.passive",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 3367,
-  "read": "ไม่ได้อ่าน"
+  "read": "ไม่ได้อ่าน",
+  "reader": "none"
  },
  {
   "path": "items.stashN.purchaser",
   "type": "int",
   "seen": "6 ถึง 6",
   "count": 3367,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "items.teleportN.can_cast",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 15910,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "items.teleportN.charges",
   "type": "int",
   "seen": "1 ถึง 3",
   "count": 15910,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "items.teleportN.cooldown",
   "type": "int",
   "seen": "0 ถึง 100",
   "count": 15910,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "items.teleportN.item_charges",
   "type": "int",
   "seen": "1 ถึง 3",
   "count": 15910,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "items.teleportN.item_level",
   "type": "int",
   "seen": "1 ถึง 1",
   "count": 15910,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "items.teleportN.max_cooldown",
   "type": "int",
   "seen": "0 ถึง 101",
   "count": 15910,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "items.teleportN.name",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16511,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "items.teleportN.passive",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 15910,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "items.teleportN.purchaser",
   "type": "int",
   "seen": "6 ถึง 6",
   "count": 15910,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "items{}",
   "type": "dict",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 353,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "map.clock_time",
   "type": "int",
   "seen": "-89 ถึง 3952",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "map.customgamename",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "map.daytime",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "map.dire_score",
   "type": "int",
   "seen": "0 ถึง 57",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "map.game_state",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "map.game_time",
   "type": "int",
   "seen": "21 ถึง 4260",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "map.matchid",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "map.name",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "map.nightstalker_night",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "map.paused",
   "type": "bool",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "map.radiant_score",
   "type": "int",
   "seen": "0 ถึง 41",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "map.ward_purchase_cooldown",
   "type": "int",
   "seen": "0 ถึง 135",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "map.win_team",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "player.accountid",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "ไม่อ่านโดยตั้งใจ",
+  "reader": "never read"
  },
  {
   "path": "player.activity",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "player.assists",
   "type": "int",
   "seen": "0 ถึง 21",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "player.commands_issued",
   "type": "int",
   "seen": "0 ถึง 6639",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "player.deaths",
   "type": "int",
   "seen": "0 ถึง 11",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "player.denies",
   "type": "int",
   "seen": "0 ถึง 0",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "player.gold",
   "type": "int",
   "seen": "4 ถึง 5524",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "player.gold_from_creep_kills",
   "type": "int",
   "seen": "0 ถึง 7064",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "player.gold_from_hero_kills",
   "type": "int",
   "seen": "0 ถึง 8877",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "player.gold_from_income",
   "type": "int",
   "seen": "0 ถึง 5755",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "player.gold_from_shared",
   "type": "int",
   "seen": "0 ถึง 5797",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "player.gold_from_summon_kills",
   "type": "int",
   "seen": "0 ถึง 278",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "player.gold_reliable",
   "type": "int",
   "seen": "0 ถึง 1253",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "player.gold_unreliable",
   "type": "int",
   "seen": "0 ถึง 4541",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "player.gpm",
   "type": "int",
   "seen": "0 ถึง 8090",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "player.kill_list.victimid_N",
   "type": "int",
   "seen": "1 ถึง 6",
   "count": 45036,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "player.kill_list{}",
   "type": "dict",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 2502,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "player.kill_streak",
   "type": "int",
   "seen": "0 ถึง 6",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "player.kills",
   "type": "int",
   "seen": "0 ถึง 13",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "player.last_hits",
   "type": "int",
   "seen": "0 ถึง 260",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "player.name",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "ไม่อ่านโดยตั้งใจ",
+  "reader": "never read"
  },
  {
   "path": "player.player_slot",
   "type": "int",
   "seen": "3 ถึง 3",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "player.steamid",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "player.team_name",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "player.team_slot",
   "type": "int",
   "seen": "1 ถึง 1",
   "count": 16864,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "player.xpm",
   "type": "int",
   "seen": "0 ถึง 860",
   "count": 16864,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "player{}",
   "type": "dict",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 35,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "provider.appid",
   "type": "int",
   "seen": "570 ถึง 570",
   "count": 16899,
-  "read": "อ่าน"
+  "read": "อ่าน",
+  "reader": "admission"
  },
  {
   "path": "provider.name",
   "type": "str",
   "seen": "ไม่ใช่ตัวเลข",
   "count": 16899,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "provider.timestamp",
   "type": "int",
   "seen": "1796075123 ถึง 1796079422",
   "count": 16899,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  },
  {
   "path": "provider.version",
   "type": "int",
   "seen": "48 ถึง 48",
   "count": 16899,
-  "read": "ไม่ได้อ่าน"
+  "read": "อ่าน",
+  "reader": "observed"
  }
 ]

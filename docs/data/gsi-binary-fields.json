@@ -1,6 +1,6 @@
 {
  "how_to_read": "Field names the game code uses when it builds that block, taken from strings in the installed client.dll between each provider name (name_v1) and the next, then trimmed by hand to remove unrelated strings. A name that other game code also uses may be missing here. A listed field was not necessarily sent in our captures: it may be conditional, or for spectators. %d stands for a number.",
- "game_build_note": "Dota 2 provider version 48, build installed on 2026-12-01",
+ "game_build_note": "Dota 2 provider version 48; client.dll as installed on 2026-12-01 (file modified 2026-11-30)",
  "blocks": [
   {
    "block": "roshan",
@@ -286,5 +286,9 @@
    ]
   }
  ],
- "source": "strings in the installed game file client.dll"
+ "source": "strings in the installed game file client.dll",
+ "notes": [
+  "allplayers is not registered in this build: the string 'allplayers' does not occur in client.dll, and only the 15 blocks below have a name_v1 string.",
+  "draft, roshan, couriers and neutralitems were empty objects in every payload for a playing player (gsi-blocks.json); the field names below for those blocks were not seen in any capture."
+ ]
 }

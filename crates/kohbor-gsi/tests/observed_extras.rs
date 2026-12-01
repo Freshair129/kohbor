@@ -1,6 +1,6 @@
 //! Every field in a real in-progress payload (capture 2026-12-01, identifiers redacted by the
-//! capture tool) is either read by `admission`, read by `observed`, or on a short list of fields that
-//! are deliberately never read.
+//! capture tool) is either read by `admission`, read by `observed`, on a short list of fields that
+//! are deliberately never read, or on the list of captured fields that no code reads yet (a gap).
 
 use kohbor_gsi::admission::Field;
 use kohbor_gsi::observed::{parse_observed_extras, WinTeam};
@@ -164,9 +164,9 @@ const OBSERVED: &[&str] = &[
     "items.slotN.item_level",
     "items.slotN.purchaser",
     "items.slotN.max_cooldown",
+    // Only compared with "empty" (the `empty` flag); the stash item's name itself is not kept.
     "items.stashN.name",
     "items.stashN.item_level",
-    "items.stashN.passive",
     "items.stashN.purchaser",
     "items.teleportN.item_level",
     "items.teleportN.purchaser",
@@ -179,6 +179,35 @@ const OBSERVED: &[&str] = &[
 /// Never read: the credential, and the player's own identifiers (nothing needs them).
 const NEVER_READ: &[&str] = &["auth.token", "player.name", "player.accountid"];
 
+/// Captured but not read by any code today. A gap, not a decision: nothing in `admission` or
+/// `observed` reads these stash fields (`admission` reads only slot0-8, teleport0 and neutral0;
+/// `observed` reads item_level, purchaser, max_cooldown and the "empty" name of every item).
+const NOT_READ_YET: &[&str] = &[
+    // In the fixture; observed.rs reads no `passive` of any item.
+    "items.stashN.passive",
+    // Not in the fixture; seen in the 2026-12-01 capture (docs/data/gsi-captured-paths.json).
+    "items.stashN.can_cast",
+    // Not in the fixture; seen in the capture. Charges of a stashed item.
+    "items.stashN.charges",
+    // Not in the fixture; seen in the capture. Remaining cooldown of a stashed item.
+    "items.stashN.cooldown",
+    // Not in the fixture; seen in the capture. Item charges of a stashed item.
+    "items.stashN.item_charges",
+];
+
+/// Normalized paths of the 2026-12-01 six-block capture (`docs/data/gsi-captured-paths.json`).
+fn captured_paths() -> BTreeSet<String> {
+    let rows: Value =
+        serde_json::from_str(include_str!("../../../docs/data/gsi-captured-paths.json")).unwrap();
+    rows.as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|row| row["path"].as_str())
+        .filter(|path| !path.ends_with("{}"))
+        .map(normalize)
+        .collect()
+}
+
 #[test]
 fn every_field_in_the_real_payload_is_read_or_deliberately_never_read() {
     let mut seen = BTreeSet::new();
@@ -188,6 +217,7 @@ fn every_field_in_the_real_payload_is_read_or_deliberately_never_read() {
         .iter()
         .chain(OBSERVED)
         .chain(NEVER_READ)
+        .chain(NOT_READ_YET)
         .map(|path| (*path).to_owned())
         .collect();
     let unaccounted: Vec<_> = seen.difference(&known).collect();
@@ -195,6 +225,23 @@ fn every_field_in_the_real_payload_is_read_or_deliberately_never_read() {
         unaccounted.is_empty(),
         "fields nobody reads: {unaccounted:?}"
     );
+}
+
+#[test]
+fn every_not_read_yet_path_occurs_in_the_fixture_or_the_capture_and_in_no_other_list() {
+    let mut seen = BTreeSet::new();
+    leaves(&fixture(), "", &mut seen);
+    let captured = captured_paths();
+    for path in NOT_READ_YET {
+        assert!(
+            seen.contains(*path) || captured.contains(*path),
+            "{path} is on NOT_READ_YET but occurs in neither the fixture nor the capture list"
+        );
+        assert!(
+            !ADMISSION.contains(path) && !OBSERVED.contains(path) && !NEVER_READ.contains(path),
+            "{path} is on NOT_READ_YET and on another list"
+        );
+    }
 }
 
 #[test]
