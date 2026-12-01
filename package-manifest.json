@@ -13692,6 +13692,11 @@
       "sha256": "7f1817b8710f89b09b5401ba3aa0188e2dcda2b700c72b7f14ecbdc7e1b42634"
     },
     {
+      "path": "apps/desktop/src/ownObserved.ts",
+      "bytes": 6444,
+      "sha256": "78a1f8ba918ba743ebeaaa5a287c0ae95f3fab7b0c3eb8ff46e0182b0cc15006"
+    },
+    {
       "path": "apps/desktop/src/ownSnapshot.ts",
       "bytes": 7134,
       "sha256": "17fef28265f5530fdd9f5d8806f6282be010a33e6d0469066283103c9cc6ce5d"
@@ -14735,6 +14740,11 @@
       "path": "apps/desktop/tests/own-loadout.test.ts",
       "bytes": 20219,
       "sha256": "6cea4ef6cf86781e929700ca9da2a3350890c0b986e1ea3dc85213dc7c6e6d79"
+    },
+    {
+      "path": "apps/desktop/tests/own-observed.test.ts",
+      "bytes": 3508,
+      "sha256": "87fa3131c36cc3bdc8ee54bd80303a3bf0ee39c29d9df8fef90e21f3c79c53ad"
     },
     {
       "path": "apps/desktop/tests/own-snapshot.test.ts",
@@ -17040,6 +17050,11 @@
       "path": "fixtures/own-null-value-claimed-fresh.json",
       "bytes": 1695,
       "sha256": "cf73a2185c2961d4ec6ba9b10d45519e9b2ff71bbcb6d36aafdb2fa6ecbc67c0"
+    },
+    {
+      "path": "fixtures/own-observed-fresh.json",
+      "bytes": 12292,
+      "sha256": "a29e2b42d0c51c3ea4bd6364e647de3ab12ac5e2b66d08709555a69029680b6e"
     },
     {
       "path": "fixtures/own-partial-hp-unknown.json",
