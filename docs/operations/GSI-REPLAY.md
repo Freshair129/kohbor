@@ -1,3 +1,14 @@
+---
+title: "Recorded GSI Replay"
+doc_id: "GSI-REPLAY"
+status: draft
+version: "0.1.0"
+updated: "2026-12-01"
+authority: "Process only; see DOCUMENT-CONTROL"
+owner_role: "Operations owner; people not assigned"
+approval_status: "not_approved"
+---
+
 # Recorded GSI Replay / เล่นซ้ำ GSI ที่บันทึกไว้
 
 ## ภาษาไทย

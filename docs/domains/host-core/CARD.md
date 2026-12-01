@@ -1,10 +1,10 @@
 ---
 domain: host-core
 tier: B
-card_version: 3
-verified_at_commit: a8b636b
-verified_on: 2026-11-25
-verified_by: "Codex worker; reviewed listed source changes, not human or owner approval"
+card_version: 4
+verified_at_commit: 25120d82
+verified_on: 2026-12-01
+verified_by: "PM subagent (OpenBot), source read only; not human or owner approval"
 ---
 
 # Host core: game-state intake and the Tauri host shell
@@ -16,13 +16,14 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - Owns: `crates/kohbor-gsi`, `crates/kohbor-gsi-capture` (dev spike tool), and in `apps/desktop/src-tauri/src` the files intake, containment, settings, status, instance, secrets, atomic, clock, lib, main, plus `analytics/` and `replay_library/`.
 - R2 (lead reads the full diff, read-only review first): the list in docs/delivery/AGENT-WORKFLOW.md section 6, which includes intake, secrets, containment, instance, atomic, tauri.conf.json, capability files and `kohbor-gsi` admission and ownership code.
 - Must not touch: `audio/`, `media/`, `host.rs` (`events-audio`); renderer `apps/desktop/src/**` (`ui-overlay`).
-- Interfaces: `events-audio` (intake feeds the detector, apps/desktop/src-tauri/src/intake.rs:8); `ui-overlay` (runtime-status, own-snapshot, settings-patch contracts).
+- Interfaces: `events-audio` (intake feeds the detector, apps/desktop/src-tauri/src/intake.rs, detector field near line 212, fed near line 1391); `ui-overlay` (runtime-status, own-snapshot, settings-patch contracts).
 - Unassigned or shared: `commands.rs`, and `lib.rs` (which also wires audio, media and the `kohbor-media` scheme) are in no registry row (apps/desktop/src-tauri/src/lib.rs).
 
 ## 2. Owner decisions
 
-- Decided: DEC-NAME, DEC-OWN-SNAPSHOT-2-1, DEC-UPDATE-ENDPOINT.
-- Open: DEC-GSI-INTAKE, DEC-INTERFACES, DEC-NATIVE-EVIDENCE.
+- Decided: DEC-NAME, DEC-OWN-SNAPSHOT-2-1, DEC-UPDATE-ENDPOINT, DEC-OWN-SNAPSHOT-OBSERVED-20261201, DEC-RESOURCE-BUDGET-DEFER-20261130.
+- Proposed: DEC-GSI-INTAKE.
+- Open: DEC-INTERFACES, DEC-NATIVE-EVIDENCE.
 - Replay and Analytics interfaces: DEC-REPLAY-INTEGRATION, DEC-REPLAY-AUTO-PARSE, DEC-ANALYTICS-V2, DEC-LANE-EXPECTATION, DEC-UX-REVIEW-20261125.
 
 ## 3. Now / Next / Blocked
@@ -30,8 +31,9 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - GSI intake and host trust-boundary ownership map to [GSI-INTAKE-SPEC](../../design/GSI-INTAKE-SPEC.md), `apps/desktop/src-tauri/src/intake.rs` and `apps/desktop/src-tauri/src/host.rs` (DEC-GSI-INTAKE).
 - Replay discovery, parse queue, manual re-parse, retention and host commands map to [REPLAY-PIPELINE](../../design/REPLAY-PIPELINE.md), `apps/desktop/src-tauri/src/replay_library/` and `apps/desktop/src-tauri/src/analytics/` (DEC-REPLAY-AUTO-PARSE; DEC-REPLAY-INTEGRATION).
 - Current-build owner/native acceptance and remaining host gates are pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE).
-- GSI assumptions and resource-budget measurements remain open at their source (GSI-INTAKE-SPEC section 10.1; M1-STATUS; QUALITY-002).
-- The update origin remains unresolved; track Q-HC-5 in `contracts/product-identity.json` and [UPDATER](../../design/UPDATER.md).
+- GSI assumptions remain open at their source (GSI-INTAKE-SPEC section 10.1; M1-STATUS); resource ceilings are governed by DEC-RESOURCE-BUDGET-DEFER-20261130 (QUALITY-002).
+- Generated GSI data views are reached by pointer only: docs/data/README.md and docs/data/spec-view.html (DATA-005).
+- `update_manifest_origin` in `contracts/product-identity.json` is still null although DEC-UPDATE-ENDPOINT is decided; track Q-HC-5 and [UPDATER](../../design/UPDATER.md).
 
 ## 4. Open questions
 
@@ -39,7 +41,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - Q-HC-2 (owner: governance lead, raised 2026-11-12): should a hero mismatch renew freshness and the sequence? Spec sections 4 and 5 are ambiguous (docs/delivery/M1-STATUS.md section 3.3).
 - Q-HC-3 (owner: governance lead, raised 2026-11-13): who owns `commands.rs` and the shared parts of `lib.rs`? (docs/domains/README.md section 1)
 - Q-HC-4 (owner: governance lead, raised 2026-11-24): local AGENTS.md says only the display name is decided and technical identity remains unfrozen, while DEC-NAME and the identity contract describe a frozen technical identity (AGENTS.md; contracts/product-identity.json).
-- Q-HC-5 (owner: product owner, raised 2026-11-24): product-identity.json leaves the update origin null, while UPDATER.md documents a public endpoint; reconcile the governing update-origin decision before treating either as binding (contracts/product-identity.json; docs/design/UPDATER.md).
+- Q-HC-5 (owner: product owner, raised 2026-11-24): product-identity.json leaves the update origin null, while UPDATER.md documents a public endpoint and DEC-UPDATE-ENDPOINT is decided; reconcile the identity contract with that decision before treating either as binding (contracts/product-identity.json; docs/design/UPDATER.md).
 
 ## 5. Artefacts
 

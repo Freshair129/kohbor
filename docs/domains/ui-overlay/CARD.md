@@ -1,10 +1,10 @@
 ---
 domain: ui-overlay
 tier: B
-card_version: 3
-verified_at_commit: a8b636b
-verified_on: 2026-11-25
-verified_by: "Codex worker; reviewed listed source changes, not human or owner approval"
+card_version: 4
+verified_at_commit: 25120d82
+verified_on: 2026-12-01
+verified_by: "PM subagent (OpenBot), source read only; not human or owner approval"
 ---
 
 # UI and overlay: renderer, Command Deck, overlay window, visual design
@@ -19,8 +19,8 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 
 ## 2. Owner decisions
 
-- Decided: DEC-SESSION-MONITOR, DEC-LIVE-SECOND-MONITOR, DEC-OVERVIEW, DEC-ANALYTICS-V2, DEC-LANE-EXPECTATION, DEC-UX-REVIEW-20261125, DEC-ANALYTICS-LAYOUT, DEC-AI-PROVIDERS, DEC-REPLAY-AUTO-PARSE, DEC-REPLAY-INTEGRATION, DEC-POSITIONING-20261125; stat-icon presentation is recorded in [DECISION-LOG](../../governance/DECISION-LOG.md); adjacent: DEC-BANNER-LAB-STYLE (banner look, does not approve tokens), DEC-SHARE-LIST (design only).
-- Open: DEC-VISUALS (direction approved 2026-11-11 per the proposal, record still open), DEC-INTERFACES, DEC-NATIVE-EVIDENCE, DEC-SOCIAL.
+- Decided: DEC-SESSION-MONITOR, DEC-LIVE-SECOND-MONITOR, DEC-OVERVIEW, DEC-ANALYTICS-V2, DEC-LANE-EXPECTATION, DEC-UX-REVIEW-20261125, DEC-ANALYTICS-LAYOUT, DEC-AI-PROVIDERS, DEC-REPLAY-AUTO-PARSE, DEC-REPLAY-INTEGRATION, DEC-POSITIONING-20261125, DEC-EDGE-ORB, DEC-PICK-STATS, DEC-TOPBAR-CV, DEC-SHOW-APP-HOTKEY, DEC-ITEM-SUGGEST, DEC-DRAFT-BAR, DEC-OWN-HERO-CARD-DENSITY, DEC-SETTINGS-LAYOUT, DEC-BANNER-WARMUP; stat-icon presentation is recorded in [DECISION-LOG](../../governance/DECISION-LOG.md); adjacent: DEC-BANNER-LAB-STYLE (banner look, does not approve tokens), DEC-SHARE-LIST (design only).
+- Open: DEC-VISUALS (record still open; the proposal is docs/design/VISUAL-DESIGN-PROPOSAL.md), DEC-INTERFACES, DEC-NATIVE-EVIDENCE, DEC-SOCIAL.
 
 ## 3. Now / Next / Blocked
 
@@ -31,12 +31,12 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - The Store has a Developer-mode preview only; commerce remains undecided (DEC-COMMERCE-INTENT; DEC-POSITIONING-20261125; [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md)).
 - Overlay, layout editor and objective-alert modules map to `apps/desktop/src-tauri/src/overlay.rs`, `apps/desktop/src/layoutEditor/`, `apps/desktop/src/HudStage.tsx` and [S6-OVERLAY-SLICE](../../design/S6-OVERLAY-SLICE.md) (UI-001, UI-015; ALERT-008).
 - Current-build owner/native acceptance and Windows measurements remain pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE; QUALITY-003).
-- Open overlay content and banner-size questions remain Q-UI-1 and Q-UI-2 below (UI-001, UI-003).
+- UI-014 and STATS-004 are listed in state.json; no item-suggestion code exists yet (DEC-ITEM-SUGGEST; UI-014; STATS-004). Open overlay content and banner-size questions remain Q-UI-1 and Q-UI-2 below (UI-001, UI-003).
 
 ## 4. Open questions
 
-- Q-UI-1 (owner: product owner, raised 2026-11-13): does the overlay carry an HP/mana own-stat row? UX-SPEC and the proposal say yes, the roadmap says no (docs/design/UX-SPEC.md line 134; docs/delivery/SPRINT-ROADMAP.md line 137).
-- Q-UI-2 (owner: product owner, raised 2026-11-13): which banner size is binding: 360x203 clip, 720x220 stage, or 1280x480 WebM? (docs/design/visuals/s3-audio-ui/DESIGN-NOTES.md section 6 item 3; docs/delivery/SPRINT-ROADMAP.md line 137; DEC-BANNER-LAB-STYLE)
+- Q-UI-1 (owner: product owner, raised 2026-11-13): does the overlay carry an HP/mana own-stat row? UX-SPEC says yes, the roadmap says no (docs/design/UX-SPEC.md line 206; docs/delivery/SPRINT-ROADMAP.md lines 153 and 159).
+- Q-UI-2 (owner: product owner, raised 2026-11-13): which banner size is binding: 360x203 clip, 720x220 stage, or 1280x480 WebM? (360x203: docs/design/visuals/s3-audio-ui/DESIGN-NOTES.md section 6 item 3; 720x220: docs/delivery/SPRINT-ROADMAP.md line 153; 1280x480: DEC-BANNER-LAB-STYLE)
 
 ## 5. Artefacts
 
