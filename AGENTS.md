@@ -22,7 +22,7 @@ The specification of events and of Dota 2 game-state (GSI) data has one home: `c
 
 - Before you write or change anything that describes an event, a GSI block or field, a detection rule or a capture result, read those files. Do not write a second description in a document, a card or a code comment; link to the files instead.
 - When you change one of those files, in the same task update the matching Artifact dataset from that file (a Claude session with the Artifact tool does this; otherwise say in the handoff that the Artifact is stale), make the code and tests match, and run `python tools/update_manifest.py --check`.
-- When code starts or stops reading a GSI path, change `docs/data/gsi-read-paths.json` in the same commit. A mismatch between the files, the Artifact, the documents and the code is a defect to repair, not a competing authority.
+- When code starts or stops reading a GSI path, follow the code-to-file rule in docs/data/README.md (rule 3) in the same commit. A mismatch between the files, the Artifact, the documents and the code is a defect to repair, not a competing authority.
 - The checks that exist today are listed in docs/data/README.md. Do not claim more consistency than they enforce.
 
 ## Identity
