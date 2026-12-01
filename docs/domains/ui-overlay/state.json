@@ -19,6 +19,8 @@
     "UI-001",
     "UI-002",
     "UI-003",
+    "UI-004",
+    "UI-005",
     "UI-006",
     "UI-007",
     "UI-008",
@@ -243,7 +245,7 @@
   "last_handoff": {
     "task_id": "domain-cards-refresh-3",
     "on": "2026-12-01",
-    "summary": "Re-verified against main 25120d82: decided DEC ids added, UI-004 and UI-005 dropped (retired), Q-UI-1 and Q-UI-2 references corrected; source and requirement records were not edited."
+    "summary": "Re-verified against main 25120d82: decided DEC ids added, Q-UI-1 and Q-UI-2 references corrected. UI-004 and UI-005 stay listed so they remain assigned: contracts/requirements.json marks them retired on 2026-11-30 (DEC-SESSION-MONITOR); source and requirement records were not edited."
   },
   "interface_requirement_ids": [
     "QUALITY-004",
