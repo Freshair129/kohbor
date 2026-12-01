@@ -3,9 +3,10 @@ title: "Progress Chase: ตั้งงานอัตโนมัติบน W
 doc_id: "PROGRESS-CHASE-TH"
 version: "0.1.0"
 status: "draft"
-updated: "2026-11-14"
+updated: "2026-11-15"
 owner: "Governance lead (integration owner)"
 approval_status: "not_approved"
+authority: "Owner how-to (process only) for the Windows Task Scheduler job that refreshes the progress map and the chase list; no agent creates the job. It defines no requirement."
 ---
 
 # Progress Chase: ตั้งงานอัตโนมัติบน Windows

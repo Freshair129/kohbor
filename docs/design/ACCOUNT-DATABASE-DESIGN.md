@@ -2,7 +2,8 @@
 title: "Account Database and Registration API Design"
 doc_id: "ACCOUNT-DATABASE-DESIGN"
 status: draft
-updated: "2026-11-21"
+version: "0.1.0"
+updated: "2026-11-22"
 authority: "Agent design by the backend designer session; PROPOSED; the owner has not reviewed it; it changes no baseline until recorded under DOCUMENT-CONTROL"
 approval_status: "not_approved"
 ---

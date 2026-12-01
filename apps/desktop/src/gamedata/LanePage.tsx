@@ -1,142 +1,120 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { GAME_DATA_COPY, type Locale } from "../copy";
-import { laneWaveAt, type GameDataRules, type LaneWaveGold, type MergedGameData, type MergedUnit } from "./gameDataModel.mjs";
-import { laneConflictRows, laneGoldPerMinuteForView, laneUnitAtTime, laneViewRows, laneWaveGoldForView } from "./gameDataViewModel.mjs";
-import { CreepCard } from "./CreepCard";
+import { laneMoveSpeedFromUnits, laneWaveArrivalSeconds, laneWaveAt, type GameDataRules, type LaneArrival, type LaneMoveSpeedSource, type MergedGameData } from "./gameDataModel.mjs";
+import { laneGoldPerMinuteForView, laneRulesForSide, laneWaveBreakdown, laneWaveCards } from "./gameDataViewModel.mjs";
+import { WaveStrip } from "./WaveStrip";
+import { WaveBreakdown, WaveDetailHeader, WaveSummary } from "./WaveDetail";
+import { LaneCreepDock, type LaneBaseType, type LaneTier } from "./LaneCreepDock";
+import { ArrivalCardRow, ArrivalTable, LANES, type LaneId } from "./RiverArrival";
 
-const LANE_TYPES = [
-  "melee", "ranged", "siege", "flagbearer",
-  "super_melee", "super_ranged", "super_siege", "super_flagbearer",
-  "mega_melee", "mega_ranged", "mega_siege", "mega_flagbearer",
-] as const;
+const WAVE_COUNT = 11;
+type Side = "radiant" | "dire";
 
-function clock(seconds: number): string {
-  const safe = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, "0")}`;
+function laneId(mapping: unknown): string | null {
+  if (typeof mapping === "string") return mapping;
+  if (Array.isArray(mapping)) return typeof mapping[0] === "string" ? mapping[0] : null;
+  return null;
 }
 
-function formatted(value: number | null, locale: Locale): string {
-  return value === null ? GAME_DATA_COPY[locale].unknown : value.toLocaleString(locale === "th" ? "th-TH" : "en-US", { maximumFractionDigits: 2 });
+/**
+ * The move-speed source for river arrival: the melee creeps' move speed from the merged units, i.e. the
+ * Kohbor game dataset, or the installed game when it is newer and supplied the value.
+ */
+function laneSpeedSource(data: MergedGameData, rules: GameDataRules): LaneMoveSpeedSource {
+  const meleeIds = rules.lane.unit_ids?.melee;
+  const radiantId = meleeIds && typeof meleeIds === "object" && !Array.isArray(meleeIds) ? meleeIds.radiant : undefined;
+  const fromInstalled = typeof radiantId === "string" && data.units[radiantId]?.field_status?.move_speed?.source === "installed_game";
+  return fromInstalled
+    ? laneMoveSpeedFromUnits(data.units, rules, { source: "installed_game", build: data.gameBuild })
+    : laneMoveSpeedFromUnits(data.units, rules, { source: "dataset", build: data.datasetBuild });
 }
 
-function conflictValue(value: unknown, locale: Locale): string {
-  if (Array.isArray(value)) return value.map(item => typeof item === "number" ? formatted(item, locale) : GAME_DATA_COPY[locale].unknown).join("–");
-  return typeof value === "number" ? formatted(value, locale) : GAME_DATA_COPY[locale].unknown;
+function arrivalsFor(waveNumber: number, speedSource: LaneMoveSpeedSource | null, rules: GameDataRules): Record<LaneId, Record<Side, LaneArrival>> {
+  return Object.fromEntries(LANES.map(lane => [lane, {
+    radiant: laneWaveArrivalSeconds({ waveNumber, lane, side: "radiant" }, speedSource, rules),
+    dire: laneWaveArrivalSeconds({ waveNumber, lane, side: "dire" }, speedSource, rules),
+  }])) as Record<LaneId, Record<Side, LaneArrival>>;
 }
 
-function sideName(side: "radiant" | "dire" | "both", locale: Locale): string {
-  const text = GAME_DATA_COPY[locale];
-  return side === "radiant" ? text.radiant : side === "dire" ? text.dire : text.bothSides;
-}
-
-function rulesForSide(rules: GameDataRules, side: "radiant" | "dire"): GameDataRules {
-  const unitIds = Object.fromEntries(Object.entries(rules.lane.unit_ids ?? {}).map(([type, mapping]) => {
-    if (mapping && !Array.isArray(mapping) && typeof mapping === "object") {
-      const sideId = (mapping as Record<string, unknown>)[side];
-      return [type, typeof sideId === "string" ? sideId : mapping];
-    }
-    return [type, mapping];
-  }));
-  return { ...rules, lane: { ...rules.lane, unit_ids: unitIds } };
-}
-
-function sameTotals(left: LaneWaveGold, right: LaneWaveGold): boolean {
-  return left.goldMin === right.goldMin && left.goldMax === right.goldMax && left.goldMean === right.goldMean
-    && left.xp === right.xp && left.flagbearerBonusMean === right.flagbearerBonusMean;
-}
-
-function rangeFormatted(min: number | null, max: number | null, locale: Locale): string {
-  return min === null || max === null ? GAME_DATA_COPY[locale].unknown : `${formatted(min, locale)}–${formatted(max, locale)}`;
-}
-
-export function LanePage({ locale, data, rules, gameAvailable, snapshotSettled }: {
-  locale: Locale; data: MergedGameData; rules: GameDataRules; gameAvailable: boolean; snapshotSettled: boolean;
+export function LanePage({ locale, data, rules, dataAvailable, snapshotSettled, timeSeconds, onTimeChange }: {
+  locale: Locale; data: MergedGameData; rules: GameDataRules; dataAvailable: boolean; snapshotSettled: boolean;
+  timeSeconds: number; onTimeChange: (seconds: number) => void;
 }) {
   const text = GAME_DATA_COPY[locale];
-  const [timeSeconds, setTimeSeconds] = useState(0);
-  const selectedWave = useMemo(() => laneWaveAt(timeSeconds, rules), [timeSeconds, rules]);
-  const totals = useMemo(() => {
-    const sides = (["radiant", "dire"] as const).map(side => {
-      const sideRules = rulesForSide(rules, side);
-      return {
-        side,
-        wave: laneWaveGoldForView(selectedWave, timeSeconds, data.units, sideRules),
-        minute: laneGoldPerMinuteForView(Math.floor(timeSeconds / 60), data.units, sideRules),
-      };
-    });
-    return sameTotals(sides[0]!.wave, sides[1]!.wave) && sameTotals(sides[0]!.minute, sides[1]!.minute)
-      ? [{ ...sides[0]!, side: "both" as const }]
-      : sides;
-  }, [data.units, rules, selectedWave, timeSeconds]);
-  const selectedWaveConflicts = [
-    ...(selectedWave.flagbearer && selectedWave.flagbearer > 0 ? laneConflictRows(rules, "flagbearer") : []),
-    ...(timeSeconds >= 3600 && selectedWave.siege && selectedWave.siege > 0 ? laneConflictRows(rules, "mega_siege") : []),
-  ];
-  const selectedWaveNumber = selectedWave.waveNumber ?? 1;
-  const waves = useMemo(() => Array.from({ length: 11 }, (_, offset) => {
-    const number = selectedWaveNumber + offset;
-    const seconds = (number - 1) * rules.lane.wave_every_s;
-    return { number, seconds, composition: laneWaveAt(seconds, rules) };
-  }), [rules, selectedWaveNumber]);
+  const every = rules.lane.wave_every_s;
+  const timeWave = laneWaveAt(timeSeconds, rules).waveNumber ?? 1;
+  const lastWindowStart = Math.floor(3600 / every) + 1;
+  const [selected, setSelected] = useState(timeWave);
+  const [side, setSide] = useState<Side>("radiant");
+  const [lane, setLane] = useState<LaneId>("mid");
+  const [base, setBase] = useState<LaneBaseType>("melee");
+  const [tier, setTier] = useState<LaneTier>("normal");
+  const keepSelection = useRef(false);
+
+  // The time control sets the first card; moving it selects that first card again.
+  useEffect(() => {
+    if (keepSelection.current) { keepSelection.current = false; return; }
+    setSelected(timeWave);
+  }, [timeWave]);
+
+  const sideRules = useMemo(() => laneRulesForSide(rules, side), [rules, side]);
+  const speedSource = useMemo(() => laneSpeedSource(data, rules), [data, rules]);
+  const cards = useMemo(() => laneWaveCards(timeWave, WAVE_COUNT, data.units, sideRules, {
+    arrival: (waveNumber: number) => laneWaveArrivalSeconds({ waveNumber, lane, side }, speedSource, rules),
+  }), [timeWave, data.units, sideRules, lane, side, speedSource, rules]);
+  const selectedWave = Math.min(Math.max(selected, timeWave), timeWave + WAVE_COUNT - 1);
+  const breakdown = useMemo(() => laneWaveBreakdown(selectedWave, data.units, sideRules), [selectedWave, data.units, sideRules]);
+  const arrivals = useMemo(() => arrivalsFor(selectedWave, speedSource, rules), [selectedWave, speedSource, rules]);
+  const minuteIndex = Math.floor((breakdown.spawnSeconds ?? 0) / 60);
+  const minute = useMemo(() => laneGoldPerMinuteForView(minuteIndex, data.units, sideRules), [minuteIndex, data.units, sideRules]);
+  const baseInWave = breakdown.rows.some(row => row.type === base) ? base : breakdown.rows[0]?.type ?? "melee";
+  const effectiveTier: LaneTier = tier === "normal" && baseInWave === "siege" && breakdown.rows.some(row => row.unitType === "mega_siege") ? "mega" : tier;
+  const unitIds = {
+    melee: laneId(sideRules.lane.unit_ids?.melee),
+    ranged: laneId(sideRules.lane.unit_ids?.ranged),
+    flagbearer: laneId(sideRules.lane.unit_ids?.flagbearer),
+    siege: laneId(sideRules.lane.unit_ids?.siege),
+  };
+
+  function shift(delta: number) {
+    const start = timeWave + delta;
+    if (start < 1 || start > lastWindowStart) return;
+    keepSelection.current = true;
+    setSelected(delta > 0 ? start + WAVE_COUNT - 1 : start);
+    onTimeChange((start - 1) * every);
+  }
+  function select(wave: number) {
+    if (wave < timeWave) { shift(-1); return; }
+    if (wave > timeWave + WAVE_COUNT - 1) { shift(1); return; }
+    setSelected(wave);
+  }
 
   return <div className="gamedata-lane-page">
-    <section className="jungle-timebar gamedata-lane-timebar" aria-label={text.time}>
-      <div className="jungle-timebar__label"><label htmlFor="gamedata-lane-time">{text.time}</label><output htmlFor="gamedata-lane-time">{clock(timeSeconds)}</output></div>
-      <input id="gamedata-lane-time" type="range" min={0} max={60} step={0.5} value={timeSeconds / 60}
-        onChange={event => setTimeSeconds(Number(event.currentTarget.value) * 60)} aria-label={`${text.time}: ${clock(timeSeconds)}`} />
-      <small>{text.laneGrowth}</small>
-    </section>
-
-    <section className="gamedata-wave-summary" aria-label={text.selectedWave}>
-      <header><h2>{text.selectedWave} · {text.wave} {selectedWave.waveNumber ?? text.unknown} · {clock(timeSeconds)}</h2><small>{text.fullLastHits}</small></header>
-      <div className="gamedata-wave-totals">
-        {totals.map(row => <section className="gamedata-wave-side" key={row.side}>
-          <h3>{sideName(row.side, locale)}</h3>
-          <p><span>{text.goldRange}</span><b>{rangeFormatted(row.wave.goldMin, row.wave.goldMax, locale)}</b></p>
-          <p><span>{text.goldMean}</span><b>{formatted(row.wave.goldMean, locale)}</b></p>
-          <p><span>{text.xpTotal}</span><b>{formatted(row.wave.xp, locale)}</b></p>
-          <p><span>{text.goldPerMinute}</span><b>{rangeFormatted(row.minute.goldMin, row.minute.goldMax, locale)}</b></p>
-        </section>)}
-      </div>
-      {selectedWaveConflicts.map(conflict => <div className="gamedata-needs-check" key={conflict.field}>
-        <strong>{text.needsCheck}</strong><span>{text.conflictFields[conflict.field as keyof typeof text.conflictFields] ?? conflict.field}</span>
-        <p>{text.source}: {conflict.gameSource} · {conflictValue(conflict.gameValue, locale)}</p>
-        <p>{text.conflictWith}: {conflict.conflictingSource} · {conflictValue(conflict.conflictingValue, locale)}</p>
-      </div>)}
-      <p className="gamedata-wave-note">{text.flagbearerBonus}</p>
-      <p className="gamedata-wave-note">{text.denied}</p>
-    </section>
-
-    <section className="gamedata-wave-strip" aria-label={text.nextWaves}>
+    <header className="gamedata-strip-header">
       <h2>{text.nextWaves}</h2>
-      <ol>{waves.map(wave => <li key={wave.number} data-selected={wave.number === selectedWave.waveNumber}>
-        <strong>{text.wave} {wave.number}</strong><small>{clock(wave.seconds)}</small>
-        <span>{wave.composition.melee ?? text.unknown} × {text.laneTypes.melee}</span>
-        <span>{wave.composition.ranged ?? text.unknown} × {text.laneTypes.ranged}</span>
-        {wave.composition.flagbearer !== 0 && <span>{wave.composition.flagbearer ?? text.unknown} × {text.laneTypes.flagbearer}</span>}
-        {wave.composition.siege !== 0 && <span>{wave.composition.siege ?? text.unknown} × {text.laneTypes.siege}</span>}
-      </li>)}</ol>
-    </section>
-
-    <section className="gamedata-lane-cards" aria-label={text.lane}>
-      {LANE_TYPES.map(type => {
-        const rows = laneViewRows(type, rules, data.units, gameAvailable);
-        const conflicts = laneConflictRows(rules, type);
-        return <section className="gamedata-lane-type" key={type}>
-          <h2>{text.laneTypes[type]}</h2>
-          <div className="gamedata-lane-sides">{rows.map(row => {
-            const currentUnit = laneUnitAtTime(type, row.unit, timeSeconds, rules) as MergedUnit | null;
-            const rowData: MergedGameData = { ...data, units: { ...data.units, [row.id]: currentUnit ?? data.units[row.id]! } };
-            return <CreepCard key={`${type}-${row.side}`} unitId={row.id} locale={locale} data={rowData} rules={rules} gameAvailable={gameAvailable}
-              snapshotSettled={snapshotSettled} timeSeconds={timeSeconds} text={text} growth="none" title={text.laneTypes[type]} sideLabel={rows.length > 1 || row.side === "both" ? sideName(row.side, locale) : undefined} />;
-          })}</div>
-          {conflicts.map(conflict => <div className="gamedata-needs-check" key={conflict.field}>
-            <strong>{text.needsCheck}</strong><span>{text.conflictFields[conflict.field as keyof typeof text.conflictFields] ?? conflict.field}</span>
-            <p>{text.source}: {conflict.gameSource} · {conflictValue(conflict.gameValue, locale)}</p>
-            <p>{text.conflictWith}: {conflict.conflictingSource} · {conflictValue(conflict.conflictingValue, locale)}</p>
-          </div>)}
-        </section>;
-      })}
+      <span className="gamedata-chip">{text.fullLastHits}</span>
+      <div className="gamedata-strip-header__end">
+        <span>{text.arrivalOf}</span>
+        <div className="gamedata-segmented" role="radiogroup" aria-label={text.laneLabel}>
+          {LANES.map(id => <button key={id} type="button" role="radio" aria-checked={lane === id} onClick={() => setLane(id)}>{text.lanes[id]}</button>)}
+        </div>
+        <div className="gamedata-segmented" role="radiogroup" aria-label={text.sideLabel}>
+          {(["radiant", "dire"] as const).map(id => <button key={id} type="button" role="radio" aria-checked={side === id} onClick={() => setSide(id)}>{text[id]}</button>)}
+        </div>
+      </div>
+    </header>
+    <WaveStrip cards={cards} selected={selectedWave} onSelect={select} onShift={shift} unitIds={unitIds} dataAvailable={dataAvailable} text={text}
+      renderArrival={card => <ArrivalCardRow arrival={card.arrival} text={text} />} />
+    <section className="gamedata-wave-detail" id="gamedata-wave-detail" role="tabpanel" aria-labelledby={`gamedata-wave-${selectedWave}`}
+      style={{ "--gamedata-caret": `${((selectedWave - timeWave) + 0.5) / WAVE_COUNT * 100}%` } as CSSProperties}>
+      <WaveDetailHeader breakdown={breakdown} text={text} canPrev={selectedWave > 1} onPrev={() => select(selectedWave - 1)} onNext={() => select(selectedWave + 1)} />
+      <div className="gamedata-wave-detail__columns">
+        <WaveSummary breakdown={breakdown} minute={minute} minuteIndex={minuteIndex} text={text}
+          arrival={<ArrivalTable arrivals={arrivals} lane={lane} spawnSeconds={breakdown.spawnSeconds} text={text} />} />
+        <WaveBreakdown breakdown={breakdown} rules={sideRules} selectedType={baseInWave} onSelectType={type => setBase(type as LaneBaseType)} dataAvailable={dataAvailable} text={text} />
+        <LaneCreepDock base={baseInWave} tier={effectiveTier} onTier={setTier} side={side} locale={locale} data={data} rules={rules}
+          dataAvailable={dataAvailable} snapshotSettled={snapshotSettled} timeSeconds={breakdown.spawnSeconds ?? 0} text={text} />
+      </div>
     </section>
   </div>;
 }

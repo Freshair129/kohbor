@@ -1,16 +1,17 @@
 ---
 title: "Progress Chase: Stage 1 Wording Proposal"
 doc_id: "PROGRESS-CHASE-STAGE1"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
-updated: "2026-11-14"
+updated: "2026-12-01"
 owner: "Governance lead (integration owner)"
 approval_status: "not_approved"
+authority: "Agent proposal (process only) for wording in AGENT-WORKFLOW sections 6, 9.1 and 9.2 and the handoff template; not applied. AGENTS.md and AGENT-WORKFLOW.md are owner-reserved; only the owner can adopt it."
 ---
 
 # Progress Chase: Stage 1 wording proposal
 
-**Agent proposal, not an owner decision, not applied.** Stage 0 (tooling) is built: claim tags, tag checks, the chase list. Stage 1 would make the working rules in [Agent Workflow](../delivery/AGENT-WORKFLOW.md) use them. This page only drafts the wording. `AGENTS.md` and `AGENT-WORKFLOW.md` are owner-reserved (a change to either is a change to the process); nothing here edits them, and each proposal says what it would replace or add.
+**Agent proposal, not an owner decision, not applied.** Stage 0 (tooling) is built: claim tags, tag checks, the chase list. Stage 1 would make the working rules in [Agent Workflow](../../delivery/AGENT-WORKFLOW.md) use them. This page only drafts the wording. `AGENTS.md` and `AGENT-WORKFLOW.md` are owner-reserved (a change to either is a change to the process); nothing here edits them, and each proposal says what it would replace or add.
 
 ## What Stage 0 provides (tooling only)
 

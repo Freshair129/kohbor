@@ -54,11 +54,11 @@
     },
     {
       "id": "DEC-EVENT-AUDIO",
-      "status": "proposed",
+      "status": "decided",
       "milestone": "M2",
       "blocks": "M2 exit: event catalog freeze, ordinary arbitration, audio priority/preemption, outcome history, media decode checks and install contracts",
       "owner_role": "integration owner (builder-delegated); product owner acknowledges mute semantics",
-      "safe_interim": "Implement against docs/design/EVENT-AUDIO-SPEC.md and contracts/event-catalog.json. Events whose detector assumption (E-1, E-2) is unconfirmed stay unavailable; latency_probe evidence is engineering-only.",
+      "safe_interim": "first_blood stays in EVENT_UNAVAILABLE and the runtime events.unavailable report. No code change.",
       "closure_evidence": "Capture corpus confirming E-1/E-2 (or affected events left unavailable), reviewed catalog/contracts/fixtures, priority-matrix and preemption fixtures. Mute semantics and ordinary ranks: acknowledged 2026-11-11 (owner_acknowledgements).",
       "proposed_on": "2026-11-11",
       "proposal_ref": "docs/design/EVENT-AUDIO-SPEC.md",
@@ -96,7 +96,11 @@
           "channel": "Owner reply in the engineering chat session about announcer packs (\"follow Dota 2 as the reference\")",
           "scope": "Counting semantics and catalog scope of multi_kill and streak in EVENT-AUDIO-SPEC section 2 only. Detector assumptions E-3 and E-4 stay unconfirmed until a capture shows them."
         }
-      ]
+      ],
+      "decided_by": "agent (Fable 5.2) at the owner's request; accepted by the owner in chat on 2026-11-30",
+      "decided_on": "2026-11-30",
+      "channel": "Owner asked Fable 5.2 to decide ('ให้ fable ตัดสิน'); owner accepted in chat on 2026-11-30 ('Accept all four'). Source: coord:reports/2026-11-30-fable-m3-decisions.md section 4. Recorded by an agent.",
+      "decision": "EVENT-AUDIO-SPEC and contracts/event-catalog.json approved as proposed. E-2 confirmed from capture (match_started and match_ended available). first_blood (E-1) stays unavailable until a capture shows first blood credited to the player. Evidence boundary: E-3 to streak tier 4; E-4 single and double kills; higher tiers enabled on the same rule with no PASS claimed until captured."
     },
     {
       "id": "DEC-MULTI-PACK",
@@ -110,8 +114,8 @@
       "decided_by": "product owner (relayed by the lead; recorded by an agent)",
       "decision_source": {
         "owner_words": "Approve D1?D7",
-        "source": "F:\\kohbor-coord\\design\\multi-pack-20261125\\README.th.md",
-        "design": "F:\\kohbor-coord\\design\\multi-pack-20261125\\DESIGN.md",
+        "source": "coord:design/multi-pack-20261125/README.th.md",
+        "design": "coord:design/multi-pack-20261125/DESIGN.md",
         "relayed_by": "lead",
         "recorded_by": "agent"
       },
@@ -256,15 +260,26 @@
     },
     {
       "id": "DEC-RISK-DETAIL",
-      "status": "open",
+      "status": "decided",
       "milestone": "M3",
       "blocks": "complete heuristic parity",
       "owner_role": "algorithm owner",
-      "safe_interim": "Until owner approval of the complete admission rules and frozen fixtures, the score remains informational and audible missing-gank remains unavailable.",
-      "closure_evidence": "Team draft of the complete admission rules and frozen fixtures for coordinated motion/reappearance, death window, heading, ETA and thresholds, reviewed and approved by the owner; retain positive and negative golden traces.",
+      "safe_interim": "AUDIBLE_MISSING_GANK_APPROVED is true since 2026-11-30 (owner instruction in chat, to enable audible testing); it only permits a Play decision on a tick the evaluator itself admitted. The evaluator is wired with gate B on today's inputs (anonymous counts, no certified identity, no own position, no pause or kill data) and fails closed: no admitted alert and so no evaluator sound in a real match until those inputs exist. The only audible cue a tester can hear today is the separate test-only count-based cue (setting 'Test: audible missing-enemy warning'), which is not the gank detector and does not authorize the siren for risk_alert.",
+      "closure_evidence": "Decided 2026-11-30. Open follow-ups: certified identity (VISION-003, QUALITY-004); S6-5 warning-quality measurement; gate-A switch when own position is admitted.",
       "owner_review_approach": "The team drafts the complete admission rules and frozen fixtures covering coordinated motion/reappearance, death window, heading, ETA and thresholds; the owner reviews and approves them.",
       "owner_statement_th": "ให้ทีมร่างแล้วคุณตรวจ (แนะนำ)",
-      "owner_decided_on": "2026-11-21"
+      "owner_decided_on": "2026-11-21",
+      "decided_by": "agent (Fable 5.2) at the owner's request; accepted by the owner in chat on 2026-11-30",
+      "decided_on": "2026-11-30",
+      "channel": "Owner asked Fable 5.2 to decide ('ให้ fable ตัดสิน'); owner accepted in chat on 2026-11-30 ('Accept all four'). Source: coord:reports/2026-11-30-fable-m3-decisions.md section 1. Recorded by an agent.",
+      "decision": "RISK-ADMISSION-SPEC 0.1.1 rules 1-9 and the proposed numbers are adopted unchanged as provisional defaults (re-measured with the S6-5 harness; a change may only make the cue stricter or follow a prior measurement). M3 product configuration is gate B (PLAYER_RELATIVE_GATE = false at the host wiring; evaluator default and fixtures stay gate A), worded 'ศัตรูหายเป็นกลุ่ม' / 'Enemies missing as a group', with no gank/retreat wording and no ETA shown or spoken. Gate A turns on when a trusted own-position source is admitted. Only an admitted risk_alert is critical for the UI-008 map frame; it clears on correction_would_admit, latch_cleared_silent, interruption/stale capture, or ageing past COORD_MAX_AGE_MS.",
+      "related": [
+        "DEC-CRITICAL-MEDIA",
+        "DEC-MODELS",
+        "DEC-GAME-DATA",
+        "DEC-SESSION-MONITOR"
+      ],
+      "proposal_ref": "docs/design/RISK-ADMISSION-SPEC.md"
     },
     {
       "id": "DEC-CRITICAL-MEDIA",
@@ -272,7 +287,7 @@
       "milestone": "M2-M4",
       "blocks": "critical audio readiness",
       "owner_role": "media/product owner",
-      "safe_interim": "Critical audio remains not ready until verified clips are mapped and the owner confirms the prepared clip list. Do not use a visual-only or synthesized fallback.",
+      "safe_interim": "Critical audio remains not ready until verified clips are mapped and the owner confirms the prepared clip list. Do not use a visual-only or synthesized fallback. Since 2026-11-30 readiness also requires the bound audio SHA-256 to be on contracts/critical-media-authorized.json.",
       "closure_evidence": "Team-prepared critical clip list confirmed by the owner, verified clips and mappings, plus the required native/acoustic latency evidence.",
       "decided_by": "product_owner",
       "decided_on": "2026-11-21",
@@ -280,7 +295,23 @@
       "owner_statement_th": "คลิปจากแพ็กพากย์ที่มี (แนะนำ)",
       "decision": "Critical gank, danger and risk-revision alerts use clips from announcer packs the owner already has. The owner states the rights team handles rights; this is an unverified owner statement and is not a rights grant. A clip list is ready only after the owner confirms the list prepared by the team. Visual-only and synthesized fallbacks are not selected.",
       "rights_status": "Owner statement that the rights team handles rights; unverified, not a rights grant.",
-      "clip_readiness_rule": "The owner must confirm the clip list prepared by the team before any clip counts as ready."
+      "clip_readiness_rule": "The owner must confirm the clip list prepared by the team before any clip counts as ready.",
+      "amendments": [
+        {
+          "amended_on": "2026-11-30",
+          "decided_by": "agent (Fable 5.2) at the owner's request; accepted by the owner in chat on 2026-11-30",
+          "source": "coord:reports/2026-11-30-fable-m3-decisions.md section 2",
+          "decision": "Critical cues use the lab's original non-voice effects, not announcer voice clips. Ready requires the bound audio SHA-256 to be listed for the event in contracts/critical-media-authorized.json; a verified but unlisted binding is not_ready with MEDIA_UNAUTHORIZED. health_danger is authorized (55bdf753...0b56); risk_alert is authorized by clip id with its hash pending, so it is not listed and not ready; risk_revision is unmapped.",
+          "authorized_list": "contracts/critical-media-authorized.json",
+          "open": [
+            "Owner listening and taste",
+            "Origin and rights of the lab effects",
+            "risk_alert SHA-256",
+            "A risk_revision effect",
+            "QUALITY-001 acoustic evidence"
+          ]
+        }
+      ]
     },
     {
       "id": "DEC-NATIVE-EVIDENCE",
@@ -313,7 +344,7 @@
       "id": "DEC-SESSION-MONITOR",
       "status": "decided",
       "milestone": "M3",
-      "blocks": "Live destination layout and peripheral threat salience (UI-002, UI-008)",
+      "blocks": "Live destination layout and peripheral threat salience (UI-002, UI-008); UI-004 and UI-005 retired 2026-11-30",
       "owner_role": "product owner",
       "decided_by": "product_owner",
       "decided_on": "2026-11-11",
@@ -324,6 +355,19 @@
       "related": [
         "DEC-VISUALS",
         "DEC-PEER-ABILITIES"
+      ],
+      "amendments": [
+        {
+          "amended_on": "2026-11-30",
+          "decided_by": "agent (Fable 5.2) on the product owner's instruction 'ให้ fable ตัดสิน'",
+          "owner_confirmation": "\"Accept all four\", owner in chat on 2026-11-30",
+          "source": "coord:reports/2026-11-30-fable-m3-decisions.md section 3",
+          "decision": "Also supersedes UI-004 and UI-005. Both IDs are kept with retired text; their safety rules (no castability from cooldown zero; passive/unlearned/unknown/stale distinct; no inference from account or premium; no question-mark tiles; session/slot/identity fencing) move into UI-017. UI-006 acceptance loses its inspector step.",
+          "open": [
+            "Base/Pro inspector entitlement text in UX-SPEC section 7 is product scope for the owner",
+            "Per-card visibility/age from AC-UI-004 would be a new requirement"
+          ]
+        }
       ]
     },
     {
@@ -920,8 +964,8 @@
       "decision": "Adopt pack descriptor 1.4.0 with each binding retaining event_id and optional tier while all media fields live only in variants[]. A binding contains 1-16 variants; variant_id is unique within the pack and clip_id is provenance for local logs only. Multiple variants require one of random, shuffle or sequence; a single variant has no selection. weight is valid only with random. Continue to admit 1.3.0 by mapping each binding to one stable variant. Conditions are not part of phase 1: a variant carrying when is explicitly rejected; condition evaluation and catalog facts belong to phase 2. Critical-media bindings contain exactly one variant. This decision does not grant media rights or change the critical-media authority/readiness decision.",
       "safe_interim": "Continue admitting 1.3.0 descriptors. Admit 1.4.0 only after the V1 reader is available.",
       "closure_evidence": "V1 schema and parser implementation, fixtures, per-variant media verification, and all-variant store resolution tests; V4 owns runtime selection behavior.",
-      "proposal_ref": "F:/kohbor-coord/reports/2026-11-20-voice-variants-schema-proposal.md (revision 2)",
-      "phase_split_ref": "F:/kohbor-coord/reports/2026-11-20-voice-variants-plan.md (phase 1 and phase 2)",
+      "proposal_ref": "coord:reports/2026-11-20-voice-variants-schema-proposal.md (revision 2)",
+      "phase_split_ref": "coord:reports/2026-11-20-voice-variants-plan.md (phase 1 and phase 2)",
       "phase_split": "Phase 1 accepts random, shuffle and sequence, and rejects when with conditions_reserved. Condition filtering and catalog facts are phase 2.",
       "related": [
         "MEDIA-004",
@@ -1265,6 +1309,27 @@
       ]
     },
     {
+      "id": "DEC-RESOURCE-BUDGET-DEFER-20261130",
+      "status": "decided",
+      "milestone": "M1-M4b (Full MVP)",
+      "blocks": "Nothing. Suspends the app's own CPU, RAM and VRAM ceilings as acceptance gates and design constraints until every Full MVP feature works.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-30",
+      "channel": "Owner messages in the lead session on 2026-11-30 (instruction and same-day clarification), relayed by the lead in English translation; recorded by an agent.",
+      "decision": "The application's own resource ceilings (RAM including the withdrawn 900,000,000-byte figure, the CPU <=10% per-sample acceptance ceiling, GPU/VRAM budgets) are suspended as MVP acceptance gates and design constraints until every Full MVP feature works; numbers are kept for later. Game performance comes first: QUALITY-003 (game FPS loss <=3% per matched pair) is unchanged and governs; the app may use spare capacity the game does not use. Mechanisms that keep the app off the game's resources stay (CORE-002 Job Object CPU hard cap and soft throttle, below-normal priorities, capture/analysis rate limits, replay parsing only outside a match). Resource use is still measured and recorded and never reported as PASS against a suspended ceiling. Optimization happens after feature-complete.",
+      "safe_interim": "Measure and record resource use with raw receipts; claim no PASS against a suspended ceiling; keep every game-protection mechanism; QUALITY-003 binds.",
+      "closure_evidence": "Every Full MVP feature works; then the owner sets or restores ceilings from measured baselines.",
+      "related": [
+        "DEC-RESOURCE-BUDGET",
+        "DEC-OBS-BUDGET",
+        "DEC-MODELS"
+      ],
+      "open_questions": [
+        "Resolved 2026-11-30: the owner asked the lead to choose the standard; the Job Object CPU cap is 25% of total logical CPU (about 3 of 12 logical CPUs on the reference i7-8700K) with the soft throttle at 90%/80% of the cap; below-normal priorities stay; QUALITY-003 governs."
+      ]
+    },
+    {
       "id": "DEC-OWN-SNAPSHOT-2-1",
       "status": "decided",
       "milestone": "M2",
@@ -1313,6 +1378,37 @@
           "closure_evidence": "Slice 5a mirror, 5b hero identification, 5c names, each with tests and a Terra review; the third-party-data contract (docs/design/DRAFT-BAR-SPEC.md) before 5c; the owner's match for native confirmation."
         }
       ]
+    },
+    {
+      "id": "DEC-TOPBAR-CV",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "VISION-005 in-game top-bar read (life state, hero identity, ally ultimate dot, respawn number) and its consumers C1 and C2.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-22",
+      "channel": "Owner answers relayed by the coordinating session (local_e6af3702) on 2026-11-22 and 2026-11-23 and recorded by agents; the 2026-12-01 amendment was given by the owner in chat with the lead session and recorded by the lead in the change request section 11.",
+      "owner_words": "ตามที่แนะนำทั้งหมด (2026-11-22); 2026-12-01, translated: \"I approve reading the countdown number too. Follow the original spec.\"",
+      "decision": "GO for a separate explicit extension that reads the ten in-game top-bar portraits during GAME_IN_PROGRESS only (not PRE_GAME, not draft) from the same duplicated DXGI frame as the minimap, publishing per slot a life state alive/dead/unknown and a hero identity or unknown, in memory for the current match only. Consumers: C1 (observed-dead enemies excluded from coordinated-disappearance grouping; exclusion only, no death discount, unknown means possibly alive; needs a DEC-RISK-DETAIL amendment, RISK-ADMISSION-SPEC 0.2.0, before it is wired) and C2 (enemy status column in the control-window deck only). Conditions: separate visible setting, default ON, off stops the crop and clears memory at once; never disk or network; references and digit templates built at runtime, no Valve art committed or shipped; low confidence is unknown; 1920x1080 at 100 percent only; cost measured and reported with no limit; no memory read, input or automation; the minimap is never delayed by the top-bar path. Ally extension (2026-11-22): life state also for ally slots for the UI-017 team card; no ally HP. Additions (2026-11-23): ally ultimate dot ally_ult_state ready/ready_no_mana/not_ready/unknown from the observed dot colour; top-bar fields written into the per-slot SlotRoster with one writer per field and per-field provenance; cheap per-slot change detection with no extra capture. Amendment (2026-12-01): option B approved; respawn_s is read only from the on-screen timer of a dead slot with runtime-built digit templates, admitted only when plausible against the previous read, never derived from a formula; a countdown between reads is labelled derived; a failed read is unknown. GSI events kill entries are a second independent source for deaths used for cross-checks; requesting the events block needs its own owner decision.",
+      "affected_need_ids": [
+        "PN-002",
+        "PN-003"
+      ],
+      "affected_requirement_ids": [
+        "VISION-005",
+        "UI-017"
+      ],
+      "related": [
+        "DEC-DRAFT-BAR",
+        "DEC-RISK-DETAIL",
+        "DEC-LIVE-SECOND-MONITOR",
+        "DEC-RESOURCE-BUDGET",
+        "DEC-MODELS",
+        "DEC-GSI-INTAKE"
+      ],
+      "proposal_ref": "coord:reports/2026-11-22-cr-ingame-topbar-cv.md; coord:reports/2026-11-22-topbar-spec-proposal.md; docs/design/TOPBAR-SPEC.md",
+      "safe_interim": "Nothing is built. Until the read exists and is admitted, every top-bar field is unknown. Not approved or still candidate: overlay display, new alerts or events, player names, PRE_GAME, streak_flame (candidate), ally HP and mana bars (candidate), any enemy ultimate field, the ready_no_mana colour band (no blue dot observed), and the respawn number on the UI-017 ally card (not stated by the 2026-12-01 answer).",
+      "closure_evidence": "Owner answers as relayed and recorded by agents and the lead; not seen first-hand by the recording agent. Geometry is an agent desk measurement of owner frames (2026-11-23), not native evidence. Synthetic, native and live evidence: NOT_RUN."
     },
     {
       "id": "DEC-EDGE-ORB",
@@ -1500,7 +1596,7 @@
       "related": [
         "DEC-NATIVE-EVIDENCE"
       ],
-      "proposal_ref": "F:/kohbor-coord/reports/2026-11-23-coach-analytics-design.md (sections 5-7)",
+      "proposal_ref": "coord:reports/2026-11-23-coach-analytics-design.md (sections 5-7)",
       "safe_interim": "Lab/dev build only (DEC-LAB-GATE). The exporter refuses to run unless the installed gem-dota matches tools/replay_export/PIN.json and refuses to write output that fails the privacy scan. Every derived value is labelled derived; death types use full-map enemy positions, labelled not visible in play. No persistence, network or download.",
       "closure_evidence": "Slice 1 on branch feat/coach-death-review: exporter, pin check, privacy scan and viewer tests (synthetic and DEM-derived fixture). Native WebView2 Lab check and the owner's threshold confirmation after 3-5 matches remain NOT_RUN."
     },
@@ -1640,7 +1736,7 @@
       "decision": "The product owner approved all 13 decisions (“Approve all 13”).\nApproved 1. Scope of AI analysis: hero-level analysis may use observed data for all ten heroes; do not use player names or make claims about people. Per-person analysis still requires that player's consent.\nApproved 2. Card labels: use text labels in Analytics and icons on Live.\nApproved 3. Hero-card font floor: exempt the card from the 12 px minimum so it matches the reference sizes, 9–13.5 px.\nApproved 4. Ten cards at 1440×900: uniformly scale all ten cards by 0.88 without rearranging their structure.\nApproved 5. Lane, NW/min and XPM: put them in the matchup strip and keep the card layout at the reference; add no hero-damage cell until the engine provides real data.\nApproved 6. Lane and teamfight thresholds: accept the provisional values in B.5 and B.7 and label them “เกณฑ์ชั่วคราว”; review after 3–5 matches.\nApproved 7. Phase boundaries: use 10:00 and 25:00.\nApproved 8. Request the replay-engine change now for attacker-side damage and gold earned; include draft and winner in that engine release if inexpensive.\nApproved 9. Amend UI-021 and UI-022 for removed context chips, #doc= links, and the always-sent/read-tool disclosure; show the consent screen once again.\nApproved 10. Cache the match digest for one hour and revisit the lifetime using ledger data.\nApproved 11. Generate the AI report only after the user clicks, with a cost note.\nApproved 12. Use built-in charts from fenced “kohbor-chart” blocks and open documents in the left panel; do not add Mermaid or another dependency.\nApproved 13. Use the Settings model for chat and the one-time report (default claude-opus-5-5); a model switch starts a cold cache.\nAmendment (owner 2026-11-25, relayed by the lead, recorded by an agent; owner words “Start re-pin”). In response to decision 8, re-pin replay-engine-rs 0.3.0 and update the Match Bundle contract and provenance for schema 3.1 fields: match.meta.winner / winner_reason, match.meta.draft / draft_reason, match.heroes[].gold_earned / gold_earned_final, and attacker-side hero damage match.heroes[].dmg_out (total, p, m, u). Keep schema 3.0 library bundles readable; Analytics knowledge-digest use is phase 2 after the analytics owner merges.\nAmendment by DEC-UX-REVIEW-20261125 (owner words \"Approve all 11\"), decisions 6 and 7: Analytics follows measured page width, has four tabs (สรุป, เทียบ, AI, โน้ต), a one-row matchup strip with score, and reading mode that widens the left panel while preserving 423 px and 289 px chat widths; Coach Review moves to Lab or Developer mode.",
       "reason": "Approve the Analytics v2 renderer, card, consent and chat presentation choices while preserving honest unknowns and the existing privacy boundary.",
       "alternatives_considered": [
-        "The alternatives listed in F:\\kohbor-coord\\design\\analytics-v2-20261125\\DESIGN.md section H; owner selected each recommendation."
+        "The alternatives listed in coord:design/analytics-v2-20261125/DESIGN.md section H; owner selected each recommendation."
       ],
       "affected_need_ids": [
         "PN-008"
@@ -1670,7 +1766,7 @@
       "decided_on": "2026-11-25",
       "channel": "decided by the product owner 2026-11-25, relayed by the lead, recorded by an agent",
       "owner_words": "Approve D1–D8",
-      "decision": "The product owner approved the recommended choices (ก) for D1–D8 in F:\\kohbor-coord\\design\\analytics-layout-20261125\\README.th.md; the detailed implementation reference is DESIGN.md sections 2–8.\n1. D1: Put Analytics controls in one 48 px shell-header row. Remove complete picker segments by the approved order or move controls into a menu; do not truncate labels.\n2. D2: Put the summary above the assistant in the right pane, make the centre map square and large, put the timeline below it, and remove the lane strip from the replay stage.\n3. D3: At compact sizes, reduce non-selected cards to compact rows while the selected hero retains every setting-visible row.\n4. D4: Request permanent, aura and stack-buff fields from the replay-engine owner for bundle schema 3.2. Until that schema arrives, show “บัฟถาวร ออร่า และจำนวนสแต็ก ยังไม่มีในข้อมูลรีเพลย์”; the renderer must not derive Duel-win or tower buffs.\n5. D5: Provide one shared 13-checkbox hero-card display setting, default every field on, remove hidden cells and reflow rows without gaps, and expose the setting in Settings and through quick access.\n6. D6: Keep the hero-card minimum scale at 85 percent; the typography exception applies only inside the card.\n7. D7: A selected text passage creates one note per selection. The Ask action places a source/time quote chip in the composer without changing tabs; Go to time is offered only when a timestamp is known.\n8. D8: Provide Ctrl+\\\\ for the side pane, Ctrl+Shift+\\\\ for both card columns, Ctrl+J for the assistant, Ctrl+0 for reset, F6/Shift+F6 for regions, I for status effects, and Ctrl+Shift+A/N for Ask/Note. The implementation uses Ctrl+Alt+0 as a defensive alternative because Ctrl+0 may be consumed by WebView zoom; packaged Windows ownership remains to be checked.",
+      "decision": "The product owner approved the recommended choices (ก) for D1–D8 in coord:design/analytics-layout-20261125/README.th.md; the detailed implementation reference is DESIGN.md sections 2–8.\n1. D1: Put Analytics controls in one 48 px shell-header row. Remove complete picker segments by the approved order or move controls into a menu; do not truncate labels.\n2. D2: Put the summary above the assistant in the right pane, make the centre map square and large, put the timeline below it, and remove the lane strip from the replay stage.\n3. D3: At compact sizes, reduce non-selected cards to compact rows while the selected hero retains every setting-visible row.\n4. D4: Request permanent, aura and stack-buff fields from the replay-engine owner for bundle schema 3.2. Until that schema arrives, show “บัฟถาวร ออร่า และจำนวนสแต็ก ยังไม่มีในข้อมูลรีเพลย์”; the renderer must not derive Duel-win or tower buffs.\n5. D5: Provide one shared 13-checkbox hero-card display setting, default every field on, remove hidden cells and reflow rows without gaps, and expose the setting in Settings and through quick access.\n6. D6: Keep the hero-card minimum scale at 85 percent; the typography exception applies only inside the card.\n7. D7: A selected text passage creates one note per selection. The Ask action places a source/time quote chip in the composer without changing tabs; Go to time is offered only when a timestamp is known.\n8. D8: Provide Ctrl+\\\\ for the side pane, Ctrl+Shift+\\\\ for both card columns, Ctrl+J for the assistant, Ctrl+0 for reset, F6/Shift+F6 for regions, I for status effects, and Ctrl+Shift+A/N for Ask/Note. The implementation uses Ctrl+Alt+0 as a defensive alternative because Ctrl+0 may be consumed by WebView zoom; packaged Windows ownership remains to be checked.",
       "reason": "Apply the owner-approved Analytics layout and card-display choices while preserving unknown replay fields and the existing consent boundary.",
       "alternatives_considered": [
         "Recommended choices (?) documented in the 2026-11-25 Analytics layout decision sheet."
@@ -1698,7 +1794,7 @@
       "decided_on": "2026-11-26",
       "channel": "decided by the product owner 2026-11-26 in the lead session, recorded by an agent",
       "owner_words": "Approve as recommended",
-      "decision": "The product owner approved CR-MATCH-SUMMARY (F:\\kohbor-coord\\design\\match-summary-cr-20261126\\CR.md, decision sheet OWNER-QUESTIONS.md) as recommended.\n1. Add UI-023 as a new requirement for the Analytics match summary tab instead of amending UI-021.\n2. UI-023 is P1, milestone M5, like UI-021.\n3. Native evidence is the owner opening the summary tab of a real match they played in a release build bound to a commit and exe hash, recorded in a receipt like ALERT-008's (build, keyed match hash, which sections showed values or unknown, and whether seeking worked); a screenshot alone is not PASS.\nThe page itself follows the owner's 2026-11-26 request for a post-match summary modelled on Dotabuff and STRATZ screenshots (owner choice \"Combine both\"); the references are layout inspiration only, with no names, logos, colours, rank badges or data from those services.",
+      "decision": "The product owner approved CR-MATCH-SUMMARY (coord:design/match-summary-cr-20261126/CR.md, decision sheet OWNER-QUESTIONS.md) as recommended.\n1. Add UI-023 as a new requirement for the Analytics match summary tab instead of amending UI-021.\n2. UI-023 is P1, milestone M5, like UI-021.\n3. Native evidence is the owner opening the summary tab of a real match they played in a release build bound to a commit and exe hash, recorded in a receipt like ALERT-008's (build, keyed match hash, which sections showed values or unknown, and whether seeking worked); a screenshot alone is not PASS.\nThe page itself follows the owner's 2026-11-26 request for a post-match summary modelled on Dotabuff and STRATZ screenshots (owner choice \"Combine both\"); the references are layout inspiration only, with no names, logos, colours, rank badges or data from those services.",
       "reason": "The summary page shipped without a requirement saying what it shows or how it treats missing data, so a regression had nothing to fail.",
       "alternatives_considered": [
         "Amend UI-021 with the summary content (rejected: UI-021 is already long and one PASS would need everything).",
@@ -1783,7 +1879,7 @@
         "DEC-NATIVE-EVIDENCE",
         "DEC-UX-REVIEW-20261125"
       ],
-      "proposal_ref": "F:/kohbor-coord/design/lane-expectation-20261125/DESIGN.md",
+      "proposal_ref": "coord:design/lane-expectation-20261125/DESIGN.md",
       "safe_interim": "Keep the shipped expert table empty. Every new reading remains labelled \"ทดลอง · เกณฑ์ชั่วคราว\"; no R1-R3 criterion passes by this decision or this implementation. Do not run L6 without the owner's word.",
       "closure_evidence": "Owner decision \"Approve all 12\" on 2026-11-25, relayed by the lead and recorded by an agent. Source and synthetic checks only; native, live-match, acoustic and acceptance evidence remain NOT_RUN."
     },
@@ -1882,7 +1978,7 @@
         "DEC-NATIVE-EVIDENCE",
         "DEC-PICK-STATS"
       ],
-      "proposal_ref": "F:/kohbor-coord/reports/2026-11-23-replay-integration-design.md section 12; docs/governance/DECISION-LOG.md",
+      "proposal_ref": "coord:reports/2026-11-23-replay-integration-design.md section 12; docs/governance/DECISION-LOG.md",
       "safe_interim": "Use only the pinned local sidecar and validated bundle contract. Replay files stay read-only, raw IDs stay within the local replay library, and unobserved enemy values remain unknown.",
       "closure_evidence": "Owner decision recorded as relayed. This record does not establish current-engine native acceptance, rights clearance, OpenDota download readiness or Live acceptance."
     },
@@ -1899,7 +1995,7 @@
       "decision": "1. Replay acquisition uses the merged three-step in-app guidance: download in Dota, let Kohbor find and parse the replay, then open the analysis. Later OpenDota download remains opt-in under DEC-REPLAY-INTEGRATION item 6, after limits, retention and size are measured. 2. Bracket benchmarks may use OpenDota with only a hero ID under DEC-PICK-STATS: a separate off-by-default switch, no user or match data, local filtering, at most four requests per 24 hours, attribution, and cache deletion on withdrawal. Not built yet; scheduled after the Analytics layout merge. 3. AI for normal users stays in Developer mode until a provider passes a live test with a real key; that test is an owner action. 4. The alpha is free; revenue is decided together with the rights-review outcome and DEC-COMMERCE-INTENT remains in force. 5. Start rights review now; the reported inventory and competitor-study questions are input for the owner's rights team. This decision records no legal conclusion or rights clearance.",
       "reason": "Record the owner's five positioning choices and start the rights team's review from the supplied material inventory.",
       "alternatives_considered": [
-        "The five recommendations in F:/kohbor-coord/design/competitive-20261125/README.th.md, as summarized in the owner-decision report."
+        "The five recommendations in coord:design/competitive-20261125/README.th.md, as summarized in the owner-decision report."
       ],
       "affected_need_ids": [
         "PN-008"
@@ -1912,7 +2008,7 @@
         "DEC-ANALYTICS",
         "DEC-ANALYTICS-V2"
       ],
-      "proposal_ref": "F:/kohbor-coord/reports/2026-11-25-positioning-decisions-and-rights-inventory.md",
+      "proposal_ref": "coord:reports/2026-11-25-positioning-decisions-and-rights-inventory.md",
       "safe_interim": "No OpenDota replay downloads, benchmark requests or normal-user AI are enabled by this record. Rights remain unreviewed until the owner's rights team reports back.",
       "closure_evidence": "Owner words \"Approve all 5\" on 2026-11-25, relayed by the lead and recorded by an agent. No provider live test or rights clearance is claimed."
     },
@@ -1950,7 +2046,7 @@
       "decided_on": "2026-11-27",
       "channel": "decided by the product owner 2026-11-27 in the lead session, recorded by an agent",
       "owner_words": "Approve as recommended",
-      "decision": "The product owner approved CR-POSTGAME-BREAKDOWN (F:\\kohbor-coord\\design\\postgame-redesign-20261127\\CR.md, draft page draft.html) as recommended.\n1. Match ID: option A. Show it on the post-game summary with a copy action, from the linked replay bundle or the current session's in-memory GSI value; never in logs, GSI or session history or settings. This replaces UI-002's rule that raw match IDs are never displayed.\n2. Gold sources and hero damage: G1. Not shown from GSI; no intake change.\n3. Hero benchmark comparison in Stage 1: shown only while the existing OpenDota benchmark opt-in is on.\n4. Layout: variant 1, a result banner and hero header above Summary, Timeline and Replay tabs.\nAlso adopted from the CR: the ten cards keep their last observed state after match end with a Final mark, and Stage 2 embeds the UI-023 summary blocks.",
+      "decision": "The product owner approved CR-POSTGAME-BREAKDOWN (coord:design/postgame-redesign-20261127/CR.md, draft page draft.html) as recommended.\n1. Match ID: option A. Show it on the post-game summary with a copy action, from the linked replay bundle or the current session's in-memory GSI value; never in logs, GSI or session history or settings. This replaces UI-002's rule that raw match IDs are never displayed.\n2. Gold sources and hero damage: G1. Not shown from GSI; no intake change.\n3. Hero benchmark comparison in Stage 1: shown only while the existing OpenDota benchmark opt-in is on.\n4. Layout: variant 1, a result banner and hero header above Summary, Timeline and Replay tabs.\nAlso adopted from the CR: the ten cards keep their last observed state after match end with a Final mark, and Stage 2 embeds the UI-023 summary blocks.",
       "reason": "The owner found the post-game screen plain and incomplete: blank hero cards, no match ID and no breakdown.",
       "alternatives_considered": [
         "Match ID only from a linked replay bundle (option B; rejected: no ID right after the game).",
@@ -1980,7 +2076,7 @@
       "decided_on": "2026-11-27",
       "channel": "decided by the product owner 2026-11-27 in the lead session, recorded by an agent",
       "owner_words": "Approve as recommended",
-      "decision": "The product owner approved CR-REPLAY-AUTOFETCH (F:\\kohbor-coord\\design\\replay-autofetch-20261127\\CR.md) as recommended.\n1. Option B: an opt-in switch that, after the player's own match ends, asks OpenDota for the replay location with the in-memory match ID, downloads the replay from Valve's replay host, decompresses it and hands it to the existing local parse queue. Analysis stays local; no OpenDota match statistics are displayed.\n2. The switch is off by default and is a consent separate from the OpenDota history and benchmark switches.\n3. The downloaded replay is deleted after a successful parse.\n4. The fetch starts automatically at match end (after the player leaves the match), not from a button.\n5. Measure first: one owner match ID was sent on 2026-11-27 under DEC-REPLAY-INTEGRATION item 12 (F:\\kohbor-coord\\runs\\replay-autofetch-measure-20261127\\RESULT.md): replay_url was present without a parse request about 1 h after the match, the rate-limit headers read 60 per minute and 3,000 per day, the replay host is plain HTTP (HTTPS handshake fails), the file named .dem.bz2 is Zstandard, 46.4 MB downloaded in 8.6 s and decompressed to a .dem byte-identical to Dota's own download.\nThis amends DEC-REPLAY-INTEGRATION item 6 (later, on demand) to automatic-at-match-end under the opt-in.",
+      "decision": "The product owner approved CR-REPLAY-AUTOFETCH (coord:design/replay-autofetch-20261127/CR.md) as recommended.\n1. Option B: an opt-in switch that, after the player's own match ends, asks OpenDota for the replay location with the in-memory match ID, downloads the replay from Valve's replay host, decompresses it and hands it to the existing local parse queue. Analysis stays local; no OpenDota match statistics are displayed.\n2. The switch is off by default and is a consent separate from the OpenDota history and benchmark switches.\n3. The downloaded replay is deleted after a successful parse.\n4. The fetch starts automatically at match end (after the player leaves the match), not from a button.\n5. Measure first: one owner match ID was sent on 2026-11-27 under DEC-REPLAY-INTEGRATION item 12 (coord:runs/replay-autofetch-measure-20261127/RESULT.md): replay_url was present without a parse request about 1 h after the match, the rate-limit headers read 60 per minute and 3,000 per day, the replay host is plain HTTP (HTTPS handshake fails), the file named .dem.bz2 is Zstandard, 46.4 MB downloaded in 8.6 s and decompressed to a .dem byte-identical to Dota's own download.\nThis amends DEC-REPLAY-INTEGRATION item 6 (later, on demand) to automatic-at-match-end under the opt-in.",
       "reason": "The owner found the manual download step in Dota unnecessary compared with other companion apps that fetch by match ID.",
       "alternatives_considered": [
         "Keep the manual Dota download with live replay-state guidance only (option A; kept as the behaviour while the switch is off).",
@@ -2006,6 +2102,328 @@
       ],
       "safe_interim": "Until MEM-008 ships and its switch is turned on, replays arrive only through Dota's own download and the watched folder; no match ID leaves the device.",
       "closure_evidence": "Owner words “Approve as recommended” in the lead session on 2026-11-27, recorded by an agent; measurement receipt RESULT.md. No implementation exists yet."
+    },
+    {
+      "id": "DEC-OWN-SNAPSHOT-OBSERVED-20261201",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Where the newly read GSI fields are exposed inside the app (own-snapshot 2.3.0 observed block) only.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-01",
+      "channel": "owner in chat with the lead session 2026-12-01, recorded by an agent",
+      "owner_words": "ปรับให้code อ่านทุกฟีลที่จับได้ / ต่อฟิลด์ใหม่เข้ากับแอป / ใส่ใน own-snapshot",
+      "decision": "Captured GSI fields the code did not read are read into an additive, local-only `observed` block of own-snapshot 2.3.0, with per-field availability and freshness. No new requested block, event, threshold or alert.",
+      "reason": "The owner wanted the app to read every field the captures contain and to know the boundary of what GSI offers.",
+      "affected_requirement_ids": [
+        "DATA-001",
+        "DATA-005"
+      ],
+      "related": [
+        "DEC-TOPBAR-CV"
+      ],
+      "safe_interim": "Values stay on the machine; nothing consumes them for a detector or an alert.",
+      "closure_evidence": "Owner words in chat on 2026-12-01 recorded by an agent; schema contracts/own-snapshot.schema.json 2.3.0; test crates/kohbor-gsi/tests/observed_extras.rs."
+    },
+    {
+      "id": "DEC-BANNER-WARMUP",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "First-banner frame drops after app start; overlay CSP media-src for one bundled warm-up clip only.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-28",
+      "channel": "decided by the product owner 2026-11-28 in the lead session, recorded by an agent",
+      "owner_words": "เอาทาง 1",
+      "decision": "In-game measurement found the first banner after each app start drops frames (8/106, 11/165, 7/69; stalls 287-300 ms); later banners are clean. Route 1: the overlay plays a bundled, original, transparent 15 KB clip once after the host is ready. The overlay CSP media-src gains 'self' for that bundled asset only; it is otherwise unchanged. An invisible one-shot warm-up clip removed the stall in two runs (0/96 and 0/106).",
+      "safe_interim": "Without the clip the first banner may drop frames; nothing else changes.",
+      "closure_evidence": "the DECISION-LOG entry. Related fix on the owner's word (\"แก้บั๊กแอปปิดตัวเองตอนเปิดต่อเลย\"): media_protocol_handler uses try_state and answers the existing 503 MEDIA_SERVICE_UNAVAILABLE, commit 164f4dc4 (2026-11-29). Native acceptance not recorded in the source.",
+      "related": [
+        "DEC-EVENT-AUDIO"
+      ]
+    },
+    {
+      "id": "DEC-BUILTIN-PACKS-20261130",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Shipping the three owner-installed announcer packs inside the app, and the Blink booster.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-30",
+      "channel": "decided by the product owner on 2026-11-30 in the lead session, recorded by an agent. Not legal advice and not a rights-team clearance.",
+      "owner_words": "อยากให้ built in ติดไปด้วยในตัวที่กำลัง build อยู่ในแพ็คคลังแพ็คเหมือนเดิมนะไม่ใช่อยู่ในสโตร์ของเรานะเพราะเราไม่ได้ขาย / ผมรับความเสี่ยงเองเอาตามผมบอกก่อนเพราะว่าตัวเนี้ยมันไม่ใช่เป็นร้านค้า Official",
+      "decision": "1. The three announcer packs installed on the owner's machine (VRZO, Nakom, Sniper meme) ship built in and appear in the pack library, not in a store. They are not sold. The owner accepts the rights risk personally. This knowingly departs from the AGENTS.md exclusion of real-person voices; AGENTS.md text is unchanged and remains the owner's to edit. 2. Pack audio stays out of the source repository (bundled as installer resources). 3. Blink booster: when the player's own Blink Dagger goes on cooldown (GSI) the app plays the game's blink sound louder (custom sound allowed later). A separate spike tests detecting anyone's blink from system audio (WASAPI loopback, no game process access).",
+      "safe_interim": "No pack audio in git; built-in packs are not offered in the Store.",
+      "closure_evidence": "the DECISION-LOG entry. The Blink booster trigger may have been amended after this record; item 3 is as recorded in the DECISION-LOG entry.",
+      "related": [
+        "DEC-COMMERCE-INTENT",
+        "DEC-CRITICAL-MEDIA",
+        "DEC-MULTI-PACK"
+      ]
+    },
+    {
+      "id": "DEC-GAME-ASSETS-20261129",
+      "status": "decided",
+      "milestone": "M6",
+      "blocks": "Game images and game text inside the per-build Kohbor game dataset.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-29",
+      "channel": "decided by the product owner on 2026-11-29 in the lead session, recorded by an agent. Not legal advice and not a rights-team clearance.",
+      "owner_words": "เอาตามเว็บเกม tagging อื่นเอาตามนั้นเรื่องลิขสิทธิ์ผมรับความเสี่ยงเอง",
+      "decision": "1. Kohbor may ship game images (hero, ability, item, creep portraits) and game text taken from Dota 2 game files, as other Dota companion sites do. The owner accepts the copyright risk personally. 2. Images are part of the per-build game dataset, a separate image set beside the numbers, each labelled with its build. They are generated by the pipeline and are not committed to the source repository; the AGENTS.md rule on Valve art in the repository is unchanged. 3. Answers the image part of DEC-GAME-DATASET-20261129 item 3. Liquipedia API terms still apply to any Liquipedia use.",
+      "affected_requirement_ids": [
+        "UI-025",
+        "UI-026"
+      ],
+      "related": [
+        "DEC-GAME-DATASET-20261129",
+        "DEC-GAME-PIPELINE-20261129",
+        "DEC-REPLAY-INTEGRATION"
+      ],
+      "safe_interim": "No Valve art in git.",
+      "closure_evidence": "the DECISION-LOG entry."
+    },
+    {
+      "id": "DEC-GAME-DATA-20261129",
+      "status": "decided",
+      "milestone": "M6",
+      "blocks": "The left-rail ข้อมูลเกม (Game Data) module: UI-024 amendment, UI-025, UI-026.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-29",
+      "channel": "decided by the product owner on 2026-11-29 in the lead session, recorded by an agent; design and plan at coord:design/game-data-20261129/ (DESIGN.md, LANE-RULES.md, PLAN.md, REQ-DRAFT.md)",
+      "owner_words": "ข้อมูลเกม วางเมนูใหม่ในแถบซ้ายตามที่เสนอ / เอาแบบ 1 / เอาแบบ 1 ไว้ในหน้าวิเคราะห์ / Approve design / Approve both",
+      "decision": "1. A left-rail ข้อมูลเกม module apart from Analytics for planning games outside the game; values are estimates; sub-modules ป่า and เลน; out of scope for now: items, objectives, goal planner, per-player last-hit rates. 2. Data source (amended by DEC-GAME-DATASET-20261129): game values, text and portraits; no Valve art or game text in the repository; bundled numeric fallbacks labelled with their build; facts not in game files come from a sourced per-patch rules file; a build newer than the rules file warns but still shows values. 3. Jungle: UI-024 planning content moves into the module; creep portraits per group; a creep panel; replay-based observed camp gold and own route stay in Analytics' replay view. 4. Lane: lane creep cards; wave composition by time; gold and XP per wave and lane gold per minute, all labelled \"ถ้าเก็บได้ครบ 100%\"; conflicting sources marked \"ต้องตรวจ\". Adds UI-025 and UI-026 and amends UI-024 per REQ-DRAFT.md.",
+      "affected_requirement_ids": [
+        "UI-024",
+        "UI-025",
+        "UI-026"
+      ],
+      "related": [
+        "DEC-GAME-DATASET-20261129",
+        "DEC-GAME-ASSETS-20261129",
+        "DEC-GAME-PIPELINE-20261129",
+        "DEC-JUNGLE-MAP-20261129"
+      ],
+      "safe_interim": "Module not shown until built; estimates carry labels.",
+      "closure_evidence": "the DECISION-LOG entry; coord:design/game-data-20261129/ exists."
+    },
+    {
+      "id": "DEC-GAME-DATASET-20261129",
+      "status": "decided",
+      "milestone": "M6",
+      "blocks": "Where UI-025 game values come from (amends item 2 of DEC-GAME-DATA-20261129).",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-29",
+      "channel": "decided by the product owner on 2026-11-29 in the lead session, recorded by an agent",
+      "owner_words": "เอากดUI 025ออกเอาออกไปเลยและเปลี่ยน ให้มันใช้ข้อมูลจาก ฐานข้อมูลกลางของเกาะเบาะ / แก้ UI-025 ใน SRS ไปก่อนเลย",
+      "decision": "1. UI-025 no longer requires an installed Dota 2. Values come from a versioned Kohbor game dataset per patch, built from named sources, with source, patch, build and time on every value; disagreeing sources stay \"ต้องตรวจ\"; a missing value stays \"—\" with a reason. 2. An installed game is an optional extra source only. 3. Open, not decided here: the pipeline and its sources, how updated datasets reach the app, and which sources Kohbor may redistribute (rights questions for the owner's rights team, including portraits and localized text). Item 3 is answered in part by DEC-GAME-PIPELINE-20261129 (pipeline) and DEC-GAME-ASSETS-20261129 (images).",
+      "affected_requirement_ids": [
+        "UI-025"
+      ],
+      "related": [
+        "DEC-GAME-DATA-20261129",
+        "DEC-GAME-ASSETS-20261129",
+        "DEC-GAME-PIPELINE-20261129"
+      ],
+      "safe_interim": "Bundled numeric fallbacks labelled with their build.",
+      "closure_evidence": "the DECISION-LOG entry; UI-025 text changed in SRS on the owner's second sentence (check SRS for the applied edit)."
+    },
+    {
+      "id": "DEC-GAME-PIPELINE-20261129",
+      "status": "decided",
+      "milestone": "M6",
+      "blocks": "Shape of the game-dataset pipeline.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-29",
+      "channel": "decided by the product owner on 2026-11-29 in the lead session, recorded by an agent; design at coord:design/game-data-pipeline-20261129/DESIGN.md",
+      "owner_words": "ไม่ต้องไปสนใจ API ของตัว Wikipedia ก็ได้ไปดึงจากข้อมูลในไฟล์เกม ... ดึงครั้งเดียวก็จบแค่ทำ run ID ไว้ทำ data pipeline ดีๆทำ ELT หรือ ETL ก็เลือกเอา",
+      "decision": "1. Game values, text and images come from the Dota 2 game files only. No Liquipedia API pull. 2. The pipeline runs once per game build (re-run on a patch), each run with a run ID, recording the build and a hash of every input file. 3. The lead chose ELT (keep raw extracts, transform with repeatable code), as recommended in the DESIGN.md. The ELT choice is the lead's, delegated by the owner's words, not an owner pick.",
+      "related": [
+        "DEC-GAME-DATASET-20261129",
+        "DEC-GAME-ASSETS-20261129",
+        "DEC-GAME-DATA-20261129"
+      ],
+      "safe_interim": "No external API pull.",
+      "closure_evidence": "the DECISION-LOG entry; coord:design/game-data-pipeline-20261129/ exists."
+    },
+    {
+      "id": "DEC-GANK-TEST-CUE-20261130",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Audible test cue for group-missing enemies only; not the gank detector.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-30",
+      "channel": "owner instructions in chat 2026-11-30 and 2026-12-01 with the lead session, recorded by an agent",
+      "owner_words": "2026-11-30, translated: \"Turn on the gank warning so we can test it.\"; \"Need 2+ missing\"; 2026-12-01, translated: \"It has too many false alarms and warns too often; the criteria must be reworked. Turn this feature off for now.\"",
+      "decision": "AUDIBLE_MISSING_GANK_APPROVED is true in crates/kohbor-risk/src/admission.rs, and audible_decision fails closed. A clearly labelled test-only cue plays the lab siren lab-fable-risk_alert (1600 ms) when the engine's count-based group event risk_alert fires (deficit of at least 2 within 3 s of the drop starting, held for more than 5 s, own hero alive and in a match, 30 s cooldown). Amendment 2026-12-01: the setting is OFF by default (and OFF for a missing or corrupt preference file), commit 0a83fd83. Not done: the gank detector still cannot sound in a real match; the siren is not in contracts/critical-media-authorized.json; no threshold, gate or cooldown changed. Reworking the criteria is open; docs/design/POSITION-DANGER-SIGNAL.md is a proposal, not validated, not approved.",
+      "reason": "The owner wanted to hear the warning in real matches; false alarms led to the 2+ rule and then to default OFF.",
+      "related": [
+        "DEC-RISK-DETAIL",
+        "DEC-CRITICAL-MEDIA"
+      ],
+      "safe_interim": "Cue off by default; detector silent.",
+      "closure_evidence": "the DECISION-LOG entry. Still with the owner: rights of the lab effect, taste, authorizing the siren for the real risk_alert."
+    },
+    {
+      "id": "DEC-JUNGLE-MAP-20261129",
+      "status": "decided",
+      "milestone": "M6",
+      "blocks": "UI-024 Analytics jungle tab that works without a replay.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-29",
+      "channel": "decided by the product owner on 2026-11-29 in the lead session, recorded by an agent",
+      "owner_words": "Build like this / Approve UI-024",
+      "decision": "Adds UI-024: an Analytics \"ป่า\" tab that works without a replay: the current patch's map with the owner's zones; per-camp tooltip (possible creep groups, chance, gold range, expected gold at a chosen game time); zone full-clear totals; a manual route builder with local saved routes; the own hero's actual camp order from hash-linked 3.3 replays. Data rules: unit gold from the installed game's files; camp positions and sizes from a parsed replay of the same patch; creep groups from Valve patch notes and Liquipedia with the source recorded; even-pick chance shown as an assumption; camps whose totals disagree with the cited source carry a \"ต้องตรวจ\" mark; no route is called best without a current-patch source; no network request. Open, not blocking: verify five camp unit lists, identify the flooded camps, confirm whether group selection is weighted.",
+      "affected_requirement_ids": [
+        "UI-024"
+      ],
+      "related": [
+        "DEC-REPLAY-UX-20261128",
+        "DEC-GAME-DATA-20261129"
+      ],
+      "safe_interim": "Tab unavailable until built.",
+      "closure_evidence": "the DECISION-LOG entry. UI-024 is later amended by DEC-GAME-DATA-20261129 (content moves into the Game Data module)."
+    },
+    {
+      "id": "DEC-REPLAY-UX-20261128",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "Jungle zone map, replay-engine 0.5.0 pin and the 7.42 minimap image.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-28",
+      "channel": "decided by the product owner 2026-11-28 in the lead session, recorded by an agent",
+      "owner_words": "เอาแบบ 1 ก่อน แบบ 2 ค่อยทำทีหลัง",
+      "decision": "1. Jungle zones: the owner set the zone map in an interactive picker over the 7.42 camps (R1-R6, D1-D5); camps are resolved by position, never by bundle camp id; neutral gold that cannot be placed in a camp is excluded and its count shown. 2. Pin replay-engine-rs 0.5.0 (bundle schema 3.3, adds per-death gold and neutral camp fields) and keep admitting schemas 3.0-3.2; earlier replays need a re-parse. 3. 7.42 minimap: use the game's 1024 px detailed overview registered to the official resource/overviews/dota.txt calibration; the 3D top-down render is deferred.",
+      "related": [
+        "DEC-REPLAY-INTEGRATION",
+        "DEC-JUNGLE-MAP-20261129",
+        "DEC-ANALYTICS-V2"
+      ],
+      "safe_interim": "Existing schema 3.0-3.2 admission continues.",
+      "closure_evidence": "the DECISION-LOG entry."
+    },
+    {
+      "id": "DEC-OWN-HERO-CARD-DENSITY",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Own hero's compact field card layout and HP regeneration display only.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-24",
+      "channel": "owner report on build 15ca531 on 2026-11-24, relayed by the lead, recorded by an agent",
+      "owner_words": "The hero card now has 4 rows x 2 columns of stats. Why not 2 rows with more columns, so the card isn't so tall? Also it's missing how much HP regen I have right now. In the HP bar it should say +6.5, meaning HP regen is 6.5 per second. (translated in the brief; the Thai original is not in the log)",
+      "decision": "For the own hero's compact field card use two rows of four stat cells in one-row-28 (width at least 467 px; min height 102 px) and two-row-24 (width at least 254 px, height at least 124 px). two-row-22 keeps the 5-by-3 grid. The compact grid omits REG because the own HP and mana bars show fresh derived regeneration, right-aligned, with a plus sign and one decimal; unknown or stale shows no text, a fresh known zero may show +0. Tooltips identify these as derived estimates with source and ruleset basis and the no-temporary-effects caveat. Other cards unchanged.",
+      "safe_interim": "Layout-model estimates only; no browser-rendered or native measurement.",
+      "closure_evidence": "the DECISION-LOG entry. The log states it does not record owner approval of the implementation or acceptance evidence."
+    },
+    {
+      "id": "DEC-SETTINGS-LAYOUT",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Settings page layout and the objective-card editor placement only.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-24",
+      "channel": "owner report on build 15ca531 on 2026-11-24, relayed by the lead, recorded by an agent",
+      "owner_words": "Settings is broken too. The layout jumps and floats everywhere. The objective-card position mode should be the main, big element on this page, shouldn't it? And some cards have their own scrollbars inside. Scrollbars everywhere, so messy. (translated)",
+      "decision": "Settings gets a section navigation, one content scroll area and a full-width 16:9 objective-card editor in Overlay layout; every existing control is assigned to one section and keeps its host commands and storage. Lead-time edits use one section Save while enable switches stay immediate; validation stays 0-2 distinct integer times from 5-60 seconds.",
+      "safe_interim": "Rendered viewport measurements NOT_RUN; no native acceptance claimed.",
+      "closure_evidence": "the DECISION-LOG entry."
+    },
+    {
+      "id": "DEC-SHOW-APP-HOTKEY",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "UI-013 global show-app hotkey.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-22",
+      "channel": "decided by the product owner on 2026-11-22, answer relayed by the lead; source coord:reports/2026-11-22-cr-show-app-hotkey.md",
+      "owner_words": "ตามที่แนะนำ",
+      "decision": "Add a global show-app hotkey so a player without a second monitor can look at the control window during a game. Default Ctrl+Alt+X (not the requested Alt+X: Alt is Dota's default self-cast modifier and X its default second item key). The key toggles: show, restore and focus the control window; a second press hides it and returns the foreground to the prior window. Support covers borderless and windowed Dota only; Settings discloses that exclusive fullscreen may minimize the game. On by default, has a Settings switch, remappable with conflict detection and transactional replacement. Registration uses RegisterHotKey only, with no hook, synthesized input or game automation.",
+      "affected_requirement_ids": [
+        "UI-013"
+      ],
+      "safe_interim": "Native and live acceptance NOT_RUN.",
+      "closure_evidence": "the DECISION-LOG entry; SRS UI-013; apps/desktop/src-tauri/src/show_hotkey.rs; requirements.json decision_basis. Native and live acceptance remain NOT_RUN."
+    },
+    {
+      "id": "DEC-ALPHA-SUPERUSER",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "First alpha release to a closed super-user group (version, build features, rights position, acceptance list).",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-24",
+      "channel": "decided by the product owner 2026-11-24; relayed by the lead session and recorded by an agent. The owner words are a translated summary in the log, not a quote.",
+      "decision": "1. Version 0.4.0-alpha.1 (higher than the 0.3.0-dev.18 test installer so later signed updates are accepted). 2. The installer is built with the lab and updater features for this super-user alpha only. 3. The owner accepts the rights position of the bundled game images and announcer material for this closed group; the DEC-REPLAY-INTEGRATION item 3 rights review stays required before any general public release. 4. The news feed may return 404 until news.json is published. 5. Must-work list: announcer, draft suggestions, rune and low-HP alerts, risk meter. Replay-engine connection may come after this release.",
+      "related": [
+        "DEC-REPLAY-INTEGRATION",
+        "DEC-ALPHA-AUTH-DEVIATION"
+      ],
+      "safe_interim": "Closed group only; no general-public release.",
+      "closure_evidence": "the DECISION-LOG entry; tools/release/build_candidate.py:35 cites it."
+    },
+    {
+      "id": "DEC-BASELINE",
+      "status": "proposed",
+      "milestone": "M0",
+      "blocks": "Nothing by itself; it is the named target that the PRD, SRS and requirements registry elaborate.",
+      "owner_role": "product owner",
+      "proposed_on": "2026-11-10",
+      "proposal_ref": "docs/governance/DOCUMENT-CONTROL.md",
+      "decision": "DEC-BASELINE identifies the normalized target extracted from supplied reference material reviewed on 2026-11-10 (reference snapshot 0f7ccd768bf18faa7dca36256470008c2a5f9c81). A local-recording owner issue was also reviewed that day; mutable issue text is outside that snapshot. Source product or module branding, links and assets are removed; no binary, private signing key or inherited compatibility promise is supplied. This is a baseline marker, not a normal decision, and it is not owner approval of the requirements.",
+      "safe_interim": "Treat the PRD and SRS as a reviewable baseline, not approved.",
+      "closure_evidence": "Owner approval of the PRD and SRS baseline. DOCUMENT-CONTROL approval_status is not_approved."
+    },
+    {
+      "id": "DEC-LAB-GATE",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Availability of Kohbor Lab in builds.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-15",
+      "channel": "owner statement relayed by the coordinator session, recorded by an agent in docs/design/KOHBOR-LAB.md (Owner decision record)",
+      "owner_words": "เปิดให้ใช้เฉพาะเดฟก่อน แล้วเริ่มเลย",
+      "decision": "Kohbor Lab is dev-only (demo and debug gating, absent from release builds), and building starts now with stage L1, then L2 if L1 is green. The gating mechanism (a separate cargo feature `lab` reusing the demo gating pattern) is the agent recommendation in KOHBOR-LAB.md, not an owner choice. The closed super-user alpha of DEC-ALPHA-SUPERUSER ships the lab feature; whether that amends this decision is for the owner to confirm.",
+      "related": [
+        "DEC-LAB-LOGIC",
+        "DEC-COACH-REVIEW",
+        "DEC-ALPHA-SUPERUSER"
+      ],
+      "safe_interim": "Lab builds are dev and test only.",
+      "closure_evidence": "docs/design/KOHBOR-LAB.md, Owner decision record."
+    },
+    {
+      "id": "DEC-LAB-LOGIC",
+      "status": "open",
+      "milestone": "M3",
+      "blocks": "Tier-2 user-composed conditions in Kohbor Lab (stage L6); tier 1 (parameters) proceeds.",
+      "owner_role": "product owner",
+      "proposed_on": "2026-11-15",
+      "proposal_ref": "docs/design/KOHBOR-LAB.md",
+      "safe_interim": "Tier 1 only: events.<id>.params. No condition evaluator; MP-01 (not a runtime rule engine) is unchanged.",
+      "closure_evidence": "Owner reading of MP-01 and a bounded, reviewed evaluator with a parity suite against the native detectors."
+    },
+    {
+      "id": "DEC-PACK-FORMAT",
+      "status": "proposed",
+      "milestone": "M3",
+      "blocks": "Package file type and extension; rejection wording for repacked files.",
+      "owner_role": "product owner",
+      "proposed_on": "2026-11-12",
+      "proposal_ref": "docs/design/PACKAGE-FORMAT-REVIEW.md",
+      "decision": "Proposed by an agent review (option A2), not decided: the package stays a strict one-file container, gets Kohbor's own extension recorded in contracts/product-identity.json (proposed .kohborpack), no file association in the first release, identity (package_id, revision, descriptor_sha256), repacked-file rejection wording, no encryption in the first release.",
+      "safe_interim": "Packages stay as built; the extension is unchanged.",
+      "closure_evidence": "Owner confirms the extension spelling, audio-only bindings (partly answered by DEC-PACK-AUDIO-OPTIONAL-VISUAL), in-app folder import scope, paid-pack protection option and the rights position (PACKAGE-FORMAT-REVIEW section 11)."
     }
   ]
 }

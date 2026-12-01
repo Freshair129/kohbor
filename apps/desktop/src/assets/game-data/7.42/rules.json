@@ -6,6 +6,7 @@
   "camps": [
     {
       "id": 0,
+      "code": "R2-1",
       "x": -8313,
       "y": -553,
       "size": "large",
@@ -15,6 +16,7 @@
     },
     {
       "id": 1,
+      "code": "R2-2",
       "x": -8023,
       "y": -1838,
       "size": "small",
@@ -24,6 +26,7 @@
     },
     {
       "id": 2,
+      "code": "D5-1",
       "x": -6408,
       "y": 7816,
       "size": "medium",
@@ -33,6 +36,7 @@
     },
     {
       "id": 3,
+      "code": "R1-1",
       "x": -5024,
       "y": -96,
       "size": "ancient",
@@ -42,6 +46,7 @@
     },
     {
       "id": 4,
+      "code": "R1-2",
       "x": -4824,
       "y": 3915,
       "size": "large",
@@ -51,6 +56,7 @@
     },
     {
       "id": 5,
+      "code": "D5-2",
       "x": -4228,
       "y": 8140,
       "size": "small",
@@ -60,6 +66,7 @@
     },
     {
       "id": 6,
+      "code": "R1-3",
       "x": -4013,
       "y": 992,
       "size": "medium",
@@ -69,6 +76,7 @@
     },
     {
       "id": 7,
+      "code": "D5-3",
       "x": -3911,
       "y": 4829,
       "size": "small",
@@ -78,6 +86,7 @@
     },
     {
       "id": 8,
+      "code": "D3-1",
       "x": -2596,
       "y": 3850,
       "size": "medium",
@@ -87,6 +96,7 @@
     },
     {
       "id": 9,
+      "code": "R4-1",
       "x": -2415,
       "y": -8402,
       "size": "medium",
@@ -96,6 +106,7 @@
     },
     {
       "id": 10,
+      "code": "R3-1",
       "x": -1983,
       "y": -4815,
       "size": "medium",
@@ -105,6 +116,7 @@
     },
     {
       "id": 11,
+      "code": "R3-2",
       "x": -1454,
       "y": -3356,
       "size": "large",
@@ -114,6 +126,7 @@
     },
     {
       "id": 12,
+      "code": "D3-2",
       "x": -852,
       "y": 4940,
       "size": "medium",
@@ -123,6 +136,7 @@
     },
     {
       "id": 13,
+      "code": "R4-2",
       "x": -720,
       "y": -7696,
       "size": "medium",
@@ -132,6 +146,7 @@
     },
     {
       "id": 14,
+      "code": "R3-3",
       "x": 186,
       "y": -5197,
       "size": "medium",
@@ -141,6 +156,7 @@
     },
     {
       "id": 15,
+      "code": "D4-1",
       "x": 336,
       "y": 7696,
       "size": "medium",
@@ -150,6 +166,7 @@
     },
     {
       "id": 16,
+      "code": "D3-3",
       "x": 1064,
       "y": 2580,
       "size": "large",
@@ -159,6 +176,7 @@
     },
     {
       "id": 17,
+      "code": "D3-4",
       "x": 1224,
       "y": 4176,
       "size": "medium",
@@ -168,6 +186,7 @@
     },
     {
       "id": 18,
+      "code": "R3-4",
       "x": 1922,
       "y": -3975,
       "size": "medium",
@@ -177,6 +196,7 @@
     },
     {
       "id": 19,
+      "code": "D4-2",
       "x": 2016,
       "y": 7896,
       "size": "medium",
@@ -186,6 +206,7 @@
     },
     {
       "id": 20,
+      "code": "D1-1",
       "x": 3392,
       "y": -1408,
       "size": "medium",
@@ -195,6 +216,7 @@
     },
     {
       "id": 21,
+      "code": "R5-1",
       "x": 3978,
       "y": -5027,
       "size": "small",
@@ -204,6 +226,7 @@
     },
     {
       "id": 22,
+      "code": "D1-2",
       "x": 4352,
       "y": 48,
       "size": "ancient",
@@ -213,6 +236,7 @@
     },
     {
       "id": 23,
+      "code": "R6-1",
       "x": 4520,
       "y": -8336,
       "size": "small",
@@ -222,6 +246,7 @@
     },
     {
       "id": 24,
+      "code": "R5-2",
       "x": 4649,
       "y": -3699,
       "size": "large",
@@ -231,6 +256,7 @@
     },
     {
       "id": 25,
+      "code": "R6-2",
       "x": 6712,
       "y": -7632,
       "size": "medium",
@@ -240,6 +266,7 @@
     },
     {
       "id": 26,
+      "code": "D2-1",
       "x": 7928,
       "y": -120,
       "size": "large",
@@ -249,6 +276,7 @@
     },
     {
       "id": 27,
+      "code": "D2-2",
       "x": 8430,
       "y": 1263,
       "size": "small",
@@ -823,6 +851,340 @@
         "radiant": "npc_dota_creep_goodguys_flagbearer_upgraded_mega",
         "dire": "npc_dota_creep_badguys_flagbearer_upgraded_mega"
       }
+    },
+    "paths": {
+      "reference_point": "river_midpoint_of_lane",
+      "top": {
+        "radiant": {
+          "length_to_river": 14400.0,
+          "observed_travel_s": null,
+          "reason": "wave_meets_enemy_before_river",
+          "status": "derived",
+          "observed_n": 0,
+          "river_entry": {
+            "route_distance": 14016.0,
+            "observed_travel_s": null,
+            "observed_n": 0
+          },
+          "walked_distance_to_river": null,
+          "speed_by_waves": [
+            {
+              "first_wave": 1,
+              "last_wave": 16,
+              "ground_speed": 301.9,
+              "vs_move_speed": 0.929
+            },
+            {
+              "first_wave": 17,
+              "last_wave": 18,
+              "ground_speed": 324.5,
+              "vs_move_speed": 0.998
+            }
+          ]
+        },
+        "dire": {
+          "length_to_river": 6048.0,
+          "observed_travel_s": 14.43,
+          "reason": null,
+          "status": "derived",
+          "observed_n": 8,
+          "river_entry": {
+            "route_distance": 5664.0,
+            "observed_travel_s": 13.25,
+            "observed_n": 8
+          },
+          "walked_distance_to_river": 4948.7,
+          "speed_by_waves": [
+            {
+              "first_wave": 1,
+              "last_wave": 16,
+              "ground_speed": 344.1,
+              "vs_move_speed": 1.059
+            },
+            {
+              "first_wave": 17,
+              "last_wave": 18,
+              "ground_speed": 324.9,
+              "vs_move_speed": 1.0
+            }
+          ]
+        },
+        "clash": {
+          "observed_s": 30.5,
+          "reason": null,
+          "status": "derived",
+          "observed_n": 7,
+          "range_s": [
+            29.0,
+            33.83
+          ],
+          "position": [
+            -5962.4,
+            5044.4
+          ],
+          "route_distance": {
+            "radiant": 9627.2,
+            "dire": 10842.2
+          },
+          "waves": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      "mid": {
+        "radiant": {
+          "length_to_river": 6288.0,
+          "observed_travel_s": 19.29,
+          "reason": null,
+          "status": "derived",
+          "observed_n": 1,
+          "river_entry": {
+            "route_distance": 5920.0,
+            "observed_travel_s": 18.5,
+            "observed_n": 5
+          },
+          "walked_distance_to_river": 6264.1,
+          "speed_by_waves": [
+            {
+              "first_wave": 1,
+              "last_wave": 18,
+              "ground_speed": 324.7,
+              "vs_move_speed": 0.999
+            }
+          ]
+        },
+        "dire": {
+          "length_to_river": 6448.0,
+          "observed_travel_s": 19.21,
+          "reason": null,
+          "status": "derived",
+          "observed_n": 6,
+          "river_entry": {
+            "route_distance": 6080.0,
+            "observed_travel_s": 18.07,
+            "observed_n": 7
+          },
+          "walked_distance_to_river": 6222.9,
+          "speed_by_waves": [
+            {
+              "first_wave": 1,
+              "last_wave": 18,
+              "ground_speed": 325.0,
+              "vs_move_speed": 1.0
+            }
+          ]
+        },
+        "clash": {
+          "observed_s": 20.4,
+          "reason": null,
+          "status": "derived",
+          "observed_n": 8,
+          "range_s": [
+            19.13,
+            21.97
+          ],
+          "position": [
+            -463.4,
+            -307.5
+          ],
+          "route_distance": {
+            "radiant": 6012.9,
+            "dire": 6719.9
+          },
+          "waves": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      "bot": {
+        "radiant": {
+          "length_to_river": 5696.0,
+          "observed_travel_s": 14.34,
+          "reason": null,
+          "status": "derived",
+          "observed_n": 8,
+          "river_entry": {
+            "route_distance": 5312.0,
+            "observed_travel_s": 13.16,
+            "observed_n": 8
+          },
+          "walked_distance_to_river": 4942.4,
+          "speed_by_waves": [
+            {
+              "first_wave": 1,
+              "last_wave": 2,
+              "ground_speed": 342.4,
+              "vs_move_speed": 1.054
+            },
+            {
+              "first_wave": 3,
+              "last_wave": 16,
+              "ground_speed": 344.1,
+              "vs_move_speed": 1.059
+            },
+            {
+              "first_wave": 17,
+              "last_wave": 18,
+              "ground_speed": 324.7,
+              "vs_move_speed": 0.999
+            }
+          ]
+        },
+        "dire": {
+          "length_to_river": 14720.0,
+          "observed_travel_s": null,
+          "reason": "wave_meets_enemy_before_river",
+          "status": "derived",
+          "observed_n": 0,
+          "river_entry": {
+            "route_distance": 14336.0,
+            "observed_travel_s": null,
+            "observed_n": 0
+          },
+          "walked_distance_to_river": null,
+          "speed_by_waves": [
+            {
+              "first_wave": 1,
+              "last_wave": 16,
+              "ground_speed": 301.8,
+              "vs_move_speed": 0.929
+            },
+            {
+              "first_wave": 17,
+              "last_wave": 18,
+              "ground_speed": 324.3,
+              "vs_move_speed": 0.998
+            }
+          ]
+        },
+        "clash": {
+          "observed_s": 30.7,
+          "reason": null,
+          "status": "derived",
+          "observed_n": 8,
+          "range_s": [
+            29.2,
+            41.43
+          ],
+          "position": [
+            5686.4,
+            -5513.1
+          ],
+          "route_distance": {
+            "radiant": 10373.4,
+            "dire": 9930.9
+          },
+          "waves": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      "single_measurement": false,
+      "replay_count": 2
+    },
+    "speed_modifiers": {
+      "status": "unverified",
+      "note": "No game-file source for a 7.42 lane-creep movement modifier. The replay measurement (observed, derived from 2 replays of build 6997) shows side-lane waves faster or slower than the unit move speed until wave 16; status stays unverified until that is accepted, so side-lane arrival values keep needs-check.",
+      "observed": {
+        "status": "derived",
+        "move_speed": {
+          "radiant": 325,
+          "dire": 325
+        },
+        "by_lane_side": {
+          "top.radiant": [
+            {
+              "first_wave": 1,
+              "last_wave": 16,
+              "ground_speed": 301.9,
+              "vs_move_speed": 0.929
+            },
+            {
+              "first_wave": 17,
+              "last_wave": 18,
+              "ground_speed": 324.5,
+              "vs_move_speed": 0.998
+            }
+          ],
+          "top.dire": [
+            {
+              "first_wave": 1,
+              "last_wave": 16,
+              "ground_speed": 344.1,
+              "vs_move_speed": 1.059
+            },
+            {
+              "first_wave": 17,
+              "last_wave": 18,
+              "ground_speed": 324.9,
+              "vs_move_speed": 1.0
+            }
+          ],
+          "mid.radiant": [
+            {
+              "first_wave": 1,
+              "last_wave": 18,
+              "ground_speed": 324.7,
+              "vs_move_speed": 0.999
+            }
+          ],
+          "mid.dire": [
+            {
+              "first_wave": 1,
+              "last_wave": 18,
+              "ground_speed": 325.0,
+              "vs_move_speed": 1.0
+            }
+          ],
+          "bot.radiant": [
+            {
+              "first_wave": 1,
+              "last_wave": 2,
+              "ground_speed": 342.4,
+              "vs_move_speed": 1.054
+            },
+            {
+              "first_wave": 3,
+              "last_wave": 16,
+              "ground_speed": 344.1,
+              "vs_move_speed": 1.059
+            },
+            {
+              "first_wave": 17,
+              "last_wave": 18,
+              "ground_speed": 324.7,
+              "vs_move_speed": 0.999
+            }
+          ],
+          "bot.dire": [
+            {
+              "first_wave": 1,
+              "last_wave": 16,
+              "ground_speed": 301.8,
+              "vs_move_speed": 0.929
+            },
+            {
+              "first_wave": 17,
+              "last_wave": 18,
+              "ground_speed": 324.3,
+              "vs_move_speed": 0.998
+            }
+          ]
+        },
+        "networked_move_speed_values": [
+          325
+        ],
+        "note": "Sustained ground speed of each wave's fastest creep 1-11 s after its spawn, median over replays; networked_move_speed_values lists the replay's m_iMoveSpeed values seen on the lead creeps up to the river entry."
+      }
     }
   },
   "fallback_bounty": {
@@ -1370,7 +1732,8 @@
       "build": 6997
     },
     "camps": {
-      "source": "CDOTA_NeutralSpawner m_Type and position in a parsed 7.42 replay (bundle schema 3.3), same ids as CAMPS_742 in jungle_zones.rs"
+      "source": "CDOTA_NeutralSpawner m_Type and position in a parsed 7.42 replay (bundle schema 3.3), same ids as CAMPS_742 in jungle_zones.rs",
+      "code_rule": "Display code = zone + '-' + 1-based order of the camp inside its zone by ascending numeric id (e.g. R1-1); zone from zone_source. The numeric id stays the stable internal key."
     },
     "groups": {
       "sources": [
@@ -1426,6 +1789,36 @@
     "chance": {
       "rule": "ASSUMPTION: even pick among the camp groups; later spawns exclude the previous group",
       "status": "unconfirmed"
+    },
+    "lane_paths": {
+      "source": "replay.measurement",
+      "build": 6997,
+      "tool": "tools/gamedata/replay_lanes.py",
+      "replays": [
+        {
+          "match_id": 9106707862,
+          "dem_sha256": "d51e789be835804e3ebb1791a34a6913cbea90f4c01a352e21e493d26ae609bf",
+          "game_build": 6997
+        },
+        {
+          "match_id": 9107073923,
+          "dem_sha256": "ff8aa8f9707d58fb9d8f649c11e952d8d989219c369839b967ef94c109790ca7",
+          "game_build": 6997
+        }
+      ],
+      "parser": {
+        "distribution": "gem-dota",
+        "version": "0.14.0",
+        "record_sha256": "c16baea0d5ca6055531992f7e9fb4d9d6b821c5209a177cfc120e65047eb8ca9"
+      },
+      "method": {
+        "river": "route bins of 32 units along the lane polyline; z = median creep z of on-lane samples (lateral <= 300) pooled over all replays; lane level = mode of creep z, bed = lowest bin median, threshold = their midpoint; river = contiguous bins below threshold around the lowest bin, closed by higher bins on both sides; entry/exit = band ends, mid = their midpoint",
+        "reach": "first interpolated time any creep of the wave reaches the route distance (alive, on lane); travel = that time minus the lead creep's first move (the wave spawn)",
+        "clash": "first replay tick at which an alive creep of the wave and one of the opposing wave of the same lane are within the melee creep attack range (horizontal distance between unit origins)",
+        "speed": "lead creep from first move to river entry: ground = summed 2D displacement / time, route = route-distance gain / time; sustained = fastest wave creep's ground speed over [first move + 1 s, + 11 s] (excludes the start-up)"
+      },
+      "contact_distance": 100.0,
+      "note": "Derived from 2 replay(s) of build 6997; medians over waves 1-4. Route distances are along the dataset lane polyline from the spawner origin, which can include a step back to the first path_corner that creeps do not walk; walked_distance_to_river is the lead creep's own 2D path."
     }
   }
 }

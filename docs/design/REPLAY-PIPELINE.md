@@ -1,3 +1,14 @@
+---
+title: "Replay Pipeline"
+doc_id: "REPLAY-PIPELINE"
+status: draft
+version: "0.1.0"
+updated: "2026-11-28"
+owner_role: "Engineering lead (host-core, ui-overlay)"
+approval_status: "not_approved"
+authority: "Design of replay intake, the local library, the pinned sidecar and Match Bundle validation; elaborates MEM-007 and MEM-008 under DEC-REPLAY-AUTO-PARSE, DEC-REPLAY-AUTOFETCH and DEC-POSTGAME-BREAKDOWN. Those decisions and the requirement registry govern."
+---
+
 # Replay Pipeline
 
 Status: RP1 host/contract, RP2 Lab viewer, RP4 library metadata/native picker and installed ability data, RP3 bundled engine pin, and the manual Lab re-parse action are implemented. Tauri bundle generation remains disabled by the base configuration.

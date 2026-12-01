@@ -16,7 +16,7 @@
 
    ใช้ `--dry-run` เพื่อตรวจจำนวน record และเวลาที่จะ replay โดยไม่ส่งข้อมูล `--i-know-this-is-not-the-real-app` เป็น override ที่ไม่ปลอดภัยซึ่งข้ามการหยุดอัตโนมัติเมื่อได้ 401/403 เท่านั้น และยังต้องส่ง `--demo`; ห้ามใช้กับแอปจริง
 4. ตรวจ Deck, ตัวเลขบน hero cards, event และ announcer ตามข้อมูล session ที่ส่งเข้า host โดย replay นี้ยืนยันเฉพาะสิ่งที่ app และ media build นั้นรองรับ
-5. ขอบเขตข้อมูลบันทึก: ใช้ G-Maiden cfg ที่ขอ `provider`, `map`, `player`, `hero`, `abilities`, `items` แต่ไม่มี `allplayers` หรือ draft ดังนั้นมีข้อมูล hero card numbers; items/abilities ใช้ได้เมื่อ blocks ใน recording ตรงกับ own-snapshot 2.2.0 หลัง host รองรับแล้ว ส่วน draft bar ไม่มีข้อมูล, capture/minimap ไม่มีภาพหน้าจอ และ enemy/map vision ใช้ยืนยันไม่ได้
+5. ขอบเขตข้อมูลบันทึก: ใช้ G-Maiden cfg ที่ขอ `provider`, `map`, `player`, `hero`, `abilities`, `items` แต่ไม่มี `allplayers` หรือ draft ดังนั้นมีข้อมูล hero card numbers; items/abilities ใช้ได้เมื่อ recording มี blocks นั้น (own-snapshot 2.3.0 ของ host รองรับ items และ abilities แล้ว) ส่วน draft bar ไม่มีข้อมูล, capture/minimap ไม่มีภาพหน้าจอ และ enemy/map vision ใช้ยืนยันไม่ได้
 
 อนาคต (ยังไม่ได้สร้าง): สังเคราะห์ GSI แยกผู้เล่นจาก `.dem` ได้หลังเปรียบเทียบทุก field กับ recording แล้วเท่านั้น ดูการตรวจเดิมที่ `F:\gsi-log\_checks\compare_dem_gsi.py`
 
@@ -36,6 +36,6 @@ Replay results are **synthetic/replay** evidence. They can shorten checks, but t
 
    Use `--dry-run` to inspect record count and planned duration without sending. `--i-know-this-is-not-the-real-app` is an unsafe override that only bypasses the automatic 401/403 stop; `--demo` is still required. Never use it with the real app.
 4. Inspect the Deck, hero-card numbers, events, and announcer for the data delivered to the selected host. Replay only confirms behavior supported by that app and media build.
-5. Recording limits: the G-Maiden cfg requested `provider`, `map`, `player`, `hero`, `abilities`, and `items`; it did not request `allplayers` or draft. Hero-card numbers are available. Items/abilities are usable if the recorded blocks match own-snapshot 2.2.0 after the host supports it. The draft bar has no data; capture/minimap has no screen image; enemy/map vision cannot be verified.
+5. Recording limits: the G-Maiden cfg requested `provider`, `map`, `player`, `hero`, `abilities`, and `items`; it did not request `allplayers` or draft. Hero-card numbers are available. Items/abilities are usable when the recording contains those blocks (the host already carries items and abilities in own-snapshot 2.3.0). The draft bar has no data; capture/minimap has no screen image; enemy/map vision cannot be verified.
 
 Future (not built): synthesize per-player GSI from `.dem` only after field-by-field comparison against recordings. See the existing check at `F:\gsi-log\_checks\compare_dem_gsi.py`.

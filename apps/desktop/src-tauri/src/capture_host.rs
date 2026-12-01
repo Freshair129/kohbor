@@ -917,12 +917,7 @@ fn risk_payload(output: &RiskOutput) -> Value {
     let events = output
         .events
         .iter()
-        .map(|event| match event {
-            RiskEvent::EnemyMissing => "enemy_missing",
-            RiskEvent::RiskAlert => "risk_alert",
-            RiskEvent::RiskRevision => "risk_revision",
-            RiskEvent::RiskUnavailable => "risk_unavailable",
-        })
+        .map(risk_event_name)
         .collect::<Vec<_>>();
     json!({
         "meter": meter,
@@ -933,6 +928,69 @@ fn risk_payload(output: &RiskOutput) -> Value {
         "baseline": output.baseline,
         "events": events,
     })
+}
+
+fn risk_event_name(event: &RiskEvent) -> &'static str {
+    match event {
+        RiskEvent::EnemyMissing => "enemy_missing",
+        RiskEvent::RiskAlert => "risk_alert",
+        RiskEvent::RiskRevision => "risk_revision",
+        RiskEvent::RiskUnavailable => "risk_unavailable",
+    }
+}
+
+/// One evidence log line for one risk event occurrence. The engine emits each event once per
+/// occurrence (episode latches and cooldowns live in `kohbor-risk`), so one line per event lets a
+/// recorded match be reconciled with on-screen notices. Fields are anonymous counts, the meter
+/// and the game clock only: no hero, player or account data.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct RiskEventLine {
+    /// The `risk://state` event id, used as the log event name.
+    event: &'static str,
+    /// Meter level after this tick; None is unknown, never 0.
+    meter: Option<u8>,
+    /// Game clock (seconds, negative before the horn) from the own snapshot; None when unknown.
+    game_clock_s: Option<i64>,
+    /// Age of the GSI payload the clock came from; None when unknown.
+    gsi_age_ms: Option<u64>,
+    visible: Option<u8>,
+    baseline: Option<u8>,
+}
+
+fn risk_event_lines(output: &RiskOutput, gsi: Option<&GsiSnapshot>) -> Vec<RiskEventLine> {
+    let meter = match output.meter {
+        Meter::Level(level) => Some(level),
+        Meter::Unknown => None,
+    };
+    output
+        .events
+        .iter()
+        .map(|event| RiskEventLine {
+            event: risk_event_name(event),
+            meter,
+            game_clock_s: gsi.and_then(|snapshot| snapshot.game_clock_s),
+            gsi_age_ms: gsi.and_then(|snapshot| snapshot.age_ms),
+            visible: output.visible,
+            baseline: output.baseline,
+        })
+        .collect()
+}
+
+fn log_risk_events(output: &RiskOutput, gsi: Option<&GsiSnapshot>) -> usize {
+    let lines = risk_event_lines(output, gsi);
+    for line in &lines {
+        crate::log_info!(
+            "capture_host",
+            line.event,
+            "risk event emitted",
+            meter = line.meter,
+            game_clock_s = line.game_clock_s,
+            gsi_age_ms = line.gsi_age_ms,
+            visible = line.visible,
+            baseline = line.baseline,
+        );
+    }
+    lines.len()
 }
 
 fn enemy_team(own_team: Option<&str>) -> Option<Team> {
@@ -1035,6 +1093,69 @@ fn risk_source_state(
         vision_reason,
         meter_reason,
     }
+}
+
+/// The admission input the host can supply today (DEC-RISK-DETAIL). The own snapshot carries no
+/// pause flag and no kills/assists, so those stay unknown and the evaluator fails closed. Critical
+/// media for `risk_alert` is not authorized (DEC-CRITICAL-MEDIA amendment, 2026-11-30), so media is
+/// not ready. Nothing is filled in.
+fn admission_input(
+    now_ms: u64,
+    coverage: Coverage,
+    gsi: Option<&GsiSnapshot>,
+) -> crate::risk_admission::AdmissionInput {
+    let own = gsi.and_then(|snapshot| {
+        Some(crate::risk_admission::OwnInput {
+            fresh: snapshot
+                .age_ms
+                .is_some_and(|age| age <= kohbor_risk::rules::GSI_STALE_MS),
+            in_match: snapshot.in_match,
+            alive: snapshot.alive?,
+            paused: None,
+            kills: None,
+            assists: None,
+        })
+    });
+    crate::risk_admission::AdmissionInput {
+        now_ms,
+        coverage,
+        own,
+        media_ready: false,
+    }
+}
+
+/// Test-only audible cue (owner instruction 2026-11-30, `risk_test_cue`). It rides on the engine's
+/// count-based group event `risk_alert`: 2 or more enemies missing together (deficit of at least 2
+/// within 3 s of the drop starting, held for more than 5 s, own hero alive, 30 s cooldown). A single
+/// missing enemy never offers it (owner choice, "Need 2+ missing"). It adds guards of its own: the
+/// capture must be valid this tick, a verified live match must be in progress (intake phase Live with
+/// own-hero data, which replay, spectate and demo never provide), and the own snapshot must be fresh.
+/// Stale, interrupted or unknown data offers nothing. This is not the gank detector and feeds
+/// nothing to it.
+fn group_missing_notice_for_test_cue(
+    output: &RiskOutput,
+    coverage: Coverage,
+    gsi: Option<&GsiSnapshot>,
+) -> Option<crate::risk_test_cue::GroupMissingNotice> {
+    if !output.events.contains(&RiskEvent::RiskAlert) || coverage != Coverage::Valid {
+        return None;
+    }
+    let snapshot = gsi?;
+    let fresh = snapshot
+        .age_ms
+        .is_some_and(|age| age <= kohbor_risk::rules::GSI_STALE_MS);
+    if !fresh
+        || !snapshot.in_match
+        || snapshot.game_phase != Some(GamePhase::Live)
+        || snapshot.alive.is_none()
+    {
+        return None;
+    }
+    Some(crate::risk_test_cue::GroupMissingNotice {
+        game_clock_s: snapshot.game_clock_s,
+        visible: output.visible,
+        baseline: output.baseline,
+    })
 }
 
 fn own_gsi(snapshot: Option<&GsiSnapshot>) -> Option<OwnGsi> {
@@ -1760,6 +1881,9 @@ struct CaptureHostWorker<S, C, A, R, E, H> {
     last_risk_payload: Option<Value>,
     last_risk_emit_ms: Option<u64>,
     last_risk_sources: Option<RiskSourceState>,
+    /// DEC-RISK-DETAIL gate-B admission (S6-4). Only its active alert is critical for UI-008.
+    admission: crate::risk_admission::AdmissionGate,
+    last_admission_active: bool,
     seen_gsi_event_keys: HashSet<(&'static str, u64)>,
     seen_gsi_epoch: Option<u64>,
     gsi_event_order: VecDeque<(&'static str, u64)>,
@@ -1864,6 +1988,8 @@ where
             last_risk_payload: None,
             last_risk_emit_ms: None,
             last_risk_sources: None,
+            admission: crate::risk_admission::AdmissionGate::new(),
+            last_admission_active: false,
             seen_gsi_event_keys: HashSet::new(),
             gsi_event_order: VecDeque::new(),
             seen_gsi_epoch: None,
@@ -3187,7 +3313,14 @@ where
         };
         let output = self.risk.tick(&input);
         self.log_risk_sources(risk_source_state(&output, coverage, gsi, vision_reason));
-        let payload = risk_payload(&output);
+        log_risk_events(&output, gsi);
+        if let Some(notice) = group_missing_notice_for_test_cue(&output, coverage, gsi) {
+            crate::risk_test_cue::offer(notice);
+        }
+        let admission = self.admission.tick(&admission_input(now_ms, coverage, gsi));
+        self.log_admission(&admission);
+        let mut payload = risk_payload(&output);
+        payload["admitted_alert"] = json!(admission.alert_active);
         let changed = self.last_risk_payload.as_ref() != Some(&payload);
         let heartbeat_due = self
             .last_risk_emit_ms
@@ -3198,6 +3331,30 @@ where
             self.last_risk_payload = Some(payload);
             self.last_risk_emit_ms = Some(now_ms);
         }
+    }
+
+    /// Logs an admission, a correction and every change of the admitted alert state. The fields are
+    /// the gate result only: no hero, player or account data.
+    fn log_admission(&mut self, step: &crate::risk_admission::AdmissionStep) -> bool {
+        if !step.admitted && !step.revised && step.alert_active == self.last_admission_active {
+            return false;
+        }
+        let gate = match step.gate {
+            kohbor_risk::admission::Gate::Admit => "admit",
+            kohbor_risk::admission::Gate::Blocked(reason) => reason.as_str(),
+        };
+        crate::log_info!(
+            "capture_host",
+            "risk_admission",
+            "risk admission changed",
+            gate = gate,
+            admitted = step.admitted,
+            revised = step.revised,
+            alert_active = step.alert_active,
+            player_relative_gate = crate::risk_admission::M3_PLAYER_RELATIVE_GATE,
+        );
+        self.last_admission_active = step.alert_active;
+        true
     }
 
     /// Logs the risk sources when they change (not every tick), so a live log shows
@@ -3713,6 +3870,8 @@ pub struct GsiSnapshot {
     pub own_hero_key: Option<String>,
     /// Health events detected in the recent GSI window. Defaults to empty.
     pub recent_events: Vec<GsiEvent>,
+    /// Game clock in seconds (`map.clock_time.value`, negative before the horn); evidence log only.
+    pub game_clock_s: Option<i64>,
 }
 
 impl GsiSnapshot {
@@ -3741,6 +3900,7 @@ impl GsiSnapshot {
             own_side: None,
             own_hero_key: None,
             recent_events: Vec::new(),
+            game_clock_s: snapshot["map"]["clock_time"]["value"].as_i64(),
         }
     }
 }
@@ -6304,6 +6464,106 @@ mod tests {
                 state.meter
             ),
             (None, None, None, Some(0))
+        );
+    }
+
+    #[test]
+    fn each_risk_event_occurrence_gets_one_line_with_clock_and_meter() {
+        let output = RiskOutput {
+            meter: Meter::Level(2),
+            gsi_source: true,
+            vision_source: true,
+            visible: Some(2),
+            baseline: Some(4),
+            events: vec![
+                RiskEvent::EnemyMissing,
+                RiskEvent::RiskAlert,
+                RiskEvent::RiskRevision,
+                RiskEvent::RiskUnavailable,
+            ],
+        };
+        let gsi = GsiSnapshot {
+            game_clock_s: Some(754),
+            age_ms: Some(120),
+            ..GsiSnapshot::default()
+        };
+        let lines = risk_event_lines(&output, Some(&gsi));
+        assert_eq!(
+            lines.iter().map(|line| line.event).collect::<Vec<_>>(),
+            [
+                "enemy_missing",
+                "risk_alert",
+                "risk_revision",
+                "risk_unavailable"
+            ]
+        );
+        for line in &lines {
+            assert_eq!(
+                line,
+                &RiskEventLine {
+                    event: line.event,
+                    meter: Some(2),
+                    game_clock_s: Some(754),
+                    gsi_age_ms: Some(120),
+                    visible: Some(2),
+                    baseline: Some(4),
+                }
+            );
+        }
+        // The names match the `risk://state` payload the webview reads.
+        assert_eq!(
+            risk_payload(&output)["events"],
+            json!([
+                "enemy_missing",
+                "risk_alert",
+                "risk_revision",
+                "risk_unavailable"
+            ])
+        );
+
+        // Unknown stays unknown: no meter, no GSI, no clock, never 0.
+        let unknown = RiskOutput {
+            meter: Meter::Unknown,
+            visible: None,
+            baseline: None,
+            events: vec![RiskEvent::RiskUnavailable],
+            ..output.clone()
+        };
+        assert_eq!(
+            risk_event_lines(&unknown, None),
+            [RiskEventLine {
+                event: "risk_unavailable",
+                meter: None,
+                game_clock_s: None,
+                gsi_age_ms: None,
+                visible: None,
+                baseline: None,
+            }]
+        );
+
+        // No event, no line; one line per event otherwise.
+        let quiet = RiskOutput {
+            events: Vec::new(),
+            ..output.clone()
+        };
+        assert_eq!(log_risk_events(&quiet, Some(&gsi)), 0);
+        assert_eq!(log_risk_events(&output, Some(&gsi)), 4);
+    }
+
+    #[test]
+    fn snapshot_game_clock_is_read_and_negative_before_the_horn() {
+        let clock = |value: Value| {
+            GsiSnapshot::from_snapshot(
+                &json!({"map": {"clock_time": {"value": value, "availability": "fresh"}}}),
+            )
+            .game_clock_s
+        };
+        assert_eq!(clock(json!(754)), Some(754));
+        assert_eq!(clock(json!(-75)), Some(-75));
+        assert_eq!(clock(Value::Null), None);
+        assert_eq!(
+            GsiSnapshot::from_snapshot(&json!({"map": null})).game_clock_s,
+            None
         );
     }
 
@@ -8918,6 +9178,443 @@ mod tests {
                 assert!(worker.stage_report().is_none());
             }
             let _ = std::fs::remove_dir_all(&worker.config.data_dir);
+        }
+    }
+
+    // ---- Presence-only vision path (DATA-005, VISION-002, ALERT-006) through the real RiskEngine ----
+    // The host feeds anonymous blob counts (no track key, no identity) into kohbor-risk. These tests drive
+    // analysis_tick end to end with a scripted analyzer, so the host gating and the engine rules are
+    // checked together. Synthetic evidence only.
+
+    /// Returns a fixed sequence of anonymous blob counts, one per analysis call; repeats the last.
+    #[derive(Default)]
+    struct ScriptedCounts {
+        counts: VecDeque<usize>,
+        last: usize,
+    }
+
+    impl FrameAnalyzer for ScriptedCounts {
+        fn structural_check(
+            &mut self,
+            _bgra: &[u8],
+            _width: u32,
+            _height: u32,
+            _stride: u32,
+            _mode: StructuralMode,
+        ) -> bool {
+            true
+        }
+
+        fn analyze(
+            &mut self,
+            _bgra: &[u8],
+            _width: u32,
+            _height: u32,
+            _stride: u32,
+            _enemy: Option<Team>,
+        ) -> PixelReport {
+            if let Some(next) = self.counts.pop_front() {
+                self.last = next;
+            }
+            PixelReport {
+                structural_ok: true,
+                enemy_blobs: (0..self.last)
+                    .map(|index| Blob {
+                        x_milli: 100 + 150 * index as u16,
+                        y_milli: 700,
+                        area: 6,
+                    })
+                    .collect(),
+            }
+        }
+    }
+
+    type PresenceWorker = CaptureHostWorker<
+        FakeFrameSource,
+        FakeCaptureAccess,
+        ScriptedCounts,
+        RiskEngine,
+        FakeEvents,
+        MvpFrameHeaderCodec,
+    >;
+
+    type Emitted = Arc<Mutex<Vec<(String, Value)>>>;
+
+    fn presence_worker(counts: impl IntoIterator<Item = usize>) -> (PresenceWorker, Emitted) {
+        let emitted: Emitted = Arc::new(Mutex::new(Vec::new()));
+        let mut worker = CaptureHostWorker::new(
+            FakeFrameSource::supported(),
+            WorkerServices {
+                analyzer: ScriptedCounts {
+                    counts: counts.into_iter().collect(),
+                    last: 0,
+                },
+                risk: RiskEngine::new(),
+                events: FakeEvents(Arc::clone(&emitted)),
+                header_codec: MvpFrameHeaderCodec,
+                gsi: GsiView::new(GsiSnapshot::default),
+                resources: ResourceView::new(ResourceSample::default),
+                capture_enabled: true,
+                config: Arc::new(CaptureConfigStore::open(test_config_dir("presence"))),
+                proposer: Box::new(FakeFrameProposer::default()),
+            },
+            Instant::now(),
+        );
+        worker.game_phase = Some(GamePhase::Live);
+        let mut controller = FakeCaptureAccess::unvalidated(7);
+        controller.validated = true;
+        worker.controller = Some(controller);
+        (worker, emitted)
+    }
+
+    fn in_match_gsi() -> GsiSnapshot {
+        GsiSnapshot {
+            team: Some("radiant".to_owned()),
+            alive: Some(true),
+            hp_pct: Some(100),
+            in_match: true,
+            game_phase: Some(GamePhase::Live),
+            age_ms: Some(0),
+            ..GsiSnapshot::default()
+        }
+    }
+
+    /// One analysis tick with a healthy admitted frame acquired at `now_ms`.
+    fn covered_tick(worker: &mut PresenceWorker, sequence: u64, now_ms: u64, gsi: &GsiSnapshot) {
+        worker.controller.as_mut().unwrap().last_healthy_ms = Some(now_ms);
+        worker
+            .latest_admitted
+            .replace(admitted_pixels(sequence, now_ms));
+        worker.analysis_tick(now_ms, Some(gsi));
+    }
+
+    fn risk_payloads(emitted: &Emitted) -> Vec<Value> {
+        lock(emitted)
+            .iter()
+            .filter(|(event, _)| event == "risk://state")
+            .map(|(_, value)| value.clone())
+            .collect()
+    }
+
+    fn has_event(payload: &Value, name: &str) -> bool {
+        payload["events"]
+            .as_array()
+            .is_some_and(|events| events.iter().any(|event| event == name))
+    }
+
+    #[test]
+    fn dec_risk_detail_anonymous_group_drop_is_never_an_admitted_alert() {
+        // Five enemies seen, then three vanish together and stay gone: the anonymous rule may raise
+        // its experimental alert, but with no certified identity the gate-B admission never admits,
+        // so the UI-008 frame has nothing critical to show.
+        let gsi = in_match_gsi();
+        let counts = std::iter::repeat_n(5, 60).chain(std::iter::repeat_n(2, 400));
+        let (mut worker, emitted) = presence_worker(counts);
+        for (index, now_ms) in (0..=40_000_u64).step_by(100).enumerate() {
+            covered_tick(&mut worker, index as u64 + 1, now_ms, &gsi);
+        }
+        let all = risk_payloads(&emitted);
+        assert!(!all.is_empty());
+        for payload in &all {
+            assert_eq!(payload["admitted_alert"], false, "{payload}");
+        }
+    }
+
+    #[test]
+    fn vision_002_coverage_loss_after_presence_manufactures_no_missing_and_no_all_clear() {
+        let gsi = in_match_gsi();
+        let (mut worker, emitted) = presence_worker([3; 11]);
+        for (index, now_ms) in (0..=1_000_u64).step_by(100).enumerate() {
+            covered_tick(&mut worker, index as u64 + 1, now_ms, &gsi);
+        }
+        let seen = risk_payloads(&emitted);
+        assert_eq!(seen.last().unwrap()["visible"], 3, "enemies were observed");
+        let before_loss = seen.len();
+
+        // The camera stops yielding valid frames: no new admitted frame and no healthy cycle. The last
+        // frame stays valid coverage for its 2000 ms freshness window, then coverage turns stale and,
+        // after 5000 ms, unavailable.
+        for now_ms in (1_100..=3_000_u64).step_by(100) {
+            worker.analysis_tick(now_ms, Some(&gsi));
+        }
+        let fresh_window = risk_payloads(&emitted).len();
+        for now_ms in (3_100..=8_000_u64).step_by(100) {
+            worker.analysis_tick(now_ms, Some(&gsi));
+        }
+        let all = risk_payloads(&emitted);
+        assert!(
+            !all[before_loss..]
+                .iter()
+                .any(|payload| has_event(payload, "enemy_missing")),
+            "no missing episode from absent frames"
+        );
+        let after = &all[fresh_window..];
+        assert!(!after.is_empty(), "the coverage change is published");
+        for payload in after {
+            assert_eq!(
+                payload["visible"],
+                Value::Null,
+                "no count, and never 0: {payload}"
+            );
+            assert_eq!(payload["baseline"], Value::Null, "{payload}");
+            assert_eq!(payload["vision_source"], false, "{payload}");
+        }
+        assert!(
+            after
+                .iter()
+                .any(|payload| has_event(payload, "risk_unavailable")),
+            "coverage becomes unavailable rather than safe"
+        );
+    }
+
+    #[test]
+    fn alert_006_missing_notice_is_strictly_after_5000ms_of_covered_absence_and_once_per_episode() {
+        // Five covered counts of 3 build the baseline; from t=500 one enemy leaves the map. The median
+        // reaches 2 at t=700, so the absence episode starts there.
+        let gsi = in_match_gsi();
+        let counts = std::iter::repeat_n(3, 5).chain(std::iter::repeat_n(2, 200));
+        let (mut worker, emitted) = presence_worker(counts);
+        let mut sequence = 0_u64;
+        for now_ms in (0..=5_700_u64).step_by(100) {
+            sequence += 1;
+            covered_tick(&mut worker, sequence, now_ms, &gsi);
+        }
+        let at_5000 = risk_payloads(&emitted);
+        assert!(
+            !at_5000
+                .iter()
+                .any(|payload| has_event(payload, "enemy_missing")),
+            "no threshold event at exactly 5000 ms of absence"
+        );
+        let mark = at_5000.len();
+
+        sequence += 1;
+        covered_tick(&mut worker, sequence, 5_701, &gsi);
+        let all = risk_payloads(&emitted);
+        assert!(
+            all[mark..]
+                .iter()
+                .any(|payload| has_event(payload, "enemy_missing")),
+            "an eligible event after 5000 ms"
+        );
+
+        for now_ms in (5_800..=12_000_u64).step_by(100) {
+            sequence += 1;
+            covered_tick(&mut worker, sequence, now_ms, &gsi);
+        }
+        let total = risk_payloads(&emitted)
+            .iter()
+            .filter(|payload| has_event(payload, "enemy_missing"))
+            .count();
+        assert_eq!(total, 1, "once per absence episode");
+    }
+
+    /// Drives a scripted anonymous-count scenario (`plan` is `(ticks, count)` runs at 100 ms per
+    /// tick; the last count repeats) and returns what the test-only audible cue was offered, the
+    /// number of `enemy_missing` notices and the number of `risk_alert` events on `risk://state`.
+    fn run_group_scenario(
+        plan: &[(usize, usize)],
+        gsi: &GsiSnapshot,
+        until_ms: u64,
+    ) -> (Vec<crate::risk_test_cue::GroupMissingNotice>, usize, usize) {
+        let mut counts: Vec<usize> = plan
+            .iter()
+            .flat_map(|&(ticks, count)| std::iter::repeat_n(count, ticks))
+            .collect();
+        counts.extend(std::iter::repeat_n(plan.last().map_or(0, |run| run.1), 600));
+        let (mut worker, emitted) = presence_worker(counts);
+        crate::risk_test_cue::take_offered_for_test();
+        for (index, now_ms) in (0..=until_ms).step_by(100).enumerate() {
+            covered_tick(&mut worker, index as u64 + 1, now_ms, gsi);
+        }
+        let payloads = risk_payloads(&emitted);
+        let count = |name: &str| payloads.iter().filter(|payload| has_event(payload, name)).count();
+        (
+            crate::risk_test_cue::take_offered_for_test(),
+            count("enemy_missing"),
+            count("risk_alert"),
+        )
+    }
+
+    /// Baseline 3, two enemies leave together and stay away.
+    fn run_group_missing_scenario(gsi: &GsiSnapshot, until_ms: u64) -> Vec<crate::risk_test_cue::GroupMissingNotice> {
+        run_group_scenario(&[(5, 3), (400, 1)], gsi, until_ms).0
+    }
+
+    #[test]
+    fn test_cue_is_never_offered_for_a_single_missing_enemy() {
+        let mut gsi = in_match_gsi();
+        gsi.game_clock_s = Some(612);
+        let (offered, notices, alerts) = run_group_scenario(&[(5, 3), (600, 2)], &gsi, 60_000);
+        assert_eq!(notices, 1, "ALERT-006 notice behaviour on risk://state is unchanged");
+        assert_eq!(alerts, 0, "one missing enemy is never a group alert");
+        assert!(offered.is_empty(), "no sound for one missing enemy: {offered:?}");
+    }
+
+    #[test]
+    fn test_cue_is_offered_once_for_two_enemies_missing_together_and_never_before() {
+        let mut gsi = in_match_gsi();
+        gsi.game_clock_s = Some(612);
+        let before = run_group_missing_scenario(&gsi, 5_500);
+        assert!(before.is_empty(), "no sound at or before 5000 ms of a coordinated drop: {before:?}");
+
+        let offered = run_group_missing_scenario(&gsi, 25_000);
+        assert_eq!(
+            offered,
+            vec![crate::risk_test_cue::GroupMissingNotice {
+                game_clock_s: Some(612),
+                visible: Some(1),
+                baseline: Some(3),
+            }],
+            "one cue per group drop, with counts and clock only"
+        );
+
+        let (offered, _, alerts) = run_group_scenario(&[(5, 4), (400, 2)], &gsi, 25_000);
+        assert_eq!(alerts, 1);
+        assert_eq!(offered.len(), 1, "baseline 4, two leave: {offered:?}");
+        assert_eq!((offered[0].visible, offered[0].baseline), (Some(2), Some(4)));
+
+        // Two enemies leave one after the other, still inside the 3 s window: one cue.
+        let (offered, _, alerts) = run_group_scenario(&[(5, 3), (15, 2), (400, 1)], &gsi, 25_000);
+        assert_eq!((alerts, offered.len()), (1, 1), "staggered inside 3 s: {offered:?}");
+    }
+
+    #[test]
+    fn test_cue_is_not_offered_when_the_count_recovers_before_five_seconds() {
+        let gsi = in_match_gsi();
+        // Two leave at 0.5 s and the count is back at 3 s later (well under the 5 s hold).
+        let (offered, _, alerts) = run_group_scenario(&[(5, 3), (40, 1), (600, 3)], &gsi, 30_000);
+        assert_eq!(alerts, 0);
+        assert!(offered.is_empty(), "{offered:?}");
+    }
+
+    #[test]
+    fn test_cue_respects_the_thirty_second_alert_cooldown() {
+        let gsi = in_match_gsi();
+        // Group drop at 0.5 s (cue near 5.6 s), full recovery at 7 s, second group drop at 10 s.
+        let plan = [(5, 3), (65, 1), (30, 3), (600, 1)];
+        let (offered, _, alerts) = run_group_scenario(&plan, &gsi, 30_000);
+        assert_eq!(alerts, 1, "second drop inside the 30 s cooldown raises no second alert");
+        assert_eq!(offered.len(), 1, "{offered:?}");
+    }
+
+    #[test]
+    fn test_cue_is_never_offered_for_unknown_stale_or_non_live_data() {
+        let stale = GsiSnapshot {
+            age_ms: Some(kohbor_risk::rules::GSI_STALE_MS + 1),
+            ..in_match_gsi()
+        };
+        let unknown_age = GsiSnapshot {
+            age_ms: None,
+            ..in_match_gsi()
+        };
+        let not_in_match = GsiSnapshot {
+            in_match: false,
+            ..in_match_gsi()
+        };
+        let pregame = GsiSnapshot {
+            game_phase: Some(GamePhase::Pregame),
+            ..in_match_gsi()
+        };
+        let no_own_hero = GsiSnapshot {
+            alive: None,
+            ..in_match_gsi()
+        };
+        let post_game = GsiSnapshot {
+            game_phase: Some(GamePhase::PostGame),
+            ..in_match_gsi()
+        };
+        for (label, gsi) in [
+            ("stale", stale),
+            ("unknown age", unknown_age),
+            ("not in match", not_in_match),
+            ("pregame", pregame),
+            ("no own hero (replay or spectate)", no_own_hero),
+            ("post game", post_game),
+        ] {
+            let offered = run_group_missing_scenario(&gsi, 25_000);
+            assert!(offered.is_empty(), "{label}: {offered:?}");
+        }
+    }
+
+    #[test]
+    fn test_cue_guard_refuses_interrupted_coverage_and_a_missing_snapshot() {
+        let output = |events: Vec<RiskEvent>| RiskOutput {
+            meter: Meter::Unknown,
+            gsi_source: true,
+            vision_source: true,
+            visible: Some(2),
+            baseline: Some(3),
+            events,
+        };
+        let gsi = in_match_gsi();
+        let missing = output(vec![RiskEvent::RiskAlert]);
+        assert!(group_missing_notice_for_test_cue(&missing, Coverage::Valid, Some(&gsi)).is_some());
+        for coverage in [Coverage::Stale, Coverage::Unavailable] {
+            assert!(group_missing_notice_for_test_cue(&missing, coverage, Some(&gsi)).is_none());
+        }
+        assert!(group_missing_notice_for_test_cue(&missing, Coverage::Valid, None).is_none());
+        for other in [
+            RiskEvent::EnemyMissing,
+            RiskEvent::RiskRevision,
+            RiskEvent::RiskUnavailable,
+        ] {
+            let quiet = output(vec![other]);
+            assert!(
+                group_missing_notice_for_test_cue(&quiet, Coverage::Valid, Some(&gsi)).is_none(),
+                "only the count-based group risk_alert triggers the test cue (one missing enemy never does): {other:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn data_005_risk_payload_carries_only_anonymous_counts_never_position_or_identity() {
+        let gsi = in_match_gsi();
+        let (mut worker, emitted) = presence_worker([2, 2, 2, 2, 2, 1, 1, 1]);
+        for (index, now_ms) in (0..800_u64).step_by(100).enumerate() {
+            covered_tick(&mut worker, index as u64 + 1, now_ms, &gsi);
+        }
+        let allowed = [
+            "meter",
+            "gsi_source",
+            "vision_source",
+            "sources",
+            "visible",
+            "baseline",
+            "events",
+            // DEC-RISK-DETAIL: a boolean admission state, no position or identity.
+            "admitted_alert",
+        ];
+        let payloads = risk_payloads(&emitted);
+        assert!(!payloads.is_empty());
+        for payload in payloads {
+            for key in payload.as_object().unwrap().keys() {
+                assert!(allowed.contains(&key.as_str()), "unexpected field {key}");
+            }
+            let text = payload.to_string();
+            for forbidden in [
+                "x_milli", "y_milli", "hero", "track", "identity", "class", "hp",
+            ] {
+                assert!(!text.contains(forbidden), "{forbidden} in {text}");
+            }
+        }
+    }
+
+    #[test]
+    fn data_005_unknown_enemy_team_never_counts_sightings_even_with_blobs() {
+        let gsi = GsiSnapshot {
+            team: None,
+            ..in_match_gsi()
+        };
+        let (mut worker, emitted) = presence_worker([4; 6]);
+        for (index, now_ms) in (0..600_u64).step_by(100).enumerate() {
+            covered_tick(&mut worker, index as u64 + 1, now_ms, &gsi);
+        }
+        let payloads = risk_payloads(&emitted);
+        assert!(!payloads.is_empty());
+        for payload in payloads {
+            assert_eq!(payload["visible"], Value::Null, "{payload}");
+            assert!(!has_event(&payload, "enemy_missing"));
         }
     }
 }

@@ -6,6 +6,7 @@ version: "0.3.6"
 updated: "2026-11-20"
 owner_role: "UAT operator — unassigned"
 approval_status: "not_approved"
+authority: "DEC-BASELINE; defines player acceptance tasks and decisions for the SRS requirements. It verifies the baseline and cannot change it; acceptance results need receipts bound to a revision and artifact hash."
 ---
 
 # User Acceptance Test Plan

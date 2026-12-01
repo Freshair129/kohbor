@@ -8,6 +8,7 @@
 
 use crate::draft_bar::{DraftBarGeometry, SLOT_COUNT};
 use crate::hero_stats::counters::Side;
+use crate::topbar_cv::{LifeState, TopbarSnapshot, ValueClass};
 use kohbor_game_assets::Vpk;
 use serde::Serialize;
 
@@ -125,6 +126,86 @@ impl<T> RosterField<T> {
     }
 }
 
+/// Coverage window of the in-game top-bar fields: older observations are not current (the
+/// 5000 ms coverage rule of VISION-002, proposed for DEC-TOPBAR-CV).
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) const TOPBAR_FRESHNESS_MS: u64 = 5_000;
+const TOPBAR_SOURCE: &str = "topbar_cv";
+
+/// One in-game top-bar field (DEC-TOPBAR-CV). Unlike [`RosterField`], each observation replaces
+/// the previous one, known or not: a past value is never carried forward as current. Every field
+/// carries its class (observed or derived) and its provenance (time, frame generation, session
+/// epoch). Only the top-bar consumer writes these fields, through [`SlotRoster::observe_topbar`].
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) struct TopbarField<T> {
+    pub(crate) value: Option<T>,
+    pub(crate) class: Option<ValueClass>,
+    pub(crate) confidence: f32,
+    pub(crate) observed_at_ms: Option<u64>,
+    pub(crate) frame_generation: Option<u64>,
+    pub(crate) session_epoch: Option<u64>,
+    pub(crate) source: &'static str,
+    pub(crate) reason: Option<&'static str>,
+}
+
+#[cfg_attr(not(test), allow(dead_code))]
+impl<T> TopbarField<T> {
+    fn unknown(reason: &'static str) -> Self {
+        Self {
+            value: None,
+            class: None,
+            confidence: 0.0,
+            observed_at_ms: None,
+            frame_generation: None,
+            session_epoch: None,
+            source: TOPBAR_SOURCE,
+            reason: Some(reason),
+        }
+    }
+
+    fn from_snapshot(
+        snapshot: &TopbarSnapshot,
+        value: Option<(T, ValueClass)>,
+        confidence: f32,
+        reason: Option<&'static str>,
+    ) -> Self {
+        let known = value.is_some();
+        let (value, class) = value.map_or((None, None), |(v, c)| (Some(v), Some(c)));
+        Self {
+            value,
+            class,
+            confidence: if known {
+                confidence.clamp(0.0, 1.0)
+            } else {
+                0.0
+            },
+            observed_at_ms: Some(snapshot.observed_at_ms),
+            frame_generation: Some(snapshot.frame_generation),
+            session_epoch: Some(snapshot.session_epoch),
+            source: TOPBAR_SOURCE,
+            reason: if known {
+                reason
+            } else {
+                reason.or(Some("unknown"))
+            },
+        }
+    }
+
+    /// The value only while it is current: same session epoch and within the coverage window.
+    /// Anything else is unknown for every consumer.
+    pub(crate) fn current(&self, now_ms: u64, session_epoch: u64) -> Option<&T> {
+        let at = self.observed_at_ms?;
+        if self.session_epoch != Some(session_epoch)
+            || now_ms < at
+            || now_ms - at > TOPBAR_FRESHNESS_MS
+        {
+            return None;
+        }
+        self.value.as_ref()
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub(crate) struct SlotProfile {
     pub(crate) slot: usize,
@@ -134,6 +215,12 @@ pub(crate) struct SlotProfile {
     pub(crate) player_colour: RosterField<PlayerColour>,
     pub(crate) lane_role: RosterField<LaneRole>,
     pub(crate) player_name: RosterField<String>,
+    /// In-game top bar (DEC-TOPBAR-CV). Not serialized: the control-window projection of these
+    /// fields (TOPBAR-SPEC C2) is not defined yet, so they do not enter the deck packet.
+    #[serde(skip)]
+    pub(crate) life_state: TopbarField<LifeState>,
+    #[serde(skip)]
+    pub(crate) respawn_s: TopbarField<u32>,
 }
 
 impl SlotProfile {
@@ -146,6 +233,8 @@ impl SlotProfile {
             player_colour: RosterField::unknown("draft_bar_5d", "awaiting_frame"),
             lane_role: RosterField::unknown("draft_bar_5e", "awaiting_frame"),
             player_name: RosterField::unknown("draft_bar_5c", "not_built"),
+            life_state: TopbarField::unknown("awaiting_frame"),
+            respawn_s: TopbarField::unknown("awaiting_frame"),
         }
     }
 
@@ -281,6 +370,40 @@ impl SlotRoster {
             [] => RosterField::unknown("gsi_and_5b", "own_hero_not_identified"),
             _ => RosterField::unknown("gsi_and_5b", "ambiguous"),
         };
+    }
+
+    /// Write one top-bar observation into the ten slot profiles. Only the top-bar fields change;
+    /// draft fields (`hero`, colour, lane, name) and `own_slot` keep their own values and writers.
+    /// Each slot is replaced independently, unknown included.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(crate) fn observe_topbar(&mut self, snapshot: &TopbarSnapshot) {
+        for (profile, observation) in self.slots.iter_mut().zip(&snapshot.slots) {
+            profile.life_state = TopbarField::from_snapshot(
+                snapshot,
+                observation
+                    .life_state
+                    .map(|state| (state, ValueClass::Observed)),
+                observation.life_confidence,
+                observation.life_reason,
+            );
+            profile.respawn_s = TopbarField::from_snapshot(
+                snapshot,
+                observation
+                    .respawn
+                    .map(|respawn| (respawn.seconds, respawn.class)),
+                observation.respawn_confidence,
+                observation.respawn_reason,
+            );
+        }
+    }
+
+    /// The top-bar setting was turned off: clear only the top-bar fields, at once.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(crate) fn clear_topbar(&mut self, reason: &'static str) {
+        for profile in &mut self.slots {
+            profile.life_state = TopbarField::unknown(reason);
+            profile.respawn_s = TopbarField::unknown(reason);
+        }
     }
 
     pub(crate) fn counts(&self) -> RosterCounts {
@@ -797,6 +920,160 @@ pub(crate) mod tests {
         assert_eq!(roster.slots[0].player_colour.observed_at_ms, Some(1));
         roster.clear();
         assert_eq!(roster.counts(), RosterCounts::default());
+    }
+
+    fn topbar_snapshot(
+        epoch: u64,
+        generation: u64,
+        at_ms: u64,
+        slots: &[(usize, Option<LifeState>, Option<(u32, ValueClass)>)],
+    ) -> TopbarSnapshot {
+        use crate::topbar_cv::{RespawnValue, SlotObservation};
+        let unknown = SlotObservation {
+            life_state: None,
+            life_reason: Some("awaiting_agreement"),
+            life_confidence: 0.0,
+            life_since_game_s: None,
+            last_alive_game_s: None,
+            respawn: None,
+            respawn_reason: Some("awaiting_agreement"),
+            respawn_confidence: 0.0,
+            recomputed: true,
+        };
+        let mut observations = [unknown; SLOT_COUNT];
+        for &(slot, life, respawn) in slots {
+            observations[slot] = SlotObservation {
+                life_state: life,
+                life_reason: if life.is_some() {
+                    None
+                } else {
+                    Some("occluded")
+                },
+                life_confidence: 0.9,
+                respawn: respawn.map(|(seconds, class)| RespawnValue { seconds, class }),
+                respawn_reason: if respawn.is_some() {
+                    None
+                } else {
+                    Some("not_dead")
+                },
+                respawn_confidence: 0.85,
+                ..unknown
+            };
+        }
+        TopbarSnapshot {
+            session_epoch: epoch,
+            frame_generation: generation,
+            observed_at_ms: at_ms,
+            game_clock_s: Some(600),
+            slots: observations,
+            recomputed: SLOT_COUNT,
+        }
+    }
+
+    #[test]
+    fn topbar_fields_are_per_slot_replaced_and_never_carried_forward() {
+        let mut roster = SlotRoster::default();
+        roster.slots[0].hero =
+            RosterField::known("npc_dota_hero_axe".to_owned(), 0.9, 1, "draft_bar_5b");
+        assert_eq!(roster.slots[0].life_state.reason, Some("awaiting_frame"));
+
+        roster.observe_topbar(&topbar_snapshot(
+            3,
+            41,
+            10_000,
+            &[
+                (0, Some(LifeState::Dead), Some((23, ValueClass::Observed))),
+                (1, Some(LifeState::Alive), None),
+                (7, Some(LifeState::Dead), Some((12, ValueClass::Derived))),
+            ],
+        ));
+        let dead = &roster.slots[0];
+        assert_eq!(dead.life_state.value, Some(LifeState::Dead));
+        assert_eq!(dead.life_state.class, Some(ValueClass::Observed));
+        assert_eq!(dead.life_state.frame_generation, Some(41));
+        assert_eq!(dead.life_state.session_epoch, Some(3));
+        assert_eq!(dead.life_state.observed_at_ms, Some(10_000));
+        assert_eq!(dead.respawn_s.value, Some(23));
+        assert_eq!(dead.respawn_s.class, Some(ValueClass::Observed));
+        assert_eq!(roster.slots[7].respawn_s.class, Some(ValueClass::Derived));
+        assert_eq!(roster.slots[1].respawn_s.value, None);
+        assert_eq!(roster.slots[1].respawn_s.reason, Some("not_dead"));
+        assert_eq!(roster.slots[2].life_state.value, None);
+        assert_eq!(
+            roster.slots[2].life_state.reason,
+            Some("awaiting_agreement")
+        );
+        // Draft fields keep their own writer and value.
+        assert_eq!(
+            roster.slots[0].hero.value.as_deref(),
+            Some("npc_dota_hero_axe")
+        );
+
+        // The next observation replaces every top-bar field, unknown included.
+        roster.observe_topbar(&topbar_snapshot(3, 42, 10_250, &[(1, None, None)]));
+        assert_eq!(roster.slots[0].life_state.value, None);
+        assert_eq!(roster.slots[0].respawn_s.value, None);
+        assert_eq!(roster.slots[0].life_state.frame_generation, Some(42));
+        assert_eq!(roster.slots[1].life_state.reason, Some("occluded"));
+        assert_eq!(roster.slots[1].life_state.confidence, 0.0);
+    }
+
+    #[test]
+    fn topbar_values_are_current_only_in_epoch_and_window() {
+        let mut roster = SlotRoster::default();
+        roster.observe_topbar(&topbar_snapshot(
+            5,
+            1,
+            20_000,
+            &[(4, Some(LifeState::Alive), None)],
+        ));
+        let field = &roster.slots[4].life_state;
+        assert_eq!(field.current(20_000, 5), Some(&LifeState::Alive));
+        assert_eq!(
+            field.current(20_000 + TOPBAR_FRESHNESS_MS, 5),
+            Some(&LifeState::Alive)
+        );
+        assert_eq!(
+            field.current(20_001 + TOPBAR_FRESHNESS_MS, 5),
+            None,
+            "stale"
+        );
+        assert_eq!(field.current(20_000, 6), None, "other session");
+        assert_eq!(field.current(19_999, 5), None, "clock went back");
+        assert_eq!(roster.slots[0].life_state.current(20_000, 5), None);
+    }
+
+    #[test]
+    fn switch_off_clears_only_topbar_fields_and_match_end_clears_all() {
+        let mut roster = SlotRoster::default();
+        roster.slots[2].hero =
+            RosterField::known("npc_dota_hero_lion".to_owned(), 0.9, 1, "draft_bar_5b");
+        roster.observe_topbar(&topbar_snapshot(
+            1,
+            1,
+            1,
+            &[(2, Some(LifeState::Dead), Some((30, ValueClass::Observed)))],
+        ));
+        roster.clear_topbar("setting_off");
+        assert_eq!(roster.slots[2].life_state.value, None);
+        assert_eq!(roster.slots[2].life_state.reason, Some("setting_off"));
+        assert_eq!(roster.slots[2].respawn_s.value, None);
+        assert_eq!(roster.slots[2].life_state.observed_at_ms, None);
+        assert!(roster.slots[2].hero.is_known(), "draft field untouched");
+
+        roster.observe_topbar(&topbar_snapshot(
+            1,
+            2,
+            2,
+            &[(2, Some(LifeState::Dead), None)],
+        ));
+        roster.clear();
+        assert_eq!(roster.slots[2].life_state.value, None);
+        assert_eq!(roster.slots[2].life_state.reason, Some("awaiting_frame"));
+        assert!(!roster.slots[2].hero.is_known());
+        // Not a new sink: the deck packet serialization does not carry top-bar fields.
+        let json = serde_json::to_string(&roster).unwrap();
+        assert!(!json.contains("life_state") && !json.contains("respawn_s"));
     }
 
     #[test]

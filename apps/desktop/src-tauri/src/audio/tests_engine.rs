@@ -247,6 +247,69 @@ fn objective_tone_uses_the_engine_sink_when_idle() {
 }
 
 #[test]
+fn risk_test_cue_plays_when_idle_and_is_dropped_after_its_short_wait_when_busy() {
+    let (mut h, log) = setup();
+    let pcm = || Arc::from(vec![0_i16; 12_000].into_boxed_slice());
+    let (reply, result) = mpsc::sync_channel(1);
+    assert!(h.tx.control(Control::RiskTestCue { pcm: pcm(), reply }).is_ok());
+    h.engine.step(1);
+    h.drain();
+    assert_eq!(result.try_recv(), Ok(ObjectiveToneOutcome::Played));
+    assert_eq!(
+        log.lock().unwrap().calls,
+        vec![Call::Submit(PlaybackId(1), 12_000)]
+    );
+
+    let (mut h, log) = setup();
+    assert!(
+        h.tx.control(Control::SwapTable {
+            table: table(8, &[(EventId::HeroKill, None, 480_000, 0, None)]),
+        })
+        .is_ok()
+    );
+    h.engine.step(0);
+    h.drain();
+    offer(&h, 1, &[(EventId::HeroKill, None)]);
+    h.engine.step(1);
+    let (reply, result) = mpsc::sync_channel(1);
+    assert!(h.tx.control(Control::RiskTestCue { pcm: pcm(), reply }).is_ok());
+    h.engine.step(2);
+    assert_eq!(result.try_recv(), Err(mpsc::TryRecvError::Empty));
+    h.engine.step(1_003);
+    h.drain();
+    assert_eq!(result.try_recv(), Ok(ObjectiveToneOutcome::Suppressed));
+    assert_eq!(log.lock().unwrap().calls.len(), 1, "the siren never replaces a playing clip");
+}
+
+#[test]
+fn risk_test_cue_honours_mute_and_a_game_clip_preempts_it() {
+    let (mut h, log) = setup();
+    let (ack, acked) = mpsc::sync_channel(1);
+    assert!(h.tx.control(Control::SetMuted { muted: true, ack }).is_ok());
+    h.engine.step(0);
+    assert_eq!(acked.try_recv(), Ok(true));
+    let (reply, result) = mpsc::sync_channel(1);
+    let pcm = Arc::from(vec![0_i16; 12_000].into_boxed_slice());
+    assert!(h.tx.control(Control::RiskTestCue { pcm, reply }).is_ok());
+    h.engine.step(1);
+    h.drain();
+    assert_eq!(result.try_recv(), Ok(ObjectiveToneOutcome::Muted));
+    assert!(log.lock().unwrap().calls.is_empty());
+
+    let (mut h, log) = setup();
+    let (reply, result) = mpsc::sync_channel(1);
+    let pcm = Arc::from(vec![0_i16; 12_000].into_boxed_slice());
+    assert!(h.tx.control(Control::RiskTestCue { pcm, reply }).is_ok());
+    h.engine.step(1);
+    assert_eq!(result.try_recv(), Ok(ObjectiveToneOutcome::Played));
+    offer(&h, 2, &[(EventId::HeroKill, None)]);
+    h.engine.step(2);
+    h.drain();
+    assert_eq!(log.lock().unwrap().calls[0], Call::Submit(PlaybackId(1), 12_000));
+    assert_eq!(log.lock().unwrap().calls[1], Call::Cancel(PlaybackId(1)));
+}
+
+#[test]
 fn higher_rank_multi_kill_preempts_hero_kill_with_a_fade_and_no_drop() {
     let (mut h, log) = setup();
     assert!(
@@ -307,6 +370,32 @@ fn higher_rank_multi_kill_preempts_hero_kill_with_a_fade_and_no_drop() {
             Call::Submit(PlaybackId(2), 48_000),
         ]
     );
+}
+
+#[test]
+fn admitted_health_danger_reports_clip_played_with_its_event_id() {
+    // The publisher turns ClipPlayed into the `audio/clip_played` log line with `event_id`,
+    // so the critical cue is reconcilable from the app log like any announcer clip.
+    let (mut h, _log) = setup();
+    assert!(
+        h.tx.control(Control::SwapTable {
+            table: table(7, &[(EventId::HealthDanger, None, 48_000, 0, None)]),
+        })
+        .is_ok()
+    );
+    h.engine.step(0);
+    h.drain();
+    offer(&h, 1, &[(EventId::HealthDanger, None)]);
+    h.engine.step(1);
+    let played: Vec<_> = h
+        .drain()
+        .into_iter()
+        .filter_map(|output| match output {
+            EngineOut::ClipPlayed { event_id, .. } => Some(event_id),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(played, ["health_danger"]);
 }
 
 #[test]
@@ -519,6 +608,7 @@ fn offer_drawer_preview(
         media: Clip {
             pcm: Arc::from(vec![0_i16; 480]),
             bound_tier: None,
+            audio_sha256: None,
             audio_ms: 10,
             visual_tail_ms: 900,
             visual_url: Some(Arc::from(
@@ -1256,6 +1346,7 @@ fn variant_table(variants: &[(&str, Result<usize, &'static str>)]) -> Arc<Prewar
                         media: media.map(|samples| Clip {
                             pcm: Arc::from(vec![0_i16; samples]),
                             bound_tier: None,
+                            audio_sha256: None,
                             audio_ms: 20,
                             visual_tail_ms: 0,
                             visual_url: None,

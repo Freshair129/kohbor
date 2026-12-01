@@ -3,10 +3,11 @@ title: "Use Cases and User Journeys"
 doc_id: "USE-CASES"
 status: draft
 version: "0.3.6"
-updated: "2026-11-10"
+updated: "2026-11-30"
 baseline: "DEC-BASELINE"
 owner_role: "Product and UX owners; people not assigned"
 approval_status: "not_approved"
+authority: "DEC-BASELINE; elaborates the PRD needs as player journeys and alternate/failure paths for the requirements that cite it. PRD/SRS govern; it adds no requirement."
 ---
 
 # Use Cases and User Journeys
@@ -165,13 +166,13 @@ Cover main and alternate paths with fixtures. Windows, Dota 2, audio, OBS and re
 
 **Main flow:**
 
-1. Open Live → Live. See own hero, five enemy slots, four allied slots and the central map with their honest availability.
-2. Begin with no selected hero and a neutral right region.
-3. Select a card or known marker. Base shows eligible summary; valid Pro permits admitted inspector detail.
-4. Expand a known skill or item, then use Escape to collapse detail and again to close the inspector.
-5. Open the local event feed independently of hero selection.
+1. Open Live → Live. See ten hero slots in the shared replay-card structure (own hero highlighted in its team row) and the central map with their honest availability (UI-002, UI-017).
+2. Unknown values show as em dashes or dashed slots, never question-mark tiles; a value binds to a card only when its session, slot and identity match.
+3. There is no inspector or side panel: UI-004 and UI-005 were retired on 2026-11-30, superseded by DEC-SESSION-MONITOR (decided by Fable 5.2 at the owner's request; accepted by the owner). Whether Pro gains any per-hero detail surface is the owner's open scope question.
+4. Use Escape to close an open inline detail, then its parent panel or dialog (UI-006).
+5. Open the local event feed where the Live page offers it.
 
-**Alternate paths:** Unknown rows stay hidden. The map never resizes for inspector or event-feed transitions. On revoked, lapsed or unverifiable authority, remove Pro detail immediately without a blank page or notification noise. Offline with a valid lease retains Pro. Regaining access does not reopen old selection.
+**Alternate paths:** Unknown values stay visible as dashes in the full card structure. The map never resizes for card or panel transitions. On revoked, lapsed or unverifiable authority, remove Pro detail immediately without a blank page or notification noise. Offline with a valid lease retains Pro. Regaining access does not reopen old selection.
 
 **Result:** Detail is attributable and optional. Tier changes preserve local producers, timers and consent; they do not grant data rights.
 

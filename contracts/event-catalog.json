@@ -109,7 +109,7 @@
       "critical_media_required": false,
       "labels": {
         "en": "Clutch kill",
-        "th": "??????????????????"
+        "th": "ฆ่าตอนเลือดเฉียดตาย"
       },
       "tunables": {
         "window_ms": {
@@ -142,7 +142,7 @@
       "critical_media_required": false,
       "labels": {
         "en": "Posthumous kill",
-        "th": "?????????????"
+        "th": "ฆ่าหลังตาย"
       },
       "tunables": {},
       "note": "A same-payload counted death and kill is included. Kept proposed_unavailable until a live capture confirms a true positive; see DEC-MULTI-PACK."
@@ -162,7 +162,7 @@
       "critical_media_required": false,
       "labels": {
         "en": "Comeback kill",
-        "th": "????????????"
+        "th": "ฆ่าคืนฟอร์ม"
       },
       "tunables": {
         "deaths_since_kill": {

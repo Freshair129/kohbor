@@ -2,6 +2,7 @@
 title: "Sharing and Sign-in Model Review"
 doc_id: "SHARING-MODEL-REVIEW"
 status: draft
+version: "0.1.0"
 updated: "2026-11-12"
 authority: "Independent reviewer output for the product owner; PROPOSED, changes no baseline until recorded under DOCUMENT-CONTROL"
 approval_status: "not_approved"

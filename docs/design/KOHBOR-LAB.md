@@ -2,8 +2,8 @@
 title: "Kohbor Lab: dev-stage event-logic studio (design)"
 doc_id: "KOHBOR-LAB"
 status: draft
-version: "0.1.1"
-updated: "2026-11-24"
+version: "0.1.2"
+updated: "2026-12-01"
 authority: "Agent design proposal for owner review; LAB-001 follows the owner instruction recorded 2026-11-24. Changes no unrelated requirement, contract or threshold."
 approval_status: "agent_decision_not_owner_approved"
 ---
@@ -39,7 +39,7 @@ Constraints inherited (AGENTS.md, MEDIA-PACK-SPEC): owner-reserved files (`contr
 | `kohbor-risk` rules (`MIN_ABSENCE_MS`, `ALERT_COOLDOWN_MS`, HP meter 50/30, median N=5, …) are `pub const`s tagged PROPOSED; not configurable. | kohbor-risk/src/lib.rs:7-48 |
 | MEDIA-PACK-SPEC MP-01: "Detector references identify reviewed native logic; they are not executable expressions or a runtime rule engine." | MEDIA-PACK-SPEC.md |
 | Demo gating: `#[cfg(any(feature="demo", debug_assertions))]` plus env `KOHBOR_DEMO=1`; data-dir override honoured only together with the demo flag; release builds ignore it. | lib.rs:70-88, demo.rs, S6-OVERLAY-SLICE §9 |
-| GSI keys actually read into the own snapshot: `player.{activity,steamid,team_name,kills,deaths,kill_streak,assists,…}`, `map.{radiant_score,dire_score,game_state}`, `hero.{name,level,health,max_health,mana_percent,alive,…}`, `items`, `abilities` (data blocks `provider,map,player,hero,abilities,items`). The detector consumes a subset, listed in §2.1. | gsi config.rs:11, admission.rs, own-snapshot.schema.json |
+| GSI keys read by the app (admission and the own-snapshot `observed` block), with accepted ranges: one list, [gsi-read-paths.json](../data/gsi-read-paths.json). The app requests the data blocks `provider, map, player, hero, abilities, items`. The detector consumes a subset, listed in §2.1. | gsi config.rs, observed_extras.rs (test constants), admission.rs, observed.rs |
 | Offline replay exists: `tools/gsi_replay.py` replays a recorded session from `F:\gsi-log` into a demo instance; `kohbor-replay` (bin) feeds a recording through admission + detector + arbitrate. | tools/, kohbor-events/src/bin |
 
 **Tension to resolve (owner decision DEC-LAB-LOGIC):** the owner wants to "define which GSI keys combine, with which operators". MP-01 says the runtime is not a rule engine. This design therefore keeps expressiveness in three tiers (§2.3); stages 1-4 stay in tier 1, which needs no change to MP-01.
@@ -241,7 +241,7 @@ Owner decisions required (PROPOSED ids, not yet in DECISION-LOG):
 
 - **DEC-LAB-LOGIC**: stay at tier 1 only, or approve tier 2 (reinterpret MP-01 for a bounded, reviewed evaluator). Recommendation: tier 1 now; revisit after L2 shows what the owner actually wants to change.
 - **DEC-LAB-GATE**: gating mechanism (new cargo feature `lab` vs reusing `demo`) and whether Lab may exist in a release-profile dev build. Recommendation: reuse the demo gating pattern with a separate `lab` feature.
-- **DEC-LAB-CONTRACTS**: the owner-reserved changes below.
+- **Owner-reserved changes**: the contract and registry changes below (this label was formerly written as DEC-LAB-CONTRACTS, which is not a decision id).
 
 ### 7.1 Proposed owner-reserved contract changes (not made here)
 

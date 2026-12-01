@@ -1,14 +1,27 @@
-//! Proposed, unwired risk-admission evaluator.
+//! Risk-admission evaluator (RISK-ADMISSION-SPEC 0.1.1).
 //!
-//! DEC-RISK-DETAIL is still open. This module can produce synthetic proposal
-//! events for replay, but the audible decision remains unavailable.
+//! DEC-RISK-DETAIL was decided on 2026-11-30 by Fable 5.2 at the owner's
+//! request and accepted by the owner in chat the same day: rules 1-9 and the
+//! proposed numbers are adopted unchanged as provisional defaults. The default
+//! here stays gate A (`PLAYER_RELATIVE_GATE = true`) so the frozen fixtures
+//! stay byte-identical; the host wires gate B explicitly as the M3
+//! configuration. The owner flipped `AUDIBLE_MISSING_GANK_APPROVED` in chat on
+//! 2026-11-30 ("turn on the gank warning so we can test it"). That makes an
+//! audible `Play` possible, and only on a tick where the evaluator itself
+//! admitted (gate `Admit` and a `would_admit` event); every other tick stays
+//! `Silent`. No gate and no number changed. Whether such a tick can occur in a
+//! real match depends on inputs the host does not have yet (see
+//! `risk_admission.rs` in the desktop host).
 
 use kohbor_capture::Coverage;
 use std::collections::{BTreeMap, BTreeSet};
 
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 1.
-/// Keep false until the owner approves the decision.
-pub const AUDIBLE_MISSING_GANK_APPROVED: bool = false;
+/// RISK-ADMISSION-SPEC section 1. The owner said in chat on 2026-11-30, in
+/// translation, "turn on the gank warning so we can test it", so this is true.
+/// It only permits a `Play` decision on a tick the evaluator admitted; it does
+/// not loosen any gate, and it does not authorize critical media for
+/// `risk_alert` (`contracts/critical-media-authorized.json` is unchanged).
+pub const AUDIBLE_MISSING_GANK_APPROVED: bool = true;
 
 /// INHERITED: FEATURE-CATALOG.md, “Missing-time heuristic”, section 4.1.
 const DEFAULT_RAMP_START_S: f64 = 5.0;
@@ -36,39 +49,39 @@ const DEFAULT_CONTRIBUTOR_COOLDOWN_MS: u64 = 60_000;
 const DEFAULT_OBSERVATION_GAP_MS: u64 = 2_000;
 /// INHERITED: GSI freshness limit, section 2.
 const DEFAULT_GSI_FRESH_MS: u64 = 2_000;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 3.2.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 3.2.
 const DEFAULT_REAPPEAR_MIN_FRAMES: u64 = 3;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 3.2.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 3.2.
 const DEFAULT_REAPPEAR_MIN_MS: u64 = 500;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 4.2.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 4.2.
 const DEFAULT_HEADING_WINDOW_MS: u64 = 1_500;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 4.2.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 4.2.
 const DEFAULT_HEADING_MIN_SIGHTINGS: u64 = 3;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 4.2.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 4.2.
 const DEFAULT_HEADING_MIN_SPAN_MS: u64 = 500;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 4.2.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 4.2.
 const DEFAULT_HEADING_MIN_DISPLACEMENT: f64 = 20.0;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 4.2.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 4.2.
 const DEFAULT_CENTER_DEADZONE: f64 = 20.0;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 5.1.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 5.1.
 const DEFAULT_OWN_RESPAWN_GRACE_MS: u64 = 5_000;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 5.2.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 5.2.
 const DEFAULT_KILL_PARTICIPATION_WINDOW_MS: u64 = 3_000;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.2.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.2.
 const DEFAULT_COORD_MIN_MEMBERS: u64 = 2;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.2.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.2.
 const DEFAULT_COORD_VANISH_WINDOW_MS: u64 = 3_000;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.2.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.2.
 const DEFAULT_COORD_RADIUS: f64 = 120.0;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.2.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.2.
 const DEFAULT_COORD_HEADING_COS: f64 = 0.5;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.2.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.2.
 const DEFAULT_COORD_MAX_AGE_MS: u64 = 15_000;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.4.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.4.
 const DEFAULT_PLAYER_RELATIVE_GATE: bool = true;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.4.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.4.
 const DEFAULT_TOWARD_PLAYER_COS: f64 = 0.5;
-/// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.4.
+/// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.4.
 const DEFAULT_PROXIMITY_RADIUS: f64 = 250.0;
 /// INHERITED: existing low-sensitivity danger threshold, section 6.3.
 const DEFAULT_HYSTERESIS_LOW_DANGER: f64 = 0.85;
@@ -111,39 +124,39 @@ pub struct Params {
     pub observation_gap_ms: u64,
     /// INHERITED: GSI freshness limit, section 2.
     pub gsi_fresh_ms: u64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 3.2.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 3.2.
     pub reappear_min_frames: u64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 3.2.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 3.2.
     pub reappear_min_ms: u64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 4.2.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 4.2.
     pub heading_window_ms: u64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 4.2.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 4.2.
     pub heading_min_sightings: u64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 4.2.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 4.2.
     pub heading_min_span_ms: u64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 4.2.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 4.2.
     pub heading_min_displacement: f64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 4.2.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 4.2.
     pub center_deadzone: f64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 5.1.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 5.1.
     pub own_respawn_grace_ms: u64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 5.2.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 5.2.
     pub kill_participation_window_ms: u64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.2.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.2.
     pub coord_min_members: u64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.2.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.2.
     pub coord_vanish_window_ms: u64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.2.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.2.
     pub coord_radius: f64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.2.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.2.
     pub coord_heading_cos: f64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.2.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.2.
     pub coord_max_age_ms: u64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.4.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.4.
     pub player_relative_gate: bool,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.4.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.4.
     pub toward_player_cos: f64,
-    /// PROPOSED (DEC-RISK-DETAIL, not approved): RISK-ADMISSION-SPEC section 6.4.
+    /// PROVISIONAL (DEC-RISK-DETAIL, adopted 2026-11-30): RISK-ADMISSION-SPEC section 6.4.
     pub proximity_radius: f64,
     /// INHERITED: existing low-sensitivity danger threshold, section 6.3.
     pub hysteresis_low_danger: f64,
@@ -480,20 +493,28 @@ pub struct TickOutput {
     pub events: Vec<Event>,
 }
 
-/// Production decision for this proposal. It is pinned unavailable while the
-/// owner decision is open, independent of the evaluator's proposed output.
+/// Production audible decision for one tick.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AudibleDecision {
-    UnavailableDecisionOpen,
+    /// Nothing to sound: the evaluator did not admit on this tick (or the cue is not approved).
+    Silent,
+    /// The evaluator admitted on this tick and the owner approved the audible cue.
     Play,
 }
 
-/// Return the production audible decision. The cue is unreachable by default.
-pub fn audible_decision(_out: &TickOutput) -> AudibleDecision {
-    if AUDIBLE_MISSING_GANK_APPROVED {
+/// Return the production audible decision. It fails closed: `Play` needs the owner's approval
+/// AND an admission by the evaluator on this very tick (gate `Admit` with a `would_admit` event).
+/// A blocked gate, unknown inputs, a correction or a silent latch clear never sound.
+pub fn audible_decision(out: &TickOutput) -> AudibleDecision {
+    let admitted = out.gate == Gate::Admit
+        && out
+            .events
+            .iter()
+            .any(|event| event.kind == EventKind::WouldAdmit);
+    if AUDIBLE_MISSING_GANK_APPROVED && admitted {
         AudibleDecision::Play
     } else {
-        AudibleDecision::UnavailableDecisionOpen
+        AudibleDecision::Silent
     }
 }
 
@@ -720,6 +741,27 @@ impl ProposedEvaluator {
             contributor_admitted_ms: BTreeMap::new(),
             latch: BTreeSet::new(),
         }
+    }
+
+    /// The latest vanish time among the heroes of the current alert latch, or
+    /// None when nothing is latched or a member's vanish time is unknown. The
+    /// host uses it to age an admitted alert out after `COORD_MAX_AGE_MS`
+    /// (DEC-RISK-DETAIL, UI-008). Read-only: it never changes evaluation.
+    pub fn latched_last_vanish_ms(&self) -> Option<u64> {
+        if self.latch.is_empty() {
+            return None;
+        }
+        let mut latest: Option<u64> = None;
+        for hero in &self.latch {
+            let vanish = self.heroes.get(hero)?.vanish_ms?;
+            latest = Some(latest.map_or(vanish, |current| current.max(vanish)));
+        }
+        latest
+    }
+
+    /// The parameters this evaluator runs with.
+    pub fn params(&self) -> &Params {
+        &self.params
     }
 
     /// Evaluate one frame. A bad frame interrupts all active hero evidence and

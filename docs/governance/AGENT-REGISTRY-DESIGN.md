@@ -2,8 +2,8 @@
 title: "Agent Registry, Router, Taxonomy and Enforcement: review and final design"
 doc_id: "AGENT-REGISTRY-DESIGN"
 status: draft
-version: "0.2.0"
-updated: "2026-11-13"
+version: "0.2.1"
+updated: "2026-11-14"
 authority: "Process only. Design and plan written in one design turn at the owner's instruction (relayed 2026-11-13); an agent design, not owner approval. Defines no product requirement"
 owner_role: "Governance lead (integration owner)"
 approval_status: "not_approved"

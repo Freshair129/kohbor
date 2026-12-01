@@ -842,6 +842,7 @@ pub struct Host {
 impl Host {
     pub fn start(
         app_data_dir: PathBuf,
+        builtin_packs_dir: Option<PathBuf>,
         runtime: Arc<Runtime>,
         sample: Arc<Mutex<(Sample, bool)>>,
         emitter: Arc<dyn Emitter>,
@@ -948,6 +949,10 @@ impl Host {
             },
             resume_interval_ms: service::DEFAULT_RESUME_INTERVAL_MS,
             pause_ms_per_key: 1,
+            builtin: Some(service::BuiltinPacksConfig {
+                dir: builtin_packs_dir,
+                state_path: app_data_dir.join(crate::media::builtin::STATE_FILE_NAME),
+            }),
         };
         let (media, media_join) = match service::spawn_media_service(media_config) {
             Ok(value) => value,
@@ -1069,6 +1074,39 @@ impl Host {
         self.commands
             .engine
             .control(Control::ObjectiveTone { pcm, reply })
+            .ok()
+            .map(|()| receiver)
+    }
+
+    /// Blink booster cue on the same idle-sink-only path as objective cues, with a short wait.
+    pub(crate) fn try_play_booster_cue(
+        &self,
+        pcm: Pcm,
+    ) -> Option<Receiver<crate::audio::lanes::ObjectiveToneOutcome>> {
+        if self.shutdown_started() {
+            return None;
+        }
+        let (reply, receiver) = mpsc::sync_channel(1);
+        self.commands
+            .engine
+            .control(Control::BoosterCue { pcm, reply })
+            .ok()
+            .map(|()| receiver)
+    }
+
+    /// Test-only group-missing siren (2 or more enemies missing together): voice priority through the same engine sink, so mute is
+    /// honoured and an announcer clip preempts it. Dropped after `RISK_TEST_CUE_WAIT_MS`.
+    pub(crate) fn try_play_risk_test_cue(
+        &self,
+        pcm: Pcm,
+    ) -> Option<Receiver<crate::audio::lanes::ObjectiveToneOutcome>> {
+        if self.shutdown_started() {
+            return None;
+        }
+        let (reply, receiver) = mpsc::sync_channel(1);
+        self.commands
+            .engine
+            .control(Control::RiskTestCue { pcm, reply })
             .ok()
             .map(|()| receiver)
     }
@@ -1853,6 +1891,7 @@ mod tests {
                 Entry::Ready(Clip {
                     pcm: Arc::from(vec![0_i16; 480]),
                     bound_tier: None,
+                    audio_sha256: None,
                     audio_ms: 10,
                     visual_tail_ms: 0,
                     visual_url: None,

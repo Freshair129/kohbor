@@ -1,11 +1,16 @@
 import { useEffect, useLayoutEffect, useReducer, useState, type ReactNode, type RefObject } from "react";
 import { createRevealState, minimapPlaceholderText, reduceReveal, type MinimapState } from "./minimapStageModel";
+import type { MapThreat } from "./mapFrameModel";
 import "./minimapStage.css";
 
-export function MinimapStage({ source, hasFrame, covered, stageRef, children, locale, waitingReason = null }: {
+export function MinimapStage({ source, hasFrame, covered, stageRef, children, locale, waitingReason = null, threat = "none", stale = false }: {
   source: MinimapState; hasFrame: boolean; covered: boolean; stageRef: RefObject<HTMLDivElement | null>;
   children: ReactNode; locale: "th" | "en";
   waitingReason?: string | null;
+  /** UI-008 map-frame state for an admitted warning (mapFrameModel.deriveMapFrame). */
+  threat?: MapThreat;
+  /** UI-008 stale or missing capture over a mounted picture. */
+  stale?: boolean;
 }) {
   const [reducedMotion, setReducedMotion] = useState(() => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [machine, dispatch] = useReducer(reduceReveal, undefined, createRevealState);
@@ -32,7 +37,7 @@ export function MinimapStage({ source, hasFrame, covered, stageRef, children, lo
     return () => window.clearTimeout(timer);
   }, [machine.view, machine.frameReady, machine.revealId, machine.reducedMotion]);
   return <div ref={stageRef} className="live-map-stage minimap-stage" data-state={view} data-frame-ready={hasFrame}
-    data-reduced-motion={machine.reducedMotion} aria-label={locale === "th" ? "แผนที่ย่อ" : "Minimap"}>
+    data-reduced-motion={machine.reducedMotion} data-threat={threat} data-stale={stale} aria-label={locale === "th" ? "แผนที่ย่อ" : "Minimap"}>
     {children}
     {showCover && <div className="minimap-cover" key={machine.revealId} onAnimationEnd={event => {
       if (event.target === event.currentTarget && event.animationName === "kb-fade-cover") finish();

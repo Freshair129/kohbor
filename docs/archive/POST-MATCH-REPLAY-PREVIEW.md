@@ -1,3 +1,14 @@
+---
+title: "Post-match replay preview"
+doc_id: "POST-MATCH-REPLAY-PREVIEW"
+status: historical
+version: "0.1.0"
+updated: "2026-11-28"
+owner_role: "Engineering lead (ui-overlay)"
+approval_status: "not_approved"
+authority: "Historical design context only: the JSON report import UI and separate Replay destination it describes were removed on the owner's instruction on 2026-11-28. It governs nothing; REPLAY-PIPELINE describes the current replay intake."
+---
+
 # Post-match replay preview
 
 **Status (2026-11-28):** On the product owner's instruction, the JSON report import UI and separate Replay destination were removed from the desktop app. This file remains as historical design context for that UI; `tools/replay_export/` is unchanged.

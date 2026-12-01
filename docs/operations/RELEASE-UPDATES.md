@@ -1,3 +1,14 @@
+---
+title: "Windows update release runbook"
+doc_id: "RELEASE-UPDATES"
+status: draft
+version: "0.1.0"
+updated: "2026-11-24"
+owner_role: "Product owner (release); engineering lead"
+approval_status: "not_approved"
+authority: "Runbook for preparing a signed update for UPDATE-004 under DEC-UPDATE-ENDPOINT. The helpers do not publish; signing and publishing stay with the owner."
+---
+
 # Windows update release runbook
 
 This runbook prepares a signed NSIS installer and its Tauri updater manifest. The release helpers are Python 3.11+ standard-library scripts under `tools/release/`. They do not publish releases. The owner reviews the draft commands and publishes by hand or after an explicit authorization to the lead.

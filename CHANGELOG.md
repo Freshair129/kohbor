@@ -13,7 +13,63 @@ has passed a native acceptance test; the RTM records that.
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+- Built-in announcer packs: VRZO, Nakom (น้าค่อม) and Sniper meme ship with the app and appear in the pack library
+  marked "ติดมากับแอป" (Built in). They are installed on first start through the normal pack install checks, never
+  appear in the store, are activated only when no pack is active, and a pack you remove is not reinstalled
+  (DEC-BUILTIN-PACKS-20261130).
+- Blink booster (Preview, off by default): when your own Blink Dagger (or Overwhelming, Swift or Arcane Blink)
+  goes on cooldown, the app plays the game's blink sound again, louder (0 to +12 dB). The sound is read from your
+  installed game; without it the booster shows why it is unavailable. Turn it on in Packs > Library > Booster.
+- Test: audible warning when 2 or more enemies go missing together (Preview, on by default in this test build).
+  When 2 or more enemies vanish from the minimap together (the visible enemy count drops by 2 or more within
+  3 s and stays down for more than 5 s), the app plays a short test siren, at most once every 30 s. One missing
+  enemy makes no sound. It is based on the enemy count only; it is not the gank detector and it shows no ETA.
+  It plays only in a live match with fresh data, honours mute, never cuts an announcer clip and is never played
+  in a replay or demo. Turn it off in Settings > Alerts & objectives. Log line: `risk_test_cue_played`.
+
+### Changed
+- The audible cue switch of the gank evaluator (`AUDIBLE_MISSING_GANK_APPROVED`) is on, at the owner's request, for
+  testing. It only allows a sound on a tick the evaluator itself admitted, and the evaluator still fails closed:
+  certified enemy identity, own map position, pause and kill data and authorized critical media do not exist yet,
+  so the real gank cue cannot sound in a match today (DEC-GANK-TEST-CUE-20261130).
+- Game Data (ข้อมูลเกม) redesign (UI-025, UI-026):
+  - One toolbar with the Jungle / Lane tabs, one game time shared by both pages, and a source chip.
+  - Lane: eleven wave cards in one row; click or arrow keys select a wave and its detail appears below
+    (totals, per-type gold and XP that add up to the totals, both sources of each conflict) with one
+    creep card and a normal / Super / Mega switch instead of twelve stacked cards.
+  - Jungle: clicking a camp shows a fixed camp card beside the map instead of a hover popup; creep list
+    and route are tabs in the same area; adding to the route is an explicit action; markers are coloured
+    by side; the map works with the keyboard.
+  - Game Data reads the bundled Kohbor game dataset (build 6997): stats, bounty, move speed and abilities
+    no longer need Dota installed, and the "Dota not found" notice is gone. Names, ability text and portraits
+    come from the dataset's text and image files shipped with the app; an installed game is used only when
+    it is newer than the dataset.
+  - Lane river time uses the measured lane paths; where a wave meets the enemy before the river it says so
+    with the clash time.
+
+- Missing-enemy warning wording (DEC-RISK-DETAIL, decided 2026-11-30 by Fable 5.2 at the owner's request and
+  accepted by the owner): the experimental warning now says "ศัตรูหายเป็นกลุ่ม" / "Enemies missing as a group" instead
+  of "possible gank", and shows no arrival time. The live map frame turns critical only for a warning that passed the
+  full admission check (gate B); the anonymous count warning is shown as a notice. With today's inputs (no certified
+  enemy identity) no warning passes that check in a real match, and the warning sound stays off.
+
+- Critical alert sound readiness (DEC-CRITICAL-MEDIA amendment, 2026-11-30): "ready" now also requires the alert
+  sound to be on the approved list. The low-health beep both built-in packs use is approved, so nothing changes with
+  them; a pack that binds a different health-danger sound now reports "not on the approved list" instead of ready.
+
+- Resource limits (owner decision DEC-RESOURCE-BUDGET-DEFER-20261130): the app's own RAM, CPU and VRAM ceilings are
+  no longer acceptance gates until every Full MVP feature works; usage is still measured and shown. Game frame rate comes
+  first and its limit is unchanged, and the app keeps its CPU cap, low thread priorities and capture rate limits so it
+  stays off the game's resources.
+
+### Known limits
+- River times come from two 7.42 replays and stay marked "ต้องตรวจ" on the side lanes until the speed rule is confirmed.
+- Checked in a browser build at 1366×768 and 1920×1080 only; the native check on a real install is pending.
+- Blink booster: detects only your own blink from GSI (not other players'); it plays only when no announcer clip is
+  playing and is skipped after 0.25 s of waiting. Not yet measured in a live match; for the lowest delay set GSI
+  throttle 0.1 and buffer 0 (the app does not change your GSI file).
+- Built-in packs are bundled only in builds made with the pack files present; a build without them skips this step.
 
 ## [0.4.0-alpha.4] — 2026-11-29
 

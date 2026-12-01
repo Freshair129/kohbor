@@ -13,6 +13,7 @@ import { eventVariantsCopy } from "./event-variants.copy";
 const PLATFORM = navigator.userAgent.includes("Windows") ? "windows" : "other";
 
 function originLabel(pack: PackSummary, locale: Locale) {
+  if (pack.builtin) return { label: locale === "th" ? "ติดมากับแอป" : "Built in", className: "packs-origin-chip packs-origin-chip--builtin" };
   if (pack.authorityClass === "system") return { label: locale === "th" ? "ทางการ" : "Official", className: "packs-origin-chip packs-origin-chip--official" };
   if (pack.authorityClass === "local_import") return { label: locale === "th" ? "กำหนดเอง · จากไฟล์" : "Custom · imported from file", className: "packs-origin-chip packs-origin-chip--custom" };
   return { label: locale === "th" ? "ที่มา: ยังแยกไม่ได้" : "Source: not yet distinguishable", className: "packs-origin-chip" };

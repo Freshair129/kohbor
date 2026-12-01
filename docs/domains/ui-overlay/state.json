@@ -197,7 +197,7 @@
       "reviewed_sha256": "6c16f609de7638ec6b4cab97f308dd953c5bc3bd9fde51b09f8cc966f485f2bd"
     },
     {
-      "path": "docs/design/DESIGN-IMPLEMENTATION.md",
+      "path": "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
       "type": "design",
       "role": "reference",
       "reviewed_sha256": "db4d8c921109390c24f76bcaed35828a0b14be48365c62f1235b526d9eb25ebe"

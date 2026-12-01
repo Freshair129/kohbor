@@ -1,11 +1,12 @@
 ---
 title: "Media Package Specification"
 doc_id: "MEDIA-PACK-SPEC"
-version: "0.4.0"
+version: "0.4.1"
 status: "draft"
-updated: "2026-11-26"
+updated: "2026-11-30"
 owner: "Product owner"
 approval_status: "not_approved"
+authority: "DEC-BASELINE; elaborates the ALERT and MEDIA requirements that cite it in contracts/requirements.json (pack format, trust, installation and playback lifecycle) under DEC-PACK-AUDIO-OPTIONAL-VISUAL and DEC-PACK-BANNER-ADDON. PRD/SRS and the decisions govern; it adds no requirement."
 ---
 
 # Media Package Specification
@@ -103,7 +104,7 @@ A logical install request contains request ID, profile ID, package source path, 
 
 The Windows transport MUST be local, current-user/profile-bound, reject remote clients, verify the registered server identity, and perform protocol/profile/nonce handshake. Frames are bounded to 16 KiB. Exact pipe names and framing belong to the protocol ADR. This boundary separates operating-system users and profiles; it does not attest every process within the same user account.
 
-The proposed request and result contracts are [media-install-request.schema.json](../../contracts/media-install-request.schema.json) and [media-install-result.schema.json](../../contracts/media-install-result.schema.json); the descriptor carries no authority field (EVENT-AUDIO-SPEC §7). The host-owned `media_pack_summaries` response is version 1.2.0 and retains older readers. Each 1.2.0 record adds `equipped_slot` (nullable, zero-based) and derived `pack_kind` (`basic`, `special`, `mixed`, or `unknown`) alongside authority, legacy metadata, and presentation. Authority is assigned from the installer source, never from a package name. Cover URLs are allowlisted by the existing media protocol; summaries expose no payload paths.
+The proposed request and result contracts are [media-install-request.schema.json](../../contracts/media-install-request.schema.json) and [media-install-result.schema.json](../../contracts/media-install-result.schema.json); the descriptor carries no authority field (EVENT-AUDIO-SPEC §7). The host-owned `media_pack_summaries` response is version 1.3.0 and retains older readers; 1.3.0 adds a boolean `builtin` (see Built-in packs). Each 1.2.0 record adds `equipped_slot` (nullable, zero-based) and derived `pack_kind` (`basic`, `special`, `mixed`, or `unknown`) alongside authority, legacy metadata, and presentation. Authority is assigned from the installer source, never from a package name. Cover URLs are allowlisted by the existing media protocol; summaries expose no payload paths.
 
 Installation and activation are separate transactions. Results distinguish `installed`, `active`, `deferred`, and `activation_error`; copying bytes MUST NOT be reported as successful activation.
 
@@ -112,6 +113,19 @@ Installation and activation are separate transactions. Results distinguish `inst
 The Packs library may uninstall an installed revision by its opaque `install_id`. Uninstall MUST be refused with a typed reason while the revision is the active pointer, appears in the committed loadout, appears in a pending loadout or pending activation, or a match is active. Uninstall never changes playback selection as a side effect.
 
 The store first atomically commits a `registry.json` without the record, then removes `revisions/<install_id>`. A failure before the registry rename leaves the record and revision intact. A crash after the rename may leave an unlisted revision directory; opening the store MUST still succeed and recovery removes that orphan. Keep request-result entries and the monotonic install-ID counter so removed IDs are not reused. Uninstall removes only the managed local revision and its announcer clips; it does not touch the original package file wherever the user stored it.
+
+### Built-in packs (DEC-BUILTIN-PACKS-20261130)
+
+The announcer packs named in that decision ship with the app as installer resources (`apps/desktop/src-tauri/resources/builtin-packs/`, mapped to `<resource dir>/builtin-packs/`). The package files are the original packaged containers, copied byte for byte, never re-zipped, and never committed; the tracked `manifest.json` in that folder pins file name, package id, revision and container SHA-256 and is compiled into the host.
+
+- On start, after the store opens, the host installs each listed pack that is not installed through `Store::install` (request id derived from the container hash, profile `default`, activation `never`). Integrity checks are the ordinary ones; a hash mismatch or any other failure is rejected and logged, and the stored request result keeps it rejected on later starts.
+- A pack counts as installed when a record has the pinned container hash, or the same package id at the same or a higher revision.
+- The host records every built-in pack it has seen installed in `builtin-packs.json` in the app data directory. A pack seen before and no longer installed was removed by the player and is never reinstalled. An unreadable state file installs nothing.
+- If no pack is active after the run, the first newly installed built-in pack (manifest order) is activated with `now_if_idle`; an existing active pack is never changed.
+- Records stay `local_import`: "built in" is a host label (`builtin: true` in `media_pack_summaries` 1.3.0) derived from the pinned hash and never grants publisher or purchase authority (MEDIA-008). The library shows it as "ติดมากับแอป" / "Built in"; the store page excludes these packs.
+- A missing resource folder or file is a no-op with a logged reason.
+
+To fill the folder before a build, copy the original package files listed in `manifest.json` from the owner's pack workspace (outside the repository) into it; a file whose hash differs is rejected at start, so update the manifest only together with a new owner-approved pack file.
 
 ## MP-07 — Identity, revisions, and cancellation
 

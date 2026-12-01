@@ -6,6 +6,7 @@ version: "0.3.6"
 updated: "2026-11-20"
 owner_role: "Verification lead — unassigned"
 approval_status: "not_approved"
+authority: "DEC-BASELINE; defines the verification strategy, procedures, evidence classes and gates for the SRS requirements. It verifies the baseline and cannot change it."
 ---
 
 # Software Verification Test Plan

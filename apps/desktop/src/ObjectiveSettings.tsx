@@ -8,6 +8,7 @@ import {
   type ObjectiveId,
   type ObjectivePrefs,
 } from "./objectivePrefs";
+import { RiskTestCueSetting } from "./settings/RiskTestCueSetting";
 import { SettingsPage, type SettingsPageProps } from "./settings/SettingsPage";
 
 type LeadInputState = Record<ObjectiveId, [string, string]>;
@@ -20,7 +21,7 @@ function leadInputState(prefs: ObjectivePrefs): LeadInputState {
 
 /** Keeps the existing Settings import stable while the page owns its section navigation. */
 export function ObjectiveSettings({ locale, ...pageProps }: SettingsPageProps) {
-  return <SettingsPage {...pageProps} locale={locale} objectiveAlerts={<ObjectiveAlertSettings locale={locale} />} />;
+  return <SettingsPage {...pageProps} locale={locale} objectiveAlerts={<><ObjectiveAlertSettings locale={locale} /><RiskTestCueSetting locale={locale} /></>} />;
 }
 
 function ObjectiveAlertSettings({ locale }: { locale: Locale }) {

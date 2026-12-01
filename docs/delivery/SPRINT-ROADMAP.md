@@ -2,8 +2,8 @@
 title: "Sprint Roadmap"
 doc_id: "SPRINT-ROADMAP"
 status: draft
-version: "0.3.7"
-updated: "2026-11-25"
+version: "0.3.8"
+updated: "2026-11-30"
 authority: "SDP milestones; planning metadata only. Scope, priority and acceptance stay in PRD/SRS and the registry"
 owner_role: "Engineering lead"
 approval_status: "not_approved"
@@ -30,9 +30,9 @@ Model column: **Luna** = `gpt-6-luna`, effort `max` (general worker). **Terra** 
 | B. Events and audio | 2 | M2 | Verified package cache: bounded, hostile-input safe, atomic | Terra first, then Luna, Lead reads R2 | **partial** — source/synthetic package-gate results; the original task record has no owner WebM clip, and RTM has no requirement-level acceptance receipt (`d69b3ce`, `3a907ad`) |
 | B. Events and audio | 3 | M2 | Native audio owner and the independent critical warning path | Luna, Terra harness, Owner measures | **partial** — source/synthetic plus native digital-silence observations; acoustic QUALITY-001 and authorized critical-media readiness remain NOT_RUN (`5501472`, `6333241`) |
 | C. Vision and overlay | 4 | M3 | Calibrated capture admission and observation boundary | Luna spike, then Terra first | **partial** — source/synthetic plus a native capture observation; calibration and acceptance measurements are not established (`22a7510`, `7df30bc`) |
-| C. Vision and overlay | 5 | M3 | Risk heuristic and alert policy | Terra first, then Luna | **partial** — source/synthetic heuristic work; the roadmap records thresholds as proposed and ALERT-002/003 formulas as unimplemented (`411476c`) |
+| C. Vision and overlay | 5 | M3 | Risk heuristic and alert policy | Terra first, then Luna | **partial** — source/synthetic heuristic work: the count-based Danger Meter (`411476c`) and the unwired DEC-RISK-DETAIL admission package in `kohbor_risk::admission` (score, ETA, aggregation, gates, cooldowns, correction; 45 frozen fixtures; audible cue compile-time off) (`015129b3`). Corrected 2026-11-30: the earlier "ALERT-002/003 formulas unimplemented" claim was wrong |
 | C. Vision and overlay | 6 | M3 | Overlay window, banner stage, Session Monitor | Luna, Terra state tests | **partial** — source/synthetic UI work and one narrow live ALERT-008/UI-015 receipt; that receipt does not accept the rest of M3 (`a4ff0bc`, `8d9f8c3`, `owner-live-9c96013.receipt.json`) |
-| D. Demonstration | 7 | M4a | One recorded live evidence match | Owner, Luna fixes | **partial** — alpha.1 was published, but the reports do not identify an M4a recorded-match acceptance receipt; alpha.2's owner match is still pending (`e704af2`, `2026-11-24-alpha2-release-checklist.md`) |
+| D. Demonstration | 7 | M4a | One recorded live evidence match | Owner, Luna fixes | **partial** — tags `v0.4.0-alpha.1`..`alpha.4` exist (alpha.4 at `2d450b8b`), but no M4a recorded-match acceptance receipt exists; a published installer is not that receipt (corrected 2026-11-30, verified with `git tag`) |
 | D. Demonstration | 8 | M4b | Local OBS highlights | Terra first, then Luna | **not started** — RTM rows OBS-001..005 have no implementation or evidence references |
 | E. Later | 9+ | M5–M8 | Voice, memory and advice; optional cloud and peer; premium; release | Replanned after the model feasibility spike | **partial** — Analytics and replay work has advanced; M5/M6 remain partial, M7 has not started, and M8 release acceptance is incomplete (see milestone status below) |
 
@@ -96,7 +96,7 @@ The status values are `done`, `partial`, `not started` and `superseded`. A worke
 
 ## Sprint 3 — Native audio and the critical warning path (M2)
 
-**Status (2026-11-25): partial.** Source/synthetic audio and host work exists, with native digital-silence observations; these do not establish audible latency or critical-media readiness. QUALITY-001 remains NOT_RUN and readiness remains `not_ready/MEDIA_UNMAPPED`. Evidence: `5501472`, `6333241`, S3-5 status rows below.
+**Status (2026-11-25, corrected 2026-11-30): partial.** Source/synthetic audio and host work exists, with native digital-silence observations; these do not establish audible latency or critical-media readiness. QUALITY-001 remains NOT_RUN. The claim that readiness remains `not_ready/MEDIA_UNMAPPED` is **unverified in the running app**: since `c065b18f` the built-in packs bind `health_danger`, and the inventory counts a verified prewarmed binding as ready, so `not_ready/MEDIA_UNMAPPED` holds only for an empty prewarm table (inferred from source; owner confirmation of the critical clip list is still open, DEC-CRITICAL-MEDIA). Evidence: `5501472`, `6333241`, S3-5 status rows below.
 
 **Goal.** One native audio owner plays package audio with deterministic preemption, and the critical warning path works without the web view. Requirements: MEDIA-005, ALERT-001, ALERT-007, QUALITY-001.
 
@@ -130,7 +130,7 @@ Requirements: VISION-001, VISION-002, VISION-003, VISION-004, DATA-005, DATA-006
 
 ## Sprint 5 — Risk and alert policy (M3)
 
-**Status (2026-11-25): partial.** Source/synthetic risk-rule work exists, but the roadmap says the thresholds are proposed and ALERT-002/003 formulas are not implemented by that slice. Labeled live warning-quality evidence is not recorded. Evidence: `411476c`; see the MVP-1 W5 row below.
+**Status (2026-11-25, corrected 2026-11-30): partial.** Source/synthetic risk-rule work exists. The W5 slice (`411476c`) is the count-based Danger Meter with proposed thresholds. The ALERT-002..005 score, ETA, aggregation, gates, cooldowns and correction are implemented but unwired in `crates/kohbor-risk/src/admission.rs` with 45 frozen fixtures (`015129b3`, 2026-11-21, DEC-RISK-DETAIL draft for owner review; audible cue compile-time off); the earlier "formulas not implemented" wording was wrong. Wiring waits for DEC-RISK-DETAIL. Labeled live warning-quality evidence is not recorded. Evidence: `411476c`, `015129b3`; see the MVP-1 W5 row below.
 
 Requirements: ALERT-002, ALERT-003, ALERT-004, ALERT-005, ALERT-006, QUALITY-005.
 
@@ -161,7 +161,7 @@ Requirements: UI-001, UI-002, UI-003, UI-004, UI-005, UI-006, UI-008, QUALITY-00
 
 ## Sprint 7 — First demonstration (M4a)
 
-**Status (2026-11-25): partial; M4a acceptance is unknown.** Alpha.1 was published at `e704af2`, but the overnight and alpha.2 reports do not identify the required recorded live evidence-match receipt. Do not treat a published installer as that receipt.
+**Status (2026-11-25, corrected 2026-11-30): partial; M4a acceptance is unknown.** Alpha.1 was published at `e704af2`; tags `v0.4.0-alpha.2` (`82558706`), `v0.4.0-alpha.3` (`b6efe6bf`) and `v0.4.0-alpha.4` (`2d450b8b`) exist since. No report or receipt identifies the required recorded live evidence match. Do not treat a published installer as that receipt.
 
 | Slice | Work | Model |
 | --- | --- | --- |
@@ -192,7 +192,7 @@ Requirements: OBS-001, OBS-002, OBS-003, OBS-004, OBS-005.
 | M5 | VOICE-001..007, MEM-001..005, ADVICE-001, QUALITY-006, QUALITY-007 | Starts with a local-model feasibility spike (Luna) and per-language benchmarks (Terra harness). Needs DEC-MODELS, DEC-VOICE-BUFFER, DEC-RETENTION | **partial** — Analytics/replay work is present (`1255cad`, `feb62f1`), while local voice and the remaining required advice/memory evidence are not established |
 | M6 | CORE-003, ADVICE-002..004, PEER-001..010, SOCIAL-001..003 | Optional services; separate consent and service designs first. Needs DEC-SOCIAL, DEC-SESSION | **partial** — Analytics provider source/synthetic work exists (`565db40`); real-key provider verification is pending owner, and the peer/social scope has no acceptance evidence |
 | M7 | UI-007, PREMIUM-001..003 | Only if scheduled; DEC-PREMIUM is deferred | **not started** — premium remains deferred; the Developer-mode Store preview does not implement commerce or entitlement |
-| M8 | UPDATE-001..004, QUALITY-008 | Release candidate; signing and promotion need explicit owner authorization | **partial** — alpha.1 is published; alpha.2 and the supported-matrix/release acceptance steps remain open |
+| M8 | UPDATE-001..004, QUALITY-008 | Release candidate; signing and promotion need explicit owner authorization | **partial** — tags `v0.4.0-alpha.1`..`alpha.4` exist (alpha.4 at `2d450b8b`); the supported-matrix/release acceptance steps remain open |
 
 The routing rule does not change in later phases: tests, harnesses and reviews go to Terra; everything else goes to Luna.
 
@@ -227,7 +227,7 @@ These are integration/source facts, not acceptance claims. `source` means the ch
 
 ### Release
 
-- **Pending owner — alpha.2.** Follow `F:\kohbor-coord\reports\2026-11-24-alpha2-release-checklist.md`. The owner must choose the frozen content, play the full match, sign in the owner's shell, and publish the update artifacts to `kohbor-updates` and the installer to `kohbor-releases`. The checklist has not recorded those steps as complete.
+- **Corrected 2026-11-30 — alpha.2 is no longer pending.** Tags `v0.4.0-alpha.2` (`82558706`), `v0.4.0-alpha.3` (`b6efe6bf`) and `v0.4.0-alpha.4` (`2d450b8b`) exist (verified with `git tag`). No M4a recorded-match receipt exists for any of them.
 
 ### Owner-blocked
 
@@ -241,7 +241,7 @@ These are integration/source facts, not acceptance claims. `source` means the ch
 
 ## Integration gap
 
-`integ/combined-evening` is past `e4ac981` (2026-11-25 fix round); `main` is at `a1e50ae`. `main..integ/combined-evening` contained 296 commits at `e4ac981` and `integ/combined-evening..main` contains 0. The integration branch is far ahead of `main`. **The merge to `main` is an owner action and has not been done.**
+**Corrected 2026-11-30.** The 2026-11-25 gap (296 commits ahead of `main` at `e4ac981`) is closed: PR #88 (`50794d29`) and PR #89 (`d541dcb5`) merged the integration branch into `origin/main`. At `f1f0062e` the integration line is 26 commits ahead of `origin/main` and 1 behind (the merge commit), per `git log origin/main` on the local remote-tracking ref. Merging to `main` remains an owner action.
 
 ## Backlog status
 

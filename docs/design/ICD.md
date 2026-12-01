@@ -2,8 +2,8 @@
 title: "Interface Control Document (ICD)"
 doc_id: "ICD"
 status: draft
-version: "0.3.7"
-updated: "2026-11-21"
+version: "0.3.8"
+updated: "2026-12-01"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Integration owner; people not assigned"
 approval_status: "not_approved"
@@ -27,7 +27,7 @@ For each interface, freeze: producer/consumer and authority; direction/transport
 | Surface | Authority | Contract |
 | --- | --- | --- |
 | Game → native | Local permitted game input | [GSI-INTAKE-SPEC](GSI-INTAKE-SPEC.md): owned configuration, token authentication, body/rate bounds, admission and ownership; reject unsupported owner/session |
-| Native → control UI | Native admitted own data | contracts/own-snapshot.schema.json 2.0.0 (per-field availability) plus semantic checks |
+| Native → control UI | Native admitted own data | contracts/own-snapshot.schema.json 2.3.0 (per-field availability; optional local-only `observed` block) plus semantic checks |
 | Native → control UI | Independent health | contracts/runtime-status.schema.json (response of runtime.get_status) |
 | Control UI → native | Settings | contracts/user-settings.schema.json and contracts/settings-patch.schema.json |
 | Native events → local consumers | Session/source-owned event | contracts/event.schema.json 2.0.0 (event_type = non-test IDs of contracts/event-catalog.json); topic-specific payload must be closed |
@@ -43,7 +43,7 @@ For each interface, freeze: producer/consumer and authority; direction/transport
 
 The own snapshot is deliberately smaller than the eventual full UI model. It proves unknown/fresh semantics for own vitals, not all inventory/skill/cooldown interfaces. Do not infer missing full contracts from illustrative fields.
 
-Version 2.0.0 of the own snapshot replaces the all-or-nothing `own` object with per-field `{value, availability}` pairs so that one missing value (for example HP) is `unknown` while other admitted values stay observed (AC-DATA-002). A non-null value requires availability `fresh` or `stale`; a null value requires `unknown`, `invalid` or `unsupported`. A field can never be fresher than its snapshot. `estimated` belongs to the shared availability vocabulary (DDD) but is not valid for own game-state fields, which have no estimation method; derived contracts that admit estimates must name their method. Version 1.0.0 is retired; no reader needs to accept it because no build has shipped.
+Version 2.0.0 of the own snapshot replaces the all-or-nothing `own` object with per-field `{value, availability}` pairs so that one missing value (for example HP) is `unknown` while other admitted values stay observed (AC-DATA-002). A non-null value requires availability `fresh` or `stale`; a null value requires `unknown`, `invalid` or `unsupported`. A field can never be fresher than its snapshot. `estimated` belongs to the shared availability vocabulary (DDD) but is not valid for own game-state fields, which have no estimation method; derived contracts that admit estimates must name their method. Version 1.0.0 is retired; no reader needs to accept it because no build has shipped. Later minor versions are additive; the current version is 2.3.0, which adds the optional top-level `observed` block (own hero only, null unless ownership is verified, local-only; see GSI-INTAKE-SPEC section 9).
 
 ## Proposed native command catalog
 

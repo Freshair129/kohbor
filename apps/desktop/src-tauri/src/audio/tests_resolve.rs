@@ -49,6 +49,7 @@ fn clip(tier: Option<u8>, marker: i16) -> Clip {
     Clip {
         pcm: Arc::from([marker, -marker]),
         bound_tier: tier,
+        audio_sha256: None,
         audio_ms: 37,
         visual_tail_ms: 99,
         visual_url: Some(Arc::from(

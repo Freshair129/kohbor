@@ -43,10 +43,16 @@ export interface MediaPackSummaryV1_2 extends MediaPackSummaryV1_1 {
   pack_kind: "basic" | "special" | "mixed" | "unknown";
 }
 
+/** 1.3.0 adds `builtin`: the installed bytes are one of the packs shipped with the app. */
+export interface MediaPackSummaryV1_3 extends MediaPackSummaryV1_2 {
+  builtin: boolean;
+}
+
 export type MediaPackSummaries =
   | { schema_version: "1.0.0"; records: MediaPackSummaryV1[] }
   | { schema_version: "1.1.0"; records: MediaPackSummaryV1_1[] }
-  | { schema_version: "1.2.0"; records: MediaPackSummaryV1_2[] };
+  | { schema_version: "1.2.0"; records: MediaPackSummaryV1_2[] }
+  | { schema_version: "1.3.0"; records: MediaPackSummaryV1_3[] };
 
 function summaryObject(value: unknown): Record<string, unknown> | null {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -127,16 +133,17 @@ function parsePackBindingSummary(value: unknown): MediaPackBindingSummary | null
 /** Parse the legacy and current host-owned pack summary versions. */
 export function parseMediaPackSummaries(value: unknown): MediaPackSummaries | null {
   const source = summaryObject(value);
-  if (!source || (source.schema_version !== "1.0.0" && source.schema_version !== "1.1.0" && source.schema_version !== "1.2.0") || !Array.isArray(source.records)) return null;
+  if (!source || (source.schema_version !== "1.0.0" && source.schema_version !== "1.1.0" && source.schema_version !== "1.2.0" && source.schema_version !== "1.3.0") || !Array.isArray(source.records)) return null;
   const version = source.schema_version;
   const seen = new Set<string>();
-  const records: Array<MediaPackSummaryV1 | MediaPackSummaryV1_1 | MediaPackSummaryV1_2> = [];
+  const records: Array<MediaPackSummaryV1 | MediaPackSummaryV1_1 | MediaPackSummaryV1_2 | MediaPackSummaryV1_3> = [];
   const legacyKeys = ["install_id", "package_id", "revision", "active", "pending", "display_name", "problem", "cover_url", "event_count", "binding_count", "variant_count", "banner_count", "bindings"];
   const currentKeys = [...legacyKeys, "authority_class", "publisher_claim", "installed_at", "size_bytes", "game_id", "presentation"];
   const v12Keys = [...currentKeys, "equipped_slot", "pack_kind"];
+  const v13Keys = [...v12Keys, "builtin"];
   for (const item of source.records) {
     const row = summaryObject(item);
-    const allowedKeys = version === "1.0.0" ? legacyKeys : version === "1.1.0" ? currentKeys : v12Keys;
+    const allowedKeys = version === "1.0.0" ? legacyKeys : version === "1.1.0" ? currentKeys : version === "1.2.0" ? v12Keys : v13Keys;
     if (!row || Object.keys(row).some(key => !allowedKeys.includes(key))
       || typeof row.install_id !== "string" || !/^ins_[0-9]{10}$/u.test(row.install_id) || seen.has(row.install_id)
       || typeof row.package_id !== "string" || !/^[a-z0-9][a-z0-9_.-]{0,79}$/u.test(row.package_id)
@@ -174,7 +181,8 @@ export function parseMediaPackSummaries(value: unknown): MediaPackSummaries | nu
       || (row.installed_at !== null && !safeSummaryCount(row.installed_at))
       || (row.size_bytes !== null && !safeSummaryCount(row.size_bytes))
       || row.game_id !== "dota2") return null;
-    if (version === "1.2.0" && (row.equipped_slot !== null && !safeSummaryCount(row.equipped_slot, 0, 3)
+    if (version === "1.3.0" && typeof row.builtin !== "boolean") return null;
+    if ((version === "1.2.0" || version === "1.3.0") && (row.equipped_slot !== null && !safeSummaryCount(row.equipped_slot, 0, 3)
       || (row.pack_kind !== "basic" && row.pack_kind !== "special" && row.pack_kind !== "mixed" && row.pack_kind !== "unknown"))) return null;
     let presentation: MediaPackPresentationSummary | null = null;
     if (row.presentation !== null) {
@@ -202,13 +210,15 @@ export function parseMediaPackSummaries(value: unknown): MediaPackSummaries | nu
       authority_class: row.authority_class, publisher_claim: row.publisher_claim as string | null,
       installed_at: row.installed_at as number | null, size_bytes: row.size_bytes as number | null, game_id: "dota2", presentation,
     } satisfies MediaPackSummaryV1_1;
-    records.push(version === "1.2.0" ? {
+    const v12 = version === "1.2.0" || version === "1.3.0" ? {
       ...v11, equipped_slot: row.equipped_slot as number | null,
       pack_kind: row.pack_kind as MediaPackSummaryV1_2["pack_kind"],
-    } : v11);
+    } satisfies MediaPackSummaryV1_2 : null;
+    records.push(version === "1.3.0" && v12 ? { ...v12, builtin: row.builtin as boolean } : v12 ?? v11);
   }
   if (version === "1.0.0") return { schema_version: version, records: records as MediaPackSummaryV1[] };
   if (version === "1.1.0") return { schema_version: version, records: records as MediaPackSummaryV1_1[] };
-  return { schema_version: version, records: records as MediaPackSummaryV1_2[] };
+  if (version === "1.2.0") return { schema_version: version, records: records as MediaPackSummaryV1_2[] };
+  return { schema_version: version, records: records as MediaPackSummaryV1_3[] };
 }
 

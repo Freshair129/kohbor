@@ -34,6 +34,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - Native/live capture acceptance and detector accuracy remain pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE; LAB-001).
 - No capture-cost, FPS-loss or detector-quality result is established here; measurement gates map to [REMAINING-SYSTEM-DESIGN](../../design/REMAINING-SYSTEM-DESIGN.md) (QUALITY-003; QUALITY-004).
 - Public distribution rights review for bundled game art and data remains pending (DEC-POSITIONING-20261125; DEC-REPLAY-INTEGRATION).
+- Next: the in-game top-bar read (life state, identity, ally ult dot, respawn number; design only, nothing built; consumer C1 waits for a RISK-ADMISSION-SPEC 0.2.0 amendment under DEC-RISK-DETAIL) maps to [TOPBAR-SPEC](../../design/TOPBAR-SPEC.md) (DEC-TOPBAR-CV; VISION-005).
 
 ## 4. Open questions
 

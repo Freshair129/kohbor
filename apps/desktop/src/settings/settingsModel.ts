@@ -7,18 +7,18 @@ export const SETTINGS_CONTROL_IDS = [
   "minimapCropConfirm", "captureDisplayRate", "capturePause", "mapFeedback", "captureRetry", "captureResourceDetails",
   "mockCaptureReason", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket",
   "orbEnable", "orbDwell", "orbFocus", "orbMixer", "orbMusicApp", "orbMixerFocus", "orbMixerReset",
-  "gsiConnection", "heroCardDisplay",
+  "gsiConnection", "heroCardDisplay", "riskTestCue",
 ] as const;
 
 export const SETTINGS_COMPONENT_IDS = [
   "generalPreferences", "developerPreferences", "objectiveAlerts", "objectiveCardLayout", "minimapCapture",
   "gsiConnection", "replayAnalytics", "showAppHotkey", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "orbAudio",
-  "heroCardDisplay",
+  "heroCardDisplay", "riskTestCue",
 ] as const;
 
 export const SETTINGS_SECTIONS = [
   { id: "general", controlIds: ["locale", "steamName", "glassLevel"], componentIds: ["generalPreferences"] },
-  { id: "alerts-objectives", controlIds: ["objectiveAlerts", "mapKeyDiagnostics"], componentIds: ["objectiveAlerts"] },
+  { id: "alerts-objectives", controlIds: ["objectiveAlerts", "mapKeyDiagnostics", "riskTestCue"], componentIds: ["objectiveAlerts", "riskTestCue"] },
   { id: "overlay-layout", controlIds: ["objectiveCardLayout"], componentIds: ["objectiveCardLayout"] },
   {
     id: "minimap-capture",

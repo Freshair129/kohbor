@@ -89,11 +89,42 @@ export interface OwnAbility {
   active: boolean | null;
 }
 
+/** Additive 2.3.0 block: every other GSI field the app reads. Local only; never sent to the cloud. */
+export interface OwnObserved {
+  provider: { name: Field<string>; version: Field<number>; timestamp: Field<number> };
+  hero: {
+    id: Field<number>; xp: Field<number>; xpos: Field<number>; ypos: Field<number>;
+    mana: Field<number>; max_mana: Field<number>; health_percent: Field<number>;
+    buyback_cost: Field<number>; buyback_cooldown: Field<number>; attributes_level: Field<number>; facet: Field<number>;
+    aghanims_scepter: Field<boolean>; aghanims_shard: Field<boolean>; breaked: Field<boolean>; disarmed: Field<boolean>;
+    has_debuff: Field<boolean>; hexed: Field<boolean>; magic_immune: Field<boolean>; muted: Field<boolean>;
+    silenced: Field<boolean>; smoked: Field<boolean>; stunned: Field<boolean>;
+    /** Exactly eight entries: talent_1 to talent_8. */
+    talents: Field<boolean>[];
+    permanent_buffs: Field<{ modifier: string; stack_count: number }[]>;
+  };
+  player: {
+    player_slot: Field<number>; team_slot: Field<number>; commands_issued: Field<number>;
+    gold_reliable: Field<number>; gold_unreliable: Field<number>; gold_from_creep_kills: Field<number>;
+    gold_from_hero_kills: Field<number>; gold_from_income: Field<number>; gold_from_shared: Field<number>;
+    gold_from_summon_kills: Field<number>;
+    kill_list: Field<{ victim_id: number; count: number }[]>;
+  };
+  map: {
+    game_time: Field<number>; name: Field<string>; paused: Field<boolean>;
+    win_team: Field<"none" | "radiant" | "dire">; ward_purchase_cooldown: Field<number>;
+  };
+  abilities: Field<{ slot: number; max_cooldown: number | null; charges: number | null; max_charges: number | null; charge_cooldown: number | null }[]>;
+  items: Field<{ key: string; empty: boolean; item_level: number | null; purchaser: number | null; max_cooldown: number | null }[]>;
+}
+
 export interface OwnSnapshot {
-  schema_version: "2.0.0" | "2.1.0" | "2.2.0";
+  schema_version: "2.0.0" | "2.1.0" | "2.2.0" | "2.3.0";
   session_epoch: number | null;
   availability: FieldAvailability;
   source: { kind: "gsi"; generation: number; sequence: number | null; age_ms: number | null };
+  /** Additive 2.3.0 block; absent or null means unknown. */
+  observed?: OwnObserved | null;
   /** Additive live-centre fields; absent on current hosts means unknown. */
   map?: {
     radiant_score: Field<number>;

@@ -1,3 +1,14 @@
+---
+title: "In-app updater design (CMP-UPDATER)"
+doc_id: "UPDATER"
+status: draft
+version: "0.1.0"
+updated: "2026-11-24"
+owner_role: "Engineering lead (host-core); product owner for release and signing"
+approval_status: "not_approved"
+authority: "Design of the in-app updater (CMP-UPDATER) for UPDATE-001 to UPDATE-004 and PN-012 under DEC-UPDATE-ENDPOINT. Draft for owner review; it authorizes no signing, publishing or release."
+---
+
 # In-app updater design (CMP-UPDATER)
 
 Status: draft for owner review, 2026-11-23. Requirements: UPDATE-001..004 (SRS), PN-012. Decision: DEC-UPDATE-ENDPOINT and its 2026-11-14 and 2026-11-23 entries in DECISION-LOG.md.

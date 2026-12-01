@@ -586,6 +586,7 @@ fn load_planned_variant(
         audio_ms: audio_duration_ms(u64::try_from(pcm.len()).unwrap_or(u64::MAX)),
         pcm,
         bound_tier: tier,
+        audio_sha256: Some(digest),
         visual_tail_ms: media.visual_tail_ms,
         visual_url,
     })
@@ -639,6 +640,7 @@ pub fn build_preview_variant<H: Hook>(
         })
         .transpose()?;
     let audio_bytes = fs::read(&media.mixed_audio).map_err(|_| "MEDIA_INVALID")?;
+    let digest: [u8; 32] = Sha256::digest(&audio_bytes).into();
     let samples = inspect_wav(&audio_bytes, RejectReason::MixedAudioInvalid)
         .map_err(|_| "MEDIA_INVALID")?
         .samples;
@@ -653,6 +655,7 @@ pub fn build_preview_variant<H: Hook>(
     let clip = Clip {
         pcm,
         bound_tier: media.tier.and_then(|tier| u8::try_from(tier).ok()),
+        audio_sha256: Some(digest),
         audio_ms: audio_duration_ms(samples),
         visual_tail_ms: media.visual_tail_ms,
         visual_url: visual_data

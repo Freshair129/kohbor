@@ -1,3 +1,14 @@
+---
+title: "S3-1 Windows Native Audio Spike"
+doc_id: "S3-1-AUDIO-SPIKE"
+status: draft
+version: "0.1.0"
+updated: "2026-11-12"
+owner_role: "Engineering lead (events-audio)"
+approval_status: "not_approved"
+authority: "Spike evidence for the Windows audio output library choice under QUALITY-001 and MEDIA-005 (silence-only native observations). It recommends an engineering choice; it is not QUALITY-001 acceptance and changes no requirement, contract or threshold."
+---
+
 # S3-1 Windows Native Audio Spike
 
 ## Result and evidence key

@@ -251,12 +251,12 @@ test("capture tag and vision copy use localized labels without a safe claim", ()
   assert.equal(copy.liveCopy("en").autoLayoutUnconfirmed, "auto layout, unconfirmed");
   assert.deepEqual(copy.liveCopy("th").visionEvent, {
     enemy_missing: "ศัตรูหายจากแผนที่ (ทดลอง)",
-    risk_alert: "เสี่ยงโดนเก็ง (ทดลอง)",
+    risk_alert: "ศัตรูหายเป็นกลุ่ม (ทดลอง)",
     risk_revision: "ศัตรูกลับมาในแผนที่ (ทดลอง)",
   });
   assert.deepEqual(copy.liveCopy("en").visionEvent, {
     enemy_missing: "Enemy missing from map (experimental)",
-    risk_alert: "Possible gank (experimental)",
+    risk_alert: "Enemies missing as a group (experimental)",
     risk_revision: "Enemies back on map (experimental)",
   });
   assert.equal(copy.liveCopy("th").noVisibility, "ไม่มีข้อมูลการมองเห็น");

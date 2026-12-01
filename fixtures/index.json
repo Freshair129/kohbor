@@ -12,6 +12,13 @@
       "semantic_valid": true
     },
     {
+      "id": "own-observed-fresh",
+      "schema": "contracts/own-snapshot.schema.json",
+      "fixture": "fixtures/own-observed-fresh.json",
+      "schema_valid": true,
+      "requirement_id": "DATA-001"
+    },
+    {
       "id": "own-stale-after-boundary",
       "schema": "contracts/own-snapshot.schema.json",
       "fixture": "fixtures/own-stale-after-boundary.json",

@@ -3,6 +3,7 @@ export type ZoneId = `R${1 | 2 | 3 | 4 | 5 | 6}` | `D${1 | 2 | 3 | 4 | 5}`;
 
 export interface JungleCamp {
   id: number;
+  code?: string;
   x: number;
   y: number;
   size: CampSize;
@@ -132,7 +133,8 @@ export interface GameDataRules {
   fallback_bounty: { build: number; units: Record<string, [number, number, number]> };
   [key: string]: unknown;
 }
-export type GameDataValueSource = "runtime" | "fallback" | "unknown";
+export type GameDataValueSource = "runtime" | "dataset" | "fallback" | "unknown";
+export type DatasetFieldStatus = { status: "known" | "needs_check" | "derived" | "assumed" | "unknown"; reason: string | null; source: string | null; alt: Array<{ value: unknown; source: string | null; note: string | null }> };
 export interface MergedUnit extends GameDataUnit {
   bounty_gold_min: number | null;
   bounty_gold_max: number | null;
@@ -140,11 +142,18 @@ export interface MergedUnit extends GameDataUnit {
   bounty: [number | null, number | null, number | null];
   source: GameDataValueSource;
   bounty_source: GameDataValueSource;
+  field_status?: Record<string, DatasetFieldStatus>;
+  dataset_id?: string;
+  abilities_by_locale?: Record<"th" | "en", AbilityData[]>;
 }
 export interface MergedGameData {
   units: Record<string, MergedUnit>;
-  warning: string | null;
-  buildLabel: string;
+  gameBuild: number | null;
+  datasetBuild: number | null;
+  fallbackBuild: number | null;
+  installedNewer: boolean;
+  textAvailable: boolean;
+  buildMismatch: { patch: string | null; fallbackBuild: number | null; installedBuild: number } | null;
 }
 export interface NeutralStats {
   hp: number | null;
@@ -174,7 +183,7 @@ export interface LaneWaveGold {
 
 export const JUNGLE_ROUTE_SPEED: number;
 export const SAVED_JUNGLE_ROUTE_LIMIT: number;
-export function mergeGameData(snapshot: GameDataSnapshot | null, rules: GameDataRules): MergedGameData;
+export function mergeGameData(snapshot: GameDataSnapshot | null, rules: GameDataRules, dataset?: { numbers: unknown; text: unknown } | null): MergedGameData;
 export function neutralStatsAt(unit: GameDataUnit | MergedUnit, seconds: number, rules: GameDataRules): NeutralStats;
 export function laneWaveAt(seconds: number, rules: GameDataRules): LaneWaveComposition;
 export function laneWaveGold(wave: LaneWaveComposition | number, seconds: number, units: Record<string, JungleUnitValue | GameDataUnit | MergedUnit>, rules: GameDataRules): LaneWaveGold;
@@ -188,3 +197,22 @@ export function routeTotals(campIds: number[], camps: JungleCamp[], data: Jungle
 export function readSavedJungleRoutes(storage: { getItem(key: string): string | null }): JungleSavedRoute[];
 export function writeSavedJungleRoutes(storage: { setItem(key: string, value: string): void }, routes: JungleSavedRoute[]): boolean;
 export function upsertSavedJungleRoute(routes: JungleSavedRoute[], name: string, campIds: number[]): { ok: true; routes: JungleSavedRoute[] } | { ok: false; reason: string; routes: JungleSavedRoute[] };
+export function laneRuleChangeTimes(rules: GameDataRules): number[];
+export function neutralTierAt(seconds: number, rules: GameDataRules): { upgrades: number | null; nextAtSeconds: number | null };
+export function laneUnitBountyAt(type: string, seconds: number, units: Record<string, JungleUnitValue | GameDataUnit | MergedUnit>, rules: GameDataRules): { goldMin: number | null; goldMax: number | null; xp: number | null };
+export interface LaneMoveSpeedSource { source: string | null; build: number | null; melee: { radiant: number | null; dire: number | null } }
+export interface LaneArrival {
+  spawnSeconds: number | null;
+  travelSeconds: number | null;
+  arrivalSeconds: number | null;
+  basis: "observed" | "computed" | "clash" | null;
+  /** Seconds after spawn at which the wave meets the enemy wave, when that happens before the river. */
+  clashSeconds: number | null;
+  speed: number | null;
+  pathLength: number | null;
+  speedSource: { source: string | null; build: number | null } | null;
+  needsCheck: boolean;
+  reason: "wave_schedule_unknown" | "lane_path_unknown" | "move_speed_unknown" | null;
+}
+export function laneMoveSpeedFromUnits(units: Record<string, { move_speed?: number | null } | unknown>, rules: GameDataRules, label: { source: string | null; build: number | null }): LaneMoveSpeedSource;
+export function laneWaveArrivalSeconds(wave: { waveNumber: number; lane: "top" | "mid" | "bot"; side: "radiant" | "dire" }, speedSource: LaneMoveSpeedSource | null, rules: GameDataRules): LaneArrival;

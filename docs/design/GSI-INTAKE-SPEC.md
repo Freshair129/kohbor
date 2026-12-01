@@ -2,8 +2,8 @@
 title: "Game-State Intake Specification (M1)"
 doc_id: "GSI-INTAKE-SPEC"
 status: draft
-version: "0.3.6"
-updated: "2026-11-11"
+version: "0.3.7"
+updated: "2026-12-01"
 authority: "DEC-BASELINE; elaborates CORE-004, CORE-005, DATA-001..004 under DEC-GSI-INTAKE"
 owner_role: "Integration owner; people not assigned"
 approval_status: "not_approved"
@@ -223,7 +223,8 @@ DPAPI failure at startup sets intake to `unavailable` (`GSI_SECRET_UNAVAILABLE`)
 
 ## 9. Read-model outputs
 
-- Own vitals go into [own-snapshot.schema.json](../../contracts/own-snapshot.schema.json) 2.2.0, including own-player gold, kills, deaths, assists, last_hits, denies, gpm and xpm. The additive `items` field contains inventory0–inventory5, backpack0–backpack2, teleport and neutral slots with nullable name, cooldown, charges, can_cast and passive values; `empty` names map to null and `item_charges` is used only when `charges` is missing. The `abilities` field contains at most eight non-hidden ability slots with nullable level, cooldown, ultimate, can_cast, passive and active values. Both remain local to the verified own hero, use the same 2,000 ms freshness rule, and preserve unknown values as null with availability. Each field carries its own availability, so a missing HP value can be unknown while level stays observed.
+- Own vitals go into [own-snapshot.schema.json](../../contracts/own-snapshot.schema.json) 2.3.0, including own-player gold, kills, deaths, assists, last_hits, denies, gpm and xpm. The additive `items` field contains inventory0–inventory5, backpack0–backpack2, teleport and neutral slots with nullable name, cooldown, charges, can_cast and passive values; `empty` names map to null and `item_charges` is used only when `charges` is missing. The `abilities` field contains at most eight non-hidden ability slots with nullable level, cooldown, ultimate, can_cast, passive and active values. Both remain local to the verified own hero, use the same 2,000 ms freshness rule, and preserve unknown values as null with availability. Each field carries its own availability, so a missing HP value can be unknown while level stays observed.
+- Version 2.3.0 adds the optional top-level `observed` block, defined as `$defs.observed` in [own-snapshot.schema.json](../../contracts/own-snapshot.schema.json) and parsed by `kohbor_gsi::observed`; the paths it reads are listed in [gsi-read-paths.json](../data/gsi-read-paths.json). It is null unless ownership is verified in pregame or live phases, uses the same 2,000 ms freshness rule, stays local and never carries `player.name`, `player.accountid` or the token; its scope was an owner choice in chat on 2026-12-01, and no decision record exists for it yet.
 - Intake, ownership, session and mode health go into [runtime-status.schema.json](../../contracts/runtime-status.schema.json).
 - Port and configuration preferences go into [user-settings.schema.json](../../contracts/user-settings.schema.json).
 
@@ -268,3 +269,17 @@ DEC-GSI-INTAKE closes when every assumption is confirmed or the spec is correcte
 **New finding:** another application's configuration claims port 3000 (§2.4 updated).
 
 **Status.** DEC-GSI-INTAKE stays **proposed**. It still needs A-6 (spectate/replay), A-9 (a second mode), A-7 on a second account, A-8 with explicit selection and A-10 (request headers), plus the owner acknowledgement of §4.2.
+
+### 10.2 Results: captures of 2026-12-01
+
+**Setup.** Same owner machine and Dota 2 provider version 48. The spike tool `kohbor-gsi-capture` (not the product) wrote redacted corpora outside the repository: a six-block capture of one match (Pudge, ending in the post-game state), a fifteen-block capture of two consecutive matches (Silencer, Sniper), two later captures used as held-out data (Drow Ranger with six blocks, Ogre Magi with all fifteen) and a probe that requested 205 guessed block names. This is spike evidence, not application acceptance.
+
+**What was tested.** One topic per line; the data is in [docs/data](../data/README.md), the single home of this data, and is not repeated here.
+
+- Which blocks the game registers and what each carries for a playing player, with examples: [gsi-blocks.json](../data/gsi-blocks.json). The field names the game file lists per block: [gsi-binary-fields.json](../data/gsi-binary-fields.json).
+- Every path seen in the six-block capture and whether the app reads it: [gsi-captured-paths.json](../data/gsi-captured-paths.json); the paths the app reads, with accepted ranges: [gsi-read-paths.json](../data/gsi-read-paths.json).
+- Payload counts, rate, size against the body limit of §3, cast timing of ultimates, the minimap and events block observations (including the player-id mapping of hero-kill events), the held-out captures and the block-name probe: [capture-findings.json](../data/capture-findings.json).
+
+**Use in the product.** Admission reads the fields it needs, and own-snapshot 2.3.0 carries the other fields of the six original blocks in its `observed` block (§9); the few captured paths that nobody reads are named in [docs/data](../data/README.md). Requesting `minimap` or `events` is **not approved**: §2.3 limits the request to blocks whose read-model contracts are frozen. The enemy positions in `minimap` and the other players' ids in `events` are local-only data (never cloud projected) and need an owner decision before they are requested. The design that would use them is [POSITION-DANGER-SIGNAL](POSITION-DANGER-SIGNAL.md).
+
+**Not tested.** Heroes other than the five captured (Pudge, Silencer, Sniper, Drow Ranger, Ogre Magi), spectate or replay, a second game mode, a second account, request headers (A-10 stays open), the cause of the rejected requests counted by the capture tool, and what the four empty blocks hold for a spectator.

@@ -1,0 +1,1212 @@
+[
+ {
+  "path": "auth.token",
+  "group": "สิทธิ์และขอบเขต",
+  "reader": "never read",
+  "source": "test constant",
+  "range": "สตริง",
+  "use": "admission เทียบกับโทเคนของเครื่องแบบเวลาคงที่ ไม่ตรงถูกปฏิเสธ แล้วไม่เก็บค่า ไม่อยู่ใน snapshot หรือ observed (จึงอยู่ในรายการ NEVER_READ ของ test)",
+  "captured": "ตัดออกตอนบันทึก",
+  "code_check": "never read by observed; see the note in `use`"
+ },
+ {
+  "path": "provider.appid",
+  "group": "ผู้ส่ง (provider)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "ต้องเป็น 570",
+  "use": "ยืนยันว่าเป็น Dota 2",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "provider.name",
+  "group": "ผู้ส่ง (provider)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "ข้อความ ASCII ไม่ว่าง ไม่เกิน 32 ไบต์",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "provider.timestamp",
+  "group": "ผู้ส่ง (provider)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 4,102,444,800",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "provider.version",
+  "group": "ผู้ส่ง (provider)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 10,000,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.activity",
+  "group": "ผู้เล่น (player)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "ต้องเป็น \"playing\"",
+  "use": "ไม่ใช่ถือว่าไม่ได้เล่น",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.assists",
+  "group": "ผู้เล่น (player)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 10,000",
+  "use": "เก็บใน snapshot",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.deaths",
+  "group": "ผู้เล่น (player)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100,000",
+  "use": "ตาย ถ้าไม่มีใช้ hero.alive แทน",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.denies",
+  "group": "ผู้เล่น (player)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 10,000",
+  "use": "เก็บใน snapshot",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.gold",
+  "group": "ผู้เล่น (player)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 1,000,000",
+  "use": "เก็บใน snapshot",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.gpm",
+  "group": "ผู้เล่น (player)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 10,000",
+  "use": "เก็บใน snapshot",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.kill_streak",
+  "group": "ผู้เล่น (player)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100,000",
+  "use": "สตรีคการฆ่า",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.kills",
+  "group": "ผู้เล่น (player)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100,000",
+  "use": "ฆ่าได้, ฆ่าต่อเนื่อง, เฟิร์สบลัด",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.last_hits",
+  "group": "ผู้เล่น (player)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 10,000",
+  "use": "เก็บใน snapshot",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.steamid",
+  "group": "ผู้เล่น (player)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "ตัวเลข 17 หลัก",
+  "use": "ยืนยันว่าเป็นเจ้าของเครื่อง เทียบกับ Steam ที่ล็อกอิน",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.team2",
+  "group": "ผู้เล่น (player)",
+  "reader": "admission",
+  "source": "code only (not in the test fixture)",
+  "range": "มีคีย์นี้หรือไม่ (ไม่อ่านค่า)",
+  "use": "แปลว่าโหมดดูแข่ง ไม่รองรับ",
+  "captured": "ไม่ได้ทดสอบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.team3",
+  "group": "ผู้เล่น (player)",
+  "reader": "admission",
+  "source": "code only (not in the test fixture)",
+  "range": "มีคีย์นี้หรือไม่ (ไม่อ่านค่า)",
+  "use": "แปลว่าโหมดดูแข่ง ไม่รองรับ",
+  "captured": "ไม่ได้ทดสอบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.team_name",
+  "group": "ผู้เล่น (player)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "radiant หรือ dire",
+  "use": "ทีมของผู้เล่น",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.xpm",
+  "group": "ผู้เล่น (player)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 10,000",
+  "use": "เก็บใน snapshot",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.commands_issued",
+  "group": "ผู้เล่น (player)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100,000,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.gold_from_creep_kills",
+  "group": "ผู้เล่น (player)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 10,000,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.gold_from_hero_kills",
+  "group": "ผู้เล่น (player)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 10,000,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.gold_from_income",
+  "group": "ผู้เล่น (player)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 10,000,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.gold_from_shared",
+  "group": "ผู้เล่น (player)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 10,000,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.gold_from_summon_kills",
+  "group": "ผู้เล่น (player)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 10,000,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.gold_reliable",
+  "group": "ผู้เล่น (player)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 10,000,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.gold_unreliable",
+  "group": "ผู้เล่น (player)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 10,000,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.kill_list.victimid_N",
+  "group": "ผู้เล่น (player)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "คีย์ victimid_0 ถึง victimid_64 ค่าจำนวนเต็ม 0 ถึง 10,000 สูงสุด 16 รายการ",
+  "use": "own-snapshot observed: จำนวนครั้งที่ฮีโร่เราฆ่าผู้เล่นช่องนั้น (เป็นรหัสช่องของผู้เล่นอื่น ในเครื่องเท่านั้น)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.player_slot",
+  "group": "ผู้เล่น (player)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 64",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.team_slot",
+  "group": "ผู้เล่น (player)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 64",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "player.accountid",
+  "group": "ผู้เล่น (player)",
+  "reader": "never read",
+  "source": "test constant",
+  "range": "",
+  "use": "ไม่อ่าน: ข้อมูลระบุตัวตนของผู้เล่น ไม่มีส่วนไหนต้องใช้ (ยืนยันเจ้าของใช้ player.steamid)",
+  "captured": "พบ",
+  "code_check": "not read"
+ },
+ {
+  "path": "player.name",
+  "group": "ผู้เล่น (player)",
+  "reader": "never read",
+  "source": "test constant",
+  "range": "",
+  "use": "ไม่อ่าน: ข้อมูลระบุตัวตนของผู้เล่น ไม่มีส่วนไหนต้องใช้",
+  "captured": "พบ",
+  "code_check": "not read"
+ },
+ {
+  "path": "hero.alive",
+  "group": "ฮีโร่ (hero)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "bool",
+  "use": "ตาย, เกิดใหม่, เงื่อนไขของท่าไม้ตาย",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.health",
+  "group": "ฮีโร่ (hero)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100,000",
+  "use": "เลือดต่ำ, อันตราย",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.level",
+  "group": "ฮีโร่ (hero)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 1 ถึง 30",
+  "use": "เลเวลสำคัญ",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.mana_percent",
+  "group": "ฮีโร่ (hero)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100",
+  "use": "มานาต่ำ",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.max_health",
+  "group": "ฮีโร่ (hero)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 1 ถึง 100,000",
+  "use": "เลือดต่ำ, อันตราย (เทียบเป็นเปอร์เซ็นต์)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.name",
+  "group": "ฮีโร่ (hero)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "ขึ้นต้น npc_dota_hero_",
+  "use": "ตัวตนฮีโร่ ว่างตอนยังไม่เลือกคือยังไม่ทราบ",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.respawn_seconds",
+  "group": "ฮีโร่ (hero)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 600",
+  "use": "เก็บใน snapshot",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.aghanims_scepter",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "bool",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.aghanims_shard",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "bool",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.attributes_level",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 30",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.break",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "bool",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.buyback_cooldown",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.buyback_cost",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 1,000,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.disarmed",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "bool",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.facet",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 20",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.has_debuff",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "bool",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.health_percent",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.hexed",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "bool",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.id",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 1,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.magicimmune",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "bool",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.mana",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 1,000,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.max_mana",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 1,000,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.muted",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "bool",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.permanent_buffs.<modifier>.stack_count",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 1,000,000",
+  "use": "own-snapshot observed: ชื่อ modifier (ตัวพิมพ์เล็ก ตัวเลข _ ยาวไม่เกิน 96) กับจำนวนสแตก สูงสุด 32 รายการ",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.silenced",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "bool",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.smoked",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "bool",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.stunned",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "bool",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.talent_N",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "bool",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.xp",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 10,000,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.xpos",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม -50,000 ถึง 50,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "hero.ypos",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม -50,000 ถึง 50,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.clock_time",
+  "group": "แมป (map)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม -86,400 ถึง 86,400",
+  "use": "เวลาเกม ติดลบคือก่อนเริ่ม ใช้กับตัวนับเป้าหมาย",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.customgamename",
+  "group": "แมป (map)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "ต้องว่างหรือไม่มี",
+  "use": "ไม่ว่างคือเกมกำหนดเอง ไม่รองรับ",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.daytime",
+  "group": "แมป (map)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "bool",
+  "use": "อ่านเพื่อรายการเป้าหมายบนแผนที่",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.dire_score",
+  "group": "แมป (map)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100,000",
+  "use": "ผลรวมใช้ตัดสินเฟิร์สบลัด",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.game_state",
+  "group": "แมป (map)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "สถานะ DOTA_GAMERULES_STATE_*",
+  "use": "แปลงเป็นเฟส: เลือกฮีโร่, พรีเกม, เกมจริง, หลังจบเกม สถานะที่ไม่รู้จักถูกปฏิเสธ",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.matchid",
+  "group": "แมป (map)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "สตริง ไม่ว่าง ไม่ใช่ \"0\"",
+  "use": "รหัสแมตช์",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.nightstalker_night",
+  "group": "แมป (map)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "bool",
+  "use": "อ่านเพื่อรายการเป้าหมายบนแผนที่",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.radiant_score",
+  "group": "แมป (map)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100,000",
+  "use": "ผลรวมใช้ตัดสินเฟิร์สบลัด",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.roshan_respawn_seconds",
+  "group": "แมป (map)",
+  "reader": "admission",
+  "source": "code only (not in the test fixture)",
+  "range": "จำนวนเต็ม 0 ถึง 7,200",
+  "use": "เวลาเกิดใหม่ของ Roshan",
+  "captured": "ไม่พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.roshan_state",
+  "group": "แมป (map)",
+  "reader": "admission",
+  "source": "code only (not in the test fixture)",
+  "range": "ข้อความ ไม่เกิน 32 ไบต์ (ตัวอักษร ตัวเลข _ -)",
+  "use": "สถานะ Roshan",
+  "captured": "ไม่พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.game_time",
+  "group": "แมป (map)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม -86,400 ถึง 86,400",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.name",
+  "group": "แมป (map)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "ข้อความ ASCII ไม่ว่าง ไม่เกิน 64 ไบต์",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.paused",
+  "group": "แมป (map)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "bool",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.ward_purchase_cooldown",
+  "group": "แมป (map)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 3,600",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "map.win_team",
+  "group": "แมป (map)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "\"none\", \"radiant\" หรือ \"dire\"",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "abilities.abilityN.ability_active",
+  "group": "ท่า (abilities)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "bool",
+  "use": "ชนิดและสถานะของท่า",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "abilities.abilityN.can_cast",
+  "group": "ท่า (abilities)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "bool",
+  "use": "ชนิดและสถานะของท่า",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "abilities.abilityN.cooldown",
+  "group": "ท่า (abilities)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "วินาที 0 ถึง 3,600 (ปัดขึ้น)",
+  "use": "จับการใช้ท่าไม้ตาย (คูลดาวน์เริ่ม)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "abilities.abilityN.level",
+  "group": "ท่า (abilities)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 30",
+  "use": "เลเวลท่า ท่าไม้ตายต้องตั้งแต่ 1",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "abilities.abilityN.name",
+  "group": "ท่า (abilities)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "ตัวพิมพ์เล็ก ตัวเลข _ ยาว 1 ถึง 64",
+  "use": "ชื่อท่า ข้ามท่า special_bonus_*, generic_hidden, attribute_bonus",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "abilities.abilityN.passive",
+  "group": "ท่า (abilities)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "bool",
+  "use": "ชนิดและสถานะของท่า",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "abilities.abilityN.ultimate",
+  "group": "ท่า (abilities)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "bool",
+  "use": "ชนิดและสถานะของท่า",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "abilities.abilityN.charge_cooldown",
+  "group": "ท่า (abilities)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "abilities.abilityN.charges",
+  "group": "ท่า (abilities)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 1,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "abilities.abilityN.max_charges",
+  "group": "ท่า (abilities)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 1,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "abilities.abilityN.max_cooldown",
+  "group": "ท่า (abilities)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.neutralN.name",
+  "group": "ไอเทม (items)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "ตัวพิมพ์เล็ก ตัวเลข _ ยาว 1 ถึง 64 หรือ \"empty\" (ช่องว่าง)",
+  "use": "ชื่อไอเทม slot0 ถึง slot8, teleport0, neutral0 สูงสุด 12 รายการต่อ payload",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.neutralN.passive",
+  "group": "ไอเทม (items)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "bool",
+  "use": "สถานะของไอเทม (own-snapshot items)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.slotN.can_cast",
+  "group": "ไอเทม (items)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "bool",
+  "use": "สถานะของไอเทม (own-snapshot items)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.slotN.charges",
+  "group": "ไอเทม (items)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 999",
+  "use": "จำนวนชาร์จ ใช้ charges ก่อน ถ้าไม่มีใช้ item_charges",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.slotN.cooldown",
+  "group": "ไอเทม (items)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "วินาที 0 ถึง 3,600 (ปัดขึ้น)",
+  "use": "คูลดาวน์ของไอเทม (own-snapshot items)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.slotN.item_charges",
+  "group": "ไอเทม (items)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 999",
+  "use": "ใช้เมื่อไม่มี charges",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.slotN.name",
+  "group": "ไอเทม (items)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "ตัวพิมพ์เล็ก ตัวเลข _ ยาว 1 ถึง 64 หรือ \"empty\" (ช่องว่าง)",
+  "use": "ชื่อไอเทม slot0 ถึง slot8, teleport0, neutral0 สูงสุด 12 รายการต่อ payload",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.slotN.passive",
+  "group": "ไอเทม (items)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "bool",
+  "use": "สถานะของไอเทม (own-snapshot items)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.teleportN.can_cast",
+  "group": "ไอเทม (items)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "bool",
+  "use": "สถานะของไอเทม (own-snapshot items)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.teleportN.charges",
+  "group": "ไอเทม (items)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 999",
+  "use": "จำนวนชาร์จ ใช้ charges ก่อน ถ้าไม่มีใช้ item_charges",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.teleportN.cooldown",
+  "group": "ไอเทม (items)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "วินาที 0 ถึง 3,600 (ปัดขึ้น)",
+  "use": "คูลดาวน์ของไอเทม (own-snapshot items)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.teleportN.item_charges",
+  "group": "ไอเทม (items)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 999",
+  "use": "ใช้เมื่อไม่มี charges",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.teleportN.name",
+  "group": "ไอเทม (items)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "ตัวพิมพ์เล็ก ตัวเลข _ ยาว 1 ถึง 64 หรือ \"empty\" (ช่องว่าง)",
+  "use": "ชื่อไอเทม slot0 ถึง slot8, teleport0, neutral0 สูงสุด 12 รายการต่อ payload",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.teleportN.passive",
+  "group": "ไอเทม (items)",
+  "reader": "admission",
+  "source": "test constant",
+  "range": "bool",
+  "use": "สถานะของไอเทม (own-snapshot items)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.neutralN.item_level",
+  "group": "ไอเทม (items)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.neutralN.purchaser",
+  "group": "ไอเทม (items)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 64",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.preserved_neutralN.name",
+  "group": "ไอเทม (items)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "อ่านเฉพาะว่าเป็น \"empty\" หรือไม่",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.slotN.item_level",
+  "group": "ไอเทม (items)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.slotN.max_cooldown",
+  "group": "ไอเทม (items)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.slotN.purchaser",
+  "group": "ไอเทม (items)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 64",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.stashN.item_level",
+  "group": "ไอเทม (items)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.stashN.max_cooldown",
+  "group": "ไอเทม (items)",
+  "reader": "observed",
+  "source": "code only (not in the test fixture)",
+  "range": "จำนวนเต็ม 0 ถึง 100,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.stashN.name",
+  "group": "ไอเทม (items)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "อ่านเฉพาะว่าเป็น \"empty\" หรือไม่",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.stashN.purchaser",
+  "group": "ไอเทม (items)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 64",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.teleportN.item_level",
+  "group": "ไอเทม (items)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.teleportN.max_cooldown",
+  "group": "ไอเทม (items)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 100,000",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.teleportN.purchaser",
+  "group": "ไอเทม (items)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม 0 ถึง 64",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "พบ",
+  "code_check": "ok"
+ },
+ {
+  "path": "items.stashN.can_cast",
+  "group": "ไอเทม (items)",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "พบ",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "items.stashN.charges",
+  "group": "ไอเทม (items)",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "พบ",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "items.stashN.cooldown",
+  "group": "ไอเทม (items)",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "พบ",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "items.stashN.item_charges",
+  "group": "ไอเทม (items)",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "พบ",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "items.stashN.passive",
+  "group": "ไอเทม (items)",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "พบ",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ }
+]

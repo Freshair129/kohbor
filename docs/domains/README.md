@@ -2,8 +2,8 @@
 title: "Domain Registry"
 doc_id: "DOMAIN-REGISTRY"
 status: draft
-version: "0.1.0"
-updated: "2026-11-13"
+version: "0.1.1"
+updated: "2026-11-25"
 authority: "Process only. The owner approved nine decisions of the domain-steward design on 2026-11-13 (see CHANGELOG 0.3.6); this registry text was written by an agent, is not reviewed by a human and defines no product requirement"
 owner_role: "Governance lead (integration owner)"
 approval_status: "not_approved"

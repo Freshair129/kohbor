@@ -18,6 +18,7 @@ import {
   nextPacksTab, PACKS_TABS, uninstallCopy, uninstallErrorCode, type PacksTab, type PackSummary,
 } from "./model";
 import { PackDrawer, PackCard } from "./PackLibrary";
+import { BoosterCard } from "./BoosterCard";
 import { InstallDialog } from "./InstallDialog";
 import { installDialogCopy } from "./InstallDialog.copy";
 import { browseApi, type BrowseBinding, type BrowsePackDetail } from "./browseApi";
@@ -212,7 +213,7 @@ export function PacksPage({ locale, disabled, phase, mute, storeOnly = false, on
         installId: record.install_id, packageId: record.package_id, revision: record.revision,
         equippedSlot: null, packKind: "unknown" as const,
         name: null, problem: "metadata" as const, coverUrl: null, counts: null, bindings: [],
-        authorityClass: "unknown" as const, publisherClaim: null, installedAt: null, sizeBytes: null, gameId: null,
+        authorityClass: "unknown" as const, builtin: false, publisherClaim: null, installedAt: null, sizeBytes: null, gameId: null,
         presentation: { description: null, author: null, languages: null, coverUrl: null },
       }),
       active: activeId === record.install_id,
@@ -585,6 +586,7 @@ export function PacksPage({ locale, disabled, phase, mute, storeOnly = false, on
               onUninstall={() => void uninstallPack(pack)}
               onDetails={from => { setAuditionNotice(null); setOpen({ id: pack.installId, from }); }} />)}
           </div>}
+          <div className="packs-grid packs-booster-grid"><BoosterCard locale={locale} /></div>
         </>}
         {tab === name && name === "events" && <>
           <div className="packs-section-heading packs-sound-heading">

@@ -6,6 +6,7 @@ version: "0.3.9"
 updated: "2026-11-25"
 owner: "Product Owner"
 approval_status: "not_approved"
+authority: "DEC-BASELINE; elaborates admission, consent, data flow, authority and protection for the requirements that cite it in contracts/requirements.json. PRD/SRS and recorded decisions govern; it adds no permission or data flow."
 ---
 
 # Security and Privacy Specification

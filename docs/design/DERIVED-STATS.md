@@ -1,3 +1,14 @@
+---
+title: "Own hero derived stats"
+doc_id: "DERIVED-STATS"
+status: draft
+version: "0.1.0"
+updated: "2026-11-24"
+owner_role: "Engineering lead (ui-overlay)"
+approval_status: "not_approved"
+authority: "Implementation note for the own-hero derived stats on the Live hero card, computed from GSI own-hero data and local game scripts. It adds no data source, permission or requirement."
+---
+
 # Own hero derived stats
 
 ## Purpose

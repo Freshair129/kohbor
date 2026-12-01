@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/spec/own-snapshot.schema.json",
   "title": "own-snapshot.schema.json",
-  "description": "Proposed neutral contract 2.2.0: per-field availability for admitted own-player game-state values. See docs/design/ICD.md and docs/design/GSI-INTAKE-SPEC.md. Snapshot freshness boundary: fresh <=2000 ms, stale >=2001 ms. A field is never fresher than its snapshot.",
+  "description": "Proposed neutral contract 2.3.0: per-field availability for admitted own-player game-state values. 2.3.0 adds the optional top-level `observed` block (additive; absent or null means unknown). See docs/design/ICD.md and docs/design/GSI-INTAKE-SPEC.md. Snapshot freshness boundary: fresh <=2000 ms, stale >=2001 ms. A field is never fresher than its snapshot.",
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "2.2.0"
+      "const": "2.3.0"
     },
     "session_epoch": {
       "anyOf": [
@@ -104,6 +104,16 @@
             "clock_time"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "observed": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/observed"
         },
         {
           "type": "null"
@@ -1241,6 +1251,1384 @@
           "additionalProperties": false
         }
       ]
+    },
+    "obs_pct": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_small": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_level30": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 30
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_id": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_count": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000000
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_count_big": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000000
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_pos": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": -50000,
+              "maximum": 50000
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_time": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": -86400,
+              "maximum": 86400
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_ward": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_mana": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_cd": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_facet": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_unix": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4102444800
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_version": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000000
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_bool": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "boolean"
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_text32": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32,
+              "pattern": "^[\\x20-\\x7e]+$"
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_text64": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[\\x20-\\x7e]+$"
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_win_team": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "none",
+                "radiant",
+                "dire"
+              ]
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_buffs": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "modifier": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_]{1,96}$"
+                  },
+                  "stack_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "modifier",
+                  "stack_count"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_kill_list": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "victim_id": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 64
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  }
+                },
+                "required": [
+                  "victim_id",
+                  "count"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_ability_extras": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7
+                  },
+                  "max_cooldown": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "charges": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "max_charges": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "charge_cooldown": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "slot",
+                  "max_cooldown",
+                  "charges",
+                  "max_charges",
+                  "charge_cooldown"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "obs_item_extras": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "pattern": "^(slot|stash|teleport|neutral|preserved_neutral)[0-9]{1,3}$"
+                  },
+                  "empty": {
+                    "type": "boolean"
+                  },
+                  "item_level": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "purchaser": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 64
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "max_cooldown": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "key",
+                  "empty",
+                  "item_level",
+                  "purchaser",
+                  "max_cooldown"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "availability": {
+              "enum": [
+                "fresh",
+                "stale"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "availability": {
+              "enum": [
+                "unknown",
+                "invalid",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "availability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "observed": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/obs_text32"
+            },
+            "version": {
+              "$ref": "#/$defs/obs_version"
+            },
+            "timestamp": {
+              "$ref": "#/$defs/obs_unix"
+            }
+          },
+          "required": [
+            "name",
+            "version",
+            "timestamp"
+          ],
+          "additionalProperties": false
+        },
+        "hero": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/obs_id"
+            },
+            "xp": {
+              "$ref": "#/$defs/obs_count"
+            },
+            "xpos": {
+              "$ref": "#/$defs/obs_pos"
+            },
+            "ypos": {
+              "$ref": "#/$defs/obs_pos"
+            },
+            "mana": {
+              "$ref": "#/$defs/obs_mana"
+            },
+            "max_mana": {
+              "$ref": "#/$defs/obs_mana"
+            },
+            "health_percent": {
+              "$ref": "#/$defs/obs_pct"
+            },
+            "buyback_cost": {
+              "$ref": "#/$defs/obs_mana"
+            },
+            "buyback_cooldown": {
+              "$ref": "#/$defs/obs_cd"
+            },
+            "attributes_level": {
+              "$ref": "#/$defs/obs_level30"
+            },
+            "facet": {
+              "$ref": "#/$defs/obs_facet"
+            },
+            "aghanims_scepter": {
+              "$ref": "#/$defs/obs_bool"
+            },
+            "aghanims_shard": {
+              "$ref": "#/$defs/obs_bool"
+            },
+            "breaked": {
+              "$ref": "#/$defs/obs_bool"
+            },
+            "disarmed": {
+              "$ref": "#/$defs/obs_bool"
+            },
+            "has_debuff": {
+              "$ref": "#/$defs/obs_bool"
+            },
+            "hexed": {
+              "$ref": "#/$defs/obs_bool"
+            },
+            "magic_immune": {
+              "$ref": "#/$defs/obs_bool"
+            },
+            "muted": {
+              "$ref": "#/$defs/obs_bool"
+            },
+            "silenced": {
+              "$ref": "#/$defs/obs_bool"
+            },
+            "smoked": {
+              "$ref": "#/$defs/obs_bool"
+            },
+            "stunned": {
+              "$ref": "#/$defs/obs_bool"
+            },
+            "talents": {
+              "type": "array",
+              "minItems": 8,
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/obs_bool"
+              }
+            },
+            "permanent_buffs": {
+              "$ref": "#/$defs/obs_buffs"
+            }
+          },
+          "required": [
+            "id",
+            "xp",
+            "xpos",
+            "ypos",
+            "mana",
+            "max_mana",
+            "health_percent",
+            "buyback_cost",
+            "buyback_cooldown",
+            "attributes_level",
+            "facet",
+            "aghanims_scepter",
+            "aghanims_shard",
+            "breaked",
+            "disarmed",
+            "has_debuff",
+            "hexed",
+            "magic_immune",
+            "muted",
+            "silenced",
+            "smoked",
+            "stunned",
+            "talents",
+            "permanent_buffs"
+          ],
+          "additionalProperties": false
+        },
+        "player": {
+          "type": "object",
+          "properties": {
+            "player_slot": {
+              "$ref": "#/$defs/obs_small"
+            },
+            "team_slot": {
+              "$ref": "#/$defs/obs_small"
+            },
+            "commands_issued": {
+              "$ref": "#/$defs/obs_count_big"
+            },
+            "gold_reliable": {
+              "$ref": "#/$defs/obs_count"
+            },
+            "gold_unreliable": {
+              "$ref": "#/$defs/obs_count"
+            },
+            "gold_from_creep_kills": {
+              "$ref": "#/$defs/obs_count"
+            },
+            "gold_from_hero_kills": {
+              "$ref": "#/$defs/obs_count"
+            },
+            "gold_from_income": {
+              "$ref": "#/$defs/obs_count"
+            },
+            "gold_from_shared": {
+              "$ref": "#/$defs/obs_count"
+            },
+            "gold_from_summon_kills": {
+              "$ref": "#/$defs/obs_count"
+            },
+            "kill_list": {
+              "$ref": "#/$defs/obs_kill_list"
+            }
+          },
+          "required": [
+            "player_slot",
+            "team_slot",
+            "commands_issued",
+            "gold_reliable",
+            "gold_unreliable",
+            "gold_from_creep_kills",
+            "gold_from_hero_kills",
+            "gold_from_income",
+            "gold_from_shared",
+            "gold_from_summon_kills",
+            "kill_list"
+          ],
+          "additionalProperties": false
+        },
+        "map": {
+          "type": "object",
+          "properties": {
+            "game_time": {
+              "$ref": "#/$defs/obs_time"
+            },
+            "name": {
+              "$ref": "#/$defs/obs_text64"
+            },
+            "paused": {
+              "$ref": "#/$defs/obs_bool"
+            },
+            "win_team": {
+              "$ref": "#/$defs/obs_win_team"
+            },
+            "ward_purchase_cooldown": {
+              "$ref": "#/$defs/obs_ward"
+            }
+          },
+          "required": [
+            "game_time",
+            "name",
+            "paused",
+            "win_team",
+            "ward_purchase_cooldown"
+          ],
+          "additionalProperties": false
+        },
+        "abilities": {
+          "$ref": "#/$defs/obs_ability_extras"
+        },
+        "items": {
+          "$ref": "#/$defs/obs_item_extras"
+        }
+      },
+      "required": [
+        "provider",
+        "hero",
+        "player",
+        "map",
+        "abilities",
+        "items"
+      ],
+      "additionalProperties": false
     }
   },
   "allOf": [

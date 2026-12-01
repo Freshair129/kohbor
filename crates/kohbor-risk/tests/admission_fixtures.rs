@@ -93,11 +93,12 @@ fn tables() {
     }
 }
 
-// DEC-RISK-DETAIL is open: the build fails if the audible cue is switched on.
-const _: () = assert!(!admission::AUDIBLE_MISSING_GANK_APPROVED);
+// The owner approved the audible cue for testing in chat on 2026-11-30. The build fails if that
+// approval is withdrawn without this test being revisited.
+const _: () = assert!(admission::AUDIBLE_MISSING_GANK_APPROVED);
 
 #[test]
-fn traces_and_audible_off() {
+fn traces_and_audible_only_on_an_evaluator_admission() {
     for entry in load("index.json").get("fixtures").array() {
         if entry.get("kind").string() != "trace" {
             continue;
@@ -179,11 +180,29 @@ fn traces_and_audible_off() {
                 media_ready: t.get("media_ready").boolean(),
                 sightings,
             });
+            // Fails closed: sound only on a tick where the evaluator admitted (`would_admit`), never
+            // on a blocked gate, a correction or a silent clear.
+            let admitted_now = out.gate == Gate::Admit
+                && out
+                    .events
+                    .iter()
+                    .any(|event| event.kind == admission::EventKind::WouldAdmit);
             assert_eq!(
                 admission::audible_decision(&out),
-                AudibleDecision::UnavailableDecisionOpen,
+                if admitted_now {
+                    AudibleDecision::Play
+                } else {
+                    AudibleDecision::Silent
+                },
                 "{id} {now} audible"
             );
+            if matches!(out.gate, Gate::Blocked(_)) {
+                assert_eq!(
+                    admission::audible_decision(&out),
+                    AudibleDecision::Silent,
+                    "{id} {now}: a blocked gate never sounds"
+                );
+            }
             for probe in probes
                 .iter()
                 .filter(|p| p.get("t_ms").number() as u64 == now)
@@ -234,6 +253,83 @@ fn traces_and_audible_off() {
                 e.get("eta_s").optional_number(),
                 &format!("{id} {at} event eta_s"),
             );
+        }
+    }
+}
+
+#[test]
+fn audible_decision_fails_closed_with_the_approval_on() {
+    let would_admit = admission::Event {
+        t_ms: 1_000,
+        kind: admission::EventKind::WouldAdmit,
+        members: vec!["a".to_owned(), "b".to_owned()],
+        score: Some(0.8),
+        eta_s: Some(4.0),
+    };
+    let tick = |gate, events| admission::TickOutput {
+        gate,
+        score_all: None,
+        events,
+    };
+    assert_eq!(
+        admission::audible_decision(&tick(Gate::Admit, vec![would_admit.clone()])),
+        AudibleDecision::Play
+    );
+    // Gate admit without a `would_admit` event on this tick (a held latch): silent.
+    assert_eq!(
+        admission::audible_decision(&tick(Gate::Admit, Vec::new())),
+        AudibleDecision::Silent
+    );
+    // Every blocking reason is silent, even if an event were attached by mistake.
+    for reason in [
+        admission::Reason::NotInMatch,
+        admission::Reason::GsiStale,
+        admission::Reason::PausedOrUnknown,
+        admission::Reason::CoverageInvalid,
+        admission::Reason::OwnPositionUnknown,
+        admission::Reason::KillDataUnknown,
+        admission::Reason::NoGroup,
+        admission::Reason::MediaUnready,
+    ] {
+        assert_eq!(
+            admission::audible_decision(&tick(Gate::Blocked(reason), Vec::new())),
+            AudibleDecision::Silent,
+            "{reason:?}"
+        );
+        assert_eq!(
+            admission::audible_decision(&tick(Gate::Blocked(reason), vec![would_admit.clone()])),
+            AudibleDecision::Silent,
+            "{reason:?} with a stray event"
+        );
+    }
+}
+
+#[test]
+fn unknown_inputs_never_sound_with_the_approval_on() {
+    // Own state unknown, then own state with unknown pause and kill data: the evaluator blocks.
+    let mut evaluator = ProposedEvaluator::new(Params::default());
+    for t_ms in (0..20_000_u64).step_by(250) {
+        for own in [
+            None,
+            Some(OwnState {
+                fresh: true,
+                in_match: true,
+                alive: true,
+                paused: None,
+                kills: None,
+                assists: None,
+                map_pos: None,
+            }),
+        ] {
+            let out = evaluator.tick(&Tick {
+                t_ms,
+                coverage: Coverage::Valid,
+                own,
+                media_ready: false,
+                sightings: Vec::new(),
+            });
+            assert!(matches!(out.gate, Gate::Blocked(_)), "{t_ms}");
+            assert_eq!(admission::audible_decision(&out), AudibleDecision::Silent);
         }
     }
 }

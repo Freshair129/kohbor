@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "message_key_rule": "Each code has a localization key error.<code in lowercase>; localized th/en text comes from the UI string table, never from raw exceptions.",
   "codes": [
     {
@@ -239,6 +239,13 @@
       "safe_to_show": true,
       "raw_exception_allowed": false,
       "message_key": "error.media_probe_failed"
+    },
+    {
+      "code": "MEDIA_UNAUTHORIZED",
+      "recovery": "The critical clip is verified but its audio SHA-256 is not on contracts/critical-media-authorized.json (DEC-CRITICAL-MEDIA amendment 2026-11-30); critical readiness stays not ready.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.media_unauthorized"
     }
   ]
 }

@@ -177,6 +177,29 @@ mod tests {
     }
 
     #[test]
+    fn memory_far_above_the_withdrawn_ceiling_is_reported_never_judged() {
+        // DEC-RESOURCE-BUDGET-DEFER-20261130: app ceilings are not gates. A Working Set far above
+        // the withdrawn 900,000,000-byte figure is reported as available, never over_budget, and
+        // a calm CPU sample is not throttled by memory.
+        let dir = std::env::temp_dir().join(format!("kohbor-status-test4-{}", std::process::id()));
+        let s = Shared::new(dir);
+        let sample = Sample {
+            cpu_percent: Some(1.0),
+            working_set_bytes: Some(24_000_000_000),
+            process_count: Some(8),
+        };
+        let v = build(&s, &sample, false, 5, ("not_ready", Some("MEDIA_UNMAPPED")));
+        let errors: Vec<String> = validator().iter_errors(&v).map(|e| e.to_string()).collect();
+        assert!(errors.is_empty(), "{errors:?}
+{v:#}");
+        assert_eq!(v["resource"]["memory"]["state"], "available");
+        assert_eq!(v["resource"]["memory"]["working_set_bytes"], 24_000_000_000_u64);
+        assert_eq!(v["resource"]["cpu"]["throttle"], "normal");
+        let mut throttle = crate::containment::Throttle::default();
+        assert!(!throttle.update(&sample));
+    }
+
+    #[test]
     fn unavailable_metrics_status_matches_contract() {
         let dir = std::env::temp_dir().join(format!("kohbor-status-test2-{}", std::process::id()));
         let s = Shared::new(dir);
@@ -286,6 +309,7 @@ mod tests {
             engine.degraded.store(degraded, Ordering::Relaxed);
             engine.critical_overflow.store(overflow, Ordering::Relaxed);
             let facts = MediaFacts {
+                unauthorized: Vec::new(),
                 store_ok,
                 critical: Vec::new(),
             };

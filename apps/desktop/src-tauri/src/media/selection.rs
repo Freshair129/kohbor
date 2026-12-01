@@ -499,6 +499,7 @@ mod tests {
         Clip {
             pcm: Pcm::from(vec![marker, -marker]),
             bound_tier: tier,
+            audio_sha256: None,
             audio_ms: 1,
             visual_tail_ms: 0,
             visual_url: None,

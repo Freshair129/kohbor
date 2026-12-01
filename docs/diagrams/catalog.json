@@ -136,7 +136,7 @@
         "Draft descriptive view of the current specification baseline; the governing requirements and accepted decisions control. An arrow does not grant data permission or prove implementation.",
         "The accounting boundary is not a claim that every displayed process has proved Job Object membership. Configure and assign containment before constructing WebView or sidecars; actual membership needs native evidence.",
         "Every active attributable helper/model process counts, including externally hosted local inference that can be measured. Unverifiable inference accounting makes that capability unavailable. A relay counts in the app budget only when running on the gaming computer.",
-        "CPU is at most 10% of normalized logical capacity in every one-second sample; memory is aggregate full Working Set at most 900,000,000 decimal bytes.",
+        "CPU is capped at 10% of normalized logical capacity by the Job Object (CORE-002). Memory is aggregate full Working Set, measured and reported with no ceiling (DEC-RESOURCE-BUDGET withdrew the 900,000,000-byte figure). The app ceilings are suspended as acceptance gates by DEC-RESOURCE-BUDGET-DEFER-20261130; game FPS impact (QUALITY-003) governs. The source label still shows the withdrawn figure until the diagram is re-rendered.",
         "OBS is external, outside the app budget and not presumed in its Job Object. Record application, OBS and combined CPU/RAM separately. No combined ceiling is approved; DEC-OBS-BUDGET blocks an unqualified overall recording-profile performance pass.",
         "With recording active, urgent acoustic latency and game FPS limits still apply. DXGI remains the critical observation baseline; avoid accidental duplicate capture routes.",
         "The remote-services box makes no hosting, vendor, region or deployment commitment. The conditional local relay is not an instruction to start a relay or replace a remote service."
@@ -310,7 +310,7 @@
       ],
       "notes": [
         "Draft design view of the current specification baseline; application verification NOT_RUN and no approval implied.",
-        "Creating, configuring and assigning the 10% Windows CPU Job Object cap must succeed before WebView or sidecars exist. A safe error and exit code 1 are required on setup failure.",
+        "Creating, configuring and assigning the 25% Windows CPU Job Object cap must succeed before WebView or sidecars exist. A safe error and exit code 1 are required on setup failure.",
         "The mandatory ordering is containment before UI/helpers. The diagram does not freeze a separate process per participant or a new scheduler for local startup.",
         "Account, network and premium authority do not gate the local core. Each source, model and media capability still reports its actual availability; offline startup does not imply audible safety readiness.",
         "A later metric-query failure is unavailable measurement, not proof that the existing cap has stopped. Actual child membership, accounting and cleanup need native evidence. External OBS is outside this application Job."

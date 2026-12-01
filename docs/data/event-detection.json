@@ -1,0 +1,117 @@
+[
+ {
+  "id": "hero_kill",
+  "input": "GSI: player.kills, map.game_state (เฟส)",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json"
+ },
+ {
+  "id": "hero_death",
+  "input": "GSI: player.deaths (ถ้าไม่มีตัวนับ ใช้ hero.alive แทน)",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json"
+ },
+ {
+  "id": "hero_respawn",
+  "input": "GSI: hero.alive, player.deaths",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json"
+ },
+ {
+  "id": "first_blood",
+  "input": "GSI: player.kills, map.radiant_score + map.dire_score",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json ปัจจุบัน: ยังใช้ไม่ได้ (E-1 ยังเปิด) แอปไม่ส่งเหตุการณ์นี้และรายงานใน events.unavailable"
+ },
+ {
+  "id": "multi_kill",
+  "input": "GSI: player.kills และเวลาที่ payload มาถึง (monotonic)",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json"
+ },
+ {
+  "id": "streak",
+  "input": "GSI: player.kill_streak (ถ้าไม่มี นับจาก player.kills กับ player.deaths)",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json"
+ },
+ {
+  "id": "level_milestone",
+  "input": "GSI: hero.level",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json"
+ },
+ {
+  "id": "health_low",
+  "input": "GSI: hero.health, hero.max_health, hero.alive, player.deaths (การเกิดใหม่หลังตายทำให้พร้อมเตือนอีกครั้ง)",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json"
+ },
+ {
+  "id": "mana_low",
+  "input": "GSI: hero.mana_percent, hero.alive, player.deaths (การเกิดใหม่หลังตายทำให้พร้อมเตือนอีกครั้ง)",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json"
+ },
+ {
+  "id": "health_danger",
+  "input": "GSI: hero.health, hero.max_health, hero.alive และเวลาที่ payload มาถึง",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §3 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json"
+ },
+ {
+  "id": "match_started",
+  "input": "GSI: map.game_state",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json"
+ },
+ {
+  "id": "match_ended",
+  "input": "GSI: map.game_state",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json"
+ },
+ {
+  "id": "ultimate_fired",
+  "input": "GSI: hero.name, hero.alive, abilities.abilityN.name / level / cooldown / ultimate และข้อมูลเกมในแอป (stats.json)",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json หัวข้อ Hero ultimate events"
+ },
+ {
+  "id": "ultimate_kill",
+  "input": "เหมือน ultimate_fired และ player.kills",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json หัวข้อ Hero ultimate events"
+ },
+ {
+  "id": "clutch_kill",
+  "input": "GSI: player.kills, hero.health, hero.max_health, hero.alive",
+  "rule": "กติกา: ดู note ของเหตุการณ์นี้ใน contracts/event-catalog.json (status proposed_unavailable)"
+ },
+ {
+  "id": "posthumous_kill",
+  "input": "GSI: player.kills, player.deaths, hero.alive",
+  "rule": "กติกา: ดู note ของเหตุการณ์นี้ใน contracts/event-catalog.json (status proposed_unavailable)"
+ },
+ {
+  "id": "comeback_kill",
+  "input": "GSI: player.kills, player.deaths",
+  "rule": "กติกา: ดู note ของเหตุการณ์นี้ใน contracts/event-catalog.json (status proposed_unavailable)"
+ },
+ {
+  "id": "enemy_missing",
+  "input": "การจับภาพมินิแมพ (จำนวนศัตรูที่เห็น ไม่ระบุตัว) ไม่ใช้ GSI",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json และ ALERT-006 แคตตาล็อกกำหนดให้มีเสียง (voiced_default true) ปัจจุบัน: ระบบเสียงยังไม่มี binding ของเหตุการณ์นี้ (DECISION-LOG DEC-GANK-TEST-CUE-20261130)"
+ },
+ {
+  "id": "risk_alert",
+  "input": "ระบบประเมินความเสี่ยง (kohbor-risk) จากการจับภาพมินิแมพ และ GSI ของตัวเอง",
+  "rule": "กติกา: ดู RISK-ADMISSION-SPEC, FEATURE-CATALOG Hysteresis และ ALERT-003"
+ },
+ {
+  "id": "risk_revision",
+  "input": "ระบบประเมินความเสี่ยง (kohbor-risk)",
+  "rule": "กติกา: ดู RISK-ADMISSION-SPEC §7 และ ALERT-005"
+ },
+ {
+  "id": "risk_unavailable",
+  "input": "สถานะของระบบประเมินความเสี่ยง",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json"
+ },
+ {
+  "id": "clip_requested",
+  "input": "ผู้ใช้สั่งเอง (manual)",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json"
+ },
+ {
+  "id": "latency_probe",
+  "input": "ภายในแอป (native) เฉพาะ build ทดสอบ",
+  "rule": "กติกา: ดู EVENT-AUDIO-SPEC §2 และ note ของเหตุการณ์นี้ใน contracts/event-catalog.json"
+ }
+]

@@ -83,6 +83,13 @@ struct PendingClip {
     game_clock_seconds: Option<u64>,
 }
 
+/// An objective cue waits up to five seconds for an idle sink.
+const OBJECTIVE_TONE_WAIT_MS: u64 = 5_000;
+/// A blink booster cue is useful only right after the blink; drop it after this wait.
+pub(crate) const BOOSTER_CUE_WAIT_MS: u64 = 250;
+/// The test-only missing-enemy siren waits this long for an idle sink, then is dropped.
+pub(crate) const RISK_TEST_CUE_WAIT_MS: u64 = 1_000;
+
 struct PendingObjectiveTone {
     pcm: Pcm,
     expires_at_ms: u64,
@@ -333,20 +340,13 @@ impl Engine {
                 }
             }
             Control::ObjectiveTone { pcm, reply } => {
-                if self.is_degraded() || !self.owner.device_available() {
-                    let _ = reply.try_send(ObjectiveToneOutcome::Off);
-                } else if self.muted {
-                    let _ = reply.try_send(ObjectiveToneOutcome::Muted);
-                } else if self.pending_objective_tone.is_some() {
-                    let _ = reply.try_send(ObjectiveToneOutcome::Suppressed);
-                } else {
-                    self.pending_objective_tone = Some(PendingObjectiveTone {
-                        pcm,
-                        expires_at_ms: now_ms.saturating_add(5_000),
-                        deferred: false,
-                        reply,
-                    });
-                }
+                self.queue_cue(pcm, reply, now_ms, OBJECTIVE_TONE_WAIT_MS);
+            }
+            Control::BoosterCue { pcm, reply } => {
+                self.queue_cue(pcm, reply, now_ms, BOOSTER_CUE_WAIT_MS);
+            }
+            Control::RiskTestCue { pcm, reply } => {
+                self.queue_cue(pcm, reply, now_ms, RISK_TEST_CUE_WAIT_MS);
             }
             Control::Shutdown => {
                 self.shutdown = true;
@@ -354,6 +354,29 @@ impl Engine {
             }
         }
         false
+    }
+
+    fn queue_cue(
+        &mut self,
+        pcm: Pcm,
+        reply: SyncSender<ObjectiveToneOutcome>,
+        now_ms: u64,
+        wait_ms: u64,
+    ) {
+        if self.is_degraded() || !self.owner.device_available() {
+            let _ = reply.try_send(ObjectiveToneOutcome::Off);
+        } else if self.muted {
+            let _ = reply.try_send(ObjectiveToneOutcome::Muted);
+        } else if self.pending_objective_tone.is_some() {
+            let _ = reply.try_send(ObjectiveToneOutcome::Suppressed);
+        } else {
+            self.pending_objective_tone = Some(PendingObjectiveTone {
+                pcm,
+                expires_at_ms: now_ms.saturating_add(wait_ms),
+                deferred: false,
+                reply,
+            });
+        }
     }
 
     fn service_pending_objective_tone(&mut self, now_ms: u64) {

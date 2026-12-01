@@ -16,6 +16,15 @@ Then route by domain: read docs/INDEX.md (the only index of documents), docs/dom
 - Do not add cloud data, paid services, telemetry, game automation, extra platforms or product features because a dependency makes them convenient.
 - Unknown is a real state. Never fill production with fixture data, fabricated readiness, unobserved enemy fields, or default values masquerading as measurements.
 
+## Data specification (events and game-state data)
+
+The specification of events and of Dota 2 game-state (GSI) data has one home: `contracts/event-catalog.json` for events and `docs/data/*.json` for GSI blocks, fields, detection rules and capture findings (see docs/data/README.md). The owner reads it as the Artifact "Kohbor Data Spec" (https://claude.ai/artifact/JvriUmmopa7LjNyvL5jkog), a view built from those files. An agent without the Artifact tool reads the files and never needs the Artifact.
+
+- Before you write or change anything that describes an event, a GSI block or field, a detection rule or a capture result, read those files. Do not write a second description in a document, a card or a code comment; link to the files instead.
+- When you change one of those files, in the same task update the matching Artifact dataset from that file (a Claude session with the Artifact tool does this; otherwise say in the handoff that the Artifact is stale), make the code and tests match, and run `python tools/update_manifest.py --check`.
+- When code starts or stops reading a GSI path, follow the code-to-file rule in docs/data/README.md (rule 3) in the same commit. A mismatch between the files, the Artifact, the documents and the code is a defect to repair, not a competing authority.
+- The checks that exist today are listed in docs/data/README.md. Do not claim more consistency than they enforce.
+
 ## Identity
 
 The owner-selected display names are Kohbor and เกาะเบาะ, recorded in contracts/product-identity.json. This records the name decision only: DEC-NAME remains delegated for the unfrozen technical identity. Before creating the application skeleton, complete that existing manifest and freeze app/package IDs, data directory, URI scheme and signature/hash namespaces in coordination with their interface and trust contracts. Determine an update origin only when the corresponding service is specified; do not infer a domain or endpoint from the product name. contracts/product-identity.example.json illustrates the remaining fields and is not a completed identity.

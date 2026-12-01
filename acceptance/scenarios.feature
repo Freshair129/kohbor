@@ -107,6 +107,13 @@ Feature: Brand-neutral desktop companion target behavior
     Then the selected critical capture route remains explicit and accidental double capture is avoided
     And failure behavior is: A recorder or candidate virtual-camera failure cannot erase valid GSI.
 
+  @VISION-005 @extension
+  Scenario: AC-VISION-005 In-game top-bar life state, identity, ally ultimate dot and respawn number
+    Given a supported 1920x1080 100 % live or bot match with the setting on
+    When an enemy dies, respawns, disconnects, and the top bar is covered
+    Then that slot reads dead only while the portrait is observed desaturated with a timer strip present, alive only when observed saturated, unknown when covered, disconnected or below confidence; a respawn number is admitted only when read from the timer and plausible against the previous read, and is unknown otherwise; a dark dot reads not_ready without a cause, and no enemy ult field exists unless the frames show one and the owner approves it; nothing is written to disk or network; turning the setting off clears all top-bar fields within one cycle; and the minimap cycle rate is not reduced by more than the measured and reported top-bar cost
+    And failure behavior is: Low confidence, a failed structural check, stale or occluded frames, an unsupported output, a disconnected or unloaded slot, unknown own team (for ally fields), or a disabled setting yields unknown; unknown is never alive, dead or ready, a past value is never shown as current, respawn seconds are never computed from a formula, and a top-bar failure never delays the minimap or changes capture freshness.
+
   @ALERT-001 @mvp
   Scenario: AC-ALERT-001 Native independent warning path
     Given network is down and a renderer/model task is stalled; a critical warning arriving while an event banner plays, in either order of the banner's preempted end and the critical start, and a critical warning with no banner
@@ -241,24 +248,24 @@ Feature: Brand-neutral desktop companion target behavior
     And failure behavior is: Fixture play/reset/seed controls cannot ship as production authority.
 
   @UI-004 @mvp
-  Scenario: AC-UI-004 Compact unknown cards
-    Given no admitted skills/items exist for a visible card
-    When the card renders
-    Then it shows admitted portrait/visibility/age with unknown age as an em dash
-    And failure behavior is: Do not create four question-mark skill tiles or infer values from account/premium.
+  Scenario: AC-UI-004 Compact unknown cards (retired)
+    Given UI-004 is retired and superseded by DEC-SESSION-MONITOR
+    When acceptance is assessed
+    Then no separate check applies; it is covered by AC-UI-002 and AC-UI-017
+    And failure behavior is: None under this ID. The safety rules it carried (no question-mark tiles; no value inferred from account or premium status) are in UI-017.
 
   @UI-005 @mvp
-  Scenario: AC-UI-005 Selected inspector and ownership
-    Given an ability comes from an unverified selected unit
-    When the user opens the corresponding hero view
-    Then unowned ability data is not exposed; selection is fenced by session/slot/identity
-    And failure behavior is: Cooldown zero is not proof of castability; distinguish passive/unlearned/unknown/stale.
+  Scenario: AC-UI-005 Selected inspector and ownership (retired)
+    Given UI-005 is retired and superseded by DEC-SESSION-MONITOR
+    When acceptance is assessed
+    Then no separate check applies; it is covered by AC-UI-002 and AC-UI-017
+    And failure behavior is: None under this ID. The safety rules it carried (cooldown zero is not castability; passive, unlearned, unknown and stale stay distinct; values fenced by session, slot and identity) are in UI-017.
 
   @UI-006 @mvp
   Scenario: AC-UI-006 Keyboard and focus
-    Given inline inspector details are expanded
+    Given an inline detail is expanded inside an open panel or dialog (for example the Live crop dialog)
     When Escape is pressed twice
-    Then first close inline detail then inspector, restoring control focus safely
+    Then first close the inline detail, then its parent surface, restoring control focus safely; Live has no inspector step (UI-005 retired)
     And failure behavior is: Do not steal focus from the game or announce every timer tick.
 
   @UI-007 @deferred
@@ -315,7 +322,7 @@ Feature: Brand-neutral desktop companion target behavior
     Given a session with and without admitted draft identities, a known and unknown own team, risk counts present and absent, no objective source, own GSI abilities, ally ultimate-dot inputs present and absent, and peer data present and absent
     When the second-monitor Live page renders
     Then both layouts show exactly five own-team slots and five enemy slots in slot order using the shared replay-card structure; the own hero appears once in its team row and its admitted values come from GSI; ally vitals/cooldowns appear only with admitted peer sharing; enemy values remain unknown without an admitted source; unknowns render as em dashes or dashed slots, no enemy value is inferred, and abnormal states are absent
-    And failure behavior is: Unknown is an em dash, never zero, never a guessed side and never a guessed cooldown. If the own team or own hero cannot be matched, the ally cards stay unknown and no ultimate-dot state is bound to a guessed ally. An unrecognised dot value is unknown.
+    And failure behavior is: Unknown is an em dash, never zero, never a guessed side and never a guessed cooldown. If the own team or own hero cannot be matched, the ally cards stay unknown and no ultimate-dot state is bound to a guessed ally. An unrecognised dot value is unknown. Cooldown zero is not proof of castability; passive, unlearned, unknown and stale remain distinct. No value is inferred from account or premium status. An unknown slot is a dash or a dashed slot, never a question-mark tile. A value is bound to a card only when its session, slot and identity all match; data from an unverified unit is never shown.
 
   @UI-018 @mvp
   Scenario: AC-UI-018 Second-monitor rune countdowns on the minimap
@@ -738,11 +745,11 @@ Feature: Brand-neutral desktop companion target behavior
     And failure behavior is: Do not move T0 after frame-ready or replace hard maximum with p99.
 
   @QUALITY-002 @mvp
-  Scenario: AC-QUALITY-002 Whole-app CPU and memory
+  Scenario: AC-QUALITY-002 Whole-app CPU and memory (ceilings suspended as gates)
     Given host, WebView, sidecars and active external model processes are measured
     When warmup and idle/live/voice-alert profiles run
-    Then all included process samples satisfy the fixed CPU limit with raw receipts; app-group full Working Set and, when the GPU is used, VRAM are measured per process and reported with raw receipts for the idle, live and voice-alert profiles, as the baseline from which the owner sets a limit
-    And failure behavior is: No excluding model/shared pages or substituting private/PSS/forced trim. A RAM or VRAM value that was not measured is unknown, never zero or within budget. No RAM or VRAM limit is applied or claimed until the owner sets one.
+    Then all included process samples satisfy the fixed CPU limit with raw receipts; app-group full Working Set and, when the GPU is used, VRAM are measured per process and reported with raw receipts for the idle, live and voice-alert profiles, as the baseline from which the owner sets a limit; while DEC-RESOURCE-BUDGET-DEFER-20261130 is in force the CPU limit is recorded, not gated, and no result is reported as PASS against it
+    And failure behavior is: No excluding model/shared pages or substituting private/PSS/forced trim. A RAM or VRAM value that was not measured is unknown, never zero or within budget. No RAM or VRAM limit is applied or claimed until the owner sets one. While DEC-RESOURCE-BUDGET-DEFER-20261130 is in force, a resource measurement is never reported as PASS against a suspended ceiling.
 
   @QUALITY-003 @mvp
   Scenario: AC-QUALITY-003 FPS preservation
@@ -837,10 +844,10 @@ Feature: Brand-neutral desktop companion target behavior
 
   @UI-025 @extension
   Scenario: AC-UI-025 ข้อมูลเกม (Game Data) module
-    Given an installed-game fixture; no install; an unreadable VPK; a build newer than the rules file; an ability with a missing token, a missing Thai string and markup; portraits present and missing; and 1366×768 and 1920×1080
+    Given a dataset fixture with sourced, conflicting and missing values; no install; an installed-game fixture with a build the dataset does not describe; an ability with a missing token, a missing Thai string and markup; portraits present and missing; and 1366×768 and 1920×1080
     When the user selects ข้อมูลเกม from the left rail
-    Then the module opens from the rail in every case; values match the fixture and the rules file exactly; the warning and no-install states appear as stated; substitution, fallback and markup handling are as stated; no network request is made; and nothing overflows
-    And failure behavior is: Without a readable install, the page says "ไม่พบเกมในเครื่อง": stats, abilities and portraits show "—"; gold uses the labelled fallback. When the installed build is not listed by the rules file, every page shows the stated warning while values still display.
+    Then the module opens from the rail in every case; values match the dataset fixture and the rules file exactly, each with its source and build; missing values show "—" with a reason and conflicting values show "ต้องตรวจ"; without an install every value from the dataset still displays and no install warning appears; the build-mismatch warning appears as stated; substitution, fallback and markup handling are as stated; no network request is made; and nothing overflows.
+    And failure behavior is: A value the dataset does not provide shows "—" with its reason; disagreeing sources show "ต้องตรวจ" with both sources. When an installed build is detected that the dataset does not describe, every page shows the stated warning while values still display. A missing install changes nothing.
 
   @UI-026 @extension
   Scenario: AC-UI-026 Lane sub-module

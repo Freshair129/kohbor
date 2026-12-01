@@ -1,7 +1,11 @@
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use kohbor_events::{Detector, Event, EventId, Phase, adapter::tick_from_admitted, arbitrate};
+use kohbor_events::{
+    Detector, Event, EventId, Phase,
+    adapter::{tick_from_admitted, ultimate_context_from_admitted},
+    arbitrate,
+};
 use kohbor_gsi::{
-    admission::{Admitted, Field, Outcome, Ownership},
+    admission::{Admitted, Field, Outcome, Ownership, parse_own_loadout},
     admit,
     session::{SessionChange, SessionTracker},
 };
@@ -334,7 +338,10 @@ fn process_payload(
                 session_epoch,
                 admitted.ownership == Ownership::Verified,
             );
-            let events = detector.observe(&tick);
+            // Abilities go in beside the tick, as the live intake does, so ultimate events replay too.
+            let loadout = parse_own_loadout(&body);
+            let ultimate_context = ultimate_context_from_admitted(&admitted, &loadout, 1);
+            let events = detector.observe_with_ultimate(&tick, &ultimate_context);
             for event in &events {
                 report.event_counts[event_index(event.id)] += 1;
             }

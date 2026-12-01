@@ -111,6 +111,19 @@ pub enum Control {
         pcm: kohbor_audio::pcm::Pcm,
         reply: SyncSender<ObjectiveToneOutcome>,
     },
+    /// Blink booster cue: like an objective cue (idle sink only, never replaces game media),
+    /// but dropped after `BOOSTER_CUE_WAIT_MS` because a late blink sound is misleading.
+    BoosterCue {
+        pcm: kohbor_audio::pcm::Pcm,
+        reply: SyncSender<ObjectiveToneOutcome>,
+    },
+    /// Test-only missing-enemy siren (owner instruction 2026-11-30): like a booster cue (idle sink
+    /// only, voice priority, an announcer clip preempts it, mute honoured) but with its own wait,
+    /// because a late warning is misleading.
+    RiskTestCue {
+        pcm: kohbor_audio::pcm::Pcm,
+        reply: SyncSender<ObjectiveToneOutcome>,
+    },
     Shutdown,
 }
 

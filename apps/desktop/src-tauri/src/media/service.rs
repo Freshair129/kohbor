@@ -38,6 +38,7 @@ const MAX_INSPECT_PATH_CHARS: usize = 1_024;
 
 pub fn new_facts_handle() -> FactsHandle {
     Arc::new(Mutex::new(MediaFacts {
+        unauthorized: Vec::new(),
         store_ok: false,
         critical: Vec::new(),
     }))
@@ -58,6 +59,16 @@ pub struct ServiceConfig {
     /// Zero disables loader sleeps in tests. A positive value enables the 25%
     /// duty-cycle sleep and acts as its minimum millisecond delay.
     pub pause_ms_per_key: u64,
+    /// Built-in announcer packs installed at start (DEC-BUILTIN-PACKS-20261130); `None` skips them.
+    pub builtin: Option<BuiltinPacksConfig>,
+}
+
+/// Where the shipped pack files are and where the host remembers what it installed.
+#[derive(Clone)]
+pub struct BuiltinPacksConfig {
+    /// `<resource dir>/builtin-packs`; `None` when the resource directory is unknown.
+    pub dir: Option<PathBuf>,
+    pub state_path: PathBuf,
 }
 
 #[derive(Clone)]
@@ -404,7 +415,25 @@ fn run_service(
         state.config.catalog.clone(),
         Limits::default(),
     ) {
-        Ok(store) => {
+        Ok(mut store) => {
+            if let Some(builtin) = state.config.builtin.clone() {
+                let activation = ActivationState {
+                    match_active: (state.config.match_active)(),
+                    leased_install_ids: Vec::new(),
+                };
+                let report = catch_unwind(AssertUnwindSafe(|| {
+                    crate::media::builtin::sync(
+                        &mut store,
+                        crate::media::builtin::shipped(),
+                        builtin.dir.as_deref(),
+                        &builtin.state_path,
+                        &activation,
+                    )
+                }));
+                if let Ok(report) = report {
+                    crate::media::builtin::log_report(&report);
+                }
+            }
             state.store = Some(store);
             let initialized = catch_unwind(AssertUnwindSafe(|| state.initialize()));
             if initialized.is_err() {
@@ -423,6 +452,7 @@ fn run_service(
             replace_mutex_value(
                 &state.config.facts,
                 MediaFacts {
+                    unauthorized: Vec::new(),
                     store_ok: false,
                     critical: Vec::new(),
                 },
@@ -2144,6 +2174,7 @@ fn pack_summaries_json(store: &Store<NoHook>) -> (Value, HashMap<String, VisualE
             "banner_count": null,
             "bindings": [],
             "authority_class": record.authority_class.as_str(),
+            "builtin": crate::media::builtin::is_builtin(&record.container_sha256),
             "publisher_claim": null,
             "installed_at": record.installed_at,
             "size_bytes": record.size_bytes,
@@ -2191,7 +2222,7 @@ fn pack_summaries_json(store: &Store<NoHook>) -> (Value, HashMap<String, VisualE
         row
     }).collect();
     (
-        json!({"schema_version": "1.2.0", "records": records}),
+        json!({"schema_version": "1.3.0", "records": records}),
         covers,
     )
 }
@@ -2295,7 +2326,8 @@ mod tests {
         let id = installed.record.unwrap().install_id;
         let (reply, covers) = super::pack_summaries_json(&store);
         let row = &reply["records"][0];
-        assert_eq!(reply["schema_version"], "1.2.0");
+        assert_eq!(reply["schema_version"], "1.3.0");
+        assert_eq!(row["builtin"], false, "a file import is not a built-in pack");
         assert_eq!(row["display_name"], "Synthetic media service fixture");
         assert_eq!(row["event_count"], 2);
         assert_eq!(row["binding_count"], 2);
@@ -2703,6 +2735,7 @@ mod tests {
             sleeper,
             resume_interval_ms,
             pause_ms_per_key,
+            builtin: None,
         };
         let (handle, join) = spawn_media_service(config).expect("spawn named media service thread");
         RunningService {
@@ -3852,7 +3885,7 @@ mod tests {
     }
 
     #[test]
-    fn healthy_engine_can_report_prepared_critical_audio_ready() {
+    fn healthy_engine_reports_verified_but_unauthorized_critical_audio_not_ready() {
         let temp = TempDir::new("healthy-readiness");
         let pkg = wav_fixture(&temp, "healthy-readiness-pack", "health_danger");
         let service = default_service(&temp.path().join("store"));
@@ -3872,10 +3905,13 @@ mod tests {
             .device_available
             .store(true, Ordering::Release);
         let facts = snapshot_facts(&service.facts);
+        // DEC-CRITICAL-MEDIA amendment (2026-11-30): the synthetic fixture clip is verified and
+        // prewarmed but not on the authorized list, so a healthy engine still reports not ready.
+        assert_eq!(facts.unauthorized, vec!["health_danger".to_owned()]);
         assert_eq!(
             media_status(&facts, &service.shared, 50),
-            ("ready", None),
-            "prepared critical clip is ready only with a healthy engine and device"
+            ("not_ready", Some("MEDIA_UNAUTHORIZED")),
+            "a verified but unlisted critical clip is not ready, even with a healthy engine and device"
         );
         finish(service);
     }
@@ -3914,6 +3950,7 @@ mod tests {
             }),
             resume_interval_ms: 20,
             pause_ms_per_key: 0,
+            builtin: None,
         };
         let (handle, join) =
             spawn_media_service(config).expect("spawn service with saturated control lane");

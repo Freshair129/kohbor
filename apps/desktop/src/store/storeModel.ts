@@ -208,7 +208,8 @@ export function deriveStoreLibrary(installedPacks: readonly PackSummary[] | null
   if (!installedPacks || installedPacks.length === 0) {
     return [];
   }
-  return installedPacks.map(pack => ({
+  // Packs shipped with the app are not sold: they appear in the pack library only, never here.
+  return installedPacks.filter(pack => pack.builtin !== true).map(pack => ({
     installId: pack.installId,
     packageId: pack.packageId,
     name: pack.name ?? pack.installId,

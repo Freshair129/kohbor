@@ -2,11 +2,12 @@
 title: "User Experience Specification"
 doc_id: "UX-SPEC"
 status: draft
-version: "0.3.14"
-updated: "2026-11-25"
+version: "0.3.15"
+updated: "2026-11-30"
 baseline: "DEC-BASELINE"
 owner_role: "UX owner; people not assigned"
 approval_status: "not_approved"
+authority: "DEC-BASELINE; elaborates the UI and other requirements that cite it in contracts/requirements.json (screens, states, interactions, layout, accessibility). PRD/SRS and recorded decisions govern; DEC-VISUALS governs the visual identity."
 ---
 
 # User Experience Specification
@@ -142,6 +143,8 @@ Only while this pinned mode is active does the navigation rail move to the outer
 
 ## 5. Selection and inspector behavior
 
+> **Retired 2026-11-30 (UI-004, UI-005).** Superseded by DEC-SESSION-MONITOR; decided by Fable 5.2 at the owner's request and accepted by the owner in chat on 2026-11-30. Live has no inspector or side panel (UI-002), and every hero slot uses the full replay-card structure with unknown values as em dashes or dashed slots (UI-017). The text of this section is kept as history and requires no behavior. Its safety rules survive in UI-017: cooldown zero is not castability; passive, unlearned, unknown and stale stay distinct; no value is inferred from account or premium status; no question-mark tiles; a value binds to a card only when session, slot and identity all match. Escape order (UI-006) applies to the panels and dialogs that exist; there is no inspector step.
+
 Begin with no hero selected. Live refresh cannot open an inspector or move focus. Clicking a hero card or a known marker selects the same stable entity key. An unknown marker cannot guess an identity.
 
 The selected entity key contains session epoch, team and player slot, with hero identity/revision guards. Switching hero resets inline detail, expanded backpack and local scroll. Session/source/identity changes invalidate stale selection and reject late responses.
@@ -183,6 +186,9 @@ Parsed selected-unit skills remain unavailable until ownership admission succeed
 |---|---|
 | Signed-out / absent authority | Base field, neutral inspector, available event feed |
 | Valid Pro | Enable eligible inspector, timers, peer detail and reviewed review integration |
+
+The inspector named in these two rows does not exist while UI-005 is retired (2026-11-30, section 5). Whether Pro should gain any per-hero detail surface is product scope and stays the owner's open question; these rows are not changed by the retirement.
+
 | Offline with valid lease | Retain Pro; evaluate source freshness separately |
 | Lapsed / revoked / unverifiable | Immediately return to base presentation |
 | Pro regained | Restore available actions; keep selection neutral |
@@ -241,7 +247,7 @@ Suggested Thai state copy includes “รอเข้าเกม”, “ยั�
 | Final neutral screens | Annotated empty/live/stale/error/base/Pro mockups for affected destinations |
 | Native safe areas | Measure actual window chrome, scaled content and game HUD clearance |
 | Readability and targets | Set measured minimum typography/target sizes under supported scaling |
-| Compact field dimensions | Measure revised compact cards and bounded inspector; keep map invariant |
+| Compact field dimensions | Measure the full replay-structure cards (UI-002, UI-017); keep map invariant. No inspector exists (UI-005 retired 2026-11-30) |
 | Local clips placement | Choose an existing destination and document entry/exit without silent navigation expansion |
 
 Deliver deterministic interaction fixtures, keyboard checks, frozen-input geometry measurements and viewport captures. Keep native overlay/focus/audio/game/resource evidence separate. Every visual acceptance claim identifies the tested build and environment.
@@ -290,16 +296,18 @@ Selecting text offers “ถาม AI เรื่องนี้”, “ไป�
 
 ### Analytics replay jungle section (UI-024)
 
-Analytics keeps the replay-based jungle details inside an open replay. The planning map, camp zones, camp tooltip, game-time control, zone totals and route builder move to the separate ข้อมูลเกม module's Jungle sub-module (UI-025). For an open own replay, Analytics shows the user's observed gold per camp and the own hero's camp order. Their source and schema-3.3 rules are unchanged. Lower-schema replays show no observed gold or own route and give a reason. The replay section makes no network request.
+Analytics keeps the replay-based jungle details inside an open replay. The planning map, camp zones, camp card, game-time control, zone totals and route builder move to the separate ข้อมูลเกม module's Jungle sub-module (UI-025). For an open own replay, Analytics shows the user's observed gold per camp and the own hero's camp order. Their source and schema-3.3 rules are unchanged. Lower-schema replays show no observed gold or own route and give a reason. The replay section makes no network request.
 
 ### ข้อมูลเกม module (UI-025, UI-026)
 
-The left rail places ข้อมูลเกม after Analytics. It opens independently of the replay library and provides ป่า (Jungle) and เลน (Lane) sub-navigation, remembering the last selection. It reads unit stats, bounties and ability lists from the installed game at runtime, with Thai localized text and English fallback, localized portraits and build provenance. The host records a SHA-256 for each source file and makes no network request. No Valve portrait or localized text is stored in the repository.
+The left rail places ข้อมูลเกม after Analytics. It opens independently of the replay library and provides ป่า (Jungle) and เลน (Lane) sub-navigation, remembering the last selection. Unit stats, bounty, move speed and ability values come from the bundled Kohbor game dataset (numbers bundle `gamedata-b<build>.numbers.json`), each with its status: needs-check values carry ต้องตรวจ and their sources, derived values ≈, unknown values "—" with the reason. Thai and English names, ability text and portraits come from the dataset's text + images bundle, shipped as Tauri resources and read offline by the host; without it, names come from unit ids and portraits are placeholders, and one row says so. An installed Dota 2 is optional: it is used as an extra source only when its build is newer than the dataset build, and a build the dataset does not describe shows the build-mismatch sentence. Without an install the module shows no install warning. The module makes no network request. No Valve portrait or localized text is stored in the repository.
 
-The Jungle camp tooltip shows every possible creep group as creep portraits with counts, its chance labelled as an assumption, and its gold range at the selected time. Unit gold comes from the installed game at runtime; when unavailable it uses the bundled values labelled with their build. Creep names in the tooltip come from the game's localized names. The compact creep card remains visible at the bottom of the tooltip; selecting a creep opens it in the panel.
+The module has one 44 px toolbar: the ป่า / เลน tabs (arrow keys), one game-time control shared by both sub-modules (30 s steps, ‹ › for one step, « » to the previous or next rule change, a slider with tick marks and a context chip), and a source chip ("อ่านจากเกมในเครื่อง · build N", or "ไม่พบเกมในเครื่อง · ใช้ค่าทองสำรองจาก build N", or the loading text). The build-mismatch sentence is the only extra row. The module has no second title.
 
-The Jungle creep panel lists the rules-file camp groups under small, medium, large and ancient, plus river groups whose camp locations are not identified. It supports Thai and English search and shows each unit's localized names, stats, abilities and camps. Neutral growth follows the sourced upgrade rule and time control; values without a source stay unknown.
+Jungle has two regions at every supported size: the map and a tabbed detail area (แคมป์ · ครีปป่าทั้งหมด · เส้นทาง). Click or Enter on a camp selects it and shows a static camp card in the detail area; pointing at or focusing a camp shows only a one-line tag. Nothing floats over the map. The camp card shows every possible creep group as creep portraits with counts and its gold range at the selected time, states the group chance once for the camp as an assumption, shows both totals where a group needs checking, and docks the creep card beside the groups with the first creep preselected. Unit gold comes from the game dataset; a unit missing there uses the rules-file fallback labelled with its build. Selecting a camp never changes the route: a camp is added with "+ เพิ่มในเส้นทาง", Shift+click or Shift+Enter. The map is one tab stop; arrow keys move to the nearest camp in that direction and Esc returns to the camp overview, which lists zones with totals and their camps as a keyboard equivalent of the map. Markers are small dots coloured by side (Radiant, Dire) with four size steps (10/12/14/16 px on a 540 px map, 13/15/18/20 px on an 852 px map) and a ring for Ancient, inside a 24 px transparent hit and focus target. Each camp is labelled with its zone code `<zone>-<n>` (for example R1-1), where n is the camp's order inside its zone by ascending numeric id; the same code names the camp in the tag, the camp card, the overview and the route. The numeric id stays the internal key.
 
-The Lane sub-module presents melee, ranged, siege, flagbearer, super and mega creep cards, wave composition, gold and XP for the selected wave, and lane gold per minute. It uses the shared creep-card details but omits the camp list. Estimates are labelled ถ้าเก็บได้ครบ 100%; conflicts show ต้องตรวจ with both sources, and denied creeps give the enemy no gold and lose the flagbearer bonus.
+The ครีปป่าทั้งหมด tab lists the rules-file camp groups under small, medium, large and ancient, plus river groups whose camp locations are not identified, with portraits and names (a name made from the unit id is labelled so; no raw id is shown). It supports Thai and English search and always shows a creep card. A creep card groups its stats into "เปลี่ยนตามเวลา" and "ค่าเริ่มต้น", prints one reason line for unknown values instead of one per stat, collapses abilities, and lists its camps as buttons. Neutral growth follows the sourced upgrade rule and the time control; values without a source stay unknown. A missing portrait is a typed glyph on hatch, never "—".
 
-At 1920×1080, the Jungle workspace has three columns. At 1366×768 and 1920×1080 the module must have no page-level overflow or overlapping controls. The owner’s native check on the real install remains pending.
+Lane shows the wave at the selected time and the next 10 as eleven cards in one row. Each card shows the wave number and spawn time, its composition as portraits with counts (flagbearer and siege in fixed highlighted slots), its gold range and XP computed at that wave's own spawn time, a ต้องตรวจ mark, and the time it reaches the river midpoint of the chosen lane and side. Click, or ← → Home End on the strip, selects a wave; → on the last card shifts the window. The selected wave's detail sits below the strip: wave gold and XP totals, the river-arrival table (three lanes × Radiant / Dire), lane gold per minute labelled with its minute and waves, a per-type breakdown whose rows sum to the totals including the flagbearer bonus row, both sources of each conflict, and one docked creep card with a ปกติ / Super / Mega switch. Estimates are labelled ถ้าเก็บได้ครบ 100%; denied creeps give the enemy no gold and lose the flagbearer bonus. River arrival uses the dataset lane paths: the observed travel time to the river midpoint, else lane length ÷ the melee move speed from the dataset; where a side's wave meets the enemy before the river (Radiant top, Dire bottom in 7.42) it shows "ชนกันก่อนถึงแม่น้ำ · <s> วิ" instead. With no path or speed it shows "—" with its reason, and side-lane values carry ต้องตรวจ while the speed modifiers are unverified. No default speed or distance is used.
+
+At 1366×768 and 1920×1080 the module must have no page-level overflow or overlapping controls; only lists and long cards scroll inside their own box. The owner’s native check on the real install remains pending.

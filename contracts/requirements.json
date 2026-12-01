@@ -2,7 +2,7 @@
   "schema_version": "1.3.0",
   "spec_version": "0.3.6",
   "status": "draft",
-  "updated": "2026-11-29",
+  "updated": "2026-12-01",
   "all_new_build_evidence": "NOT_RUN",
   "target_milestone_rule": "Earliest docs/delivery/SDP.md milestone that must deliver an implementation of the requirement. Planning metadata only: it does not change scope, priority or acceptance, and final release acceptance remains M8.",
   "requirements": [
@@ -84,7 +84,7 @@
       "target_milestone": "M1",
       "basis": "inherited_target",
       "decision_basis": "DEC-BASELINE",
-      "statement": "The application shall establish the 10% Windows CPU Job Object cap before creating UI or sidecars.",
+      "statement": "The application shall establish the 25% Windows CPU Job Object cap before creating UI or sidecars.",
       "failure_behavior": "Do not continue with an uncontained runtime.",
       "acceptance": {
         "scenario_id": "AC-CORE-002",
@@ -694,7 +694,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-vision/src/lib.rs",
+          "crates/kohbor-vision/tests/boundary.rs",
+          "apps/desktop/src-tauri/src/capture_host.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-02",
@@ -902,7 +906,8 @@
           "crates/kohbor-vision/src/lib.rs",
           "crates/kohbor-vision/tests/boundary.rs",
           "crates/kohbor-risk/src/lib.rs",
-          "crates/kohbor-risk/tests/rules.rs"
+          "crates/kohbor-risk/tests/rules.rs",
+          "apps/desktop/src-tauri/src/capture_host.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -1068,6 +1073,66 @@
       ]
     },
     {
+      "id": "VISION-005",
+      "title": "In-game top-bar life state, identity, ally ultimate dot and respawn number",
+      "module": "vision",
+      "scope": "extension",
+      "priority": "P1",
+      "target_milestone": "M3",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-TOPBAR-CV",
+      "statement": "While admitted fresh GSI reports GAME_IN_PROGRESS, the host shall read the ten in-game top-bar portrait boxes from the same duplicated frame as the minimap and publish, per slot and in memory only, a life state of alive, dead or unknown, a hero identity or unknown, for ally slots an ultimate-dot state of ready, ready_no_mana, not_ready or unknown, and for a slot read dead a respawn number in seconds or unknown read from the on-screen timer, each with observation class, observation time, frame generation and session epoch.",
+      "failure_behavior": "Low confidence, a failed structural check, stale or occluded frames, an unsupported output, a disconnected or unloaded slot, unknown own team (for ally fields), or a disabled setting yields unknown; unknown is never alive, dead or ready, a past value is never shown as current, respawn seconds are never computed from a formula, and a top-bar failure never delays the minimap or changes capture freshness.",
+      "acceptance": {
+        "scenario_id": "AC-VISION-005",
+        "given": "a supported 1920x1080 100 % live or bot match with the setting on",
+        "when": "an enemy dies, respawns, disconnects, and the top bar is covered",
+        "then": "that slot reads dead only while the portrait is observed desaturated with a timer strip present, alive only when observed saturated, unknown when covered, disconnected or below confidence; a respawn number is admitted only when read from the timer and plausible against the previous read, and is unknown otherwise; a dark dot reads not_ready without a cause, and no enemy ult field exists unless the frames show one and the owner approves it; nothing is written to disk or network; turning the setting off clears all top-bar fields within one cycle; and the minimap cycle rate is not reduced by more than the measured and reported top-bar cost"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native",
+          "live"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-02",
+          "UAT-02"
+        ]
+      },
+      "contract_refs": [],
+      "spec_refs": [
+        "docs/design/TOPBAR-SPEC.md",
+        "docs/design/DRAFT-BAR-SPEC.md"
+      ],
+      "open_decisions": [
+        "DEC-RISK-DETAIL",
+        "DEC-MODELS"
+      ],
+      "implementation_freedom": "Choose the classical matcher, digit templates, thresholds and cycle rate after measurement and before any accuracy run; do not alter the phase gate, sinks, unknown semantics, the no-formula rule for respawn seconds or the minimap's priority.",
+      "product_need_ids": [
+        "PN-002",
+        "PN-003"
+      ],
+      "design_component_ids": [
+        "CMP-VISION",
+        "CMP-RISK"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-VISION",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
       "id": "ALERT-001",
       "title": "Native independent warning path",
       "module": "alert",
@@ -1190,7 +1255,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-risk/src/admission.rs",
+          "crates/kohbor-risk/tests/admission_fixtures.rs",
+          "fixtures/risk-admission/index.json"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-03",
@@ -1258,7 +1327,12 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-risk/src/admission.rs",
+          "crates/kohbor-risk/tests/admission_fixtures.rs",
+          "fixtures/risk-admission/index.json",
+          "apps/desktop/src-tauri/src/risk_admission.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-03",
@@ -1330,7 +1404,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-risk/src/admission.rs",
+          "crates/kohbor-risk/tests/admission_fixtures.rs",
+          "fixtures/risk-admission/index.json"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-03",
@@ -1400,7 +1478,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-risk/src/admission.rs",
+          "crates/kohbor-risk/tests/admission_fixtures.rs",
+          "fixtures/risk-admission/index.json"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-03",
@@ -1468,7 +1550,16 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-risk/src/lib.rs",
+          "crates/kohbor-risk/tests/rules.rs",
+          "apps/desktop/src-tauri/src/capture_host.rs",
+          "apps/desktop/src-tauri/src/risk_test_cue.rs",
+          "apps/desktop/src-tauri/src/audio/engine.rs",
+          "apps/desktop/src-tauri/resources/lab-sfx/lab-fable-risk_alert.wav",
+          "apps/desktop/src/settings/RiskTestCueSetting.tsx",
+          "apps/desktop/tests/risk-test-cue.test.ts"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-03",
@@ -2455,7 +2546,12 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/live/mockMode.ts",
+          "apps/desktop/src/live/mock.ts",
+          "apps/desktop/src/live/heroCardModel.ts",
+          "apps/desktop/tests/ui-003-live-mock-guard.test.mjs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-05",
@@ -2493,26 +2589,25 @@
     },
     {
       "id": "UI-004",
-      "title": "Compact unknown cards",
+      "title": "Compact unknown cards (retired)",
       "module": "ui",
       "scope": "mvp",
       "priority": "P0",
       "target_milestone": "M3",
-      "basis": "inherited_target",
-      "decision_basis": "DEC-BASELINE",
-      "statement": "Enemy and unknown ally cards shall omit unknown-only skill/item rows.",
-      "failure_behavior": "Do not create four question-mark skill tiles or infer values from account/premium.",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-SESSION-MONITOR",
+      "statement": "Retired 2026-11-30: superseded by DEC-SESSION-MONITOR. Card layout is governed by UI-002 and UI-017 (full replay-card structure; unknown values as em dashes or dashed slots). No behavior is required under this ID.",
+      "failure_behavior": "None under this ID. The safety rules it carried (no question-mark tiles; no value inferred from account or premium status) are in UI-017.",
       "acceptance": {
         "scenario_id": "AC-UI-004",
-        "given": "no admitted skills/items exist for a visible card",
-        "when": "the card renders",
-        "then": "it shows admitted portrait/visibility/age with unknown age as an em dash"
+        "given": "UI-004 is retired and superseded by DEC-SESSION-MONITOR",
+        "when": "acceptance is assessed",
+        "then": "no separate check applies; it is covered by AC-UI-002 and AC-UI-017"
       },
       "verification": {
         "required_evidence": [
           "synthetic",
-          "native",
-          "live"
+          "native"
         ],
         "new_build_status": "NOT_RUN",
         "procedure_refs": [
@@ -2533,7 +2628,8 @@
       "spec_refs": [
         "docs/product/USE-CASES.md",
         "docs/design/UX-SPEC.md",
-        "docs/design/VISUAL-DESIGN-PROPOSAL.md"
+        "docs/design/VISUAL-DESIGN-PROPOSAL.md",
+        "docs/governance/DECISION-LOG.md"
       ],
       "open_decisions": [],
       "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
@@ -2557,26 +2653,25 @@
     },
     {
       "id": "UI-005",
-      "title": "Selected inspector and ownership",
+      "title": "Selected inspector and ownership (retired)",
       "module": "ui",
       "scope": "mvp",
       "priority": "P0",
       "target_milestone": "M3",
-      "basis": "inherited_target",
-      "decision_basis": "DEC-BASELINE",
-      "statement": "Detailed inspector shall open only after explicit selection and show only admitted data.",
-      "failure_behavior": "Cooldown zero is not proof of castability; distinguish passive/unlearned/unknown/stale.",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-SESSION-MONITOR",
+      "statement": "Retired 2026-11-30: superseded by DEC-SESSION-MONITOR. Live has no inspector or side panel (UI-002); value ownership and source fencing are governed by UI-017. No behavior is required under this ID.",
+      "failure_behavior": "None under this ID. The safety rules it carried (cooldown zero is not castability; passive, unlearned, unknown and stale stay distinct; values fenced by session, slot and identity) are in UI-017.",
       "acceptance": {
         "scenario_id": "AC-UI-005",
-        "given": "an ability comes from an unverified selected unit",
-        "when": "the user opens the corresponding hero view",
-        "then": "unowned ability data is not exposed; selection is fenced by session/slot/identity"
+        "given": "UI-005 is retired and superseded by DEC-SESSION-MONITOR",
+        "when": "acceptance is assessed",
+        "then": "no separate check applies; it is covered by AC-UI-002 and AC-UI-017"
       },
       "verification": {
         "required_evidence": [
           "synthetic",
-          "native",
-          "live"
+          "native"
         ],
         "new_build_status": "NOT_RUN",
         "procedure_refs": [
@@ -2595,7 +2690,8 @@
       ],
       "spec_refs": [
         "docs/product/USE-CASES.md",
-        "docs/design/UX-SPEC.md"
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
       ],
       "open_decisions": [],
       "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
@@ -2631,9 +2727,9 @@
       "failure_behavior": "Do not steal focus from the game or announce every timer tick.",
       "acceptance": {
         "scenario_id": "AC-UI-006",
-        "given": "inline inspector details are expanded",
+        "given": "an inline detail is expanded inside an open panel or dialog (for example the Live crop dialog)",
         "when": "Escape is pressed twice",
-        "then": "first close inline detail then inspector, restoring control focus safely"
+        "then": "first close the inline detail, then its parent surface, restoring control focus safely; Live has no inspector step (UI-005 retired)"
       },
       "verification": {
         "required_evidence": [
@@ -2652,7 +2748,11 @@
           "apps/desktop/src/shell/GameSelector.tsx",
           "apps/desktop/tests/browse-ui-components.test.ts",
           "apps/desktop/src/packs/previewModel.ts",
-          "apps/desktop/tests/browse-ui-models.test.ts"
+          "apps/desktop/tests/browse-ui-models.test.ts",
+          "apps/desktop/src/shared/Dialog.tsx",
+          "apps/desktop/src/shared/dialogModel.ts",
+          "apps/desktop/src/live/MinimapPanel.tsx",
+          "apps/desktop/tests/ui-006-keyboard.test.ts"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -2781,7 +2881,14 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/live/mapFrameModel.ts",
+          "apps/desktop/src/live/useSightingMark.ts",
+          "apps/desktop/src/live/MinimapPanel.tsx",
+          "apps/desktop/src/live/MinimapStage.tsx",
+          "apps/desktop/src/live/minimapStage.css",
+          "apps/desktop/tests/ui-008-map-frame.test.ts"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-05",
@@ -3224,7 +3331,7 @@
       "basis": "owner_decision",
       "decision_basis": "DEC-LIVE-SECOND-MONITOR",
       "statement": "In either in-match Live layout, all ten hero slots shall use the replay viewer's shared full card structure, ordered by slot ID. The own hero occupies one of the five slots on its team, is subtly highlighted with a 'You' chip, and takes admitted values from GSI. Other ally identities come only from same-session Draft Bar memory; HP, mana and skills remain em dashes or dashed slots until a consented peer source is admitted (PEER-003, PEER-010), and an ultimate-dot state appears only from an admitted topbar.ally_ult_state source. Enemy identity comes only from same-session draft memory; HP, mana, skills and stats remain unknown unless an admitted source supplies them. Every value retains its source meaning; ally HP is never read from the in-game top bar and abnormal states (stuns, targeting) are not shown.",
-      "failure_behavior": "Unknown is an em dash, never zero, never a guessed side and never a guessed cooldown. If the own team or own hero cannot be matched, the ally cards stay unknown and no ultimate-dot state is bound to a guessed ally. An unrecognised dot value is unknown.",
+      "failure_behavior": "Unknown is an em dash, never zero, never a guessed side and never a guessed cooldown. If the own team or own hero cannot be matched, the ally cards stay unknown and no ultimate-dot state is bound to a guessed ally. An unrecognised dot value is unknown. Cooldown zero is not proof of castability; passive, unlearned, unknown and stale remain distinct. No value is inferred from account or premium status. An unknown slot is a dash or a dashed slot, never a question-mark tile. A value is bound to a card only when its session, slot and identity all match; data from an unverified unit is never shown.",
       "acceptance": {
         "scenario_id": "AC-UI-017",
         "given": "a session with and without admitted draft identities, a known and unknown own team, risk counts present and absent, no objective source, own GSI abilities, ally ultimate-dot inputs present and absent, and peer data present and absent",
@@ -7228,20 +7335,20 @@
     },
     {
       "id": "QUALITY-002",
-      "title": "Whole-app CPU and memory",
+      "title": "Whole-app CPU and memory (ceilings suspended as gates)",
       "module": "quality",
       "scope": "mvp",
       "priority": "P0",
       "target_milestone": "M1",
       "basis": "inherited_target",
-      "decision_basis": "DEC-BASELINE; DEC-RESOURCE-BUDGET",
-      "statement": "Every 1s normalized app-group CPU sample shall be ≤10%. Aggregate peak full Working Set and, when the app group uses the GPU, peak dedicated GPU memory (VRAM) shall be measured and reported with raw receipts; they have no pass/fail limit until the product owner sets one from the first measured baseline. GPU use is allowed. A value that was not measured is unknown, never zero or within budget.",
-      "failure_behavior": "No excluding model/shared pages or substituting private/PSS/forced trim. A RAM or VRAM value that was not measured is unknown, never zero or within budget. No RAM or VRAM limit is applied or claimed until the owner sets one.",
+      "decision_basis": "DEC-BASELINE; DEC-RESOURCE-BUDGET; DEC-RESOURCE-BUDGET-DEFER-20261130",
+      "statement": "Every 1s normalized app-group CPU sample shall be ≤10%. Aggregate peak full Working Set and, when the app group uses the GPU, peak dedicated GPU memory (VRAM) shall be measured and reported with raw receipts; they have no pass/fail limit until the product owner sets one from the first measured baseline. GPU use is allowed. A value that was not measured is unknown, never zero or within budget. Suspended by DEC-RESOURCE-BUDGET-DEFER-20261130 (owner decision 2026-11-30) until every Full MVP feature works: the CPU ≤10% per-sample ceiling, and any RAM or VRAM ceiling, are not MVP acceptance gates or design constraints; the numbers are kept for later. Resource use is still measured and recorded with raw receipts. Game FPS impact (QUALITY-003) is unchanged and governs: the app may use spare capacity the game does not use, and the runtime mechanisms that keep the app off the game's resources (CORE-002 Job Object CPU cap, soft throttle, below-normal priorities, capture-rate limits) stay in force.",
+      "failure_behavior": "No excluding model/shared pages or substituting private/PSS/forced trim. A RAM or VRAM value that was not measured is unknown, never zero or within budget. No RAM or VRAM limit is applied or claimed until the owner sets one. While DEC-RESOURCE-BUDGET-DEFER-20261130 is in force, a resource measurement is never reported as PASS against a suspended ceiling.",
       "acceptance": {
         "scenario_id": "AC-QUALITY-002",
         "given": "host, WebView, sidecars and active external model processes are measured",
         "when": "warmup and idle/live/voice-alert profiles run",
-        "then": "all included process samples satisfy the fixed CPU limit with raw receipts; app-group full Working Set and, when the GPU is used, VRAM are measured per process and reported with raw receipts for the idle, live and voice-alert profiles, as the baseline from which the owner sets a limit"
+        "then": "all included process samples satisfy the fixed CPU limit with raw receipts; app-group full Working Set and, when the GPU is used, VRAM are measured per process and reported with raw receipts for the idle, live and voice-alert profiles, as the baseline from which the owner sets a limit; while DEC-RESOURCE-BUDGET-DEFER-20261130 is in force the CPU limit is recorded, not gated, and no result is reported as PASS against it"
       },
       "verification": {
         "required_evidence": [
@@ -7318,7 +7425,10 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "tools/fps_receipt.py",
+          "tools/tests/test_fps_receipt.py"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-13",
@@ -7377,7 +7487,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "tools/minimap_quality.py",
+          "tools/minimap_labels.schema.json",
+          "tools/tests/test_minimap_quality.py"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-13",
@@ -7434,7 +7548,10 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "tools/warning_quality.py",
+          "tools/tests/test_warning_quality.py"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-13",
@@ -7946,7 +8063,7 @@
         "docs/design/SDD.md",
         "docs/design/DDD.md",
         "docs/design/LANE-EXPECTATION.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md"
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md"
       ],
       "open_decisions": [
         "DEC-NATIVE-EVIDENCE"
@@ -7964,7 +8081,7 @@
         "docs/design/SDD.md",
         "docs/design/DDD.md",
         "docs/design/LANE-EXPECTATION.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md"
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md"
       ],
       "primary_design_component_id": "CMP-READMODEL",
       "diagram_ids": [
@@ -8146,7 +8263,7 @@
         "contracts/replay-bundle.schema.json"
       ],
       "spec_refs": [
-        "docs/design/DESIGN-IMPLEMENTATION.md",
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
         "docs/design/UX-SPEC.md"
       ],
       "open_decisions": [
@@ -8161,7 +8278,7 @@
         "CMP-MEMORY"
       ],
       "design_refs": [
-        "docs/design/DESIGN-IMPLEMENTATION.md",
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
         "docs/design/UX-SPEC.md"
       ],
       "primary_design_component_id": "CMP-READMODEL",
@@ -8218,7 +8335,7 @@
       ],
       "spec_refs": [
         "docs/design/UX-SPEC.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md"
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md"
       ],
       "open_decisions": [
         "DEC-NATIVE-EVIDENCE"
@@ -8233,7 +8350,7 @@
       ],
       "design_refs": [
         "docs/design/UX-SPEC.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md"
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md"
       ],
       "primary_design_component_id": "CMP-READMODEL",
       "diagram_ids": [],
@@ -8248,13 +8365,13 @@
       "target_milestone": "M6",
       "basis": "owner_decision",
       "decision_basis": "DEC-GAME-DATA-20261129",
-      "statement": "The camp tooltip shows each possible creep group as creep portraits with counts, plus its chance (labelled as an assumption) and its gold range at the selected time.\n\nUnit gold comes from the installed game at runtime. When no installed value is available, it falls back to the bundled values, labelled with their build.\n\nThe left rail shall have a ข้อมูลเกม item after Analytics. It opens a planning module that does not depend on the replay library. The module has a sub-navigation with ป่า (Jungle) and เลน (Lane), and it remembers the last one used.\n\n**Reading the game.**\n- **Read time.** The host reads the installed Dota 2 at runtime. It reads nothing over the network.\n- **Unit data.** It reads unit stats, bounty and ability lists from `npc_units.txt`, and ability values from the game's ability files.\n- **Text.** It reads localized names, descriptions and notes from the game's Thai files, falling back to English.\n- **Portraits.** It reads portraits from the game's panorama images.\n- **Provenance.** It records the game build and a SHA-256 of each source file.\n- **Not in the repository.** No portrait, localized text or other Valve art is stored in the repository.\n\n**Rendering game text.**\n- Ability text substitutes value tokens; an unresolved token shows \"—\".\n- Game markup is rendered as plain text only.\n\n**Rules file.** Facts that are not in the game files come from a bundled rules file for each patch, and every entry names its source. These facts are:\n- camp groups;\n- the neutral upgrade rule;\n- lane wave timing, composition and gold growth.\n\n**Build mismatch.** When the installed build is not one the rules file names, every page shows: \"กติกามาจากแพตช์ <patch> (build <b>) อาจไม่ตรงกับเกมที่ติดตั้ง (build <n>)\". Values still display.\n\n**No install.** Without a readable install, the page says \"ไม่พบเกมในเครื่อง\":\n- stats, abilities and portraits show \"—\";\n- gold uses the labelled fallback.\n\n**Creep panel.** The Jungle sub-module has a creep panel listing every unit in the rules file's camp groups. The units are grouped as small, medium, large and ancient, plus a \"แคมป์ในแม่น้ำ\" group marked \"ยังไม่ระบุตำแหน่งแคมป์\"; summons appear under their parent. The panel can be searched by Thai or English name.\n\nEach creep shows:\n- its portrait and its Thai and English names;\n- HP, mana, armour, magic resistance, damage, attack rate and range, move speed, day and night vision, and bounty gold and XP;\n- every ability with its name, description, notes and per-level values;\n- the camps where it can spawn.\n\n**Stats over time.** Stats follow the module's time control where a sourced growth rule exists. For neutrals, every 450 s, up to 30 upgrades, each upgrade adds +30 HP, +0.5 armour, +3 damage, +5 attack speed and +4 XP. Any other stat shows its base value labelled \"ค่าเริ่มต้น\".\n\n**From camp to creep.** Pointing at a creep portrait in a camp tooltip shows a compact card. Selecting it opens that creep in the panel.",
-      "failure_behavior": "Without a readable install, the page says \"ไม่พบเกมในเครื่อง\": stats, abilities and portraits show \"—\"; gold uses the labelled fallback. When the installed build is not listed by the rules file, every page shows the stated warning while values still display.",
+      "statement": "The camp tooltip shows each possible creep group as creep portraits with counts, plus its chance (labelled as an assumption) and its gold range at the selected time.\n\nUnit gold, like every other game value, comes from the Kohbor game dataset (below). An installed Dota 2 is never required.\n\nThe left rail shall have a ข้อมูลเกม item after Analytics. It opens a planning module that does not depend on the replay library. The module has a sub-navigation with ป่า (Jungle) and เลน (Lane), and it remembers the last one used.\n\n**Game dataset.**\n- **Source.** Unit stats, bounty, move speed, ability lists and values, and localized names, descriptions and notes come from the Kohbor game dataset: a versioned dataset for each patch, built by Kohbor's data pipeline from named sources and bundled with the app. How updated datasets reach the app is specified separately.\n- **Provenance.** Every value names its source, the game patch and build it describes, and when it was taken. Where sources disagree, the value is marked \"ต้องตรวจ\" and both sources are named.\n- **Unknown.** A value no source provides shows \"—\" with its reason. No default value stands in for a missing one.\n- **Installed game, optional.** When a readable Dota 2 install is present, the host may read it as one more source and show values from it with its build. It reads nothing over the network for this.\n- **Portraits.** Portraits come only from a source Kohbor may display; without one, a placeholder is shown.\n- **Not in the repository.** No portrait, localized text or other Valve art is stored in the repository.\n\n**Rendering game text.**\n- Ability text substitutes value tokens; an unresolved token shows \"—\".\n- Game markup is rendered as plain text only.\n\n**Rules file.** Facts that are not in the game files come from a bundled rules file for each patch, and every entry names its source. These facts are:\n- camp groups;\n- the neutral upgrade rule;\n- lane wave timing, composition and gold growth.\n\n**Build mismatch.** When an installed build is detected that the dataset does not describe, every page shows: \"ข้อมูลมาจากแพตช์ <patch> (build <b>) อาจไม่ตรงกับเกมที่ติดตั้ง (build <n>)\". Values still display.\n\n**No install.** Without an install, the module works the same from the dataset and shows no install warning.\n\n**Creep panel.** The Jungle sub-module has a creep panel listing every unit in the rules file's camp groups. The units are grouped as small, medium, large and ancient, plus a \"แคมป์ในแม่น้ำ\" group marked \"ยังไม่ระบุตำแหน่งแคมป์\"; summons appear under their parent. The panel can be searched by Thai or English name.\n\nEach creep shows:\n- its portrait and its Thai and English names;\n- HP, mana, armour, magic resistance, damage, attack rate and range, move speed, day and night vision, and bounty gold and XP;\n- every ability with its name, description, notes and per-level values;\n- the camps where it can spawn.\n\n**Stats over time.** Stats follow the module's time control where a sourced growth rule exists. For neutrals, every 450 s, up to 30 upgrades, each upgrade adds +30 HP, +0.5 armour, +3 damage, +5 attack speed and +4 XP. Any other stat shows its base value labelled \"ค่าเริ่มต้น\".\n\n**From camp to creep.** Pointing at a creep portrait in a camp tooltip shows a compact card. Selecting it opens that creep in the panel.",
+      "failure_behavior": "A value the dataset does not provide shows \"—\" with its reason; disagreeing sources show \"ต้องตรวจ\" with both sources. When an installed build is detected that the dataset does not describe, every page shows the stated warning while values still display. A missing install changes nothing.",
       "acceptance": {
         "scenario_id": "AC-UI-025",
-        "given": "an installed-game fixture; no install; an unreadable VPK; a build newer than the rules file; an ability with a missing token, a missing Thai string and markup; portraits present and missing; and 1366×768 and 1920×1080",
+        "given": "a dataset fixture with sourced, conflicting and missing values; no install; an installed-game fixture with a build the dataset does not describe; an ability with a missing token, a missing Thai string and markup; portraits present and missing; and 1366×768 and 1920×1080",
         "when": "the user selects ข้อมูลเกม from the left rail",
-        "then": "the module opens from the rail in every case; values match the fixture and the rules file exactly; the warning and no-install states appear as stated; substitution, fallback and markup handling are as stated; no network request is made; and nothing overflows"
+        "then": "the module opens from the rail in every case; values match the dataset fixture and the rules file exactly, each with its source and build; missing values show \"—\" with a reason and conflicting values show \"ต้องตรวจ\"; without an install every value from the dataset still displays and no install warning appears; the build-mismatch warning appears as stated; substitution, fallback and markup handling are as stated; no network request is made; and nothing overflows."
       },
       "verification": {
         "required_evidence": [
@@ -8299,7 +8416,7 @@
       "contract_refs": [],
       "spec_refs": [
         "docs/design/UX-SPEC.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md",
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
         "docs/design/ANALYTICS-HOST-API.md"
       ],
       "open_decisions": [
@@ -8314,7 +8431,7 @@
       ],
       "design_refs": [
         "docs/design/UX-SPEC.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md",
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
         "docs/design/ANALYTICS-HOST-API.md"
       ],
       "primary_design_component_id": "CMP-READMODEL",
@@ -8372,7 +8489,7 @@
       "contract_refs": [],
       "spec_refs": [
         "docs/design/UX-SPEC.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md",
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
         "docs/design/ANALYTICS-HOST-API.md"
       ],
       "open_decisions": [
@@ -8387,7 +8504,7 @@
       ],
       "design_refs": [
         "docs/design/UX-SPEC.md",
-        "docs/design/DESIGN-IMPLEMENTATION.md",
+        "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
         "docs/design/ANALYTICS-HOST-API.md"
       ],
       "primary_design_component_id": "CMP-READMODEL",

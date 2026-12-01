@@ -47,7 +47,7 @@ A map, not evidence. Decisions, requirements, contracts, code and tests outrank 
 
 - Spec: `docs/design/EVENT-AUDIO-SPEC.md` (catalog, tiers, arbitration, priority matrix, outcome reasons, formats); `docs/design/S3-5-HOST-CRITICAL-PATH.md` (threads, lanes, prewarm, probe, readiness, tasks 5a..5l, 6a, 6b, S3-7).
 - Dev-only event-logic Lab: `docs/design/KOHBOR-LAB.md`, `crates/kohbor-lab`.
-- Spike: `docs/delivery/S3-1-AUDIO-SPIKE.md` (WASAPI choice; silence-only observations). Standalone workspace `spikes/audio/`.
+- Spike: `docs/delivery/spikes/S3-1-AUDIO-SPIKE.md` (WASAPI choice; silence-only observations). Standalone workspace `spikes/audio/`.
 - Local event recap and playback outcome contract: [EVENT-AUDIO-SPEC](../../design/EVENT-AUDIO-SPEC.md#local-match-recap); separate from own-match history (MEM-006).
 - Backlog: S1-* and S3-* rows in `docs/delivery/SPRINT-ROADMAP.md`.
 - Contracts and fixtures: `contracts/event-catalog.json`, `contracts/audio-outcome.schema.json`, `fixtures/health-danger-golden.json` (replayed by `tools/validate_spec.py`).

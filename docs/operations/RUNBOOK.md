@@ -3,10 +3,11 @@ title: "Operations and Release Runbook"
 doc_id: "RUNBOOK"
 status: draft
 version: "0.3.6"
-updated: "2026-11-10"
+updated: "2026-11-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Operations owner; people not assigned"
 approval_status: "not_approved"
+note: "Known stale (docs audit 2026-12-01): the 'Release model' section was last changed on 2026-11-11 and predates the updater design (docs/design/UPDATER.md) and the release runbook (docs/operations/RELEASE-UPDATES.md); read those for release steps. Not reconciled here."
 ---
 
 # Operations and Release Runbook

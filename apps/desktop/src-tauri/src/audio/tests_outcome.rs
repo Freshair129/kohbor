@@ -101,6 +101,7 @@ fn clip(tail: u32) -> Clip {
     Clip {
         pcm: Arc::from([1_i16, 2]),
         bound_tier: Some(3),
+        audio_sha256: None,
         audio_ms: 42,
         visual_tail_ms: tail,
         visual_url: Some(Arc::from(format!(

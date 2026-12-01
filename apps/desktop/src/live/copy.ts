@@ -75,9 +75,12 @@ const MESSAGES = {
     enemyCount: (count: string) => `เห็นศัตรูบนแผนที่: ${count}`,
     visionEvent: {
       enemy_missing: "ศัตรูหายจากแผนที่ (ทดลอง)",
-      risk_alert: "เสี่ยงโดนเก็ง (ทดลอง)",
+      risk_alert: "ศัตรูหายเป็นกลุ่ม (ทดลอง)",
       risk_revision: "ศัตรูกลับมาในแผนที่ (ทดลอง)",
     } satisfies Record<VisionEvent, string>,
+    // DEC-RISK-DETAIL gate B (2026-11-30): states what was observed; no gank/retreat wording, no ETA.
+    admittedAlert: "ศัตรูหายเป็นกลุ่ม",
+    newSighting: (added: number) => `เห็นศัตรูเพิ่ม +${added} (ทดลอง)`,
     resourceTitle: "ทรัพยากร",
     reset: "ล้างสถิติในเซสชัน",
     metric: {
@@ -196,9 +199,12 @@ const MESSAGES = {
     enemyCount: (count: string) => `Enemies seen on map: ${count}`,
     visionEvent: {
       enemy_missing: "Enemy missing from map (experimental)",
-      risk_alert: "Possible gank (experimental)",
+      risk_alert: "Enemies missing as a group (experimental)",
       risk_revision: "Enemies back on map (experimental)",
     } satisfies Record<VisionEvent, string>,
+    // DEC-RISK-DETAIL gate B (2026-11-30): states what was observed; no gank/retreat wording, no ETA.
+    admittedAlert: "Enemies missing as a group",
+    newSighting: (added: number) => `New enemy sighting +${added} (experimental)`,
     resourceTitle: "Resources",
     reset: "Reset session statistics",
     metric: {

@@ -662,6 +662,7 @@ body.overlay-body #root { width: 100%; height: 100%; min-height: 0; }
 .packs-origin-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px; border: 1px dashed var(--line-strong); border-radius: 999px; color: var(--text-2); font-size: var(--fs-caption); }
 .packs-origin-chip--official { border-style: solid; border-color: var(--text); background: var(--text); color: var(--ground); }
 .packs-origin-chip--custom { border-style: dashed; }
+.packs-origin-chip--builtin { border-style: solid; }
 .packs-cover-button { display: block; width: 100%; min-height: 0 !important; padding: 0 !important; border: 0 !important; border-radius: var(--r-card) var(--r-card) 0 0 !important; background: transparent !important; text-align: left; }
 .packs-card-open { display: block; flex: 1 1 auto; width: 100%; min-height: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0; background: transparent !important; color: inherit; text-align: left; }
 .packs-card-open:focus-visible { outline-offset: -3px; }
@@ -793,3 +794,4 @@ body.overlay-body #root { width: 100%; height: 100%; min-height: 0; }
   .app[data-rail="expanded"] :is(.shell-rail-link > span, .shell-rail-section, .shell-rail-store-chip, .shell-rail-toggle-label, .shell-rail-toggle kbd) { animation: none; }
   .packs-sound-chevron { transition: none; }
 }
+.packs-booster-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }

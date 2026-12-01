@@ -1,11 +1,12 @@
 ---
 title: "Kohbor Backend Stack"
 doc_id: "BACKEND-STACK"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
-updated: "2026-11-14"
+updated: "2026-11-15"
 owner_role: "Product and engineering owners"
 approval_status: "not_approved"
+authority: "Agent design of the alpha/beta hosting stack (base text by the codex-backend session), cited by DEC-ACCOUNT-ORIGIN; PROPOSED, provider facts unverified. DECISION-LOG governs the decisions it records; it changes no requirement."
 ---
 
 # Kohbor backend stack

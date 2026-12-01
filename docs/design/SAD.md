@@ -6,6 +6,7 @@ version: "0.3.7"
 updated: "2026-11-21"
 owner_role: "Software architect; person not assigned"
 approval_status: "not_approved"
+authority: "DEC-BASELINE; elaborates CORE-001 to CORE-005 and the architectural views of the PRD/SRS baseline. PRD/SRS and recorded decisions govern; it adds no requirement or permission."
 ---
 
 # Software Architecture Description (SAD)

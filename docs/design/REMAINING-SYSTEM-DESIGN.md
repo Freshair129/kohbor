@@ -2,9 +2,11 @@
 title: "Remaining System Design"
 doc_id: "REMAINING-SYSTEM-DESIGN"
 status: draft
-updated: "2026-11-12"
+version: "0.1.0"
+updated: "2026-11-21"
 authority: "Lead architect output under owner delegation; PROPOSED. Changes no baseline until recorded under DOCUMENT-CONTROL"
 approval_status: "not_approved"
+note: "Known stale (docs audit 2026-12-01): the resource-budget text of sections 1.6-1.7 predates DEC-RESOURCE-BUDGET-DEFER-20261130 (ceilings suspended until feature-complete; NFR.md is current), and its sprint numbering (section 5) differs from SPRINT-ROADMAP.md. Not reconciled here."
 ---
 
 # Remaining system design (Sprint 4 onward)

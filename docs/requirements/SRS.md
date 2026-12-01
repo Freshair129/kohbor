@@ -181,7 +181,7 @@ The local core shall start without account, network or premium authority.
 
 **Product needs:** PN-005 · **Primary design:** CMP-STARTUP · **Design components:** CMP-STARTUP, CMP-PERFORMANCE
 
-The application shall establish the 10% Windows CPU Job Object cap before creating UI or sidecars.
+The application shall establish the 25% Windows CPU Job Object cap before creating UI or sidecars.
 
 **Failure behavior:** Do not continue with an uncontained runtime.
 
@@ -496,6 +496,26 @@ OBS recording shall not replace the accepted critical DXGI source without a dist
 **Diagram views:** [DGM-001](../diagrams/source/DGM-001-system-context.mmd), [DGM-003](../diagrams/source/DGM-003-deployment.mmd)
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### VISION-005 — In-game top-bar life state, identity, ally ultimate dot and respawn number
+
+**Scope:** extension · **Priority:** P1 · **Target milestone:** M3 · **Basis:** owner_decision / DEC-TOPBAR-CV
+
+**Product needs:** PN-002, PN-003 · **Primary design:** CMP-VISION · **Design components:** CMP-VISION, CMP-RISK
+
+While admitted fresh GSI reports GAME_IN_PROGRESS, the host shall read the ten in-game top-bar portrait boxes from the same duplicated frame as the minimap and publish, per slot and in memory only, a life state of alive, dead or unknown, a hero identity or unknown, for ally slots an ultimate-dot state of ready, ready_no_mana, not_ready or unknown, and for a slot read dead a respawn number in seconds or unknown read from the on-screen timer, each with observation class, observation time, frame generation and session epoch.
+
+**Failure behavior:** Low confidence, a failed structural check, stale or occluded frames, an unsupported output, a disconnected or unloaded slot, unknown own team (for ally fields), or a disabled setting yields unknown; unknown is never alive, dead or ready, a past value is never shown as current, respawn seconds are never computed from a formula, and a top-bar failure never delays the minimap or changes capture freshness.
+
+**AC-VISION-005:** Given a supported 1920x1080 100 % live or bot match with the setting on; when an enemy dies, respawns, disconnects, and the top bar is covered; then that slot reads dead only while the portrait is observed desaturated with a timer strip present, alive only when observed saturated, unknown when covered, disconnected or below confidence; a respawn number is admitted only when read from the timer and plausible against the previous read, and is unknown otherwise; a dark dot reads not_ready without a cause, and no enemy ult field exists unless the frames show one and the owner approves it; nothing is written to disk or network; turning the setting off clears all top-bar fields within one cycle; and the minimap cycle rate is not reduced by more than the measured and reported top-bar cost.
+
+**Verification:** synthetic, native, live; procedures TP-02, UAT-02; status NOT_RUN.
+
+**Open dependencies:** DEC-RISK-DETAIL, DEC-MODELS.
+
+**Elaboration:** [TOPBAR-SPEC.md](../design/TOPBAR-SPEC.md), [DRAFT-BAR-SPEC.md](../design/DRAFT-BAR-SPEC.md)
+
+**Implementation freedom:** Choose the classical matcher, digit templates, thresholds and cycle rate after measurement and before any accuracy run; do not alter the phase gate, sinks, unknown semantics, the no-formula rule for respawn seconds or the minimap's priority.
 
 ### ALERT
 
@@ -955,21 +975,21 @@ Production shall begin without fixture roster, fake inventory or preselected her
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
-#### UI-004 — Compact unknown cards
+#### UI-004 — Compact unknown cards (retired)
 
-**Scope:** mvp · **Priority:** P0 · **Target milestone:** M3 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** mvp · **Priority:** P0 · **Target milestone:** M3 · **Basis:** owner_decision / DEC-SESSION-MONITOR
 
 **Product needs:** PN-005 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL
 
-Enemy and unknown ally cards shall omit unknown-only skill/item rows.
+Retired 2026-11-30: superseded by DEC-SESSION-MONITOR. Card layout is governed by UI-002 and UI-017 (full replay-card structure; unknown values as em dashes or dashed slots). No behavior is required under this ID.
 
-**Failure behavior:** Do not create four question-mark skill tiles or infer values from account/premium.
+**Failure behavior:** None under this ID. The safety rules it carried (no question-mark tiles; no value inferred from account or premium status) are in UI-017.
 
-**AC-UI-004:** Given no admitted skills/items exist for a visible card; when the card renders; then it shows admitted portrait/visibility/age with unknown age as an em dash.
+**AC-UI-004:** Given UI-004 is retired and superseded by DEC-SESSION-MONITOR; when acceptance is assessed; then no separate check applies; it is covered by AC-UI-002 and AC-UI-017.
 
-**Verification:** synthetic, native, live; procedures TP-05, UAT-05; status NOT_RUN.
+**Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
 
-**Elaboration:** [USE-CASES.md](../product/USE-CASES.md), [UX-SPEC.md](../design/UX-SPEC.md), [VISUAL-DESIGN-PROPOSAL.md](../design/VISUAL-DESIGN-PROPOSAL.md)
+**Elaboration:** [USE-CASES.md](../product/USE-CASES.md), [UX-SPEC.md](../design/UX-SPEC.md), [VISUAL-DESIGN-PROPOSAL.md](../design/VISUAL-DESIGN-PROPOSAL.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 
 **Contracts:** [own-snapshot.schema.json](../../contracts/own-snapshot.schema.json), [design-tokens.json](../../contracts/design-tokens.json)
 
@@ -977,21 +997,21 @@ Enemy and unknown ally cards shall omit unknown-only skill/item rows.
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
-#### UI-005 — Selected inspector and ownership
+#### UI-005 — Selected inspector and ownership (retired)
 
-**Scope:** mvp · **Priority:** P0 · **Target milestone:** M3 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** mvp · **Priority:** P0 · **Target milestone:** M3 · **Basis:** owner_decision / DEC-SESSION-MONITOR
 
 **Product needs:** PN-005 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL, CMP-ENTITLEMENT
 
-Detailed inspector shall open only after explicit selection and show only admitted data.
+Retired 2026-11-30: superseded by DEC-SESSION-MONITOR. Live has no inspector or side panel (UI-002); value ownership and source fencing are governed by UI-017. No behavior is required under this ID.
 
-**Failure behavior:** Cooldown zero is not proof of castability; distinguish passive/unlearned/unknown/stale.
+**Failure behavior:** None under this ID. The safety rules it carried (cooldown zero is not castability; passive, unlearned, unknown and stale stay distinct; values fenced by session, slot and identity) are in UI-017.
 
-**AC-UI-005:** Given an ability comes from an unverified selected unit; when the user opens the corresponding hero view; then unowned ability data is not exposed; selection is fenced by session/slot/identity.
+**AC-UI-005:** Given UI-005 is retired and superseded by DEC-SESSION-MONITOR; when acceptance is assessed; then no separate check applies; it is covered by AC-UI-002 and AC-UI-017.
 
-**Verification:** synthetic, native, live; procedures TP-05, UAT-05; status NOT_RUN.
+**Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
 
-**Elaboration:** [USE-CASES.md](../product/USE-CASES.md), [UX-SPEC.md](../design/UX-SPEC.md)
+**Elaboration:** [USE-CASES.md](../product/USE-CASES.md), [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 
 **Contracts:** [own-snapshot.schema.json](../../contracts/own-snapshot.schema.json)
 
@@ -1009,7 +1029,7 @@ Keyboard interaction shall use visible focus, meaningful names and ordered Escap
 
 **Failure behavior:** Do not steal focus from the game or announce every timer tick.
 
-**AC-UI-006:** Given inline inspector details are expanded; when Escape is pressed twice; then first close inline detail then inspector, restoring control focus safely.
+**AC-UI-006:** Given an inline detail is expanded inside an open panel or dialog (for example the Live crop dialog); when Escape is pressed twice; then first close the inline detail, then its parent surface, restoring control focus safely; Live has no inspector step (UI-005 retired).
 
 **Verification:** synthetic, native, live; procedures TP-05, UAT-05; status NOT_RUN.
 
@@ -1187,7 +1207,7 @@ The Live page shall offer a per-device second-monitor setting: off by default, m
 
 In either in-match Live layout, all ten hero slots shall use the replay viewer's shared full card structure, ordered by slot ID. The own hero occupies one of the five slots on its team, is subtly highlighted with a 'You' chip, and takes admitted values from GSI. Other ally identities come only from same-session Draft Bar memory; HP, mana and skills remain em dashes or dashed slots until a consented peer source is admitted (PEER-003, PEER-010), and an ultimate-dot state appears only from an admitted topbar.ally_ult_state source. Enemy identity comes only from same-session draft memory; HP, mana, skills and stats remain unknown unless an admitted source supplies them. Every value retains its source meaning; ally HP is never read from the in-game top bar and abnormal states (stuns, targeting) are not shown.
 
-**Failure behavior:** Unknown is an em dash, never zero, never a guessed side and never a guessed cooldown. If the own team or own hero cannot be matched, the ally cards stay unknown and no ultimate-dot state is bound to a guessed ally. An unrecognised dot value is unknown.
+**Failure behavior:** Unknown is an em dash, never zero, never a guessed side and never a guessed cooldown. If the own team or own hero cannot be matched, the ally cards stay unknown and no ultimate-dot state is bound to a guessed ally. An unrecognised dot value is unknown. Cooldown zero is not proof of castability; passive, unlearned, unknown and stale remain distinct. No value is inferred from account or premium status. An unknown slot is a dash or a dashed slot, never a question-mark tile. A value is bound to a card only when its session, slot and identity all match; data from an unverified unit is never shown.
 
 **AC-UI-017:** Given a session with and without admitted draft identities, a known and unknown own team, risk counts present and absent, no objective source, own GSI abilities, ally ultimate-dot inputs present and absent, and peer data present and absent; when the second-monitor Live page renders; then both layouts show exactly five own-team slots and five enemy slots in slot order using the shared replay-card structure; the own hero appears once in its team row and its admitted values come from GSI; ally vitals/cooldowns appear only with admitted peer sharing; enemy values remain unknown without an admitted source; unknowns render as em dashes or dashed slots, no enemy value is inferred, and abnormal states are absent.
 
@@ -1319,7 +1339,7 @@ The Analytics destination shall retain the `insights` route and provide a measur
 
 **Open dependencies:** DEC-NATIVE-EVIDENCE.
 
-**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [SDD.md](../design/SDD.md), [DDD.md](../design/DDD.md), [LANE-EXPECTATION.md](../design/LANE-EXPECTATION.md), [DESIGN-IMPLEMENTATION.md](../design/DESIGN-IMPLEMENTATION.md)
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [SDD.md](../design/SDD.md), [DDD.md](../design/DDD.md), [LANE-EXPECTATION.md](../design/LANE-EXPECTATION.md), [ANALYTICS-LAYOUT-IMPLEMENTATION.md](../design/ANALYTICS-LAYOUT-IMPLEMENTATION.md)
 
 **Contracts:** [replay-bundle.schema.json](../../contracts/replay-bundle.schema.json)
 
@@ -1367,7 +1387,7 @@ The Analytics summary tab shall show, for the selected local match and from its 
 
 **Open dependencies:** DEC-NATIVE-EVIDENCE.
 
-**Elaboration:** [DESIGN-IMPLEMENTATION.md](../design/DESIGN-IMPLEMENTATION.md), [UX-SPEC.md](../design/UX-SPEC.md)
+**Elaboration:** [ANALYTICS-LAYOUT-IMPLEMENTATION.md](../design/ANALYTICS-LAYOUT-IMPLEMENTATION.md), [UX-SPEC.md](../design/UX-SPEC.md)
 
 **Contracts:** [replay-bundle.schema.json](../../contracts/replay-bundle.schema.json)
 
@@ -1395,7 +1415,7 @@ Their source and schema-3.3 rules are unchanged.
 
 **Open dependencies:** DEC-NATIVE-EVIDENCE.
 
-**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DESIGN-IMPLEMENTATION.md](../design/DESIGN-IMPLEMENTATION.md)
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [ANALYTICS-LAYOUT-IMPLEMENTATION.md](../design/ANALYTICS-LAYOUT-IMPLEMENTATION.md)
 
 **Contracts:** [replay-bundle.schema.json](../../contracts/replay-bundle.schema.json)
 
@@ -1409,16 +1429,16 @@ Their source and schema-3.3 rules are unchanged.
 
 The camp tooltip shows each possible creep group as creep portraits with counts, plus its chance (labelled as an assumption) and its gold range at the selected time.
 
-Unit gold comes from the installed game at runtime. When no installed value is available, it falls back to the bundled values, labelled with their build.
+Unit gold, like every other game value, comes from the Kohbor game dataset (below). An installed Dota 2 is never required.
 
 The left rail shall have a ข้อมูลเกม item after Analytics. It opens a planning module that does not depend on the replay library. The module has a sub-navigation with ป่า (Jungle) and เลน (Lane), and it remembers the last one used.
 
-**Reading the game.**
-- **Read time.** The host reads the installed Dota 2 at runtime. It reads nothing over the network.
-- **Unit data.** It reads unit stats, bounty and ability lists from `npc_units.txt`, and ability values from the game's ability files.
-- **Text.** It reads localized names, descriptions and notes from the game's Thai files, falling back to English.
-- **Portraits.** It reads portraits from the game's panorama images.
-- **Provenance.** It records the game build and a SHA-256 of each source file.
+**Game dataset.**
+- **Source.** Unit stats, bounty, move speed, ability lists and values, and localized names, descriptions and notes come from the Kohbor game dataset: a versioned dataset for each patch, built by Kohbor's data pipeline from named sources and bundled with the app. How updated datasets reach the app is specified separately.
+- **Provenance.** Every value names its source, the game patch and build it describes, and when it was taken. Where sources disagree, the value is marked "ต้องตรวจ" and both sources are named.
+- **Unknown.** A value no source provides shows "—" with its reason. No default value stands in for a missing one.
+- **Installed game, optional.** When a readable Dota 2 install is present, the host may read it as one more source and show values from it with its build. It reads nothing over the network for this.
+- **Portraits.** Portraits come only from a source Kohbor may display; without one, a placeholder is shown.
 - **Not in the repository.** No portrait, localized text or other Valve art is stored in the repository.
 
 **Rendering game text.**
@@ -1430,11 +1450,9 @@ The left rail shall have a ข้อมูลเกม item after Analytics. It 
 - the neutral upgrade rule;
 - lane wave timing, composition and gold growth.
 
-**Build mismatch.** When the installed build is not one the rules file names, every page shows: "กติกามาจากแพตช์ <patch> (build <b>) อาจไม่ตรงกับเกมที่ติดตั้ง (build <n>)". Values still display.
+**Build mismatch.** When an installed build is detected that the dataset does not describe, every page shows: "ข้อมูลมาจากแพตช์ <patch> (build <b>) อาจไม่ตรงกับเกมที่ติดตั้ง (build <n>)". Values still display.
 
-**No install.** Without a readable install, the page says "ไม่พบเกมในเครื่อง":
-- stats, abilities and portraits show "—";
-- gold uses the labelled fallback.
+**No install.** Without an install, the module works the same from the dataset and shows no install warning.
 
 **Creep panel.** The Jungle sub-module has a creep panel listing every unit in the rules file's camp groups. The units are grouped as small, medium, large and ancient, plus a "แคมป์ในแม่น้ำ" group marked "ยังไม่ระบุตำแหน่งแคมป์"; summons appear under their parent. The panel can be searched by Thai or English name.
 
@@ -1448,15 +1466,15 @@ Each creep shows:
 
 **From camp to creep.** Pointing at a creep portrait in a camp tooltip shows a compact card. Selecting it opens that creep in the panel.
 
-**Failure behavior:** Without a readable install, the page says "ไม่พบเกมในเครื่อง": stats, abilities and portraits show "—"; gold uses the labelled fallback. When the installed build is not listed by the rules file, every page shows the stated warning while values still display.
+**Failure behavior:** A value the dataset does not provide shows "—" with its reason; disagreeing sources show "ต้องตรวจ" with both sources. When an installed build is detected that the dataset does not describe, every page shows the stated warning while values still display. A missing install changes nothing.
 
-**AC-UI-025:** Given an installed-game fixture; no install; an unreadable VPK; a build newer than the rules file; an ability with a missing token, a missing Thai string and markup; portraits present and missing; and 1366×768 and 1920×1080; when the user selects ข้อมูลเกม from the left rail; then the module opens from the rail in every case; values match the fixture and the rules file exactly; the warning and no-install states appear as stated; substitution, fallback and markup handling are as stated; no network request is made; and nothing overflows.
+**AC-UI-025:** Given a dataset fixture with sourced, conflicting and missing values; no install; an installed-game fixture with a build the dataset does not describe; an ability with a missing token, a missing Thai string and markup; portraits present and missing; and 1366×768 and 1920×1080; when the user selects ข้อมูลเกม from the left rail; then the module opens from the rail in every case; values match the dataset fixture and the rules file exactly, each with its source and build; missing values show "—" with a reason and conflicting values show "ต้องตรวจ"; without an install every value from the dataset still displays and no install warning appears; the build-mismatch warning appears as stated; substitution, fallback and markup handling are as stated; no network request is made; and nothing overflows..
 
 **Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
 
 **Open dependencies:** DEC-NATIVE-EVIDENCE.
 
-**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DESIGN-IMPLEMENTATION.md](../design/DESIGN-IMPLEMENTATION.md), [ANALYTICS-HOST-API.md](../design/ANALYTICS-HOST-API.md)
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [ANALYTICS-LAYOUT-IMPLEMENTATION.md](../design/ANALYTICS-LAYOUT-IMPLEMENTATION.md), [ANALYTICS-HOST-API.md](../design/ANALYTICS-HOST-API.md)
 
 **Implementation freedom:** Choose implementation details while preserving the approved behavior and its stated evidence boundary.
 
@@ -1500,7 +1518,7 @@ These figures:
 
 **Open dependencies:** DEC-NATIVE-EVIDENCE.
 
-**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DESIGN-IMPLEMENTATION.md](../design/DESIGN-IMPLEMENTATION.md), [ANALYTICS-HOST-API.md](../design/ANALYTICS-HOST-API.md)
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [ANALYTICS-LAYOUT-IMPLEMENTATION.md](../design/ANALYTICS-LAYOUT-IMPLEMENTATION.md), [ANALYTICS-HOST-API.md](../design/ANALYTICS-HOST-API.md)
 
 **Implementation freedom:** Choose implementation details while preserving the approved behavior and its stated evidence boundary.
 
@@ -2838,17 +2856,17 @@ Alert latency shall have p50 ≤250ms and every measured sample ≤300ms over at
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
-#### QUALITY-002 — Whole-app CPU and memory
+#### QUALITY-002 — Whole-app CPU and memory (ceilings suspended as gates)
 
-**Scope:** mvp · **Priority:** P0 · **Target milestone:** M1 · **Basis:** inherited_target / DEC-BASELINE; DEC-RESOURCE-BUDGET
+**Scope:** mvp · **Priority:** P0 · **Target milestone:** M1 · **Basis:** inherited_target / DEC-BASELINE; DEC-RESOURCE-BUDGET; DEC-RESOURCE-BUDGET-DEFER-20261130
 
 **Product needs:** PN-005 · **Primary design:** CMP-PERFORMANCE · **Design components:** CMP-PERFORMANCE
 
-Every 1s normalized app-group CPU sample shall be ≤10%. Aggregate peak full Working Set and, when the app group uses the GPU, peak dedicated GPU memory (VRAM) shall be measured and reported with raw receipts; they have no pass/fail limit until the product owner sets one from the first measured baseline. GPU use is allowed. A value that was not measured is unknown, never zero or within budget.
+Every 1s normalized app-group CPU sample shall be ≤10%. Aggregate peak full Working Set and, when the app group uses the GPU, peak dedicated GPU memory (VRAM) shall be measured and reported with raw receipts; they have no pass/fail limit until the product owner sets one from the first measured baseline. GPU use is allowed. A value that was not measured is unknown, never zero or within budget. Suspended by DEC-RESOURCE-BUDGET-DEFER-20261130 (owner decision 2026-11-30) until every Full MVP feature works: the CPU ≤10% per-sample ceiling, and any RAM or VRAM ceiling, are not MVP acceptance gates or design constraints; the numbers are kept for later. Resource use is still measured and recorded with raw receipts. Game FPS impact (QUALITY-003) is unchanged and governs: the app may use spare capacity the game does not use, and the runtime mechanisms that keep the app off the game's resources (CORE-002 Job Object CPU cap, soft throttle, below-normal priorities, capture-rate limits) stay in force.
 
-**Failure behavior:** No excluding model/shared pages or substituting private/PSS/forced trim. A RAM or VRAM value that was not measured is unknown, never zero or within budget. No RAM or VRAM limit is applied or claimed until the owner sets one.
+**Failure behavior:** No excluding model/shared pages or substituting private/PSS/forced trim. A RAM or VRAM value that was not measured is unknown, never zero or within budget. No RAM or VRAM limit is applied or claimed until the owner sets one. While DEC-RESOURCE-BUDGET-DEFER-20261130 is in force, a resource measurement is never reported as PASS against a suspended ceiling.
 
-**AC-QUALITY-002:** Given host, WebView, sidecars and active external model processes are measured; when warmup and idle/live/voice-alert profiles run; then all included process samples satisfy the fixed CPU limit with raw receipts; app-group full Working Set and, when the GPU is used, VRAM are measured per process and reported with raw receipts for the idle, live and voice-alert profiles, as the baseline from which the owner sets a limit.
+**AC-QUALITY-002:** Given host, WebView, sidecars and active external model processes are measured; when warmup and idle/live/voice-alert profiles run; then all included process samples satisfy the fixed CPU limit with raw receipts; app-group full Working Set and, when the GPU is used, VRAM are measured per process and reported with raw receipts for the idle, live and voice-alert profiles, as the baseline from which the owner sets a limit; while DEC-RESOURCE-BUDGET-DEFER-20261130 is in force the CPU limit is recorded, not gated, and no result is reported as PASS against it.
 
 **Verification:** native, live, benchmark; procedures TP-13, UAT-05; status NOT_RUN.
 

@@ -36,6 +36,7 @@ pub enum Error {
     InvalidTexture(&'static str),
     UnsupportedTextureFormat(u8),
     InvalidPng(&'static str),
+    InvalidSound(&'static str),
     AllocationFailed,
 }
 
@@ -64,6 +65,7 @@ impl fmt::Display for Error {
                 write!(f, "unsupported VTEX image format {format}")
             }
             Self::InvalidPng(reason) => write!(f, "invalid embedded PNG: {reason}"),
+            Self::InvalidSound(reason) => write!(f, "invalid VSND resource: {reason}"),
             Self::AllocationFailed => write!(f, "allocation size is unavailable"),
         }
     }
