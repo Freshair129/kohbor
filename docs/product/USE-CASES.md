@@ -7,6 +7,7 @@ updated: "2026-11-30"
 baseline: "DEC-BASELINE"
 owner_role: "Product and UX owners; people not assigned"
 approval_status: "not_approved"
+authority: "DEC-BASELINE; elaborates the PRD needs as player journeys and alternate/failure paths for the requirements that cite it. PRD/SRS govern; it adds no requirement."
 ---
 
 # Use Cases and User Journeys

@@ -1,3 +1,14 @@
+---
+title: "Analytics host API for W4"
+doc_id: "ANALYTICS-HOST-API"
+status: draft
+version: "0.1.0"
+updated: "2026-11-29"
+owner_role: "Engineering lead (host-core, ui-overlay)"
+approval_status: "not_approved"
+authority: "Implementation note of the Analytics host wire shapes; elaborates UI-025 and UI-026. The requirement registry and the code govern; this note changes no requirement or contract."
+---
+
 # Analytics host API for W4
 
 This note records the host wire shapes affected by W3. Existing Analytics Tauri invoke arguments use camelCase; the Game Data commands below use snake_case as declared by their command wrappers. JSON reply fields and event payloads use the names shown below.

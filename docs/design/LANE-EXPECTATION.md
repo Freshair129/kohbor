@@ -1,3 +1,14 @@
+---
+title: "Lane expectation and review slices"
+doc_id: "LANE-EXPECTATION"
+status: draft
+version: "0.1.0"
+updated: "2026-11-25"
+owner_role: "Engineering lead (ui-overlay)"
+approval_status: "not_approved"
+authority: "Implementation design under DEC-LANE-EXPECTATION and DEC-ANALYTICS-V2; elaborates UI-021 and UI-022. The decisions and the requirement registry govern; source and synthetic checks here are not native or live acceptance."
+---
+
 # Lane expectation and review slices
 
 Status: implemented source candidate; owner decision recorded 2026-11-25. The owner-approved baseline is DEC-LANE-EXPECTATION, with Analytics v2 from DEC-ANALYTICS-V2. Source and synthetic checks do not establish native or live-match acceptance. The shipped coach table starts empty; the Huskar illustration in the source proposal is hypothetical and is not data.

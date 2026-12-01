@@ -1,3 +1,14 @@
+---
+title: "Command Deck — design notes"
+doc_id: "COMMAND-DECK-DESIGN-NOTES"
+status: draft
+version: "0.1.0"
+updated: "2026-11-20"
+owner_role: "UX (DEC-VISUALS proposal)"
+approval_status: "not_approved"
+authority: "Reasons behind the Command Deck artboards under the DEC-VISUALS proposal. The owner selected Command Deck as the UI core on 2026-11-20; the screen-content and interaction proposals here are not approved and sample data is not production data."
+---
+
 # Command Deck — design notes
 
 Status: The owner selected Command Deck as the application UI core on 2026-11-20. Screen-content and interaction proposals in this document remain unapproved; sample data is not production data. The shared token file is loaded by the application shell. Account, friends, presence and Share list services do not exist; their screens are "design only, service pending" (DEC-SOCIAL, SOCIAL-003). Revised for the owner's Share list model; see section 13.

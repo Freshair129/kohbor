@@ -3,9 +3,10 @@ title: "Progress Map"
 doc_id: "PROGRESS-MAP"
 version: "0.5.0"
 status: "draft"
-updated: "2026-11-14"
+updated: "2026-11-15"
 owner: "Governance lead (integration owner)"
 approval_status: "not_approved"
+authority: "Process only: documents the generator tools/progress_map.py (agent tool, not human reviewed). The map derives status from the requirement registry, decisions, claims and the sprint roadmap; it decides nothing."
 ---
 
 # Progress Map

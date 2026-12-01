@@ -6,6 +6,7 @@ version: "0.3.6"
 updated: "2026-11-30"
 owner: "Product Owner"
 approval_status: "not_approved"
+authority: "DEC-BASELINE; defines quality budgets, reference environments and measurement for the QUALITY and OBS requirements that cite it, under DEC-RESOURCE-BUDGET and DEC-RESOURCE-BUDGET-DEFER-20261130 (RAM/CPU/GPU ceilings suspended until feature-complete; measure only). PRD/SRS and the decisions govern; no threshold changes here."
 ---
 
 # Nonfunctional Requirements and Measurement Specification

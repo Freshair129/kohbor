@@ -2,8 +2,9 @@
 title: "Account Registration UX"
 doc_id: "ACCOUNT-REGISTRATION-UX"
 status: draft
+version: "0.1.0"
 approval_status: "not_approved"
-updated: "2026-11-21"
+updated: "2026-11-22"
 authority: "Frontend design output for the product owner; PROPOSED, changes no baseline until recorded under DOCUMENT-CONTROL"
 ---
 

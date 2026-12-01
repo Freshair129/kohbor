@@ -56,13 +56,13 @@
       "path": "docs/design/S3-5-HOST-CRITICAL-PATH.md",
       "type": "spec",
       "role": "governing",
-      "reviewed_sha256": "c545e2d7804e5b1201ba7750712071b0cb6eec6148cc3962a5849528dd628143"
+      "reviewed_sha256": "ada4f8d9087cc876849e8fd73f449b5a78251b325f9149334ed21c5c6f4a0dd9"
     },
     {
-      "path": "docs/delivery/S3-1-AUDIO-SPIKE.md",
+      "path": "docs/delivery/spikes/S3-1-AUDIO-SPIKE.md",
       "type": "review",
       "role": "governing",
-      "reviewed_sha256": "e32b5f88175d5331da9ff593a44ccd2cc0374043fb609e13396f6c755ad85579"
+      "reviewed_sha256": "feccc84881542cf13b79931ea5d75ffde1ecce243bfc9c6c11291d1afb1ba9ec"
     },
     {
       "path": "docs/delivery/SPRINT-ROADMAP.md",
@@ -159,7 +159,7 @@
       "path": "docs/delivery/evidence/objective-timers-live/README.md",
       "type": "review",
       "role": "reference",
-      "reviewed_sha256": "2f3e26cfbc2b25c473f2ef1c89f4ef46169cc618d259dd0f4ffef4267b5f0067"
+      "reviewed_sha256": "cd5c90515fcc2bd8e65e290a5a3ae5e33e0920d5a8cbfb34b6d1f4a1dfded6c4"
     },
     {
       "path": "crates/kohbor-lab",

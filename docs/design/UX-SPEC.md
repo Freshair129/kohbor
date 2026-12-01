@@ -7,6 +7,7 @@ updated: "2026-11-30"
 baseline: "DEC-BASELINE"
 owner_role: "UX owner; people not assigned"
 approval_status: "not_approved"
+authority: "DEC-BASELINE; elaborates the UI and other requirements that cite it in contracts/requirements.json (screens, states, interactions, layout, accessibility). PRD/SRS and recorded decisions govern; DEC-VISUALS governs the visual identity."
 ---
 
 # User Experience Specification

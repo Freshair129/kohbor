@@ -1,102 +1,228 @@
 # Software Engineering Documentation Index
 
-**Baseline 0.3.8 · Draft · index revised 2026-11-24 · application evidence NOT_RUN**
+**Baseline 0.3.8 · Draft · index revised 2026-12-01 · application evidence NOT_RUN**
 
 Start with PRD and SRS. Read the design, interface and verification documents for each implementation slice. Agent workflow is defined in root AGENTS.md and PROMPT.md and in [Agent Workflow](delivery/AGENT-WORKFLOW.md). To find who owns an area, what is decided and what is open there, read the [domain registry](domains/README.md) and the card of the domain you will touch (see "Domains" below).
 
-This is the only index of documents. Every Markdown file in the tree, is linked below or is an artefact of a domain card; `tools/validate_domains.py` fails the gate when one is missing.
+This is the only index of documents. Every Markdown file in the tree is linked below or is an artefact of a domain card; `tools/validate_domains.py` fails the gate when one is missing.
 
-| Document | Engineering responsibility | Main reader |
-| --- | --- | --- |
-| [PRD](product/PRD.md) | Problem, users, 15 product needs, outcomes, priorities and scope | Product, engineering, QA |
-| [Use Cases](product/USE-CASES.md) | End-to-end player actions, alternate/failure paths | Product, UX, QA |
-| [Feature Catalog](product/FEATURE-CATALOG.md) | Capability inventory and existing algorithm elaborations | Product, engineering |
-| [SRS](requirements/SRS.md) | Context, constraints and all 115 atomic software requirements | Engineering, QA |
-| [RTM](requirements/RTM.csv) | Need → requirement → design → test → evidence linkage | Engineering, QA, reviewers |
-| [SAD](design/SAD.md) | System context, architectural views, quality allocation | Architecture, engineering |
-| [SDD](design/SDD.md) | Component allocation, algorithms, state, concurrency and failure | Engineering |
-| [DDD](design/DDD.md) | Data definitions, provenance, ownership, persistence and erasure | Engineering, privacy |
-| [ICD](design/ICD.md) | Interface boundaries, draft/frozen status and contract requirements | Integrating teams |
-| [UX Specification](design/UX-SPEC.md) | Screens, state, interactions, layout and accessibility | UX, engineering, QA |
-| [Game-State Intake Specification](design/GSI-INTAKE-SPEC.md) | M1 owned game configuration, loopback intake, admission, ownership, session and freshness clock | Engineering, integrating teams |
-| [Event and Audio Specification](design/EVENT-AUDIO-SPEC.md) | M2 canonical event catalog, health-danger proposal, audio priority/preemption, outcome reasons, media decode checks and install contracts | Engineering, media, QA |
-| [Visual Design Proposal](design/VISUAL-DESIGN-PROPOSAL.md) | DEC-VISUALS proposal: identity, tokens, Command Deck and overlay artboards | UX, engineering, product owner |
-| [Website prototype](../apps/website/README.md) | Scroll-driven marketing page prototype with a 3D stage and a rendered film; how to run and deploy it, design decisions, copy sources, what was checked, open owner decisions (agent design, not owner reviewed; a public website is not in the PRD scope) | Product owner, UX |
-| [Website hero images](../apps/website/assets/heroes/README.md) | The six hero portraits on the website hologram, copied from the bundled game-build 6989 icons (provenance in that folder) | Website |
-| [Website map image](../apps/website/assets/map/README.md) | The 256×256 field image the website stage reads, traced from the bundled build-6989 map overview | Website |
-| [Media Package Specification](design/MEDIA-PACK-SPEC.md) | Media formats, trust, installation and playback lifecycle | Media, engineering, QA |
-| [S3-5 Host Critical Warning Path](design/S3-5-HOST-CRITICAL-PATH.md) | Design and task breakdown of the host critical warning path (agent decision, not owner approved) | Engineering, media |
-| [S6 Overlay Slice](design/S6-OVERLAY-SLICE.md) | Plan of the in-game banner overlay window, placement, honest chip states and the no-game demo trigger (agent plan, not owner approved) | Engineering, UX, product owner |
-| [Kohbor Lab](design/KOHBOR-LAB.md) | Design of the dev-only event-logic studio: signal inspector, bounded profile schema, replay sandbox, clip pairing, export, embedded-default precedence (agent proposal, not owner approved) | Engineering, UX, product owner |
-| [Post-match Replay preview](design/POST-MATCH-REPLAY-PREVIEW.md) | Lab import format, offline replay controls, and post-match admission | Engineering, UX, QA |
-| [Alpha launch](design/ALPHA-LAUNCH.md) | Invite-gated alpha download, Supabase sign-in and Edge Function, release repository rules, conflicts to resolve (agent record of owner statements) | Product owner, engineering |
-| [In-app updater](design/UPDATER.md) | Signed GitHub-release updater design: channel, key handling, states, privacy and release slices | Engineering, release |
-| [Release runbook for updates](operations/RELEASE-UPDATES.md) | Owner steps to build, sign, verify and publish a Kohbor update: candidate build, latest.json, promotion check, publishing plan | Product owner, release |
-| [Derived stats](design/DERIVED-STATS.md) | Own-hero attributes and derived values from installed-game data: inputs, formulas, labels and limits | Engineering, UX |
-| [Replay Pipeline](design/REPLAY-PIPELINE.md) | Read-only replay intake, local library, pinned sidecar, Match Bundle validation and failure/privacy boundaries | Engineering, Lab, QA |
-| [Lane Expectation](design/LANE-EXPECTATION.md) | Lane score, expert-table expectation, verdict, local lane store, calibration and coach review (DEC-LANE-EXPECTATION) | Engineering, Analytics, QA |
-| [Analytics Host API](design/ANALYTICS-HOST-API.md) | Host and renderer boundaries for Analytics data, actions and local replay workflows | Engineering, Analytics, QA |
-| [Hero Benchmarks](design/HERO-BENCHMARKS.md) | Optional OpenDota hero benchmarks in the Analytics compare tab: switch, budget, hero-ID mapping, cache and unknown states (DEC-POSITIONING-20261125 item 2) | Engineering, Analytics, Privacy, QA |
-| [Analytics Design Implementation](design/DESIGN-IMPLEMENTATION.md) | Implementation notes and evidence limits for the Analytics layout and shared hero-card display setting | Engineering, Analytics, reviewers |
-| [Minimap Rune and Roshan Overlay](design/MINIMAP-RUNE-ROSHAN-OVERLAY.md) | Patch-labelled rune and Roshan map marks, timing, provenance and unknown states | Engineering, Live, QA |
-| [Minimap Hero ID Spike](../tools/spikes/minimap-hero-id/README.md) | Read-only installed-game hero-id feasibility notes and verification limits | Engineering, vision, QA |
-| [Replay Engine Provenance](design/REPLAY-ENGINE-PROVENANCE.md) | Pinned sidecar source, build, hash, dependency license inventory and rebuild procedure | Engineering, release review |
-| [Package Format Review](design/PACKAGE-FORMAT-REVIEW.md) | Agent review: whether a package needs its own file type, signature and encryption options | Engineering, product owner |
-| [S4 Observation Boundary](design/S4-OBSERVATION-BOUNDARY.md) | Sprint 4 no-hardware slice: capture admission, freshness, coverage and the enemy observation boundary (agent decision, not owner approved) | Engineering, QA |
-| [Draft Bar](design/DRAFT-BAR-SPEC.md) | MVP-2 slice 5: reading the top hero bar during the draft phases (mirror, hero identification, player colour, own-team lane role; player names specified but not built) and the per-slot roster; projection 1.3.0 (owner approved the display changes under DEC-PICK-STATS and DEC-DRAFT-BAR revision 2) | Engineering, QA, Privacy |
-| [In-game top bar](design/TOPBAR-SPEC.md) | DEC-TOPBAR-CV design: per-slot life state, hero identity, ally ultimate dot and respawn number read from the in-game top bar, measured geometry, roster fields, data contract and planned tests (agent design under an owner-approved scope, not reviewed) | Engineering, QA, Privacy |
-| [Draft Column](design/DRAFT-COLUMN.md) | Build design for UI-010 and STATS-001..003: one right-edge column with the pre-pick suggestions list, the after-pick card, v2 strike-out, consent, requests, cache, position groups and the view contract (agent design, not owner approved) | Engineering, QA, Privacy |
-| [Risk Admission](design/RISK-ADMISSION-SPEC.md) | DEC-RISK-DETAIL draft: missing-gank evidence gate, reappearance, death window, heading, ETA, cooldowns and the frozen synthetic fixtures in fixtures/risk-admission (agent draft, not owner approved) | Engineering, QA, product owner |
-| [Position Danger Signal](design/POSITION-DANGER-SIGNAL.md) | Proposal: an outnumbered-near-the-own-hero signal from the GSI minimap block, with the 2026-12-01 capture results and limits (agent proposal, not owner approved) | Engineering, QA, product owner |
-| [Data Specification Files](data/README.md) | The one home of the event and Dota 2 game-state (GSI) data specification: event catalog, GSI blocks, read paths, capture results and the rules for keeping the Artifact, documents and code in step | Engineering, QA, product owner |
-| [Remaining System Design](design/REMAINING-SYSTEM-DESIGN.md) | Agent design for Sprint 4 onward: capture, risk, account, store and entitlement, peer relay (proposed) | Architecture, engineering |
-| [Backend Stack](design/BACKEND-STACK.md) | Alpha/beta hosting stack (broker and relay on the owner's PC through a tunnel, Postgres-only Supabase, Pages front end), secrets, backups, home-PC risks and who creates what; base text by the codex-backend session (proposed, provider facts unverified) | Owner, engineering, operations |
-| [Store and Pack Delivery](design/STORE-PACK-DELIVERY.md) | Agent design: catalog, entitlement, signed download, offline receipts and revocation, failure modes, alpha versus production, owner questions (proposed; nothing built, hosted or priced) | Architecture, engineering, product owner |
-| [Account and Identity Review](design/ACCOUNT-IDENTITY-REVIEW.md) | Agent review behind DEC-ACCOUNT-IDENTITY and DEC-GID-REUSE: sign-in, friend code, privacy (proposed, not a human or legal review) | Engineering, product owner, privacy |
-| [Account Registration UX](design/ACCOUNT-REGISTRATION-UX.md) | Agent design of the first sign-in and account screens (app and website entry), with artboard `design/visuals/command-deck/register.html` (draft, not owner reviewed) | Product owner, UI |
-| [Account Database Design](design/ACCOUNT-DATABASE-DESIGN.md) | Agent review of the broker schema against the account rules, proposed SQL delta, registration API, deletion test (draft, not owner reviewed, nothing applied) | Engineering, product owner, privacy |
-| [Sharing Model Review](design/SHARING-MODEL-REVIEW.md) | Agent review behind DEC-SHARE-LIST and DEC-SIGNIN-OPTIONAL: Share list, guests, same-match limits (proposed) | Engineering, product owner, privacy |
-| [Command Deck design notes](design/visuals/command-deck/DESIGN-NOTES.md) | Reasons behind the Command Deck HTML artboards (proposal, DEC-VISUALS) | UX, engineering |
-| [Audio and event-media UI notes](design/visuals/s3-audio-ui/DESIGN-NOTES.md) | Reasons behind the Sprint 3 overlay banner and audio panel artboards (proposal) | UX, engineering |
-| [Security and Privacy](security/SECURITY-PRIVACY.md) | Admission, consent, data flow, authority and protection | Engineering, security/privacy |
-| [NFR and Measurement](quality/NFR.md) | Quality budgets, reference environments and measurement definitions | Engineering, QA |
-| [Test Plan](quality/TEST-PLAN.md) | Verification strategy, test procedures, evidence and gates | QA, engineering |
-| [UAT Plan](quality/UAT-PLAN.md) | Player tasks and acceptance decisions | Product owner, testers |
-| [Software Development Plan](delivery/SDP.md) | Delivery dependencies, milestone readiness and completion | Engineering lead |
-| [Agent Workflow](delivery/AGENT-WORKFLOW.md) | Lead/worker roles, briefs, risk tiers, the acceptance gate, claims and handover | Engineering lead, every agent |
-| [Sprint Roadmap](delivery/SPRINT-ROADMAP.md) | Sprint order, tasks, models and the backlog status table (the only task list) | Engineering lead, owner |
-| [S3-1 Windows Native Audio Spike](delivery/S3-1-AUDIO-SPIKE.md) | Windows audio output library choice and what ran (silence only) | Engineering, media |
-| [M1 Status](delivery/M1-STATUS.md) | Tauri host slice: containment, intake, runtime status, Overview UI; what ran | Engineering lead, owner |
-| [M0 Plan and Status](delivery/M0-PLAN.md) | Frozen identity, scope matrix, toolchain lock, module map, local-core slice results and capture-spike procedure | Engineering lead, owner |
-| [Operations Runbook](operations/RUNBOOK.md) | Installation, configuration, diagnostics, release and recovery | Maintainers, operators |
-| [Recorded GSI Replay](operations/GSI-REPLAY.md) | Local replay of a recorded GSI session into a temporary-data demo, with evidence limits | Developers, QA |
-| [Document Control](governance/DOCUMENT-CONTROL.md) | Authority, baseline versions, review and change control | All contributors |
-| [Decision Log](governance/DECISION-LOG.md) | Delegated choices and unresolved dependencies | Product, engineering |
-| [Third-party Data](governance/THIRD-PARTY-DATA.md) | Data files copied into the repository: origin, hash, use, authorisation and what is not established (item price table for the HUD net worth, bundled Match view game images) | Engineering, owner, rights |
-| [Risk Register](governance/RISK-REGISTER.md) | Delivery/technical uncertainty, mitigation and closure evidence | Product, engineering, QA |
-| [Implementation Readiness](governance/IMPLEMENTATION-READINESS.md) | Concrete remaining design work, safe starting points and evidence limits | Implementing agents, engineering, reviewers |
-| [Agent Registry, Router and Enforcement](governance/AGENT-REGISTRY.md) | Profiles, roles, task routes with the owner-evidence level of each, domain policies, who is working now, and what is enforced and what is only reported (agent proposal; source: `AGENT-REGISTRY.json`) | Engineering lead, owner, every agent |
-| [Agent Registry Design](governance/AGENT-REGISTRY-DESIGN.md) | Review of the first registry draft, the final design (registry schema, router, taxonomy, enforcement ladder) and the implementation plan P1 to P7 (P1 to P6 implemented) | Engineering lead, owner |
-| [Progress Chase: Stage 1 wording](design/PROGRESS-CHASE-STAGE1-PROPOSAL.md) | Proposed wording for AGENT-WORKFLOW sections 6, 9.1 and 9.2 and the handoff template to use claim tags and the chase list; not applied (owner-reserved) | Owner, engineering lead |
-| [Progress Chase on Windows (Thai)](operations/PROGRESS-CHASE-TH.md) | Owner README: how to create the Task Scheduler job that refreshes the progress map and the chase list (the job is not created by an agent) | Owner |
-| [Progress Map](governance/PROGRESS-MAP.md) | Generator `tools/progress_map.py`: one offline HTML mind map of every area and its derived status, the status rules, sources and limits (agent tool, not human reviewed) | Owner, engineering lead, every agent |
-| [Glossary](governance/GLOSSARY.md) | Requirement, module, component, domain, crate, write area and claim, the primary-domain rule and the generated map | All contributors |
-| [Changelog](governance/CHANGELOG.md) | What changed in the documentation baseline | Reviewers |
+Documents are grouped by topic cluster. Each table has the columns: **Type** (spec, design, review, proposal, plan, status, runbook, record, notes, registry, evidence, changelog); **Status / approval** (the document's own front matter, or "no front matter" where it has none; an agent review or agent decision is never owner approval); **Governs or elaborates** (the decision and requirement IDs it serves; the authority order in AGENTS.md is unchanged: decisions, PRD/SRS, contracts, code and tests, then cards); **Reader**.
+
+## 0. Start here
+
+| Document | Type | Status / approval | Governs or elaborates | Reader |
+| --- | --- | --- | --- | --- |
+| [PRD](product/PRD.md) | spec | draft 0.3.9, not approved | Problem, users, 16 product needs (PN-001..PN-016), outcomes, priorities and scope | Product, engineering, QA |
+| [SRS](requirements/SRS.md) | spec | draft 0.3.8, not approved | Context, constraints and all 125 atomic software requirements (count from `contracts/requirements.json`, 2026-12-01) | Engineering, QA |
+| [RTM](requirements/RTM.csv) | registry (generated) | generated from the requirement registry | Need → requirement → design → test → evidence linkage | Engineering, QA, reviewers |
+| [Document Control](governance/DOCUMENT-CONTROL.md) | spec (process) | draft 0.3.8, not approved | Authority, baseline versions, review and change control (DEC-BASELINE) | All contributors |
+| [Decision Log](governance/DECISION-LOG.md) | record | draft 0.3.23, not approved as a document; each entry states its own approval | Delegated choices, owner decisions as recorded, unresolved dependencies | Product, engineering |
+| [Domain registry](domains/README.md) | registry | draft 0.1.1, not approved | Who owns which write areas, decisions and requirements; where each domain card is | Every agent, engineering lead |
+| [README](../README.md) | notes | no front matter | Thai overview and reading order of the package | Everyone |
+| [GUIDE-TH](../GUIDE-TH.md) | notes | no front matter | Thai guide to the documents | Owner, Thai readers |
+| [AGENTS](../AGENTS.md) | spec (process) | owner-reserved | Instructions every agent follows; routing to this index and the domain cards | Every agent |
+| [PROMPT](../PROMPT.md) | notes | no front matter | Prompt that started the implementation agent | Engineering lead |
+
+## 1. Baseline architecture and quality
+
+| Document | Type | Status / approval | Governs or elaborates | Reader |
+| --- | --- | --- | --- | --- |
+| [Use Cases](product/USE-CASES.md) | spec | draft 0.3.6, not approved | End-to-end player actions, alternate/failure paths (OBS, UI and other rows that cite it) | Product, UX, QA |
+| [Feature Catalog](product/FEATURE-CATALOG.md) | spec | draft 0.3.6, not approved | Capability inventory and algorithm elaborations (ALERT-001..007, VISION-001..004; missing-time heuristic) | Product, engineering |
+| [SAD](design/SAD.md) | design | draft 0.3.7, not approved | System context, architectural views, quality allocation (CORE-001..005) | Architecture, engineering |
+| [SDD](design/SDD.md) | design | draft 0.3.11, not approved | Component allocation, algorithms, state, concurrency and failure (most SRS rows) | Engineering |
+| [DDD](design/DDD.md) | design | draft 0.3.7, not approved | Data definitions, provenance, ownership, persistence and erasure (DATA-001..006, MEM) | Engineering, privacy |
+| [ICD](design/ICD.md) | design | draft 0.3.7, not approved | Interface boundaries, draft/frozen status and contract requirements | Integrating teams |
+| [Security and Privacy](security/SECURITY-PRIVACY.md) | spec | draft 0.3.9, not approved | Admission, consent, data flow, authority and protection | Engineering, security/privacy |
+| [NFR and Measurement](quality/NFR.md) | spec | draft 0.3.6, not approved | Quality budgets, reference environments and measurement definitions (QUALITY, OBS); RAM/CPU/GPU ceilings suspended until feature-complete under DEC-RESOURCE-BUDGET-DEFER-20261130 (measure only) | Engineering, QA |
+| [Test Plan](quality/TEST-PLAN.md) | plan | draft 0.3.6, not approved | Verification strategy, test procedures, evidence and gates (all SRS rows) | QA, engineering |
+| [UAT Plan](quality/UAT-PLAN.md) | plan | draft 0.3.6, not approved | Player tasks and acceptance decisions (all SRS rows) | Product owner, testers |
+| [Diagram index](diagrams/README.md) and [offline visual atlas](diagrams/INDEX.html) | registry (generated) | "Version 0.3.1 · Draft" in its body; generated by `tools/build_diagram_atlas.py`, no front matter | 19 controlled views (see "Diagram views" below) | Architecture, engineering, reviewers |
+
+## 2. GSI and game-state data
+
+| Document | Type | Status / approval | Governs or elaborates | Reader |
+| --- | --- | --- | --- | --- |
+| [Game-State Intake Specification](design/GSI-INTAKE-SPEC.md) | spec | draft 0.3.6, not approved | M1 owned game configuration, loopback intake, admission, ownership, session and freshness clock (DEC-GSI-INTAKE; CORE-004, CORE-005, DATA-001..004) | Engineering, integrating teams |
+| [Data Specification Files](data/README.md) | registry (reference data) | draft 0.1.0; written under the owner instruction of 2026-12-01, content not owner approved | The one home of the event and Dota 2 game-state (GSI) data specification: event catalog, GSI blocks, read paths, capture results and the rules for keeping the Artifact, documents and code in step | Engineering, QA, product owner |
+| [Recorded GSI Replay](operations/GSI-REPLAY.md) | runbook | no front matter | Local replay of a recorded GSI session into a temporary-data demo, with evidence limits (not the match-replay pipeline of section 7) | Developers, QA |
+
+## 3. Events and audio
+
+| Document | Type | Status / approval | Governs or elaborates | Reader |
+| --- | --- | --- | --- | --- |
+| [Event and Audio Specification](design/EVENT-AUDIO-SPEC.md) | spec | draft 0.3.10; DEC-EVENT-AUDIO decided as proposed 2026-11-30 (agent decision accepted by the owner) | M2 canonical event catalog, health-danger rule, audio priority/preemption, outcome reasons, media decode checks and install contracts (DEC-EVENT-AUDIO, DEC-HEALTH-DANGER; MEDIA, ALERT-001/006/007/008) | Engineering, media, QA |
+| [S3-5 Host Critical Warning Path](design/S3-5-HOST-CRITICAL-PATH.md) | design | draft 0.1.2, agent decision, not owner approved | Design and task breakdown of the host critical warning path (ALERT-001, ALERT-007, MEDIA-004..008, QUALITY-001) | Engineering, media |
+| [S3-1 Windows Native Audio Spike](delivery/spikes/S3-1-AUDIO-SPIKE.md) | evidence (spike) | draft 0.1.0, not approved | Windows audio output library choice and what ran (silence only; QUALITY-001, MEDIA-005) | Engineering, media |
+| [Kohbor Lab](design/KOHBOR-LAB.md) | design | draft 0.1.1, agent decision, not owner approved | Dev-only event-logic studio: signal inspector, bounded profile schema, replay sandbox, clip pairing, export, embedded-default precedence (LAB-001) | Engineering, UX, product owner |
+| [Objective timers live evidence](delivery/evidence/objective-timers-live/README.md) | evidence | draft 0.1.0, not approved (owner-observed live record) | ALERT-008 and UI-015 live observations bound to receipt, source revision and executable hash | Engineering lead, QA |
+
+## 4. Packs and media
+
+| Document | Type | Status / approval | Governs or elaborates | Reader |
+| --- | --- | --- | --- | --- |
+| [Media Package Specification](design/MEDIA-PACK-SPEC.md) | spec | draft 0.4.1, not approved | Media formats, trust, installation and playback lifecycle (ALERT, MEDIA; DEC-PACK-AUDIO-OPTIONAL-VISUAL, DEC-PACK-BANNER-ADDON) | Media, engineering, QA |
+| [Package Format Review](design/PACKAGE-FORMAT-REVIEW.md) | review | draft 0.1.0, agent review, not approved | Whether a package needs its own file type, signature and encryption options | Engineering, product owner |
+| [Third-party Data](governance/THIRD-PARTY-DATA.md) | record | draft 0.1.0, not approved | Data files copied into the repository: origin, hash, use, authorisation and what is not established (item price table for the HUD net worth, bundled Match view game images) | Engineering, owner, rights |
+| [Built-in announcer packs](../apps/desktop/src-tauri/resources/builtin-packs/README.md) | notes | no front matter | The three announcer packs shipped with the app, pinned by `manifest.json`; package files are not in git (DEC-BUILTIN-PACKS-20261130) | Engineering, release |
+| [Lab sound effects](../apps/desktop/src-tauri/resources/lab-sfx/README.md) | notes | no front matter | Original non-voice lab effects compiled into the app, with hashes and use; origin is a rights question for the owner | Engineering, owner, rights |
+| [Game dataset text and images](../apps/desktop/src-tauri/resources/gamedata/README.md) | notes | no front matter | Where `tools/gamedata` writes the per-build text and image bundle the Game Data pages read offline; not in git (DEC-GAME-ASSETS-20261129) | Engineering, release |
+
+## 5. Risk, vision and observation
+
+| Document | Type | Status / approval | Governs or elaborates | Reader |
+| --- | --- | --- | --- | --- |
+| [Remaining System Design](design/REMAINING-SYSTEM-DESIGN.md) | design | draft 0.1.0, proposed, not approved; front matter notes known stale parts (resource budget, sprint numbering) | Agent design for Sprint 4 onward: capture, risk, account, store and entitlement, peer relay (DEC-RESOURCE-BUDGET) | Architecture, engineering |
+| [S4 Observation Boundary](design/S4-OBSERVATION-BOUNDARY.md) | design | draft 0.1.0, agent decision, not owner approved | Sprint 4 no-hardware slice: capture admission, freshness, coverage and the enemy observation boundary (VISION-001..004, DATA-005, DATA-006) | Engineering, QA |
+| [Risk Admission](design/RISK-ADMISSION-SPEC.md) | spec | draft 0.1.2; DEC-RISK-DETAIL decided 2026-11-30 (agent decision accepted by the owner; rules of 0.1.1 adopted as provisional defaults, gate B) | Missing-gank evidence gate, reappearance, death window, heading, ETA, cooldowns and the frozen synthetic fixtures in fixtures/risk-admission (DEC-RISK-DETAIL) | Engineering, QA, product owner |
+| [Position Danger Signal](design/POSITION-DANGER-SIGNAL.md) | proposal | draft 0.1.0, agent proposal, not owner approved | An outnumbered-near-the-own-hero signal from the GSI minimap block, with the 2026-12-01 capture results and limits | Engineering, QA, product owner |
+| [In-game top bar](design/TOPBAR-SPEC.md) | design | draft 0.1.0; owner-approved scope, design not reviewed | Per-slot life state, hero identity, ally ultimate dot and respawn number read from the in-game top bar, measured geometry, roster fields, data contract and planned tests (DEC-TOPBAR-CV; VISION-005) | Engineering, QA, Privacy |
+| [Minimap Hero ID Spike](../tools/spikes/minimap-hero-id/README.md) | evidence (spike) | no front matter | Read-only installed-game hero-id feasibility notes and verification limits | Engineering, vision, QA |
+
+## 6. Draft
+
+| Document | Type | Status / approval | Governs or elaborates | Reader |
+| --- | --- | --- | --- | --- |
+| [Draft Bar](design/DRAFT-BAR-SPEC.md) | spec | draft 1.4.1; owner approved the projection display changes only | MVP-2 slice 5: reading the top hero bar during the draft phases (mirror, hero identification, player colour, own-team lane role; player names specified but not built) and the per-slot roster; projection 1.3.0 (DEC-DRAFT-BAR revision 2, DEC-PICK-STATS; STATS-002, UI-010, UI-012, VISION-005) | Engineering, QA, Privacy |
+| [Draft Column](design/DRAFT-COLUMN.md) | design | draft 0.1.1, agent design, not owner approved | One right-edge column with the pre-pick suggestions list, the after-pick card, v2 strike-out, consent, requests, cache, position groups and the view contract (DEC-PICK-STATS; UI-010, STATS-001..003) | Engineering, QA, Privacy |
+
+## 7. Replay and Analytics
+
+| Document | Type | Status / approval | Governs or elaborates | Reader |
+| --- | --- | --- | --- | --- |
+| [Replay Pipeline](design/REPLAY-PIPELINE.md) | design | draft 0.1.0, not approved | Read-only replay intake, local library, pinned sidecar, Match Bundle validation and failure/privacy boundaries (DEC-REPLAY-AUTO-PARSE, DEC-REPLAY-AUTOFETCH, DEC-POSTGAME-BREAKDOWN; MEM-007, MEM-008) | Engineering, Lab, QA |
+| [Replay engine provenance](design/REPLAY-ENGINE-PROVENANCE.md) | record | draft 0.1.0, not approved | Pinned sidecar source, build, hash, dependency licence inventory and rebuild procedure | Engineering, release review |
+| [Analytics host API for W4](design/ANALYTICS-HOST-API.md) | design (implementation note) | draft 0.1.0, not approved | Host and renderer boundaries for Analytics data, actions and local replay workflows (UI-025, UI-026) | Engineering, Analytics, QA |
+| [Analytics layout implementation notes](design/DESIGN-IMPLEMENTATION.md) | notes | draft 0.1.0, not approved (the decision it implements is owner approved) | Implementation notes and evidence limits for the Analytics layout and shared hero-card display setting (DEC-ANALYTICS-LAYOUT; UI-021, UI-023..026) | Engineering, Analytics, reviewers |
+| [Lane expectation and review slices](design/LANE-EXPECTATION.md) | design | draft 0.1.0, not approved (decision owner approved) | Lane score, expert-table expectation, verdict, local lane store, calibration and coach review (DEC-LANE-EXPECTATION, DEC-ANALYTICS-V2; UI-021, UI-022) | Engineering, Analytics, QA |
+| [OpenDota hero benchmarks in Analytics compare](design/HERO-BENCHMARKS.md) | design (implementation note) | draft 0.1.0, not approved | Optional OpenDota hero benchmarks in the Analytics compare tab: switch, budget, hero-ID mapping, cache and unknown states (DEC-POSITIONING-20261125 item 2) | Engineering, Analytics, Privacy, QA |
+| [Minimap rune and Roshan overlay note](design/MINIMAP-RUNE-ROSHAN-OVERLAY.md) | notes | draft 0.1.0, not approved | Patch-labelled rune and Roshan map marks, timing, provenance and unknown states (UI-018; DEC-ROSHAN-PIT-SWITCH-20261125) | Engineering, Live, QA |
+| [Own hero derived stats](design/DERIVED-STATS.md) | design (implementation note) | draft 0.1.0, not approved | Own-hero attributes and derived values from installed-game data: inputs, formulas, labels and limits | Engineering, UX |
+
+## 8. UI and visual design
+
+| Document | Type | Status / approval | Governs or elaborates | Reader |
+| --- | --- | --- | --- | --- |
+| [UX Specification](design/UX-SPEC.md) | spec | draft 0.3.15, not approved | Screens, state, interactions, layout and accessibility (UI and other rows that cite it) | UX, engineering, QA |
+| [Visual Design Proposal](design/VISUAL-DESIGN-PROPOSAL.md) | proposal | draft 0.3.6; direction approved by the owner 2026-11-11 | DEC-VISUALS proposal: identity, tokens, Command Deck and overlay artboards (UI-001..006, UI-008) | UX, engineering, product owner |
+| [Command Deck design notes](design/visuals/command-deck/DESIGN-NOTES.md) | notes | draft 0.1.0, not approved (owner selected Command Deck as UI core 2026-11-20; screen content unapproved) | Reasons behind the Command Deck HTML artboards (DEC-VISUALS proposal) | UX, engineering |
+| [Audio and event-media UI notes](design/visuals/s3-audio-ui/DESIGN-NOTES.md) | notes | draft 0.1.0, not approved | Reasons behind the Sprint 3 overlay banner and audio panel artboards (proposal; DEC-VISUALS open) | UX, engineering |
+| [S6 Overlay Slice](design/S6-OVERLAY-SLICE.md) | plan | draft 0.2.0, agent plan, not owner approved | In-game banner overlay window, placement, honest chip states and the no-game demo trigger (UI-001) | Engineering, UX, product owner |
+| [Website prototype](../apps/website/README.md) | design | no front matter; agent design, not owner reviewed | Scroll-driven marketing page prototype with a 3D stage and a rendered film; how to run and deploy it, design decisions, copy sources, what was checked, open owner decisions (a public website is not in the PRD scope) | Product owner, UX |
+| [Website hero images](../apps/website/assets/heroes/README.md) | notes | no front matter | The six hero portraits on the website hologram, copied from the bundled game-build 6989 icons (provenance in that folder) | Website |
+| [Website map image](../apps/website/assets/map/README.md) | notes | no front matter | The 256×256 field image the website stage reads, traced from the bundled build-6989 map overview | Website |
+
+## 9. Account, backend and commerce
+
+| Document | Type | Status / approval | Governs or elaborates | Reader |
+| --- | --- | --- | --- | --- |
+| [Account and Identity Review](design/ACCOUNT-IDENTITY-REVIEW.md) | review | draft 0.1.0, proposed, not a human or legal review | Sign-in, friend code, privacy (DEC-ACCOUNT-IDENTITY, DEC-GID-REUSE and related; ACCOUNT-001..010) | Engineering, product owner, privacy |
+| [Account Registration UX](design/ACCOUNT-REGISTRATION-UX.md) | design | draft 0.1.0, not owner reviewed | First sign-in and account screens (app and website entry), with artboard `design/visuals/command-deck/register.html` | Product owner, UI |
+| [Account Database Design](design/ACCOUNT-DATABASE-DESIGN.md) | design | draft 0.1.0, not owner reviewed, nothing applied | Broker schema against the account rules, proposed SQL delta, registration API, deletion test (DEC-DELETION-LEDGER; ACCOUNT-008) | Engineering, product owner, privacy |
+| [Sharing Model Review](design/SHARING-MODEL-REVIEW.md) | review | draft 0.1.0, proposed | Share list, guests, same-match limits (DEC-SHARE-LIST, DEC-SIGNIN-OPTIONAL and related) | Engineering, product owner, privacy |
+| [Backend Stack](design/BACKEND-STACK.md) | design | draft 0.1.1, proposed, provider facts unverified | Alpha/beta hosting stack (broker and relay on the owner's PC through a tunnel, Postgres-only Supabase, Pages front end), secrets, backups, home-PC risks and who creates what; base text by the codex-backend session (DEC-ACCOUNT-ORIGIN) | Owner, engineering, operations |
+| [Store and Pack Delivery](design/STORE-PACK-DELIVERY.md) | design | draft 0.1.1, proposed; nothing built, hosted or priced | Catalog, entitlement, signed download, offline receipts and revocation, failure modes, alpha versus production, owner questions (open DEC-STORE-* decisions) | Architecture, engineering, product owner |
+| [Local account broker](../services/kohbor-broker/README.md) | notes | no front matter | The local synthetic S2 broker slice: HTTP surface, what it stores and never stores | Engineering, privacy |
+| [Supabase-only source](../supabase/README.md) | record | no front matter | Copy of the Supabase-only SQL that runs in the alpha project, checked by SHA-256 against the live migration list | Engineering, owner |
+
+## 10. Release and delivery
+
+| Document | Type | Status / approval | Governs or elaborates | Reader |
+| --- | --- | --- | --- | --- |
+| [Software Development Plan](delivery/SDP.md) | plan | draft 0.3.7, not approved | Delivery dependencies, milestone readiness and completion | Engineering lead |
+| [Sprint Roadmap](delivery/SPRINT-ROADMAP.md) | plan | draft 0.3.8, not approved | Sprint order, tasks, models and the backlog status table (the only task list) | Engineering lead, owner |
+| [M0 Plan and Status](delivery/M0-PLAN.md) | status | draft 0.3.6, not approved | Frozen identity, scope matrix, toolchain lock, module map, local-core slice results and capture-spike procedure (DEC-NAME) | Engineering lead, owner |
+| [M1 Status](delivery/M1-STATUS.md) | status | draft 0.3.7, not approved | Tauri host slice: containment, intake, runtime status, Overview UI; what ran | Engineering lead, owner |
+| [Alpha launch: release, front end and back end](design/ALPHA-LAUNCH.md) | record | draft 0.1.0, not approved (agent record of owner statements) | Invite-gated alpha download, Supabase sign-in and Edge Function, release repository rules, conflicts to resolve (DEC-ALPHA-AUTH-DEVIATION, DEC-PRIVACY-LEGAL) | Product owner, engineering |
+| [In-app updater design](design/UPDATER.md) | design | draft 0.1.0, draft for owner review | Signed GitHub-release updater design: channel, key handling, states, privacy and release slices (DEC-UPDATE-ENDPOINT; UPDATE-001..004) | Engineering, release |
+| [Windows update release runbook](operations/RELEASE-UPDATES.md) | runbook | draft 0.1.0, not approved | Owner steps to build, sign, verify and publish a Kohbor update: candidate build, latest.json, promotion check, publishing plan (UPDATE-004) | Product owner, release |
+| [Operations and Release Runbook](operations/RUNBOOK.md) | runbook | draft 0.3.6, not approved; front matter notes its release section is stale | Installation, configuration, diagnostics, release and recovery (UPDATE-001..004) | Maintainers, operators |
+| [Product release changelog](../CHANGELOG.md) | changelog | no front matter | What each Kohbor release adds, changes, fixes and leaves open; source of the GitHub release notes, the in-app update text and the website changelog page (not the documentation changelog of section 11) | Owner, release, testers |
+
+## 11. Governance and process
+
+| Document | Type | Status / approval | Governs or elaborates | Reader |
+| --- | --- | --- | --- | --- |
+| [Agent Workflow](delivery/AGENT-WORKFLOW.md) | spec (process) | draft 0.3.6, not approved | Lead/worker roles, briefs, risk tiers, the acceptance gate, claims and handover | Engineering lead, every agent |
+| [Agent Registry, Router and Enforcement](governance/AGENT-REGISTRY.md) | registry | draft 0.2.2, agent proposal, not approved | Profiles, roles, task routes with the owner-evidence level of each, domain policies, who is working now, and what is enforced and what is only reported (source: `AGENT-REGISTRY.json`) | Engineering lead, owner, every agent |
+| [Agent Registry Design](governance/AGENT-REGISTRY-DESIGN.md) | design (process) | draft 0.2.1, agent design, not approved | Review of the first registry draft, the final design (registry schema, router, taxonomy, enforcement ladder) and the implementation plan P1 to P7 (P1 to P6 implemented) | Engineering lead, owner |
+| [Glossary](governance/GLOSSARY.md) | notes | draft 0.2.0, not approved | Requirement, module, component, domain, crate, write area and claim, the primary-domain rule and the generated map | All contributors |
+| [Progress Map](governance/PROGRESS-MAP.md) | notes (tool) | draft 0.5.0, agent tool, not human reviewed | Generator `tools/progress_map.py`: one offline HTML mind map of every area and its derived status, the status rules, sources and limits | Owner, engineering lead, every agent |
+| [Progress Chase: Stage 1 wording](governance/proposals/PROGRESS-CHASE-STAGE1-PROPOSAL.md) | proposal | draft 0.1.1, agent proposal, not applied | Proposed wording for AGENT-WORKFLOW sections 6, 9.1 and 9.2 and the handoff template to use claim tags and the chase list (AGENTS.md and AGENT-WORKFLOW.md are owner-reserved) | Owner, engineering lead |
+| [Progress Chase on Windows (Thai)](operations/PROGRESS-CHASE-TH.md) | runbook | draft 0.1.0, not approved | Owner README: how to create the Task Scheduler job that refreshes the progress map and the chase list (the job is not created by an agent) | Owner |
+| [Risk Register](governance/RISK-REGISTER.md) | record | draft 0.3.6, not approved | Delivery/technical uncertainty, mitigation and closure evidence | Product, engineering, QA |
+| [Implementation Readiness](governance/IMPLEMENTATION-READINESS.md) | status | draft 0.3.6, not approved | Concrete remaining design work, safe starting points and evidence limits | Implementing agents, engineering, reviewers |
+| [Documentation changelog](governance/CHANGELOG.md) | changelog | draft 0.1.0, not approved | What changed in the documentation baseline (not the product release changelog of section 10) | Reviewers |
+| [ADR template](../templates/adr.md) | template | no front matter | Decision record template | Contributors |
+| [Feature specification template](../templates/feature-spec.md) | template | no front matter | Feature specification template | Contributors |
+
+## 12. Records and external records
+
+### Records
+
+Promoted owner records (copies of coordination-ledger files that hold owner words, kept in the repository with a provenance line) would live in `docs/governance/records/`. That folder does not exist: creating it and promoting records is an owner decision (docs structure audit 2026-12-01, move M6). There are no repository records yet.
+
+### External records
+
+Coordination-ledger files are outside the repository. They are named here by the logical root `coord:` (the ledger folder; see the [domain registry](domains/README.md)). Only files that the repository cites, or that the docs structure audit of 2026-12-01 identified as holding owner decisions or as governing repository work, are listed. A coord file is not evidence of approval by itself: the status column repeats what the audit or the citing record says, and the repository record (DECISION-LOG, `contracts/decisions.json`) governs once a decision is transcribed.
+
+| Coord path | Status (as recorded) | Cited by / relevance | Serves |
+| --- | --- | --- | --- |
+| `coord:claims/`, `coord:registry/branches.json` | ledger | AGENTS.md, governance card state | Claims, branches, worktrees and private copies |
+| `coord:reports/2026-11-22-cr-ingame-topbar-cv.md` | owner-approved change request | DECISION-LOG, decisions.json, TOPBAR-SPEC | DEC-TOPBAR-CV |
+| `coord:reports/2026-11-22-topbar-spec-proposal.md` | proposal, applied as TOPBAR-SPEC | DECISION-LOG, decisions.json, TOPBAR-SPEC, `topbar_cv.rs` | DEC-TOPBAR-CV |
+| `coord:runs/topbar-20261122/` | run evidence | TOPBAR-SPEC, `topbar_cv.rs` | DEC-TOPBAR-CV |
+| `coord:reports/2026-11-22-cr-counter-picks.md` | owner-approved CR per DECISION-LOG; file header still says DRAFT; not cited by path | DECISION-LOG DEC-PICK-STATS revision 3 names it without a path | DEC-PICK-STATS |
+| `coord:design/draft-counters-20261122/COUNTER-TABLE-REVIEW.th.md` | owner approval of the 7.42 counter table; not cited by path | DEC-PICK-STATS revision 3 mentions the approval | DEC-PICK-STATS |
+| `coord:reports/2026-11-22-cr-item-suggestions.md` | header says owner approved 2026-11-22; its ids (PN-017, STATS-004, UI-014, DEC-ITEM-SUGGEST) exist nowhere in the repository; not cited | none; owner decision needed (record, withdraw or defer) | none yet |
+| `coord:reports/2026-11-20-cr-ingame-orb-and-pick-card.md` | owner-approved CR | DECISION-LOG | CR-ORB-PICK (DEC-EDGE-ORB, DEC-PICK-STATS) |
+| `coord:reports/2026-11-21-cr-orb-mixer.md` | owner-approved CR | decisions.json | DEC-EDGE-ORB, DEC-PICK-STATS |
+| `coord:reports/2026-11-20-voice-variants-schema-proposal.md` | owner-approved proposal | decisions.json | DEC-VOICE-VARIANTS |
+| `coord:reports/2026-11-20-voice-variants-plan.md` | plan | decisions.json | DEC-VOICE-VARIANTS |
+| `coord:reports/2026-11-30-fable-m3-decisions.md` | agent decisions accepted by the owner 2026-11-30 | DECISION-LOG, decisions.json, RISK-ADMISSION-SPEC | DEC-EVENT-AUDIO, DEC-RISK-DETAIL, DEC-CRITICAL-MEDIA, DEC-SESSION-MONITOR |
+| `coord:reports/2026-11-30-m3-gaps-m4a-checklist.md` | governs M3 close and M4a gating per the owner's 2026-11-30 instruction; not cited | SPRINT-ROADMAP and SDP do not reference it yet | M3 / M4a |
+| `coord:reports/2026-11-23-replay-integration-design.md` | design report cited by a decision | DECISION-LOG, decisions.json | DEC-REPLAY-INTEGRATION |
+| `coord:reports/2026-11-23-coach-analytics-design.md` | design report cited by a decision | DECISION-LOG, decisions.json | DEC-COACH-REVIEW |
+| `coord:reports/2026-11-25-positioning-decisions-and-rights-inventory.md` | owner decision record | DECISION-LOG, decisions.json | DEC-POSITIONING-20261125 |
+| `coord:reports/2026-11-25-ux-pipeline-review.md` | agent review | SPRINT-ROADMAP (by name, no path) | UX pipeline |
+| `coord:reports/2026-11-22-cr-show-app-hotkey.md` | CR (header DRAFT) | DECISION-LOG | DEC-SHOW-APP-HOTKEY |
+| `coord:reports/2026-11-24-production-checklist.md` | living release checklist; not cited | none | release |
+| `coord:reports/2026-11-20-dec-visuals-ui-core.md` | owner decision text ("Command Deck", 2026-11-20) drafted for decisions.json; not transcribed (DEC-VISUALS still open); not cited | none; owner decision needed | DEC-VISUALS |
+| `coord:reports/2026-11-20-contract-approvals.md` | owner verbatim approval of the P4 and P5 contracts; not cited | none; owner decision needed | contracts |
+| `coord:design/design-system-compare-20261120/` | basis of the 2026-11-20 Command Deck choice; not cited | none | DEC-VISUALS |
+| `coord:design/govibe-ref/OWNER-DECISIONS.md` | owner accepted 3 recommendations 2026-11-20; not cited | `tokens.govibe.css` in docs/design/visuals | DEC-VISUALS |
+| `coord:design/packs-page-redesign-20261120/DECISIONS.md` | owner answers D1-D17; not cited | Packs page built from it | packs UI |
+| `coord:design/packs-browse-20261120/OWNER-DECISIONS.md` | owner "Accept all 5"; not cited | none | packs UI |
+| `coord:design/voice-assistant-20261120/OWNER-DECISIONS.md` | owner accepted 4 recommendations; no DEC id; not cited | none | voice assistant |
+| `coord:design/store-20261124/` | proposal; defines DEC-STORE-WALLET-CREDITS (not in the repository); not cited | DECISION-LOG Store front-end amendment (no path) | DEC-COMMERCE-INTENT |
+| `coord:design/ai-providers-20261124/` | proposal behind DEC-AI-PROVIDERS; defines `DEC-AI-*` ids not in the repository; not cited | none | DEC-AI-PROVIDERS |
+| `coord:design/live-cards-20261124/` | harness and shots for the owner's Live centre amendment 2026-11-24; not cited | none | Live centre |
+| `coord:design/analytics-layout-20261125/` | design source | DECISION-LOG, decisions.json, DESIGN-IMPLEMENTATION | DEC-ANALYTICS-LAYOUT |
+| `coord:design/analytics-v2-20261125/` | design source | DECISION-LOG, decisions.json | DEC-ANALYTICS-V2 |
+| `coord:design/lane-expectation-20261125/` | design source | DECISION-LOG, decisions.json | DEC-LANE-EXPECTATION |
+| `coord:design/competitive-20261125/` | design source | decisions.json | DEC-POSITIONING-20261125 |
+| `coord:design/match-summary-cr-20261126/` | design source | DECISION-LOG, decisions.json | DEC-MATCH-SUMMARY |
+| `coord:design/postgame-redesign-20261127/` | design source | DECISION-LOG, decisions.json | DEC-POSTGAME-BREAKDOWN |
+| `coord:design/replay-autofetch-20261127/` | design source | decisions.json | DEC-REPLAY-AUTOFETCH |
+| `coord:design/multi-pack-20261125/` | design source | DECISION-LOG, decisions.json | DEC-MULTI-PACK |
+| `coord:design/overview-20261123/` | design source | DECISION-LOG, decisions.json, `overview.css` | DEC-OVERVIEW |
+| `coord:design/live-second-monitor-20261122/` | design source | decisions.json | DEC-LIVE-SECOND-MONITOR |
+| `coord:design/banner-critical-stack-20261123/` | mock for the owner's review | DECISION-LOG (critical warning under an active banner, 2026-11-23) | critical banner |
+| `coord:design/game-data-20261129/` | design and build plan | DECISION-LOG, `rules.json` | DEC-GAME-DATA-20261129 |
+| `coord:design/game-data-pipeline-20261129/` | design | DECISION-LOG, `supabase/sql/20261129200000_game_dataset.sql` | DEC-GAME-PIPELINE-20261129 |
+| `coord:design/draft-suggest-20261121/`, `coord:design/draft-column-v2-20261122/`, `coord:design/draft-card-v3-20261123/`, `coord:design/pick-card-20261120/` | design sources | DRAFT-COLUMN | DEC-PICK-STATS |
+| `coord:design/edge-orb-20261120/` | design source | `orb.css` (code comment only) | DEC-EDGE-ORB |
+| `coord:design/website-20261121/` | design prototype | apps/website README | website (not in PRD scope) |
+
+## 13. Archive
+
+| Document | Type | Status / approval | Governs or elaborates | Reader |
+| --- | --- | --- | --- | --- |
+| [Post-match Replay preview](archive/POST-MATCH-REPLAY-PREVIEW.md) | design | historical 0.1.0: the UI it describes was removed on 2026-11-28 on the owner's instruction | Nothing (historical context: former Lab import format, offline replay controls and post-match admission; the current replay intake is in REPLAY-PIPELINE) | Engineering, UX, QA |
 
 ## Domains
 
 [Domain registry](domains/README.md): who owns which write areas, which decisions and requirements belong to them, and where the domain card is. A card is a map, not evidence: the authority order is unchanged (decisions, PRD/SRS, contracts, code and tests, then the card). Work in progress is tracked outside the repository in the coordination ledger described in the registry.
-
-## Root files and templates
-
-| File | Role |
-| --- | --- |
-| [README](../README.md) | Thai overview and reading order of the package |
-| [GUIDE-TH](../GUIDE-TH.md) | Thai guide to the documents |
-| [AGENTS](../AGENTS.md) | Instructions every agent follows; routing to this index and the domain cards |
-| [PROMPT](../PROMPT.md) | Prompt that started the implementation agent |
-| [ADR template](../templates/adr.md) | Decision record template |
-| [Feature specification template](../templates/feature-spec.md) | Feature specification template |
 
 ## Diagram views
 

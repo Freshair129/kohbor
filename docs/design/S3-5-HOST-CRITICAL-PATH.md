@@ -2,8 +2,8 @@
 title: "S3-5 Host Critical Warning Path (design and task breakdown)"
 doc_id: "S3-5-HOST-CRITICAL-PATH"
 status: draft
-version: "0.1.1"
-updated: "2026-11-13"
+version: "0.1.2"
+updated: "2026-12-01"
 authority: "Lead architect decision under owner delegation for SPRINT-ROADMAP S3-5/S3-6; elaborates ALERT-001, ALERT-007, MEDIA-004..008, QUALITY-001 and EVENT-AUDIO-SPEC sections 4 to 7.1. Changes no requirement statement."
 approval_status: "agent_decision_not_owner_approved"
 ---
@@ -303,7 +303,7 @@ pub fn media_status(facts: &MediaFacts, shared: &EngineShared, now_ms: u64) -> (
 - Timestamps, all `Instant` converted by the one `MonoClock`: **T0** = `arrival` in `serve`, after the body is read (F1); **T1** = `detected`, after `Detector::observe` returns; **T2** = on the engine thread immediately before `owner.request`; **T3'** = immediately after `owner.request` returns `Admitted`, which is when `sink.submit` has accepted the buffer into the hand-off. T3' is **not** the first rendered frame and not sound.
 - The engine emits `EngineOut::Latency { instance_id, event_type, t0_ms, t1_us, t2_us, t3p_us }` (offsets from T0 in microseconds) only when a `latency` flag is set at construction; production leaves it off.
 - Stage A (synthetic): a test binary runs at least 300 `health_danger` golden traces (`fixtures/health-danger-golden.json`) through real threads (intake `accept`, engine thread, fake sink, a temporary table built from a generated WAV) and writes a receipt.
-- Stage B (native, silence only, optional): the same with `WasapiSink` and an all-zero clip, adding **T3''** = first render service that copied the buffer. This needs a small test-only hook in `kohbor-audio-native`; the S3-1 spike saw 8.6 to 11.2 ms from producer marker to render service over 200 runs (FROM-REPO `S3-1-AUDIO-SPIKE.md` line 49-50, silence only).
+- Stage B (native, silence only, optional): the same with `WasapiSink` and an all-zero clip, adding **T3''** = first render service that copied the buffer. This needs a small test-only hook in `kohbor-audio-native`; the S3-1 spike saw 8.6 to 11.2 ms from producer marker to render service over 200 runs (FROM-REPO `docs/delivery/spikes/S3-1-AUDIO-SPIKE.md` lines 60-61, silence only).
 - Receipt: JSON under `target/evidence/s3-6/` (not tracked) that follows `contracts/evidence.schema.json`: `evidence_class` `synthetic` (stage A) or `native` (stage B), `source_revision` = `git rev-parse HEAD`, the harness binary SHA-256, sample count, p50, max, every sample, and the literal note "engineering fixture; not QUALITY-001".
 - QUALITY-001 itself needs loopback-audible T3 over at least 300 samples per scenario, authorized critical media and the owner's hardware. It stays **NOT_RUN**. No threshold of this harness is a pass criterion for it.
 

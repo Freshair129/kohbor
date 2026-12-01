@@ -6,6 +6,7 @@ version: "0.3.6"
 updated: "2026-11-11"
 owner_role: "Engineering lead; person not assigned"
 approval_status: "not_approved"
+authority: "DEC-BASELINE; records delivery and technical uncertainty, mitigation and closure evidence. It decides nothing; DECISION-LOG and PRD/SRS govern."
 ---
 
 # Technical and Delivery Risk Register

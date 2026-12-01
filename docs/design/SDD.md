@@ -2,10 +2,11 @@
 title: "Software Design Description"
 doc_id: "SDD"
 status: "draft"
-version: "0.3.10"
-updated: "2026-11-25"
+version: "0.3.11"
+updated: "2026-12-01"
 owner_role: "Software design lead; person not assigned"
 approval_status: "not_approved"
+authority: "DEC-BASELINE; allocates the SRS requirements that cite it in contracts/requirements.json to components, algorithms, state and failure handling. PRD/SRS and recorded decisions govern; it adds no requirement or permission."
 ---
 
 # Software Design Description (SDD)

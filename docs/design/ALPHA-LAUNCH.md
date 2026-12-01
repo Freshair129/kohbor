@@ -1,3 +1,14 @@
+---
+title: "Alpha launch: release, front end and back end (as built 2026-11-22)"
+doc_id: "ALPHA-LAUNCH"
+status: draft
+version: "0.1.0"
+updated: "2026-11-29"
+owner_role: "Engineering lead; product owner for the decisions it quotes"
+approval_status: "not_approved"
+authority: "Agent record of the closed-alpha release, front end and back end as built on 2026-11-22, quoting owner chat decisions verbatim (DEC-ALPHA-AUTH-DEVIATION, DEC-PRIVACY-LEGAL). DECISION-LOG and contracts/decisions.json govern the decisions; this record adds none and is not a legal or human security review."
+---
+
 # Alpha launch: release, front end and back end (as built 2026-11-22)
 
 Status: describes what is deployed or being built on 2026-11-22 for the closed alpha. It records owner decisions made in chat that day and the agent's implementation. It is not legal review, not a security review by a human, and not a frozen design. Where it departs from [ACCOUNT-IDENTITY-REVIEW](ACCOUNT-IDENTITY-REVIEW.md), [ACCOUNT-DATABASE-DESIGN](ACCOUNT-DATABASE-DESIGN.md) or [BACKEND-STACK](BACKEND-STACK.md), this document describes the alpha as it runs, and the conflict is listed in section 6 for document control.

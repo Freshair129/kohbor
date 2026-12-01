@@ -6,6 +6,7 @@ version: "0.3.6"
 updated: "2026-11-20"
 owner_role: "Product owner and engineering lead; reviewers not assigned"
 approval_status: "not_approved"
+authority: "DEC-BASELINE; reports remaining design work, safe starting points and evidence limits against the baseline. It decides nothing; PRD/SRS, DECISION-LOG and SPRINT-ROADMAP govern."
 ---
 
 # Kohbor Implementation Readiness

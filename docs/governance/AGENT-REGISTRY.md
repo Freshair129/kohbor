@@ -2,8 +2,8 @@
 title: "Agent Registry, Router and Enforcement"
 doc_id: "AGENT-REGISTRY"
 status: draft
-version: "0.2.1"
-updated: "2026-11-14"
+version: "0.2.2"
+updated: "2026-11-24"
 authority: "Process only. The owner asked for this registry on 2026-11-13; this text implements the design in AGENT-REGISTRY-DESIGN.md, is an agent proposal and defines no product requirement"
 owner_role: "Governance lead (integration owner)"
 approval_status: "not_approved"

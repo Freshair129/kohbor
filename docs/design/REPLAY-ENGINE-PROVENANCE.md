@@ -1,3 +1,14 @@
+---
+title: "Replay engine provenance"
+doc_id: "REPLAY-ENGINE-PROVENANCE"
+status: draft
+version: "0.1.0"
+updated: "2026-11-28"
+owner_role: "Engineering lead (host-core); release review"
+approval_status: "not_approved"
+authority: "Provenance record of the pinned replay engine sidecar (source, build, hash, dependency licences, rebuild procedure), quoting owner decisions it depends on. DECISION-LOG governs those decisions; this record is not a licence or rights review."
+---
+
 # Replay engine provenance
 
 ## Pinned build

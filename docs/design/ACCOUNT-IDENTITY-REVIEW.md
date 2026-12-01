@@ -2,7 +2,8 @@
 title: "Account and Identity Model Review"
 doc_id: "ACCOUNT-IDENTITY-REVIEW"
 status: draft
-updated: "2026-11-12"
+version: "0.1.0"
+updated: "2026-11-23"
 authority: "Independent reviewer output for the product owner; PROPOSED, changes no baseline until recorded under DOCUMENT-CONTROL"
 approval_status: "not_approved"
 ---

@@ -2,8 +2,8 @@
 title: "Draft column: pre-pick suggestions list, after-pick card and v2 strike-out (build design)"
 doc_id: "DRAFT-COLUMN"
 status: draft
-version: "0.1.0"
-updated: "2026-11-21"
+version: "0.1.1"
+updated: "2026-11-23"
 authority: "Lead build design under DEC-PICK-STATS revision 2 for UI-010 and STATS-001..003. Requirements, decisions and DRAFT-BAR-SPEC 1.2.0 section 4 win on conflict. Agent design, not owner approval."
 owner_role: "Engineering lead"
 approval_status: "not_approved"

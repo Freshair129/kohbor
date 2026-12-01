@@ -6,6 +6,7 @@ status: "draft"
 updated: "2026-11-12"
 owner: "Product owner"
 approval_status: "not_approved"
+authority: "Agent review for the product owner on whether a package needs its own file type, signature and encryption; PROPOSED. It decides nothing; MEDIA-PACK-SPEC and DECISION-LOG govern the pack format."
 ---
 
 # Package Format Review

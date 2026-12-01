@@ -1,3 +1,14 @@
+---
+title: "Analytics layout implementation notes"
+doc_id: "DESIGN-IMPLEMENTATION"
+status: draft
+version: "0.1.0"
+updated: "2026-11-29"
+owner_role: "Engineering lead (ui-overlay)"
+approval_status: "not_approved"
+authority: "Implementation notes for the Analytics layout under DEC-ANALYTICS-LAYOUT (owner approved 2026-11-25); elaborates UI-021 and UI-023 to UI-026. The decision and the requirement registry govern; the notes themselves are not owner reviewed."
+---
+
 # Analytics layout implementation notes
 
 **Decision:** DEC-ANALYTICS-LAYOUT, approved by the product owner on 2026-11-25. The detailed visual and interaction source remains `F:\kohbor-coord\design\analytics-layout-20261125\DESIGN.md`; its `prototype.html` is a visual reference, not application evidence.

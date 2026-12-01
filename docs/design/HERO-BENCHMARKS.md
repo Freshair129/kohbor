@@ -1,3 +1,14 @@
+---
+title: "OpenDota hero benchmarks in Analytics compare"
+doc_id: "HERO-BENCHMARKS"
+status: draft
+version: "0.1.0"
+updated: "2026-11-25"
+owner_role: "Engineering lead (ui-overlay)"
+approval_status: "not_approved"
+authority: "Implementation note for optional OpenDota hero benchmarks under DEC-POSITIONING-20261125 item 2 and the DEC-COACH-REVIEW item 3 amendment. The decisions govern; this note adds no data flow beyond them."
+---
+
 # OpenDota hero benchmarks in Analytics compare
 
 **Scope:** BM, DEC-POSITIONING-20261125 item 2 and the DEC-COACH-REVIEW item 3 amendment. This feature is a display aid for the selected replay hero. It does not change coaching thresholds or submit benchmark values to an advisor.

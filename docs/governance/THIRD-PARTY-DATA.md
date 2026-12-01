@@ -1,3 +1,14 @@
+---
+title: "Third-party data files"
+doc_id: "THIRD-PARTY-DATA"
+status: draft
+version: "0.1.0"
+updated: "2026-11-28"
+owner_role: "Engineering lead; product owner and rights team for rights"
+approval_status: "not_approved"
+authority: "Provenance record of third-party data files copied into the repository (origin, hash, use, owner authorisation as stated, what is not established). Rights are never decided by engineering; this record is not a licence review."
+---
+
 # Third-party data files
 
 Data files copied into the repository from outside sources. Each entry records origin, hash, use, and what is NOT established. Rights are never decided by engineering.

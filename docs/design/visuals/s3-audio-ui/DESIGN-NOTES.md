@@ -1,3 +1,14 @@
+---
+title: "Sprint 3 audio and event-media UI — design notes"
+doc_id: "S3-AUDIO-UI-DESIGN-NOTES"
+status: draft
+version: "0.1.0"
+updated: "2026-11-12"
+owner_role: "UX (DEC-VISUALS proposal)"
+approval_status: "not_approved"
+authority: "Proposal notes for the Sprint 3 overlay banner and audio panel artboards. DEC-VISUALS stays open; nothing here replaces application code or changes a requirement."
+---
+
 # Sprint 3 audio and event-media UI — design notes
 
 Status: **proposal, not approved.** DEC-VISUALS stays open. Nothing here replaces code in `apps/`.

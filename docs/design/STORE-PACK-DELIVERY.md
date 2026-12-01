@@ -6,6 +6,7 @@ status: "draft"
 updated: "2026-11-14"
 owner: "Product owner"
 approval_status: "not_approved"
+authority: "Agent design for the commerce domain (catalog, entitlement, signed delivery, offline receipts) behind the open DEC-STORE-* decisions; PROPOSED; nothing built, hosted or priced. DECISION-LOG and the owner govern every commercial choice."
 ---
 
 # Store and Pack Delivery Design

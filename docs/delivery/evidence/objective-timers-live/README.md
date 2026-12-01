@@ -1,3 +1,14 @@
+---
+title: "ALERT-008 / UI-015 live evidence (owner-observed)"
+doc_id: "OBJECTIVE-TIMERS-LIVE-EVIDENCE"
+status: draft
+version: "0.1.0"
+updated: "2026-11-22"
+owner_role: "Engineering lead (events-audio)"
+approval_status: "not_approved"
+authority: "Evidence record for ALERT-008 and UI-015: owner-observed live observations bound to the receipt in this folder and its source revision and executable hash. It records evidence only; it decides nothing and is not an acceptance approval."
+---
+
 # ALERT-008 / UI-015 live evidence (owner-observed)
 
 Source: integ `9c960135c60f4622fcbb3583912bddb9bedbc795`, which contains `dcb92be` (card under RISK, app locale)

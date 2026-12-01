@@ -1,11 +1,12 @@
 ---
 title: "Media Package Specification"
 doc_id: "MEDIA-PACK-SPEC"
-version: "0.4.0"
+version: "0.4.1"
 status: "draft"
-updated: "2026-11-26"
+updated: "2026-11-30"
 owner: "Product owner"
 approval_status: "not_approved"
+authority: "DEC-BASELINE; elaborates the ALERT and MEDIA requirements that cite it in contracts/requirements.json (pack format, trust, installation and playback lifecycle) under DEC-PACK-AUDIO-OPTIONAL-VISUAL and DEC-PACK-BANNER-ADDON. PRD/SRS and the decisions govern; it adds no requirement."
 ---
 
 # Media Package Specification
