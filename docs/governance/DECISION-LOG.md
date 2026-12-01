@@ -736,3 +736,13 @@ Recorded by the PM agent (Dek Kohbor, OpenBot). After rehearsal match 1 the owne
 - **Closed:** the open item "owner listening and taste" for the `health_danger` effect (1500 ms, non-voice, already on the authorized list). No audio file, hash or list entry changes.
 - **Not decided:** origin and rights of the lab effects (the owner has not spoken to it); `risk_alert` hash and a `risk_revision` effect (shown as unavailable in the M4a subset); QUALITY-001 acoustic evidence (NOT_RUN); whether the answer covers a cue other than `health_danger`, because the owner named neither the cue nor the game time.
 - Evidence behind the question: the app log of the unsigned rehearsal build shows `health_danger` admitted 9 times; this is not an acceptance receipt.
+
+### Owner answer of 2026-12-02 ("DEC-VISUALS, risk ต้องใช้งนาได้ ลิขสิทไม่ต้องห่วง แล้วไม่ต้องถามอีก cpuวัดผลเฉยๆ จอสองและorbอยู่ในขอบเขต")
+
+Recorded by the PM agent (Dek Kohbor, OpenBot). The owner said "ตัดสินใจแล้ว" (decided); the PM asked which matters and what the decision was; the owner typed the line in the heading (typing slips kept). Machine record: an amendment of `DEC-M4A-DEMO-SUBSET-20261201` and an acknowledgement entry in `DEC-VISUALS` in `contracts/decisions.json`.
+
+- **CPU:** measured and reported, not a pass gate (demo row 11).
+- **Second monitor and edge orb are in the demo scope.** Their numeric native acceptance items (orb: 30 logged interactions, 200-click foreground run, acoustic cue; session-volume restore on exit; a native second-monitor run) stay NOT_RUN and are named in the report.
+- **"Risk must be usable".** The owner's words stand. The declared subset lists the audible missing-gank cue and enemy identity as unavailable because no certified identity exists and the evaluator fails closed. What works today is the Danger Meter (experimental), the `enemy_missing` notice and a test-only siren that is off by default. Not decided: which of these "usable" means, or whether to certify identity first. The PM changed neither the unavailable table nor any threshold.
+- **Rights of the lab effects:** "ลิขสิทไม่ต้องห่วง"; the owner asked not to be asked again. An owner statement, not a rights clearance.
+- **DEC-VISUALS:** the answer named it without a decision, so nothing is decided from it. Separately, the owner's 2026-11-20 decision for the application UI ("Command Deck", app shell with two rails) was transcribed as an acknowledgement entry from the promoted record. It does not close DEC-VISUALS: logo and brand mark, the unmeasured token values, pixel approval of the screens and native focus and safe-area evidence remain open.
