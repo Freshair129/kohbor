@@ -16278,8 +16278,8 @@
     },
     {
       "path": "docs/design/RISK-ADMISSION-SPEC.md",
-      "bytes": 23811,
-      "sha256": "0a889f72b43630cfe7fe8e36eaef287bb598c064e4e71c39eced662f38f35c35"
+      "bytes": 24175,
+      "sha256": "db0e1a644b3a367cfced1f5b311be9441d593613b0b3d9da43c2e616698a693e"
     },
     {
       "path": "docs/design/S3-5-HOST-CRITICAL-PATH.md",
