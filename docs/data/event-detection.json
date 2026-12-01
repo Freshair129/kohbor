@@ -1,0 +1,117 @@
+[
+ {
+  "id": "hero_kill",
+  "input": "GSI: player.kills, game_state",
+  "rule": "ในเฟสเกมจริง (Live) ถ้า kills เพิ่มจากค่าก่อนหน้า ถือว่าฆ่าได้ นับตามส่วนต่าง"
+ },
+ {
+  "id": "hero_death",
+  "input": "GSI: player.deaths (ถ้าไม่มีใช้ hero.alive)",
+  "rule": "deaths เพิ่มขึ้น หรือถ้าไม่มีตัวนับ ใช้การเปลี่ยน alive จริง เป็นเท็จ"
+ },
+ {
+  "id": "hero_respawn",
+  "input": "GSI: hero.alive",
+  "rule": "alive เปลี่ยนจากเท็จเป็นจริง หลังจากที่ตายไปแล้ว (ไม่มีเสียงพูด)"
+ },
+ {
+  "id": "first_blood",
+  "input": "GSI: player.kills, map.radiant_score + map.dire_score",
+  "rule": "kills ของเราเปลี่ยน 0 เป็น 1 พร้อมกับคะแนนรวมสองทีมเปลี่ยน 0 เป็น 1 และยังไม่เคยเตือนในเกมนี้"
+ },
+ {
+  "id": "multi_kill",
+  "input": "GSI: player.kills และเวลาที่ได้รับข้อมูล",
+  "rule": "ฆ่าครั้งถัดไปห่างจากครั้งก่อนไม่เกิน window_ms ต่อเป็นสายเดียวกัน ความยาวสาย (min_kills ขึ้นไป) คือ tier สูงสุด 5 การตายไม่ตัดสาย"
+ },
+ {
+  "id": "streak",
+  "input": "GSI: player.kill_streak (ถ้าไม่มีนับเอง จาก kills)",
+  "rule": "จำนวนฆ่าติดกันตั้งแต่ตายครั้งล่าสุด ถึง min_kills ขึ้นไปเตือน tier สูงสุด 10"
+ },
+ {
+  "id": "level_milestone",
+  "input": "GSI: hero.level",
+  "rule": "เลเวลข้ามหนึ่งในค่า levels จากต่ำกว่าเป็นถึงหรือเกินค่านั้น"
+ },
+ {
+  "id": "health_low",
+  "input": "GSI: hero.health, hero.max_health",
+  "rule": "HP% ลดลงถึง threshold_percent หรือต่ำกว่า ครั้งเดียว แล้วต้องฟื้นถึง rearm_percent ก่อนจึงเตือนอีก"
+ },
+ {
+  "id": "mana_low",
+  "input": "GSI: hero.mana_percent",
+  "rule": "มานา% ลดลงถึง threshold_percent หรือต่ำกว่า ครั้งเดียว แล้วต้องฟื้นถึง rearm_percent ก่อนจึงเตือนอีก"
+ },
+ {
+  "id": "health_danger",
+  "input": "GSI: hero.health, max_health, hero.alive",
+  "rule": "มีชีวิตอยู่ HP% ไม่เกิน max_hp_percent และ HP% ลดลงอย่างน้อย drop_points ภายใน window_ms เตือนเมื่อพร้อม (ฟื้นถึง rearm_percent) และเว้นอย่างน้อย cooldown_ms เสียงต้องใช้ไฟล์ที่ได้รับอนุญาต"
+ },
+ {
+  "id": "match_started",
+  "input": "GSI: game_state",
+  "rule": "เฟสเปลี่ยนจากอย่างอื่นเป็นเกมจริง (Live)"
+ },
+ {
+  "id": "match_ended",
+  "input": "GSI: game_state",
+  "rule": "เฟสเปลี่ยนเป็นหลังจบเกม (PostGame)"
+ },
+ {
+  "id": "ultimate_fired",
+  "input": "GSI: hero id และ abilities (level, cooldown), hero.alive",
+  "rule": "ฮีโร่ยังมีชีวิต ท่าไม้ตายเลเวลตั้งแต่ 1 ขึ้นไป และคูลดาวน์เปลี่ยนจาก 0 (หรือไม่ทราบ) เป็นมากกว่า 0 ภายในฮีโร่และเลเวลเดิม ตารางท่าไม้ตายมาจากข้อมูลเกมในแอป"
+ },
+ {
+  "id": "ultimate_kill",
+  "input": "เหมือน ultimate_fired และ player.kills",
+  "rule": "ฆ่าได้ภายใน 4 วินาทีหลังใช้ท่าไม้ตาย (หน้าต่างชั่วคราว รอเจ้าของทดสอบ)"
+ },
+ {
+  "id": "clutch_kill",
+  "input": "GSI: kills, hero.health, max_health, alive",
+  "rule": "ฆ่าได้ตอนมีชีวิต และ HP% ต่ำสุดใน 3 วินาทีที่ผ่านมาไม่เกิน hp_percent ปิดอยู่จนกว่าเกมจริงยืนยัน"
+ },
+ {
+  "id": "posthumous_kill",
+  "input": "GSI: kills, deaths, alive",
+  "rule": "kills เพิ่มขณะ alive เป็นเท็จ และตายไปแล้วอย่างน้อยหนึ่งครั้งในเกมนี้ ปิดอยู่จนกว่าเกมจริงยืนยัน"
+ },
+ {
+  "id": "comeback_kill",
+  "input": "GSI: kills, deaths",
+  "rule": "ฆ่าได้ หลังจากตายสะสมอย่างน้อย deaths_since_kill ครั้งนับจากการฆ่าครั้งก่อน ปิดอยู่จนกว่าเกมจริงยืนยัน"
+ },
+ {
+  "id": "enemy_missing",
+  "input": "ภาพมินิแมพจากการจับภาพหน้าจอ (นับจำนวนศัตรูที่เห็น ไม่ระบุตัว)",
+  "rule": "จำนวนศัตรูที่เห็นต่ำกว่าฐานเดิมนานเกิน min_absence_ms ขึ้นข้อความ เว้นตามแบบ global_cooldown_ms เฉพาะข้อความ ไม่มีเสียง"
+ },
+ {
+  "id": "risk_alert",
+  "input": "ระบบประเมินความเสี่ยง: จำนวนศัตรูบนมินิแมพ ตัวตนฮีโร่ ตำแหน่งตัวเอง และเสียงที่ได้รับอนุญาต",
+  "rule": "ตั้งใจให้เตือนเมื่อศัตรูหายพร้อมกันแล้วมีความเสี่ยงโดนแกงก์ ตอนนี้ยังทำงานจริงไม่ได้ เพราะยังไม่มีตัวตนฮีโร่ที่รับรอง ตำแหน่งตัวเองที่เชื่อถือได้ และไฟล์เสียงที่ได้รับอนุญาต"
+ },
+ {
+  "id": "risk_revision",
+  "input": "ผลประเมินความเสี่ยงรอบถัดไป",
+  "rule": "เหตุการณ์แก้ไขของ risk_alert ยังไม่ส่งจริงด้วยเหตุผลเดียวกัน"
+ },
+ {
+  "id": "risk_unavailable",
+  "input": "สถานะของระบบประเมินความเสี่ยง",
+  "rule": "ประเมินไม่ได้เพราะข้อมูลที่ต้องใช้ไม่ครบ แจ้งเป็นข้อความ ไม่มีเสียง"
+ },
+ {
+  "id": "clip_requested",
+  "input": "ผู้ใช้สั่งเอง (manual)",
+  "rule": "ผู้ใช้กดขอบันทึกคลิป ไม่มีเสียงพูด (M4b)"
+ },
+ {
+  "id": "latency_probe",
+  "input": "ภายในแอป (native)",
+  "rule": "ใช้ทดสอบความหน่วงเท่านั้น ผู้เล่นไม่เห็น"
+ }
+]

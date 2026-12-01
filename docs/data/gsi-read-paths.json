@@ -1,0 +1,282 @@
+[
+ {
+  "path": "auth.token",
+  "group": "สิทธิ์และขอบเขต",
+  "range": "สตริง",
+  "use": "ต้องตรงกับโทเคนของเครื่อง ไม่ตรงถูกปฏิเสธ",
+  "captured": "ตัดออกตอนบันทึก"
+ },
+ {
+  "path": "provider.appid",
+  "group": "สิทธิ์และขอบเขต",
+  "range": "ต้องเป็น 570",
+  "use": "ยืนยันว่าเป็น Dota 2",
+  "captured": "พบ"
+ },
+ {
+  "path": "player.activity",
+  "group": "สิทธิ์และขอบเขต",
+  "range": "ต้องเป็น \"playing\"",
+  "use": "ไม่ใช่ถือว่าไม่ได้เล่น",
+  "captured": "พบ"
+ },
+ {
+  "path": "player.team2 / player.team3",
+  "group": "สิทธิ์และขอบเขต",
+  "range": "ถ้ามี",
+  "use": "แปลว่าโหมดดูแข่ง ไม่รองรับ",
+  "captured": "ไม่ได้ทดสอบ"
+ },
+ {
+  "path": "map.customgamename",
+  "group": "สิทธิ์และขอบเขต",
+  "range": "ต้องว่างหรือไม่มี",
+  "use": "ไม่ว่างคือเกมกำหนดเอง ไม่รองรับ",
+  "captured": "พบ"
+ },
+ {
+  "path": "map.game_state",
+  "group": "สิทธิ์และขอบเขต",
+  "range": "สถานะ DOTA_GAMERULES_STATE_*",
+  "use": "แปลงเป็นเฟส: เลือกฮีโร่, พรีเกม, เกมจริง, หลังจบเกม สถานะที่ไม่รู้จักถูกปฏิเสธ",
+  "captured": "พบ"
+ },
+ {
+  "path": "player.steamid",
+  "group": "สิทธิ์และขอบเขต",
+  "range": "ตัวเลข 17 หลัก",
+  "use": "ยืนยันว่าเป็นเจ้าของเครื่อง เทียบกับ Steam ที่ล็อกอิน",
+  "captured": "พบ"
+ },
+ {
+  "path": "player.team_name",
+  "group": "สิทธิ์และขอบเขต",
+  "range": "radiant หรือ dire",
+  "use": "ทีมของผู้เล่น",
+  "captured": "พบ"
+ },
+ {
+  "path": "map.matchid",
+  "group": "สิทธิ์และขอบเขต",
+  "range": "สตริง ไม่ว่าง ไม่ใช่ \"0\"",
+  "use": "รหัสแมตช์",
+  "captured": "พบ"
+ },
+ {
+  "path": "player.kills",
+  "group": "ตัวนับผู้เล่น",
+  "range": "0 ถึง 100,000",
+  "use": "ฆ่าได้, ฆ่าต่อเนื่อง, เฟิร์สบลัด",
+  "captured": "พบ"
+ },
+ {
+  "path": "player.kill_streak",
+  "group": "ตัวนับผู้เล่น",
+  "range": "0 ถึง 100,000",
+  "use": "สตรีคการฆ่า",
+  "captured": "พบ"
+ },
+ {
+  "path": "player.deaths",
+  "group": "ตัวนับผู้เล่น",
+  "range": "0 ถึง 100,000",
+  "use": "ตาย ถ้าไม่มีใช้ hero.alive แทน",
+  "captured": "พบ"
+ },
+ {
+  "path": "player.assists",
+  "group": "ตัวนับผู้เล่น",
+  "range": "0 ถึง 10,000",
+  "use": "เก็บใน snapshot",
+  "captured": "พบ"
+ },
+ {
+  "path": "player.last_hits",
+  "group": "ตัวนับผู้เล่น",
+  "range": "0 ถึง 10,000",
+  "use": "เก็บใน snapshot",
+  "captured": "พบ"
+ },
+ {
+  "path": "player.denies",
+  "group": "ตัวนับผู้เล่น",
+  "range": "0 ถึง 10,000",
+  "use": "เก็บใน snapshot",
+  "captured": "พบ"
+ },
+ {
+  "path": "player.gpm",
+  "group": "ตัวนับผู้เล่น",
+  "range": "0 ถึง 10,000",
+  "use": "เก็บใน snapshot",
+  "captured": "พบ"
+ },
+ {
+  "path": "player.xpm",
+  "group": "ตัวนับผู้เล่น",
+  "range": "0 ถึง 10,000",
+  "use": "เก็บใน snapshot",
+  "captured": "พบ"
+ },
+ {
+  "path": "player.gold",
+  "group": "ตัวนับผู้เล่น",
+  "range": "0 ถึง 1,000,000",
+  "use": "เก็บใน snapshot",
+  "captured": "พบ"
+ },
+ {
+  "path": "hero.name",
+  "group": "ฮีโร่",
+  "range": "ขึ้นต้น npc_dota_hero_",
+  "use": "ตัวตนฮีโร่ ว่างตอนยังไม่เลือกคือยังไม่ทราบ",
+  "captured": "พบ"
+ },
+ {
+  "path": "hero.level",
+  "group": "ฮีโร่",
+  "range": "1 ถึง 30",
+  "use": "เลเวลสำคัญ",
+  "captured": "พบ"
+ },
+ {
+  "path": "hero.health",
+  "group": "ฮีโร่",
+  "range": "0 ถึง 100,000",
+  "use": "เลือดต่ำ, อันตราย",
+  "captured": "พบ"
+ },
+ {
+  "path": "hero.max_health",
+  "group": "ฮีโร่",
+  "range": "1 ถึง 100,000",
+  "use": "เลือดต่ำ, อันตราย (เทียบเป็นเปอร์เซ็นต์)",
+  "captured": "พบ"
+ },
+ {
+  "path": "hero.mana_percent",
+  "group": "ฮีโร่",
+  "range": "0 ถึง 100",
+  "use": "มานาต่ำ",
+  "captured": "พบ"
+ },
+ {
+  "path": "hero.alive",
+  "group": "ฮีโร่",
+  "range": "bool",
+  "use": "ตาย, เกิดใหม่, เงื่อนไขของท่าไม้ตาย",
+  "captured": "พบ"
+ },
+ {
+  "path": "hero.respawn_seconds",
+  "group": "ฮีโร่",
+  "range": "0 ถึง 600",
+  "use": "เก็บใน snapshot",
+  "captured": "พบ"
+ },
+ {
+  "path": "map.radiant_score / map.dire_score",
+  "group": "แมป",
+  "range": "0 ถึง 100,000",
+  "use": "ผลรวมใช้ตัดสินเฟิร์สบลัด",
+  "captured": "พบ"
+ },
+ {
+  "path": "map.clock_time",
+  "group": "แมป",
+  "range": "-86,400 ถึง 86,400 วินาที",
+  "use": "เวลาเกม ติดลบคือก่อนเริ่ม ใช้กับตัวนับเป้าหมาย",
+  "captured": "พบ"
+ },
+ {
+  "path": "map.daytime",
+  "group": "แมป",
+  "range": "bool",
+  "use": "อ่านเพื่อรายการเป้าหมายบนแผนที่",
+  "captured": "พบ"
+ },
+ {
+  "path": "map.nightstalker_night",
+  "group": "แมป",
+  "range": "bool",
+  "use": "อ่านเพื่อรายการเป้าหมายบนแผนที่",
+  "captured": "พบ"
+ },
+ {
+  "path": "map.roshan_state",
+  "group": "แมป",
+  "range": "สตริง ไม่เกิน 32 ไบต์ (ตัวอักษร ตัวเลข _ -)",
+  "use": "สถานะ Roshan",
+  "captured": "ไม่พบ"
+ },
+ {
+  "path": "map.roshan_respawn_seconds",
+  "group": "แมป",
+  "range": "0 ถึง 7,200",
+  "use": "เวลาเกิดใหม่ของ Roshan",
+  "captured": "ไม่พบ"
+ },
+ {
+  "path": "abilities.ability0 ถึง ability7 : name",
+  "group": "ท่า",
+  "range": "ตัวพิมพ์เล็ก ตัวเลข _ ยาว 1 ถึง 64",
+  "use": "ชื่อท่า ข้ามท่า special_bonus_*, generic_hidden, attribute_bonus",
+  "captured": "พบ"
+ },
+ {
+  "path": "abilities.abilityN : level",
+  "group": "ท่า",
+  "range": "0 ถึง 30",
+  "use": "เลเวลท่า ท่าไม้ตายต้องตั้งแต่ 1",
+  "captured": "พบ"
+ },
+ {
+  "path": "abilities.abilityN : cooldown",
+  "group": "ท่า",
+  "range": "ตัวเลข",
+  "use": "จับการใช้ท่าไม้ตาย (คูลดาวน์เริ่ม)",
+  "captured": "พบ"
+ },
+ {
+  "path": "abilities.abilityN : ultimate / can_cast / passive / ability_active",
+  "group": "ท่า",
+  "range": "bool",
+  "use": "ชนิดและสถานะของท่า",
+  "captured": "พบ"
+ },
+ {
+  "path": "items.slot0 ถึง slot5",
+  "group": "ไอเทม",
+  "range": "ช่องกระเป๋าหลัก",
+  "use": "อ่านชื่อ คูลดาวน์ จำนวนชาร์จ",
+  "captured": "พบ"
+ },
+ {
+  "path": "items.slot6 ถึง slot8",
+  "group": "ไอเทม",
+  "range": "ช่องกระเป๋าสำรอง",
+  "use": "อ่านเหมือนกัน",
+  "captured": "พบ"
+ },
+ {
+  "path": "items.teleport0 / items.neutral0",
+  "group": "ไอเทม",
+  "range": "ช่องเทเลพอร์ตและไอเทมกลาง",
+  "use": "อ่านเหมือนกัน",
+  "captured": "พบ (neutral ไม่มี cooldown และ charges)"
+ },
+ {
+  "path": "items.<slot> : name / cooldown / charges (item_charges) / can_cast / passive",
+  "group": "ไอเทม",
+  "range": "name \"empty\" คือช่องว่าง",
+  "use": "สูงสุด 12 รายการต่อ payload",
+  "captured": "พบ"
+ },
+ {
+  "path": "map.paused, map.win_team, player.player_slot, player.kill_list, hero.xpos, hero.ypos, previously, added",
+  "group": "ไม่ได้อ่าน",
+  "range": "เจอใน payload",
+  "use": "โค้ดที่ตรวจไม่พบการอ่านพาธเหล่านี้",
+  "captured": "พบ"
+ }
+]

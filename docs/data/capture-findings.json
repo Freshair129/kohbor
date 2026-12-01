@@ -1,0 +1,77 @@
+[
+ {
+  "item": "Payloads in the capture",
+  "value": "16,887",
+  "note": "2026-12-01, one match, Pudge, 6 blocks (provider, map, player, hero, abilities, items). No rejected requests."
+ },
+ {
+  "item": "Capture length",
+  "value": "4,577 s",
+  "note": "Includes hero selection, pre-game, live play and post-game."
+ },
+ {
+  "item": "Median gap between payloads",
+  "value": "235 ms",
+  "note": "About 4 payloads a second during play."
+ },
+ {
+  "item": "Ultimate casts seen in the data",
+  "value": "32",
+  "note": "Counted by a script: the cooldown of the ultimate goes from 0 to above 0."
+ },
+ {
+  "item": "ultimate_fired replayed",
+  "value": "32",
+  "note": "Same 32 casts. Replayed with kohbor-replay after it was fixed to pass abilities to the detector."
+ },
+ {
+  "item": "ultimate_kill replayed",
+  "value": "4",
+  "note": "A kill within 4 s after the cast. The 4 s window is provisional."
+ },
+ {
+  "item": "When the cooldown starts",
+  "value": "with the cast",
+  "note": "Cooldown, can_cast and mana changed in the same payload for all 42 cooldown starts in the first 8,605 payloads, including the channelled ultimate. One hero only; slow-aiming ultimates are untested."
+ },
+ {
+  "item": "Field that says a spell is being channelled",
+  "value": "none found",
+  "note": "ability_active stayed true in every payload; hero stunned did not change during casts."
+ },
+ {
+  "item": "match_ended replayed",
+  "value": "1",
+  "note": "The capture reached the post-game state, so this event was replayed on real data for the first time."
+ },
+ {
+  "item": "Data blocks the game registers",
+  "value": "15",
+  "note": "Found as name_v1 strings in the installed client.dll: provider, map, player, hero, abilities, items, buildings, draft, wearables, events, minimap, roshan, couriers, neutralitems, league. One build, not an official list."
+ },
+ {
+  "item": "Blocks empty for a playing player",
+  "value": "4",
+  "note": "couriers, draft, neutralitems and roshan were empty in every payload of the 15-block capture."
+ },
+ {
+  "item": "Payload size",
+  "value": "42 KB median, 81 KB max",
+  "note": "Limit in the intake is 128 KiB. The minimap block alone was 539 MB of the 691 MB capture."
+ },
+ {
+  "item": "Own deaths labelled with the events block",
+  "value": "13",
+  "note": "All killed by a hero; 12 of 13 by one hero without assists; an enemy hero was visible 10 s before the death in 12 of 13."
+ },
+ {
+  "item": "enemy_missing alerts (count-based rule)",
+  "value": "about 20 per 10 min",
+  "note": "Followed by an own death within 20 s only 5 to 6 percent of the time, the same as chance. Replayed on the minimap data of two matches."
+ },
+ {
+  "item": "Position signal, outnumbered within 1,000 units",
+  "value": "2.7 per 10 min",
+  "note": "41 percent (9 of 22) followed by an own death within 15 s against a 4 percent base rate. Proposal only, small sample, not yet tested on new matches."
+ }
+]
