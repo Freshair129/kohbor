@@ -16212,6 +16212,11 @@
       "sha256": "c6d8d549a310b2e72313cb4326819c1b38db3b60c7e719f40c631608a4d7dcef"
     },
     {
+      "path": "docs/design/POSITION-DANGER-SIGNAL.md",
+      "bytes": 6027,
+      "sha256": "02ee6bbf5eda32747f2108eb671cff9e68000a8951e91dfb198595c6d244c65c"
+    },
+    {
       "path": "docs/design/POST-MATCH-REPLAY-PREVIEW.md",
       "bytes": 11965,
       "sha256": "db6eaaf0fd072620040db08b4b996f1241ac558c7728c912fdf4750fbaac2563"

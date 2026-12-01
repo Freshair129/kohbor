@@ -43,10 +43,23 @@ Base rate: 4 percent of 15 s windows are followed by an own death.
 
 Lead time of the first alert before a warned death (R = 1,000, outnumbered): 1.0 to 7.8 s, median about 4.9 s. The two matches agree in direction.
 
+## 4.1 Held-out check (one new match, 2026-12-01)
+
+The rule was not changed. One new match (Drow Ranger, 39.1 live minutes) gave 3 own deaths, so this is a weak check. Base rate: 1.9 percent of 15 s windows are followed by a death.
+
+| Rule | Alerts per 10 min | Followed by death within 15 s | Deaths with an earlier alert |
+| --- | --- | --- | --- |
+| Outnumbered, R = 1,000 | 3.1 | 2 of 12 (17 percent) | 2 of 3 |
+| Outnumbered and closing, R = 1,000 | 2.6 | 2 of 10 (20 percent) | 2 of 3 |
+| Outnumbered, R = 1,500 | 5.9 | 1 of 23 (4 percent) | 1 of 3 |
+| One enemy within 1,000 (reference) | 18.1 | 3 of 71 (4 percent) | 3 of 3 |
+
+All 3 deaths were by one hero without assists, and in 2 of 3 an enemy was within 1,500 units 10 s before the death. Pooled with section 4 (5 matches of deaths: 16 deaths), outnumbered at R = 1,000 is 11 of 34 alerts followed by a death (32 percent) and outnumbered and closing is 10 of 24 (42 percent), against a base rate of about 4 percent. The direction holds but the new match is lower than the first two (17 to 20 percent against 41 to 57 percent) on only two hits, so the rule is not validated. About 17 more deaths are needed for the planned held-out set of 20.
+
 ## 5. Limits
 
 - Small sample: 13 deaths, two matches, two heroes. The intervals above are wide.
-- Not a held-out test. The rule family was chosen after the death labels were seen; only two radii were tried and none was tuned. It must be re-measured on new matches without changing the rule.
+- Not yet a held-out test. The rule family was chosen after the death labels were seen; only two radii were tried and none was tuned. Section 4.1 re-measures it on one new match (3 deaths); more matches are still needed.
 - It signals "about to lose a fight", not "ganked from the fog". It does not separate causes of death and does not measure whether a warned player survived.
 - 4 of 13 deaths had no earlier alert (R = 1,000, outnumbered).
 - Measured at the GSI rate (about 4 payloads per second), not at an in-app frame rate.
