@@ -2490,7 +2490,22 @@
         "DEC-GAME-DATA"
       ],
       "safe_interim": "No M4a demo or receipt is claimed until the owner confirms the declared subset and a recorded match meets it.",
-      "closure_evidence": "The owner-confirmed subset list, then one recorded live evidence match whose receipt is bound to the exact revision and artifact hash (SDP M4a exit gate)."
+      "closure_evidence": "The owner-confirmed subset list, then one recorded live evidence match whose receipt is bound to the exact revision and artifact hash (SDP M4a exit gate).",
+      "amendments": [
+        {
+          "amended_on": "2026-12-01",
+          "decided_by": "product_owner",
+          "owner_words": "aprove all",
+          "channel": "owner answer in chat on 2026-12-01 to the PM agent (Dek Kohbor, OpenBot), who had asked three questions after drafting the subset; the owner chose the option covering both groups. Recorded by the PM agent; the owner words are the short phrase quoted here.",
+          "decision": "1. The demo subset is declared as listed in docs/governance/records/2026-12-01-m4a-demo-subset.md (10 capabilities shown, 9 shown as unavailable). 2. The demo may be recorded while the gate is red, provided the report names each failing check; on 2026-12-01 these were Rust format, governance tool tests (8 failures, 1 error of 473) and spec validation with the schema engine (5 fixture mismatches), identical on main and not caused by documentation changes. This is instead of a worker repairing them first. 3. An unsigned rehearsal build from the frozen commit may be used; signing, publishing and release stay with the owner. Pull requests 95 to 98 were merged by the PM on the owner's approval.",
+          "not_decided": [
+            "The demo acceptance criteria (no document lists them)",
+            "Whether DEC-CRITICAL-MEDIA readiness (clip list, lab effect rights) and DEC-VISUALS must close before the recorded match",
+            "Which commit is frozen and who builds it: the 40-hex commit and the executable SHA-256 are recorded at freeze",
+            "Whether the evidence match itself may use an unsigned build (the answer covers the rehearsal build)"
+          ]
+        }
+      ]
     },
     {
       "id": "DEC-DOCS-STRUCTURE-20261201",
