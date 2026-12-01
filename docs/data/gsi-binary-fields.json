@@ -1,0 +1,290 @@
+{
+ "how_to_read": "Field names the game code uses when it builds that block, taken from strings in the installed client.dll between each provider name (name_v1) and the next, then trimmed by hand to remove unrelated strings. A name that other game code also uses may be missing here. A listed field was not necessarily sent in our captures: it may be conditional, or for spectators. %d stands for a number.",
+ "game_build_note": "Dota 2 provider version 48, build installed on 2026-12-01",
+ "blocks": [
+  {
+   "block": "roshan",
+   "fields_named_in_the_game_file": [
+    "spawn_phase",
+    "phase_time_remaining",
+    "items_drop",
+    "item%d"
+   ]
+  },
+  {
+   "block": "couriers",
+   "fields_named_in_the_game_file": [
+    "courier%d",
+    "respawn_time_remaining",
+    "flying_upgrade",
+    "boost"
+   ]
+  },
+  {
+   "block": "neutralitems",
+   "fields_named_in_the_game_file": [
+    "drop_after_time",
+    "madstone_required",
+    "escalating_recraft_cost",
+    "current_madstone",
+    "total_madstone",
+    "crafting_tier",
+    "times_crafted",
+    "trinket_choices",
+    "choice%d",
+    "selected",
+    "enchantment_choices",
+    "match_id"
+   ]
+  },
+  {
+   "block": "provider",
+   "fields_named_in_the_game_file": [
+    "appid"
+   ]
+  },
+  {
+   "block": "map",
+   "fields_named_in_the_game_file": [
+    "game_time",
+    "daytime",
+    "nightstalker_night",
+    "radiant_score",
+    "dire_score",
+    "paused",
+    "win_team",
+    "customgamename",
+    "ward_purchase_cooldown",
+    "radiant_ward_purchase_cooldown",
+    "dire_ward_purchase_cooldown",
+    "alive",
+    "roshan_state",
+    "roshan_state_end_seconds",
+    "respawn_base",
+    "respawn_variable",
+    "aegis_held",
+    "has_not_spawned",
+    "tormentor_state",
+    "tormentor_state_end_seconds",
+    "respawning",
+    "tormentor_state_location",
+    "radiant_glyph_cooldown",
+    "dire_glyph_cooldown",
+    "radiant_scan_cooldown",
+    "radiant_scan_charges",
+    "dire_scan_cooldown",
+    "dire_scan_charges",
+    "radiant_wisdom_shrine",
+    "dire_wisdom_shrine",
+    "radiant_lotus_pool_count",
+    "dire_lotus_pool_count",
+    "watchers",
+    "watcher%d",
+    "location_x",
+    "location_y",
+    "not_captured",
+    "capture_state",
+    "radiant_win_chance"
+   ]
+  },
+  {
+   "block": "buildings",
+   "fields_named_in_the_game_file": []
+  },
+  {
+   "block": "league",
+   "fields_named_in_the_game_file": [
+    "bo3",
+    "series_type",
+    "bo5",
+    "bo2",
+    "selection_priority",
+    "rules",
+    "previous_priority_team_id",
+    "current_priority_team_id",
+    "priority_team_choice",
+    "non_priority_team_choice",
+    "used_coin_toss",
+    "pro_circuit_points",
+    "image_bits",
+    "most_recent_activity",
+    "registration_period",
+    "base_prize_pool",
+    "total_prize_pool",
+    "league_node_id",
+    "series_wins",
+    "series_id",
+    "team_id_1",
+    "team_id_2",
+    "streams",
+    "stream_%d",
+    "stream_id",
+    "language",
+    "broadcast_provider",
+    "stream_url",
+    "vod_url",
+    "team_tag"
+   ]
+  },
+  {
+   "block": "draft",
+   "fields_named_in_the_game_file": [
+    "activeteam",
+    "pick",
+    "activeteam_time_remaining",
+    "radiant_bonus_time",
+    "dire_bonus_time",
+    "team%d",
+    "pick%d_id",
+    "pick%d_class",
+    "ban%d_id",
+    "ban%d_class"
+   ]
+  },
+  {
+   "block": "player",
+   "fields_named_in_the_game_file": [
+    "player%d",
+    "menu",
+    "playing",
+    "kills",
+    "deaths",
+    "assists",
+    "last_hits",
+    "denies",
+    "kill_streak",
+    "commands_issued",
+    "kill_list",
+    "victimid_%d",
+    "player_slot",
+    "team_slot",
+    "gold_reliable",
+    "gold_unreliable",
+    "gold_from_hero_kills",
+    "gold_from_creep_kills",
+    "gold_from_summon_kills",
+    "gold_from_income",
+    "gold_from_shared",
+    "gpm",
+    "xpm",
+    "onstage_seat",
+    "net_worth",
+    "hero_healing",
+    "tower_damage",
+    "wards_purchased",
+    "wards_placed",
+    "wards_destroyed",
+    "runes_activated",
+    "water_runes_activated",
+    "bounty_runes_activated",
+    "camps_stacked",
+    "support_gold_spent",
+    "consumable_gold_spent",
+    "item_gold_spent",
+    "gold_lost_to_death",
+    "gold_spent_on_buybacks",
+    "wisdom_shrines_taken",
+    "damage_received_pre_reduction_physical",
+    "damage_received_pre_reduction_magical",
+    "damage_received_pre_reduction_pure",
+    "damage_received_post_reduction_physical",
+    "damage_received_post_reduction_magical",
+    "damage_received_post_reduction_pure",
+    "damage_outgoing_pre_reduction_physical",
+    "damage_outgoing_pre_reduction_magical",
+    "damage_outgoing_pre_reduction_pure",
+    "damage_outgoing_post_reduction_physical",
+    "damage_outgoing_post_reduction_magical",
+    "damage_outgoing_post_reduction_pure"
+   ]
+  },
+  {
+   "block": "hero",
+   "fields_named_in_the_game_file": [
+    "xpos",
+    "ypos",
+    "respawn_seconds",
+    "buyback_cost",
+    "buyback_cooldown",
+    "health_percent",
+    "mana_percent",
+    "magicimmune",
+    "aghanims_scepter",
+    "smoked",
+    "permanent_buffs",
+    "has_debuff",
+    "selected_unit",
+    "talent_%d",
+    "attributes_level"
+   ]
+  },
+  {
+   "block": "abilities",
+   "fields_named_in_the_game_file": [
+    "ability%d",
+    "can_cast",
+    "passive",
+    "ability_active",
+    "max_cooldown",
+    "ultimate",
+    "charge_cooldown"
+   ]
+  },
+  {
+   "block": "items",
+   "fields_named_in_the_game_file": [
+    "slot%d",
+    "stash%d",
+    "teleport0",
+    "neutral0",
+    "neutral1",
+    "preserved_neutral%d",
+    "purchaser",
+    "contains_rune",
+    "item_charges",
+    "ability_charges",
+    "additional_inventory_%s"
+   ]
+  },
+  {
+   "block": "wearables",
+   "fields_named_in_the_game_file": [
+    "wearable%d",
+    "style%d"
+   ]
+  },
+  {
+   "block": "events",
+   "fields_named_in_the_game_file": [
+    "neutrals",
+    "spectators",
+    "courier_killed",
+    "event_type",
+    "courier_team",
+    "owning_player_id",
+    "roshan_killed",
+    "killed_by_team",
+    "aegis_picked_up",
+    "snatched",
+    "aegis_denied",
+    "tip",
+    "receiver_player_id",
+    "bounty_rune_pickup",
+    "bounty_value",
+    "team_gold",
+    "chat_message",
+    "channel_type",
+    "generic_event"
+   ]
+  },
+  {
+   "block": "minimap",
+   "fields_named_in_the_game_file": [
+    "o%d",
+    "remainingtime",
+    "eventduration"
+   ]
+  }
+ ],
+ "source": "strings in the installed game file client.dll"
+}
