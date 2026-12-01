@@ -16058,8 +16058,8 @@
     },
     {
       "path": "docs/data/capture-findings.json",
-      "bytes": 5942,
-      "sha256": "4a22d9bfd36945c3bf4bf9a75a356cc02dddc54eaaa21c23f757647c9f6f91b8"
+      "bytes": 6345,
+      "sha256": "ca39eacc8099133181e67b1e6528733fde3cea95791a2f06d1591c54b9ee523a"
     },
     {
       "path": "docs/data/event-detection.json",
@@ -16258,8 +16258,8 @@
     },
     {
       "path": "docs/design/POSITION-DANGER-SIGNAL.md",
-      "bytes": 9874,
-      "sha256": "d574765422f72bcd7d26dff8ae0da3dfde576a47ad736535eaeb66a4c0093c39"
+      "bytes": 12052,
+      "sha256": "95a74713d4e9313e2cac28d93c9368625cb9d47af249771987e09ec6ff9043b5"
     },
     {
       "path": "docs/design/REMAINING-SYSTEM-DESIGN.md",

@@ -2,7 +2,7 @@
 title: "Position danger signal: outnumbered near the own hero, from the GSI minimap block (proposal)"
 doc_id: "POSITION-DANGER-SIGNAL"
 status: draft
-version: "0.2.0"
+version: "0.2.1"
 updated: "2026-12-01"
 authority: "Proposal by the lead agent from the GSI captures of 2026-12-01. Not a requirement and not owner approved. It changes no contract, catalog or code."
 approval_status: "agent_proposal_not_owner_approved"
@@ -71,12 +71,27 @@ The rule was not changed. One more match (Ogre Magi, 44.9 live minutes) gave 11 
 
 Pooled over the four matches evaluated so far (27 deaths: 13 in the two matches of section 4, 3 in section 4.1 and 11 here), outnumbered at R = 1,000 is 19 of 47 alerts followed by a death (40 percent, interval 28 to 55) and outnumbered and closing is 17 of 34 (50 percent, interval 34 to 66), against base rates of 2 to 6 percent. The held-out matches agree with the first two in direction and in rate (about 3 alerts per 10 minutes), and the R = 1,000 radius again beats R = 1,500. The rule is still not validated: 14 held-out deaths (6 short of the planned 20), four heroes in total (Silencer, Sniper, Drow Ranger, Ogre Magi), and the death count in each match is small. One Ogre Magi death was at game clock 6 seconds (cause not checked).
 
+## 4.3 Held-out check, third new match (Tidehunter, 2026-12-01)
+
+The rule was not changed. One more match (Tidehunter, 38.2 live minutes, captured with all 15 blocks) gave 7 own deaths (base rate 4.6 percent). All 7 were killed by one hero without assists (killer ids from the `events` block). With this match the held-out set is three matches and 21 deaths, so the planned 20 is reached.
+
+| Rule | Tidehunter alerts per 10 min | Followed by death within 15 s | Held-out total (Drow Ranger, Ogre Magi, Tidehunter) | 95% interval | Deaths with an earlier alert (held-out) |
+| --- | --- | --- | --- | --- | --- |
+| Outnumbered, R = 1,000 | 7.9 | 5 of 30 (17 percent) | 15 of 55 (27 percent) | 17 to 40 | 15 of 21 |
+| Outnumbered and closing, R = 1,000 | 7.3 | 5 of 28 (18 percent) | 14 of 48 (29 percent) | 18 to 43 | 14 of 21 |
+| Outnumbered, R = 1,500 | 8.6 | 7 of 33 (21 percent) | 15 of 72 (21 percent) | 13 to 32 | 15 of 21 |
+| One enemy within 1,000 (reference) | 22.5 | 7 of 86 (8 percent) | | | |
+
+Pooled over the five matches evaluated so far (34 deaths), outnumbered at R = 1,000 is 24 of 77 alerts followed by a death (31 percent, interval 22 to 42) and outnumbered and closing is 22 of 62 (35 percent, interval 25 to 48), against base rates of 2 to 6 percent.
+
+The new match is weaker than the earlier ones in two ways: the precision is 17 to 21 percent (earlier matches 17 to 70 percent) and the alert rate is about 2.5 times higher (7.3 to 7.9 per 10 minutes against about 3). At that rate a player would hear an alert every 80 seconds, of which about 4 in 5 are not followed by a death within 15 s. The cause of the higher rate is not examined (a different hero and a different lane role are possible reasons, not checked). The direction still holds (precision is 3 to 4 times the base rate), but a stable level of precision and alert rate across heroes has not been shown. The held-out set is 21 deaths in three matches and three heroes. No acceptance threshold was set before the measurement, so there is nothing to pass; this document does not claim the rule is validated.
+
 ## 5. Limits
 
-- Small sample: 27 deaths in four matches and four heroes (13 in the two matches of section 4, 14 held out in sections 4.1 and 4.2). The intervals above are wide.
-- Held-out test incomplete. The rule family was chosen after the death labels of section 4 were seen; only two radii were tried and none was tuned. Sections 4.1 and 4.2 re-measure it unchanged on two new matches (14 deaths), 6 short of the planned 20.
+- Small sample: 34 deaths in five matches and five heroes (13 in the two matches of section 4, 21 held out in sections 4.1 to 4.3). The intervals above are wide.
+- Held-out test incomplete. The rule family was chosen after the death labels of section 4 were seen; only two radii were tried and none was tuned. Sections 4.1 to 4.3 re-measure it unchanged on three new matches (21 deaths), which reaches the planned 20. No acceptance threshold was written down before the measurement.
 - It signals "about to lose a fight", not "ganked from the fog". It does not separate causes of death and does not measure whether a warned player survived.
-- 4 of 13 deaths in section 4 and 4 of 14 held-out deaths had no earlier alert (R = 1,000, outnumbered).
+- 4 of 13 deaths in section 4 and 6 of 21 held-out deaths had no earlier alert (R = 1,000, outnumbered).
 - Measured at the GSI rate (about 4 payloads per second), not at an in-app frame rate.
 
 ## 6. Decisions needed from the owner
@@ -89,7 +104,7 @@ Pooled over the four matches evaluated so far (27 deaths: 13 in the two matches 
 
 ## 7. Validation plan
 
-1. Capture matches until at least 20 new deaths exist; use them as a held-out set and do not change the rule. 14 exist (sections 4.1 and 4.2). [capture-findings.json](../data/capture-findings.json) lists a further captured Silencer match with 13 own deaths that has not been analysed yet.
+1. Capture matches until at least 20 new deaths exist; use them as a held-out set and do not change the rule. 21 exist (sections 4.1 to 4.3), so this step is met. [capture-findings.json](../data/capture-findings.json) lists a further captured Silencer match with 13 own deaths that has not been analysed yet.
 2. Map the killer player id to a hero name to check whether the killer was in the visible roster.
 3. Inspect the deaths with no earlier alert.
 4. Only after that propose an event id, defaults, requirement rows and the block request for owner decision.

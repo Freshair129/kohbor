@@ -95,6 +95,11 @@
   "note": "2026-12-01, all 15 blocks; one match, 44.9 live minutes (clock 0 to 2,695 s), 12,354 payloads, reached post-game. Own deaths from player.deaths. The same capture file (906 MB, largest payload 91,544 bytes and 141 rejected requests as of 13:06) also holds a Silencer match (13 own deaths, 45.2 live minutes) and a second Ogre Magi match that was still being captured on 2026-12-01 at 13:06; those two matches are not analysed."
  },
  {
+  "item": "Held-out capture 3: Tidehunter",
+  "value": "7 own deaths",
+  "note": "2026-12-01, all 15 blocks; one match, 38.2 live minutes, 10,803 admitted payloads in a 2,925 s capture (332 MB), 57 rejected requests (cause not recorded). Own deaths from player.deaths; the events block shows all 7 killed by one hero without assists. The match is analysed in POSITION-DANGER-SIGNAL section 4.3."
+ },
+ {
   "item": "Block-name probe",
   "value": "nothing new returned",
   "note": "209 names were requested in one configuration: the 4 known blocks provider, map, player and hero plus 205 guessed names (for example allplayers, allplayers_hero, picks, bans, runes). Every payload carried only the known blocks; 0 requests were rejected (state at 13:06; the probe was still running). The game ignores names it does not know."
