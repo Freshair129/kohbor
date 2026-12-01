@@ -1,10 +1,10 @@
 ---
 domain: events-audio
 tier: A
-card_version: 3
-verified_at_commit: a8b636b
-verified_on: 2026-11-25
-verified_by: "Codex worker; reviewed listed source changes, not human or owner approval"
+card_version: 4
+verified_at_commit: 25120d82
+verified_on: 2026-12-01
+verified_by: "PM subagent (OpenBot), source read only; not human or owner approval"
 ---
 
 # events-audio: event detection, arbitration, native audio, critical warning path
@@ -23,9 +23,8 @@ A map, not evidence. Decisions, requirements, contracts, code and tests outrank 
 
 ## 2. Owner decisions (ids only; text in contracts/decisions.json)
 
-- **Decided:** DEC-HEALTH-DANGER, DEC-CRITICAL-MEDIA, DEC-PACK-AUDIO-OPTIONAL-VISUAL, DEC-BANNER-LAB-STYLE (consumer side only), DEC-EVENT-RUNE-SPAWN, DEC-MULTI-PACK, DEC-HERO-PACK-SNIPER-ULT.
-- **Proposed, not decided:** DEC-EVENT-AUDIO (owner acknowledgements are recorded inside it; the decision as a whole is not approved).
-- **Open:** DEC-INTERFACES, DEC-PACK-CRYPTO, DEC-NATIVE-EVIDENCE.
+- **Decided:** DEC-EVENT-AUDIO (decided 2026-11-30), DEC-HEALTH-DANGER, DEC-CRITICAL-MEDIA, DEC-PACK-AUDIO-OPTIONAL-VISUAL, DEC-BANNER-LAB-STYLE (consumer side only), DEC-EVENT-RUNE-SPAWN, DEC-MULTI-PACK, DEC-HERO-PACK-SNIPER-ULT, DEC-LAB-GATE (`crates/kohbor-lab`), DEC-RISK-DETAIL (host side: `apps/desktop/src-tauri/src/host.rs` plays the test cue).
+- **Open:** DEC-INTERFACES, DEC-PACK-CRYPTO, DEC-NATIVE-EVIDENCE, DEC-LAB-LOGIC (Lab tier-2 conditions).
 - **Deferred:** DEC-PACK-BANNER-ADDON.
 - Agent decisions in the S3-5 design (P1..P8) have no DEC id: see section 4.
 
@@ -34,14 +33,15 @@ A map, not evidence. Decisions, requirements, contracts, code and tests outrank 
 - Event intake, arbitration, host wiring and the `kohbor-lab` profile/replay sandbox map to `apps/desktop/src-tauri/src/intake.rs`, `apps/desktop/src-tauri/src/host.rs`, `crates/kohbor-events`, `crates/kohbor-lab` and [EVENT-AUDIO-SPEC](../../design/EVENT-AUDIO-SPEC.md).
 - Objective timing implementation and its patch-versioned table map to `crates/kohbor-events/src/objectives.rs`, `crates/kohbor-events/data/objective-timings.json` and `apps/desktop/src-tauri/src/objectives/` (ALERT-008).
 - Critical-media readiness and its authorized-media gate map to DEC-HEALTH-DANGER, DEC-CRITICAL-MEDIA and ALERT-007.
-- `first_blood` remains unavailable while E-1 is open (DEC-EVENT-AUDIO; `contracts/event-catalog.json`).
+- `first_blood` is an unresolved catalog/code conflict, see Q-EA-2 (DEC-EVENT-AUDIO; `contracts/event-catalog.json`; `apps/desktop/src-tauri/src/intake.rs`).
 - Special voice-pack events remain `proposed_unavailable` until live captures confirm their detectors (DEC-MULTI-PACK; `contracts/event-catalog.json`).
 - Device, acoustic and current-build owner/native acceptance remain pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE; QUALITY-001).
 - Command names and contract ownership remain open under DEC-INTERFACES.
 
 ## 4. Open questions (no DEC id)
 
-- Do the S3-5 section 12 items P1..P8 (mute not persisted, probe failure blocks readiness but not audio, all clips prewarmed, same-tick ordinary event plays when the critical clip is unmapped, probe tolerance, extra `media-src` CSP entry and others) need an owner acknowledgement or a DEC id? Owner: product owner. Raised: 2026-11-12 (S3-5 design date).
+- Q-EA-2 (owner: product owner, raised 2026-12-01): `contracts/event-catalog.json` lists `first_blood` as active, `apps/desktop/src-tauri/src/intake.rs` (line 53) keeps it unavailable, and the DEC-EVENT-AUDIO safe interim says unavailable. Unresolved; not decided here (DEC-EVENT-AUDIO).
+- Q-EA-1: Do the S3-5 section 12 items P1..P8 (mute not persisted, probe failure blocks readiness but not audio, all clips prewarmed, same-tick ordinary event plays when the critical clip is unmapped, probe tolerance, extra `media-src` CSP entry and others) need an owner acknowledgement or a DEC id? Owner: product owner. Raised: 2026-11-12 (S3-5 design date; docs/design/S3-5-HOST-CRITICAL-PATH.md section 12).
 
 ## 5. Artefacts (machine list: state.json)
 

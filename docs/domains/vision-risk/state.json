@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "domain": "vision-risk",
   "tier": "B",
-  "verified_at_commit": "a8b636b",
-  "verified_on": "2026-11-25",
-  "verified_by": "Codex; reviewed source references, not human or owner approval",
+  "verified_at_commit": "25120d82",
+  "verified_on": "2026-12-01",
+  "verified_by": "PM subagent (OpenBot), source read only; not human or owner approval",
   "write_areas": [
     "crates/kohbor-capture/**",
     "crates/kohbor-capture-native/**",
@@ -13,7 +13,10 @@
     "crates/kohbor-minimap-cv/**",
     "crates/kohbor-game-assets/**",
     "apps/desktop/src-tauri/src/capture_host.rs",
-    "apps/desktop/src-tauri/src/minimap_recorder/**"
+    "apps/desktop/src-tauri/src/minimap_recorder/**",
+    "apps/desktop/src-tauri/src/topbar_cv.rs",
+    "apps/desktop/src-tauri/src/risk_admission.rs",
+    "apps/desktop/src-tauri/src/risk_test_cue.rs"
   ],
   "requirement_ids": [
     "VISION-001",
@@ -42,7 +45,9 @@
     "DEC-SESSION-MONITOR",
     "DEC-RESOURCE-BUDGET",
     "DEC-POSITIONING-20261125",
-    "DEC-REPLAY-INTEGRATION"
+    "DEC-REPLAY-INTEGRATION",
+    "DEC-TOPBAR-CV",
+    "DEC-GANK-TEST-CUE-20261130"
   ],
   "task_id_prefixes": [],
   "artefacts": [
@@ -136,6 +141,31 @@
       "type": "design",
       "role": "neighbour:ui-overlay",
       "reviewed_sha256": "8e020ed5179037ce58d383eb5edf2ec5dccf3abb36e80e7652f112eec778820f"
+    },
+    {
+      "path": "docs/design/TOPBAR-SPEC.md",
+      "type": "spec",
+      "role": "governing"
+    },
+    {
+      "path": "docs/design/RISK-ADMISSION-SPEC.md",
+      "type": "spec",
+      "role": "governing"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/topbar_cv.rs",
+      "type": "code",
+      "role": "source-of-truth"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/risk_admission.rs",
+      "type": "code",
+      "role": "source-of-truth"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/risk_test_cue.rs",
+      "type": "code",
+      "role": "source-of-truth"
     }
   ],
   "open_questions": [
@@ -155,9 +185,9 @@
     }
   ],
   "last_handoff": {
-    "task_id": "domain-cards-refresh-2",
-    "on": "2026-11-25",
-    "summary": "Refreshed domain maps from current source documents and assigned existing requirements and crates; source and requirement records were not edited."
+    "task_id": "domain-cards-refresh-3",
+    "on": "2026-12-01",
+    "summary": "Re-verified against main 25120d82: DEC-RISK-DETAIL decided, top-bar read code exists, write areas extended; source and requirement records were not edited."
   },
   "crates": [
     "kohbor-capture",

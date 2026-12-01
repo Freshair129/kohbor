@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "domain": "ui-overlay",
   "tier": "B",
-  "verified_at_commit": "a8b636b",
-  "verified_on": "2026-11-25",
-  "verified_by": "Codex; reviewed source references, not human or owner approval",
+  "verified_at_commit": "25120d82",
+  "verified_on": "2026-12-01",
+  "verified_by": "PM subagent (OpenBot), source read only; not human or owner approval",
   "write_areas": [
     "apps/desktop/src/**",
     "docs/design/UX-SPEC.md",
@@ -67,7 +67,16 @@
     "DEC-AI-PROVIDERS",
     "DEC-REPLAY-AUTO-PARSE",
     "DEC-REPLAY-INTEGRATION",
-    "DEC-POSITIONING-20261125"
+    "DEC-POSITIONING-20261125",
+    "DEC-EDGE-ORB",
+    "DEC-PICK-STATS",
+    "DEC-TOPBAR-CV",
+    "DEC-SHOW-APP-HOTKEY",
+    "DEC-ITEM-SUGGEST",
+    "DEC-DRAFT-BAR",
+    "DEC-OWN-HERO-CARD-DENSITY",
+    "DEC-SETTINGS-LAYOUT",
+    "DEC-BANNER-WARMUP"
   ],
   "task_id_prefixes": [],
   "artefacts": [
@@ -220,23 +229,23 @@
   "open_questions": [
     {
       "id": "Q-UI-1",
-      "question": "Does the overlay carry an HP/mana own-stat row (UX-SPEC and the proposal say yes, the roadmap says no).",
+      "question": "Does the overlay carry an HP/mana own-stat row (UX-SPEC says yes, the roadmap says no).",
       "owner": "product owner",
       "raised": "2026-11-13",
-      "ref": "docs/design/UX-SPEC.md line 134; docs/delivery/SPRINT-ROADMAP.md line 137"
+      "ref": "docs/design/UX-SPEC.md line 206; docs/delivery/SPRINT-ROADMAP.md lines 153 and 159"
     },
     {
       "id": "Q-UI-2",
       "question": "Which banner size is binding: 360x203 clip, 720x220 stage or 1280x480 WebM.",
       "owner": "product owner",
       "raised": "2026-11-13",
-      "ref": "docs/design/visuals/s3-audio-ui/DESIGN-NOTES.md section 6 item 3"
+      "ref": "docs/design/visuals/s3-audio-ui/DESIGN-NOTES.md section 6 item 3 (360x203); docs/delivery/SPRINT-ROADMAP.md line 153 (720x220); DEC-BANNER-LAB-STYLE (1280x480)"
     }
   ],
   "last_handoff": {
-    "task_id": "domain-cards-refresh-2",
-    "on": "2026-11-25",
-    "summary": "Refreshed domain maps from current source documents and assigned existing requirements and crates; source and requirement records were not edited."
+    "task_id": "domain-cards-refresh-3",
+    "on": "2026-12-01",
+    "summary": "Re-verified against main 25120d82: decided DEC ids added, Q-UI-1 and Q-UI-2 references corrected. UI-004 and UI-005 stay listed so they remain assigned: contracts/requirements.json marks them retired on 2026-11-30 (DEC-SESSION-MONITOR); source and requirement records were not edited."
   },
   "interface_requirement_ids": [
     "QUALITY-004",

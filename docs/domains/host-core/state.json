@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "domain": "host-core",
   "tier": "B",
-  "verified_at_commit": "a8b636b",
-  "verified_on": "2026-11-25",
-  "verified_by": "Codex; reviewed source references, not human or owner approval",
+  "verified_at_commit": "25120d82",
+  "verified_on": "2026-12-01",
+  "verified_by": "PM subagent (OpenBot), source read only; not human or owner approval",
   "write_areas": [
     "crates/kohbor-gsi/**",
     "crates/kohbor-gsi-capture/**",
@@ -43,7 +43,9 @@
     "DEC-REPLAY-AUTO-PARSE",
     "DEC-ANALYTICS-V2",
     "DEC-LANE-EXPECTATION",
-    "DEC-UX-REVIEW-20261125"
+    "DEC-UX-REVIEW-20261125",
+    "DEC-OWN-SNAPSHOT-OBSERVED-20261201",
+    "DEC-RESOURCE-BUDGET-DEFER-20261130"
   ],
   "task_id_prefixes": [
     "S0-"
@@ -199,6 +201,16 @@
       "type": "design",
       "role": "neighbour:ui-overlay",
       "reviewed_sha256": "db4d8c921109390c24f76bcaed35828a0b14be48365c62f1235b526d9eb25ebe"
+    },
+    {
+      "path": "docs/data/README.md",
+      "type": "registry",
+      "role": "reference"
+    },
+    {
+      "path": "docs/data/spec-view.html",
+      "type": "registry",
+      "role": "reference"
     }
   ],
   "open_questions": [
@@ -239,12 +251,15 @@
     }
   ],
   "last_handoff": {
-    "task_id": "domain-cards-refresh-2",
-    "on": "2026-11-25",
-    "summary": "Refreshed domain maps from current source documents and assigned existing requirements and crates; source and requirement records were not edited."
+    "task_id": "domain-cards-refresh-3",
+    "on": "2026-12-01",
+    "summary": "Re-verified against main 25120d82: intake anchor corrected, two decided DEC ids and DATA-005 added; source and requirement records were not edited."
   },
   "crates": [
     "kohbor-gsi",
     "kohbor-gsi-capture"
+  ],
+  "interface_requirement_ids": [
+    "DATA-005"
   ]
 }

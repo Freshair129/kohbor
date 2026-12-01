@@ -16688,13 +16688,13 @@
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
-      "bytes": 8295,
-      "sha256": "ea2aa4bde4bbd2e1c9482c790dd4f7ddb38f583fbbd6d12ce9b86dda9946199d"
+      "bytes": 8755,
+      "sha256": "64eca6094c649e3e2c325a145ab23e8c76b2e6e9f85fed441464430ea47a144d"
     },
     {
       "path": "docs/domains/events-audio/state.json",
-      "bytes": 5508,
-      "sha256": "86593275930b00971f6e917e00ad605479880894f654a1b4e605dff2719c8792"
+      "bytes": 6038,
+      "sha256": "4c638df1028c4cdb3f299d8b038f4588d48dbebb3b8229492899093d232151d6"
     },
     {
       "path": "docs/domains/governance/CARD.md",
@@ -16713,13 +16713,13 @@
     },
     {
       "path": "docs/domains/host-core/CARD.md",
-      "bytes": 5535,
-      "sha256": "d005cb9a121052f5a4d4aa656344fa6807696a744d63224fdf76be83346a733f"
+      "bytes": 5899,
+      "sha256": "9182897b5a580d62113668d81326b638ba4ef85d6576b5d6c0d327349c1c2e05"
     },
     {
       "path": "docs/domains/host-core/state.json",
-      "bytes": 7852,
-      "sha256": "eabd7148098e1f6cd93e60d578e7715dc1803d91afbf4d5d4e5fa5829bf6acc6"
+      "bytes": 8206,
+      "sha256": "d760f0bd5cab199d49e0fa61a6f86a0f177bb70a8c51d1634d046929aa94eac5"
     },
     {
       "path": "docs/domains/packs/CARD.md",
@@ -16733,23 +16733,23 @@
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 6326,
-      "sha256": "f29e9c9880fcb889a430ba95f382e4e1e2517db536d86ee1e2a3d9cb1c01a561"
+      "bytes": 6637,
+      "sha256": "2e93cc06545fbcf05f4772e44f9fa60ed2cfc4ba43bf785220ab040e10b92517"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",
-      "bytes": 6955,
-      "sha256": "0e9b3587e751fd5f8ac63ad663dac306afd1b10c37c88c4589afd4bfeec08ead"
+      "bytes": 7408,
+      "sha256": "5fa9410d4502165f7a459ca06441598aafdae14da7c76954ac08124c58105b92"
     },
     {
       "path": "docs/domains/vision-risk/CARD.md",
-      "bytes": 5855,
-      "sha256": "da2034f15b691c2b679cfb54f49de96cd063c229cab45bacc1c3455a9ad6fa5c"
+      "bytes": 6466,
+      "sha256": "a4a4edab7e534fb75f8f17559dde32a12569b3dd98437ec62116e7644a507f58"
     },
     {
       "path": "docs/domains/vision-risk/state.json",
-      "bytes": 4675,
-      "sha256": "ede9bd84472df980584bc3a25c4d88018d09f686052f86698d7dbead757a3c86"
+      "bytes": 5495,
+      "sha256": "e92d7aacda5829dc9c436779039b8ba5f92afbc1833ef8531ed1908238b9925d"
     },
     {
       "path": "docs/examples/news.sample.json",
@@ -16873,8 +16873,8 @@
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",
-      "bytes": 6636,
-      "sha256": "29d9e8060df877c9d40c347ef2e891520d1a7aeab11cbee220909d5b094f46b9"
+      "bytes": 6880,
+      "sha256": "08873371cea87fe4309a118ac04abd7700ab59166bab7e20ccf7e4a78f424ff8"
     },
     {
       "path": "docs/operations/PROGRESS-CHASE-TH.md",
