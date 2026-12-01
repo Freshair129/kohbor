@@ -1522,6 +1522,24 @@ These figures:
 
 **Implementation freedom:** Choose implementation details while preserving the approved behavior and its stated evidence boundary.
 
+#### UI-014 — Display-only item popularity
+
+**Scope:** extension · **Priority:** extension · **Target milestone:** M6 · **Basis:** owner_decision / DEC-ITEM-SUGGEST
+
+**Product needs:** PN-017 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL
+
+The deck Live page shows the own hero's four phases (start, early, mid, late), at most 6 items each, ordered by count, with the count and the footer from STATS-004. In the in-game column (the UI-010 rectangle) the pick card may show only the start-items phase during STRATEGY_TIME, read-only, click-through, with no input. The list is the plain meta list from the provider: it does not adapt to inventory or gold. Nothing is shown over gameplay in the overlay in v1. The feature has its own on/off switch, default on once the public statistics consent is on, and the switch never enables requests. Item names are shown in English as in the game client; labels and the footer are Thai.
+
+**Failure behavior:** Hide on no admitted own hero, a repick or swap (drop the old lists immediately), an unsupported placement, or any non-live state. Show stale lists only with the stale label. No auto-buy, quick-buy, shop interaction, key or mouse output, or game or config file write.
+
+**AC-UI-014:** Given each STATS-004 state, own items present and absent, a repick, and 1920x1080 with and without strategy time; when the deck and the in-game column render; then the deck shows only admitted lists with their footer; the column shows only the start phase in STRATEGY_TIME; the list content does not change with inventory or gold; no element is focusable in game; no win-chance or "recommended build" wording appears; and no input reaches the game.
+
+**Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
+
+**Elaboration:** [2026-11-22-cr-item-suggestions.md](../governance/records/2026-11-22-cr-item-suggestions.md), [UX-SPEC.md](../design/UX-SPEC.md), [DRAFT-COLUMN.md](../design/DRAFT-COLUMN.md)
+
+**Implementation freedom:** Choose the layout inside the deck and the column rectangle, and the component structure. Keep the phase set, the six-item cap, the read-only click-through column and the no-adaptation rule.
+
 ### STATS
 
 #### STATS-001 — Separate consent for public hero statistics
@@ -1591,6 +1609,26 @@ Each displayed hero statistics value shall show its provider, provider-stated da
 **Diagram views:** [DGM-005](../diagrams/source/DGM-005-external-data-flow.mmd), [DGM-017](../diagrams/source/DGM-017-user-flow.mmd)
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces within the stated behavior, permissions and evidence thresholds.
+
+#### STATS-004 — Own-hero item popularity request and honest values
+
+**Scope:** extension · **Priority:** extension · **Target milestone:** M6 · **Basis:** owner_decision / DEC-ITEM-SUGGEST
+
+**Product needs:** PN-017 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL
+
+Under the existing public hero statistics consent (STATS-001, default off) the native host may send one fixed request kind OwnHeroItemPopularity(hero_id) to https://api.opendota.com/api/heroes/{hero_id}/itemPopularity, carrying only the admitted own hero ID. No bracket, inventory, gold, match, account, name or other context is sent; inventory and gold are used locally only. Fetch at most once per hero per 24 h, triggered only when the admitted own hero becomes known in a draft screen (the same trigger as durations), sharing the own-hero budget (30 per hour, 200 per 24 h) and the one-in-flight rule. Results go into the hero statistics cache and follow its revocation and expiry (24 h fresh, 7 d stale). Each displayed list carries provider "OpenDota", population "เกมโปร (professional)", window "ไม่ระบุช่วง" unless the provider states one, fetch time, and the purchase count per item. Items are named only through a provenance-recorded item table (DATA-006); an item ID missing from the table is shown as unknown with its ID. An item is shown only with a count of at least 10 and a phase only with a phase total of at least 50, otherwise the phase shows "ข้อมูลน้อย". The list is per hero and phase, not per position (the provider has no position parameter) and says so.
+
+**Failure behavior:** Consent off, no admitted own hero, provider error, 429, invalid or oversized response, unknown hero, or an empty phase each give their own state with no list. Never fill a phase from another hero, an older patch, a default build or general knowledge. Never retry automatically after a failure (the same latches as the draft column). Revocation follows STATS-001: discard a late response and delete the cached lists. Never show a win rate, win chance or "best build" claim.
+
+**AC-STATS-004:** Given consent off, then on, an admitted own hero, a mocked provider with valid, extra-field, oversized, unknown-ID, empty-phase and below-minimum fixtures, and a pending request at revocation; when the host builds, sends and parses the request; then only hero_id leaves the machine; the request is not sent with consent off or before an admitted own hero; every displayed item shows provider, population, window label, fetch time and count; below-minimum and unknown values are withheld or labelled; no win rate, win chance or "best build" claim appears; revocation discards the late response and deletes the cached lists.
+
+**Verification:** synthetic, native; procedures TP-08, UAT-07; status NOT_RUN.
+
+**Elaboration:** [2026-11-22-cr-item-suggestions.md](../governance/records/2026-11-22-cr-item-suggestions.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md), [UX-SPEC.md](../design/UX-SPEC.md)
+
+**Contracts:** [user-settings.schema.json](../../contracts/user-settings.schema.json), [settings-patch.schema.json](../../contracts/settings-patch.schema.json)
+
+**Implementation freedom:** Choose the item table source within DEC-ITEM-SUGGEST (a fixed OpenDota constants request is the owner-approved recommendation; a bundled snapshot needs a separate rights decision), the cache layout and the state names. Keep the single fixed request kind, the own-hero-ID-only payload and the withheld-value rules.
 
 ### VOICE
 

@@ -274,6 +274,17 @@
       "requirement_ids": [
         "UI-013"
       ]
+    },
+    {
+      "id": "PN-017",
+      "title": "Common item purchases for the own hero",
+      "actor": "Local player",
+      "need": "See which items professional players commonly buy for the player's own hero at each game phase, with source, sample and freshness, without the app acting in the game.",
+      "outcome": "A display-only list shows the plain meta item popularity of the own hero by phase (start, early, mid, late) under the existing public statistics consent. Missing values stay explicit, only the own hero ID leaves the machine, and the app never buys, clicks or writes game files.",
+      "requirement_ids": [
+        "STATS-004",
+        "UI-014"
+      ]
     }
   ]
 }

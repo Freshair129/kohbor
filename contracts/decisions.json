@@ -2424,6 +2424,33 @@
       "decision": "Proposed by an agent review (option A2), not decided: the package stays a strict one-file container, gets Kohbor's own extension recorded in contracts/product-identity.json (proposed .kohborpack), no file association in the first release, identity (package_id, revision, descriptor_sha256), repacked-file rejection wording, no encryption in the first release.",
       "safe_interim": "Packages stay as built; the extension is unchanged.",
       "closure_evidence": "Owner confirms the extension spelling, audio-only bindings (partly answered by DEC-PACK-AUDIO-OPTIONAL-VISUAL), in-app folder import scope, paid-pack protection option and the rights position (PACKAGE-FORMAT-REVIEW section 11)."
+    },
+    {
+      "id": "DEC-ITEM-SUGGEST",
+      "status": "decided",
+      "milestone": "M6",
+      "blocks": "Own-hero item popularity suggestions (PN-017, STATS-004, UI-014). Build is not started.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-22",
+      "channel": "owner reply in chat 2026-11-22 relayed by the lead session after all 10 questions were shown with recommendations; reconfirmed by the owner in chat 2026-12-01; recorded by an agent",
+      "owner_words": "ตามที่แนะนำ / 2026-12-01: เอาสิฟีเจอร์แนะนำไอเทมอ่ะ",
+      "decision": "Every section 5 recommendation of the change request is decided as written: v1 is a plain meta list of the items professional players buy for the own hero by phase (start, early, mid, late), from OpenDota itemPopularity with the own hero ID only; the full list on the deck Live page and only the start phase in the in-game column during strategy time; nothing over gameplay; no reaction to inventory or gold; per hero and phase, not per position; the existing hero statistics consent (default off) plus a separate display switch; English item names with Thai labels; footer states provider, population, window and fetch time; item table through a fixed OpenDota constants request (a bundled snapshot only with a rights decision); minimums 10 purchases per item and 50 per phase; no itemTimings win rates. This reverses the exclusion in DEC-PICK-STATS (\"leave the starting-items card out this round\").",
+      "reason": "The owner wants to see what is commonly bought for the own hero, kept simple and honest about its source.",
+      "affected_requirement_ids": [
+        "STATS-004",
+        "UI-014",
+        "STATS-002"
+      ],
+      "affected_need_ids": [
+        "PN-017"
+      ],
+      "related": [
+        "DEC-PICK-STATS",
+        "DEC-DRAFT-BAR"
+      ],
+      "safe_interim": "Nothing is built or sent. The provider's data licence, free-tier quota, data window and match count, and the /constants resource name are UNVERIFIED; STATS-002 needs the new request kind added when implementation starts.",
+      "closure_evidence": "Owner words in chat, record coord:reports/2026-11-22-cr-item-suggestions.md promoted to docs/governance/records/2026-11-22-cr-item-suggestions.md. Native and live evidence: NOT_RUN. Code: not started."
     }
   ]
 }
