@@ -46,6 +46,9 @@ pub mod settings;
 mod show_hotkey;
 pub mod status;
 mod steam;
+// In-game top-bar reader core (DEC-TOPBAR-CV): pure logic, not wired into the capture host yet.
+#[allow(dead_code)]
+mod topbar_cv;
 mod tray;
 mod update;
 mod version;
