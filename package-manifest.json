@@ -18,8 +18,8 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 7681,
-      "sha256": "e4ab246dd448b7638874665464260b46281e0e9bdc3739b8e36fdb359af02d51"
+      "bytes": 7588,
+      "sha256": "87e4de0cc239a15cbe2645222f80dffe67cb35cb1fc70f3e1eebe078ec93698b"
     },
     {
       "path": "CHANGELOG.md",
@@ -16043,8 +16043,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 36785,
-      "sha256": "f9170e0dd7ba0364cfd7a05ad6b1ddedaeca5feb4ce0a49696c37145314bf238"
+      "bytes": 36829,
+      "sha256": "6289a0a6625a19883f4365fc72ab04a9071cf95ee55ce52dc17c8ddc2dace7d3"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -16053,8 +16053,8 @@
     },
     {
       "path": "docs/data/README.md",
-      "bytes": 7665,
-      "sha256": "6ac1bc1381b17be4bc9ed4b0d16cf904404fff3460af71da0568158aeb8bc499"
+      "bytes": 8115,
+      "sha256": "076eeed6359ff6744d53cfb3a9cdf1fbc7be836fc5152b2c19635b6dc0578289"
     },
     {
       "path": "docs/data/capture-findings.json",
@@ -16085,6 +16085,11 @@
       "path": "docs/data/gsi-read-paths.json",
       "bytes": 44066,
       "sha256": "ffcf1f5a4d995773651368e7c2b3bee99983a90c43fb0810738ebdb22ecd11d3"
+    },
+    {
+      "path": "docs/data/spec-view.html",
+      "bytes": 109988,
+      "sha256": "950e14546fc9d3c3132f35d634c00e2ec658e9fcc6b816abea5f60bd6c08a891"
     },
     {
       "path": "docs/delivery/AGENT-WORKFLOW.md",
@@ -18070,6 +18075,11 @@
       "path": "tools/spec_data_regen.py",
       "bytes": 14258,
       "sha256": "817c9f8d0671ade3852ca90512201d5ffc330af2df4d701d5bf7358fe37d2e90"
+    },
+    {
+      "path": "tools/spec_view_build.py",
+      "bytes": 17228,
+      "sha256": "4643c8ff004c534f6ccecd233c25dd20d33cb26fb1dc1c739f878db4c56eccba"
     },
     {
       "path": "tools/spikes/minimap-hero-id/README.md",

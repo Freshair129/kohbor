@@ -44,7 +44,7 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 | Document | Type | Status / approval | Governs or elaborates | Reader |
 | --- | --- | --- | --- | --- |
 | [Game-State Intake Specification](design/GSI-INTAKE-SPEC.md) | spec | draft 0.3.6, not approved | M1 owned game configuration, loopback intake, admission, ownership, session and freshness clock (DEC-GSI-INTAKE; CORE-004, CORE-005, DATA-001..004) | Engineering, integrating teams |
-| [Data Specification Files](data/README.md) | registry (reference data) | draft 0.1.0; written under the owner instruction of 2026-12-01, content not owner approved | The one home of the event and Dota 2 game-state (GSI) data specification: event catalog, GSI blocks, read paths, capture results and the rules for keeping the Artifact, documents and code in step | Engineering, QA, product owner |
+| [Data Specification Files](data/README.md) | registry (reference data) | draft 0.1.0; written under the owner instruction of 2026-12-01, content not owner approved | The one home of the event and Dota 2 game-state (GSI) data specification: event catalog, GSI blocks, read paths, capture results and the rules for keeping the offline page, documents and code in step (open `data/spec-view.html` to read it) | Engineering, QA, product owner |
 | [Recorded GSI Replay](operations/GSI-REPLAY.md) | runbook | no front matter | Local replay of a recorded GSI session into a temporary-data demo, with evidence limits (not the match-replay pipeline of section 7) | Developers, QA |
 
 ## 3. Events and audio

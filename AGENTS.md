@@ -18,11 +18,11 @@ Then route by domain: read docs/INDEX.md (the only index of documents), docs/dom
 
 ## Data specification (events and game-state data)
 
-The specification of events and of Dota 2 game-state (GSI) data has one home: `contracts/event-catalog.json` for events and `docs/data/*.json` for GSI blocks, fields, detection rules and capture findings (see docs/data/README.md). The owner reads it as the Artifact "Kohbor Data Spec" (https://claude.ai/artifact/JvriUmmopa7LjNyvL5jkog), a view built from those files. An agent without the Artifact tool reads the files and never needs the Artifact.
+The specification of events and of Dota 2 game-state (GSI) data has one home: `contracts/event-catalog.json` for events and `docs/data/*.json` for GSI blocks, fields, detection rules and capture findings (see docs/data/README.md). The owner reads it as the offline page `docs/data/spec-view.html`, generated from those files by `tools/spec_view_build.py`. The cloud Artifact "Kohbor Data Spec" is no longer maintained and is not a source.
 
 - Before you write or change anything that describes an event, a GSI block or field, a detection rule or a capture result, read those files. Do not write a second description in a document, a card or a code comment; link to the files instead.
-- When you change one of those files, in the same task update the matching Artifact dataset from that file (a Claude session with the Artifact tool does this; otherwise say in the handoff that the Artifact is stale), make the code and tests match, and run `python tools/update_manifest.py --check`.
-- When code starts or stops reading a GSI path, follow the code-to-file rule in docs/data/README.md (rule 3) in the same commit. A mismatch between the files, the Artifact, the documents and the code is a defect to repair, not a competing authority.
+- When you change one of those files, in the same task run `python -I -B tools/spec_view_build.py` to regenerate the offline page, make the code and tests match, and run `python tools/update_manifest.py --check`.
+- When code starts or stops reading a GSI path, follow the code-to-file rule in docs/data/README.md (rule 3) in the same commit. A mismatch between the files, the offline page, the documents and the code is a defect to repair, not a competing authority.
 - The checks that exist today are listed in docs/data/README.md. Do not claim more consistency than they enforce.
 
 ## Identity
