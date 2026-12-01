@@ -23,8 +23,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 11738,
-      "sha256": "ad7d5de58bcce2160cad2000b87a86f6fad85d55c25298686e0fcdcf10c887e2"
+      "bytes": 11552,
+      "sha256": "4163b1688abee86b300cfe3a5fd807ad43a16b39cfe2da20e91db1a510260da7"
     },
     {
       "path": "Cargo.lock",
@@ -268,8 +268,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/resources/lab-sfx/README.md",
-      "bytes": 1040,
-      "sha256": "54920a985d7f99d6c44078316813918cfa6e1494b7698d50097b3496d50c66ce"
+      "bytes": 1025,
+      "sha256": "903f3e434314cbfd5b43920b7d6f86ca0ef3245d6e903ca468449adfe734d2f0"
     },
     {
       "path": "apps/desktop/src-tauri/resources/lab-sfx/lab-fable-risk_alert.wav",
@@ -403,8 +403,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/audio/engine.rs",
-      "bytes": 58222,
-      "sha256": "0b4d0731d400312310d6024a65c9f78ee398d6007546606cfc31df5dcd1c661e"
+      "bytes": 56726,
+      "sha256": "8f3cc4301399f8943e016f9bf65e4fa9819458a31a29a80221514e9ed80819e4"
     },
     {
       "path": "apps/desktop/src-tauri/src/audio/fake_sink.rs",
@@ -413,8 +413,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/audio/lanes.rs",
-      "bytes": 20206,
-      "sha256": "45edd402744a738aa124258d29a5789a78aa14c401700e54a11ec6bc9dd82395"
+      "bytes": 19588,
+      "sha256": "d0b0e80a7c9cf7671febdd527ad49bda8e11902461338c82128ae74bf4699fbc"
     },
     {
       "path": "apps/desktop/src-tauri/src/audio/mod.rs",
@@ -448,8 +448,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/audio/tests_engine.rs",
-      "bytes": 97507,
-      "sha256": "228075da4abfbe7e9446cb4573b71aee7ffea0c7204535f0f6f7fa30b1ca1337"
+      "bytes": 94409,
+      "sha256": "88ee57d9e5629df539a48970233d221c18292ad215c8f9f36286981053ff742f"
     },
     {
       "path": "apps/desktop/src-tauri/src/audio/tests_outcome.rs",
@@ -473,8 +473,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 357388,
-      "sha256": "14893701fc50037687725874a733710db2987458726cc6df992dbd06e7926912"
+      "bytes": 347768,
+      "sha256": "fb349691b7839fcf3670f7266625de255bcdb6244d096c5e8ffdc6bc2bb5a2fd"
     },
     {
       "path": "apps/desktop/src-tauri/src/clock.rs",
@@ -598,8 +598,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/host.rs",
-      "bytes": 75747,
-      "sha256": "b30941e2172406175c0d9f1d8c980526669a89acac2475d978cbca01d0515d4e"
+      "bytes": 73699,
+      "sha256": "29aeede9a90aea32d524ba8f4c3b0f9a5931868373964106fdf3c3ed44cb1caa"
     },
     {
       "path": "apps/desktop/src-tauri/src/hotkeys.rs",
@@ -618,8 +618,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/intake.rs",
-      "bytes": 153131,
-      "sha256": "2c49863dfc84a5fb3720da4eb906883c2c9f98a68f54915f676d443acc24ef61"
+      "bytes": 149364,
+      "sha256": "5269a3ef76a05acdec64edaedee39013c5d155ba16bb11d6ef3de78e51ad7ca7"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab.rs",
@@ -638,8 +638,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 80287,
-      "sha256": "c8debb40fd45632c0398a256f299b892cb7acd960c1bae564fd55333efb9024f"
+      "bytes": 78256,
+      "sha256": "4acf9b573ffa093df345f650be360daa27bf5cbcc1a524e429029a963eec2816"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -668,8 +668,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/media/mod.rs",
-      "bytes": 230,
-      "sha256": "6921d3413a82684bafb65e992837394bb58c8b63170ff755807911d845fa6f30"
+      "bytes": 220,
+      "sha256": "96859da88898f657071e7f4225de3836cb6a4e0ff36d5c9b08ca33ec2711087c"
     },
     {
       "path": "apps/desktop/src-tauri/src/media/prewarm.rs",
@@ -803,8 +803,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/risk_test_cue.rs",
-      "bytes": 13022,
-      "sha256": "5a08aea51faa8ebd5f4bb3f913450db27118173e42f14479f18c20e8aa526605"
+      "bytes": 12697,
+      "sha256": "d7774f72ee025c1b8ba31229637e2c6abb551d226988d535db6ee069b6809a36"
     },
     {
       "path": "apps/desktop/src-tauri/src/secrets.rs",
@@ -923,8 +923,8 @@
     },
     {
       "path": "apps/desktop/src/ObjectiveSettings.tsx",
-      "bytes": 7919,
-      "sha256": "23c3b0a55392595838102c194f834f14c3da92b704ed2cdb18ea5e28f517f687"
+      "bytes": 7745,
+      "sha256": "f57d78cdae48e8c5e156fa211d288d9970daa0893a29e2c122b3373447a7f0f2"
     },
     {
       "path": "apps/desktop/src/OverlayChip.tsx",
@@ -12708,8 +12708,8 @@
     },
     {
       "path": "apps/desktop/src/copy.ts",
-      "bytes": 153469,
-      "sha256": "8c11b006903872a2995bd3900b31025a51a22cd9819924e950e6527388e22099"
+      "bytes": 151491,
+      "sha256": "6a691cb53224d2a5813cdb2306a27b94103358abd1376c5566124ea4350d1630"
     },
     {
       "path": "apps/desktop/src/critical-stack.css",
@@ -13008,13 +13008,13 @@
     },
     {
       "path": "apps/desktop/src/gamedata/gameDataViewModel.d.mts",
-      "bytes": 5949,
-      "sha256": "10cf36afd867fd6c8b9e550ee511d72f275287e2c9725741bc87fb54830a1996"
+      "bytes": 5930,
+      "sha256": "fd030c62b8c67b7a11719bc7291be268c564a5d4d3ae62769243d4e86c2439dd"
     },
     {
       "path": "apps/desktop/src/gamedata/gameDataViewModel.mjs",
-      "bytes": 20760,
-      "sha256": "9f93280dec67d338e01cc206517e8ebdd6b491e40f2fd98f25762c2a9b3747af"
+      "bytes": 20304,
+      "sha256": "50163b8621f830744b40c392ab3cb03a2a60c83b4ca7aaf02c845ff117f60ddd"
     },
     {
       "path": "apps/desktop/src/gamedata/gameDataset.d.mts",
@@ -13973,8 +13973,8 @@
     },
     {
       "path": "apps/desktop/src/riskTestCueModel.ts",
-      "bytes": 1215,
-      "sha256": "56bc82603742ccf2f6b1f111efb211184811d048b4e3d7da19405ff62b75643a"
+      "bytes": 1192,
+      "sha256": "92184d724bfcafb384825821e381fe8540e7aa6bdbd439cae499f70d67ee1f8f"
     },
     {
       "path": "apps/desktop/src/runtime.ts",
@@ -13993,8 +13993,8 @@
     },
     {
       "path": "apps/desktop/src/settings/RiskTestCueSetting.tsx",
-      "bytes": 2021,
-      "sha256": "d23bc02ef88282dfd7d433dc1d09afbb92d91b6f5b1f47f16c32d9e892ad6b79"
+      "bytes": 1975,
+      "sha256": "7483f6ad495cb297a76f07bc81752fadbf342650d70a8d943079f360dddbb96b"
     },
     {
       "path": "apps/desktop/src/settings/SettingsPage.tsx",
@@ -14008,8 +14008,8 @@
     },
     {
       "path": "apps/desktop/src/settings/settingsModel.ts",
-      "bytes": 4316,
-      "sha256": "1a29d8bf810026130ae49009808fbc3b98e7aa3a8516518c500ae971068a5328"
+      "bytes": 4234,
+      "sha256": "0cfdf555457019dc81c7e8afe0c9d020e2edde01b669cdeb9af95470a433a1d6"
     },
     {
       "path": "apps/desktop/src/shared/Dialog.tsx",
@@ -14488,8 +14488,8 @@
     },
     {
       "path": "apps/desktop/tests/game-data-model.test.mjs",
-      "bytes": 4358,
-      "sha256": "67320f293071886a1ee88e0cba40cf60ef8b526ee989da9743f27697a0e745af"
+      "bytes": 4244,
+      "sha256": "183e22978d44a85ac86a5456de3f333b450f5138e1904cfad00065ffb9514e7c"
     },
     {
       "path": "apps/desktop/tests/game-data-rules.test.mjs",
@@ -14548,8 +14548,8 @@
     },
     {
       "path": "apps/desktop/tests/item-icon-aspect.test.ts",
-      "bytes": 4757,
-      "sha256": "d8ba014af9561945af163d225ddb4bed42ebd8a931701c81c9a9f880c25ac5bf"
+      "bytes": 4671,
+      "sha256": "c92979b1090a2fd1ae9cbcd96b7ea14b45e7541aaf2b67760c0681b0e14aef3e"
     },
     {
       "path": "apps/desktop/tests/jungle-map-model.test.mjs",
@@ -14838,8 +14838,8 @@
     },
     {
       "path": "apps/desktop/tests/risk-test-cue.test.ts",
-      "bytes": 3082,
-      "sha256": "f7ec974be8e557a889de18ee60c7b3aff9c3f7a927a2bb2423a2dcb600d6a2f8"
+      "bytes": 3032,
+      "sha256": "c212a434be412803d4b719c77ab2a1d243f2907104f0990d8bb66105971ee36d"
     },
     {
       "path": "apps/desktop/tests/round2.test.ts",
@@ -14848,8 +14848,8 @@
     },
     {
       "path": "apps/desktop/tests/settings-layout.test.ts",
-      "bytes": 12389,
-      "sha256": "86c926627bae2fffc26b839623b6e2ce2743fcbe7064d0933e84bd120ac477bb"
+      "bytes": 12216,
+      "sha256": "ede08311751fa28b43e2a8180f1d8f91d35e61e48db05c138be9045bf37387c6"
     },
     {
       "path": "apps/desktop/tests/shell-css.test.ts",
@@ -15578,8 +15578,8 @@
     },
     {
       "path": "crates/kohbor-game-assets/src/lib.rs",
-      "bytes": 8054,
-      "sha256": "7dde924c952ff1ccef3339b1e2352b62471068ce0ee3df3ae3e1ab0ccf0ae045"
+      "bytes": 7828,
+      "sha256": "dd65a171bc283cd61469583520f2dbd8929975ea905aac3b5786048afc004d7c"
     },
     {
       "path": "crates/kohbor-game-assets/src/sound.rs",
@@ -15593,8 +15593,8 @@
     },
     {
       "path": "crates/kohbor-game-assets/src/vpk.rs",
-      "bytes": 42580,
-      "sha256": "af3773cd6c99f58638d7caf790b0b4dd7076dd401c1f86413ef2e063424a0a87"
+      "bytes": 41444,
+      "sha256": "74dca2693082a0c25fbd65efc8e80a183f67005a680cbc54f8f8ed24da19db27"
     },
     {
       "path": "crates/kohbor-gsi-capture/Cargo.toml",
@@ -15663,8 +15663,8 @@
     },
     {
       "path": "crates/kohbor-gsi/tests/captured/in-progress-full.json",
-      "bytes": 7418,
-      "sha256": "70d16aea71a14e94e443e5b4e02e2a4b11cf62bb7fac23d03736cadf9becafdf"
+      "bytes": 7088,
+      "sha256": "fca489a354fda2d474c196f94f8b590e50ea7c4b7a3a61d905cdaf8c077a8787"
     },
     {
       "path": "crates/kohbor-gsi/tests/captured/in-progress-paused.json",
@@ -17158,8 +17158,8 @@
     },
     {
       "path": "fixtures/own-observed-fresh.json",
-      "bytes": 12292,
-      "sha256": "a29e2b42d0c51c3ea4bd6364e647de3ab12ac5e2b66d08709555a69029680b6e"
+      "bytes": 11746,
+      "sha256": "ffbd269d64ce3b531a8164ecc2e1d5a68dd2ff49b37c6567de3ca8e0ec3e6734"
     },
     {
       "path": "fixtures/own-partial-hp-unknown.json",
@@ -17863,18 +17863,18 @@
     },
     {
       "path": "tools/gamedata/build.py",
-      "bytes": 10328,
-      "sha256": "b0edd97cc2c811d4118107dc990fb97d0c5afa7a2b6652482c41f9963640c041"
+      "bytes": 10127,
+      "sha256": "db6335f7216e3475ab1b9feb71c7a3e4d057d0f6fb3d5a90787c7805f400f299"
     },
     {
       "path": "tools/gamedata/curate.py",
-      "bytes": 18183,
-      "sha256": "c2234f111d4c879e6a31fc10ecb6b3ae5b2605a873261204cd6156278b497ac0"
+      "bytes": 17844,
+      "sha256": "e54e60e707635ec5711a0c4ddb803101c9f05f551c2e67ea875f8fb31fcfed43"
     },
     {
       "path": "tools/gamedata/extract.py",
-      "bytes": 8272,
-      "sha256": "7c686b303e35b98e55fc6b82f12d721881a4719781f06af2fdfdc791fe07c698"
+      "bytes": 8057,
+      "sha256": "7d0ffd78a1d4e6676610fdf2288a8425edfcf4826f27983bd45c94c49f133c35"
     },
     {
       "path": "tools/gamedata/keyvalues.py",
@@ -17893,13 +17893,13 @@
     },
     {
       "path": "tools/gamedata/normalize.py",
-      "bytes": 23171,
-      "sha256": "afadddd8601feae7891bd72b2dea7d0a0ee750c6fc3f7fc7ae2d32f3ace393e5"
+      "bytes": 22757,
+      "sha256": "2f16f41fc878759a7628bd6fb4fc7c0f01a2ae97884a6401091f1296bb2238a4"
     },
     {
       "path": "tools/gamedata/records.py",
-      "bytes": 5333,
-      "sha256": "6a409798f9b75058e5b64dcc73b4485a63e10245e11a644153d91f17f71cde9f"
+      "bytes": 5220,
+      "sha256": "e7fc765efb34f3e25ed64eb04e7c26144cea71bea23c100663c589e8825ee76a"
     },
     {
       "path": "tools/gamedata/replay_lanes.py",
@@ -18133,8 +18133,8 @@
     },
     {
       "path": "tools/tests/test_gamedata.py",
-      "bytes": 19414,
-      "sha256": "b3bbaa4c3e64edd6e6400b25650551f2c001f3d2a1cf6763159b84dab3bdb4d9"
+      "bytes": 18996,
+      "sha256": "cf64d7146bba246b78be084e36a2fd7aaceba2a934422ac28f3add66d221c78f"
     },
     {
       "path": "tools/tests/test_gamedata_load.py",
