@@ -1380,6 +1380,37 @@
       ]
     },
     {
+      "id": "DEC-TOPBAR-CV",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "VISION-005 in-game top-bar read (life state, hero identity, ally ultimate dot, respawn number) and its consumers C1 and C2.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-11-22",
+      "channel": "Owner answers relayed by the coordinating session (local_e6af3702) on 2026-11-22 and 2026-11-23 and recorded by agents; the 2026-12-01 amendment was given by the owner in chat with the lead session and recorded by the lead in the change request section 11.",
+      "owner_words": "ตามที่แนะนำทั้งหมด (2026-11-22); 2026-12-01, translated: \"I approve reading the countdown number too. Follow the original spec.\"",
+      "decision": "GO for a separate explicit extension that reads the ten in-game top-bar portraits during GAME_IN_PROGRESS only (not PRE_GAME, not draft) from the same duplicated DXGI frame as the minimap, publishing per slot a life state alive/dead/unknown and a hero identity or unknown, in memory for the current match only. Consumers: C1 (observed-dead enemies excluded from coordinated-disappearance grouping; exclusion only, no death discount, unknown means possibly alive; needs a DEC-RISK-DETAIL amendment, RISK-ADMISSION-SPEC 0.2.0, before it is wired) and C2 (enemy status column in the control-window deck only). Conditions: separate visible setting, default ON, off stops the crop and clears memory at once; never disk or network; references and digit templates built at runtime, no Valve art committed or shipped; low confidence is unknown; 1920x1080 at 100 percent only; cost measured and reported with no limit; no memory read, input or automation; the minimap is never delayed by the top-bar path. Ally extension (2026-11-22): life state also for ally slots for the UI-017 team card; no ally HP. Additions (2026-11-23): ally ultimate dot ally_ult_state ready/ready_no_mana/not_ready/unknown from the observed dot colour; top-bar fields written into the per-slot SlotRoster with one writer per field and per-field provenance; cheap per-slot change detection with no extra capture. Amendment (2026-12-01): option B approved; respawn_s is read only from the on-screen timer of a dead slot with runtime-built digit templates, admitted only when plausible against the previous read, never derived from a formula; a countdown between reads is labelled derived; a failed read is unknown. GSI events kill entries are a second independent source for deaths used for cross-checks; requesting the events block needs its own owner decision.",
+      "affected_need_ids": [
+        "PN-002",
+        "PN-003"
+      ],
+      "affected_requirement_ids": [
+        "VISION-005",
+        "UI-017"
+      ],
+      "related": [
+        "DEC-DRAFT-BAR",
+        "DEC-RISK-DETAIL",
+        "DEC-LIVE-SECOND-MONITOR",
+        "DEC-RESOURCE-BUDGET",
+        "DEC-MODELS",
+        "DEC-GSI-INTAKE"
+      ],
+      "proposal_ref": "coord:reports/2026-11-22-cr-ingame-topbar-cv.md; coord:reports/2026-11-22-topbar-spec-proposal.md; docs/design/TOPBAR-SPEC.md",
+      "safe_interim": "Nothing is built. Until the read exists and is admitted, every top-bar field is unknown. Not approved or still candidate: overlay display, new alerts or events, player names, PRE_GAME, streak_flame (candidate), ally HP and mana bars (candidate), any enemy ultimate field, the ready_no_mana colour band (no blue dot observed), and the respawn number on the UI-017 ally card (not stated by the 2026-12-01 answer).",
+      "closure_evidence": "Owner answers as relayed and recorded by agents and the lead; not seen first-hand by the recording agent. Geometry is an agent desk measurement of owner frames (2026-11-23), not native evidence. Synthetic, native and live evidence: NOT_RUN."
+    },
+    {
       "id": "DEC-EDGE-ORB",
       "status": "decided",
       "milestone": "M3",

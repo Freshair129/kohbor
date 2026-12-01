@@ -69,7 +69,7 @@ Each SRS requirement has one primary allocation below for traceability. Collabor
 |---|---|---|---|
 | Admit read-only visible observations by capture health, geometry, session and certified class; maintain qualified visibility/missing inputs. | DXGI frames, calibration, supported class/model provenance and current session context. | Admitted sightings, coverage health and qualified absence information; no hidden enemy telemetry. | Capture/geometry gaps withdraw affected vision assertions and preserve independent valid telemetry. Unsupported classes remain unknown; OBS recording does not silently replace the source. |
 
-**Primary SRS allocation:** `DATA-005`, `VISION-001`, `VISION-002`, `VISION-003`, `VISION-004`.
+**Primary SRS allocation:** `DATA-005`, `VISION-001`, `VISION-002`, `VISION-003`, `VISION-004`, `VISION-005`.
 
 **Collaborating components:** CMP-INGEST, CMP-RISK, CMP-ALERT, CMP-READMODEL, CMP-PERFORMANCE.
 

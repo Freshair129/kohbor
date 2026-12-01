@@ -107,6 +107,13 @@ Feature: Brand-neutral desktop companion target behavior
     Then the selected critical capture route remains explicit and accidental double capture is avoided
     And failure behavior is: A recorder or candidate virtual-camera failure cannot erase valid GSI.
 
+  @VISION-005 @extension
+  Scenario: AC-VISION-005 In-game top-bar life state, identity, ally ultimate dot and respawn number
+    Given a supported 1920x1080 100 % live or bot match with the setting on
+    When an enemy dies, respawns, disconnects, and the top bar is covered
+    Then that slot reads dead only while the portrait is observed desaturated with a timer strip present, alive only when observed saturated, unknown when covered, disconnected or below confidence; a respawn number is admitted only when read from the timer and plausible against the previous read, and is unknown otherwise; a dark dot reads not_ready without a cause, and no enemy ult field exists unless the frames show one and the owner approves it; nothing is written to disk or network; turning the setting off clears all top-bar fields within one cycle; and the minimap cycle rate is not reduced by more than the measured and reported top-bar cost
+    And failure behavior is: Low confidence, a failed structural check, stale or occluded frames, an unsupported output, a disconnected or unloaded slot, unknown own team (for ally fields), or a disabled setting yields unknown; unknown is never alive, dead or ready, a past value is never shown as current, respawn seconds are never computed from a formula, and a top-bar failure never delays the minimap or changes capture freshness.
+
   @ALERT-001 @mvp
   Scenario: AC-ALERT-001 Native independent warning path
     Given network is down and a renderer/model task is stalled; a critical warning arriving while an event banner plays, in either order of the banner's preempted end and the critical start, and a critical warning with no banner

@@ -497,6 +497,26 @@ OBS recording shall not replace the accepted critical DXGI source without a dist
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
+#### VISION-005 — In-game top-bar life state, identity, ally ultimate dot and respawn number
+
+**Scope:** extension · **Priority:** P1 · **Target milestone:** M3 · **Basis:** owner_decision / DEC-TOPBAR-CV
+
+**Product needs:** PN-002, PN-003 · **Primary design:** CMP-VISION · **Design components:** CMP-VISION, CMP-RISK
+
+While admitted fresh GSI reports GAME_IN_PROGRESS, the host shall read the ten in-game top-bar portrait boxes from the same duplicated frame as the minimap and publish, per slot and in memory only, a life state of alive, dead or unknown, a hero identity or unknown, for ally slots an ultimate-dot state of ready, ready_no_mana, not_ready or unknown, and for a slot read dead a respawn number in seconds or unknown read from the on-screen timer, each with observation class, observation time, frame generation and session epoch.
+
+**Failure behavior:** Low confidence, a failed structural check, stale or occluded frames, an unsupported output, a disconnected or unloaded slot, unknown own team (for ally fields), or a disabled setting yields unknown; unknown is never alive, dead or ready, a past value is never shown as current, respawn seconds are never computed from a formula, and a top-bar failure never delays the minimap or changes capture freshness.
+
+**AC-VISION-005:** Given a supported 1920x1080 100 % live or bot match with the setting on; when an enemy dies, respawns, disconnects, and the top bar is covered; then that slot reads dead only while the portrait is observed desaturated with a timer strip present, alive only when observed saturated, unknown when covered, disconnected or below confidence; a respawn number is admitted only when read from the timer and plausible against the previous read, and is unknown otherwise; a dark dot reads not_ready without a cause, and no enemy ult field exists unless the frames show one and the owner approves it; nothing is written to disk or network; turning the setting off clears all top-bar fields within one cycle; and the minimap cycle rate is not reduced by more than the measured and reported top-bar cost.
+
+**Verification:** synthetic, native, live; procedures TP-02, UAT-02; status NOT_RUN.
+
+**Open dependencies:** DEC-RISK-DETAIL, DEC-MODELS.
+
+**Elaboration:** [TOPBAR-SPEC.md](../design/TOPBAR-SPEC.md), [DRAFT-BAR-SPEC.md](../design/DRAFT-BAR-SPEC.md)
+
+**Implementation freedom:** Choose the classical matcher, digit templates, thresholds and cycle rate after measurement and before any accuracy run; do not alter the phase gate, sinks, unknown semantics, the no-formula rule for respawn seconds or the minimap's priority.
+
 ### ALERT
 
 #### ALERT-001 — Native independent warning path
