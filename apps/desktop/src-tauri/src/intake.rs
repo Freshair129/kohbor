@@ -17,13 +17,14 @@ use kohbor_gsi::admission::{
     parse_objective_map_fields, parse_own_loadout, token_matches, Admitted, DraftScreen, Field,
     ObjectiveMapFields, OwnLoadout, Ownership, Phase, Team, STEAMID64_BASE,
 };
+use kohbor_gsi::observed::{parse_observed_extras, ObservedExtras};
 use kohbor_gsi::config::{
     choose_port, claimed_ports, GsiConfig, BODY_LIMIT_BYTES, MAX_REQUESTS_PER_SECOND,
     OWN_DATA_BLOCKS, PORT_FIRST, PORT_LAST,
 };
 use kohbor_gsi::session::{PersistedSessions, SessionChange, SessionTracker};
 use kohbor_gsi::{
-    admit, build_snapshot, build_snapshot_with_loadout, strict_json, Outcome, SourceState,
+    admit, build_snapshot, build_snapshot_with_observed, strict_json, Outcome, SourceState,
     FRESH_MAX_AGE_MS,
 };
 use serde::{Deserialize, Serialize};
@@ -203,6 +204,8 @@ pub struct Shared {
     last_admitted: Option<(Instant, Outcome)>,
     auth_reject_log: AuthRejectLogLimiter,
     last_loadout: OwnLoadout,
+    /// Every other GSI field of the latest admitted payload (own-snapshot 2.3.0 `observed`); memory only.
+    last_observed: Option<ObservedExtras>,
     /// Own Blink Dagger activation edge detector (Blink booster).
     blink: crate::booster::BlinkDetector,
     sessions: SessionTracker,
@@ -554,6 +557,7 @@ impl Shared {
         self.ownership_reason = None;
         self.last_admitted = None;
         self.last_loadout = OwnLoadout::unknown();
+        self.last_observed = None;
         self.objective_map_fields = None;
         self.session_hero_id = None;
         self.objective_scheduler.resync_clock();
@@ -748,6 +752,7 @@ impl Shared {
             last_admitted: None,
             auth_reject_log: AuthRejectLogLimiter::default(),
             last_loadout: OwnLoadout::unknown(),
+            last_observed: None,
             blink: crate::booster::BlinkDetector::default(),
             sessions,
             detector: Detector::with_config(crate::lab::current_config()),
@@ -860,6 +865,7 @@ impl Shared {
         self.sequence = 0;
         self.last_admitted = None;
         self.last_loadout = OwnLoadout::unknown();
+        self.last_observed = None;
         self.objective_map_fields = None;
         self.objective_scheduler.resync_clock();
         self.last_objective_diagnostic = None;
@@ -867,7 +873,7 @@ impl Shared {
         self.persist_runtime();
     }
 
-    /// Own snapshot (own-snapshot 2.2.0) for the latest admitted payload.
+    /// Own snapshot (own-snapshot 2.3.0) for the latest admitted payload.
     pub fn snapshot(&self) -> Value {
         if let Some(age_ms) = self.last_age_ms() {
             self.log_freshness_transition(age_ms);
@@ -884,9 +890,10 @@ impl Shared {
                     identity_revision: 1,
                 },
             ),
-            Some((at, outcome)) => build_snapshot_with_loadout(
+            Some((at, outcome)) => build_snapshot_with_observed(
                 outcome,
                 &self.last_loadout,
+                self.last_observed.as_ref(),
                 SourceState {
                     generation,
                     sequence: Some(self.sequence.max(1)),
@@ -1264,6 +1271,15 @@ impl Shared {
             }
             _ => OwnLoadout::unknown(),
         };
+        let observed_extras = match &outcome {
+            Outcome::Admitted(admitted)
+                if admitted.ownership == Ownership::Verified
+                    && matches!(admitted.phase, Phase::Pregame | Phase::Live) =>
+            {
+                Some(parse_observed_extras(body))
+            }
+            _ => None,
+        };
         let stale_source_gap = self.last_admitted.as_ref().is_some_and(|(previous, _)| {
             arrival.saturating_duration_since(*previous) > Duration::from_millis(FRESH_MAX_AGE_MS)
         });
@@ -1435,6 +1451,7 @@ impl Shared {
         self.sequence += 1;
         self.last_admitted = Some((arrival, outcome));
         self.last_loadout = loadout;
+        self.last_observed = observed_extras;
         if self.phase != previous_phase {
             let phase = match self.phase {
                 Some(Phase::Draft) => "draft",

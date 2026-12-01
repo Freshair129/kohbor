@@ -1,0 +1,546 @@
+{
+  "schema_version": "2.3.0",
+  "session_epoch": 3,
+  "availability": "fresh",
+  "source": {
+    "kind": "gsi",
+    "generation": 2,
+    "sequence": 15,
+    "age_ms": 2000
+  },
+  "own": {
+    "identity_revision": 1,
+    "team": "radiant",
+    "fields": {
+      "hero_id": {
+        "value": "npc_dota_hero_axe",
+        "availability": "fresh"
+      },
+      "level": {
+        "value": 12,
+        "availability": "fresh"
+      },
+      "hp": {
+        "value": 850,
+        "availability": "fresh"
+      },
+      "max_hp": {
+        "value": 1200,
+        "availability": "fresh"
+      },
+      "mana_percent": {
+        "value": 43,
+        "availability": "fresh"
+      },
+      "alive": {
+        "value": true,
+        "availability": "fresh"
+      },
+      "respawn_seconds": {
+        "value": 0,
+        "availability": "fresh"
+      },
+      "gold": {
+        "value": null,
+        "availability": "unknown"
+      },
+      "kills": {
+        "value": null,
+        "availability": "unknown"
+      },
+      "deaths": {
+        "value": null,
+        "availability": "unknown"
+      },
+      "assists": {
+        "value": null,
+        "availability": "unknown"
+      },
+      "last_hits": {
+        "value": null,
+        "availability": "unknown"
+      },
+      "denies": {
+        "value": null,
+        "availability": "unknown"
+      },
+      "gpm": {
+        "value": null,
+        "availability": "unknown"
+      },
+      "xpm": {
+        "value": null,
+        "availability": "unknown"
+      },
+      "items": {
+        "value": null,
+        "availability": "unknown"
+      },
+      "abilities": {
+        "value": null,
+        "availability": "unknown"
+      }
+    }
+  },
+  "observed": {
+    "provider": {
+      "name": {
+        "value": "Dota 2",
+        "availability": "fresh"
+      },
+      "version": {
+        "value": 48,
+        "availability": "fresh"
+      },
+      "timestamp": {
+        "value": 1796077184,
+        "availability": "fresh"
+      }
+    },
+    "hero": {
+      "id": {
+        "value": 14,
+        "availability": "fresh"
+      },
+      "xp": {
+        "value": 16469,
+        "availability": "fresh"
+      },
+      "xpos": {
+        "value": -288,
+        "availability": "fresh"
+      },
+      "ypos": {
+        "value": 480,
+        "availability": "fresh"
+      },
+      "mana": {
+        "value": 874,
+        "availability": "fresh"
+      },
+      "max_mana": {
+        "value": 874,
+        "availability": "fresh"
+      },
+      "health_percent": {
+        "value": 100,
+        "availability": "fresh"
+      },
+      "buyback_cost": {
+        "value": 875,
+        "availability": "fresh"
+      },
+      "buyback_cooldown": {
+        "value": 0,
+        "availability": "fresh"
+      },
+      "attributes_level": {
+        "value": 2,
+        "availability": "fresh"
+      },
+      "facet": {
+        "value": 0,
+        "availability": "fresh"
+      },
+      "aghanims_scepter": {
+        "value": false,
+        "availability": "fresh"
+      },
+      "aghanims_shard": {
+        "value": false,
+        "availability": "fresh"
+      },
+      "breaked": {
+        "value": false,
+        "availability": "fresh"
+      },
+      "disarmed": {
+        "value": false,
+        "availability": "fresh"
+      },
+      "has_debuff": {
+        "value": false,
+        "availability": "fresh"
+      },
+      "hexed": {
+        "value": false,
+        "availability": "fresh"
+      },
+      "magic_immune": {
+        "value": false,
+        "availability": "fresh"
+      },
+      "muted": {
+        "value": false,
+        "availability": "fresh"
+      },
+      "silenced": {
+        "value": false,
+        "availability": "fresh"
+      },
+      "smoked": {
+        "value": false,
+        "availability": "fresh"
+      },
+      "stunned": {
+        "value": false,
+        "availability": "fresh"
+      },
+      "talents": [
+        {
+          "value": false,
+          "availability": "fresh"
+        },
+        {
+          "value": true,
+          "availability": "fresh"
+        },
+        {
+          "value": true,
+          "availability": "fresh"
+        },
+        {
+          "value": false,
+          "availability": "fresh"
+        },
+        {
+          "value": false,
+          "availability": "fresh"
+        },
+        {
+          "value": false,
+          "availability": "fresh"
+        },
+        {
+          "value": false,
+          "availability": "fresh"
+        },
+        {
+          "value": false,
+          "availability": "fresh"
+        }
+      ],
+      "permanent_buffs": {
+        "value": [
+          {
+            "modifier": "modifier_item_foragers_nuts_consumed",
+            "stack_count": 3
+          },
+          {
+            "modifier": "modifier_pudge_innate_graft_flesh",
+            "stack_count": 12
+          }
+        ],
+        "availability": "fresh"
+      }
+    },
+    "player": {
+      "player_slot": {
+        "value": 3,
+        "availability": "fresh"
+      },
+      "team_slot": {
+        "value": 1,
+        "availability": "fresh"
+      },
+      "commands_issued": {
+        "value": 3568,
+        "availability": "fresh"
+      },
+      "gold_reliable": {
+        "value": 688,
+        "availability": "fresh"
+      },
+      "gold_unreliable": {
+        "value": 270,
+        "availability": "fresh"
+      },
+      "gold_from_creep_kills": {
+        "value": 2275,
+        "availability": "fresh"
+      },
+      "gold_from_hero_kills": {
+        "value": 3305,
+        "availability": "fresh"
+      },
+      "gold_from_income": {
+        "value": 2560,
+        "availability": "fresh"
+      },
+      "gold_from_shared": {
+        "value": 1615,
+        "availability": "fresh"
+      },
+      "gold_from_summon_kills": {
+        "value": 0,
+        "availability": "fresh"
+      },
+      "kill_list": {
+        "value": [
+          {
+            "victim_id": 0,
+            "count": 3
+          },
+          {
+            "victim_id": 1,
+            "count": 4
+          },
+          {
+            "victim_id": 4,
+            "count": 2
+          }
+        ],
+        "availability": "fresh"
+      }
+    },
+    "map": {
+      "game_time": {
+        "value": 2054,
+        "availability": "fresh"
+      },
+      "name": {
+        "value": "start",
+        "availability": "fresh"
+      },
+      "paused": {
+        "value": false,
+        "availability": "fresh"
+      },
+      "win_team": {
+        "value": "none",
+        "availability": "fresh"
+      },
+      "ward_purchase_cooldown": {
+        "value": 45,
+        "availability": "fresh"
+      }
+    },
+    "abilities": {
+      "value": [
+        {
+          "slot": 0,
+          "max_cooldown": 13,
+          "charges": null,
+          "max_charges": null,
+          "charge_cooldown": null
+        },
+        {
+          "slot": 1,
+          "max_cooldown": 0,
+          "charges": null,
+          "max_charges": null,
+          "charge_cooldown": null
+        },
+        {
+          "slot": 2,
+          "max_cooldown": 18,
+          "charges": null,
+          "max_charges": null,
+          "charge_cooldown": null
+        },
+        {
+          "slot": 3,
+          "max_cooldown": 26,
+          "charges": null,
+          "max_charges": null,
+          "charge_cooldown": null
+        },
+        {
+          "slot": 4,
+          "max_cooldown": 0,
+          "charges": null,
+          "max_charges": null,
+          "charge_cooldown": null
+        },
+        {
+          "slot": 5,
+          "max_cooldown": 0,
+          "charges": 45,
+          "max_charges": 45,
+          "charge_cooldown": 0
+        },
+        {
+          "slot": 6,
+          "max_cooldown": 0,
+          "charges": 50,
+          "max_charges": 50,
+          "charge_cooldown": 0
+        },
+        {
+          "slot": 7,
+          "max_cooldown": 0,
+          "charges": 45,
+          "max_charges": 45,
+          "charge_cooldown": 0
+        }
+      ],
+      "availability": "fresh"
+    },
+    "items": {
+      "value": [
+        {
+          "key": "neutral0",
+          "empty": false,
+          "item_level": 1,
+          "purchaser": 6,
+          "max_cooldown": null
+        },
+        {
+          "key": "neutral1",
+          "empty": false,
+          "item_level": 2,
+          "purchaser": 6,
+          "max_cooldown": null
+        },
+        {
+          "key": "preserved_neutral10",
+          "empty": true,
+          "item_level": null,
+          "purchaser": null,
+          "max_cooldown": null
+        },
+        {
+          "key": "preserved_neutral6",
+          "empty": true,
+          "item_level": null,
+          "purchaser": null,
+          "max_cooldown": null
+        },
+        {
+          "key": "preserved_neutral7",
+          "empty": true,
+          "item_level": null,
+          "purchaser": null,
+          "max_cooldown": null
+        },
+        {
+          "key": "preserved_neutral8",
+          "empty": true,
+          "item_level": null,
+          "purchaser": null,
+          "max_cooldown": null
+        },
+        {
+          "key": "preserved_neutral9",
+          "empty": true,
+          "item_level": null,
+          "purchaser": null,
+          "max_cooldown": null
+        },
+        {
+          "key": "slot0",
+          "empty": false,
+          "item_level": 1,
+          "purchaser": 6,
+          "max_cooldown": null
+        },
+        {
+          "key": "slot1",
+          "empty": false,
+          "item_level": 1,
+          "purchaser": 6,
+          "max_cooldown": null
+        },
+        {
+          "key": "slot2",
+          "empty": false,
+          "item_level": 1,
+          "purchaser": 6,
+          "max_cooldown": 31
+        },
+        {
+          "key": "slot3",
+          "empty": false,
+          "item_level": 1,
+          "purchaser": 6,
+          "max_cooldown": 9
+        },
+        {
+          "key": "slot4",
+          "empty": false,
+          "item_level": 1,
+          "purchaser": 6,
+          "max_cooldown": 16
+        },
+        {
+          "key": "slot5",
+          "empty": false,
+          "item_level": 1,
+          "purchaser": 6,
+          "max_cooldown": 4
+        },
+        {
+          "key": "slot6",
+          "empty": false,
+          "item_level": 1,
+          "purchaser": 6,
+          "max_cooldown": 0
+        },
+        {
+          "key": "slot7",
+          "empty": false,
+          "item_level": 1,
+          "purchaser": 6,
+          "max_cooldown": 0
+        },
+        {
+          "key": "slot8",
+          "empty": true,
+          "item_level": null,
+          "purchaser": null,
+          "max_cooldown": null
+        },
+        {
+          "key": "stash0",
+          "empty": false,
+          "item_level": 1,
+          "purchaser": 6,
+          "max_cooldown": null
+        },
+        {
+          "key": "stash1",
+          "empty": true,
+          "item_level": null,
+          "purchaser": null,
+          "max_cooldown": null
+        },
+        {
+          "key": "stash2",
+          "empty": true,
+          "item_level": null,
+          "purchaser": null,
+          "max_cooldown": null
+        },
+        {
+          "key": "stash3",
+          "empty": true,
+          "item_level": null,
+          "purchaser": null,
+          "max_cooldown": null
+        },
+        {
+          "key": "stash4",
+          "empty": true,
+          "item_level": null,
+          "purchaser": null,
+          "max_cooldown": null
+        },
+        {
+          "key": "stash5",
+          "empty": true,
+          "item_level": null,
+          "purchaser": null,
+          "max_cooldown": null
+        },
+        {
+          "key": "teleport0",
+          "empty": false,
+          "item_level": 1,
+          "purchaser": 6,
+          "max_cooldown": 81
+        }
+      ],
+      "availability": "fresh"
+    }
+  }
+}

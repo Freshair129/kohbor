@@ -2,6 +2,8 @@
 import type { Field, FieldAvailability, OwnSnapshot } from "./types.ts";
 // @ts-ignore Explicit extensions support Node's TypeScript loader.
 import { parseLoadoutField } from "./ownLoadout.ts";
+// @ts-ignore Explicit extensions support Node's TypeScript loader.
+import { parseObserved } from "./ownObserved.ts";
 
 export const OWN_STAT_FIELDS = ["gold", "kills", "deaths", "assists", "last_hits", "denies", "gpm", "xpm"] as const;
 export type OwnStatKey = typeof OWN_STAT_FIELDS[number];
@@ -59,8 +61,8 @@ export function parseOwnSnapshot(input: unknown): OwnSnapshot | null {
   const s = object(input);
   const requiredKeys = ["schema_version", "session_epoch", "availability", "source", "own"];
   if (!s || requiredKeys.some(key => !Object.hasOwn(s, key))
-    || Object.keys(s).some(key => ![...requiredKeys, "map"].includes(key))) return null;
-  if (s.schema_version !== "2.0.0" && s.schema_version !== "2.1.0" && s.schema_version !== "2.2.0") return null;
+    || Object.keys(s).some(key => ![...requiredKeys, "map", "observed"].includes(key))) return null;
+  if (s.schema_version !== "2.0.0" && s.schema_version !== "2.1.0" && s.schema_version !== "2.2.0" && s.schema_version !== "2.3.0") return null;
   if (!availability(s.availability) || (s.session_epoch !== null && !integer(s.session_epoch, 1))) return null;
   let map: OwnSnapshot["map"];
   if (Object.hasOwn(s, "map") && s.map !== null) {
@@ -96,9 +98,13 @@ export function parseOwnSnapshot(input: unknown): OwnSnapshot | null {
     parsed.abilities = parseLoadoutField(rawFields.abilities, "abilities", s.availability);
     own = { identity_revision: rawOwn.identity_revision, team: rawOwn.team, fields: parsed as unknown as NonNullable<OwnSnapshot["own"]>["fields"] };
   } else if (s.own !== null) return null;
+  const observed = parseObserved(s.observed, s.availability);
+  if (observed === false) return null;
+  // Before 2.3.0 the block does not exist, so a snapshot that carries it must say so.
+  if (observed !== undefined && observed !== null && s.schema_version !== "2.3.0") return null;
   return {
     schema_version: s.schema_version, session_epoch: s.session_epoch as number | null, availability: s.availability,
     source: { kind: "gsi", generation: source.generation, sequence: source.sequence as number | null, age_ms: source.age_ms as number | null },
-    ...(map ? { map } : {}), own,
+    ...(map ? { map } : {}), ...(observed !== undefined ? { observed } : {}), own,
   };
 }

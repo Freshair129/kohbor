@@ -618,8 +618,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/intake.rs",
-      "bytes": 152360,
-      "sha256": "c05fd51c880e1d797a543a05f3b6b3502064bd8207d855b6bd6505d56eec8e1f"
+      "bytes": 153131,
+      "sha256": "2c49863dfc84a5fb3720da4eb906883c2c9f98a68f54915f676d443acc24ef61"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab.rs",
@@ -13693,8 +13693,8 @@
     },
     {
       "path": "apps/desktop/src/ownSnapshot.ts",
-      "bytes": 6639,
-      "sha256": "4535d970b1e9b8bee546bc67532442e41ed86e5689d985484261905c312d981d"
+      "bytes": 7134,
+      "sha256": "17fef28265f5530fdd9f5d8806f6282be010a33e6d0469066283103c9cc6ce5d"
     },
     {
       "path": "apps/desktop/src/packs.ts",
@@ -14238,8 +14238,8 @@
     },
     {
       "path": "apps/desktop/src/types.ts",
-      "bytes": 4049,
-      "sha256": "eaca69449662ed397418d59a1bd266238511fc169ba07e84295a287f99150be6"
+      "bytes": 6033,
+      "sha256": "7db7ac97ea5f334c10689149977714e8c01bcb2350e537f60cdf2deb6dde515e"
     },
     {
       "path": "apps/desktop/src/useAudioHistory.ts",
@@ -15148,8 +15148,8 @@
     },
     {
       "path": "contracts/own-snapshot.schema.json",
-      "bytes": 39672,
-      "sha256": "b48c67a9c38dfac3bb2a212618b2cb27ec81bd6760f23155c4f36ee830e25df9"
+      "bytes": 72238,
+      "sha256": "27c855f78449b775f47e7fd31862faa8bd85df338b5dba05999ff6d6333c46f8"
     },
     {
       "path": "contracts/peer-abilities.schema.json",
@@ -15608,8 +15608,13 @@
     },
     {
       "path": "crates/kohbor-gsi/src/lib.rs",
-      "bytes": 667,
-      "sha256": "3c64fed06d7424f881eaa06849c9472ab77ac635539ca4a229f02e5b4e9ce51a"
+      "bytes": 724,
+      "sha256": "20ab2c7cb4998db363b99684f4ec28f50a3ce3778808092806d6dff3092b6bfd"
+    },
+    {
+      "path": "crates/kohbor-gsi/src/observed.rs",
+      "bytes": 13368,
+      "sha256": "981dd849ee4172dcedb044adcdbe3361d06462ab92d3a677e09aad0899d5c84c"
     },
     {
       "path": "crates/kohbor-gsi/src/session.rs",
@@ -15618,8 +15623,8 @@
     },
     {
       "path": "crates/kohbor-gsi/src/snapshot.rs",
-      "bytes": 10891,
-      "sha256": "67d4bb541b1d140cd6072edd8af94f578c681501f8ece0159e4316e72b149cf1"
+      "bytes": 16950,
+      "sha256": "b5c17446eeabfaf6123b764d2aced94247a297eaaee8d8bc4feb17f42ae038ed"
     },
     {
       "path": "crates/kohbor-gsi/src/strict_json.rs",
@@ -15640,6 +15645,11 @@
       "path": "crates/kohbor-gsi/tests/captured/in-progress-dead.json",
       "bytes": 682,
       "sha256": "6b5f52fbfadbf9e0d6561b1f9d477534edbe3528ffa98bac585623f211affb76"
+    },
+    {
+      "path": "crates/kohbor-gsi/tests/captured/in-progress-full.json",
+      "bytes": 7418,
+      "sha256": "70d16aea71a14e94e443e5b4e02e2a4b11cf62bb7fac23d03736cadf9becafdf"
     },
     {
       "path": "crates/kohbor-gsi/tests/captured/in-progress-paused.json",
@@ -15683,13 +15693,18 @@
     },
     {
       "path": "crates/kohbor-gsi/tests/intake.rs",
-      "bytes": 14643,
-      "sha256": "03c42bd0e73d7dae42c7dd3890c2061036f201acd46553897b1547d204d0c06f"
+      "bytes": 14669,
+      "sha256": "2ea579490e3ed13902df49ff259e3eebc5739523aafec0ba02e11c19271c8f6c"
     },
     {
       "path": "crates/kohbor-gsi/tests/items_abilities.rs",
       "bytes": 21753,
-      "sha256": "06542d2bc489fecc4b8ded48fdd19bf7283011f378f3679d958434869365f129"
+      "sha256": "11d883448349edaf6e3d7d0dfab52b7b92e363f7f37100a85a14a5d720e10320"
+    },
+    {
+      "path": "crates/kohbor-gsi/tests/observed_extras.rs",
+      "bytes": 15860,
+      "sha256": "3ec138b53ae5cce0eeb2dc941df8e221743c7bf025cf07e859f7e4d5390d9011"
     },
     {
       "path": "crates/kohbor-lab/Cargo.toml",
@@ -16148,8 +16163,8 @@
     },
     {
       "path": "docs/design/GSI-INTAKE-SPEC.md",
-      "bytes": 25501,
-      "sha256": "18bf3bd3342c53d477f6a94c87fdd58c025419eaa582e1cb276ea38ee68d84dd"
+      "bytes": 26296,
+      "sha256": "b9f840a9d0228321fc3d6c5a577ea6f655b69cb092db37612fc495df047e5503"
     },
     {
       "path": "docs/design/HERO-BENCHMARKS.md",
@@ -16898,8 +16913,8 @@
     },
     {
       "path": "fixtures/index.json",
-      "bytes": 17541,
-      "sha256": "ae9f94369a3b1a81656eb34b28af7ee80d95eb8cc74a80dc799c371e7092ffc5"
+      "bytes": 17758,
+      "sha256": "0ddbd6cefe4e361f24905bb31d8aca18fb0a7de4de72c703cef1378926311628"
     },
     {
       "path": "fixtures/media-audio-only-tail.json",
@@ -16994,62 +17009,62 @@
     {
       "path": "fixtures/own-field-estimated-rejected.json",
       "bytes": 1698,
-      "sha256": "77fc26385fc3d62ad6a30d93a9bbad3a8f2a323b4e2d11721f889a02ec1c82ab"
+      "sha256": "373b442c61c4c51d61e80f3c2e4ebdea6bc202277f4ba6d4d0c13e92b9215c56"
     },
     {
       "path": "fixtures/own-fresh-at-boundary.json",
       "bytes": 1695,
-      "sha256": "abf6d45a8b25e8dbaefd1db349b2c1db93e19922d258bdda7448528254e12e0c"
+      "sha256": "910ec1c04303e8a47e7f19888d3ecae7e8958289902f7fef27d8144263bf5555"
     },
     {
       "path": "fixtures/own-fresh-null.json",
       "bytes": 194,
-      "sha256": "41ff3be8be508095af5277272117f0d4640dabcaad7d44e813e98b51e734b7bc"
+      "sha256": "008ed1a3941e4317e44f5f7a3a1d70edebba80af921e47d120161167ee028316"
     },
     {
       "path": "fixtures/own-fresh-too-old.json",
       "bytes": 1695,
-      "sha256": "99ed07659a6f97b2f610a089009e7ff056bc9e169afe5e1d5ead7e829d545728"
+      "sha256": "edf4d730b16ace5dc4d42ae6d4ed3dfe88a24f87e4adc6ebc63a7ad1b52ed87d"
     },
     {
       "path": "fixtures/own-hp-genuine-zero.json",
       "bytes": 1694,
-      "sha256": "3434609b60f684ee6e90a1bc874aace22b4c776bb3415ab585cb29984b6e3372"
+      "sha256": "0f36f93020981b88f52bdce173c0f9f1d0db65d5615e76b55145e42c24f2f148"
     },
     {
       "path": "fixtures/own-hp-over-max-semantic.json",
       "bytes": 1696,
-      "sha256": "bc87b863f6ed79a460f805acb6f64013b1c2b099d9c052de98e01a3097c35603"
+      "sha256": "a0f3f0c60593e4644c9f80cec84e69d965284ae543ac774def2f465a62be0f97"
     },
     {
       "path": "fixtures/own-null-value-claimed-fresh.json",
       "bytes": 1695,
-      "sha256": "b66778ef8d5b021127b7c7b9ddfec02729e3580ec91f7a8d4f4fb9cc62b2f542"
+      "sha256": "cf73a2185c2961d4ec6ba9b10d45519e9b2ff71bbcb6d36aafdb2fa6ecbc67c0"
     },
     {
       "path": "fixtures/own-partial-hp-unknown.json",
       "bytes": 1697,
-      "sha256": "f25bc302022642168fb340f1886bbe1e71790cd868976ac5aa9d4074c7d520a6"
+      "sha256": "859e36e0520f62935ccdfc92f9df3e479e86c719d101bd89c2a1fecd1fb4ae54"
     },
     {
       "path": "fixtures/own-stale-after-boundary.json",
       "bytes": 1695,
-      "sha256": "4cad961d090aa7bd0ca210d51ab17aa9d804332691ab3db9b9aeee340e8abbb8"
+      "sha256": "9e27417ab16f40b01a9b3e0d6490754f2f7a79b51231aecccca9f26900c7febb"
     },
     {
       "path": "fixtures/own-stale-snapshot-fresh-field.json",
       "bytes": 1695,
-      "sha256": "eab2f524fc864281f5faf8c0496e344bc2c91a2f6ca95ce9202103a4cc32b348"
+      "sha256": "45b28adbb607cb46056e5379944fe8c40c01c3660090e32363e3e769abd618bd"
     },
     {
       "path": "fixtures/own-unknown-not-zero.json",
       "bytes": 201,
-      "sha256": "86857ed6cd06a4fab3abc2b21b3d1c83a6136f410d883f295e6483a3d3599639"
+      "sha256": "b500763e7c65531b24ba0c5ac4f00943fe050a4d14062eb9db936bc06bda1881"
     },
     {
       "path": "fixtures/own-zero-claimed-unknown.json",
       "bytes": 1694,
-      "sha256": "e3fad593c919478c4298da9851c63a230c57225f8af27e25987f8be93c720129"
+      "sha256": "9121f4711997e5193b5c03191a23b6bf3e989edb77a1aae6913adbc877527e86"
     },
     {
       "path": "fixtures/peer-abilities-valid.json",
