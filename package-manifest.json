@@ -16038,8 +16038,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 16646,
-      "sha256": "288cf46244e3bd2c3ec9d39cff933dd5a58a4da6fcf53f8aeefe323b0d345a20"
+      "bytes": 16906,
+      "sha256": "5e74ba979d31c2b17f8bdd12aa934725d4e43e8090d1c0e7883db0bcb86146ab"
     },
     {
       "path": "docs/delivery/AGENT-WORKFLOW.md",
@@ -16173,8 +16173,8 @@
     },
     {
       "path": "docs/design/GSI-INTAKE-SPEC.md",
-      "bytes": 26296,
-      "sha256": "b9f840a9d0228321fc3d6c5a577ea6f655b69cb092db37612fc495df047e5503"
+      "bytes": 30860,
+      "sha256": "82eb31e3ef7705710698df9b4e36e82ad4c7cc6813b7c871da2f262674f129e9"
     },
     {
       "path": "docs/design/HERO-BENCHMARKS.md",
