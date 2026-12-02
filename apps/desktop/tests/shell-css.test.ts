@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8")
@@ -95,12 +95,12 @@ test("dark and light theme tokens use the approved Barber palette", () => {
   const light = tokensCss.match(/\[data-theme="light"\]\s*\{([^}]*)\}/)?.[1] ?? "";
   for (const [token, value] of [
     ["--ground", "#141414"], ["--surface", "#1c1c1c"], ["--text", "#ede6d8"], ["--accent", "#ede6d8"],
-    ["--brand", "#b3261e"], ["--brand-ink", "#ede6d8"], ["--brand-hover", "#c12b22"], ["--brand-edge", "#d4453a"],
+    ["--brand", "#b3261e"], ["--brand-ink", "#ede6d8"], ["--brand-hover", "#c12b22"],
     ["--critical", "#ff5c93"], ["--cyan", "#ede6d8"], ["--violet", "#d4453a"], ["--pink", "#b3261e"], ["--lime", "#8f897e"],
   ]) assert.match(dark, new RegExp(`${token}:\\s*${value}`, "i"));
   for (const [token, value] of [
     ["--ground", "#ede6d8"], ["--text", "#1c1c1c"], ["--brand", "#b3261e"], ["--brand-ink", "#ede6d8"],
-    ["--brand-hover", "#9c2019"], ["--brand-edge", "#8f1d17"], ["--critical", "#a3104f"],
+    ["--brand-hover", "#9c2019"], ["--critical", "#a3104f"],
     ["--cyan", "#1c1c1c"], ["--violet", "#b3261e"], ["--pink", "#8f1d17"], ["--lime", "#6e685e"],
   ]) assert.match(light, new RegExp(`${token}:\\s*${value}`, "i"));
   assert.match(tokensCss, /--map-own:\s*#ede6d8/i);
@@ -127,11 +127,11 @@ test("Barber Red appears only as a background fill, never as text or a border", 
   assert.ok(standardDeclarations.some(({ property, value }) => property === "background" && value.includes("var(--brand)")));
 });
 
-test("brand controls keep Bone ink and the selected tab uses the lit-red edge", () => {
+test("brand controls keep Bone ink and the retired --brand-edge is gone (F-06)", () => {
   const primary = declarationsFor("button.primary").find((rule) => rule.has("background"));
   assert.equal(primary?.get("background"), "var(--brand)");
   assert.equal(primary?.get("color"), "var(--brand-ink)");
-  assert.equal(primary?.get("border-color"), "var(--brand-edge)");
+  assert.equal(primary?.get("border-color"), "var(--brand-hover)");
   const hover = declarationsFor("button.primary:hover:not(:disabled)")[0];
   assert.equal(hover?.get("background"), "var(--brand-hover)");
   assert.equal(hover?.get("border-color"), "var(--brand-ink)");
@@ -145,7 +145,7 @@ test("brand controls keep Bone ink and the selected tab uses the lit-red edge", 
   assert.match(tokensCss, /button\.primary, \.btn\.primary \{[^}]*background:\s*var\(--brand\);[^}]*color:\s*var\(--brand-ink\)/);
   assert.match(tokensCss, /button\.primary:hover:not\(:disabled\)[^}]*background:\s*var\(--brand-hover\)/);
   assert.match(tokensCss, /\.shell-rail-link\[aria-current="page"\][^}]*background:\s*var\(--brand\)/);
-  assert.match(tokensCss, /\.shell-subtabs button\[aria-selected="true"\][^}]*border-bottom-color:\s*var\(--brand-edge\)/);
+  assert.match(tokensCss, /\.shell-subtabs button\[aria-selected="true"\][^}]*border-bottom-color:\s*var\(--text\)/);
 });
 
 test("danger and destructive actions use Signal Rose with a triangle cue", () => {
@@ -190,7 +190,7 @@ test("the in-game HUD keeps its own fixed dark glass look and never follows the 
   assert.match(hudCss, /--hud-text:\s*#e7eef6/);
   assert.doesNotMatch(
     hudCss,
-    /var\(--(ground|surface|raised|text|text-2|muted|line|line-subtle|line-strong|accent|accent-surface|ally|ally-surface|warning|warning-surface|critical|critical-surface|brand-edge)\)/,
+    /var\(--(ground|surface|raised|text|text-2|muted|line|line-subtle|line-strong|accent|accent-surface|ally|ally-surface|warning|warning-surface|critical|critical-surface)\)/,
     "HUD CSS must not use theme tokens: the HUD window has no dark theme scope and would follow a light Windows theme",
   );
 });
@@ -312,4 +312,46 @@ test("status chips draw exactly one glyph: the Chip span, never the design-token
   assert.match(readiness, /className="chip-glyph" aria-hidden="true"/, "the Chip component owns the glyph");
   assert.match(tokensCss, /\.chip::before\s*\{/, "the token sheet still carries its own glyph for static mocks");
   assert.match(css, /\.chip::before\s*\{[^}]*content:\s*none/, "the app must switch the token glyph off");
+});
+
+// F-06 / DEC-DESIGN-SYSTEM-20261203: --brand-edge is retired. Source-class check only (reads CSS text and
+// computes WCAG contrast arithmetic from hex); it is not a rendered or native measurement.
+function cssFilesUnder(dir: URL): URL[] {
+  const out: URL[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const child = new URL(entry.name + (entry.isDirectory() ? "/" : ""), dir);
+    if (entry.isDirectory()) out.push(...cssFilesUnder(child));
+    else if (entry.name.endsWith(".css")) out.push(child);
+  }
+  return out;
+}
+
+function luminance(hex: string): number {
+  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+test("--brand-edge, --orb-brand-edge and --ov-brand-edge are gone from every app and token stylesheet (F-06)", () => {
+  const files = [...cssFilesUnder(new URL("../src/", import.meta.url)),
+    new URL("../../../docs/design/visuals/command-deck/tokens.css", import.meta.url)];
+  for (const file of files) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /brand-edge/, file.pathname);
+  }
+});
+
+test("selected-state edges use bone --text, which clears 3:1 on every dark surface (arithmetic from hex)", () => {
+  assert.match(css, /\.packs-drawer-tabs \[aria-selected="true"\]\s*\{[^}]*border-bottom-color:\s*var\(--text\)/);
+  assert.match(css, /\.shell-rail-link\[aria-current="page"\]\s*\{[^}]*border-color:\s*var\(--text\)/);
+  assert.match(css, /\.settings-nav button\[aria-current="page"\]\s*\{[^}]*border-color:\s*var\(--text\)/);
+  for (const surface of ["#141414", "#1c1c1c", "#272625", "#b3261e"]) {
+    assert.ok(contrast("#ede6d8", surface) >= 3, `bone on ${surface}`);
+  }
+  // Red alone cannot carry state: --brand-hover is below 3:1 on surface and raised, so it stays decoration.
+  assert.ok(contrast("#c12b22", "#1c1c1c") < 3);
+  assert.ok(contrast("#c12b22", "#272625") < 3);
 });

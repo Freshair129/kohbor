@@ -94,7 +94,7 @@
 }
 
 .store-nav-tab[aria-selected="true"] {
-  border-color: var(--brand-edge, #ff5722);
+  border-color: var(--text);
   background: var(--raised, #24262c);
   color: var(--text, #fff);
   font-weight: 600;
@@ -189,7 +189,7 @@
 }
 
 .store-filter-pill[data-active="true"] {
-  border-color: var(--brand-edge, #ff5722);
+  border-color: var(--text);
   background: color-mix(in srgb, var(--brand, #ff5722) 15%, transparent);
   color: var(--text, #fff);
   font-weight: 600;

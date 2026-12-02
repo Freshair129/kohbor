@@ -18,7 +18,7 @@
   --ov-text-2: #cbc4b7;
   --ov-muted: #a69f93;
   --ov-brand: #b3261e;
-  --ov-brand-edge: #d4453a;
+  --ov-brand-hover: #c12b22;
   --ov-enemy: #f0914f;
   --ov-warning: #e9b44c;
   --ov-warning-surface: #2c2413;
@@ -55,7 +55,7 @@
 
 /* Section head: 50 px (counters: 70 px, two-line title). */
 .draft-ov .draft-ov-head { position: relative; height: 50px; padding: 7px 10px 5px 12px; border-bottom: 1px solid var(--ov-line); background: var(--ov-raised); }
-.draft-ov .draft-ov-head::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--ov-brand-edge); }
+.draft-ov .draft-ov-head::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--ov-brand-hover); }
 .draft-ov .draft-ov-head.is-enemy { height: 70px; }
 .draft-ov .draft-ov-head.is-enemy::before { background: var(--ov-enemy); }
 .draft-ov .draft-ov-head h2 { font-size: 15px; font-weight: 700; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

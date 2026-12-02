@@ -29,7 +29,6 @@
   --brand: #b3261e;             /* NEW  Barber Red, exact. FILL ONLY (2.6:1 on surface: never text, never a thin line) */
   --brand-ink: #ede6d8;         /* NEW  Bone on Barber Red  5.3:1 */
   --brand-hover: #c12b22;       /* NEW  hover / pressed fill; Bone on it 4.7:1 */
-  --brand-edge: #d4453a;        /* NEW  lit red for 1-3 px edges and the ribbon only  3.8:1 (3.4 on raised); never text */
   --ally: #7fb0e6;              /* 7.5:1 */
   --ally-surface: #18242f;
   --enemy: #f0914f;             /* 7.2:1 */
@@ -71,7 +70,7 @@
     --ground: #ede6d8; --surface: #f8f4ec; --raised: #e2dac9; --line: #c4bba9; --line-subtle: #d9d1c0; --line-strong: #6e685e;
     --text: #1c1c1c; --text-2: #3b3936; --muted: #57524a;
     --accent: #1c1c1c; --accent-surface: #d8cfbc;
-    --brand: #b3261e; --brand-ink: #ede6d8; --brand-hover: #9c2019; --brand-edge: #8f1d17;
+    --brand: #b3261e; --brand-ink: #ede6d8; --brand-hover: #9c2019;
     --ally: #1f5a9e; --ally-surface: #dbe6f0; --enemy: #96470a; --enemy-surface: #f5e1cf;
     --warning: #7a5200; --warning-surface: #f6e7bd; --stale: #6e685e;
     --critical: #a3104f; --critical-ink: #ffffff; --critical-surface: #f6dbe5;
@@ -100,7 +99,6 @@
   --brand: #b3261e;             /* NEW  Barber Red, exact (6.0:1 here, but kept fill-only so both themes follow one rule) */
   --brand-ink: #ede6d8;         /* NEW  5.3:1 on --brand */
   --brand-hover: #9c2019;       /* NEW  Bone on it 6.4:1 */
-  --brand-edge: #8f1d17;        /* NEW  8.1:1 */
   --ally: #1f5a9e;              /* 6.4:1 */
   --ally-surface: #dbe6f0;
   --enemy: #96470a;             /* 6.0:1 (4.7 on raised) */
@@ -187,10 +185,10 @@ html[data-lang="both"] .en { opacity: 0.8; font-size: 0.86em; }
 html[data-lang="both"] .en::before { content: " / "; }
 
 button, .btn { min-height: var(--target-min); min-width: var(--target-min); padding: 0 16px; border-radius: var(--r-control); border: 1px solid var(--line-strong); background: var(--raised); color: var(--text); font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
-button.primary, .btn.primary { border: 2px solid var(--brand-edge); background: var(--brand); color: var(--brand-ink); font-weight: 600; }
+button.primary, .btn.primary { border: 2px solid var(--brand-hover); background: var(--brand); color: var(--brand-ink); font-weight: 600; }
 button.primary:hover:not(:disabled), .btn.primary:hover:not(:disabled) { border-color: var(--brand-ink); background: var(--brand-hover); }
-.shell-rail-link[aria-current="page"] { border-color: var(--brand-edge); background: var(--brand); color: var(--brand-ink); box-shadow: none; }
-.shell-subtabs button[aria-selected="true"] { border-bottom-color: var(--brand-edge); }
+.shell-rail-link[aria-current="page"] { border-color: var(--text); background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+.shell-subtabs button[aria-selected="true"] { border-bottom-color: var(--text); }
 button.danger { border: 2px solid var(--critical); background: transparent; color: var(--text); }
 button.danger::before { content: "▲"; color: var(--critical); }
 button.danger:hover:not(:disabled) { border-color: var(--critical); background: var(--critical-surface); }

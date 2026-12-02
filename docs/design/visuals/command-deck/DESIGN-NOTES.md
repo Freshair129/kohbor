@@ -157,16 +157,15 @@ No flashing, no pulsing, no looping emphasis. Nothing moves because of predictio
 | `--enemy` | 7.8 / 7.2 / 6.4 | 5.3 / 6.0 / 4.7 | diamond shape, E-label, ◆ |
 | `--warning` | 9.7 / 9.0 / 8.0 | 5.6 / 6.3 / 5.0 | ! or ◇, dashed where missing |
 | `--critical` (Signal Rose) | 6.3 / 5.8 / 5.2 | 6.2 / 7.0 / 5.5 | striped frame, ▲, banner words |
-| `--brand-edge` (edges only, never text) | 4.1 / 3.8 / 3.4 | — | — |
 | `--brand` (fill only; not ink or line) | 2.8 / 2.6 / 2.3 | — | Bone label and action/destination words |
 
 Pairs: Bone on Barber Red 5.3 (dark and light); Bone on hover red 4.7 (dark) / 6.4 (light); focus ring against red fill / surface / raised 5.3 / 13.7 / 12.2 (dark), 2.6 / 15.5 / 12.3 (light; 2-px offset places the ring on the surface); text on accent-surface 10.3 / 11.0; text on warning-surface 12.4 / 13.9; warning on warning-surface 8.1 / 5.6; text on critical-surface 13.6 / 13.1; critical ink on critical 6.5 / 7.7.
 
-Barber Red fails as ink or a thin line on dark surfaces. Bone is the only label ink on its fill; the lighter `--brand-edge` is for edges only and also fails as text. Rose, amber, blue and orange keep danger, warning, ally and enemy apart from the brand. Map overlay colours are fixed in both themes: on `--map-ground` (`#101010`), own 15.3, ally 8.4, enemy 8.0, missing 10.1, critical 6.5, text 15.3 and muted 7.3. Labels use an 88% dark plate and marker strokes use a dark halo; contrast over a real captured frame is not verified. These ratios are arithmetic from hex values; no rendered or colour-vision-simulation check was run.
+Barber Red fails as ink or a thin line on dark surfaces. Bone is the only label ink on its fill; `--brand-edge` was retired (DEC-DESIGN-SYSTEM-20261203, F-06): a border around a red fill uses `--brand-hover` as decoration only, and anything that carries meaning (selected tab, focus, active edge) uses bone `--text`; a red line is never the only carrier of state (WCAG 2.2 1.4.11). Rose, amber, blue and orange keep danger, warning, ally and enemy apart from the brand. Map overlay colours are fixed in both themes: on `--map-ground` (`#101010`), own 15.3, ally 8.4, enemy 8.0, missing 10.1, critical 6.5, text 15.3 and muted 7.3. Labels use an 88% dark plate and marker strokes use a dark halo; contrast over a real captured frame is not verified. These ratios are arithmetic from hex values; no rendered or colour-vision-simulation check was run.
 
 ## 7. Tokens
 
-The application imports this token set. Shared names include `--ground --surface --raised --line --line-subtle --line-strong --text --text-2 --muted --accent --accent-surface --brand --brand-ink --brand-hover --brand-edge --ally --warning --warning-surface --stale --critical`, the font stacks, radii 6/8/10/12, and the 44-px target. Barber Red is used as a fill with Bone ink; its contrast is too low for text or a thin line.
+The application imports this token set. Shared names include `--ground --surface --raised --line --line-subtle --line-strong --text --text-2 --muted --accent --accent-surface --brand --brand-ink --brand-hover --ally --warning --warning-surface --stale --critical`, the font stacks, radii 6/8/10/12, and the 44-px target. Barber Red is used as a fill with Bone ink; its contrast is too low for text or a thin line.
 
 Sprint 3 audio tokens were merged here; `s3-audio-ui/tokens.css` is retired. The merged audio names include `--switch-track-off/on/thumb`, `--lh-chip`, `--fs-title/body/detail/caption`, `--sp-1…6`, `--ov-mat/halo/accent/hot/critical/critical-ink/rail-off`, `--ease-in/over`, and `--dur-enter-top/cut/tail`. Overlay chip colours now follow Bone, neutral ready, warning amber and ally blue tokens.
 

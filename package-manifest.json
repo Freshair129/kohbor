@@ -12813,8 +12813,8 @@
     },
     {
       "path": "apps/desktop/src/deck/loadout.css",
-      "bytes": 7997,
-      "sha256": "5002ac2c6431386d96c4c6e8ea453490d1d7e17bfff29cc3db009801a97e85f0"
+      "bytes": 7973,
+      "sha256": "439fb8605ca23093226ba1262e4d0adb71ca0c99fa46bbabc1476486e72b8a26"
     },
     {
       "path": "apps/desktop/src/deck/loadoutModel.ts",
@@ -12868,8 +12868,8 @@
     },
     {
       "path": "apps/desktop/src/draft/draft-overlay.css",
-      "bytes": 10275,
-      "sha256": "6f913117ab042e345f2382dcec6dbd72cb04320d3fdda3f858d57f553819655e"
+      "bytes": 10277,
+      "sha256": "f9b139ac5e29a0e2c9dc4fc78411b07b4a6129d588bea16005263e2135776b25"
     },
     {
       "path": "apps/desktop/src/draft/draftColumnApi.ts",
@@ -13633,8 +13633,8 @@
     },
     {
       "path": "apps/desktop/src/orb/orb.css",
-      "bytes": 8672,
-      "sha256": "38435b0837d777a053bba21b389985ce55ffeb02a5b17bb91172fd7acedd21eb"
+      "bytes": 8625,
+      "sha256": "438c2ba35df9d4c874786728da6be25e948eedb6a2bd2b444d9899e78bc4368a"
     },
     {
       "path": "apps/desktop/src/orb/orbApi.ts",
@@ -13673,8 +13673,8 @@
     },
     {
       "path": "apps/desktop/src/overview/overview.css",
-      "bytes": 14751,
-      "sha256": "b5258e94b0873fb9f15e2c554eada5c3aa6a5da1d593d125effd4794728e3ab1"
+      "bytes": 14745,
+      "sha256": "17f458305c611c81ebec86d9308ca6a02d5fbc7d2381f366187893fcce652235"
     },
     {
       "path": "apps/desktop/src/overview/overviewClient.ts",
@@ -13923,8 +13923,8 @@
     },
     {
       "path": "apps/desktop/src/replay/matchViewer.css",
-      "bytes": 29078,
-      "sha256": "aff8a320e0111c3212f1b1594df91e6bb68ae6b43840e98b7206df4230f273b3"
+      "bytes": 29070,
+      "sha256": "1c5490c09b67fea87d5e4eefb47ab253d60e15c62968c0479fd5c6d213433a21"
     },
     {
       "path": "apps/desktop/src/replay/matchViewer.d.mts",
@@ -14118,8 +14118,8 @@
     },
     {
       "path": "apps/desktop/src/shell/gsiFirstRunDialog.css",
-      "bytes": 617,
-      "sha256": "f7f4ad52506e1e878e5c29da8940ed8ea531aacf4e802907be95fa6ddd8d6e2c"
+      "bytes": 604,
+      "sha256": "613ee655620e96c7606fda9e0e3d31ff65db3535043386eda96a7c0c79eb7d9f"
     },
     {
       "path": "apps/desktop/src/shell/gsiSetup.css",
@@ -14228,8 +14228,8 @@
     },
     {
       "path": "apps/desktop/src/store/Store.css",
-      "bytes": 14463,
-      "sha256": "f40d8216595b4f67d86900d63b3a1f4789602c04484bd577b54fc6fb7d01cc6f"
+      "bytes": 14433,
+      "sha256": "2870911ef4877e647d3c4d4a2ffad92d64744e70c12244c8e63d777387076bf1"
     },
     {
       "path": "apps/desktop/src/store/StorePage.tsx",
@@ -14243,8 +14243,8 @@
     },
     {
       "path": "apps/desktop/src/styles.css",
-      "bytes": 78129,
-      "sha256": "268baee6f6f57e89584f478b72210c84eb7e2e1c0fd76b40227f776fcd833111"
+      "bytes": 78115,
+      "sha256": "2eaf6c037899106a6ff7e79caa0beb14e785c52afcc9e65685e3c20d47390226"
     },
     {
       "path": "apps/desktop/src/types.ts",
@@ -14853,8 +14853,8 @@
     },
     {
       "path": "apps/desktop/tests/shell-css.test.ts",
-      "bytes": 20764,
-      "sha256": "7398b4991f08ee61ba8f53129ef0f3f0ef2380e5ad143b14cbc4d1205dd69cda"
+      "bytes": 22899,
+      "sha256": "289bdb1a61154ee90f86ef6c72d17494a8484328ca9139b6c60bf047d5b53eac"
     },
     {
       "path": "apps/desktop/tests/shell-footer.test.ts",
@@ -16373,8 +16373,8 @@
     },
     {
       "path": "docs/design/visuals/command-deck/DESIGN-NOTES.md",
-      "bytes": 33374,
-      "sha256": "39f5b7d1de014b6dedfdb9c1a2fe021b69446ea0046fc12e85f0ed7fda43a486"
+      "bytes": 33503,
+      "sha256": "62aee777c5778cca503512d2b6b3f2e630320834239f89e4d93bb925c2a2d196"
     },
     {
       "path": "docs/design/visuals/command-deck/cards.html",
@@ -16408,8 +16408,8 @@
     },
     {
       "path": "docs/design/visuals/command-deck/register.html",
-      "bytes": 71016,
-      "sha256": "06c365c66e6aeb0d2bb913f3c7876e5c15302e30c80b452e79dd3464d466308d"
+      "bytes": 71010,
+      "sha256": "03bec662391c5b846b335f8bde84e476de80b02e191836ba16fa8a626823fb74"
     },
     {
       "path": "docs/design/visuals/command-deck/social.html",
@@ -16418,8 +16418,8 @@
     },
     {
       "path": "docs/design/visuals/command-deck/tokens.css",
-      "bytes": 30439,
-      "sha256": "d285e3b140b65f34e2e1dc7c6c3201c2b8340f6d6f51f97019abca0c463b970d"
+      "bytes": 30233,
+      "sha256": "b21894c98da506ab50a63a69d9cdc8e6456cf0cff5a9137703af2e9b9fed2c46"
     },
     {
       "path": "docs/design/visuals/command-deck/tokens.glass.css",
@@ -16738,8 +16738,8 @@
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 6981,
-      "sha256": "a54b6da61c1e690fdc56a94acda045420ce64d3520cb2666c8a0ce67ef266acc"
+      "bytes": 7112,
+      "sha256": "fa1b2b44da1079b75c54be79709cfd9a02c5ebedaf4a2cd4080259a0e48395d8"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",

@@ -297,7 +297,7 @@ kbd { font: 12px var(--f-mono); border: 1px solid var(--line); border-bottom-wid
 
 /* R1 additions */
 #replay { display: grid; gap: 16px }
-.rv-btn.primary { background: var(--brand, #b3261e); border-color: var(--brand-edge, #d4453a); color: var(--brand-ink, #ede6d8) }
+.rv-btn.primary { background: var(--brand, #b3261e); border-color: var(--brand-hover); color: var(--brand-ink, #ede6d8) }
 .mv-proto { border-left: 3px solid var(--warn); padding-left: 10px; color: var(--ink-2) }
 
 /* Analytics status tray and team headers */
