@@ -36,7 +36,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 ## 4. Open questions
 
 - Q-UI-1 (owner: product owner, raised 2026-11-13): does the overlay carry an HP/mana own-stat row? UX-SPEC says yes, the roadmap says no (docs/design/UX-SPEC.md line 206; docs/delivery/SPRINT-ROADMAP.md lines 153 and 159).
-- Q-UI-2 (owner: product owner, raised 2026-11-13): which banner size is binding: 360x203 clip, 720x220 stage, or 1280x480 WebM? (360x203: docs/design/visuals/s3-audio-ui/DESIGN-NOTES.md section 6 item 3; 720x220: docs/delivery/SPRINT-ROADMAP.md line 153; 1280x480: DEC-BANNER-LAB-STYLE)
+- Q-UI-2 (owner: product owner, raised 2026-11-13; DECIDED as design direction 2026-12-03 in DEC-DESIGN-SYSTEM-20261203, choice F-04: clip master 1280x480, stage 640x240 at exactly half scale, 360x203 dropped; the code and docs/design/S6-OVERLAY-SLICE.md still describe 720x220 and the native safe-area re-measure under UX-SPEC section 8 is NOT done, so the item stays open until both are done): which banner size is binding: 360x203 clip, 720x220 stage, or 1280x480 WebM? (360x203: docs/design/visuals/s3-audio-ui/DESIGN-NOTES.md section 6 item 3; 720x220: docs/delivery/SPRINT-ROADMAP.md line 153; 1280x480: DEC-BANNER-LAB-STYLE)
 
 ## 5. Artefacts
 
