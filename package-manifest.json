@@ -16817,9 +16817,19 @@
       "sha256": "fd7966a61b58ca47f789a1925c8baa5a6b90b9da0f4edc596ed864dc983b1c61"
     },
     {
+      "path": "docs/governance/proposals/DESIGN-SYSTEM-DECISIONS-PROPOSAL.md",
+      "bytes": 14794,
+      "sha256": "d76562e2eae06cb378abeefce1c686d31d9c4787c2197f8e1f67402f84f757b7"
+    },
+    {
       "path": "docs/governance/proposals/DOC-CODE-WORKFLOW-PROPOSAL.md",
       "bytes": 5417,
       "sha256": "9daba861b121445a31d42d2acc84ebc0fe15dc1cd5ced3c6eaa5249c54ab2b3f"
+    },
+    {
+      "path": "docs/governance/proposals/PLAYER-CARD-PROPOSAL.md",
+      "bytes": 2709,
+      "sha256": "0f2e8020fa423f84ad7e689b892df0e41152b41e25408e539d309317225b24bd"
     },
     {
       "path": "docs/governance/proposals/PROGRESS-CHASE-STAGE1-PROPOSAL.md",
