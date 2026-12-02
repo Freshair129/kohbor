@@ -193,7 +193,7 @@ Coordination-ledger files are outside the repository. They are named here by the
 | `coord:runs/topbar-20261122/` | run evidence | TOPBAR-SPEC, `topbar_cv.rs` | DEC-TOPBAR-CV |
 | `coord:reports/2026-11-22-cr-counter-picks.md` | owner-approved CR per DECISION-LOG; file header still says DRAFT; not cited by path | DECISION-LOG DEC-PICK-STATS revision 3 names it without a path | DEC-PICK-STATS |
 | `coord:design/draft-counters-20261122/COUNTER-TABLE-REVIEW.th.md` | owner approval of the 7.42 counter table; not cited by path | DEC-PICK-STATS revision 3 mentions the approval | DEC-PICK-STATS |
-| `coord:reports/2026-11-22-cr-item-suggestions.md` | header says owner approved 2026-11-22; its ids (PN-017, STATS-004, UI-014, DEC-ITEM-SUGGEST) exist nowhere in the repository; not cited | none; owner decision needed (record, withdraw or defer) | none yet |
+| `coord:reports/2026-11-22-cr-item-suggestions.md` | header says owner approved 2026-11-22; DEC-ITEM-SUGGEST exists in contracts/decisions.json and the repo copy is linked at line 173; PN-017, STATS-004 and UI-014 are not yet in the requirements | requirement ids for the item suggestion need the integration owner | none yet |
 | `coord:reports/2026-11-20-cr-ingame-orb-and-pick-card.md` | owner-approved CR | DECISION-LOG | CR-ORB-PICK (DEC-EDGE-ORB, DEC-PICK-STATS) |
 | `coord:reports/2026-11-21-cr-orb-mixer.md` | owner-approved CR | decisions.json | DEC-EDGE-ORB, DEC-PICK-STATS |
 | `coord:reports/2026-11-20-voice-variants-schema-proposal.md` | owner-approved proposal | decisions.json | DEC-VOICE-VARIANTS |
