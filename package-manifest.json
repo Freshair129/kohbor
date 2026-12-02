@@ -16213,8 +16213,8 @@
     },
     {
       "path": "docs/design/DRAFT-COLUMN.md",
-      "bytes": 26195,
-      "sha256": "fe328a88d9a03054772d86b2ad03139ea2eaa372fa2d7e891467c0e93e83a94e"
+      "bytes": 26626,
+      "sha256": "5ff51b7762befc2fa5c51e63a0beb5b7db654ad2ec6b348699efb800ccdf3717"
     },
     {
       "path": "docs/design/EVENT-AUDIO-SPEC.md",
@@ -16333,8 +16333,8 @@
     },
     {
       "path": "docs/design/UX-SPEC.md",
-      "bytes": 65123,
-      "sha256": "24663cc0c30f84030999a37f7a84491b64dcc3d9556c392ed8583f1385ecbaa8"
+      "bytes": 66249,
+      "sha256": "1ea669d6ef0adafaa25b7dad5424d244a4d21e4cc2e76f9eeec41131504efca1"
     },
     {
       "path": "docs/design/VISUAL-DESIGN-PROPOSAL.md",
@@ -16738,13 +16738,13 @@
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 6637,
-      "sha256": "2e93cc06545fbcf05f4772e44f9fa60ed2cfc4ba43bf785220ab040e10b92517"
+      "bytes": 6981,
+      "sha256": "a54b6da61c1e690fdc56a94acda045420ce64d3520cb2666c8a0ce67ef266acc"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",
-      "bytes": 7536,
-      "sha256": "a6563e94d30e26ecd10c0ba4ba15b2a7efe36a5ce0b14a615de4daf24653f994"
+      "bytes": 7704,
+      "sha256": "73763fc6d85a7acd9ec4f8f4fbae568818964da6fcb1d3d67f5014faff963b92"
     },
     {
       "path": "docs/domains/vision-risk/CARD.md",

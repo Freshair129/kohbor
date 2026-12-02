@@ -30,6 +30,8 @@ The renderer never makes a provider request. Only the native host does.
 `s = H / 1080`. Column: `x = W − 192·s`, `y = 132·s`, `w = 180·s`, `h = content·s`. At 1920×1080: x 1728–1907, from y 132 down to no lower than y 860.
 
 **Owner choice 2026-11-22: Option A, sectioned cards** (owner's reply "Option A", relayed by the lead after the owner reviewed both mocks in `F:\kohbor-coord\design\draft-column-v2-20261122\`). The owner had said the 8.5 px column was too small to read and asked for it to grow downward in sections. The design:
+
+**Text floor (decided 2026-12-03, DEC-DESIGN-SYSTEM-20261203, choice F-02).** Card text is never below 12 px, also in this column. The column keeps its 180 px width at 1920x1080 and grows downward (70 px counter rows, at most 3; the meta list shows 6 minus the counters shown). The 8.5 px text floor in `docs/governance/records/2026-11-22-cr-counter-picks.md` is superseded by this note; the promoted record itself is not edited.
 - Separate cards, from the top: brand bar (position, bracket, status pill) → `แก้ทาง {enemy}` (when ready) → `ฮีโร่เมต้า` or `การ์ดฮีโร่` + `ตามความยาวเกม` → source footer.
 - Text is at least 12 px: names and rates 15 px, headings 15 px.
 - Colors are Command Deck tokens.

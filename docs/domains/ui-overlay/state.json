@@ -241,7 +241,7 @@
     },
     {
       "id": "Q-UI-2",
-      "question": "Which banner size is binding: 360x203 clip, 720x220 stage or 1280x480 WebM.",
+      "question": "Which banner size is binding: 360x203 clip, 720x220 stage or 1280x480 WebM. Direction decided 2026-12-03 (DEC-DESIGN-SYSTEM-20261203 F-04): clip 1280x480, stage 640x240; code, S6 slice doc and the native safe-area re-measure are still pending.",
       "owner": "product owner",
       "raised": "2026-11-13",
       "ref": "docs/design/visuals/s3-audio-ui/DESIGN-NOTES.md section 6 item 3 (360x203); docs/delivery/SPRINT-ROADMAP.md line 153 (720x220); DEC-BANNER-LAB-STYLE (1280x480)"
