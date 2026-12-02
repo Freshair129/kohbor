@@ -141,14 +141,14 @@ dl.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px
   <p class="status-note">Design proposal. Not approved. No account service exists; hosting is not provisioned; a public website is not owner-approved. Every name, friend code, date, countdown and link on this page is an example or a placeholder, not real data. Specification: docs/design/ACCOUNT-REGISTRATION-UX.md.</p>
 
   <!-- =================================================== ARTBOARD 1 — APP =================================================== -->
-  <div class="artboard-head"><h2>Artboard 1 · App</h2><p class="cap">The Account destination inside the app's two-rail shell. The rails are mock chrome with placeholder labels; they are not part of this design. All states are laid out at once; pick one to see it alone.</p></div>
+  <div class="artboard-head"><h2>Artboard 1 · App</h2><p class="cap">The Account destination inside the app's two-rail shell. The rails are mock chrome; they are not part of this design. Since 2026-12-02 the left rail uses the application's final rail mark and its nine destination labels (<code>apps/desktop/src/shell/RailLeft.tsx</code>, <code>state.ts</code>); the right rail's "เพื่อน" slot is dashed because no friends system exists yet. All states are laid out at once; pick one to see it alone.</p></div>
   <div class="seg" role="group" aria-label="State shown"><span>State</span>
     <button data-set="state=all">All</button><button data-set="state=a1">A1 guest</button><button data-set="state=a2">A2 browser</button><button data-set="state=a4">A4 name</button><button data-set="state=a5">A5 ready</button><button data-set="state=a6">A6 offline</button><button data-set="state=a7">A7 account</button><button data-set="state=a8">A8 delete</button><button data-set="state=e1">E1 errors</button>
   </div>
 
   <div class="scroll-x">
   <div class="shell">
-    <div class="rail rail-l" aria-hidden="true"><b>KB</b><span>ภาพรวม</span><span>สด</span><span>แพ็ก</span><span>สถิติ</span><span>ร้าน</span><span>สถานะ</span><span>บันทึก</span><span>ตั้งค่า</span></div>
+    <div class="rail rail-l" aria-hidden="true"><b><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true" focusable="false"><path fill="#D4453A" d="M1 21.5V17A16 12 0 0 1 33 17V17.5L28 18.125L25 12.5L23.5 18.688Z"/><path fill="#EDE6D8" d="M2 23.375L15 21.75L15 25.25A4 4 0 0 1 11 29.75L9.5 29.938L7 25.25Z"/><path fill="#EDE6D8" d="M19 21.25L32 19.625L32 23.125A4 4 0 0 1 28 27.625L26.5 27.812L24 23.125Z"/></svg></b><span>ภาพรวม</span><span>สด</span><span>แพ็กเสียง</span><span>Analytics</span><span>ข้อมูลเกม</span><span>ร้านค้า<br><small>ยังไม่เปิด</small></span><span>สถานะ</span><span>บันทึก</span><span>ตั้งค่า</span></div>
 
     <main class="shell-main">
       <div class="page-head"><div><small>ACCOUNT</small><h3><span class="th">บัญชีของฉัน</span><span class="en">My account</span></h3></div>
@@ -488,7 +488,7 @@ dl.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px
     <li>The waiting states use no looping animation (DESIGN-NOTES §5: no pulsing, no looping emphasis). Nothing on this page animates.</li>
     <li>Interactions that work here: theme, language, state picker, website width, the name counter in A4, and the Copy label. Copy does not write to the clipboard in this mock. Every other button is inert.</li>
     <li>Fonts: the recommended resolution for the website is self-hosted fonts. This artboard still links Google Fonts as a placeholder because it may not add font files; a real page must not ship that link.</li>
-    <li>Rail labels are placeholders written for this mock; they were not copied from the shipped shell.</li>
+    <li>Rail labels and the rail mark were aligned to the shipped shell on 2026-12-02 (read from source, not run). The account entry in the real app is an avatar flyout on the right rail, not a left-rail destination.</li>
   </ul>
 </div>
 

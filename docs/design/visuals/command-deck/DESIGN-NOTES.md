@@ -3,7 +3,7 @@ title: "Command Deck — design notes"
 doc_id: "COMMAND-DECK-DESIGN-NOTES"
 status: draft
 version: "0.1.0"
-updated: "2026-11-20"
+updated: "2026-12-02"
 owner_role: "UX (DEC-VISUALS proposal)"
 approval_status: "not_approved"
 authority: "Reasons behind the Command Deck artboards under the DEC-VISUALS proposal. The owner selected Command Deck as the UI core on 2026-11-20; the screen-content and interaction proposals here are not approved and sample data is not production data."
@@ -12,6 +12,8 @@ authority: "Reasons behind the Command Deck artboards under the DEC-VISUALS prop
 # Command Deck — design notes
 
 Status: The owner selected Command Deck as the application UI core on 2026-11-20. Screen-content and interaction proposals in this document remain unapproved; sample data is not production data. The shared token file is loaded by the application shell. Account, friends, presence and Share list services do not exist; their screens are "design only, service pending" (DEC-SOCIAL, SOCIAL-003). Revised for the owner's Share list model; see section 13.
+
+**Update 2026-12-02 (current state).** Colours and the rail mark in the boards are now the ones the application already ships: `tokens.css`, `tokens.glass.css` and `tokens.govibe.css` are imported by `apps/desktop/src/styles.css`, and the rail mark is `apps/desktop/src/assets/brand/kohbor-rail-mark.svg` (its header comment says "final 2026-11-20"), drawn inline in `deck-live.html` and `register.html`. The owner states the logo is decided; `contracts/decisions.json` DEC-VISUALS still lists the mark as outside what was acknowledged, so recording that decision is for the PM. DEC-VISUALS stays open for unmeasured tokens, pixel approval and native safe-area evidence; nothing in these boards is approved. The rail now has nine destinations as built, and `deck-live.html` has a shell-frame figure (A2). It also has a Monitor switch (single screen, second monitor LEFT, second monitor RIGHT; UI-016 to UI-018, DEC-LIVE-SECOND-MONITOR) and the events panel left the main grid (optional strip, off by default). The inspector (UI-005) is retired and `inspector.html` is kept as history. What the app still lacks, and the weaknesses of the current UI, are in [CURRENT-GAP.md](CURRENT-GAP.md).
 
 Files: `index.html` (gallery), `deck-live.html` (A), `minimap.html` (B), `cards.html` (C), `social.html` (D + G), `inspector.html` (E), `glance-and-idle.html` (F), `tokens.css` (tokens + shared component styles). Plain HTML/CSS, no build step. `deck-live.html?fill=1` is the deck at the viewport size; the other pages frame it in scaled iframes. Parameters: `state`, `share=on|notice|paused|none`, `mode=glance|detail`, `econ=1`, `solo=map`, `theme=dark|light|auto`, `lang=th|en`.
 
@@ -33,13 +35,13 @@ Files: `index.html` (gallery), `deck-live.html` (A), `minimap.html` (B), `cards.
 
 | Region | 16:9 (1920 × 1080) | 4:3 (1024 × 768) | Portrait (1080 × 1920) | Content |
 | --- | --- | --- | --- | --- |
-| Rail | 72u, left | same | same | Mark + seven destinations (UX-SPEC §2). Constant width; recedes in glance |
+| Rail | 72u, left | same | same | Final rail mark, game tile (D2) and the nine destinations as built: Overview, Live, Audio packs, Analytics, Game Data, Store ("not open yet"), then Status, Logs, Settings (`shell/state.ts`). Constant width; recedes in glance |
 | Map | 1024u square, centre | 860u square, left | 970u square, top | Captured frame, markers, trails, frame state, banner, rate badge |
 | Own team | 372u column, left | top of right column | left column below the map | Phase, clock, pause control, Share list indicator; own hero; four ally slots |
 | Enemy team | 372u, top right | bottom of right column | right column below the map | Count line; five stable slots |
-| Events / inspector | 372u, bottom right | strip under the map | under the enemy column | Recent events; inspector drawer over this region; audio dock slot |
+| Events (optional strip) | none by default; strip docked on the map frame when `events=strip` | same | same | One-line control that opens a sheet scrolling inside itself. **Rule: the event log never takes height or width from the hero cards.** UX-SPEC §2 removed the event feed from Live, so there is no events area in the grid. The inspector drawer was retired with UI-005 (2026-11-30) and is history only |
 
-At 4:3 the ability rows collapse to the ultimate cooldown only, enemy slots become one line, and events show one line each. That is a deliberate loss, stated here, not a shrink.
+At 4:3 the ability rows collapse to the ultimate cooldown only and enemy slots become one line (the 4:3 render still clips some card text; see CURRENT-GAP.md). That is a deliberate loss, stated here, not a shrink.
 
 ## 3. State tables
 
@@ -136,7 +138,7 @@ Only `transform` and `opacity` animate. `prefers-reduced-motion: reduce` removes
 | --- | --- | --- | --- |
 | Critical frame + banner | opacity 0 → 1, once | 80 ms linear | appears instantly |
 | New sighting ring | scale 0.35 → 1, opacity 1 → 0.55, once | 600 ms ease-out | static ring |
-| Inspector drawer | opacity + 8-px translate | 140 ms ease-out | appears instantly |
+| Inspector drawer (superseded, UI-005 retired) | opacity + 8-px translate | 140 ms ease-out | appears instantly |
 | Placeholder specks (mock only) | slow drift, stands for live video | 7–14 s | static |
 | Routine value updates | none | — | — |
 
@@ -177,7 +179,7 @@ Other tokens include `--enemy` and its light value, `--ally-surface --enemy-surf
 - **Always-on-dark.** Tokens follow `prefers-color-scheme` with a `data-theme` override. The Live deck pins `data-theme="dark"` by default; the user may choose "follow system" or light. The captured picture and its markers keep fixed colours in both themes.
 - **Burn-in.** No pixel shifting in a match (it would break the 1-px rule). Instead: permanent chrome uses only line/surface tokens; bright fills are reserved for transient states; the largest area is video. With no match the deck goes to the idle state, where the mark relocates in discrete steps.
 - **Glance / detail.** Glance is the default in a live match. Pointer entry or a key press shows detail; it leaves after a quiet period. The timeout value is not chosen here.
-- **No hover-only information, no required interaction in a match.** Every interactive control has a keyboard path (table in `inspector.html`).
+- **No hover-only information, no required interaction in a match.** Every interactive control has a keyboard path (table in `inspector.html`; its inspector rows are superseded).
 
 ## 9. Where this differs from the owner's brief
 
@@ -195,11 +197,11 @@ Other tokens include `--enemy` and its light value, `--ally-surface --enemy-surf
 ## 10. Where this differs from the first proposal (Live.dc.html)
 
 - 48-px header removed; the map grows from 680 px on a 1420 × 760 stage to 1024u on 1920 × 1080. The 1420 × 760 authored stage of UX-SPEC §3 is **not** used for this screen: a second monitor is full-screen, so the deck scales with the viewport. This needs an owner decision (below).
-- Rail 56 px with icons → 72u with words (no icon-only navigation).
+- Rail 56 px with icons → 72u with words (no icon-only navigation; the shipped rail shows an icon and a word).
 - Enemy markers were filled diamonds; now outlines around the icon in the picture.
 - "E1 เข้าใกล้เลนกลาง" and "กำลังเคลื่อน" removed: they read as inferred movement. The banner states admitted facts only.
 - Critical frame was a 6-px red line (colour only); now a striped hazard frame.
-- The inspector covers the event region, not the enemy column, so missing-enemy information stays visible.
+- The inspector covers the event region, not the enemy column, so missing-enemy information stays visible. (Superseded: no inspector exists after UI-005 was retired.)
 - Level sits under the token; mana is a percentage; the "sample data" tag is outlined so it also passes contrast in light.
 - Type is larger throughout (the first proposal went down to 10 px).
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" data-state="live" data-mode="glance" data-share="on" data-theme="dark">
+<html lang="th" data-state="live" data-mode="glance" data-share="on" data-monitor="single" data-events="off" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="tokens.css">
 <script>
 /* ?fill=1 renders the deck itself at the viewport size. Without it this file is the review page that frames the deck.
-   Params: state, share=on|notice|paused|none, mode=glance|detail, econ=1, solo=map, theme=dark|light|auto, lang=th|en. No JS = deck, live, dark. */
+   Params: state, share=on|notice|paused|none, mode=glance|detail, monitor=single|left|right, events=off|strip, econ=1, solo=map, theme=dark|light|auto, lang=th|en. No JS = deck, live, dark. */
 (function () {
   var p = new URLSearchParams(location.search), h = document.documentElement;
   function g(k, d) { return p.get(k) || d; }
@@ -18,6 +18,11 @@
   h.dataset.state = g('state', 'live'); h.dataset.share = g('share', 'on'); h.dataset.mode = g('mode', 'glance');
   if (g('econ', '0') === '1') h.dataset.econ = '1';
   if (p.get('solo')) h.dataset.solo = p.get('solo');
+  var mon = g('monitor', 'single'); h.dataset.monitor = (mon === 'left' || mon === 'right') ? mon : 'single';
+  h.dataset.events = g('events', 'off') === 'strip' ? 'strip' : 'off';
+  /* The pinned layout applies only while a match runs (UI-016); in no-game and menu states the centred layout shows. */
+  if (h.dataset.monitor !== 'single' && h.dataset.state !== 'idle' && h.dataset.state !== 'menu') h.dataset.pin = h.dataset.monitor;
+  if (p.get('bare') === '1') h.dataset.bare = '1'; /* review page only: the shell mock draws the rail around the deck */
   var t = g('theme', 'dark');
   if (t === 'auto') h.removeAttribute('data-theme'); else h.dataset.theme = t === 'light' ? 'light' : 'dark';
 })();
@@ -34,17 +39,18 @@ html:not(.doc) { --u: min(calc(100vw / 1920), calc(100vh / 1080)); overflow: hid
   position: fixed; inset: 0; display: grid; gap: var(--g3) var(--g4); padding: var(--g4) var(--g4) var(--g4) 0;
   grid-template-columns: var(--rail) minmax(0, 1fr) var(--map) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
-  grid-template-areas: "rail own map enemy" "rail own map events";
+  grid-template-areas: "rail status map enemy" "rail own map enemy";
 }
-.rail { grid-area: rail; } .own { grid-area: own; } .map { grid-area: map; } .enemy { grid-area: enemy; } .events { grid-area: events; }
+/* No events area in the grid (UX-SPEC §2 removed the event feed from Live). The optional strip is an overlay on the map edge, see "events". */
+.rail { grid-area: rail; } .own { grid-area: own; } .map { grid-area: map; } .enemy { grid-area: enemy; } .status { grid-area: status; }
 
-/* ---------- 4:3 / 5:4 ("tablet-like"): map left, both teams stacked right, events under the map ---------- */
+/* ---------- 4:3 / 5:4 ("tablet-like"): map left, status, own team and enemy team stacked right; no events area ---------- */
 @media (max-aspect-ratio: 3/2) {
   html:not(.doc) { --u: calc(100vh / 1080); }
-  .deck { --map: min(calc(100vh - 220 * var(--u)), calc(100vw - 580 * var(--u)));
+  .deck { --map: min(calc(100vh - 32 * var(--u)), calc(100vw - 580 * var(--u)));
     grid-template-columns: var(--rail) var(--map) minmax(0, 1fr);
-    grid-template-rows: calc(700 * var(--u)) calc(var(--map) - 712 * var(--u)) minmax(0, 1fr);
-    grid-template-areas: "rail map own" "rail map enemy" "rail events enemy"; }
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "rail map status" "rail map own" "rail map enemy"; }
   .deck .own .hc .abil, .deck .hc:not(.is-off) .hc-note, .deck .vit .of { display: none; }
   .deck .ulti { display: inline; } .deck .own, .deck .enemy { gap: var(--g2); } .deck .own > .hc.is-off { flex-grow: 0.7; }
   .deck .tok { width: calc(44 * var(--u)); height: calc(44 * var(--u)); min-width: 28px; min-height: 28px; }
@@ -52,44 +58,39 @@ html:not(.doc) { --u: min(calc(100vw / 1920), calc(100vh / 1080)); overflow: hid
   .deck .ec-name, .deck .ec-state { display: inline; }
   .deck .ec-name::after { content: " · "; font-weight: 400; color: var(--muted); }
   .deck .ec-age { font-size: var(--fz-label); }
-  .deck .events { display: grid; grid-template-columns: minmax(0, 1fr) 34%; grid-template-rows: auto minmax(0, 1fr); gap: var(--g1) 0; }
-  .deck .events .slot { grid-column: 2; grid-row: 1 / 3; }
-  .deck .events .ev { grid-template-columns: auto minmax(0, 1fr) minmax(0, auto); align-items: baseline; padding-block: calc(3 * var(--u)); }
-  .deck .events .ev-t { grid-row: auto; } .deck .events .ev-out { max-width: 22em; } .deck .events .ev-out > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .deck .events .ev:nth-of-type(n + 4) { display: none; }
 }
 /* ---------- portrait monitor: map on top at full width, teams side by side below ---------- */
 @media (max-aspect-ratio: 1/1) {
   html:not(.doc) { --u: calc(100vw / 1080); }
-  .deck { --map: min(calc(100vw - 104 * var(--u)), calc(100vh - 950 * var(--u)));
+  .deck { --map: min(calc(100vw - 104 * var(--u)), calc(100vh - 900 * var(--u)));
     grid-template-columns: var(--rail) minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: var(--map) auto minmax(0, 1fr);
-    grid-template-areas: "rail map map" "rail own enemy" "rail own events"; }
+    grid-template-areas: "rail map map" "rail status status" "rail own enemy"; }
   .deck .vit .of { display: revert; }
   .deck .own .hc .abil { display: flex; } .deck .hc:not(.is-off) .hc-note { display: block; }
   .deck .ulti { display: none; } .deck .own, .deck .enemy { gap: var(--g3); } .deck .own > .hc.is-off { flex-grow: 0.52; } .deck .own > .hc { padding-block: calc(2 * var(--u)); } .deck .hc-body { gap: calc(2 * var(--u)); }
-  .deck .events .ev:nth-of-type(n + 4) { display: none; }
   .deck .ab { grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--g1); }
   .deck .ab-cd { grid-column: auto; text-align: right; } .deck .ab-lv { display: none; }
   .deck .tok { width: calc(56 * var(--u)); height: calc(56 * var(--u)); }
   .deck .ec { padding-block: var(--g1); }
   .deck .ec-name, .deck .ec-state { display: block; } .deck .ec-name::after { content: none; }
   .deck .ec-age { font-size: var(--fz-hero); } .deck .ec.is-seen .ec-age { font-size: var(--fz-label); }
-  .deck .events { display: flex; } .deck .events .ev { grid-template-columns: auto minmax(0, 1fr); padding-block: calc(6 * var(--u)); }
-  .deck .events .ev-t { grid-row: span 2; } .deck .events .ev-out { max-width: none; } .deck .events .ev-out > span { white-space: normal; }
 }
 .ulti { display: none; font-size: var(--fz-sec); color: var(--text-2); } .ulti b { font-size: var(--fz-label); color: var(--text); }
 
-/* ---------- rail: the seven destinations of UX-SPEC §2, constant width in every mode ---------- */
+/* ---------- rail: mark, game selector and the nine destinations as built (apps/desktop/src/shell/RailLeft.tsx, state.ts), constant width in every mode ---------- */
 .rail { display: flex; flex-direction: column; align-items: stretch; gap: var(--g1); background: var(--surface); border-right: 1px solid var(--line); margin-block: calc(-1 * var(--g4)); padding-block: var(--g3); }
 .rail svg { width: calc(44 * var(--u)); height: calc(44 * var(--u)); min-width: 28px; min-height: 28px; align-self: center; margin-bottom: var(--g2); color: var(--accent); }
-.rail a { display: grid; place-items: center; min-height: max(36px, calc(56 * var(--u))); font-size: max(11px, calc(15 * var(--u))); line-height: 1.2; color: var(--text-2); text-decoration: none; white-space: nowrap; }
+.rail-game { align-self: center; display: grid; place-items: center; width: calc(40 * var(--u)); height: calc(40 * var(--u)); min-width: 28px; min-height: 28px; margin-bottom: var(--g1); border: var(--bw) solid var(--line-strong); border-radius: var(--r-control); background: var(--raised); font-family: var(--font-mono); font-size: max(11px, calc(15 * var(--u))); color: var(--text); }
+.rail-sec { text-align: center; font-size: max(11px, calc(13 * var(--u))); line-height: 1.2; color: var(--muted); padding-top: var(--g1); }
+.rail-tag { display: block; font-size: max(11px, calc(12 * var(--u))); line-height: 1.2; color: var(--muted); border: 1px dashed var(--stale); border-radius: var(--r-chip); padding: 0 calc(4 * var(--u)); margin-top: calc(2 * var(--u)); }
+.rail a { display: grid; place-items: center; align-content: center; text-align: center; min-height: max(36px, calc(56 * var(--u))); font-size: max(11px, calc(15 * var(--u))); line-height: 1.2; color: var(--text-2); text-decoration: none; overflow-wrap: anywhere; }
 .rail a[aria-current] { color: var(--text); font-weight: 600; background: var(--raised); box-shadow: inset max(3px, calc(4 * var(--u))) 0 0 var(--accent); }
 html[data-mode="glance"] .rail a:not([aria-current]) { color: var(--muted); }
 html[data-mode="glance"] .d-only { visibility: hidden; }
 
 /* ---------- columns ---------- */
-.own, .enemy, .events { display: flex; flex-direction: column; gap: var(--g3); min-width: 0; min-height: 0; }
+.own, .enemy { display: flex; flex-direction: column; gap: var(--g3); min-width: 0; min-height: 0; }
 .own > .hc { flex: 1 1 0; } .own > .hc-own { flex-grow: 1.25; } .own > .hc.is-off { flex-grow: 0.55; } html[data-share="none"] .own > .hc.is-off { flex-grow: 1; }
 .enemy > .ec { flex: 1 1 calc(84 * var(--u)); }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--g1) var(--g2); min-width: 0; line-height: var(--lh-tight); }
@@ -103,13 +104,21 @@ html[data-mode="glance"] .d-only { visibility: hidden; }
 .empty { flex: 1 1 0; display: grid; place-items: center; text-align: center; border: var(--bw) dashed var(--stale); border-radius: var(--r-card); color: var(--text-2); font-size: var(--fz-sec); padding: var(--g2); min-height: 0; }
 .empty b { display: block; font-size: var(--fz-label); color: var(--text); font-weight: 600; }
 
-/* ---------- events region + inspector drawer (the drawer covers this region only; the map never moves) ---------- */
-.events { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--g2) 0 var(--g2); overflow: hidden; }
+/* ---------- events: OFF by default. Optional thin strip docked on the map frame, outside every card column ----------
+   Rule: the event log never takes height or width from the hero cards. It scrolls inside its own sheet or collapses to one line. */
+.events { display: none; }
+html[data-events="strip"] .events { display: block; position: absolute; z-index: 2; left: calc(var(--gut) + var(--g2)); right: calc(var(--gut) + var(--g2)); bottom: calc(var(--gut) + 52 * var(--u)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.events summary { display: flex; align-items: center; gap: var(--g2); min-height: max(44px, calc(48 * var(--u))); padding: 0 var(--g3); cursor: pointer; font-size: var(--fz-sec); color: var(--text-2); list-style: none; }
+.events summary::-webkit-details-marker { display: none; }
+.events summary::before { content: "▴"; color: var(--muted); } .events details[open] summary::before { content: "▾"; }
+.events summary b { color: var(--text); font-weight: 600; } .events .ev-last { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.events .ev-sheet { position: absolute; left: -1px; right: -1px; bottom: 100%; max-height: calc(var(--map) * 0.4); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card) var(--r-card) 0 0; display: flex; flex-direction: column; gap: var(--g1); padding: var(--g2) 0; }
+.events .ev-sheet ol { overflow: visible; }
 .events h2 { font-size: var(--fz-sec); font-weight: 500; color: var(--muted); padding: 0 var(--g3); line-height: var(--lh-tight); }
-.events ol { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.events .rule { margin: 0 var(--g3); font-size: var(--fz-det); color: var(--muted); }
 .notice { display: flex; align-items: center; gap: var(--g2); margin: 0 var(--g3); padding: var(--g1) var(--g1) var(--g1) var(--g3); border: var(--bw) solid var(--accent); border-radius: var(--r-control); background: var(--accent-surface); font-size: var(--fz-sec); line-height: var(--lh-tight); } .notice > span { flex: 1; min-width: 0; } .notice button { padding: 0; }
 .events .slot { margin: 0 var(--g3); min-height: max(44px, calc(64 * var(--u))); }
-.events > .drawer { position: absolute; inset: 0; z-index: 2; animation: drawer-in var(--dur-enter) var(--ease-out) both; }
+.map > .drawer { position: absolute; z-index: 3; right: calc(var(--gut) + var(--g3)); top: calc(var(--gut) + var(--g3)); width: 44%; max-height: 62%; animation: drawer-in var(--dur-enter) var(--ease-out) both; }
 @keyframes drawer-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 html[data-state="sel"] .sel-target { outline: max(3px, calc(4 * var(--u))) double var(--text); outline-offset: -1px; background: var(--ally-surface); }
 
@@ -124,7 +133,7 @@ html[data-state="sel"] .sel-target { outline: max(3px, calc(4 * var(--u))) doubl
     radial-gradient(ellipse 24% 30% at 20% 78%, #223540 0, transparent 100%),
     var(--map-ground); }
 /* synthetic drifting specks = "this is a live image". They are picture content, not overlay markers. */
-.syn { position: absolute; width: calc(7 * var(--u)); height: calc(7 * var(--u)); border-radius: 50%; background: rgba(230, 234, 240, 0.4); animation: drift 9s linear infinite alternate; }
+.syn { position: absolute; width: calc(7 * var(--u)); height: calc(7 * var(--u)); border-radius: 50%; background: rgba(237, 230, 216, 0.4); animation: drift 9s linear infinite alternate; }
 .syn:nth-child(1) { left: 34%; top: 60%; } .syn:nth-child(2) { left: 52%; top: 44%; animation-duration: 12s; animation-direction: alternate-reverse; }
 .syn:nth-child(3) { left: 68%; top: 62%; animation-duration: 7s; } .syn:nth-child(4) { left: 40%; top: 26%; animation-duration: 14s; animation-direction: alternate-reverse; }
 @keyframes drift { from { transform: translate(-40px, 24px); } to { transform: translate(46px, -30px); } }
@@ -151,13 +160,13 @@ html[data-state="lite"] .map-frame { border-style: dashed; }
 html[data-state="stale"] .map-img, html[data-state="calibrating"] .map-img, html[data-state="novision"] .map-img { filter: grayscale(1) brightness(0.55); }
 html[data-state="stale"] .syn, html[data-state="calibrating"] .syn, html[data-state="novision"] .syn { animation: none; }
 html[data-state="lite"] .syn { animation-timing-function: steps(5); }
-.map-state { position: absolute; inset: var(--gut); display: grid; place-content: center; justify-items: center; gap: var(--g2); text-align: center; padding: 8%; border-radius: 6px; background: repeating-linear-gradient(45deg, transparent 0 calc(18 * var(--u)), rgba(154, 166, 181, 0.13) calc(18 * var(--u)) calc(22 * var(--u))); }
+.map-state { position: absolute; inset: var(--gut); display: grid; place-content: center; justify-items: center; gap: var(--g2); text-align: center; padding: 8%; border-radius: 6px; background: repeating-linear-gradient(45deg, transparent 0 calc(18 * var(--u)), rgba(166, 159, 147, 0.13) calc(18 * var(--u)) calc(22 * var(--u))); }
 .map-state.is-blank { background-color: var(--map-ground); }
 .map-state > div { display: grid; justify-items: center; gap: var(--g2); padding: var(--g4) var(--g6); background: var(--map-plate); border: 2px dashed var(--map-muted); border-radius: var(--r-banner); max-width: 100%; }
 .map-state strong { font-size: var(--fz-num); font-weight: 600; line-height: 1.3; }
 .map-state strong::before { content: attr(data-g) " "; color: var(--map-missing); }
-.map-state p { font-size: var(--fz-sec); color: #c3cbd6; line-height: 1.5; max-width: 30em; }
-.map-state button { background: #1d2430; color: var(--map-text); border-color: var(--map-muted); font-size: var(--fz-sec); }
+.map-state p { font-size: var(--fz-sec); color: var(--map-text); line-height: 1.5; max-width: 30em; }
+.map-state button { background: var(--map-plate); color: var(--map-text); border-color: var(--map-muted); font-size: var(--fz-sec); }
 .brackets { position: absolute; inset: 14%; --b: max(3px, calc(5 * var(--u))); --c: linear-gradient(var(--map-missing) 0 0); background: var(--c) 0 0 / 16% var(--b), var(--c) 0 0 / var(--b) 16%, var(--c) 100% 0 / 16% var(--b), var(--c) 100% 0 / var(--b) 16%, var(--c) 0 100% / 16% var(--b), var(--c) 0 100% / var(--b) 16%, var(--c) 100% 100% / 16% var(--b), var(--c) 100% 100% / var(--b) 16%; background-repeat: no-repeat; }
 .idle-mark { width: calc(140 * var(--u)); height: calc(140 * var(--u)); min-width: 72px; min-height: 72px; color: var(--map-muted); }
 
@@ -180,6 +189,46 @@ html[data-solo="map"] { --u: calc(min(100vw, 100vh) / 1024); }
 html[data-solo="map"] .deck { display: block; padding: 0; --map: min(100vw, 100vh); }
 html[data-solo="map"] .deck > :not(.map) { display: none; }
 @media (prefers-reduced-motion: reduce) { .mk i { opacity: 0.55; } }
+
+/* ---------- status block and outer-area panels ---------- */
+.outer { display: contents; } .status { display: flex; flex-direction: column; gap: var(--g3); min-width: 0; min-height: 0; } .panels { display: none; }
+.panel { border: var(--bw) dashed var(--stale); border-radius: var(--r-card); padding: var(--g2) var(--g3); font-size: var(--fz-sec); color: var(--text-2); overflow: hidden; line-height: var(--lh-tight); }
+.panel b { display: block; font-size: var(--fz-label); color: var(--text); font-weight: 600; } .panel .mono { color: var(--muted); }
+
+/* ---------- second-monitor pinned layouts (UI-016, UI-017, UI-018; DEC-LIVE-SECOND-MONITOR). Drawn at 16:9; only while a match runs ----------
+   The map is pinned to the inner edge that touches the main monitor. Enemy row above, own row below, both the full pane width. The outer area beside the map holds the
+   status and the priority panels. Row height --prow is a drawn value (the app limits rows to 156-160 px in secondMonitorLayout.ts); not measured on the board. */
+html[data-pin] .deck { --prow: calc(176 * var(--u)); --map: calc(100vh - 32 * var(--u) - 2 * var(--prow) - 2 * var(--g3)); gap: var(--g3); grid-template-rows: var(--prow) minmax(0, 1fr) var(--prow); }
+html[data-pin="left"] .deck { grid-template-columns: var(--rail) minmax(0, 1fr) var(--map); grid-template-areas: "rail enemy enemy" "rail outer map" "rail own own"; }
+html[data-pin="right"] .deck { padding: var(--g4) 0 var(--g4) var(--g4); grid-template-columns: var(--map) minmax(0, 1fr) var(--rail); grid-template-areas: "enemy enemy rail" "map outer rail" "own own rail"; }
+html[data-pin="right"] .rail { border-right: 0; border-left: 1px solid var(--line); }
+html[data-pin] .map { align-self: stretch; justify-self: stretch; width: auto; height: auto; }
+html[data-pin] .outer { grid-area: outer; display: flex; flex-direction: column; gap: var(--g3); min-width: 0; min-height: 0; }
+html[data-pin] .panels { display: grid; flex: 1 1 0; min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: var(--g3); }
+html[data-pin] .own { flex-direction: row; } html[data-pin] .own > .hc { flex: 1 1 0; min-width: 0; }
+html[data-pin] .enemy { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); gap: var(--g2) var(--g3); }
+html[data-pin] .enemy > .head { grid-column: 1 / -1; } html[data-pin] .enemy > .ec { min-height: 0; }
+html[data-pin] .own .empty, html[data-pin] .enemy .empty { grid-column: 1 / -1; }
+html[data-pin] .own .vit .of { display: none; }
+
+/* ---------- bare=1: no rail inside the deck (the shell mock on the review page supplies it) ---------- */
+html[data-bare] .rail { display: none; } html[data-bare] .deck { --rail: 0px; }
+
+/* ---------- review page only: the application shell around the deck, as built. 1u = 1 px at this 1920 x 1080 frame. ---------- */
+.board > .shellmock { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.shellmock { display: grid; width: 1920px; height: 1080px; background: var(--ground); color: var(--text); font-family: var(--font-ui);
+  grid-template-columns: 72px minmax(0, 1fr) 48px; grid-template-rows: 76px minmax(0, 1fr) 28px; grid-template-areas: "rail head rrail" "rail slot rrail" "rail foot rrail"; }
+.shellmock .rail { grid-area: rail; margin-block: 0; overflow: hidden; }
+.shell-head { grid-area: head; display: flex; align-items: center; gap: 16px; padding: 0 16px; min-width: 0; }
+.shell-title { flex: none; line-height: 1.2; } .shell-title small { display: block; font-size: 13px; letter-spacing: 0.08em; color: var(--muted); } .shell-title b { font-size: 28px; font-weight: 600; }
+.shell-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; } .shell-chips .chip { font-size: 13px; }
+.shell-tools { margin-left: auto; display: flex; gap: 8px; align-items: center; } .shell-tools button { font-size: 13px; padding: 0 12px; }
+.shell-slot { grid-area: slot; position: relative; min-height: 0; border-top: 1px solid var(--line); } .shell-slot > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.shell-rrail { grid-area: rrail; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 3px; background: var(--surface); border-left: 1px solid var(--line); }
+.shell-acct { width: 32px; height: 32px; border-radius: 50%; border: 1px dashed var(--stale); display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+.shell-friends { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; border: 1px dashed var(--stale); border-radius: var(--r-control); padding: 8px 2px; font-size: 11px; line-height: 1.25; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+.shell-foot { grid-area: foot; display: flex; align-items: center; gap: 24px; padding: 0 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.shell-foot .shell-state { margin-right: auto; } .shell-metric { display: inline-flex; align-items: center; gap: 6px; } .shell-metric i { width: 48px; height: 4px; border: 1px dashed var(--line); }
 </style>
 </head>
 <body>
@@ -193,18 +242,71 @@ html[data-solo="map"] .deck > :not(.map) { display: none; }
     <nav class="doc-nav" aria-label="Mockups"><a href="index.html">Gallery</a><a href="deck-live.html" aria-current="page">A Deck Live</a><a href="minimap.html">B Minimap</a><a href="cards.html">C Cards</a><a href="social.html">D+G Social and flow</a><a href="inspector.html">E Events and inspector</a><a href="glance-and-idle.html">F Glance, idle, themes</a></nav>
   </header>
   <p class="status-note">Design proposal. Not approved (DEC-VISUALS open). Sample data only. Nothing here replaces application code. The minimap picture is a CSS placeholder, not game imagery.</p>
+  <p class="cap"><b>Updated 2026-12-02 to the current state.</b> Colours are the shared tokens the application already imports (<code>tokens.css</code>: Barber Red <code>--brand</code> #b3261e, Bone #ede6d8, Charcoal #1c1c1c). The rail mark is the application's rail mark (<code>apps/desktop/src/assets/brand/kohbor-rail-mark.svg</code>, header comment "final 2026-11-20"), copied inline. The rail now lists the nine destinations the app has, and the shell frame below shows the parts around the deck that exist today. The "Inspector open" state is <b>superseded</b>: DEC-SESSION-MONITOR (amended 2026-11-30) retired UI-005, so Live has no inspector or side panel. It stays only as history; see <a href="inspector.html">E</a> and <a href="DESIGN-NOTES.md">DESIGN-NOTES.md</a>. What the app still lacks against these boards is listed in <a href="CURRENT-GAP.md">CURRENT-GAP.md</a>.</p>
   <div class="row">
     <div class="seg" role="group" aria-label="State"><span>State</span>
-      <button data-set="state=live">Live</button><button data-set="state=critical">Critical warning</button><button data-set="state=sel">Inspector open</button><button data-set="state=lite">Lite</button><button data-set="state=stale">Stale</button><button data-set="state=calibrating">Calibrating</button><button data-set="state=recal">Wrong monitor/layout</button><button data-set="state=lost">Capture lost</button><button data-set="state=novision">Vision unavailable</button><button data-set="state=menu">In menu</button><button data-set="state=idle">No game</button></div>
+      <button data-set="state=live">Live</button><button data-set="state=critical">Critical warning</button><button data-set="state=sel">Inspector open (superseded, UI-005 retired)</button><button data-set="state=lite">Lite</button><button data-set="state=stale">Stale</button><button data-set="state=calibrating">Calibrating</button><button data-set="state=recal">Wrong monitor/layout</button><button data-set="state=lost">Capture lost</button><button data-set="state=novision">Vision unavailable</button><button data-set="state=menu">In menu</button><button data-set="state=idle">No game</button></div>
     <div class="seg" role="group" aria-label="Share list"><span>Share list</span><button data-set="share=on">Sharing</button><button data-set="share=notice">Friend joined notice</button><button data-set="share=paused">Paused</button><button data-set="share=none">No listed friend in match</button></div>
     <div class="seg" role="group" aria-label="Mode"><span>Mode</span><button data-set="mode=glance">Glance</button><button data-set="mode=detail">Detail</button></div>
+    <div class="seg" role="group" aria-label="Monitor"><span>จอ 2 / Monitor 2 (UI-016)</span><button data-set="monitor=single">Single screen (off)</button><button data-set="monitor=left">Second monitor LEFT</button><button data-set="monitor=right">Second monitor RIGHT</button></div>
+    <div class="seg" role="group" aria-label="Events strip"><span>Events strip (optional)</span><button data-set="events=off">Off (default)</button><button data-set="events=strip">Strip</button></div>
     <div class="seg" role="group" aria-label="Proposed economy scope"><span>Economy scope (PROPOSED, not baseline)</span><button data-set="econ=0">Off</button><button data-set="econ=1">Granted to you by A1</button></div>
   </div>
-  <figure class="fig"><figcaption><b>1920 × 1080</b> — the design size (1u = 1 px). Map 1024 × 1024, two 380-px columns. Step the state above: the map box does not move.</figcaption><div class="board" data-w="1920" data-h="1080"><iframe title="Command Deck Live 1920x1080" loading="lazy"></iframe></div></figure>
+  <figure class="fig"><figcaption><b>1920 × 1080</b> — the design size (1u = 1 px). Single screen: map 1024 × 1024, two 380-px columns (pinned views: see below). Step the state above: the map box does not move.</figcaption><div class="board" data-w="1920" data-h="1080"><iframe title="Command Deck Live 1920x1080" loading="lazy"></iframe></div></figure>
+  <figure class="fig" id="shell-frame"><figcaption><b>A2 · Shell frame as built</b> — the deck inside the application shell, 1920 × 1080 (1u = 1 px). Rail 72, header 76, right rail 48 and status bar 28 are frame sizes drawn for this board, <b>not measured from the app</b>. Unknown values are dashes. Dashed parts are placeholders for something that does not exist yet.</figcaption>
+    <div class="board" data-w="1920" data-h="1080"><div class="shellmock" data-theme="dark">
+      <header class="shell-head" data-built="yes">
+        <div class="shell-title"><small>DOTA 2</small><b><span class="th">สด</span><span class="en">Live</span></b></div>
+        <ul class="shell-chips" aria-label="สถานะ" style="list-style:none;margin:0;padding:0">
+          <li class="chip chip-unknown"><span class="th">GSI · รอข้อมูล</span><span class="en">GSI · waiting for data</span></li>
+          <li class="chip chip-unknown"><span class="th">ระยะเกม: รอเข้าเกม</span><span class="en">Game phase: waiting for game</span></li>
+          <li class="chip chip-unknown"><span class="th">ข้อมูลเกม: —</span><span class="en">Game data age: —</span></li>
+          <li class="chip chip-unknown"><span class="th">จับภาพ · รอเกม</span><span class="en">Capture · waiting for game</span></li>
+          <li class="chip chip-unknown"><span class="th">รอข้อมูล</span><span class="en">Waiting for data</span></li>
+        </ul>
+        <div class="shell-tools">
+          <span class="seg" role="group" aria-label="จอที่สอง / Second monitor"><button type="button"><span class="th">ปิด</span><span class="en">Off</span></button><button type="button"><span class="th">ซ้าย</span><span class="en">Left</span></button><button type="button"><span class="th">ขวา</span><span class="en">Right</span></button></span>
+          <button type="button"><span class="th">ปิดเสียงทั้งหมด</span><span class="en">Mute all</span></button>
+        </div>
+      </header>
+      <div class="shell-slot"><iframe title="Command Deck Live inside the shell frame" loading="lazy" data-q="bare=1"></iframe></div>
+      <aside class="shell-rrail" aria-label="แถบขวา / Right rail">
+        <span class="shell-acct" data-built="yes" title="Account flyout"><span class="th">บัญชี</span><span class="en">Acct</span></span>
+        <section class="shell-friends" data-built="reserved"><span aria-hidden="true">&#9675;&#9675;</span><b><span class="th">เพื่อน</span><span class="en">Friends</span></b><span class="th">ยังไม่มีระบบเพื่อน</span><span class="en">No friends system yet</span></section>
+      </aside>
+      <footer class="shell-foot" role="status" data-built="yes">
+        <span class="shell-state"><span class="th">● ว่าง</span><span class="en">● Idle</span></span>
+        <span class="shell-metric">CPU <i></i> <b class="mono">—</b></span><span class="shell-metric">RAM <i></i> <b class="mono">—</b></span><span class="shell-metric">CAP <i></i> <b class="mono">— fps</b></span><span class="shell-metric">RX <i></i> <b class="mono">— fps</b></span><span class="shell-metric">PAINT <i></i> <b class="mono">— fps</b></span>
+      </footer>
+    </div></div>
+  </figure>
+  <div class="scroll-x"><table class="spec">
+    <tr><th>Part</th><th>Status in the app</th><th>Where (read 2026-12-02)</th></tr>
+    <tr><td>Mark above the rail</td><td>Built (the final mark)</td><td><code>apps/desktop/src/shell/RailLeft.tsx</code>, <code>assets/brand/kohbor-rail-mark.svg</code></td></tr>
+    <tr><td>Game selector tile "D2"</td><td>Built (Dota 2 only)</td><td><code>shell/GameSelector.tsx</code></td></tr>
+    <tr><td>Rail: Overview, Live, Audio packs, Analytics, Game Data</td><td>Built (routes exist)</td><td><code>shell/state.ts</code> <code>SHELL_NAV_ITEMS</code>, group "primary"</td></tr>
+    <tr><td>Rail: Store</td><td>Built as an honest "not open yet" destination; no sales</td><td><code>RailLeft.tsx</code> store chip; UX-SPEC §2 "Control: Store"</td></tr>
+    <tr><td>Rail: Status, Logs, Settings</td><td>Built (Logs opens only with Developer mode)</td><td><code>state.ts</code> group "secondary"; UX-SPEC §2 "Control: Logs"</td></tr>
+    <tr><td>Collapse toggle (Ctrl+B), expanded rail with names</td><td>Built; the board draws the collapsed rail only</td><td><code>RailLeft.tsx</code></td></tr>
+    <tr><td>Page title and status chips</td><td>Built on every page except Overview</td><td><code>App.tsx</code> (StatusLine), <code>shell/StatusLine.tsx</code></td></tr>
+    <tr><td>Second-monitor selector, Mute all</td><td>Built (selector on Live only)</td><td><code>App.tsx</code>, <code>live/SecondMonitorToggle.tsx</code></td></tr>
+    <tr><td>Right rail: account button</td><td>Built (flyout)</td><td><code>shell/RailRight.tsx</code>, <code>shell/AccountFlyout.tsx</code></td></tr>
+    <tr><td>Right rail: friends</td><td><b>Not built</b>: a reserved slot that says "no friends system yet"; no friends or presence service exists (DEC-SOCIAL)</td><td><code>RailRight.tsx</code> <code>data-slot="friends-reserved"</code></td></tr>
+    <tr><td>Status bar: state, CPU, RAM, CAP, RX, PAINT</td><td>Built; a value that is not known prints a dash</td><td><code>shell/StatusFooter.tsx</code></td></tr>
+  </table></div>
+  <h2>Monitor modes: what sits where</h2>
+  <p class="cap">Switch <b>Monitor</b> above (same control as the app's "จอ 2": off, left, right; <code>apps/desktop/src/live/SecondMonitorToggle.tsx</code>). "Left" means monitor 2 is left of the main monitor (the app's own wording). The pinned layouts apply only while a match runs (draft, pregame, live with the host answering); in the no-game and menu states the board shows the single-screen layout, as the app does (UI-016). Pinned views are drawn at 16:9 only; other shapes are not drawn. Dota 2 itself runs on the main monitor with Kohbor's passive overlay (UI-001); the Kohbor control window is the deck in every row below.</p>
+  <div class="scroll-x"><table class="spec">
+    <tr><th>Mode</th><th>Where each panel sits</th><th>Rail and shell</th><th>One-line rule</th></tr>
+    <tr><td><b>Single screen</b> (off, default)</td><td>Radiant's five cards left, map centre, Dire's five right, each column the map's height. Status block above the own column. No outer panels.</td><td>Left rail and right rail as normal.</td><td>Ten cards share the map pane's height in five equal rows (UI-002, UX-SPEC §4.0).</td></tr>
+    <tr><td><b>Second monitor LEFT</b></td><td>Map pinned to the deck's <b>right</b> edge (the edge touching the main monitor). Enemy row above, our row below, both full pane width. The area left of the map holds the status block and up to five panels: objective timers, own HP log, agent orb, own farm graph, team kill timeline.</td><td>Navigation rail on the left (outer) edge; the account/friends rail is hidden during a match (<code>live/secondMonitor.css</code>).</td><td>Map is never resized by card or panel content; panels drop lowest priority first; cards stay complete at 12 px or more (UI-016, UI-017).</td></tr>
+    <tr><td><b>Second monitor RIGHT</b></td><td>Mirror image: map pinned to the deck's <b>left</b> edge; outer area on its right.</td><td>Navigation rail on the right (outer) edge.</td><td>Same rule as LEFT.</td></tr>
+  </table></div>
+  <p class="cap"><b>Hero cards have priority; events are off the grid.</b> UX-SPEC §2 (2026-11-24) removed the event feed from Live, so the default board has no events area in any layout (single, 4:3, 5:4, portrait, pinned). The optional <b>Events strip</b> is a one-line control docked on the map frame, outside every card column; it opens a sheet that scrolls inside itself and never resizes a card. Row heights in the pinned views are drawn values, not measured; the app limits card rows to 156-160 px (<code>live/secondMonitorLayout.ts</code>). The scoreboard header (UI-002) and the objective-timer, HP-log, orb, farm and kill-timeline panel contents are not drawn on this board; the app builds them (<code>live/ScoreboardHeader.tsx</code>, <code>PinnedPanels.tsx</code>).</p>
   <div class="grid" style="--col: 560px">
     <figure class="fig"><figcaption><b>2560 × 1440</b> — the same layout, 1u = 1.33 px.</figcaption><div class="board" data-w="2560" data-h="1440"><iframe title="Command Deck Live 2560x1440" loading="lazy"></iframe></div></figure>
     <figure class="fig"><figcaption><b>1366 × 768</b> — 1u = 0.71 px; type stops shrinking at its floors (13 px glance, 12 px detail).</figcaption><div class="board" data-w="1366" data-h="768"><iframe title="Command Deck Live 1366x768" loading="lazy"></iframe></div></figure>
-    <figure class="fig"><figcaption><b>1024 × 768</b> (4:3) — map left, both teams stacked right, two events under the map. Ally ability rows collapse to the ultimate only.</figcaption><div class="board" data-w="1024" data-h="768"><iframe title="Command Deck Live 1024x768" loading="lazy"></iframe></div></figure>
+    <figure class="fig"><figcaption><b>1024 × 768</b> (4:3) — map left; status, own team and enemy team stacked right; no events area. Ally ability rows collapse to the ultimate only.</figcaption><div class="board" data-w="1024" data-h="768"><iframe title="Command Deck Live 1024x768" loading="lazy"></iframe></div></figure>
     <figure class="fig" style="max-width: 460px"><figcaption><b>1080 × 1920</b> portrait — map on top at full width, teams below.</figcaption><div class="board" data-w="1080" data-h="1920"><iframe title="Command Deck Live 1080x1920" loading="lazy"></iframe></div></figure>
   </div>
   <p class="cap">Open <a href="deck-live.html?fill=1">deck-live.html?fill=1</a> full screen on the second monitor to judge it at true size. Add <code>&amp;state=critical</code>, <code>&amp;mode=detail</code>, <code>&amp;theme=light</code>, <code>&amp;lang=en</code>.</p>
@@ -213,18 +315,25 @@ html[data-solo="map"] .deck > :not(.map) { display: none; }
 <!-- ======================= THE DECK ======================= -->
 <main class="deck">
   <nav class="rail" aria-label="เมนูหลัก">
-    <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="18" width="44" height="28" rx="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 18C12 10 20 6 28 6s16 4 16 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="21" cy="30" r="3.4" fill="currentColor"/><circle cx="35" cy="30" r="3.4" fill="currentColor"/></svg>
-    <a href="#"><span class="th">ภาพรวม</span><span class="en">Overview</span></a>
-    <a href="#" aria-current="page"><span class="th">สด</span><span class="en">Live</span></a>
-    <a href="#"><span class="th">แพ็กเสียง</span><span class="en">Voice</span></a>
-    <a href="#"><span class="th">ร้านค้า</span><span class="en">Store</span></a>
-    <a href="#"><span class="th">สรุปผล</span><span class="en">Insights</span></a>
-    <a href="#"><span class="th">บัญชี</span><span class="en">Account</span></a>
-    <a href="#"><span class="th">ตั้งค่า</span><span class="en">Settings</span></a>
+    <svg class="rail-mark" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><path fill="#D4453A" d="M1 21.5V17A16 12 0 0 1 33 17V17.5L28 18.125L25 12.5L23.5 18.688Z"/><path fill="#EDE6D8" d="M2 23.375L15 21.75L15 25.25A4 4 0 0 1 11 29.75L9.5 29.938L7 25.25Z"/><path fill="#EDE6D8" d="M19 21.25L32 19.625L32 23.125A4 4 0 0 1 28 27.625L26.5 27.812L24 23.125Z"/></svg>
+    <span class="rail-game" role="img" aria-label="เกม: Dota 2" title="Dota 2"><b>D2</b></span>
+    <span class="rail-sec"><span class="th">เมนูหลัก</span><span class="en">Main</span></span>
+    <a href="#" data-built="built"><span class="th">ภาพรวม</span><span class="en">Overview</span></a>
+    <a href="#" data-built="built" aria-current="page"><span class="th">สด</span><span class="en">Live</span></a>
+    <a href="#" data-built="built"><span class="th">แพ็กเสียง</span><span class="en">Audio packs</span></a>
+    <a href="#" data-built="built"><span class="th">Analytics</span><span class="en">Analytics</span></a>
+    <a href="#" data-built="built"><span class="th">ข้อมูลเกม</span><span class="en">Game Data</span></a>
+    <a href="#" data-built="gated"><span class="th">ร้านค้า</span><span class="en">Store</span><small class="rail-tag"><span class="th">ยังไม่เปิด</span><span class="en">Not open yet</span></small></a>
+    <span class="rail-sec"><span class="th">ระบบ</span><span class="en">System</span></span>
+    <a href="#" data-built="built"><span class="th">สถานะ</span><span class="en">Status</span></a>
+    <a href="#" data-built="built"><span class="th">บันทึก</span><span class="en">Logs</span></a>
+    <a href="#" data-built="built"><span class="th">ตั้งค่า</span><span class="en">Settings</span></a>
   </nav>
 
   <!-- own-team column: own hero first, then four stable allied slots -->
-  <section class="own" aria-label="ทีมเรา">
+  <!-- status + outer-area panels: in the centred layout only the status block is used (grid area "status"); pinned layouts add the five panels -->
+  <section class="outer" aria-label="สถานะและแผงชั้นนอก">
+    <div class="status">
     <div class="head2" data-out="idle">
       <div class="head" style="flex-wrap:nowrap">
       <span class="chip chip-fresh"><span class="th">กำลังเล่น</span><span class="en">In game</span></span>
@@ -242,7 +351,17 @@ html[data-solo="map"] .deck > :not(.map) { display: none; }
       <span class="chip chip-unknown" data-in="menu"><span class="th">ยังไม่มีแมตช์</span><span class="en">No match yet</span></span>
       <span class="chip chip-off"><span class="th">ไม่อยู่ในแมตช์ — ไม่มีการส่งข้อมูล</span><span class="en">Not in a match — nothing is sent</span></span>
     </div>
+    </div>
+    <div class="panels" aria-label="แผงชั้นนอก · ลำดับความสำคัญ / Outer-area panels, in priority order" data-out="idle menu">
+      <div class="panel"><b><span class="th">1 · ตัวจับเวลาวัตถุประสงค์</span><span class="en">1 · Objective timers</span></b><span class="mono">— <span class="th">ไม่ทราบ</span><span class="en">unknown</span></span></div>
+      <div class="panel"><b><span class="th">2 · บันทึกเลือดที่เสีย (ฮีโร่คุณ)</span><span class="en">2 · Own-hero HP log</span></b><span class="mono">—</span></div>
+      <div class="panel"><b><span class="th">3 · เอเจนต์ (เสียง) — เร็ว ๆ นี้</span><span class="en">3 · Agent (voice), coming soon</span></b></div>
+      <div class="panel"><b><span class="th">4 · กราฟฟาร์มของคุณ</span><span class="en">4 · Own farm graph</span></b><span class="mono">—</span></div>
+      <div class="panel"><b><span class="th">5 · ไทม์ไลน์คิลของทีม</span><span class="en">5 · Team kill timeline</span></b><span class="mono">—</span></div>
+    </div>
+  </section>
 
+  <section class="own" aria-label="ทีมเรา">
     <article class="hc hc-own" tabindex="0" data-out="idle">
       <span class="hc-id"><span class="tok tok-own"><span class="th">คุณ</span><span class="en">You</span></span><span class="hc-lv">Lv<b class="mono">12</b></span></span>
       <div class="hc-body">
@@ -329,7 +448,7 @@ html[data-solo="map"] .deck > :not(.map) { display: none; }
       <span class="mk mk-enemy sel-target" style="--x:62;--y:40"><i></i><b>E1</b></span>
       <span class="mk mk-enemy" style="--x:80;--y:66"><b>E4</b></span>
       <span class="mk mk-last" style="--x:56;--y:16"><b>E2 · <span class="mono">12</span> <span class="th">วิ</span><span class="en">s</span></b></span>
-      <span class="mk mk-last" style="--x:84;--y:44"><b>E3 · <span class="mono">47</span> <span class="th">วิ</span><span class="en">s</span></b></span>
+      <span class="mk mk-last" style="--x:74;--y:44"><b>E3 · <span class="mono">47</span> <span class="th">วิ</span><span class="en">s</span></b></span>
     </div>
     <div class="map-frame"></div>
 
@@ -344,7 +463,7 @@ html[data-solo="map"] .deck > :not(.map) { display: none; }
     <div class="map-state is-blank" data-in="recal"><div><strong data-g="!"><span class="th">ตำแหน่งมินิแมปเปลี่ยน — ต้องปรับเทียบใหม่</span><span class="en">Minimap moved — recalibration needed</span></strong><p><span class="th">จอ ขนาดหน้าต่าง หรือเลย์เอาต์ของเกมเปลี่ยน ภาพจากค่าปรับเทียบเดิมถูกทิ้ง จึงไม่แสดงภาพหรือเครื่องหมาย</span><span class="en">The monitor, window size or game layout changed. Frames from the old calibration are rejected, so no picture or marker is shown.</span></p><button type="button" class="d-only"><span class="th">ปรับเทียบใหม่</span><span class="en">Recalibrate</span></button></div></div>
     <div class="map-state is-blank" data-in="lost"><div><strong data-g="×"><span class="th">จับภาพมินิแมปไม่ได้</span><span class="en">Minimap capture lost</span></strong><p><span class="th">ไม่มีข้อมูลการมองเห็นศัตรู — ไม่ได้แปลว่าปลอดภัย · ฮีโร่ของคุณและเหตุการณ์จากข้อมูลเกมยังใช้ได้</span><span class="en">No enemy visibility data. This does not mean safe. Your hero and game-data events still work.</span></p></div></div>
     <div class="map-state" data-in="novision"><div><strong data-g="×"><span class="th">การมองเห็นแผนที่ใช้ไม่ได้ในบิลด์นี้</span><span class="en">Map vision is not available in this build</span></strong><p><span class="th">ทำงานด้วยข้อมูลจากเกมอย่างเดียว · ภาพด้านหลังเป็นแผนผังประกอบ ไม่ใช่ภาพสด</span><span class="en">Running on game data only. The picture behind is a decorative diagram, not a live image.</span></p></div></div>
-    <div class="map-state is-blank" data-in="idle menu"><svg class="idle-mark" viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="18" width="44" height="28" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 18C12 10 20 6 28 6s16 4 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 31h6M32 31h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <div class="map-state is-blank" data-in="idle menu"><svg class="idle-mark" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><path fill="#D4453A" d="M1 21.5V17A16 12 0 0 1 33 17V17.5L28 18.125L25 12.5L23.5 18.688Z"/><path fill="#EDE6D8" d="M2 23.375L15 21.75L15 25.25A4 4 0 0 1 11 29.75L9.5 29.938L7 25.25Z"/><path fill="#EDE6D8" d="M19 21.25L32 19.625L32 23.125A4 4 0 0 1 28 27.625L26.5 27.812L24 23.125Z"/></svg>
       <div data-in="idle"><strong data-g=""><span class="th">รอเข้าเกม</span><span class="en">Waiting for game</span></strong><p><span class="th">ยังไม่พบ Dota 2 ที่กำลังทำงาน · แผนที่จะแสดงเมื่อเริ่มแมตช์</span><span class="en">Dota 2 is not running. The map appears when a match starts.</span></p></div>
       <div data-in="menu"><strong data-g=""><span class="th">อยู่ในเมนูเกม</span><span class="en">In the game menu</span></strong><p><span class="th">ได้รับข้อมูลจากเกมแล้ว ยังไม่มีแมตช์ · ไม่มีมินิแมปให้จับภาพ</span><span class="en">Game data is arriving, no match yet. There is no minimap to capture.</span></p></div></div>
 
@@ -353,6 +472,36 @@ html[data-solo="map"] .deck > :not(.map) { display: none; }
     <span class="map-rate is-off" data-in="stale"><span><span class="th">ไม่มีเฟรมใหม่</span><span class="en">No new frame</span> <span class="mono">3.2 <span class="th">วิ</span><span class="en">s</span></span></span></span>
     <span class="map-rate is-off" data-in="calibrating recal lost novision"><span><span class="th">ภาพสด —</span><span class="en">Live —</span></span></span>
     <span class="map-ph" data-out="x"><span class="th">ข้อมูลตัวอย่าง · ภาพวาดด้วย CSS ไม่ใช่ภาพจากเกม</span><span class="en">Sample data · CSS placeholder, not game imagery</span><span class="econ-live"><br><span class="th">* ทอง = ข้อเสนอ ยังไม่อยู่ในข้อกำหนด</span><span class="en">* Gold = PROPOSED scope, not in the baseline</span></span></span>
+    <!-- OPTIONAL events strip (events=strip; off by default). On the map frame, outside every card column. Rule: the log never takes height or width from hero cards; it scrolls inside its sheet or collapses. -->
+    <section class="events" aria-label="เหตุการณ์ล่าสุด (ทางเลือก)">
+      <details>
+        <summary><span class="th">เหตุการณ์ล่าสุด</span><span class="en">Recent events</span> <b class="mono">4</b><span class="ev-last" data-out="idle"><span class="mono">18:41</span> <span class="th">ระวังโดนแกงค์</span><span class="en">Gank risk</span></span></summary>
+        <div class="ev-sheet">
+    <h2><span class="th">เหตุการณ์ล่าสุด · ตรวจพบ / ได้ยิน</span><span class="en">Recent events · detected / heard</span></h2>
+    <p class="notice" role="status" data-sh="notice" data-out="idle"><span><span class="th"><b>Bank</b> อยู่ทีมเดียวกับคุณในแมตช์นี้ — เริ่มได้รับ เลือด/มานา</span><span class="en"><b>Bank</b> is on your team in this match — now receiving vitals</span></span><button type="button" aria-label="Dismiss">✕</button></p>
+    <ol data-out="idle">
+      <li class="ev ev-crit"><span class="ev-t mono">18:41</span><span class="ev-what"><span class="th">ระวังโดนแกงค์</span><span class="en">Gank risk</span></span><span class="ev-out"><i class="oc oc-heard"></i><span><span class="th">ได้ยิน</span><span class="en">Heard</span></span></span></li>
+      <li class="ev ev-notice"><span class="ev-t mono">18:41</span><span class="ev-what"><span class="th">ศัตรูหายจากแผนที่ · E3</span><span class="en">Enemy missing · E3</span></span><span class="ev-out"><i class="oc oc-none"></i><span><span class="th">ไม่เล่น — เสียงเตือนสำคัญกำลังดัง</span><span class="en">Not played — critical alert active</span></span></span></li>
+      <li class="ev ev-notice"><span class="ev-t mono">18:30</span><span class="ev-what"><span class="th">ศัตรูหายจากแผนที่ · E2</span><span class="en">Enemy missing · E2</span></span><span class="ev-out"><i class="oc oc-heard"></i><span><span class="th">ได้ยิน</span><span class="en">Heard</span></span></span></li>
+      <li class="ev"><span class="ev-t mono">17:58</span><span class="ev-what"><span class="th">ฆ่าได้</span><span class="en">Kill</span></span><span class="ev-out"><i class="oc oc-none"></i><span><span class="th">ไม่มีเสียงในแพ็กนี้</span><span class="en">No sound in this pack</span></span></span></li>
+    </ol>
+    <div class="empty" data-in="idle menu" style="border:0"><p><span class="th">ยังไม่มีเหตุการณ์</span><span class="en">No events yet</span></p></div>
+    <div class="slot"><span><span class="th">ช่องสำหรับแผงเสียง: สถานะเสียงเตือน + ปุ่มปิดเสียง (Alt+M)<br>ออกแบบแยกใน s3-audio-ui — ไม่ได้ออกแบบในไฟล์นี้</span><span class="en">Dock slot: audio status + mute (Alt+M)<br>Designed separately in s3-audio-ui — not designed here</span></span></div>
+          <p class="rule"><span class="th">กฎ: บันทึกเหตุการณ์ไม่เอาความสูงหรือความกว้างจากการ์ดฮีโร่ — เลื่อนอยู่ในแผงของมันเอง หรือพับเหลือบรรทัดเดียว</span><span class="en">Rule: the event log never takes height or width from the hero cards. It scrolls inside this sheet or collapses to one line.</span></p>
+        </div>
+      </details>
+    </section>
+    <aside class="drawer" data-in="sel" aria-label="รายละเอียด ศัตรู 1">
+      <p class="chip chip-warn" style="white-space:normal"><span class="th">ถูกแทนที่แล้ว: Live ไม่มี inspector (UI-005 ถูกยกเลิก 2026-11-30)</span><span class="en">Superseded: Live has no inspector (UI-005 retired 2026-11-30). History only.</span></p>
+      <div class="row" style="flex-wrap:nowrap"><span class="tok tok-e is-seen"><span>E1</span></span><h2><span class="th">ศัตรู 1</span><span class="en">Enemy 1</span></h2><button type="button" aria-label="ปิด (Esc)">Esc ✕</button></div>
+      <dl>
+        <dt><span class="th">สถานะ</span><span class="en">State</span></dt><dd><b><span class="th">◆ เห็นอยู่</span><span class="en">◆ Seen now</span></b> · <span class="mono">0.4</span> <span class="th">วิ</span><span class="en">s</span></dd>
+        <dt><span class="th">ที่มา</span><span class="en">Source</span></dt><dd><span class="th">ภาพมินิแมปที่จับได้</span><span class="en">Captured minimap frame</span></dd>
+        <dt><span class="th">ร่องรอย</span><span class="en">Trail</span></dt><dd><span class="th">3 จุดที่เคยเห็นจริง</span><span class="en">3 previously seen points</span></dd>
+        <dt><span class="th">เลือด/สกิล/ไอเทม</span><span class="en">HP / abilities / items</span></dt><dd><span class="th">— ไม่มีข้อมูลที่ยืนยันได้ จึงไม่แสดง</span><span class="en">— nothing admitted, so nothing shown</span></dd>
+      </dl>
+      <p class="muted" style="margin-top:auto"><span class="th">Esc ปิด · แผนที่ไม่ขยับ · การ์ดศัตรูยังมองเห็นครบ</span><span class="en">Esc closes · the map does not move · enemy cards stay visible</span></p>
+    </aside>
   </section>
 
   <!-- enemy column: five stable slots, admitted visibility and age only -->
@@ -380,47 +529,25 @@ html[data-solo="map"] .deck > :not(.map) { display: none; }
     <div class="empty" data-in="idle menu" style="flex-basis: calc(468 * var(--u))"><p><b><span class="th">ยังไม่มีข้อมูล</span><span class="en">No data yet</span></b><span class="th">ช่องศัตรู 5 ช่องจะแสดงเมื่อเข้าแมตช์</span><span class="en">Five enemy slots appear when a match starts.</span></p></div>
   </section>
 
-  <!-- event / inspector region -->
-  <section class="events" aria-label="เหตุการณ์ล่าสุด">
-    <h2><span class="th">เหตุการณ์ล่าสุด · ตรวจพบ / ได้ยิน</span><span class="en">Recent events · detected / heard</span></h2>
-    <p class="notice" role="status" data-sh="notice" data-out="idle"><span><span class="th"><b>Bank</b> อยู่ทีมเดียวกับคุณในแมตช์นี้ — เริ่มได้รับ เลือด/มานา</span><span class="en"><b>Bank</b> is on your team in this match — now receiving vitals</span></span><button type="button" aria-label="Dismiss">✕</button></p>
-    <ol data-out="idle">
-      <li class="ev ev-crit"><span class="ev-t mono">18:41</span><span class="ev-what"><span class="th">ระวังโดนแกงค์</span><span class="en">Gank risk</span></span><span class="ev-out"><i class="oc oc-heard"></i><span><span class="th">ได้ยิน</span><span class="en">Heard</span></span></span></li>
-      <li class="ev ev-notice"><span class="ev-t mono">18:41</span><span class="ev-what"><span class="th">ศัตรูหายจากแผนที่ · E3</span><span class="en">Enemy missing · E3</span></span><span class="ev-out"><i class="oc oc-none"></i><span><span class="th">ไม่เล่น — เสียงเตือนสำคัญกำลังดัง</span><span class="en">Not played — critical alert active</span></span></span></li>
-      <li class="ev ev-notice"><span class="ev-t mono">18:30</span><span class="ev-what"><span class="th">ศัตรูหายจากแผนที่ · E2</span><span class="en">Enemy missing · E2</span></span><span class="ev-out"><i class="oc oc-heard"></i><span><span class="th">ได้ยิน</span><span class="en">Heard</span></span></span></li>
-      <li class="ev"><span class="ev-t mono">17:58</span><span class="ev-what"><span class="th">ฆ่าได้</span><span class="en">Kill</span></span><span class="ev-out"><i class="oc oc-none"></i><span><span class="th">ไม่มีเสียงในแพ็กนี้</span><span class="en">No sound in this pack</span></span></span></li>
-    </ol>
-    <div class="empty" data-in="idle menu" style="border:0"><p><span class="th">ยังไม่มีเหตุการณ์</span><span class="en">No events yet</span></p></div>
-    <div class="slot"><span><span class="th">ช่องสำหรับแผงเสียง: สถานะเสียงเตือน + ปุ่มปิดเสียง (Alt+M)<br>ออกแบบแยกใน s3-audio-ui — ไม่ได้ออกแบบในไฟล์นี้</span><span class="en">Dock slot: audio status + mute (Alt+M)<br>Designed separately in s3-audio-ui — not designed here</span></span></div>
-
-    <aside class="drawer" data-in="sel" aria-label="รายละเอียด ศัตรู 1">
-      <div class="row" style="flex-wrap:nowrap"><span class="tok tok-e is-seen"><span>E1</span></span><h2><span class="th">ศัตรู 1</span><span class="en">Enemy 1</span></h2><button type="button" aria-label="ปิด (Esc)">Esc ✕</button></div>
-      <dl>
-        <dt><span class="th">สถานะ</span><span class="en">State</span></dt><dd><b><span class="th">◆ เห็นอยู่</span><span class="en">◆ Seen now</span></b> · <span class="mono">0.4</span> <span class="th">วิ</span><span class="en">s</span></dd>
-        <dt><span class="th">ที่มา</span><span class="en">Source</span></dt><dd><span class="th">ภาพมินิแมปที่จับได้</span><span class="en">Captured minimap frame</span></dd>
-        <dt><span class="th">ร่องรอย</span><span class="en">Trail</span></dt><dd><span class="th">3 จุดที่เคยเห็นจริง</span><span class="en">3 previously seen points</span></dd>
-        <dt><span class="th">เลือด/สกิล/ไอเทม</span><span class="en">HP / abilities / items</span></dt><dd><span class="th">— ไม่มีข้อมูลที่ยืนยันได้ จึงไม่แสดง</span><span class="en">— nothing admitted, so nothing shown</span></dd>
-      </dl>
-      <p class="muted" style="margin-top:auto"><span class="th">Esc ปิด · แผนที่ไม่ขยับ · การ์ดศัตรูยังมองเห็นครบ</span><span class="en">Esc closes · the map does not move · enemy cards stay visible</span></p>
-    </aside>
-  </section>
 </main>
 
 <script>
 /* Review-page controls (theme, language, state stepping) and board scaling. Runs only in doc mode. */
 (function () {
   var H = document.documentElement; if (!H.classList.contains('doc')) return;
-  var P = new URLSearchParams(location.search), Q = { theme: P.get('theme') || 'auto', lang: P.get('lang') || 'th', state: 'live', share: 'on', mode: 'glance', econ: '0' };
+  var P = new URLSearchParams(location.search), Q = { theme: P.get('theme') || 'auto', lang: P.get('lang') || 'th', state: 'live', share: 'on', mode: 'glance', monitor: 'single', events: 'off', econ: '0' };
   function fit() { document.querySelectorAll('.board').forEach(function (b) { var f = b.firstElementChild, w = +b.dataset.w, h = +b.dataset.h, k = Math.min(1, b.clientWidth / w); f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transform = 'scale(' + k + ')'; b.style.height = Math.round(h * k) + 'px'; }); }
   function apply() {
     if (Q.theme === 'auto') H.removeAttribute('data-theme'); else H.dataset.theme = Q.theme; H.dataset.lang = Q.lang;
     var s = Object.keys(Q).map(function (k) { return k + '=' + (k === 'theme' ? (Q.theme === 'light' ? 'light' : 'dark') : Q[k]); }).join('&');
-    document.querySelectorAll('.board > iframe').forEach(function (f) { var u = 'deck-live.html?fill=1&' + (f.dataset.q ? f.dataset.q + '&' : '') + s; if (f.dataset.u !== u) { f.dataset.u = u; f.src = u; } });
+    document.querySelectorAll('.board > iframe, .shell-slot > iframe').forEach(function (f) { var u = 'deck-live.html?fill=1&' + (f.dataset.q ? f.dataset.q + '&' : '') + s; if (f.dataset.u !== u) { f.dataset.u = u; f.src = u; } });
     document.querySelectorAll('.doc-nav a').forEach(function (a) { a.href = a.getAttribute('href').split('?')[0] + '?theme=' + Q.theme + '&lang=' + Q.lang; });
     document.querySelectorAll('[data-set]').forEach(function (b) { var kv = b.dataset.set.split('='); b.setAttribute('aria-pressed', String(Q[kv[0]] === kv[1])); });
     fit();
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-set]'); if (!b) return; var kv = b.dataset.set.split('='); Q[kv[0]] = kv[1]; apply(); });
+  /* The shell mock reuses the deck's own rail markup so the two cannot drift apart. */
+  (function () { var r = document.querySelector('main.deck > .rail'), m = document.querySelector('.shellmock'); if (r && m) m.insertBefore(r.cloneNode(true), m.firstChild); })();
   addEventListener('resize', fit); apply();
 })();
 </script>
