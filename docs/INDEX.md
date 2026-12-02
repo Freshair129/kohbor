@@ -171,6 +171,7 @@ Promoted owner records are copies of coordination-ledger files that hold owner w
 | [Change request: in-game top-bar CV (DEC-TOPBAR-CV)](governance/records/2026-11-22-cr-ingame-topbar-cv.md) | `coord:reports/2026-11-22-cr-ingame-topbar-cv.md` | b23f77390d19 |
 | [Top-bar spec proposal approved 2026-11-23](governance/records/2026-11-22-topbar-spec-proposal.md) | `coord:reports/2026-11-22-topbar-spec-proposal.md` | ab810899bb6a |
 | [M3 decisions by Fable 5.2 accepted by the owner (DEC-RISK-DETAIL)](governance/records/2026-11-30-fable-m3-decisions.md) | `coord:reports/2026-11-30-fable-m3-decisions.md` | bea078f6fb0c |
+| [M4a demo subset, confirmed by the owner 2026-12-01 (DEC-M4A-DEMO-SUBSET-20261201)](governance/records/2026-12-01-m4a-demo-subset.md) | `coord:reports/2026-12-01-m4a-demo-subset-draft.md` | 9f5962325f1e |
 | [Packs page redesign decisions](governance/records/2026-11-20-packs-page-redesign-decisions.md) | `coord:design/packs-page-redesign-20261120/DECISIONS.md` | 7c7e459a1322 |
 | [Packs browse decisions](governance/records/2026-11-20-packs-browse-decisions.md) | `coord:design/packs-browse-20261120/DECISIONS.md` | 6010d65ffbae |
 | [GoVibe reference owner decisions](governance/records/2026-11-20-govibe-ref-owner-decisions.md) | `coord:design/govibe-ref/OWNER-DECISIONS.md` | a2e815911d7f |

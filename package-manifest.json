@@ -15103,8 +15103,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 236739,
-      "sha256": "ba3e9ec6e515d64a1a3f260e4b368fcfc939b67dbafbac67b3bcac12622a1a89"
+      "bytes": 238395,
+      "sha256": "95b76e9fdd87dd31c73fb31b494a7c17f19c9305e02b9f0b945bf0401c4c408b"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16043,8 +16043,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 36829,
-      "sha256": "6289a0a6625a19883f4365fc72ab04a9071cf95ee55ce52dc17c8ddc2dace7d3"
+      "bytes": 37036,
+      "sha256": "c2fbf77d61bebf53788443ac9566d4f5c691d6c8b9bb79b0698e3f5d6bc7bcb3"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -16778,8 +16778,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 178807,
-      "sha256": "6cc48b2a426ede84708fd59218be0353ea4fa989e497967bc3b53c0c06edf8ec"
+      "bytes": 180242,
+      "sha256": "674923c90e4e501c96f7816e582b4af939de33d029b11d66e517591ee59286f0"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -16870,6 +16870,11 @@
       "path": "docs/governance/records/2026-11-30-fable-m3-decisions.md",
       "bytes": 23822,
       "sha256": "258121a1ab3e523ec1289112afbb8be3f17e9aaa64f57df6726df7710e1aa1c3"
+    },
+    {
+      "path": "docs/governance/records/2026-12-01-m4a-demo-subset.md",
+      "bytes": 5529,
+      "sha256": "d6b8cab74aad0bb1ec7575c43114c3432221cd5bfa239faef6594b055e15531b"
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",
