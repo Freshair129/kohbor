@@ -200,6 +200,15 @@
           "acknowledged_on": "2026-11-11",
           "channel": "Owner reply in the engineering chat session that prepared spec 0.3.4",
           "scope": "Direction only; excludes needs_measurement values, remaining destinations/state variants, motion and native/visual acceptance."
+        },
+        {
+          "topic": "Application UI design system \"Command Deck\" as the single core system; app shell with a left and a right rail; the Packs page rules; banners keep the FABLE banner system (DEC-BANNER-LAB-STYLE); new screens use only Command Deck tokens. Logo and brand mark are explicitly not part of it and stay open.",
+          "acknowledged_by": "product_owner",
+          "acknowledged_on": "2026-11-20",
+          "channel": "Owner decision in chat on 2026-11-20 after a side-by-side comparison; the text was drafted by an agent and kept in coord:reports/2026-11-20-dec-visuals-ui-core.md, promoted unedited to docs/governance/records/2026-11-20-dec-visuals-ui-core.md on 2026-12-01 (sha256 prefix ebeadc7a24eb). Transcribed into this record by the PM agent on 2026-12-02 so the register no longer shows only the 2026-11-11 acknowledgement.",
+          "owner_words": "แต่เพิ่ม side bar ซ้ายขวา แบบ C Pulse Grid",
+          "source": "docs/governance/records/2026-11-20-dec-visuals-ui-core.md",
+          "scope": "Application UI design system only. Does not close DEC-VISUALS: logo, brand mark and character, the unmeasured token values, pixel approval of the screens and native focus and safe-area evidence remain open (closure_evidence)."
         }
       ]
     },
@@ -2520,6 +2529,18 @@
             "Whether DEC-CRITICAL-MEDIA readiness (clip list, lab effect rights) and DEC-VISUALS must close before the recorded match",
             "Which commit is frozen and who builds it: the 40-hex commit and the executable SHA-256 are recorded at freeze",
             "Whether the evidence match itself may use an unsigned build (the answer covers the rehearsal build)"
+          ]
+        },
+        {
+          "amended_on": "2026-12-02",
+          "decided_by": "product_owner",
+          "owner_words": "DEC-VISUALS, risk ต้องใช้งนาได้ ลิขสิทไม่ต้องห่วง แล้วไม่ต้องถามอีก cpuวัดผลเฉยๆ จอสองและorbอยู่ในขอบเขต",
+          "channel": "owner answer in chat on 2026-12-02 to the PM agent (Dek Kohbor, OpenBot). The owner had said \"ตัดสินใจแล้ว\" (decided); the PM asked which matters and what the decision was, offering the open topics as hints, and the owner typed, as written (typing slips kept): \"DEC-VISUALS, risk ต้องใช้งนาได้ ลิขสิทไม่ต้องห่วง แล้วไม่ต้องถามอีก cpuวัดผลเฉยๆ จอสองและorbอยู่ในขอบเขต\". Recorded by the PM agent; the lines of the decision restate that answer and mark the PM's reading.",
+          "decision": "1. CPU is measured and reported, not a pass gate (demo row 11, QUALITY-002; owner: \"cpuวัดผลเฉยๆ\"). 2. The second monitor (UI-016, UI-017, UI-018) and the edge orb (UI-009, UI-011, MEDIA-009) are in the demo scope (owner: \"จอสองและorbอยู่ในขอบเขต\"); both are added to the capabilities to be shown. Their numeric native acceptance items stay NOT_RUN and are named in the report: the orb's 30 logged interactions, 200-click foreground run and acoustic cue, the session-volume restore on exit, and a native second-monitor run. 3. Risk must be usable in the demo (owner: \"risk ต้องใช้งนาได้\"); see not_decided. 4. Rights of the lab effects: the owner said not to worry (\"ลิขสิทไม่ต้องห่วง\") and asked not to be asked again. Recorded as an owner statement, not a rights clearance, like the other rights statements in this log; the PM will not repeat the question.",
+          "not_decided": [
+            "What \"risk must be usable\" covers. The declared subset lists the audible missing-gank cue (ALERT-003 to ALERT-005) and enemy identity (VISION-003, QUALITY-004) as unavailable, because no certified enemy identity exists and the evaluator fails closed (DEC-RISK-DETAIL). What works today: the Danger Meter (labelled experimental), the enemy_missing notice (ALERT-006) and a test-only count-based siren that is off by default and is not the gank detector. The owner's words stand; the PM changed neither the unavailable table nor any threshold. A decision is needed on which of these \"usable\" means, or on certifying identity first",
+            "DEC-VISUALS: the answer named it without a decision. Nothing about DEC-VISUALS is decided by this amendment; its own record carries the owner's 2026-11-20 decision that the PM transcribed separately",
+            "The demo acceptance criteria wording, the frozen commit and builder, and whether the evidence match may use an unsigned build: unchanged from the earlier amendment"
           ]
         }
       ]
