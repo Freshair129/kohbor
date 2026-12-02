@@ -16043,8 +16043,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 37378,
-      "sha256": "fed14758a2f7267765ba8c17962a6d28a0fc370d67c950d223aaf1b16deaf5c9"
+      "bytes": 37702,
+      "sha256": "ebb162cd2a5b569900fbf1f95f803b175ba754c8bf988b8d69288ce7e2bad3b7"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -16815,6 +16815,11 @@
       "path": "docs/governance/THIRD-PARTY-DATA.md",
       "bytes": 12419,
       "sha256": "fd7966a61b58ca47f789a1925c8baa5a6b90b9da0f4edc596ed864dc983b1c61"
+    },
+    {
+      "path": "docs/governance/proposals/DOC-CODE-WORKFLOW-PROPOSAL.md",
+      "bytes": 5417,
+      "sha256": "9daba861b121445a31d42d2acc84ebc0fe15dc1cd5ced3c6eaa5249c54ab2b3f"
     },
     {
       "path": "docs/governance/proposals/PROGRESS-CHASE-STAGE1-PROPOSAL.md",
