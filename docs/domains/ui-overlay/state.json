@@ -104,6 +104,11 @@
       "reviewed_sha256": "ffe0dd02cb8b70ba178bfc5a2e5b1cefbdb7ca6fdce0bb5ff3e55f5551c60ef9"
     },
     {
+      "path": "docs/design/visuals/command-deck/CURRENT-GAP.md",
+      "type": "mockup",
+      "role": "reference"
+    },
+    {
       "path": "docs/design/visuals/s3-audio-ui/DESIGN-NOTES.md",
       "type": "mockup",
       "role": "reference",

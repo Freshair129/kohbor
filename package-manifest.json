@@ -16043,8 +16043,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 37036,
-      "sha256": "c2fbf77d61bebf53788443ac9566d4f5c691d6c8b9bb79b0698e3f5d6bc7bcb3"
+      "bytes": 37378,
+      "sha256": "fed14758a2f7267765ba8c17962a6d28a0fc370d67c950d223aaf1b16deaf5c9"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -16367,9 +16367,14 @@
       "sha256": "f1511f6526d36e07fe8510d3cc0d6607f283701221632627ea3bcf7e38f9d35f"
     },
     {
+      "path": "docs/design/visuals/command-deck/CURRENT-GAP.md",
+      "bytes": 18031,
+      "sha256": "c7e355f4c662f4c9b104ff6334a87c342f9d9fb8e7226da4d550f6222d0a9f7b"
+    },
+    {
       "path": "docs/design/visuals/command-deck/DESIGN-NOTES.md",
-      "bytes": 31578,
-      "sha256": "b126ea54d7bf1babb9a4cfbaaeeb0158cdf54eebae36341ba259ea5abfe9f8c5"
+      "bytes": 33374,
+      "sha256": "39f5b7d1de014b6dedfdb9c1a2fe021b69446ea0046fc12e85f0ed7fda43a486"
     },
     {
       "path": "docs/design/visuals/command-deck/cards.html",
@@ -16378,8 +16383,8 @@
     },
     {
       "path": "docs/design/visuals/command-deck/deck-live.html",
-      "bytes": 55383,
-      "sha256": "de6c711900634a67a14f2329760746d9c5d97291aa18c050954a3b0db6dd201e"
+      "bytes": 76472,
+      "sha256": "61f09ba5954341a63682cab9fd7fc894ef6fd41103cbe8dde9567808ecc727fe"
     },
     {
       "path": "docs/design/visuals/command-deck/glance-and-idle.html",
@@ -16388,23 +16393,23 @@
     },
     {
       "path": "docs/design/visuals/command-deck/index.html",
-      "bytes": 7857,
-      "sha256": "9f98b306cae975f2a176e434241a2b9d35b3f9468632521fd462fb121fa3afe4"
+      "bytes": 8325,
+      "sha256": "6513903932cffdc56c6eea7a4c5952dea79af607d7c50ceda523e85b2744e901"
     },
     {
       "path": "docs/design/visuals/command-deck/inspector.html",
-      "bytes": 20880,
-      "sha256": "c9be20c35279313e71e6c472501234948f136050657b454a374703367fdb4192"
+      "bytes": 22194,
+      "sha256": "4d6aa647cf2a209d458c8b2fe7c443a52f5c4f6a2e98852984e0919456214a7f"
     },
     {
       "path": "docs/design/visuals/command-deck/minimap.html",
-      "bytes": 12845,
-      "sha256": "bd2eeb0270cc6af92b7c50a76115fb61517ae9b5a42b0d3d0d9dc9dd725386c5"
+      "bytes": 12892,
+      "sha256": "55f3b1a6071a95698812af74b1e67749e0fc0651afe7dc8893dd99f5c141099d"
     },
     {
       "path": "docs/design/visuals/command-deck/register.html",
-      "bytes": 70181,
-      "sha256": "7f2d89f031a0943118c8c94612e0e28958d15a8ee1bd921738d5053d9ff3e994"
+      "bytes": 71016,
+      "sha256": "06c365c66e6aeb0d2bb913f3c7876e5c15302e30c80b452e79dd3464d466308d"
     },
     {
       "path": "docs/design/visuals/command-deck/social.html",
@@ -16738,8 +16743,8 @@
     },
     {
       "path": "docs/domains/ui-overlay/state.json",
-      "bytes": 7408,
-      "sha256": "5fa9410d4502165f7a459ca06441598aafdae14da7c76954ac08124c58105b92"
+      "bytes": 7536,
+      "sha256": "a6563e94d30e26ecd10c0ba4ba15b2a7efe36a5ce0b14a615de4daf24653f994"
     },
     {
       "path": "docs/domains/vision-risk/CARD.md",
