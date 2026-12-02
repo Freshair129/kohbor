@@ -2602,6 +2602,27 @@
       ],
       "safe_interim": "No requirement, spec, token or code is changed by this decision. The design system draft is a coordination-folder artefact (coord:reports/frontend/brand-kit-draft-20261202/design-system-fable/) and is not in the repository. Nothing was measured on a real screen.",
       "closure_evidence": "Owner words in chat 2026-12-03 (verbatim in owner_words); coord:reports/frontend/owner-adoption-record-fable-ds-20261203.md. Native, pixel and token measurement: NOT_RUN."
+    },
+    {
+      "id": "DEC-DOC-CODE-WORKFLOW-20261202",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Process only: how doc agents and code agents split work and when a code change must carry a doc patch.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-02",
+      "channel": "owner answer in chat 2026-12-02 to the PM agent (choice list: merge PR 103 and 104, answer the 4 proposal points as drafted, send the boards to Fable for review); wording of AGENT-WORKFLOW section 10 and this record written by the PM agent under the owner's delegation of 2026-12-03; recorded by an agent",
+      "owner_words": "ตอบ 4 ข้อ proposal ตามที่ร่าง (answer to the choice list); 2026-12-03: ให้สิทอนุมัติและตัดสินใจแทนทั้งหมด",
+      "decision": "Adopt the tiers T0 to T3 and the six rules of docs/governance/proposals/DOC-CODE-WORKFLOW-PROPOSAL.md as AGENT-WORKFLOW section 10. Rule 1 is blocking: a T2 code PR without a doc patch or a written 'no doc affected' reason is refused at acceptance. The permanent read-only agent Frontend Steward is the standing drift checker for UI docs. Section 10 adds a seventh rule naming that role.",
+      "reason": "A Command Deck board and the app drifted apart without any check noticing; the owner wants the doc and code agents to have clear tiers.",
+      "affected_requirement_ids": [],
+      "affected_need_ids": [],
+      "related": [
+        "DEC-DOCS-STRUCTURE-20261201",
+        "DEC-VISUALS"
+      ],
+      "safe_interim": "No tool enforces rule 1 or rule 4 yet; the lead applies them by reading. The tooling (find_feature.py, ownership gate) is planned, not built.",
+      "closure_evidence": "Owner answer in chat 2026-12-02 recorded in coord:reports/task-register.md; proposal merged in PR 104; this record and AGENT-WORKFLOW section 10 in the PR that carries it."
     }
   ]
 }

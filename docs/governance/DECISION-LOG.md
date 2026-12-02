@@ -757,3 +757,7 @@ Recorded by the PM agent (Dek Kohbor, OpenBot). Machine record: the new decision
 - **Player card is a must have**, in both kinds (live card and professional-player style card). The professional-player card is blocked on data source, image rights, privacy treatment and any computed rating. Requirement ids are not assigned (`docs/governance/proposals/PLAYER-CARD-PROPOSAL.md`).
 - **Deferred by the owner, not decided:** font licences, trademark wording and Dota 2 references, mascot source art and rights. **Not decided:** print colours, pro-player data source, map art, sound rights.
 - **DEC-VISUALS stays open:** token values, pixel approval, native evidence and the vector source of the logo lettering remain.
+
+### Owner decision: doc agents and code agents (DEC-DOC-CODE-WORKFLOW-20261202)
+
+Recorded by the PM agent. The owner answered the four points of `docs/governance/proposals/DOC-CODE-WORKFLOW-PROPOSAL.md` "ตามที่ร่าง" on 2026-12-02; the wording of `docs/delivery/AGENT-WORKFLOW.md` section 10 was written on 2026-12-03 under the owner's delegation. Tiers T0 to T3, six rules and a seventh naming the standing drift checker (`Frontend Steward`); rule 1 blocks acceptance of a T2 code PR that has no doc patch or written "no doc affected" reason. Machine record: `DEC-DOC-CODE-WORKFLOW-20261202`. No tool enforces it yet.
