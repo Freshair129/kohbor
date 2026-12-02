@@ -210,6 +210,21 @@
           "source": "docs/governance/records/2026-11-20-dec-visuals-ui-core.md",
           "scope": "Application UI design system only. Does not close DEC-VISUALS: logo, brand mark and character, the unmeasured token values, pixel approval of the screens and native focus and safe-area evidence remain open (closure_evidence)."
         }
+      ],
+      "owner_statements": [
+        {
+          "stated_on": "2026-12-02",
+          "stated_by": "product_owner",
+          "owner_words": "ยังไม่เห็น pitch board หรือ design board จึงยังไม่ตัดสิน DEC-VISUALS และอย่าปิด DEC-VISUALS จนกว่าบอสจะอนุมัติ",
+          "channel": "owner answers of 2026-12-02 relayed in writing by the OpenBot assistant agent Rwang (อาหวัง) to the PM agent; the PM then asked the owner directly in chat whether these were the owner's own words, and the owner answered \"คำพูดผมจริง\" (the words are mine). The words below are the relayed text, quoted. Recorded by the PM agent.",
+          "effect": "DEC-VISUALS stays open and is not decided. Nothing in the record may close it until the owner approves. The owner has not yet seen a pitch board or a design board; the PM sent the Command Deck artboards (docs/design/visuals/command-deck/index.html, 8 pages) on 2026-12-02 for the owner to look at. Which files the owner means by these two names is not recorded.",
+          "not_decided": [
+            "Logo and brand mark",
+            "Unmeasured token values",
+            "Pixel approval of the screens shown in the demo",
+            "Native focus and safe-area evidence"
+          ]
+        }
       ]
     },
     {
@@ -2541,6 +2556,20 @@
             "What \"risk must be usable\" covers. The declared subset lists the audible missing-gank cue (ALERT-003 to ALERT-005) and enemy identity (VISION-003, QUALITY-004) as unavailable, because no certified enemy identity exists and the evaluator fails closed (DEC-RISK-DETAIL). What works today: the Danger Meter (labelled experimental), the enemy_missing notice (ALERT-006) and a test-only count-based siren that is off by default and is not the gank detector. The owner's words stand; the PM changed neither the unavailable table nor any threshold. A decision is needed on which of these \"usable\" means, or on certifying identity first",
             "DEC-VISUALS: the answer named it without a decision. Nothing about DEC-VISUALS is decided by this amendment; its own record carries the owner's 2026-11-20 decision that the PM transcribed separately",
             "The demo acceptance criteria wording, the frozen commit and builder, and whether the evidence match may use an unsigned build: unchanged from the earlier amendment"
+          ]
+        },
+        {
+          "amended_on": "2026-12-02",
+          "decided_by": "product_owner",
+          "owner_words": "\"risk ใช้งานได้\" ต้องรับรองตัวตนศัตรูก่อน ไม่อนุมัติทางลัดข้อมูล minimap ที่ขัด DATA-005",
+          "channel": "owner answers of 2026-12-02 relayed in writing by the OpenBot assistant agent Rwang (อาหวัง) to the PM agent; the PM then asked the owner directly in chat whether these were the owner's own words, and the owner answered \"คำพูดผมจริง\" (the words are mine). The words below are the relayed text, quoted. Recorded by the PM agent.",
+          "decision": "Answer to the open item of the 2026-12-02 amendment (what \"risk must be usable\" means): usable risk requires certified enemy identity first (VISION-003, QUALITY-004, DEC-MODELS, DEC-GAME-DATA). The shortcut that takes enemy names and positions from the GSI minimap block is NOT approved because it conflicts with SRS DATA-005; the proposal docs/design/POSITION-DANGER-SIGNAL.md stays an unapproved agent proposal. Nothing in the declared subset changes: the audible missing-gank cue (ALERT-003 to ALERT-005) and enemy identity stay in the unavailable table, and the demo shows the Danger Meter, the enemy_missing notice and the off-by-default test siren as they are.",
+          "closes": [
+            "T-01 of the PM register: DATA-005 against the minimap block (answered: not approved)"
+          ],
+          "not_decided": [
+            "Whether the M4a demo waits until enemy identity is certified (the answer says usable risk needs it first, not that the demo must wait): until the owner says so, the demo follows the declared subset",
+            "The acceptance threshold, dataset and detector choice for certification (about 25 labelled matches for QUALITY-004; DEC-MODELS and DEC-GAME-DATA still open)"
           ]
         }
       ]
