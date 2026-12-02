@@ -2,8 +2,8 @@
 title: "Agent Workflow"
 doc_id: "AGENT-WORKFLOW"
 status: draft
-version: "0.3.6"
-updated: "2026-11-13"
+version: "0.3.7"
+updated: "2026-12-03"
 authority: "SDP delivery strategy; AGENTS.md work policy. Process only: this page defines no product requirement"
 owner_role: "Engineering lead"
 approval_status: "not_approved"
@@ -257,3 +257,29 @@ Source-class evidence only: the validator says nothing about the application.
 ### 9.5 Delegated approval (pilot)
 
 Only WORK approval (code and documents) can be delegated, only by the owner, and only under a versioned charter `docs/domains/<id>/CHARTER.json` that the owner has confirmed (`enabled` true). Pilot: [governance](../domains/governance/CHARTER.json) only; it is written by an agent and ships disabled until the owner confirms it. R0 and R1 approvals follow the charter; an R2 approval is only what the charter allows and is always flagged for owner audit. A delegated approval never grants commit, push, pull request or merge authority. The kill switch is `"enabled": false` in a charter or a file `DELEGATION-OFF` in the coordination ledger; check both at task start and before each approval. If the ledger cannot be read, delegation is off. When it turns off, pending requests go to the owner and approvals already recorded are listed for re-audit. Records use exactly `agent_review`, `agent_delegated_approval` or `owner_approval`; never write an agent result as human or owner approval. The author, the reviewer and the approver are different sessions, and the reviewer is a different model from the author. Taste, rights and legal questions, merge to main, push or pull request, release, deployment, payments and deleting user data or unregistered work stay with the owner.
+
+## 10. Doc agents and code agents (tiers, DEC-DOC-CODE-WORKFLOW-20261202)
+
+Adopted on the owner's answers of 2026-12-02 ("ตามที่ร่าง" to the four points of `docs/governance/proposals/DOC-CODE-WORKFLOW-PROPOSAL.md`) and worded by the PM agent under the owner's delegation of 2026-12-03. Process only: no product requirement changes.
+
+| Tier | Change | Who writes | Who checks | Doc update |
+| --- | --- | --- | --- | --- |
+| T0 | Typo, wording or link in docs only | Doc agent | `tools/update_manifest.py --check`, `tools/validate_domains.py` | itself |
+| T1 | Doc follows existing code or decision (drift fix, board refresh, CARD or state.json) | Doc agent drafts in a worktree under the lead's claim | A different agent (read-only) checks against `main` and the running build; the owner reviews the PR | itself |
+| T2 | Code change that changes behaviour a doc, board, requirement or UI screen describes | Code worker (T-L-R or L-R) | Test worker and gate | The same PR: the brief lists the affected docs and boards; a doc agent drafts the patch; the PR is not complete without it |
+| T3 | New behaviour, requirement, scope, threshold, rights or UI taste | The owner decides first | The owner | A decision record, then T2 |
+
+The code and the decision are the truth. A doc agent never decides what the app should do, and a code agent never edits a design board to match its code without a T1 review. When doc and code disagree, `main` wins and the difference is reported (AGENTS.md source order); the owner decides which side changes.
+
+Rules:
+
+1. A change under `apps/desktop/src/**` that adds, removes or moves something visible lists in its brief the boards and docs that describe it (`docs/design/visuals/**`, the UX-SPEC section, the domain card). The lead refuses acceptance without a patch or a written "no doc affected" reason (blocking, not a warning).
+2. Doc agents read the code and the running app and quote file and line. Claims about the app carry an evidence class: source, synthetic, native or live. A board drawn from a source read is labelled source.
+3. The author of a doc patch and its drift checker are different sessions, and the checker is a different model when one is available.
+4. Design boards carry a header with the commit they were checked against and a link to `CURRENT-GAP.md`. A board with no header is treated as stale.
+5. A doc agent cannot close a decision, change a requirement, threshold or scope, or mark a board approved. DEC-VISUALS stays owner-only.
+6. A drift check runs at every sprint exit and before an evidence build freeze (frozen build against boards and cards), report only.
+7. Standing drift checker for UI docs: the permanent read-only agent `Frontend Steward` (named in the OpenBot agent registry `coord:registry/agents.md`; AGENT-REGISTRY here lists roles and routes only).
+egistrygents.md`; AGENT-REGISTRY here lists roles and routes only).
+
+Not yet built: no tool checks board-vs-app drift automatically (`find_feature.py` and the ownership gate are planned in DEC-DOCS-STRUCTURE-20261201).

@@ -15103,8 +15103,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 249954,
-      "sha256": "14f835bf61a3d4ecdf4fa7f79657eb7de7c84f583a09254230ed14c5d4367ff7"
+      "bytes": 251939,
+      "sha256": "16dac975168121b7e0c658c28f7fd99f6baf0993041bb4ba541339a6837034e5"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16093,8 +16093,8 @@
     },
     {
       "path": "docs/delivery/AGENT-WORKFLOW.md",
-      "bytes": 28329,
-      "sha256": "69561e2ed614de2e538e72c67f51a1ad8f2bac43eca6b5065ebf4d277e84fdf6"
+      "bytes": 31397,
+      "sha256": "231b55e1fd44336e46997e7f044f6031914b8b7a8df63f96ce23e5635ff374d1"
     },
     {
       "path": "docs/delivery/M0-PLAN.md",
@@ -16783,8 +16783,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 185662,
-      "sha256": "482ec00141847b16922075d840837c187fca536a4af8b483b7f4e162110963e5"
+      "bytes": 186301,
+      "sha256": "c06b3dd8ea71205440624e104f0b8b8a4ec27edafa07a973b7a1981065b3647e"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
