@@ -157,7 +157,7 @@
 .ov-tchip.t-app_update { border: 1px solid var(--line-strong); color: var(--text); }
 .ov-tchip.t-patch_notes { border: 1px solid var(--enemy); background: var(--enemy-surface); color: var(--enemy); }
 .ov-page .card.ov-post { display: grid; gap: 6px; padding: 12px 14px; }
-.ov-page .card.ov-post.pinned { border-color: color-mix(in srgb, var(--brand-edge) 60%, transparent); }
+.ov-page .card.ov-post.pinned { border-color: color-mix(in srgb, var(--text) 60%, transparent); }
 .ov-post-img { display: block; width: 100%; height: auto; max-height: 180px; border: 1px solid var(--glass-stroke); border-radius: 10px; object-fit: cover; }
 .ov-post-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: var(--fs-caption); }
 .ov-post h3 { margin: 0; font-size: 15px; line-height: var(--lh-tight); }
