@@ -728,3 +728,11 @@ Recorded by the PM agent (Dek Kohbor, OpenBot). After drafting the M4a demo subs
 - **Unsigned rehearsal build** from the frozen commit is allowed; signing, publishing and release stay with the owner.
 - **Not decided:** the demo acceptance criteria; whether DEC-CRITICAL-MEDIA readiness and DEC-VISUALS must close first; the frozen commit and builder; whether the evidence match may use an unsigned build.
 - Pull requests 95, 96, 97 and 98 were merged on the same answer.
+
+### Owner answer of 2026-12-02 ("ฟังแล้วใช้ได้"): critical warning sound, owner listening
+
+Recorded by the PM agent (Dek Kohbor, OpenBot). After rehearsal match 1 the owner said the warning sound they heard had no speech ("ไม่มีคำพูด"). The PM then asked the owner, if they had listened to the `health_danger` effect and were satisfied, to say so in their own words; the owner answered "ฟังแล้วใช้ได้". Machine record: an amendment of `DEC-CRITICAL-MEDIA` in `contracts/decisions.json`.
+
+- **Closed:** the open item "owner listening and taste" for the `health_danger` effect (1500 ms, non-voice, already on the authorized list). No audio file, hash or list entry changes.
+- **Not decided:** origin and rights of the lab effects (the owner has not spoken to it); `risk_alert` hash and a `risk_revision` effect (shown as unavailable in the M4a subset); QUALITY-001 acoustic evidence (NOT_RUN); whether the answer covers a cue other than `health_danger`, because the owner named neither the cue nor the game time.
+- Evidence behind the question: the app log of the unsigned rehearsal build shows `health_danger` admitted 9 times; this is not an acceptance receipt.
