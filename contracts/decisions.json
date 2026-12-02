@@ -209,6 +209,15 @@
           "owner_words": "แต่เพิ่ม side bar ซ้ายขวา แบบ C Pulse Grid",
           "source": "docs/governance/records/2026-11-20-dec-visuals-ui-core.md",
           "scope": "Application UI design system only. Does not close DEC-VISUALS: logo, brand mark and character, the unmeasured token values, pixel approval of the screens and native focus and safe-area evidence remain open (closure_evidence)."
+        },
+        {
+          "topic": "Brand direction: the approved brand design board (red version) as the main brand reference; bowl-eyes app icon V1 with dome #B3261E on dark; Latin-first lockup; placeholder tagline \"AI companion\"; design-system choices drafted by the design agent adopted as direction (see DEC-DESIGN-SYSTEM-20261203).",
+          "acknowledged_by": "product_owner",
+          "acknowledged_on": "2026-12-03",
+          "channel": "Owner replies in chat to the PM agent on 2026-12-03; recorded by an agent",
+          "owner_words": "Approve ผ่าน ยึด brand design board เป็นหลัก ออกแบบ design system ที่เหลือให้ครบทุกส่วน",
+          "source": "coord:reports/frontend/owner-adoption-record-fable-ds-20261203.md",
+          "scope": "Brand direction only. Does not close DEC-VISUALS: the unmeasured token values, pixel approval of the screens, native focus and safe-area evidence, the vector source of the logo lettering and mascot art rights remain open (closure_evidence)."
         }
       ]
     },
@@ -2567,6 +2576,32 @@
       ],
       "safe_interim": "Cards stay maps, not evidence; the PM keeps the register of stale cards; agents search INDEX, requirements, decisions and docs/data before saying a feature does not exist.",
       "closure_evidence": "validate_domains.py fails on an unowned host source file in a test; find_feature.py returns the spec, requirement, decision, code and owner domain for 'top bar', 'draft bar' and the Thai term for the top bar."
+    },
+    {
+      "id": "DEC-DESIGN-SYSTEM-20261203",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Brand and design-system direction. Does not close DEC-VISUALS.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-03",
+      "channel": "owner replies in chat 2026-12-03 to the PM agent (Dek Kohbor, OpenBot); recorded by an agent; the owner has not read this wording line by line",
+      "owner_words": "Approve ผ่าน ยึด brand design board เป็นหลัก ออกแบบ design system ที่เหลือให้ครบทุกส่วน / เอา #B3261E / โลโก้ Kohbor นำ / สโลแกนใช้ คำว่า Ai companion or Ai gaming แค่นี้ไปก่อน / ให้ fable ตัดสินใจเลยโดยยึดตามหลัก ux ui / must have player card, การอนุมัติบันทึก UI-018, approve all / approve / ร่างเลย",
+      "decision": "(1) The approved brand design board (red version, coord:reports/frontend/brand-kit-draft-20261202/svg-bowl/final/board/board-red.png) is the main brand reference. (2) App icon: the bowl-eyes mark V1; the dome on dark grounds is #B3261E (brand red); #D4453A leaves the palette. (3) Primary lockup is Latin-first (Kohbor leads, Thai เกาะเบาะ second). (4) The tagline for now is the plain placeholder \"AI companion\" (alternative \"AI gaming\"); not an official slogan. (5) The remaining UX/UI design choices were delegated to the design agent; its 14 choices (F-01 to F-10e) in docs/governance/proposals/DESIGN-SYSTEM-DECISIONS-PROPOSAL.md are adopted as design direction. Changes to UX-SPEC, SRS, the counter-pick CR record, tokens and sprint documents are NOT made by this decision; each needs its own PR with owner-read wording. To confirm in those PRs: F-03 differs from the UX-SPEC UI-018 paragraph (UX-SPEC outranks the note); F-04 stage 640x240 needs a safe-area re-measure; F-08 hero card C is a skin only and needs an amended UX-SPEC 4.0 text. (6) The UI-018 note (docs/design/MINIMAP-RUNE-ROSHAN-OVERLAY.md) is approved by the owner; its asset rights review stays required before public release. (7) A player card is a must have, in both kinds: a live in-match card (proposed as an identity layer on the hero card) and a professional-player style card (blocked until the owner decides the data source, image rights, privacy treatment and whether any rating is computed). Requirement ids are not assigned yet (docs/governance/proposals/PLAYER-CARD-PROPOSAL.md). (8) The owner deferred, not decided: font licences, trademark wording and Dota 2 references, mascot source art and rights. Not decided at all: print colours, data sources for pro-player data, map art, sound rights.",
+      "reason": "The owner approved the brand board as the reference, delegated the open design choices to the design agent under UX/UI principles, and wants a player card in the product.",
+      "affected_requirement_ids": [],
+      "affected_need_ids": [],
+      "related": [
+        "DEC-VISUALS",
+        "DEC-ROSHAN-PIT-SWITCH-20261125",
+        "DEC-ITEM-SUGGEST",
+        "DEC-PICK-STATS",
+        "DEC-BANNER-LAB-STYLE",
+        "DEC-OWN-HERO-CARD-DENSITY",
+        "DEC-DRAFT-BAR"
+      ],
+      "safe_interim": "No requirement, spec, token or code is changed by this decision. The design system draft is a coordination-folder artefact (coord:reports/frontend/brand-kit-draft-20261202/design-system-fable/) and is not in the repository. Nothing was measured on a real screen.",
+      "closure_evidence": "Owner words in chat 2026-12-03 (verbatim in owner_words); coord:reports/frontend/owner-adoption-record-fable-ds-20261203.md. Native, pixel and token measurement: NOT_RUN."
     }
   ]
 }

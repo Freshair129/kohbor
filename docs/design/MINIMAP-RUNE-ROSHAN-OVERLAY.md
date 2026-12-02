@@ -3,9 +3,9 @@ title: "Minimap rune and Roshan overlay note"
 doc_id: "MINIMAP-RUNE-ROSHAN-OVERLAY"
 status: draft
 version: "0.1.0"
-updated: "2026-11-25"
+updated: "2026-12-03"
 owner_role: "Engineering lead (ui-overlay)"
-approval_status: "not_approved"
+approval_status: "owner_approved_in_chat_2026-12-03_asset_rights_review_still_required"
 authority: "UI-018 implementation note (rune and Roshan minimap marks) under DEC-ROSHAN-PIT-SWITCH-20261125; timing comes from the ALERT-008 read model. It adds no timing table, data source or requirement; asset rights stay with the owner."
 ---
 

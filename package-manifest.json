@@ -15103,8 +15103,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 245019,
-      "sha256": "117e7eae42682557c1aacdbb4cac9b4321080e3c4600ec7303503844923973ca"
+      "bytes": 249954,
+      "sha256": "14f835bf61a3d4ecdf4fa7f79657eb7de7c84f583a09254230ed14c5d4367ff7"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16253,8 +16253,8 @@
     },
     {
       "path": "docs/design/MINIMAP-RUNE-ROSHAN-OVERLAY.md",
-      "bytes": 5491,
-      "sha256": "6944ae2365b64ade789161c1827fcd66bdf805361c15a81bdf2d3f1e5db062b7"
+      "bytes": 5547,
+      "sha256": "80f6da4932763289d38cc90ff7548bb3e1f8da4c63e7ef5080ffdb5e68e3a3bb"
     },
     {
       "path": "docs/design/PACKAGE-FORMAT-REVIEW.md",
@@ -16783,8 +16783,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 183562,
-      "sha256": "3aaaa0b3eef75626d50153e22c671b3d8b0dac33a87881e60676a3c69944fd20"
+      "bytes": 185662,
+      "sha256": "482ec00141847b16922075d840837c187fca536a4af8b483b7f4e162110963e5"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
