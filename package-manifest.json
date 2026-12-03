@@ -15237,6 +15237,11 @@
       "sha256": "79e30002dca5b8763fdbc2f2acbe14f84b0ee369d2a7ab2dc7042fd0dc5aa2c6"
     },
     {
+      "path": "crates/kohbor-account/tests/core003_isolation/mod.rs",
+      "bytes": 7253,
+      "sha256": "c8bed8a7b68ff75289c558d5f3e3f8cd309cf43bfb091801cd4ae0309c2763d3"
+    },
+    {
       "path": "crates/kohbor-account/tests/desktop_integration/mod.rs",
       "bytes": 6210,
       "sha256": "2d3d366f14854a09c18c3d9a4b3e5d003f7bb7634f556e13e0719de99feaed7e"
@@ -15258,8 +15263,8 @@
     },
     {
       "path": "crates/kohbor-account/tests/s1t_contract.rs",
-      "bytes": 688,
-      "sha256": "0e385e1fd96312a5785a8459b5464b8cf3ef8051e70d62a3bee06772328b66c2"
+      "bytes": 749,
+      "sha256": "95b28c0bc230a427b953aa18265282b35d50d2df8702224684b58fc57c533bb0"
     },
     {
       "path": "crates/kohbor-account/tests/support/contract.rs",
@@ -17893,8 +17898,13 @@
     },
     {
       "path": "tools/gamedata/build.py",
-      "bytes": 10127,
-      "sha256": "db6335f7216e3475ab1b9feb71c7a3e4d057d0f6fb3d5a90787c7805f400f299"
+      "bytes": 10331,
+      "sha256": "7f8a267bfb80c12810b303aee6a38809333a2af6b7fbc3643afc3be06236639a"
+    },
+    {
+      "path": "tools/gamedata/coverage.py",
+      "bytes": 4842,
+      "sha256": "27ba44cce8d48ac4859f97af29b2967a7b6f65c82737d274566859b2ac018d19"
     },
     {
       "path": "tools/gamedata/curate.py",
@@ -18168,8 +18178,8 @@
     },
     {
       "path": "tools/tests/test_gamedata.py",
-      "bytes": 18996,
-      "sha256": "cf64d7146bba246b78be084e36a2fd7aaceba2a934422ac28f3add66d221c78f"
+      "bytes": 23963,
+      "sha256": "9678f66270e02500c7d3fc6b9e1236dda3a49c7e5c53e013e2028f1d04cbb5a8"
     },
     {
       "path": "tools/tests/test_gamedata_load.py",

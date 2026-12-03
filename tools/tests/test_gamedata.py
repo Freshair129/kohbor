@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "gamedata"))
 
+import coverage  # noqa: E402
 import curate  # noqa: E402
 import keyvalues  # noqa: E402
 import kv3  # noqa: E402
@@ -28,7 +29,7 @@ from extract import find_game, parse_steam_inf  # noqa: E402
 # The pipeline's module names (extract, normalize, ...) are generic; drop them so other tool tests that import
 # their own modules of the same name are not handed these.
 sys.path.remove(str(ROOT / "tools" / "gamedata"))
-for _name in ("curate", "keyvalues", "kv3", "normalize", "records", "texture", "vpk", "extract", "s2resource"):
+for _name in ("coverage", "curate", "keyvalues", "kv3", "normalize", "records", "texture", "vpk", "extract", "s2resource"):
     sys.modules.pop(_name, None)
 
 
@@ -400,6 +401,91 @@ class CurateTests(unittest.TestCase):
     def test_render(self):
         self.assertEqual(curate.render("Deals %dmg% damage<br>%%x <font color='r'>%missing%</font>", {"dmg": [10, 20.5]}),
                          "Deals 10 / 20.5 damage\n%x —")
+
+
+class CoverageTests(unittest.TestCase):
+    """DATA-006: per-build coverage counts come from the data; patch stays as recorded; nothing is certified."""
+
+    @staticmethod
+    def hero(**over):
+        h = {"primaryAttribute": "strength",
+             "attributes": {a: {"base": 20, "gain": 2.0} for a in ("strength", "agility", "intelligence")},
+             "armor": 1, "moveSpeed": 300, "magicResistance": 25,
+             "attack": {"type": "melee", "baseAttackTime": 1.7, "damageMin": 20, "damageMax": 24, "range": 150},
+             "health": {"base": 200, "regen": 1}, "mana": {"base": 75, "regen": 0},
+             "abilities": [{"slot": 1, "name": "a_one", "ultimate": None, "behavior": ["X"], "modifiers": []}]}
+        h.update(over)
+        return h
+
+    STATS = {"build": 6989, "patch": "unverified", "provenance": {"vpk": [{"path": "p.vpk", "sha256": "ab" * 32}]},
+             "heroes": {}, "items": {}}
+
+    def stats(self):
+        s = json.loads(json.dumps(self.STATS))
+        s["heroes"] = {"full": self.hero(), "no_armor": self.hero(armor=None),
+                       "no_attack_range": self.hero(attack={"type": "melee", "baseAttackTime": 1.7, "damageMin": 20,
+                                                            "damageMax": 24, "range": None}),
+                       "no_abilities": self.hero(abilities=[]),
+                       "bad_ability": self.hero(abilities=[{"slot": 1, "name": "b", "ultimate": None, "behavior": [],
+                                                            "modifiers": []}])}
+        s["items"] = {"ok": {"attributes": {"strength": 1}, "effects": {"armor": 2}, "unknown": {}},
+                      "null_effect": {"attributes": {"strength": 1}, "effects": {"armor": None}, "unknown": {}}}
+        return s
+
+    def test_stats_counts_come_from_the_data(self):
+        c = coverage.stats_coverage(self.stats())
+        self.assertEqual(c["heroes"], {"total": 5, "known": 2, "unknown": 3})
+        self.assertEqual(c["abilities"], {"total": 4, "known": 3, "unknown": 1})
+        self.assertEqual(c["items"], {"total": 2, "known": 1, "unknown": 1})
+        for part in c.values():
+            if isinstance(part, dict) and "total" in part:
+                self.assertEqual(part["known"] + part["unknown"], part["total"])
+
+    def test_empty_data_counts_zero_not_invented(self):
+        c = coverage.stats_coverage({"heroes": {}, "items": {}})
+        self.assertEqual(c["heroes"], {"total": 0, "known": 0, "unknown": 0})
+
+    def test_block_keeps_patch_unverified_and_claims_nothing(self):
+        block = coverage.coverage_block(self.stats(), source_sha256="cd" * 32)
+        self.assertEqual(block["patch"], "unverified")
+        self.assertEqual(block["build"], 6989)
+        self.assertEqual(block["source_sha256"], ["ab" * 32])
+        self.assertEqual(block["certified"], False)
+        self.assertIn("DEC-GAME-DATA", block["certification"])
+        self.assertNotIn("damage", json.dumps(block).lower())
+        self.assertEqual(block["stats_file_sha256"], "cd" * 32)
+
+    def test_bundle_counts_units_and_abilities(self):
+        k = R.known(1, "s")
+        u = R.unknown("NOT_IN_SOURCE")
+        bundle = {"units": {"u1": {"fields": {"a": k, "b": k}}, "u2": {"fields": {"a": k, "b": u}}},
+                  "abilities": {"x": {"defined": u}, "y": {"max_level": k, "values": {"v": k}}}}
+        c = coverage.bundle_coverage(bundle)
+        self.assertEqual(c["units"], {"total": 2, "known": 1, "unknown": 1})
+        self.assertEqual(c["abilities"], {"total": 2, "known": 1, "unknown": 1})
+
+    def test_attach_writes_manifest_block(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "numbers").mkdir()
+            bundle = {"units": {}, "abilities": {}}
+            (out / "numbers" / "gamedata-b6989.numbers.json").write_text(json.dumps(bundle), encoding="utf-8")
+            stats_path = out / "stats.json"
+            stats_path.write_text(json.dumps(self.stats()), encoding="utf-8")
+            manifest = {"build": 6989, "patch": "7.42", "patch_confidence": "unknown", "files": {}}
+            coverage.attach(manifest, out, stats_path)
+            self.assertEqual(manifest["coverage"]["bundle"]["units"]["total"], 0)
+            self.assertEqual(manifest["coverage"]["stats"]["heroes"]["total"], 5)
+            on_disk = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(on_disk["coverage"], manifest["coverage"])
+            # a stats file of another build is not counted for this one
+            other = self.stats()
+            other["build"] = 7000
+            stats_path.write_text(json.dumps(other), encoding="utf-8")
+            coverage.attach(manifest, out, stats_path)
+            self.assertIsNone(manifest["coverage"]["stats"])
+            coverage.attach(manifest, out, None)
+            self.assertIsNone(manifest["coverage"]["stats"])
 
 
 class ExtractHelperTests(unittest.TestCase):
