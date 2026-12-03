@@ -18142,6 +18142,11 @@
       "sha256": "80c644db73a506977d29157165ea8011c5d89adc8cc0b02320cc8a9059d61058"
     },
     {
+      "path": "tools/release/release_compat.json",
+      "bytes": 320,
+      "sha256": "695931ed203de24cd7f3275c33e712082a52c6549bbf68c13e8405a6d1e48745"
+    },
+    {
       "path": "tools/render_diagrams.mjs",
       "bytes": 12359,
       "sha256": "389d45b012f14636febd00f280b454a1331a41ebcd52c3631e02aa27cc6cc2dd"
@@ -18315,6 +18320,11 @@
       "path": "tools/tests/test_release_promote.py",
       "bytes": 1784,
       "sha256": "5ecd95d5a4d4cc42b91d5f2d804bb22e47800970bd1ec3c99738dea8613573d0"
+    },
+    {
+      "path": "tools/tests/test_release_rollback.py",
+      "bytes": 3439,
+      "sha256": "3b79779d4297429c82cba7b48863b3f719ed22db49568b1d22bdc798e034fdcc"
     },
     {
       "path": "tools/tests/test_release_version.py",
