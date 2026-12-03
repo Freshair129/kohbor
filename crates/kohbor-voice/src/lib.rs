@@ -3,6 +3,7 @@
 //! every method takes the monotonic time as an argument.
 
 pub mod pcm;
+pub mod sidecar;
 pub mod stt;
 pub mod turn;
 

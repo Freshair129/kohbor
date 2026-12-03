@@ -16093,23 +16093,36 @@
     },
     {
       "path": "crates/kohbor-voice/Cargo.toml",
-      "bytes": 328,
-      "sha256": "49c6680396eb4abd09e23c44d483a46297a547b087cb534371d12345e26d8a4d"
+      "bytes": 517,
+      "sha256": "dc70d15581f8ff62539509792115aa683f493afb29d2e0a0d32ea8ec8d5dfee7"
     },
     {
       "path": "crates/kohbor-voice/NOTES.md",
-      "bytes": 3987,
-      "sha256": "b58c2e9cfc981884b680030856321baa1ef4cb88e1c8c7dca295ced3995cd93e"
+      "bytes": 6720,
+      "sha256": "3f081b41355fe1f541af993a3fa8a10958f748afdd5ed62341951df3d5df7e02"
     },
     {
       "path": "crates/kohbor-voice/src/lib.rs",
+<<<<<<< HEAD
       "bytes": 370,
       "sha256": "8802042056807ac3cda0e3be332f58dbc5d9c77bff4e9832af4e35f619a3a186"
+=======
+      "bytes": 387,
+      "sha256": "498429dd1f5543d91c3a543a9081eb9dbfbc1dbd7ed334caa55f506736ec76bf"
+>>>>>>> eef09ec0 (feat(voice): local STT sidecar provider and faster-whisper reference sidecar (VOICE-004/005/007 slice))
     },
     {
       "path": "crates/kohbor-voice/src/pcm.rs",
       "bytes": 5145,
       "sha256": "c3eb87eea12cd8d590249e5d5dc02b2b76e811071a999267de77a171a378ee86"
+<<<<<<< HEAD
+=======
+    },
+    {
+      "path": "crates/kohbor-voice/src/sidecar.rs",
+      "bytes": 15939,
+      "sha256": "e0ac849545cc392a6c85d14b2e43d0ed416640483c494c5a999604029d24a7fa"
+>>>>>>> eef09ec0 (feat(voice): local STT sidecar provider and faster-whisper reference sidecar (VOICE-004/005/007 slice))
     },
     {
       "path": "crates/kohbor-voice/src/stt.rs",
@@ -16125,6 +16138,11 @@
       "path": "crates/kohbor-voice/tests/pcm.rs",
       "bytes": 4076,
       "sha256": "0acc111b8e3516bea5b64de0f58954ba63102b02730f093084ea8bf4cc8abc3b"
+    },
+    {
+      "path": "crates/kohbor-voice/tests/sidecar.rs",
+      "bytes": 14005,
+      "sha256": "1e59597373feee64a7a3b2b2ee5d3970f56f7a1cd2838c5346be210187fd612a"
     },
     {
       "path": "crates/kohbor-voice/tests/stt.rs",
@@ -18395,6 +18413,16 @@
       "path": "tools/validate_spec.py",
       "bytes": 17352,
       "sha256": "3f2fe6ad06f080b8063614e0d37f9ee1471c1c2b99fd1e18ceceae3f560764c6"
+    },
+    {
+      "path": "tools/voice/faster_whisper_sidecar.py",
+      "bytes": 5980,
+      "sha256": "d4f447356b90d90874b06401a56117d322917f34568f78426aa8cdf522f9f771"
+    },
+    {
+      "path": "tools/voice/test_faster_whisper_sidecar.py",
+      "bytes": 3743,
+      "sha256": "3bf2354bb649810830e0bff4d652525f1660667f1394c97d1bdbe88b9afc78a8"
     },
     {
       "path": "tools/warning_quality.py",
