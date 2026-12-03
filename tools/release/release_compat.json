@@ -1,0 +1,5 @@
+{
+  "record_version": 1,
+  "note": "Per-release record of retained approved artifacts and data-version compatibility (UPDATE-004). Empty until real approved releases are recorded; an empty record refuses every recovery target. See F:/kohbor-coord/reports/update-004-open-questions-20261203.md.",
+  "releases": []
+}
