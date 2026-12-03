@@ -16098,13 +16098,13 @@
     },
     {
       "path": "crates/kohbor-voice/NOTES.md",
-      "bytes": 6720,
-      "sha256": "3f081b41355fe1f541af993a3fa8a10958f748afdd5ed62341951df3d5df7e02"
+      "bytes": 9431,
+      "sha256": "56f0f0bfd3d58340fa00a297825c4329f316dcded17c6300c1d9b8515a9d1567"
     },
     {
       "path": "crates/kohbor-voice/src/lib.rs",
-      "bytes": 387,
-      "sha256": "498429dd1f5543d91c3a543a9081eb9dbfbc1dbd7ed334caa55f506736ec76bf"
+      "bytes": 412,
+      "sha256": "e4af5376ad202d3db129146cac1d6e7924c677f670dd42163f1cb1cf80b7f14b"
     },
     {
       "path": "crates/kohbor-voice/src/pcm.rs",
@@ -16120,6 +16120,11 @@
       "path": "crates/kohbor-voice/src/stt.rs",
       "bytes": 8003,
       "sha256": "f2ee16145ef152e8782e07cb982807b2a88d403d6657c8203742287046c6e5d2"
+    },
+    {
+      "path": "crates/kohbor-voice/src/tts.rs",
+      "bytes": 23042,
+      "sha256": "d020840bff0539be7f811d69547ba6378ae566530459f0526975ba4f9c6d4b7c"
     },
     {
       "path": "crates/kohbor-voice/src/turn.rs",
