@@ -59,6 +59,29 @@ impl PcmHandoff {
     pub fn samples(&self) -> &[i16] {
         &self.samples
     }
+
+    pub fn len_bytes(&self) -> usize {
+        self.samples.len() * 2
+    }
+
+    /// Overwrite every sample with zero now (length unchanged). Also done on drop.
+    pub fn zeroize(&mut self) {
+        zero(&mut self.samples);
+    }
+
+    pub fn is_zeroed(&self) -> bool {
+        self.samples.iter().all(|&s| s == 0)
+    }
+}
+
+/// Never prints sample data (VOICE-005: no raw speech in logs).
+impl std::fmt::Debug for PcmHandoff {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PcmHandoff")
+            .field("len_bytes", &self.len_bytes())
+            .field("samples", &"<redacted>")
+            .finish()
+    }
 }
 
 /// Overwrite with zeros in a way the optimizer may not elide.
