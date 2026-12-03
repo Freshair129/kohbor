@@ -1,0 +1,10 @@
+[package]
+name = "kohbor-recorder"
+description = "Kohbor recorder planning: clip window, event eligibility and measured coverage math (OBS-002, OBS-003). Pure logic, no I/O, no clock."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
