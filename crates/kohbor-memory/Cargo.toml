@@ -1,0 +1,12 @@
+[package]
+name = "kohbor-memory"
+description = "Pure local player-memory store for Kohbor: durable forget cutoff (MEM-003) and atomic versioned snapshot (MEM-002). No network, no model, no clock reads."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }

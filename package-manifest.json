@@ -28,6 +28,7 @@
     },
     {
       "path": "Cargo.lock",
+<<<<<<< HEAD
       "bytes": 136082,
       "sha256": "79092507e9e4e77169f4a7f2232b0b0aaf36cbd59e3c951ec80abe3f865595b7"
     },
@@ -35,6 +36,15 @@
       "path": "Cargo.toml",
       "bytes": 903,
       "sha256": "4f58c7bd17ba034c8657b5134cee456e350dc5ea221670db6c1711110045941c"
+=======
+      "bytes": 136127,
+      "sha256": "9abe89d295b7ec874b2b99bbb85d9bbe8280c2f04ac412dd63f811e889988820"
+    },
+    {
+      "path": "Cargo.toml",
+      "bytes": 904,
+      "sha256": "4200f245bfc1f9013c5a367b15a734a429c435185e580e8ca745868f5b29e4ed"
+>>>>>>> 5825d2a4 (feat(memory): MEM-002/003 atomic snapshot and durable forget cutoff store (pure local, synthetic tests))
     },
     {
       "path": "GUIDE-TH.md",
