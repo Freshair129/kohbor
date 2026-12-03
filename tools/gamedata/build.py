@@ -31,6 +31,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import coverage  # noqa: E402
 import curate  # noqa: E402
 import extract  # noqa: E402
 import normalize  # noqa: E402
@@ -38,6 +39,7 @@ import replay_lanes  # noqa: E402
 
 REPO = HERE.parents[1]
 RULES = REPO / "apps/desktop/src/assets/game-data/7.42/rules.json"
+STATS_DIR = REPO / "apps/desktop/src/assets/dota"
 DEFAULT_OUT = Path(os.environ.get("KOHBOR_GAMEDATA_OUT", "F:/kohbor-coord/datasets"))
 GEM_PYTHON = Path(os.environ.get("KOHBOR_GEM_PYTHON", "F:/gsi-log/_checks/dem-analysis-env/Scripts/python.exe"))
 
@@ -89,6 +91,7 @@ def transform(run_dir: Path, raw_dir: Path, run: dict, lane_samples: list[Path] 
         counts.update(measure_lanes(run_dir, run, lane_samples))
     manifest = curate.curate(run_dir / "normalized", run_dir / "curated", rules,
                              RULES.relative_to(REPO).as_posix(), rules_sha, run)
+    coverage.attach(manifest, run_dir / "curated", STATS_DIR / str(run["build_id"]) / "stats.json")
     run["finished_at"] = now()
     run["state"] = "review"
     run["normalized_counts"] = counts
@@ -186,12 +189,12 @@ def main(argv=None) -> int:
         (new_dir / "raw_ref.txt").write_text(str(run_dir / "raw"), encoding="utf-8")
         raw = run_dir / "raw"
         manifest = transform(new_dir, raw, run, lane_inputs(new_dir, args.lane_dem, args.lane_samples))
-        print(json.dumps({"run_id": run["run_id"], "run_dir": str(new_dir), **{k: manifest[k] for k in ("units", "abilities", "images", "counts")}}, indent=1))
+        print(json.dumps({"run_id": run["run_id"], "run_dir": str(new_dir), **{k: manifest[k] for k in ("units", "abilities", "images", "counts", "coverage")}}, indent=1))
         if args.publish:
             print("published:", publish(new_dir, manifest))
         return 0
     manifest = transform(run_dir, run_dir / "raw", run, lane_inputs(run_dir, args.lane_dem, args.lane_samples))
-    print(json.dumps({"run_id": run["run_id"], "run_dir": str(run_dir), **{k: manifest[k] for k in ("units", "abilities", "images", "counts")}}, indent=1))
+    print(json.dumps({"run_id": run["run_id"], "run_dir": str(run_dir), **{k: manifest[k] for k in ("units", "abilities", "images", "counts", "coverage")}}, indent=1))
     if args.publish:
         print("published:", publish(run_dir, manifest))
     return 0
