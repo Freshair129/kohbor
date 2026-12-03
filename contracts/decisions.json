@@ -2638,6 +2638,22 @@
       ],
       "safe_interim": "Nothing is built, looked up, sent, fetched, stored, shown or computed for the player profile card. No data source, portrait, rating or other player's data is assumed, and no name or identifier from a match leaves the machine for it. The owner's words and the open questions are in this decision's DECISION-LOG entry.",
       "closure_evidence": "The owner's written answers to the open questions listed in the DECISION-LOG entry, recorded with their channel; then a requirement rewrite replacing PCARD-003."
+    },
+    {
+      "id": "DEC-VOICE-CLOUD",
+      "status": "open",
+      "milestone": "M5",
+      "blocks": "The cloud path of VOICE-005: default path, whether choosing cloud needs its own consent, providers, what leaves the machine, retention, cost and account, and a cloud voice contract. The local path is not blocked by it.",
+      "owner_role": "product owner",
+      "related": [
+        "DEC-MODELS",
+        "DEC-VOICE-BUFFER",
+        "DEC-RESOURCE-BUDGET",
+        "DEC-AI-PROVIDERS",
+        "DEC-DRAFT-BAR"
+      ],
+      "safe_interim": "Only the local path runs. No audio, transcript, question, memory or game context is sent to any cloud service for voice; a cloud selection reports unavailable. Raw speech and text are never logged or persisted.",
+      "closure_evidence": "The owner's written answers to the open questions in the DECISION-LOG entry, recorded with their channel; then a cloud voice contract (fields, provider origins, consent, retention) and the companion edits listed in the blast-radius list."
     }
   ]
 }

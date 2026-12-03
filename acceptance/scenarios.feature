@@ -402,11 +402,11 @@ Feature: Brand-neutral desktop companion target behavior
     And failure behavior is: No persistence or indefinite decoder retention; STT ownership/lifetime must be closed before integration.
 
   @VOICE-005 @mvp
-  Scenario: AC-VOICE-005 All-local conversation
-    Given local STT or answer provider is unavailable
-    When the player finishes PTT
-    Then the product reports unavailable and preserves critical local alerts
-    And failure behavior is: Never fall back to cloud or log raw speech/text.
+  Scenario: AC-VOICE-005 Local or user-chosen cloud conversation
+    Given a local or (once its contract exists) cloud STT or answer provider that is available, then unavailable, a user who selects the local path, then the cloud path, between turns, a fixture provider that records every outbound request, and no cloud voice contract recorded
+    When the player finishes a held PTT turn, or the selected path becomes unavailable during the turn
+    Then the turn runs only on the selected path; if that path is unavailable the product reports unavailable and preserves critical local alerts, and the other path receives no request; the microphone opens only for the held PTT turn and is not opened by choosing a path; on the local path nothing leaves the machine; while no cloud voice contract is recorded a cloud selection sends nothing and reports unavailable; no raw speech or text appears in any log, journal event, analytics event, crash report or file on either path; user-facing events carry state and timing only
+    And failure behavior is: Never switch from the selected path to the other path silently: when the selected path is unavailable the product reports unavailable with the VOICE-007 state that applies and preserves critical local alerts, and sends nothing on the other path; choosing the other path is a user action for a later turn. A selection of the cloud path is never made by sign-in, provider selection, key entry, Ask, cloud advice consent or any other action alone, and never opens the microphone. Never log or persist raw speech or text on either path. Before the cloud voice contract and the decision named in open_decisions exist, no audio, transcript, question, memory or game context leaves the machine for voice.
 
   @VOICE-006 @mvp
   Scenario: AC-VOICE-006 Priority preemption
