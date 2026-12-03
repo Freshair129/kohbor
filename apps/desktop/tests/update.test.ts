@@ -122,6 +122,19 @@ test("match-blocked text replaces available action labels and disables every upd
   assert.equal(updateView(reply("available", null, true), "en").headline, "Wait until the match ends before updating");
 });
 
+test("media-busy reason blocks every update action with its own copy", () => {
+  for (const state of ["ready", "available", "failed"] as const) {
+    const blocked = updateView(reply(state, "MEDIA_BUSY"));
+    assert.equal(blocked.headline, "รอให้เสียงเตือนเล่นจบก่อนอัปเดต");
+    assert.equal(blocked.canCheck, false);
+    assert.equal(blocked.canDownload, false);
+    assert.equal(blocked.canInstall, false);
+  }
+  assert.equal(updateView(reply("ready", "MEDIA_BUSY"), "en").detail, "Updates are unavailable while a media clip is playing");
+  const source = readFileSync(new URL("../src/shell/UpdateControl.tsx", import.meta.url), "utf8");
+  assert.match(source, /MEDIA_BUSY/);
+});
+
 test("known failure reasons have localized copy", () => {
   const cases: Array<[UpdateState, string, string]> = [
     ["not_configured", "BUILD_WITHOUT_UPDATER", "บิลด์นี้ไม่รวมตัวอัปเดต"],

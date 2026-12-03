@@ -14,6 +14,48 @@ pub const BUILD_WITHOUT_UPDATER: &str = "BUILD_WITHOUT_UPDATER";
 pub const NO_ENDPOINT: &str = "NO_ENDPOINT";
 pub const NO_PUBKEY: &str = "NO_PUBKEY";
 pub const MATCH_ACTIVE: &str = "MATCH_ACTIVE";
+pub const MEDIA_BUSY: &str = "MEDIA_BUSY";
+
+/// Whether check, download and install may run now. PM decision under delegation (not
+/// owner-confirmed): media is busy while the audio engine holds an active media lease, and a media
+/// state that cannot be read counts as busy (fail closed).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Safety {
+    Safe,
+    MatchActive,
+    MediaBusy,
+}
+
+impl Safety {
+    /// `media_lease` is `None` when the media state cannot be read. A match outranks media.
+    pub fn resolve(match_active: bool, media_lease: Option<bool>) -> Self {
+        if match_active {
+            Self::MatchActive
+        } else if media_lease == Some(false) {
+            Self::Safe
+        } else {
+            Self::MediaBusy
+        }
+    }
+
+    pub(crate) fn is_safe(self) -> bool {
+        self == Self::Safe
+    }
+
+    pub(crate) fn reason(self) -> Option<&'static str> {
+        match self {
+            Self::Safe => None,
+            Self::MatchActive => Some(MATCH_ACTIVE),
+            Self::MediaBusy => Some(MEDIA_BUSY),
+        }
+    }
+}
+
+impl From<bool> for Safety {
+    fn from(match_active: bool) -> Self {
+        if match_active { Self::MatchActive } else { Self::Safe }
+    }
+}
 pub const NETWORK: &str = "NETWORK";
 pub const SIGNATURE: &str = "SIGNATURE";
 pub const BACKEND_UNAVAILABLE: &str = "BACKEND_UNAVAILABLE";
@@ -176,14 +218,18 @@ impl<B: UpdateBackend> UpdateController<B> {
         }
     }
 
-    pub fn status(&self, match_active: bool) -> Value {
-        self.reply(match_active, None)
+    pub fn status(&self, safety: impl Into<Safety>) -> Value {
+        let safety = safety.into();
+        // A media hold shows its own reason; match keeps the existing `match_active` flag.
+        let hold = if safety == Safety::MediaBusy { safety.reason() } else { None };
+        self.reply(safety, hold)
     }
 
     /// A check never downloads. The result is only offered when its SemVer is strictly newer.
-    pub async fn check(&self, match_active: bool) -> Value {
-        if match_active {
-            return self.reply(true, Some(MATCH_ACTIVE));
+    pub async fn check(&self, safety: impl Into<Safety>) -> Value {
+        let safety = safety.into();
+        if !safety.is_safe() {
+            return self.reply(safety, safety.reason());
         }
         if let Some(reason) = self.configuration_reason() {
             self.transition(UpdateState::NotConfigured(reason));
@@ -211,9 +257,10 @@ impl<B: UpdateBackend> UpdateController<B> {
     }
 
     /// Downloads and verifies the offered artifact but never installs it.
-    pub async fn download(&self, match_active: bool) -> Value {
-        if match_active {
-            return self.reply(true, Some(MATCH_ACTIVE));
+    pub async fn download(&self, safety: impl Into<Safety>) -> Value {
+        let safety = safety.into();
+        if !safety.is_safe() {
+            return self.reply(safety, safety.reason());
         }
         let info = match self.begin_download() {
             Some(info) => info,
@@ -246,11 +293,12 @@ impl<B: UpdateBackend> UpdateController<B> {
     pub fn install(
         &self,
         confirm: bool,
-        match_active: bool,
+        safety: impl Into<Safety>,
         before_install: impl FnOnce() -> BackendResult<()>,
     ) -> Value {
-        if match_active {
-            return self.reply(true, Some(MATCH_ACTIVE));
+        let safety = safety.into();
+        if !safety.is_safe() {
+            return self.reply(safety, safety.reason());
         }
         if !confirm {
             return self.status(false);
@@ -261,9 +309,10 @@ impl<B: UpdateBackend> UpdateController<B> {
         };
 
         if let Err(reason) = before_install() {
-            if reason == MATCH_ACTIVE {
+            if reason == MATCH_ACTIVE || reason == MEDIA_BUSY {
                 self.transition(UpdateState::Ready(info));
-                return self.reply(true, Some(MATCH_ACTIVE));
+                let held = if reason == MATCH_ACTIVE { Safety::MatchActive } else { Safety::MediaBusy };
+                return self.reply(held, Some(reason));
             }
             self.transition(UpdateState::Failed(known_reason(reason)));
             return self.status(false);
@@ -345,7 +394,7 @@ impl<B: UpdateBackend> UpdateController<B> {
         configuration_reason(self.updater_enabled, self.endpoint, self.pubkey)
     }
 
-    fn reply(&self, match_active: bool, reason_override: Option<&'static str>) -> Value {
+    fn reply(&self, safety: Safety, reason_override: Option<&'static str>) -> Value {
         let data = lock_state(&self.data);
         let state_name = state_name(&data.state);
         let reason = reason_override.or_else(|| match &data.state {
@@ -376,7 +425,7 @@ impl<B: UpdateBackend> UpdateController<B> {
             "reason": reason,
             "available": available,
             "download_progress": download_progress,
-            "match_active": match_active,
+            "match_active": safety == Safety::MatchActive,
         })
     }
 }
@@ -453,6 +502,7 @@ fn known_reason(reason: &'static str) -> &'static str {
         | NO_ENDPOINT
         | NO_PUBKEY
         | MATCH_ACTIVE
+        | MEDIA_BUSY
         | NETWORK
         | SIGNATURE
         | BACKEND_UNAVAILABLE
@@ -596,7 +646,8 @@ pub fn is_newer(candidate: &str, current: &str) -> bool {
 mod tests {
     use super::{
         BACKEND_UNAVAILABLE, BAD_RESPONSE, BUILD_WITHOUT_UPDATER, BackendFuture, BackendResult,
-        MATCH_ACTIVE, NETWORK, NO_ENDPOINT, NO_PUBKEY, NullBackend, SIGNATURE, UpdateBackend,
+        MATCH_ACTIVE, MEDIA_BUSY, NETWORK, NO_ENDPOINT, NO_PUBKEY, NullBackend, SIGNATURE, Safety,
+        UpdateBackend,
         UpdateController, UpdateInfo, UpdateProgress, compare_versions, configuration_reason,
         is_newer, open_release_page_reply, parse_version,
     };
@@ -1081,6 +1132,62 @@ mod tests {
         let install = controller.install(true, true, || panic!("shutdown must not run in a match"));
         assert_eq!(state(&install), "ready");
         assert_eq!(reason(&install), Some(MATCH_ACTIVE));
+        assert_eq!(calls.installs.load(AtomicOrdering::SeqCst), 0);
+    }
+
+    #[test]
+    fn media_lease_refuses_check_download_and_install_without_backend_calls() {
+        let busy = Safety::resolve(false, Some(true));
+        let (controller, calls) = controller(Ok(Some(available_info("0.3.1"))), Ok(()), Ok(()));
+        let check = block_on(controller.check(busy));
+        assert_eq!(reason(&check), Some(MEDIA_BUSY));
+        assert_eq!(check["match_active"], false);
+        assert_eq!(calls.checks.load(AtomicOrdering::SeqCst), 0);
+
+        block_on(controller.check(false));
+        let download = block_on(controller.download(busy));
+        assert_eq!(state(&download), "available");
+        assert_eq!(reason(&download), Some(MEDIA_BUSY));
+        assert_eq!(calls.downloads.load(AtomicOrdering::SeqCst), 0);
+
+        block_on(controller.download(false));
+        let install = controller.install(true, busy, || panic!("shutdown must not run on a lease"));
+        assert_eq!(state(&install), "ready");
+        assert_eq!(reason(&install), Some(MEDIA_BUSY));
+        assert_eq!(reason(&controller.status(busy)), Some(MEDIA_BUSY));
+        assert_eq!(calls.installs.load(AtomicOrdering::SeqCst), 0);
+    }
+
+    #[test]
+    fn unreadable_media_state_is_not_safe() {
+        assert_eq!(Safety::resolve(false, None), Safety::MediaBusy);
+        let (controller, calls) = controller(Ok(Some(available_info("0.3.1"))), Ok(()), Ok(()));
+        let check = block_on(controller.check(Safety::resolve(false, None)));
+        assert_eq!(reason(&check), Some(MEDIA_BUSY));
+        assert_eq!(calls.checks.load(AtomicOrdering::SeqCst), 0);
+    }
+
+    #[test]
+    fn match_outranks_media_and_idle_media_behaves_as_before() {
+        assert_eq!(Safety::resolve(true, Some(true)), Safety::MatchActive);
+        assert_eq!(Safety::resolve(true, None), Safety::MatchActive);
+        assert_eq!(Safety::resolve(false, Some(false)), Safety::Safe);
+        let idle = Safety::resolve(false, Some(false));
+        let (controller, calls) = controller(Ok(Some(available_info("0.3.1"))), Ok(()), Ok(()));
+        assert_eq!(state(&block_on(controller.check(idle))), "available");
+        assert_eq!(state(&block_on(controller.download(idle))), "ready");
+        controller.install(true, idle, || Ok(()));
+        assert_eq!(calls.installs.load(AtomicOrdering::SeqCst), 1);
+    }
+
+    #[test]
+    fn lease_that_starts_before_install_restores_ready_state() {
+        let (controller, calls) = controller(Ok(Some(available_info("0.3.1"))), Ok(()), Ok(()));
+        block_on(controller.check(false));
+        block_on(controller.download(false));
+        let reply = controller.install(true, false, || Err(MEDIA_BUSY));
+        assert_eq!(state(&reply), "ready");
+        assert_eq!(reason(&reply), Some(MEDIA_BUSY));
         assert_eq!(calls.installs.load(AtomicOrdering::SeqCst), 0);
     }
 

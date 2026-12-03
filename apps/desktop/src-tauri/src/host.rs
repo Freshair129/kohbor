@@ -1043,6 +1043,15 @@ impl Host {
         }
     }
 
+    /// Update guard input: whether the audio engine holds an active media lease. `None` (unreadable,
+    /// treated as not safe by the updater) once shutdown has begun.
+    pub fn media_lease_state(&self) -> Option<bool> {
+        if self.shutdown_started() {
+            return None;
+        }
+        Some(self.engine_shared.lease_active.load(Ordering::Acquire))
+    }
+
     pub fn media_status(&self) -> (&'static str, Option<&'static str>) {
         let facts = lock(&self.facts);
         media_status(&facts, &self.engine_shared, self.clock.now_ms())

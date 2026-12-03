@@ -78,6 +78,7 @@ export function parseUpdateReply(input: unknown): UpdateReply | null {
 function reasonText(code: string | null, locale: Locale): string {
   const text = updateCopy(locale);
   if (code === "MATCH_ACTIVE") return text.matchActive;
+  if (code === "MEDIA_BUSY") return text.mediaBusy;
   if (code === "BUILD_WITHOUT_UPDATER") return text.buildWithoutUpdater;
   if (code === "NO_ENDPOINT") return text.noEndpoint;
   if (code === "NO_PUBKEY") return text.noPubkey;
@@ -137,6 +138,17 @@ export function updateView(reply: UpdateReply | null, locale: Locale = "th"): Up
       ...view,
       headline: text.matchBlocked,
       detail: text.matchActive,
+      canCheck: false,
+      canDownload: false,
+      canInstall: false,
+      tone: "warning",
+    };
+  }
+  if (reply?.reason === "MEDIA_BUSY") {
+    return {
+      ...view,
+      headline: text.mediaBlocked,
+      detail: text.mediaBusy,
       canCheck: false,
       canDownload: false,
       canInstall: false,
