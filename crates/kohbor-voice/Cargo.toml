@@ -8,3 +8,9 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+
+# Custom harness: the test binary re-executes itself as the synthetic fake sidecar (no extra binary, no Python needed).
+[[test]]
+name = "sidecar"
+path = "tests/sidecar.rs"
+harness = false
