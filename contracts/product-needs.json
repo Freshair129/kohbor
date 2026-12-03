@@ -299,10 +299,10 @@
     },
     {
       "id": "PN-019",
-      "title": "Professional-player card (blocked)",
+      "title": "Player profile card (blocked)",
       "actor": "Local player",
-      "need": "Owner wants a professional-player style profile card (must have). Its data source, image rights, privacy treatment of real people and any computed rating are not decided.",
-      "outcome": "Until the owner closes the blocking decision nothing is built, fetched, stored, shown or computed for this card, and no value is invented for it.",
+      "need": "Owner wants a player profile card (must have): it starts with the player's own profile, and every other player in the match gets the same card, filled only with what that player's public profile exposes. The public data source, the consent, the fields of each card, how a public profile is detected, whether any rating is shown, and the name and identifier handling are not decided.",
+      "outcome": "Until the owner closes the blocking decision nothing is built, looked up, sent, fetched, stored, shown or computed for this card, and no value is invented for it.",
       "requirement_ids": [
         "PCARD-003"
       ]

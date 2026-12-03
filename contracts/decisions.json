@@ -2628,7 +2628,7 @@
       "id": "DEC-PRO-PLAYER-CARD",
       "status": "open",
       "milestone": "M6",
-      "blocks": "The professional-player card (PN-019, PCARD-003): data source and licence, portrait and image rights, who is shown, privacy treatment of real people, whether Kohbor computes a rating and how. The live in-match player card (PN-018) is not blocked by it.",
+      "blocks": "The player profile card (PN-019, PCARD-003): the public data source and licence, the consent, the fields of each card, how a public profile is detected, where another player's identifier comes from, name handling, portrait rights, rating. The live in-match identity layer (PN-018) is not blocked by it. The id keeps its original wording; the scope is now the player profile card, not only professional players.",
       "owner_role": "product owner",
       "related": [
         "DEC-DESIGN-SYSTEM-20261203",
@@ -2636,8 +2636,8 @@
         "DEC-ITEM-SUGGEST",
         "DEC-PICK-STATS"
       ],
-      "safe_interim": "Nothing is built, fetched, stored, shown or computed for the professional-player card. No data source, portrait, rating or real-person data is assumed. The questions are listed in docs/governance/proposals/PLAYER-CARD-PROPOSAL.md and in this decision's DECISION-LOG entry.",
-      "closure_evidence": "The owner's written answers to the questions listed in the DECISION-LOG entry, recorded with their channel; then a requirement rewrite replacing PCARD-003."
+      "safe_interim": "Nothing is built, looked up, sent, fetched, stored, shown or computed for the player profile card. No data source, portrait, rating or other player's data is assumed, and no name or identifier from a match leaves the machine for it. The owner's words and the open questions are in this decision's DECISION-LOG entry.",
+      "closure_evidence": "The owner's written answers to the open questions listed in the DECISION-LOG entry, recorded with their channel; then a requirement rewrite replacing PCARD-003."
     }
   ]
 }

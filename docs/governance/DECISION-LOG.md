@@ -762,17 +762,34 @@ Recorded by the PM agent (Dek Kohbor, OpenBot). Machine record: the new decision
 
 Recorded by the PM agent. The owner answered the four points of `docs/governance/proposals/DOC-CODE-WORKFLOW-PROPOSAL.md` "ตามที่ร่าง" on 2026-12-02; the wording of `docs/delivery/AGENT-WORKFLOW.md` section 10 was written on 2026-12-03 under the owner's delegation. Tiers T0 to T3, six rules and a seventh naming the standing drift checker (`Frontend Steward`); rule 1 blocks acceptance of a T2 code PR that has no doc patch or written "no doc affected" reason. Machine record: `DEC-DOC-CODE-WORKFLOW-20261202`. No tool enforces it yet.
 
-### Open decision: professional-player card (DEC-PRO-PLAYER-CARD, provisional id, 2026-12-03)
+### Open decision: player profile card (DEC-PRO-PLAYER-CARD, provisional id, 2026-12-03; reframed from the professional-player card)
 
-Drafted by the Requirements Drafter agent, not owner approved. The owner said a player card is a must have in both kinds (DEC-DESIGN-SYSTEM-20261203, item 7). The live in-match card (identity layer on the hero card) is specified by the new needs and requirements; the professional-player style card is blocked.
+Drafted by the Requirements Drafter agent, not owner approved. Source of the owner's words: voice-transcribed chat of 2026-12-03, `coord:reports/owner-words-player-card-20261203.md` (the transcription is garbled in places; the quotes below are verbatim fragments, and the reading of them is the PM's and the drafter's, not the owner's confirmed wording). The id keeps its first wording; the scope is now every player's profile card.
 
-- **DEC-PRO-PLAYER-CARD** (open): questions the owner must answer before any requirement text can be written for the professional-player card.
-  1. Who is shown: professional players only, a named list, or any player? How is the list chosen and kept current?
-  2. Data source and licence: which provider or file, its terms of use, attribution, quota, and whether the call is covered by the existing public statistics consent or needs a new consent and a new request kind in STATS-002.
-  3. Portraits and images: allowed or not, source, rights holder, and what the card shows when there is none.
-  4. Privacy: real people are named and profiled; what the privacy text says, whether any person can ask for removal, and whether nothing about them may be stored locally.
-  5. Rating: does Kohbor compute any rating-like value (the app cannot measure it), from which inputs, with which formula and confidence labels, or is only a provider-supplied value shown with its source?
-  6. Where it appears (control window only, or also the overlay) and in which phase.
-  7. Milestone and priority for the card.
-- **Safe interim:** nothing is built, fetched, stored, shown or computed.
+**What the owner's words say** (an agent reading, not confirmed by the owner):
+- It is a card of a player's data, starting with the user: "แสดงข้อมูลของ player เริ่มจาก user เองก่อน".
+- One Overview card plus one card per lane: "มี 5 โล 5 เล่น 5 การ์ดแล้วก็อีก 1 บายเป็น Overview" (and, earlier in the same message, "แบ่งเป็นได้ 4 การ์ด": the count is 6 or 4 and is unconfirmed).
+- Every other player has the card too, filled only from the public profile, the rest unknown: "คนอื่นก็จะมีการ์ดนี้แต่จะได้ข้อมูลหรือได้ข้อมูลนั้นอีกเรื่องหนึ่ง ... เห็นชื่อของเพื่อนรวมทีมหรือว่าฝั่งนู ... รู้ว่าเขาเปิดโปรฟไฟล์พับบิกไหม ... เอาข้อมูลที่มันเปิดพับบิก ... เติมได้กะเท่าที่เรารู้แค่นั้น".
+
+**The seven questions of the first draft:**
+1. Who is shown. Answered in part: the own player first, then every other player in the match, teammates and enemies (not a professional-player list; no list to maintain). Not answered: whether it applies to all ten in every phase.
+2. Data source, licence and consent. OPEN. The owner says "the data the public profile exposes" but names no provider. Whether the existing public statistics consent (STATS-001, default off) covers it is a question for the owner: it does not today (see the finding below).
+3. Portraits and images. OPEN, not addressed.
+4. Privacy of other players. OPEN. The owner's words limit the data to what the profile exposes publicly; they do not decide whether a name or identifier may be sent to a provider, stored, or removed on request.
+5. Rating. OPEN, not addressed; the card is described as "data according to the lane".
+6. Where and when it appears. Partly: seen when the match starts and the names are known ("เวลาเราเริ่มแม่ ... เห็นชื่อ"); control window versus overlay is not said.
+7. Milestone and priority. OPEN ("must have" only).
+
+**New open questions raised by the owner's words:**
+8. Fields of the Overview card and of each of the five role cards.
+9. How a profile is found and detected as public: the match gives a nickname by screen reading (Draft Bar 5c, not built), not an account identifier; a lookup by name sends the name to a provider. UNVERIFIED: whether the replay digest or any admitted source gives other players' account identifiers.
+10. Card count: 6 (Overview plus five roles) or 4.
+11. Names: DRAFT-BAR-SPEC section 4 keeps names in memory and forbids the network and disk; a lookup needs a new contract version and an owner decision (item 8 of that section).
+
+**What the repository already covers (checked 2026-12-03, source read only):**
+- STATS-001..004 (DEC-PICK-STATS, DEC-ITEM-SUGGEST) cover public hero aggregates only. STATS-002 forbids sending player names, account and match identifiers. No per-player public profile lookup is covered.
+- MEM-006 (DEC-OVERVIEW) with its opt-in covers the user's own 32-bit account ID to one fixed OpenDota matches endpoint with 11 projected fields. It covers the own profile only, and the projection has no lane or position field, so a per-role view is not derivable from it as specified (UNVERIFIED against the provider).
+- Nothing covers another player's public profile.
+
+**Safe interim:** nothing is built, looked up, sent, fetched, stored, shown or computed for this card.
 - **Source:** [PLAYER-CARD-PROPOSAL](proposals/PLAYER-CARD-PROPOSAL.md).

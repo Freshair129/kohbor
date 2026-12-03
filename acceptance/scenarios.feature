@@ -885,11 +885,11 @@ Feature: Brand-neutral desktop companion target behavior
     And failure behavior is: A value whose source class cannot be determined is unknown, not gsi. A value is never promoted to a stronger class than its home requirement admits (an ally or enemy value is never gsi). A source that turns stale, is revoked, or whose peer consent ends changes the class to unknown at once and clears the value. A missing label never hides or alters the value. If the label does not fit the card, it stays in the tooltip and accessible name and the card geometry does not change.
 
   @PCARD-003 @mvp
-  Scenario: AC-PCARD-003 Professional-player card (blocked until owner decision)
+  Scenario: AC-PCARD-003 Player profile card (blocked until owner decision)
     Given a build and the source tree while the decision named in open_decisions is open
-    When the build is reviewed for the professional-player card
-    Then no network request kind, cache, stored or bundled professional-player data, portrait or image, rating or score computation, screen, setting or label for a professional-player card exists; this row's status stays NOT_RUN and blocked and is never marked PASS; when the owner closes the decision this row is replaced by testable requirements with their own acceptance
-    And failure behavior is: Do not fill the card from fixture data, from a convenient public API, from a screenshot or from general knowledge. Do not compute a rating the app cannot measure. Do not ship or fetch a portrait without a rights decision. Do not treat this row as implemented when only a placeholder screen exists. Unknown is unknown.
+    When the build is reviewed for the player profile card of the own player or any other player
+    Then no network request kind, lookup, cache, stored or bundled player profile data, portrait or image, rating or score computation, screen, setting or label for a player profile card exists, and no player name or identifier from the match leaves the machine for it; this row's status stays NOT_RUN and blocked and is never marked PASS; when the owner closes the decision this row is replaced by testable requirements with their own acceptance
+    And failure behavior is: Do not look up another player by nickname, hero, slot or any identifier, and do not send a name or identifier to a provider, while the decision is open. Do not fill the card from fixture data, from a convenient public API, from a screenshot or from general knowledge. Do not treat a private, missing or unreachable profile as zero or as a refusal to play: it is unknown. Do not compute a rating the app cannot measure. Do not ship or fetch a portrait without a rights decision. Do not treat this row as implemented when only a placeholder screen exists. Unknown is unknown.
 
   @MEM-007 @mvp
   Scenario: AC-MEM-007 Replay analysis and bounded bundle retention
