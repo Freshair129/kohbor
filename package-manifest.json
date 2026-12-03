@@ -18022,6 +18022,11 @@
       "sha256": "a1d5520849c8e066e6e958eede7d864d4fb57e57ce4122922259f9ce0f1ea637"
     },
     {
+      "path": "tools/quality_cells.py",
+      "bytes": 7411,
+      "sha256": "e332ac914eddc5c4eb2c65ebada7f1a8f4bb97ac76f35adef74253cefa961141"
+    },
+    {
       "path": "tools/register_map_overviews.ps1",
       "bytes": 28504,
       "sha256": "0d282b1ce03b14dd7da7a7ef079d5e191c15146dde837a4aec74aeb2913153e9"
@@ -18210,6 +18215,11 @@
       "path": "tools/tests/test_progress_map.py",
       "bytes": 64210,
       "sha256": "544a7ead886567ab4d94d7519e560c05d42e25bc43aafe030ab5e99f208c7450"
+    },
+    {
+      "path": "tools/tests/test_quality_cells.py",
+      "bytes": 7733,
+      "sha256": "7ae9a5773293f018e1ebd32c1a230d1633ea2cce22c1dd70665b3580746bb9e3"
     },
     {
       "path": "tools/tests/test_release_build_candidate.py",
