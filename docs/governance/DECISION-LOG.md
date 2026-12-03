@@ -812,3 +812,9 @@ Drafted by the Requirements Drafter agent, not owner approved. Owner words, chat
 9. Whether a local voice path stays a required MVP deliverable (DEC-MODELS) now that cloud is allowed.
 
 **Safe interim:** only the local path runs; nothing is sent for voice.
+
+**Owner answers, chat 2026-12-04** (source `coord:reports/owner-words-voice-defaults-20261204.md`, copied as received): "ค่าเริ่มต้นในเครื่อง สัญญาอนุญาตและที่มาของเสียงไทยไม่มีทำไปก่อน การแพ็ก Python หรือ ONNXผมไม่รู้".
+- Question 1 (default path): local. Recorded as the owner's answer.
+- Thai voice licence and provenance: no answer exists; the owner told the team to proceed. This is not a licence approval: voice weights must not ship until the owner or legal decide (rights stay with the owner). Work on ports, sidecars and spikes continues.
+- Packaging (Python or ONNX): the owner does not know. PM recommendation under delegation, not owner-confirmed: keep the sidecar line protocol as the stable interface, use Python reference sidecars for development, and target native engines for shipping (bundling Python plus CUDA wheels is large); decide after measuring bundle size and cold start.
+- Questions 2 to 9 stay open; the decision status stays open.
