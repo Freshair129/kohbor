@@ -813,8 +813,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/settings.rs",
-      "bytes": 20406,
-      "sha256": "20cb3ec6f8b29bf3faee1e6228796d5582ee2a2baf23fa2f0471364492f8a0c6"
+      "bytes": 25764,
+      "sha256": "ee2091b92200fca10c104cab26133b26368c6e45f5cb119db6d8e86f82edf5ea"
     },
     {
       "path": "apps/desktop/src-tauri/src/show_hotkey.rs",
@@ -15223,8 +15223,8 @@
     },
     {
       "path": "contracts/user-settings.schema.json",
-      "bytes": 2552,
-      "sha256": "0a714f72f307c95c011ef19d231712bd3cbdf1033f543dab36232da2ea1a8882"
+      "bytes": 2928,
+      "sha256": "69258fa02b055c2cf9e0855f18d7c4135caf0f092d199c5488a0dcd4c0a96740"
     },
     {
       "path": "crates/kohbor-account/Cargo.toml",
