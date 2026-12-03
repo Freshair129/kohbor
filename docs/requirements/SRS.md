@@ -1540,6 +1540,62 @@ The deck Live page shows the own hero's four phases (start, early, mid, late), a
 
 **Implementation freedom:** Choose the layout inside the deck and the column rectangle, and the component structure. Keep the phase set, the six-item cap, the read-only click-through column and the no-adaptation rule.
 
+#### PCARD-001 — Live player identity layer on the hero card
+
+**Scope:** mvp · **Priority:** P0 · **Target milestone:** M3 · **Basis:** owner_decision / DEC-DESIGN-SYSTEM-20261203
+
+**Product needs:** PN-018 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL
+
+Each of the ten Live hero cards of UI-002, and each card of the UI-016 pinned layout, shall carry a player identity layer on the shared full replay-structure card of UX-SPEC 4.0. The layer adds no card shape, no data field and no row: it presents values that already have a home, it keeps the card structure, the density modes of DEC-OWN-HERO-CARD-DENSITY and the 12 px text floor, and it never changes the Live box geometry (UI-002). The layer may show only these items, each only when an admitted source supplies it: (a) slot, the stable slot ID; (b) team side, Radiant or Dire; (c) the existing 'You' chip and highlight, unchanged and only when the own team and slot are known (UI-002); (d) player colour, Draft Bar item 5d; (e) lane role, Draft Bar item 5e, for the own team only and only from the fixed vocabulary safe lane, mid lane, off lane, support, hard support; (f) player name, Draft Bar item 5c. Names, colours and lane roles follow DRAFT-BAR-SPEC section 4 and DEC-DRAFT-BAR: held in memory for the current match only, shown in the control-window deck only (never in the overlay, an event, announcer text, a clip, a log, a crash report, a share or export file, a peer projection, runtime status or any file), cleared at match end, on session change and on app exit, and name display obeys the visible setting 'แสดงชื่อผู้เล่น' (turning it off clears the names immediately). Until item 5c ships under its third-party-data contract the name is unknown with reason not_built. The own player's name is not read from GSI (player.name is never read, docs/data/gsi-read-paths.json); reading it needs a separate owner decision and the data-file change of docs/data/README.md. The stat grid keeps its existing fields and sources (level, alive or respawn, K/D/A, LH/DN, gold, HP and mana bars, abilities, items, backpack, TP, neutral, GPM/XPM, derived values) and UI-002 and UI-017 decide which of them are admitted for which player: this requirement does not admit any new source and does not make an ally's or an enemy's value known.
+
+**Failure behavior:** A value with no admitted source is an em dash or a dashed slot, never zero and never a guess. Slot and side stay unknown until the roster identifies them; the own slot is derived only from the GSI own team and own hero matched to a uniquely identified slot hero, never from screen position or card order. A lane role is never shown for an enemy slot, never inferred from the hero or its items, and an unsure reading is unknown. A colour that cannot be read is unknown. A name is never inferred from the hero, the colour, the slot or a previous match; low OCR confidence is unknown; with the name setting off, or after match end, session change or app exit, no name remains in memory. After match end the cards keep the 'ค่าสุดท้าย / Final' mark of UI-002 but show names as unknown. A stale source shows the stale state of its home requirement, not a fresh value. If the Live box cannot show the layer without breaking the 12 px floor or the card structure, drop the layer items before changing any existing card field.
+
+**AC-PCARD-001:** Given the Live page and the UI-016 pinned layout in each of: roster unknown, draft roster identified with colours, own-team lane roles and (fixture only) names, live with the own slot known, live with the own slot unknown, own hero dead and respawning, a stale GSI snapshot, an unknown field, name setting on then off, match end, and a new session; at 1920×1080, 1600×900, 1366×768 and the 1280×720 minimum; when the roster, the phase, the name setting, the own slot or the freshness of a source changes, or the match ends; then all ten cards keep the UX-SPEC 4.0 structure with no added card, row or field and no text below 12 px; each card shows slot and side only when known; the own card alone carries the 'You' chip and only when its team and slot are known; colour appears only when read; a lane role appears only on own-team cards from the fixed vocabulary and never on an enemy card; a name appears only in the control-window deck, only with the setting on, and is unknown with reason not_built while 5c is not built; no name, colour or lane role is found in the overlay, an event, a log, a crash report, a settings, cache or session file, an export or a peer projection (fixture search); turning the setting off, ending the match, changing the session or exiting leaves no name in memory; every value without an admitted source is an em dash or dashed slot and never zero; no ally or enemy stat becomes known through this layer; dead, respawning, unknown and stale states show the same admitted values as UI-002 and UI-017 and nothing invented.
+
+**Verification:** synthetic, native, live; procedures TP-05, UAT-05; status NOT_RUN.
+
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DRAFT-BAR-SPEC.md](../design/DRAFT-BAR-SPEC.md), [PLAYER-CARD-PROPOSAL.md](../governance/proposals/PLAYER-CARD-PROPOSAL.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Implementation freedom:** Choose the visual treatment of the layer (F-08 hero card C skin), the component structure and the state names inside the card geometry of UX-SPEC 4.0. Keep the closed item list, the memory-only and control-window-only handling of names, colours and lane roles, the own-team-only lane role and the unknown rules.
+
+#### PCARD-002 — Source class and unknown rule on player-card rows
+
+**Scope:** mvp · **Priority:** P0 · **Target milestone:** M3 · **Basis:** owner_decision / DEC-DESIGN-SYSTEM-20261203
+
+**Product needs:** PN-018 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL
+
+Every row of the Live player card (identity layer, top, bars, abilities, items, stats, derived stats) shall expose, for each value it shows, the source class of that value in the row's tooltip and accessible name. The closed source classes are: gsi (admitted own-player GSI field), draft_memory (same-session Draft Bar memory: hero, colour, lane role, name), derived (computed from the stats pack and GSI inputs, with the UI-002 caveat 'ไม่รวมผลชั่วคราว / without temporary effects'), replay_digest (a ready hash-linked replay bundle, UI-002 Stage 2), peer (a consented peer source under PEER-003 or PEER-010) and unknown. A row mixing classes lists each class against its value. The labels are presentation of existing provenance: they add no visible card field, row or geometry change and are not required to be a visible glyph; the label wording is a UX decision. In a demo or mock harness build every fixture-fed value carries the class demo_fixture and the card is visibly marked as demo; demo_fixture never appears in a production build and a fixture value is never labelled gsi, peer or replay_digest. The runtime source classes are distinct from the verification evidence classes of AGENTS.md (source check, synthetic, native, live): a test class is never shown as a runtime source and a synthetic fixture result is never recorded as live or native evidence for this requirement. A value of class unknown is an em dash or dashed slot, never zero, never a default and never a value carried over from another player, hero or match.
+
+**Failure behavior:** A value whose source class cannot be determined is unknown, not gsi. A value is never promoted to a stronger class than its home requirement admits (an ally or enemy value is never gsi). A source that turns stale, is revoked, or whose peer consent ends changes the class to unknown at once and clears the value. A missing label never hides or alters the value. If the label does not fit the card, it stays in the tooltip and accessible name and the card geometry does not change.
+
+**AC-PCARD-002:** Given a fixture for each source class (gsi own player, draft_memory hero colour lane role and name, derived own value, replay_digest Stage 2 value, peer ally value, unknown field, stale source, revoked peer consent) on the ten Live cards, and the same fixtures in the mock harness and in a production build; when the cards render, a source goes stale, or peer consent is revoked; then each shown value has exactly one source class from the closed set in its row tooltip and accessible name; own-player GSI values are gsi, ally and enemy values are never gsi, derived values carry the 'ไม่รวมผลชั่วคราว / without temporary effects' caveat, unknown values are em dashes or dashed slots and never zero, and a stale or revoked source becomes unknown with its value cleared; demo_fixture appears only in the harness build, which is visibly marked demo, and never in a production build; no card geometry or text size changes; no test evidence class is rendered as a runtime source class.
+
+**Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
+
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DRAFT-BAR-SPEC.md](../design/DRAFT-BAR-SPEC.md), [DDD.md](../design/DDD.md), [PLAYER-CARD-PROPOSAL.md](../governance/proposals/PLAYER-CARD-PROPOSAL.md)
+
+**Implementation freedom:** Choose the label wording, the tooltip layout and where the class is stored in the read model. Keep the closed class set, the no-promotion rule, the unknown-is-not-zero rule and the demo-only fixture class.
+
+#### PCARD-003 — Professional-player card (blocked until owner decision)
+
+**Scope:** mvp · **Priority:** P0 · **Target milestone:** M6 · **Basis:** owner_decision / DEC-DESIGN-SYSTEM-20261203
+
+**Product needs:** PN-019 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL
+
+The owner has said a professional-player style card (portrait, name, team, role, rating-like statistics for named professional players) is a must have (DEC-DESIGN-SYSTEM-20261203 item 7). Its content is NOT specified: the data source and licence, portrait and image rights, which people are shown, the privacy treatment of real people, whether Kohbor computes any rating, and the scoring method are open under the decision named in open_decisions. Until that decision is closed and this row is replaced by testable requirements, the product shall contain no professional-player card: no request kind, fetch, cache, stored or bundled player data, portrait or image, computed rating or score, and no screen, setting or label that presents a professional-player card.
+
+**Failure behavior:** Do not fill the card from fixture data, from a convenient public API, from a screenshot or from general knowledge. Do not compute a rating the app cannot measure. Do not ship or fetch a portrait without a rights decision. Do not treat this row as implemented when only a placeholder screen exists. Unknown is unknown.
+
+**AC-PCARD-003:** Given a build and the source tree while the decision named in open_decisions is open; when the build is reviewed for the professional-player card; then no network request kind, cache, stored or bundled professional-player data, portrait or image, rating or score computation, screen, setting or label for a professional-player card exists; this row's status stays NOT_RUN and blocked and is never marked PASS; when the owner closes the decision this row is replaced by testable requirements with their own acceptance.
+
+**Verification:** synthetic; procedures TP-05, UAT-05; status NOT_RUN.
+
+**Open dependencies:** DEC-PRO-PLAYER-CARD.
+
+**Elaboration:** [PLAYER-CARD-PROPOSAL.md](../governance/proposals/PLAYER-CARD-PROPOSAL.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Implementation freedom:** None until the blocking decision is closed.
+
 ### STATS
 
 #### STATS-001 — Separate consent for public hero statistics

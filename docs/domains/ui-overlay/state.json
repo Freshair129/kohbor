@@ -47,7 +47,10 @@
     "UI-023",
     "UI-024",
     "UI-025",
-    "UI-026"
+    "UI-026",
+    "PCARD-001",
+    "PCARD-002",
+    "PCARD-003"
   ],
   "proposed_requirement_ids": [],
   "decision_ids": [
@@ -76,7 +79,8 @@
     "DEC-DRAFT-BAR",
     "DEC-OWN-HERO-CARD-DENSITY",
     "DEC-SETTINGS-LAYOUT",
-    "DEC-BANNER-WARMUP"
+    "DEC-BANNER-WARMUP",
+    "DEC-PRO-PLAYER-CARD"
   ],
   "task_id_prefixes": [],
   "artefacts": [

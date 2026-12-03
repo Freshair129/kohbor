@@ -285,6 +285,27 @@
         "STATS-004",
         "UI-014"
       ]
+    },
+    {
+      "id": "PN-018",
+      "title": "Player identity on the live match cards",
+      "actor": "Local player",
+      "need": "See on each of the ten live hero cards which player the slot is (team side, slot, player colour, own-team lane role and, when admitted, name), with the source class of every value, using the fields the card already has.",
+      "outcome": "The Live field cards carry a player identity layer without a new card shape or a new data field. A value shows only when an admitted source supplies it; unknown stays an em dash and never zero; player names stay in memory and in the control window only.",
+      "requirement_ids": [
+        "PCARD-001",
+        "PCARD-002"
+      ]
+    },
+    {
+      "id": "PN-019",
+      "title": "Professional-player card (blocked)",
+      "actor": "Local player",
+      "need": "Owner wants a professional-player style profile card (must have). Its data source, image rights, privacy treatment of real people and any computed rating are not decided.",
+      "outcome": "Until the owner closes the blocking decision nothing is built, fetched, stored, shown or computed for this card, and no value is invented for it.",
+      "requirement_ids": [
+        "PCARD-003"
+      ]
     }
   ]
 }
