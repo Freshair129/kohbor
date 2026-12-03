@@ -1083,8 +1083,13 @@ pub(crate) fn hero_benchmarks_get(
 
 #[tauri::command]
 pub(crate) fn update_status(state: tauri::State<'_, AppState>) -> Value {
-    let match_active = (state.match_active)();
-    state.updater.status(match_active)
+    state.updater.status(update_safety(&state))
+}
+
+/// Safe-state input for check, download and install: match phase first, then the media lease
+/// (an unreadable lease counts as not safe).
+fn update_safety(state: &AppState) -> crate::update::Safety {
+    crate::update::Safety::resolve((state.match_active)(), state.host.media_lease_state())
 }
 
 /// Manual "check for updates": opens the GitHub latest-release page in the default browser. No
@@ -1117,12 +1122,12 @@ fn open_in_default_browser(url: &str) -> bool {
 #[cfg(feature = "updater")]
 #[tauri::command]
 pub(crate) async fn update_check(state: tauri::State<'_, AppState>) -> Result<Value, String> {
-    let match_active = (state.match_active)();
-    let mut reply = state.updater.check(match_active).await;
-    if !match_active {
-        let now_active = (state.match_active)();
-        if now_active {
-            reply = state.updater.status(true);
+    let safety = update_safety(&state);
+    let mut reply = state.updater.check(safety).await;
+    if safety.is_safe() {
+        let now = update_safety(&state);
+        if !now.is_safe() {
+            reply = state.updater.status(now);
         }
     }
     log_update_action("update_check", &reply);
@@ -1132,10 +1137,13 @@ pub(crate) async fn update_check(state: tauri::State<'_, AppState>) -> Result<Va
 #[cfg(feature = "updater")]
 #[tauri::command]
 pub(crate) async fn update_download(state: tauri::State<'_, AppState>) -> Result<Value, String> {
-    let match_active = (state.match_active)();
-    let mut reply = state.updater.download(match_active).await;
-    if !match_active && (state.match_active)() {
-        reply = state.updater.status(true);
+    let safety = update_safety(&state);
+    let mut reply = state.updater.download(safety).await;
+    if safety.is_safe() {
+        let now = update_safety(&state);
+        if !now.is_safe() {
+            reply = state.updater.status(now);
+        }
     }
     log_update_action("update_download", &reply);
     Ok(reply)
@@ -1148,12 +1156,11 @@ pub(crate) fn update_install(
     state: tauri::State<'_, AppState>,
     confirm: bool,
 ) -> Result<Value, String> {
-    let match_active = (state.match_active)();
-    let reply = state.updater.install(confirm, match_active, || {
-        // Recheck immediately before stopping services in case the match began after the IPC
-        // call was admitted.
-        if (state.match_active)() {
-            return Err(crate::update::MATCH_ACTIVE);
+    let reply = state.updater.install(confirm, update_safety(&state), || {
+        // Recheck immediately before stopping services in case the match or a media lease began
+        // after the IPC call was admitted.
+        if let Some(reason) = update_safety(&state).reason() {
+            return Err(reason);
         }
         stop_update_services(&app, &state);
         Ok(())

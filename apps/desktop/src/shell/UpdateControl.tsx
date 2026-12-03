@@ -32,6 +32,7 @@ export function UpdateControl({
   const canDownload = view.canDownload && !buttonDisabled && snapshot.download !== undefined;
   const canInstall = view.canInstall && !buttonDisabled;
   const matchBlocked = snapshot.reply?.match_active === true || snapshot.reply?.reason === "MATCH_ACTIVE";
+  const mediaBlocked = snapshot.reply?.reason === "MEDIA_BUSY";
   const canOpenPage = !buttonDisabled && !matchBlocked;
   const pageMessage = releasePageMessage(snapshot.page ?? null, locale);
   // Without a configured updater backend (this build) the only live action is opening the release page.
@@ -76,14 +77,14 @@ export function UpdateControl({
       )}
       {snapshot.error && <span className="shell-update-error" role="alert">{text.requestFailed}</span>}
       {pageMessage && <span className="shell-update-detail" role="status">{pageMessage}</span>}
-      <span className="shell-update-a11y" id="shell-update-disabled-reason">{matchBlocked ? text.matchActive : disabledReason}</span>
+      <span className="shell-update-a11y" id="shell-update-disabled-reason">{matchBlocked ? text.matchActive : mediaBlocked ? text.mediaBusy : disabledReason}</span>
       <div className="shell-update-actions">
         {showUpdaterStates && (
           <label className="shell-update-auto-check" title={text.autoCheckHint}>
             <input
               type="checkbox"
               checked={snapshot.automaticChecksEnabled ?? false}
-              disabled={buttonDisabled || matchBlocked}
+              disabled={buttonDisabled || matchBlocked || mediaBlocked}
               onChange={(event) => { void snapshot.setAutomaticChecksEnabled?.(event.currentTarget.checked); }}
             />
             {text.autoCheck}
