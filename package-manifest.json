@@ -483,8 +483,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/commands.rs",
-      "bytes": 93907,
-      "sha256": "c2eb540fd6616fa79e9551e95f35bab4bf397336983beb580b3f2a373859083f"
+      "bytes": 91092,
+      "sha256": "333d9e8505b3a4868f0d06927839348b00563ea477bb8ebd2f742d7c56950cad"
     },
     {
       "path": "apps/desktop/src-tauri/src/containment.rs",
@@ -598,8 +598,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/host.rs",
-      "bytes": 76130,
-      "sha256": "6b427785b40ed6ce0ab8f765e75a56ce17e4a7933d7674a1d654c0978182069a"
+      "bytes": 74073,
+      "sha256": "472810ebc207b6001f33bc2733ac2dd2b63a4154632dd7bc74d235aa42055055"
     },
     {
       "path": "apps/desktop/src-tauri/src/hotkeys.rs",
@@ -843,8 +843,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/update.rs",
-      "bytes": 47924,
-      "sha256": "7b26c899000e05183b87b876f438a094afc146f506c9b9a66b31c04353b88739"
+      "bytes": 46593,
+      "sha256": "152ac909c651263eda3ed638392422ee9d59221f89fb215ff6079345fe0449a8"
     },
     {
       "path": "apps/desktop/src-tauri/src/update/plugin.rs",
@@ -14083,8 +14083,8 @@
     },
     {
       "path": "apps/desktop/src/shell/UpdateControl.tsx",
-      "bytes": 6175,
-      "sha256": "d9079354f9476849cf723c9a62c5e49fdb9f24bd60a25d4b68abf20dffc4ad94"
+      "bytes": 6028,
+      "sha256": "990c5e3c520804e598e203567c775e7cb130cba7cc858ad210cfd180e4dd46de"
     },
     {
       "path": "apps/desktop/src/shell/VersionInfo.tsx",
@@ -14158,13 +14158,13 @@
     },
     {
       "path": "apps/desktop/src/shell/updateCopy.ts",
-      "bytes": 6843,
-      "sha256": "cef00b8ed9f63ef90be4074cfe06c34d87563a0874e7a9eaedc344aca5de195e"
+      "bytes": 6745,
+      "sha256": "9353061e39ffb44f63c87190a689c5eae63092386cc7aaecc83d56247f058338"
     },
     {
       "path": "apps/desktop/src/shell/updateModel.ts",
-      "bytes": 7931,
-      "sha256": "6614edc6502af4e61fdc5f7b34ec67861f0d3af9f0602df50f89cd29f05a7464"
+      "bytes": 7732,
+      "sha256": "047883ea0a28c52c3bd40cadfa2179f9b17785d2f84c2a1883ed2e59a8877534"
     },
     {
       "path": "apps/desktop/src/shell/updateStatusStore.ts",
@@ -14898,8 +14898,8 @@
     },
     {
       "path": "apps/desktop/tests/update.test.ts",
-      "bytes": 13753,
-      "sha256": "5ed55039552a31d52fb315539df9842e08b68f39d098ce78677da316302ce31e"
+      "bytes": 13482,
+      "sha256": "ba81771d3f1995daef1693b68fa7bc9095dad17e9e4512a9bdc3f88a64dc811c"
     },
     {
       "path": "apps/desktop/tsconfig.json",
@@ -18123,8 +18123,8 @@
     },
     {
       "path": "tools/release/promote_check.py",
-      "bytes": 9324,
-      "sha256": "3d63f124932a869d8ffe4e40c0c6d7285bdab666ed6e1d7fada26c4ba91a3a3e"
+      "bytes": 9114,
+      "sha256": "a9d420360169ed338beb97fb0e34aa8cf6e231dcfd9ddc26dce40bb734b4afe0"
     },
     {
       "path": "tools/release/publish_plan.py",
@@ -18143,8 +18143,8 @@
     },
     {
       "path": "tools/release/release_compat.json",
-      "bytes": 320,
-      "sha256": "695931ed203de24cd7f3275c33e712082a52c6549bbf68c13e8405a6d1e48745"
+      "bytes": 315,
+      "sha256": "115327ac7cf992be53ce6566ddd7c7b4fe39fb3963b4cc16e3511c8cb3f54428"
     },
     {
       "path": "tools/render_diagrams.mjs",
