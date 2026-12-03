@@ -16093,18 +16093,18 @@
     },
     {
       "path": "crates/kohbor-voice/Cargo.toml",
-      "bytes": 517,
-      "sha256": "dc70d15581f8ff62539509792115aa683f493afb29d2e0a0d32ea8ec8d5dfee7"
+      "bytes": 594,
+      "sha256": "e7acbc1705ade464f7cdf9bd7bb4469ba015f335331eef89b5f80d2b8c2a8d56"
     },
     {
       "path": "crates/kohbor-voice/NOTES.md",
-      "bytes": 9431,
-      "sha256": "56f0f0bfd3d58340fa00a297825c4329f316dcded17c6300c1d9b8515a9d1567"
+      "bytes": 13867,
+      "sha256": "e4f9d576eeafb1f195119a27781c5d3fc3c7707c9a88a1988d5758c96fdaa3da"
     },
     {
       "path": "crates/kohbor-voice/src/lib.rs",
-      "bytes": 400,
-      "sha256": "1b3cbb393cef593831f1354e1b685aeb9b265dbaccd02c2c9c6a38a049d7dded"
+      "bytes": 421,
+      "sha256": "9a66ccfde6b6754ee1e52e07c80b48fd0daa860fb4929cd2d296178e5b9f0aa9"
     },
     {
       "path": "crates/kohbor-voice/src/pcm.rs",
@@ -16113,8 +16113,8 @@
     },
     {
       "path": "crates/kohbor-voice/src/sidecar.rs",
-      "bytes": 15939,
-      "sha256": "e0ac849545cc392a6c85d14b2e43d0ed416640483c494c5a999604029d24a7fa"
+      "bytes": 15950,
+      "sha256": "bc15648d2eaebf2f62eba0805390cd5975e14d3778648f74e438b86493cb3efa"
     },
     {
       "path": "crates/kohbor-voice/src/stt.rs",
@@ -16125,6 +16125,11 @@
       "path": "crates/kohbor-voice/src/tts.rs",
       "bytes": 23042,
       "sha256": "d020840bff0539be7f811d69547ba6378ae566530459f0526975ba4f9c6d4b7c"
+    },
+    {
+      "path": "crates/kohbor-voice/src/tts_sidecar.rs",
+      "bytes": 16981,
+      "sha256": "05dda900c6d913efbc0a2016b0180df93f41f04d59b829416a0f7dff6c9df976"
     },
     {
       "path": "crates/kohbor-voice/src/turn.rs",
@@ -16145,6 +16150,11 @@
       "path": "crates/kohbor-voice/tests/stt.rs",
       "bytes": 10316,
       "sha256": "1d52328e532c8b95dd1385a186224dee5b13d19fdad7ba5ac7015e8b36d46f51"
+    },
+    {
+      "path": "crates/kohbor-voice/tests/tts_sidecar.rs",
+      "bytes": 19990,
+      "sha256": "c503addd34032a0e826ce820a6768c7f4743dab2a8b1285988520befda2c423a"
     },
     {
       "path": "crates/kohbor-voice/tests/turn.rs",
@@ -18417,9 +18427,19 @@
       "sha256": "d4f447356b90d90874b06401a56117d322917f34568f78426aa8cdf522f9f771"
     },
     {
+      "path": "tools/voice/kokoro_tts_sidecar.py",
+      "bytes": 6682,
+      "sha256": "acf4452bd62373788fcb66c080599a5e9bc664143c0ce800a51498eeca773cec"
+    },
+    {
       "path": "tools/voice/test_faster_whisper_sidecar.py",
       "bytes": 3743,
       "sha256": "3bf2354bb649810830e0bff4d652525f1660667f1394c97d1bdbe88b9afc78a8"
+    },
+    {
+      "path": "tools/voice/test_kokoro_tts_sidecar.py",
+      "bytes": 4658,
+      "sha256": "3dea8963e546b6bc33ef449fde02d89abedd40382df1700ef25b7eb3c66d96ca"
     },
     {
       "path": "tools/warning_quality.py",

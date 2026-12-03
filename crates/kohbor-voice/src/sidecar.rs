@@ -97,7 +97,7 @@ impl fmt::Debug for ParsedReply {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Malformed;
 
-fn zero_bytes(b: &mut [u8]) {
+pub(crate) fn zero_bytes(b: &mut [u8]) {
     for v in b.iter_mut() {
         // SAFETY: `v` is a valid, aligned, exclusive reference.
         unsafe { std::ptr::write_volatile(v, 0) };

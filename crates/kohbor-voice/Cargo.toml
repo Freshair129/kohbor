@@ -14,3 +14,8 @@ publish.workspace = true
 name = "sidecar"
 path = "tests/sidecar.rs"
 harness = false
+
+[[test]]
+name = "tts_sidecar"
+path = "tests/tts_sidecar.rs"
+harness = false

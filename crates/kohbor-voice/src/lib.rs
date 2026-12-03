@@ -6,6 +6,7 @@ pub mod pcm;
 pub mod sidecar;
 pub mod stt;
 pub mod tts;
+pub mod tts_sidecar;
 pub mod turn;
 
 /// Monotonic milliseconds supplied by the caller.
