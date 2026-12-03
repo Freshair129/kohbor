@@ -28,13 +28,13 @@
     },
     {
       "path": "Cargo.lock",
-      "bytes": 136021,
-      "sha256": "c6cbe371a57f5e1140ae54d235b561c1c61b6b80443648d415840ca6c608f424"
+      "bytes": 136082,
+      "sha256": "79092507e9e4e77169f4a7f2232b0b0aaf36cbd59e3c951ec80abe3f865595b7"
     },
     {
       "path": "Cargo.toml",
-      "bytes": 880,
-      "sha256": "1754606201f8af735af0181661aeb37f41c8df432e358ff6141f406c094fa25c"
+      "bytes": 903,
+      "sha256": "4f58c7bd17ba034c8657b5134cee456e350dc5ea221670db6c1711110045941c"
     },
     {
       "path": "GUIDE-TH.md",
@@ -16045,6 +16045,41 @@
       "path": "crates/kohbor-vision/tests/common/mod.rs",
       "bytes": 1293,
       "sha256": "824eaa1ef28dd5609cabce76ae9fbceeac4d9aab7b4d2c7e68e88af7616bc1a0"
+    },
+    {
+      "path": "crates/kohbor-voice/Cargo.toml",
+      "bytes": 328,
+      "sha256": "49c6680396eb4abd09e23c44d483a46297a547b087cb534371d12345e26d8a4d"
+    },
+    {
+      "path": "crates/kohbor-voice/NOTES.md",
+      "bytes": 2024,
+      "sha256": "b288c395da270a0ebf433d4c6a71f556927abe0ee37515a2a5d9d19a143a4655"
+    },
+    {
+      "path": "crates/kohbor-voice/src/lib.rs",
+      "bytes": 357,
+      "sha256": "c84904486012b9a100a65c3bd1b8787d169bcb204902be7b7b132336f2b143e6"
+    },
+    {
+      "path": "crates/kohbor-voice/src/pcm.rs",
+      "bytes": 4654,
+      "sha256": "c4bfb6aa50c90d8cc2a6e9c0740a4a97a2a1b4c0ce7cba9d9a720454456ad57d"
+    },
+    {
+      "path": "crates/kohbor-voice/src/turn.rs",
+      "bytes": 6929,
+      "sha256": "e171ed0ab1e90dba93455055cb560cbb1048689774a8138653fcd62d074f5d37"
+    },
+    {
+      "path": "crates/kohbor-voice/tests/pcm.rs",
+      "bytes": 4076,
+      "sha256": "0acc111b8e3516bea5b64de0f58954ba63102b02730f093084ea8bf4cc8abc3b"
+    },
+    {
+      "path": "crates/kohbor-voice/tests/turn.rs",
+      "bytes": 7460,
+      "sha256": "5aed71fca64254714c3a7412de349c53cbafebf31b5adfc300f3f773ac73d943"
     },
     {
       "path": "docs/INDEX.md",

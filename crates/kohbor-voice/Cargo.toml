@@ -1,0 +1,10 @@
+[package]
+name = "kohbor-voice"
+description = "Pure voice-turn state machine and bounded PCM buffer for Kohbor (M5 slice, VOICE-003/004). No device, no network, no model, no clock."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
