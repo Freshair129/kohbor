@@ -2653,7 +2653,8 @@
         "DEC-DRAFT-BAR"
       ],
       "safe_interim": "Only the local path runs. No audio, transcript, question, memory or game context is sent to any cloud service for voice; a cloud selection reports unavailable. Raw speech and text are never logged or persisted.",
-      "closure_evidence": "The owner's written answers to the open questions in the DECISION-LOG entry, recorded with their channel; then a cloud voice contract (fields, provider origins, consent, retention) and the companion edits listed in the blast-radius list."
+      "closure_evidence": "The owner's written answers to the open questions in the DECISION-LOG entry, recorded with their channel; then a cloud voice contract (fields, provider origins, consent, retention) and the companion edits listed in the blast-radius list.",
+      "owner_note_2026_12_04": "Owner chat answers 2026-12-04 (coord:reports/owner-words-voice-defaults-20261204.md): default path is local (the owner wrote 'ค่าเริ่มต้นในเครื่อง'); Thai voice licence and provenance review is not done first, work proceeds ('ไม่มีทำไปก่อน'), release gating of voice weights stays open; Python versus native ONNX packaging: the owner does not know, the PM recommends in the DECISION-LOG entry. Remaining questions (consent for cloud, providers, what leaves the machine, retention, cost and account) are still open, so the status stays open."
     }
   ]
 }
