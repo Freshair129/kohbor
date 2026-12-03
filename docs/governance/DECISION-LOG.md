@@ -793,3 +793,22 @@ Drafted by the Requirements Drafter agent, not owner approved. Source of the own
 
 **Safe interim:** nothing is built, looked up, sent, fetched, stored, shown or computed for this card.
 - **Source:** [PLAYER-CARD-PROPOSAL](proposals/PLAYER-CARD-PROPOSAL.md).
+
+### Open decision: voice may run locally or in a cloud service (DEC-VOICE-CLOUD, provisional id, 2026-12-04)
+
+Drafted by the Requirements Drafter agent, not owner approved. Owner words, chat 2026-12-04 (source `coord:reports/owner-words-voice-cloud-20261204.md`, copied as received): "รันในเครื่องได้ หรือ เลือกใช้ คลาวได้" ("can run on the machine, or choose to use cloud"). It follows the owner's statement of 2026-12-03 that the Local First rule is cancelled and both SaaS cloud and local are wanted (addendum 2 of `coord:reports/owner-words-player-card-20261203.md`). The PM's reading, not confirmed by the owner, is that the user selects the path and there is no silent fallback. The reading is used in VOICE-005 as drafted; the owner may reverse it.
+
+**Drafted as the rule (needs owner confirmation of the reading):** two paths, local and user-chosen cloud; one path per turn; no automatic switch; the microphone stays off by default and opens only for a held PTT turn (VOICE-001, unchanged); no raw speech or text in logs, journal, analytics, crash reports or files.
+
+**Open questions (not decided here):**
+1. Default path. Recommendation for the owner's decision: local.
+2. Whether choosing cloud needs explicit consent, and whether to reuse `cloud_advice_consent` (ADVICE-002) or add a voice setting. The existing setting is default off and its contract text covers only the closed advice projection; the drafter's recommendation is a separate, default-off voice setting, because the purpose and the data differ and SECURITY-PRIVACY keeps cloud context and microphone as independent settings. Not decided.
+3. Which providers, for STT and for the answer, and whether the Analytics provider list (UI-022, DEC-AI-PROVIDERS) is reused. Their voice capability, terms and quota are UNVERIFIED.
+4. What leaves the machine: audio, transcript, the question, language, any game or memory context. The closed projection of ADVICE-003 excludes voice, and SECURITY-PRIVACY forbids player memory to cloud; whether a cloud answer may use any context is open. Whether the two stages can mix (local STT with a cloud answer, or the reverse) or the path is per whole turn.
+5. Retention: provider-side retention and training use, the local transient buffer (DEC-VOICE-BUFFER stays open), and what is logged.
+6. Cost and account: whose API key or account, per-provider key storage (the Analytics assistant uses a DPAPI-protected key per provider), quota and failure messages.
+7. Quality gates for the cloud path (QUALITY-006/007 and NFR language targets were written for local), and the offline, rate-limited and provider-error states in VOICE-007.
+8. Whether a voice question may be sent during draft, pregame or live phases (the Analytics assistant may not).
+9. Whether a local voice path stays a required MVP deliverable (DEC-MODELS) now that cloud is allowed.
+
+**Safe interim:** only the local path runs; nothing is sent for voice.

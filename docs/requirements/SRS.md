@@ -1778,21 +1778,21 @@ Mic capture shall bound PCM to 480000 bytes of mono 16kHz i16 data with 2s open 
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
-#### VOICE-005 — All-local conversation
+#### VOICE-005 — Local or user-chosen cloud conversation
 
-**Scope:** mvp · **Priority:** P0 · **Target milestone:** M5 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** mvp · **Priority:** P0 · **Target milestone:** M5 · **Basis:** owner_decision / DEC-BASELINE (inherited text, superseded by this amendment); DEC-VOICE-CLOUD (owner words 2026-12-04: run locally or choose a cloud service; details open)
 
 **Product needs:** PN-006 · **Primary design:** CMP-VOICE · **Design components:** CMP-VOICE
 
-STT, transcript, free-form question, interpretation and answer shall remain local.
+STT, transcript, free-form question, interpretation and answer shall run either locally on the player's computer or, when the user chooses it, through a cloud service. The user selects the path; the product never changes path on its own, and one turn runs on exactly one selected path. The microphone rule of VOICE-001 is unchanged: the microphone is off by default and opens only for a user-held PTT turn; choosing the cloud path neither enables nor opens it. On the cloud path audio, transcript or question may leave the machine only for the turn in progress, only to the selected provider's fixed origin, and only the fields that a cloud voice contract lists; that contract, the providers, the consent form, the retention and the default path are open under DEC-VOICE-CLOUD. Until that decision is closed and the contract is written no cloud voice request kind exists and the only path that runs is local: nothing is sent, and a cloud selection reports unavailable. On either path raw speech and text never enter logs, journal events, analytics, crash reports or files; user-facing events carry state and timing only. The cloud voice path does not use or widen the closed cloud projection of ADVICE-003.
 
-**Failure behavior:** Never fall back to cloud or log raw speech/text.
+**Failure behavior:** Never switch from the selected path to the other path silently: when the selected path is unavailable the product reports unavailable with the VOICE-007 state that applies and preserves critical local alerts, and sends nothing on the other path; choosing the other path is a user action for a later turn. A selection of the cloud path is never made by sign-in, provider selection, key entry, Ask, cloud advice consent or any other action alone, and never opens the microphone. Never log or persist raw speech or text on either path. Before the cloud voice contract and the decision named in open_decisions exist, no audio, transcript, question, memory or game context leaves the machine for voice.
 
-**AC-VOICE-005:** Given local STT or answer provider is unavailable; when the player finishes PTT; then the product reports unavailable and preserves critical local alerts.
+**AC-VOICE-005:** Given a local or (once its contract exists) cloud STT or answer provider that is available, then unavailable, a user who selects the local path, then the cloud path, between turns, a fixture provider that records every outbound request, and no cloud voice contract recorded; when the player finishes a held PTT turn, or the selected path becomes unavailable during the turn; then the turn runs only on the selected path; if that path is unavailable the product reports unavailable and preserves critical local alerts, and the other path receives no request; the microphone opens only for the held PTT turn and is not opened by choosing a path; on the local path nothing leaves the machine; while no cloud voice contract is recorded a cloud selection sends nothing and reports unavailable; no raw speech or text appears in any log, journal event, analytics event, crash report or file on either path; user-facing events carry state and timing only.
 
 **Verification:** synthetic, native, live; procedures TP-06, UAT-06; status NOT_RUN.
 
-**Open dependencies:** DEC-MODELS, DEC-VOICE-BUFFER.
+**Open dependencies:** DEC-MODELS, DEC-VOICE-BUFFER, DEC-VOICE-CLOUD.
 
 **Elaboration:** [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md), [NFR.md](../quality/NFR.md), [SDD.md](../design/SDD.md)
 

@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 105878,
-      "sha256": "53134761af56d27428bc038de021fe9d837aff4ab5cd5ad7bd403d7b7e0dd9fa"
+      "bytes": 107337,
+      "sha256": "6b29cc03c9a2f624c93538c034fc13ffd42d6f0428e4cca9000117383c10e873"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -15103,8 +15103,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 253178,
-      "sha256": "1f7c89d4c7b4e9ef7692f3fd7f1b6579e291dab5642e8bb25728f4c94ec422e8"
+      "bytes": 254209,
+      "sha256": "148e33ff15cb55f7c912d8b9be47995b8e1447e9b2a9d1e15471ecb327a5b95e"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -15208,8 +15208,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 428206,
-      "sha256": "5309b5d87fe8f268eabcbd1b0d825c6282fc1c2177f2f1c765f7a3575bea0947"
+      "bytes": 430956,
+      "sha256": "43dd745f0332116fadbed5ac8dd01a2a022ff49ba6bb98c8f26b90493dab5591"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -16878,8 +16878,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 190709,
-      "sha256": "ef62551e1e09187865e21024d1141627357ddf4b3ebba687e4b2341e1adb1831"
+      "bytes": 193702,
+      "sha256": "00eb0d777c4b51d066f2355749347dfecdb5eb379eda4d018718b9a37b7f9a8c"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17043,13 +17043,13 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 79106,
-      "sha256": "b143bf6a0a53f4a04316d042fb6d35a2599d9fa3da63923c3d9f702a22f95ffd"
+      "bytes": 79122,
+      "sha256": "5b2216b4aa0e90e77b9a4d03c344fd7de4b74d903328278690255303bc675043"
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 299824,
-      "sha256": "f28a691aacb77e2be97a4f9f75a17d369571065304ec87aacc996c8ee85f2675"
+      "bytes": 302564,
+      "sha256": "4e2a5287767dfc65c6f7fab55f40faecc472a85e8caad5cb661f95d607a5e97d"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
