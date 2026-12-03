@@ -761,3 +761,18 @@ Recorded by the PM agent (Dek Kohbor, OpenBot). Machine record: the new decision
 ### Owner decision: doc agents and code agents (DEC-DOC-CODE-WORKFLOW-20261202)
 
 Recorded by the PM agent. The owner answered the four points of `docs/governance/proposals/DOC-CODE-WORKFLOW-PROPOSAL.md` "ตามที่ร่าง" on 2026-12-02; the wording of `docs/delivery/AGENT-WORKFLOW.md` section 10 was written on 2026-12-03 under the owner's delegation. Tiers T0 to T3, six rules and a seventh naming the standing drift checker (`Frontend Steward`); rule 1 blocks acceptance of a T2 code PR that has no doc patch or written "no doc affected" reason. Machine record: `DEC-DOC-CODE-WORKFLOW-20261202`. No tool enforces it yet.
+
+### Open decision: professional-player card (DEC-PRO-PLAYER-CARD, provisional id, 2026-12-03)
+
+Drafted by the Requirements Drafter agent, not owner approved. The owner said a player card is a must have in both kinds (DEC-DESIGN-SYSTEM-20261203, item 7). The live in-match card (identity layer on the hero card) is specified by the new needs and requirements; the professional-player style card is blocked.
+
+- **DEC-PRO-PLAYER-CARD** (open): questions the owner must answer before any requirement text can be written for the professional-player card.
+  1. Who is shown: professional players only, a named list, or any player? How is the list chosen and kept current?
+  2. Data source and licence: which provider or file, its terms of use, attribution, quota, and whether the call is covered by the existing public statistics consent or needs a new consent and a new request kind in STATS-002.
+  3. Portraits and images: allowed or not, source, rights holder, and what the card shows when there is none.
+  4. Privacy: real people are named and profiled; what the privacy text says, whether any person can ask for removal, and whether nothing about them may be stored locally.
+  5. Rating: does Kohbor compute any rating-like value (the app cannot measure it), from which inputs, with which formula and confidence labels, or is only a provider-supplied value shown with its source?
+  6. Where it appears (control window only, or also the overlay) and in which phase.
+  7. Milestone and priority for the card.
+- **Safe interim:** nothing is built, fetched, stored, shown or computed.
+- **Source:** [PLAYER-CARD-PROPOSAL](proposals/PLAYER-CARD-PROPOSAL.md).

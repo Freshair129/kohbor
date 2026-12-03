@@ -2623,6 +2623,21 @@
       ],
       "safe_interim": "No tool enforces rule 1 or rule 4 yet; the lead applies them by reading. The tooling (find_feature.py, ownership gate) is planned, not built.",
       "closure_evidence": "Owner answer in chat 2026-12-02 recorded in coord:reports/task-register.md; proposal merged in PR 104; this record and AGENT-WORKFLOW section 10 in the PR that carries it."
+    },
+    {
+      "id": "DEC-PRO-PLAYER-CARD",
+      "status": "open",
+      "milestone": "M6",
+      "blocks": "The professional-player card (PN-019, PCARD-003): data source and licence, portrait and image rights, who is shown, privacy treatment of real people, whether Kohbor computes a rating and how. The live in-match player card (PN-018) is not blocked by it.",
+      "owner_role": "product owner",
+      "related": [
+        "DEC-DESIGN-SYSTEM-20261203",
+        "DEC-DRAFT-BAR",
+        "DEC-ITEM-SUGGEST",
+        "DEC-PICK-STATS"
+      ],
+      "safe_interim": "Nothing is built, fetched, stored, shown or computed for the professional-player card. No data source, portrait, rating or real-person data is assumed. The questions are listed in docs/governance/proposals/PLAYER-CARD-PROPOSAL.md and in this decision's DECISION-LOG entry.",
+      "closure_evidence": "The owner's written answers to the questions listed in the DECISION-LOG entry, recorded with their channel; then a requirement rewrite replacing PCARD-003."
     }
   ]
 }
