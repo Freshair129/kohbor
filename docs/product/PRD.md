@@ -59,7 +59,7 @@ Stable need IDs map to SRS requirements within their approved scope. **contracts
 | PN-016 | Bring the Kohbor window up over a borderless or windowed Dota game with one key and send it away again, without a second monitor and without the app sending input to the game. | UI-013 |
 | PN-017 | See which items professional players commonly buy for the player's own hero at each game phase, with source, sample and freshness, without the app acting in the game. | STATS-004, UI-014 |
 | PN-018 | See on each live hero card who the slot is (side, slot, colour, own-team lane role, name when admitted) with the source class of each value, without new data fields. | PCARD-001, PCARD-002 |
-| PN-019 | Professional-player style card (owner: must have). BLOCKED: data source, image rights, privacy and any computed rating are undecided; nothing is built until the owner decides. | PCARD-003 |
+| PN-019 | Player profile card (owner: must have): own profile first, then every other player in the match with the same card filled only from what that player's public profile exposes. BLOCKED: public source, consent, card fields, public-profile detection, rating and name handling are undecided; nothing is built until the owner decides. | PCARD-003 |
 
 ## 4. Scope, features and priority
 
