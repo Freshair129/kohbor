@@ -29,3 +29,6 @@ mod desktop_integration;
 
 #[path = "loopback_sign_in/mod.rs"]
 mod loopback_sign_in;
+
+#[path = "core003_isolation/mod.rs"]
+mod core003_isolation;
