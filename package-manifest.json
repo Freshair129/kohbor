@@ -16098,18 +16098,28 @@
     },
     {
       "path": "crates/kohbor-voice/NOTES.md",
-      "bytes": 13867,
-      "sha256": "e4f9d576eeafb1f195119a27781c5d3fc3c7707c9a88a1988d5758c96fdaa3da"
+      "bytes": 17172,
+      "sha256": "ee5e543375f00a50ac159814a1ac929b04f7d49b41e3ea742248c7796aadb684"
+    },
+    {
+      "path": "crates/kohbor-voice/src/answer.rs",
+      "bytes": 3379,
+      "sha256": "29c058580b1b57349934c4e2da2943917e8a6386a9041f65950bf15e5f29a7e8"
     },
     {
       "path": "crates/kohbor-voice/src/lib.rs",
-      "bytes": 421,
-      "sha256": "9a66ccfde6b6754ee1e52e07c80b48fd0daa860fb4929cd2d296178e5b9f0aa9"
+      "bytes": 470,
+      "sha256": "b3ed5e40e258709c1108b475198c3ba9cc11705044164408926535b46c485d7f"
     },
     {
       "path": "crates/kohbor-voice/src/pcm.rs",
       "bytes": 5145,
       "sha256": "c3eb87eea12cd8d590249e5d5dc02b2b76e811071a999267de77a171a378ee86"
+    },
+    {
+      "path": "crates/kohbor-voice/src/pipeline.rs",
+      "bytes": 23622,
+      "sha256": "b2909d90a1789cc40c4528c313cf7f50819cfc9ebb6bd96ee9de8fd86e78f5ea"
     },
     {
       "path": "crates/kohbor-voice/src/sidecar.rs",
@@ -16140,6 +16150,11 @@
       "path": "crates/kohbor-voice/tests/pcm.rs",
       "bytes": 4076,
       "sha256": "0acc111b8e3516bea5b64de0f58954ba63102b02730f093084ea8bf4cc8abc3b"
+    },
+    {
+      "path": "crates/kohbor-voice/tests/pipeline.rs",
+      "bytes": 28997,
+      "sha256": "c756e28c1ca43b2abbdcec42d9aaa2eabea8fbd090db3f93e7fa297090a98954"
     },
     {
       "path": "crates/kohbor-voice/tests/sidecar.rs",
