@@ -18123,8 +18123,8 @@
     },
     {
       "path": "tools/release/promote_check.py",
-      "bytes": 4745,
-      "sha256": "bf27cbfaf50bd3d970783bf0587a543045be7b07aac7be8ca832429cdec4e3ce"
+      "bytes": 9324,
+      "sha256": "3d63f124932a869d8ffe4e40c0c6d7285bdab666ed6e1d7fada26c4ba91a3a3e"
     },
     {
       "path": "tools/release/publish_plan.py",
