@@ -145,23 +145,19 @@ pub(crate) fn validate_persisted_settings(value: &Value) -> Result<(u64, &str), 
     let Some(object) = value.as_object() else {
         return Err(SOURCE_INVALID);
     };
-    let old_keys = has_exact_keys(object, &["schema_version", "revision", "locale", "gsi"]);
-    let new_keys = has_exact_keys(
-        object,
-        &[
-            "schema_version",
-            "revision",
-            "locale",
-            "replay_auto_fetch_enabled",
-            "gsi",
-        ],
-    );
-    if !old_keys && !new_keys {
+    // Four required keys; two separate, independent consent booleans are optional.
+    const REQUIRED: [&str; 4] = ["schema_version", "revision", "locale", "gsi"];
+    const OPTIONAL: [&str; 2] = ["replay_auto_fetch_enabled", "cloud_advice_consent"];
+    if !REQUIRED.iter().all(|key| object.contains_key(*key))
+        || !object
+            .keys()
+            .all(|key| REQUIRED.contains(&key.as_str()) || OPTIONAL.contains(&key.as_str()))
+    {
         return Err(SOURCE_INVALID);
     }
-    if object
-        .get("replay_auto_fetch_enabled")
-        .is_some_and(|value| !value.is_boolean())
+    if OPTIONAL
+        .iter()
+        .any(|key| object.get(*key).is_some_and(|value| !value.is_boolean()))
     {
         return Err(SOURCE_INVALID);
     }
@@ -246,6 +242,39 @@ pub(crate) fn set_replay_auto_fetch_enabled(
     let next_revision = checked_next_revision(&settings["revision"]).map_err(str::to_owned)?;
     settings["revision"] = json!(next_revision);
     settings["replay_auto_fetch_enabled"] = json!(enabled);
+    let bytes = serde_json::to_vec_pretty(&settings).map_err(|_| WRITE_FAILED.to_owned())?;
+    atomic::write(&intake::settings_path(data_dir), &bytes).map_err(|_| WRITE_FAILED.to_owned())?;
+    Ok(enabled)
+}
+
+/// Cloud advice context consent (ADVICE-002). Default off: a missing file, a missing
+/// key, a non-boolean value, an unknown key or a corrupt file all read as off.
+#[allow(dead_code)] // no caller until the ADVICE-003/004 dispatch and consent UI exist
+pub(crate) fn cloud_advice_consent(data_dir: &Path) -> bool {
+    settings_for_patch(data_dir)
+        .ok()
+        .filter(|settings| validate_persisted_settings(settings).is_ok())
+        .and_then(|settings| settings.get("cloud_advice_consent").and_then(Value::as_bool))
+        .unwrap_or(false)
+}
+
+/// Enable only with `consent_accepted`, set after the renderer showed the purpose and
+/// exact field groups and the user accepted. Sign-in, provider selection, key entry and
+/// Ask must never pass `true` here. Revoking needs no acceptance. No network access.
+#[allow(dead_code)] // no caller until the ADVICE-003/004 dispatch and consent UI exist
+pub(crate) fn set_cloud_advice_consent(
+    data_dir: &Path,
+    enabled: bool,
+    consent_accepted: bool,
+) -> Result<bool, String> {
+    if enabled && !consent_accepted {
+        return Err("CONSENT_REQUIRED".to_owned());
+    }
+    let mut settings = settings_for_patch(data_dir)?;
+    validate_persisted_settings(&settings).map_err(|_| SOURCE_INVALID.to_owned())?;
+    let next_revision = checked_next_revision(&settings["revision"]).map_err(str::to_owned)?;
+    settings["revision"] = json!(next_revision);
+    settings["cloud_advice_consent"] = json!(enabled);
     let bytes = serde_json::to_vec_pretty(&settings).map_err(|_| WRITE_FAILED.to_owned())?;
     atomic::write(&intake::settings_path(data_dir), &bytes).map_err(|_| WRITE_FAILED.to_owned())?;
     Ok(enabled)
@@ -549,5 +578,88 @@ mod tests {
         fs::write(&path, b"{broken").unwrap();
         assert!(!replay_auto_fetch_enabled(&dir));
         let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn cloud_advice_consent_defaults_off_and_persists_off_after_restart() {
+        let dir = data_dir();
+        assert!(!cloud_advice_consent(&dir));
+        write_settings(&dir, &settings_with_gsi());
+        assert!(!cloud_advice_consent(&dir));
+        // Persist an explicit off, then "restart" by reading from disk only.
+        assert_eq!(set_cloud_advice_consent(&dir, false, false), Ok(false));
+        let saved: Value =
+            serde_json::from_slice(&fs::read(intake::settings_path(&dir)).unwrap()).unwrap();
+        assert_eq!(saved["cloud_advice_consent"], json!(false));
+        assert_eq!(saved["gsi"], settings_with_gsi()["gsi"]);
+        assert!(!cloud_advice_consent(&dir));
+        assert!(get(&dir).is_ok());
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn cloud_advice_consent_needs_explicit_accept_and_is_independent() {
+        let dir = data_dir();
+        let mut original = settings_with_gsi();
+        original["replay_auto_fetch_enabled"] = json!(true);
+        let original_bytes = write_settings(&dir, &original);
+        // Sign-in, provider selection, key entry and Ask all reach this setter
+        // without an accepted disclosure: none of them may grant consent.
+        assert_eq!(
+            set_cloud_advice_consent(&dir, true, false),
+            Err("CONSENT_REQUIRED".to_owned())
+        );
+        assert_eq!(
+            fs::read(intake::settings_path(&dir)).unwrap(),
+            original_bytes
+        );
+        assert!(!cloud_advice_consent(&dir));
+        assert_eq!(set_cloud_advice_consent(&dir, true, true), Ok(true));
+        assert!(cloud_advice_consent(&dir));
+        assert!(replay_auto_fetch_enabled(&dir));
+        let saved: Value =
+            serde_json::from_slice(&fs::read(intake::settings_path(&dir)).unwrap()).unwrap();
+        assert_eq!(saved["revision"], json!(8));
+        // Replay consent changes never touch cloud consent, and revoke needs no accept.
+        assert_eq!(set_replay_auto_fetch_enabled(&dir, false, false), Ok(false));
+        assert!(cloud_advice_consent(&dir));
+        assert_eq!(set_cloud_advice_consent(&dir, false, false), Ok(false));
+        assert!(!cloud_advice_consent(&dir));
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn unknown_or_corrupt_cloud_advice_consent_value_is_off() {
+        let dir = data_dir();
+        for bad in [json!("yes"), json!(1), json!(null), json!({"on": true})] {
+            let mut settings = settings_with_gsi();
+            settings["cloud_advice_consent"] = bad;
+            write_settings(&dir, &settings);
+            assert!(!cloud_advice_consent(&dir));
+        }
+        let mut settings = settings_with_gsi();
+        settings["cloud_advice_consent"] = json!(true);
+        settings["unknown_extra"] = json!(true);
+        write_settings(&dir, &settings);
+        assert!(!cloud_advice_consent(&dir));
+        fs::write(intake::settings_path(&dir), b"{broken").unwrap();
+        assert!(!cloud_advice_consent(&dir));
+        assert_eq!(
+            set_cloud_advice_consent(&dir, true, true),
+            Err(SOURCE_INVALID.to_owned())
+        );
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn cloud_advice_consent_key_is_declared_in_the_settings_schema() {
+        let schema: Value = serde_json::from_str(include_str!(
+            "../../../../contracts/user-settings.schema.json"
+        ))
+        .unwrap();
+        assert_eq!(
+            schema["properties"]["cloud_advice_consent"]["default"],
+            json!(false)
+        );
     }
 }

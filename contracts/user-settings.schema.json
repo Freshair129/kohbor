@@ -31,6 +31,11 @@
       "default": false,
       "description": "Separate, default-off replay fetch preference. Missing or invalid values are treated as off."
     },
+    "cloud_advice_consent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Separate, default-off consent for sending the closed cloud-context projection (contracts/cloud-context.schema.json) to a cloud advice provider (ADVICE-002). Missing or invalid values are treated as off. Never granted by sign-in, provider selection, key entry or Ask."
+    },
     "gsi": {
       "type": "object",
       "additionalProperties": false,
