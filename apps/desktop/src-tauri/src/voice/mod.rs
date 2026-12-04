@@ -2,6 +2,7 @@
 //! no hotkey. Later slices add the worker, capture and sidecars.
 
 pub(crate) mod config;
+pub(crate) mod host;
 pub(crate) mod worker;
 
 use kohbor_voice::pipeline::ConsentState;

@@ -115,6 +115,10 @@ pub(crate) struct AppState {
     pub(crate) hotkeys: Mutex<hotkeys::Controller>,
     /// UI-013 show-app hotkey (on by default, remappable).
     pub(crate) show_hotkey: show_hotkey::Service,
+    /// VOICE-002 push-to-talk hotkey (default off: nothing is registered until the user enables it).
+    pub(crate) ptt_hotkey: ptt_hotkey::Service,
+    /// VOICE-001/006/007 voice worker with the unavailable default providers (no device).
+    pub(crate) voice: Arc<voice::host::VoiceHost>,
     pub(crate) hud: Mutex<hud::Controller>,
     pub(crate) layout: layout::LayoutService,
     pub(crate) audition: commands::AuditionTracker,
@@ -1192,6 +1196,13 @@ pub fn run() {
             // Load volume preferences before Host::start creates the audio engine.
             let audio_prefs = audio_prefs::AudioPrefsService::open(&dir);
             let show_hotkey = show_hotkey::Service::open(&dir);
+            let ptt_hotkey = ptt_hotkey::Service::open(&dir);
+            show_hotkey.watch_peer(ptt_hotkey.own_key());
+            ptt_hotkey.watch_peer(show_hotkey.own_key());
+            let voice = Arc::new(voice::host::VoiceHost::start_default(
+                dir.clone(),
+                ptt_hotkey.gate(),
+            ));
             let objective_host = objectives::ObjectiveHost::open(&dir, &dir.join("logs"));
             let objective_wiring = objective_host.intake_wiring();
             // Account storage remains lazy so an unavailable account root or
@@ -1426,6 +1437,8 @@ pub fn run() {
                 audio_prefs,
                 hotkeys: Mutex::new(hotkeys::Controller::default()),
                 show_hotkey,
+                ptt_hotkey,
+                voice,
                 hud: Mutex::new(hud::Controller::default()),
                 layout,
                 audition: commands::AuditionTracker::default(),
@@ -1456,6 +1469,7 @@ pub fn run() {
             *intake::lock(&app.state::<AppState>().hud) = hud_controller;
             commands::start_hotkeys(app.handle(), &app.state::<AppState>());
             show_hotkey::start(app.handle());
+            ptt_hotkey::start(app.handle());
             steam::start_status_probe(app.handle().clone(), steam_runtime);
             let app_handle = app.handle().clone();
             let last_overlay_status = Arc::new(Mutex::new(initial_overlay_status.clone()));
@@ -1637,6 +1651,10 @@ pub fn run() {
         commands::audio_set_hotkeys,
         show_hotkey::shell_hotkey_get,
         show_hotkey::shell_hotkey_set,
+        ptt_hotkey::ptt_hotkey_get,
+        ptt_hotkey::ptt_hotkey_set,
+        commands::voice_status,
+        commands::voice_set_mic_consent,
         account_supabase::account_status,
         account_supabase::account_sign_in,
         account_supabase::account_cancel_sign_in,
@@ -1820,6 +1838,10 @@ pub fn run() {
         commands::audio_set_hotkeys,
         show_hotkey::shell_hotkey_get,
         show_hotkey::shell_hotkey_set,
+        ptt_hotkey::ptt_hotkey_get,
+        ptt_hotkey::ptt_hotkey_set,
+        commands::voice_status,
+        commands::voice_set_mic_consent,
         account_supabase::account_status,
         account_supabase::account_sign_in,
         account_supabase::account_cancel_sign_in,
@@ -1862,6 +1884,14 @@ pub fn run() {
                 state.hero_stats.stop_for_exit();
                 state.opendota.stop_for_exit();
                 state.replay_auto_fetch.stop_for_exit();
+                // Push-to-talk first (no new edges), then the voice worker, bounded: a stuck
+                // worker is reported once and never holds the exit.
+                state.ptt_hotkey.stop_for_exit();
+                if state.voice.stop_for_exit(voice::worker::STOP_JOIN_BOUND)
+                    == voice::worker::StopOutcome::TimedOut
+                {
+                    crate::log_warn!("app", "voice_stop_timed_out", "voice worker stop timed out");
+                }
                 state.mixer.shutdown();
                 intake::lock(&state.hud).stop();
                 intake::lock(&state.hotkeys).stop();

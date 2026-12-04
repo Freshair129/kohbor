@@ -17,8 +17,9 @@
 //!   `MAX_HOLD_MS` below repeat the crate's `turn::MIN_HOLD_MS` / `MAX_HOLD_MS` (250 / 15 000).
 //!   Once the dependency exists, convert `PttEdge` to `TurnMachine::press/release` calls in the
 //!   voice worker (S4) and add a test that feeds 249 / 250 ms edges through `TurnMachine`.
-//! - Not wired: no Tauri command, no `AppState` field, no `RunEvent::Exit` hook here; the voice
-//!   worker slice (S4) owns that. Nothing registers a real hotkey outside the `Native*` types.
+//! - Wired in the host slice: `ptt_hotkey_get/set` commands, `AppState.ptt_hotkey`, edges go to
+//!   `voice::host::VoiceHost::edge_sink`, `stop_for_exit` runs in the exit sequence. Default off:
+//!   nothing is registered with Windows until the user enables it.
 //! - The `PTT_HOTKEY_*` codes are not in `contracts/error-catalog.json` (integration owner).
 #![allow(dead_code)]
 
@@ -606,6 +607,13 @@ impl<R: Registrar> Service<R> {
         Ok(self.reply())
     }
 
+    /// Release the Windows registration at exit (a held key emits its Release first). The stored
+    /// preference is left untouched.
+    pub(crate) fn stop_for_exit(&self) {
+        let sink: EdgeSink = Arc::new(|_| {});
+        let _ = lock(&self.controller).apply(false, Binding::PTT_DEFAULT, sink);
+    }
+
     fn save(&self, prefs: &PttPrefs) -> Result<(), String> {
         let Some(path) = &self.path else {
             return Ok(());
@@ -613,6 +621,44 @@ impl<R: Registrar> Service<R> {
         crate::atomic::write(path, &encode_prefs(prefs))
             .map_err(|_| "PTT_HOTKEY_PREFS_WRITE_FAILED".to_owned())
     }
+}
+
+/// Register the stored preference during setup. Default off: nothing is registered with
+/// Windows unless the user turned push-to-talk on (`ptt_hotkey_set`).
+pub(crate) fn start(app: &tauri::AppHandle) {
+    use tauri::Manager;
+    let state = app.state::<crate::AppState>();
+    let reply = state.ptt_hotkey.start(state.voice.edge_sink());
+    if let Some(code) = &reply.error_code {
+        crate::log_warn!(
+            "app",
+            "ptt_hotkey_register_failed",
+            "push-to-talk hotkey registration failed",
+            code = code.clone()
+        );
+    }
+}
+
+#[tauri::command(async)]
+pub(crate) fn ptt_hotkey_get(
+    webview: tauri::Webview,
+    state: tauri::State<'_, crate::AppState>,
+) -> Result<PttHotkeyReply, String> {
+    crate::commands::require_control(&webview)?;
+    Ok(state.ptt_hotkey.reply())
+}
+
+#[tauri::command(async)]
+pub(crate) fn ptt_hotkey_set(
+    webview: tauri::Webview,
+    state: tauri::State<'_, crate::AppState>,
+    enabled: bool,
+    binding: String,
+) -> Result<PttHotkeyReply, String> {
+    crate::commands::require_control(&webview)?;
+    state
+        .ptt_hotkey
+        .set(enabled, &binding, state.voice.edge_sink())
 }
 
 #[cfg(test)]
@@ -1117,5 +1163,48 @@ mod tests {
             ),
             PttPrefs::default()
         );
+    }
+    // ---- link to the voice host ------------------------------------------------------------
+
+    #[test]
+    fn nothing_registers_and_no_edge_reaches_the_worker_while_ptt_is_off() {
+        use crate::voice::host::testing::rig;
+        let r = rig(true);
+        let fixture = fixture(&[], false);
+        let reply = fixture.service.start(r.host.edge_sink());
+        assert!(!reply.enabled && !reply.registered && reply.error_code.is_none());
+        assert!(lock(&fixture.live).is_empty());
+        assert!(lock(&fixture.edges).is_empty());
+        assert_eq!(r.opens.load(Ordering::SeqCst), 0);
+        // Turning it on through the settings path registers it once.
+        fixture
+            .service
+            .set(true, "Ctrl+Alt+V", r.host.edge_sink())
+            .unwrap();
+        assert_eq!(lock(&fixture.live).len(), 1);
+    }
+
+    #[test]
+    fn registered_press_and_release_edges_reach_the_worker_through_the_adapter() {
+        use crate::voice::host::testing::rig;
+        use crate::voice::host::Outcome;
+        let r = rig(true);
+        let fixture = fixture(&[], true);
+        fixture.service.start(r.host.edge_sink());
+        let on_edge = lock(&fixture.edges)[0].1.clone();
+        on_edge(PttEdge::Press { at: 0 });
+        r.wait(|s| s.last_outcome == Some(Outcome::Failed));
+        // The unavailable capture stub was asked once; consent was read on that press.
+        assert_eq!(r.opens.load(Ordering::SeqCst), 1);
+        on_edge(PttEdge::Release {
+            at: 5,
+            held_ms: 5,
+            cause: ReleaseCause::KeyUp,
+        });
+        // With consent off the same edge cannot open anything.
+        r.consent.store(false, Ordering::SeqCst);
+        on_edge(PttEdge::Press { at: 10 });
+        r.wait(|s| s.last_outcome == Some(Outcome::MicConsentOff));
+        assert_eq!(r.opens.load(Ordering::SeqCst), 1);
     }
 }
