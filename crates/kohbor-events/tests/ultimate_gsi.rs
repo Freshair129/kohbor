@@ -105,17 +105,26 @@ fn ability_level_up_rebaselines_without_firing() {
     let mut leveled_ability = spell(5);
     leveled_ability.level = Field::Value(2);
     assert!(!has(
-        &observe(&mut detector, tick(100, 1, 1, SNIPER, true, 0, leveled_ability.clone())),
+        &observe(
+            &mut detector,
+            tick(100, 1, 1, SNIPER, true, 0, leveled_ability.clone())
+        ),
         EventId::UltimateFired
     ));
     leveled_ability.cooldown = Field::Value(0);
     assert!(!has(
-        &observe(&mut detector, tick(200, 1, 1, SNIPER, true, 0, leveled_ability.clone())),
+        &observe(
+            &mut detector,
+            tick(200, 1, 1, SNIPER, true, 0, leveled_ability.clone())
+        ),
         EventId::UltimateFired
     ));
     leveled_ability.cooldown = Field::Value(5);
     assert!(has(
-        &observe(&mut detector, tick(300, 1, 1, SNIPER, true, 0, leveled_ability)),
+        &observe(
+            &mut detector,
+            tick(300, 1, 1, SNIPER, true, 0, leveled_ability)
+        ),
         EventId::UltimateFired
     ));
 }
@@ -196,41 +205,42 @@ fn hero_change_establishes_a_new_ultimate_baseline() {
         Field::Value(true),
     );
     assert!(!has(
-        &observe(&mut detector, tick(
-            100,
-            1,
-            1,
-            "npc_dota_hero_lina",
-            true,
-            0,
-            lina_ultimate.clone()
-        )),
+        &observe(
+            &mut detector,
+            tick(
+                100,
+                1,
+                1,
+                "npc_dota_hero_lina",
+                true,
+                0,
+                lina_ultimate.clone()
+            )
+        ),
         EventId::UltimateFired
     ));
     let mut lina_ultimate = lina_ultimate;
     lina_ultimate.cooldown = Field::Value(0);
     assert!(!has(
-        &observe(&mut detector, tick(
-            200,
-            1,
-            1,
-            "npc_dota_hero_lina",
-            true,
-            0,
-            lina_ultimate.clone()
-        )),
+        &observe(
+            &mut detector,
+            tick(
+                200,
+                1,
+                1,
+                "npc_dota_hero_lina",
+                true,
+                0,
+                lina_ultimate.clone()
+            )
+        ),
         EventId::UltimateFired
     ));
     lina_ultimate.cooldown = Field::Value(5);
-    let events = observe(&mut detector, tick(
-        300,
-        1,
-        1,
-        "npc_dota_hero_lina",
-        true,
-        0,
-        lina_ultimate,
-    ));
+    let events = observe(
+        &mut detector,
+        tick(300, 1, 1, "npc_dota_hero_lina", true, 0, lina_ultimate),
+    );
     let fired = events
         .iter()
         .find(|event| event.id == EventId::UltimateFired)
@@ -326,7 +336,10 @@ fn unknown_ultimate_identity_emits_nothing() {
         Field::Value(0),
         Field::Missing,
     );
-    observe(&mut detector, tick(0, 1, 1, SNIPER, true, 0, unknown.clone()));
+    observe(
+        &mut detector,
+        tick(0, 1, 1, SNIPER, true, 0, unknown.clone()),
+    );
     let mut unknown = unknown;
     unknown.cooldown = Field::Value(8);
     assert!(!has(
@@ -344,11 +357,17 @@ fn explicit_gsi_false_does_not_fall_back_to_local_ultimate_metadata() {
         Field::Value(0),
         Field::Value(false),
     );
-    observe(&mut detector, tick(0, 1, 1, SNIPER, true, 0, not_ultimate.clone()));
+    observe(
+        &mut detector,
+        tick(0, 1, 1, SNIPER, true, 0, not_ultimate.clone()),
+    );
     let mut not_ultimate = not_ultimate;
     not_ultimate.cooldown = Field::Value(8);
     assert!(!has(
-        &observe(&mut detector, tick(100, 1, 1, SNIPER, true, 0, not_ultimate)),
+        &observe(
+            &mut detector,
+            tick(100, 1, 1, SNIPER, true, 0, not_ultimate)
+        ),
         EventId::UltimateFired
     ));
 }

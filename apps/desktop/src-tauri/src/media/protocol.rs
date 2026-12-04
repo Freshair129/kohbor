@@ -289,11 +289,11 @@ mod tests {
     use std::collections::HashMap;
     use std::fs::{self, File};
     use std::path::{Path, PathBuf};
-    use std::sync::Arc;
     use std::sync::atomic::{AtomicU64, Ordering};
+    use std::sync::Arc;
     use std::time::{Duration, SystemTime};
 
-    use super::{ProtocolRequest, ProtocolResponse, is_media_url_path, serve};
+    use super::{is_media_url_path, serve, ProtocolRequest, ProtocolResponse};
     use crate::media::prewarm::{VisualEntry, VisualIndex};
 
     const INSTALL_ID: &str = "ins_0000000001";
@@ -789,10 +789,8 @@ mod tests {
                 assert!(!value.contains(&fixture.path.to_string_lossy().to_string()));
             }
             assert!(!String::from_utf8_lossy(&response.body).contains(INSTALL_ID));
-            assert!(
-                !String::from_utf8_lossy(&response.body)
-                    .contains(&fixture.path.to_string_lossy().to_string())
-            );
+            assert!(!String::from_utf8_lossy(&response.body)
+                .contains(&fixture.path.to_string_lossy().to_string()));
         }
     }
 }

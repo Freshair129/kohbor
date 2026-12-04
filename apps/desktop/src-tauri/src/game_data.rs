@@ -641,8 +641,8 @@ impl Localization {
 #[cfg(test)]
 mod tests {
     use super::{
-        AbilityDefinitions, Localization, LocalizedText, build_snapshot, parse_client_version,
-        substitute_tokens, unit_from_kv,
+        build_snapshot, parse_client_version, substitute_tokens, unit_from_kv, AbilityDefinitions,
+        Localization, LocalizedText,
     };
     use kohbor_game_assets::keyvalues;
     use std::collections::BTreeMap;
@@ -783,24 +783,18 @@ mod tests {
         assert_eq!(unit.abilities[0].name.as_deref(), Some("Synthetic ability"));
         assert_eq!(unit.abilities[0].values[0].key, "armor");
         assert_eq!(unit.abilities[0].values[0].per_level, [2.0, 3.0, 4.0]);
-        assert!(
-            snapshot
-                .sources
-                .iter()
-                .any(|source| source.path == "game/dota/steam.inf")
-        );
-        assert!(
-            snapshot
-                .sources
-                .iter()
-                .any(|source| source.path == "scripts/npc/npc_units.txt")
-        );
-        assert!(
-            snapshot
-                .sources
-                .iter()
-                .all(|source| source.sha256.len() == 64)
-        );
+        assert!(snapshot
+            .sources
+            .iter()
+            .any(|source| source.path == "game/dota/steam.inf"));
+        assert!(snapshot
+            .sources
+            .iter()
+            .any(|source| source.path == "scripts/npc/npc_units.txt"));
+        assert!(snapshot
+            .sources
+            .iter()
+            .all(|source| source.sha256.len() == 64));
     }
 
     fn write_synthetic_vpk(path: &std::path::Path, files: &[(&str, &str)]) {

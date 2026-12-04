@@ -672,9 +672,11 @@ impl BenchmarksHost {
         }
         match result {
             Ok(response) => Ok(response),
-            Err(TransportError::NotSent | TransportError::LocalFailure | TransportError::CancelledBeforeSend) => {
-                Err(RequestFailure::Unknown)
-            }
+            Err(
+                TransportError::NotSent
+                | TransportError::LocalFailure
+                | TransportError::CancelledBeforeSend,
+            ) => Err(RequestFailure::Unknown),
             Err(TransportError::Cancelled) if cancellation.is_cancelled() => {
                 Err(RequestFailure::Cancelled)
             }

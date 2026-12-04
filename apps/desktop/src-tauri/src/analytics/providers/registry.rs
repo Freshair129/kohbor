@@ -256,7 +256,14 @@ mod tests {
     #[test]
     fn unverified_providers_do_not_publish_assumed_known_models() {
         for provider in [
-            "openai", "openrouter", "gemini", "grok", "deepseek", "qwen", "ollama", "litellm",
+            "openai",
+            "openrouter",
+            "gemini",
+            "grok",
+            "deepseek",
+            "qwen",
+            "ollama",
+            "litellm",
             "custom",
         ] {
             assert!(known_models(provider).is_empty(), "{provider}");

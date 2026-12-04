@@ -2169,11 +2169,10 @@ where
         }
         self.paused = config.paused;
         #[cfg(feature = "lab")]
-        let (gsi, recorder_snapshot) = catch_unwind(AssertUnwindSafe(|| {
-            self.gsi.read_with_minimap_recorder()
-        }))
-        .map(|(snapshot, recorder)| (Some(snapshot), recorder))
-        .unwrap_or((None, None));
+        let (gsi, recorder_snapshot) =
+            catch_unwind(AssertUnwindSafe(|| self.gsi.read_with_minimap_recorder()))
+                .map(|(snapshot, recorder)| (Some(snapshot), recorder))
+                .unwrap_or((None, None));
         #[cfg(feature = "lab")]
         {
             self.recorder_snapshot = recorder_snapshot;
@@ -3607,8 +3606,7 @@ where
         payload["analysis_ms_mean"] = json!(self.analysis_duration.mean_ms(now));
         #[cfg(feature = "lab")]
         {
-            payload["minimap_recording"] =
-                json!(crate::lab::minimap_recorder::recording_enabled());
+            payload["minimap_recording"] = json!(crate::lab::minimap_recorder::recording_enabled());
         }
         if self.last_logged_status != Some((phase, phase_reason)) {
             self.last_logged_status = Some((phase, phase_reason));
@@ -3910,7 +3908,15 @@ impl GsiSnapshot {
 pub struct GsiView {
     read: Arc<dyn Fn() -> GsiSnapshot + Send + Sync>,
     #[cfg(feature = "lab")]
-    recorder_read: Option<Arc<dyn Fn() -> (GsiSnapshot, Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>) + Send + Sync>>,
+    recorder_read: Option<
+        Arc<
+            dyn Fn() -> (
+                    GsiSnapshot,
+                    Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>,
+                ) + Send
+                + Sync,
+        >,
+    >,
 }
 
 impl GsiView {
@@ -3924,13 +3930,20 @@ impl GsiView {
 
     #[cfg(feature = "lab")]
     pub fn with_minimap_recorder(
-        read: impl Fn() -> (GsiSnapshot, Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>)
-            + Send
+        read: impl Fn() -> (
+                GsiSnapshot,
+                Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>,
+            ) + Send
             + Sync
             + 'static,
     ) -> Self {
-        let paired: Arc<dyn Fn() -> (GsiSnapshot, Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>) + Send + Sync> =
-            Arc::new(read);
+        let paired: Arc<
+            dyn Fn() -> (
+                    GsiSnapshot,
+                    Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>,
+                ) + Send
+                + Sync,
+        > = Arc::new(read);
         let gsi_read = Arc::clone(&paired);
         Self {
             read: Arc::new(move || gsi_read().0),
@@ -3945,7 +3958,10 @@ impl GsiView {
     #[cfg(feature = "lab")]
     fn read_with_minimap_recorder(
         &self,
-    ) -> (GsiSnapshot, Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>) {
+    ) -> (
+        GsiSnapshot,
+        Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>,
+    ) {
         self.recorder_read
             .as_ref()
             .map(|read| read())
@@ -9428,7 +9444,12 @@ mod tests {
             covered_tick(&mut worker, index as u64 + 1, now_ms, gsi);
         }
         let payloads = risk_payloads(&emitted);
-        let count = |name: &str| payloads.iter().filter(|payload| has_event(payload, name)).count();
+        let count = |name: &str| {
+            payloads
+                .iter()
+                .filter(|payload| has_event(payload, name))
+                .count()
+        };
         (
             crate::risk_test_cue::take_offered_for_test(),
             count("enemy_missing"),
@@ -9437,7 +9458,10 @@ mod tests {
     }
 
     /// Baseline 3, two enemies leave together and stay away.
-    fn run_group_missing_scenario(gsi: &GsiSnapshot, until_ms: u64) -> Vec<crate::risk_test_cue::GroupMissingNotice> {
+    fn run_group_missing_scenario(
+        gsi: &GsiSnapshot,
+        until_ms: u64,
+    ) -> Vec<crate::risk_test_cue::GroupMissingNotice> {
         run_group_scenario(&[(5, 3), (400, 1)], gsi, until_ms).0
     }
 
@@ -9446,9 +9470,15 @@ mod tests {
         let mut gsi = in_match_gsi();
         gsi.game_clock_s = Some(612);
         let (offered, notices, alerts) = run_group_scenario(&[(5, 3), (600, 2)], &gsi, 60_000);
-        assert_eq!(notices, 1, "ALERT-006 notice behaviour on risk://state is unchanged");
+        assert_eq!(
+            notices, 1,
+            "ALERT-006 notice behaviour on risk://state is unchanged"
+        );
         assert_eq!(alerts, 0, "one missing enemy is never a group alert");
-        assert!(offered.is_empty(), "no sound for one missing enemy: {offered:?}");
+        assert!(
+            offered.is_empty(),
+            "no sound for one missing enemy: {offered:?}"
+        );
     }
 
     #[test]
@@ -9456,7 +9486,10 @@ mod tests {
         let mut gsi = in_match_gsi();
         gsi.game_clock_s = Some(612);
         let before = run_group_missing_scenario(&gsi, 5_500);
-        assert!(before.is_empty(), "no sound at or before 5000 ms of a coordinated drop: {before:?}");
+        assert!(
+            before.is_empty(),
+            "no sound at or before 5000 ms of a coordinated drop: {before:?}"
+        );
 
         let offered = run_group_missing_scenario(&gsi, 25_000);
         assert_eq!(
@@ -9472,11 +9505,18 @@ mod tests {
         let (offered, _, alerts) = run_group_scenario(&[(5, 4), (400, 2)], &gsi, 25_000);
         assert_eq!(alerts, 1);
         assert_eq!(offered.len(), 1, "baseline 4, two leave: {offered:?}");
-        assert_eq!((offered[0].visible, offered[0].baseline), (Some(2), Some(4)));
+        assert_eq!(
+            (offered[0].visible, offered[0].baseline),
+            (Some(2), Some(4))
+        );
 
         // Two enemies leave one after the other, still inside the 3 s window: one cue.
         let (offered, _, alerts) = run_group_scenario(&[(5, 3), (15, 2), (400, 1)], &gsi, 25_000);
-        assert_eq!((alerts, offered.len()), (1, 1), "staggered inside 3 s: {offered:?}");
+        assert_eq!(
+            (alerts, offered.len()),
+            (1, 1),
+            "staggered inside 3 s: {offered:?}"
+        );
     }
 
     #[test]
@@ -9494,7 +9534,10 @@ mod tests {
         // Group drop at 0.5 s (cue near 5.6 s), full recovery at 7 s, second group drop at 10 s.
         let plan = [(5, 3), (65, 1), (30, 3), (600, 1)];
         let (offered, _, alerts) = run_group_scenario(&plan, &gsi, 30_000);
-        assert_eq!(alerts, 1, "second drop inside the 30 s cooldown raises no second alert");
+        assert_eq!(
+            alerts, 1,
+            "second drop inside the 30 s cooldown raises no second alert"
+        );
         assert_eq!(offered.len(), 1, "{offered:?}");
     }
 

@@ -353,15 +353,11 @@ impl OpenDotaService {
         }
         let wait_started = Instant::now();
         let reserved_at = loop {
-            if cancellation.is_cancelled()
-                || !enabled.load(std::sync::atomic::Ordering::Acquire)
-            {
+            if cancellation.is_cancelled() || !enabled.load(std::sync::atomic::Ordering::Acquire) {
                 return Err(ReplayApiFailure::Cancelled);
             }
             let mut inner = lock(&self.inner);
-            if cancellation.is_cancelled()
-                || !enabled.load(std::sync::atomic::Ordering::Acquire)
-            {
+            if cancellation.is_cancelled() || !enabled.load(std::sync::atomic::Ordering::Acquire) {
                 return Err(ReplayApiFailure::Cancelled);
             }
             if inner.busy || inner.replay_busy {
@@ -402,9 +398,7 @@ impl OpenDotaService {
             format!("/api/matches/{match_id}")
         };
         // Consent is checked again after reserving the ledger entry, immediately before send.
-        if cancellation.is_cancelled()
-            || !enabled.load(std::sync::atomic::Ordering::Acquire)
-        {
+        if cancellation.is_cancelled() || !enabled.load(std::sync::atomic::Ordering::Acquire) {
             let mut inner = lock(&self.inner);
             inner.replay_busy = false;
             inner.replay_cancellation = None;
@@ -426,8 +420,7 @@ impl OpenDotaService {
                     inner.minute_limited_until_ms = Some(reserved_at.saturating_add(60_000));
                 }
                 if response.rate_limit_remaining_day == Some(0) {
-                    inner.day_limited_until_ms =
-                        Some(reserved_at.saturating_add(BUDGET_WINDOW_MS));
+                    inner.day_limited_until_ms = Some(reserved_at.saturating_add(BUDGET_WINDOW_MS));
                 }
                 if response.status == 429 {
                     let seconds = response

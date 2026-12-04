@@ -53,8 +53,15 @@ pub(crate) fn replay_library_list(
                 row["local_history"] = Value::Null;
                 let identity = own_account_id
                     .filter(|_| replay.status == crate::replay_library::ReplayStatus::Ready)
-                    .and_then(|account_id| library.open_bundle(match_id).ok().map(|bundle| (account_id, bundle)))
-                    .map(|(account_id, bundle)| derive_replay_bundle_identity(&bundle.match_data, account_id))
+                    .and_then(|account_id| {
+                        library
+                            .open_bundle(match_id)
+                            .ok()
+                            .map(|bundle| (account_id, bundle))
+                    })
+                    .map(|(account_id, bundle)| {
+                        derive_replay_bundle_identity(&bundle.match_data, account_id)
+                    })
                     .unwrap_or(Value::Null);
                 row["bundle_identity"] = identity;
             }
@@ -69,7 +76,9 @@ fn derive_replay_bundle_identity(match_data: &Value, own_account_id: u32) -> Val
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .find(|hero| hero.get("account_id").and_then(Value::as_u64) == Some(u64::from(own_account_id)))
+        .find(|hero| {
+            hero.get("account_id").and_then(Value::as_u64) == Some(u64::from(own_account_id))
+        })
     else {
         return Value::Null;
     };
@@ -106,7 +115,10 @@ mod replay_bundle_identity_tests {
             ]
         });
         let identity = derive_replay_bundle_identity(&match_data, 222);
-        assert_eq!(identity, json!({ "own_hero": "npc_dota_hero_lina", "result": "win" }));
+        assert_eq!(
+            identity,
+            json!({ "own_hero": "npc_dota_hero_lina", "result": "win" })
+        );
         assert!(!identity.to_string().contains("222"));
     }
 
@@ -116,7 +128,10 @@ mod replay_bundle_identity_tests {
             "meta": { "winner": null },
             "heroes": [{ "id": "npc_dota_hero_axe", "team": 2, "account_id": 111 }]
         });
-        assert_eq!(derive_replay_bundle_identity(&match_data, 111), json!({ "own_hero": "npc_dota_hero_axe", "result": Value::Null }));
+        assert_eq!(
+            derive_replay_bundle_identity(&match_data, 111),
+            json!({ "own_hero": "npc_dota_hero_axe", "result": Value::Null })
+        );
         assert_eq!(derive_replay_bundle_identity(&match_data, 222), Value::Null);
     }
 }

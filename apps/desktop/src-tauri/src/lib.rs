@@ -37,13 +37,13 @@ mod orb;
 mod overview_insights;
 mod portraits;
 mod post_game_replay;
+mod ptt_hotkey;
 mod replay_autofetch;
 mod replay_library;
 mod risk_admission;
 mod risk_test_cue;
 pub mod secrets;
 pub mod settings;
-mod ptt_hotkey;
 mod show_hotkey;
 pub mod status;
 mod steam;
@@ -1222,9 +1222,9 @@ pub fn run() {
                 sample.clone(),
                 emitter,
             )
-                .inspect_err(|_error| {
-                    crate::log_error!("app", "setup_failed", "HOST_SETUP_FAILED");
-                })?;
+            .inspect_err(|_error| {
+                crate::log_error!("app", "setup_failed", "HOST_SETUP_FAILED");
+            })?;
             let overlay_window = build_overlay_window(app);
             let hud_window = build_hud_window(app);
             let hud_runtime = runtime.clone();

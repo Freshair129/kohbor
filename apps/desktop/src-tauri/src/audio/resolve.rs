@@ -8,8 +8,8 @@
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use kohbor_audio::AudioClass;
 use kohbor_audio::pcm::Pcm;
+use kohbor_audio::AudioClass;
 use kohbor_events::EventId;
 
 /// `Critical` when `id.is_critical()`, otherwise `Ordinary`. (C2, C3 and C5 are not

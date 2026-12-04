@@ -114,5 +114,8 @@ fn ultimate_kill_is_additional_and_outranks_the_same_tick_hero_kill() {
 
     let fired = event(EventId::UltimateFired, None, 100);
     let ordinary_kill = event(EventId::HeroKill, None, 100);
-    assert_eq!(arbitrate(&[ordinary_kill, fired.clone()]).winner, Some(fired));
+    assert_eq!(
+        arbitrate(&[ordinary_kill, fired.clone()]).winner,
+        Some(fired)
+    );
 }

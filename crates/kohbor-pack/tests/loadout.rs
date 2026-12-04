@@ -4,11 +4,11 @@ use common::*;
 use kohbor_pack::{
     limits::Limits,
     store::{
-        ActivationPolicy, ActivationState, Hook, Injection, LoadoutDesired, LoadoutStatus,
-        MAX_EQUIPPED_PACKS, Step, Store, StoreError,
+        ActivationPolicy, ActivationState, Hook, Injection, LoadoutDesired, LoadoutStatus, Step,
+        Store, StoreError, MAX_EQUIPPED_PACKS,
     },
 };
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use std::{cell::Cell, rc::Rc};
 
 fn install<H: Hook>(

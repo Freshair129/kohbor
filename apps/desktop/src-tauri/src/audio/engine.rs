@@ -6,28 +6,28 @@
 
 use std::collections::{HashSet, VecDeque};
 use std::io;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, SyncSender, TryRecvError, TrySendError};
+use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use kohbor_audio::{
-    AudioClass, AudioOwner, CancelReason, Config, Decision, Notice, Outcome, PREEMPT_FADE_MS,
-    PlaybackId, Request, Sink, pcm::Pcm,
+    pcm::Pcm, AudioClass, AudioOwner, CancelReason, Config, Decision, Notice, Outcome, PlaybackId,
+    Request, Sink, PREEMPT_FADE_MS,
 };
-use kohbor_events::{Event, EventId, arbitrate};
+use kohbor_events::{arbitrate, Event, EventId};
 
 use super::lanes::{
     AuditionRefusal, AuditionRequest, ClipVariantLog, Control, EngineOut, EngineRx, EngineShared,
     EngineTx, ObjectiveToneOutcome, TickMsg,
 };
 use super::outcome::{
-    EndReason, OutcomeDetails, PlaybackEnd, playback_ended, playback_started, pre_owner_record,
-    preempted_record, record,
+    playback_ended, playback_started, pre_owner_record, preempted_record, record, EndReason,
+    OutcomeDetails, PlaybackEnd,
 };
 use super::resolve::{
-    BindingLookup, PREWARM_CAP_REASON, PrewarmTable, SelectedClip, class_of, instance_id,
+    class_of, instance_id, BindingLookup, PrewarmTable, SelectedClip, PREWARM_CAP_REASON,
 };
 use super::slot_sink::SlotSink;
 use crate::clock::MonoClock;
@@ -494,11 +494,15 @@ impl Engine {
         for (event, key) in ordinary {
             let ready = match table.lookup_binding(event.id, event.tier) {
                 crate::audio::resolve::BindingLookup::Ready { .. } => true,
-                crate::audio::resolve::BindingLookup::Variants { binding, .. } => {
-                    binding.eligible_indices(message.own_hero.as_deref()).iter().any(|index| {
-                        binding.variants.get(*index).is_some_and(|variant| variant.media.is_ok())
-                    })
-                }
+                crate::audio::resolve::BindingLookup::Variants { binding, .. } => binding
+                    .eligible_indices(message.own_hero.as_deref())
+                    .iter()
+                    .any(|index| {
+                        binding
+                            .variants
+                            .get(*index)
+                            .is_some_and(|variant| variant.media.is_ok())
+                    }),
                 crate::audio::resolve::BindingLookup::Unmapped => false,
                 crate::audio::resolve::BindingLookup::Invalid => false,
             };
@@ -508,7 +512,9 @@ impl Engine {
                 let outcome = match table.lookup_binding(event.id, event.tier) {
                     crate::audio::resolve::BindingLookup::Unmapped => Outcome::Unmapped,
                     crate::audio::resolve::BindingLookup::Variants { binding, .. }
-                        if binding.eligible_indices(message.own_hero.as_deref()).is_empty() =>
+                        if binding
+                            .eligible_indices(message.own_hero.as_deref())
+                            .is_empty() =>
                     {
                         Outcome::Unmapped
                     }
@@ -519,8 +525,10 @@ impl Engine {
             }
         }
 
-        let arbitration_inputs: Vec<Event> =
-            mapped_ordinary.iter().map(|(event, _)| event.clone()).collect();
+        let arbitration_inputs: Vec<Event> = mapped_ordinary
+            .iter()
+            .map(|(event, _)| event.clone())
+            .collect();
         let arbitration = arbitrate(&arbitration_inputs);
         let mut used = vec![false; mapped_ordinary.len()];
         let winner_position = arbitration
@@ -653,23 +661,19 @@ impl Engine {
         } else {
             None
         };
-        let selected =
-            match self
-                .selector
-                .select_for_hero(
-                    &self.table,
-                    event.id,
-                    event.tier,
-                    message.session_epoch,
-                    message.own_hero.as_deref(),
-                )
-            {
-                Ok(selected) => selected,
-                Err(failure) => {
-                    self.record_pre_owner(message, event, &key, failure.into(), None, now_ms);
-                    return;
-                }
-            };
+        let selected = match self.selector.select_for_hero(
+            &self.table,
+            event.id,
+            event.tier,
+            message.session_epoch,
+            message.own_hero.as_deref(),
+        ) {
+            Ok(selected) => selected,
+            Err(failure) => {
+                self.record_pre_owner(message, event, &key, failure.into(), None, now_ms);
+                return;
+            }
+        };
 
         if self.is_degraded() {
             self.record_pre_owner(

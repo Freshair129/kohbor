@@ -759,7 +759,8 @@ mod tests {
     };
     use crate::overlay::{MonitorRect, Rect};
     use kohbor_gsi::admission::{
-        Admitted, Field, HeroFields, MapFields, OwnCounters, OwnLoadout, Rejection, Team, UnsupportedReason,
+        Admitted, Field, HeroFields, MapFields, OwnCounters, OwnLoadout, Rejection, Team,
+        UnsupportedReason,
     };
     use kohbor_gsi::snapshot::SourceState;
     use kohbor_gsi::{build_snapshot, build_snapshot_with_loadout, Outcome, Ownership, Phase};

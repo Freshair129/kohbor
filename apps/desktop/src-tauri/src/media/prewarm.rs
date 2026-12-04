@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
 
-use kohbor_audio::pcm::{Pcm, decode_wav};
+use kohbor_audio::pcm::{decode_wav, Pcm};
 use kohbor_events::{Event, EventId};
 use kohbor_pack::catalog::Catalog;
 use kohbor_pack::descriptor::Selection;
@@ -16,8 +16,8 @@ use kohbor_pack::store::{Hook, ResolveError, ResolvedBinding, ResolvedVariant, S
 use sha2::{Digest, Sha256};
 
 use crate::audio::resolve::{
-    Clip, Entry, PREWARM_CAP_REASON, PrewarmTable, SelectedClip, VariantMedia, VariantSelection,
-    VariantSet,
+    Clip, Entry, PrewarmTable, SelectedClip, VariantMedia, VariantSelection, VariantSet,
+    PREWARM_CAP_REASON,
 };
 
 /// Verified visual file metadata captured alongside the audio table.
@@ -735,8 +735,8 @@ pub(crate) mod test_support {
     use kohbor_pack::store::{
         ActivationPolicy, ActivationState, InstallRequest, InstallResult, Store,
     };
-    use kohbor_pack_author::{BuildOptions, build_package};
-    use serde_json::{Value, json};
+    use kohbor_pack_author::{build_package, BuildOptions};
+    use serde_json::{json, Value};
 
     static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
 
@@ -817,7 +817,15 @@ pub(crate) mod test_support {
         binding: BindingSpec,
         caption: &str,
     ) -> Package {
-        package_with_options(temp, package_id, &[binding], None, None, Some(caption), None)
+        package_with_options(
+            temp,
+            package_id,
+            &[binding],
+            None,
+            None,
+            Some(caption),
+            None,
+        )
     }
 
     pub fn package_with_cover(
@@ -1036,22 +1044,22 @@ mod tests {
 
     use kohbor_audio::CriticalMedia;
     use kohbor_events::EventId;
-    use kohbor_pack::Limits;
     use kohbor_pack::error::RejectReason;
     use kohbor_pack::store::{
         ActivationPolicy, ActivationState, LoadoutDesired, ResolveError, Store,
     };
+    use kohbor_pack::Limits;
     use serde_json::Value;
     use sha2::{Digest, Sha256};
 
     use super::test_support::{
-        BindingSpec, Package, TempDir, activate, catalog, install, package, package_with_hero,
-        pcm_wav,
+        activate, catalog, install, package, package_with_hero, pcm_wav, BindingSpec, Package,
+        TempDir,
     };
     use super::{build_table, cabinet_key_space, key_space, new_visual_index_handle};
     use crate::audio::lanes::EngineShared;
     use crate::audio::resolve::{BindingLookup, Lookup};
-    use crate::media::inventory::{ALL_EVENTS, facts_from_table, media_status};
+    use crate::media::inventory::{facts_from_table, media_status, ALL_EVENTS};
     use crate::media::selection::VariantSelector;
 
     fn open_store(root: &TempDir) -> Store<kohbor_pack::store::NoHook> {
@@ -1213,7 +1221,7 @@ mod tests {
 
     /// Store a descriptor and distinct audio payloads in one fixture archive.
     fn fixture_zip(descriptor: &[u8], audio_files: &[(String, Vec<u8>)]) -> Vec<u8> {
-        use flate2::{Compression, Crc, write::DeflateEncoder};
+        use flate2::{write::DeflateEncoder, Compression, Crc};
         use std::io::Write;
 
         let crc = |bytes: &[u8]| {
@@ -1936,15 +1944,15 @@ mod tests {
         assert_eq!(result.status.as_str(), "active");
 
         let (table, _) = build_table(&store, &catalog(), &mut || {});
-        let BindingLookup::Variants { binding, .. } =
-            table.lookup_binding(EventId::HeroKill, None)
+        let BindingLookup::Variants { binding, .. } = table.lookup_binding(EventId::HeroKill, None)
         else {
             panic!("merged hero kill binding is available")
         };
         assert_eq!(binding.variants.len(), 2);
-        assert!(binding.variants.iter().any(|variant| {
-            variant.hero.as_deref() == Some("npc_dota_hero_sniper")
-        }));
+        assert!(binding
+            .variants
+            .iter()
+            .any(|variant| { variant.hero.as_deref() == Some("npc_dota_hero_sniper") }));
 
         let mut selector = VariantSelector::with_seed(13);
         let sniper = selector

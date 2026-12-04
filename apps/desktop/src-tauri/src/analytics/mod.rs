@@ -1,7 +1,7 @@
 mod coach_review;
 mod context;
-pub(crate) mod knowledge;
 mod jungle_zones;
+pub(crate) mod knowledge;
 mod lane_expectation;
 mod lane_history;
 mod protocol;

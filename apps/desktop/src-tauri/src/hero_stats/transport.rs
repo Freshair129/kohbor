@@ -129,7 +129,10 @@ pub(crate) enum TransportError {
 impl TransportError {
     /// Whether the host attempted network I/O (connect or send) for this request.
     pub(crate) fn reached_network(self) -> bool {
-        !matches!(self, Self::NotSent | Self::LocalFailure | Self::CancelledBeforeSend)
+        !matches!(
+            self,
+            Self::NotSent | Self::LocalFailure | Self::CancelledBeforeSend
+        )
     }
 }
 

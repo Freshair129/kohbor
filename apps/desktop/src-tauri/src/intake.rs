@@ -17,11 +17,11 @@ use kohbor_gsi::admission::{
     parse_objective_map_fields, parse_own_loadout, token_matches, Admitted, DraftScreen, Field,
     ObjectiveMapFields, OwnLoadout, Ownership, Phase, Team, STEAMID64_BASE,
 };
-use kohbor_gsi::observed::{parse_observed_extras, ObservedExtras};
 use kohbor_gsi::config::{
     choose_port, claimed_ports, GsiConfig, BODY_LIMIT_BYTES, MAX_REQUESTS_PER_SECOND,
     OWN_DATA_BLOCKS, PORT_FIRST, PORT_LAST,
 };
+use kohbor_gsi::observed::{parse_observed_extras, ObservedExtras};
 use kohbor_gsi::session::{PersistedSessions, SessionChange, SessionTracker};
 use kohbor_gsi::{
     admit, build_snapshot, build_snapshot_with_observed, strict_json, Outcome, SourceState,

@@ -6,8 +6,8 @@
 //! tests/trace_parity.rs checks `fired == all guards pass` on every tick of the golden
 //! traces and several synthetic walks.
 
-use crate::{Config, Detector, Event, EventId, Tick, UltimateContext, percent_at_or_below};
-use serde_json::{Value, json};
+use crate::{percent_at_or_below, Config, Detector, Event, EventId, Tick, UltimateContext};
+use serde_json::{json, Value};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub(crate) enum Status {

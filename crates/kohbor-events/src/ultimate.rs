@@ -4,8 +4,7 @@ use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
-const DOTA_STATS_JSON: &str =
-    include_str!("../../../apps/desktop/src/assets/dota/6989/stats.json");
+const DOTA_STATS_JSON: &str = include_str!("../../../apps/desktop/src/assets/dota/6989/stats.json");
 
 // Provisional owner-check window: review in play, and do not tune after seeing a result.
 pub(crate) const ULTIMATE_KILL_WINDOW_MS: u64 = 4_000;
@@ -218,7 +217,9 @@ fn local_ultimates() -> &'static HashMap<String, HashSet<String>> {
                 let abilities = details.get("abilities")?.as_array()?;
                 let ultimate_names: HashSet<_> = abilities
                     .iter()
-                    .filter(|ability| ability.get("ultimate").and_then(Value::as_bool) == Some(true))
+                    .filter(|ability| {
+                        ability.get("ultimate").and_then(Value::as_bool) == Some(true)
+                    })
                     .filter_map(|ability| ability.get("name").and_then(Value::as_str))
                     .filter(|name| valid_identifier(name))
                     .map(str::to_owned)
@@ -228,4 +229,3 @@ fn local_ultimates() -> &'static HashMap<String, HashSet<String>> {
             .collect()
     })
 }
-

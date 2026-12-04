@@ -37,7 +37,8 @@ fn bundle_dir(resource_dir: &Path, build: u32) -> PathBuf {
 }
 
 fn text_path(resource_dir: &Path, build: u32) -> Option<PathBuf> {
-    valid_build(build).then(|| bundle_dir(resource_dir, build).join(format!("gamedata-b{build}.text.json")))
+    valid_build(build)
+        .then(|| bundle_dir(resource_dir, build).join(format!("gamedata-b{build}.text.json")))
 }
 
 fn image_path(resource_dir: &Path, build: u32, unit_id: &str) -> Option<PathBuf> {
@@ -57,7 +58,11 @@ fn read_bounded(path: &Path, limit: u64) -> Option<Vec<u8>> {
 }
 
 fn read_text(resource_dir: &Path, build: u32) -> Option<String> {
-    String::from_utf8(read_bounded(&text_path(resource_dir, build)?, MAX_TEXT_BYTES)?).ok()
+    String::from_utf8(read_bounded(
+        &text_path(resource_dir, build)?,
+        MAX_TEXT_BYTES,
+    )?)
+    .ok()
 }
 
 fn read_image(resource_dir: &Path, build: u32, unit_id: &str) -> Option<DatasetImage> {
@@ -83,7 +88,11 @@ pub(crate) async fn gamedata_text(app: tauri::AppHandle, build: u32) -> Option<S
 
 /// One unit's landscape portrait from the dataset's image bundle, or `None` when absent.
 #[tauri::command(rename_all = "snake_case")]
-pub(crate) async fn gamedata_image(app: tauri::AppHandle, build: u32, unit_id: String) -> Option<DatasetImage> {
+pub(crate) async fn gamedata_image(
+    app: tauri::AppHandle,
+    build: u32,
+    unit_id: String,
+) -> Option<DatasetImage> {
     let resource_dir = app.path().resource_dir().ok()?;
     tauri::async_runtime::spawn_blocking(move || read_image(&resource_dir, build, &unit_id))
         .await
@@ -105,7 +114,9 @@ mod tests {
         assert!(text_path(root, 0).is_none());
         assert_eq!(
             text_path(root, 6997).unwrap(),
-            root.join("gamedata").join("b6997").join("gamedata-b6997.text.json")
+            root.join("gamedata")
+                .join("b6997")
+                .join("gamedata-b6997.text.json")
         );
     }
 
@@ -118,12 +129,25 @@ mod tests {
 
     #[test]
     fn reads_text_and_png_only() {
-        let root = std::env::temp_dir().join(format!("kohbor-gamedata-bundle-test-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!(
+            "kohbor-gamedata-bundle-test-{}",
+            std::process::id()
+        ));
         let dir = bundle_dir(&root, 6997);
         std::fs::create_dir_all(dir.join("images")).unwrap();
         std::fs::write(dir.join("gamedata-b6997.text.json"), "{\"build\":6997}").unwrap();
-        std::fs::write(dir.join("images").join("npc_dota_neutral_kobold__portrait_landscape.png"), b"\x89PNG\r\n\x1a\nrest").unwrap();
-        std::fs::write(dir.join("images").join("npc_dota_neutral_ghost__portrait_landscape.png"), b"not a png").unwrap();
+        std::fs::write(
+            dir.join("images")
+                .join("npc_dota_neutral_kobold__portrait_landscape.png"),
+            b"\x89PNG\r\n\x1a\nrest",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("images")
+                .join("npc_dota_neutral_ghost__portrait_landscape.png"),
+            b"not a png",
+        )
+        .unwrap();
         assert_eq!(read_text(&root, 6997).as_deref(), Some("{\"build\":6997}"));
         assert!(read_image(&root, 6997, "npc_dota_neutral_kobold").is_some());
         assert!(read_image(&root, 6997, "npc_dota_neutral_ghost").is_none());

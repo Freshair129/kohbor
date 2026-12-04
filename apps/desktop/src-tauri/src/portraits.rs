@@ -39,9 +39,11 @@ fn valid_hero_id(hero_id: &str) -> bool {
 
 fn valid_creep_id(unit_id: &str) -> bool {
     unit_id.len() <= 60
-        && CREEP_ID_PREFIXES
-            .iter()
-            .any(|prefix| unit_id.strip_prefix(prefix).is_some_and(|suffix| !suffix.is_empty()))
+        && CREEP_ID_PREFIXES.iter().any(|prefix| {
+            unit_id
+                .strip_prefix(prefix)
+                .is_some_and(|suffix| !suffix.is_empty())
+        })
         && unit_id
             .bytes()
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
@@ -203,9 +205,7 @@ impl PortraitService {
                 .into_iter()
                 .find(|path| {
                     let preferred_kind = match kind {
-                        PortraitKind::Hero => {
-                            path.starts_with("panorama/images/heroes/selection/")
-                        }
+                        PortraitKind::Hero => path.starts_with("panorama/images/heroes/selection/"),
                         PortraitKind::Creep => true,
                     };
                     preferred_kind && vpk.find(path).is_some()
@@ -574,7 +574,10 @@ mod tests {
         ))
         .expect("synthetic creep portrait is available");
         assert_eq!((response.width, response.height), (1, 1));
-        assert_eq!(service.load_creep("npc_dota_neutral_kobold"), Some(response));
+        assert_eq!(
+            service.load_creep("npc_dota_neutral_kobold"),
+            Some(response)
+        );
         assert_eq!(crate::intake::lock(&service.state).cache.len(), 1);
         std::fs::remove_file(game.vpk_path()).expect("remove only this test VPK");
         assert!(service.load_creep("npc_dota_neutral_kobold").is_some());
@@ -877,7 +880,10 @@ mod tests {
         assert!(super::valid_creep_id("npc_dota_creep_goodguys_melee"));
         assert!(!super::valid_creep_id("../x"));
         assert!(!super::valid_creep_id(""));
-        assert!(!super::valid_creep_id(&format!("npc_dota_creep_{}", "a".repeat(60))));
+        assert!(!super::valid_creep_id(&format!(
+            "npc_dota_creep_{}",
+            "a".repeat(60)
+        )));
     }
 
     #[test]
