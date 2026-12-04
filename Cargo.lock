@@ -1944,6 +1944,13 @@ name = "kohbor-account"
 version = "0.4.0-alpha.4"
 
 [[package]]
+name = "kohbor-advice"
+version = "0.4.0-alpha.4"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "kohbor-audio"
 version = "0.4.0-alpha.4"
 
