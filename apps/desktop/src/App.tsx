@@ -42,6 +42,7 @@ import { OrbSettings } from "./orb/OrbSettings";
 import { DraftSettings } from "./draft/DraftSettings";
 import { ObjectiveSettings } from "./ObjectiveSettings";
 import { ShowHotkeySettings } from "./ShowHotkeySettings";
+import { VoiceSettings } from "./VoiceSettings";
 import { LayoutEditor } from "./layoutEditor/LayoutEditor";
 import { useDotaLauncher, useShowSteamName, useSteamStatus } from "./steam/hooks";
 import { steamPersonaName } from "./steam/model";
@@ -388,7 +389,7 @@ export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: {
                   </>
                 ),
                 "replay-ai": <AnalyticsSettings locale={displayLocale} />,
-                hotkeys: <ShowHotkeySettings locale={displayLocale} />,
+                hotkeys: <><ShowHotkeySettings locale={displayLocale} /><VoiceSettings locale={displayLocale} /></>,
                 "privacy-data": <><DraftSettings /><NewsSettings locale={displayLocale} /><OpenDotaSettings locale={displayLocale} /></>,
                 developer: (
                   <section className="settings-preferences-card" aria-label={displayLocale === "th" ? "ตั้งค่านักพัฒนา" : "Developer preferences"}>
