@@ -1,6 +1,9 @@
 use std::sync::atomic::{AtomicU32, Ordering};
 
 #[cfg(windows)]
+mod capture;
+pub mod capture_core;
+#[cfg(windows)]
 mod engine;
 #[cfg(windows)]
 mod wasapi_backend;
@@ -17,6 +20,8 @@ pub fn master_volume_percent() -> u8 {
     MASTER_VOLUME_PERCENT.load(Ordering::Relaxed).min(100) as u8
 }
 
+#[cfg(windows)]
+pub use capture::MicCapture;
 #[cfg(windows)]
 #[cfg(feature = "latency-probe")]
 pub use engine::FirstFillProbe;

@@ -868,8 +868,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/host.rs",
-      "bytes": 26547,
-      "sha256": "ad5d5c17184e55c3d0b5899475131edde662edf8966743c9673025ef0ef4ca1e"
+      "bytes": 34599,
+      "sha256": "29c92293ac933b1954e9e61b1898e1f1985c674513ecb5fc5fbdc600654d220c"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",
@@ -15362,14 +15362,24 @@
       "sha256": "274747078e14bb0a675e54fc54f9b892bb3843d1222651942ae72a0a679f7616"
     },
     {
+      "path": "crates/kohbor-audio-native/src/capture.rs",
+      "bytes": 6637,
+      "sha256": "2c3cc2ad09d9c68fb0ec1d47465e7f3793010bbd7ec8e23fc80af5ffd8816f51"
+    },
+    {
+      "path": "crates/kohbor-audio-native/src/capture_core.rs",
+      "bytes": 23569,
+      "sha256": "cc08bdd6258958e083f41abb4a8aa8beeb691c539011e1a89187ec99cb921c2b"
+    },
+    {
       "path": "crates/kohbor-audio-native/src/engine.rs",
       "bytes": 72971,
       "sha256": "549e3202b48008f912ffa48106f6964f35c76940218f5e1bde404a133e88b884"
     },
     {
       "path": "crates/kohbor-audio-native/src/lib.rs",
-      "bytes": 1020,
-      "sha256": "b62b029e927893000370a784897f43d0dafd97ed049d1eaaf43fe6cc87bf6571"
+      "bytes": 1116,
+      "sha256": "471f9b7614033447b6ae04420924280b95a768693ec2262d2234c7ecf7528f40"
     },
     {
       "path": "crates/kohbor-audio-native/src/wasapi_backend.rs",
@@ -16163,8 +16173,8 @@
     },
     {
       "path": "crates/kohbor-voice/NOTES.md",
-      "bytes": 27270,
-      "sha256": "776564baddd9aa5355f30422c4456672a213516051aa1b26af04dca700f53721"
+      "bytes": 28985,
+      "sha256": "0d4e2da3b3f6d049690294b402874db25bc1c2240ea39ef42e4be151a4c233d3"
     },
     {
       "path": "crates/kohbor-voice/src/answer.rs",

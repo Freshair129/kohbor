@@ -1,9 +1,10 @@
 //! Voice host (VOICE-001/006/007): the object `AppState` holds. It owns the worker thread, the
 //! closed status view and the adapter that turns push-to-talk edges into `press` / `release`.
 //!
-//! Safe defaults of this slice: every provider is the crate's unavailable stub, the capture
-//! device reports a missing device, the clause sink drops everything. No real microphone, no
-//! sidecar, no network and no audio output exist in this slice. The status never claims a
+//! Safe defaults of this slice: every provider is the crate's unavailable stub and the clause
+//! sink drops everything. The capture device is the native default input, opened only by the
+//! pipeline on a consented press (never at startup); with no input device it reports a missing
+//! device as before. No sidecar, no network and no audio output exist in this slice. The status never claims a
 //! provider is ready: `providers` is `unavailable` and the idle state is `unavailable`.
 //!
 //! Nothing here carries speech or text: the status is a closed set of snake_case names.
@@ -47,6 +48,69 @@ impl CaptureDevice for UnavailableCapture {
         0
     }
     fn close(&mut self) {}
+}
+
+/// Boxed capture device so production can inject the native microphone or a fake.
+pub(crate) struct DynCapture(Box<dyn CaptureDevice>);
+
+impl DynCapture {
+    pub(crate) fn new(device: impl CaptureDevice + 'static) -> Self {
+        Self(Box::new(device))
+    }
+}
+
+impl CaptureDevice for DynCapture {
+    fn poll_open(&mut self) -> OpenPoll {
+        self.0.poll_open()
+    }
+    fn read(&mut self, out: &mut [i16]) -> usize {
+        self.0.read(out)
+    }
+    fn close(&mut self) {
+        self.0.close();
+    }
+}
+
+/// Native open states to the pipeline's poll results (no state is lost or invented).
+pub(crate) fn map_open(state: kohbor_audio_native::capture_core::OpenState) -> OpenPoll {
+    use kohbor_audio_native::capture_core::OpenState;
+    match state {
+        OpenState::Pending => OpenPoll::Pending,
+        OpenState::Ready => OpenPoll::Ready,
+        OpenState::Missing => OpenPoll::Missing,
+        OpenState::Denied => OpenPoll::Denied,
+    }
+}
+
+/// The real default input device (VOICE-001/004). Constructing it starts the open, so it is
+/// built only inside the pipeline's device opener, after a consented press.
+#[cfg(windows)]
+struct NativeMic(kohbor_audio_native::MicCapture);
+
+#[cfg(windows)]
+impl CaptureDevice for NativeMic {
+    fn poll_open(&mut self) -> OpenPoll {
+        map_open(self.0.poll_open())
+    }
+    fn read(&mut self, out: &mut [i16]) -> usize {
+        self.0.read(out)
+    }
+    fn close(&mut self) {
+        self.0.close();
+    }
+}
+
+/// The production opener: the native microphone on Windows, the missing-device stub elsewhere.
+/// Called by the pipeline on a press that passed the consent check, never at startup.
+fn production_opener() -> Box<dyn FnMut() -> DynCapture + Send> {
+    #[cfg(windows)]
+    {
+        Box::new(|| DynCapture::new(NativeMic(kohbor_audio_native::MicCapture::start())))
+    }
+    #[cfg(not(windows))]
+    {
+        Box::new(|| DynCapture::new(UnavailableCapture))
+    }
 }
 
 /// The default clause sink: there is no audio output in this slice, clauses are dropped.
@@ -151,6 +215,16 @@ impl VoiceHost {
     /// Build the host with the unavailable default providers. Reads consent from the settings
     /// file on every press. Starts one idle thread; opens no device.
     pub(crate) fn start_default(settings_dir: PathBuf, gate: Arc<TurnGate>) -> Self {
+        Self::start_default_with(settings_dir, gate, production_opener())
+    }
+
+    /// As `start_default` with an injected device opener (tests pass fakes; production passes
+    /// the native microphone). The opener runs only on a consented press.
+    pub(crate) fn start_default_with(
+        settings_dir: PathBuf,
+        gate: Arc<TurnGate>,
+        mut open: Box<dyn FnMut() -> DynCapture + Send>,
+    ) -> Self {
         let started = Instant::now();
         let deps = HostDeps {
             now: Arc::new(move || started.elapsed().as_millis() as Millis),
@@ -162,7 +236,7 @@ impl VoiceHost {
         Self::start_with(deps, |observer| {
             let clock_started = Instant::now();
             VoicePipeline::new(PipelineParts {
-                open_device: Box::new(|| UnavailableCapture),
+                open_device: Box::new(move || open()),
                 stt: UnavailableStt,
                 answer: UnavailableAnswer,
                 tts: UnavailableTts,
@@ -502,6 +576,148 @@ mod tests {
         assert_eq!(r.host.on_ptt_edge(press()), Err(SendError::Stopped));
         assert_eq!(r.host.status(true, false).state, StatusState::Stopped);
         assert_eq!(r.opens.load(Ordering::SeqCst), 0);
+    }
+
+    /// Counting fake behind the production seam. Never a real device.
+    struct CountingMic {
+        opens: Arc<AtomicU32>,
+        closes: Arc<AtomicU32>,
+        closed: bool,
+    }
+    impl CaptureDevice for CountingMic {
+        fn poll_open(&mut self) -> OpenPoll {
+            OpenPoll::Ready
+        }
+        fn read(&mut self, out: &mut [i16]) -> usize {
+            let n = out.len().min(160);
+            out[..n].fill(5);
+            n
+        }
+        fn close(&mut self) {
+            if !self.closed {
+                self.closed = true;
+                self.closes.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+    }
+
+    fn seam_host(
+        tag: &str,
+        consent: Option<bool>,
+    ) -> (VoiceHost, PathBuf, Arc<AtomicU32>, Arc<AtomicU32>) {
+        let dir =
+            std::env::temp_dir().join(format!("kohbor-voice-seam-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        if let Some(on) = consent {
+            crate::settings::set_voice_mic_consent(&dir, on, true).unwrap();
+        }
+        let (opens, closes) = (Arc::new(AtomicU32::new(0)), Arc::new(AtomicU32::new(0)));
+        let (o, c) = (opens.clone(), closes.clone());
+        let host = VoiceHost::start_default_with(
+            dir.clone(),
+            Arc::new(TurnGate::default()),
+            Box::new(move || {
+                o.fetch_add(1, Ordering::SeqCst);
+                DynCapture::new(CountingMic {
+                    opens: o.clone(),
+                    closes: c.clone(),
+                    closed: false,
+                })
+            }),
+        );
+        (host, dir, opens, closes)
+    }
+
+    #[test]
+    fn the_device_opener_is_not_called_at_startup() {
+        let (host, dir, opens, _) = seam_host("startup", Some(true));
+        // Idle worker, consent already on: still nothing opened without a press.
+        assert_eq!(host.status(true, false).state, StatusState::Unavailable);
+        assert_eq!(opens.load(Ordering::SeqCst), 0);
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+        assert_eq!(opens.load(Ordering::SeqCst), 0);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn the_device_opener_is_not_called_while_persisted_consent_is_off() {
+        for (tag, consent) in [("none", None), ("off", Some(false))] {
+            let (host, dir, opens, _) = seam_host(tag, consent);
+            host.on_ptt_edge(press()).unwrap();
+            wait_on(&host, |s| s.last_outcome == Some(Outcome::MicConsentOff));
+            host.on_ptt_edge(release()).unwrap();
+            assert_eq!(opens.load(Ordering::SeqCst), 0, "{tag}");
+            assert_eq!(
+                host.stop_for_exit(Duration::from_secs(5)),
+                StopOutcome::Stopped
+            );
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    }
+
+    #[test]
+    fn the_device_is_opened_once_after_consent_and_closed_on_exit() {
+        let (host, dir, opens, closes) = seam_host("consented", Some(true));
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        assert_eq!(opens.load(Ordering::SeqCst), 1);
+        assert_eq!(closes.load(Ordering::SeqCst), 0);
+        // App exit while the key is still held: the device is released.
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+        assert_eq!(closes.load(Ordering::SeqCst), 1);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn revoking_persisted_consent_refuses_the_next_press_without_opening() {
+        let (host, dir, opens, _) = seam_host("revoked", Some(true));
+        crate::settings::set_voice_mic_consent(&dir, false, false).unwrap();
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::MicConsentOff));
+        assert_eq!(opens.load(Ordering::SeqCst), 0);
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn native_open_states_map_to_the_existing_poll_results() {
+        use kohbor_audio_native::capture_core::OpenState;
+        assert_eq!(map_open(OpenState::Pending), OpenPoll::Pending);
+        assert_eq!(map_open(OpenState::Ready), OpenPoll::Ready);
+        assert_eq!(map_open(OpenState::Missing), OpenPoll::Missing);
+        assert_eq!(map_open(OpenState::Denied), OpenPoll::Denied);
+    }
+
+    #[test]
+    fn the_unavailable_opener_keeps_the_old_default_failure() {
+        let dir = std::env::temp_dir().join(format!("kohbor-voice-unav-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        crate::settings::set_voice_mic_consent(&dir, true, true).unwrap();
+        let host = VoiceHost::start_default_with(
+            dir.clone(),
+            Arc::new(TurnGate::default()),
+            Box::new(|| DynCapture::new(UnavailableCapture)),
+        );
+        host.on_ptt_edge(press()).unwrap();
+        let status = wait_on(&host, |s| s.last_outcome == Some(Outcome::Failed));
+        assert_eq!(status.failure_stage, Some("capture"));
+        assert_eq!(status.failure_kind, Some("device_missing"));
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     struct ReadyMic {
