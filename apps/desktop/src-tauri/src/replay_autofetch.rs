@@ -269,13 +269,8 @@ pub(crate) trait ValveReplayTransport: Send + Sync {
     fn cancel(&self, cancellation: &Cancellation);
 }
 
+#[derive(Default)]
 struct NativeValveReplayTransport(ValveWinHttpTransport);
-
-impl Default for NativeValveReplayTransport {
-    fn default() -> Self {
-        Self(ValveWinHttpTransport::default())
-    }
-}
 
 impl ValveReplayTransport for NativeValveReplayTransport {
     fn download(
