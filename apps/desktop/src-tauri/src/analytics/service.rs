@@ -142,7 +142,6 @@ impl AnalyticsService {
                 "lane history could not be saved"
             );
             let _ = error;
-            return;
         }
     }
 

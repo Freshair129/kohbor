@@ -144,9 +144,9 @@ pub(crate) fn replay_library_pick_file(
     require_control(&webview)?;
     #[cfg(windows)]
     {
-        return replay_file_dialog::pick_dem_file().map(|path| {
+        replay_file_dialog::pick_dem_file().map(|path| {
             path.map(|path| library.register_picked_file(std::path::PathBuf::from(path)))
-        });
+        })
     }
     #[cfg(not(windows))]
     {
