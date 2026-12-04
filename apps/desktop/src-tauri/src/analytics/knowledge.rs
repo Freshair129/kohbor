@@ -65,7 +65,8 @@ pub(crate) fn bundle_hash(manifest: &Value) -> Result<String, &'static str> {
     ))
 }
 
-#[cfg(test)]
+// Test-only caller; a cfg(test) gate would cut the production-source scan in lane_expectation tests.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn bundle_hash12(manifest: &Value) -> Result<String, &'static str> {
     Ok(bundle_hash(manifest)?[..12].to_owned())
 }
