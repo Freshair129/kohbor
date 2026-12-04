@@ -695,11 +695,8 @@ impl ReplayAutoFetch {
                             return FetchState::Off;
                         }
                         request_count += 1;
-                        match classify_api_status(post.status) {
-                            Some(state) => {
-                                return self.finish_api_state(match_id, state, request_count)
-                            }
-                            None => {}
+                        if let Some(state) = classify_api_status(post.status) {
+                            return self.finish_api_state(match_id, state, request_count);
                         }
                         self.transition(
                             match_id,
