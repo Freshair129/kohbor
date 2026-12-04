@@ -1466,10 +1466,11 @@ fn calibration_result_sanity(lanes: &[CalibrationLane]) -> Value {
         }
     }
     let average = |scores: &[f64]| {
-        scores
-            .is_empty()
-            .then_some(Value::Null)
-            .unwrap_or_else(|| json!(round(scores.iter().sum::<f64>() / scores.len() as f64)))
+        if scores.is_empty() {
+            Value::Null
+        } else {
+            json!(round(scores.iter().sum::<f64>() / scores.len() as f64))
+        }
     };
     json!({
         "radiant_winner":{"n":radiant.len(),"mean_radiant_score":average(&radiant)},
