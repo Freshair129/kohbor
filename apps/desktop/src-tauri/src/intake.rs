@@ -3290,6 +3290,14 @@ mod s0_6_tests {
             // (serde_json, sha2); its override reader is cfg-gated out of release builds
             // and reads only a local file; no network client.
             "kohbor-lab",
+            // Voice (VOICE-001..007): workspace path crate, no new external dependency.
+            // Reviewed 2026-12-04 by the PM under owner delegation (not owner-confirmed):
+            // the only network client is OllamaAnswer over std TcpStream, which accepts
+            // only the IPv4 literal 127.0.0.1 (check_loopback in ollama.rs; names are never
+            // resolved); no other file in the crate opens a socket. It spawns only
+            // externally configured sidecar processes (voice/config.rs: absolute local
+            // program paths, no PATH search). No cloud path (DEC-VOICE-CLOUD is open).
+            "kohbor-voice",
             "flate2",
             // Replay fetch (MEM-008): pinned local Zstandard decoder, no network client.
             "ruzstd",
