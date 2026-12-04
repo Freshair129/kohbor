@@ -80,7 +80,7 @@ test("every existing settings control and renderer section occurs exactly once",
   assert.deepEqual([...componentOccurrences].sort(), [...expectedComponents].sort());
   for (const id of expectedControls) assert.equal(controlOccurrences.filter((value) => value === id).length, 1, id);
   for (const id of expectedComponents) assert.equal(componentOccurrences.filter((value) => value === id).length, 1, id);
-  for (const tag of ["ObjectiveSettings", "LayoutEditor", "MinimapPanel", "Guide", "AnalyticsSettings", "ShowHotkeySettings", "DraftSettings", "NewsSettings", "OpenDotaSettings", "OrbSettings"]) {
+  for (const tag of ["ObjectiveSettings", "LayoutEditor", "MinimapPanel", "Guide", "AnalyticsSettings", "ShowHotkeySettings", "VoiceSettings", "DraftSettings", "NewsSettings", "OpenDotaSettings", "OrbSettings"]) {
     assert.equal((appSource.match(new RegExp(`<${tag}\\b`, "g")) ?? []).length, 1, tag);
   }
   assert.equal((settingsPage.match(/<HeroCardDisplaySettings\b/g) ?? []).length, 1, "hero-card settings renderer");
@@ -88,7 +88,7 @@ test("every existing settings control and renderer section occurs exactly once",
     '"overlay-layout": <LayoutEditor',
     '"minimap-capture": (',
     '"replay-ai": <AnalyticsSettings',
-    'hotkeys: <ShowHotkeySettings',
+    'hotkeys: <><ShowHotkeySettings',
     '"privacy-data": <><DraftSettings /><NewsSettings locale=',
     '<OpenDotaSettings locale=',
     '"audio-controls": <OrbSettings',

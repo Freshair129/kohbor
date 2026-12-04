@@ -59,6 +59,12 @@ export function shellHotkeyGet(): Promise<unknown> {
   return invoke<unknown>("shell_hotkey_get");
 }
 
+/** Voice settings bridge: the same host commands as voice_status, voice_set_mic_consent and ptt_hotkey_get/set. */
+export function voiceInvoke(command: string, args?: Record<string, unknown>): Promise<unknown> {
+  if (!hostAvailable()) return Promise.reject(new Error("CAPABILITY_UNAVAILABLE"));
+  return invoke<unknown>(command, args);
+}
+
 export function shellHotkeySet(enabled: boolean, binding: string): Promise<unknown> {
   if (!hostAvailable()) return Promise.reject(new Error("CAPABILITY_UNAVAILABLE"));
   return invoke<unknown>("shell_hotkey_set", { enabled, binding });

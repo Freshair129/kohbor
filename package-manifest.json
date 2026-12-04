@@ -483,8 +483,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/commands.rs",
-      "bytes": 99111,
-      "sha256": "84b665fd9f3bba1d1d7b94de730428af16ab3f00d675889e5b8022061bb1a74c"
+      "bytes": 96148,
+      "sha256": "2d51e0e8b2d68d7aa6af522dfebb88d39dc8e50f5a16010db366bb0903b7009e"
     },
     {
       "path": "apps/desktop/src-tauri/src/containment.rs",
@@ -638,8 +638,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 81828,
-      "sha256": "102318e6823ae538679c8a79c34a882bd09d6400979bf8522f465fd469808b26"
+      "bytes": 79765,
+      "sha256": "e19c96744fef9bb678a5ff8308dc5afc5faee1bffab60fefe36a0c4b796bf3f9"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -783,8 +783,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/ptt_hotkey.rs",
-      "bytes": 41914,
-      "sha256": "6cd633552fb1d44c50b5cc487e2aaf0adaa4fe4456fbb073269a4e79950b0734"
+      "bytes": 40704,
+      "sha256": "acec9f1bba0f6bb0041a29c7c63625083c1b3b61c9c0c8b310582fcb5360c898"
     },
     {
       "path": "apps/desktop/src-tauri/src/replay_autofetch.rs",
@@ -878,8 +878,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/worker.rs",
-      "bytes": 31265,
-      "sha256": "697d42693e60c83d9369e6d740656bb2da4e09a9226c7710eb13ea7d674fb1ed"
+      "bytes": 30407,
+      "sha256": "464530bf9aadb460e4558788daa34a882f4f2aa5f2ad87784903c7090d463de8"
     },
     {
       "path": "apps/desktop/src-tauri/tauri.conf.json",
@@ -903,8 +903,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 28621,
-      "sha256": "676a0178b1566c4f0b28a5c96aaa399db261fffba7be806bca69126e264ad0cc"
+      "bytes": 28715,
+      "sha256": "fdb403cbae4c76d92555707851b821228327e63d9472eef54707b4eb61ca678c"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -975,6 +975,11 @@
       "path": "apps/desktop/src/ShowHotkeySettings.tsx",
       "bytes": 4396,
       "sha256": "5e15ba4b7388fb3ef0ef763339535172e5215b6157a1b569da41cbcd3ef66501"
+    },
+    {
+      "path": "apps/desktop/src/VoiceSettings.tsx",
+      "bytes": 4871,
+      "sha256": "3c3a9818831bc56eef78e624376f2dba7ca6bb5f0d718315192220bad821e80d"
     },
     {
       "path": "apps/desktop/src/VolumeControl.tsx",
@@ -14003,8 +14008,8 @@
     },
     {
       "path": "apps/desktop/src/runtime.ts",
-      "bytes": 20226,
-      "sha256": "499f09cbb89fb83b9b82875908299b6a5ead002e49629cfeb72c2105ee0a6391"
+      "bytes": 20567,
+      "sha256": "46d13503bff05f041a8e1d571c3cf7ae2e4f0c09ba4d56e36b1e262d8bdc92bf"
     },
     {
       "path": "apps/desktop/src/settings.ts",
@@ -14290,6 +14295,11 @@
       "path": "apps/desktop/src/useMediaListing.ts",
       "bytes": 1977,
       "sha256": "e154226035428d0fdb036a3432b0892f741dda36e46997392b14362928df0bc7"
+    },
+    {
+      "path": "apps/desktop/src/voiceModel.ts",
+      "bytes": 15117,
+      "sha256": "acb126db47ca44b6def4e5c7e621909f2cff9a73cc17320ce4621834ef7ec7fa"
     },
     {
       "path": "apps/desktop/tests/account-registration.test.ts",
@@ -14873,8 +14883,8 @@
     },
     {
       "path": "apps/desktop/tests/settings-layout.test.ts",
-      "bytes": 12216,
-      "sha256": "ede08311751fa28b43e2a8180f1d8f91d35e61e48db05c138be9045bf37387c6"
+      "bytes": 12235,
+      "sha256": "7f2269103db9fc12ef65399abfbc952a9af99dfe25d87c09f2f621670b7c1fff"
     },
     {
       "path": "apps/desktop/tests/shell-css.test.ts",
@@ -14925,6 +14935,11 @@
       "path": "apps/desktop/tests/update.test.ts",
       "bytes": 13482,
       "sha256": "ba81771d3f1995daef1693b68fa7bc9095dad17e9e4512a9bdc3f88a64dc811c"
+    },
+    {
+      "path": "apps/desktop/tests/voice-settings.test.ts",
+      "bytes": 7724,
+      "sha256": "22a5c4abf32b0c53314b43e981861f4149f00bbb297c33c4b9876d82d209cb09"
     },
     {
       "path": "apps/desktop/tsconfig.json",
