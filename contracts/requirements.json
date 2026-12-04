@@ -174,7 +174,13 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-account/src/lib.rs",
+          "crates/kohbor-account/tests/core003_isolation/mod.rs",
+          "crates/kohbor-account/tests/support/contract.rs",
+          "crates/kohbor-account/tests/wipe_failure/mod.rs",
+          "apps/desktop/src-tauri/src/account_host.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-01",
@@ -768,7 +774,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "tools/gamedata/coverage.py",
+          "tools/gamedata/build.py",
+          "tools/tests/test_gamedata.py"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-02",
@@ -3887,7 +3897,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-voice/src/pipeline.rs",
+          "crates/kohbor-voice/src/turn.rs",
+          "crates/kohbor-voice/tests/pipeline.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-06",
@@ -4019,7 +4033,10 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-voice/src/turn.rs",
+          "crates/kohbor-voice/tests/turn.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-06",
@@ -4083,7 +4100,12 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-voice/src/pcm.rs",
+          "crates/kohbor-voice/tests/pcm.rs",
+          "crates/kohbor-voice/src/stt.rs",
+          "crates/kohbor-voice/tests/stt.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-06",
@@ -4151,7 +4173,13 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-voice/src/answer.rs",
+          "crates/kohbor-voice/src/ollama.rs",
+          "crates/kohbor-voice/tests/ollama.rs",
+          "crates/kohbor-voice/src/stt.rs",
+          "crates/kohbor-voice/src/sidecar.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-06",
@@ -4225,7 +4253,12 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-voice/src/tts.rs",
+          "crates/kohbor-voice/src/tts_sidecar.rs",
+          "crates/kohbor-voice/src/pipeline.rs",
+          "crates/kohbor-voice/tests/pipeline.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-06",
@@ -4299,7 +4332,14 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-voice/src/sidecar.rs",
+          "crates/kohbor-voice/src/tts_sidecar.rs",
+          "crates/kohbor-voice/src/pipeline.rs",
+          "crates/kohbor-voice/tests/sidecar.rs",
+          "crates/kohbor-voice/tests/tts_sidecar.rs",
+          "crates/kohbor-voice/tests/pipeline.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-06",
@@ -4430,7 +4470,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-memory/src/lib.rs",
+          "crates/kohbor-memory/src/atomic.rs",
+          "crates/kohbor-memory/tests/store.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-07",
@@ -4494,7 +4538,10 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-memory/src/lib.rs",
+          "crates/kohbor-memory/tests/store.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-07",
@@ -4822,7 +4869,10 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src-tauri/src/settings.rs",
+          "contracts/user-settings.schema.json"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-08",
@@ -6606,7 +6656,10 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-recorder/src/lib.rs",
+          "crates/kohbor-recorder/tests/planner.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-11",
@@ -6670,7 +6723,10 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-recorder/src/lib.rs",
+          "crates/kohbor-recorder/tests/planner.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-11",
@@ -6860,7 +6916,10 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src-tauri/src/update.rs",
+          "apps/desktop/src-tauri/src/update/plugin.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-12",
@@ -6921,7 +6980,10 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src-tauri/src/update.rs",
+          "apps/desktop/src-tauri/src/commands.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-12",
@@ -6980,7 +7042,10 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "tools/release/promote_check.py",
+          "tools/tests/test_release_promote.py"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-12",
@@ -7039,7 +7104,11 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "tools/release/release_compat.json",
+          "tools/release/promote_check.py",
+          "tools/tests/test_release_rollback.py"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-12",
@@ -7805,7 +7874,10 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "tools/quality_cells.py",
+          "tools/tests/test_quality_cells.py"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-13",
