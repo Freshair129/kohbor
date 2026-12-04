@@ -1988,6 +1988,7 @@ dependencies = [
  "kohbor-pack",
  "kohbor-pack-author",
  "kohbor-risk",
+ "kohbor-voice",
  "ruzstd",
  "serde",
  "serde_json",

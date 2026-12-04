@@ -145,9 +145,13 @@ pub(crate) fn validate_persisted_settings(value: &Value) -> Result<(u64, &str), 
     let Some(object) = value.as_object() else {
         return Err(SOURCE_INVALID);
     };
-    // Four required keys; two separate, independent consent booleans are optional.
+    // Four required keys; three separate, independent consent booleans are optional.
     const REQUIRED: [&str; 4] = ["schema_version", "revision", "locale", "gsi"];
-    const OPTIONAL: [&str; 2] = ["replay_auto_fetch_enabled", "cloud_advice_consent"];
+    const OPTIONAL: [&str; 3] = [
+        "replay_auto_fetch_enabled",
+        "cloud_advice_consent",
+        "voice_mic_consent",
+    ];
     if !REQUIRED.iter().all(|key| object.contains_key(*key))
         || !object
             .keys()
@@ -254,7 +258,11 @@ pub(crate) fn cloud_advice_consent(data_dir: &Path) -> bool {
     settings_for_patch(data_dir)
         .ok()
         .filter(|settings| validate_persisted_settings(settings).is_ok())
-        .and_then(|settings| settings.get("cloud_advice_consent").and_then(Value::as_bool))
+        .and_then(|settings| {
+            settings
+                .get("cloud_advice_consent")
+                .and_then(Value::as_bool)
+        })
         .unwrap_or(false)
 }
 
@@ -275,6 +283,41 @@ pub(crate) fn set_cloud_advice_consent(
     let next_revision = checked_next_revision(&settings["revision"]).map_err(str::to_owned)?;
     settings["revision"] = json!(next_revision);
     settings["cloud_advice_consent"] = json!(enabled);
+    let bytes = serde_json::to_vec_pretty(&settings).map_err(|_| WRITE_FAILED.to_owned())?;
+    atomic::write(&intake::settings_path(data_dir), &bytes).map_err(|_| WRITE_FAILED.to_owned())?;
+    Ok(enabled)
+}
+
+/// Local microphone opt-in for a user-held push-to-talk voice turn (VOICE-001). Default
+/// off: a missing file, a missing key, a non-boolean value, an unknown key or a corrupt
+/// file all read as off. Independent of cloud advice consent and replay auto-fetch.
+#[allow(dead_code)] // no caller until the voice worker and consent UI exist (later slices)
+pub(crate) fn voice_mic_consent(data_dir: &Path) -> bool {
+    settings_for_patch(data_dir)
+        .ok()
+        .filter(|settings| validate_persisted_settings(settings).is_ok())
+        .and_then(|settings| settings.get("voice_mic_consent").and_then(Value::as_bool))
+        .unwrap_or(false)
+}
+
+/// Enable only with `consent_accepted`, set after the renderer showed the disclosure
+/// (microphone only while the key is held, audio not stored, local only) and the user
+/// accepted. Sign-in, provider choice, key entry and Ask must never pass `true` here.
+/// Revoking needs no acceptance. Opens no device and no network.
+#[allow(dead_code)] // no caller until the voice worker and consent UI exist (later slices)
+pub(crate) fn set_voice_mic_consent(
+    data_dir: &Path,
+    enabled: bool,
+    consent_accepted: bool,
+) -> Result<bool, String> {
+    if enabled && !consent_accepted {
+        return Err("CONSENT_REQUIRED".to_owned());
+    }
+    let mut settings = settings_for_patch(data_dir)?;
+    validate_persisted_settings(&settings).map_err(|_| SOURCE_INVALID.to_owned())?;
+    let next_revision = checked_next_revision(&settings["revision"]).map_err(str::to_owned)?;
+    settings["revision"] = json!(next_revision);
+    settings["voice_mic_consent"] = json!(enabled);
     let bytes = serde_json::to_vec_pretty(&settings).map_err(|_| WRITE_FAILED.to_owned())?;
     atomic::write(&intake::settings_path(data_dir), &bytes).map_err(|_| WRITE_FAILED.to_owned())?;
     Ok(enabled)
@@ -660,6 +703,101 @@ mod tests {
         assert_eq!(
             schema["properties"]["cloud_advice_consent"]["default"],
             json!(false)
+        );
+    }
+
+    #[test]
+    fn voice_mic_consent_defaults_off_and_persists_off_after_restart() {
+        let dir = data_dir();
+        assert!(!voice_mic_consent(&dir));
+        write_settings(&dir, &settings_with_gsi());
+        assert!(!voice_mic_consent(&dir));
+        assert_eq!(set_voice_mic_consent(&dir, false, false), Ok(false));
+        let saved: Value =
+            serde_json::from_slice(&fs::read(intake::settings_path(&dir)).unwrap()).unwrap();
+        assert_eq!(saved["voice_mic_consent"], json!(false));
+        assert_eq!(saved["gsi"], settings_with_gsi()["gsi"]);
+        assert!(!voice_mic_consent(&dir));
+        assert!(get(&dir).is_ok());
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn voice_mic_consent_needs_explicit_accept_and_is_independent() {
+        let dir = data_dir();
+        let mut original = settings_with_gsi();
+        original["replay_auto_fetch_enabled"] = json!(true);
+        original["cloud_advice_consent"] = json!(true);
+        let original_bytes = write_settings(&dir, &original);
+        // Sign-in, provider choice, key entry and Ask reach this setter without an
+        // accepted disclosure: none of them may grant the microphone opt-in.
+        assert_eq!(
+            set_voice_mic_consent(&dir, true, false),
+            Err("CONSENT_REQUIRED".to_owned())
+        );
+        assert_eq!(
+            fs::read(intake::settings_path(&dir)).unwrap(),
+            original_bytes
+        );
+        // Cloud consent being on does not grant the microphone.
+        assert!(!voice_mic_consent(&dir));
+        assert_eq!(set_voice_mic_consent(&dir, true, true), Ok(true));
+        assert!(voice_mic_consent(&dir));
+        assert!(replay_auto_fetch_enabled(&dir));
+        assert!(cloud_advice_consent(&dir));
+        let saved: Value =
+            serde_json::from_slice(&fs::read(intake::settings_path(&dir)).unwrap()).unwrap();
+        assert_eq!(saved["revision"], json!(8));
+        // Other consents never touch the microphone opt-in, and revoke needs no accept.
+        assert_eq!(set_replay_auto_fetch_enabled(&dir, false, false), Ok(false));
+        assert_eq!(set_cloud_advice_consent(&dir, false, false), Ok(false));
+        assert!(voice_mic_consent(&dir));
+        assert_eq!(set_voice_mic_consent(&dir, false, false), Ok(false));
+        assert!(!voice_mic_consent(&dir));
+        // The reverse direction: the microphone opt-in leaves the others alone.
+        assert_eq!(set_cloud_advice_consent(&dir, true, true), Ok(true));
+        assert_eq!(set_voice_mic_consent(&dir, true, true), Ok(true));
+        assert_eq!(set_voice_mic_consent(&dir, false, false), Ok(false));
+        assert!(cloud_advice_consent(&dir));
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn unknown_or_corrupt_voice_mic_consent_value_is_off() {
+        let dir = data_dir();
+        for bad in [json!("yes"), json!(1), json!(null), json!({"on": true})] {
+            let mut settings = settings_with_gsi();
+            settings["voice_mic_consent"] = bad;
+            write_settings(&dir, &settings);
+            assert!(!voice_mic_consent(&dir));
+        }
+        let mut settings = settings_with_gsi();
+        settings["voice_mic_consent"] = json!(true);
+        settings["unknown_extra"] = json!(true);
+        write_settings(&dir, &settings);
+        assert!(!voice_mic_consent(&dir));
+        fs::write(intake::settings_path(&dir), b"{broken").unwrap();
+        assert!(!voice_mic_consent(&dir));
+        assert_eq!(
+            set_voice_mic_consent(&dir, true, true),
+            Err(SOURCE_INVALID.to_owned())
+        );
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn voice_mic_consent_key_is_declared_in_the_settings_schema() {
+        let schema: Value = serde_json::from_str(include_str!(
+            "../../../../contracts/user-settings.schema.json"
+        ))
+        .unwrap();
+        assert_eq!(
+            schema["properties"]["voice_mic_consent"]["default"],
+            json!(false)
+        );
+        assert_eq!(
+            schema["properties"]["voice_mic_consent"]["type"],
+            json!("boolean")
         );
     }
 }
