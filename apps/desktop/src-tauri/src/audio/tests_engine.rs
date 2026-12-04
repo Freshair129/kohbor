@@ -3084,3 +3084,228 @@ fn rebuild_preserves_muted_state() {
         "muted rebuilt owner never submits"
     );
 }
+
+// ---- S6: voice speech on the Voice lane ----
+
+fn voice_pcm(n: usize) -> kohbor_audio::pcm::Pcm {
+    Arc::from(vec![1_i16; n].into_boxed_slice())
+}
+
+fn submits(log: &super::fake_sink::Log) -> usize {
+    log.lock()
+        .unwrap()
+        .calls
+        .iter()
+        .filter(|c| matches!(c, Call::Submit(..)))
+        .count()
+}
+
+#[test]
+fn voice_clauses_play_one_after_another_on_the_voice_lane() {
+    let (mut h, log) = setup();
+    for _ in 0..2 {
+        assert!(h
+            .tx
+            .control(Control::VoiceClause {
+                generation: 1,
+                pcm: voice_pcm(12_000)
+            })
+            .is_ok());
+    }
+    h.engine.step(1);
+    h.drain();
+    assert_eq!(
+        log.lock().unwrap().calls,
+        vec![Call::Submit(PlaybackId(1), 12_000)]
+    );
+    h.engine.step(100);
+    assert_eq!(submits(&log), 1, "the second clause waits for the first");
+    h.engine.step(300);
+    h.drain();
+    assert_eq!(
+        log.lock().unwrap().calls[1],
+        Call::Submit(PlaybackId(2), 12_000)
+    );
+}
+
+#[test]
+fn cancel_voice_cuts_the_playing_clause_drops_the_queue_and_is_not_a_preemption() {
+    let (mut h, log) = setup();
+    for _ in 0..3 {
+        assert!(h
+            .tx
+            .control(Control::VoiceClause {
+                generation: 1,
+                pcm: voice_pcm(12_000)
+            })
+            .is_ok());
+    }
+    h.engine.step(1);
+    h.tx.cancel_voice();
+    h.engine.step(2);
+    h.drain();
+    assert_eq!(log.lock().unwrap().calls[1], Call::Cancel(PlaybackId(1)));
+    h.engine.step(1_000);
+    assert_eq!(
+        submits(&log),
+        1,
+        "queued clauses of the cut answer never play"
+    );
+    assert_eq!(
+        h.shared.voice_preempt.load(Ordering::SeqCst),
+        0,
+        "a press is not a preemption by other audio"
+    );
+}
+
+#[test]
+fn an_announcer_clip_cuts_voice_drops_the_rest_and_flags_the_preemption() {
+    let (mut h, log) = setup();
+    assert!(h.tx.control(Control::Session { epoch: 1 }).is_ok());
+    h.engine.step(0);
+    for _ in 0..2 {
+        assert!(h
+            .tx
+            .control(Control::VoiceClause {
+                generation: 1,
+                pcm: voice_pcm(12_000)
+            })
+            .is_ok());
+    }
+    h.engine.step(1);
+    offer(&h, 2, &[(EventId::HeroKill, None)]);
+    h.engine.step(2);
+    h.drain();
+    assert_eq!(log.lock().unwrap().calls[1], Call::Cancel(PlaybackId(1)));
+    assert_eq!(h.shared.voice_preempt.load(Ordering::SeqCst), 1);
+    h.engine.step(2_000);
+    assert_eq!(submits(&log), 2, "only the voice clip and the hero clip");
+}
+
+#[test]
+fn a_critical_clip_flags_a_critical_preemption() {
+    let (mut h, _log) = setup();
+    assert!(h.tx.control(Control::Session { epoch: 1 }).is_ok());
+    h.engine.step(0);
+    assert!(h
+        .tx
+        .control(Control::VoiceClause {
+            generation: 1,
+            pcm: voice_pcm(12_000)
+        })
+        .is_ok());
+    h.engine.step(1);
+    offer(&h, 2, &[(EventId::HealthDanger, None)]);
+    h.engine.step(2);
+    h.drain();
+    assert_eq!(h.shared.voice_preempt.load(Ordering::SeqCst), 2);
+}
+
+#[test]
+fn voice_waits_for_a_short_game_clip_but_is_dropped_after_the_bounded_wait() {
+    let (mut h, log) = setup();
+    offer(&h, 1, &[(EventId::HeroKill, None)]);
+    h.engine.step(1);
+    assert!(h
+        .tx
+        .control(Control::VoiceClause {
+            generation: 1,
+            pcm: voice_pcm(12_000)
+        })
+        .is_ok());
+    h.engine.step(2);
+    assert_eq!(submits(&log), 1, "never replaces the game clip");
+    h.engine.step(200);
+    h.drain();
+    assert_eq!(submits(&log), 2, "plays once the clip ended");
+
+    let (mut h, log) = setup();
+    assert!(h
+        .tx
+        .control(Control::SwapTable {
+            table: table(8, &[(EventId::HeroKill, None, 480_000, 0, None)]),
+        })
+        .is_ok());
+    h.engine.step(0);
+    h.drain();
+    offer(&h, 1, &[(EventId::HeroKill, None)]);
+    h.engine.step(1);
+    assert!(h
+        .tx
+        .control(Control::VoiceClause {
+            generation: 1,
+            pcm: voice_pcm(12_000)
+        })
+        .is_ok());
+    h.engine.step(2);
+    h.engine.step(2 + super::engine::VOICE_WAIT_MS + 10);
+    h.engine.step(20_000);
+    h.drain();
+    assert_eq!(
+        submits(&log),
+        1,
+        "a stale answer is dropped, not played late"
+    );
+}
+
+#[test]
+fn muted_voice_is_silent() {
+    let (mut h, log) = setup();
+    let (ack, acked) = mpsc::sync_channel(1);
+    assert!(h.tx.control(Control::SetMuted { muted: true, ack }).is_ok());
+    h.engine.step(0);
+    assert_eq!(acked.try_recv(), Ok(true));
+    assert!(h
+        .tx
+        .control(Control::VoiceClause {
+            generation: 1,
+            pcm: voice_pcm(12_000)
+        })
+        .is_ok());
+    h.engine.step(1);
+    h.engine.step(2_000);
+    assert!(log.lock().unwrap().calls.is_empty());
+}
+
+#[test]
+fn an_older_generation_is_ignored_and_a_newer_one_supersedes_playing_speech() {
+    let (mut h, log) = setup();
+    let send = |h: &Harness, generation| {
+        assert!(h
+            .tx
+            .control(Control::VoiceClause {
+                generation,
+                pcm: voice_pcm(12_000)
+            })
+            .is_ok());
+    };
+    send(&h, 2);
+    h.engine.step(1);
+    send(&h, 1);
+    h.engine.step(2);
+    assert_eq!(submits(&log), 1, "an older answer's clause is dropped");
+    send(&h, 3);
+    h.engine.step(3);
+    h.drain();
+    let calls = log.lock().unwrap().calls.clone();
+    assert_eq!(calls[1], Call::Cancel(PlaybackId(1)));
+    assert_eq!(calls[2], Call::Submit(PlaybackId(2), 12_000));
+}
+
+#[test]
+fn the_voice_queue_is_bounded() {
+    let (mut h, log) = setup();
+    for _ in 0..(super::engine::MAX_VOICE_QUEUE + 4) {
+        assert!(h
+            .tx
+            .control(Control::VoiceClause {
+                generation: 1,
+                pcm: voice_pcm(480)
+            })
+            .is_ok());
+    }
+    for t in 1..400 {
+        h.engine.step(t * 20);
+    }
+    assert_eq!(submits(&log), super::engine::MAX_VOICE_QUEUE);
+}

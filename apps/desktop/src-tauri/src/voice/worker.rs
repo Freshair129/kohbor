@@ -116,6 +116,10 @@ pub(crate) struct WorkerDeps {
     pub mic_consent: Box<dyn Fn() -> bool + Send>,
     pub events: Arc<dyn Fn(VoiceEvent) + Send + Sync>,
     pub config: WorkerConfig,
+    /// Returns and clears the audio engine's "speech was preempted" code (0 none, 1 announcer
+    /// level, 2 critical). Read only while a turn is active; cleared by every press so a flag
+    /// left by earlier speech never cancels a new turn.
+    pub preempt_source: Option<Arc<dyn Fn() -> u8 + Send + Sync>>,
 }
 
 enum Command {
@@ -193,6 +197,7 @@ where
         mic_consent,
         events,
         config,
+        preempt_source,
     } = deps;
     let (tx, rx) = sync_channel(config.queue_capacity.max(1));
     let (ready_tx, ready_rx) = sync_channel::<PreemptHandle>(1);
@@ -211,7 +216,14 @@ where
             if ready_tx.send(pipe.handle()).is_err() {
                 return;
             }
-            run(pipe, rx, &thread_shared, &*mic_consent, interval);
+            run(
+                pipe,
+                rx,
+                &thread_shared,
+                &*mic_consent,
+                preempt_source.as_deref(),
+                interval,
+            );
             thread_events(VoiceEvent::Stopped);
             let _ = done_tx.send(());
         })
@@ -233,6 +245,7 @@ fn run<D, S, A, T>(
     rx: Receiver<Command>,
     shared: &Shared,
     mic_consent: &dyn Fn() -> bool,
+    preempt_source: Option<&(dyn Fn() -> u8 + Send + Sync)>,
     interval: Duration,
 ) where
     D: CaptureDevice,
@@ -263,6 +276,9 @@ fn run<D, S, A, T>(
         };
         match command {
             Some(Command::Press { at }) => {
+                if let Some(source) = preempt_source {
+                    let _ = source(); // discard a flag left by speech that ended earlier
+                }
                 // Read on every press: a revoked consent closes the microphone at once.
                 let consent = ConsentState {
                     mic_opt_in: mic_consent(),
@@ -274,6 +290,14 @@ fn run<D, S, A, T>(
             Some(Command::Release { at }) => pipe.release(at),
             Some(Command::Shutdown) => break,
             None => {}
+        }
+        if pipe.phase().is_some() {
+            if let Some(priority) = preempt_source
+                .map(|source| source())
+                .and_then(super::sink::preempt_priority)
+            {
+                pipe.preempt(priority);
+            }
         }
         if pipe.phase().is_some() || pipe.holds_transient_data() {
             pipe.poll();
@@ -453,6 +477,7 @@ mod tests {
         open_gate: Option<Sender<()>>,
         events: Receiver<VoiceEvent>,
         seen: Vec<VoiceEvent>,
+        preempt_flag: Arc<std::sync::atomic::AtomicU8>,
     }
 
     #[derive(Default)]
@@ -476,6 +501,8 @@ mod tests {
         let (open_gate_tx, open_gate_rx) = channel();
         let (ev_tx, events) = channel();
         let ev_tx = Mutex::new(ev_tx);
+        let preempt_flag = Arc::new(std::sync::atomic::AtomicU8::new(0));
+        let pf = preempt_flag.clone();
 
         let (c2, cons2, reads2) = (clock.clone(), consent.clone(), consent_reads.clone());
         let deps = WorkerDeps {
@@ -494,6 +521,7 @@ mod tests {
                 queue_capacity: opt.queue_capacity.unwrap_or(QUEUE_CAPACITY),
                 poll_interval: Duration::ZERO,
             },
+            preempt_source: Some(Arc::new(move || pf.swap(0, Ordering::SeqCst))),
         };
         let (opens2, closes2, clauses2, stt2) = (
             opens.clone(),
@@ -553,6 +581,7 @@ mod tests {
             open_gate: block_open.then_some(open_gate_tx),
             events,
             seen: Vec::new(),
+            preempt_flag,
         }
     }
 
@@ -652,6 +681,29 @@ mod tests {
         r.wait_for(VoiceEvent::MicConsentOff);
         assert_eq!(r.opens.load(Ordering::SeqCst), 1);
         assert_eq!(r.consent_reads.load(Ordering::SeqCst), 3);
+        assert_eq!(
+            r.worker.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn the_engine_preempt_flag_cancels_an_active_turn_but_a_stale_flag_never_cancels_a_new_one() {
+        let mut r = rig(Opt {
+            block_stt: true,
+            ..Opt::default()
+        });
+        // Left over from speech that ended before this press: must be discarded by the press.
+        r.preempt_flag.store(2, Ordering::SeqCst);
+        r.at(0);
+        r.worker.press().unwrap();
+        r.wait_for(VoiceEvent::Listening);
+        r.at(1_000);
+        r.worker.release().unwrap();
+        r.stt_entered.recv_timeout(GUARD).unwrap();
+        r.preempt_flag.store(1, Ordering::SeqCst);
+        r.stt_gate.as_ref().unwrap().send(()).unwrap();
+        r.wait_for(VoiceEvent::Cancelled(CancelKind::AnnouncerPreempt));
         assert_eq!(
             r.worker.stop_for_exit(Duration::from_secs(5)),
             StopOutcome::Stopped

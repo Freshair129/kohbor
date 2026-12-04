@@ -11,6 +11,7 @@
 //! TODO(integration owner): `voice_status` codes and fields are not in `contracts/` yet (see
 //! F:\kohbor-coord\reports\voice-wiring-contract-patch-20261204.md).
 
+use super::sink::{ClauseTx, EngineClauseSink};
 use super::worker::{
     spawn, SendError, StopOutcome, VoiceEvent, VoiceWorker, WorkerConfig, WorkerDeps,
 };
@@ -120,14 +121,63 @@ impl ClauseSink for DiscardSink {
     fn push(&mut self, _generation: Generation, _clause: PcmClause) {}
 }
 
-/// What the status says about the providers. Only the unavailable stubs exist today.
+/// What the status says about the providers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Providers {
     Unavailable,
-    /// Set by a later slice once real providers pass a readiness check; never by default.
-    #[allow(dead_code)]
+    /// Set only while the launcher has verified that both sidecars start; never by default.
     Configured,
+}
+
+/// Live, shared view of the providers. Written by the launcher gate, read by the status.
+#[derive(Clone, Debug)]
+pub(crate) struct ProvidersCell(Arc<std::sync::atomic::AtomicBool>);
+
+impl ProvidersCell {
+    pub(crate) fn new(initial: Providers) -> Self {
+        Self(Arc::new(std::sync::atomic::AtomicBool::new(
+            initial == Providers::Configured,
+        )))
+    }
+    pub(crate) fn get(&self) -> Providers {
+        if self.0.load(std::sync::atomic::Ordering::SeqCst) {
+            Providers::Configured
+        } else {
+            Providers::Unavailable
+        }
+    }
+    pub(crate) fn set(&self, providers: Providers) {
+        self.0.store(
+            providers == Providers::Configured,
+            std::sync::atomic::Ordering::SeqCst,
+        );
+    }
+}
+
+/// The microphone opener behind the launcher: on a consented press it asks the launcher to make
+/// sure both sidecars start (lazy start, bounded wait), publishes the honest result and opens the
+/// real device only when they do. Otherwise the pipeline gets the missing-device stub, so the
+/// microphone is never touched without usable providers. The caller guarantees the press already
+/// passed the consent check.
+pub(crate) fn gated_opener(
+    launcher: super::launcher::SharedLauncher,
+    cell: ProvidersCell,
+    mut open: Box<dyn FnMut() -> DynCapture + Send>,
+) -> impl FnMut() -> DynCapture + Send {
+    move || {
+        let ready = lock(&launcher).ensure_ready(true);
+        cell.set(if ready {
+            Providers::Configured
+        } else {
+            Providers::Unavailable
+        });
+        if ready {
+            open()
+        } else {
+            DynCapture::new(UnavailableCapture)
+        }
+    }
 }
 
 /// Closed state names. No generation, no audio, no text.
@@ -138,7 +188,7 @@ pub(crate) enum StatusState {
     Stopped,
     /// Idle and the providers are the unavailable stubs.
     Unavailable,
-    #[allow(dead_code)] // idle with real providers: a later slice
+    /// Idle with providers the launcher verified.
     Idle,
     Preparing,
     Listening,
@@ -201,14 +251,17 @@ pub(crate) struct HostDeps {
     /// Re-read by the worker on every press: the persisted `voice_mic_consent`.
     pub(crate) mic_consent: Box<dyn Fn() -> bool + Send>,
     pub(crate) gate: Arc<TurnGate>,
-    pub(crate) providers: Providers,
+    pub(crate) providers: ProvidersCell,
+    /// The speech output (cut on every press, preemption source). None: no audio output.
+    pub(crate) output: Option<Arc<dyn ClauseTx>>,
     pub(crate) config: WorkerConfig,
 }
 
 pub(crate) struct VoiceHost {
     worker: Mutex<Option<VoiceWorker>>,
     view: Arc<Mutex<View>>,
-    providers: Providers,
+    providers: ProvidersCell,
+    output: Option<Arc<dyn ClauseTx>>,
 }
 
 impl VoiceHost {
@@ -221,6 +274,89 @@ impl VoiceHost {
             Providers::Unavailable,
             production_opener(),
         )
+    }
+
+    /// Production entry: with a valid `voice-sidecars.json` the host runs the local sidecar
+    /// providers behind the launcher gate; with none (or an invalid one) it is exactly
+    /// `start_default` (unavailable, nothing started).
+    pub(crate) fn start_from_data_dir(
+        dir: PathBuf,
+        gate: Arc<TurnGate>,
+        output: Option<Arc<dyn ClauseTx>>,
+    ) -> Self {
+        match super::config::load(&dir) {
+            Ok(config) => Self::start_launched(dir, gate, config, output),
+            Err(_) => Self::start_default(dir, gate),
+        }
+    }
+
+    /// Real sidecar providers. Nothing starts here: the launcher starts the sidecars on the
+    /// first consented press, and the providers start their own child lazily on first use.
+    pub(crate) fn start_launched(
+        settings_dir: PathBuf,
+        gate: Arc<TurnGate>,
+        config: super::config::VoiceSidecarConfig,
+        output: Option<Arc<dyn ClauseTx>>,
+    ) -> Self {
+        use kohbor_voice::sidecar::{SidecarConfig, SidecarStt};
+        use kohbor_voice::tts_sidecar::SidecarTts;
+        let cell = ProvidersCell::new(Providers::Unavailable);
+        let origin = Instant::now();
+        let launcher: super::launcher::SharedLauncher =
+            Arc::new(Mutex::new(super::launcher::Launcher::new(
+                Some(config.clone()),
+                false,
+                Box::new(super::launcher::StdSpawner),
+                Box::new(move || origin.elapsed().as_millis() as u64),
+                Box::new(|ms| std::thread::sleep(Duration::from_millis(ms))),
+            )));
+        let gated = gated_opener(launcher, cell.clone(), production_opener());
+        let deps = HostDeps {
+            now: Arc::new(move || origin.elapsed().as_millis() as Millis),
+            mic_consent: Box::new(move || crate::settings::voice_mic_consent(&settings_dir)),
+            gate,
+            providers: cell,
+            output: output.clone(),
+            config: WorkerConfig::default(),
+        };
+        let to_cfg = |spec: &super::config::SidecarSpec| SidecarConfig {
+            program: spec.program.clone(),
+            args: spec.args.iter().map(std::ffi::OsString::from).collect(),
+        };
+        Self::start_with(deps, move |observer| {
+            let mut gated = gated;
+            let clock = Instant::now();
+            let tts_clock = Instant::now();
+            VoicePipeline::new(PipelineParts {
+                open_device: Box::new(move || gated()),
+                stt: SidecarStt::new(
+                    to_cfg(&config.stt),
+                    config.timeouts.stt_ms,
+                    Box::new(move || clock.elapsed().as_millis() as Millis),
+                ),
+                answer: UnavailableAnswer,
+                tts: SidecarTts::new(
+                    to_cfg(&config.tts),
+                    config.timeouts.tts_clause_ms,
+                    Box::new(move || tts_clock.elapsed().as_millis() as Millis),
+                ),
+                sink: match output {
+                    Some(tx) => Box::new(EngineClauseSink::new(tx)),
+                    None => Box::new(DiscardSink),
+                },
+                observer,
+                clock: Box::new(move || origin.elapsed().as_millis() as Millis),
+                config: PipelineConfig {
+                    stt: SttConfig {
+                        timeout_ms: config.timeouts.stt_ms,
+                    },
+                    tts: TtsConfig {
+                        clause_timeout_ms: config.timeouts.tts_clause_ms,
+                    },
+                    answer_timeout_ms: config.timeouts.answer_ms,
+                },
+            })
+        })
     }
 
     /// As `start_default` with an injected device opener (tests pass fakes; production passes
@@ -236,7 +372,8 @@ impl VoiceHost {
             now: Arc::new(move || started.elapsed().as_millis() as Millis),
             mic_consent: Box::new(move || crate::settings::voice_mic_consent(&settings_dir)),
             gate,
-            providers,
+            providers: ProvidersCell::new(providers),
+            output: None,
             config: WorkerConfig::default(),
         };
         Self::start_with(deps, move |observer| {
@@ -284,24 +421,28 @@ impl VoiceHost {
             mic_consent,
             gate,
             providers,
+            output,
             config,
         } = deps;
-        let idle = idle_state(providers);
         let view = Arc::new(Mutex::new(View {
-            state: idle,
+            state: idle_state(providers.get()),
             last_outcome: None,
             failure_stage: None,
             failure_kind: None,
         }));
         let event_view = Arc::clone(&view);
+        let event_providers = providers.clone();
         let events: Arc<dyn Fn(VoiceEvent) + Send + Sync> =
-            Arc::new(move |event| apply_event(&event_view, &gate, idle, event));
+            Arc::new(move |event| apply_event(&event_view, &gate, &event_providers, event));
         let worker = spawn(
             WorkerDeps {
                 now,
                 mic_consent,
                 events,
                 config,
+                preempt_source: output.clone().map(|tx| {
+                    Arc::new(move || tx.take_preempt()) as Arc<dyn Fn() -> u8 + Send + Sync>
+                }),
             },
             build,
         )
@@ -313,6 +454,7 @@ impl VoiceHost {
             worker: Mutex::new(worker),
             view,
             providers,
+            output,
         }
     }
 
@@ -321,7 +463,7 @@ impl VoiceHost {
         let view = lock(&self.view);
         VoiceStatusReply {
             state: view.state,
-            providers: self.providers,
+            providers: self.providers.get(),
             mic_consent,
             ptt_registered,
             last_outcome: view.last_outcome,
@@ -333,6 +475,12 @@ impl VoiceHost {
     /// Thin adapter: a push-to-talk press becomes `press`, a release becomes `release`. The
     /// worker stamps the edges itself and re-reads consent on every press.
     pub(crate) fn on_ptt_edge(&self, edge: PttEdge) -> Result<(), SendError> {
+        // A new press cuts any speech at once (VOICE-006): an atomic bump, never a wait.
+        if matches!(edge, PttEdge::Press { .. }) {
+            if let Some(output) = &self.output {
+                output.cancel();
+            }
+        }
         let guard = lock(&self.worker);
         let Some(worker) = guard.as_ref() else {
             return Err(SendError::Stopped);
@@ -354,6 +502,11 @@ impl VoiceHost {
     /// Consent was revoked: end a held turn now so the microphone closes. Later presses are
     /// refused by the per-press consent read.
     pub(crate) fn on_consent_revoked(&self) {
+        // The providers are no longer usable for the user: say so at once (no lock taken).
+        self.providers.set(Providers::Unavailable);
+        if let Some(output) = &self.output {
+            output.cancel();
+        }
         if let Some(worker) = lock(&self.worker).as_ref() {
             let _ = worker.release();
         }
@@ -380,7 +533,8 @@ fn idle_state(providers: Providers) -> StatusState {
     }
 }
 
-fn apply_event(view: &Mutex<View>, gate: &TurnGate, idle: StatusState, event: VoiceEvent) {
+fn apply_event(view: &Mutex<View>, gate: &TurnGate, providers: &ProvidersCell, event: VoiceEvent) {
+    let idle = idle_state(providers.get());
     let mut view = lock(view);
     let finish = |view: &mut View, outcome: Outcome| {
         view.state = idle;
@@ -450,7 +604,8 @@ pub(crate) mod testing {
                 now: Arc::new(move || now_clock.load(Ordering::SeqCst)),
                 mic_consent: Box::new(move || flag.load(Ordering::SeqCst)),
                 gate: gate.clone(),
-                providers: Providers::Unavailable,
+                providers: ProvidersCell::new(Providers::Unavailable),
+                output: None,
                 config: WorkerConfig {
                     queue_capacity: 16,
                     poll_interval: Duration::ZERO,
@@ -814,7 +969,8 @@ mod tests {
                 now: Arc::new(move || now_clock.load(Ordering::SeqCst)),
                 mic_consent: Box::new(|| true),
                 gate,
-                providers: Providers::Configured,
+                providers: ProvidersCell::new(Providers::Configured),
+                output: None,
                 config: WorkerConfig {
                     queue_capacity: 16,
                     poll_interval: Duration::ZERO,
@@ -924,7 +1080,8 @@ mod tests {
                 now: Arc::new(|| 0),
                 mic_consent: Box::new(move || flag.load(Ordering::SeqCst)),
                 gate: Arc::new(TurnGate::default()),
-                providers: Providers::Unavailable,
+                providers: ProvidersCell::new(Providers::Unavailable),
+                output: None,
                 config: WorkerConfig {
                     queue_capacity: 4,
                     poll_interval: Duration::ZERO,
@@ -967,5 +1124,261 @@ mod tests {
             host.stop_for_exit(Duration::from_secs(5)),
             StopOutcome::Stopped
         );
+    }
+
+    // ---- S7: launcher-gated providers ----
+
+    use crate::voice::config::{SidecarSpec, Timeouts, VoiceSidecarConfig};
+    use crate::voice::launcher::{ChildProc, Launcher, SpawnFailed, Spawner, HEALTH_POLL_MS};
+
+    struct LiveChild;
+    impl ChildProc for LiveChild {
+        fn is_alive(&mut self) -> bool {
+            true
+        }
+        fn kill(&mut self) {}
+    }
+    struct CountingSpawner {
+        spawns: Arc<AtomicU32>,
+        fail: bool,
+    }
+    impl Spawner for CountingSpawner {
+        fn spawn(
+            &mut self,
+            _: crate::voice::config::Role,
+            _: &SidecarSpec,
+        ) -> Result<Box<dyn ChildProc>, SpawnFailed> {
+            self.spawns.fetch_add(1, Ordering::SeqCst);
+            if self.fail {
+                Err(SpawnFailed)
+            } else {
+                Ok(Box::new(LiveChild))
+            }
+        }
+    }
+
+    fn launcher_config() -> VoiceSidecarConfig {
+        let spec = || SidecarSpec {
+            program: PathBuf::from("x"),
+            args: vec![],
+        };
+        VoiceSidecarConfig {
+            stt: spec(),
+            tts: spec(),
+            ollama_addr: "127.0.0.1:11434".parse().unwrap(),
+            ollama_model: "m".into(),
+            timeouts: Timeouts {
+                stt_ms: 1,
+                tts_clause_ms: 1,
+                answer_ms: 1,
+                ollama_connect_ms: 1,
+                ollama_first_byte_ms: 1,
+                ollama_total_ms: 1,
+            },
+        }
+    }
+
+    /// Host with fake providers whose microphone opener sits behind the launcher gate.
+    fn gated_host(
+        consent: bool,
+        fail: bool,
+        config: Option<VoiceSidecarConfig>,
+    ) -> (VoiceHost, Arc<AtomicU32>, Arc<AtomicU32>) {
+        let (spawns, opens) = (Arc::new(AtomicU32::new(0)), Arc::new(AtomicU32::new(0)));
+        let virtual_ms = Arc::new(AtomicU64::new(0));
+        let (n, s) = (virtual_ms.clone(), virtual_ms);
+        let launcher = Arc::new(Mutex::new(Launcher::new(
+            config,
+            false,
+            Box::new(CountingSpawner {
+                spawns: spawns.clone(),
+                fail,
+            }),
+            Box::new(move || n.load(Ordering::SeqCst)),
+            Box::new(move |ms| {
+                s.fetch_add(ms.max(HEALTH_POLL_MS), Ordering::SeqCst);
+            }),
+        )));
+        let cell = ProvidersCell::new(Providers::Unavailable);
+        let o = opens.clone();
+        let gated = gated_opener(
+            launcher,
+            cell.clone(),
+            Box::new(move || {
+                o.fetch_add(1, Ordering::SeqCst);
+                DynCapture::new(ReadyMic {
+                    closes: Arc::new(AtomicU32::new(0)),
+                    closed: false,
+                })
+            }),
+        );
+        let clock = Arc::new(AtomicU64::new(0));
+        let (now_clock, pipe_clock) = (clock.clone(), clock);
+        let host = VoiceHost::start_with(
+            HostDeps {
+                now: Arc::new(move || now_clock.load(Ordering::SeqCst)),
+                mic_consent: Box::new(move || consent),
+                gate: Arc::new(TurnGate::default()),
+                providers: cell,
+                output: None,
+                config: WorkerConfig {
+                    queue_capacity: 16,
+                    poll_interval: Duration::ZERO,
+                },
+            },
+            move |observer| {
+                let mut gated = gated;
+                VoicePipeline::new(PipelineParts {
+                    open_device: Box::new(move || gated()),
+                    stt: SecretStt,
+                    answer: SecretAnswer,
+                    tts: QuietTts,
+                    sink: Box::new(DiscardSink),
+                    observer,
+                    clock: Box::new(move || pipe_clock.load(Ordering::SeqCst)),
+                    config: PipelineConfig {
+                        stt: SttConfig { timeout_ms: 1_000 },
+                        tts: TtsConfig {
+                            clause_timeout_ms: 1_000,
+                        },
+                        answer_timeout_ms: 1_000,
+                    },
+                })
+            },
+        );
+        (host, spawns, opens)
+    }
+
+    #[test]
+    fn healthy_sidecars_after_a_consented_press_make_the_providers_configured() {
+        let (host, spawns, opens) = gated_host(true, false, Some(launcher_config()));
+        assert_eq!(host.status(true, true).providers, Providers::Unavailable);
+        assert_eq!(
+            spawns.load(Ordering::SeqCst),
+            0,
+            "nothing starts at startup"
+        );
+        host.on_ptt_edge(press()).unwrap();
+        let status = wait_on(&host, |s| s.state == StatusState::Listening);
+        assert_eq!(status.providers, Providers::Configured);
+        assert_eq!(spawns.load(Ordering::SeqCst), 2);
+        assert_eq!(opens.load(Ordering::SeqCst), 1);
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn failing_sidecars_never_open_the_mic_and_status_stays_unavailable() {
+        let (host, spawns, opens) = gated_host(true, true, Some(launcher_config()));
+        host.on_ptt_edge(press()).unwrap();
+        let status = wait_on(&host, |s| s.last_outcome == Some(Outcome::Failed));
+        assert_eq!(status.providers, Providers::Unavailable);
+        assert_eq!(status.state, StatusState::Unavailable);
+        assert_eq!(opens.load(Ordering::SeqCst), 0);
+        let first = spawns.load(Ordering::SeqCst);
+        // Inside the backoff a second press does not spawn again.
+        host.on_ptt_edge(release()).unwrap();
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Unavailable);
+        assert_eq!(spawns.load(Ordering::SeqCst), first);
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn without_a_config_or_consent_nothing_is_spawned_and_the_mic_stays_closed() {
+        for (consent, config) in [(true, None), (false, Some(launcher_config()))] {
+            let (host, spawns, opens) = gated_host(consent, false, config);
+            host.on_ptt_edge(press()).unwrap();
+            let status = wait_on(&host, |s| s.last_outcome.is_some());
+            assert_eq!(status.providers, Providers::Unavailable);
+            assert_eq!(spawns.load(Ordering::SeqCst), 0);
+            assert_eq!(opens.load(Ordering::SeqCst), 0);
+            assert_eq!(
+                host.stop_for_exit(Duration::from_secs(5)),
+                StopOutcome::Stopped
+            );
+        }
+    }
+
+    // ---- S6: speech output hooks ----
+
+    use crate::voice::sink::ClauseTx;
+
+    #[derive(Default)]
+    struct FakeOutput {
+        cancels: AtomicU32,
+        preempt: std::sync::atomic::AtomicU8,
+    }
+    impl ClauseTx for FakeOutput {
+        fn clause(&self, _: u64, _: kohbor_audio::pcm::Pcm) -> bool {
+            true
+        }
+        fn cancel(&self) {
+            self.cancels.fetch_add(1, Ordering::SeqCst);
+        }
+        fn take_preempt(&self) -> u8 {
+            self.preempt.swap(0, Ordering::SeqCst)
+        }
+    }
+
+    fn output_host(output: Arc<FakeOutput>, consent: bool) -> VoiceHost {
+        let clock = Arc::new(AtomicU64::new(0));
+        let (now_clock, pipe_clock) = (clock.clone(), clock);
+        VoiceHost::start_with(
+            HostDeps {
+                now: Arc::new(move || now_clock.load(Ordering::SeqCst)),
+                mic_consent: Box::new(move || consent),
+                gate: Arc::new(TurnGate::default()),
+                providers: ProvidersCell::new(Providers::Unavailable),
+                output: Some(output),
+                config: WorkerConfig {
+                    queue_capacity: 16,
+                    poll_interval: Duration::ZERO,
+                },
+            },
+            move |observer| {
+                VoicePipeline::new(PipelineParts {
+                    open_device: Box::new(|| UnavailableCapture),
+                    stt: UnavailableStt,
+                    answer: UnavailableAnswer,
+                    tts: UnavailableTts,
+                    sink: Box::new(DiscardSink),
+                    observer,
+                    clock: Box::new(move || pipe_clock.load(Ordering::SeqCst)),
+                    config: PipelineConfig {
+                        stt: SttConfig { timeout_ms: 1_000 },
+                        tts: TtsConfig {
+                            clause_timeout_ms: 1_000,
+                        },
+                        answer_timeout_ms: 1_000,
+                    },
+                })
+            },
+        )
+    }
+
+    #[test]
+    fn every_press_and_a_consent_revocation_cut_speech_and_a_release_does_not() {
+        for consent in [true, false] {
+            let out = Arc::new(FakeOutput::default());
+            let host = output_host(out.clone(), consent);
+            host.on_ptt_edge(press()).unwrap();
+            assert_eq!(out.cancels.load(Ordering::SeqCst), 1, "press cuts at once");
+            host.on_ptt_edge(release()).unwrap();
+            assert_eq!(out.cancels.load(Ordering::SeqCst), 1);
+            host.on_ptt_edge(press()).unwrap();
+            assert_eq!(out.cancels.load(Ordering::SeqCst), 2);
+            host.on_consent_revoked();
+            assert_eq!(out.cancels.load(Ordering::SeqCst), 3);
+            assert_eq!(
+                host.stop_for_exit(Duration::from_secs(5)),
+                StopOutcome::Stopped
+            );
+        }
     }
 }

@@ -633,6 +633,20 @@ impl<S: Sink> AudioOwner<S> {
         }
     }
 
+    /// Cut the active playback only when it is Voice (a new push-to-talk press, VOICE-006). It is
+    /// reported as `Preempted`; a game clip is never touched. Returns whether it cut anything.
+    pub fn cancel_voice(&mut self, at_ms: u64) -> bool {
+        let at_ms = self.advance_for_fence(at_ms, false);
+        let is_voice = self
+            .active_at(at_ms)
+            .is_some_and(|playback| playback.class == AudioClass::Voice);
+        if is_voice {
+            self.cancel_active(CancelReason::Preempted, at_ms);
+            self.cancel_tail(CancelReason::Preempted, at_ms);
+        }
+        is_voice
+    }
+
     /// New current session: cancels the active playback and the queue when their
     /// epoch differs (`SessionFence`). The initial session is 0 (no request with
     /// epoch 0 is stale before `set_session` is called).
@@ -1557,5 +1571,29 @@ mod tests {
                 Call::Submit(PlaybackId(2))
             ]
         );
+    }
+
+    #[test]
+    fn cancel_voice_cuts_only_a_playing_voice_clip() {
+        let mut owner = owner();
+        owner.request(0, request(AudioClass::Voice, 1, 48_000));
+        assert!(owner.cancel_voice(100));
+        assert_eq!(owner.active(101), None);
+        assert_eq!(
+            owner.drain_notices(),
+            [Notice::Cancelled {
+                id: PlaybackId(1),
+                reason: CancelReason::Preempted,
+                at_ms: 100,
+            }]
+        );
+        // Idle: nothing to cut.
+        assert!(!owner.cancel_voice(200));
+        // A game clip is never cut by a voice cancel.
+        let mut owner = self::owner();
+        owner.request(0, request(AudioClass::Ordinary, 60, 48_000));
+        assert!(!owner.cancel_voice(100));
+        assert_eq!(owner.active(101), Some(PlaybackId(1)));
+        assert_eq!(owner.sink().calls, [Call::Submit(PlaybackId(1))]);
     }
 }

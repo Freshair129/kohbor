@@ -2,7 +2,7 @@
 
 use super::outcome::PlaybackEnd;
 use kohbor_events::{Event, EventId};
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicU8, Ordering};
 use std::sync::mpsc::{self, Receiver, SyncSender, TrySendError};
 use std::sync::Arc;
 use std::thread::Thread;
@@ -124,6 +124,14 @@ pub enum Control {
         pcm: kohbor_audio::pcm::Pcm,
         reply: SyncSender<ObjectiveToneOutcome>,
     },
+    /// One synthesized clause of a spoken answer (48 kHz mono). Clauses of one `generation` play
+    /// one after another on the Voice lane; a newer generation supersedes older speech, an older
+    /// one is ignored. Best effort: dropped when muted, when the device is gone, or after
+    /// `VOICE_WAIT_MS` behind a game clip.
+    VoiceClause {
+        generation: u64,
+        pcm: kohbor_audio::pcm::Pcm,
+    },
     Shutdown,
 }
 
@@ -163,6 +171,10 @@ pub struct EngineShared {
     pub out_dropped: AtomicU64,
     pub rebuilds: AtomicU32,
     pub degraded: AtomicBool,
+    /// Bumped by `EngineTx::cancel_voice`; the engine cuts speech when it changes.
+    pub voice_cancel: AtomicU64,
+    /// Set by the engine when other audio preempted a Voice playback: 1 announcer level, 2 critical.
+    pub voice_preempt: AtomicU8,
 }
 
 impl EngineShared {
@@ -179,6 +191,8 @@ impl EngineShared {
             out_dropped: AtomicU64::new(0),
             rebuilds: AtomicU32::new(0),
             degraded: AtomicBool::new(false),
+            voice_cancel: AtomicU64::new(0),
+            voice_preempt: AtomicU8::new(0),
         }
     }
 
@@ -295,6 +309,18 @@ impl EngineTx {
                 Err(message)
             }
         }
+    }
+
+    /// Cut current and queued speech (a new press). One atomic bump and an unpark: it never
+    /// blocks and cannot be lost to a full lane.
+    pub fn cancel_voice(&self) {
+        self.shared.voice_cancel.fetch_add(1, Ordering::SeqCst);
+        self.thread.unpark();
+    }
+
+    /// Take and clear the engine's "voice was preempted by other audio" code.
+    pub fn take_voice_preempt(&self) -> u8 {
+        self.shared.voice_preempt.swap(0, Ordering::SeqCst)
     }
 
     pub fn offer_audition(&self, request: AuditionRequest) -> Result<(), AuditionRefusal> {
