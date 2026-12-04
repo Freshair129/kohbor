@@ -46,6 +46,16 @@ impl AnswerText {
         self.clauses.len()
     }
 
+    /// Language tag chosen by the provider ("th" or "en" for the local model provider).
+    pub fn language(&self) -> &str {
+        &self.language
+    }
+
+    /// The clauses, by reference. Never printed by this crate; the caller must not log them.
+    pub fn clauses(&self) -> &[String] {
+        &self.clauses
+    }
+
     /// Move the contents out (for the TTS request). The caller owns zeroing them afterwards.
     pub(crate) fn take_parts(&mut self) -> (String, Vec<String>) {
         (
