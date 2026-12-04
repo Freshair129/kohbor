@@ -1072,6 +1072,11 @@ impl Host {
 
     /// Best-effort objective cue. The audio engine checks for an idle single-slot
     /// sink before submitting it, so this can never replace game audio.
+    /// The speech output for the voice host: clauses to the Voice lane, cut, preemption flag.
+    pub(crate) fn voice_output(&self) -> std::sync::Arc<dyn crate::voice::sink::ClauseTx> {
+        std::sync::Arc::new(self.commands.engine.clone())
+    }
+
     pub(crate) fn try_play_objective_tone(
         &self,
         pcm: Pcm,

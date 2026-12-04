@@ -1199,10 +1199,6 @@ pub fn run() {
             let ptt_hotkey = ptt_hotkey::Service::open(&dir);
             show_hotkey.watch_peer(ptt_hotkey.own_key());
             ptt_hotkey.watch_peer(show_hotkey.own_key());
-            let voice = Arc::new(voice::host::VoiceHost::start_from_data_dir(
-                dir.clone(),
-                ptt_hotkey.gate(),
-            ));
             let objective_host = objectives::ObjectiveHost::open(&dir, &dir.join("logs"));
             let objective_wiring = objective_host.intake_wiring();
             // Account storage remains lazy so an unavailable account root or
@@ -1226,6 +1222,7 @@ pub fn run() {
                 .resource_dir()
                 .ok()
                 .map(|resources| resources.join("builtin-packs"));
+            let voice_dir = dir.clone();
             let host = host::Host::start(
                 dir,
                 builtin_packs_dir,
@@ -1236,6 +1233,11 @@ pub fn run() {
             .inspect_err(|_error| {
                 crate::log_error!("app", "setup_failed", "HOST_SETUP_FAILED");
             })?;
+            let voice = Arc::new(voice::host::VoiceHost::start_from_data_dir(
+                voice_dir,
+                ptt_hotkey.gate(),
+                Some(host.voice_output()),
+            ));
             let overlay_window = build_overlay_window(app);
             let hud_window = build_hud_window(app);
             let hud_runtime = runtime.clone();

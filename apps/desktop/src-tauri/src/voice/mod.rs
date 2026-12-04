@@ -4,6 +4,7 @@
 pub(crate) mod config;
 pub(crate) mod host;
 pub(crate) mod launcher;
+pub(crate) mod sink;
 pub(crate) mod worker;
 
 use kohbor_voice::pipeline::ConsentState;

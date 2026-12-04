@@ -89,6 +89,23 @@ const OBJECTIVE_TONE_WAIT_MS: u64 = 5_000;
 pub(crate) const BOOSTER_CUE_WAIT_MS: u64 = 250;
 /// The test-only missing-enemy siren waits this long for an idle sink, then is dropped.
 pub(crate) const RISK_TEST_CUE_WAIT_MS: u64 = 1_000;
+/// Placeholder (owner decision): spoken answers wait this long behind a playing game clip, then
+/// the rest of the answer is dropped (a late answer is stale).
+pub(crate) const VOICE_WAIT_MS: u64 = 1_000;
+/// Placeholder: clauses of one answer the engine will hold.
+pub(crate) const MAX_VOICE_QUEUE: usize = 8;
+
+/// Speech state owned by the engine thread.
+#[derive(Default)]
+struct VoiceSpeech {
+    generation: u64,
+    queue: VecDeque<Pcm>,
+    playing: Option<PlaybackId>,
+    wait_since: Option<u64>,
+    cancel_seen: u64,
+    /// True while the engine itself cuts speech, so that cut is not reported as a preemption.
+    self_cut: bool,
+}
 
 struct PendingObjectiveTone {
     pcm: Pcm,
@@ -123,6 +140,7 @@ pub struct Engine {
     replacement_pending: bool,
     pending_sink: Option<Box<dyn Sink + Send>>,
     pending_objective_tone: Option<PendingObjectiveTone>,
+    voice: VoiceSpeech,
     shutdown: bool,
 }
 
@@ -176,6 +194,7 @@ impl Engine {
             replacement_pending: false,
             pending_sink: None,
             pending_objective_tone: None,
+            voice: VoiceSpeech::default(),
             shutdown: false,
         }
     }
@@ -218,6 +237,7 @@ impl Engine {
             {
                 self.audition_match_reported = match_active;
             }
+            self.service_voice_cancel(now_ms);
             let mut real_event_seen = false;
             if !self.is_degraded()
                 && (self.owner.sink().is_empty()
@@ -288,6 +308,7 @@ impl Engine {
 
             if !self.shutdown {
                 self.service_pending_objective_tone(now_ms);
+                self.service_voice(now_ms);
             }
         }
 
@@ -348,6 +369,9 @@ impl Engine {
             Control::RiskTestCue { pcm, reply } => {
                 self.queue_cue(pcm, reply, now_ms, RISK_TEST_CUE_WAIT_MS);
             }
+            Control::VoiceClause { generation, pcm } => {
+                self.accept_voice_clause(generation, pcm, now_ms);
+            }
             Control::Shutdown => {
                 self.shutdown = true;
                 return true;
@@ -376,6 +400,92 @@ impl Engine {
                 deferred: false,
                 reply,
             });
+        }
+    }
+
+    fn cut_voice(&mut self, now_ms: u64) {
+        self.voice.queue.clear();
+        self.voice.wait_since = None;
+        self.voice.self_cut = true;
+        self.owner.cancel_voice(now_ms);
+        self.drain_notices();
+        self.voice.self_cut = false;
+    }
+
+    fn service_voice_cancel(&mut self, now_ms: u64) {
+        let seen = self.shared.voice_cancel.load(Ordering::SeqCst);
+        if seen != self.voice.cancel_seen {
+            self.voice.cancel_seen = seen;
+            self.cut_voice(now_ms);
+        }
+    }
+
+    fn accept_voice_clause(&mut self, generation: u64, pcm: Pcm, now_ms: u64) {
+        if self.muted || self.is_degraded() || !self.owner.device_available() {
+            return;
+        }
+        if generation < self.voice.generation {
+            return;
+        }
+        if generation > self.voice.generation {
+            self.voice.generation = generation;
+            self.cut_voice(now_ms);
+        }
+        if self.voice.queue.len() < MAX_VOICE_QUEUE {
+            self.voice.queue.push_back(pcm);
+        }
+    }
+
+    /// Start the next queued clause when the channel is free. A foreign playback is waited out for
+    /// at most `VOICE_WAIT_MS`; speech never replaces a game clip.
+    fn service_voice(&mut self, now_ms: u64) {
+        if self.voice.queue.is_empty() {
+            return;
+        }
+        if self.muted || self.is_degraded() || !self.owner.device_available() {
+            self.voice.queue.clear();
+            self.voice.wait_since = None;
+            return;
+        }
+        if let Some(id) = self.owner.active(now_ms) {
+            if self.voice.playing == Some(id) {
+                return;
+            }
+            let since = *self.voice.wait_since.get_or_insert(now_ms);
+            if now_ms.saturating_sub(since) > VOICE_WAIT_MS {
+                self.voice.queue.clear();
+                self.voice.wait_since = None;
+            }
+            return;
+        }
+        self.voice.playing = None;
+        let Some(pcm) = self.voice.queue.pop_front() else {
+            return;
+        };
+        let next = self.last_issued_id.saturating_add(1);
+        let decision = self.owner.request(
+            now_ms,
+            Request {
+                instance_id: format!("ev_g{}_s{}_0", AUDITION_GENERATION - 1, next),
+                event_type: None,
+                session_epoch: self.session_epoch,
+                class: AudioClass::Voice,
+                ordinary_rank: 0,
+                episode: None,
+                package_revision: None,
+                pcm,
+                visual_tail_ms: 0,
+            },
+        );
+        self.voice.wait_since = None;
+        match decision {
+            Some(decision) if decision.outcome == Outcome::Admitted => {
+                if let Some(id) = decision.playback_id {
+                    self.last_issued_id = self.last_issued_id.max(id.0);
+                    self.voice.playing = Some(id);
+                }
+            }
+            _ => self.voice.queue.clear(),
         }
     }
 
@@ -1150,6 +1260,9 @@ impl Engine {
                     );
                 }
                 Notice::Finished { id, at_ms } => {
+                    if self.voice.playing == Some(id) {
+                        self.voice.playing = None;
+                    }
                     let live = self.remove_live(id);
                     if let Some(live) = live.as_ref() {
                         let _ = self.try_output(EngineOut::PlaybackEnd {
@@ -1168,6 +1281,17 @@ impl Engine {
                     }
                 }
                 Notice::Cancelled { id, reason, at_ms } => {
+                    if self.voice.playing == Some(id) {
+                        self.voice.playing = None;
+                        self.voice.queue.clear();
+                        if reason == CancelReason::Preempted && !self.voice.self_cut {
+                            let level = match self.owner.active_class(at_ms) {
+                                Some(AudioClass::Critical | AudioClass::Correction) => 2,
+                                _ => 1,
+                            };
+                            self.shared.voice_preempt.fetch_max(level, Ordering::SeqCst);
+                        }
+                    }
                     let live = self.remove_live(id);
                     let reason = if preempting_audition
                         && reason == CancelReason::SessionFence
