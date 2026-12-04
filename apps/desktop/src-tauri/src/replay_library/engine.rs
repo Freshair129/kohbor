@@ -231,7 +231,7 @@ pub fn run_pinned_engine(
         command,
         ENGINE_TIMEOUT,
         || ensure_output_sizes(output_dir),
-        || match_active(),
+        match_active,
     )?;
 
     if !capture.status.success() {

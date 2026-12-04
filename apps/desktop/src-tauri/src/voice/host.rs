@@ -351,11 +351,11 @@ impl VoiceHost {
             args: spec.args.iter().map(std::ffi::OsString::from).collect(),
         };
         Self::start_with(deps, move |observer| {
-            let mut gated = gated;
+            let gated = gated;
             let clock = Instant::now();
             let tts_clock = Instant::now();
             VoicePipeline::new(PipelineParts {
-                open_device: Box::new(move || gated()),
+                open_device: Box::new(gated),
                 stt: SidecarStt::new(
                     to_cfg(&config.stt),
                     config.timeouts.stt_ms,
@@ -1297,7 +1297,7 @@ mod tests {
             move |observer| {
                 let mut gated = gated;
                 VoicePipeline::new(PipelineParts {
-                    open_device: Box::new(move || gated()),
+                    open_device: Box::new(gated),
                     stt: SecretStt,
                     answer: SecretAnswer,
                     tts: QuietTts,
