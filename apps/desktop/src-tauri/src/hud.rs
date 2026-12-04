@@ -244,6 +244,10 @@ const HUD_KEEPALIVE_INTERVAL: Duration = Duration::from_secs(2);
 /// heartbeat is one second and the captured pause gap was 1,059 ms, leaving ample margin.
 const HUD_STALE_HIDE: Duration = Duration::from_secs(10);
 const HUD_STATE_EVENT: &str = "hud://state";
+#[cfg(any(feature = "lab", debug_assertions))]
+const HUD_LAYOUT_EVENT: &str = "hud://layout";
+// Same value in release builds: the layout event is still emitted there, only the live layout read is dev-only.
+#[cfg(not(any(feature = "lab", debug_assertions)))]
 const HUD_LAYOUT_EVENT: &str = "hud://layout";
 
 #[derive(Default)]

@@ -608,8 +608,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/hud.rs",
-      "bytes": 53967,
-      "sha256": "0b543a08d8fa9f6f5ca1c400bd9d05350f628eb13634558db81e1dd2a392e8e8"
+      "bytes": 54226,
+      "sha256": "6b02dc6c11f41eee93cc718f6b2024c14686977517c0ea1149df669ca7df48c3"
     },
     {
       "path": "apps/desktop/src-tauri/src/instance.rs",
