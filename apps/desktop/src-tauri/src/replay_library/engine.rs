@@ -703,7 +703,7 @@ fn validate_damage_out(value: &Value) -> bool {
 }
 
 fn validate_hero_additions(hero: &Value, schema: &str) -> bool {
-    let earned_valid = hero.get("gold_earned").map_or(true, |value| {
+    let earned_valid = hero.get("gold_earned").is_none_or(|value| {
         value.as_array().is_some_and(|values| {
             values
                 .iter()
@@ -712,10 +712,10 @@ fn validate_hero_additions(hero: &Value, schema: &str) -> bool {
     });
     let final_valid = hero
         .get("gold_earned_final")
-        .map_or(true, |value| value.is_null() || value.as_u64().is_some());
-    let damage_valid = hero.get("dmg_out").map_or(true, validate_damage_out);
-    let mods_long_valid = hero.get("mods_long").map_or(true, valid_mods_long);
-    let mod_stacks_valid = hero.get("mod_stacks").map_or(true, valid_mod_stacks);
+        .is_none_or(|value| value.is_null() || value.as_u64().is_some());
+    let damage_valid = hero.get("dmg_out").is_none_or(validate_damage_out);
+    let mods_long_valid = hero.get("mods_long").is_none_or(valid_mods_long);
+    let mod_stacks_valid = hero.get("mod_stacks").is_none_or(valid_mod_stacks);
     let schema32_required = !matches!(schema, "3.2" | "3.3")
         || (hero.get("mods_long").is_some() && hero.get("mod_stacks").is_some());
     let schema33_required = schema != "3.3"

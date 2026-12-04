@@ -849,9 +849,9 @@ impl ReplayAutoFetch {
                 if !self.work_is_live(cancellation) {
                     return Err(TransportError::Cancelled);
                 }
-                if last_local_check.map_or(true, |last: Instant| {
-                    last.elapsed() >= LOCAL_REPLAY_CHECK_INTERVAL
-                }) {
+                if last_local_check
+                    .is_none_or(|last: Instant| last.elapsed() >= LOCAL_REPLAY_CHECK_INTERVAL)
+                {
                     last_local_check = Some(Instant::now());
                     if self.inner.library.has_match_replay(match_id) {
                         local_seen = true;
@@ -999,9 +999,9 @@ impl ReplayAutoFetch {
                 if !self.work_is_live(cancellation) {
                     return true;
                 }
-                if last_decode_local_check.map_or(true, |last: Instant| {
-                    last.elapsed() >= LOCAL_REPLAY_CHECK_INTERVAL
-                }) {
+                if last_decode_local_check
+                    .is_none_or(|last: Instant| last.elapsed() >= LOCAL_REPLAY_CHECK_INTERVAL)
+                {
                     last_decode_local_check = Some(Instant::now());
                     if self.inner.library.has_match_replay(match_id) {
                         decode_local_seen = true;
@@ -1244,9 +1244,9 @@ impl ReplayAutoFetch {
         let until = Instant::now() + delay;
         let mut last_local_check = None;
         while Instant::now() < until {
-            if last_local_check.map_or(true, |last: Instant| {
-                last.elapsed() >= LOCAL_REPLAY_CHECK_INTERVAL
-            }) {
+            if last_local_check
+                .is_none_or(|last: Instant| last.elapsed() >= LOCAL_REPLAY_CHECK_INTERVAL)
+            {
                 last_local_check = Some(Instant::now());
                 if self.inner.library.has_match_replay(match_id) {
                     cancellation.cancel();

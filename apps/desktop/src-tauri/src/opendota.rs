@@ -77,7 +77,7 @@ impl Default for Preferences {
 impl Preferences {
     fn valid(&self) -> bool {
         self.schema_version == SCHEMA_VERSION
-            && self.account_id.map_or(true, |id| self.enabled && id > 0)
+            && self.account_id.is_none_or(|id| self.enabled && id > 0)
     }
 }
 
