@@ -223,6 +223,8 @@ mod tests {
     }
 
     #[test]
+    // The owner-approval flag is a const by design; this test records its approved value.
+    #[allow(clippy::assertions_on_constants)]
     fn m3_configuration_is_gate_b_and_the_owner_approval_is_recorded() {
         assert!(!m3_params().player_relative_gate);
         assert!(

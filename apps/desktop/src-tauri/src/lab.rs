@@ -129,6 +129,7 @@ pub mod dev {
         with_slot(|s| s.resolved.effective.config())
     }
 
+    #[cfg(test)]
     pub fn observe(detector: &mut Detector, tick: &Tick) -> Vec<Event> {
         let (events, trace) = detector.observe_traced(tick);
         let json = trace.to_json();
@@ -1164,6 +1165,7 @@ pub fn current_config() -> Config {
 
 /// One detector step; dev builds also record the explanation for the Lab view.
 #[cfg(any(feature = "lab", debug_assertions))]
+#[cfg(test)]
 pub fn observe(detector: &mut Detector, tick: &Tick) -> Vec<Event> {
     dev::observe(detector, tick)
 }
@@ -1178,6 +1180,7 @@ pub fn observe_with_ultimate(
 }
 
 #[cfg(not(any(feature = "lab", debug_assertions)))]
+#[cfg(test)]
 pub fn observe(detector: &mut Detector, tick: &Tick) -> Vec<Event> {
     detector.observe(tick)
 }

@@ -1248,6 +1248,7 @@ fn read_saved_analysis(context: &ToolContext<'_>, input: &Value) -> Result<Value
     Ok(json!({"id":id,"kind":kind,"markdown":markdown}))
 }
 
+#[cfg(test)]
 pub(crate) fn validate_read_only_input(name: &str, input: &Value) -> Result<(), &'static str> {
     if matches!(name, "write_note") {
         return Err("write_note_requires_chat_handler");
@@ -1269,7 +1270,7 @@ pub(crate) fn validate_read_only_input(name: &str, input: &Value) -> Result<(), 
         if input
             .get("step_s")
             .and_then(Value::as_u64)
-            .is_none_or(|step| step < 10 || step > 1800)
+            .is_none_or(|step| !(10..=1800).contains(&step))
         {
             return Err("invalid_step");
         }
@@ -1277,9 +1278,11 @@ pub(crate) fn validate_read_only_input(name: &str, input: &Value) -> Result<(), 
     Ok(())
 }
 
+#[cfg(test)]
 pub(crate) fn cache_ttl_seconds() -> u64 {
     60 * 60
 }
+#[cfg(test)]
 pub(crate) fn provisional_thresholds() -> Value {
     lane_expectation::provisional_thresholds()
 }
@@ -1559,7 +1562,6 @@ mod tests {
             execute(&context, "get_lane", &json!({"lane":"mid"})),
             Err("replay_removed")
         );
-        drop(context);
         drop(store);
         let _ = fs::remove_dir_all(path);
     }
@@ -1582,7 +1584,6 @@ mod tests {
             ),
             Err("invalid_saved_analysis_id")
         );
-        drop(context);
         drop(store);
         let _ = fs::remove_dir_all(path);
     }

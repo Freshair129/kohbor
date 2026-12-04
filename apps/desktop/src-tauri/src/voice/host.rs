@@ -351,11 +351,11 @@ impl VoiceHost {
             args: spec.args.iter().map(std::ffi::OsString::from).collect(),
         };
         Self::start_with(deps, move |observer| {
-            let mut gated = gated;
+            let gated = gated;
             let clock = Instant::now();
             let tts_clock = Instant::now();
             VoicePipeline::new(PipelineParts {
-                open_device: Box::new(move || gated()),
+                open_device: Box::new(gated),
                 stt: SidecarStt::new(
                     to_cfg(&config.stt),
                     config.timeouts.stt_ms,
@@ -653,6 +653,7 @@ pub(crate) mod testing {
     pub(crate) struct Rig {
         pub(crate) host: Arc<VoiceHost>,
         pub(crate) gate: Arc<TurnGate>,
+        #[allow(dead_code)] // test rig keeps the shared clock handle for tests that advance time
         pub(crate) clock: Arc<AtomicU64>,
         pub(crate) consent: Arc<AtomicBool>,
         pub(crate) opens: Arc<AtomicU32>,
@@ -813,6 +814,8 @@ mod tests {
 
     /// Counting fake behind the production seam. Never a real device.
     struct CountingMic {
+        #[allow(dead_code)]
+        // counter handle is held for symmetry with `closes`; open count is read via the rig
         opens: Arc<AtomicU32>,
         closes: Arc<AtomicU32>,
         closed: bool,
@@ -1295,9 +1298,9 @@ mod tests {
                 },
             },
             move |observer| {
-                let mut gated = gated;
+                let gated = gated;
                 VoicePipeline::new(PipelineParts {
-                    open_device: Box::new(move || gated()),
+                    open_device: Box::new(gated),
                     stt: SecretStt,
                     answer: SecretAnswer,
                     tts: QuietTts,

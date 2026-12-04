@@ -1384,7 +1384,7 @@ fn active_event_map_json(store: &Store<NoHook>, catalog: &Catalog, table: &Prewa
         })
     });
     let loadout = store.loadout();
-    let loadout_json = loadout_value(&loadout);
+    let loadout_json = loadout_value(loadout);
     let pending = store.pending_loadout().map(loadout_value);
     let table_matches_loadout = loadout.generation == table.fence
         && loadout
@@ -1398,7 +1398,7 @@ fn active_event_map_json(store: &Store<NoHook>, catalog: &Catalog, table: &Prewa
         loadout_json,
         pending,
         table,
-        |event, tier| event_map_row(event, tier, &loadout, table, table_matches_loadout),
+        |event, tier| event_map_row(event, tier, loadout, table, table_matches_loadout),
     )
 }
 
@@ -1582,6 +1582,7 @@ fn event_map_json(
     })
 }
 
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 fn event_map_binding(
     event: &kohbor_pack::catalog::CatalogEvent,
     tier: Option<u8>,
@@ -1867,7 +1868,7 @@ fn event_map_row(
             let variants = binding
                 .variants
                 .iter()
-                .filter_map(|candidate| {
+                .map(|candidate| {
                     let duration = candidate
                         .media
                         .as_ref()
@@ -1877,7 +1878,7 @@ fn event_map_row(
                         .media
                         .as_ref()
                         .is_ok_and(|clip| clip.visual_url.is_some());
-                    Some(event_map_variant(candidate, duration, has_visual))
+                    event_map_variant(candidate, duration, has_visual)
                 })
                 .collect::<Vec<_>>();
             let sources = binding.variants.iter().fold(std::collections::BTreeMap::<(u8, String, String), (usize, bool, bool)>::new(), |mut map, variant| {

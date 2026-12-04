@@ -231,10 +231,6 @@ impl CaptureConfigStore {
         }
     }
 
-    fn crop_confirmed(&self) -> bool {
-        self.crop_confirmed.load(Ordering::Acquire)
-    }
-
     fn get(&self) -> CaptureConfig {
         lock(&self.state).config.clone()
     }

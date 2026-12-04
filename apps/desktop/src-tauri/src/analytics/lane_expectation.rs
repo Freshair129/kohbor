@@ -427,6 +427,7 @@ fn side_heroes_json(heroes: &[SideHero]) -> Value {
     )
 }
 
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 fn score_lane(
     lane: &str,
     radiant: &[SideHero],
@@ -656,6 +657,7 @@ fn side_name(team: Option<u64>) -> Option<&'static str> {
     }
 }
 
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 fn expectation_for_lane(
     lane: &str,
     shape: &str,
@@ -1034,6 +1036,7 @@ fn reviewed_estimate(
     Some((mean, uncertainty, sources, clamped))
 }
 
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 fn source_for_row(
     kind: &'static str,
     tier: f64,
@@ -1466,10 +1469,11 @@ fn calibration_result_sanity(lanes: &[CalibrationLane]) -> Value {
         }
     }
     let average = |scores: &[f64]| {
-        scores
-            .is_empty()
-            .then_some(Value::Null)
-            .unwrap_or_else(|| json!(round(scores.iter().sum::<f64>() / scores.len() as f64)))
+        if scores.is_empty() {
+            Value::Null
+        } else {
+            json!(round(scores.iter().sum::<f64>() / scores.len() as f64))
+        }
     };
     json!({
         "radiant_winner":{"n":radiant.len(),"mean_radiant_score":average(&radiant)},
@@ -1860,7 +1864,7 @@ mod tests {
             "pair_overrides":[{"a":{"hero_name":"npc_dota_hero_axe","role":"offlane"},"b":{"hero_name":"npc_dota_hero_lina","role":"offlane"},"tier_for_a":1,"reason":"pair","patch":"7.42","date":"2026-11-25","author":"coach","reviewed_by":"owner"}]
         });
         let table = decode_table(&fixture).unwrap();
-        let lane = vec![
+        let lane = [
             SideHero {
                 id: "npc_dota_hero_axe".into(),
                 name: "Axe".into(),
@@ -2049,8 +2053,8 @@ mod tests {
         let (expectation, reason, _) = expectation_for_lane(
             "mid",
             "1v1",
-            &[mid.clone()],
-            &[enemy_mid.clone()],
+            std::slice::from_ref(&mid),
+            std::slice::from_ref(&enemy_mid),
             Some(0.0),
             Some("7.42"),
             &[],
@@ -2069,7 +2073,7 @@ mod tests {
             "top",
             "2v1",
             &uneven,
-            &[enemy_mid.clone()],
+            std::slice::from_ref(&enemy_mid),
             Some(0.0),
             Some("7.42"),
             &[],

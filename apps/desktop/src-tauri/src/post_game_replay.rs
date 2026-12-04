@@ -160,13 +160,6 @@ fn recorded_last_finished_match(runtime_state: &Value) -> Option<LastFinishedMat
     record.valid().then_some(record)
 }
 
-fn valid_match_key(key: &str) -> bool {
-    key.len() == 64
-        && key
-            .bytes()
-            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
-}
-
 fn read_last_finished_match(data_dir: &Path) -> Option<LastFinishedMatchRecord> {
     let path = data_dir.join("runtime-state.json");
     let mut bytes = Vec::with_capacity(MAX_RUNTIME_STATE_BYTES);
@@ -479,10 +472,7 @@ pub(crate) fn post_game_replay_state(
     let session_match_id = record.as_ref().and_then(|record| {
         crate::intake::lock(&state.runtime.shared).current_match_id_for_epoch(record.epoch)
     });
-    let entries = match library.watched_entries() {
-        Ok(entries) => entries,
-        Err(_) => Vec::new(),
-    };
+    let entries = library.watched_entries().unwrap_or_default();
     let mut reply = lookup_post_game_replay_state(
         session_match_id.as_deref(),
         record.as_ref(),

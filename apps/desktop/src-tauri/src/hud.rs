@@ -155,6 +155,7 @@ pub fn strip_height_percent_with_card(
         .min(100.0)
 }
 
+#[cfg(test)]
 pub fn place_hud_window(
     monitor: &crate::overlay::MonitorRect,
     layouts: &[(HudModule, HudModuleLayout); 6],

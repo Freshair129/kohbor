@@ -357,6 +357,7 @@ pub struct ReplayLibrary {
 }
 
 impl ReplayLibrary {
+    #[cfg(test)]
     pub fn open(
         root: PathBuf,
         bundled_engine: Option<PathBuf>,
@@ -1184,7 +1185,7 @@ impl ReplayLibrary {
             status: ReplayStatus::Queued,
         };
         if mode != ParseMode::Reparse {
-            self.set_entry_auto_status_locked(&match_id, ReplayStatus::Queued, automatic)?;
+            self.set_entry_auto_status_locked(match_id, ReplayStatus::Queued, automatic)?;
         }
         self.record_job(&job, Some(match_id.to_owned()), mode);
         self.emit_state_changed();
@@ -1202,7 +1203,7 @@ impl ReplayLibrary {
                 reason: "worker_unavailable".to_owned(),
             };
             if mode != ParseMode::Reparse {
-                let _ = self.set_entry_auto_status_locked(&match_id, failed.clone(), false);
+                let _ = self.set_entry_auto_status_locked(match_id, failed.clone(), false);
             }
             self.set_job_status(&job.job_id, failed);
             self.emit_state_changed();
@@ -1332,8 +1333,10 @@ impl ReplayLibrary {
                 return Err("parse_in_progress");
             }
             let old_entries = state.index.entries.clone();
-            let mut next = ReplayIndex::default();
-            next.suppressed_watched_match_ids = state.index.suppressed_watched_match_ids.clone();
+            let mut next = ReplayIndex {
+                suppressed_watched_match_ids: state.index.suppressed_watched_match_ids.clone(),
+                ..ReplayIndex::default()
+            };
             for entry in &old_entries {
                 if entry.source == ReplaySource::DotaReplaysFolder
                     && !next.suppressed_watched_match_ids.contains(&entry.match_id)
@@ -2145,11 +2148,13 @@ impl ReplayLibrary {
         Ok(path)
     }
 
+    #[cfg(test)]
     fn set_entry_status(&self, match_id: &str, status: ReplayStatus) -> Result<(), &'static str> {
         let _operation = lock(&self.inner.operation);
         self.set_entry_status_locked(match_id, status)
     }
 
+    #[cfg(test)]
     fn set_entry_status_locked(
         &self,
         match_id: &str,
@@ -2331,24 +2336,23 @@ impl ReplayLibrary {
             return;
         }
         if let Some(match_id) = &request.match_id {
-            if request.mode != ParseMode::Reparse {
-                if self
+            if request.mode != ParseMode::Reparse
+                && self
                     .set_entry_auto_status_locked(
                         match_id,
                         ReplayStatus::Queued,
                         request.mode.automatic_retry(),
                     )
                     .is_err()
-                {
-                    self.set_job_status(
-                        &request.job_id,
-                        ReplayStatus::Failed {
-                            reason: "storage_unavailable".to_owned(),
-                        },
-                    );
-                    self.emit_state_changed();
-                    return;
-                }
+            {
+                self.set_job_status(
+                    &request.job_id,
+                    ReplayStatus::Failed {
+                        reason: "storage_unavailable".to_owned(),
+                    },
+                );
+                self.emit_state_changed();
+                return;
             }
         }
         self.set_job_status(&request.job_id, ReplayStatus::Queued);
@@ -2418,6 +2422,7 @@ impl ReplayLibrary {
         (self.inner.emit_state_changed)();
     }
 
+    #[cfg(test)]
     fn watch_replay_folder_for_test(&self, folder: &Path) -> Result<usize, &'static str> {
         self.watch_replay_folder(folder)
     }
@@ -2991,6 +2996,7 @@ fn source_modified_unix_ms(source_path: &str) -> Option<u64> {
         .and_then(system_time_unix_ms)
 }
 
+#[cfg(test)]
 fn auto_parse_enabled_or_default(setting: Result<bool, &'static str>) -> bool {
     setting.unwrap_or(true)
 }

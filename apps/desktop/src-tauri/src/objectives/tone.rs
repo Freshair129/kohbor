@@ -21,7 +21,7 @@ pub(crate) fn synthesize(objective: ObjectiveId) -> Pcm {
     let mut samples = Vec::with_capacity(count * BLIP_MS * SAMPLE_RATE / 1_000);
     for (index, frequency) in frequencies.into_iter().take(count).enumerate() {
         if index > 0 {
-            samples.extend(std::iter::repeat(0).take(GAP_MS * SAMPLE_RATE / 1_000));
+            samples.extend(std::iter::repeat_n(0, GAP_MS * SAMPLE_RATE / 1_000));
         }
         samples.extend(blip(frequency));
     }

@@ -13,10 +13,14 @@ impl ZoneId {
 
 #[derive(Clone, Debug)]
 struct ReferenceCamp {
+    #[cfg_attr(not(test), allow(dead_code))]
+    // only the tests read id/size; kept to mirror the source file
     id: u64,
     x: i32,
     y: i32,
     zone: String,
+    #[cfg_attr(not(test), allow(dead_code))]
+    // only the tests read id/size; kept to mirror the source file
     size: String,
 }
 

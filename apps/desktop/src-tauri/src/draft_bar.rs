@@ -218,6 +218,7 @@ impl DraftBarMemory {
     /// Recorder projection contains only complete hero-ID lineups; player fields never leave
     /// this in-memory roster. Unknown side, missing heroes, duplicate heroes, and invalid IDs
     /// remain unknown for both teams.
+    #[cfg(test)]
     pub(crate) fn recorder_lineups(
         &self,
         own_side: Option<crate::hero_stats::counters::Side>,
@@ -235,6 +236,7 @@ impl DraftBarMemory {
         )
     }
 
+    #[cfg(test)]
     fn recorder_side_lineup(&self, side: &str) -> Option<Vec<String>> {
         let mut slots: Vec<_> = self
             .roster

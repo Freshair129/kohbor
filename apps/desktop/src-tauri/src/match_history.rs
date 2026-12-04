@@ -262,6 +262,7 @@ impl MatchHistoryStore {
     /// The `match_history_get` reply: entries (newest first) and the computed summary.
     /// `month_start` is the start of the renderer's local calendar month in Unix seconds; the
     /// host does not know the user's time zone, so the renderer supplies it.
+    #[cfg(test)]
     pub fn view(&self, month_start: Option<u64>) -> Value {
         self.view_with_opendota(&[], month_start)
     }
@@ -298,13 +299,13 @@ pub fn merge_entries(local: &[MatchEntry], remote: &[MatchEntry]) -> Vec<MatchEn
         })
         .cloned()
         .collect();
-    remote_sorted.sort_by(|left, right| right.ended_at.cmp(&left.ended_at));
+    remote_sorted.sort_by_key(|entry| std::cmp::Reverse(entry.ended_at));
     for entry in remote_sorted {
         if seen_keys.insert(entry.match_key.clone()) {
             entries.push(entry);
         }
     }
-    entries.sort_by(|left, right| right.ended_at.cmp(&left.ended_at));
+    entries.sort_by_key(|entry| std::cmp::Reverse(entry.ended_at));
     entries.truncate(MAX_ENTRIES);
     entries
 }
@@ -434,6 +435,7 @@ pub fn best_heroes(entries: &[MatchEntry]) -> Vec<Value> {
 }
 
 /// Summary over the stored entries. Every rate is over counted matches only.
+#[cfg(test)]
 pub fn summarize(entries: &[MatchEntry]) -> Value {
     summarize_at(entries, None)
 }

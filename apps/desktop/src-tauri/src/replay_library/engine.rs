@@ -12,10 +12,11 @@ use std::time::{Duration, Instant};
 pub const ENGINE_VERSION: &str = "0.5.0";
 pub const ENGINE_SHA256: &str = "c3aa986727cd53b83f560336ef60edfa47b89a6a25e0d191d706cec5e8953f4b";
 pub const ENGINE_SIZE_BYTES: u64 = 5_334_528;
+#[cfg(test)]
 pub const ENGINE_SOURCE_COMMIT: &str = "240f694495a3e93a82bf77f60d6295096a89eeef";
 pub const BUNDLE_SCHEMA: &str = "3.3";
 pub const MAX_DEM_BYTES: u64 = 400 * 1024 * 1024;
-pub const MAX_MANIFEST_BYTES: u64 = 1 * 1024 * 1024;
+pub const MAX_MANIFEST_BYTES: u64 = 1024 * 1024;
 pub const MAX_MATCH_BYTES: u64 = 48 * 1024 * 1024;
 pub const MAX_WORLD_BYTES: u64 = 24 * 1024 * 1024;
 pub const MAX_BUNDLE_BYTES: u64 = MAX_MANIFEST_BYTES + MAX_MATCH_BYTES + MAX_WORLD_BYTES;
@@ -231,7 +232,7 @@ pub fn run_pinned_engine(
         command,
         ENGINE_TIMEOUT,
         || ensure_output_sizes(output_dir),
-        || match_active(),
+        match_active,
     )?;
 
     if !capture.status.success() {
@@ -703,7 +704,7 @@ fn validate_damage_out(value: &Value) -> bool {
 }
 
 fn validate_hero_additions(hero: &Value, schema: &str) -> bool {
-    let earned_valid = hero.get("gold_earned").map_or(true, |value| {
+    let earned_valid = hero.get("gold_earned").is_none_or(|value| {
         value.as_array().is_some_and(|values| {
             values
                 .iter()
@@ -712,10 +713,10 @@ fn validate_hero_additions(hero: &Value, schema: &str) -> bool {
     });
     let final_valid = hero
         .get("gold_earned_final")
-        .map_or(true, |value| value.is_null() || value.as_u64().is_some());
-    let damage_valid = hero.get("dmg_out").map_or(true, validate_damage_out);
-    let mods_long_valid = hero.get("mods_long").map_or(true, valid_mods_long);
-    let mod_stacks_valid = hero.get("mod_stacks").map_or(true, valid_mod_stacks);
+        .is_none_or(|value| value.is_null() || value.as_u64().is_some());
+    let damage_valid = hero.get("dmg_out").is_none_or(validate_damage_out);
+    let mods_long_valid = hero.get("mods_long").is_none_or(valid_mods_long);
+    let mod_stacks_valid = hero.get("mod_stacks").is_none_or(valid_mod_stacks);
     let schema32_required = !matches!(schema, "3.2" | "3.3")
         || (hero.get("mods_long").is_some() && hero.get("mod_stacks").is_some());
     let schema33_required = schema != "3.3"
@@ -738,9 +739,9 @@ fn validate_manifest(value: &Value) -> Result<String, EngineFailure> {
     object(value).ok_or(EngineFailure::InvalidBundle)?;
     let schema = string_field(value, "schema").ok_or(EngineFailure::InvalidBundle)?;
     if !supported_bundle_schema(schema)
-        || !string_field(value, "engine_version").is_some_and(|field| !field.is_empty())
-        || !string_field(value, "patch").is_some_and(|field| !field.is_empty())
-        || !uint_field(value, "match_id").is_some_and(|id| id > 0)
+        || string_field(value, "engine_version").is_none_or(|field| field.is_empty())
+        || string_field(value, "patch").is_none_or(|field| field.is_empty())
+        || uint_field(value, "match_id").is_none_or(|id| id == 0)
         || !has_object(value, "pack")
         || !has_object(value, "files")
         || !has_object(value, "map")
@@ -760,7 +761,7 @@ fn validate_manifest(value: &Value) -> Result<String, EngineFailure> {
     let map = value.get("map").ok_or(EngineFailure::InvalidBundle)?;
     if string_field(map, "image").is_none()
         || string_field(map, "pack_path").is_none()
-        || !uint_field(map, "size").is_some_and(|size| size > 0)
+        || uint_field(map, "size").is_none_or(|size| size == 0)
         || string_field(map, "coord").is_none()
         || !has_object(map, "calibration")
     {
@@ -785,7 +786,7 @@ fn validate_manifest(value: &Value) -> Result<String, EngineFailure> {
         return Err(EngineFailure::InvalidBundle);
     }
     let run = value.get("run").ok_or(EngineFailure::InvalidBundle)?;
-    if !uint_field(run, "parser_passes").is_some_and(|passes| passes > 0)
+    if uint_field(run, "parser_passes").is_none_or(|passes| passes == 0)
         || !has_object(run, "timing_s")
     {
         return Err(EngineFailure::InvalidBundle);
@@ -841,12 +842,12 @@ fn validate_match(value: &Value) -> Result<(String, String), EngineFailure> {
     let meta = value.get("meta").ok_or(EngineFailure::InvalidBundle)?;
     let schema = string_field(meta, "schema").ok_or(EngineFailure::InvalidBundle)?;
     if !supported_bundle_schema(schema)
-        || !string_field(meta, "engine_version").is_some_and(|field| !field.is_empty())
-        || !string_field(meta, "patch").is_some_and(|field| !field.is_empty())
+        || string_field(meta, "engine_version").is_none_or(|field| field.is_empty())
+        || string_field(meta, "patch").is_none_or(|field| field.is_empty())
         || string_field(meta, "pack").is_none()
         || string_field(meta, "server_build").is_none()
         || !integer_field(meta, "build_num")
-        || !uint_field(meta, "match_id").is_some_and(|id| id > 0)
+        || uint_field(meta, "match_id").is_none_or(|id| id == 0)
         || !meta
             .get("end_time_utc")
             .is_some_and(|time| time.is_null() || time.is_string())
@@ -1021,12 +1022,12 @@ fn validate_bundle_dir_with(
         let kind = entry
             .file_type()
             .map_err(|_| EngineFailure::InvalidBundle)?;
-        if !kind.is_file()
-            || !matches!(
-                entry.file_name().to_str(),
-                Some("manifest.json" | "match.json" | "world.json")
-            ) && !(allow_library_meta && entry.file_name().to_str() == Some("meta.json"))
-        {
+        let name_allowed = matches!(
+            entry.file_name().to_str(),
+            Some("manifest.json" | "match.json" | "world.json")
+        ) || (allow_library_meta
+            && entry.file_name().to_str() == Some("meta.json"));
+        if !kind.is_file() || !name_allowed {
             return Err(EngineFailure::InvalidBundle);
         }
     }
@@ -1081,6 +1082,7 @@ fn validate_bundle_dir_with(
     })
 }
 
+#[cfg(test)]
 fn run_child_test_adapter(
     command: Command,
     timeout: Duration,

@@ -65,6 +65,8 @@ pub(crate) fn bundle_hash(manifest: &Value) -> Result<String, &'static str> {
     ))
 }
 
+// Test-only caller; a cfg(test) gate would cut the production-source scan in lane_expectation tests.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn bundle_hash12(manifest: &Value) -> Result<String, &'static str> {
     Ok(bundle_hash(manifest)?[..12].to_owned())
 }
@@ -557,6 +559,7 @@ fn death_position(world: &Value, hero_id: &str, time: f64) -> Option<Point> {
     })
 }
 
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 fn hero_profile<'a>(
     hero: &HeroInfo<'a>,
     heroes: &[HeroInfo<'a>],
@@ -1198,6 +1201,7 @@ fn advantage_series(heroes: &[HeroInfo<'_>], t0: f64, t1: Option<f64>) -> Vec<Va
     }).collect()
 }
 
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 fn team_phase_summaries(
     heroes: &[HeroInfo<'_>],
     deaths: &[DeathSample],
@@ -1540,7 +1544,7 @@ fn viewer_json(viewer_id: Option<&str>, gsi: Option<&MatchEntry>) -> Value {
         "own_hero": hero,
         "source": if gsi.and_then(|entry|entry.hero.as_deref()).and_then(normalize_hero_id).as_deref() == Some(hero) { "gsi" } else { "user" },
         "kda": kda.clone().unwrap_or([Value::Null,Value::Null,Value::Null]),
-        "kda_reason": kda.map(|values| values.map(|value|value.is_null().then_some(Value::from("local GSI field is unavailable")).unwrap_or(Value::Null))).unwrap_or([Value::from("local GSI history is unavailable"),Value::from("local GSI history is unavailable"),Value::from("local GSI history is unavailable")])
+        "kda_reason": kda.map(|values| values.map(|value|if value.is_null() { Value::from("local GSI field is unavailable") } else { Value::Null })).unwrap_or([Value::from("local GSI history is unavailable"),Value::from("local GSI history is unavailable"),Value::from("local GSI history is unavailable")])
     })
 }
 
@@ -2491,10 +2495,11 @@ mod tests {
             match_data: &match_data,
             world: &world,
         };
-        let own = Some("npc_dota_hero_axe");
-        let gsi_win = history_entry("key", Some(MatchResult::Win), "kohbor", own.unwrap());
-        let gsi_loss = history_entry("key", Some(MatchResult::Loss), "kohbor", own.unwrap());
-        let open_win = history_entry("key", Some(MatchResult::Win), "opendota", own.unwrap());
+        let own_hero = "npc_dota_hero_axe";
+        let own = Some(own_hero);
+        let gsi_win = history_entry("key", Some(MatchResult::Win), "kohbor", own_hero);
+        let gsi_loss = history_entry("key", Some(MatchResult::Loss), "kohbor", own_hero);
+        let open_win = history_entry("key", Some(MatchResult::Win), "opendota", own_hero);
         let engine_win = {
             let mut data = match_data.clone();
             data["meta"]["winner"] = json!("radiant");
@@ -2509,7 +2514,7 @@ mod tests {
                     world: &world,
                 },
                 Some("key"),
-                &[gsi_win.clone()],
+                std::slice::from_ref(&gsi_win),
                 &[],
                 &[],
                 own,
@@ -2523,7 +2528,7 @@ mod tests {
         let open = build_with_sources(&input, Some("key"), &[], &[open_win], &[], own).unwrap();
         assert_eq!(open["meta"]["result"]["source"], "opendota_history");
         assert_eq!(open["meta"]["result"]["winner"], "radiant");
-        let abandoned = history_entry("key", None, "kohbor", own.unwrap());
+        let abandoned = history_entry("key", None, "kohbor", own_hero);
         let mut no_engine_winner = match_data.clone();
         no_engine_winner["meta"]["winner"] = Value::Null;
         no_engine_winner["meta"]["winner_reason"] = json!("winner not in replay");
@@ -2559,13 +2564,9 @@ mod tests {
             match_data: &match_data,
             world: &world,
         };
-        let own = Some("npc_dota_hero_axe");
-        let loss = history_entry(
-            "raw-match-key",
-            Some(MatchResult::Loss),
-            "kohbor",
-            own.unwrap(),
-        );
+        let own_hero = "npc_dota_hero_axe";
+        let own = Some(own_hero);
+        let loss = history_entry("raw-match-key", Some(MatchResult::Loss), "kohbor", own_hero);
         let conflict =
             build_with_sources(&input, Some("raw-match-key"), &[loss], &[], &[], own).unwrap();
         assert!(conflict["meta"]["result"]["winner"].is_null());
@@ -2755,9 +2756,10 @@ mod tests {
     #[test]
     fn l0_engine_result_conflict_null_and_schema_30_fallback_are_explicit() {
         let (manifest, mut match_data, world) = schema_31_fixture();
-        let own = Some("npc_dota_hero_axe");
-        let gsi_win = history_entry("key", Some(MatchResult::Win), "kohbor", own.unwrap());
-        let gsi_loss = history_entry("key", Some(MatchResult::Loss), "kohbor", own.unwrap());
+        let own_hero = "npc_dota_hero_axe";
+        let own = Some(own_hero);
+        let gsi_win = history_entry("key", Some(MatchResult::Win), "kohbor", own_hero);
+        let gsi_loss = history_entry("key", Some(MatchResult::Loss), "kohbor", own_hero);
         let build_for = |data: &Value, match_key: Option<&str>, history: &[MatchEntry]| {
             build_with_sources(
                 &KnowledgeInput {
@@ -2773,7 +2775,7 @@ mod tests {
             )
             .unwrap()
         };
-        let agrees = build_for(&match_data, Some("key"), &[gsi_win.clone()]);
+        let agrees = build_for(&match_data, Some("key"), std::slice::from_ref(&gsi_win));
         assert_eq!(agrees["meta"]["result"]["winner"], "radiant");
         assert_eq!(agrees["meta"]["result"]["source"], "engine");
 

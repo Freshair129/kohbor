@@ -178,6 +178,7 @@ impl AnalyticsStore {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn root(&self) -> &Path {
         &self.root
     }
@@ -186,14 +187,10 @@ impl AnalyticsStore {
         fs::create_dir_all(&self.root).map_err(|_| "storage_unavailable")
     }
 
+    #[cfg(test)]
     pub(crate) fn key_status(&self) -> Result<Value, &'static str> {
         let settings = self.preferences()?;
         self.key_status_for(&settings.provider)
-    }
-
-    pub(crate) fn read_key(&self) -> Result<Option<Vec<u8>>, &'static str> {
-        let settings = self.preferences()?;
-        self.read_provider_key(&settings.provider)
     }
 
     pub(crate) fn set_key(&self, key: &str) -> Result<(), &'static str> {
@@ -489,11 +486,13 @@ impl AnalyticsStore {
         &self,
         legacy: LegacyAnalyticsPreferences,
     ) -> Result<AnalyticsPreferences, &'static str> {
-        let mut settings = AnalyticsPreferences::default();
-        settings.model = legacy.model;
-        settings.keep_newest = legacy.keep_newest;
-        settings.max_bytes = legacy.max_bytes;
-        settings.auto_analyse = legacy.auto_analyse;
+        let mut settings = AnalyticsPreferences {
+            model: legacy.model,
+            keep_newest: legacy.keep_newest,
+            max_bytes: legacy.max_bytes,
+            auto_analyse: legacy.auto_analyse,
+            ..AnalyticsPreferences::default()
+        };
         let old_key_path = self.root.join("anthropic-key.dpapi");
         let key_present = old_key_path.exists();
         // Legacy consent predates the current disclosure and must be granted again.
@@ -790,6 +789,7 @@ impl AnalyticsStore {
         Ok(None)
     }
 
+    #[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
     pub(crate) fn write_ai_report(
         &self,
         match_id: &str,
@@ -1225,7 +1225,7 @@ fn validate_preferences(settings: &AnalyticsPreferences) -> Result<(), &'static 
             return Err("settings_invalid");
         }
     }
-    if settings.show_untested && settings.provider == "" {
+    if settings.show_untested && settings.provider.is_empty() {
         return Err("settings_invalid");
     }
     if !(5..=100).contains(&settings.keep_newest) || settings.max_bytes == 0 {
@@ -1469,7 +1469,9 @@ mod tests {
         fs::create_dir_all(store.root().join("not-a-match-key")).unwrap();
 
         assert_eq!(
-            store.orphan_match_keys(&[known.clone()]).unwrap(),
+            store
+                .orphan_match_keys(std::slice::from_ref(&known))
+                .unwrap(),
             vec![orphan]
         );
         let _ = fs::remove_dir_all(dir);
@@ -1664,8 +1666,10 @@ mod tests {
         store.preferences().unwrap();
         let settings_path = store.root().join("settings.json");
         let settings_for = |text_version| {
-            let mut settings = AnalyticsPreferences::default();
-            settings.ai_on = true;
+            let mut settings = AnalyticsPreferences {
+                ai_on: true,
+                ..AnalyticsPreferences::default()
+            };
             settings.provider_consents.insert(
                 "anthropic".into(),
                 ProviderConsent {
@@ -1802,9 +1806,11 @@ mod tests {
         .is_some());
         let raw = v1_bytes(true, true);
         let settings_path = write_v1_settings(&dir, &raw);
-        let mut next = AnalyticsPreferences::default();
-        next.ai_on = true;
-        next.consent = true;
+        let mut next = AnalyticsPreferences {
+            ai_on: true,
+            consent: true,
+            ..AnalyticsPreferences::default()
+        };
         next.provider_consents.insert(
             "anthropic".into(),
             ProviderConsent {
@@ -1828,8 +1834,10 @@ mod tests {
     fn changing_user_endpoint_deletes_provider_key_and_consent() {
         let dir = root();
         let store = store(&dir);
-        let mut prefs = AnalyticsPreferences::default();
-        prefs.provider = "litellm".into();
+        let mut prefs = AnalyticsPreferences {
+            provider: "litellm".into(),
+            ..AnalyticsPreferences::default()
+        };
         prefs
             .provider_endpoints
             .insert("litellm".into(), "http://127.0.0.1:4000/v1".into());

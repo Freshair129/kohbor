@@ -269,13 +269,8 @@ pub(crate) trait ValveReplayTransport: Send + Sync {
     fn cancel(&self, cancellation: &Cancellation);
 }
 
+#[derive(Default)]
 struct NativeValveReplayTransport(ValveWinHttpTransport);
-
-impl Default for NativeValveReplayTransport {
-    fn default() -> Self {
-        Self(ValveWinHttpTransport::default())
-    }
-}
 
 impl ValveReplayTransport for NativeValveReplayTransport {
     fn download(
@@ -438,6 +433,8 @@ impl ReplayAutoFetch {
         )
     }
 
+    #[cfg(test)]
+    #[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
     fn open_with_ports(
         library: Arc<dyn ReplayLibraryPort>,
         api: Arc<dyn OpenDotaReplayApi>,
@@ -460,6 +457,7 @@ impl ReplayAutoFetch {
         )
     }
 
+    #[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
     fn open_with_gate(
         library: Arc<dyn ReplayLibraryPort>,
         api: Arc<dyn OpenDotaReplayApi>,
@@ -505,8 +503,7 @@ impl ReplayAutoFetch {
                         thread::sleep(FETCH_POLL_INTERVAL);
                         continue;
                     };
-                    if !(match_id.bytes().all(|byte| byte.is_ascii_digit()) && !match_id.is_empty())
-                    {
+                    if !match_id.bytes().all(|byte| byte.is_ascii_digit()) || match_id.is_empty() {
                         thread::sleep(FETCH_POLL_INTERVAL);
                         continue;
                     }
@@ -700,11 +697,8 @@ impl ReplayAutoFetch {
                             return FetchState::Off;
                         }
                         request_count += 1;
-                        match classify_api_status(post.status) {
-                            Some(state) => {
-                                return self.finish_api_state(match_id, state, request_count)
-                            }
-                            None => {}
+                        if let Some(state) = classify_api_status(post.status) {
+                            return self.finish_api_state(match_id, state, request_count);
                         }
                         self.transition(
                             match_id,
@@ -849,9 +843,9 @@ impl ReplayAutoFetch {
                 if !self.work_is_live(cancellation) {
                     return Err(TransportError::Cancelled);
                 }
-                if last_local_check.map_or(true, |last: Instant| {
-                    last.elapsed() >= LOCAL_REPLAY_CHECK_INTERVAL
-                }) {
+                if last_local_check
+                    .is_none_or(|last: Instant| last.elapsed() >= LOCAL_REPLAY_CHECK_INTERVAL)
+                {
                     last_local_check = Some(Instant::now());
                     if self.inner.library.has_match_replay(match_id) {
                         local_seen = true;
@@ -999,9 +993,9 @@ impl ReplayAutoFetch {
                 if !self.work_is_live(cancellation) {
                     return true;
                 }
-                if last_decode_local_check.map_or(true, |last: Instant| {
-                    last.elapsed() >= LOCAL_REPLAY_CHECK_INTERVAL
-                }) {
+                if last_decode_local_check
+                    .is_none_or(|last: Instant| last.elapsed() >= LOCAL_REPLAY_CHECK_INTERVAL)
+                {
                     last_decode_local_check = Some(Instant::now());
                     if self.inner.library.has_match_replay(match_id) {
                         decode_local_seen = true;
@@ -1244,9 +1238,9 @@ impl ReplayAutoFetch {
         let until = Instant::now() + delay;
         let mut last_local_check = None;
         while Instant::now() < until {
-            if last_local_check.map_or(true, |last: Instant| {
-                last.elapsed() >= LOCAL_REPLAY_CHECK_INTERVAL
-            }) {
+            if last_local_check
+                .is_none_or(|last: Instant| last.elapsed() >= LOCAL_REPLAY_CHECK_INTERVAL)
+            {
                 last_local_check = Some(Instant::now());
                 if self.inner.library.has_match_replay(match_id) {
                     cancellation.cancel();

@@ -18,6 +18,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::Emitter;
 
+type HeroIdLookup = Arc<dyn Fn(&str) -> Option<u32> + Send + Sync>;
+
 const STATE_EVENT: &str = "draft://view";
 const POLL_INTERVAL: Duration = Duration::from_millis(250);
 const KEEPALIVE: Duration = Duration::from_secs(2);
@@ -1143,9 +1145,7 @@ impl HeroStatsHost {
         self.transport.clone()
     }
 
-    pub(crate) fn benchmarks_hero_id_lookup(
-        &self,
-    ) -> Arc<dyn Fn(&str) -> Option<u32> + Send + Sync> {
+    pub(crate) fn benchmarks_hero_id_lookup(&self) -> HeroIdLookup {
         let core = self.core.clone();
         Arc::new(move |key| {
             let core = lock(&core);

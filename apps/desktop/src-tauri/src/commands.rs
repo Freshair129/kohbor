@@ -53,12 +53,7 @@ pub(crate) fn replay_library_list(
                 row["local_history"] = Value::Null;
                 let identity = own_account_id
                     .filter(|_| replay.status == crate::replay_library::ReplayStatus::Ready)
-                    .and_then(|account_id| {
-                        library
-                            .open_bundle(match_id)
-                            .ok()
-                            .map(|bundle| (account_id, bundle))
-                    })
+                    .zip(library.open_bundle(match_id).ok())
                     .map(|(account_id, bundle)| {
                         derive_replay_bundle_identity(&bundle.match_data, account_id)
                     })
@@ -144,9 +139,9 @@ pub(crate) fn replay_library_pick_file(
     require_control(&webview)?;
     #[cfg(windows)]
     {
-        return replay_file_dialog::pick_dem_file().map(|path| {
+        replay_file_dialog::pick_dem_file().map(|path| {
             path.map(|path| library.register_picked_file(std::path::PathBuf::from(path)))
-        });
+        })
     }
     #[cfg(not(windows))]
     {
@@ -727,6 +722,7 @@ pub(crate) fn analytics_own_hero_set(
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 pub(crate) fn analytics_chat_submit(
     webview: tauri::Webview,
     app: tauri::AppHandle,
@@ -946,6 +942,7 @@ pub(crate) fn analytics_saved_analysis_read(
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 pub(crate) fn analytics_report_generate(
     webview: tauri::Webview,
     app: tauri::AppHandle,
@@ -2228,9 +2225,7 @@ pub(crate) fn match_history_clear(
     let local = state.match_history.clear();
     let remote = state.opendota.clear_cache();
     let lanes = analytics.clear_lane_history();
-    if let Err(error) = local {
-        return Err(error);
-    }
+    local?;
     remote?;
     lanes.map_err(str::to_owned)?;
     crate::log_info!(

@@ -948,7 +948,7 @@ mod tests {
         // A response or an error after connect/send counts. Local setup and pre-send cancel do not.
         let mut requests = ledger.requests_ms.clone();
         let reserved = requests.pop().unwrap();
-        assert!(matches!(response(PARTIAL_BENCHMARK_FIXTURE), Ok(_)));
+        assert!(response(PARTIAL_BENCHMARK_FIXTURE).is_ok());
         assert!(TransportError::Network.reached_network());
         assert!(!TransportError::NotSent.reached_network());
         assert!(!TransportError::CancelledBeforeSend.reached_network());

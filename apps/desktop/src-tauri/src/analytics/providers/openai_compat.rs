@@ -659,7 +659,8 @@ mod tests {
 
     #[test]
     fn stream_fixtures_cover_final_usage_errors_stops_and_every_byte_boundary() {
-        let fixtures: &[(&[u8], Option<u64>, Option<u64>, Option<&str>)] = &[
+        type Fixture<'a> = (&'a [u8], Option<u64>, Option<u64>, Option<&'a str>);
+        let fixtures: &[Fixture<'_>] = &[
             (
                 b"data: {\"choices\":[{\"delta\":{\"content\":\"cached\"}}]}\n\ndata: {\"choices\":[],\"usage\":{\"prompt_tokens\":12,\"completion_tokens\":3,\"prompt_tokens_details\":{\"cached_tokens\":5}}}\n\ndata: [DONE]\n\n",
                 Some(7), Some(3), None,

@@ -894,9 +894,7 @@ fn bind_loopback() -> Result<tiny_http::Server, AuthFailure> {
 }
 
 fn callback_path(url: &str) -> bool {
-    url.split(|character| character == '?' || character == '#')
-        .next()
-        == Some("/callback")
+    url.split(['?', '#']).next() == Some("/callback")
 }
 
 fn wait_for_callback(
@@ -1490,7 +1488,7 @@ mod tests {
         let mut gate = CallbackGate::new(SecretString::new("expected".to_owned()));
         // Percent-encoded redirect state follows the same parser path as a browser redirect.
         let url = "/callback?code=first&s=ex%70ected";
-        assert!(gate.accept(&url).is_ok());
+        assert!(gate.accept(url).is_ok());
         assert!(matches!(
             gate.accept(url),
             Err(CallbackFailure::AlreadyConsumed)

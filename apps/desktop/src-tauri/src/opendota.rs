@@ -77,7 +77,7 @@ impl Default for Preferences {
 impl Preferences {
     fn valid(&self) -> bool {
         self.schema_version == SCHEMA_VERSION
-            && self.account_id.map_or(true, |id| self.enabled && id > 0)
+            && self.account_id.is_none_or(|id| self.enabled && id > 0)
     }
 }
 
@@ -578,10 +578,8 @@ impl OpenDotaService {
                 inner.state = State::Disabled;
                 return self.view_locked(&inner);
             }
-            if !retry {
-                if inner.startup_attempted {
-                    return self.view_locked(&inner);
-                }
+            if !retry && inner.startup_attempted {
+                return self.view_locked(&inner);
             }
             if inner.busy || inner.replay_busy {
                 return self.view_locked(&inner);
@@ -861,7 +859,7 @@ fn classify_type(lobby_type: u32, game_mode: u32) -> MatchType {
     }
     match lobby_type {
         0 => MatchType::Unranked,
-        5 | 6 | 7 => MatchType::Ranked,
+        5..=7 => MatchType::Ranked,
         1 | 2 | 3 | 8 | 11 | 12 | 13 => MatchType::Lobby,
         _ => MatchType::Unknown,
     }

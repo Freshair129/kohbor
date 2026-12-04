@@ -275,11 +275,10 @@ impl WinHttpTransport {
                 if watchdog_done
                     .recv_timeout(std::time::Duration::from_millis(TOTAL_TIMEOUT_MS))
                     .is_err()
+                    && !watchdog_finished.load(Ordering::Acquire)
                 {
-                    if !watchdog_finished.load(Ordering::Acquire) {
-                        watchdog_timeout.store(true, Ordering::Release);
-                        watchdog_handle.close();
-                    }
+                    watchdog_timeout.store(true, Ordering::Release);
+                    watchdog_handle.close();
                 }
             })
             .map_err(|_| {
@@ -421,7 +420,7 @@ fn query_retry_after(request: *mut std::ffi::c_void, header: u32) -> Option<Stri
             &mut index,
         )
     };
-    if bytes < 2 || bytes > 512 || !bytes.is_multiple_of(2) {
+    if !(2..=512).contains(&bytes) || !bytes.is_multiple_of(2) {
         return None;
     }
     let mut buffer = vec![0_u16; bytes as usize / 2];
