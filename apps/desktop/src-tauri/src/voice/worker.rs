@@ -1,10 +1,8 @@
 //! Voice worker (slice S4; VOICE-001/003/006/007 host wiring). One thread owns a
 //! `kohbor_voice::pipeline::VoicePipeline` and drives it from a bounded command channel.
 //!
-//! Not wired: no Tauri command, no `AppState` field, no `RunEvent::Exit` call, no hotkey, no real
-//! capture device, sidecar or network. The next slice connects the PTT edges of `ptt_hotkey.rs`
-//! to `VoiceWorker::press/release`, the settings reader to the consent closure, the config of
-//! `config.rs` to the real providers, and `stop_for_exit` to the exit sequence.
+//! Wired by `voice::host` (AppState field, status, consent, PTT adapter, exit); the default
+//! providers are the unavailable stubs and there is no real capture device.
 //!
 //! Design (numbers are provisional, see crates/kohbor-voice/NOTES.md items 61-66):
 //! - The pipeline is built on the worker thread by a `Send` factory, because its ports are not

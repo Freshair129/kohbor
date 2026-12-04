@@ -358,7 +358,7 @@ pub(crate) fn replay_library_retention_save(
     Ok(next)
 }
 
-fn require_control(webview: &tauri::Webview) -> Result<(), String> {
+pub(crate) fn require_control(webview: &tauri::Webview) -> Result<(), String> {
     if webview.label() == "control" {
         Ok(())
     } else {
@@ -1420,6 +1420,63 @@ pub(crate) fn replay_auto_fetch_set(
         state.replay_auto_fetch.set_enabled(true);
     }
     Ok(enabled)
+}
+
+/// Persist the independent VOICE-001 microphone opt-in. Enabling is rejected until the renderer's
+/// disclosure step was accepted; disabling is always available and ends a held turn so the
+/// microphone closes. The worker also re-reads the setting on every press. Opens no device.
+pub(crate) fn voice_set_mic_consent_with(
+    data_dir: &std::path::Path,
+    voice: &crate::voice::host::VoiceHost,
+    enabled: bool,
+    consent_accepted: bool,
+) -> Result<bool, String> {
+    let result = settings::set_voice_mic_consent(data_dir, enabled, consent_accepted);
+    if !enabled {
+        // Even when the write failed: closing the microphone is the safe direction.
+        voice.on_consent_revoked();
+    }
+    result
+}
+
+/// The closed voice status: state names only, no speech and no text.
+pub(crate) fn voice_status_with(
+    data_dir: &std::path::Path,
+    voice: &crate::voice::host::VoiceHost,
+    ptt_registered: bool,
+) -> crate::voice::host::VoiceStatusReply {
+    voice.status(settings::voice_mic_consent(data_dir), ptt_registered)
+}
+
+#[tauri::command(async)]
+pub(crate) fn voice_status(
+    webview: tauri::Webview,
+    state: tauri::State<'_, AppState>,
+) -> Result<crate::voice::host::VoiceStatusReply, String> {
+    require_control(&webview)?;
+    Ok(voice_status_with(
+        &state.settings_dir,
+        &state.voice,
+        state.ptt_hotkey.reply().registered,
+    ))
+}
+
+#[tauri::command(async)]
+pub(crate) fn voice_set_mic_consent(
+    webview: tauri::Webview,
+    state: tauri::State<'_, AppState>,
+    enabled: bool,
+    consent_accepted: bool,
+) -> Result<bool, String> {
+    require_control(&webview)?;
+    if state.host.shutdown_started() {
+        return Err("CANCELLED".to_owned());
+    }
+    let _settings_guard = lock(&state.settings_gate);
+    if state.host.shutdown_started() {
+        return Err("CANCELLED".to_owned());
+    }
+    voice_set_mic_consent_with(&state.settings_dir, &state.voice, enabled, consent_accepted)
 }
 
 fn persist_replay_auto_fetch_change(
@@ -2826,5 +2883,81 @@ mod replay_auto_fetch_command_tests {
         );
         assert_eq!(result, Err("settings_write_failed".to_owned()));
         assert!(revoked.get());
+    }
+}
+
+#[cfg(test)]
+mod voice_command_tests {
+    use super::{voice_set_mic_consent_with, voice_status_with};
+    use crate::settings;
+    use crate::voice::host::testing::rig;
+    use crate::voice::host::{Providers, StatusState};
+    use std::sync::atomic::Ordering;
+
+    fn dir() -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "kohbor-voice-cmd-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn enabling_needs_the_accepted_disclosure_and_revoking_does_not() {
+        let dir = dir();
+        let r = rig(false);
+        assert_eq!(
+            voice_set_mic_consent_with(&dir, &r.host, true, false),
+            Err("CONSENT_REQUIRED".to_owned())
+        );
+        assert!(!settings::voice_mic_consent(&dir));
+        assert_eq!(
+            voice_set_mic_consent_with(&dir, &r.host, true, true),
+            Ok(true)
+        );
+        assert!(settings::voice_mic_consent(&dir));
+        assert_eq!(
+            voice_set_mic_consent_with(&dir, &r.host, false, false),
+            Ok(false)
+        );
+        assert!(!settings::voice_mic_consent(&dir));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn status_reads_the_persisted_consent_and_is_honest_about_the_stubs() {
+        let dir = dir();
+        let r = rig(false);
+        let off = voice_status_with(&dir, &r.host, false);
+        assert!(!off.mic_consent);
+        assert_eq!(off.providers, Providers::Unavailable);
+        assert_eq!(off.state, StatusState::Unavailable);
+        voice_set_mic_consent_with(&dir, &r.host, true, true).unwrap();
+        let on = voice_status_with(&dir, &r.host, true);
+        assert!(on.mic_consent && on.ptt_registered);
+        // Consent alone never makes a stub provider look ready.
+        assert_eq!(on.providers, Providers::Unavailable);
+        assert_eq!(on.state, StatusState::Unavailable);
+        assert_eq!(r.opens.load(Ordering::SeqCst), 0, "status opens no device");
+        let text = serde_json::to_string(&on).unwrap();
+        assert!(!text.contains("ready"), "{text}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_failed_status_reply_carries_only_closed_names() {
+        let dir = dir();
+        let r = rig(true);
+        r.host
+            .on_ptt_edge(crate::ptt_hotkey::PttEdge::Press { at: 0 })
+            .unwrap();
+        r.wait(|s| s.last_outcome.is_some());
+        let json = serde_json::to_value(voice_status_with(&dir, &r.host, false)).unwrap();
+        assert_eq!(json["last_outcome"], "failed");
+        assert_eq!(json["failure_kind"], "device_missing");
+        let _ = std::fs::remove_dir_all(dir);
     }
 }
