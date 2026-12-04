@@ -215,7 +215,12 @@ impl VoiceHost {
     /// Build the host with the unavailable default providers. Reads consent from the settings
     /// file on every press. Starts one idle thread; opens no device.
     pub(crate) fn start_default(settings_dir: PathBuf, gate: Arc<TurnGate>) -> Self {
-        Self::start_default_with(settings_dir, gate, production_opener())
+        Self::start_default_with(
+            settings_dir,
+            gate,
+            Providers::Unavailable,
+            production_opener(),
+        )
     }
 
     /// As `start_default` with an injected device opener (tests pass fakes; production passes
@@ -223,6 +228,7 @@ impl VoiceHost {
     pub(crate) fn start_default_with(
         settings_dir: PathBuf,
         gate: Arc<TurnGate>,
+        providers: Providers,
         mut open: Box<dyn FnMut() -> DynCapture + Send>,
     ) -> Self {
         let started = Instant::now();
@@ -230,13 +236,18 @@ impl VoiceHost {
             now: Arc::new(move || started.elapsed().as_millis() as Millis),
             mic_consent: Box::new(move || crate::settings::voice_mic_consent(&settings_dir)),
             gate,
-            providers: Providers::Unavailable,
+            providers,
             config: WorkerConfig::default(),
         };
         Self::start_with(deps, |observer| {
             let clock_started = Instant::now();
             VoicePipeline::new(PipelineParts {
-                open_device: Box::new(move || open()),
+                // Gate: with unavailable providers the audio could not be used, so the opener is
+                // never called (no microphone, no OS indicator); the stub reports a missing device.
+                open_device: Box::new(move || match providers {
+                    Providers::Configured => open(),
+                    Providers::Unavailable => DynCapture::new(UnavailableCapture),
+                }),
                 stt: UnavailableStt,
                 answer: UnavailableAnswer,
                 tts: UnavailableTts,
@@ -617,6 +628,7 @@ mod tests {
         let host = VoiceHost::start_default_with(
             dir.clone(),
             Arc::new(TurnGate::default()),
+            Providers::Configured,
             Box::new(move || {
                 o.fetch_add(1, Ordering::SeqCst);
                 DynCapture::new(CountingMic {
@@ -633,7 +645,7 @@ mod tests {
     fn the_device_opener_is_not_called_at_startup() {
         let (host, dir, opens, _) = seam_host("startup", Some(true));
         // Idle worker, consent already on: still nothing opened without a press.
-        assert_eq!(host.status(true, false).state, StatusState::Unavailable);
+        assert_eq!(host.status(true, false).state, StatusState::Idle);
         assert_eq!(opens.load(Ordering::SeqCst), 0);
         assert_eq!(
             host.stop_for_exit(Duration::from_secs(5)),
@@ -699,6 +711,35 @@ mod tests {
     }
 
     #[test]
+    fn the_microphone_never_opens_while_the_providers_are_unavailable() {
+        let dir = std::env::temp_dir().join(format!("kohbor-voice-gate-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        crate::settings::set_voice_mic_consent(&dir, true, true).unwrap();
+        let opens = Arc::new(AtomicU32::new(0));
+        let o = opens.clone();
+        let host = VoiceHost::start_default_with(
+            dir.clone(),
+            Arc::new(TurnGate::default()),
+            Providers::Unavailable,
+            Box::new(move || {
+                o.fetch_add(1, Ordering::SeqCst);
+                DynCapture::new(UnavailableCapture)
+            }),
+        );
+        host.on_ptt_edge(press()).unwrap();
+        let status = wait_on(&host, |s| s.last_outcome == Some(Outcome::Failed));
+        assert_eq!(opens.load(Ordering::SeqCst), 0);
+        assert_eq!(status.state, StatusState::Unavailable);
+        assert_eq!(status.providers, Providers::Unavailable);
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
     fn the_unavailable_opener_keeps_the_old_default_failure() {
         let dir = std::env::temp_dir().join(format!("kohbor-voice-unav-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -707,6 +748,7 @@ mod tests {
         let host = VoiceHost::start_default_with(
             dir.clone(),
             Arc::new(TurnGate::default()),
+            Providers::Unavailable,
             Box::new(|| DynCapture::new(UnavailableCapture)),
         );
         host.on_ptt_edge(press()).unwrap();
