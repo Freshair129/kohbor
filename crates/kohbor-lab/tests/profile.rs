@@ -36,7 +36,7 @@ fn embedded_default_equals_detector_default() {
 fn embedded_default_equals_catalog_defaults_and_covers_every_supported_tunable() {
     let catalog = catalog();
     assert_eq!(
-        catalog["taxonomy_version"], "1.1",
+        catalog["taxonomy_version"], "1.3",
         "update default-profile.json with the catalog"
     );
     let described = embedded().describe_json();
