@@ -1,6 +1,8 @@
 //! Voice host wiring skeleton (slice S1). State only: no thread, no device, no network and
 //! no hotkey. Later slices add the worker, capture and sidecars.
 
+pub(crate) mod config;
+
 use kohbor_voice::pipeline::ConsentState;
 
 /// Host-level voice state. Only `Off` exists until the worker slice lands.

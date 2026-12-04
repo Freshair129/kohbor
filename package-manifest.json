@@ -862,9 +862,14 @@
       "sha256": "79e8fd56db8766f6432f1cfc746ffc3f60c58ed5ed6939ee05a8c6d960553930"
     },
     {
+      "path": "apps/desktop/src-tauri/src/voice/config.rs",
+      "bytes": 20663,
+      "sha256": "2d0febc7c252dfc8e70cfa4ce572ec6ace8cc3c4cf5f884da66451d59be60885"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",
-      "bytes": 2334,
-      "sha256": "f799187f4697ffb1d8a44088a0dfdeb6294a49c7a369b2455f34b5526dffcaa9"
+      "bytes": 2358,
+      "sha256": "a2739b13a21e190e00c97542590fefebb6d73118e463ef9c8c29af4f016bb893"
     },
     {
       "path": "apps/desktop/src-tauri/tauri.conf.json",
@@ -16133,8 +16138,8 @@
     },
     {
       "path": "crates/kohbor-voice/NOTES.md",
-      "bytes": 22247,
-      "sha256": "8a3479cfd9b54a6c812b1960a855f137601434907abdb7d1bee29e731fd51d5c"
+      "bytes": 24466,
+      "sha256": "2f9785518a9f1ee1d368bca0ef0f960917569f4bbc6f0a8d3682ee938b9123f5"
     },
     {
       "path": "crates/kohbor-voice/src/answer.rs",
