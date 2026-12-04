@@ -868,8 +868,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/host.rs",
-      "bytes": 36338,
-      "sha256": "3e2f60f5f1a39ead9785ce044598e0d9cd09278602e508bd1c5ca4cc19f3d2f0"
+      "bytes": 36343,
+      "sha256": "7a3f170b583c33e59525a7b2e6719def9c84e1e8657555a65d5ba74d5f2f2294"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",

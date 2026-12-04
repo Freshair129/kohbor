@@ -239,7 +239,7 @@ impl VoiceHost {
             providers,
             config: WorkerConfig::default(),
         };
-        Self::start_with(deps, |observer| {
+        Self::start_with(deps, move |observer| {
             let clock_started = Instant::now();
             VoicePipeline::new(PipelineParts {
                 // Gate: with unavailable providers the audio could not be used, so the opener is
