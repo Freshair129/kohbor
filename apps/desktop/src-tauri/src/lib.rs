@@ -1237,6 +1237,7 @@ pub fn run() {
                 voice_dir,
                 ptt_hotkey.gate(),
                 Some(host.voice_output()),
+                Some(voice::live_context::intake_reader(runtime.shared.clone())),
             ));
             let overlay_window = build_overlay_window(app);
             let hud_window = build_hud_window(app);
