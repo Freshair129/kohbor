@@ -1,0 +1,13 @@
+[package]
+name = "kohbor-advice"
+description = "Pure closed cloud-context projection for Kohbor (ADVICE-003). No network, no client, no clock; refuses to build when cloud consent is off."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+serde_json = { workspace = true }

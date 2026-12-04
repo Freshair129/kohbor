@@ -28,13 +28,13 @@
     },
     {
       "path": "Cargo.lock",
-      "bytes": 136269,
-      "sha256": "91c55fbe5204bb1f349a66edf52e534839857a5d4621c2b446972725960924d4"
+      "bytes": 136365,
+      "sha256": "25f331a66a62c7aafe1266e7d88e6f19d2e491257147dacea84fbb5a9d4fb29c"
     },
     {
       "path": "Cargo.toml",
-      "bytes": 953,
-      "sha256": "d142f17febed9aca020ac43a3e05fb6c621f5adb2d63c0ed48890a9a003d186e"
+      "bytes": 977,
+      "sha256": "89aa5062caa369513b62cd597aec6dcd50cf11f5347aa66b0b7add783a1ec368"
     },
     {
       "path": "GUIDE-TH.md",
@@ -15302,6 +15302,31 @@
       "sha256": "31367707fe054a986bfdec4adde8f13e1a14bfb8450321d95da1e1ea74edd88c"
     },
     {
+      "path": "crates/kohbor-advice/Cargo.toml",
+      "bytes": 388,
+      "sha256": "7254c7955f8f9fc9973486292a56373875ba9cde14d16e7ed619700fe2a954a0"
+    },
+    {
+      "path": "crates/kohbor-advice/NOTES.md",
+      "bytes": 3112,
+      "sha256": "8a5d0343320a27a4a8eae4050bb6682cfa26df297accb01f6e6dcb2df64de570"
+    },
+    {
+      "path": "crates/kohbor-advice/src/lib.rs",
+      "bytes": 11341,
+      "sha256": "7187a3bca31e08e2cd47c03f9025877a5ed4cc71f48342dc6f850e0c8db92c27"
+    },
+    {
+      "path": "crates/kohbor-advice/tests/projection.rs",
+      "bytes": 6574,
+      "sha256": "31b94e160cc30ef05d7c7e07bc8eacd75ca4fdd3288c3a37b82d66fba8a489c5"
+    },
+    {
+      "path": "crates/kohbor-advice/tests/schema_drift.rs",
+      "bytes": 4243,
+      "sha256": "d4b60bc83e8d49be7f77d9317ad38256b57201f349d6b3f62e457375c4b21abf"
+    },
+    {
       "path": "crates/kohbor-audio-native/Cargo.toml",
       "bytes": 310,
       "sha256": "274747078e14bb0a675e54fc54f9b892bb3843d1222651942ae72a0a679f7616"
@@ -16203,8 +16228,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 39086,
-      "sha256": "4fa42f9af12c2f293c8f3b5a7651a5bc5ff106d8289b762bf8b59b0a10e8368a"
+      "bytes": 39272,
+      "sha256": "9d83ae2d335d2ff162325e1b2c0369f03f9ee8d1b6ac464bd2233034abeedbc6"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
