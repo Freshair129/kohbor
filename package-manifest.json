@@ -15474,7 +15474,7 @@
     {
       "path": "crates/kohbor-events/src/bin/kohbor-replay.rs",
       "bytes": 36740,
-      "sha256": "d948f974d21217d1397d9a448f4e1854c9443f5e7148530ade6776867e9c0463"
+      "sha256": "c015104fd017d3c63ad83617fcb6d3297168e900b69d9864c49f4053d8ee704b"
     },
     {
       "path": "crates/kohbor-events/src/lib.rs",
@@ -15483,8 +15483,8 @@
     },
     {
       "path": "crates/kohbor-events/src/objectives.rs",
-      "bytes": 32139,
-      "sha256": "c2312e1b35b9186345fc6c7b0fd0a203532f3e5eb31644b70759f9f4f7d479bd"
+      "bytes": 32092,
+      "sha256": "5262ce2589876097cdd415006c3e0b86b17e7bbddff1d75ee22b2b6b8207601d"
     },
     {
       "path": "crates/kohbor-events/src/trace.rs",
@@ -17123,13 +17123,13 @@
     },
     {
       "path": "fixtures/audio-outcome-admitted-valid.json",
-      "bytes": 264,
-      "sha256": "e138d9e3dd9185ffff6cbb73964e183bc68f11a08810bc4da9213c8d7c39b94e"
+      "bytes": 427,
+      "sha256": "6b91739f2e858539816a8ccc859648d445ef33d088d93e57eaba29b7ed362689"
     },
     {
       "path": "fixtures/audio-outcome-critical-active-dropped.json",
-      "bytes": 262,
-      "sha256": "caa232636565f6cadeb2b1416ad8265b0ff880a5a118203d17d974231b64941d"
+      "bytes": 425,
+      "sha256": "46cbaa29d49e12ad94fad5306e4680e9f5f9abd8534ad84334ec1bcc58fc29cd"
     },
     {
       "path": "fixtures/audio-outcome-unmapped-with-playback.json",
@@ -17163,18 +17163,18 @@
     },
     {
       "path": "fixtures/event-catalog-bad-rearm.json",
-      "bytes": 11982,
-      "sha256": "1bdcea3733cd401c2d7a3fb4490df363cbc7812a1f5cee180b159a65ae4dc7b6"
+      "bytes": 12522,
+      "sha256": "a0637055d4d4b57c8927ca31ac4b871c0c7a2462881f49097c97178e2dc21f42"
     },
     {
       "path": "fixtures/event-catalog-bad-tier-range.json",
-      "bytes": 12620,
-      "sha256": "750bc901f29802872e12cfaace8f8fa001d1cb591c12632f8d4537eddad37f31"
+      "bytes": 13160,
+      "sha256": "6933eacb619a53b0015547456cd116b73a4c1fb040ae7a0a086f8e96c859a0c1"
     },
     {
       "path": "fixtures/event-catalog-duplicate-rank.json",
-      "bytes": 11982,
-      "sha256": "52cd254a772b1a79ee274ad20d39fe27e12dbe4a1ae06f2e7a44a467d1e7400c"
+      "bytes": 12522,
+      "sha256": "327212f07946d9294464c41d4c3a01a1f82f9fbfac6e06b942e9c6fed191ea56"
     },
     {
       "path": "fixtures/event-disallowed-scope.json",
@@ -18333,8 +18333,8 @@
     },
     {
       "path": "tools/tests/test_claim_and_who.py",
-      "bytes": 11118,
-      "sha256": "fd353c569a5012fc75416e9801357437323ae4c23bd53721348a1af85eecf170"
+      "bytes": 11117,
+      "sha256": "7c544c6516c3515aeb5f0f074867ed01b1369efbf73a2470cd2f0da10410f7b0"
     },
     {
       "path": "tools/tests/test_fps_receipt.py",
@@ -18383,8 +18383,8 @@
     },
     {
       "path": "tools/tests/test_release_build_candidate.py",
-      "bytes": 9360,
-      "sha256": "1d97bab96751fc9174707336444e007409015b3e6123d6fb55d22ff393823912"
+      "bytes": 9494,
+      "sha256": "6cd7051bd849e524125757fa52ccabd8b9271c05ddf8e4238371de6e83c83ad2"
     },
     {
       "path": "tools/tests/test_release_latest.py",
@@ -18418,8 +18418,8 @@
     },
     {
       "path": "tools/tests/test_run_record.py",
-      "bytes": 7187,
-      "sha256": "665e492579ba4b2a91265f503581b8f5f30afc868457ec9849c95b5460c5f6b9"
+      "bytes": 7186,
+      "sha256": "0d165bfb40e275ec8d7be14aa9bb4889e95e2316fde765aab387f93d3239239b"
     },
     {
       "path": "tools/tests/test_tags.py",
@@ -18428,8 +18428,8 @@
     },
     {
       "path": "tools/tests/test_validate_agents.py",
-      "bytes": 31601,
-      "sha256": "c2e4b8fa3a546c44a62f8e7da829481e96912f601d5bc9d1862212fa383209d8"
+      "bytes": 31592,
+      "sha256": "46f082fddcc579af92232597f543e861011677aea7e7dcef65337bc7d81f9f11"
     },
     {
       "path": "tools/tests/test_validate_domains.py",

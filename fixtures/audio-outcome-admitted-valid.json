@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "instance_id": "evt_0000000019",
   "event_type": "first_blood",
   "session_epoch": 3,
@@ -7,5 +7,12 @@
   "outcome": "admitted",
   "playback_id": "pb_00000042",
   "package_revision": 2,
-  "decided_monotonic_ms": 45012
+  "decided_monotonic_ms": 45012,
+  "tier": null,
+  "variant_id": null,
+  "clip_id": null,
+  "selection": null,
+  "game_clock_seconds": null,
+  "match_id": "local_match_1",
+  "playback_end": null
 }

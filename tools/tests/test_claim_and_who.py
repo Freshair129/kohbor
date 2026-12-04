@@ -158,7 +158,7 @@ class WhoTests(unittest.TestCase):
         self.assertTrue(any("profile 'ghost' is not a registry profile" in p for p in problems), problems)
 
     def test_a_worker_that_is_not_the_route_is_a_problem(self) -> None:
-        bad = dict(self.GOOD, workers=[{"role": "test-worker", "profile": "terra-high", "task_type": "implement"}])
+        bad = dict(self.GOOD, workers=[{"role": "test-worker", "profile": "sol-xhigh", "task_type": "implement"}])
         _, problems, _ = self.who(bad)
         self.assertTrue(any("is not a registry route in domain packs" in p for p in problems), problems)
 
