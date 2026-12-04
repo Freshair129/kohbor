@@ -443,12 +443,8 @@ mod snapshot_contract {
         let outcome = admit(&body, TOKEN, Some(owner), None);
         assert!(matches!(outcome, Outcome::Admitted(_)));
         let extras = parse_observed_extras(&body);
-        let snapshot = build_snapshot_with_observed(
-            &outcome,
-            &OwnLoadout::unknown(),
-            Some(&extras),
-            source(),
-        );
+        let snapshot =
+            build_snapshot_with_observed(&outcome, &OwnLoadout::unknown(), Some(&extras), source());
         let errors: Vec<String> = validator()
             .iter_errors(&snapshot)
             .map(|error| error.to_string())
@@ -484,12 +480,8 @@ mod snapshot_contract {
         let extras = parse_observed_extras(&body);
         let mut state = source();
         state.age_ms = Some(2_001);
-        let snapshot = build_snapshot_with_observed(
-            &outcome,
-            &OwnLoadout::unknown(),
-            Some(&extras),
-            state,
-        );
+        let snapshot =
+            build_snapshot_with_observed(&outcome, &OwnLoadout::unknown(), Some(&extras), state);
         assert_eq!(snapshot["observed"]["hero"]["xp"]["availability"], "stale");
         assert!(validator().is_valid(&snapshot));
     }
@@ -500,12 +492,8 @@ mod snapshot_contract {
         let other = steamid64_from_account_id(99);
         let outcome = admit(&body, TOKEN, Some(other), None);
         let extras = parse_observed_extras(&body);
-        let snapshot = build_snapshot_with_observed(
-            &outcome,
-            &OwnLoadout::unknown(),
-            Some(&extras),
-            source(),
-        );
+        let snapshot =
+            build_snapshot_with_observed(&outcome, &OwnLoadout::unknown(), Some(&extras), source());
         assert!(snapshot["observed"].is_null());
     }
 }

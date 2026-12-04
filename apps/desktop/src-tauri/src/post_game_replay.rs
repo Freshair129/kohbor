@@ -377,12 +377,14 @@ fn lookup_replay_summary(
             )
             .with_session_match_id(session_match_id);
         };
-        let Some(digest) = crate::analytics::knowledge::build(&crate::analytics::knowledge::KnowledgeInput {
-            manifest: &bundle.manifest,
-            match_data: &bundle.match_data,
-            world: &bundle.world,
-        })
-        .ok() else {
+        let Some(digest) =
+            crate::analytics::knowledge::build(&crate::analytics::knowledge::KnowledgeInput {
+                manifest: &bundle.manifest,
+                match_data: &bundle.match_data,
+                world: &bundle.world,
+            })
+            .ok()
+        else {
             return PostGameReplayReply::unavailable(
                 Some(record),
                 PostGameParseState::Unknown,

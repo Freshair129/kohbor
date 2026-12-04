@@ -209,7 +209,8 @@ pub fn build_package(options: &BuildOptions) -> Result<BuildReport, BuildError> 
         || mapping_plan.presentation.author.is_some()
         || mapping_plan.presentation.languages.is_some()
         || mapping_plan.presentation.cover.is_some();
-    let use_v14_output = mapping_plan.has_variants || mapping_plan.has_hero || has_presentation_input;
+    let use_v14_output =
+        mapping_plan.has_variants || mapping_plan.has_hero || has_presentation_input;
     if use_v14_output {
         assign_implicit_variant_ids(&mut mapping_plan.bindings)?;
     }
@@ -994,7 +995,10 @@ fn parse_mapping(value: &Value) -> Result<MappingPlan, BuildError> {
         }
         let (selection, variants) = if object.contains_key("variants") {
             has_variants = true;
-            reject_mapping_fields(object, &["event_id", "tier", "hero", "selection", "variants"])?;
+            reject_mapping_fields(
+                object,
+                &["event_id", "tier", "hero", "selection", "variants"],
+            )?;
             let variant_values = object
                 .get("variants")
                 .and_then(Value::as_array)

@@ -288,7 +288,11 @@ mod tests {
         assert_eq!(first.audible, AudibleDecision::Play);
         for (t, step) in &steps {
             if t != at {
-                assert_eq!(step.audible, AudibleDecision::Silent, "only the admission tick sounds ({t})");
+                assert_eq!(
+                    step.audible,
+                    AudibleDecision::Silent,
+                    "only the admission tick sounds ({t})"
+                );
             }
         }
         // Active from the admission until COORD_MAX_AGE_MS after the last member vanished.

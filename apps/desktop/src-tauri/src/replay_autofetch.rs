@@ -192,8 +192,7 @@ impl OpenDotaReplayApi for LedgerReplayApi {
         match_id: &str,
         cancellation: &Cancellation,
     ) -> Result<HttpResponse, ReplayApiFailure> {
-        self.0
-            .replay_lookup(match_id, cancellation, &self.1)
+        self.0.replay_lookup(match_id, cancellation, &self.1)
     }
 
     fn request_replay(
@@ -201,8 +200,7 @@ impl OpenDotaReplayApi for LedgerReplayApi {
         match_id: &str,
         cancellation: &Cancellation,
     ) -> Result<HttpResponse, ReplayApiFailure> {
-        self.0
-            .replay_request(match_id, true, cancellation, &self.1)
+        self.0.replay_request(match_id, true, cancellation, &self.1)
     }
 
     fn cancel(&self, cancellation: &Cancellation) {
@@ -557,12 +555,7 @@ impl ReplayAutoFetch {
                         .cancel_queued_fetched_dem(&match_id, &path);
                 }
             }
-            self.transition(
-                &match_id,
-                FetchState::Off,
-                FetchReason::ConsentOff,
-                0,
-            );
+            self.transition(&match_id, FetchState::Off, FetchReason::ConsentOff, 0);
         } else {
             self.transition("", FetchState::Off, FetchReason::ConsentOff, 0);
         }
@@ -803,14 +796,24 @@ impl ReplayAutoFetch {
         let staging = match self.inner.library.staging_dir() {
             Ok(path) => path,
             Err(_) => {
-                self.transition(match_id, FetchState::Failed, FetchReason::DiskWrite, request_count);
+                self.transition(
+                    match_id,
+                    FetchState::Failed,
+                    FetchReason::DiskWrite,
+                    request_count,
+                );
                 return FetchState::Failed;
             }
         };
         let (compressed_path, dem_path) = match new_stage_paths(&staging) {
             Ok(paths) => paths,
             Err(_) => {
-                self.transition(match_id, FetchState::Failed, FetchReason::DiskWrite, request_count);
+                self.transition(
+                    match_id,
+                    FetchState::Failed,
+                    FetchReason::DiskWrite,
+                    request_count,
+                );
                 return FetchState::Failed;
             }
         };
@@ -826,7 +829,12 @@ impl ReplayAutoFetch {
         {
             Ok(file) => file,
             Err(_) => {
-                self.transition(match_id, FetchState::Failed, FetchReason::DiskWrite, request_count);
+                self.transition(
+                    match_id,
+                    FetchState::Failed,
+                    FetchReason::DiskWrite,
+                    request_count,
+                );
                 return FetchState::Failed;
             }
         };
@@ -888,11 +896,21 @@ impl ReplayAutoFetch {
                 return self.finish_api_state(match_id, FetchState::Offline, request_count);
             }
             Err(TransportError::LocalFailure) => {
-                self.transition(match_id, FetchState::Failed, FetchReason::DiskWrite, request_count);
+                self.transition(
+                    match_id,
+                    FetchState::Failed,
+                    FetchReason::DiskWrite,
+                    request_count,
+                );
                 return FetchState::Failed;
             }
             Err(TransportError::NotSent) => {
-                self.transition(match_id, FetchState::Failed, FetchReason::DownloadRejected, request_count);
+                self.transition(
+                    match_id,
+                    FetchState::Failed,
+                    FetchReason::DownloadRejected,
+                    request_count,
+                );
                 return FetchState::Failed;
             }
             Err(TransportError::TooLarge) => {
@@ -949,7 +967,12 @@ impl ReplayAutoFetch {
             .open(&compressed_path)
             .and_then(|file| file.sync_all());
         if compressed_sync.is_err() {
-            self.transition(match_id, FetchState::Failed, FetchReason::DiskWrite, request_count);
+            self.transition(
+                match_id,
+                FetchState::Failed,
+                FetchReason::DiskWrite,
+                request_count,
+            );
             return FetchState::Failed;
         }
         if self.inner.library.has_match_replay(match_id) {
@@ -961,9 +984,7 @@ impl ReplayAutoFetch {
             );
             return FetchState::SkippedLocal;
         }
-        if let Err(reason) =
-            self.disk_floor_ok(&staging, self.inner.limits.decompressed)
-        {
+        if let Err(reason) = self.disk_floor_ok(&staging, self.inner.limits.decompressed) {
             self.transition(match_id, FetchState::Failed, reason, request_count);
             return FetchState::Failed;
         }
@@ -1027,10 +1048,7 @@ impl ReplayAutoFetch {
         }
         let can_queue = {
             let mut active = lock(&self.inner.active);
-            if let Some(active) = active
-                .as_mut()
-                .filter(|active| active.match_id == match_id)
-            {
+            if let Some(active) = active.as_mut().filter(|active| active.match_id == match_id) {
                 if self.work_is_live(cancellation) {
                     active.parsing = true;
                     active.dem_path = Some(dem_path.clone());
@@ -1252,11 +1270,7 @@ impl ReplayAutoFetch {
             .disk
             .available_bytes(path)
             .ok_or(FetchReason::DiskUnknown)?;
-        let required = self
-            .inner
-            .limits
-            .disk_floor
-            .saturating_add(upcoming_write);
+        let required = self.inner.limits.disk_floor.saturating_add(upcoming_write);
         if free < required {
             Err(FetchReason::DiskFloor)
         } else {
@@ -2097,12 +2111,8 @@ mod tests {
         let root = test_dir();
         let api = Arc::new(FakeApi::new(
             [
-                Ok(lookup_url(
-                    "http://replay45.valve.net/570/9001_777.dem.bz2",
-                )),
-                Ok(lookup_url(
-                    "http://replay45.valve.net/570/9002_777.dem.bz2",
-                )),
+                Ok(lookup_url("http://replay45.valve.net/570/9001_777.dem.bz2")),
+                Ok(lookup_url("http://replay45.valve.net/570/9002_777.dem.bz2")),
             ],
             [],
         ));

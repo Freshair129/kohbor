@@ -382,7 +382,10 @@ fn ensure_output_sizes(output_dir: &Path) -> Result<(), EngineFailure> {
 /// The library folder also holds the host's own `meta.json`; only `open_bundle` allows it.
 const MAX_LIBRARY_META_BYTES: u64 = 64 * 1024;
 
-fn ensure_output_sizes_with(output_dir: &Path, allow_library_meta: bool) -> Result<(), EngineFailure> {
+fn ensure_output_sizes_with(
+    output_dir: &Path,
+    allow_library_meta: bool,
+) -> Result<(), EngineFailure> {
     let Ok(entries) = fs::read_dir(output_dir) else {
         return Ok(());
     };
@@ -495,14 +498,12 @@ fn string_array(value: &Value, name: &str) -> bool {
 }
 
 fn valid_hero_id(value: &str) -> bool {
-    value
-        .strip_prefix("npc_dota_hero_")
-        .is_some_and(|name| {
-            !name.is_empty()
-                && name.bytes().all(|byte| {
-                    byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_'
-                })
-        })
+    value.strip_prefix("npc_dota_hero_").is_some_and(|name| {
+        !name.is_empty()
+            && name
+                .bytes()
+                .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
+    })
 }
 
 fn valid_draft_entry(value: &Value) -> bool {
@@ -514,8 +515,14 @@ fn valid_draft_entry(value: &Value) -> bool {
         return false;
     }
     if entry.get("order").and_then(Value::as_u64).is_none()
-        || !matches!(entry.get("team").and_then(Value::as_str), Some("radiant" | "dire"))
-        || !matches!(entry.get("kind").and_then(Value::as_str), Some("pick" | "ban"))
+        || !matches!(
+            entry.get("team").and_then(Value::as_str),
+            Some("radiant" | "dire")
+        )
+        || !matches!(
+            entry.get("kind").and_then(Value::as_str),
+            Some("pick" | "ban")
+        )
     {
         return false;
     }
@@ -546,13 +553,14 @@ fn validate_reasoned_field(
 
 fn valid_daynight(value: &Value) -> bool {
     value.as_array().is_some_and(|rows| {
-        !rows.is_empty() && rows.iter().all(|row| {
-            row.as_array().is_some_and(|parts| {
-                parts.len() == 2
-                    && parts[0].as_f64().is_some_and(f64::is_finite)
-                    && matches!(parts[1].as_str(), Some("day" | "night"))
+        !rows.is_empty()
+            && rows.iter().all(|row| {
+                row.as_array().is_some_and(|parts| {
+                    parts.len() == 2
+                        && parts[0].as_f64().is_some_and(f64::is_finite)
+                        && matches!(parts[1].as_str(), Some("day" | "night"))
+                })
             })
-        })
     })
 }
 
@@ -565,7 +573,10 @@ fn valid_modifier_source(value: &Value) -> bool {
     }
     value.as_object().is_some_and(|source| {
         source.len() == 2
-            && source.get("unit").and_then(Value::as_str).is_some_and(|unit| !unit.is_empty())
+            && source
+                .get("unit")
+                .and_then(Value::as_str)
+                .is_some_and(|unit| !unit.is_empty())
             && source.get("team").is_some_and(|team| {
                 team.is_null() || matches!(team.as_str(), Some("radiant" | "dire" | "neutral"))
             })
@@ -573,29 +584,38 @@ fn valid_modifier_source(value: &Value) -> bool {
 }
 
 fn valid_mods_long(value: &Value) -> bool {
-    value.as_array().is_some_and(|rows| rows.iter().all(|row| {
-        row.as_array().is_some_and(|parts| {
-            parts.len() == 5
-                && parts[0].as_f64().is_some_and(f64::is_finite)
-                && (parts[1].is_null() || parts[1].as_f64().is_some_and(f64::is_finite))
-                && parts[2].as_str().is_some_and(|name| !name.is_empty())
-                && valid_modifier_source(&parts[3])
-                && parts[4].as_array().is_some_and(|flags| flags.iter().all(|flag| {
-                    matches!(flag.as_str(), Some("aura" | "permanent" | "stacking" | "subtle"))
-                }))
+    value.as_array().is_some_and(|rows| {
+        rows.iter().all(|row| {
+            row.as_array().is_some_and(|parts| {
+                parts.len() == 5
+                    && parts[0].as_f64().is_some_and(f64::is_finite)
+                    && (parts[1].is_null() || parts[1].as_f64().is_some_and(f64::is_finite))
+                    && parts[2].as_str().is_some_and(|name| !name.is_empty())
+                    && valid_modifier_source(&parts[3])
+                    && parts[4].as_array().is_some_and(|flags| {
+                        flags.iter().all(|flag| {
+                            matches!(
+                                flag.as_str(),
+                                Some("aura" | "permanent" | "stacking" | "subtle")
+                            )
+                        })
+                    })
+            })
         })
-    }))
+    })
 }
 
 fn valid_mod_stacks(value: &Value) -> bool {
-    value.as_array().is_some_and(|rows| rows.iter().all(|row| {
-        row.as_array().is_some_and(|parts| {
-            parts.len() == 3
-                && parts[0].as_f64().is_some_and(f64::is_finite)
-                && parts[1].as_str().is_some_and(|name| !name.is_empty())
-                && parts[2].as_u64().is_some()
+    value.as_array().is_some_and(|rows| {
+        rows.iter().all(|row| {
+            row.as_array().is_some_and(|parts| {
+                parts.len() == 3
+                    && parts[0].as_f64().is_some_and(f64::is_finite)
+                    && parts[1].as_str().is_some_and(|name| !name.is_empty())
+                    && parts[2].as_u64().is_some()
+            })
         })
-    }))
+    })
 }
 
 fn validate_match_meta_additions(meta: &Value, schema: &str) -> bool {
@@ -615,31 +635,38 @@ fn validate_match_meta_additions(meta: &Value, schema: &str) -> bool {
 }
 
 fn valid_camps(value: &Value) -> bool {
-    value.is_null() || value.as_array().is_some_and(|camps| {
-        camps.iter().all(|camp| {
-            let Some(camp) = camp.as_object() else {
-                return false;
-            };
-            let camp_type = camp.get("type");
-            let type_valid = match camp_type {
-                Some(value) if value.is_null() => camp
-                    .get("type_reason")
-                    .and_then(Value::as_str)
-                    .is_some_and(|reason| !reason.is_empty()),
-                Some(value) => {
-                    matches!(value.as_str(), Some("small" | "medium" | "large" | "ancient"))
-                        && !camp.contains_key("type_reason")
-                }
-                None => false,
-            };
-            let expected_len = if camp.get("type").is_some_and(Value::is_null) { 5 } else { 4 };
-            camp.len() == expected_len
-                && camp.get("id").and_then(Value::as_u64).is_some()
-                && camp.get("x").and_then(Value::as_i64).is_some()
-                && camp.get("y").and_then(Value::as_i64).is_some()
-                && type_valid
+    value.is_null()
+        || value.as_array().is_some_and(|camps| {
+            camps.iter().all(|camp| {
+                let Some(camp) = camp.as_object() else {
+                    return false;
+                };
+                let camp_type = camp.get("type");
+                let type_valid = match camp_type {
+                    Some(value) if value.is_null() => camp
+                        .get("type_reason")
+                        .and_then(Value::as_str)
+                        .is_some_and(|reason| !reason.is_empty()),
+                    Some(value) => {
+                        matches!(
+                            value.as_str(),
+                            Some("small" | "medium" | "large" | "ancient")
+                        ) && !camp.contains_key("type_reason")
+                    }
+                    None => false,
+                };
+                let expected_len = if camp.get("type").is_some_and(Value::is_null) {
+                    5
+                } else {
+                    4
+                };
+                camp.len() == expected_len
+                    && camp.get("id").and_then(Value::as_u64).is_some()
+                    && camp.get("x").and_then(Value::as_i64).is_some()
+                    && camp.get("y").and_then(Value::as_i64).is_some()
+                    && type_valid
+            })
         })
-    })
 }
 
 fn valid_neut_gold(value: &Value) -> bool {
@@ -656,9 +683,12 @@ fn valid_neut_gold(value: &Value) -> bool {
 }
 
 fn valid_bounty(value: &Value) -> bool {
-    value.is_null() || value.as_object().is_some_and(|bounty| {
-        bounty.iter().all(|(hero, gold)| valid_hero_id(hero) && gold.as_u64().is_some())
-    })
+    value.is_null()
+        || value.as_object().is_some_and(|bounty| {
+            bounty
+                .iter()
+                .all(|(hero, gold)| valid_hero_id(hero) && gold.as_u64().is_some())
+        })
 }
 
 fn validate_damage_out(value: &Value) -> bool {
@@ -667,12 +697,9 @@ fn validate_damage_out(value: &Value) -> bool {
     };
     let keys = ["total", "p", "m", "u"];
     damage.len() == keys.len()
-        && keys.iter().all(|key| {
-            damage
-                .get(*key)
-                .and_then(Value::as_u64)
-                .is_some()
-        })
+        && keys
+            .iter()
+            .all(|key| damage.get(*key).and_then(Value::as_u64).is_some())
 }
 
 fn validate_hero_additions(hero: &Value, schema: &str) -> bool {
@@ -683,20 +710,28 @@ fn validate_hero_additions(hero: &Value, schema: &str) -> bool {
                 .all(|value| value.is_null() || value.as_u64().is_some())
         })
     });
-    let final_valid = hero.get("gold_earned_final").map_or(true, |value| {
-        value.is_null() || value.as_u64().is_some()
-    });
-    let damage_valid = hero
-        .get("dmg_out")
-        .map_or(true, validate_damage_out);
+    let final_valid = hero
+        .get("gold_earned_final")
+        .map_or(true, |value| value.is_null() || value.as_u64().is_some());
+    let damage_valid = hero.get("dmg_out").map_or(true, validate_damage_out);
     let mods_long_valid = hero.get("mods_long").map_or(true, valid_mods_long);
     let mod_stacks_valid = hero.get("mod_stacks").map_or(true, valid_mod_stacks);
-    let schema32_required = !matches!(schema, "3.2" | "3.3") || (hero.get("mods_long").is_some() && hero.get("mod_stacks").is_some());
+    let schema32_required = !matches!(schema, "3.2" | "3.3")
+        || (hero.get("mods_long").is_some() && hero.get("mod_stacks").is_some());
     let schema33_required = schema != "3.3"
         || (hero.get("neut_gold").is_some()
-            && hero.get("neut_gold_unattached").and_then(Value::as_u64).is_some()
+            && hero
+                .get("neut_gold_unattached")
+                .and_then(Value::as_u64)
+                .is_some()
             && validate_reasoned_field(hero, "neut_gold", "neut_gold_reason", valid_neut_gold));
-    earned_valid && final_valid && damage_valid && mods_long_valid && mod_stacks_valid && schema32_required && schema33_required
+    earned_valid
+        && final_valid
+        && damage_valid
+        && mods_long_valid
+        && mod_stacks_valid
+        && schema32_required
+        && schema33_required
 }
 
 fn validate_manifest(value: &Value) -> Result<String, EngineFailure> {
@@ -780,8 +815,13 @@ fn validate_manifest(value: &Value) -> Result<String, EngineFailure> {
 
 fn validate_match(value: &Value) -> Result<(String, String), EngineFailure> {
     let match_object = object(value).ok_or(EngineFailure::InvalidBundle)?;
-    const MATCH_KEYS: [&str; 9] = ["meta", "t0", "t1", "dtick", "heroes", "deaths", "names", "statdb", "sampleT"];
-    if match_object.keys().any(|key| !MATCH_KEYS.contains(&key.as_str())) {
+    const MATCH_KEYS: [&str; 9] = [
+        "meta", "t0", "t1", "dtick", "heroes", "deaths", "names", "statdb", "sampleT",
+    ];
+    if match_object
+        .keys()
+        .any(|key| !MATCH_KEYS.contains(&key.as_str()))
+    {
         return Err(EngineFailure::InvalidBundle);
     }
     if !number_field(value, "t0")
@@ -985,8 +1025,7 @@ fn validate_bundle_dir_with(
             || !matches!(
                 entry.file_name().to_str(),
                 Some("manifest.json" | "match.json" | "world.json")
-            )
-            && !(allow_library_meta && entry.file_name().to_str() == Some("meta.json"))
+            ) && !(allow_library_meta && entry.file_name().to_str() == Some("meta.json"))
         {
             return Err(EngineFailure::InvalidBundle);
         }
@@ -1070,7 +1109,12 @@ mod tests {
     }
 
     fn match_fixture(schema: &str, unknown_new_values: bool, dem_sha: &str) -> Value {
-        let engine_version = match schema { "3.0" => "0.2.0", "3.1" => "0.3.0", "3.2" => "0.4.2", _ => ENGINE_VERSION };
+        let engine_version = match schema {
+            "3.0" => "0.2.0",
+            "3.1" => "0.3.0",
+            "3.2" => "0.4.2",
+            _ => ENGINE_VERSION,
+        };
         let mut match_doc = json!({
             "meta": {
                 "schema": schema,
@@ -1137,7 +1181,10 @@ mod tests {
                 [2.0, 3.0, "modifier_tower_aura", {"unit": "dota_goodguys_tower3_mid", "team": "radiant"}, ["aura"]],
                 [2.5, 4.0, "modifier_unknown_source", null, []]
             ]);
-            match_doc["heroes"][0]["mod_stacks"] = json!([[1.2, "modifier_alpha_permanent", 1], [2.0, "modifier_alpha_permanent", 0]]);
+            match_doc["heroes"][0]["mod_stacks"] = json!([
+                [1.2, "modifier_alpha_permanent", 1],
+                [2.0, "modifier_alpha_permanent", 0]
+            ]);
         }
         if schema == "3.3" {
             match_doc["meta"]["camps"] = json!([{"id":0,"x":-8313,"y":-553,"type":"small"}]);
@@ -1158,8 +1205,18 @@ mod tests {
         match_doc
     }
 
-    fn write_bundle_fixture(directory: &Path, manifest_schema: &str, match_doc: &Value, dem_sha: &str) {
-        let engine_version = match manifest_schema { "3.0" => "0.2.0", "3.1" => "0.3.0", "3.2" => "0.4.2", _ => ENGINE_VERSION };
+    fn write_bundle_fixture(
+        directory: &Path,
+        manifest_schema: &str,
+        match_doc: &Value,
+        dem_sha: &str,
+    ) {
+        let engine_version = match manifest_schema {
+            "3.0" => "0.2.0",
+            "3.1" => "0.3.0",
+            "3.2" => "0.4.2",
+            _ => ENGINE_VERSION,
+        };
         let world_doc = json!({
             "v": 1, "qh": 8, "qu": 30, "t0": 0,
             "heroes": {}, "tracks": [], "runes": []
@@ -1184,7 +1241,11 @@ mod tests {
             "icons": {"dirs": {}, "needed": {"heroes": [], "items": [], "abilities": []}},
             "run": {"parser_passes": 1, "timing_s": {}}
         });
-        fs::write(directory.join("manifest.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
+        fs::write(
+            directory.join("manifest.json"),
+            serde_json::to_vec(&manifest).unwrap(),
+        )
+        .unwrap();
         fs::write(directory.join("match.json"), match_bytes).unwrap();
         fs::write(directory.join("world.json"), world_bytes).unwrap();
     }
@@ -1390,7 +1451,9 @@ mod tests {
             Err(EngineFailure::InvalidBundle)
         ));
         assert_eq!(
-            validate_library_bundle_dir(&directory, &dem_sha).unwrap().match_id,
+            validate_library_bundle_dir(&directory, &dem_sha)
+                .unwrap()
+                .match_id,
             "55"
         );
         fs::remove_file(directory.join("meta.json")).unwrap();
@@ -1506,49 +1569,90 @@ mod tests {
         for schema in ["3.0", "3.1", "3.2"] {
             let match_doc = match_fixture(schema, false, &dem_sha);
             write_bundle_fixture(&directory, schema, &match_doc, &dem_sha);
-            assert!(validate_bundle_dir(&directory, &dem_sha).is_ok(), "schema {schema}");
+            assert!(
+                validate_bundle_dir(&directory, &dem_sha).is_ok(),
+                "schema {schema}"
+            );
             if schema == "3.2" {
                 fs::write(directory.join("match.json"), b"tampered match").unwrap();
-                assert_eq!(validate_bundle_dir(&directory, &dem_sha), Err(EngineFailure::InvalidBundle), "schema 3.2 file hash");
+                assert_eq!(
+                    validate_bundle_dir(&directory, &dem_sha),
+                    Err(EngineFailure::InvalidBundle),
+                    "schema 3.2 file hash"
+                );
                 write_bundle_fixture(&directory, schema, &match_doc, &dem_sha);
             }
         }
 
         let match_doc = match_fixture("3.3", false, &dem_sha);
         write_bundle_fixture(&directory, "3.3", &match_doc, &dem_sha);
-        assert!(validate_bundle_dir(&directory, &dem_sha).is_ok(), "schema 3.3");
+        assert!(
+            validate_bundle_dir(&directory, &dem_sha).is_ok(),
+            "schema 3.3"
+        );
 
         let mut missing = match_doc.clone();
-        missing["heroes"][0].as_object_mut().unwrap().remove("neut_gold_unattached");
+        missing["heroes"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("neut_gold_unattached");
         write_bundle_fixture(&directory, "3.3", &missing, &dem_sha);
-        assert_eq!(validate_bundle_dir(&directory, &dem_sha), Err(EngineFailure::InvalidBundle), "schema 3.3 requires every appended key");
+        assert_eq!(
+            validate_bundle_dir(&directory, &dem_sha),
+            Err(EngineFailure::InvalidBundle),
+            "schema 3.3 requires every appended key"
+        );
 
         let mut forbidden_top_level = match_doc.clone();
         forbidden_top_level["opponent_stats"] = json!({});
         write_bundle_fixture(&directory, "3.3", &forbidden_top_level, &dem_sha);
-        assert_eq!(validate_bundle_dir(&directory, &dem_sha), Err(EngineFailure::InvalidBundle), "match remains closed");
+        assert_eq!(
+            validate_bundle_dir(&directory, &dem_sha),
+            Err(EngineFailure::InvalidBundle),
+            "match remains closed"
+        );
 
         for (path, parent) in [
             ("gold_lost_reason", "/deaths/0"),
             ("bounty_reason", "/deaths/0"),
         ] {
             let mut missing_reason = match_doc.clone();
-            missing_reason.pointer_mut(parent).unwrap().as_object_mut().unwrap().remove(path);
+            missing_reason
+                .pointer_mut(parent)
+                .unwrap()
+                .as_object_mut()
+                .unwrap()
+                .remove(path);
             write_bundle_fixture(&directory, "3.3", &missing_reason, &dem_sha);
-            assert_eq!(validate_bundle_dir(&directory, &dem_sha), Err(EngineFailure::InvalidBundle), "missing reason: {path}");
+            assert_eq!(
+                validate_bundle_dir(&directory, &dem_sha),
+                Err(EngineFailure::InvalidBundle),
+                "missing reason: {path}"
+            );
         }
         let mut reason_for_known_neutral_gold = match_doc.clone();
         reason_for_known_neutral_gold["heroes"][0]["neut_gold_reason"] = json!("unexpected");
         write_bundle_fixture(&directory, "3.3", &reason_for_known_neutral_gold, &dem_sha);
-        assert_eq!(validate_bundle_dir(&directory, &dem_sha), Err(EngineFailure::InvalidBundle), "known neut_gold must not have a reason");
+        assert_eq!(
+            validate_bundle_dir(&directory, &dem_sha),
+            Err(EngineFailure::InvalidBundle),
+            "known neut_gold must not have a reason"
+        );
         let mut reason_for_known_camps = match_doc.clone();
         reason_for_known_camps["meta"]["camps_reason"] = json!("unexpected");
         write_bundle_fixture(&directory, "3.3", &reason_for_known_camps, &dem_sha);
-        assert_eq!(validate_bundle_dir(&directory, &dem_sha), Err(EngineFailure::InvalidBundle), "known camps must not have a reason");
+        assert_eq!(
+            validate_bundle_dir(&directory, &dem_sha),
+            Err(EngineFailure::InvalidBundle),
+            "known camps must not have a reason"
+        );
 
         let match_doc = match_fixture("3.1", false, &dem_sha);
         write_bundle_fixture(&directory, "3.0", &match_doc, &dem_sha);
-        assert_eq!(validate_bundle_dir(&directory, &dem_sha), Err(EngineFailure::InvalidBundle));
+        assert_eq!(
+            validate_bundle_dir(&directory, &dem_sha),
+            Err(EngineFailure::InvalidBundle)
+        );
         let _ = fs::remove_dir_all(directory);
     }
 
@@ -1566,10 +1670,17 @@ mod tests {
             ("mod_stacks", json!([[1.0, "modifier_stack", "two"]])),
         ] {
             let mut invalid = valid.clone();
-            if path == "daynight" { invalid["meta"][path] = value; }
-            else { invalid["heroes"][0][path] = value; }
+            if path == "daynight" {
+                invalid["meta"][path] = value;
+            } else {
+                invalid["heroes"][0][path] = value;
+            }
             write_bundle_fixture(&directory, "3.2", &invalid, &dem_sha);
-            assert_eq!(validate_bundle_dir(&directory, &dem_sha), Err(EngineFailure::InvalidBundle), "{path}");
+            assert_eq!(
+                validate_bundle_dir(&directory, &dem_sha),
+                Err(EngineFailure::InvalidBundle),
+                "{path}"
+            );
         }
         let _ = fs::remove_dir_all(directory);
     }

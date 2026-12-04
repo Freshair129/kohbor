@@ -293,7 +293,12 @@ impl VariantSelector {
         let ready: Vec<usize> = eligible
             .iter()
             .copied()
-            .filter(|index| binding.variants.get(*index).is_some_and(|variant| variant.media.is_ok()))
+            .filter(|index| {
+                binding
+                    .variants
+                    .get(*index)
+                    .is_some_and(|variant| variant.media.is_ok())
+            })
             .collect();
         let Some(first_ready) = ready.first().copied() else {
             return Err(SelectionFailure::InvalidMedia);

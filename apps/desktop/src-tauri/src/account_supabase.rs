@@ -3,7 +3,7 @@
 //! Browser authorization and HTTP responses stay inside the native process. The renderer receives
 //! only a status, display name, avatar URL, and the live-match hand-off guard.
 
-use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
@@ -263,22 +263,20 @@ impl SupabaseAuth {
         let weak = Arc::downgrade(&self.inner);
         let spawned = thread::Builder::new()
             .name("supabase-auth-refresh".to_owned())
-            .spawn(move || {
-                loop {
-                    let Some(inner) = weak.upgrade() else {
-                        return;
-                    };
-                    if inner.shutting_down.load(Ordering::Acquire) {
+            .spawn(move || loop {
+                let Some(inner) = weak.upgrade() else {
+                    return;
+                };
+                if inner.shutting_down.load(Ordering::Acquire) {
+                    return;
+                }
+                let auth = Self { inner };
+                let _ = auth.status();
+                for _ in 0..REFRESH_POLL.as_secs() {
+                    if auth.inner.shutting_down.load(Ordering::Acquire) {
                         return;
                     }
-                    let auth = Self { inner };
-                    let _ = auth.status();
-                    for _ in 0..REFRESH_POLL.as_secs() {
-                        if auth.inner.shutting_down.load(Ordering::Acquire) {
-                            return;
-                        }
-                        thread::sleep(Duration::from_secs(1));
-                    }
+                    thread::sleep(Duration::from_secs(1));
                 }
             });
         if spawned.is_err() {
@@ -1133,9 +1131,9 @@ fn token_exchange_fields(http_status: Option<u16>) -> Map<String, Value> {
 
 #[cfg(windows)]
 fn open_system_browser(url: &str, shell_execute_code: &mut Option<i32>) -> bool {
+    use windows::core::{w, PCWSTR};
     use windows::Win32::UI::Shell::ShellExecuteW;
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
-    use windows::core::{PCWSTR, w};
 
     let wide_url = utf16_nul_terminated(url);
     let result = unsafe {
@@ -1166,14 +1164,14 @@ fn open_system_browser(_url: &str, _shell_execute_code: &mut Option<i32>) -> boo
 fn post_json(path: &str, body: &[u8], bearer: Option<&str>) -> Result<HttpResponse, AuthFailure> {
     use std::ffi::c_void;
     use std::ptr;
+    use windows::core::PCWSTR;
     use windows::Win32::Networking::WinHttp::{
-        WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_FLAG_SECURE, WINHTTP_OPTION_REDIRECT_POLICY,
-        WINHTTP_OPTION_REDIRECT_POLICY_NEVER, WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_QUERY_STATUS_CODE,
         WinHttpCloseHandle, WinHttpConnect, WinHttpOpen, WinHttpOpenRequest,
         WinHttpQueryDataAvailable, WinHttpQueryHeaders, WinHttpReadData, WinHttpReceiveResponse,
         WinHttpSendRequest, WinHttpSetOption, WinHttpSetTimeouts,
+        WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_FLAG_SECURE, WINHTTP_OPTION_REDIRECT_POLICY,
+        WINHTTP_OPTION_REDIRECT_POLICY_NEVER, WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_QUERY_STATUS_CODE,
     };
-    use windows::core::PCWSTR;
 
     struct Handle(*mut c_void);
     impl Drop for Handle {
@@ -1374,10 +1372,9 @@ pub(crate) async fn account_sign_out(auth: tauri::State<'_, SupabaseAuth>) -> Re
 #[cfg(test)]
 mod tests {
     use super::{
-        AuthFailure, AuthSession, CallbackDecision, CallbackFailure, CallbackGate, SecretString,
-        SupabaseAuth, bind_loopback, browser_open_fields, callback_decision,
-        callback_failure_category, new_pkce_verifier, parse_callback, pkce_challenge,
-        utf16_nul_terminated,
+        bind_loopback, browser_open_fields, callback_decision, callback_failure_category,
+        new_pkce_verifier, parse_callback, pkce_challenge, utf16_nul_terminated, AuthFailure,
+        AuthSession, CallbackDecision, CallbackFailure, CallbackGate, SecretString, SupabaseAuth,
     };
 
     #[test]
@@ -1385,11 +1382,9 @@ mod tests {
         let verifier = new_pkce_verifier().expect("system RNG");
         let value = verifier.expose();
         assert!((43..=128).contains(&value.len()));
-        assert!(
-            value
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
-        );
+        assert!(value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_')));
     }
 
     #[test]
@@ -1474,8 +1469,8 @@ mod tests {
     #[test]
     fn status_and_sign_out_do_not_wait_for_the_operation_lock() {
         use std::path::PathBuf;
-        use std::sync::Arc;
         use std::sync::atomic::Ordering;
+        use std::sync::Arc;
 
         let auth = SupabaseAuth::new(PathBuf::from("unused-account-test-dir"), Arc::new(|| false));
         let _operation = auth.inner.operation.lock().expect("operation mutex");

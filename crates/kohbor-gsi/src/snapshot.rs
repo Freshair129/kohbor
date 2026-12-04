@@ -50,7 +50,9 @@ fn field_json<T: Serialize>(f: &Field<T>, observed: Availability) -> Value {
 /// Serialize objective GSI fields for a dedicated read model without changing
 /// the versioned general own-snapshot contract.
 pub fn objective_map_fields(fields: Option<&ObjectiveMapFields>, age_ms: Option<u64>) -> Value {
-    let observed = age_ms.map(age_availability).unwrap_or(Availability::Unknown);
+    let observed = age_ms
+        .map(age_availability)
+        .unwrap_or(Availability::Unknown);
     let missing_clock = Field::<i64>::Missing;
     let missing_bool = Field::<bool>::Missing;
     let missing_state = Field::<String>::Missing;
@@ -303,19 +305,65 @@ pub fn build_with_observed(
     let admitted: &Admitted = match outcome {
         Outcome::Admitted(a) => a,
         Outcome::Unsupported(_) => {
-            return base(Availability::Unsupported, Value::Null, Value::Null, None, None, None)
+            return base(
+                Availability::Unsupported,
+                Value::Null,
+                Value::Null,
+                None,
+                None,
+                None,
+            )
         }
-        Outcome::Rejected(_) => return base(Availability::Invalid, Value::Null, Value::Null, None, None, None),
-        Outcome::NotPlaying => return base(Availability::Unknown, Value::Null, Value::Null, None, None, None),
+        Outcome::Rejected(_) => {
+            return base(
+                Availability::Invalid,
+                Value::Null,
+                Value::Null,
+                None,
+                None,
+                None,
+            )
+        }
+        Outcome::NotPlaying => {
+            return base(
+                Availability::Unknown,
+                Value::Null,
+                Value::Null,
+                None,
+                None,
+                None,
+            )
+        }
     };
     if admitted.ownership != Ownership::Verified {
-        return base(Availability::Invalid, Value::Null, Value::Null, None, None, None);
+        return base(
+            Availability::Invalid,
+            Value::Null,
+            Value::Null,
+            None,
+            None,
+            None,
+        );
     }
     let (Some(epoch), Some(seq), Some(age)) = (src.session_epoch, src.sequence, src.age_ms) else {
-        return base(Availability::Unknown, Value::Null, Value::Null, None, None, None);
+        return base(
+            Availability::Unknown,
+            Value::Null,
+            Value::Null,
+            None,
+            None,
+            None,
+        );
     };
     if !matches!(admitted.phase, Phase::Pregame | Phase::Live) {
-        return base(Availability::Unknown, Value::Null, Value::Null, Some(epoch), None, None);
+        return base(
+            Availability::Unknown,
+            Value::Null,
+            Value::Null,
+            Some(epoch),
+            None,
+            None,
+        );
     }
     let observed = age_availability(age);
     let h = &admitted.hero;
@@ -374,14 +422,29 @@ mod objective_field_tests {
     #[test]
     fn objective_fields_preserve_values_and_freshness_without_changing_general_snapshot() {
         let fresh = objective_map_fields(Some(&fields()), Some(500));
-        assert_eq!(fresh["clock_time"], json!({"value":90,"availability":"fresh"}));
-        assert_eq!(fresh["daytime"], json!({"value":true,"availability":"fresh"}));
-        assert_eq!(fresh["roshan_respawn_seconds"], json!({"value":42,"availability":"fresh"}));
+        assert_eq!(
+            fresh["clock_time"],
+            json!({"value":90,"availability":"fresh"})
+        );
+        assert_eq!(
+            fresh["daytime"],
+            json!({"value":true,"availability":"fresh"})
+        );
+        assert_eq!(
+            fresh["roshan_respawn_seconds"],
+            json!({"value":42,"availability":"fresh"})
+        );
 
         let stale = objective_map_fields(Some(&fields()), Some(2_001));
         assert_eq!(stale["daytime"]["availability"], "stale");
         let unknown = objective_map_fields(None, None);
-        assert_eq!(unknown["daytime"], json!({"value":null,"availability":"unknown"}));
-        assert_eq!(unknown["roshan_state"], json!({"value":null,"availability":"unknown"}));
+        assert_eq!(
+            unknown["daytime"],
+            json!({"value":null,"availability":"unknown"})
+        );
+        assert_eq!(
+            unknown["roshan_state"],
+            json!({"value":null,"availability":"unknown"})
+        );
     }
 }

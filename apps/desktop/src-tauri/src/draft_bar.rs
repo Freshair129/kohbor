@@ -1729,21 +1729,35 @@ pub(crate) mod tests {
             slot.hero.value = Some(format!("npc_dota_hero_test_{index}"));
         }
 
-        let (allies, enemies) = memory.recorder_lineups(Some(crate::hero_stats::counters::Side::Radiant));
+        let (allies, enemies) =
+            memory.recorder_lineups(Some(crate::hero_stats::counters::Side::Radiant));
         assert_eq!(
             allies,
-            Some((0..5).map(|index| format!("npc_dota_hero_test_{index}")).collect())
+            Some(
+                (0..5)
+                    .map(|index| format!("npc_dota_hero_test_{index}"))
+                    .collect()
+            )
         );
         assert_eq!(
             enemies,
-            Some((5..10).map(|index| format!("npc_dota_hero_test_{index}")).collect())
+            Some(
+                (5..10)
+                    .map(|index| format!("npc_dota_hero_test_{index}"))
+                    .collect()
+            )
         );
 
         memory.roster.slots[8].hero.value = None;
-        let (allies, enemies) = memory.recorder_lineups(Some(crate::hero_stats::counters::Side::Radiant));
+        let (allies, enemies) =
+            memory.recorder_lineups(Some(crate::hero_stats::counters::Side::Radiant));
         assert_eq!(
             allies,
-            Some((0..5).map(|index| format!("npc_dota_hero_test_{index}")).collect())
+            Some(
+                (0..5)
+                    .map(|index| format!("npc_dota_hero_test_{index}"))
+                    .collect()
+            )
         );
         assert_eq!(enemies, None);
         assert!(!format!("{allies:?}{enemies:?}").contains("player_name"));

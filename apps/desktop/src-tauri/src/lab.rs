@@ -924,8 +924,8 @@ pub mod dev {
         let key = crate::secrets::load_or_create(&data_dir.join("install-key.bin"), || {
             crate::secrets::random::<32>().map(|key| key.to_vec())
         })
-            .filter(|key| key.len() == 32)
-            .ok_or_else(|| "INSTALL_KEY_UNAVAILABLE".to_owned())?;
+        .filter(|key| key.len() == 32)
+        .ok_or_else(|| "INSTALL_KEY_UNAVAILABLE".to_owned())?;
         super::minimap_recorder::initialize(data_dir, key)
     }
 

@@ -130,9 +130,18 @@ fn fresh_snapshot_matches_contract() {
     assert_eq!(s["availability"], "fresh");
     assert_eq!(s["schema_version"], "2.3.0");
     assert_eq!(s["own"]["fields"]["hp"]["value"], 850);
-    assert_eq!(s["map"]["radiant_score"], json!({"value": 9, "availability": "fresh"}));
-    assert_eq!(s["map"]["dire_score"], json!({"value": 8, "availability": "fresh"}));
-    assert_eq!(s["map"]["clock_time"], json!({"value": 120, "availability": "fresh"}));
+    assert_eq!(
+        s["map"]["radiant_score"],
+        json!({"value": 9, "availability": "fresh"})
+    );
+    assert_eq!(
+        s["map"]["dire_score"],
+        json!({"value": 8, "availability": "fresh"})
+    );
+    assert_eq!(
+        s["map"]["clock_time"],
+        json!({"value": 120, "availability": "fresh"})
+    );
     assert_contract(&s);
 }
 
@@ -142,7 +151,10 @@ fn pre_horn_clock_is_exposed_as_a_signed_value() {
     body["map"]["game_state"] = json!("DOTA_GAMERULES_STATE_PRE_GAME");
     body["map"]["clock_time"] = json!(-12);
     let snapshot = build_snapshot(&admitted(&body), src(10));
-    assert_eq!(snapshot["map"]["clock_time"], json!({"value": -12, "availability": "fresh"}));
+    assert_eq!(
+        snapshot["map"]["clock_time"],
+        json!({"value": -12, "availability": "fresh"})
+    );
     assert_contract(&snapshot);
 }
 

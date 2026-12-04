@@ -1,15 +1,14 @@
-use base64::{Engine as _, engine::general_purpose::STANDARD};
+use base64::{engine::general_purpose::STANDARD, Engine as _};
 use kohbor_events::{
-    Detector, Event, EventId, Phase,
     adapter::{tick_from_admitted, ultimate_context_from_admitted},
-    arbitrate,
+    arbitrate, Detector, Event, EventId, Phase,
 };
 use kohbor_gsi::{
-    admission::{Admitted, Field, Outcome, Ownership, parse_own_loadout},
+    admission::{parse_own_loadout, Admitted, Field, Outcome, Ownership},
     admit,
     session::{SessionChange, SessionTracker},
 };
-use serde_json::{Map, Value, json};
+use serde_json::{json, Map, Value};
 use std::{
     env, fs,
     io::{BufRead, BufReader, ErrorKind},

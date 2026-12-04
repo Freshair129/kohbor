@@ -1,7 +1,7 @@
 //! Bounded command bridge and single-owner package-store thread.
 
 use std::collections::{HashMap, HashSet};
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender, TrySendError};
@@ -14,17 +14,17 @@ use kohbor_pack::catalog::Catalog;
 use kohbor_pack::container;
 use kohbor_pack::store::{
     ActivationPolicy, ActivationState, InstallRequest, LoadoutDesired, LoadoutResult,
-    LoadoutStatus, MAX_EQUIPPED_PACKS, NoHook, Status, Store, StoreError,
+    LoadoutStatus, NoHook, Status, Store, StoreError, MAX_EQUIPPED_PACKS,
 };
-use kohbor_pack::{Limits, limits::MAX_CONTAINER_BYTES};
-use serde_json::{Value, json};
+use kohbor_pack::{limits::MAX_CONTAINER_BYTES, Limits};
+use serde_json::{json, Value};
 
 use crate::audio::lanes::{
-    AUDITION_ADMISSION_TIMEOUT, AuditionRefusal, AuditionRequest, Control, EngineShared, EngineTx,
+    AuditionRefusal, AuditionRequest, Control, EngineShared, EngineTx, AUDITION_ADMISSION_TIMEOUT,
 };
 use crate::audio::resolve::{BindingLookup, PrewarmTable};
-use crate::media::inventory::{MediaFacts, facts_from_table};
-use crate::media::prewarm::{VisualEntry, VisualIndexHandle, build_table};
+use crate::media::inventory::{facts_from_table, MediaFacts};
+use crate::media::prewarm::{build_table, VisualEntry, VisualIndexHandle};
 use crate::media::probe::{ProbeItem, ProbeRequest, ProbeState};
 
 pub type ProbeEmitter = Arc<dyn Fn(Value) + Send + Sync>;
@@ -1463,37 +1463,41 @@ fn installed_event_map_json(
         None,
         table,
         |event, tier| {
-            let matching_bindings: Vec<_> = bindings.iter().filter(|binding| {
-                binding.event_id == event.id && binding.tier == tier.map(u32::from)
-            }).collect();
-            let selection = matching_bindings.first()
+            let matching_bindings: Vec<_> = bindings
+                .iter()
+                .filter(|binding| {
+                    binding.event_id == event.id && binding.tier == tier.map(u32::from)
+                })
+                .collect();
+            let selection = matching_bindings
+                .first()
                 .and_then(|binding| binding.selection)
                 .map(|selection| selection.as_str());
             let variants: Vec<_> = matching_bindings
                 .iter()
                 .flat_map(|binding| {
                     binding.variants.iter().filter_map(move |variant| {
-                    let media = variant.media.as_ref().ok()?;
-                    let mut value = json!({
-                        "variant_id": variant.variant_id,
-                        "duration_ms": media.duration_ms,
-                        "has_visual": media.silent_visual.is_some(),
-                        "install_id": install_id,
-                        "package_id": package_id,
-                        "equipped_slot": 0,
-                        "state": "ready",
-                        "reason": "NONE",
-                    });
-                    if let Some(clip_id) = variant.clip_id.as_ref() {
-                        value["clip_id"] = json!(clip_id);
-                    }
-                    if let Some(caption) = variant.caption.as_ref() {
-                        value["caption"] = json!(caption);
-                    }
-                    if let Some(hero) = binding.hero.as_ref() {
-                        value["hero"] = json!(hero);
-                    }
-                    Some(value)
+                        let media = variant.media.as_ref().ok()?;
+                        let mut value = json!({
+                            "variant_id": variant.variant_id,
+                            "duration_ms": media.duration_ms,
+                            "has_visual": media.silent_visual.is_some(),
+                            "install_id": install_id,
+                            "package_id": package_id,
+                            "equipped_slot": 0,
+                            "state": "ready",
+                            "reason": "NONE",
+                        });
+                        if let Some(clip_id) = variant.clip_id.as_ref() {
+                            value["clip_id"] = json!(clip_id);
+                        }
+                        if let Some(caption) = variant.caption.as_ref() {
+                            value["caption"] = json!(caption);
+                        }
+                        if let Some(hero) = binding.hero.as_ref() {
+                            value["hero"] = json!(hero);
+                        }
+                        Some(value)
                     })
                 })
                 .collect();
@@ -2260,7 +2264,7 @@ fn list_json(store: &Store<NoHook>) -> Value {
 mod tests {
     #[test]
     fn store_open_failure_names_the_kind_and_caps_the_reason() {
-        use super::{StoreError, store_open_failure};
+        use super::{store_open_failure, StoreError};
         let denied = "create staging: Access is denied. (os error 5)";
         assert_eq!(
             store_open_failure(&StoreError::Io(denied.to_owned())),
@@ -2327,7 +2331,10 @@ mod tests {
         let (reply, covers) = super::pack_summaries_json(&store);
         let row = &reply["records"][0];
         assert_eq!(reply["schema_version"], "1.3.0");
-        assert_eq!(row["builtin"], false, "a file import is not a built-in pack");
+        assert_eq!(
+            row["builtin"], false,
+            "a file import is not a built-in pack"
+        );
         assert_eq!(row["display_name"], "Synthetic media service fixture");
         assert_eq!(row["event_count"], 2);
         assert_eq!(row["binding_count"], 2);
@@ -2364,12 +2371,10 @@ mod tests {
         );
         assert_eq!(served.status, 200);
         assert_eq!(served.body, cover_bytes);
-        assert!(
-            served
-                .headers
-                .iter()
-                .any(|(name, value)| name == "Content-Type" && value == "image/png")
-        );
+        assert!(served
+            .headers
+            .iter()
+            .any(|(name, value)| name == "Content-Type" && value == "image/png"));
         assert!(!reply.to_string().contains("hero_kill.webm"));
         let playback_path = path.replace("/v1/cover/", "/v1/");
         let inactive_playback = crate::media::protocol::serve(
@@ -2531,12 +2536,10 @@ mod tests {
             &index,
         );
         assert_eq!(served.status, 200);
-        assert!(
-            served
-                .headers
-                .iter()
-                .any(|(name, value)| name == "Content-Type" && value == "video/webm")
-        );
+        assert!(served
+            .headers
+            .iter()
+            .any(|(name, value)| name == "Content-Type" && value == "video/webm"));
         let entry = index.preview_entries.get(route).unwrap();
         fs::write(&entry.path, b"tampered").unwrap();
         let tampered = crate::media::protocol::serve(
@@ -2650,12 +2653,10 @@ mod tests {
             .handle
             .variant_visual_url(&active_id, "hero_kill", None, "v1")
             .unwrap();
-        assert!(
-            active_visual["visual_url"]
-                .as_str()
-                .unwrap()
-                .starts_with(&format!("kohbor-media://localhost/v1/{active_id}/"))
-        );
+        assert!(active_visual["visual_url"]
+            .as_str()
+            .unwrap()
+            .starts_with(&format!("kohbor-media://localhost/v1/{active_id}/")));
         let visual_url = service
             .handle
             .variant_visual_url(&other_id, "hero_kill", None, "v1")
@@ -2686,21 +2687,21 @@ mod tests {
     use std::time::Duration;
 
     use kohbor_pack::store::{ActivationPolicy, Store};
-    use serde_json::{Value, json};
+    use serde_json::{json, Value};
     use sha2::{Digest, Sha256};
 
     use super::{
-        DEFAULT_RESUME_INTERVAL_MS, FactsHandle, MediaHandle, ServiceConfig, new_facts_handle,
-        spawn_media_service,
+        new_facts_handle, spawn_media_service, FactsHandle, MediaHandle, ServiceConfig,
+        DEFAULT_RESUME_INTERVAL_MS,
     };
-    use crate::audio::lanes::{CONTROL_LANE, Control, EngineRx, EngineShared, lanes};
+    use crate::audio::lanes::{lanes, Control, EngineRx, EngineShared, CONTROL_LANE};
     use crate::audio::resolve::PrewarmTable;
-    use crate::media::inventory::{MediaFacts, media_status};
+    use crate::media::inventory::{media_status, MediaFacts};
     use crate::media::prewarm::test_support::{
-        BindingSpec, Package, TempDir, activate, catalog, install, install_request_json, package,
-        webm,
+        activate, catalog, install, install_request_json, package, webm, BindingSpec, Package,
+        TempDir,
     };
-    use crate::media::prewarm::{VisualIndexHandle, new_visual_index_handle};
+    use crate::media::prewarm::{new_visual_index_handle, VisualIndexHandle};
 
     struct RunningService {
         handle: MediaHandle,
@@ -2909,9 +2910,11 @@ mod tests {
             Err("MATCH_ACTIVE".to_owned())
         );
         let listing = service.handle.list().expect("library remains readable");
-        assert!(listing["records"].as_array().unwrap().iter().any(|record| {
-            record["install_id"].as_str() == Some(install_id.as_str())
-        }));
+        assert!(listing["records"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|record| { record["install_id"].as_str() == Some(install_id.as_str()) }));
         finish(service);
     }
 
@@ -3260,12 +3263,10 @@ mod tests {
         let root = temp.path().join("store");
         let service = default_service(&root);
         let check_clean = || {
-            assert!(
-                fs::read_dir(root.join("staging"))
-                    .expect("read store staging")
-                    .next()
-                    .is_none()
-            );
+            assert!(fs::read_dir(root.join("staging"))
+                .expect("read store staging")
+                .next()
+                .is_none());
         };
 
         let valid = service.handle.package_bytes(&bytes, None).unwrap();
@@ -3310,11 +3311,9 @@ mod tests {
         };
         let mut store = Store::open(&root, catalog(), limits).unwrap();
         assert!(store.summarize_package_bytes(b"abcde").is_err());
-        assert!(
-            store
-                .install_package_bytes(b"abcde", "req-picker-over-limit".into(), "0".repeat(64))
-                .is_err()
-        );
+        assert!(store
+            .install_package_bytes(b"abcde", "req-picker-over-limit".into(), "0".repeat(64))
+            .is_err());
         assert_eq!(
             store.summarize_package_bytes(b"abcd").unwrap()["rejection_reason"],
             "not_a_zip"
@@ -3451,11 +3450,9 @@ mod tests {
         assert!(empty_rows.iter().all(|row| {
             row["mapped"] == false && row["duration_ms"].is_null() && row["state"] == "unknown"
         }));
-        assert!(
-            !empty_rows
-                .iter()
-                .any(|row| row["event_id"] == "hero_respawn")
-        );
+        assert!(!empty_rows
+            .iter()
+            .any(|row| row["event_id"] == "hero_respawn"));
         activate(&mut store, "req-bindings-active-001", &install_id);
         let mut pause = || {};
         let (table, _) = crate::media::prewarm::build_table(&store, &catalog, &mut pause);

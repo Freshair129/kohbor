@@ -18,11 +18,11 @@
 
 use flate2::write::ZlibEncoder;
 use flate2::Compression;
+use kohbor_game_assets::keyvalues::{self, KvObject, KvValue};
 use kohbor_game_assets::{
     decode_vtex_c_for_display, decode_vtex_c_for_display_with_format, game_stats, icon_name,
     IconKind, Image, TextureDecodeFlags, Vpk, STAT_ICON_SOURCES,
 };
-use kohbor_game_assets::keyvalues::{self, KvObject, KvValue};
 use std::fmt::Write as _;
 use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
@@ -221,14 +221,17 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         }
         Err(error) => return Err(error),
     };
-    let map_entry = args
-        .map_entry
-        .clone()
-        .or_else(|| overview.as_ref().map(|overview| overview.texture_path.clone()));
+    let map_entry = args.map_entry.clone().or_else(|| {
+        overview
+            .as_ref()
+            .map(|overview| overview.texture_path.clone())
+    });
     if args.map_only {
         let entry = map_entry.ok_or("no minimap texture resolved")?;
         if out.exists() {
-            return Err(format!("{} already exists; refusing to mix exports", out.display()).into());
+            return Err(
+                format!("{} already exists; refusing to mix exports", out.display()).into(),
+            );
         }
         fs::create_dir_all(&out)?;
         let out = fs::canonicalize(&out)?;
@@ -361,7 +364,11 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
                 parsed.map_style = match value("--map-style")?.as_str() {
                     "detailed" => MapStyle::Detailed,
                     "simple" => MapStyle::Simple,
-                    other => return Err(format!("--map-style must be detailed or simple, got {other}")),
+                    other => {
+                        return Err(format!(
+                            "--map-style must be detailed or simple, got {other}"
+                        ))
+                    }
                 };
             }
             "--stats-only" => parsed.stats_only = true,
@@ -423,14 +430,17 @@ fn parse_overview_text(text: &str) -> Result<OverviewConfig, String> {
             .then_some(config)
     }
     fn visit(object: &KvObject) -> Option<OverviewConfig> {
-        find(object).or_else(|| object.entries().iter().find_map(|(_, value)| match value {
-            KvValue::Object(child) => visit(child),
-            KvValue::Scalar(_) => None,
-        }))
+        find(object).or_else(|| {
+            object.entries().iter().find_map(|(_, value)| match value {
+                KvValue::Object(child) => visit(child),
+                KvValue::Scalar(_) => None,
+            })
+        })
     }
 
     let root = keyvalues::parse(text).map_err(|error| error.to_string())?;
-    visit(&root).ok_or_else(|| "overview has no material, simple_material and calibration".to_owned())
+    visit(&root)
+        .ok_or_else(|| "overview has no material, simple_material and calibration".to_owned())
 }
 
 fn overview_material(config: &OverviewConfig, style: MapStyle) -> &str {
@@ -481,11 +491,17 @@ fn extract_vmat_texture_reference(bytes: &[u8]) -> Result<String, String> {
     match candidates.len() {
         1 => Ok(candidates.into_iter().next().unwrap()),
         0 => Err("compiled material contains no .vtex_c reference".to_owned()),
-        _ => Err(format!("compiled material contains ambiguous texture references: {}", candidates.into_iter().collect::<Vec<_>>().join(", "))),
+        _ => Err(format!(
+            "compiled material contains ambiguous texture references: {}",
+            candidates.into_iter().collect::<Vec<_>>().join(", ")
+        )),
     }
 }
 
-fn resolve_map_overview(vpk: &Vpk, style: MapStyle) -> Result<MapOverview, Box<dyn std::error::Error>> {
+fn resolve_map_overview(
+    vpk: &Vpk,
+    style: MapStyle,
+) -> Result<MapOverview, Box<dyn std::error::Error>> {
     let overview_entry = vpk
         .find("resource/overviews/dota.txt")
         .ok_or("resource/overviews/dota.txt is absent from the installed VPK")?;
@@ -500,9 +516,13 @@ fn resolve_map_overview(vpk: &Vpk, style: MapStyle) -> Result<MapOverview, Box<d
     let material_path = material_entry.path().to_owned();
     let material_bytes = vpk.read(&material_entry)?;
     let texture_path = extract_vmat_texture_reference(&material_bytes)?;
-    let texture_entry = vpk
-        .find(&texture_path)
-        .ok_or_else(|| format!("{} referenced by the {} material is absent from the installed VPK", texture_path, style.as_str()))?;
+    let texture_entry = vpk.find(&texture_path).ok_or_else(|| {
+        format!(
+            "{} referenced by the {} material is absent from the installed VPK",
+            texture_path,
+            style.as_str()
+        )
+    })?;
     let texture_path = texture_entry.path().to_owned();
     let texture_bytes = vpk.read(&texture_entry)?;
     Ok(MapOverview {
@@ -886,11 +906,17 @@ fn provenance_json(
         "    \"map\": {},",
         map_source.map_or_else(|| "null".to_owned(), json_str)
     );
-    let _ = writeln!(s, "    \"overview\": {},", overview_provenance_json(map_overview));
+    let _ = writeln!(
+        s,
+        "    \"overview\": {},",
+        overview_provenance_json(map_overview)
+    );
     let source_texture = match (map_source, map_source_bytes, map_source_sha256) {
         (Some(path), Some(bytes), Some(hash)) => format!(
             "{{ \"sourcePath\": {}, \"bytes\": {}, \"sha256\": {} }}",
-            json_str(path), bytes, json_str(hash)
+            json_str(path),
+            bytes,
+            json_str(hash)
         ),
         _ => "null".to_owned(),
     };
@@ -995,7 +1021,10 @@ fn map_provenance_json(
     let _ = writeln!(s, "  \"selectedTexture\": {{ \"sourcePath\": {}, \"bytes\": {}, \"sha256\": {}, \"dimensions\": [{}, {}] }},", json_str(selected_texture), selected_source_bytes, json_str(selected_source_sha256), source_image.width, source_image.height);
     let upsample_note = map_resampling_note(source_image);
     let _ = writeln!(s, "  \"map\": {{ \"path\": {}, \"bytes\": {}, \"sha256\": {}, \"sourcePath\": {}, \"dimensions\": [{}, {}], \"resampling\": {} }},", json_str(&written.rel), written.bytes, json_str(&written.sha256), json_str(selected_texture), MAP_SIZE, MAP_SIZE, json_str(upsample_note));
-    let _ = writeln!(s, "  \"rights\": \"Valve game art. Rights review required before public release.\"");
+    let _ = writeln!(
+        s,
+        "  \"rights\": \"Valve game art. Rights review required before public release.\""
+    );
     let _ = writeln!(s, "}}");
     s
 }
@@ -1639,10 +1668,22 @@ mod tests {
         )
         .expect("synthetic overview");
         assert_eq!(parsed.material, "materials/overviews/dota.vmat");
-        assert_eq!(parsed.simple_material, "materials/overviews/dota_minimal.vmat");
-        assert_eq!((parsed.pos_x, parsed.pos_y, parsed.scale), (-9472.0, 9472.0, 18.5));
-        assert_eq!(overview_material(&parsed, MapStyle::Detailed), "materials/overviews/dota.vmat");
-        assert_eq!(overview_material(&parsed, MapStyle::Simple), "materials/overviews/dota_minimal.vmat");
+        assert_eq!(
+            parsed.simple_material,
+            "materials/overviews/dota_minimal.vmat"
+        );
+        assert_eq!(
+            (parsed.pos_x, parsed.pos_y, parsed.scale),
+            (-9472.0, 9472.0, 18.5)
+        );
+        assert_eq!(
+            overview_material(&parsed, MapStyle::Detailed),
+            "materials/overviews/dota.vmat"
+        );
+        assert_eq!(
+            overview_material(&parsed, MapStyle::Simple),
+            "materials/overviews/dota_minimal.vmat"
+        );
         assert_eq!(
             compiled_material_path(overview_material(&parsed, MapStyle::Detailed)).unwrap(),
             "materials/overviews/dota.vmat_c"
@@ -1655,13 +1696,22 @@ mod tests {
 
     #[test]
     fn detailed_map_style_is_default_and_both_styles_can_be_selected() {
-        assert_eq!(parse_args(Vec::<String>::new().into_iter()).unwrap().map_style, MapStyle::Detailed);
         assert_eq!(
-            parse_args(["--map-style", "simple"].map(str::to_owned).into_iter()).unwrap().map_style,
+            parse_args(Vec::<String>::new().into_iter())
+                .unwrap()
+                .map_style,
+            MapStyle::Detailed
+        );
+        assert_eq!(
+            parse_args(["--map-style", "simple"].map(str::to_owned).into_iter())
+                .unwrap()
+                .map_style,
             MapStyle::Simple
         );
         assert_eq!(
-            parse_args(["--map-style", "detailed"].map(str::to_owned).into_iter()).unwrap().map_style,
+            parse_args(["--map-style", "detailed"].map(str::to_owned).into_iter())
+                .unwrap()
+                .map_style,
             MapStyle::Detailed
         );
         assert!(parse_args(["--map-style", "fast"].map(str::to_owned).into_iter()).is_err());
@@ -1705,7 +1755,10 @@ mod tests {
             .into_iter(),
         )
         .expect("explicit map entry with detailed overview selection");
-        assert_eq!(args.map_entry.as_deref(), Some("materials/overviews/dota_psd_8b4a9409.vtex_c"));
+        assert_eq!(
+            args.map_entry.as_deref(),
+            Some("materials/overviews/dota_psd_8b4a9409.vtex_c")
+        );
         assert_eq!(args.map_style, MapStyle::Detailed);
 
         let overview = MapOverview {
@@ -1722,7 +1775,11 @@ mod tests {
             source_texture_sha256: "abc".into(),
         };
         let override_path = "materials/overviews/dota_psd_8b4a9409.vtex_c";
-        let image = Image { width: 1024, height: 1024, rgba: Vec::new() };
+        let image = Image {
+            width: 1024,
+            height: 1024,
+            rgba: Vec::new(),
+        };
         let written = Written {
             rel: "map.png".into(),
             source_path: Some(override_path.into()),
@@ -1740,10 +1797,14 @@ mod tests {
             &image,
             &written,
         );
-        assert!(json.contains("\"mapEntryOverride\": \"materials/overviews/dota_psd_8b4a9409.vtex_c\""));
+        assert!(
+            json.contains("\"mapEntryOverride\": \"materials/overviews/dota_psd_8b4a9409.vtex_c\"")
+        );
         assert!(json.contains("\"pos_x\": -9472, \"pos_y\": 9472, \"scale\": 18.5"));
         assert!(json.contains("\"selectedTexture\": { \"sourcePath\": \"materials/overviews/dota_psd_8b4a9409.vtex_c\""));
-        assert!(json.contains("\"resampling\": \"source 1024 px, native-size export with no upscale or resampling\""));
+        assert!(json.contains(
+            "\"resampling\": \"source 1024 px, native-size export with no upscale or resampling\""
+        ));
     }
 
     #[test]
@@ -1754,7 +1815,10 @@ mod tests {
             rgba: [17, 23, 31, 255].repeat((MAP_SIZE * MAP_SIZE) as usize),
         };
         assert_eq!(map_export_image(&image), image);
-        assert_eq!(map_resampling_note(&image), "source 1024 px, native-size export with no upscale or resampling");
+        assert_eq!(
+            map_resampling_note(&image),
+            "source 1024 px, native-size export with no upscale or resampling"
+        );
     }
 
     #[test]
@@ -1764,7 +1828,8 @@ mod tests {
             ("dota_minimal.vmat_c", "dota_minimal_psd_f4e53729.vtex_c"),
         ] {
             let bytes = format!("\x01\0g_tColor\0materials/overviews/{texture}\0");
-            let path = extract_vmat_texture_reference(bytes.as_bytes()).expect("one texture reference");
+            let path =
+                extract_vmat_texture_reference(bytes.as_bytes()).expect("one texture reference");
             assert_eq!(path, format!("materials/overviews/{texture}"), "{material}");
         }
         assert_eq!(
@@ -1831,7 +1896,10 @@ mod tests {
             height: 2,
             rgba: vec![200, 100, 50, 255, 0, 0, 0, 0, 200, 100, 50, 255, 0, 0, 0, 0],
         };
-        assert_eq!(fit(&edge, 1, 1, ResampleFilter::Nearest).rgba, [200, 100, 50, 128]);
+        assert_eq!(
+            fit(&edge, 1, 1, ResampleFilter::Nearest).rgba,
+            [200, 100, 50, 128]
+        );
     }
 
     #[test]

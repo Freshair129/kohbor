@@ -464,7 +464,10 @@ fn validate_schema(value: &Value, limits: Limits) -> Result<(), RejectReason> {
         .get("schema_version")
         .and_then(Value::as_str)
         .ok_or_else(|| schema_error("/schema_version"))?;
-    if !matches!(schema_version, "1.3.0" | "1.4.0" | "1.4.1" | "1.4.2" | "1.4.3") {
+    if !matches!(
+        schema_version,
+        "1.3.0" | "1.4.0" | "1.4.1" | "1.4.2" | "1.4.3"
+    ) {
         return Err(schema_error("/schema_version"));
     }
     let mut root_keys = vec![
@@ -518,30 +521,31 @@ fn validate_schema(value: &Value, limits: Limits) -> Result<(), RejectReason> {
                                 if variant_object.contains_key("when") {
                                     return Err(RejectReason::ConditionsReserved);
                                 }
-                                let allowed = if matches!(schema_version, "1.4.1" | "1.4.2" | "1.4.3") {
-                                    &[
-                                        "variant_id",
-                                        "clip_id",
-                                        "mixed_audio_path",
-                                        "silent_visual_path",
-                                        "duration_ms",
-                                        "visual_tail_ms",
-                                        "identity_audio_path",
-                                        "weight",
-                                        "caption",
-                                    ][..]
-                                } else {
-                                    &[
-                                        "variant_id",
-                                        "clip_id",
-                                        "mixed_audio_path",
-                                        "silent_visual_path",
-                                        "duration_ms",
-                                        "visual_tail_ms",
-                                        "identity_audio_path",
-                                        "weight",
-                                    ][..]
-                                };
+                                let allowed =
+                                    if matches!(schema_version, "1.4.1" | "1.4.2" | "1.4.3") {
+                                        &[
+                                            "variant_id",
+                                            "clip_id",
+                                            "mixed_audio_path",
+                                            "silent_visual_path",
+                                            "duration_ms",
+                                            "visual_tail_ms",
+                                            "identity_audio_path",
+                                            "weight",
+                                            "caption",
+                                        ][..]
+                                    } else {
+                                        &[
+                                            "variant_id",
+                                            "clip_id",
+                                            "mixed_audio_path",
+                                            "silent_visual_path",
+                                            "duration_ms",
+                                            "visual_tail_ms",
+                                            "identity_audio_path",
+                                            "weight",
+                                        ][..]
+                                    };
                                 reject_unknown_keys(variant_object, allowed)?;
                             }
                         }

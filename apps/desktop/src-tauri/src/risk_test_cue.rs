@@ -182,7 +182,11 @@ pub(crate) fn start(data_dir: &Path, player: Player) {
         .name("risk-test-cue".into())
         .spawn(move || worker(service, receiver, player))
     {
-        crate::log_warn!("audio", "risk_test_cue_worker_unavailable", format!("{error}"));
+        crate::log_warn!(
+            "audio",
+            "risk_test_cue_worker_unavailable",
+            format!("{error}")
+        );
     }
 }
 
@@ -263,7 +267,10 @@ mod tests {
         let pcm = siren_pcm().expect("the compiled-in siren decodes");
         assert_eq!(pcm.len(), 76_800, "1600 ms at 48 kHz");
         let onset = pcm.iter().position(|&s| s.unsigned_abs() > 328).unwrap();
-        assert!(onset < 48, "sound starts within 1 ms ({onset} samples), no leading silence");
+        assert!(
+            onset < 48,
+            "sound starts within 1 ms ({onset} samples), no leading silence"
+        );
     }
 
     #[test]

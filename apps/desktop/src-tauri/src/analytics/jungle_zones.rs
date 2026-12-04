@@ -27,22 +27,41 @@ static CAMPS_742: OnceLock<Vec<ReferenceCamp>> = OnceLock::new();
 
 fn reference_camps_742() -> &'static [ReferenceCamp] {
     CAMPS_742.get_or_init(|| {
-        let data: Value = serde_json::from_str(JUNGLE_DATA_742).expect("embedded 7.42 jungle data is valid JSON");
+        let data: Value =
+            serde_json::from_str(JUNGLE_DATA_742).expect("embedded 7.42 jungle data is valid JSON");
         data.get("camps")
             .and_then(Value::as_array)
             .expect("embedded 7.42 jungle data contains camp rows")
             .iter()
             .map(|camp| ReferenceCamp {
-                id: camp.get("id").and_then(Value::as_u64).expect("camp id is an unsigned integer"),
-                x: camp.get("x").and_then(Value::as_i64).and_then(|value| i32::try_from(value).ok()).expect("camp x is an i32"),
-                y: camp.get("y").and_then(Value::as_i64).and_then(|value| i32::try_from(value).ok()).expect("camp y is an i32"),
-                zone: camp.get("zone").and_then(Value::as_str).expect("camp zone is text").to_owned(),
-                size: camp.get("size").and_then(Value::as_str).expect("camp size is text").to_owned(),
+                id: camp
+                    .get("id")
+                    .and_then(Value::as_u64)
+                    .expect("camp id is an unsigned integer"),
+                x: camp
+                    .get("x")
+                    .and_then(Value::as_i64)
+                    .and_then(|value| i32::try_from(value).ok())
+                    .expect("camp x is an i32"),
+                y: camp
+                    .get("y")
+                    .and_then(Value::as_i64)
+                    .and_then(|value| i32::try_from(value).ok())
+                    .expect("camp y is an i32"),
+                zone: camp
+                    .get("zone")
+                    .and_then(Value::as_str)
+                    .expect("camp zone is text")
+                    .to_owned(),
+                size: camp
+                    .get("size")
+                    .and_then(Value::as_str)
+                    .expect("camp size is text")
+                    .to_owned(),
             })
             .collect()
     })
 }
-
 
 pub(crate) fn zone_for_camp(camp_id: u64, bundle_camps: &Value) -> Option<ZoneId> {
     let camp = bundle_camps
@@ -93,8 +112,13 @@ mod tests {
     fn v742_reference_table_exposes_size_for_every_camp() {
         let camps = reference_camps_742();
         assert_eq!(camps.len(), 28);
-        assert!(camps.iter().all(|camp| matches!(camp.size.as_str(), "small" | "medium" | "large" | "ancient")));
-        assert_eq!(camps.iter().find(|camp| camp.id == 0).unwrap().size, "large");
+        assert!(camps
+            .iter()
+            .all(|camp| matches!(camp.size.as_str(), "small" | "medium" | "large" | "ancient")));
+        assert_eq!(
+            camps.iter().find(|camp| camp.id == 0).unwrap().size,
+            "large"
+        );
     }
 
     #[test]

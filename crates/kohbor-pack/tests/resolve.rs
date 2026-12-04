@@ -51,7 +51,10 @@ fn hero_binding_requires_known_matching_hero_and_outranks_general() {
         )
         .unwrap();
 
-    assert_eq!(store.resolve_variants("first_blood", None), Err(ResolveError::Unmapped));
+    assert_eq!(
+        store.resolve_variants("first_blood", None),
+        Err(ResolveError::Unmapped)
+    );
     let sniper = store
         .resolve_variants_for_hero("first_blood", None, Some("npc_dota_hero_sniper"))
         .unwrap();

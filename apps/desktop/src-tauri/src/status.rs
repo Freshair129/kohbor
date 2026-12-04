@@ -122,7 +122,8 @@ mod tests {
 
     #[test]
     fn none_phase_retains_last_finished_match_epoch() {
-        let dir = std::env::temp_dir().join(format!("kohbor-status-last-match-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("kohbor-status-last-match-{}", std::process::id()));
         let mut s = Shared::new(dir);
         s.last_finished_match = Some(crate::intake::LastFinishedMatchRecord {
             epoch: 9,
@@ -150,11 +151,18 @@ mod tests {
             },
             ended_at: 1_800_000_000,
         });
-        let sample = Sample { cpu_percent: None, working_set_bytes: None, process_count: None };
+        let sample = Sample {
+            cpu_percent: None,
+            working_set_bytes: None,
+            process_count: None,
+        };
         let value = build(&s, &sample, false, 1, ("not_ready", Some("MEDIA_UNMAPPED")));
         assert_eq!(value["session"]["phase"], "none");
         assert_eq!(value["session"]["session_epoch"], 9);
-        let errors: Vec<String> = validator().iter_errors(&value).map(|e| e.to_string()).collect();
+        let errors: Vec<String> = validator()
+            .iter_errors(&value)
+            .map(|e| e.to_string())
+            .collect();
         assert!(errors.is_empty(), "{errors:?}\n{value:#}");
     }
 
@@ -190,10 +198,16 @@ mod tests {
         };
         let v = build(&s, &sample, false, 5, ("not_ready", Some("MEDIA_UNMAPPED")));
         let errors: Vec<String> = validator().iter_errors(&v).map(|e| e.to_string()).collect();
-        assert!(errors.is_empty(), "{errors:?}
-{v:#}");
+        assert!(
+            errors.is_empty(),
+            "{errors:?}
+{v:#}"
+        );
         assert_eq!(v["resource"]["memory"]["state"], "available");
-        assert_eq!(v["resource"]["memory"]["working_set_bytes"], 24_000_000_000_u64);
+        assert_eq!(
+            v["resource"]["memory"]["working_set_bytes"],
+            24_000_000_000_u64
+        );
         assert_eq!(v["resource"]["cpu"]["throttle"], "normal");
         let mut throttle = crate::containment::Throttle::default();
         assert!(!throttle.update(&sample));

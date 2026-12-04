@@ -1,4 +1,4 @@
-use super::resolve::{Clip, Entry, Lookup, PrewarmTable, class_of, instance_id};
+use super::resolve::{class_of, instance_id, Clip, Entry, Lookup, PrewarmTable};
 use kohbor_audio::AudioClass;
 use kohbor_events::EventId;
 use serde_json::Value;

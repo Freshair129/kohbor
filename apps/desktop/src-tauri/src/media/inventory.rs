@@ -5,7 +5,7 @@
 
 use std::sync::atomic::Ordering;
 
-use kohbor_audio::{CriticalMedia, ReadinessInput, assess};
+use kohbor_audio::{assess, CriticalMedia, ReadinessInput};
 use kohbor_events::EventId;
 
 /// Every event known to this host's detector, in detector declaration order.
@@ -271,14 +271,14 @@ pub fn media_status(
 #[cfg(test)]
 mod tests {
     use std::path::PathBuf;
-    use std::sync::Arc;
     use std::sync::atomic::Ordering;
+    use std::sync::Arc;
 
     use kohbor_audio::CriticalMedia;
     use kohbor_events::EventId;
     use serde_json::Value;
 
-    use super::{MediaFacts, available_critical, facts_from_table, media_status};
+    use super::{available_critical, facts_from_table, media_status, MediaFacts};
     use crate::audio::lanes::EngineShared;
     use crate::audio::resolve::{Clip, Entry, PrewarmTable};
 
@@ -575,11 +575,9 @@ mod tests {
         assert_eq!(list[0].0, "health_danger");
         assert_eq!(list[0].1, hash(AUTHORIZED_HEALTH_DANGER));
         // risk_alert has no recorded hash and risk_revision is unmapped: neither is authorized.
-        assert!(
-            !list
-                .iter()
-                .any(|(id, _)| id == "risk_alert" || id == "risk_revision")
-        );
+        assert!(!list
+            .iter()
+            .any(|(id, _)| id == "risk_alert" || id == "risk_revision"));
     }
 
     #[test]

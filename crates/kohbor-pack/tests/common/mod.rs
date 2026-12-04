@@ -80,7 +80,7 @@ pub fn wav(samples: usize) -> Vec<u8> {
     out
 }
 
-use flate2::{Compression, Crc, write::DeflateEncoder};
+use flate2::{write::DeflateEncoder, Compression, Crc};
 use sha2::{Digest, Sha256};
 use std::io::Write;
 use std::sync::atomic::{AtomicU64, Ordering};

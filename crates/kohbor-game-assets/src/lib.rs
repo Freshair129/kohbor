@@ -4,11 +4,11 @@ mod sound;
 mod texture;
 mod vpk;
 
+pub use sound::{decode_vsnd_c, synthetic_vsnd_c, SoundPcm};
 pub use texture::{
     decode_vtex_c, decode_vtex_c_for_display, decode_vtex_c_for_display_with_format,
     decode_vtex_c_with_format, decode_vtex_c_with_format_and_flags, Image, TextureDecodeFlags,
 };
-pub use sound::{decode_vsnd_c, synthetic_vsnd_c, SoundPcm};
 pub use vpk::{Entry, Error, Result, Vpk};
 
 /// Game-owned stat icons found in the installed Dota VPK. Output names are

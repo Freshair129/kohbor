@@ -42,7 +42,7 @@ use crate::fsutil::{flush_dir, is_directory_reparse_point, is_link_or_reparse_po
 use crate::limits::{Limits, MAX_DESCRIPTOR_BYTES, MAX_PAYLOAD_BYTES};
 use crate::trust::{self, AuthorityClass, PublisherClaim};
 use kohbor_gsi::strict_json;
-use serde_json::{Map, Number, Value, json};
+use serde_json::{json, Map, Number, Value};
 use sha2::{Digest, Sha256};
 
 /// Transaction steps in execution order. Install runs the first six steps that
@@ -933,9 +933,7 @@ impl<H: Hook> Store<H> {
             .iter()
             .find(|installed| installed.record.install_id == install_id)
         else {
-            return Err(StoreError::UninstallRefused(
-                UninstallRefusal::NotInstalled,
-            ));
+            return Err(StoreError::UninstallRefused(UninstallRefusal::NotInstalled));
         };
         let record = installed.record.clone();
 
@@ -984,9 +982,7 @@ impl<H: Hook> Store<H> {
             .iter()
             .position(|installed| installed.record.install_id == install_id)
         else {
-            return Err(StoreError::UninstallRefused(
-                UninstallRefusal::NotInstalled,
-            ));
+            return Err(StoreError::UninstallRefused(UninstallRefusal::NotInstalled));
         };
         candidate.records.remove(index);
         let registry_bytes = serialize_registry(&candidate)?;
@@ -1019,9 +1015,7 @@ impl<H: Hook> Store<H> {
         match self.hook.before(Step::AfterUninstallRegistryCommit) {
             Injection::Proceed => {}
             Injection::Crash => {
-                return Err(StoreError::Interrupted(
-                    Step::AfterUninstallRegistryCommit,
-                ));
+                return Err(StoreError::Interrupted(Step::AfterUninstallRegistryCommit));
             }
             Injection::IoError => {
                 return Err(StoreError::Io(
@@ -1898,7 +1892,10 @@ impl<H: Hook> Store<H> {
             .find(|binding| {
                 binding.event_id == event_id
                     && binding.tier == tier
-                    && binding.variants.iter().any(|variant| variant.variant_id == variant_id)
+                    && binding
+                        .variants
+                        .iter()
+                        .any(|variant| variant.variant_id == variant_id)
             })
             .ok_or(ResolveError::Unmapped)?;
         self.verify_binding_variants(install_id, &parsed.descriptor, binding, true)
@@ -2898,8 +2895,7 @@ fn parse_registry(bytes: &[u8]) -> Result<Registry, StoreError> {
             .as_ref()
             .cloned()
             .ok_or_else(|| StoreError::Corrupt("registry request result record".to_owned()))?;
-        if valid_install_id(&result_record.install_id)
-            .is_none_or(|id| id > install_id_counter)
+        if valid_install_id(&result_record.install_id).is_none_or(|id| id > install_id_counter)
             || result_record.container_sha256 != digest
         {
             return Err(StoreError::Corrupt(
@@ -3799,7 +3795,6 @@ mod uninstall_tests {
     use super::*;
     use std::sync::atomic::{AtomicU64, Ordering};
 
-
     const INSTALL_ID: &str = "ins_0000000001";
     static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
 
@@ -3853,8 +3848,8 @@ mod uninstall_tests {
     }
 
     fn test_catalog() -> Catalog {
-        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../contracts/event-catalog.json");
+        let path =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../contracts/event-catalog.json");
         let document: Value =
             serde_json::from_slice(&fs::read(path).expect("read event catalog fixture"))
                 .expect("parse event catalog fixture");
@@ -3887,8 +3882,11 @@ mod uninstall_tests {
             pending_activations: Vec::new(),
         };
         let registry_path = root.join("registry.json");
-        fs::write(&registry_path, serialize_registry(&registry).expect("serialize fixture registry"))
-            .expect("write fixture registry");
+        fs::write(
+            &registry_path,
+            serialize_registry(&registry).expect("serialize fixture registry"),
+        )
+        .expect("write fixture registry");
 
         Store {
             root: root.to_owned(),
@@ -4002,10 +4000,14 @@ mod uninstall_tests {
                 injection: Injection::IoError,
             },
         );
-        let registry_before = fs::read(root.0.join("registry.json")).expect("read initial registry");
+        let registry_before =
+            fs::read(root.0.join("registry.json")).expect("read initial registry");
         let revision = root.0.join("revisions").join(INSTALL_ID);
 
-        assert!(matches!(store.uninstall(INSTALL_ID), Err(StoreError::Io(_))));
+        assert!(matches!(
+            store.uninstall(INSTALL_ID),
+            Err(StoreError::Io(_))
+        ));
         assert_eq!(
             fs::read(root.0.join("registry.json")).expect("read unchanged registry"),
             registry_before
@@ -4024,7 +4026,8 @@ mod uninstall_tests {
                 injection: Injection::Crash,
             },
         );
-        let registry_before = fs::read(root.0.join("registry.json")).expect("read initial registry");
+        let registry_before =
+            fs::read(root.0.join("registry.json")).expect("read initial registry");
         let revision = root.0.join("revisions").join(INSTALL_ID);
 
         assert_eq!(
@@ -4055,7 +4058,10 @@ mod uninstall_tests {
             store.uninstall(INSTALL_ID),
             Err(StoreError::Interrupted(Step::AfterUninstallRegistryCommit))
         );
-        assert!(revision.is_dir(), "the crash occurs before revision removal");
+        assert!(
+            revision.is_dir(),
+            "the crash occurs before revision removal"
+        );
         drop(store);
 
         let reopened = Store::open(&root.0, test_catalog(), Limits::default())
@@ -4063,7 +4069,10 @@ mod uninstall_tests {
         assert!(reopened.registry.records.is_empty());
         assert_eq!(reopened.registry.install_id_counter, 1);
         assert_eq!(reopened.registry.request_results.len(), 1);
-        assert!(!revision.exists(), "open removes the unlisted revision directory");
+        assert!(
+            !revision.exists(),
+            "open removes the unlisted revision directory"
+        );
     }
 
     #[test]
@@ -4072,7 +4081,9 @@ mod uninstall_tests {
         let mut store = store(&root.0, proceed_hook());
         let revision = root.0.join("revisions").join(INSTALL_ID);
 
-        store.uninstall(INSTALL_ID).expect("uninstall installed pack");
+        store
+            .uninstall(INSTALL_ID)
+            .expect("uninstall installed pack");
 
         assert!(store.registry.records.is_empty());
         assert_eq!(store.registry.install_id_counter, 1);

@@ -306,11 +306,7 @@ impl Detector {
 
     /// Feed an admitted tick with the own hero's GSI generation and abilities.
     /// Other callers can keep using [`Detector::observe`] with the stable tick shape.
-    pub fn observe_with_ultimate(
-        &mut self,
-        tick: &Tick,
-        context: &UltimateContext,
-    ) -> Vec<Event> {
+    pub fn observe_with_ultimate(&mut self, tick: &Tick, context: &UltimateContext) -> Vec<Event> {
         self.scratch = Scratch::default();
         if !tick.trusted {
             self.scratch.status = Status::Untrusted;

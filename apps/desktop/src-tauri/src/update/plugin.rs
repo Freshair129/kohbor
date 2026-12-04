@@ -1,8 +1,8 @@
 //! `tauri-plugin-updater` adapter. All configuration comes from compile-time update constants.
 
 use super::{
-    BACKEND_UNAVAILABLE, BAD_RESPONSE, BackendFuture, BackendResult, NETWORK, SIGNATURE,
-    UPDATE_ENDPOINT, UPDATE_PUBKEY, UpdateBackend, UpdateInfo, UpdateProgress,
+    BackendFuture, BackendResult, UpdateBackend, UpdateInfo, UpdateProgress, BACKEND_UNAVAILABLE,
+    BAD_RESPONSE, NETWORK, SIGNATURE, UPDATE_ENDPOINT, UPDATE_PUBKEY,
 };
 use std::sync::{Arc, Mutex, MutexGuard};
 use tauri_plugin_updater::{Error as PluginError, Update, UpdaterExt};
@@ -127,7 +127,7 @@ pub(crate) fn map_plugin_error(error: PluginError) -> &'static str {
 
 #[cfg(test)]
 mod tests {
-    use super::{PluginError, map_plugin_error};
+    use super::{map_plugin_error, PluginError};
     use crate::update::{BACKEND_UNAVAILABLE, BAD_RESPONSE, NETWORK, SIGNATURE};
 
     #[test]

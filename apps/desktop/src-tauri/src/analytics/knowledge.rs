@@ -1,6 +1,6 @@
+use super::jungle_zones::{zone_for_camp, zone_names};
 use super::lane_expectation;
 use super::lane_history::LaneHistoryRecord;
-use super::jungle_zones::{zone_for_camp, zone_names};
 use crate::match_history::{MatchEntry, MatchResult};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
@@ -1603,7 +1603,10 @@ fn opponent_gold_field(
         .collect::<Map<_, _>>();
     let mut field = Map::new();
     field.insert("complete".into(), json!(complete));
-    field.insert("complete_by_player_hero_id".into(), json!(complete_by_player));
+    field.insert(
+        "complete_by_player_hero_id".into(),
+        json!(complete_by_player),
+    );
     field.insert("by_player_hero_id".into(), Value::Object(by_player));
     if let Some(other) = other_by_player {
         let other = other
@@ -1634,7 +1637,11 @@ fn aggregate_kill_gold_by_victim(
     match_data: &Value,
     heroes: &BTreeMap<String, HeroInfo<'_>>,
 ) -> Value {
-    if match_data.pointer("/meta/gold_unattached").and_then(Value::as_u64) != Some(0) {
+    if match_data
+        .pointer("/meta/gold_unattached")
+        .and_then(Value::as_u64)
+        != Some(0)
+    {
         return Value::Null;
     }
     let Some(deaths) = match_data.get("deaths").and_then(Value::as_array) else {
@@ -1689,7 +1696,10 @@ fn aggregate_gold_lost_by_killer(
         return Value::Null;
     };
     let mut values = zero_gold_by_enemy(heroes);
-    let mut other = heroes.keys().map(|id| (id.clone(), 0)).collect::<BTreeMap<_, _>>();
+    let mut other = heroes
+        .keys()
+        .map(|id| (id.clone(), 0))
+        .collect::<BTreeMap<_, _>>();
     let mut complete = all_players_complete(heroes);
     for death in deaths {
         let Some(victim_id) = hero_id(death.get("hero")) else {
@@ -1798,10 +1808,7 @@ fn unattached_neutral_gold_by_player(match_data: &Value) -> Option<BTreeMap<Stri
     Some(unattached)
 }
 
-fn neutral_gold_by_zone(
-    match_data: &Value,
-    camp_gold: &NeutralGoldByCamp,
-) -> PlayerGoldMap {
+fn neutral_gold_by_zone(match_data: &Value, camp_gold: &NeutralGoldByCamp) -> PlayerGoldMap {
     let bundle_camps = match_data.pointer("/meta/camps");
     let mut zones: PlayerGoldMap = BTreeMap::new();
     for (player_id, camps) in camp_gold {
@@ -1840,7 +1847,11 @@ fn neutral_gold_zone_field(
     Value::Object(field)
 }
 
-fn opponent_stats(manifest: &Value, match_data: &Value, heroes: &BTreeMap<String, HeroInfo<'_>>) -> Value {
+fn opponent_stats(
+    manifest: &Value,
+    match_data: &Value,
+    heroes: &BTreeMap<String, HeroInfo<'_>>,
+) -> Value {
     if manifest.pointer("/schema").and_then(Value::as_str) != Some("3.3")
         || match_data.pointer("/meta/schema").and_then(Value::as_str) != Some("3.3")
     {
@@ -1855,13 +1866,24 @@ fn opponent_stats(manifest: &Value, match_data: &Value, heroes: &BTreeMap<String
     let Some(raw_heroes) = match_data.get("heroes").and_then(Value::as_array) else {
         return Value::Null;
     };
-    let has_v33_fields = meta.get("gold_unattached").and_then(Value::as_u64).is_some()
-        && meta.get("neut_gold_unattached").and_then(Value::as_u64).is_some()
+    let has_v33_fields = meta
+        .get("gold_unattached")
+        .and_then(Value::as_u64)
+        .is_some()
+        && meta
+            .get("neut_gold_unattached")
+            .and_then(Value::as_u64)
+            .is_some()
         && meta.contains_key("camps")
-        && deaths.iter().all(|death| death.get("bounty").is_some() && death.get("gold_lost").is_some())
+        && deaths
+            .iter()
+            .all(|death| death.get("bounty").is_some() && death.get("gold_lost").is_some())
         && raw_heroes.iter().all(|hero| {
             hero.get("neut_gold").is_some()
-                && hero.get("neut_gold_unattached").and_then(Value::as_u64).is_some()
+                && hero
+                    .get("neut_gold_unattached")
+                    .and_then(Value::as_u64)
+                    .is_some()
         });
     if !has_v33_fields {
         return Value::Null;
@@ -2197,16 +2219,48 @@ mod tests {
         .unwrap();
 
         let stats = &digest["opponent_stats"];
-        assert_eq!(stats["kill_gold_by_victim"]["complete_by_player_hero_id"]["npc_dota_hero_axe"], true);
-        assert_eq!(stats["kill_gold_by_victim"]["by_player_hero_id"]["npc_dota_hero_axe"]["npc_dota_hero_lina"], 250);
-        assert_eq!(stats["gold_lost_by_killer"]["complete_by_player_hero_id"]["npc_dota_hero_axe"], true);
-        assert_eq!(stats["gold_lost_by_killer"]["by_player_hero_id"]["npc_dota_hero_axe"]["npc_dota_hero_lina"], 410);
-        assert_eq!(stats["gold_lost_by_killer"]["other_by_player_hero_id"]["npc_dota_hero_axe"], 230);
-        assert_eq!(stats["neutral_kill_gold_by_camp"]["complete_by_player_hero_id"]["npc_dota_hero_axe"], true);
-        assert_eq!(stats["neutral_kill_gold_by_camp"]["by_player_hero_id"]["npc_dota_hero_axe"]["R1"], 200);
-        assert_eq!(stats["neutral_kill_gold_by_camp"]["by_player_hero_id"]["npc_dota_hero_axe"]["R2"], 100);
-        assert_eq!(stats["neutral_kill_gold_by_camp"]["zone_names"]["R1"], "ป่า Radiant 1 (R1)");
-        assert_eq!(stats["neutral_kill_gold_by_camp"]["unattached_by_player_hero_id"]["npc_dota_hero_axe"], 1);
+        assert_eq!(
+            stats["kill_gold_by_victim"]["complete_by_player_hero_id"]["npc_dota_hero_axe"],
+            true
+        );
+        assert_eq!(
+            stats["kill_gold_by_victim"]["by_player_hero_id"]["npc_dota_hero_axe"]
+                ["npc_dota_hero_lina"],
+            250
+        );
+        assert_eq!(
+            stats["gold_lost_by_killer"]["complete_by_player_hero_id"]["npc_dota_hero_axe"],
+            true
+        );
+        assert_eq!(
+            stats["gold_lost_by_killer"]["by_player_hero_id"]["npc_dota_hero_axe"]
+                ["npc_dota_hero_lina"],
+            410
+        );
+        assert_eq!(
+            stats["gold_lost_by_killer"]["other_by_player_hero_id"]["npc_dota_hero_axe"],
+            230
+        );
+        assert_eq!(
+            stats["neutral_kill_gold_by_camp"]["complete_by_player_hero_id"]["npc_dota_hero_axe"],
+            true
+        );
+        assert_eq!(
+            stats["neutral_kill_gold_by_camp"]["by_player_hero_id"]["npc_dota_hero_axe"]["R1"],
+            200
+        );
+        assert_eq!(
+            stats["neutral_kill_gold_by_camp"]["by_player_hero_id"]["npc_dota_hero_axe"]["R2"],
+            100
+        );
+        assert_eq!(
+            stats["neutral_kill_gold_by_camp"]["zone_names"]["R1"],
+            "ป่า Radiant 1 (R1)"
+        );
+        assert_eq!(
+            stats["neutral_kill_gold_by_camp"]["unattached_by_player_hero_id"]["npc_dota_hero_axe"],
+            1
+        );
         let camp_sums = neutral_gold_by_camp(&match_data).unwrap();
         assert_eq!(camp_sums["npc_dota_hero_axe"][&1], 100);
         assert_eq!(camp_sums["npc_dota_hero_axe"][&2], 200);
@@ -2227,9 +2281,16 @@ mod tests {
         .unwrap();
 
         let kill_gold = &digest["opponent_stats"]["kill_gold_by_victim"];
-        assert_eq!(kill_gold["complete_by_player_hero_id"]["npc_dota_hero_axe"], false);
+        assert_eq!(
+            kill_gold["complete_by_player_hero_id"]["npc_dota_hero_axe"],
+            false
+        );
         assert!(kill_gold["by_player_hero_id"]["npc_dota_hero_axe"].is_null());
-        assert_eq!(digest["opponent_stats"]["gold_lost_by_killer"]["complete_by_player_hero_id"]["npc_dota_hero_axe"], true);
+        assert_eq!(
+            digest["opponent_stats"]["gold_lost_by_killer"]["complete_by_player_hero_id"]
+                ["npc_dota_hero_axe"],
+            true
+        );
     }
 
     #[test]
@@ -2249,14 +2310,31 @@ mod tests {
     #[test]
     fn jungle_gold_selects_the_max_zone_and_does_not_count_unmapped_rows() {
         let (manifest, match_data, world) = schema_33_opponents_fixture();
-        let digest = build(&KnowledgeInput { manifest: &manifest, match_data: &match_data, world: &world }).unwrap();
+        let digest = build(&KnowledgeInput {
+            manifest: &manifest,
+            match_data: &match_data,
+            world: &world,
+        })
+        .unwrap();
         let field = &digest["opponent_stats"]["neutral_kill_gold_by_camp"];
         let own = &field["by_player_hero_id"]["npc_dota_hero_axe"];
-        let (zone, gold) = own.as_object().unwrap().iter().max_by_key(|(_, gold)| gold.as_u64().unwrap()).unwrap();
+        let (zone, gold) = own
+            .as_object()
+            .unwrap()
+            .iter()
+            .max_by_key(|(_, gold)| gold.as_u64().unwrap())
+            .unwrap();
         assert_eq!(zone, "R1");
         assert_eq!(gold, &json!(200));
-        assert_eq!(own.as_object().unwrap().len(), 2, "camp:null must not become a zone");
-        assert_eq!(field["unattached_by_player_hero_id"]["npc_dota_hero_axe"], 1);
+        assert_eq!(
+            own.as_object().unwrap().len(),
+            2,
+            "camp:null must not become a zone"
+        );
+        assert_eq!(
+            field["unattached_by_player_hero_id"]["npc_dota_hero_axe"],
+            1
+        );
     }
 
     #[test]
@@ -2264,14 +2342,28 @@ mod tests {
         let (manifest, mut match_data, world) = schema_33_opponents_fixture();
         match_data["heroes"][0]["neut_gold"] = Value::Null;
         match_data["heroes"][0]["neut_gold_reason"] = json!("neutral gold unavailable");
-        let digest = build(&KnowledgeInput { manifest: &manifest, match_data: &match_data, world: &world }).unwrap();
+        let digest = build(&KnowledgeInput {
+            manifest: &manifest,
+            match_data: &match_data,
+            world: &world,
+        })
+        .unwrap();
         let field = &digest["opponent_stats"]["neutral_kill_gold_by_camp"];
-        assert_eq!(field["complete_by_player_hero_id"]["npc_dota_hero_axe"], false);
+        assert_eq!(
+            field["complete_by_player_hero_id"]["npc_dota_hero_axe"],
+            false
+        );
         assert!(field["by_player_hero_id"]["npc_dota_hero_axe"].is_null());
-        assert_eq!(field["unattached_by_player_hero_id"]["npc_dota_hero_axe"], 1);
+        assert_eq!(
+            field["unattached_by_player_hero_id"]["npc_dota_hero_axe"],
+            1
+        );
 
         let camp_sums = neutral_gold_by_camp(&schema_33_opponents_fixture().1).unwrap();
-        assert_eq!(camp_sums["npc_dota_hero_axe"], BTreeMap::from([(1, 100), (2, 200)]));
+        assert_eq!(
+            camp_sums["npc_dota_hero_axe"],
+            BTreeMap::from([(1, 100), (2, 200)])
+        );
     }
 
     #[test]

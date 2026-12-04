@@ -15,6 +15,5 @@ pub mod strict_json;
 pub use admission::{admit, steamid64_from_account_id, Outcome, Ownership, Phase};
 pub use snapshot::{
     build as build_snapshot, build_with_loadout as build_snapshot_with_loadout,
-    build_with_observed as build_snapshot_with_observed, SourceState,
-    FRESH_MAX_AGE_MS,
+    build_with_observed as build_snapshot_with_observed, SourceState, FRESH_MAX_AGE_MS,
 };

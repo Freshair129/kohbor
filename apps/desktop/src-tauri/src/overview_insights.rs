@@ -18,15 +18,13 @@ const LANE_OUTCOMES: &[&str] = &[
 ];
 
 fn valid_hero_id(value: &str) -> bool {
-    value
-        .strip_prefix("npc_dota_hero_")
-        .is_some_and(|suffix| {
-            !suffix.is_empty()
-                && suffix.len() <= 48
-                && suffix
-                    .bytes()
-                    .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
-        })
+    value.strip_prefix("npc_dota_hero_").is_some_and(|suffix| {
+        !suffix.is_empty()
+            && suffix.len() <= 48
+            && suffix
+                .bytes()
+                .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
+    })
 }
 
 fn hero_ids(raw: Option<&Value>) -> Vec<String> {
@@ -80,7 +78,8 @@ pub(crate) fn local_lane_samples(
     history: &[MatchEntry],
 ) -> Result<Value, &'static str> {
     let library_list = library.list()?;
-    let serialized = serde_json::to_value(&library_list).map_err(|_| "library_serialization_failed")?;
+    let serialized =
+        serde_json::to_value(&library_list).map_err(|_| "library_serialization_failed")?;
     let views = serialized
         .get("matches")
         .and_then(Value::as_array)

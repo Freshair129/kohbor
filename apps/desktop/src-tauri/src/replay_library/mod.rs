@@ -1047,7 +1047,8 @@ impl ReplayLibrary {
                 reason: "cancelled".to_owned(),
             };
             entry.auto_queued = false;
-            entry.storage_bytes = entry.bundle_bytes + entry_meta_bytes(entry).map_or(0, |b| b.len() as u64);
+            entry.storage_bytes =
+                entry.bundle_bytes + entry_meta_bytes(entry).map_or(0, |b| b.len() as u64);
             let meta_result = write_meta(&self.inner.root.join(&match_id), entry);
             let index_result = write_index(&self.inner.root, &next);
             state.index = next;

@@ -54,8 +54,16 @@ mod tests {
                 },
                 team_side: Some("radiant".to_owned()),
                 match_hash: None,
-                ally_hero_ids: Some((0..5).map(|index| format!("npc_dota_hero_ally_{index}")).collect()),
-                enemy_hero_ids: Some((0..5).map(|index| format!("npc_dota_hero_enemy_{index}")).collect()),
+                ally_hero_ids: Some(
+                    (0..5)
+                        .map(|index| format!("npc_dota_hero_ally_{index}"))
+                        .collect(),
+                ),
+                enemy_hero_ids: Some(
+                    (0..5)
+                        .map(|index| format!("npc_dota_hero_enemy_{index}"))
+                        .collect(),
+                ),
             },
         }
     }
@@ -143,9 +151,14 @@ mod tests {
         let manifest_value: Value = serde_json::from_str(&manifest).unwrap();
         assert_eq!(
             manifest_value["enemy_hero_ids"],
-            json!((0..5).map(|index| format!("npc_dota_hero_enemy_{index}")).collect::<Vec<_>>())
+            json!((0..5)
+                .map(|index| format!("npc_dota_hero_enemy_{index}"))
+                .collect::<Vec<_>>())
         );
-        assert_eq!(manifest_value["match_hash_source"], "session_epoch_fallback");
+        assert_eq!(
+            manifest_value["match_hash_source"],
+            "session_epoch_fallback"
+        );
         assert_eq!(manifest_value["dropped_frames"], 2);
         assert!(index.contains("\"game_clock_seconds\":120"));
         assert!(index.contains("\"session_epoch\":7"));
@@ -431,13 +444,13 @@ mod tests {
     }
 }
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering};
-use std::sync::mpsc::{Receiver, RecvTimeoutError, SyncSender, TrySendError, sync_channel};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
+use std::sync::mpsc::{sync_channel, Receiver, RecvTimeoutError, SyncSender, TrySendError};
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -1404,9 +1417,12 @@ fn recorder_worker(
         let config = control.config();
         match store.record_frame(&config, &job.sample, job.dropped_frames) {
             Ok(RecordOutcome::Recorded) => {
-                let hash = job.sample.metadata.match_hash.clone().unwrap_or_else(|| {
-                    install_keyed_match_hash(&store.install_key, epoch)
-                });
+                let hash = job
+                    .sample
+                    .metadata
+                    .match_hash
+                    .clone()
+                    .unwrap_or_else(|| install_keyed_match_hash(&store.install_key, epoch));
                 *control
                     .current_match_hash
                     .lock()
@@ -1526,8 +1542,8 @@ fn parse_bool_setting(value: &str) -> Option<bool> {
 
 #[cfg(windows)]
 fn dota_user_convars_path() -> Option<PathBuf> {
-    use winreg::RegKey;
     use winreg::enums::HKEY_CURRENT_USER;
+    use winreg::RegKey;
 
     let current_user = RegKey::predef(HKEY_CURRENT_USER);
     let active = current_user

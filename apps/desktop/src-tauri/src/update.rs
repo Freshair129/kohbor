@@ -4,7 +4,7 @@
 //! an endpoint, signing key, download URL, or install path.
 #![cfg_attr(not(feature = "updater"), allow(dead_code))]
 
-use serde_json::{Map, Value, json};
+use serde_json::{json, Map, Value};
 use std::cmp::Ordering;
 use std::future::Future;
 use std::pin::Pin;
@@ -53,7 +53,11 @@ impl Safety {
 
 impl From<bool> for Safety {
     fn from(match_active: bool) -> Self {
-        if match_active { Self::MatchActive } else { Self::Safe }
+        if match_active {
+            Self::MatchActive
+        } else {
+            Self::Safe
+        }
     }
 }
 pub const NETWORK: &str = "NETWORK";
@@ -221,7 +225,11 @@ impl<B: UpdateBackend> UpdateController<B> {
     pub fn status(&self, safety: impl Into<Safety>) -> Value {
         let safety = safety.into();
         // A media hold shows its own reason; match keeps the existing `match_active` flag.
-        let hold = if safety == Safety::MediaBusy { safety.reason() } else { None };
+        let hold = if safety == Safety::MediaBusy {
+            safety.reason()
+        } else {
+            None
+        };
         self.reply(safety, hold)
     }
 
@@ -311,7 +319,11 @@ impl<B: UpdateBackend> UpdateController<B> {
         if let Err(reason) = before_install() {
             if reason == MATCH_ACTIVE || reason == MEDIA_BUSY {
                 self.transition(UpdateState::Ready(info));
-                let held = if reason == MATCH_ACTIVE { Safety::MatchActive } else { Safety::MediaBusy };
+                let held = if reason == MATCH_ACTIVE {
+                    Safety::MatchActive
+                } else {
+                    Safety::MediaBusy
+                };
                 return self.reply(held, Some(reason));
             }
             self.transition(UpdateState::Failed(known_reason(reason)));
@@ -645,13 +657,12 @@ pub fn is_newer(candidate: &str, current: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        BACKEND_UNAVAILABLE, BAD_RESPONSE, BUILD_WITHOUT_UPDATER, BackendFuture, BackendResult,
-        MATCH_ACTIVE, MEDIA_BUSY, NETWORK, NO_ENDPOINT, NO_PUBKEY, NullBackend, SIGNATURE, Safety,
-        UpdateBackend,
-        UpdateController, UpdateInfo, UpdateProgress, compare_versions, configuration_reason,
-        is_newer, open_release_page_reply, parse_version,
+        compare_versions, configuration_reason, is_newer, open_release_page_reply, parse_version,
+        BackendFuture, BackendResult, NullBackend, Safety, UpdateBackend, UpdateController,
+        UpdateInfo, UpdateProgress, BACKEND_UNAVAILABLE, BAD_RESPONSE, BUILD_WITHOUT_UPDATER,
+        MATCH_ACTIVE, MEDIA_BUSY, NETWORK, NO_ENDPOINT, NO_PUBKEY, SIGNATURE,
     };
-    use serde_json::{Value, json};
+    use serde_json::{json, Value};
     use std::cmp::Ordering;
     use std::collections::BTreeSet;
     use std::future::Future;
@@ -1315,17 +1326,13 @@ mod tests {
                 "match_active": false
             })
         );
-        assert!(
-            serde_json::to_string(&reply)
-                .unwrap()
-                .find("test-public-key")
-                .is_none()
-        );
-        assert!(
-            serde_json::to_string(&reply)
-                .unwrap()
-                .find("test-endpoint")
-                .is_none()
-        );
+        assert!(serde_json::to_string(&reply)
+            .unwrap()
+            .find("test-public-key")
+            .is_none());
+        assert!(serde_json::to_string(&reply)
+            .unwrap()
+            .find("test-endpoint")
+            .is_none());
     }
 }

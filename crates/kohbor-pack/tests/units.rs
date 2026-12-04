@@ -49,7 +49,12 @@ fn real_catalog_matches_source() {
         .as_array()
         .unwrap()
         .iter()
-        .filter(|e| matches!(e["status"].as_str(), Some("active" | "proposed_unavailable")))
+        .filter(|e| {
+            matches!(
+                e["status"].as_str(),
+                Some("active" | "proposed_unavailable")
+            )
+        })
         .collect();
     assert_eq!(catalog.events.len(), available_to_map.len());
     for e in available_to_map {
