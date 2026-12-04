@@ -894,9 +894,7 @@ fn bind_loopback() -> Result<tiny_http::Server, AuthFailure> {
 }
 
 fn callback_path(url: &str) -> bool {
-    url.split(|character| character == '?' || character == '#')
-        .next()
-        == Some("/callback")
+    url.split(['?', '#']).next() == Some("/callback")
 }
 
 fn wait_for_callback(
