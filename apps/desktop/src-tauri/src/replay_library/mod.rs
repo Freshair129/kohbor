@@ -1184,7 +1184,7 @@ impl ReplayLibrary {
             status: ReplayStatus::Queued,
         };
         if mode != ParseMode::Reparse {
-            self.set_entry_auto_status_locked(&match_id, ReplayStatus::Queued, automatic)?;
+            self.set_entry_auto_status_locked(match_id, ReplayStatus::Queued, automatic)?;
         }
         self.record_job(&job, Some(match_id.to_owned()), mode);
         self.emit_state_changed();
@@ -1202,7 +1202,7 @@ impl ReplayLibrary {
                 reason: "worker_unavailable".to_owned(),
             };
             if mode != ParseMode::Reparse {
-                let _ = self.set_entry_auto_status_locked(&match_id, failed.clone(), false);
+                let _ = self.set_entry_auto_status_locked(match_id, failed.clone(), false);
             }
             self.set_job_status(&job.job_id, failed);
             self.emit_state_changed();

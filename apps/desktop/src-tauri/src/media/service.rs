@@ -1384,7 +1384,7 @@ fn active_event_map_json(store: &Store<NoHook>, catalog: &Catalog, table: &Prewa
         })
     });
     let loadout = store.loadout();
-    let loadout_json = loadout_value(&loadout);
+    let loadout_json = loadout_value(loadout);
     let pending = store.pending_loadout().map(loadout_value);
     let table_matches_loadout = loadout.generation == table.fence
         && loadout
@@ -1398,7 +1398,7 @@ fn active_event_map_json(store: &Store<NoHook>, catalog: &Catalog, table: &Prewa
         loadout_json,
         pending,
         table,
-        |event, tier| event_map_row(event, tier, &loadout, table, table_matches_loadout),
+        |event, tier| event_map_row(event, tier, loadout, table, table_matches_loadout),
     )
 }
 

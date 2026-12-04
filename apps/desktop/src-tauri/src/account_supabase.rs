@@ -1490,7 +1490,7 @@ mod tests {
         let mut gate = CallbackGate::new(SecretString::new("expected".to_owned()));
         // Percent-encoded redirect state follows the same parser path as a browser redirect.
         let url = "/callback?code=first&s=ex%70ected";
-        assert!(gate.accept(&url).is_ok());
+        assert!(gate.accept(url).is_ok());
         assert!(matches!(
             gate.accept(url),
             Err(CallbackFailure::AlreadyConsumed)
