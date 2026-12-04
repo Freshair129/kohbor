@@ -71,7 +71,7 @@ pub(crate) fn start_writer(
 }
 
 fn append_bounded(logs_dir: &Path, line: &[u8]) -> std::io::Result<()> {
-    if line.len() + 1 > MAX_ENTRY_BYTES as usize {
+    if line.len() + 1 > MAX_ENTRY_BYTES {
         return Ok(());
     }
     fs::create_dir_all(logs_dir)?;
