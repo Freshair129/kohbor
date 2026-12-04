@@ -859,7 +859,7 @@ fn classify_type(lobby_type: u32, game_mode: u32) -> MatchType {
     }
     match lobby_type {
         0 => MatchType::Unranked,
-        5 | 6 | 7 => MatchType::Ranked,
+        5..=7 => MatchType::Ranked,
         1 | 2 | 3 | 8 | 11 | 12 | 13 => MatchType::Lobby,
         _ => MatchType::Unknown,
     }
