@@ -36,6 +36,11 @@
       "default": false,
       "description": "Separate, default-off consent for sending the closed cloud-context projection (contracts/cloud-context.schema.json) to a cloud advice provider (ADVICE-002). Missing or invalid values are treated as off. Never granted by sign-in, provider selection, key entry or Ask."
     },
+    "voice_mic_consent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Separate, default-off local opt-in for opening the microphone for a user-held push-to-talk voice turn (VOICE-001). Missing or invalid values are treated as off. Never granted by sign-in, cloud advice consent, provider selection, key entry, Ask or choosing the voice path; independent of every other consent."
+    },
     "gsi": {
       "type": "object",
       "additionalProperties": false,

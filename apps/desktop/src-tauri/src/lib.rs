@@ -52,6 +52,7 @@ mod topbar_cv;
 mod tray;
 mod update;
 mod version;
+mod voice;
 
 macro_rules! generate_handler_with_updater_commands {
     ($($(#[$meta:meta])* $command:path),* $(,)?) => {{

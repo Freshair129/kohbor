@@ -35,6 +35,7 @@ kohbor-minimap-cv = { path = "../../../crates/kohbor-minimap-cv" }
 kohbor-risk = { path = "../../../crates/kohbor-risk" }
 kohbor-game-assets = { path = "../../../crates/kohbor-game-assets" }
 kohbor-lab = { path = "../../../crates/kohbor-lab" }
+kohbor-voice = { path = "../../../crates/kohbor-voice" }
 flate2 = { workspace = true }
 tauri = { version = "=2.12.5", features = ["tray-icon"] }
 serde = { workspace = true }
