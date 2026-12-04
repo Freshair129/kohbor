@@ -357,6 +357,7 @@ pub struct ReplayLibrary {
 }
 
 impl ReplayLibrary {
+    #[cfg(test)]
     pub fn open(
         root: PathBuf,
         bundled_engine: Option<PathBuf>,
@@ -2147,11 +2148,13 @@ impl ReplayLibrary {
         Ok(path)
     }
 
+    #[cfg(test)]
     fn set_entry_status(&self, match_id: &str, status: ReplayStatus) -> Result<(), &'static str> {
         let _operation = lock(&self.inner.operation);
         self.set_entry_status_locked(match_id, status)
     }
 
+    #[cfg(test)]
     fn set_entry_status_locked(
         &self,
         match_id: &str,
@@ -2419,6 +2422,7 @@ impl ReplayLibrary {
         (self.inner.emit_state_changed)();
     }
 
+    #[cfg(test)]
     fn watch_replay_folder_for_test(&self, folder: &Path) -> Result<usize, &'static str> {
         self.watch_replay_folder(folder)
     }
@@ -2992,6 +2996,7 @@ fn source_modified_unix_ms(source_path: &str) -> Option<u64> {
         .and_then(system_time_unix_ms)
 }
 
+#[cfg(test)]
 fn auto_parse_enabled_or_default(setting: Result<bool, &'static str>) -> bool {
     setting.unwrap_or(true)
 }

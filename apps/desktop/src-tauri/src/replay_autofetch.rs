@@ -433,6 +433,7 @@ impl ReplayAutoFetch {
         )
     }
 
+    #[cfg(test)]
     fn open_with_ports(
         library: Arc<dyn ReplayLibraryPort>,
         api: Arc<dyn OpenDotaReplayApi>,

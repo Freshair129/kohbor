@@ -653,6 +653,7 @@ pub(crate) mod testing {
     pub(crate) struct Rig {
         pub(crate) host: Arc<VoiceHost>,
         pub(crate) gate: Arc<TurnGate>,
+        #[allow(dead_code)] // test rig keeps the shared clock handle for tests that advance time
         pub(crate) clock: Arc<AtomicU64>,
         pub(crate) consent: Arc<AtomicBool>,
         pub(crate) opens: Arc<AtomicU32>,
@@ -813,6 +814,8 @@ mod tests {
 
     /// Counting fake behind the production seam. Never a real device.
     struct CountingMic {
+        #[allow(dead_code)]
+        // counter handle is held for symmetry with `closes`; open count is read via the rig
         opens: Arc<AtomicU32>,
         closes: Arc<AtomicU32>,
         closed: bool,

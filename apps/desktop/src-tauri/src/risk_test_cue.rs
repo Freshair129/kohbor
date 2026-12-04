@@ -32,6 +32,7 @@ use crate::booster::{Mono48, Player};
 /// The lab clip id (banner lab output `fable/risk_alert.wav`, identical in the three fable runs).
 pub(crate) const CLIP_ID: &str = "lab-fable-risk_alert";
 /// SHA-256 of the audio file below, checked by a unit test.
+#[cfg(test)]
 pub(crate) const AUDIO_SHA256: &str =
     "36c9cbee3c170d7c84e609279591c263ca8055e4b1fbbcf68be11e0c2a28f077";
 const WAV: &[u8] = include_bytes!("../resources/lab-sfx/lab-fable-risk_alert.wav");

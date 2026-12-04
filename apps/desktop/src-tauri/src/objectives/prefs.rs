@@ -573,6 +573,7 @@ fn valid_lead_times(lead_s: &[u8]) -> bool {
             .all(|(index, seconds)| !lead_s[..index].contains(seconds))
 }
 
+#[cfg(test)]
 fn parse_or_default(bytes: &[u8]) -> ObjectivePrefs {
     parse_prefs(bytes)
         .map(|(prefs, _)| prefs)

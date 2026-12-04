@@ -65,6 +65,7 @@ pub(crate) fn bundle_hash(manifest: &Value) -> Result<String, &'static str> {
     ))
 }
 
+#[cfg(test)]
 pub(crate) fn bundle_hash12(manifest: &Value) -> Result<String, &'static str> {
     Ok(bundle_hash(manifest)?[..12].to_owned())
 }

@@ -82,6 +82,7 @@ impl LaneHistoryStore {
         self.current_file_locked().map(|file| file.records)
     }
 
+    #[cfg(test)]
     pub(crate) fn append(&self, records: &[LaneHistoryRecord]) -> Result<(), &'static str> {
         if records.is_empty() {
             return Ok(());

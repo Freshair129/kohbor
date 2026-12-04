@@ -178,6 +178,7 @@ impl AnalyticsStore {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn root(&self) -> &Path {
         &self.root
     }
@@ -186,14 +187,10 @@ impl AnalyticsStore {
         fs::create_dir_all(&self.root).map_err(|_| "storage_unavailable")
     }
 
+    #[cfg(test)]
     pub(crate) fn key_status(&self) -> Result<Value, &'static str> {
         let settings = self.preferences()?;
         self.key_status_for(&settings.provider)
-    }
-
-    pub(crate) fn read_key(&self) -> Result<Option<Vec<u8>>, &'static str> {
-        let settings = self.preferences()?;
-        self.read_provider_key(&settings.provider)
     }
 
     pub(crate) fn set_key(&self, key: &str) -> Result<(), &'static str> {

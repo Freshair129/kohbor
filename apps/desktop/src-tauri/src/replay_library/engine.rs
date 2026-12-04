@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 pub const ENGINE_VERSION: &str = "0.5.0";
 pub const ENGINE_SHA256: &str = "c3aa986727cd53b83f560336ef60edfa47b89a6a25e0d191d706cec5e8953f4b";
 pub const ENGINE_SIZE_BYTES: u64 = 5_334_528;
+#[cfg(test)]
 pub const ENGINE_SOURCE_COMMIT: &str = "240f694495a3e93a82bf77f60d6295096a89eeef";
 pub const BUNDLE_SCHEMA: &str = "3.3";
 pub const MAX_DEM_BYTES: u64 = 400 * 1024 * 1024;
@@ -1081,6 +1082,7 @@ fn validate_bundle_dir_with(
     })
 }
 
+#[cfg(test)]
 fn run_child_test_adapter(
     command: Command,
     timeout: Duration,

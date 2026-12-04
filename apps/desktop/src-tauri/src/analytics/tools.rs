@@ -1248,6 +1248,7 @@ fn read_saved_analysis(context: &ToolContext<'_>, input: &Value) -> Result<Value
     Ok(json!({"id":id,"kind":kind,"markdown":markdown}))
 }
 
+#[cfg(test)]
 pub(crate) fn validate_read_only_input(name: &str, input: &Value) -> Result<(), &'static str> {
     if matches!(name, "write_note") {
         return Err("write_note_requires_chat_handler");
@@ -1277,9 +1278,11 @@ pub(crate) fn validate_read_only_input(name: &str, input: &Value) -> Result<(), 
     Ok(())
 }
 
+#[cfg(test)]
 pub(crate) fn cache_ttl_seconds() -> u64 {
     60 * 60
 }
+#[cfg(test)]
 pub(crate) fn provisional_thresholds() -> Value {
     lane_expectation::provisional_thresholds()
 }

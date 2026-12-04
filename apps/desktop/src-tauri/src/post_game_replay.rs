@@ -160,13 +160,6 @@ fn recorded_last_finished_match(runtime_state: &Value) -> Option<LastFinishedMat
     record.valid().then_some(record)
 }
 
-fn valid_match_key(key: &str) -> bool {
-    key.len() == 64
-        && key
-            .bytes()
-            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
-}
-
 fn read_last_finished_match(data_dir: &Path) -> Option<LastFinishedMatchRecord> {
     let path = data_dir.join("runtime-state.json");
     let mut bytes = Vec::with_capacity(MAX_RUNTIME_STATE_BYTES);

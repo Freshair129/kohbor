@@ -1,7 +1,5 @@
 use serde_json::{json, Map, Value};
 
-pub(crate) const ENDPOINT_HOST: &str = "api.anthropic.com";
-pub(crate) const ENDPOINT_PATH: &str = "/v1/messages";
 pub(crate) const API_VERSION: &str = "2026-10-21";
 pub(crate) const BETA_FALLBACKS: &str = "server-side-fallback-2026-07-01";
 pub(crate) const MAX_RESPONSE_BYTES: usize = 4 * 1024 * 1024;
