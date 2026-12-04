@@ -1199,7 +1199,7 @@ pub fn run() {
             let ptt_hotkey = ptt_hotkey::Service::open(&dir);
             show_hotkey.watch_peer(ptt_hotkey.own_key());
             ptt_hotkey.watch_peer(show_hotkey.own_key());
-            let voice = Arc::new(voice::host::VoiceHost::start_default(
+            let voice = Arc::new(voice::host::VoiceHost::start_from_data_dir(
                 dir.clone(),
                 ptt_hotkey.gate(),
             ));

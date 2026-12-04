@@ -638,8 +638,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 79765,
-      "sha256": "e19c96744fef9bb678a5ff8308dc5afc5faee1bffab60fefe36a0c4b796bf3f9"
+      "bytes": 81834,
+      "sha256": "270bdb9200928f6c89e7c1b27382c7b5ea6fdfc0b26d0ce494b9360504c6c251"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -868,13 +868,18 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/host.rs",
-      "bytes": 36343,
-      "sha256": "7a3f170b583c33e59525a7b2e6719def9c84e1e8657555a65d5ba74d5f2f2294"
+      "bytes": 48307,
+      "sha256": "288bbac2e47ebc922fc2001bc5d717caea78073a8380c1e5b4c72f43ab21924b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/voice/launcher.rs",
+      "bytes": 23084,
+      "sha256": "73df08b95ab4eb7bf9d813d9eecdccdb36d5e9c1f855c61302dec89bd100a541"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",
-      "bytes": 2402,
-      "sha256": "eabf2df0e8174aedbfcb15498bd92b55465d345c2a7567901be642184aaf2052"
+      "bytes": 2427,
+      "sha256": "c14dc685c111917f58fe07f7880501192c5fd3b2717b2d43fb7ba3f4d8e36540"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/worker.rs",
@@ -16173,8 +16178,8 @@
     },
     {
       "path": "crates/kohbor-voice/NOTES.md",
-      "bytes": 29221,
-      "sha256": "a5a7584c64cb01284bdca2f5fc950b4cc80125e23566718e529d39cd3b5dea22"
+      "bytes": 29116,
+      "sha256": "b3c2d5c6777d6fd9811801b93f03224fa05085846a100726a248a235e8fd7294"
     },
     {
       "path": "crates/kohbor-voice/src/answer.rs",
