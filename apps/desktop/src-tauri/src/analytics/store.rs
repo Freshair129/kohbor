@@ -1225,7 +1225,7 @@ fn validate_preferences(settings: &AnalyticsPreferences) -> Result<(), &'static 
             return Err("settings_invalid");
         }
     }
-    if settings.show_untested && settings.provider == "" {
+    if settings.show_untested && settings.provider.is_empty() {
         return Err("settings_invalid");
     }
     if !(5..=100).contains(&settings.keep_newest) || settings.max_bytes == 0 {
