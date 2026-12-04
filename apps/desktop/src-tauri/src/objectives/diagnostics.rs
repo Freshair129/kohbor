@@ -47,7 +47,7 @@ impl MapDiagnostic {
             "roshan": roshan,
         }))
         .ok()?;
-        (line.len() + 1 <= MAX_ENTRY_BYTES).then_some(line)
+        (line.len() < MAX_ENTRY_BYTES).then_some(line)
     }
 }
 
