@@ -1295,7 +1295,7 @@ mod tests {
                 },
             },
             move |observer| {
-                let mut gated = gated;
+                let gated = gated;
                 VoicePipeline::new(PipelineParts {
                     open_device: Box::new(gated),
                     stt: SecretStt,

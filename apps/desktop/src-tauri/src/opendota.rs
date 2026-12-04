@@ -578,10 +578,8 @@ impl OpenDotaService {
                 inner.state = State::Disabled;
                 return self.view_locked(&inner);
             }
-            if !retry {
-                if inner.startup_attempted {
-                    return self.view_locked(&inner);
-                }
+            if !retry && inner.startup_attempted {
+                return self.view_locked(&inner);
             }
             if inner.busy || inner.replay_busy {
                 return self.view_locked(&inner);

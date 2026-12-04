@@ -275,11 +275,10 @@ impl WinHttpTransport {
                 if watchdog_done
                     .recv_timeout(std::time::Duration::from_millis(TOTAL_TIMEOUT_MS))
                     .is_err()
+                    && !watchdog_finished.load(Ordering::Acquire)
                 {
-                    if !watchdog_finished.load(Ordering::Acquire) {
-                        watchdog_timeout.store(true, Ordering::Release);
-                        watchdog_handle.close();
-                    }
+                    watchdog_timeout.store(true, Ordering::Release);
+                    watchdog_handle.close();
                 }
             })
             .map_err(|_| {

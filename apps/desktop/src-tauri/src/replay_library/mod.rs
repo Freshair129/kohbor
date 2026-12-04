@@ -2331,24 +2331,23 @@ impl ReplayLibrary {
             return;
         }
         if let Some(match_id) = &request.match_id {
-            if request.mode != ParseMode::Reparse {
-                if self
+            if request.mode != ParseMode::Reparse
+                && self
                     .set_entry_auto_status_locked(
                         match_id,
                         ReplayStatus::Queued,
                         request.mode.automatic_retry(),
                     )
                     .is_err()
-                {
-                    self.set_job_status(
-                        &request.job_id,
-                        ReplayStatus::Failed {
-                            reason: "storage_unavailable".to_owned(),
-                        },
-                    );
-                    self.emit_state_changed();
-                    return;
-                }
+            {
+                self.set_job_status(
+                    &request.job_id,
+                    ReplayStatus::Failed {
+                        reason: "storage_unavailable".to_owned(),
+                    },
+                );
+                self.emit_state_changed();
+                return;
             }
         }
         self.set_job_status(&request.job_id, ReplayStatus::Queued);
