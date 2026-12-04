@@ -838,6 +838,7 @@ fn git_dirty() -> bool {
 
 /* ---------------- provenance ---------------- */
 
+#[allow(clippy::too_many_arguments)]
 fn provenance_json(
     build: &str,
     game: &Path,
@@ -969,6 +970,7 @@ fn overview_provenance_json(overview: Option<&MapOverview>) -> String {
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 fn map_provenance_json(
     build: &str,
     game: &Path,
@@ -1749,7 +1751,7 @@ mod tests {
         let image = Image {
             width: MAP_SIZE,
             height: MAP_SIZE,
-            rgba: vec![17, 23, 31, 255].repeat((MAP_SIZE * MAP_SIZE) as usize),
+            rgba: [17, 23, 31, 255].repeat((MAP_SIZE * MAP_SIZE) as usize),
         };
         assert_eq!(map_export_image(&image), image);
         assert_eq!(map_resampling_note(&image), "source 1024 px, native-size export with no upscale or resampling");

@@ -3699,6 +3699,101 @@ fn recover_leftovers(root: &Path, registry: &Registry) -> Result<(), StoreError>
     Ok(())
 }
 
+fn revision_payload_path(
+    root: &Path,
+    install_id: &str,
+    relative: &str,
+) -> Result<PathBuf, RejectReason> {
+    if valid_install_id(install_id).is_none() || !valid_payload_path(relative) {
+        return Err(RejectReason::UnsafePath);
+    }
+    let revisions = root.join("revisions");
+    for directory in [root, revisions.as_path()] {
+        let metadata =
+            fs::symlink_metadata(directory).map_err(|_| RejectReason::SourceUnavailable)?;
+        if is_link_or_reparse_point(&metadata) || !metadata.is_dir() {
+            return Err(RejectReason::UnsafePath);
+        }
+    }
+    let revision = root.join("revisions").join(install_id);
+    let revision_metadata =
+        fs::symlink_metadata(&revision).map_err(|_| RejectReason::SourceUnavailable)?;
+    if is_link_or_reparse_point(&revision_metadata) || !revision_metadata.is_dir() {
+        return Err(RejectReason::UnsafePath);
+    }
+    let mut path = revision.clone();
+    let components = Path::new(relative).components().collect::<Vec<_>>();
+    for (index, component) in components.iter().enumerate() {
+        let Component::Normal(segment) = component else {
+            return Err(RejectReason::UnsafePath);
+        };
+        path.push(segment);
+        match fs::symlink_metadata(&path) {
+            Ok(metadata) => {
+                if is_link_or_reparse_point(&metadata) {
+                    return Err(RejectReason::UnsafePath);
+                }
+                if index + 1 < components.len() && !metadata.is_dir() {
+                    return Err(RejectReason::SourceUnavailable);
+                }
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(_) => return Err(RejectReason::SourceUnavailable),
+        }
+        if !path.starts_with(&revision) {
+            return Err(RejectReason::UnsafePath);
+        }
+    }
+    if !path.starts_with(&revision) {
+        return Err(RejectReason::UnsafePath);
+    }
+    Ok(path)
+}
+
+fn read_resolve_file(path: &Path, maximum: u64) -> Result<Vec<u8>, RejectReason> {
+    let metadata = fs::symlink_metadata(path).map_err(|_| RejectReason::SourceUnavailable)?;
+    if is_link_or_reparse_point(&metadata) || !metadata.is_file() {
+        return Err(RejectReason::SourceUnavailable);
+    }
+    if metadata.len() > maximum {
+        return Err(RejectReason::EntryTooLarge);
+    }
+    let limit = maximum.checked_add(1).ok_or(RejectReason::EntryTooLarge)?;
+    let capacity = usize::try_from(metadata.len()).map_err(|_| RejectReason::EntryTooLarge)?;
+    let mut bytes = Vec::new();
+    bytes
+        .try_reserve_exact(capacity)
+        .map_err(|_| RejectReason::EntryTooLarge)?;
+    File::open(path)
+        .map_err(|_| RejectReason::SourceUnavailable)?
+        .take(limit)
+        .read_to_end(&mut bytes)
+        .map_err(|_| RejectReason::SourceUnavailable)?;
+    if u64::try_from(bytes.len()).map_or(true, |length| length > maximum) {
+        return Err(RejectReason::EntryTooLarge);
+    }
+    Ok(bytes)
+}
+
+fn verify_payload_file(
+    path: &Path,
+    expected_size: u64,
+    expected_sha256: &str,
+) -> Result<(), RejectReason> {
+    if expected_size > MAX_PAYLOAD_BYTES || !valid_sha256(expected_sha256) {
+        return Err(RejectReason::EntryTooLarge);
+    }
+    let bytes = read_resolve_file(path, MAX_PAYLOAD_BYTES)?;
+    let actual_size = u64::try_from(bytes.len()).map_err(|_| RejectReason::SizeMismatch)?;
+    if actual_size != expected_size {
+        return Err(RejectReason::SizeMismatch);
+    }
+    if sha256(&bytes) != expected_sha256 {
+        return Err(RejectReason::DigestMismatch);
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod uninstall_tests {
     use super::*;
@@ -4000,99 +4095,4 @@ mod uninstall_tests {
             Err(StoreError::UninstallRefused(UninstallRefusal::NotInstalled))
         );
     }
-}
-
-fn revision_payload_path(
-    root: &Path,
-    install_id: &str,
-    relative: &str,
-) -> Result<PathBuf, RejectReason> {
-    if valid_install_id(install_id).is_none() || !valid_payload_path(relative) {
-        return Err(RejectReason::UnsafePath);
-    }
-    let revisions = root.join("revisions");
-    for directory in [root, revisions.as_path()] {
-        let metadata =
-            fs::symlink_metadata(directory).map_err(|_| RejectReason::SourceUnavailable)?;
-        if is_link_or_reparse_point(&metadata) || !metadata.is_dir() {
-            return Err(RejectReason::UnsafePath);
-        }
-    }
-    let revision = root.join("revisions").join(install_id);
-    let revision_metadata =
-        fs::symlink_metadata(&revision).map_err(|_| RejectReason::SourceUnavailable)?;
-    if is_link_or_reparse_point(&revision_metadata) || !revision_metadata.is_dir() {
-        return Err(RejectReason::UnsafePath);
-    }
-    let mut path = revision.clone();
-    let components = Path::new(relative).components().collect::<Vec<_>>();
-    for (index, component) in components.iter().enumerate() {
-        let Component::Normal(segment) = component else {
-            return Err(RejectReason::UnsafePath);
-        };
-        path.push(segment);
-        match fs::symlink_metadata(&path) {
-            Ok(metadata) => {
-                if is_link_or_reparse_point(&metadata) {
-                    return Err(RejectReason::UnsafePath);
-                }
-                if index + 1 < components.len() && !metadata.is_dir() {
-                    return Err(RejectReason::SourceUnavailable);
-                }
-            }
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-            Err(_) => return Err(RejectReason::SourceUnavailable),
-        }
-        if !path.starts_with(&revision) {
-            return Err(RejectReason::UnsafePath);
-        }
-    }
-    if !path.starts_with(&revision) {
-        return Err(RejectReason::UnsafePath);
-    }
-    Ok(path)
-}
-
-fn read_resolve_file(path: &Path, maximum: u64) -> Result<Vec<u8>, RejectReason> {
-    let metadata = fs::symlink_metadata(path).map_err(|_| RejectReason::SourceUnavailable)?;
-    if is_link_or_reparse_point(&metadata) || !metadata.is_file() {
-        return Err(RejectReason::SourceUnavailable);
-    }
-    if metadata.len() > maximum {
-        return Err(RejectReason::EntryTooLarge);
-    }
-    let limit = maximum.checked_add(1).ok_or(RejectReason::EntryTooLarge)?;
-    let capacity = usize::try_from(metadata.len()).map_err(|_| RejectReason::EntryTooLarge)?;
-    let mut bytes = Vec::new();
-    bytes
-        .try_reserve_exact(capacity)
-        .map_err(|_| RejectReason::EntryTooLarge)?;
-    File::open(path)
-        .map_err(|_| RejectReason::SourceUnavailable)?
-        .take(limit)
-        .read_to_end(&mut bytes)
-        .map_err(|_| RejectReason::SourceUnavailable)?;
-    if u64::try_from(bytes.len()).map_or(true, |length| length > maximum) {
-        return Err(RejectReason::EntryTooLarge);
-    }
-    Ok(bytes)
-}
-
-fn verify_payload_file(
-    path: &Path,
-    expected_size: u64,
-    expected_sha256: &str,
-) -> Result<(), RejectReason> {
-    if expected_size > MAX_PAYLOAD_BYTES || !valid_sha256(expected_sha256) {
-        return Err(RejectReason::EntryTooLarge);
-    }
-    let bytes = read_resolve_file(path, MAX_PAYLOAD_BYTES)?;
-    let actual_size = u64::try_from(bytes.len()).map_err(|_| RejectReason::SizeMismatch)?;
-    if actual_size != expected_size {
-        return Err(RejectReason::SizeMismatch);
-    }
-    if sha256(&bytes) != expected_sha256 {
-        return Err(RejectReason::DigestMismatch);
-    }
-    Ok(())
 }

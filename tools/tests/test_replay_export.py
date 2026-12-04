@@ -26,7 +26,6 @@ import pin  # noqa: E402
 import privacy  # noqa: E402
 
 FIXTURE = ROOT / "tools" / "tests" / "fixtures" / "replay_export" / "neutral-es-mid.json"
-TS_FIXTURE = ROOT / "apps" / "desktop" / "tests" / "fixtures" / "replay" / "report-v3-fixture.json"
 TEST_LAYOUT = {"patch": "7.41f", "width": 256, "height": 256,
                "calibration": {"sx": 0.0154, "sy": -0.0154, "ox": 128, "oy": 128}}
 
@@ -122,9 +121,12 @@ class FixtureMatch(unittest.TestCase):
             self.assertLessEqual(max(len(note["en"]), len(note["th"])), 480)
         self.assertEqual([n["kind"] for n in notes], ["pickoff-no-vision", "seen-before-pickoff", "lane-behind"])
 
-    def test_committed_viewer_fixture_matches_the_exporter(self):
-        built = json.loads(json.dumps(build_test_report(), ensure_ascii=False))
-        self.assertEqual(json.loads(TS_FIXTURE.read_text(encoding="utf-8")), built)
+    # Retired 2026-12-04 (PM decision under delegation, not owner-confirmed): the test
+    # compared the exporter output with apps/desktop/tests/fixtures/replay/report-v3-fixture.json,
+    # which only fed the v3 report viewer and its reader test. Commit 0ca6b6ae removed the
+    # viewer, the reader test and that fixture (DEC-REPLAY-UX-20261128). The exporter stays
+    # and its rules, privacy scan and DEM-derived fixture are still covered by the other
+    # tests in this file. This removes a test of removed functionality; no threshold changed.
 
 
 class Privacy(unittest.TestCase):

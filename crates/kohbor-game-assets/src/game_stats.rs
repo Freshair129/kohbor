@@ -495,10 +495,8 @@ fn normalize_item_values(item: &mut ItemStats, raw_values: BTreeMap<String, Stri
         } else {
             item.effects.get_mut(field)
         };
-        if let Some(target) = target {
-            if let Some(current) = target {
-                *current += value;
-            }
+        if let Some(Some(current)) = target {
+            *current += value;
         }
     }
 }
