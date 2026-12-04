@@ -15043,8 +15043,8 @@
     },
     {
       "path": "apps/website/assets/mark.svg",
-      "bytes": 488,
-      "sha256": "16c3df38c8146e7672deefd0498c618a72129c600e25ef6584a511b61a487a3a"
+      "bytes": 678,
+      "sha256": "d53084db721c328d89897b25d15913b651bfbd0317246e843e10d44d5bde7e09"
     },
     {
       "path": "apps/website/changelog.html",
@@ -15063,8 +15063,8 @@
     },
     {
       "path": "apps/website/css/site.css",
-      "bytes": 31240,
-      "sha256": "089f6653068d08bd2546d327f2232317c793277e94c3f84901bdc89eec38dcc7"
+      "bytes": 34233,
+      "sha256": "89844a6442eb7694ed932da7de31b9a55b571e41453270dbf4db0d91710b5044"
     },
     {
       "path": "apps/website/get.html",
@@ -15073,8 +15073,8 @@
     },
     {
       "path": "apps/website/index.html",
-      "bytes": 38552,
-      "sha256": "993779dff8dd3f942f3a4b06b484aa4cb3a344eee9cf6e4fd058456cba3b0c7c"
+      "bytes": 39888,
+      "sha256": "95826131dae0ef0c9ec8d192264636ecb66d0d03924c98aab5cb0f73a9a38f16"
     },
     {
       "path": "apps/website/js/admin.js",
@@ -15093,8 +15093,8 @@
     },
     {
       "path": "apps/website/js/main.js",
-      "bytes": 22591,
-      "sha256": "48f80891ab04e64fae99da51cf7f28962484b0652a117102698ccee995f648d0"
+      "bytes": 23089,
+      "sha256": "59d7f85e972e289d51eead3cf9180d666d3f675ed3fe23197bb0b539db5e7a20"
     },
     {
       "path": "apps/website/js/register.js",

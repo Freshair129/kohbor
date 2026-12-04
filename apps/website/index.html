@@ -36,9 +36,8 @@
 </div>
 
 <header class="top" id="top" data-room="c">
-  <a class="top-brand" href="#hero" aria-label="เกาะเบาะ Kohbor">
-    <span class="top-mark"><img src="assets/mark.svg" alt="" width="26" height="26"></span>
-    <span class="th">เกาะเบาะ</span><span class="en">Kohbor</span>
+  <a class="top-brand" href="#start" aria-label="เกาะเบาะ Kohbor">
+    <img class="top-icon" src="assets/brand/icon-bowl-red.svg" alt="Kohbor เกาะเบาะ" width="44" height="44">
   </a>
   <nav class="top-nav" aria-label="บท / Chapters">
     <a href="#see"><span class="th">เห็น</span><span class="en">See</span></a>
@@ -58,21 +57,34 @@
 
 <main>
 
+<!-- ───────────── Hero sector: first thing seen (illustration + headline) ───────────── -->
+<section id="start" class="room-c" data-room="c">
+  <figure class="start-fig">
+    <img src="assets/scene/chair.png" width="1536" height="864" decoding="async" fetchpriority="high"
+         alt="ภาพวาด เพื่อนยืนเกาะพนักเก้าอี้ชี้จอให้คนที่นั่งเล่นเกมในร้านเน็ต / Illustration: a friend leaning on a chair back, pointing at the screen of a player in an internet cafe">
+    <div class="start-in">
+      <h1 class="hero-h">
+        <span class="ln"><span><span class="th">ไม่ได้จับเมาส์</span><span class="en">Not on the mouse.</span></span></span>
+        <span class="ln"><span><span class="th">แต่ขอลุ้นด้วย</span><span class="en">Still in every fight.</span></span></span>
+    </h1>
+      <div class="start-foot">
+        <a class="btn btn-hero-cta" href="register.html">
+        <span class="th">ดาวน์โหลด · ลงทะเบียนเข้าคิว alpha</span><span class="en">Download · join the alpha queue</span>
+      </a>
+        <p class="start-note"><span class="th">ภาพประกอบ ไม่ใช่ภาพจากเกม</span><span class="en">Illustration, not game footage.</span></p>
+      </div>
+    </div>
+  </figure>
+</section>
+
 <!-- ───────────── Start ───────────── -->
 <section id="hero" class="room-c" data-room="c">
   <div class="flow hero-in">
-    <h1 class="hero-h">
-      <span class="ln"><span><span class="th">ไม่ได้จับเมาส์</span><span class="en">Not on the mouse.</span></span></span>
-      <span class="ln"><span><span class="th">แต่ขอลุ้นด้วย</span><span class="en">Still in every fight.</span></span></span>
-    </h1>
     <div class="hero-foot">
       <p class="hero-p">
         <span class="th">เหมือนเพื่อนที่ยืนเกาะเบาะดูคุณเล่นอยู่ข้างหลัง เกาะเบาะคอยดูแผนที่ให้ ร้องเตือนเมื่อมีเหตุ และบอกตรง ๆ เมื่อไม่รู้ แอปเดสก์ท็อปสำหรับ Dota 2 บน Windows</span>
         <span class="en">Like the friend hanging on the back of your chair while you play. Kohbor watches the map for you, calls it out when it matters, and says so plainly when it does not know. A desktop app for Dota 2 on Windows.</span>
       </p>
-      <a class="btn btn-hero-cta" href="register.html">
-        <span class="th">ดาวน์โหลด · ลงทะเบียนเข้าคิว alpha</span><span class="en">Download · join the alpha queue</span>
-      </a>
     </div>
     <p class="hero-hint" aria-hidden="true">
       <span class="th">ขยับเมาส์เหนือแผนที่ ลากเพื่อหมุน</span><span class="en">Move over the map. Drag to turn it.</span>
