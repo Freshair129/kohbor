@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 107337,
-      "sha256": "6b29cc03c9a2f624c93538c034fc13ffd42d6f0428e4cca9000117383c10e873"
+      "bytes": 107553,
+      "sha256": "e210b40a02c166f11e9e12aa2f92042fa442cc8ac899bb7596b27b8f49e7ab29"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -14992,6 +14992,11 @@
       "sha256": "1a77ba6d26472f719b4f0df6caebca8d379aa5bb7c68e5217ea19bbb10101dce"
     },
     {
+      "path": "apps/website/assets/brand/icon-bowl-red.svg",
+      "bytes": 678,
+      "sha256": "d53084db721c328d89897b25d15913b651bfbd0317246e843e10d44d5bde7e09"
+    },
+    {
       "path": "apps/website/assets/film/poster.jpg",
       "bytes": 216466,
       "sha256": "4e6c62e1686e89315f641c2ec71e71dc12bfb6bd5d41ccd63fd0eaed0513f538"
@@ -15047,6 +15052,11 @@
       "sha256": "d53084db721c328d89897b25d15913b651bfbd0317246e843e10d44d5bde7e09"
     },
     {
+      "path": "apps/website/assets/scene/chair.png",
+      "bytes": 1635693,
+      "sha256": "f68219e05d8709c702d13710c2753c74ea69aa76a80b82e48f64c7e9c4e39f97"
+    },
+    {
       "path": "apps/website/changelog.html",
       "bytes": 22879,
       "sha256": "47fae29280d43bb94337e6fd309530c284e594ff6437d695a67848780801fa58"
@@ -15063,8 +15073,8 @@
     },
     {
       "path": "apps/website/css/site.css",
-      "bytes": 34233,
-      "sha256": "89844a6442eb7694ed932da7de31b9a55b571e41453270dbf4db0d91710b5044"
+      "bytes": 33723,
+      "sha256": "f8b2af11fb207c866869b3d8f9cf7a7e39fb3b4169a14059d5a852f2b04fabdc"
     },
     {
       "path": "apps/website/get.html",
@@ -15073,8 +15083,8 @@
     },
     {
       "path": "apps/website/index.html",
-      "bytes": 39888,
-      "sha256": "95826131dae0ef0c9ec8d192264636ecb66d0d03924c98aab5cb0f73a9a38f16"
+      "bytes": 39445,
+      "sha256": "ef6c40eec00873e5dd2f7b8f6f40914615b493d1d54d4b2c48df712398fe536b"
     },
     {
       "path": "apps/website/js/admin.js",
@@ -15093,8 +15103,8 @@
     },
     {
       "path": "apps/website/js/main.js",
-      "bytes": 23089,
-      "sha256": "59d7f85e972e289d51eead3cf9180d666d3f675ed3fe23197bb0b539db5e7a20"
+      "bytes": 22718,
+      "sha256": "bfb6b6136cadf9a3177865941f85b831f3a8ed0f1b6326035b2cb80d00b656f3"
     },
     {
       "path": "apps/website/js/register.js",
@@ -15268,8 +15278,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 433724,
-      "sha256": "a3fa7a9639ada25873984fb2fb0f0d1062be7ab5466908814b867f9e335f19cc"
+      "bytes": 434485,
+      "sha256": "3c2e4d21683f4a38507d7693fd299fd9540be1402c50dc2f2360f0fffd3b3d12"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17198,8 +17208,8 @@
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 302564,
-      "sha256": "4e2a5287767dfc65c6f7fab55f40faecc472a85e8caad5cb661f95d607a5e97d"
+      "bytes": 303325,
+      "sha256": "79fade9713019456c5f74d1869421ae6d301d94a5ebfac6df0bd246a92e2a0e9"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
