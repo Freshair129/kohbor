@@ -40,6 +40,8 @@ pub(crate) enum BindingError {
     UnsupportedKey,
     NeedsModifier,
     Reserved,
+    /// The key belongs to the other global hotkey of this app (show-app vs push-to-talk).
+    ReservedByPeer,
 }
 
 impl BindingError {
@@ -53,6 +55,7 @@ impl BindingError {
             Self::UnsupportedKey => "SHOW_HOTKEY_UNSUPPORTED_KEY",
             Self::NeedsModifier => "SHOW_HOTKEY_NEEDS_MODIFIER",
             Self::Reserved => "SHOW_HOTKEY_RESERVED",
+            Self::ReservedByPeer => "SHOW_HOTKEY_RESERVED_BY_OTHER",
         }
     }
 }
@@ -83,6 +86,18 @@ impl Binding {
         key: 0x58,
     };
 
+    /// Mute (Alt+M): reserved for everyone, never remappable, never allowed.
+    const ALT_M: Binding = Binding {
+        modifiers: MOD_ALT,
+        key: 0x4D,
+    };
+
+    /// Push-to-talk default (VOICE-002). It is on the reserved list for every other owner.
+    pub(crate) const PTT_DEFAULT: Binding = Binding {
+        modifiers: MOD_CONTROL | MOD_ALT,
+        key: 0x56,
+    };
+
     pub(crate) fn modifiers(self) -> u32 {
         self.modifiers
     }
@@ -94,6 +109,17 @@ impl Binding {
     /// Parse `Ctrl+Alt+X` style text. Modifiers: Ctrl, Alt, Shift, Win (any order, case-insensitive).
     /// Keys: A–Z, 0–9, F1–F12. At least one of Ctrl, Alt or Win is required.
     pub(crate) fn parse(text: &str) -> Result<Binding, BindingError> {
+        Self::parse_for(text, None, None)
+    }
+
+    /// `parse` with the cross-reservation of VOICE-002: `allow` is a key this owner may use although
+    /// it is on the reserved list (the push-to-talk default); `peer` is the other hotkey's current
+    /// key, which is refused. Alt+M (mute) is never allowed and never remappable.
+    pub(crate) fn parse_for(
+        text: &str,
+        allow: Option<Binding>,
+        peer: Option<Binding>,
+    ) -> Result<Binding, BindingError> {
         let text = text.trim();
         if text.is_empty() {
             return Err(BindingError::Empty);
@@ -135,8 +161,14 @@ impl Binding {
             return Err(BindingError::NeedsModifier);
         }
         let binding = Binding { modifiers, key };
-        if RESERVED.contains(&binding) {
+        if binding == Self::ALT_M {
             return Err(BindingError::Reserved);
+        }
+        if RESERVED.contains(&binding) && allow != Some(binding) {
+            return Err(BindingError::Reserved);
+        }
+        if peer == Some(binding) {
+            return Err(BindingError::ReservedByPeer);
         }
         Ok(binding)
     }
@@ -457,7 +489,12 @@ pub(crate) struct ShowHotkeyReply {
     pub(crate) dota_conflict_risk: bool,
 }
 
+/// One hotkey's current key, shared so the other hotkey can refuse it (cross-reservation).
+pub(crate) type SharedBinding = Arc<Mutex<Option<Binding>>>;
+
 pub(crate) struct Service<R: Registrar = NativeRegistrar> {
+    own_key: SharedBinding,
+    peer_key: Mutex<Option<SharedBinding>>,
     path: Option<PathBuf>,
     prefs: Mutex<ShellPrefs>,
     controller: Mutex<Controller<R>>,
@@ -490,12 +527,32 @@ impl Service<NativeRegistrar> {
 impl<R: Registrar> Service<R> {
     pub(crate) fn with(path: Option<PathBuf>, prefs: ShellPrefs, registrar: R) -> Self {
         Self {
+            own_key: Arc::new(Mutex::new(Some(prefs.show_hotkey))),
+            peer_key: Mutex::new(None),
             path,
             prefs: Mutex::new(prefs),
             controller: Mutex::new(Controller::new(registrar)),
             last_error: Mutex::new(None),
             remembered_foreground: Mutex::new(None),
         }
+    }
+
+    /// The cell holding this hotkey's current key, for the push-to-talk service to watch.
+    #[allow(dead_code)] // wired by the voice host slice
+    pub(crate) fn own_key(&self) -> SharedBinding {
+        self.own_key.clone()
+    }
+
+    /// Refuse whatever key the other hotkey currently holds (read live on every change).
+    #[allow(dead_code)] // wired by the voice host slice
+    pub(crate) fn watch_peer(&self, peer: SharedBinding) {
+        *lock(&self.peer_key) = Some(peer);
+    }
+
+    fn peer_binding(&self) -> Option<Binding> {
+        let cell = lock(&self.peer_key).clone()?;
+        let value = *lock(&cell);
+        value
     }
 
     pub(crate) fn reply(&self) -> ShowHotkeyReply {
@@ -527,7 +584,8 @@ impl<R: Registrar> Service<R> {
         binding_text: &str,
         on_press: Arc<dyn Fn() + Send + Sync + 'static>,
     ) -> Result<ShowHotkeyReply, String> {
-        let binding = Binding::parse(binding_text).map_err(|error| error.code().to_owned())?;
+        let binding = Binding::parse_for(binding_text, None, self.peer_binding())
+            .map_err(|error| error.code().to_owned())?;
         let mut prefs = lock(&self.prefs);
         let previous = *prefs;
         let next = ShellPrefs {
@@ -549,6 +607,7 @@ impl<R: Registrar> Service<R> {
             }
         }
         *prefs = next;
+        *lock(&self.own_key) = Some(binding);
         *lock(&self.last_error) = None;
         drop(controller);
         drop(prefs);
@@ -743,6 +802,26 @@ mod tests {
 
     fn noop() -> Arc<dyn Fn() + Send + Sync + 'static> {
         Arc::new(|| {})
+    }
+
+    #[test]
+    fn parse_for_never_unlocks_alt_m_and_refuses_the_peer_key() {
+        assert_eq!(
+            Binding::parse_for("Alt+M", Some(Binding::ALT_M), None),
+            Err(BindingError::Reserved)
+        );
+        assert_eq!(
+            Binding::parse_for("Ctrl+Alt+V", Some(Binding::PTT_DEFAULT), None),
+            Ok(Binding::PTT_DEFAULT)
+        );
+        assert_eq!(
+            Binding::parse_for(
+                "Ctrl+Alt+V",
+                Some(Binding::PTT_DEFAULT),
+                Some(Binding::PTT_DEFAULT)
+            ),
+            Err(BindingError::ReservedByPeer)
+        );
     }
 
     #[test]

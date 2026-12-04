@@ -43,6 +43,7 @@ mod risk_admission;
 mod risk_test_cue;
 pub mod secrets;
 pub mod settings;
+mod ptt_hotkey;
 mod show_hotkey;
 pub mod status;
 mod steam;
