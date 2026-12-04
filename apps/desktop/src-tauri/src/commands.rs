@@ -53,12 +53,7 @@ pub(crate) fn replay_library_list(
                 row["local_history"] = Value::Null;
                 let identity = own_account_id
                     .filter(|_| replay.status == crate::replay_library::ReplayStatus::Ready)
-                    .and_then(|account_id| {
-                        library
-                            .open_bundle(match_id)
-                            .ok()
-                            .map(|bundle| (account_id, bundle))
-                    })
+                    .zip(library.open_bundle(match_id).ok())
                     .map(|(account_id, bundle)| {
                         derive_replay_bundle_identity(&bundle.match_data, account_id)
                     })
