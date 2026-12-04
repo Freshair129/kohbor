@@ -638,8 +638,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 78267,
-      "sha256": "05ae7a66a81823055372226c5175f224b069a18d8112f47306840fb44028e2c0"
+      "bytes": 78283,
+      "sha256": "161dab5ac679d483612266002f8d30953606bc2b764537cfab23dee986a57b4d"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -782,6 +782,11 @@
       "sha256": "4f004be5517a40467c9a40e00228139ace8d8912d1bc3d8ea265bc3abe0fa912"
     },
     {
+      "path": "apps/desktop/src-tauri/src/ptt_hotkey.rs",
+      "bytes": 37270,
+      "sha256": "20df9b62715461bb98a90cc5a99487db1292f785c798ff4aea450bf17c27ea6a"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/replay_autofetch.rs",
       "bytes": 88310,
       "sha256": "e3b0ecf333adc36e65e76b3e6cbbb49f3deb1d0bb31fa810c1a1b4137323dbf7"
@@ -818,8 +823,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/show_hotkey.rs",
-      "bytes": 36782,
-      "sha256": "9d75522d54a1bed4ae6cc3d2c9d9891c2ac41edf298ba314d9fc7a564f5c38ae"
+      "bytes": 39737,
+      "sha256": "d2552fee3bbb450a8a21daa9b3e4b4c0f9a28625516afe40f7b7b04668d8049d"
     },
     {
       "path": "apps/desktop/src-tauri/src/status.rs",
