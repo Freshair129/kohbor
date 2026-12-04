@@ -2228,9 +2228,7 @@ pub(crate) fn match_history_clear(
     let local = state.match_history.clear();
     let remote = state.opendota.clear_cache();
     let lanes = analytics.clear_lane_history();
-    if let Err(error) = local {
-        return Err(error);
-    }
+    local?;
     remote?;
     lanes.map_err(str::to_owned)?;
     crate::log_info!(
