@@ -344,11 +344,11 @@ class ShippedRegistryTests(unittest.TestCase):
     def test_implement_packs(self) -> None:
         a = self.r("implement", "packs")
         self.assertEqual((a["role"], a["model"], a["effort"], a["sandbox"], a["level"], a["usable"]), ("general-worker", "gpt-6-luna", "max", "workspace-write", "owner_chosen", True))
-        self.assertEqual((a["reviewer"]["role"], a["reviewer"]["model"], a["reviewer"]["model_separation"]), ("test-worker", "gpt-6.1-terra", "differs"))
+        self.assertEqual((a["reviewer"]["role"], a["reviewer"]["model"], a["reviewer"]["model_separation"]), ("test-worker", "claude-sonnet-5-5", "differs"))
 
     def test_review_diff_events_audio(self) -> None:
         a = self.r("review-diff", "events-audio")
-        self.assertEqual((a["role"], a["model"], a["effort"], a["sandbox"], a["usable"]), ("test-worker", "gpt-6.1-terra", "high", "read-only", True))
+        self.assertEqual((a["role"], a["model"], a["effort"], a["sandbox"], a["usable"]), ("test-worker", "gpt-6-luna", "high", "read-only", True))
         self.assertTrue(any("lead's default" in n for n in a["notes"]))
 
     def test_code_question_host_core(self) -> None:
@@ -358,7 +358,7 @@ class ShippedRegistryTests(unittest.TestCase):
     def test_lab_build_banner_lab(self) -> None:
         a = self.r("lab-build", "banner-lab")
         self.assertEqual((a["role"], a["model"], a["effort"], a["level"], a["usable"]), ("lab-worker", "gpt-6.1-sol", "xhigh", "owner_chosen", True))  # owner decision 2026-11-14 (DEC-BANNER-WORKER)
-        self.assertEqual(a["reviewer"]["profile"], "terra-high")
+        self.assertEqual(a["reviewer"]["profile"], "luna-high")
         self.assertEqual(a["reviewer"]["model_separation"], "differs")
 
     def test_lab_review_is_still_unconfirmed_and_astra_is_not_the_banner_default(self) -> None:
@@ -466,8 +466,8 @@ class BriefTests(unittest.TestCase):
                 self.assertTrue(any("must name exactly one model" in p for p in self.lint(MODEL=bad)), bad)
 
     def test_read_only_task_must_not_name_a_scope_to_change(self) -> None:
-        self.assertEqual(self.lint(TASK_TYPE="review-diff", ROLE="test-worker", MODEL="gpt-6.1-terra (high)", SCOPE="none: you change nothing"), [])
-        out = self.lint(TASK_TYPE="review-diff", ROLE="test-worker", MODEL="gpt-6.1-terra (high)", SCOPE="edit tools/example.py")
+        self.assertEqual(self.lint(TASK_TYPE="review-diff", ROLE="test-worker", MODEL="gpt-6-luna (high)", SCOPE="none: you change nothing"), [])
+        out = self.lint(TASK_TYPE="review-diff", ROLE="test-worker", MODEL="gpt-6-luna (high)", SCOPE="edit tools/example.py")
         self.assertTrue(any("is read-only" in p for p in out), out)
 
     def test_launch_quotes_the_workspace(self) -> None:
@@ -479,7 +479,7 @@ class BriefTests(unittest.TestCase):
         self.assertIn("-C F:/plain ", va.launch_command(self.reg, self.domains, brief, "F:/kohbor")[0])
 
     def test_none_followed_by_more_scope_is_still_a_write_scope(self) -> None:
-        base = dict(TASK_TYPE="review-diff", ROLE="test-worker", MODEL="gpt-6.1-terra (high)")
+        base = dict(TASK_TYPE="review-diff", ROLE="test-worker", MODEL="gpt-6-luna (high)")
         for bad in ("none, edit tools/claim.py", "n/a, tools/claim.py", "none: crates/a/x.rs"):
             with self.subTest(bad=bad):
                 self.assertTrue(any("adds something to change" in p for p in self.lint(SCOPE=bad, **base)), bad)

@@ -492,8 +492,8 @@ impl Report {
                 entry
                     .events
                     .iter()
-                    .cloned()
                     .filter(|event| matches!(event.id, EventId::MultiKill | EventId::Streak))
+                    .cloned()
                     .map(|event| TierEvent {
                         event,
                         sequence: entry.sequence,

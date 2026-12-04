@@ -82,6 +82,8 @@ class BuildCandidateTests(unittest.TestCase):
 
     def test_dry_run_lists_command_and_names_without_secret_values(self) -> None:
         root = Path(__file__).resolve().parents[2]
+        # The previous version equals the candidate, so the gate refuses whatever the workspace version is.
+        candidate = build_candidate.workspace_version(root)
         with self.subTest("dry run"):
             secrets = {
                 "TAURI_SIGNING_PRIVATE_KEY": "synthetic-key-value-never-print",
@@ -94,11 +96,11 @@ class BuildCandidateTests(unittest.TestCase):
                 redirect_stdout(stdout),
                 redirect_stderr(stderr),
             ):
-                result = build_candidate.main(self.arguments(root / "out", dry_run=True))
+                result = build_candidate.main(self.arguments(root / "out", dry_run=True, previous_version=candidate))
             output = stdout.getvalue() + stderr.getvalue()
             self.assertEqual(result, 2)
-            self.assertIn(f"CANDIDATE_VERSION: {build_candidate.workspace_version(Path(__file__).resolve().parents[2])}", output)
-            self.assertIn("PREVIOUS_VERSION: 0.4.0-alpha.1", output)
+            self.assertIn(f"CANDIDATE_VERSION: {candidate}", output)
+            self.assertIn(f"PREVIOUS_VERSION: {candidate}", output)
             self.assertIn("VERSION_GATE: would refuse", output)
             self.assertIn("build --bundles nsis --features lab,updater", output)
             self.assertIn(f"--config {build_candidate.RELEASE_CONFIG.resolve()}", output)

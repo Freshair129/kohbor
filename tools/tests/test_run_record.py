@@ -86,7 +86,7 @@ class LedgerTests(unittest.TestCase):
         self.assertIsNone(r["report_sha256"])
 
     def test_off_route_is_recorded_and_reported(self) -> None:
-        code, out, _ = self.add(role="test-worker", profile="terra-high")
+        code, out, _ = self.add(role="test-worker", profile="sol-xhigh")
         self.assertEqual(code, 0)
         self.assertIn("OFF-ROUTE", out)
         code, out, _ = self.cli("check")

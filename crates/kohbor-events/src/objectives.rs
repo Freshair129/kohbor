@@ -332,9 +332,7 @@ impl ObjectiveScheduler {
             self.resync_clock();
             return None;
         }
-        let Some(previous) = self.previous_clock_seconds.replace(current) else {
-            return None;
-        };
+        let previous = self.previous_clock_seconds.replace(current)?;
         let step = current.saturating_sub(previous);
         if step <= 0 || step > MAX_FORWARD_STEP_SECONDS {
             return None;
