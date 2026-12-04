@@ -1054,6 +1054,9 @@ impl Engine {
         }
     }
 
+    // The Err variant hands the whole Playback back so the caller keeps it; boxing it
+    // would allocate on the audio path, so the size lint is allowed here only.
+    #[allow(clippy::result_large_err)]
     fn try_retire(retired: &SyncSender<Arc<[i16]>>, playback: Playback) -> Result<(), Playback> {
         let Playback {
             id,
