@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ANALYTICS_TABS } from "../analyticsModel";
 import { ANALYTICS_OPPONENTS_COPY } from "../../copy";
 import { buildLineSegments, heroComparisonEngineMetric, laneBadgeLabel, laneExpectationReading, matchupRows, showLaneExpectationInStrip } from "./presentationModel.mjs";
-import { buildingMapPoint, buildMatchSummaryViewModel } from "./matchSummaryModel.mjs";
+import { buildHeroSeriesViewModel, buildKillMatrixViewModel, buildingMapPoint, buildMatchSummaryViewModel } from "./matchSummaryModel.mjs";
 import { buildOpponentsViewModel } from "./opponentsModel.mjs";
 import { BUNDLED, replayMapUrlForPatch } from "../../replay/bundledIcons";
 import { gameModeName, iconResolver } from "../../replay/matchBundle";
@@ -28,6 +28,8 @@ export type KnowledgeHero = {
   phases?: Record<string, Record<string, unknown>>;
   items?: unknown;
   final_items?: unknown;
+  series_per_min?: Array<Record<string, any>> | null;
+  series_per_min_reason?: string | null;
 };
 
 
@@ -173,6 +175,70 @@ export function AdvantageChart({ digest, onSeek }: Pick<KnowledgePanelProps, "di
     </svg>
     <div className="a2k-chart__axis"><span>เวลาในแมตช์</span><span>0:00 – {timeText(digest?.meta?.duration_s)}</span></div>
     <small>ช่วงที่ไม่มีตัวเลขหมายถึงรีเพลย์ไม่มีข้อมูลในเวลานั้น</small>
+  </section>;
+}
+
+/** Per-hero net-worth and level lines (UI-023 phase 1). Unknown minutes split the line; nothing is zero-filled. */
+export function HeroSeriesChart({ digest, onSeek }: Pick<KnowledgePanelProps, "digest" | "onSeek">) {
+  const model = buildHeroSeriesViewModel(digest);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = model.heroes.find((hero) => hero.heroId === selectedId) ?? model.heroes[0] ?? null;
+  const width = 560;
+  const height = 150;
+  const pad = 18;
+  if (!selected) return <section className="a2k-chart a2k-hero-series" aria-label="เส้นมูลค่าสุทธิและเลเวลรายฮีโร่"><h3>รายฮีโร่</h3><p>— ไม่ทราบ · {model.reason}</p></section>;
+  const lastMinute = selected.points.reduce((max, point) => Math.max(max, point.minute), 0);
+  const lines = [
+    { key: "nw" as const, label: "มูลค่าสุทธิ", color: "var(--ally)" },
+    { key: "lvl" as const, label: "เลเวล", color: "var(--warning)" },
+  ];
+  return <section className="a2k-chart a2k-hero-series" aria-label="เส้นมูลค่าสุทธิและเลเวลรายฮีโร่">
+    <h3>รายฮีโร่</h3>
+    <div className="a2k-hero-series__picker" role="group" aria-label="เลือกฮีโร่">
+      {model.heroes.map((hero) => <button key={hero.heroId} type="button" className={hero.heroId === selected.heroId ? "is-selected" : ""} aria-pressed={hero.heroId === selected.heroId} onClick={() => setSelectedId(hero.heroId)} title={hero.known ? undefined : hero.reason ?? undefined}>
+        <i className={`a2k-side-dot is-${hero.side}`} />{hero.hero ?? hero.heroId}{hero.known ? "" : " · —"}
+      </button>)}
+    </div>
+    {!selected.known && <p>— ไม่ทราบ · {selected.reason}</p>}
+    {selected.known && lines.map((line) => {
+      const values = Array.from({ length: lastMinute + 1 }, (_, minute) => selected.points.find((point) => point.minute === minute)?.[line.key].value ?? null);
+      const finite = values.filter((value): value is number => value !== null);
+      const domain: [number, number] = finite.length ? [Math.min(...finite), Math.max(...finite)] : [0, 1];
+      const firstReason = selected.points.find((point) => point[line.key].value === null)?.[line.key].reason;
+      const format = (value: number) => Math.round(value).toLocaleString("th-TH");
+      return <div key={line.key} className="a2k-hero-series__line">
+        <div className="a2k-chart__legend"><span><i style={{ background: line.color }} />{selected.hero ?? selected.heroId} · {line.label}</span></div>
+        {finite.length === 0 ? <p>— ไม่ทราบ · {firstReason ?? "ไม่มีตัวอย่างใน digest"}</p> : <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`${line.label} ของ ${selected.hero ?? selected.heroId}`}>
+          <text className="a2k-chart__y-label" x={pad} y={pad + 4}>{format(domain[1])}</text>
+          <text className="a2k-chart__y-label" x={pad} y={height - pad}>{format(domain[0])}</text>
+          {buildLineSegments(values, width - pad * 2, height - pad * 2, domain).map((segment, index) => <polyline key={index} points={segment.map(({ x, y }) => `${x + pad},${y + pad}`).join(" ")} fill="none" stroke={line.color} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />)}
+          {values.map((value, minute) => <rect key={minute} x={pad + (minute * (width - pad * 2)) / Math.max(lastMinute, 1) - 4} y={pad} width="8" height={height - pad * 2} fill="transparent" role="button" tabIndex={0} aria-label={`${line.label} นาที ${minute}: ${value === null ? "— ไม่ทราบ" : format(value)}`} onClick={() => onSeek?.(minute * 60)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onSeek?.(minute * 60); }}><title>{`นาที ${minute} · ${value === null ? `— ไม่ทราบ · ${selected.points.find((point) => point.minute === minute)?.[line.key].reason ?? "ไม่มีแถวนาทีนี้ใน digest"}` : format(value)}`}</title></rect>)}
+        </svg>}
+        {finite.length > 0 && finite.length < values.length && <small>ช่วงที่ไม่มีตัวเลขหมายถึงรีเพลย์ไม่มีข้อมูลในนาทีนั้น · {firstReason ?? ""}</small>}
+      </div>;
+    })}
+  </section>;
+}
+
+/** Heroes-killed matrix: killer (row) by victim (column). Unknown killers stay out of every hero and out of "อื่น ๆ". */
+export function KillMatrix({ digest }: Pick<KnowledgePanelProps, "digest">) {
+  const model = buildKillMatrixViewModel(digest);
+  if (model.state === "unknown") return <section className="a2k-kill-matrix" aria-label="ตารางใครฆ่าใคร"><h3>ใครฆ่าใคร</h3><p className="a2k-summary__unknown">— ไม่ทราบ · {model.reason}</p></section>;
+  const cell = (count: number) => count === 0 ? <span title="ไม่มี">·</span> : count;
+  const rows = [...model.rows, model.other, ...(model.unknown.total > 0 ? [model.unknown] : [])];
+  return <section className="a2k-kill-matrix" aria-label="ตารางใครฆ่าใคร">
+    <h3>ใครฆ่าใคร</h3>
+    <div className="a2k-kill-matrix__scroll" role="region" aria-label="เลื่อนตารางใครฆ่าใครในแนวนอน" tabIndex={0}>
+      <table><thead><tr><th scope="col">ผู้ฆ่า ↓ / ผู้ตาย →</th>{model.columns.map((column) => <th scope="col" key={column.heroId} className={`is-${column.side}`}>{column.hero ?? column.heroId}</th>)}<th scope="col">รวม</th></tr></thead>
+        <tbody>{rows.map((row) => <tr key={row.key}>
+          <th scope="row" className={row.heroId ? undefined : "is-group"} title={row.key === "unknown" ? "ไม่มีข้อมูลผู้ฆ่าในเหตุการณ์ตาย ไม่นับให้ฮีโร่หรือ อื่น ๆ" : undefined}>{row.label}</th>
+          {model.columns.map((column) => <td key={column.heroId}>{cell(row.cells[column.heroId] ?? 0)}</td>)}
+          <td><b>{row.total}</b></td>
+        </tr>)}</tbody>
+        <tfoot><tr><th scope="row">ตายรวม</th>{model.columns.map((column) => <td key={column.heroId}>{model.victimTotals[column.heroId]}</td>)}<td /></tr></tfoot>
+      </table>
+    </div>
+    {model.skippedDeaths > 0 && <small>ข้าม {model.skippedDeaths} เหตุการณ์ตายที่ผู้ตายไม่อยู่ในรายชื่อฮีโร่ของ digest</small>}
   </section>;
 }
 
@@ -424,6 +490,8 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
 
     <section className="a2k-summary__middle" aria-label="ความได้เปรียบ แผนที่ และผลเลน">
       <AdvantageChart digest={digest} onSeek={onSeek} />
+      <HeroSeriesChart digest={digest} onSeek={onSeek} />
+      <KillMatrix digest={digest} />
       <BuildingLosses digest={digest} mapCalibration={mapCalibration} onSeek={onSeek}
         mapImageUrl={replayMapUrlForPatch(matchData?.meta?.patch ?? matchData?.patch)} />
       <div className="a2k-summary__lane-results"><h3>ผลเลน</h3><LaneCards digest={digest} onSeek={onSeek} /></div>

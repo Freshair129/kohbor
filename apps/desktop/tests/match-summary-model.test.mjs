@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildingMapPoint, buildMatchSummaryViewModel } from "../src/analytics/knowledge/matchSummaryModel.mjs";
+import { buildHeroSeriesViewModel, buildKillMatrixViewModel, buildingMapPoint, buildMatchSummaryViewModel } from "../src/analytics/knowledge/matchSummaryModel.mjs";
 import { syntheticMatchSummaryDigest } from "../src/mock/debriefFixture.mjs";
 
 // Synthetic fixture only; it does not represent a live match or acceptance evidence.
@@ -137,4 +137,128 @@ test("projects local building positions only when the supplied replay calibratio
   assert.deepEqual(buildingMapPoint([25, 75], { size: 100, a: 1, b: 0, c: 1, d: 0 }), { x: 25, y: 75 });
   assert.equal(buildingMapPoint([120, 75], { size: 100, a: 1, b: 0, c: 1, d: 0 }), null);
   assert.equal(buildingMapPoint([25, 75], null), null);
+});
+
+// UI-023 phase 1 (synthetic fixtures; no real replay digest).
+const seriesRows = (nw, lvl) => nw.map((value, minute) => ({
+  minute,
+  nw: value,
+  nw_reason: value === null ? "net-worth sample is missing at this minute" : null,
+  lvl: lvl[minute],
+  lvl_reason: lvl[minute] === null ? "level sample is missing at this minute" : null,
+}));
+
+test("builds per-hero net-worth and level lines for the ten heroes and keeps a missing sample unknown, not zero", () => {
+  const digest = syntheticMatchSummaryDigest();
+  digest.heroes[0].series_per_min = seriesRows([600, null, 1500], [1, 2, null]);
+  digest.heroes[1].series_per_min = null;
+  digest.heroes[1].series_per_min_reason = "match end time is missing";
+
+  const series = buildHeroSeriesViewModel(digest);
+
+  assert.equal(series.heroes.length, 10);
+  assert.equal(series.state, "available");
+  const first = series.heroes[0];
+  assert.deepEqual(first.points.map((point) => point.nw.value), [600, null, 1500]);
+  assert.equal(first.points[1].nw.reason, "net-worth sample is missing at this minute");
+  assert.deepEqual(first.points.map((point) => point.lvl.value), [1, 2, null]);
+  assert.equal(first.points[2].lvl.reason, "level sample is missing at this minute");
+  assert.deepEqual(first.knownCount, { nw: 2, lvl: 2 });
+  assert.equal(first.known, true);
+  const noSeries = series.heroes[1];
+  assert.equal(noSeries.known, false);
+  assert.equal(noSeries.points.length, 0);
+  assert.equal(noSeries.reason, "match end time is missing");
+  assert.equal(series.heroes[2].reason, "per-hero minute samples are not in the digest");
+});
+
+test("rejects negative, non-finite and malformed series values instead of plotting them", () => {
+  const digest = syntheticMatchSummaryDigest();
+  digest.heroes[0].series_per_min = [
+    { minute: 0, nw: -5, lvl: Number.NaN },
+    { minute: "1", nw: 100, lvl: 2 },
+    { minute: 2, nw: "900", lvl: 3 },
+  ];
+
+  const first = buildHeroSeriesViewModel(digest).heroes[0];
+
+  assert.equal(first.points.length, 2);
+  assert.equal(first.points[0].nw.value, null);
+  assert.equal(first.points[0].lvl.value, null);
+  assert.equal(first.points[1].nw.value, null);
+  assert.equal(first.points[1].lvl.value, 3);
+});
+
+test("reports unknown hero series when the digest has no roster", () => {
+  const series = buildHeroSeriesViewModel({ heroes: [] });
+  assert.equal(series.state, "unknown");
+  assert.equal(series.heroes.length, 0);
+  assert.ok(series.reason);
+});
+
+test("counts killer hero by victim hero and groups non-hero killers under อื่น ๆ without guessing unknown killers", () => {
+  const digest = syntheticMatchSummaryDigest();
+  const axe = "npc_dota_hero_axe";
+  const pudge = "npc_dota_hero_pudge";
+  const zeus = "npc_dota_hero_zeus";
+  digest.deaths = [
+    { hero: pudge, killer: axe, killer_kind: "hero", time_s: 100 },
+    { hero: pudge, killer: axe, killer_kind: "hero", time_s: 200 },
+    { hero: axe, killer: pudge, killer_kind: "hero", time_s: 300 },
+    { hero: axe, killer: "npc_dota_goodguys_tower1_mid", killer_kind: "other", time_s: 400 },
+    { hero: zeus, killer: null, killer_kind: "unknown", time_s: 500 },
+    { hero: zeus, killer: "npc_dota_hero_not_in_roster", killer_kind: "unknown", time_s: 510 },
+    { hero: "npc_dota_hero_not_in_roster", killer: axe, killer_kind: "hero", time_s: 600 },
+  ];
+
+  const matrix = buildKillMatrixViewModel(digest);
+
+  assert.equal(matrix.state, "available");
+  assert.equal(matrix.columns.length, 10);
+  assert.equal(matrix.rows.length, 10);
+  const row = (key) => matrix.rows.find((entry) => entry.key === key);
+  assert.equal(row(axe).cells[pudge], 2);
+  assert.equal(row(axe).total, 2);
+  assert.equal(row(pudge).cells[axe], 1);
+  assert.equal(row(pudge).cells[zeus], 0);
+  assert.equal(matrix.other.cells[axe], 1);
+  assert.equal(matrix.other.total, 1);
+  assert.equal(matrix.unknown.cells[zeus], 2);
+  assert.equal(row(axe).cells[zeus], 0);
+  assert.equal(matrix.skippedDeaths, 1);
+  assert.equal(matrix.victimTotals[pudge], 2);
+  assert.equal(matrix.victimTotals[axe], 2);
+  assert.equal(matrix.victimTotals[zeus], 2);
+});
+
+test("kill matrix accepts the legacy fixture shape and treats absent killer_kind by roster membership", () => {
+  const matrix = buildKillMatrixViewModel(syntheticMatchSummaryDigest());
+
+  const row = (key) => matrix.rows.find((entry) => entry.key === key);
+  assert.equal(row("npc_dota_hero_axe").cells.npc_dota_hero_lion, 1);
+  assert.equal(row("npc_dota_hero_pudge").cells.npc_dota_hero_zeus, 1);
+  assert.equal(row("npc_dota_hero_drow_ranger").cells.npc_dota_hero_luna, 1);
+  assert.equal(matrix.other.total + matrix.unknown.total + matrix.skippedDeaths, 0);
+});
+
+test("kill matrix is unknown, not empty, when deaths are absent from the digest", () => {
+  const digest = syntheticMatchSummaryDigest();
+  delete digest.deaths;
+  digest.deaths_reason = "death events are missing from the bundle";
+
+  const matrix = buildKillMatrixViewModel(digest);
+
+  assert.equal(matrix.state, "unknown");
+  assert.equal(matrix.reason, "death events are missing from the bundle");
+});
+
+test("an explicitly empty death list gives an available matrix with all-zero counts", () => {
+  const digest = syntheticMatchSummaryDigest();
+  digest.deaths = [];
+
+  const matrix = buildKillMatrixViewModel(digest);
+
+  assert.equal(matrix.state, "available");
+  assert.equal(matrix.other.total, 0);
+  assert.equal(matrix.unknown.total, 0);
 });

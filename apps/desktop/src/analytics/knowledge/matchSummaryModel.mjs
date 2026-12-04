@@ -192,6 +192,99 @@ export function buildMatchSummaryViewModel(digest) {
   return { header, cards, scoreboard, draft: draftGroups(digest) };
 }
 
+const HERO_SERIES_MISSING = "per-hero minute samples are not in the digest";
+
+function seriesValue(row, key) {
+  const value = row?.[key];
+  const reason = typeof row?.[`${key}_reason`] === "string" ? row[`${key}_reason`] : null;
+  if (typeof value === "number" && Number.isFinite(value) && value >= 0) return { value, reason: null };
+  return { value: null, reason: reason ?? `${key} sample is unavailable in the digest` };
+}
+
+function sortedRoster(digest) {
+  const rawHeroes = Array.isArray(digest?.heroes) ? digest.heroes : [];
+  return sides.flatMap((side) => rawHeroes
+    .filter((hero) => hero?.side === side && typeof hero?.id === "string")
+    .sort((left, right) => (left?.slot ?? Number.MAX_SAFE_INTEGER) - (right?.slot ?? Number.MAX_SAFE_INTEGER)));
+}
+
+/**
+ * Per-hero net-worth and level lines from the digest's `series_per_min` rows (one per whole minute).
+ * A missing row or sample stays `value: null` with a reason; nothing is zero-filled or interpolated.
+ */
+export function buildHeroSeriesViewModel(digest) {
+  const heroes = sortedRoster(digest).map((hero) => {
+    const rows = Array.isArray(hero.series_per_min) ? hero.series_per_min : null;
+    const reason = rows ? null : (typeof hero.series_per_min_reason === "string" ? hero.series_per_min_reason : HERO_SERIES_MISSING);
+    const points = (rows ?? []).flatMap((row) => Number.isInteger(row?.minute) && row.minute >= 0
+      ? [{ minute: row.minute, nw: seriesValue(row, "nw"), lvl: seriesValue(row, "lvl") }]
+      : []);
+    points.sort((left, right) => left.minute - right.minute);
+    return {
+      heroId: hero.id,
+      heroIconName: iconName(hero.id, "npc_dota_hero_"),
+      hero: typeof hero.hero === "string" ? hero.hero : null,
+      side: hero.side,
+      slot: Number.isInteger(hero.slot) ? hero.slot : null,
+      known: points.length > 0,
+      reason: points.length > 0 ? null : (reason ?? HERO_SERIES_MISSING),
+      points,
+      knownCount: { nw: points.filter((point) => point.nw.value !== null).length, lvl: points.filter((point) => point.lvl.value !== null).length },
+    };
+  });
+  return { heroes, state: heroes.length === 0 ? "unknown" : "available", reason: heroes.length === 0 ? "no hero roster in the digest" : null };
+}
+
+function deathKiller(death, roster) {
+  const killer = typeof death?.killer === "string" && death.killer.length > 0 ? death.killer : null;
+  const kind = typeof death?.killer_kind === "string" ? death.killer_kind : null;
+  if (killer && roster.has(killer) && (kind === null || kind === "hero")) return { kind: "hero", id: killer };
+  if (kind === "other" || (kind === null && killer && !killer.startsWith("npc_dota_hero_"))) return { kind: "other", id: null };
+  return { kind: "unknown", id: null };
+}
+
+/**
+ * Heroes-killed matrix: killer (row) by victim (column) counts from recorded deaths.
+ * Non-hero killers are grouped under "อื่น ๆ"; a death without killer identity is kept in a separate
+ * unknown row and is never attributed to a hero or folded into "อื่น ๆ".
+ */
+export function buildKillMatrixViewModel(digest) {
+  const roster = sortedRoster(digest);
+  const rosterIds = new Set(roster.map((hero) => hero.id));
+  const deathsKnown = Array.isArray(digest?.deaths);
+  const reason = deathsKnown ? null : (typeof digest?.deaths_reason === "string" ? digest.deaths_reason : "death events are not in the digest");
+  const columns = roster.map((hero) => ({
+    heroId: hero.id,
+    heroIconName: iconName(hero.id, "npc_dota_hero_"),
+    hero: typeof hero.hero === "string" ? hero.hero : null,
+    side: hero.side,
+  }));
+  const rowOf = (key, label, heroId = null) => ({ key, label, heroId, cells: Object.fromEntries(columns.map((column) => [column.heroId, 0])), total: 0 });
+  const rows = roster.map((hero) => rowOf(hero.id, typeof hero.hero === "string" ? hero.hero : hero.id, hero.id));
+  const other = rowOf("other", "อื่น ๆ");
+  const unknown = rowOf("unknown", "— ไม่ทราบผู้ฆ่า");
+  const byKey = new Map(rows.map((row) => [row.key, row]));
+  let skipped = 0;
+  for (const death of deathsKnown ? digest.deaths : []) {
+    const victim = typeof death?.hero === "string" ? death.hero : typeof death?.victim === "string" ? death.victim : null;
+    if (!victim || !rosterIds.has(victim)) { skipped += 1; continue; }
+    const killer = deathKiller(death, rosterIds);
+    const row = killer.kind === "hero" ? byKey.get(killer.id) : killer.kind === "other" ? other : unknown;
+    row.cells[victim] += 1;
+    row.total += 1;
+  }
+  return {
+    state: !deathsKnown || columns.length === 0 ? "unknown" : "available",
+    reason: reason ?? (columns.length === 0 ? "no hero roster in the digest" : null),
+    columns,
+    rows,
+    other,
+    unknown,
+    skippedDeaths: skipped,
+    victimTotals: Object.fromEntries(columns.map((column) => [column.heroId, [...rows, other, unknown].reduce((sum, row) => sum + row.cells[column.heroId], 0)])),
+  };
+}
+
 /** Convert a local world-coordinate building point with the replay viewer's calibration. */
 export function buildingMapPoint(position, calibration) {
   if (!Array.isArray(position) || position.length < 2 || !position.slice(0, 2).every(Number.isFinite)) return null;
