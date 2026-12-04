@@ -16098,18 +16098,23 @@
     },
     {
       "path": "crates/kohbor-voice/NOTES.md",
-      "bytes": 17172,
-      "sha256": "ee5e543375f00a50ac159814a1ac929b04f7d49b41e3ea742248c7796aadb684"
+      "bytes": 22247,
+      "sha256": "8a3479cfd9b54a6c812b1960a855f137601434907abdb7d1bee29e731fd51d5c"
     },
     {
       "path": "crates/kohbor-voice/src/answer.rs",
-      "bytes": 3379,
-      "sha256": "29c058580b1b57349934c4e2da2943917e8a6386a9041f65950bf15e5f29a7e8"
+      "bytes": 3807,
+      "sha256": "831fadd23ebc5447138de1f134cd2509a34830c9fcc8a2516c8d3da3c98db684"
     },
     {
       "path": "crates/kohbor-voice/src/lib.rs",
-      "bytes": 470,
-      "sha256": "b3ed5e40e258709c1108b475198c3ba9cc11705044164408926535b46c485d7f"
+      "bytes": 471,
+      "sha256": "5fba153ce0040072afa178e346c0d2b410c3b38fad7107321cd00c7cd018e1d2"
+    },
+    {
+      "path": "crates/kohbor-voice/src/ollama.rs",
+      "bytes": 36569,
+      "sha256": "f8b2939b374089b55154f32339ca6d1bc7f4056ee9413aaec8d2c971eee1ecfa"
     },
     {
       "path": "crates/kohbor-voice/src/pcm.rs",
@@ -16147,14 +16152,24 @@
       "sha256": "e171ed0ab1e90dba93455055cb560cbb1048689774a8138653fcd62d074f5d37"
     },
     {
+      "path": "crates/kohbor-voice/tests/ollama.rs",
+      "bytes": 22589,
+      "sha256": "c864163c7aad10e35162a856cac67ff734c762334b80ba868133b1bb5908031f"
+    },
+    {
+      "path": "crates/kohbor-voice/tests/ollama_live.rs",
+      "bytes": 2097,
+      "sha256": "349225e73bbd554e1662e25d19fc1ff8eaaddb31c53476ac0071937cf6a62d0a"
+    },
+    {
       "path": "crates/kohbor-voice/tests/pcm.rs",
       "bytes": 4076,
       "sha256": "0acc111b8e3516bea5b64de0f58954ba63102b02730f093084ea8bf4cc8abc3b"
     },
     {
       "path": "crates/kohbor-voice/tests/pipeline.rs",
-      "bytes": 28997,
-      "sha256": "c756e28c1ca43b2abbdcec42d9aaa2eabea8fbd090db3f93e7fa297090a98954"
+      "bytes": 28001,
+      "sha256": "74f9c3d629971d4ba13512d7cb22a17bf365a44f1658792e01cf5e138af55d5f"
     },
     {
       "path": "crates/kohbor-voice/tests/sidecar.rs",

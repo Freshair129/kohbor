@@ -3,6 +3,7 @@
 //! every method takes the monotonic time as an argument.
 
 pub mod answer;
+pub mod ollama;
 pub mod pcm;
 pub mod pipeline;
 pub mod sidecar;
