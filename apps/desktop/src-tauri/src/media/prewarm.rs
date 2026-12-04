@@ -506,6 +506,7 @@ pub fn build_table<H: Hook>(
     (Arc::new(table), visual_index)
 }
 
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 fn load_planned_variant(
     revision_root: &Path,
     event_id: EventId,

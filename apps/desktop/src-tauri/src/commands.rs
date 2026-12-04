@@ -722,6 +722,7 @@ pub(crate) fn analytics_own_hero_set(
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 pub(crate) fn analytics_chat_submit(
     webview: tauri::Webview,
     app: tauri::AppHandle,
@@ -941,6 +942,7 @@ pub(crate) fn analytics_saved_analysis_read(
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 pub(crate) fn analytics_report_generate(
     webview: tauri::Webview,
     app: tauri::AppHandle,

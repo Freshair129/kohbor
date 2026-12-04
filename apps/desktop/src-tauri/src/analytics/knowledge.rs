@@ -558,6 +558,7 @@ fn death_position(world: &Value, hero_id: &str, time: f64) -> Option<Point> {
     })
 }
 
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 fn hero_profile<'a>(
     hero: &HeroInfo<'a>,
     heroes: &[HeroInfo<'a>],
@@ -1199,6 +1200,7 @@ fn advantage_series(heroes: &[HeroInfo<'_>], t0: f64, t1: Option<f64>) -> Vec<Va
     }).collect()
 }
 
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 fn team_phase_summaries(
     heroes: &[HeroInfo<'_>],
     deaths: &[DeathSample],

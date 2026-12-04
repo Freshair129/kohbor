@@ -789,6 +789,7 @@ impl AnalyticsStore {
         Ok(None)
     }
 
+    #[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
     pub(crate) fn write_ai_report(
         &self,
         match_id: &str,

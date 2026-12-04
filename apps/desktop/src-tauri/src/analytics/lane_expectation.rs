@@ -427,6 +427,7 @@ fn side_heroes_json(heroes: &[SideHero]) -> Value {
     )
 }
 
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 fn score_lane(
     lane: &str,
     radiant: &[SideHero],
@@ -656,6 +657,7 @@ fn side_name(team: Option<u64>) -> Option<&'static str> {
     }
 }
 
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 fn expectation_for_lane(
     lane: &str,
     shape: &str,
@@ -1034,6 +1036,7 @@ fn reviewed_estimate(
     Some((mean, uncertainty, sources, clamped))
 }
 
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 fn source_for_row(
     kind: &'static str,
     tier: f64,

@@ -391,6 +391,7 @@ impl WinHttpTransport {
         .map(|response| response.status)
     }
 
+    #[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
     fn request_from_host(
         &self,
         endpoint: Endpoint,

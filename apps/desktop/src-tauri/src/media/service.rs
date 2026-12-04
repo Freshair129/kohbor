@@ -1582,6 +1582,7 @@ fn event_map_json(
     })
 }
 
+#[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
 fn event_map_binding(
     event: &kohbor_pack::catalog::CatalogEvent,
     tier: Option<u8>,

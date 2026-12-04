@@ -402,6 +402,7 @@ impl AnalyticsService {
         self.store.start_new_chat_from_summary(match_id, summary)
     }
 
+    #[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
     pub(crate) fn prepare_report(
         &self,
         library: &ReplayLibrary,

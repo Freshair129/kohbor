@@ -434,6 +434,7 @@ impl ReplayAutoFetch {
     }
 
     #[cfg(test)]
+    #[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
     fn open_with_ports(
         library: Arc<dyn ReplayLibraryPort>,
         api: Arc<dyn OpenDotaReplayApi>,
@@ -456,6 +457,7 @@ impl ReplayAutoFetch {
         )
     }
 
+    #[allow(clippy::too_many_arguments)] // flat argument list is the established call shape here; a params struct would change every call site
     fn open_with_gate(
         library: Arc<dyn ReplayLibraryPort>,
         api: Arc<dyn OpenDotaReplayApi>,
