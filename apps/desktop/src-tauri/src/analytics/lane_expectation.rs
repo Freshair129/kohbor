@@ -1861,7 +1861,7 @@ mod tests {
             "pair_overrides":[{"a":{"hero_name":"npc_dota_hero_axe","role":"offlane"},"b":{"hero_name":"npc_dota_hero_lina","role":"offlane"},"tier_for_a":1,"reason":"pair","patch":"7.42","date":"2026-11-25","author":"coach","reviewed_by":"owner"}]
         });
         let table = decode_table(&fixture).unwrap();
-        let lane = vec![
+        let lane = [
             SideHero {
                 id: "npc_dota_hero_axe".into(),
                 name: "Axe".into(),
