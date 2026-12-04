@@ -361,11 +361,11 @@ pub fn build_table<H: Hook>(
             push_schedule(entry_index, 0);
         }
     }
-    for entry_index in 0..plans.len() {
-        if plans[entry_index].critical {
+    for (entry_index, plan) in plans.iter().enumerate() {
+        if plan.critical {
             continue;
         }
-        let Some(first_slot) = plans[entry_index]
+        let Some(first_slot) = plan
             .variants
             .iter()
             .map(|variant| variant.source.slot)
@@ -373,7 +373,7 @@ pub fn build_table<H: Hook>(
         else {
             continue;
         };
-        if let Some(first) = plans[entry_index]
+        if let Some(first) = plan
             .variants
             .iter()
             .position(|variant| variant.source.slot == first_slot)
@@ -382,39 +382,35 @@ pub fn build_table<H: Hook>(
         }
     }
     for slot in 0..loadout.equipped.len() {
-        for entry_index in 0..plans.len() {
-            if plans[entry_index].critical {
+        for (entry_index, plan) in plans.iter().enumerate() {
+            if plan.critical {
                 continue;
             }
-            let Some(first) = plans[entry_index]
+            let Some(first) = plan
                 .variants
                 .iter()
                 .position(|variant| usize::from(variant.source.slot) == slot)
             else {
                 continue;
             };
-            if plans[entry_index]
-                .variants
-                .get(first)
-                .is_some_and(|variant| {
-                    variant.source.slot
-                        != plans[entry_index]
-                            .variants
-                            .first()
-                            .map_or(variant.source.slot, |first| first.source.slot)
-                })
-            {
+            if plan.variants.get(first).is_some_and(|variant| {
+                variant.source.slot
+                    != plan
+                        .variants
+                        .first()
+                        .map_or(variant.source.slot, |first| first.source.slot)
+            }) {
                 push_schedule(entry_index, first);
             }
         }
     }
     for ordinal in 1..16 {
-        for entry_index in 0..plans.len() {
-            if plans[entry_index].critical {
+        for (entry_index, plan) in plans.iter().enumerate() {
+            if plan.critical {
                 continue;
             }
             for slot in 0..loadout.equipped.len() {
-                if let Some(index) = plans[entry_index].variants.iter().position(|variant| {
+                if let Some(index) = plan.variants.iter().position(|variant| {
                     usize::from(variant.source.slot) == slot && variant.ordinal == ordinal
                 }) {
                     push_schedule(entry_index, index);
@@ -422,7 +418,6 @@ pub fn build_table<H: Hook>(
             }
         }
     }
-    drop(push_schedule);
 
     let mut pcm_by_digest: HashMap<[u8; 32], Pcm> = HashMap::new();
     let mut remaining_samples = MAX_PREWARMED_SAMPLES;
@@ -483,17 +478,10 @@ pub fn build_table<H: Hook>(
                         }),
                 })
                 .collect();
-            let entry = if variants.iter().any(|variant| variant.media.is_ok()) {
-                Entry::Variants(VariantSet {
-                    selection: plan.selection,
-                    variants,
-                })
-            } else {
-                Entry::Variants(VariantSet {
-                    selection: plan.selection,
-                    variants,
-                })
-            };
+            let entry = Entry::Variants(VariantSet {
+                selection: plan.selection,
+                variants,
+            });
             (plan.id, plan.tier, entry)
         })
         .collect();

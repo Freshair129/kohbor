@@ -922,11 +922,13 @@ pub(crate) mod tests {
         assert_eq!(roster.counts(), RosterCounts::default());
     }
 
+    type SlotSpec = (usize, Option<LifeState>, Option<(u32, ValueClass)>);
+
     fn topbar_snapshot(
         epoch: u64,
         generation: u64,
         at_ms: u64,
-        slots: &[(usize, Option<LifeState>, Option<(u32, ValueClass)>)],
+        slots: &[SlotSpec],
     ) -> TopbarSnapshot {
         use crate::topbar_cv::{RespawnValue, SlotObservation};
         let unknown = SlotObservation {

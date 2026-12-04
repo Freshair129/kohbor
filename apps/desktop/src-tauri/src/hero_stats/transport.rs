@@ -2,6 +2,8 @@ use super::request::OutgoingRequest;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
+type ByteSink<'a> = &'a mut dyn FnMut(&[u8]) -> Result<(), TransportError>;
+
 pub(crate) const CONNECT_TIMEOUT_MS: i32 = 4_000;
 pub(crate) const TOTAL_TIMEOUT_MS: u64 = 10_000;
 pub(crate) const BODY_LIMIT_BYTES: usize = 4 * 1024 * 1024;
@@ -398,7 +400,7 @@ impl WinHttpTransport {
         method: &str,
         path: &str,
         cancellation: &Cancellation,
-        mut sink: Option<&mut dyn FnMut(&[u8]) -> Result<(), TransportError>>,
+        mut sink: Option<ByteSink<'_>>,
         total_timeout_ms: u64,
     ) -> Result<HttpResponse, TransportError> {
         use std::ffi::c_void;

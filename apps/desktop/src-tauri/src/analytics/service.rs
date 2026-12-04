@@ -67,6 +67,8 @@ pub(crate) struct PreparedChat {
     cancellation: Cancellation,
 }
 
+// Boxing a variant would change the shape matched by callers; the value is short-lived.
+#[allow(clippy::large_enum_variant)]
 pub(crate) enum ReportPreparation {
     Cached(StoredAiReport),
     Request(PreparedChat),
@@ -2259,10 +2261,11 @@ mod tests {
             Arc::new(|| {}),
             ReplayLibraryLimits::default(),
         );
-        let mut prefs = AnalyticsPreferences::default();
-
-        prefs.ai_on = false;
-        prefs.consent = false;
+        let mut prefs = AnalyticsPreferences {
+            ai_on: false,
+            consent: false,
+            ..AnalyticsPreferences::default()
+        };
         service.store.write_preferences(&prefs).unwrap();
         assert_eq!(
             service.prepare_chat(&library, &[], &[], options()).err(),
@@ -2318,8 +2321,13 @@ mod tests {
                 {"type":"text","text":"public answer"}
             ]}),
         );
-        let to_anthropic =
-            history_for_request(&[previous.clone()], "anthropic", "claude-opus-5-5", 1).unwrap();
+        let to_anthropic = history_for_request(
+            std::slice::from_ref(&previous),
+            "anthropic",
+            "claude-opus-5-5",
+            1,
+        )
+        .unwrap();
         let blocks = to_anthropic[0]["content"].as_array().unwrap();
         assert_eq!(blocks.len(), 1);
         assert_eq!(blocks[0]["text"], "public answer");

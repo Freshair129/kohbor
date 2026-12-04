@@ -740,7 +740,7 @@ fn validate_manifest(value: &Value) -> Result<String, EngineFailure> {
     if !supported_bundle_schema(schema)
         || string_field(value, "engine_version").is_none_or(|field| field.is_empty())
         || string_field(value, "patch").is_none_or(|field| field.is_empty())
-        || uint_field(value, "match_id").is_none_or(|id| id <= 0)
+        || uint_field(value, "match_id").is_none_or(|id| id == 0)
         || !has_object(value, "pack")
         || !has_object(value, "files")
         || !has_object(value, "map")
@@ -760,7 +760,7 @@ fn validate_manifest(value: &Value) -> Result<String, EngineFailure> {
     let map = value.get("map").ok_or(EngineFailure::InvalidBundle)?;
     if string_field(map, "image").is_none()
         || string_field(map, "pack_path").is_none()
-        || uint_field(map, "size").is_none_or(|size| size <= 0)
+        || uint_field(map, "size").is_none_or(|size| size == 0)
         || string_field(map, "coord").is_none()
         || !has_object(map, "calibration")
     {
@@ -785,7 +785,7 @@ fn validate_manifest(value: &Value) -> Result<String, EngineFailure> {
         return Err(EngineFailure::InvalidBundle);
     }
     let run = value.get("run").ok_or(EngineFailure::InvalidBundle)?;
-    if uint_field(run, "parser_passes").is_none_or(|passes| passes <= 0)
+    if uint_field(run, "parser_passes").is_none_or(|passes| passes == 0)
         || !has_object(run, "timing_s")
     {
         return Err(EngineFailure::InvalidBundle);
@@ -846,7 +846,7 @@ fn validate_match(value: &Value) -> Result<(String, String), EngineFailure> {
         || string_field(meta, "pack").is_none()
         || string_field(meta, "server_build").is_none()
         || !integer_field(meta, "build_num")
-        || uint_field(meta, "match_id").is_none_or(|id| id <= 0)
+        || uint_field(meta, "match_id").is_none_or(|id| id == 0)
         || !meta
             .get("end_time_utc")
             .is_some_and(|time| time.is_null() || time.is_string())
@@ -1021,12 +1021,12 @@ fn validate_bundle_dir_with(
         let kind = entry
             .file_type()
             .map_err(|_| EngineFailure::InvalidBundle)?;
-        if !kind.is_file()
-            || !matches!(
-                entry.file_name().to_str(),
-                Some("manifest.json" | "match.json" | "world.json")
-            ) && !(allow_library_meta && entry.file_name().to_str() == Some("meta.json"))
-        {
+        let name_allowed = matches!(
+            entry.file_name().to_str(),
+            Some("manifest.json" | "match.json" | "world.json")
+        ) || (allow_library_meta
+            && entry.file_name().to_str() == Some("meta.json"));
+        if !kind.is_file() || !name_allowed {
             return Err(EngineFailure::InvalidBundle);
         }
     }

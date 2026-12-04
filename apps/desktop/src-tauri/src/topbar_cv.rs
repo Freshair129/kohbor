@@ -1668,10 +1668,9 @@ mod tests {
         assert!(templates.source().is_none());
     }
 
-    fn snapshot_with(
-        slots: &[(usize, Option<LifeState>, Option<i32>, Option<i32>)],
-        now: i32,
-    ) -> TopbarSnapshot {
+    type SlotSpec = (usize, Option<LifeState>, Option<i32>, Option<i32>);
+
+    fn snapshot_with(slots: &[SlotSpec], now: i32) -> TopbarSnapshot {
         let mut base = [SlotObservation::unknown("awaiting_agreement"); SLOT_COUNT];
         for &(slot, life, since, last_alive) in slots {
             base[slot] = SlotObservation {

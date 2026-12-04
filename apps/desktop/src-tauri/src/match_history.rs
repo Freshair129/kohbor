@@ -298,13 +298,13 @@ pub fn merge_entries(local: &[MatchEntry], remote: &[MatchEntry]) -> Vec<MatchEn
         })
         .cloned()
         .collect();
-    remote_sorted.sort_by(|left, right| right.ended_at.cmp(&left.ended_at));
+    remote_sorted.sort_by_key(|entry| std::cmp::Reverse(entry.ended_at));
     for entry in remote_sorted {
         if seen_keys.insert(entry.match_key.clone()) {
             entries.push(entry);
         }
     }
-    entries.sort_by(|left, right| right.ended_at.cmp(&left.ended_at));
+    entries.sort_by_key(|entry| std::cmp::Reverse(entry.ended_at));
     entries.truncate(MAX_ENTRIES);
     entries
 }

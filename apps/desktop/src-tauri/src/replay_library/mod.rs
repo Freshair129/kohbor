@@ -1332,8 +1332,10 @@ impl ReplayLibrary {
                 return Err("parse_in_progress");
             }
             let old_entries = state.index.entries.clone();
-            let mut next = ReplayIndex::default();
-            next.suppressed_watched_match_ids = state.index.suppressed_watched_match_ids.clone();
+            let mut next = ReplayIndex {
+                suppressed_watched_match_ids: state.index.suppressed_watched_match_ids.clone(),
+                ..ReplayIndex::default()
+            };
             for entry in &old_entries {
                 if entry.source == ReplaySource::DotaReplaysFolder
                     && !next.suppressed_watched_match_ids.contains(&entry.match_id)

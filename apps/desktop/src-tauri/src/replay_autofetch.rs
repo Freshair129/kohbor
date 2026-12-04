@@ -500,8 +500,7 @@ impl ReplayAutoFetch {
                         thread::sleep(FETCH_POLL_INTERVAL);
                         continue;
                     };
-                    if !(match_id.bytes().all(|byte| byte.is_ascii_digit()) && !match_id.is_empty())
-                    {
+                    if !match_id.bytes().all(|byte| byte.is_ascii_digit()) || match_id.is_empty() {
                         thread::sleep(FETCH_POLL_INTERVAL);
                         continue;
                     }

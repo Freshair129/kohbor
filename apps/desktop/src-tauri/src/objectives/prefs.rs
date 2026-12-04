@@ -256,12 +256,12 @@ impl ObjectiveRuntimeFlags {
         let enabled = self.enabled.load(Ordering::Acquire);
         let packed = self.packed_lead_times.load(Ordering::Acquire);
         let mut lead_times = [[None; 2]; 5];
-        for objective_index in 0..5 {
-            for slot in 0..2 {
+        for (objective_index, objective_times) in lead_times.iter_mut().enumerate() {
+            for (slot, lead_time) in objective_times.iter_mut().enumerate() {
                 let shift =
                     objective_index as u32 * LEAD_BITS_PER_OBJECTIVE + slot as u32 * LEAD_SLOT_BITS;
                 let encoded = ((packed >> shift) & LEAD_SLOT_MASK) as u8;
-                lead_times[objective_index][slot] = (encoded != 0).then_some(encoded + 4);
+                *lead_time = (encoded != 0).then_some(encoded + 4);
             }
         }
         ObjectiveSettings {

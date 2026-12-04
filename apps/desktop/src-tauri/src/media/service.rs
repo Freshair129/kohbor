@@ -1867,7 +1867,7 @@ fn event_map_row(
             let variants = binding
                 .variants
                 .iter()
-                .filter_map(|candidate| {
+                .map(|candidate| {
                     let duration = candidate
                         .media
                         .as_ref()
@@ -1877,7 +1877,7 @@ fn event_map_row(
                         .media
                         .as_ref()
                         .is_ok_and(|clip| clip.visual_url.is_some());
-                    Some(event_map_variant(candidate, duration, has_visual))
+                    event_map_variant(candidate, duration, has_visual)
                 })
                 .collect::<Vec<_>>();
             let sources = binding.variants.iter().fold(std::collections::BTreeMap::<(u8, String, String), (usize, bool, bool)>::new(), |mut map, variant| {

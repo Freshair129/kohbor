@@ -1559,7 +1559,6 @@ mod tests {
             execute(&context, "get_lane", &json!({"lane":"mid"})),
             Err("replay_removed")
         );
-        drop(context);
         drop(store);
         let _ = fs::remove_dir_all(path);
     }
@@ -1582,7 +1581,6 @@ mod tests {
             ),
             Err("invalid_saved_analysis_id")
         );
-        drop(context);
         drop(store);
         let _ = fs::remove_dir_all(path);
     }

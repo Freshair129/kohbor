@@ -489,11 +489,13 @@ impl AnalyticsStore {
         &self,
         legacy: LegacyAnalyticsPreferences,
     ) -> Result<AnalyticsPreferences, &'static str> {
-        let mut settings = AnalyticsPreferences::default();
-        settings.model = legacy.model;
-        settings.keep_newest = legacy.keep_newest;
-        settings.max_bytes = legacy.max_bytes;
-        settings.auto_analyse = legacy.auto_analyse;
+        let mut settings = AnalyticsPreferences {
+            model: legacy.model,
+            keep_newest: legacy.keep_newest,
+            max_bytes: legacy.max_bytes,
+            auto_analyse: legacy.auto_analyse,
+            ..AnalyticsPreferences::default()
+        };
         let old_key_path = self.root.join("anthropic-key.dpapi");
         let key_present = old_key_path.exists();
         // Legacy consent predates the current disclosure and must be granted again.
@@ -1469,7 +1471,9 @@ mod tests {
         fs::create_dir_all(store.root().join("not-a-match-key")).unwrap();
 
         assert_eq!(
-            store.orphan_match_keys(&[known.clone()]).unwrap(),
+            store
+                .orphan_match_keys(std::slice::from_ref(&known))
+                .unwrap(),
             vec![orphan]
         );
         let _ = fs::remove_dir_all(dir);
@@ -1664,8 +1668,10 @@ mod tests {
         store.preferences().unwrap();
         let settings_path = store.root().join("settings.json");
         let settings_for = |text_version| {
-            let mut settings = AnalyticsPreferences::default();
-            settings.ai_on = true;
+            let mut settings = AnalyticsPreferences {
+                ai_on: true,
+                ..AnalyticsPreferences::default()
+            };
             settings.provider_consents.insert(
                 "anthropic".into(),
                 ProviderConsent {
@@ -1802,9 +1808,11 @@ mod tests {
         .is_some());
         let raw = v1_bytes(true, true);
         let settings_path = write_v1_settings(&dir, &raw);
-        let mut next = AnalyticsPreferences::default();
-        next.ai_on = true;
-        next.consent = true;
+        let mut next = AnalyticsPreferences {
+            ai_on: true,
+            consent: true,
+            ..AnalyticsPreferences::default()
+        };
         next.provider_consents.insert(
             "anthropic".into(),
             ProviderConsent {
@@ -1828,8 +1836,10 @@ mod tests {
     fn changing_user_endpoint_deletes_provider_key_and_consent() {
         let dir = root();
         let store = store(&dir);
-        let mut prefs = AnalyticsPreferences::default();
-        prefs.provider = "litellm".into();
+        let mut prefs = AnalyticsPreferences {
+            provider: "litellm".into(),
+            ..AnalyticsPreferences::default()
+        };
         prefs
             .provider_endpoints
             .insert("litellm".into(), "http://127.0.0.1:4000/v1".into());
