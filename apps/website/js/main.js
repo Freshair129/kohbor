@@ -104,6 +104,7 @@ function topDown(id, tilt) {
 }
 function buildKeys() {
   const m = mobile;
+  K.start = { ...BASE, cam: [0, 9.0, 9.6], look: [0, 0, 0.2], height: 1.2, dim: 0, ripple: 0, follow: 0, heroes: 0, orbA: 0 };
   K.hero = { ...BASE, cam: [0, 9.0, 9.6], look: [0, 0, 0.2], height: 1.2, shift: m ? [0, -0.2] : [0.25, 0.05], orbA: 1, ripple: 1, follow: 1, heroes: 1 };
   K.why = { ...BASE, cam: [-8.5, 2.1, 9], look: [0, 0.9, 0], shift: m ? [0, -0.12] : [0.31, 0.2], height: 1.2, dim: 0.34, ripple: 0.5, orb: [0.4, 2.2, 0.6], orbA: 0 };
   K.see = { ...BASE, ...topDown('see', 0), shift: slotShift('see'), shape: 1, px: m ? 1.5 : 1.9, rotAmt: 0, markers: 1, frame: 1, orb: [own.g[0] * R + 0.62, 0.5, own.g[1] * R + 0.5], orbA: 1, orbS: 0.75, ripple: 0.55 };
