@@ -1269,7 +1269,7 @@ pub(crate) fn validate_read_only_input(name: &str, input: &Value) -> Result<(), 
         if input
             .get("step_s")
             .and_then(Value::as_u64)
-            .is_none_or(|step| step < 10 || step > 1800)
+            .is_none_or(|step| !(10..=1800).contains(&step))
         {
             return Err("invalid_step");
         }

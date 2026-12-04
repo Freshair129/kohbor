@@ -1620,7 +1620,7 @@ impl AnalyticsService {
                 outgoing,
                 &prepared.cancellation,
                 &mut |status, chunk| {
-                    if status < 200 || status >= 300 {
+                    if !(200..300).contains(&status) {
                         return;
                     }
                     if stream_error.is_some() {

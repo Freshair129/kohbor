@@ -420,7 +420,7 @@ fn query_retry_after(request: *mut std::ffi::c_void, header: u32) -> Option<Stri
             &mut index,
         )
     };
-    if bytes < 2 || bytes > 512 || !bytes.is_multiple_of(2) {
+    if !(2..=512).contains(&bytes) || !bytes.is_multiple_of(2) {
         return None;
     }
     let mut buffer = vec![0_u16; bytes as usize / 2];
