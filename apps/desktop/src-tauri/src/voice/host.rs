@@ -210,6 +210,8 @@ pub(crate) enum Outcome {
 pub(crate) struct VoiceStatusReply {
     pub(crate) state: StatusState,
     pub(crate) providers: Providers,
+    /// Whether the local answer provider is `ready` (a bounded probe succeeded) or not.
+    pub(crate) answer: super::answer::AnswerAvailability,
     /// The persisted `voice_mic_consent`, read when the status is asked for.
     pub(crate) mic_consent: bool,
     pub(crate) ptt_registered: bool,
@@ -262,6 +264,8 @@ pub(crate) struct VoiceHost {
     view: Arc<Mutex<View>>,
     providers: ProvidersCell,
     output: Option<Arc<dyn ClauseTx>>,
+    /// Probe-backed availability of the local answer model; None: no answer provider configured.
+    answer: Option<Arc<super::answer::AnswerGate>>,
 }
 
 impl VoiceHost {
@@ -298,10 +302,30 @@ impl VoiceHost {
         config: super::config::VoiceSidecarConfig,
         output: Option<Arc<dyn ClauseTx>>,
     ) -> Self {
+        use super::answer::{
+            ollama_config, project, AnswerGate, ContextSource, GatedAnswer, NoLiveState,
+            TcpModelProbe,
+        };
+        use kohbor_voice::answer::AnswerProvider;
+        use kohbor_voice::ollama::OllamaAnswer;
         use kohbor_voice::sidecar::{SidecarConfig, SidecarStt};
         use kohbor_voice::tts_sidecar::SidecarTts;
         let cell = ProvidersCell::new(Providers::Unavailable);
         let origin = Instant::now();
+        // The answer gate: a bounded probe of the local model server, cached, never on the press
+        // path. Config already guarantees loopback; if the gate still refuses, stay on defaults.
+        let Ok(answer_gate) = AnswerGate::new(
+            config.ollama_addr,
+            &config.ollama_model,
+            Arc::new(move || origin.elapsed().as_millis() as Millis),
+            Box::new(TcpModelProbe),
+        ) else {
+            return Self::start_default(settings_dir, gate);
+        };
+        let answer_gate = Arc::new(answer_gate);
+        // First probe runs on its own thread now so the status can turn ready without a press.
+        let _ = answer_gate.availability();
+        let pipeline_gate = Arc::clone(&answer_gate);
         let launcher: super::launcher::SharedLauncher =
             Arc::new(Mutex::new(super::launcher::Launcher::new(
                 Some(config.clone()),
@@ -334,7 +358,25 @@ impl VoiceHost {
                     config.timeouts.stt_ms,
                     Box::new(move || clock.elapsed().as_millis() as Millis),
                 ),
-                answer: UnavailableAnswer,
+                answer: {
+                    let ollama_clock = Instant::now();
+                    let t = config.timeouts;
+                    let inner: Box<dyn AnswerProvider> = match OllamaAnswer::new(
+                        ollama_config(
+                            config.ollama_addr,
+                            Some(&config.ollama_model),
+                            t.ollama_connect_ms,
+                            t.ollama_first_byte_ms,
+                            t.ollama_total_ms,
+                        ),
+                        Box::new(move || Some(project(NoLiveState.facts().as_ref()))),
+                        Box::new(move || ollama_clock.elapsed().as_millis() as Millis),
+                    ) {
+                        Ok(p) => Box::new(p),
+                        Err(_) => Box::new(UnavailableAnswer),
+                    };
+                    GatedAnswer::new(pipeline_gate, inner)
+                },
                 tts: SidecarTts::new(
                     to_cfg(&config.tts),
                     config.timeouts.tts_clause_ms,
@@ -357,6 +399,7 @@ impl VoiceHost {
                 },
             })
         })
+        .with_answer_gate(answer_gate)
     }
 
     /// As `start_default` with an injected device opener (tests pass fakes; production passes
@@ -455,7 +498,14 @@ impl VoiceHost {
             view,
             providers,
             output,
+            answer: None,
         }
+    }
+
+    /// Attach the answer availability gate (read by the status).
+    pub(crate) fn with_answer_gate(mut self, gate: Arc<super::answer::AnswerGate>) -> Self {
+        self.answer = Some(gate);
+        self
     }
 
     /// The closed status. `mic_consent` and `ptt_registered` are read by the caller.
@@ -464,6 +514,12 @@ impl VoiceHost {
         VoiceStatusReply {
             state: view.state,
             providers: self.providers.get(),
+            answer: self
+                .answer
+                .as_ref()
+                .map_or(super::answer::AnswerAvailability::Unavailable, |g| {
+                    g.availability()
+                }),
             mic_consent,
             ptt_registered,
             last_outcome: view.last_outcome,
@@ -1035,6 +1091,7 @@ mod tests {
         assert_eq!(
             keys,
             [
+                "answer",
                 "failure_kind",
                 "failure_stage",
                 "last_outcome",
@@ -1380,5 +1437,94 @@ mod tests {
                 StopOutcome::Stopped
             );
         }
+    }
+
+    // ---- answer wiring: honest availability in the status ----
+
+    use crate::voice::answer::{AnswerAvailability, AnswerGate, ModelProbe, ProbeOutcome};
+
+    struct FixedProbe(ProbeOutcome);
+    impl ModelProbe for FixedProbe {
+        fn probe(&mut self, _: std::net::SocketAddr, _: &str, _: Duration) -> ProbeOutcome {
+            self.0
+        }
+    }
+
+    fn answer_gate(outcome: ProbeOutcome) -> Arc<AnswerGate> {
+        Arc::new(
+            AnswerGate::new(
+                "127.0.0.1:11434".parse().unwrap(),
+                "m",
+                Arc::new(|| 0),
+                Box::new(FixedProbe(outcome)),
+            )
+            .unwrap(),
+        )
+    }
+
+    fn plain_host(dir_tag: &str) -> VoiceHost {
+        let dir =
+            std::env::temp_dir().join(format!("kohbor-voice-ans-{dir_tag}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        VoiceHost::start_default(dir, Arc::new(TurnGate::default()))
+    }
+
+    #[test]
+    fn the_status_reports_answer_unavailable_without_a_gate_and_after_a_failed_probe() {
+        let host = plain_host("none");
+        assert_eq!(
+            host.status(false, false).answer,
+            AnswerAvailability::Unavailable
+        );
+        let gate = answer_gate(ProbeOutcome::Unreachable);
+        gate.probe_blocking();
+        let host = plain_host("fail").with_answer_gate(gate);
+        assert_eq!(
+            host.status(false, false).answer,
+            AnswerAvailability::Unavailable
+        );
+    }
+
+    #[test]
+    fn the_status_reports_answer_ready_only_after_a_successful_probe() {
+        let gate = answer_gate(ProbeOutcome::Ready);
+        let host = plain_host("ready").with_answer_gate(gate.clone());
+        gate.probe_blocking();
+        let json = serde_json::to_value(host.status(false, false)).unwrap();
+        assert_eq!(json["answer"], "ready");
+    }
+
+    #[test]
+    fn a_failed_answer_probe_changes_nothing_else_in_the_status() {
+        let base = serde_json::to_value(plain_host("base").status(true, true)).unwrap();
+        let gate = answer_gate(ProbeOutcome::ModelMissing);
+        gate.probe_blocking();
+        let with =
+            serde_json::to_value(plain_host("with").with_answer_gate(gate).status(true, true))
+                .unwrap();
+        assert_eq!(base["answer"], "unavailable");
+        let (mut a, mut b) = (base, with);
+        a.as_object_mut().unwrap().remove("answer");
+        b.as_object_mut().unwrap().remove("answer");
+        assert_eq!(a, b);
+    }
+
+    #[test]
+    fn the_status_with_a_ready_answer_carries_no_question_or_answer_text() {
+        let gate = answer_gate(ProbeOutcome::Ready);
+        gate.probe_blocking();
+        let host = ready_host(
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        )
+        .with_answer_gate(gate);
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        let status = host.status(true, true);
+        let dump = format!("{status:?} {}", serde_json::to_string(&status).unwrap());
+        assert!(!dump.contains(SECRET), "{dump}");
+        assert_eq!(status.answer, AnswerAvailability::Ready);
+        host.stop_for_exit(Duration::from_secs(5));
     }
 }

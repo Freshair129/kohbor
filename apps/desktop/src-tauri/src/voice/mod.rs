@@ -1,6 +1,7 @@
 //! Voice host wiring skeleton (slice S1). State only: no thread, no device, no network and
 //! no hotkey. Later slices add the worker, capture and sidecars.
 
+pub(crate) mod answer;
 pub(crate) mod config;
 pub(crate) mod host;
 pub(crate) mod launcher;
