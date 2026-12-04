@@ -287,9 +287,10 @@ impl VoiceHost {
         dir: PathBuf,
         gate: Arc<TurnGate>,
         output: Option<Arc<dyn ClauseTx>>,
+        live: Option<super::live_context::SnapshotReader>,
     ) -> Self {
         match super::config::load(&dir) {
-            Ok(config) => Self::start_launched(dir, gate, config, output),
+            Ok(config) => Self::start_launched(dir, gate, config, output, live),
             Err(_) => Self::start_default(dir, gate),
         }
     }
@@ -301,11 +302,13 @@ impl VoiceHost {
         gate: Arc<TurnGate>,
         config: super::config::VoiceSidecarConfig,
         output: Option<Arc<dyn ClauseTx>>,
+        live: Option<super::live_context::SnapshotReader>,
     ) -> Self {
         use super::answer::{
             ollama_config, project, AnswerGate, ContextSource, GatedAnswer, NoLiveState,
             TcpModelProbe,
         };
+        use super::live_context::LiveStateSource;
         use kohbor_voice::answer::AnswerProvider;
         use kohbor_voice::ollama::OllamaAnswer;
         use kohbor_voice::sidecar::{SidecarConfig, SidecarStt};
@@ -369,7 +372,15 @@ impl VoiceHost {
                             t.ollama_first_byte_ms,
                             t.ollama_total_ms,
                         ),
-                        Box::new(move || Some(project(NoLiveState.facts().as_ref()))),
+                        {
+                            // Live state through the existing read model; without a reader
+                            // (tests) nothing is known.
+                            let mut source: Box<dyn ContextSource> = match live {
+                                Some(read) => Box::new(LiveStateSource::new(read)),
+                                None => Box::new(NoLiveState),
+                            };
+                            Box::new(move || Some(project(source.facts().as_ref())))
+                        },
                         Box::new(move || ollama_clock.elapsed().as_millis() as Millis),
                     ) {
                         Ok(p) => Box::new(p),
