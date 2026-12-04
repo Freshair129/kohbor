@@ -479,10 +479,7 @@ pub(crate) fn post_game_replay_state(
     let session_match_id = record.as_ref().and_then(|record| {
         crate::intake::lock(&state.runtime.shared).current_match_id_for_epoch(record.epoch)
     });
-    let entries = match library.watched_entries() {
-        Ok(entries) => entries,
-        Err(_) => Vec::new(),
-    };
+    let entries = library.watched_entries().unwrap_or_default();
     let mut reply = lookup_post_game_replay_state(
         session_match_id.as_deref(),
         record.as_ref(),
