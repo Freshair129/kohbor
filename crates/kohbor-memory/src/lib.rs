@@ -6,7 +6,16 @@
 //! timestamps. A source is admitted only when its timestamp is strictly after
 //! the cutoff, so same-granularity timestamps are excluded conservatively.
 
+mod aggregate;
 mod atomic;
+mod clear;
+mod summary;
+
+pub use aggregate::{Aggregate, AggregateError, EvidenceKind, EvidenceRef, Metric};
+pub use clear::{
+    clear_memory, delete_history, ClearOutcome, DeleteHistoryConfirmation, HistoryStore,
+};
+pub use summary::{build_summary, SessionState, SummaryPoint, MAX_POINTS};
 
 use serde::{Deserialize, Serialize};
 use std::fs;

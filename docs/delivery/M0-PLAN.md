@@ -57,8 +57,8 @@ Changing `app_id` after the first installed build moves the user's data director
 The four groupings:
 
 - **First demo (M4a):** M1–M3 requirements plus authorized critical media and one recorded live evidence match (SDP). M4a adds no requirements of its own.
-- **Full MVP:** every `mvp` row, 70 requirements.
-- **Extensions:** 13 requirements.
+- **Full MVP:** every `mvp` row, 84 requirements (source of truth: `contracts/requirements.json`).
+- **Extensions:** 42 requirements.
 - **Deferred:** 4 requirements.
 
 ## 4. Architecture and toolchain lock (proposal)

@@ -829,3 +829,26 @@ Drafted by the Requirements Drafter agent, not owner approved. Owner words, chat
 - Thai voice licence and provenance: no answer exists; the owner told the team to proceed. This is not a licence approval: voice weights must not ship until the owner or legal decide (rights stay with the owner). Work on ports, sidecars and spikes continues.
 - Packaging (Python or ONNX): the owner does not know. PM recommendation under delegation, not owner-confirmed: keep the sidecar line protocol as the stable interface, use Python reference sidecars for development, and target native engines for shipping (bundling Python plus CUDA wheels is large); decide after measuring bundle size and cold start.
 - Questions 2 to 9 stay open; the decision status stays open.
+
+### Owner-adopted PM recommendations of 2026-12-05 (voice, memory, process)
+
+Owner words, chat 2026-12-05 (source `coord:reports/owner-adopted-recommendations-20261205.md`; Thai, copied as received): "การตัดสินใจเอาตามที่คุณแนะนำเลย แค่สรุปมาว่าคุณแนะนำยังไงบ้างเเล้วทำเลย". Status of every item below: owner-confirmed (adopted PM recommendation, 2026-12-05). Rights and legal facts are not decided by these words. Entries in `contracts/decisions.json` carry the same text as `owner_note_2026_12_05`; their `status` fields are unchanged because the closure evidence they name does not exist yet.
+
+**Voice (DEC-VOICE-CLOUD questions 2 to 9, DEC-MODELS)**
+1. Cloud is off by default. Opt-in per provider with its own consent, separate from microphone consent. Cloud STT (audio leaves the machine) needs its own explicit consent text. A cloud answer gets only the closed text projection (no names, ids or account data). Kohbor stores nothing from the cloud call. The user supplies and pays their own key; no Kohbor-paid service. The local voice path stays the mandatory baseline (question 9 = yes). Phases: local complete first, then cloud answer, then cloud STT/TTS. Cloud paths meet the same quality gates as local.
+2. **Thai voice weights: OPEN, blocking for shipping weights.** Rule: no weights ship until provenance and licence are confirmed in writing (owner or legal). The Piper Thai voice (CC BY-NC-SA) and the GPL espeak path stay excluded. Until then the app ships without a Thai voice (text answer; an English voice only if its licence is clean). This is a rights matter and is not decided here; it replaces no earlier answer.
+3. Packaging: stable sidecar protocol; Python reference sidecars for development; native engine (ONNX/C++) for shipping; revisit after native latency evidence.
+4. Timeouts (former placeholders become adjustable defaults): STT 5 s; answer first token 3 s, total 6 s; TTS first audio 3 s; whole turn cap 15 s (already in code); sidecar health 1.5 s; model probe cache 60 s; live-state staleness 5 s. Code: `apps/desktop/src-tauri/src/voice/host.rs` (defaults for the unavailable stubs), `answer.rs` (`PROBE_READY_TTL_MS`), `live_context.rs` (`LIVE_STATE_MAX_AGE_MS`). The sidecar health 1.5 s and the answer first-token 3 s have no constant in the voice code today; they arrive with `voice-sidecars.json` (host-owned).
+5. PTT default is OFF (the user turns it on). Key-up by polling stays unless the native test (Notepad, Dota fullscreen, Dota elevated) shows misses; then a hook is revisited.
+6. The kohbor-voice dependency review (PR #137) stands.
+
+**Memory (DEC-SESSION, DEC-RETENTION)**
+7. DEC-SESSION: a completed session is a match from game start to a post-game or ended state seen in GSI; disconnects and abandoned matches are not completed.
+8. DEC-RETENTION: aggregates are kept until the user clears memory; raw history has no auto-expiry in MVP and is deleted only by explicit user action.
+9. Supported aggregate metrics (MVP): counts of GSI-observed events only (kills, deaths, assists, last hits, gold/xp per minute snapshots). No win rate, no death cause, no player identity.
+10. Summary ranking: keep the design choice in the kohbor-memory NOTES (count descending, then timestamp, metric, first source id).
+
+**Process**
+11. MVP row count: `contracts/requirements.json` is the source of truth (130 requirements: 84 `mvp`, 42 `extension`, 4 `deferred`). `docs/delivery/M0-PLAN.md` said 70 MVP and 13 extensions; plain text corrected in the same change.
+12. Parked as before: OBS beyond S8-1, player card, event cards, brand follow-ups.
+13. Stays with the owner: real-microphone and Dota native tests, `voice-sidecars.json` with real engines, sign-off of licences.

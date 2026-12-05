@@ -30,9 +30,14 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
-/// Provisional placeholder timeouts. The unavailable stubs never use them; real values are an
-/// owner decision (crates/kohbor-voice/NOTES.md) and arrive with `voice-sidecars.json`.
-const PLACEHOLDER_TIMEOUT_MS: Millis = 10_000;
+/// Default timeouts, owner-confirmed (adopted PM recommendation, 2026-12-05; DEC-MODELS in
+/// docs/governance/DECISION-LOG.md), adjustable. The unavailable stubs never use them; the real
+/// values arrive with `voice-sidecars.json`.
+const DEFAULT_STT_TIMEOUT_MS: Millis = 5_000;
+/// TTS first audio.
+const DEFAULT_TTS_CLAUSE_TIMEOUT_MS: Millis = 3_000;
+/// Answer total (first token 3 s is the sidecar's own limit).
+const DEFAULT_ANSWER_TIMEOUT_MS: Millis = 6_000;
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|error| error.into_inner())
@@ -447,12 +452,12 @@ impl VoiceHost {
                 clock: Box::new(move || clock_started.elapsed().as_millis() as Millis),
                 config: PipelineConfig {
                     stt: SttConfig {
-                        timeout_ms: PLACEHOLDER_TIMEOUT_MS,
+                        timeout_ms: DEFAULT_STT_TIMEOUT_MS,
                     },
                     tts: TtsConfig {
-                        clause_timeout_ms: PLACEHOLDER_TIMEOUT_MS,
+                        clause_timeout_ms: DEFAULT_TTS_CLAUSE_TIMEOUT_MS,
                     },
-                    answer_timeout_ms: PLACEHOLDER_TIMEOUT_MS,
+                    answer_timeout_ms: DEFAULT_ANSWER_TIMEOUT_MS,
                 },
             })
         })
