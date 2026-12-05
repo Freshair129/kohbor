@@ -9,8 +9,8 @@ use super::answer::{AbilityFact, ContextSource, GameFacts};
 use serde_json::Value;
 use std::sync::Arc;
 
-/// A snapshot older than this counts as no live state. PLACEHOLDER (owner decision): the read
-/// model itself marks values stale after 2000 ms; a spoken question is allowed a little longer.
+/// A snapshot older than this counts as no live state. 5 s: owner-confirmed (adopted PM recommendation
+/// 2026-12-05, DEC-MODELS). The read model itself marks values stale after 2000 ms; a spoken question is allowed a little longer.
 pub(crate) const LIVE_STATE_MAX_AGE_MS: u64 = 5_000;
 
 /// Reads the latest own-snapshot without waiting. `None`: nothing could be read right now.
