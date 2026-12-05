@@ -933,8 +933,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 29284,
-      "sha256": "6638eeb87ceb2ff6a677011bb46584fb28818130ec77204da4589c766c2d2733"
+      "bytes": 28807,
+      "sha256": "c9b13f70703603a9524fcd4dc5d2ff7216c784da9f6fbdbf6ba5016db2de4a50"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
