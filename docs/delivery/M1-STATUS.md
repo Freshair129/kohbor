@@ -128,6 +128,16 @@ Checks at the last commit: `cargo test --lib` 45 passed, `cargo clippy --all-tar
 | Resource budget (NFR) | Not started | Idle and live runs, 10 minutes × 3, with receipts |
 | Live re-test of the hardened build (§4 item 1) | n/a | Owner: release build and a live match |
 
+### 3.4 Config conflict while the listener is bound, 2026-12-05 (source and synthetic evidence only)
+
+On the owner machine the owned file had been written by another build with a different token, so every request was rejected with `GSI_AUTH_REJECTED`, and setup failed with `GSI_CONFIG_CONFLICT` three times with no replace action (evidence: `F:\kohbor-coord\evidence\gsi15-live-20261205\README.md`, run 2). Cause: the host reports the conflict as its intake state only when no listener is bound (`setup_with` in `apps/desktop/src-tauri/src/intake.rs`); on launch the persisted port is bound, so the state stayed `listening` and the UI, which looked only at the state, offered no replace action.
+
+| Change | Evidence |
+| --- | --- |
+| The live card (`apps/desktop/src/shell/GsiSetupCard.tsx`) and the Settings guide (`apps/desktop/src/Guide.tsx`) also treat a setup command that returns `GSI_CONFIG_CONFLICT` as a conflict (`isConfigConflict`, `guideShowsConflict` in `apps/desktop/src/shell/gsiSetupModel.ts`) and offer the same two-step replace; `{replace: true}` is still sent only from the confirm button. The host and the runtime-status contract are unchanged | `apps/desktop/tests/gsi-setup-model.test.ts` (synthetic). Not yet run in WebView2 or against the owner's file |
+
+Open: the UI gives no sign that every request is being rejected for auth while the state reads `listening` (§2.2 of GSI-INTAKE-SPEC does not cover this case; a host-side signal would need a runtime-status contract change).
+
 ## 4. Next in M1
 
 1. ~~Owner runs `gsi_setup` and checks a live "สด" state with own vitals~~: done 2026-11-11 (§3.1) on the earlier build. Next: rebuild from the hardening pass (§3.2) and repeat the live check, including A-10, a second launch while running and the replace action. Then repeat on a certified matrix cell, and on live data check the stale state (pause the game's network or close it) and ownership mismatch.
