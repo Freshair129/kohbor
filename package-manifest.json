@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 107763,
-      "sha256": "015ce5f7cacff12f2815c68d8a8de64608746cc41b75021ddc462edd146b0ccf"
+      "bytes": 107957,
+      "sha256": "38b9939c0e32f4b80a9a2754fbe3c266d15f04cad3c1563536a6f30dab04329f"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -15278,8 +15278,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 435164,
-      "sha256": "d2244ee9319d978276f41666b25809ea6f3a7e72e5153d9e925166874e794f76"
+      "bytes": 436014,
+      "sha256": "762d292191cdc4663e1bea57ad4e1e8119f12cc7f512377ee4bf33446f67cdd3"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -16443,8 +16443,8 @@
     },
     {
       "path": "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
-      "bytes": 5977,
-      "sha256": "bcb322f6dbc262617c8c5d26a0cd256fba1124b90513a3f67ffb416ff0f32bd9"
+      "bytes": 6700,
+      "sha256": "384e09aef75782140c810a9f87a9fc076e1380b0b8dd8f98495a9de7948c8416"
     },
     {
       "path": "docs/design/BACKEND-STACK.md",
@@ -17208,8 +17208,8 @@
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 304004,
-      "sha256": "3af5eb787862af139ddae75193871ab96c43c5fe9fc418c24964624ce0821742"
+      "bytes": 304854,
+      "sha256": "8dc67b20c49fedfdcc8de84491a602ba2e1cd051c8615780b6cb0ca261c0dfaa"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
