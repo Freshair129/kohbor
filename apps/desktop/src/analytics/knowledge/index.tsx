@@ -191,6 +191,7 @@ export function HeroSeriesChart({ digest, onSeek }: Pick<KnowledgePanelProps, "d
   const lines = [
     { key: "nw" as const, label: "มูลค่าสุทธิ", color: "var(--ally)" },
     { key: "lvl" as const, label: "เลเวล", color: "var(--warning)" },
+    { key: "xp" as const, label: "ประสบการณ์", color: "var(--text-2)" },
   ];
   return <section className="a2k-chart a2k-hero-series" aria-label="เส้นมูลค่าสุทธิและเลเวลรายฮีโร่">
     <h3>รายฮีโร่</h3>
@@ -504,7 +505,7 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
         return <section className={`a2k-scoreboard is-${side}`} key={side} aria-label={`ตาราง ${sideNames[side]}`}>
           <h4>{sideNames[side]}</h4>
           <div className="a2k-scoreboard__scroll" role="region" aria-label={`เลื่อนตาราง ${sideNames[side]} ในแนวนอน`} tabIndex={0}>
-            <table><thead><tr><th>ฮีโร่</th><th>K</th><th>D</th><th>A</th><th>NW</th><th>LH / DN</th><th>GPM / XPM</th><th>Hero damage</th><th>ไอเท็มสุดท้าย · นาทีที่ซื้อ</th></tr></thead>
+            <table><thead><tr><th>ฮีโร่</th><th>K</th><th>D</th><th>A</th><th>NW</th><th>LH / DN</th><th>GPM / XPM</th><th>Hero damage</th><th>ทองที่เสียจากการตาย</th><th>ไอเท็มสุดท้าย · นาทีที่ซื้อ</th></tr></thead>
               <tbody>{team.rows.map((row, index) => <tr key={row.heroId ?? `${side}-${index}`}>
                 <th scope="row"><span className="a2k-scoreboard__hero">{row.heroIconName ? <img src={localSummaryIcon("hero", row.heroIconName)} alt="" aria-hidden="true" /> : <span className="a2k-summary__hero-icon-unknown" aria-hidden="true">?</span>}{row.hero ?? "— ไม่ทราบ"}</span></th>
                 <td title={metricTitle(row.metrics.k)}>{metricText(row.metrics.k)}</td>
@@ -514,6 +515,7 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
                 <td title={`${metricTitle(row.metrics.lh) ?? ""} ${metricTitle(row.metrics.dn) ?? ""}`.trim() || undefined}>{metricText(row.metrics.lh)} / {metricText(row.metrics.dn)}</td>
                 <td title={`${metricTitle(row.metrics.gpm) ?? ""} ${metricTitle(row.metrics.xpm) ?? ""}`.trim() || undefined}>{metricText(row.metrics.gpm)} / {metricText(row.metrics.xpm)}</td>
                 <td title={metricTitle(row.metrics.heroDamage)}>{metricText(row.metrics.heroDamage)}</td>
+                <td title={metricTitle(row.deathLoss)}>{metricText(row.deathLoss)}</td>
                 <td>{!row.itemsKnown ? <span title={row.itemsReason ?? undefined}>— ไม่ทราบ</span> : row.items.length === 0 ? "ไม่มีไอเท็มในช่องที่บันทึก" :
                   <ul className="a2k-scoreboard__items">{row.items.map((item, itemIndex) => <li key={`${item.id}-${itemIndex}`} title={item.id}>
                     <img src={localSummaryIcon("item", item.iconName ?? item.id)} alt={item.id} />
@@ -527,7 +529,7 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
                   <td title={metricTitle(team.totals.metrics.nw)}>{metricText(team.totals.metrics.nw)}</td>
                   <td title={`${metricTitle(team.totals.metrics.lh) ?? ""} ${metricTitle(team.totals.metrics.dn) ?? ""}`.trim() || undefined}>{metricText(team.totals.metrics.lh)} / {metricText(team.totals.metrics.dn)}</td>
                   <td title={`${metricTitle(team.totals.metrics.gpm) ?? ""} ${metricTitle(team.totals.metrics.xpm) ?? ""}`.trim() || undefined}>{metricText(team.totals.metrics.gpm)} / {metricText(team.totals.metrics.xpm)}</td>
-                  <td title={metricTitle(team.totals.metrics.heroDamage)}>{metricText(team.totals.metrics.heroDamage)}</td><td>—</td>
+                  <td title={metricTitle(team.totals.metrics.heroDamage)}>{metricText(team.totals.metrics.heroDamage)}</td><td title={metricTitle(team.totals.deathLoss)}>{metricText(team.totals.deathLoss)}</td><td>—</td>
                 </tr>
               </tbody>
             </table>

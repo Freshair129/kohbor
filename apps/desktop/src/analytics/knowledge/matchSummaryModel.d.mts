@@ -39,13 +39,14 @@ export interface MatchSummaryScoreboardRow {
   hero: string | null;
   slot: number | null;
   metrics: MatchSummaryMetrics;
+  deathLoss: MatchSummaryMetric;
   items: MatchSummaryItem[];
   itemsKnown: boolean;
   itemsReason: string | null;
 }
 export interface MatchSummaryTeamScoreboard {
   rows: MatchSummaryScoreboardRow[];
-  totals: { metrics: MatchSummaryMetrics; playerCount: number };
+  totals: { metrics: MatchSummaryMetrics; deathLoss: MatchSummaryMetric; playerCount: number };
 }
 export interface MatchSummaryDraftEntry {
   order: number;
@@ -77,7 +78,7 @@ export interface MatchSummaryViewModel {
   };
 }
 
-export interface MatchSummaryHeroSeriesPoint { minute: number; nw: MatchSummaryMetric; lvl: MatchSummaryMetric }
+export interface MatchSummaryHeroSeriesPoint { minute: number; nw: MatchSummaryMetric; lvl: MatchSummaryMetric; xp: MatchSummaryMetric }
 export interface MatchSummaryHeroSeries {
   heroId: string;
   heroIconName: string | null;
@@ -87,7 +88,7 @@ export interface MatchSummaryHeroSeries {
   known: boolean;
   reason: string | null;
   points: MatchSummaryHeroSeriesPoint[];
-  knownCount: { nw: number; lvl: number };
+  knownCount: { nw: number; lvl: number; xp: number };
 }
 export interface MatchSummaryHeroSeriesViewModel {
   heroes: MatchSummaryHeroSeries[];
