@@ -687,6 +687,16 @@ Recorded by an agent. Owner words in chat on 2026-12-05: "ร่าง CR ให
 
 **Not decided here:** any feature that reads `minimap`, `events` or `buildings`; retention of positions (DEC-RETENTION); a policy review (DEC-VALVE-POLICY).
 
+### Owner decision: repeated keys are accepted inside the GSI diff blocks (DEC-GSI-DIFF-DUPLICATES-20261205, 2026-12-05)
+
+Recorded by an agent. Owner words in chat on 2026-12-05: "Allow it in previously", choosing the first of three options offered after a live fifteen-block match.
+
+**Decided:** inside the top-level diff blocks `previously` and `added`, a repeated object key is accepted and the last value wins. Everywhere else a repeated key is still rejected (`GSI_BODY_REJECTED`); the nesting limit of 16 applies everywhere; admission still ignores the diff blocks. Requirement DATA-007; GSI-INTAKE-SPEC §3.
+
+**Why:** with the 15 blocks the game writes `previously.events.event` with repeated fields when several events change in one update. The whole payload was dropped: 74 parse rejections in one match, 47 in the next, about 0.7 % of payloads, clustered at fights and objectives. A probe on a second configuration found 47 of 47 failing bodies with exactly this shape and no other defect (`coord:evidence/gsi15-live-20261205/README.md`). The 2026-12-02 gate had used a parser that keeps the last duplicate, so it could not see this.
+
+**Options not chosen:** stop requesting `events` (loses kill, Roshan and Aegis events); accept repeated keys everywhere (weakens the guard for current data).
+
 
 ### Decisions recorded in decisions.json that had no own entry here (added 2026-12-01)
 

@@ -415,7 +415,7 @@ Static hero/item/ability data shall identify patch, source revision/hash and ver
 
 The intake shall request the 15 GSI blocks the game registers (provider, map, player, hero, abilities, items, buildings, draft, wearables, events, minimap, roshan, couriers, neutralitems, league) and not allplayers. A field of a block shall be read only when a read-model contract names it. Other players' chat text, the league block's match id (league.match_id), cosmetic ids, player names and account ids shall never be read, logged, stored or sent, and no raw payload shall be persisted.
 
-**Failure behavior:** A block the game does not send is absent, never filled with a default; a payload over the intake body limit is rejected as today without raising the limit.
+**Failure behavior:** A block the game does not send is absent, never filled with a default; a payload over the intake body limit is rejected as today without raising the limit. A repeated key inside the top-level diff blocks previously and added is accepted with the last value (DEC-GSI-DIFF-DUPLICATES-20261205); a repeated key anywhere else still rejects the payload.
 
 **AC-DATA-007:** Given the owned GSI configuration is rendered and a real fifteen-block payload is admitted; when the configuration text and the read lists are checked; then the configuration lists exactly the 15 blocks and no allplayers, every captured path is classified, and the chat text, league match id, cosmetic ids, player name and account id are on the never-read list.
 

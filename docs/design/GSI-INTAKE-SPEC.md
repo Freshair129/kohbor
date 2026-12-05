@@ -2,9 +2,9 @@
 title: "Game-State Intake Specification (M1)"
 doc_id: "GSI-INTAKE-SPEC"
 status: draft
-version: "0.3.8"
+version: "0.3.9"
 updated: "2026-12-05"
-authority: "DEC-BASELINE; elaborates CORE-004, CORE-005, DATA-001..004 and DATA-007 under DEC-GSI-INTAKE and DEC-GSI-FIFTEEN-BLOCKS-20261205"
+authority: "DEC-BASELINE; elaborates CORE-004, CORE-005, DATA-001..004 and DATA-007 under DEC-GSI-INTAKE, DEC-GSI-FIFTEEN-BLOCKS-20261205 and DEC-GSI-DIFF-DUPLICATES-20261205"
 owner_role: "Integration owner; people not assigned"
 approval_status: "not_approved"
 ---
@@ -106,7 +106,7 @@ The file uses the game's key-value text format (A-2). Values are proposals; the 
 | Method / path | `POST /` only; everything else gets 404/405 without parsing |
 | Web content | A request that carries an `Origin` header is refused with 403 before the body is read. Browsers attach `Origin` to a POST; the game client is expected not to (A-10). Web pages, including DNS-rebinding hosts, therefore cannot make the intake read or parse a body |
 | Body limit | 131,072 bytes. Reject larger bodies with 413 before parsing (`GSI_BODY_REJECTED`) |
-| Parsing | UTF-8 JSON, duplicate keys rejected, nesting depth ≤ 16; parse failure is `GSI_BODY_REJECTED` |
+| Parsing | UTF-8 JSON, duplicate keys rejected, nesting depth ≤ 16; parse failure is `GSI_BODY_REJECTED`. Exception: inside the top-level diff blocks `previously` and `added` a repeated key is accepted and the last value wins (the game repeats fields in `previously.events.event`; DEC-GSI-DIFF-DUPLICATES-20261205). The depth limit still applies there |
 | Authentication | `auth.token` MUST equal the install token (constant-time comparison). Missing or mismatched → `GSI_AUTH_REJECTED`, not admitted |
 | Rate | Requests above 50 per second are dropped after authentication. The admission stage consumes a latest-value slot, not an unbounded queue |
 | Response | 200 with empty body once the request is authenticated and handed to admission; 4xx otherwise. The response never reveals token or admission detail |

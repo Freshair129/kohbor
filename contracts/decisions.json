@@ -2684,6 +2684,28 @@
       ],
       "safe_interim": "Until a read-model contract names a field, the new blocks only enter intake and admission; nothing reads, stores or sends their fields.",
       "closure_evidence": "Owner words in chat on 2026-12-05 recorded by an agent; CR coord:reports/2026-12-05-cr-gsi-fifteen-blocks.md; gate evidence: coord:evidence/match-capture-20261202-* (86,718 fifteen-block payloads, rejection causes recorded, 0 rejected, largest 86,610 bytes against the 131,072-byte limit)."
+    },
+    {
+      "id": "DEC-GSI-DIFF-DUPLICATES-20261205",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "The intake parsing rule for repeated object keys inside the game's top-level diff blocks.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-05",
+      "channel": "owner in chat with the lead session 2026-12-05, recorded by an agent",
+      "owner_words": "Allow it in previously",
+      "decision": "Inside the top-level diff blocks `previously` and `added` a repeated object key is accepted and the last value wins. Everywhere else, including the current blocks and a key named previously below the top level, a repeated key is still rejected as GSI_BODY_REJECTED. The nesting limit (16) applies everywhere. Admission still ignores the diff blocks.",
+      "reason": "With the 15 blocks the game writes `previously.events.event` with repeated fields when several events change in one update. The strict rule dropped the whole payload, about 0.7 % of payloads clustered at fights and objectives; 47 of 47 rejections in a probed match had this shape and no other defect. Alternatives offered: stop requesting `events` (loses kill, Roshan and Aegis events), or accept repeated keys everywhere (weakens the guard for current data).",
+      "affected_requirement_ids": [
+        "DATA-007"
+      ],
+      "related": [
+        "DEC-GSI-FIFTEEN-BLOCKS-20261205",
+        "DEC-GSI-INTAKE"
+      ],
+      "safe_interim": "None needed once implemented; before it, about 0.7 % of fifteen-block payloads are dropped as GSI_BODY_REJECTED.",
+      "closure_evidence": "Owner words in chat on 2026-12-05 recorded by an agent; evidence coord:evidence/gsi15-live-20261205/README.md runs 3 and 4 (74 and 47 parse rejections; probe strict-probe.jsonl shows 47 duplicate_key findings, all under previously/events/event); implementation crates/kohbor-gsi/src/strict_json.rs with tests."
     }
   ]
 }

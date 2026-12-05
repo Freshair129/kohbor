@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 108595,
-      "sha256": "f9676473f8e04607e98a5ed976e1bea9a0438b66fc4f92a72c92a0720a4b9be0"
+      "bytes": 108788,
+      "sha256": "2849b6b1584f0371729e5c987a4897f94e3f057e5c31057dc03ee34b9076bb5a"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -15173,8 +15173,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 260360,
-      "sha256": "dc0097ec6c3603c53d3281bbdf6534d8cbe62d9eeb62f0fd806a8e5a72308fa2"
+      "bytes": 262312,
+      "sha256": "b054d7d946c00203b8641900e0d3afbbffe9718bd8b36183814aeee8879cc3a3"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -15278,8 +15278,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 438884,
-      "sha256": "e6229ee726aefb1832baa4ab0e94c068f7d4b228beaae3db873365d1b73c318b"
+      "bytes": 439127,
+      "sha256": "39d7756cf5337795c4075e60b57578d3361dcbe5078147c9f89adaed42269c68"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -15753,8 +15753,8 @@
     },
     {
       "path": "crates/kohbor-gsi/src/strict_json.rs",
-      "bytes": 4294,
-      "sha256": "bfcc781ea10008ad3ff165f100ea13623d7c73ee91cb8f1ed32f8a40d08f6edb"
+      "bytes": 6425,
+      "sha256": "0b9294aea0c4bef6c97131f523dc814250ba3cda3d9ae840565c8f45e42fe7e3"
     },
     {
       "path": "crates/kohbor-gsi/tests/captured/hero-selection-no-pick.json",
@@ -15823,8 +15823,8 @@
     },
     {
       "path": "crates/kohbor-gsi/tests/fifteen_blocks.rs",
-      "bytes": 3249,
-      "sha256": "980b102538f1e3ba34b8e354358359e0dd5952eb0035ff1a680613ed7f3056a1"
+      "bytes": 5397,
+      "sha256": "7e0013d2975bb8174435b7be07592d340fd64722d2d5aa99520021a5f22d971f"
     },
     {
       "path": "crates/kohbor-gsi/tests/intake.rs",
@@ -16343,8 +16343,8 @@
     },
     {
       "path": "docs/data/capture-findings.json",
-      "bytes": 6897,
-      "sha256": "0c74fb365057c9fc60e7599f2a6210f3063fc8e800090133297e230f1741bfde"
+      "bytes": 7591,
+      "sha256": "9a5d73bab927e535487e4649706eeb023fc5581616c1979c9e578f33c5582226"
     },
     {
       "path": "docs/data/event-detection.json",
@@ -16373,8 +16373,8 @@
     },
     {
       "path": "docs/data/spec-view.html",
-      "bytes": 143834,
-      "sha256": "6e224e128e3794afd744f0eb053a1d4d04a78bc7bc73582587284c5c5c820fe1"
+      "bytes": 144512,
+      "sha256": "00532ff5033590b06fd354add5dfdb4614e2f718c6782398c61ebc0064bfb28d"
     },
     {
       "path": "docs/delivery/AGENT-WORKFLOW.md",
@@ -16508,8 +16508,8 @@
     },
     {
       "path": "docs/design/GSI-INTAKE-SPEC.md",
-      "bytes": 29384,
-      "sha256": "cd6483c3bae22530c0941f68ee49ac736aa5c1d86508a8bb6c7203821380c3b5"
+      "bytes": 29665,
+      "sha256": "ffef7c9c60699ff1274bdb0dab6196b94b47566b53f7781c3e6f7d4e9ab50157"
     },
     {
       "path": "docs/design/HERO-BENCHMARKS.md",
@@ -17003,8 +17003,8 @@
     },
     {
       "path": "docs/domains/host-core/CARD.md",
-      "bytes": 6220,
-      "sha256": "115968cb7cfb9b4e165c1da701ad311c4a567972411f141a32ca441bc748b8ee"
+      "bytes": 6254,
+      "sha256": "7901b4332ff32d0cca20f94f6519cc6cec503436d032316065c548986c106a77"
     },
     {
       "path": "docs/domains/host-core/state.json",
@@ -17068,8 +17068,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 200271,
-      "sha256": "16e06e6d78c4e7d798c609c0cae89ad899d82204b0f343fb2463ddf6bc1a53be"
+      "bytes": 201575,
+      "sha256": "514f5b359edcff52f948d29aef2666a346996496d2187531bbb637f9630b990c"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17233,13 +17233,13 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 81539,
-      "sha256": "a502dcec2bb508551da8bd58cdd41c36d734a0e5c2fdecb89b74b0b320d899ee"
+      "bytes": 81576,
+      "sha256": "7d79f5e2c107ce78f1c5d013832503cfc23a92f5a4277e6412268afde448f595"
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 306678,
-      "sha256": "c3083af8aab7f6e11c6794a4dc3bb0447b4d7178c6b2022e5d46c2497857b682"
+      "bytes": 306871,
+      "sha256": "ff5395606bbfb2bde6080905c6a3189e5de976e727be5fd374d2c3cf60765f35"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",

@@ -1,5 +1,10 @@
 //! Strict JSON parsing for intake bodies: duplicate object keys and
 //! excessive nesting are rejected (GSI-INTAKE-SPEC §3).
+//!
+//! Exception (DEC-GSI-DIFF-DUPLICATES-20261205): inside the top-level diff blocks
+//! [`DIFF_BLOCKS`] a repeated key is accepted and the last value wins. The game writes
+//! `previously.events.event` with repeated fields when several events change in one
+//! update; admission never reads the diff blocks. The depth limit still applies there.
 
 use serde::de::{self, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value};
@@ -7,6 +12,9 @@ use std::fmt;
 
 /// Maximum nesting depth accepted for an intake body.
 pub const MAX_DEPTH: usize = 16;
+
+/// Top-level keys whose subtrees may repeat object keys (last value wins).
+pub const DIFF_BLOCKS: [&str; 2] = ["previously", "added"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StrictJsonError {
@@ -17,6 +25,8 @@ pub enum StrictJsonError {
 
 struct StrictValue {
     depth: usize,
+    /// True inside a top-level diff block: repeated keys are accepted, last wins.
+    diff: bool,
 }
 
 impl<'de> de::DeserializeSeed<'de> for StrictValue {
@@ -65,6 +75,7 @@ impl<'de> Visitor<'de> for StrictValue {
         let mut out = Vec::new();
         while let Some(v) = seq.next_element_seed(StrictValue {
             depth: self.depth + 1,
+            diff: self.diff,
         })? {
             out.push(v);
         }
@@ -76,11 +87,13 @@ impl<'de> Visitor<'de> for StrictValue {
         }
         let mut out = Map::new();
         while let Some(key) = map.next_key::<String>()? {
-            if out.contains_key(&key) {
+            if out.contains_key(&key) && !self.diff {
                 return Err(de::Error::custom("duplicate key"));
             }
+            let diff = self.diff || (self.depth == 0 && DIFF_BLOCKS.contains(&key.as_str()));
             let v = map.next_value_seed(StrictValue {
                 depth: self.depth + 1,
+                diff,
             })?;
             out.insert(key, v);
         }
@@ -88,20 +101,27 @@ impl<'de> Visitor<'de> for StrictValue {
     }
 }
 
-/// Parse UTF-8 JSON, rejecting duplicate keys and nesting deeper than [`MAX_DEPTH`].
+/// Parse UTF-8 JSON, rejecting duplicate keys (outside [`DIFF_BLOCKS`]) and nesting
+/// deeper than [`MAX_DEPTH`].
 pub fn parse(bytes: &[u8]) -> Result<Value, StrictJsonError> {
     let mut de = serde_json::Deserializer::from_slice(bytes);
-    let value =
-        de::DeserializeSeed::deserialize(StrictValue { depth: 0 }, &mut de).map_err(|e| {
-            let msg = e.to_string();
-            if msg.contains("duplicate key") {
-                StrictJsonError::DuplicateKey
-            } else if msg.contains("too deep") || msg.contains("recursion limit") {
-                StrictJsonError::TooDeep
-            } else {
-                StrictJsonError::Syntax
-            }
-        })?;
+    let value = de::DeserializeSeed::deserialize(
+        StrictValue {
+            depth: 0,
+            diff: false,
+        },
+        &mut de,
+    )
+    .map_err(|e| {
+        let msg = e.to_string();
+        if msg.contains("duplicate key") {
+            StrictJsonError::DuplicateKey
+        } else if msg.contains("too deep") || msg.contains("recursion limit") {
+            StrictJsonError::TooDeep
+        } else {
+            StrictJsonError::Syntax
+        }
+    })?;
     de.end().map_err(|_| StrictJsonError::Syntax)?;
     Ok(value)
 }
@@ -125,6 +145,44 @@ mod tests {
             parse(br#"{"p":{"x":1,"x":1}}"#),
             Err(StrictJsonError::DuplicateKey)
         );
+    }
+
+    #[test]
+    fn accepts_repeated_keys_inside_top_level_diff_blocks_last_wins() {
+        let v = parse(
+            br#"{"events":[],"previously":{"events":{"event":{"game_time":1,"event_type":"a","game_time":2,"event_type":"b"}}}}"#,
+        )
+        .unwrap();
+        assert_eq!(v["previously"]["events"]["event"]["game_time"], 2);
+        assert_eq!(v["previously"]["events"]["event"]["event_type"], "b");
+        let v = parse(br#"{"added":{"x":{"k":1,"k":3}}}"#).unwrap();
+        assert_eq!(v["added"]["x"]["k"], 3);
+    }
+
+    #[test]
+    fn diff_block_exception_is_top_level_only() {
+        assert_eq!(
+            parse(br#"{"map":{"previously":{"x":1,"x":2}}}"#),
+            Err(StrictJsonError::DuplicateKey)
+        );
+        assert_eq!(
+            parse(br#"{"previously":{},"events":[{"a":1,"a":2}]}"#),
+            Err(StrictJsonError::DuplicateKey)
+        );
+        assert_eq!(
+            parse(br#"{"previously":{},"previously":{}}"#),
+            Err(StrictJsonError::DuplicateKey)
+        );
+    }
+
+    #[test]
+    fn depth_limit_still_applies_inside_diff_blocks() {
+        let deep = format!(
+            r#"{{"previously":{}{}}}"#,
+            "[".repeat(MAX_DEPTH),
+            "]".repeat(MAX_DEPTH)
+        );
+        assert_eq!(parse(deep.as_bytes()), Err(StrictJsonError::TooDeep));
     }
 
     #[test]

@@ -826,7 +826,7 @@
       "basis": "owner_decision",
       "decision_basis": "DEC-GSI-FIFTEEN-BLOCKS-20261205",
       "statement": "The intake shall request the 15 GSI blocks the game registers (provider, map, player, hero, abilities, items, buildings, draft, wearables, events, minimap, roshan, couriers, neutralitems, league) and not allplayers. A field of a block shall be read only when a read-model contract names it. Other players' chat text, the league block's match id (league.match_id), cosmetic ids, player names and account ids shall never be read, logged, stored or sent, and no raw payload shall be persisted.",
-      "failure_behavior": "A block the game does not send is absent, never filled with a default; a payload over the intake body limit is rejected as today without raising the limit.",
+      "failure_behavior": "A block the game does not send is absent, never filled with a default; a payload over the intake body limit is rejected as today without raising the limit. A repeated key inside the top-level diff blocks previously and added is accepted with the last value (DEC-GSI-DIFF-DUPLICATES-20261205); a repeated key anywhere else still rejects the payload.",
       "acceptance": {
         "scenario_id": "AC-DATA-007",
         "given": "the owned GSI configuration is rendered and a real fifteen-block payload is admitted",
@@ -844,6 +844,7 @@
         ],
         "implementation_refs": [
           "crates/kohbor-gsi/src/config.rs",
+          "crates/kohbor-gsi/src/strict_json.rs",
           "apps/desktop/src-tauri/src/intake.rs",
           "crates/kohbor-gsi-capture/src/main.rs",
           "crates/kohbor-gsi/tests/fifteen_blocks.rs",
