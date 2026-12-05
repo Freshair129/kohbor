@@ -1077,6 +1077,11 @@ impl Host {
         std::sync::Arc::new(self.commands.engine.clone())
     }
 
+    /// Hook the manual-advice handle to the critical path (ADVICE-001). Set once at startup.
+    pub(crate) fn set_advice_preempt(&self, handle: crate::voice::manual_advice::AdviceHandle) {
+        self.commands.engine.set_advice_preempt(handle);
+    }
+
     pub(crate) fn try_play_objective_tone(
         &self,
         pcm: Pcm,

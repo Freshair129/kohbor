@@ -119,6 +119,8 @@ pub(crate) struct AppState {
     pub(crate) ptt_hotkey: ptt_hotkey::Service,
     /// VOICE-001/006/007 voice worker with the unavailable default providers (no device).
     pub(crate) voice: Arc<voice::host::VoiceHost>,
+    /// ADVICE-001 manual advice (text only, behind the answer gate; its handle preempts on a critical cue).
+    pub(crate) advice: Arc<voice::manual_advice::AdviceHost>,
     pub(crate) hud: Mutex<hud::Controller>,
     pub(crate) layout: layout::LayoutService,
     pub(crate) audition: commands::AuditionTracker,
@@ -1239,6 +1241,8 @@ pub fn run() {
                 Some(host.voice_output()),
                 Some(voice::live_context::intake_reader(runtime.shared.clone())),
             ));
+            let advice = voice.advice();
+            host.set_advice_preempt(advice.handle());
             let overlay_window = build_overlay_window(app);
             let hud_window = build_hud_window(app);
             let hud_runtime = runtime.clone();
@@ -1442,6 +1446,7 @@ pub fn run() {
                 show_hotkey,
                 ptt_hotkey,
                 voice,
+                advice,
                 hud: Mutex::new(hud::Controller::default()),
                 layout,
                 audition: commands::AuditionTracker::default(),
@@ -1658,6 +1663,8 @@ pub fn run() {
         ptt_hotkey::ptt_hotkey_set,
         commands::voice_status,
         commands::voice_set_mic_consent,
+        commands::advice_request,
+        commands::advice_cancel,
         account_supabase::account_status,
         account_supabase::account_sign_in,
         account_supabase::account_cancel_sign_in,
@@ -1845,6 +1852,8 @@ pub fn run() {
         ptt_hotkey::ptt_hotkey_set,
         commands::voice_status,
         commands::voice_set_mic_consent,
+        commands::advice_request,
+        commands::advice_cancel,
         account_supabase::account_status,
         account_supabase::account_sign_in,
         account_supabase::account_cancel_sign_in,

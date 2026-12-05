@@ -29,7 +29,7 @@ fn config(addr: SocketAddr) -> OllamaConfig {
     }
 }
 
-fn clock() -> Box<dyn FnMut() -> u64> {
+fn clock() -> Box<dyn FnMut() -> u64 + Send> {
     let t0 = Instant::now();
     Box::new(move || t0.elapsed().as_millis() as u64)
 }
@@ -409,7 +409,7 @@ fn oversize_content_length_is_refused() {
 
 #[test]
 fn non_loopback_address_is_refused_with_a_typed_error() {
-    let ctx = || -> Box<dyn FnMut() -> Option<String>> { Box::new(|| Some(CTX.into())) };
+    let ctx = || -> Box<dyn FnMut() -> Option<String> + Send> { Box::new(|| Some(CTX.into())) };
     for a in [
         "192.0.2.1:11434",
         "127.0.0.2:11434",

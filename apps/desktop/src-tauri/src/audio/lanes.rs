@@ -175,6 +175,8 @@ pub struct EngineShared {
     pub voice_cancel: AtomicU64,
     /// Set by the engine when other audio preempted a Voice playback: 1 announcer level, 2 critical.
     pub voice_preempt: AtomicU8,
+    /// Set once at startup. A critical offer calls it after the tick is queued (ADVICE-001).
+    advice_preempt: std::sync::OnceLock<crate::voice::manual_advice::AdviceHandle>,
 }
 
 impl EngineShared {
@@ -193,6 +195,7 @@ impl EngineShared {
             degraded: AtomicBool::new(false),
             voice_cancel: AtomicU64::new(0),
             voice_preempt: AtomicU8::new(0),
+            advice_preempt: std::sync::OnceLock::new(),
         }
     }
 
@@ -281,7 +284,7 @@ impl EngineTx {
             self.ordinary.try_send(msg)
         };
 
-        match result {
+        let offer = match result {
             Ok(()) => {
                 self.thread.unpark();
                 Offer::Sent
@@ -296,7 +299,20 @@ impl EngineTx {
                 self.shared.dropped_ordinary.fetch_add(1, Ordering::Relaxed);
                 Offer::DroppedOrdinary
             }
+        };
+        if critical {
+            // After the tick is queued and the engine unparked: two atomic adds, no lock, no wait.
+            if let Some(advice) = self.shared.advice_preempt.get() {
+                advice.preempt_critical();
+            }
         }
+        offer
+    }
+
+    /// Register the manual-advice handle that a critical offer preempts. Set once; later calls
+    /// are ignored.
+    pub(crate) fn set_advice_preempt(&self, handle: crate::voice::manual_advice::AdviceHandle) {
+        let _ = self.shared.advice_preempt.set(handle);
     }
 
     pub fn control(&self, message: Control) -> Result<(), Control> {
@@ -412,6 +428,100 @@ mod tests {
         let shared = Arc::new(EngineShared::new());
         let (tx, rx) = lanes(thread::current(), shared.clone());
         (tx, rx, shared)
+    }
+
+    // ---- manual advice preempt hook (ADVICE-001) ----
+
+    struct Slow {
+        started: Arc<std::sync::atomic::AtomicBool>,
+        release: Arc<std::sync::atomic::AtomicBool>,
+    }
+    impl kohbor_voice::answer::AnswerProvider for Slow {
+        // Ignores abort on purpose: the worst case for the hook (provider busy, lock held).
+        fn answer(
+            &mut self,
+            _: &kohbor_voice::stt::Transcript,
+            _: &dyn Fn() -> bool,
+        ) -> kohbor_voice::answer::AnswerReply {
+            self.started.store(true, Ordering::SeqCst);
+            let t = Instant::now();
+            while !self.release.load(Ordering::SeqCst) && t.elapsed() < Duration::from_secs(5) {
+                thread::sleep(Duration::from_millis(2));
+            }
+            kohbor_voice::answer::AnswerReply::State(kohbor_voice::answer::AnswerState::Timeout)
+        }
+    }
+
+    #[test]
+    fn a_critical_offer_preempts_running_advice_and_never_blocks_on_it() {
+        use crate::voice::manual_advice::{AdviceOutcome, CancelReason, ManualAdvice};
+        use std::sync::atomic::AtomicBool;
+        let (tx, rx, _) = lanes_for_current_thread();
+        let started = Arc::new(AtomicBool::new(false));
+        let release = Arc::new(AtomicBool::new(false));
+        let advice = Arc::new(ManualAdvice::new(Slow {
+            started: started.clone(),
+            release: release.clone(),
+        }));
+        tx.set_advice_preempt(advice.handle());
+        let a2 = Arc::clone(&advice);
+        let running = thread::spawn(move || a2.request("what next"));
+        let wait = Instant::now();
+        while !started.load(Ordering::SeqCst) {
+            assert!(
+                wait.elapsed() < Duration::from_secs(5),
+                "advice never started"
+            );
+            thread::sleep(Duration::from_millis(2));
+        }
+        let at = Instant::now();
+        assert_eq!(
+            tx.offer_tick(tick(1, vec![event(EventId::HealthDanger, 1)])),
+            Offer::Sent
+        );
+        assert!(
+            at.elapsed() < Duration::from_millis(50),
+            "critical offer waited on advice"
+        );
+        // The critical tick itself is in the critical lane, untouched by the hook.
+        assert_eq!(rx.critical.try_recv().unwrap().sequence, 1);
+        release.store(true, Ordering::SeqCst);
+        let out = running.join().unwrap();
+        assert!(
+            matches!(out, AdviceOutcome::Cancelled(CancelReason::CriticalPreempt)),
+            "{out:?}"
+        );
+    }
+
+    #[test]
+    fn an_ordinary_offer_leaves_advice_alone_and_an_unset_hook_changes_nothing() {
+        use crate::voice::manual_advice::AdviceHandle;
+        let (tx, _rx, _) = lanes_for_current_thread();
+        // No hook set: offers behave as before.
+        assert_eq!(tx.offer_tick(tick(0, vec![])), Offer::Sent);
+        let handle = AdviceHandle::default();
+        tx.set_advice_preempt(handle.clone());
+        assert_eq!(
+            tx.offer_tick(tick(1, vec![event(EventId::HeroKill, 1)])),
+            Offer::Sent
+        );
+        assert_eq!(handle.critical_count(), 0);
+        tx.offer_tick(tick(2, vec![event(EventId::HealthDanger, 2)]));
+        assert_eq!(handle.critical_count(), 1);
+    }
+
+    #[test]
+    fn a_critical_offer_that_overflows_still_preempts_advice() {
+        use crate::voice::manual_advice::AdviceHandle;
+        let (tx, rx, _) = lanes_for_current_thread();
+        let handle = AdviceHandle::default();
+        tx.set_advice_preempt(handle.clone());
+        drop(rx.critical);
+        assert_eq!(
+            tx.offer_tick(tick(1, vec![event(EventId::HealthDanger, 1)])),
+            Offer::CriticalOverflow
+        );
+        assert_eq!(handle.critical_count(), 1);
     }
 
     #[test]

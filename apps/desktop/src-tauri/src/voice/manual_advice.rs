@@ -6,11 +6,13 @@
 //! preempt_critical`, two atomic stores, no lock) or a newer request cancels it, and a late result
 //! is dropped unread. Question and answer text never reach a log or a Debug output.
 
-#![allow(dead_code)] // wired to a command and the critical-event path in a later slice (UI-022)
+#![allow(dead_code)] // some accessors are used by tests only
 
+use crate::voice::answer::GatedAnswer;
 use kohbor_voice::answer::{AnswerProvider, AnswerReply, AnswerState, AnswerText};
 use kohbor_voice::stt::Transcript;
 use kohbor_voice::tts::AudioPriority;
+use serde::Serialize;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -21,7 +23,25 @@ pub(crate) const ADVICE_PRIORITY: AudioPriority = AudioPriority::Normal;
 pub(crate) enum CancelReason {
     CriticalPreempt,
     Superseded,
+    UserCancel,
 }
+
+impl Serialize for CancelReason {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(match self {
+            Self::CriticalPreempt => "critical_preempt",
+            Self::Superseded => "superseded",
+            Self::UserCancel => "user_cancel",
+        })
+    }
+}
+
+/// Longest manual-advice question, in characters. OWNER DECISION pending: this is an engineering
+/// bound (one short question), not a product threshold. The renderer mirrors it (a test keeps them equal).
+pub(crate) const MAX_ADVICE_REQUEST_CHARS: usize = 400;
+
+/// Asked when the user sends no text. Fixed; the answer language is the provider's choice.
+pub(crate) const DEFAULT_QUESTION: &str = "What should I do next?";
 
 #[derive(Debug)]
 pub(crate) enum AdviceOutcome {
@@ -38,6 +58,7 @@ pub(crate) enum AdviceOutcome {
 pub(crate) struct AdviceHandle {
     generation: Arc<AtomicU64>,
     critical: Arc<AtomicU64>,
+    user: Arc<AtomicU64>,
 }
 
 impl AdviceHandle {
@@ -46,6 +67,17 @@ impl AdviceHandle {
         // Reason first, then the generation, so a reader that sees the cancel sees the reason.
         self.critical.fetch_add(1, Ordering::SeqCst);
         self.generation.fetch_add(1, Ordering::SeqCst);
+    }
+
+    /// The user's own cancel: same lock-free shape, a different reason.
+    pub(crate) fn cancel(&self) {
+        self.user.fetch_add(1, Ordering::SeqCst);
+        self.generation.fetch_add(1, Ordering::SeqCst);
+    }
+
+    /// How many critical events reached the handle (test and status use; no text).
+    pub(crate) fn critical_count(&self) -> u64 {
+        self.critical.load(Ordering::SeqCst)
     }
 }
 
@@ -73,12 +105,15 @@ impl<P: AnswerProvider> ManualAdvice<P> {
             return AdviceOutcome::EmptyQuestion;
         }
         let critical_at_start = self.handle.critical.load(Ordering::SeqCst);
+        let user_at_start = self.handle.user.load(Ordering::SeqCst);
         let ticket = self.handle.generation.fetch_add(1, Ordering::SeqCst) + 1;
         let current = || self.handle.generation.load(Ordering::SeqCst) == ticket;
         let cancelled = || {
             AdviceOutcome::Cancelled(
                 if self.handle.critical.load(Ordering::SeqCst) != critical_at_start {
                     CancelReason::CriticalPreempt
+                } else if self.handle.user.load(Ordering::SeqCst) != user_at_start {
+                    CancelReason::UserCancel
                 } else {
                     CancelReason::Superseded
                 },
@@ -100,6 +135,124 @@ impl<P: AnswerProvider> ManualAdvice<P> {
         match reply {
             AnswerReply::Answer(text) => AdviceOutcome::Advice(text),
             AnswerReply::State(state) => AdviceOutcome::Unavailable(state),
+        }
+    }
+}
+
+/// Why there is no advice. A closed set of names; no provider detail.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum UnavailableReason {
+    Unavailable,
+    NotConfigured,
+    Preparing,
+    MissingModel,
+    Timeout,
+}
+
+impl From<AnswerState> for UnavailableReason {
+    fn from(state: AnswerState) -> Self {
+        match state {
+            AnswerState::Preparing => Self::Preparing,
+            AnswerState::MissingModel => Self::MissingModel,
+            AnswerState::Timeout => Self::Timeout,
+            AnswerState::Unavailable => Self::Unavailable,
+        }
+    }
+}
+
+/// The closed reply of the `advice_request` command. Text exists only in `Ready`. Debug is written
+/// by hand so no log or panic line can carry it.
+#[derive(Serialize)]
+#[serde(tag = "status", rename_all = "snake_case")]
+pub(crate) enum AdviceReply {
+    Ready { language: String, text: String },
+    Unavailable { reason: UnavailableReason },
+    Cancelled { reason: CancelReason },
+    Empty,
+    TooLong,
+}
+
+impl std::fmt::Debug for AdviceReply {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Ready { .. } => f.write_str("AdviceReply::Ready(..)"),
+            Self::Unavailable { reason } => write!(f, "AdviceReply::Unavailable({reason:?})"),
+            Self::Cancelled { reason } => write!(f, "AdviceReply::Cancelled({reason:?})"),
+            Self::Empty => f.write_str("AdviceReply::Empty"),
+            Self::TooLong => f.write_str("AdviceReply::TooLong"),
+        }
+    }
+}
+
+impl From<AdviceOutcome> for AdviceReply {
+    fn from(outcome: AdviceOutcome) -> Self {
+        match outcome {
+            AdviceOutcome::Advice(answer) => {
+                let text = answer.clauses().join(" ");
+                if text.trim().is_empty() {
+                    // Nothing to show is not advice.
+                    return Self::Unavailable {
+                        reason: UnavailableReason::Unavailable,
+                    };
+                }
+                Self::Ready {
+                    language: answer.language().to_owned(),
+                    text,
+                }
+            }
+            AdviceOutcome::Unavailable(state) => Self::Unavailable {
+                reason: state.into(),
+            },
+            AdviceOutcome::Cancelled(reason) => Self::Cancelled { reason },
+            AdviceOutcome::EmptyQuestion => Self::Empty,
+        }
+    }
+}
+
+/// The app-state holder: one manual-advice runner behind the answer gate (or none when no local
+/// backend is configured), plus its lock-free handle for the critical path.
+pub(crate) struct AdviceHost {
+    inner: Option<ManualAdvice<GatedAnswer>>,
+    handle: AdviceHandle,
+}
+
+impl AdviceHost {
+    pub(crate) fn new(advice: ManualAdvice<GatedAnswer>) -> Self {
+        Self {
+            handle: advice.handle(),
+            inner: Some(advice),
+        }
+    }
+
+    /// No local backend: every request is honestly unavailable, nothing runs.
+    pub(crate) fn unconfigured() -> Self {
+        Self {
+            inner: None,
+            handle: AdviceHandle::default(),
+        }
+    }
+
+    pub(crate) fn handle(&self) -> AdviceHandle {
+        self.handle.clone()
+    }
+
+    pub(crate) fn cancel(&self) {
+        self.handle.cancel();
+    }
+
+    /// `None` or blank asks the fixed default question. Over the bound: refused, not sent.
+    pub(crate) fn request(&self, question: Option<&str>) -> AdviceReply {
+        let question = question.map(str::trim).filter(|q| !q.is_empty());
+        let question = question.unwrap_or(DEFAULT_QUESTION);
+        if question.chars().count() > MAX_ADVICE_REQUEST_CHARS {
+            return AdviceReply::TooLong;
+        }
+        match &self.inner {
+            Some(advice) => advice.request(question).into(),
+            None => AdviceReply::Unavailable {
+                reason: UnavailableReason::NotConfigured,
+            },
         }
     }
 }
@@ -336,6 +489,122 @@ mod tests {
         let m = ManualAdvice::new(f);
         let out = m.request("QUESTION-TEXT-XYZ");
         let s = format!("{out:?}");
+        assert!(
+            !s.contains(SECRET) && !s.contains("QUESTION-TEXT-XYZ"),
+            "{s}"
+        );
+    }
+
+    // ---- wiring: host holder, closed reply, bounded request, cancel ----
+
+    fn host(g: Arc<AnswerGate>, f: Fake) -> AdviceHost {
+        AdviceHost::new(ManualAdvice::new(gated(g, f)))
+    }
+
+    fn json(r: &AdviceReply) -> serde_json::Value {
+        serde_json::to_value(r).unwrap()
+    }
+
+    #[test]
+    fn advice_never_starts_while_the_gate_is_not_ready_through_the_host() {
+        for o in [
+            ProbeOutcome::Unreachable,
+            ProbeOutcome::ModelMissing,
+            ProbeOutcome::NotLoopback,
+        ] {
+            let (f, calls, _) = Fake::new(false);
+            let h = host(gate(o), f);
+            let v = json(&h.request(Some("what next")));
+            assert_eq!(v["status"], "unavailable", "{v}");
+            assert_eq!(v["reason"], "unavailable", "{v}");
+            assert!(v.get("text").is_none(), "{v}");
+            assert_eq!(calls.load(Ordering::SeqCst), 0);
+        }
+    }
+
+    #[test]
+    fn a_host_without_a_configured_backend_is_honestly_unavailable() {
+        let v = json(&AdviceHost::unconfigured().request(Some("q")));
+        assert_eq!(v["status"], "unavailable");
+        assert_eq!(v["reason"], "not_configured");
+        assert!(v.get("text").is_none());
+    }
+
+    #[test]
+    fn text_appears_only_in_a_ready_reply_and_the_shape_is_closed() {
+        let (f, _, _) = Fake::new(false);
+        let h = host(gate(ProbeOutcome::Ready), f);
+        let ready = json(&h.request(Some("q")));
+        assert_eq!(ready["status"], "ready");
+        assert_eq!(ready["text"], SECRET);
+        let mut keys: Vec<_> = ready.as_object().unwrap().keys().cloned().collect();
+        keys.sort();
+        assert_eq!(keys, ["language", "status", "text"]);
+        let (mut f, _, _) = Fake::new(false);
+        f.state = Some(AnswerState::Timeout);
+        let v = json(&host(gate(ProbeOutcome::Ready), f).request(Some("q")));
+        assert_eq!(v["status"], "unavailable");
+        assert_eq!(v["reason"], "timeout");
+        assert!(!v.to_string().contains(SECRET));
+    }
+
+    #[test]
+    fn a_request_over_the_bound_is_refused_and_the_provider_is_not_called() {
+        let (f, calls, _) = Fake::new(false);
+        let h = host(gate(ProbeOutcome::Ready), f);
+        // The bound counts characters, not bytes (Thai is 3 bytes each).
+        let at_bound = "\u{0e01}".repeat(MAX_ADVICE_REQUEST_CHARS);
+        assert_eq!(json(&h.request(Some(&at_bound)))["status"], "ready");
+        let over = "\u{0e01}".repeat(MAX_ADVICE_REQUEST_CHARS + 1);
+        assert_eq!(json(&h.request(Some(&over)))["status"], "too_long");
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn a_blank_or_missing_question_asks_the_fixed_default_question() {
+        for q in [None, Some(""), Some("  \n")] {
+            let (f, calls, _) = Fake::new(false);
+            let h = host(gate(ProbeOutcome::Ready), f);
+            assert_eq!(json(&h.request(q))["status"], "ready");
+            assert_eq!(calls.load(Ordering::SeqCst), 1);
+        }
+    }
+
+    #[test]
+    fn cancel_ends_a_running_request_without_waiting_and_drops_its_late_answer() {
+        let (f, _, started) = Fake::new(true);
+        let h = Arc::new(host(gate(ProbeOutcome::Ready), f));
+        let h2 = Arc::clone(&h);
+        let t = std::thread::spawn(move || json(&h2.request(Some("q"))));
+        wait(&started);
+        let at = Instant::now();
+        h.cancel();
+        assert!(at.elapsed() < Duration::from_millis(50));
+        let v = t.join().unwrap();
+        assert_eq!(v["status"], "cancelled", "{v}");
+        assert_eq!(v["reason"], "user_cancel", "{v}");
+        assert!(!v.to_string().contains(SECRET));
+    }
+
+    #[test]
+    fn a_critical_preempt_through_the_host_handle_cancels_with_the_critical_reason() {
+        let (f, _, started) = Fake::new(true);
+        let h = Arc::new(host(gate(ProbeOutcome::Ready), f));
+        let handle = h.handle();
+        let h2 = Arc::clone(&h);
+        let t = std::thread::spawn(move || json(&h2.request(Some("q"))));
+        wait(&started);
+        handle.preempt_critical();
+        let v = t.join().unwrap();
+        assert_eq!(v["status"], "cancelled", "{v}");
+        assert_eq!(v["reason"], "critical_preempt", "{v}");
+    }
+
+    #[test]
+    fn the_reply_debug_never_shows_the_text() {
+        let (f, _, _) = Fake::new(false);
+        let r = host(gate(ProbeOutcome::Ready), f).request(Some("QUESTION-TEXT-XYZ"));
+        let s = format!("{r:?}");
         assert!(
             !s.contains(SECRET) && !s.contains("QUESTION-TEXT-XYZ"),
             "{s}"

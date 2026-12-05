@@ -843,8 +843,8 @@ pub struct OllamaAnswer {
     config: OllamaConfig,
     max_response: usize,
     max_answer: usize,
-    context: Box<dyn FnMut() -> Option<String>>,
-    clock: Box<dyn FnMut() -> Millis>,
+    context: Box<dyn FnMut() -> Option<String> + Send>,
+    clock: Box<dyn FnMut() -> Millis + Send>,
     gen: Arc<AtomicU64>,
 }
 
@@ -862,8 +862,8 @@ impl OllamaAnswer {
     /// sent, the call reports unavailable). `clock` is monotonic milliseconds.
     pub fn new(
         config: OllamaConfig,
-        context: Box<dyn FnMut() -> Option<String>>,
-        clock: Box<dyn FnMut() -> Millis>,
+        context: Box<dyn FnMut() -> Option<String> + Send>,
+        clock: Box<dyn FnMut() -> Millis + Send>,
     ) -> Result<Self, OllamaConfigError> {
         check_loopback(config.addr)?;
         if config.model.is_empty() {
