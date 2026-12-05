@@ -799,7 +799,7 @@ fn hero_profile<'a>(
         "attacker-side hero damage is not present in the bundle"
     };
     let stun = number(hero.source.get("stun_s_dealt"));
-    json!({
+    let mut profile = json!({
         "hero": hero.name,
         "id": hero.id,
         "side": hero.side,
@@ -845,7 +845,11 @@ fn hero_profile<'a>(
         "talents_reason": "talent picks are not present in the bundle",
         "buybacks": Value::Null,
         "buybacks_reason": "buyback events are not present in the bundle"
-    })
+    });
+    let (support, support_reason) = support_purchases(hero.source);
+    profile["support_purchases"] = support;
+    profile["support_purchases_reason"] = support_reason;
+    profile
 }
 
 fn add_number(target: &mut Map<String, Value>, name: &str, value: Option<f64>, reason: &str) {
@@ -1010,6 +1014,42 @@ fn purchase_timings(hero: &Value) -> Value {
         output.push(json!([number_json(time), name]));
     }
     Value::Array(output)
+}
+
+const SUPPORT_ITEMS: [(&str, &str); 4] = [
+    ("observer", "item_ward_observer"),
+    ("sentry", "item_ward_sentry"),
+    ("dust", "item_dust"),
+    ("smoke", "item_smoke_of_deceit"),
+];
+
+/// Counts of recorded purchase rows (`buys`, one row per recorded purchase) of the four support consumables.
+/// A missing list, or any row whose item cannot be read, makes the whole figure unknown; it is never zero then.
+fn support_purchases(hero: &Value) -> (Value, Value) {
+    let Some(buys) = hero.get("buys").and_then(Value::as_array) else {
+        return (Value::Null, Value::from("purchase list is missing"));
+    };
+    let mut counts = [0u64; 4];
+    for buy in buys {
+        let Some(name) = buy
+            .as_array()
+            .and_then(|row| row.get(1))
+            .and_then(Value::as_str)
+        else {
+            return (
+                Value::Null,
+                Value::from("purchase list has a row without a readable item"),
+            );
+        };
+        if let Some(index) = SUPPORT_ITEMS.iter().position(|(_, id)| *id == name) {
+            counts[index] += 1;
+        }
+    }
+    let mut out = serde_json::Map::new();
+    for (index, (key, _)) in SUPPORT_ITEMS.iter().enumerate() {
+        out.insert((*key).to_string(), json!(counts[index]));
+    }
+    (Value::Object(out), Value::Null)
 }
 
 fn final_inventory(hero: &Value, end: f64) -> (Value, Value) {
@@ -2249,6 +2289,51 @@ mod tests {
     }
 
     #[test]
+    fn digest_hero_exposes_support_purchases_or_a_reason() {
+        let (manifest, mut match_data, world) = schema_33_opponents_fixture();
+        match_data["heroes"][0]["buys"] = json!([
+            [10, "item_ward_observer"],
+            [20, "item_ward_observer"],
+            [30, "item_blink"]
+        ]);
+        let digest = build(&KnowledgeInput {
+            manifest: &manifest,
+            match_data: &match_data,
+            world: &world,
+        })
+        .unwrap();
+        let heroes = digest["heroes"].as_array().unwrap();
+        let axe = heroes
+            .iter()
+            .find(|hero| hero["id"] == "npc_dota_hero_axe")
+            .unwrap();
+        let lina = heroes
+            .iter()
+            .find(|hero| hero["id"] == "npc_dota_hero_lina")
+            .unwrap();
+        assert_eq!(axe["support_purchases"]["observer"], 2);
+        assert!(axe["support_purchases_reason"].is_null());
+        assert!(lina["support_purchases"].is_null());
+        assert!(lina["support_purchases_reason"].as_str().is_some());
+    }
+
+    #[test]
+    fn support_purchases_count_recorded_rows_and_stay_unknown_without_a_list() {
+        let hero = json!({"buys": [[10, "item_ward_observer"], [20, "item_ward_observer"], [30, "item_dust"], [40, "item_blink"]]});
+        let (counts, reason) = support_purchases(&hero);
+        assert_eq!(counts, json!({"observer":2,"sentry":0,"dust":1,"smoke":0}));
+        assert!(reason.is_null());
+        let (counts, reason) = support_purchases(&json!({"buys": []}));
+        assert_eq!(counts["observer"], 0);
+        assert!(reason.is_null());
+        let (counts, reason) = support_purchases(&json!({}));
+        assert!(counts.is_null() && reason.as_str().is_some());
+        let (counts, reason) =
+            support_purchases(&json!({"buys": [[10, "item_ward_sentry"], [20]]}));
+        assert!(counts.is_null() && reason.as_str().is_some());
+    }
+
+    #[test]
     fn hero_series_per_min_keeps_missing_samples_null_with_reasons() {
         // Samples are one per second from t0; minute N reads index N * 60.
         let mut eco = vec![json!([0, 0, 0, 0]); 121];
@@ -2769,7 +2854,7 @@ mod tests {
         let hash = format!("{:x}", Sha256::digest(&bytes));
         assert_eq!(
             hash,
-            "5c0fe785fa2020f7cea69e89cbf404f26727a2ed3bd8dcaee7c2ae34778a5c94"
+            "1cbdffc6c8136926b05ceebd24e890d7051b1dbad6ddfd6fe8c27e078b160c4a"
         );
     }
 
@@ -2799,7 +2884,7 @@ mod tests {
         );
         assert_eq!(
             format!("{:x}", Sha256::digest(canonical_bytes(&digest).unwrap())),
-            "db7ce55f72e92616454bc515861cc4144201364f28f71ec5398c5f258042a36f"
+            "f43f6aae80b70d0543896a4c35fecec5cc51bbbe14818e6d228a9692d40c7ca2"
         );
     }
 
@@ -2831,7 +2916,7 @@ mod tests {
         assert_eq!(digest["heroes"][0]["damage_out_reason"], reparse);
         assert_eq!(
             format!("{:x}", Sha256::digest(canonical_bytes(&digest).unwrap())),
-            "c868c34ec053ea80bd7e7ea8b94c5ea2555ffce2912eb87a01d79860fac8cd53"
+            "77b7ba6a1fa69576dc32b4af96cb2c5596a3dcfa11fdd709c53214e6a81bb736"
         );
     }
 

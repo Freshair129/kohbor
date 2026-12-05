@@ -338,3 +338,40 @@ test("team death-loss total appears only when all five heroes have a known value
   assert.deepEqual(view.scoreboard.radiant.totals.deathLoss, { value: 100, reason: null });
   assert.deepEqual(view.scoreboard.dire.totals.deathLoss, { value: 50, reason: null });
 });
+
+// UI-023 phase 3a (synthetic fixtures; no real replay digest).
+test("support purchases show recorded counts, a real zero for a known list, and unknown for a missing list", () => {
+  const digest = syntheticMatchSummaryDigest();
+  digest.heroes[0].support_purchases = { observer: 3, sentry: 2, dust: 1, smoke: 0 };
+  digest.heroes[0].support_purchases_reason = null;
+  digest.heroes[1].support_purchases = { observer: 0, sentry: 0, dust: 0, smoke: 0 };
+  digest.heroes[2].support_purchases = null;
+  digest.heroes[2].support_purchases_reason = "purchase list is missing";
+
+  const rows = buildMatchSummaryViewModel(digest).scoreboard.radiant.rows;
+
+  assert.equal(rows[0].support.known, true);
+  assert.deepEqual(rows[0].support.counts.observer, { value: 3, reason: null });
+  assert.deepEqual(rows[0].support.counts.smoke, { value: 0, reason: null });
+  assert.equal(rows[1].support.known, true);
+  assert.equal(rows[1].support.counts.sentry.value, 0);
+  assert.equal(rows[2].support.known, false);
+  for (const metric of Object.values(rows[2].support.counts)) {
+    assert.deepEqual(metric, { value: null, reason: "purchase list is missing" });
+  }
+  assert.equal(rows[3].support.counts.dust.reason, "purchase list is not in the digest");
+});
+
+test("support purchases reject malformed counts instead of showing them", () => {
+  const digest = syntheticMatchSummaryDigest();
+  digest.heroes[0].support_purchases = { observer: -1, sentry: 2, dust: 1, smoke: 0 };
+  digest.heroes[1].support_purchases = { observer: 1, sentry: "2", dust: 1, smoke: 0 };
+  digest.heroes[2].support_purchases = { observer: 1, sentry: 2, dust: 1 };
+
+  const rows = buildMatchSummaryViewModel(digest).scoreboard.radiant.rows;
+
+  for (const row of rows.slice(0, 3)) {
+    assert.equal(row.support.known, false);
+    assert.equal(row.support.counts.observer.value, null);
+  }
+});

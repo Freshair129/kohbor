@@ -33,6 +33,11 @@ export interface MatchSummaryItem {
   purchaseTimeSeconds: number | null;
   purchaseMinute: number | null;
 }
+export interface MatchSummarySupport {
+  known: boolean;
+  reason: string | null;
+  counts: Record<"observer" | "sentry" | "dust" | "smoke", MatchSummaryMetric>;
+}
 export interface MatchSummaryScoreboardRow {
   heroId: string | null;
   heroIconName: string | null;
@@ -40,6 +45,7 @@ export interface MatchSummaryScoreboardRow {
   slot: number | null;
   metrics: MatchSummaryMetrics;
   deathLoss: MatchSummaryMetric;
+  support: MatchSummarySupport;
   items: MatchSummaryItem[];
   itemsKnown: boolean;
   itemsReason: string | null;
