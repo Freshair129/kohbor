@@ -42,6 +42,7 @@ Failure: `GSI_GAME_NOT_FOUND` with the action "choose the Dota 2 folder". Local 
 - Write to a temporary file in the same directory, flush, then atomically replace.
 - After each write, store the SHA-256 of the written bytes in settings (`gsi.config_sha256`).
 - On a later write: if the file exists and its hash differs from the stored hash, it was edited outside the app. Do not overwrite it. Report `GSI_CONFIG_CONFLICT` and offer an explicit "replace owned configuration" action.
+  The setup command returns the code in every case; the intake state also shows it only when no listener is bound, so the UI offers the replace action on either signal (M1-STATUS §3.4).
 
 ### 2.3 File content
 

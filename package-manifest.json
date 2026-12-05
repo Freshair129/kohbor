@@ -948,8 +948,8 @@
     },
     {
       "path": "apps/desktop/src/Guide.tsx",
-      "bytes": 5201,
-      "sha256": "d34ed86dd9f14d30497d83aef3ba17f9d097e4d7d55a739211a7add278223e45"
+      "bytes": 5669,
+      "sha256": "f3f09140c90d7ad9f040ff44dd174b4a1adf3d6f5f28de533be1db0b201d9f39"
     },
     {
       "path": "apps/desktop/src/HudStage.tsx",
@@ -14103,8 +14103,8 @@
     },
     {
       "path": "apps/desktop/src/shell/GsiSetupCard.tsx",
-      "bytes": 2713,
-      "sha256": "b06e9ac9ad6b452bafee5e40df2b36d60c79e0ef62e76f0ebc599d63698b860d"
+      "bytes": 2819,
+      "sha256": "6ef09962643b90f33b6056408498f091301fb163d459784f2b7d5a18a37a679c"
     },
     {
       "path": "apps/desktop/src/shell/RailLeft.tsx",
@@ -14178,8 +14178,8 @@
     },
     {
       "path": "apps/desktop/src/shell/gsiSetupModel.ts",
-      "bytes": 5102,
-      "sha256": "c74624ae9bb8cb18bbd6803f3030e68e7d7983663746569cb86fdbc0ccea1ebb"
+      "bytes": 5803,
+      "sha256": "b44eddd630f946ba7ffcd877587e848aa171c8a1c95c4d2b2677882ffa503418"
     },
     {
       "path": "apps/desktop/src/shell/header.css",
@@ -14563,8 +14563,8 @@
     },
     {
       "path": "apps/desktop/tests/gsi-setup-model.test.ts",
-      "bytes": 3876,
-      "sha256": "0f3f5ef3cec9fb478163a694a6644c36f33103c5e009dd3594d33a1a8cde455d"
+      "bytes": 5899,
+      "sha256": "f336917a63a8b24a21a32bfb043f3a85d4bdaf903596eea5809ce5561ff30403"
     },
     {
       "path": "apps/desktop/tests/hero-card-view.test.ts",
@@ -15278,8 +15278,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 436014,
-      "sha256": "762d292191cdc4663e1bea57ad4e1e8119f12cc7f512377ee4bf33446f67cdd3"
+      "bytes": 436120,
+      "sha256": "9362358c7e15f937dd5f889fdb2c06d9047cae51131727fb07bd130cb58f0b5c"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -15898,8 +15898,8 @@
     },
     {
       "path": "crates/kohbor-memory/src/aggregate.rs",
-      "bytes": 2780,
-      "sha256": "f19974278478c74bb1d3f180d42c5c57ad577bfae31dec2282e4731fb1fd524a"
+      "bytes": 2687,
+      "sha256": "813549b950e9910dd02654462c7a0a3dcb16f373d22318db13412b0603b1373f"
     },
     {
       "path": "crates/kohbor-memory/src/atomic.rs",
@@ -15908,13 +15908,13 @@
     },
     {
       "path": "crates/kohbor-memory/src/clear.rs",
-      "bytes": 1430,
-      "sha256": "2025e7ec93dd3c139085f55819e3733cb3351cc2240594ce949f8b3d7fd30cfd"
+      "bytes": 1381,
+      "sha256": "8df3422f6beec192aa629bc97ef8240d573ab8314f03f24b0f813dee0aebb06a"
     },
     {
       "path": "crates/kohbor-memory/src/lib.rs",
-      "bytes": 7123,
-      "sha256": "7d69e1235b63e515d7072be5f87769b760ba176b3d6be78e6cada984ccecc59d"
+      "bytes": 6909,
+      "sha256": "587986427bb15e16f3b0a2811f80670a0d596ddf8efd677ddf62e547825fe6a7"
     },
     {
       "path": "crates/kohbor-memory/src/summary.rs",
@@ -16378,8 +16378,8 @@
     },
     {
       "path": "docs/delivery/M1-STATUS.md",
-      "bytes": 17188,
-      "sha256": "87e636a3af7452980e3c96b325be674d712638e629c58ef09dfc56d6546d4b55"
+      "bytes": 18693,
+      "sha256": "9a8a08446308dc48f36860f386abcbe27f702d2fe073c49fa5a73bc6ca3c30cb"
     },
     {
       "path": "docs/delivery/SDP.md",
@@ -16498,8 +16498,8 @@
     },
     {
       "path": "docs/design/GSI-INTAKE-SPEC.md",
-      "bytes": 28478,
-      "sha256": "94e9e21d198dcdf222d64c094d1d8174a7adc5cbd78d423ffb944e138483cf5a"
+      "bytes": 28665,
+      "sha256": "a1727638556169eb0104e72ec0e54fc5d76c234f67569e519d337cc0db0a1284"
     },
     {
       "path": "docs/design/HERO-BENCHMARKS.md",
@@ -17223,8 +17223,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 81026,
-      "sha256": "9920b27e650434bf28d938c837cb205c222d6fe244bc219f023d63171cf419ed"
+      "bytes": 81106,
+      "sha256": "e9fff845cbe6a551e453dd2c8b4023fb42798624f9cdd1799cc6371e28208193"
     },
     {
       "path": "docs/requirements/SRS.md",

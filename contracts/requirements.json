@@ -248,7 +248,9 @@
           "apps/desktop/src-tauri/src/intake.rs",
           "apps/desktop/src-tauri/src/instance.rs",
           "apps/desktop/src-tauri/src/atomic.rs",
-          "apps/desktop/src/Guide.tsx"
+          "apps/desktop/src/Guide.tsx",
+          "apps/desktop/src/shell/GsiSetupCard.tsx",
+          "apps/desktop/src/shell/gsiSetupModel.ts"
         ],
         "evidence_refs": [],
         "procedure_ids": [

@@ -20,7 +20,8 @@ export function GsiSetupCard({ status, locale, setup }: {
   const phase = gsiPhase(status);
   if (phase === null) return null;
   const text = gsiCopy(locale);
-  const conflict = isConfigConflict(status);
+  // A conflict reported by the failed command counts even while the old listener is still bound.
+  const conflict = isConfigConflict(status, failed);
 
   const run = async (replace: boolean) => {
     setBusy(true);

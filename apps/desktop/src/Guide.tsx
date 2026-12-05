@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { copy, OWNED_CONFIG_FILE, reason, seconds, type Locale } from "./copy";
+import { guideShowsConflict } from "./shell/gsiSetupModel";
 import type { RuntimeStatus } from "./types";
 
 type Action = "setup" | "replace";
@@ -11,8 +12,23 @@ interface Step {
   action?: { kind: Action; label: string };
 }
 
-/** The single most useful next step for the current state, or null when nothing is pending. */
-export function nextStep(status: RuntimeStatus, locale: Locale): Step | null {
+function conflictStep(locale: Locale): Step {
+  const text = copy(locale).guide;
+  return {
+    tone: "warn",
+    title: text.configConflictTitle,
+    body: text.configConflictBody(OWNED_CONFIG_FILE),
+    action: { kind: "replace", label: text.replaceAction },
+  };
+}
+
+/**
+ * The single most useful next step for the current state, or null when nothing is pending.
+ * `commandFailure` is the last setup result: a conflict it reports is shown even while the host
+ * still listens on the persisted port and so does not report the conflict as its state.
+ */
+export function nextStep(status: RuntimeStatus, locale: Locale, commandFailure: string | null = null): Step | null {
+  if (guideShowsConflict(status, commandFailure)) return conflictStep(locale);
   const text = copy(locale).guide;
   const i = status.intake;
   switch (i.state) {
@@ -25,13 +41,6 @@ export function nextStep(status: RuntimeStatus, locale: Locale): Step | null {
       };
     case "unavailable":
       switch (i.reason) {
-        case "GSI_CONFIG_CONFLICT":
-          return {
-            tone: "warn",
-            title: text.configConflictTitle,
-            body: text.configConflictBody(OWNED_CONFIG_FILE),
-            action: { kind: "replace", label: text.replaceAction },
-          };
         case "GSI_GAME_NOT_FOUND":
           return {
             tone: "warn",
@@ -106,7 +115,7 @@ export function Guide({ status, locale, setup }: Props) {
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
-  const step = nextStep(status, locale);
+  const step = nextStep(status, locale, failed);
   if (!step) return null;
 
   const run = async (replace: boolean) => {
@@ -117,8 +126,9 @@ export function Guide({ status, locale, setup }: Props) {
     setBusy(false);
   };
   const action = step.action;
-  // The row already carries the reason once the host reports it as its state.
-  const showFailure = failed !== null && failed !== status.intake.reason;
+  // The row already carries the reason once the host reports it as its state; a conflict
+  // is explained by the replace step itself.
+  const showFailure = failed !== null && failed !== status.intake.reason && failed !== "GSI_CONFIG_CONFLICT";
 
   const replacing = action?.kind === "replace" && confirming;
 

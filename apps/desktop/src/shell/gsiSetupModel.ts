@@ -51,15 +51,26 @@ export function gsiNeedsAttention(phase: GsiPhase | null): boolean {
   return phase !== null && phase !== "receiving";
 }
 
-export function isConfigConflict(status: RuntimeStatus | null): boolean {
+/**
+ * The owned config was edited outside the app (GSI-INTAKE-SPEC §2.2), so the replace action is offered.
+ * The host reports it as its intake state only when no listener is bound; while the persisted port is
+ * still listening, the failed setup command is the only report, so its code counts too.
+ */
+export function isConfigConflict(status: RuntimeStatus | null, commandFailure: string | null = null): boolean {
+  if (commandFailure === "GSI_CONFIG_CONFLICT") return true;
   return status?.intake.state === "unavailable" && status.intake.reason === "GSI_CONFIG_CONFLICT";
+}
+
+/** The Settings guide offers replace for a conflict until data is really arriving. */
+export function guideShowsConflict(status: RuntimeStatus, commandFailure: string | null): boolean {
+  return status.intake.state !== "receiving" && isConfigConflict(status, commandFailure);
 }
 
 export function gsiSetupFailure(status: RuntimeStatus | null, commandFailure: string | null): string | null {
   const hostFailure = status?.intake.state === "unavailable" ? status.intake.reason : null;
   const failure = commandFailure ?? hostFailure;
   // The card already explains this reason when it offers the replacement action.
-  return failure === "GSI_CONFIG_CONFLICT" && isConfigConflict(status) ? null : failure;
+  return failure === "GSI_CONFIG_CONFLICT" && isConfigConflict(status, commandFailure) ? null : failure;
 }
 
 const LABELS = {
