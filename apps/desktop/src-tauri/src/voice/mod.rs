@@ -6,6 +6,7 @@ pub(crate) mod config;
 pub(crate) mod host;
 pub(crate) mod launcher;
 pub(crate) mod live_context;
+pub(crate) mod manual_advice;
 pub(crate) mod sink;
 pub(crate) mod worker;
 

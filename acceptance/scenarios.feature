@@ -79,6 +79,13 @@ Feature: Brand-neutral desktop companion target behavior
     Then the facts are marked partial/unsupported and not described as latest
     And failure behavior is: No guessed damage formula or patch compatibility.
 
+  @DATA-007 @mvp
+  Scenario: AC-DATA-007 GSI block request and never-read fields
+    Given the owned GSI configuration is rendered and a real fifteen-block payload is admitted
+    When the configuration text and the read lists are checked
+    Then the configuration lists exactly the 15 blocks and no allplayers, every captured path is classified, and the chat text, league match id, cosmetic ids, player name and account id are on the never-read list
+    And failure behavior is: A block the game does not send is absent, never filled with a default; a payload over the intake body limit is rejected as today without raising the limit. A repeated key inside the top-level diff blocks previously and added is accepted with the last value (DEC-GSI-DIFF-DUPLICATES-20261205); a repeated key anywhere else still rejects the payload.
+
   @VISION-001 @mvp
   Scenario: AC-VISION-001 Calibrated capture admission
     Given capture changes monitor, size or minimap layout

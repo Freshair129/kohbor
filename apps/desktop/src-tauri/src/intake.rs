@@ -18,8 +18,8 @@ use kohbor_gsi::admission::{
     ObjectiveMapFields, OwnLoadout, Ownership, Phase, Team, STEAMID64_BASE,
 };
 use kohbor_gsi::config::{
-    choose_port, claimed_ports, GsiConfig, BODY_LIMIT_BYTES, MAX_REQUESTS_PER_SECOND,
-    OWN_DATA_BLOCKS, PORT_FIRST, PORT_LAST,
+    choose_port, claimed_ports, GsiConfig, BODY_LIMIT_BYTES, DATA_BLOCKS, MAX_REQUESTS_PER_SECOND,
+    PORT_FIRST, PORT_LAST,
 };
 use kohbor_gsi::observed::{parse_observed_extras, ObservedExtras};
 use kohbor_gsi::session::{PersistedSessions, SessionChange, SessionTracker};
@@ -1832,7 +1832,7 @@ impl Runtime {
             slug: SLUG,
             port,
             token: &token,
-            data_blocks: &OWN_DATA_BLOCKS,
+            data_blocks: &DATA_BLOCKS,
         };
         let text = cfg.render().map_err(|_| "GSI_CONFIG_WRITE_FAILED")?;
         atomic::write(&target, text.as_bytes()).map_err(|_| "GSI_CONFIG_WRITE_FAILED")?;
@@ -2825,7 +2825,7 @@ mod tests {
             let shared = lock(&rt.shared);
             (shared.data_dir.clone(), shared.token.clone().unwrap())
         };
-        let old_blocks = ["provider", "map", "player", "hero"];
+        let old_blocks = ["provider", "map", "player", "hero", "abilities", "items"];
         let old_config = GsiConfig {
             display_name: "Kohbor",
             slug: SLUG,
@@ -2853,9 +2853,10 @@ mod tests {
         assert_eq!(port, Ok(3005));
         let rewritten = fs::read_to_string(&target).unwrap();
         assert_ne!(rewritten, old_config);
-        for block in ["provider", "map", "player", "hero", "abilities", "items"] {
+        for block in DATA_BLOCKS {
             assert!(rewritten.contains(&format!("\"{block}\" \"1\"")));
         }
+        assert!(!rewritten.contains("\"allplayers\""));
         assert_eq!(
             token_in(&rewritten),
             token,

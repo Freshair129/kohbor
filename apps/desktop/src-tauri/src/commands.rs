@@ -1476,6 +1476,33 @@ pub(crate) fn voice_set_mic_consent(
     voice_set_mic_consent_with(&state.settings_dir, &state.voice, enabled, consent_accepted)
 }
 
+/// ADVICE-001 manual advice. Control window only. The reply is a closed enum with text only in
+/// `ready`; the question and the answer are never logged. `question` null or blank asks the fixed
+/// default question; longer than MAX_ADVICE_REQUEST_CHARS is refused (owner decision pending).
+#[tauri::command(async)]
+pub(crate) fn advice_request(
+    webview: tauri::Webview,
+    state: tauri::State<'_, AppState>,
+    question: Option<String>,
+) -> Result<crate::voice::manual_advice::AdviceReply, String> {
+    require_control(&webview)?;
+    if state.host.shutdown_started() {
+        return Err("CANCELLED".to_owned());
+    }
+    Ok(state.advice.request(question.as_deref()))
+}
+
+/// Cancel the pending manual advice request, if any. Control window only; never waits.
+#[tauri::command(async)]
+pub(crate) fn advice_cancel(
+    webview: tauri::Webview,
+    state: tauri::State<'_, AppState>,
+) -> Result<(), String> {
+    require_control(&webview)?;
+    state.advice.cancel();
+    Ok(())
+}
+
 fn persist_replay_auto_fetch_change(
     enabled: bool,
     revoke: impl FnOnce(),

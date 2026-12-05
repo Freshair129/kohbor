@@ -2,9 +2,9 @@
 title: "Game-State Intake Specification (M1)"
 doc_id: "GSI-INTAKE-SPEC"
 status: draft
-version: "0.3.7"
-updated: "2026-12-01"
-authority: "DEC-BASELINE; elaborates CORE-004, CORE-005, DATA-001..004 under DEC-GSI-INTAKE"
+version: "0.3.9"
+updated: "2026-12-05"
+authority: "DEC-BASELINE; elaborates CORE-004, CORE-005, DATA-001..004 and DATA-007 under DEC-GSI-INTAKE, DEC-GSI-FIFTEEN-BLOCKS-20261205 and DEC-GSI-DIFF-DUPLICATES-20261205"
 owner_role: "Integration owner; people not assigned"
 approval_status: "not_approved"
 ---
@@ -64,6 +64,15 @@ The file uses the game's key-value text format (A-2). Values are proposals; the 
     "hero"     "1"
     "abilities" "1"
     "items"    "1"
+    "buildings" "1"
+    "draft"    "1"
+    "wearables" "1"
+    "events"   "1"
+    "minimap"  "1"
+    "roshan"   "1"
+    "couriers" "1"
+    "neutralitems" "1"
+    "league"   "1"
   }
   "auth"
   {
@@ -72,7 +81,7 @@ The file uses the game's key-value text format (A-2). Values are proposals; the 
 }
 ```
 
-- **Data minimization:** request `provider`, `map`, `player`, `hero`, `abilities` and `items`. The `abilities` and `items` blocks are approved only for the local own-hero read model by DEC-OWN-SNAPSHOT-2-1; their values stay local and are never cloud projected. Buildings and draft data remain unrequested until their read-model contracts freeze under DEC-INTERFACES / DEC-GAME-DATA. The owner runs “ตั้งค่าการเชื่อมต่อ Dota 2” again and restarts Dota once to reload the updated file. On setup, an owned file whose SHA-256 still matches `gsi.config_sha256` is rewritten with the current block list; a different hash remains an edited-outside-the-app conflict requiring explicit replacement (§2.2).
+- **Block list (DEC-GSI-FIFTEEN-BLOCKS-20261205, DATA-007):** request the 15 blocks the game registers, listed above; `allplayers` is not registered in the current game build and is not requested ([gsi-blocks.json](../data/gsi-blocks.json)). Requesting is not reading: a field is read only when a read-model contract names it. The `abilities` and `items` blocks are approved for the local own-hero read model by DEC-OWN-SNAPSHOT-2-1; their values stay local and are never cloud projected. Other players' chat text (`events`), the league block's match id (`league.match_id`; `map.matchid` keeps its existing admission use for session identity), cosmetic ids (`wearables`), player names and account ids are never read, logged, stored or sent; no raw payload is persisted. Fifteen-block payloads stay under the body limit of §3 in the captures (largest 86,610 bytes, [capture-findings.json](../data/capture-findings.json)); the limit is unchanged. The owner runs “ตั้งค่าการเชื่อมต่อ Dota 2” again and restarts Dota once to reload the updated file. On setup, an owned file whose SHA-256 still matches `gsi.config_sha256` is rewritten with the current block list; a different hash remains an edited-outside-the-app conflict requiring explicit replacement (§2.2).
 - **Heartbeat:** `1.0` s is chosen so that a quiescent game (pause, idle, dead) still renews freshness well inside the 2,000 ms boundary of DATA-001. The game is expected to send at least one POST per heartbeat interval even without state change (A-3).
 - **Install token:** 32 bytes from the OS CSPRNG, base64url without padding (43 characters). Generated once per installation. The game requires the token in plain text in the file. The app copy is stored protected with Windows DPAPI in current-user scope (§7). Rotation: an explicit user action or a detected conflict replacement. Rotation increments the source generation (§5).
 
@@ -98,7 +107,7 @@ The file uses the game's key-value text format (A-2). Values are proposals; the 
 | Method / path | `POST /` only; everything else gets 404/405 without parsing |
 | Web content | A request that carries an `Origin` header is refused with 403 before the body is read. Browsers attach `Origin` to a POST; the game client is expected not to (A-10). Web pages, including DNS-rebinding hosts, therefore cannot make the intake read or parse a body |
 | Body limit | 131,072 bytes. Reject larger bodies with 413 before parsing (`GSI_BODY_REJECTED`) |
-| Parsing | UTF-8 JSON, duplicate keys rejected, nesting depth ≤ 16; parse failure is `GSI_BODY_REJECTED` |
+| Parsing | UTF-8 JSON, duplicate keys rejected, nesting depth ≤ 16; parse failure is `GSI_BODY_REJECTED`. Exception: inside the top-level diff blocks `previously` and `added` a repeated key is accepted and the last value wins (the game repeats fields in `previously.events.event`; DEC-GSI-DIFF-DUPLICATES-20261205). The depth limit still applies there |
 | Authentication | `auth.token` MUST equal the install token (constant-time comparison). Missing or mismatched → `GSI_AUTH_REJECTED`, not admitted |
 | Rate | Requests above 50 per second are dropped after authentication. The admission stage consumes a latest-value slot, not an unbounded queue |
 | Response | 200 with empty body once the request is authenticated and handed to admission; 4xx otherwise. The response never reveals token or admission detail |
@@ -281,6 +290,6 @@ DEC-GSI-INTAKE closes when every assumption is confirmed or the spec is correcte
 - Every path seen in the six-block capture and whether the app reads it: [gsi-captured-paths.json](../data/gsi-captured-paths.json); the paths the app reads, with accepted ranges: [gsi-read-paths.json](../data/gsi-read-paths.json).
 - Payload counts, rate, size against the body limit of §3, cast timing of ultimates, the minimap and events block observations (including the player-id mapping of hero-kill events), the held-out captures and the block-name probe: [capture-findings.json](../data/capture-findings.json).
 
-**Use in the product.** Admission reads the fields it needs, and own-snapshot 2.3.0 carries the other fields of the six original blocks in its `observed` block (§9); the few captured paths that nobody reads are named in [docs/data](../data/README.md). Requesting `minimap` or `events` is **not approved**: §2.3 limits the request to blocks whose read-model contracts are frozen. The enemy positions in `minimap` and the other players' ids in `events` are local-only data (never cloud projected) and need an owner decision before they are requested. The design that would use them is [POSITION-DANGER-SIGNAL](POSITION-DANGER-SIGNAL.md).
+**Use in the product.** Admission reads the fields it needs, and own-snapshot 2.3.0 carries the other fields of the six original blocks in its `observed` block (§9); the few captured paths that nobody reads are named in [docs/data](../data/README.md). Since DEC-GSI-FIFTEEN-BLOCKS-20261205 all 15 blocks are requested (§2.3), but requesting is not reading: no code reads a field of `minimap`, `events` or the other new blocks until a read-model contract names it. The enemy positions in `minimap` and the other players' ids in `events` are local-only data (never cloud projected). The design that would use them is [POSITION-DANGER-SIGNAL](POSITION-DANGER-SIGNAL.md).
 
-**Not tested.** Heroes other than the five captured (Pudge, Silencer, Sniper, Drow Ranger, Ogre Magi), spectate or replay, a second game mode, a second account, request headers (A-10 stays open), the cause of the rejected requests counted by the capture tool, and what the four empty blocks hold for a spectator.
+**Not tested.** Heroes other than the five captured (Pudge, Silencer, Sniper, Drow Ranger, Ogre Magi), spectate or replay, a second game mode, a second account, request headers (A-10 stays open), the cause of the rejected requests counted by the first capture tool (the 2026-12-02 captures record causes and had none, see capture-findings.json), and what the four empty blocks hold for a spectator.

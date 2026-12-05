@@ -103,5 +103,15 @@
   "item": "Block-name probe",
   "value": "nothing new returned",
   "note": "209 names were requested in one configuration: the 4 known blocks provider, map, player and hero plus 205 guessed names (for example allplayers, allplayers_hero, picks, bans, runes). Every payload carried only the known blocks; 0 requests were rejected (state at 13:06; the probe was still running). The game ignores names it does not know."
+ },
+ {
+  "item": "Fifteen-block captures with rejection causes (2026-12-02)",
+  "value": "0 rejected of 86,718",
+  "note": "Four runs: F:/kohbor-coord/evidence/match-capture-20261202-083315, -093247, -113321, -121144 (11,106 / 13,984 / 8,966 / 52,662 payloads); the capture tool records each rejection cause (size, bad_json, auth, wrong_method, bad_length) and recorded none; largest payload 86,610 bytes, none above 98,304, against the intake limit of 131,072 bytes; the tool's own limit is 1 MiB, so sizes were measured from the corpus bytes field."
+ },
+ {
+  "item": "Live fifteen-block parse rejections (2026-12-05)",
+  "value": "74 and 47 per match; all repeated keys in previously.events.event",
+  "note": "Build 763fb1e on the owner's PC: 0 size or auth rejections; strict_json rejected 74 bodies in one match and 47 in the next (about 0.7 %). A probe on the capture configuration found 47 of 47 failing bodies with repeated keys (game_time, event_type, data, others) under previously/events/event and no other defect. Fixed by DEC-GSI-DIFF-DUPLICATES-20261205. The 2026-12-02 capture tool parsed with Python json, which keeps the last duplicate, so it could not see this. Evidence: F:/kohbor-coord/evidence/gsi15-live-20261205/README.md."
  }
 ]

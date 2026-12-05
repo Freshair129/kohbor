@@ -180,7 +180,8 @@
       "owner_role": "engineering lead",
       "safe_interim": "Keep model capability unavailable until admitted; local core remains functional.",
       "closure_evidence": "Vision artifact/class/calibration decisions before M3; local STT/answer model and consented corpus before M5; frozen hashes, quality and resource evidence for each.",
-      "owner_note_2026_11_13": "DEC-RESOURCE-BUDGET: the owner allows GPU-based inference for the vision path (for example through a DirectML-class runtime); the model decision is still open and the admission gate of REMAINING-SYSTEM-DESIGN section 1.7 is unchanged"
+      "owner_note_2026_11_13": "DEC-RESOURCE-BUDGET: the owner allows GPU-based inference for the vision path (for example through a DirectML-class runtime); the model decision is still open and the admission gate of REMAINING-SYSTEM-DESIGN section 1.7 is unchanged",
+      "owner_note_2026_12_05": "owner-confirmed (adopted PM recommendation, 2026-12-05; owner words 'การตัดสินใจเอาตามที่คุณแนะนำเลย', coord:reports/owner-adopted-recommendations-20261205.md): voice timeout defaults, adjustable: STT 5 s; answer first token 3 s, total 6 s; TTS first audio 3 s; whole turn cap 15 s; sidecar health 1.5 s; model probe cache 60 s; live-state staleness 5 s. Packaging: stable sidecar protocol, Python reference sidecars for development, native engine (ONNX/C++) for shipping, revisited after native latency evidence. Local voice path stays the mandatory baseline. Model selection itself stays open, so the status stays open."
     },
     {
       "id": "DEC-VISUALS",
@@ -237,7 +238,8 @@
       "blocks": "outcome-based memory aggregates",
       "owner_role": "product and engineering",
       "safe_interim": "Partial history labeled partial; no outcome or complete-session summary without evidence.",
-      "closure_evidence": "Complete/partial/unknown definition and restart/reconnect/outcome fixtures."
+      "closure_evidence": "Complete/partial/unknown definition and restart/reconnect/outcome fixtures.",
+      "owner_note_2026_12_05": "owner-confirmed (adopted PM recommendation, 2026-12-05; owner words 'การตัดสินใจเอาตามที่คุณแนะนำเลย', coord:reports/owner-adopted-recommendations-20261205.md): a completed session is a match from game start to a post-game or ended state seen in GSI; disconnects and abandoned matches are not completed. Supported MVP aggregate metrics: counts of GSI-observed events only (kills, deaths, assists, last hits, gold/xp per minute snapshots); no win rate, no death cause, no player identity. The restart/reconnect/outcome fixtures named in closure_evidence do not exist yet, so the status stays open."
     },
     {
       "id": "DEC-RETENTION",
@@ -247,7 +249,8 @@
       "owner_role": "product owner",
       "safe_interim": "Bound new writes; stop recording on disk pressure; no destructive auto-cleanup.",
       "closure_evidence": "Documented quotas/lifetimes and explicit user deletion behavior with recovery tests.",
-      "owner_statement_note": "2026-11-14, owner (quoted in docs/governance/DECISION-LOG.md section 'Backend workstream owner statements'): run an encrypted pg_dump of the alpha database every night; backup retention is decided together with the account-deletion policy. This sets the schedule only; DEC-RETENTION stays open for periods. 2026-11-21/22: the 30-day deletion-ledger tail for account deletions is decided separately as DEC-DELETION-LEDGER; other periods stay open here."
+      "owner_statement_note": "2026-11-14, owner (quoted in docs/governance/DECISION-LOG.md section 'Backend workstream owner statements'): run an encrypted pg_dump of the alpha database every night; backup retention is decided together with the account-deletion policy. This sets the schedule only; DEC-RETENTION stays open for periods. 2026-11-21/22: the 30-day deletion-ledger tail for account deletions is decided separately as DEC-DELETION-LEDGER; other periods stay open here.",
+      "owner_note_2026_12_05": "owner-confirmed (adopted PM recommendation, 2026-12-05; owner words 'การตัดสินใจเอาตามที่คุณแนะนำเลย', coord:reports/owner-adopted-recommendations-20261205.md): aggregates are kept until the user clears memory; raw history has no auto-expiry in MVP and is deleted only by explicit user action. Documented quotas and recovery tests named in closure_evidence are not yet recorded, so the status stays open."
     },
     {
       "id": "DEC-PREMIUM",
@@ -2654,7 +2657,55 @@
       ],
       "safe_interim": "Only the local path runs. No audio, transcript, question, memory or game context is sent to any cloud service for voice; a cloud selection reports unavailable. Raw speech and text are never logged or persisted.",
       "closure_evidence": "The owner's written answers to the open questions in the DECISION-LOG entry, recorded with their channel; then a cloud voice contract (fields, provider origins, consent, retention) and the companion edits listed in the blast-radius list.",
-      "owner_note_2026_12_04": "Owner chat answers 2026-12-04 (coord:reports/owner-words-voice-defaults-20261204.md): default path is local (the owner wrote 'ค่าเริ่มต้นในเครื่อง'); Thai voice licence and provenance review is not done first, work proceeds ('ไม่มีทำไปก่อน'), release gating of voice weights stays open; Python versus native ONNX packaging: the owner does not know, the PM recommends in the DECISION-LOG entry. Remaining questions (consent for cloud, providers, what leaves the machine, retention, cost and account) are still open, so the status stays open."
+      "owner_note_2026_12_04": "Owner chat answers 2026-12-04 (coord:reports/owner-words-voice-defaults-20261204.md): default path is local (the owner wrote 'ค่าเริ่มต้นในเครื่อง'); Thai voice licence and provenance review is not done first, work proceeds ('ไม่มีทำไปก่อน'), release gating of voice weights stays open; Python versus native ONNX packaging: the owner does not know, the PM recommends in the DECISION-LOG entry. Remaining questions (consent for cloud, providers, what leaves the machine, retention, cost and account) are still open, so the status stays open.",
+      "owner_note_2026_12_05": "owner-confirmed (adopted PM recommendation, 2026-12-05; owner words 'การตัดสินใจเอาตามที่คุณแนะนำเลย', coord:reports/owner-adopted-recommendations-20261205.md), questions 2 to 9: cloud is off by default; opt-in per provider with its own consent, separate from microphone consent; cloud STT (audio leaves the machine) needs its own explicit consent text; a cloud answer receives only the closed text projection (no names, ids or account data); Kohbor stores nothing from the cloud call; the user supplies and pays their own key (no Kohbor-paid service); the local path stays the mandatory baseline (question 9 = yes); phases: local complete first, then cloud answer, then cloud STT/TTS; cloud paths meet the same quality gates as local. Thai voice licence and provenance stays OPEN and blocking for shipping: no voice weights ship until provenance and licence are confirmed in writing (owner or legal); the Piper Thai voice (CC BY-NC-SA) and the GPL espeak path stay excluded; until then the app ships without a Thai voice (text answer; an English voice only if its licence is clean). This note does not decide any rights or legal question. The cloud voice contract and companion edits are not written, so the status stays open."
+    },
+    {
+      "id": "DEC-GSI-FIFTEEN-BLOCKS-20261205",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "The GSI block list the app requests and the fields of the new blocks that are never read.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-05",
+      "channel": "owner in chat with the lead session 2026-12-05, recorded by an agent",
+      "owner_words": "ร่าง CR ให้แอปขอ 15 block รวม minimap / Approve as recommended",
+      "decision": "The app requests all 15 GSI blocks the game registers (provider, map, player, hero, abilities, items, buildings, draft, wearables, events, minimap, roshan, couriers, neutralitems, league); allplayers stays out. Requesting is not reading: a field of a block is read only when a read-model contract names it. Other players' chat text, the league block's match id (`league.match_id`), cosmetic ids, player names and account ids are never read, logged, stored or sent. No raw payload is persisted. The first minimap feature is last-seen enemy marks on the second-monitor minimap, by its own change request; drawing over the in-game minimap is a later change request. Gate before rollout: rejection causes recorded and at least one 15-block match captured with no size rejection.",
+      "reason": "Make game data that other companions use available locally for later features (enemy last-seen marks, position danger signal, objective state) while keeping the privacy boundary explicit.",
+      "affected_requirement_ids": [
+        "DATA-007"
+      ],
+      "related": [
+        "DEC-OWN-SNAPSHOT-2-1",
+        "DEC-OWN-SNAPSHOT-OBSERVED-20261201",
+        "DEC-LIVE-SECOND-MONITOR",
+        "DEC-RETENTION",
+        "DEC-VALVE-POLICY"
+      ],
+      "safe_interim": "Until a read-model contract names a field, the new blocks only enter intake and admission; nothing reads, stores or sends their fields.",
+      "closure_evidence": "Owner words in chat on 2026-12-05 recorded by an agent; CR coord:reports/2026-12-05-cr-gsi-fifteen-blocks.md; gate evidence: coord:evidence/match-capture-20261202-* (86,718 fifteen-block payloads, rejection causes recorded, 0 rejected, largest 86,610 bytes against the 131,072-byte limit)."
+    },
+    {
+      "id": "DEC-GSI-DIFF-DUPLICATES-20261205",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "The intake parsing rule for repeated object keys inside the game's top-level diff blocks.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-05",
+      "channel": "owner in chat with the lead session 2026-12-05, recorded by an agent",
+      "owner_words": "Allow it in previously",
+      "decision": "Inside the top-level diff blocks `previously` and `added` a repeated object key is accepted and the last value wins. Everywhere else, including the current blocks and a key named previously below the top level, a repeated key is still rejected as GSI_BODY_REJECTED. The nesting limit (16) applies everywhere. Admission still ignores the diff blocks.",
+      "reason": "With the 15 blocks the game writes `previously.events.event` with repeated fields when several events change in one update. The strict rule dropped the whole payload, about 0.7 % of payloads clustered at fights and objectives; 47 of 47 rejections in a probed match had this shape and no other defect. Alternatives offered: stop requesting `events` (loses kill, Roshan and Aegis events), or accept repeated keys everywhere (weakens the guard for current data).",
+      "affected_requirement_ids": [
+        "DATA-007"
+      ],
+      "related": [
+        "DEC-GSI-FIFTEEN-BLOCKS-20261205",
+        "DEC-GSI-INTAKE"
+      ],
+      "safe_interim": "None needed once implemented; before it, about 0.7 % of fifteen-block payloads are dropped as GSI_BODY_REJECTED.",
+      "closure_evidence": "Owner words in chat on 2026-12-05 recorded by an agent; evidence coord:evidence/gsi15-live-20261205/README.md runs 3 and 4 (74 and 47 parse rejections; probe strict-probe.jsonl shows 47 duplicate_key findings, all under previously/events/event); implementation crates/kohbor-gsi/src/strict_json.rs with tests."
     }
   ]
 }

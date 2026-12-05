@@ -30,9 +30,14 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
-/// Provisional placeholder timeouts. The unavailable stubs never use them; real values are an
-/// owner decision (crates/kohbor-voice/NOTES.md) and arrive with `voice-sidecars.json`.
-const PLACEHOLDER_TIMEOUT_MS: Millis = 10_000;
+/// Default timeouts, owner-confirmed (adopted PM recommendation, 2026-12-05; DEC-MODELS in
+/// docs/governance/DECISION-LOG.md), adjustable. The unavailable stubs never use them; the real
+/// values arrive with `voice-sidecars.json`.
+const DEFAULT_STT_TIMEOUT_MS: Millis = 5_000;
+/// TTS first audio.
+const DEFAULT_TTS_CLAUSE_TIMEOUT_MS: Millis = 3_000;
+/// Answer total (first token 3 s is the sidecar's own limit).
+const DEFAULT_ANSWER_TIMEOUT_MS: Millis = 6_000;
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|error| error.into_inner())
@@ -259,6 +264,30 @@ pub(crate) struct HostDeps {
     pub(crate) config: WorkerConfig,
 }
 
+/// The local Ollama provider with the closed context projection; None when its config is refused.
+fn ollama_provider(
+    config: &super::config::VoiceSidecarConfig,
+    mut source: Box<dyn super::answer::ContextSource>,
+) -> Option<Box<dyn kohbor_voice::answer::AnswerProvider + Send>> {
+    use super::answer::{ollama_config, project};
+    use kohbor_voice::ollama::OllamaAnswer;
+    let clock = Instant::now();
+    let t = config.timeouts;
+    OllamaAnswer::new(
+        ollama_config(
+            config.ollama_addr,
+            Some(&config.ollama_model),
+            t.ollama_connect_ms,
+            t.ollama_first_byte_ms,
+            t.ollama_total_ms,
+        ),
+        Box::new(move || Some(project(source.facts().as_ref()))),
+        Box::new(move || clock.elapsed().as_millis() as Millis),
+    )
+    .ok()
+    .map(|p| Box::new(p) as Box<dyn kohbor_voice::answer::AnswerProvider + Send>)
+}
+
 pub(crate) struct VoiceHost {
     worker: Mutex<Option<VoiceWorker>>,
     view: Arc<Mutex<View>>,
@@ -266,6 +295,8 @@ pub(crate) struct VoiceHost {
     output: Option<Arc<dyn ClauseTx>>,
     /// Probe-backed availability of the local answer model; None: no answer provider configured.
     answer: Option<Arc<super::answer::AnswerGate>>,
+    /// Manual advice (ADVICE-001): its own provider behind the same gate; unconfigured by default.
+    advice: Arc<super::manual_advice::AdviceHost>,
 }
 
 impl VoiceHost {
@@ -304,13 +335,9 @@ impl VoiceHost {
         output: Option<Arc<dyn ClauseTx>>,
         live: Option<super::live_context::SnapshotReader>,
     ) -> Self {
-        use super::answer::{
-            ollama_config, project, AnswerGate, ContextSource, GatedAnswer, NoLiveState,
-            TcpModelProbe,
-        };
+        use super::answer::{AnswerGate, ContextSource, GatedAnswer, NoLiveState, TcpModelProbe};
         use super::live_context::LiveStateSource;
         use kohbor_voice::answer::AnswerProvider;
-        use kohbor_voice::ollama::OllamaAnswer;
         use kohbor_voice::sidecar::{SidecarConfig, SidecarStt};
         use kohbor_voice::tts_sidecar::SidecarTts;
         let cell = ProvidersCell::new(Providers::Unavailable);
@@ -326,6 +353,22 @@ impl VoiceHost {
             return Self::start_default(settings_dir, gate);
         };
         let answer_gate = Arc::new(answer_gate);
+        // Manual advice: a second local provider behind the same gate, with the same closed context
+        // projection as the voice turn. It is built here and runs only when a request arrives.
+        let advice = {
+            let source: Box<dyn ContextSource> = match live.clone() {
+                Some(read) => Box::new(LiveStateSource::new(read)),
+                None => Box::new(NoLiveState),
+            };
+            match ollama_provider(&config, source) {
+                Some(inner) => {
+                    super::manual_advice::AdviceHost::new(super::manual_advice::ManualAdvice::new(
+                        GatedAnswer::new(Arc::clone(&answer_gate), inner),
+                    ))
+                }
+                None => super::manual_advice::AdviceHost::unconfigured(),
+            }
+        };
         // First probe runs on its own thread now so the status can turn ready without a press.
         let _ = answer_gate.availability();
         let pipeline_gate = Arc::clone(&answer_gate);
@@ -362,30 +405,14 @@ impl VoiceHost {
                     Box::new(move || clock.elapsed().as_millis() as Millis),
                 ),
                 answer: {
-                    let ollama_clock = Instant::now();
-                    let t = config.timeouts;
-                    let inner: Box<dyn AnswerProvider> = match OllamaAnswer::new(
-                        ollama_config(
-                            config.ollama_addr,
-                            Some(&config.ollama_model),
-                            t.ollama_connect_ms,
-                            t.ollama_first_byte_ms,
-                            t.ollama_total_ms,
-                        ),
-                        {
-                            // Live state through the existing read model; without a reader
-                            // (tests) nothing is known.
-                            let mut source: Box<dyn ContextSource> = match live {
-                                Some(read) => Box::new(LiveStateSource::new(read)),
-                                None => Box::new(NoLiveState),
-                            };
-                            Box::new(move || Some(project(source.facts().as_ref())))
-                        },
-                        Box::new(move || ollama_clock.elapsed().as_millis() as Millis),
-                    ) {
-                        Ok(p) => Box::new(p),
-                        Err(_) => Box::new(UnavailableAnswer),
+                    let source: Box<dyn ContextSource> = match live {
+                        // Live state through the existing read model; without a reader
+                        // (tests) nothing is known.
+                        Some(read) => Box::new(LiveStateSource::new(read)),
+                        None => Box::new(NoLiveState),
                     };
+                    let inner: Box<dyn AnswerProvider + Send> = ollama_provider(&config, source)
+                        .unwrap_or_else(|| Box::new(UnavailableAnswer));
                     GatedAnswer::new(pipeline_gate, inner)
                 },
                 tts: SidecarTts::new(
@@ -411,6 +438,7 @@ impl VoiceHost {
             })
         })
         .with_answer_gate(answer_gate)
+        .with_advice(advice)
     }
 
     /// As `start_default` with an injected device opener (tests pass fakes; production passes
@@ -447,12 +475,12 @@ impl VoiceHost {
                 clock: Box::new(move || clock_started.elapsed().as_millis() as Millis),
                 config: PipelineConfig {
                     stt: SttConfig {
-                        timeout_ms: PLACEHOLDER_TIMEOUT_MS,
+                        timeout_ms: DEFAULT_STT_TIMEOUT_MS,
                     },
                     tts: TtsConfig {
-                        clause_timeout_ms: PLACEHOLDER_TIMEOUT_MS,
+                        clause_timeout_ms: DEFAULT_TTS_CLAUSE_TIMEOUT_MS,
                     },
-                    answer_timeout_ms: PLACEHOLDER_TIMEOUT_MS,
+                    answer_timeout_ms: DEFAULT_ANSWER_TIMEOUT_MS,
                 },
             })
         })
@@ -510,7 +538,17 @@ impl VoiceHost {
             providers,
             output,
             answer: None,
+            advice: Arc::new(super::manual_advice::AdviceHost::unconfigured()),
         }
+    }
+
+    pub(crate) fn with_advice(mut self, advice: super::manual_advice::AdviceHost) -> Self {
+        self.advice = Arc::new(advice);
+        self
+    }
+
+    pub(crate) fn advice(&self) -> Arc<super::manual_advice::AdviceHost> {
+        Arc::clone(&self.advice)
     }
 
     /// Attach the answer availability gate (read by the status).

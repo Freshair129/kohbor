@@ -57,7 +57,7 @@
   "block": "buildings",
   "registered": true,
   "data_for_player": "yes",
-  "requested_by_app": false,
+  "requested_by_app": true,
   "bytes_per_payload": 991,
   "summary": "Health and maximum health of towers, barracks and forts of both teams, keyed by building name.",
   "example": "{\"dota_goodguys_fort\":{\"health\":4500,\"max_health\":4500}}"
@@ -66,7 +66,7 @@
   "block": "draft",
   "registered": true,
   "data_for_player": "empty object in every payload",
-  "requested_by_app": false,
+  "requested_by_app": true,
   "bytes_per_payload": 2,
   "summary": "Pick and ban data. An empty object in every payload for a playing player in the captures; content for a spectator is not tested (the game file names fields such as activeteam, pick%d_id and ban%d_id, see gsi-binary-fields.json).",
   "example": "{}"
@@ -75,7 +75,7 @@
   "block": "wearables",
   "registered": true,
   "data_for_player": "yes",
-  "requested_by_app": false,
+  "requested_by_app": true,
   "bytes_per_payload": 258,
   "summary": "Cosmetic item ids of the own hero (wearable0, wearable1, ...).",
   "example": "{\"wearable0\":36060,\"wearable1\":35563,\"wearable10\":13816}"
@@ -84,7 +84,7 @@
   "block": "events",
   "registered": true,
   "data_for_player": "yes (a list that repeats recent entries)",
-  "requested_by_app": false,
+  "requested_by_app": true,
   "bytes_per_payload": 752,
   "summary": "Match-wide event feed: hero kills (victim, killer, assists; id mapping in capture-findings.json), tower and barracks kills, first blood, pause and unpause, smoke, buyback, scan, rune pickups, Roshan killed, Aegis picked up, tips, and other players' chat text (never read).",
   "example": "{\"data\":\"{\\\"type\\\":\\\"CHAT_MESSAGE_SMOKE_ACTIVATED\\\",\\\"value\\\":0,\\\"playerid1\\\":3,\\\"playerid2\\\":-1,\\\"time\\\":1484.43335}\",\"event_type\":\"generic_event\",\"game_time\":1722}"
@@ -93,7 +93,7 @@
   "block": "minimap",
   "registered": true,
   "data_for_player": "yes",
-  "requested_by_app": false,
+  "requested_by_app": true,
   "bytes_per_payload": 24700,
   "summary": "Every unit drawn on the minimap, o0 to oN (up to 324): unit name, team, map position, yaw, vision range and icon. Enemy heroes appear only while visible: 0 to 5 per payload after removing own-team heroes whose team value briefly flipped (raw count 0 to 6, see capture-findings.json).",
   "example": "{\"hero_entry\":{\"image\":\"minimap_herocircle\",\"name\":\"npc_dota_hero_phantom_assassin\",\"team\":2,\"unitname\":\"npc_dota_hero_phantom_assassin\",\"visionrange\":950,\"xpos\":-6678,\"yaw\":66,\"ypos\":-433},\"creep_entry\":{\"image\":\"minimap_creep\",\"team\":2,\"unitname\":\"npc_dota_c..."
@@ -102,7 +102,7 @@
   "block": "roshan",
   "registered": true,
   "data_for_player": "empty object in every payload",
-  "requested_by_app": false,
+  "requested_by_app": true,
   "bytes_per_payload": 2,
   "summary": "Roshan state. Empty for a playing player in the captures; Roshan death is reported by the events block instead.",
   "example": "{}"
@@ -111,7 +111,7 @@
   "block": "couriers",
   "registered": true,
   "data_for_player": "empty object in every payload",
-  "requested_by_app": false,
+  "requested_by_app": true,
   "bytes_per_payload": 2,
   "summary": "Courier data. Empty for a playing player in the captures.",
   "example": "{}"
@@ -120,7 +120,7 @@
   "block": "neutralitems",
   "registered": true,
   "data_for_player": "empty object in every payload",
-  "requested_by_app": false,
+  "requested_by_app": true,
   "bytes_per_payload": 2,
   "summary": "Neutral item data. Empty for a playing player in the captures (own neutral items are in the items block).",
   "example": "{}"
@@ -129,7 +129,7 @@
   "block": "league",
   "registered": true,
   "data_for_player": "yes (mostly zero or invalid in a normal match)",
-  "requested_by_app": false,
+  "requested_by_app": true,
   "bytes_per_payload": 248,
   "summary": "League and tournament data: league id, match id, selection priority fields.",
   "example": "{\"league_id\":0,\"match_id\":\"<match-id>\",\"selection_priority\":{\"current_priority_team_id\":0,\"non_priority_team_choice\":\"invalid\",\"previous_priority_team_id\":0,\"priority_team_choice\":\"invalid\",\"rules\":\"manual\",\"used_coin_toss\":false}}"
