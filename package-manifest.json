@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 107553,
-      "sha256": "e210b40a02c166f11e9e12aa2f92042fa442cc8ac899bb7596b27b8f49e7ab29"
+      "bytes": 107763,
+      "sha256": "015ce5f7cacff12f2815c68d8a8de64608746cc41b75021ddc462edd146b0ccf"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -15278,8 +15278,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 434485,
-      "sha256": "3c2e4d21683f4a38507d7693fd299fd9540be1402c50dc2f2360f0fffd3b3d12"
+      "bytes": 435164,
+      "sha256": "d2244ee9319d978276f41666b25809ea6f3a7e72e5153d9e925166874e794f76"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17208,8 +17208,8 @@
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 303325,
-      "sha256": "79fade9713019456c5f74d1869421ae6d301d94a5ebfac6df0bd246a92e2a0e9"
+      "bytes": 304004,
+      "sha256": "3af5eb787862af139ddae75193871ab96c43c5fe9fc418c24964624ce0821742"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
