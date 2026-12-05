@@ -183,3 +183,18 @@
 .a2k-benchmarks__consent {
   max-width: 70ch;
 }
+
+/* UI-023 phase 1: per-hero lines and heroes-killed matrix */
+.a2k-hero-series, .a2k-kill-matrix { min-width: 0; }
+.a2k-hero-series__picker { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.5rem; }
+.a2k-hero-series__picker button { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.5rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--text-2); font-size: 12px; cursor: pointer; }
+.a2k-hero-series__picker button.is-selected { border-color: var(--line-strong); color: var(--text); background: var(--surface); }
+.a2k-hero-series__line + .a2k-hero-series__line { margin-top: 0.5rem; }
+.a2k-kill-matrix { padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--r-card, 12px); background: var(--ground); }
+.a2k-kill-matrix__scroll { overflow-x: auto; }
+.a2k-kill-matrix table { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.a2k-kill-matrix th, .a2k-kill-matrix td { padding: 0.25rem 0.4rem; border: 1px solid var(--line); text-align: center; white-space: nowrap; }
+.a2k-kill-matrix th[scope="row"] { text-align: left; }
+.a2k-kill-matrix th.is-radiant { color: var(--ally); }
+.a2k-kill-matrix th.is-dire { color: var(--enemy); }
+.a2k-kill-matrix .is-group { color: var(--text-2); font-style: italic; }

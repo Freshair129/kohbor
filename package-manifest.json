@@ -318,8 +318,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/knowledge.rs",
-      "bytes": 116682,
-      "sha256": "cf74b47fcba9b8975f67753e5af35e98e0985bf005b6c7f499de0ef1c7aaea88"
+      "bytes": 118963,
+      "sha256": "09bb6506c16e22392c5799584c52d3c969d563b6cbac366e4310fe910abade57"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/lane_expectation.rs",
@@ -1203,23 +1203,23 @@
     },
     {
       "path": "apps/desktop/src/analytics/knowledge/index.tsx",
-      "bytes": 54706,
-      "sha256": "08f5c8c67d52f8c63d3e05d4f01a4e9ddede860bd1c0016c4f019138b6f8cd55"
+      "bytes": 61730,
+      "sha256": "19d424136e01d6b56fb2eab4d6da25a0fe4de861bd72ee129b19799bfc3f4dec"
     },
     {
       "path": "apps/desktop/src/analytics/knowledge/knowledge.css",
-      "bytes": 16128,
-      "sha256": "26b1c6389b80c73ca53fd95f8b8356f3e75aac3ea9947e62076123d35f71190b"
+      "bytes": 17459,
+      "sha256": "613490d5fa78feb0e7fc4fa0e640606ced311b209fcc98a1f02f529e0d40891b"
     },
     {
       "path": "apps/desktop/src/analytics/knowledge/matchSummaryModel.d.mts",
-      "bytes": 2705,
-      "sha256": "57c77dc89aa9298040867c77d68b56d33366530a9f9e1d768436a5f68d03f457"
+      "bytes": 4056,
+      "sha256": "4b4d8f8bd5c71df3e5b9b2ac6b9a81471e9fb07126bc96da58841b624a6b037d"
     },
     {
       "path": "apps/desktop/src/analytics/knowledge/matchSummaryModel.mjs",
-      "bytes": 9225,
-      "sha256": "df43cb7e02a66cbe3ae946a04f7b4471f0d808645d0420b9c4e256c9b54aae74"
+      "bytes": 14165,
+      "sha256": "336fae4dc98ab61421aa2eaa0d132ce71d739005c9c09e28559ebd417a1fd589"
     },
     {
       "path": "apps/desktop/src/analytics/knowledge/opponentsModel.d.mts",
@@ -14728,8 +14728,8 @@
     },
     {
       "path": "apps/desktop/tests/match-summary-model.test.mjs",
-      "bytes": 6090,
-      "sha256": "02aa47e9d797131bd287db36d99c659e14a2f97fa8761cdebab522e034610dd8"
+      "bytes": 11543,
+      "sha256": "bd0a8ca31eba341ebfe4d9a6d61b1023054858bc139625a11324ac43d6e1052a"
     },
     {
       "path": "apps/desktop/tests/match-viewer-status.test.mjs",

@@ -77,6 +77,38 @@ export interface MatchSummaryViewModel {
   };
 }
 
+export interface MatchSummaryHeroSeriesPoint { minute: number; nw: MatchSummaryMetric; lvl: MatchSummaryMetric }
+export interface MatchSummaryHeroSeries {
+  heroId: string;
+  heroIconName: string | null;
+  hero: string | null;
+  side: MatchSummarySide;
+  slot: number | null;
+  known: boolean;
+  reason: string | null;
+  points: MatchSummaryHeroSeriesPoint[];
+  knownCount: { nw: number; lvl: number };
+}
+export interface MatchSummaryHeroSeriesViewModel {
+  heroes: MatchSummaryHeroSeries[];
+  state: "unknown" | "available";
+  reason: string | null;
+}
+export interface MatchSummaryKillMatrixColumn { heroId: string; heroIconName: string | null; hero: string | null; side: MatchSummarySide }
+export interface MatchSummaryKillMatrixRow { key: string; label: string; heroId: string | null; cells: Record<string, number>; total: number }
+export interface MatchSummaryKillMatrixViewModel {
+  state: "unknown" | "available";
+  reason: string | null;
+  columns: MatchSummaryKillMatrixColumn[];
+  rows: MatchSummaryKillMatrixRow[];
+  other: MatchSummaryKillMatrixRow;
+  unknown: MatchSummaryKillMatrixRow;
+  skippedDeaths: number;
+  victimTotals: Record<string, number>;
+}
+
+export function buildHeroSeriesViewModel(digest: unknown): MatchSummaryHeroSeriesViewModel;
+export function buildKillMatrixViewModel(digest: unknown): MatchSummaryKillMatrixViewModel;
 export function buildMatchSummaryViewModel(digest: unknown): MatchSummaryViewModel;
 export function buildingMapPoint(
   position: unknown,
