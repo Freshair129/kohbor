@@ -163,7 +163,7 @@ test("builds per-hero net-worth and level lines for the ten heroes and keeps a m
   assert.equal(first.points[1].nw.reason, "net-worth sample is missing at this minute");
   assert.deepEqual(first.points.map((point) => point.lvl.value), [1, 2, null]);
   assert.equal(first.points[2].lvl.reason, "level sample is missing at this minute");
-  assert.deepEqual(first.knownCount, { nw: 2, lvl: 2 });
+  assert.deepEqual(first.knownCount, { nw: 2, lvl: 2, xp: 0 });
   assert.equal(first.known, true);
   const noSeries = series.heroes[1];
   assert.equal(noSeries.known, false);
@@ -261,4 +261,80 @@ test("an explicitly empty death list gives an available matrix with all-zero cou
   assert.equal(matrix.state, "available");
   assert.equal(matrix.other.total, 0);
   assert.equal(matrix.unknown.total, 0);
+});
+
+// UI-023 phase 2a (synthetic fixtures; no real replay digest).
+test("per-hero experience line keeps a missing xp sample unknown with its reason, never zero", () => {
+  const digest = syntheticMatchSummaryDigest();
+  digest.heroes[0].series_per_min = [
+    { minute: 0, nw: 600, lvl: 1, xp: 0 },
+    { minute: 1, nw: 700, lvl: 2, xp: null, xp_reason: "experience sample is missing at this minute" },
+    { minute: 2, nw: 800, lvl: 2 },
+    { minute: 3, nw: 900, lvl: 3, xp: 1200 },
+  ];
+
+  const first = buildHeroSeriesViewModel(digest).heroes[0];
+
+  assert.deepEqual(first.points.map((point) => point.xp.value), [0, null, null, 1200]);
+  assert.equal(first.points[1].xp.reason, "experience sample is missing at this minute");
+  assert.equal(first.points[2].xp.reason, "xp sample is unavailable in the digest");
+  assert.deepEqual(first.knownCount, { nw: 4, lvl: 4, xp: 2 });
+});
+
+const lossDigest = () => {
+  const digest = syntheticMatchSummaryDigest();
+  digest.deaths = [
+    { hero: "npc_dota_hero_axe", killer: "npc_dota_hero_pudge", killer_kind: "hero", time_s: 100, gold_lost: 300 },
+    { hero: "npc_dota_hero_axe", killer: "npc_dota_hero_pudge", killer_kind: "hero", time_s: 200, gold_lost: 410 },
+    { hero: "npc_dota_hero_lich", killer: null, killer_kind: "unknown", time_s: 300, gold_lost: 150 },
+    { hero: "npc_dota_hero_lich", killer: null, killer_kind: "unknown", time_s: 400, gold_lost: null, gold_lost_reason: "gold lost is not recorded on this death (needs schema 3.3 or newer)" },
+    { hero: "npc_dota_hero_lion", killer: null, killer_kind: "unknown", time_s: 500 },
+  ];
+  return digest;
+};
+
+test("death loss sums gold lost per hero and is unknown, not zero, when any death lacks gold_lost", () => {
+  const radiant = buildMatchSummaryViewModel(lossDigest()).scoreboard.radiant;
+  const row = (id) => radiant.rows.find((entry) => entry.heroId === id);
+
+  assert.deepEqual(row("npc_dota_hero_axe").deathLoss, { value: 710, reason: null });
+  assert.deepEqual(row("npc_dota_hero_lich").deathLoss, {
+    value: null,
+    reason: "gold lost is not recorded on this death (needs schema 3.3 or newer)",
+  });
+  assert.equal(row("npc_dota_hero_crystal_maiden").deathLoss.value, 0);
+  assert.equal(radiant.totals.deathLoss.value, null);
+  assert.equal(radiant.totals.deathLoss.reason, "one or more hero values are unknown");
+});
+
+test("death loss falls back to a default reason for a death with no gold_lost field and is unknown without a death list", () => {
+  const view = buildMatchSummaryViewModel(lossDigest());
+  const lion = view.scoreboard.dire.rows.find((entry) => entry.heroId === "npc_dota_hero_lion");
+  assert.equal(lion.deathLoss.value, null);
+  assert.equal(lion.deathLoss.reason, "gold lost is not recorded on one or more deaths");
+
+  const digest = syntheticMatchSummaryDigest();
+  delete digest.deaths;
+  digest.deaths_reason = "death events are missing from the bundle";
+  const unknown = buildMatchSummaryViewModel(digest).scoreboard.radiant.rows[0].deathLoss;
+  assert.deepEqual(unknown, { value: null, reason: "death events are missing from the bundle" });
+});
+
+test("death loss rejects negative and non-numeric gold_lost values instead of summing them", () => {
+  const digest = syntheticMatchSummaryDigest();
+  digest.deaths = [
+    { hero: "npc_dota_hero_axe", time_s: 1, gold_lost: -5 },
+    { hero: "npc_dota_hero_lich", time_s: 2, gold_lost: "300" },
+  ];
+  const rows = buildMatchSummaryViewModel(digest).scoreboard.radiant.rows;
+  assert.equal(rows.find((entry) => entry.heroId === "npc_dota_hero_axe").deathLoss.value, null);
+  assert.equal(rows.find((entry) => entry.heroId === "npc_dota_hero_lich").deathLoss.value, null);
+});
+
+test("team death-loss total appears only when all five heroes have a known value", () => {
+  const digest = syntheticMatchSummaryDigest();
+  digest.deaths = [{ hero: "npc_dota_hero_axe", time_s: 1, gold_lost: 100 }, { hero: "npc_dota_hero_lion", time_s: 2, gold_lost: 50 }];
+  const view = buildMatchSummaryViewModel(digest);
+  assert.deepEqual(view.scoreboard.radiant.totals.deathLoss, { value: 100, reason: null });
+  assert.deepEqual(view.scoreboard.dire.totals.deathLoss, { value: 50, reason: null });
 });

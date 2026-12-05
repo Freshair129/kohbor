@@ -105,13 +105,37 @@ function heroCard(hero, laneRows) {
   };
 }
 
-function scoreboardRow(hero) {
+/**
+ * Death loss for one hero: the sum of `gold_lost` over that hero's recorded deaths. Unknown (never zero)
+ * when the death list is missing or any of the hero's deaths lacks a numeric `gold_lost`.
+ * A known death list with no deaths for the hero is a real zero.
+ */
+function deathLoss(digest, heroId) {
+  if (!Array.isArray(digest?.deaths)) {
+    return { value: null, reason: typeof digest?.deaths_reason === "string" ? digest.deaths_reason : "death events are not in the digest" };
+  }
+  if (typeof heroId !== "string") return { value: null, reason: "hero id is unavailable" };
+  let total = 0;
+  for (const death of digest.deaths) {
+    const victim = typeof death?.hero === "string" ? death.hero : typeof death?.victim === "string" ? death.victim : null;
+    if (victim !== heroId) continue;
+    const lost = death?.gold_lost;
+    if (typeof lost !== "number" || !Number.isFinite(lost) || lost < 0) {
+      return { value: null, reason: typeof death?.gold_lost_reason === "string" ? death.gold_lost_reason : "gold lost is not recorded on one or more deaths" };
+    }
+    total += lost;
+  }
+  return { value: total, reason: null };
+}
+
+function scoreboardRow(hero, digest) {
   return {
     heroId: typeof hero?.id === "string" ? hero.id : null,
     heroIconName: iconName(hero?.id, "npc_dota_hero_"),
     hero: typeof hero?.hero === "string" ? hero.hero : null,
     slot: Number.isInteger(hero?.slot) ? hero.slot : null,
     metrics: heroMetrics(hero),
+    deathLoss: deathLoss(digest, hero?.id),
     items: finalItems(hero),
     itemsKnown: Array.isArray(hero?.final_items),
     itemsReason: typeof hero?.final_items_reason === "string" ? hero.final_items_reason : null,
@@ -125,7 +149,13 @@ function teamTotal(rows) {
     if (values.some((value) => value === null)) return [key, { value: null, reason: "one or more hero values are unknown" }];
     return [key, { value: values.reduce((sum, value) => sum + value, 0), reason: null }];
   }));
-  return { metrics, playerCount: rows.length };
+  const losses = rows.map((row) => row.deathLoss.value);
+  const deathLossTotal = rows.length !== 5
+    ? { value: null, reason: "team roster does not contain five observed heroes" }
+    : losses.some((value) => value === null)
+      ? { value: null, reason: "one or more hero values are unknown" }
+      : { value: losses.reduce((sum, value) => sum + value, 0), reason: null };
+  return { metrics, deathLoss: deathLossTotal, playerCount: rows.length };
 }
 
 function draftGroups(digest) {
@@ -170,7 +200,7 @@ export function buildMatchSummaryViewModel(digest) {
       .filter((hero) => hero?.side === side)
       .sort((left, right) => (left?.slot ?? Number.MAX_SAFE_INTEGER) - (right?.slot ?? Number.MAX_SAFE_INTEGER));
     cards[side] = heroes.map((hero) => heroCard(hero, laneRows));
-    scoreboard[side].rows = heroes.map(scoreboardRow);
+    scoreboard[side].rows = heroes.map((hero) => scoreboardRow(hero, digest));
     scoreboard[side].totals = teamTotal(scoreboard[side].rows);
   }
   const winner = result.text === "Radiant" ? "radiant" : result.text === "Dire" ? "dire" : null;
@@ -217,7 +247,7 @@ export function buildHeroSeriesViewModel(digest) {
     const rows = Array.isArray(hero.series_per_min) ? hero.series_per_min : null;
     const reason = rows ? null : (typeof hero.series_per_min_reason === "string" ? hero.series_per_min_reason : HERO_SERIES_MISSING);
     const points = (rows ?? []).flatMap((row) => Number.isInteger(row?.minute) && row.minute >= 0
-      ? [{ minute: row.minute, nw: seriesValue(row, "nw"), lvl: seriesValue(row, "lvl") }]
+      ? [{ minute: row.minute, nw: seriesValue(row, "nw"), lvl: seriesValue(row, "lvl"), xp: seriesValue(row, "xp") }]
       : []);
     points.sort((left, right) => left.minute - right.minute);
     return {
@@ -229,7 +259,7 @@ export function buildHeroSeriesViewModel(digest) {
       known: points.length > 0,
       reason: points.length > 0 ? null : (reason ?? HERO_SERIES_MISSING),
       points,
-      knownCount: { nw: points.filter((point) => point.nw.value !== null).length, lvl: points.filter((point) => point.lvl.value !== null).length },
+      knownCount: { nw: points.filter((point) => point.nw.value !== null).length, lvl: points.filter((point) => point.lvl.value !== null).length, xp: points.filter((point) => point.xp.value !== null).length },
     };
   });
   return { heroes, state: heroes.length === 0 ? "unknown" : "available", reason: heroes.length === 0 ? "no hero roster in the digest" : null };
