@@ -550,6 +550,16 @@
   "code_check": "ok"
  },
  {
+  "path": "hero.permanent_buffs",
+  "group": "ฮีโร่ (hero)",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "JSON object; at most 32 modifier entries are returned",
+  "use": "own-snapshot observed (ในเครื่องเท่านั้น เมื่อยืนยันเจ้าของแล้ว)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "ok"
+ },
+ {
   "path": "hero.permanent_buffs.<modifier>.stack_count",
   "group": "ฮีโร่ (hero)",
   "reader": "observed",
@@ -1207,6 +1217,816 @@
   "range": "",
   "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
   "captured": "พบ",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "events.N.message",
+  "group": "events",
+  "reader": "never read",
+  "source": "test constant",
+  "range": "",
+  "use": "",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "not read"
+ },
+ {
+  "path": "league.match_id",
+  "group": "league",
+  "reader": "never read",
+  "source": "test constant",
+  "range": "",
+  "use": "",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "not read"
+ },
+ {
+  "path": "wearables.wearableN",
+  "group": "wearables",
+  "reader": "never read",
+  "source": "test constant",
+  "range": "",
+  "use": "",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "not read"
+ },
+ {
+  "path": "added.minimap.oN",
+  "group": "added",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "added.minimap.oN.name",
+  "group": "added",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_fort.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_fort.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower1_bot.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower1_bot.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower1_mid.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower1_mid.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower1_top.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower1_top.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower2_bot.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower2_bot.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower2_mid.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower2_mid.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower2_top.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower2_top.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower3_bot.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower3_bot.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower3_mid.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower3_mid.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower3_top.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower3_top.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower4_bot.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower4_bot.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower4_top.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.dota_goodguys_tower4_top.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.good_rax_melee_bot.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.good_rax_melee_bot.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.good_rax_melee_mid.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.good_rax_melee_mid.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.good_rax_melee_top.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.good_rax_melee_top.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.good_rax_range_bot.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.good_rax_range_bot.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.good_rax_range_mid.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.good_rax_range_mid.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.good_rax_range_top.health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "buildings.radiant.good_rax_range_top.max_health",
+  "group": "buildings",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "couriers",
+  "group": "couriers",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "draft",
+  "group": "draft",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "events.N.channel_type",
+  "group": "events",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "events.N.data",
+  "group": "events",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "events.N.event_type",
+  "group": "events",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "events.N.game_time",
+  "group": "events",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "events.N.player_id",
+  "group": "events",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "league.league_id",
+  "group": "league",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "league.selection_priority.current_priority_team_id",
+  "group": "league",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "league.selection_priority.non_priority_team_choice",
+  "group": "league",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "league.selection_priority.previous_priority_team_id",
+  "group": "league",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "league.selection_priority.priority_team_choice",
+  "group": "league",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "league.selection_priority.rules",
+  "group": "league",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "league.selection_priority.used_coin_toss",
+  "group": "league",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "minimap.oN.image",
+  "group": "minimap",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "minimap.oN.name",
+  "group": "minimap",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "minimap.oN.team",
+  "group": "minimap",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "minimap.oN.unitname",
+  "group": "minimap",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "minimap.oN.visionrange",
+  "group": "minimap",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "minimap.oN.xpos",
+  "group": "minimap",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "minimap.oN.yaw",
+  "group": "minimap",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "minimap.oN.ypos",
+  "group": "minimap",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "neutralitems",
+  "group": "neutralitems",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.hero.alive",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.hero.disarmed",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.hero.health",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.hero.health_percent",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.hero.mana",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.hero.mana_percent",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.hero.xpos",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.hero.ypos",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.minimap.oN.image",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.minimap.oN.name",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.minimap.oN.team",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.minimap.oN.unitname",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.minimap.oN.visionrange",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.minimap.oN.xpos",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.minimap.oN.yaw",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "previously.minimap.oN.ypos",
+  "group": "previously",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "gap: no code reads this path (NOT_READ_YET)"
+ },
+ {
+  "path": "roshan",
+  "group": "roshan",
+  "reader": "none",
+  "source": "test constant",
+  "range": "",
+  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
   "code_check": "gap: no code reads this path (NOT_READ_YET)"
  }
 ]

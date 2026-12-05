@@ -2655,6 +2655,31 @@
       "safe_interim": "Only the local path runs. No audio, transcript, question, memory or game context is sent to any cloud service for voice; a cloud selection reports unavailable. Raw speech and text are never logged or persisted.",
       "closure_evidence": "The owner's written answers to the open questions in the DECISION-LOG entry, recorded with their channel; then a cloud voice contract (fields, provider origins, consent, retention) and the companion edits listed in the blast-radius list.",
       "owner_note_2026_12_04": "Owner chat answers 2026-12-04 (coord:reports/owner-words-voice-defaults-20261204.md): default path is local (the owner wrote 'ค่าเริ่มต้นในเครื่อง'); Thai voice licence and provenance review is not done first, work proceeds ('ไม่มีทำไปก่อน'), release gating of voice weights stays open; Python versus native ONNX packaging: the owner does not know, the PM recommends in the DECISION-LOG entry. Remaining questions (consent for cloud, providers, what leaves the machine, retention, cost and account) are still open, so the status stays open."
+    },
+    {
+      "id": "DEC-GSI-FIFTEEN-BLOCKS-20261205",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "The GSI block list the app requests and the fields of the new blocks that are never read.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-05",
+      "channel": "owner in chat with the lead session 2026-12-05, recorded by an agent",
+      "owner_words": "ร่าง CR ให้แอปขอ 15 block รวม minimap / Approve as recommended",
+      "decision": "The app requests all 15 GSI blocks the game registers (provider, map, player, hero, abilities, items, buildings, draft, wearables, events, minimap, roshan, couriers, neutralitems, league); allplayers stays out. Requesting is not reading: a field of a block is read only when a read-model contract names it. Other players' chat text, the league block's match id (`league.match_id`), cosmetic ids, player names and account ids are never read, logged, stored or sent. No raw payload is persisted. The first minimap feature is last-seen enemy marks on the second-monitor minimap, by its own change request; drawing over the in-game minimap is a later change request. Gate before rollout: rejection causes recorded and at least one 15-block match captured with no size rejection.",
+      "reason": "Make game data that other companions use available locally for later features (enemy last-seen marks, position danger signal, objective state) while keeping the privacy boundary explicit.",
+      "affected_requirement_ids": [
+        "DATA-007"
+      ],
+      "related": [
+        "DEC-OWN-SNAPSHOT-2-1",
+        "DEC-OWN-SNAPSHOT-OBSERVED-20261201",
+        "DEC-LIVE-SECOND-MONITOR",
+        "DEC-RETENTION",
+        "DEC-VALVE-POLICY"
+      ],
+      "safe_interim": "Until a read-model contract names a field, the new blocks only enter intake and admission; nothing reads, stores or sends their fields.",
+      "closure_evidence": "Owner words in chat on 2026-12-05 recorded by an agent; CR coord:reports/2026-12-05-cr-gsi-fifteen-blocks.md; gate evidence: coord:evidence/match-capture-20261202-* (86,718 fifteen-block payloads, rejection causes recorded, 0 rejected, largest 86,610 bytes against the 131,072-byte limit)."
     }
   ]
 }

@@ -8,8 +8,24 @@ pub const BODY_LIMIT_BYTES: usize = 131_072;
 /// Requests above this rate are dropped after authentication.
 pub const MAX_REQUESTS_PER_SECOND: u32 = 50;
 
-/// Data blocks requested for the local own-hero read model.
-pub const OWN_DATA_BLOCKS: [&str; 6] = ["provider", "map", "player", "hero", "abilities", "items"];
+/// All registered data blocks requested by the app; requesting a block does not imply reading it.
+pub const DATA_BLOCKS: [&str; 15] = [
+    "provider",
+    "map",
+    "player",
+    "hero",
+    "abilities",
+    "items",
+    "buildings",
+    "draft",
+    "wearables",
+    "events",
+    "minimap",
+    "roshan",
+    "couriers",
+    "neutralitems",
+    "league",
+];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ConfigError {
@@ -141,19 +157,20 @@ mod tests {
             slug: "kohbor",
             port,
             token: TOKEN,
-            data_blocks: &OWN_DATA_BLOCKS,
+            data_blocks: &DATA_BLOCKS,
         }
     }
 
     #[test]
-    fn renders_loopback_uri_heartbeat_and_all_own_data_blocks() {
+    fn renders_loopback_uri_heartbeat_and_all_requested_data_blocks() {
         let text = cfg(3001).render().unwrap();
         assert!(text.contains("\"uri\"        \"http://127.0.0.1:3001/\""));
         assert!(text.contains("\"heartbeat\"  \"1.0\""));
-        for b in OWN_DATA_BLOCKS {
+        for b in DATA_BLOCKS {
             assert!(text.contains(&format!("\"{b}\" \"1\"")));
         }
-        // DEC-OWN-SNAPSHOT-2-1 authorizes these own-hero blocks locally.
+        assert!(!text.contains("\"allplayers\""));
+        // DEC-OWN-SNAPSHOT-2-1 authorizes reading abilities and items locally.
         assert!(text.contains("\"abilities\" \"1\""));
         assert!(text.contains("\"items\" \"1\""));
         assert!(!text.contains('\r'));

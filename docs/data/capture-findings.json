@@ -103,5 +103,10 @@
   "item": "Block-name probe",
   "value": "nothing new returned",
   "note": "209 names were requested in one configuration: the 4 known blocks provider, map, player and hero plus 205 guessed names (for example allplayers, allplayers_hero, picks, bans, runes). Every payload carried only the known blocks; 0 requests were rejected (state at 13:06; the probe was still running). The game ignores names it does not know."
+ },
+ {
+  "item": "Fifteen-block captures with rejection causes (2026-12-02)",
+  "value": "0 rejected of 86,718",
+  "note": "Four runs: F:/kohbor-coord/evidence/match-capture-20261202-083315, -093247, -113321, -121144 (11,106 / 13,984 / 8,966 / 52,662 payloads); the capture tool records each rejection cause (size, bad_json, auth, wrong_method, bad_length) and recorded none; largest payload 86,610 bytes, none above 98,304, against the intake limit of 131,072 bytes; the tool's own limit is 1 MiB, so sizes were measured from the corpus bytes field."
  }
 ]

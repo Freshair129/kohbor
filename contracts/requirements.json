@@ -817,6 +817,72 @@
       ]
     },
     {
+      "id": "DATA-007",
+      "title": "GSI block request and never-read fields",
+      "module": "data",
+      "scope": "mvp",
+      "priority": "P0",
+      "target_milestone": "M3",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-GSI-FIFTEEN-BLOCKS-20261205",
+      "statement": "The intake shall request the 15 GSI blocks the game registers (provider, map, player, hero, abilities, items, buildings, draft, wearables, events, minimap, roshan, couriers, neutralitems, league) and not allplayers. A field of a block shall be read only when a read-model contract names it. Other players' chat text, the league block's match id (league.match_id), cosmetic ids, player names and account ids shall never be read, logged, stored or sent, and no raw payload shall be persisted.",
+      "failure_behavior": "A block the game does not send is absent, never filled with a default; a payload over the intake body limit is rejected as today without raising the limit.",
+      "acceptance": {
+        "scenario_id": "AC-DATA-007",
+        "given": "the owned GSI configuration is rendered and a real fifteen-block payload is admitted",
+        "when": "the configuration text and the read lists are checked",
+        "then": "the configuration lists exactly the 15 blocks and no allplayers, every captured path is classified, and the chat text, league match id, cosmetic ids, player name and account id are on the never-read list"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md"
+        ],
+        "implementation_refs": [
+          "crates/kohbor-gsi/src/config.rs",
+          "apps/desktop/src-tauri/src/intake.rs",
+          "crates/kohbor-gsi-capture/src/main.rs",
+          "crates/kohbor-gsi/tests/fifteen_blocks.rs",
+          "crates/kohbor-gsi/tests/observed_extras.rs"
+        ],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-02"
+        ]
+      },
+      "contract_refs": [
+        "contracts/own-snapshot.schema.json"
+      ],
+      "spec_refs": [
+        "docs/design/GSI-INTAKE-SPEC.md",
+        "docs/data/README.md"
+      ],
+      "open_decisions": [],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-002"
+      ],
+      "design_component_ids": [
+        "CMP-INGEST"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md",
+        "docs/design/DDD.md",
+        "docs/design/ICD.md"
+      ],
+      "primary_design_component_id": "CMP-INGEST",
+      "diagram_ids": [
+        "DGM-006"
+      ],
+      "diagram_refs": [
+        "docs/diagrams/source/DGM-006-logical-erd.mmd"
+      ]
+    },
+    {
       "id": "VISION-001",
       "title": "Calibrated capture admission",
       "module": "vision",

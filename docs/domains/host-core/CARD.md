@@ -1,7 +1,7 @@
 ---
 domain: host-core
 tier: B
-card_version: 4
+card_version: 5
 verified_at_commit: 25120d82
 verified_on: 2026-12-01
 verified_by: "PM subagent (OpenBot), source read only; not human or owner approval"
@@ -21,7 +21,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 
 ## 2. Owner decisions
 
-- Decided: DEC-NAME, DEC-OWN-SNAPSHOT-2-1, DEC-UPDATE-ENDPOINT, DEC-OWN-SNAPSHOT-OBSERVED-20261201, DEC-RESOURCE-BUDGET-DEFER-20261130.
+- Decided: DEC-NAME, DEC-OWN-SNAPSHOT-2-1, DEC-UPDATE-ENDPOINT, DEC-OWN-SNAPSHOT-OBSERVED-20261201, DEC-RESOURCE-BUDGET-DEFER-20261130, DEC-GSI-FIFTEEN-BLOCKS-20261205.
 - Proposed: DEC-GSI-INTAKE.
 - Open: DEC-INTERFACES, DEC-NATIVE-EVIDENCE.
 - Replay and Analytics interfaces: DEC-REPLAY-INTEGRATION, DEC-REPLAY-AUTO-PARSE, DEC-ANALYTICS-V2, DEC-LANE-EXPECTATION, DEC-UX-REVIEW-20261125.
@@ -32,6 +32,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - Replay discovery, parse queue, manual re-parse, retention and host commands map to [REPLAY-PIPELINE](../../design/REPLAY-PIPELINE.md), `apps/desktop/src-tauri/src/replay_library/` and `apps/desktop/src-tauri/src/analytics/` (DEC-REPLAY-AUTO-PARSE; DEC-REPLAY-INTEGRATION).
 - Current-build owner/native acceptance and remaining host gates are pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE).
 - GSI assumptions remain open at their source (GSI-INTAKE-SPEC section 10.1; M1-STATUS); resource ceilings are governed by DEC-RESOURCE-BUDGET-DEFER-20261130 (QUALITY-002).
+- The intake requests all 15 registered GSI blocks (`DATA_BLOCKS`, crates/kohbor-gsi/src/config.rs; DATA-007). Next: a read-model contract per new block before any code reads it; the first is the second-monitor last-seen enemy marks (own change request, DEC-GSI-FIFTEEN-BLOCKS-20261205).
 - Generated GSI data views are reached by pointer only: docs/data/README.md and docs/data/spec-view.html (DATA-005).
 - `update_manifest_origin` in `contracts/product-identity.json` is still null although DEC-UPDATE-ENDPOINT is decided; track Q-HC-5 and [UPDATER](../../design/UPDATER.md).
 
