@@ -15893,8 +15893,13 @@
     },
     {
       "path": "crates/kohbor-memory/NOTES.md",
-      "bytes": 2217,
-      "sha256": "bce10791e0ca738942127de4144677fd17f17ae06313690fe8808b57c5b2d55d"
+      "bytes": 4737,
+      "sha256": "d3cb0a1ec40a79e871aac9b69c793ab6410dce53292fc8772a438e9fb496b4f2"
+    },
+    {
+      "path": "crates/kohbor-memory/src/aggregate.rs",
+      "bytes": 2780,
+      "sha256": "f19974278478c74bb1d3f180d42c5c57ad577bfae31dec2282e4731fb1fd524a"
     },
     {
       "path": "crates/kohbor-memory/src/atomic.rs",
@@ -15902,9 +15907,24 @@
       "sha256": "33d6a708329a69e0496a20e13613f6854c2c6d8e54b916112509a24e2e676bf0"
     },
     {
+      "path": "crates/kohbor-memory/src/clear.rs",
+      "bytes": 1430,
+      "sha256": "2025e7ec93dd3c139085f55819e3733cb3351cc2240594ce949f8b3d7fd30cfd"
+    },
+    {
       "path": "crates/kohbor-memory/src/lib.rs",
-      "bytes": 6603,
-      "sha256": "b31abf07aeba29932aa53bd2b0fa16d7e063384c15c2faec88b5bd009cc9d3c0"
+      "bytes": 7123,
+      "sha256": "7d69e1235b63e515d7072be5f87769b760ba176b3d6be78e6cada984ccecc59d"
+    },
+    {
+      "path": "crates/kohbor-memory/src/summary.rs",
+      "bytes": 2054,
+      "sha256": "ce4edd378293c9601a24999ad035ea2d358d7b913f2ecf9a8f01fd6b843b1730"
+    },
+    {
+      "path": "crates/kohbor-memory/tests/aggregates.rs",
+      "bytes": 8201,
+      "sha256": "a5bd0dae8a9d00a16c9370698a743607ecc4d6548b9f78a08b9d2b3eceb17105"
     },
     {
       "path": "crates/kohbor-memory/tests/store.rs",
