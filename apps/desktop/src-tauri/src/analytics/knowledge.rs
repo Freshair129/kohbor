@@ -40,6 +40,7 @@ struct DeathSample {
     killer_id: Option<String>,
     killer_kind: &'static str,
     position: Option<Point>,
+    gold_lost: Option<u64>,
 }
 
 pub(crate) fn bundle_hash(manifest: &Value) -> Result<String, &'static str> {
@@ -532,6 +533,7 @@ fn death_samples(
                 hero_id: victim,
                 killer_id: killer,
                 killer_kind,
+                gold_lost: death.get("gold_lost").and_then(Value::as_u64),
             })
         })
         .collect()
@@ -1192,13 +1194,16 @@ fn hero_series_per_min(hero: &Value, t0: f64, t1: Option<f64>) -> Value {
         let time = (minute * 60) as f64;
         let nw = eco_number(hero, 1, time, t0);
         let lvl = sample_number(hero, "lvl", time, t0);
+        let xp = sample_number(hero.get("st").unwrap_or(&Value::Null), "xp", time, t0);
         json!({
             "minute": minute,
             "t": time as i64,
             "nw": nw.map(number_json).unwrap_or(Value::Null),
             "nw_reason": nw.is_none().then_some("net-worth sample is missing at this minute").map(Value::from),
             "lvl": lvl.map(number_json).unwrap_or(Value::Null),
-            "lvl_reason": lvl.is_none().then_some("level sample is missing at this minute").map(Value::from)
+            "lvl_reason": lvl.is_none().then_some("level sample is missing at this minute").map(Value::from),
+            "xp": xp.map(number_json).unwrap_or(Value::Null),
+            "xp_reason": xp.is_none().then_some("experience sample is missing at this minute").map(Value::from)
         })
     }).collect())
 }
@@ -1582,10 +1587,12 @@ fn death_index(deaths: &[DeathSample], heroes: &BTreeMap<String, HeroInfo<'_>>) 
             "hero_name": heroes.get(&death.hero_id).map(|hero|hero.name.as_str()),
             "killer": death.killer_id,
             "killer_kind": death.killer_kind,
+            "gold_lost": death.gold_lost,
             "killer_name": death.killer_id.as_deref().and_then(|id|heroes.get(id)).map(|hero|hero.name.as_str()),
             "position": death.position.map(|point|json!([number_json(point.x),number_json(point.y)])).unwrap_or(Value::Null)
         });
         if death.position.is_none() { row["position_reason"] = Value::from("no matching hero position was sampled near the death") }
+        if death.gold_lost.is_none() { row["gold_lost_reason"] = Value::from("gold lost is not recorded on this death (needs schema 3.3 or newer)") }
         if death.killer_id.is_none() { row["killer_reason"] = Value::from("killer is not an identified roster hero") }
         row
     }).collect()
@@ -2186,6 +2193,27 @@ mod tests {
         (manifest, match_data, world)
     }
 
+    #[test]
+    fn digest_death_rows_carry_gold_lost_or_a_reason_never_zero() {
+        let (manifest, mut match_data, world) = schema_33_opponents_fixture();
+        match_data["deaths"][1]
+            .as_object_mut()
+            .unwrap()
+            .remove("gold_lost");
+        let digest = build(&KnowledgeInput {
+            manifest: &manifest,
+            match_data: &match_data,
+            world: &world,
+        })
+        .unwrap();
+        let deaths = digest["deaths"].as_array().unwrap();
+        assert_eq!(deaths[0]["gold_lost"], 300);
+        assert!(deaths[0].get("gold_lost_reason").is_none());
+        assert!(deaths[1]["gold_lost"].is_null());
+        assert!(deaths[1]["gold_lost_reason"].as_str().is_some());
+        assert_eq!(deaths[2]["gold_lost"], 160);
+    }
+
     fn synthetic_digest() -> Value {
         let (manifest, match_data, world) = fixture();
         build(&KnowledgeInput {
@@ -2230,7 +2258,10 @@ mod tests {
         let mut lvl = vec![json!(1); 121];
         lvl[60] = Value::Null;
         lvl[120] = json!(3);
-        let hero = json!({"eco": eco, "lvl": lvl});
+        let mut xp = vec![json!(0); 121];
+        xp[60] = Value::Null;
+        xp[120] = json!(900);
+        let hero = json!({"eco": eco, "lvl": lvl, "st": {"xp": xp}});
         let rows = hero_series_per_min(&hero, 0.0, Some(120.0));
         let rows = rows.as_array().unwrap();
         assert_eq!(rows.len(), 3);
@@ -2238,9 +2269,12 @@ mod tests {
         assert_eq!(rows[2]["lvl"], 3);
         assert!(rows[1]["lvl"].is_null());
         assert!(rows[1]["lvl_reason"].as_str().is_some());
+        assert_eq!(rows[2]["xp"], 900);
+        assert!(rows[1]["xp"].is_null() && rows[1]["xp_reason"].as_str().is_some());
         assert!(hero_series_per_min(&json!({}), 0.0, None).is_null());
         let empty = hero_series_per_min(&json!({}), 0.0, Some(60.0));
         assert!(empty[0]["nw"].is_null() && empty[0]["nw_reason"].as_str().is_some());
+        assert!(empty[0]["xp"].is_null() && empty[0]["xp_reason"].as_str().is_some());
     }
 
     #[test]
@@ -2735,7 +2769,7 @@ mod tests {
         let hash = format!("{:x}", Sha256::digest(&bytes));
         assert_eq!(
             hash,
-            "933526319a50f158c208d75fde9bac4d1ce36ab5434b6f3c475d2590da99f4cf"
+            "5c0fe785fa2020f7cea69e89cbf404f26727a2ed3bd8dcaee7c2ae34778a5c94"
         );
     }
 
@@ -2765,7 +2799,7 @@ mod tests {
         );
         assert_eq!(
             format!("{:x}", Sha256::digest(canonical_bytes(&digest).unwrap())),
-            "db60dddb6a703a1c17a495d40a2688a53a78bb290a01e8f51974372278096bd3"
+            "db7ce55f72e92616454bc515861cc4144201364f28f71ec5398c5f258042a36f"
         );
     }
 
@@ -2797,7 +2831,7 @@ mod tests {
         assert_eq!(digest["heroes"][0]["damage_out_reason"], reparse);
         assert_eq!(
             format!("{:x}", Sha256::digest(canonical_bytes(&digest).unwrap())),
-            "96cfe94331e094b19f3162dfa2699e140ad206c363a668ee48d77135a36489f7"
+            "c868c34ec053ea80bd7e7ea8b94c5ea2555ffce2912eb87a01d79860fac8cd53"
         );
     }
 
