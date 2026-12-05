@@ -958,8 +958,8 @@
     },
     {
       "path": "apps/desktop/src/Guide.tsx",
-      "bytes": 5201,
-      "sha256": "d34ed86dd9f14d30497d83aef3ba17f9d097e4d7d55a739211a7add278223e45"
+      "bytes": 5669,
+      "sha256": "f3f09140c90d7ad9f040ff44dd174b4a1adf3d6f5f28de533be1db0b201d9f39"
     },
     {
       "path": "apps/desktop/src/HudStage.tsx",
@@ -14118,8 +14118,8 @@
     },
     {
       "path": "apps/desktop/src/shell/GsiSetupCard.tsx",
-      "bytes": 2713,
-      "sha256": "b06e9ac9ad6b452bafee5e40df2b36d60c79e0ef62e76f0ebc599d63698b860d"
+      "bytes": 2819,
+      "sha256": "6ef09962643b90f33b6056408498f091301fb163d459784f2b7d5a18a37a679c"
     },
     {
       "path": "apps/desktop/src/shell/RailLeft.tsx",
@@ -14193,8 +14193,8 @@
     },
     {
       "path": "apps/desktop/src/shell/gsiSetupModel.ts",
-      "bytes": 5102,
-      "sha256": "c74624ae9bb8cb18bbd6803f3030e68e7d7983663746569cb86fdbc0ccea1ebb"
+      "bytes": 5803,
+      "sha256": "b44eddd630f946ba7ffcd877587e848aa171c8a1c95c4d2b2677882ffa503418"
     },
     {
       "path": "apps/desktop/src/shell/header.css",
@@ -14583,8 +14583,8 @@
     },
     {
       "path": "apps/desktop/tests/gsi-setup-model.test.ts",
-      "bytes": 3876,
-      "sha256": "0f3f5ef3cec9fb478163a694a6644c36f33103c5e009dd3594d33a1a8cde455d"
+      "bytes": 5899,
+      "sha256": "f336917a63a8b24a21a32bfb043f3a85d4bdaf903596eea5809ce5561ff30403"
     },
     {
       "path": "apps/desktop/tests/hero-card-view.test.ts",
@@ -15298,8 +15298,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 439127,
-      "sha256": "39d7756cf5337795c4075e60b57578d3361dcbe5078147c9f89adaed42269c68"
+      "bytes": 439233,
+      "sha256": "5df1000886241350724c35de0644a30033524251e9b2a76e6583c6f1e80407d0"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -16408,8 +16408,8 @@
     },
     {
       "path": "docs/delivery/M1-STATUS.md",
-      "bytes": 17188,
-      "sha256": "87e636a3af7452980e3c96b325be674d712638e629c58ef09dfc56d6546d4b55"
+      "bytes": 18693,
+      "sha256": "9a8a08446308dc48f36860f386abcbe27f702d2fe073c49fa5a73bc6ca3c30cb"
     },
     {
       "path": "docs/delivery/SDP.md",
@@ -16528,8 +16528,8 @@
     },
     {
       "path": "docs/design/GSI-INTAKE-SPEC.md",
-      "bytes": 29665,
-      "sha256": "ffef7c9c60699ff1274bdb0dab6196b94b47566b53f7781c3e6f7d4e9ab50157"
+      "bytes": 29852,
+      "sha256": "89877aebd561498ae9cd63ad18fe147b7447864252f940d7cb1dad0a216abc76"
     },
     {
       "path": "docs/design/HERO-BENCHMARKS.md",
@@ -17253,8 +17253,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 81576,
-      "sha256": "7d79f5e2c107ce78f1c5d013832503cfc23a92f5a4277e6412268afde448f595"
+      "bytes": 81656,
+      "sha256": "0dba120d1d064167fb3a70b1c67cfc8a0b83169d76c22175afe1f19cf0234ae2"
     },
     {
       "path": "docs/requirements/SRS.md",
@@ -18633,5 +18633,5 @@
     }
   ],
   "product_name": "Kohbor",
-  "product_name_th": "เกาะเบาะ"
+  "product_name_th": "????????"
 }

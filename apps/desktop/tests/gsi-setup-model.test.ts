@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { gsiNeedsAttention, gsiPhase, gsiSetupFailure, gsiStateLabel, isConfigConflict } from "../src/shell/gsiSetupModel.ts";
+import { gsiNeedsAttention, gsiPhase, gsiSetupFailure, gsiStateLabel, guideShowsConflict, isConfigConflict } from "../src/shell/gsiSetupModel.ts";
 
 const status = (state: string, reason = "NONE") => ({ intake: { state, reason, port: 3000, generation: 1, last_admitted_age_ms: null } }) as never;
 
@@ -59,5 +59,32 @@ test("the live card uses its dedicated replacement guidance for host-reported co
   assert.equal(gsiSetupFailure(conflict, null), null);
   assert.equal(gsiSetupFailure(conflict, "GSI_CONFIG_CONFLICT"), null);
   assert.equal(gsiSetupFailure(conflict, "GSI_CONFIG_WRITE_FAILED"), "GSI_CONFIG_WRITE_FAILED");
-  assert.equal(gsiSetupFailure(status("not_configured"), "GSI_CONFIG_CONFLICT"), "GSI_CONFIG_CONFLICT");
+  // A conflict from the command is explained by the replace guidance, whatever the host state says.
+  assert.equal(gsiSetupFailure(status("not_configured"), "GSI_CONFIG_CONFLICT"), null);
+});
+
+test("a setup conflict while the persisted listener is still bound offers replace (evidence gsi15-live-20261205 run 2)", () => {
+  // Setup fails with GSI_CONFIG_CONFLICT but the host keeps listening on the persisted port, so its
+  // intake state never becomes unavailable/GSI_CONFIG_CONFLICT; the command result alone must count.
+  for (const bound of [status("listening"), status("stale"), status("starting")]) {
+    assert.equal(isConfigConflict(bound), false, "no command result: host state alone");
+    assert.equal(isConfigConflict(bound, "GSI_CONFIG_CONFLICT"), true);
+    assert.equal(gsiSetupFailure(bound, "GSI_CONFIG_CONFLICT"), null, "the card explains it with the replace action");
+    assert.equal(guideShowsConflict(bound, "GSI_CONFIG_CONFLICT"), true);
+  }
+  assert.equal(isConfigConflict(status("listening"), "GSI_CONFIG_WRITE_FAILED"), false);
+  assert.equal(guideShowsConflict(status("listening"), null), false);
+  assert.equal(guideShowsConflict(status("unavailable", "GSI_CONFIG_CONFLICT"), null), true);
+  assert.equal(guideShowsConflict(status("receiving"), "GSI_CONFIG_CONFLICT"), false, "data arriving ends the prompt");
+});
+
+test("card and Settings guide pass the setup command result to the conflict check; replace stays two-step", () => {
+  const card = readFileSync(new URL("../src/shell/GsiSetupCard.tsx", import.meta.url), "utf8");
+  assert.match(card, /isConfigConflict\(status, failed\)/);
+  assert.match(card, /setConfirming\(true\)/);
+  const guide = readFileSync(new URL("../src/Guide.tsx", import.meta.url), "utf8");
+  assert.match(guide, /nextStep\(status, locale, failed\)/);
+  assert.match(guide, /guideShowsConflict\(status, commandFailure\)/);
+  assert.match(guide, /action\.kind === "replace" \? setConfirming\(true\)/, "replace asks for confirmation first");
+  assert.match(guide, /onClick=\{\(\) => void run\(true\)\}/, "only the confirm button sends replace: true");
 });
