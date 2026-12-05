@@ -19,3 +19,22 @@ Open questions (not in the text)
 5. Snapshot size/time budget: none given, none enforced.
 6. Whether a snapshot with an older (lower) schema_version should be migrated or only refused: refused today.
 7. Directory-fsync after rename is not done (same as the host helper); durability across power loss is not claimed.
+
+## MEM-001 / MEM-004 / MEM-005 (aggregates, summary, clear)
+Evidence class: source + synthetic tests only (`tests/aggregates.rs`). No PASS claim for native/UAT evidence. No player names, account or Steam ids in any type or fixture; evidence is an opaque `source_id` string.
+
+Design choices (not in the text; reviewable)
+- D1. `Aggregate::new` is the only constructor; fields private. Refuses: no evidence, empty/blank source id, duplicate (kind, source_id), any evidence at or before the cutoff (`CutoffState::admits`), corrupt cutoff. The count is the evidence count; there is no free-form value.
+- D2. `EvidenceKind` is closed (`JournalEvent`, `HistoryRecord`); there is deliberately no peer or model kind (MEM-001 failure behavior). `Metric` is closed (`SessionsObserved`, `EventsObserved`); `Metric::parse` refuses winrate, death cause, rating, style.
+- D3. Summary: `MAX_POINTS = 3`; incomplete session gives empty. Select by count desc, then timestamp asc, metric order, first source id; emit chronologically with that tie-break. Point timestamp = latest evidence timestamp. The cutoff is re-checked at build time.
+- D4. Clear: `clear_memory` = `forget` (durable cutoff, snapshot deleted) + clear the caller's aggregate list; it takes no history store. `delete_history` needs `DeleteHistoryConfirmation`, obtainable only via `explicit_user_request()`. The type only separates call paths; it is not a security boundary against in-process misuse.
+- D5. `HistoryStore` is a minimal trait (`delete_all`); the real raw-history store is not wired here.
+
+Open questions (not in the text)
+8. Which metrics are "supported local aggregates"? Only two placeholders exist; the real list is undecided.
+9. What is a summary "point" (content, wording, language)? Here it is a metric plus count plus evidence, no prose. DEC-SESSION is open for MEM-004.
+10. Definition of "completed session" and "insufficient evidence" (minimum evidence per point is 1 here). DEC-SESSION.
+11. Summary ranking criterion (count desc) is a placeholder; the text gives no ranking.
+12. Retention: whether raw history is ever archived or deleted automatically needs an explicit rule (DEC-RETENTION); nothing automatic exists here. Partial-history-delete scope (per match, per range) is not specified; only delete-all.
+13. Should the clear-memory interface text explain the history distinction (SECURITY-PRIVACY.md)? `ClearOutcome.history_untouched` carries the fact; the UI wording is out of scope.
+14. Evidence timestamp unit follows open question 3.
