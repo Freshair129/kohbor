@@ -887,9 +887,14 @@
       "sha256": "c754639c4a033430f2b43e3a8ed1dbae4710bb4bf71c3bfa4e7c6eb28aa7a863"
     },
     {
+      "path": "apps/desktop/src-tauri/src/voice/manual_advice.rs",
+      "bytes": 13220,
+      "sha256": "0e9b1d7b71d24e889509de523528a8f67ec00552a013c3a678c4a3e2dfcfa26c"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",
-      "bytes": 2500,
-      "sha256": "aef7060e421e8ff4a2eb2b1cdf03a728f8f92c4827d768a7a84203d7b9dd6b30"
+      "bytes": 2530,
+      "sha256": "71db58f5271e11bfc2c7a1bd013096afb0689eda4044e1c947c2106412cfc863"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/sink.rs",
