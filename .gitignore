@@ -33,3 +33,8 @@ apps/desktop/src-tauri/resources/gamedata/*
 apps/desktop/src-tauri/resources/builtin-packs/*
 !apps/desktop/src-tauri/resources/builtin-packs/README.md
 !apps/desktop/src-tauri/resources/builtin-packs/manifest.json
+
+# DEMO ONLY voice kit: weights, venv and run data never enter git (demo/voice/README.md)
+demo/voice/local/
+demo/voice/models/
+demo/voice/venv/
