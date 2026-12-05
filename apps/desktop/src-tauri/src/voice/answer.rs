@@ -248,11 +248,11 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 /// gate says ready.
 pub(crate) struct GatedAnswer {
     gate: Arc<AnswerGate>,
-    inner: Box<dyn AnswerProvider>,
+    inner: Box<dyn AnswerProvider + Send>,
 }
 
 impl GatedAnswer {
-    pub(crate) fn new(gate: Arc<AnswerGate>, inner: Box<dyn AnswerProvider>) -> Self {
+    pub(crate) fn new(gate: Arc<AnswerGate>, inner: Box<dyn AnswerProvider + Send>) -> Self {
         Self { gate, inner }
     }
 }
