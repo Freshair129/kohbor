@@ -128,6 +128,26 @@ function deathLoss(digest, heroId) {
   return { value: total, reason: null };
 }
 
+const SUPPORT_KEYS = ["observer", "sentry", "dust", "smoke"];
+const SUPPORT_MISSING = "purchase list is not in the digest";
+
+/**
+ * Recorded purchase counts of observer wards, sentry wards, dust and smoke for one hero
+ * (digest `support_purchases`). Counts are recorded purchase rows, not gold. A missing or malformed list
+ * is unknown for every item with the digest's reason; zero appears only when the list itself is known.
+ */
+function supportPurchases(hero) {
+  const raw = hero?.support_purchases;
+  const known = raw && typeof raw === "object" && !Array.isArray(raw)
+    && SUPPORT_KEYS.every((key) => Number.isInteger(raw[key]) && raw[key] >= 0);
+  const reason = known ? null : (typeof hero?.support_purchases_reason === "string" ? hero.support_purchases_reason : SUPPORT_MISSING);
+  return {
+    known: !!known,
+    reason,
+    counts: Object.fromEntries(SUPPORT_KEYS.map((key) => [key, known ? { value: raw[key], reason: null } : { value: null, reason }])),
+  };
+}
+
 function scoreboardRow(hero, digest) {
   return {
     heroId: typeof hero?.id === "string" ? hero.id : null,
@@ -136,6 +156,7 @@ function scoreboardRow(hero, digest) {
     slot: Number.isInteger(hero?.slot) ? hero.slot : null,
     metrics: heroMetrics(hero),
     deathLoss: deathLoss(digest, hero?.id),
+    support: supportPurchases(hero),
     items: finalItems(hero),
     itemsKnown: Array.isArray(hero?.final_items),
     itemsReason: typeof hero?.final_items_reason === "string" ? hero.final_items_reason : null,

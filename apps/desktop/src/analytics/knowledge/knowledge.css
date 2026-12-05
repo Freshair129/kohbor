@@ -198,3 +198,11 @@
 .a2k-kill-matrix th.is-radiant { color: var(--ally); }
 .a2k-kill-matrix th.is-dire { color: var(--enemy); }
 .a2k-kill-matrix .is-group { color: var(--text-2); font-style: italic; }
+
+/* UI-023 phase 3a: support purchases */
+.a2k-support { min-width: 0; padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--r-card, 12px); background: var(--ground); }
+.a2k-support__scroll { overflow-x: auto; }
+.a2k-support table { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.a2k-support th, .a2k-support td { padding: 0.25rem 0.5rem; border: 1px solid var(--line); text-align: center; white-space: nowrap; }
+.a2k-support th[scope="row"] { text-align: left; }
+.a2k-support small { color: var(--text-2); font-size: 12px; }

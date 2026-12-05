@@ -28,6 +28,8 @@ export type KnowledgeHero = {
   phases?: Record<string, Record<string, unknown>>;
   items?: unknown;
   final_items?: unknown;
+  support_purchases?: Record<string, number> | null;
+  support_purchases_reason?: string | null;
   series_per_min?: Array<Record<string, any>> | null;
   series_per_min_reason?: string | null;
 };
@@ -240,6 +242,34 @@ export function KillMatrix({ digest }: Pick<KnowledgePanelProps, "digest">) {
       </table>
     </div>
     {model.skippedDeaths > 0 && <small>ข้าม {model.skippedDeaths} เหตุการณ์ตายที่ผู้ตายไม่อยู่ในรายชื่อฮีโร่ของ digest</small>}
+  </section>;
+}
+
+/** Support contribution per hero from recorded purchases only (UI-023 phase 3a): counts, never gold; unknown list stays unknown. */
+export function SupportPurchases({ digest }: Pick<KnowledgePanelProps, "digest">) {
+  const view = buildMatchSummaryViewModel(digest);
+  const rows = (["radiant", "dire"] as const).flatMap((side) => view.scoreboard[side].rows.map((row, index) => ({ side, row, key: row.heroId ?? `${side}-${index}` })));
+  const columns = [
+    { key: "observer" as const, label: "Observer ward" },
+    { key: "sentry" as const, label: "Sentry ward" },
+    { key: "dust" as const, label: "Dust" },
+    { key: "smoke" as const, label: "Smoke" },
+  ];
+  if (rows.length === 0) return null;
+  return <section className="a2k-support" aria-label="การสนับสนุนจากรายการที่ซื้อ">
+    <h3>การสนับสนุน · จำนวนที่ซื้อ</h3>
+    <div className="a2k-support__scroll" role="region" aria-label="เลื่อนตารางการสนับสนุนในแนวนอน" tabIndex={0}>
+      <table><thead><tr><th scope="col">ฮีโร่</th>{columns.map((column) => <th scope="col" key={column.key}>{column.label}</th>)}</tr></thead>
+        <tbody>{rows.map(({ side, row, key }) => <tr key={key}>
+          <th scope="row"><i className={`a2k-side-dot is-${side}`} /> {row.hero ?? "— ไม่ทราบ"}</th>
+          {columns.map((column) => {
+            const metric = row.support.counts[column.key];
+            return <td key={column.key} title={metric.value === null ? metric.reason ?? undefined : undefined}>{metric.value === null ? "— ไม่ทราบ" : metric.value}</td>;
+          })}
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <small>นับจากรายการซื้อที่บันทึกไว้ในรีเพลย์เท่านั้น ไม่ใช่จำนวนที่วางจริงและไม่แสดงเป็นทอง</small>
   </section>;
 }
 
@@ -537,6 +567,8 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
         </section>;
       })}
     </section>
+
+    <SupportPurchases digest={digest} />
 
     <section className="a2k-draft" aria-label="ลำดับการเลือกและแบนฮีโร่">
       <h3>ดราฟต์ · เลือกและแบนตามลำดับ</h3>
