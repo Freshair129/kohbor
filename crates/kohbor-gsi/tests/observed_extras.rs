@@ -11,6 +11,10 @@ fn fixture() -> Value {
     serde_json::from_str(include_str!("captured/in-progress-full.json")).unwrap()
 }
 
+fn fifteen_block_fixture() -> Value {
+    serde_json::from_str(include_str!("captured/in-progress-fifteen.json")).unwrap()
+}
+
 fn leaves(value: &Value, prefix: &str, out: &mut BTreeSet<String>) {
     match value {
         Value::Object(object) if !object.is_empty() => {
@@ -23,21 +27,32 @@ fn leaves(value: &Value, prefix: &str, out: &mut BTreeSet<String>) {
                 leaves(child, &path, out);
             }
         }
+        Value::Array(array) if !array.is_empty() => {
+            for (index, child) in array.iter().enumerate() {
+                let path = if prefix.is_empty() {
+                    index.to_string()
+                } else {
+                    format!("{prefix}.{index}")
+                };
+                leaves(child, &path, out);
+            }
+        }
         _ => {
             out.insert(normalize(prefix));
         }
     }
 }
 
-/// `ability3` becomes `abilityN`; modifier names under `permanent_buffs` become `<modifier>`.
+/// Numbered GSI keys become stable `N` paths; modifier names become `<modifier>`.
 fn normalize(path: &str) -> String {
     let mut parts: Vec<String> = Vec::new();
-    for part in path.split('.') {
+    for (index, part) in path.split('.').enumerate() {
         let trimmed = part.trim_end_matches(|c: char| c.is_ascii_digit());
         let is_numbered = trimmed != part
             && matches!(
                 trimmed,
                 "ability"
+                    | "o"
                     | "slot"
                     | "stash"
                     | "teleport"
@@ -45,9 +60,15 @@ fn normalize(path: &str) -> String {
                     | "preserved_neutral"
                     | "talent_"
                     | "victimid_"
+                    | "wearable"
             );
+        let event_index = part.parse::<usize>().is_ok()
+            && index > 0
+            && path.split('.').nth(index - 1) == Some("events");
         parts.push(if is_numbered {
             format!("{trimmed}N")
+        } else if event_index {
+            "N".to_owned()
         } else {
             part.to_owned()
         });
@@ -114,6 +135,7 @@ const ADMISSION: &[&str] = &[
 ];
 
 const OBSERVED: &[&str] = &[
+    "hero.permanent_buffs",
     "provider.name",
     "provider.version",
     "provider.timestamp",
@@ -176,23 +198,105 @@ const OBSERVED: &[&str] = &[
     "items.preserved_neutralN.name",
 ];
 
-/// Never read: the credential, and the player's own identifiers (nothing needs them).
-const NEVER_READ: &[&str] = &["auth.token", "player.name", "player.accountid"];
+/// Never read: the credential, player identifiers, match identifiers, chat text or cosmetics.
+const NEVER_READ: &[&str] = &[
+    "auth.token",
+    "events.N.message",
+    "league.match_id",
+    "player.accountid",
+    "player.name",
+    "wearables.wearableN",
+];
 
 /// Captured but not read by any code today. A gap, not a decision: nothing in `admission` or
 /// `observed` reads these stash fields (`admission` reads only slot0-8, teleport0 and neutral0;
 /// `observed` reads item_level, purchaser, max_cooldown and the "empty" name of every item).
 const NOT_READ_YET: &[&str] = &[
-    // In the fixture; observed.rs reads no `passive` of any item.
-    "items.stashN.passive",
-    // Not in the fixture; seen in the 2026-12-01 capture (docs/data/gsi-captured-paths.json).
+    // Diff blocks and the newly requested registered blocks are payload paths, not app reads.
+    "added.minimap.oN",
+    "added.minimap.oN.name",
+    "buildings.radiant.dota_goodguys_fort.health",
+    "buildings.radiant.dota_goodguys_fort.max_health",
+    "buildings.radiant.dota_goodguys_tower1_bot.health",
+    "buildings.radiant.dota_goodguys_tower1_bot.max_health",
+    "buildings.radiant.dota_goodguys_tower1_mid.health",
+    "buildings.radiant.dota_goodguys_tower1_mid.max_health",
+    "buildings.radiant.dota_goodguys_tower1_top.health",
+    "buildings.radiant.dota_goodguys_tower1_top.max_health",
+    "buildings.radiant.dota_goodguys_tower2_bot.health",
+    "buildings.radiant.dota_goodguys_tower2_bot.max_health",
+    "buildings.radiant.dota_goodguys_tower2_mid.health",
+    "buildings.radiant.dota_goodguys_tower2_mid.max_health",
+    "buildings.radiant.dota_goodguys_tower2_top.health",
+    "buildings.radiant.dota_goodguys_tower2_top.max_health",
+    "buildings.radiant.dota_goodguys_tower3_bot.health",
+    "buildings.radiant.dota_goodguys_tower3_bot.max_health",
+    "buildings.radiant.dota_goodguys_tower3_mid.health",
+    "buildings.radiant.dota_goodguys_tower3_mid.max_health",
+    "buildings.radiant.dota_goodguys_tower3_top.health",
+    "buildings.radiant.dota_goodguys_tower3_top.max_health",
+    "buildings.radiant.dota_goodguys_tower4_bot.health",
+    "buildings.radiant.dota_goodguys_tower4_bot.max_health",
+    "buildings.radiant.dota_goodguys_tower4_top.health",
+    "buildings.radiant.dota_goodguys_tower4_top.max_health",
+    "buildings.radiant.good_rax_melee_bot.health",
+    "buildings.radiant.good_rax_melee_bot.max_health",
+    "buildings.radiant.good_rax_melee_mid.health",
+    "buildings.radiant.good_rax_melee_mid.max_health",
+    "buildings.radiant.good_rax_melee_top.health",
+    "buildings.radiant.good_rax_melee_top.max_health",
+    "buildings.radiant.good_rax_range_bot.health",
+    "buildings.radiant.good_rax_range_bot.max_health",
+    "buildings.radiant.good_rax_range_mid.health",
+    "buildings.radiant.good_rax_range_mid.max_health",
+    "buildings.radiant.good_rax_range_top.health",
+    "buildings.radiant.good_rax_range_top.max_health",
+    "couriers",
+    "draft",
+    "events.N.channel_type",
+    "events.N.data",
+    "events.N.event_type",
+    "events.N.game_time",
+    "events.N.player_id",
+    // Captured stash paths that admission and observed do not read.
     "items.stashN.can_cast",
-    // Not in the fixture; seen in the capture. Charges of a stashed item.
     "items.stashN.charges",
-    // Not in the fixture; seen in the capture. Remaining cooldown of a stashed item.
     "items.stashN.cooldown",
-    // Not in the fixture; seen in the capture. Item charges of a stashed item.
     "items.stashN.item_charges",
+    "items.stashN.passive",
+    "league.league_id",
+    "league.selection_priority.current_priority_team_id",
+    "league.selection_priority.non_priority_team_choice",
+    "league.selection_priority.previous_priority_team_id",
+    "league.selection_priority.priority_team_choice",
+    "league.selection_priority.rules",
+    "league.selection_priority.used_coin_toss",
+    "minimap.oN.image",
+    "minimap.oN.name",
+    "minimap.oN.team",
+    "minimap.oN.unitname",
+    "minimap.oN.visionrange",
+    "minimap.oN.xpos",
+    "minimap.oN.yaw",
+    "minimap.oN.ypos",
+    "neutralitems",
+    "previously.hero.alive",
+    "previously.hero.disarmed",
+    "previously.hero.health",
+    "previously.hero.health_percent",
+    "previously.hero.mana",
+    "previously.hero.mana_percent",
+    "previously.hero.xpos",
+    "previously.hero.ypos",
+    "previously.minimap.oN.image",
+    "previously.minimap.oN.name",
+    "previously.minimap.oN.team",
+    "previously.minimap.oN.unitname",
+    "previously.minimap.oN.visionrange",
+    "previously.minimap.oN.xpos",
+    "previously.minimap.oN.yaw",
+    "previously.minimap.oN.ypos",
+    "roshan",
 ];
 
 /// Normalized paths of the 2026-12-01 six-block capture (`docs/data/gsi-captured-paths.json`).
@@ -210,9 +314,6 @@ fn captured_paths() -> BTreeSet<String> {
 
 #[test]
 fn every_field_in_the_real_payload_is_read_or_deliberately_never_read() {
-    let mut seen = BTreeSet::new();
-    leaves(&fixture(), "", &mut seen);
-    assert!(seen.len() > 100, "the fixture should be a full payload");
     let known: BTreeSet<String> = ADMISSION
         .iter()
         .chain(OBSERVED)
@@ -220,23 +321,37 @@ fn every_field_in_the_real_payload_is_read_or_deliberately_never_read() {
         .chain(NOT_READ_YET)
         .map(|path| (*path).to_owned())
         .collect();
-    let unaccounted: Vec<_> = seen.difference(&known).collect();
-    assert!(
-        unaccounted.is_empty(),
-        "fields nobody reads: {unaccounted:?}"
-    );
+    for (label, body) in [
+        ("six-block", fixture()),
+        ("fifteen-block", fifteen_block_fixture()),
+    ] {
+        let mut seen = BTreeSet::new();
+        leaves(&body, "", &mut seen);
+        assert!(seen.len() > 100, "{label} fixture should be a full payload");
+        let unaccounted: Vec<_> = seen.difference(&known).collect();
+        assert!(
+            unaccounted.is_empty(),
+            "{label} fields nobody reads: {unaccounted:?}"
+        );
+    }
 }
 
 #[test]
 fn every_not_read_yet_path_occurs_in_the_fixture_or_the_capture_and_in_no_other_list() {
-    let mut seen = BTreeSet::new();
-    leaves(&fixture(), "", &mut seen);
     let captured = captured_paths();
+    let mut fixtures = BTreeSet::new();
+    for body in [fixture(), fifteen_block_fixture()] {
+        let mut seen = BTreeSet::new();
+        leaves(&body, "", &mut seen);
+        fixtures.extend(seen);
+    }
     for path in NOT_READ_YET {
         assert!(
-            seen.contains(*path) || captured.contains(*path),
-            "{path} is on NOT_READ_YET but occurs in neither the fixture nor the capture list"
+            fixtures.contains(*path) || captured.contains(*path),
+            "{path} is on NOT_READ_YET but occurs in neither fixture nor capture list"
         );
+    }
+    for path in NOT_READ_YET {
         assert!(
             !ADMISSION.contains(path) && !OBSERVED.contains(path) && !NEVER_READ.contains(path),
             "{path} is on NOT_READ_YET and on another list"

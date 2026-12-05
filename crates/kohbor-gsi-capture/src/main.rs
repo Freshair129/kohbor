@@ -6,12 +6,13 @@
 //!   capture [--minutes M] [--out D] record redacted payloads + summary for A-1..A-9, E-1/E-2
 //!   uninstall [--out D]            remove the spike config only if its hash is unchanged
 //!
-//! Redaction: auth token dropped; player.steamid/accountid/name replaced; map.matchid
-//! replaced by a per-run salted hash prefix. Raw identifiers never reach disk.
+//! Redaction: auth token dropped; player.steamid/accountid/name replaced; map.matchid and
+//! league.match_id replaced by a per-run salted hash prefix; events[].message (chat text) and
+//! wearables values replaced (DATA-007). Raw identifiers never reach disk.
 
 use base64::Engine;
 use kohbor_gsi::config::{
-    choose_port, claimed_ports, GsiConfig, BODY_LIMIT_BYTES, OWN_DATA_BLOCKS, PORT_FIRST, PORT_LAST,
+    choose_port, claimed_ports, GsiConfig, BODY_LIMIT_BYTES, DATA_BLOCKS, PORT_FIRST, PORT_LAST,
 };
 use kohbor_gsi::strict_json;
 use serde_json::{json, Map, Value};
@@ -216,7 +217,7 @@ fn install(out: &Path, port: Option<u16>) -> Res<()> {
         slug: SPIKE_SLUG,
         port,
         token: &token,
-        data_blocks: &OWN_DATA_BLOCKS,
+        data_blocks: &DATA_BLOCKS,
     };
     let text = cfg.render().map_err(|e| format!("{e:?}"))?;
     let name = cfg.file_name().map_err(|e| format!("{e:?}"))?;
@@ -292,22 +293,43 @@ fn redact(mut body: Value, salt: &[u8]) -> Value {
                 }
             }
         }
-        if let Some(Value::Object(map)) = m.get_mut("map") {
-            if let Some(Value::String(id)) = map.get("matchid").cloned() {
-                let mut h = Sha256::new();
-                h.update(salt);
-                h.update(id.as_bytes());
-                let short: String = h
-                    .finalize()
-                    .iter()
-                    .take(4)
-                    .map(|b| format!("{b:02x}"))
-                    .collect();
-                map.insert("matchid".into(), Value::String(format!("<match:{short}>")));
+        for (block, key) in [("map", "matchid"), ("league", "match_id")] {
+            if let Some(Value::Object(obj)) = m.get_mut(block) {
+                if let Some(Value::String(id)) = obj.get(key).cloned() {
+                    obj.insert(key.into(), Value::String(salted_match(salt, &id)));
+                }
+            }
+        }
+        // DATA-007: other players' chat text and cosmetic ids never reach disk.
+        if let Some(Value::Array(events)) = m.get_mut("events") {
+            for event in events.iter_mut() {
+                if let Value::Object(e) = event {
+                    if e.contains_key("message") {
+                        e.insert("message".into(), Value::String("<redacted>".into()));
+                    }
+                }
+            }
+        }
+        if let Some(Value::Object(w)) = m.get_mut("wearables") {
+            for v in w.values_mut() {
+                *v = Value::String("<redacted>".into());
             }
         }
     }
     body
+}
+
+fn salted_match(salt: &[u8], id: &str) -> String {
+    let mut h = Sha256::new();
+    h.update(salt);
+    h.update(id.as_bytes());
+    let short: String = h
+        .finalize()
+        .iter()
+        .take(4)
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    format!("<match:{short}>")
 }
 
 const SUMMARY_SCOPE: &str =
@@ -450,4 +472,42 @@ fn capture(out: &Path, minutes: u64) -> Res<()> {
     write_summary(out, &summary)?;
     println!("{}", serde_json::to_string_pretty(&summary).unwrap());
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn redact_removes_identifiers_chat_text_and_cosmetics() {
+        let body = json!({
+            "auth": {"token": "t"},
+            "player": {"steamid": "76561198000000001", "accountid": "1", "name": "n", "kills": 2},
+            "map": {"matchid": "9000000001", "clock_time": 10},
+            "league": {"match_id": "9000000001", "league_id": 0},
+            "events": [{"event_type": "chat_message", "message": "hello"}, {"event_type": "bounty_rune_pickup"}],
+            "wearables": {"wearable0": 36060, "wearable1": 35563}
+        });
+        let red = redact(body, b"salt");
+        let text = red.to_string();
+        for raw in [
+            "76561198000000001",
+            "9000000001",
+            "hello",
+            "36060",
+            "35563",
+            "\"t\"",
+        ] {
+            assert!(!text.contains(raw), "{raw} reached the redacted body");
+        }
+        assert!(red.get("auth").is_none());
+        assert_eq!(red["player"]["kills"], 2);
+        assert_eq!(red["events"][0]["message"], "<redacted>");
+        assert!(red["events"][1].get("message").is_none());
+        assert_eq!(red["map"]["matchid"], red["league"]["match_id"]);
+        assert!(red["league"]["match_id"]
+            .as_str()
+            .unwrap()
+            .starts_with("<match:"));
+    }
 }

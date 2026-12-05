@@ -58,7 +58,7 @@ Each SRS requirement has one primary allocation below for traceability. Collabor
 |---|---|---|---|
 | Own integration configuration, telemetry parsing, local-owner/session admission, valid-source age and static-catalog provenance. | Permitted loopback game payloads, verified local identity context, owned configuration and versioned catalog metadata. | Admitted observations or explicit invalid/stale/unsupported state; session/source fences and qualified catalog metadata. | Invalidity withdraws affected live values without fabricating a match boundary. Preserve verified identity/watermark until actual boundary evidence; stale callbacks cannot restore old samples. |
 
-**Primary SRS allocation:** `CORE-004`, `DATA-001`, `DATA-003`, `DATA-004`, `DATA-006`.
+**Primary SRS allocation:** `CORE-004`, `DATA-001`, `DATA-003`, `DATA-004`, `DATA-006`, `DATA-007`.
 
 **Collaborating components:** CMP-VISION, CMP-RISK, CMP-READMODEL, CMP-PEER, CMP-MEMORY.
 

@@ -677,6 +677,27 @@ Recorded by an agent. Owner words in chat on 2026-12-01, as translated: "Adjust 
 **Not decided here:** whether to request more GSI blocks (the `events` block still needs its own owner decision, see DEC-TOPBAR-CV), and whether any observed field becomes an input of a detector or an alert.
 
 
+### Owner decision: the app requests all 15 GSI blocks (DEC-GSI-FIFTEEN-BLOCKS-20261205, 2026-12-05)
+
+Recorded by an agent. Owner words in chat on 2026-12-05: "ร่าง CR ให้แอปขอ 15 block รวม minimap" ("draft a CR so the app requests 15 blocks including minimap"), then "Approve as recommended" for the change request `coord:reports/2026-12-05-cr-gsi-fifteen-blocks.md`.
+
+**Decided:** the intake requests the 15 registered blocks (allplayers is not registered and stays out). Requesting is not reading: a field is read only when a read-model contract names it. Other players' chat text (`events`), the league block's match id (`league.match_id`; `map.matchid` keeps its existing admission use for session identity), cosmetic ids (`wearables`), player names and account ids are never read, logged, stored or sent; no raw payload is persisted. The first minimap feature is last-seen enemy marks on the second-monitor minimap, through its own change request; drawing over the in-game minimap is a later change request. Requirement DATA-007.
+
+**Gate before rollout:** rejection causes recorded and one fifteen-block match captured with no size rejection. Met by existing evidence: `coord:evidence/match-capture-20261202-*` (four runs, 86,718 payloads, the capture tool records rejection causes, 0 rejected; largest payload 86,610 bytes, none above 98,304, against the 131,072-byte limit, which is unchanged).
+
+**Not decided here:** any feature that reads `minimap`, `events` or `buildings`; retention of positions (DEC-RETENTION); a policy review (DEC-VALVE-POLICY).
+
+### Owner decision: repeated keys are accepted inside the GSI diff blocks (DEC-GSI-DIFF-DUPLICATES-20261205, 2026-12-05)
+
+Recorded by an agent. Owner words in chat on 2026-12-05: "Allow it in previously", choosing the first of three options offered after a live fifteen-block match.
+
+**Decided:** inside the top-level diff blocks `previously` and `added`, a repeated object key is accepted and the last value wins. Everywhere else a repeated key is still rejected (`GSI_BODY_REJECTED`); the nesting limit of 16 applies everywhere; admission still ignores the diff blocks. Requirement DATA-007; GSI-INTAKE-SPEC §3.
+
+**Why:** with the 15 blocks the game writes `previously.events.event` with repeated fields when several events change in one update. The whole payload was dropped: 74 parse rejections in one match, 47 in the next, about 0.7 % of payloads, clustered at fights and objectives. A probe on a second configuration found 47 of 47 failing bodies with exactly this shape and no other defect (`coord:evidence/gsi15-live-20261205/README.md`). The 2026-12-02 gate had used a parser that keeps the last duplicate, so it could not see this.
+
+**Options not chosen:** stop requesting `events` (loses kill, Roshan and Aegis events); accept repeated keys everywhere (weakens the guard for current data).
+
+
 ### Decisions recorded in decisions.json that had no own entry here (added 2026-12-01)
 
 Added by an agent under the owner instruction to reconcile this log with `contracts/decisions.json`. Statuses and dates are copied from decisions.json and are not re-judged. The sharing and account reviews are agent reviews, not human approval and not legal advice (`approval_status: not_approved`); the two `decided` sharing ids record a delegation paraphrase ("Fable 5.2 reviews and decides, the lead follows"), not verbatim owner words.
