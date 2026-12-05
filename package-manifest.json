@@ -863,8 +863,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/answer.rs",
-      "bytes": 35827,
-      "sha256": "95baf674a76b0343f3fd3fe36e229527d5eb609a54e43fffa889faa19e2bee4a"
+      "bytes": 35875,
+      "sha256": "956e37ddd7fafa4351fad79a7a36460b59cad5a34a879f73dc7b749b22a59d6e"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/config.rs",
@@ -873,8 +873,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/host.rs",
-      "bytes": 59210,
-      "sha256": "deda08c80554b64971eeba850f1e555053e6ff14016b4ea5edd722e08af82164"
+      "bytes": 59456,
+      "sha256": "6382677e4e849b8eb881d06e3ee48b6207af8240c4d6bd80fddcefeccdec654e"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/launcher.rs",
@@ -883,8 +883,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/live_context.rs",
-      "bytes": 10842,
-      "sha256": "5654baeab1910d72e79b84b77fb79e1f8c45408161e2bcbfdf5c5189eba1b652"
+      "bytes": 10885,
+      "sha256": "c754639c4a033430f2b43e3a8ed1dbae4710bb4bf71c3bfa4e7c6eb28aa7a863"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",
@@ -15173,8 +15173,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 254850,
-      "sha256": "620f50e3970665be5df1daf9f4e360cc250820d34a6a9f1e0601b03e783161e6"
+      "bytes": 258086,
+      "sha256": "2a8c5f12f4159529488c20fc40f4c1aaed6e428f3fd5d2f78ac1e86d5fcbfdab"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -15898,8 +15898,8 @@
     },
     {
       "path": "crates/kohbor-memory/src/aggregate.rs",
-      "bytes": 2780,
-      "sha256": "f19974278478c74bb1d3f180d42c5c57ad577bfae31dec2282e4731fb1fd524a"
+      "bytes": 2687,
+      "sha256": "813549b950e9910dd02654462c7a0a3dcb16f373d22318db13412b0603b1373f"
     },
     {
       "path": "crates/kohbor-memory/src/atomic.rs",
@@ -15908,13 +15908,13 @@
     },
     {
       "path": "crates/kohbor-memory/src/clear.rs",
-      "bytes": 1430,
-      "sha256": "2025e7ec93dd3c139085f55819e3733cb3351cc2240594ce949f8b3d7fd30cfd"
+      "bytes": 1381,
+      "sha256": "8df3422f6beec192aa629bc97ef8240d573ab8314f03f24b0f813dee0aebb06a"
     },
     {
       "path": "crates/kohbor-memory/src/lib.rs",
-      "bytes": 7123,
-      "sha256": "7d69e1235b63e515d7072be5f87769b760ba176b3d6be78e6cada984ccecc59d"
+      "bytes": 6909,
+      "sha256": "587986427bb15e16f3b0a2811f80670a0d596ddf8efd677ddf62e547825fe6a7"
     },
     {
       "path": "crates/kohbor-memory/src/summary.rs",
@@ -16373,8 +16373,8 @@
     },
     {
       "path": "docs/delivery/M0-PLAN.md",
-      "bytes": 9977,
-      "sha256": "10157df4f836bfdd147fcaaa5a091081db72b0b9e2c20c5b3390078ab7e34280"
+      "bytes": 10026,
+      "sha256": "7d3f7a3ce260cd98fb2193619c78a0d395eb9a8da0b780406cae54fb1e0dabdf"
     },
     {
       "path": "docs/delivery/M1-STATUS.md",
@@ -17058,8 +17058,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 194827,
-      "sha256": "eb9e271db318295b7422d6de1b2d8d74fdd23cdb8abf464f319eda99347f2064"
+      "bytes": 198678,
+      "sha256": "e7a781148c7e87a274f39d137e5a92e75d76888ca850bc91ee4ce83661a3a431"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",

@@ -29,7 +29,8 @@ pub(crate) const DEFAULT_ANSWER_MODEL: &str = "qwen3.5:9b";
 pub(crate) const PROBE_CONNECT_TIMEOUT_MS: u64 = 2_500;
 /// Whole-probe limit (connect plus response). PLACEHOLDER (owner decision).
 pub(crate) const PROBE_TOTAL_TIMEOUT_MS: u64 = 4_000;
-/// A ready result is trusted this long before the next probe. PLACEHOLDER (owner decision).
+/// A ready result is trusted this long before the next probe (60 s: owner-confirmed, adopted PM
+/// recommendation 2026-12-05, DEC-MODELS).
 pub(crate) const PROBE_READY_TTL_MS: u64 = 60_000;
 /// After a failed probe the next one waits this long, doubling to the maximum. PLACEHOLDERS.
 pub(crate) const PROBE_BACKOFF_INITIAL_MS: u64 = 5_000;
