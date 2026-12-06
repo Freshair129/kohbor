@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "notice": "synthetic voice rwang, INTERNAL DEMO ONLY, not for distribution, licence/provenance unresolved. F5-TTS-THAI output (weights CC BY-NC-4.0); no human has listened. The pack and every clip stay outside git (F:/kohbor-demo/packs); this file holds ids, Thai text and source hashes only.",
+  "source_corpus": "F:/kohbor-voice-stem/rwang-voice-20261206/corpus (read-only; manifest.json, 150 clips)",
+  "pack": {
+    "file": "kohbor-rwang-demo-r1.zip",
+    "sha256": "60a3b69526be709cf3f91a6fa415d73c5774d436705789856771589f508da056",
+    "size_bytes": 543386,
+    "package_id": "kohbor-rwang-demo",
+    "revision": 1
+  },
+  "events": [
+    {
+      "event_id": "health_low",
+      "clip_id": "c225",
+      "text": "เลือดเหลือน้อยมาก",
+      "source_sha256": "006a90a3f81d4e7fc61e973d0a07141642cd9b582ea08e8b7bedd8b65374b630",
+      "source_duration_s": 1.178
+    },
+    {
+      "event_id": "mana_low",
+      "clip_id": "c293",
+      "text": "มานาไม่พอครับ",
+      "source_sha256": "770099ebcf33133fb16c65102edddecdf8ed10075c13d052975648aaf184aa69",
+      "source_duration_s": 1.017
+    },
+    {
+      "event_id": "hero_death",
+      "clip_id": "c236",
+      "text": "ฮีโร่ตายแล้วครับ",
+      "source_sha256": "c8540648bbb984d167738ebe8618b8ffbf165b15875d3220aa4145b95b635c97",
+      "source_duration_s": 1.098
+    },
+    {
+      "event_id": "match_ended",
+      "clip_id": "c288",
+      "text": "เกมจบแล้วครับ",
+      "source_sha256": "4a894b848a7366d03f50a4968cc7f367532cc810c29eae16250c028e0af53d53",
+      "source_duration_s": 0.988
+    },
+    {
+      "event_id": "enemy_missing",
+      "clip_id": "c319",
+      "text": "ศัตรูหายจากแผนที่แล้ว",
+      "source_sha256": "de9a1ffd184cc40868c6658eb01bc4a3a1c6aab0fd7b01fe7935017d81236e4e",
+      "source_duration_s": 1.627
+    }
+  ],
+  "blocked_critical": [
+    {
+      "event_id": "health_danger",
+      "clip_id": "c001",
+      "text": "อันตราย ถอยก่อน",
+      "source_sha256": "6da36a47cf97be0360966d165d91054e45137bb25928ac581e20ab1d09a4b9f3",
+      "source_duration_s": 1.154
+    },
+    {
+      "event_id": "risk_alert",
+      "clip_id": "c321",
+      "text": "ระวังฝั่งตรงข้ามซุ่มอยู่",
+      "source_sha256": "d92da21a8e1c3c2acf02440f12f1bc70463eae6b9907fc971e9a87aedc7a4e6f",
+      "source_duration_s": 1.73
+    },
+    {
+      "event_id": "risk_revision",
+      "clip_id": "c032",
+      "text": "ไม่ใช่แล้ว",
+      "source_sha256": "a9951565336efd28809d7ecb0200d50736525520d22fea0435e8dde2ed5e0a92",
+      "source_duration_s": 0.673
+    }
+  ],
+  "blocked_reason": "critical_media_required events are ready only for audio listed in contracts/critical-media-authorized.json (MEDIA_UNAUTHORIZED otherwise); not in the pack. See F:/kohbor-coord/reports/rwang-pack-contract-patch-20261206.md"
+}
