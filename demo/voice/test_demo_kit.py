@@ -7,6 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import validate_config as vc  # noqa: E402
+import smoke_e2e  # noqa: E402
 
 GOOD = {
     "stt": {"program": "C:\\v\\python.exe", "args": ["-I", "-B", "C:\\s\\stt.py"]},
@@ -51,9 +52,48 @@ class ConfigMirror(unittest.TestCase):
 
     def test_no_secret_like_keys_in_the_template(self):
         here = os.path.dirname(os.path.abspath(__file__))
-        text = open(os.path.join(here, "voice-sidecars.template.json"), encoding="utf-8").read().lower()
-        for word in ("token", "secret", "password", "api_key"):
-            self.assertNotIn(word, text)
+        for name in ("voice-sidecars.template.json", "voice-sidecars.faster-whisper.template.json"):
+            text = open(os.path.join(here, name), encoding="utf-8").read().lower()
+            for word in ("token", "secret", "password", "api_key"):
+                self.assertNotIn(word, text)
+
+
+class SmokeHelpers(unittest.TestCase):
+    def test_cer(self):
+        self.assertEqual(smoke_e2e.cer("ตอนนี้ฉัน มีทอง", "ตอนนี้ฉันมีทอง"), 0.0)
+        self.assertEqual(smoke_e2e.cer("abcd", "abxd"), 0.25)
+        self.assertEqual(smoke_e2e.cer("abcd", ""), 1.0)
+
+    def test_wav_is_read_with_stdlib_wave_and_only_16k_mono_16bit(self):
+        import tempfile
+        import wave
+        with tempfile.TemporaryDirectory() as d:
+            ok, bad = os.path.join(d, "ok.wav"), os.path.join(d, "bad.wav")
+            for path, rate in ((ok, 16000), (bad, 24000)):
+                with wave.open(path, "wb") as w:
+                    w.setnchannels(1)
+                    w.setsampwidth(2)
+                    w.setframerate(rate)
+                    w.writeframes(b"\x01\x00" * 10)
+            self.assertEqual(smoke_e2e.read_wav_pcm16k(ok), b"\x01\x00" * 10)
+            with self.assertRaises(ValueError):
+                smoke_e2e.read_wav_pcm16k(bad)
+
+    def test_templates_point_at_the_edge_sidecar_by_default_and_whisper_as_fallback(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        edge = json.load(open(os.path.join(here, "voice-sidecars.template.json"), encoding="utf-8"))
+        fw = json.load(open(os.path.join(here, "voice-sidecars.faster-whisper.template.json"), encoding="utf-8"))
+        self.assertTrue(any(a.endswith("openthai_edge_sidecar.py") for a in edge["stt"]["args"]))
+        self.assertTrue(any(a.endswith("faster_whisper_sidecar.py") for a in fw["stt"]["args"]))
+        self.assertEqual({k: v for k, v in edge.items() if k != "stt"}, {k: v for k, v in fw.items() if k != "stt"})
+
+    def test_requirements_pin_the_edge_runtime(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        text = open(os.path.join(here, "requirements-demo.txt"), encoding="utf-8").read()
+        for pkg in ("numpy==", "onnxruntime==", "sentencepiece=="):
+            self.assertIn(pkg, text)
+        for forbidden in ("nemo", "torch"):
+            self.assertFalse([l for l in text.lower().splitlines() if not l.startswith("#") and forbidden in l])
 
 
 if __name__ == "__main__":

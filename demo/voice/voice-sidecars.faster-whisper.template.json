@@ -1,0 +1,20 @@
+{
+  "stt": {
+    "program": "<DEMO_ROOT>\\venv\\Scripts\\python.exe",
+    "args": ["-I", "-B", "<REPO>\\tools\\voice\\faster_whisper_sidecar.py", "--model-path", "<DEMO_ROOT>\\models\\stt\\faster-whisper-small", "--compute-type", "int8_float16", "--device", "cuda"]
+  },
+  "tts": {
+    "program": "<DEMO_ROOT>\\venv\\Scripts\\python.exe",
+    "args": ["-I", "-B", "<REPO>\\tools\\voice\\kokoro_tts_sidecar.py", "--th-model", "<DEMO_ROOT>\\models\\tts\\kokoro-thai-fastthai\\kokoro_thai.onnx", "--th-voice", "<DEMO_ROOT>\\models\\tts\\kokoro-thai-fastthai\\thai_som.npy", "--th-config", "<DEMO_ROOT>\\models\\tts\\kokoro-thai-fastthai\\config.json", "--threads", "4"]
+  },
+  "ollama_addr": "127.0.0.1:11434",
+  "ollama_model": "qwen3.5:9b",
+  "timeouts_ms": {
+    "stt_ms": 15000,
+    "tts_clause_ms": 10000,
+    "answer_ms": 25000,
+    "ollama_connect_ms": 2500,
+    "ollama_first_byte_ms": 10000,
+    "ollama_total_ms": 30000
+  }
+}

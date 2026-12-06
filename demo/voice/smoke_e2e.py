@@ -142,6 +142,31 @@ def ask_ollama(addr, model, question):
     return text.strip(), first, time.perf_counter() - t0
 
 
+def read_wav_pcm16k(path):
+    """Raw PCM of a 16 kHz mono 16-bit WAV, read with the stdlib `wave` module. No `av`, no ffmpeg, no resampling:
+    anything else is refused (the app's capture also hands the sidecar exactly this format)."""
+    with wave.open(path, "rb") as w:
+        if (w.getframerate(), w.getnchannels(), w.getsampwidth()) != (16000, 1, 2):
+            raise ValueError("%s is not 16 kHz mono 16-bit PCM" % os.path.basename(path))
+        return w.readframes(w.getnframes())
+
+
+def _norm(s):
+    return "".join(c for c in s if c.isalnum())
+
+
+def cer(ref, hyp):
+    """Character error rate after dropping spaces and punctuation: edit distance / reference length."""
+    a, b = _norm(ref), _norm(hyp)
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1] / max(len(a), 1)
+
+
 def vram_used_mib():
     try:
         out = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
@@ -164,11 +189,13 @@ def main():
     ap.add_argument("--config", required=True, help="a generated voice-sidecars.json")
     ap.add_argument("--report", help="write the report text here as well")
     ap.add_argument("--wav-dir", help="save the synthetic question WAVs here (ignored folder)")
+    ap.add_argument("--question-wav-dir", help="use synthetic-q1.wav .. q3.wav from this folder (16 kHz mono 16-bit, read with the "
+                    "stdlib wave module) instead of speaking the questions with the TTS; the known text is still QUESTIONS")
     ap.add_argument("--stt-device", choices=["cuda", "cpu"], help="override the device in the config's STT args")
     a = ap.parse_args()
     cfg = json.load(open(a.config, encoding="utf-8"))
     stt_spec = cfg["stt"]
-    if a.stt_device:
+    if a.stt_device and "faster_whisper_sidecar.py" in " ".join(stt_spec["args"]):
         args = list(stt_spec["args"])
         if "--device" in args:
             args[args.index("--device") + 1] = a.stt_device
@@ -185,6 +212,8 @@ def main():
     out("no speaker). Same-engine loop on clean audio: NOT evidence of real-speech quality. Context is an invented DEMO context.")
     out("date: %s   ollama model: %s   stt args: %s" % (time.strftime("%Y-%m-%d %H:%M:%S"), cfg["ollama_model"],
                                                          " ".join(stt_spec["args"][-6:])))
+    if a.question_wav_dir:
+        out("question audio: pre-recorded SYNTHETIC WAVs from %s (earlier TTS output, read with the stdlib wave module; no person)" % a.question_wav_dir)
     v0 = vram_used_mib()
     out("VRAM used before: %s MiB" % v0)
     failures = []
@@ -216,10 +245,13 @@ def main():
             os.makedirs(wav_dir, exist_ok=True)
         # warm both models once so the table shows steady latency; the cold figures are printed above/below
         for i, (q, expect) in enumerate(QUESTIONS, 1):
-            rate, pcm24 = cache[q]
-            assert rate == 24000, "unexpected TTS rate %d" % rate
-            pcm16 = resample_24k_to_16k(pcm24)
-            if wav_dir:
+            if a.question_wav_dir:
+                pcm16 = read_wav_pcm16k(os.path.join(a.question_wav_dir, "synthetic-q%d.wav" % i))
+            else:
+                rate, pcm24 = cache[q]
+                assert rate == 24000, "unexpected TTS rate %d" % rate
+                pcm16 = resample_24k_to_16k(pcm24)
+            if wav_dir and not a.question_wav_dir:
                 write_wav(os.path.join(wav_dir, "synthetic-q%d.wav" % i), 16000, pcm16)
             q_audio_s = len(pcm16) / 2 / 16000
             st, transcript, stt_s, stt_prep_s = stt(stt_sc, pcm16)
@@ -242,10 +274,11 @@ def main():
             if not a_pcm:
                 failures.append("q%d answer audio empty (state %s)" % (i, a_state))
             audio_s = len(a_pcm) / 2 / a_rate if a_rate else 0.0
-            rows.append(dict(i=i, stt_s=stt_s, first=first_tok, llm=total_s, tts=a_secs, audio_s=audio_s))
+            q_cer = cer(q, transcript)
+            rows.append(dict(i=i, stt_s=stt_s, first=first_tok, llm=total_s, tts=a_secs, audio_s=audio_s, cer=q_cer))
             out("")
             out("Q%d spoken (synthetic, %.1f s audio): %s" % (i, q_audio_s, q))
-            out("   transcript : %s   [STT %.2f s]" % (transcript, stt_s))
+            out("   transcript : %s   [STT %.2f s, CER vs known text %.2f]" % (transcript, stt_s, q_cer))
             out("   answer     : %s   [LLM first token %s s, total %.2f s]" % (answer, "%.2f" % first_tok if first_tok else "n/a", total_s))
             out("   answer audio: %d bytes, %.1f s at %d Hz   [TTS %.2f s]" % (len(a_pcm), audio_s, a_rate, a_secs))
             out("   informational: expected digits %s in answer: %s (not an assertion)" % (expect, expect in answer))
@@ -263,6 +296,8 @@ def main():
             statistics.median(r["stt_s"] for r in rows), statistics.median(r["llm"] for r in rows),
             statistics.median(r["tts"] for r in rows),
             statistics.median(r["stt_s"] + r["llm"] + r["tts"] for r in rows), len(rows)))
+        out("mean STT CER vs known text %.3f (n=%d, synthetic clean audio: not a real-speech accuracy figure)" % (
+            statistics.mean(r["cer"] for r in rows), len(rows)))
         out("Note: TTS time is whole-clause synthesis (no streaming); time-to-first-audio equals that figure.")
     out("")
     out("RESULT: %s" % ("PASS (synthetic plumbing only)" if not failures and len(rows) == len(QUESTIONS) else "FAIL: " + "; ".join(failures)))

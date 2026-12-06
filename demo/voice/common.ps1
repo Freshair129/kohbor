@@ -11,6 +11,9 @@ $script:ModelsDir = Join-Path $DemoRoot 'models'
 $script:SttModelDir = Join-Path $ModelsDir 'stt\faster-whisper-small'
 $script:TtsModelDir = Join-Path $ModelsDir 'tts\kokoro-thai-fastthai'
 $script:SttScript = Join-Path $RepoRoot 'tools\voice\faster_whisper_sidecar.py'
+# Default STT: OpenThai2.1 ASR Edge (33M, ONNX Runtime, CPU). faster-whisper above stays selectable as the fallback (-SttEngine whisper).
+$script:SttEdgeDir = Join-Path $ModelsDir 'stt\openthai-edge'
+$script:SttEdgeScript = Join-Path $RepoRoot 'tools\voice\openthai_edge_sidecar.py'
 $script:TtsScript = Join-Path $RepoRoot 'tools\voice\kokoro_tts_sidecar.py'
 $script:OllamaAddr = '127.0.0.1:11434'
 $script:OllamaModel = 'qwen3.5:9b'
@@ -33,6 +36,25 @@ $script:TtsUrlBase = 'https://github.com/awslabs/FastThaiG2P/releases/download/v
 $script:SttFiles = @('config.json', 'model.bin', 'tokenizer.json', 'vocabulary.txt')
 $script:SttModelBinSha = '3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671'
 $script:SttUrlBase = 'https://huggingface.co/Systran/faster-whisper-small/resolve/main/'
+
+# OpenThai2.1 ASR Edge, https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205 (OpenThai Community License 1.0; public, no account).
+# sha256 = the Hugging Face LFS digests (checked 2026-12-06); meta.json, LICENSE and NOTICE are small non-LFS files hashed from the same revision.
+# Weights are never committed: this setup fetches them into the ignored demo folder next to the model's LICENSE and NOTICE.
+$script:SttEdgeFiles = [ordered]@{
+    'encoder.onnx'       = '8a0ea0e3d1b840b69cbc2feeabbf00e11a7c15ca9acc5928b88788cdaa7917e1'
+    'decoder_joint.onnx' = 'e6639872668e2707c9af28f59abca759940e5b5d308972df3fa077d25456c9e2'
+    'frontend.npz'       = '905b756e42cb3209653588a3f2a35e0f54e7382dfc37c81154526c905742020a'
+    'meta.json'          = '22a041ce7206149c640053c78f77f450bf4eea01fe0b26c244e3e8d884fa143c'
+    'tokenizer.model'    = 'c822212df292d1f21ed12733a45e5c6dc646e9cb566026f88f47ec7827b6f3a6'
+}
+$script:SttEdgeLicenceFiles = [ordered]@{
+    'LICENSE' = 'ca77173c071044fa3b827c105e55da74207a28c4ff393795a1e5a908ee993462'
+    'NOTICE'  = '259104b007d67cde08eba9b3a18472202083025eb6947d23f5f6f4c00d38d0b8'
+}
+$script:SttEdgeUrlBase = 'https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205/resolve/main/'
+# Copy, never move; sha256 checked before reuse.
+$script:SttEdgeReuse = @('F:\kohbor-coord\spikes\voice-licence-compare-20261206\models\openthai21-edge\onnx')
+$script:SttEdgeLicenceReuse = @('F:\kohbor-coord\spikes\voice-licence-compare-20261206\models\openthai21-edge')
 
 function Get-FileSha256([string]$Path) { (Get-FileHash -Algorithm SHA256 -LiteralPath $Path).Hash.ToLowerInvariant() }
 
@@ -86,11 +108,18 @@ function Write-Utf8NoBom([string]$Path, [string]$Text) {
 function New-VoiceSidecarsConfig {
     # Writes voice-sidecars.json in the exact schema of apps/desktop/src-tauri/src/voice/config.rs:
     # absolute program paths, 127.0.0.1 only, six timeouts, no secrets. English TTS is not configured (Thai-only demo).
-    param([Parameter(Mandatory)][string]$OutFile, [string]$SttDevice = 'auto', [string]$Language = 'auto')
-    $dev = Get-SttDevice $SttDevice
-    $compute = if ($dev -eq 'cuda') { 'int8_float16' } else { 'int8' }
-    $sttArgs = @('-I', '-B', $SttScript, '--model-path', $SttModelDir, '--compute-type', $compute, '--device', $dev)
-    if ($Language -ne 'auto') { $sttArgs += @('--language', $Language) }
+    param([Parameter(Mandatory)][string]$OutFile, [string]$SttDevice = 'auto', [string]$Language = 'auto',
+          [ValidateSet('edge', 'whisper')][string]$SttEngine = 'edge')
+    if ($SttEngine -eq 'edge') {
+        # OpenThai Edge runs on the CPU (ONNX Runtime): no VRAM, so the device choice does not apply.
+        $dev = 'cpu'
+        $sttArgs = @('-I', '-B', $SttEdgeScript, '--model-path', $SttEdgeDir, '--head', 'tdt', '--threads', '4')
+    } else {
+        $dev = Get-SttDevice $SttDevice
+        $compute = if ($dev -eq 'cuda') { 'int8_float16' } else { 'int8' }
+        $sttArgs = @('-I', '-B', $SttScript, '--model-path', $SttModelDir, '--compute-type', $compute, '--device', $dev)
+        if ($Language -ne 'auto') { $sttArgs += @('--language', $Language) }
+    }
     $ttsArgs = @('-I', '-B', $TtsScript,
         '--th-model', (Join-Path $TtsModelDir 'kokoro_thai.onnx'),
         '--th-voice', (Join-Path $TtsModelDir 'thai_som.npy'),
