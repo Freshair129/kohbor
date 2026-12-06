@@ -13,8 +13,8 @@
     },
     {
       "path": ".gitignore",
-      "bytes": 1131,
-      "sha256": "f5d354306adfdaa4a9be983e1002ef600de404843de96fb5ca1358aa0dc9832f"
+      "bytes": 1329,
+      "sha256": "0f50c34b15bd90ca2e85ca106ac49d34848dea1f86b64bccaf8325cbbf0643f1"
     },
     {
       "path": "AGENTS.md",
@@ -16398,13 +16398,13 @@
     },
     {
       "path": "demo/voice/DEMO-SCRIPT.md",
-      "bytes": 11798,
-      "sha256": "02fddeb1d3a72810af196579fb969bef4f0867c34dde3223a1db9e7e49277df4"
+      "bytes": 14884,
+      "sha256": "4ca9c7251d2c2d05b130cad6e5d34c3e0b43cf840e71f0b07cc6ed6f785f1b9d"
     },
     {
       "path": "demo/voice/README.md",
-      "bytes": 5088,
-      "sha256": "25037900545c05aff17fa1d47bb6ae58bb2f4b42d5f4e0b1f0d885394615b983"
+      "bytes": 6160,
+      "sha256": "4739196fecaf506f81b7526351ff53110d91a689a24769b106547b804ce433cc"
     },
     {
       "path": "demo/voice/check-env.ps1",
@@ -16415,6 +16415,11 @@
       "path": "demo/voice/common.ps1",
       "bytes": 8376,
       "sha256": "107d93f824f3e1f387eab3f37ca0cb9d0b6cc51e74d8bf6bc2379c7040c07918"
+    },
+    {
+      "path": "demo/voice/install-rwang-pack.ps1",
+      "bytes": 2888,
+      "sha256": "db278d1706e10ccbc51654878fc6a3938d87f7e108d3566cbc25724d5989563b"
     },
     {
       "path": "demo/voice/requirements-demo.txt",
@@ -16430,6 +16435,16 @@
       "path": "demo/voice/run-demo.ps1",
       "bytes": 4600,
       "sha256": "ac9f8efe71e2ee99035da07ae1851df1ceb65959a6f074e2cfd2da85b9839211"
+    },
+    {
+      "path": "demo/voice/rwang-pack-mapping.json",
+      "bytes": 3110,
+      "sha256": "1ea86a5f57bc98299d37e59adf68c709b5840a5728f90ea782faaa073428fc60"
+    },
+    {
+      "path": "demo/voice/rwang_pack.py",
+      "bytes": 8823,
+      "sha256": "870e1fd60c45e7796693431f27478e5a61f42b46981c621196ec4ade917f544b"
     },
     {
       "path": "demo/voice/setup-demo.ps1",
@@ -16450,6 +16465,11 @@
       "path": "demo/voice/test_demo_kit.py",
       "bytes": 4643,
       "sha256": "fe89a3edb1beede947c9e1171fe6f81b10a909cb90ce4c392340811f3e883f55"
+    },
+    {
+      "path": "demo/voice/test_rwang_pack.py",
+      "bytes": 12006,
+      "sha256": "2b679dc2a020219f191de82373e4a5215ce01d25b39a0ade1ae1b63480ed2906"
     },
     {
       "path": "demo/voice/validate_config.py",

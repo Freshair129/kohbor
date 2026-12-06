@@ -38,3 +38,9 @@ apps/desktop/src-tauri/resources/builtin-packs/*
 demo/voice/local/
 demo/voice/models/
 demo/voice/venv/
+
+# rwang internal-demo pack (synthetic voice, licence unresolved): never in git (demo/voice/README.md)
+kohbor-rwang-*.zip
+kohbor-rwang-*.provenance.json
+demo/voice/rwang-build/
+demo/voice/**/*.wav

@@ -13,7 +13,8 @@
 | `smoke_e2e.py` | No-microphone end-to-end check on SYNTHETIC audio (TTS speaks a Thai question, STT transcribes, Ollama answers, TTS speaks the answer). Prints latencies and the STT CER against the known text, asserts non-empty transcript, answer and audio bytes. `--question-wav-dir` feeds pre-rendered synthetic 16 kHz WAVs (read with the stdlib `wave` module, no `av`). Plays nothing. |
 | `validate_config.py`, `test_demo_kit.py` | Python mirror of the rules in `apps/desktop/src-tauri/src/voice/config.rs`, with unit tests. |
 | `voice-sidecars.template.json` | Shape of the generated config with the default STT (OpenThai Edge); placeholders, the real one is generated with absolute paths. `voice-sidecars.faster-whisper.template.json` is the same with the faster-whisper fallback. |
-| `DEMO-SCRIPT.md` | 10-step Thai rehearsal script and what to say if something fails. |
+| `install-rwang-pack.ps1`, `rwang_pack.py`, `rwang-pack-mapping.json`, `test_rwang_pack.py` | Optional rwang announcer pack (synthetic voice rwang, INTERNAL DEMO ONLY, not for distribution, licence/provenance unresolved). The zip is built outside git into `F:\kohbor-demo\packs\kohbor-rwang-demo-r1.zip` and is never added to `resources/builtin-packs`. The script checks the pinned sha256, the mapping against `contracts/event-catalog.json` (no critical events) and the zip contents, refuses any target that is not a run dir under `<demo root>\run`, then copies the zip to `<demo data dir>\import\` (idempotent). It does not write the media store (the app owns it): import and activate on the Packs page. Mapping: 5 non-critical events; the critical ones are blocked (DEMO-SCRIPT step 11). Tests use synthetic tiny WAVs only. |
+| `DEMO-SCRIPT.md` | 10-step (+ optional step 11, rwang) Thai rehearsal script and what to say if something fails. |
 
 The default STT sidecar is `tools/voice/openthai_edge_sidecar.py` (protocol `KSTT1`, OpenThai2.1 ASR Edge on ONNX Runtime, CPU, not streaming; OpenThai Community License 1.0, owner accepted 2026-12-06, notice in `docs/governance/THIRD-PARTY-DATA.md`; the model stays out of git and is fetched by `setup-demo.ps1`, so keep the model's LICENSE and NOTICE next to it). The fallback and the TTS sidecar are the existing reference scripts `tools/voice/faster_whisper_sidecar.py` (protocol `KSTT1`) and `tools/voice/kokoro_tts_sidecar.py` (protocol `KTTS1`); the kit does not copy or fork them. Only the Thai Kokoro voice is configured (English answers are spoken by the Thai voice badly or not at all: UNVERIFIED). Excluded on purpose: Piper Thai (CC BY-NC-SA), espeak-ng, phonemizer, kokoro-onnx (GPL path).
 
@@ -23,6 +24,8 @@ powershell -ExecutionPolicy Bypass -File demo\voice\setup-demo.ps1
 powershell -ExecutionPolicy Bypass -File demo\voice\check-env.ps1 -Deep
 powershell -ExecutionPolicy Bypass -File demo\voice\run-demo.ps1
 powershell -ExecutionPolicy Bypass -File demo\voice\start-replay.ps1      # second terminal, after the app is up
+powershell -ExecutionPolicy Bypass -File demo\voice\install-rwang-pack.ps1  # optional: stage the rwang pack into the current DEMO data dir
+python -I -B -m unittest discover -s demo/voice -p "test_rwang_pack.py" -v
 F:\kohbor-demo\venv\Scripts\python.exe -I -B demo\voice\smoke_e2e.py --config F:\kohbor-demo\voice-sidecars.json
 python -I -B -m unittest discover -s demo/voice -p "test_demo_kit.py" -v
 ```
