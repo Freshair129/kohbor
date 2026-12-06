@@ -30,6 +30,10 @@ import { MinimapStage } from "./MinimapStage";
 import { deriveMinimapState } from "./minimapStageModel";
 import { deriveMapFrame } from "./mapFrameModel";
 import { useSightingMark } from "./useSightingMark";
+import { LastSeenLegend, LastSeenMarks } from "./LastSeenMarks";
+import { deriveLastSeenMarks } from "./lastSeenModel";
+import { useLastSeen, useLastSeenSetting, useSecondTick } from "./useLastSeen";
+import { dotaIcon } from "./dotaIconSet";
 import type { OwnSnapshot } from "../types";
 import { ScoreboardHeader } from "./ScoreboardHeader";
 import type { ScoreSample } from "./scoreboardModel";
@@ -163,6 +167,15 @@ export function MinimapPanel({
     frameAgeMs: capture?.frame_age_ms ?? null, locale,
   });
   const sightingMark = useSightingMark(displayedRisk?.state ?? null, captureLive && !userInvalidated);
+  // UI-027: last-seen enemy marks, in the centred ("field") and the pinned second-monitor layouts only.
+  const [lastSeenEnabled] = useLastSeenSetting();
+  const lastSeenLive = (layout === "pinned" || layout === "field") && gamePhase === "live" && !stageOverride;
+  const lastSeenRead = useLastSeen(lastSeenEnabled, lastSeenLive);
+  const lastSeenNow = useSecondTick(lastSeenLive && lastSeenRead !== null);
+  const lastSeenLegend = lastSeenLive && lastSeenEnabled;
+  const lastSeenMarks = lastSeenLegend && minimap.hasFrame && !userInvalidated
+    ? deriveLastSeenMarks({ enabled: lastSeenEnabled, received: lastSeenRead, nowMs: lastSeenNow, portrait: unitname => dotaIcon("hero", unitname) }, locale === "en" ? "en" : "th")
+    : [];
   const mockReason = reason ?? (phase === "unsupported" ? "none" : "live");
   const mockReasonOptions: readonly string[] = [...UNSUPPORTED_CAPTURE_REASONS, "waiting_for_game", "occluded", "paused", "reopening", "access_lost", "calibrating", "unknown_mock_reason"];
   const proposal = config?.proposal ?? null;
@@ -318,6 +331,7 @@ export function MinimapPanel({
     />
     {stackedPinned && (gamePhase === "pregame" || gamePhase === "live") && minimap.hasFrame && !stageOverride && mapOverlay
       && <div className="sm-map-overlay" style={{ width: "100%", height: "100%" }}>{mapOverlay}</div>}
+    {lastSeenMarks.length > 0 && <LastSeenMarks marks={lastSeenMarks} locale={locale === "en" ? "en" : "th"} />}
     {mapFrame.banner && (
       <p className="live-map-threat-banner" data-threat={mapFrame.threat} role={mapFrame.threat === "critical" ? "alert" : "status"}>
         {mapFrame.banner}
@@ -332,16 +346,20 @@ export function MinimapPanel({
   const mapPane = (
     <section className="live-map-pane" aria-label={locale === "en" ? "Live minimap and scoreboard" : "แผนที่ย่อสดและสกอร์บอร์ด"}>
       {stackedPinned ? (
-        <div className={`live-map-body is-pinned${stageOverride ? " is-draft" : ""}`} data-map-edge={mapEdge}>
+        <div className={`live-map-body is-pinned${stageOverride ? " is-draft" : ""}`} data-map-edge={mapEdge} data-last-seen={lastSeenLegend ? "legend" : undefined}>
           <div className="live-map-pinned-stack">
             {toolbar}
             <div className={stageOverride ? "live-map-draft-slot" : "live-map-square-slot"}>{stage}</div>
+            {lastSeenLegend && <LastSeenLegend locale={locale === "en" ? "en" : "th"} />}
           </div>
         </div>
       ) : field ? (
         <>
           {toolbar}
-          <div className="live-map-body is-field"><div className="live-map-square-slot">{stage}</div></div>
+          <div className="live-map-body is-field" data-last-seen={lastSeenLegend ? "legend" : undefined}>
+            <div className="live-map-square-slot">{stage}</div>
+            {lastSeenLegend && <LastSeenLegend locale={locale === "en" ? "en" : "th"} />}
+          </div>
         </>
       ) : (
         <>{toolbar}{stage}</>

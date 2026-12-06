@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "active": "replay-manifest-1024-patch-7.41f",
+  "records": [
+    {
+      "id": "replay-manifest-1024-patch-7.41f",
+      "map_build": null,
+      "patch": "7.41f",
+      "map_size": 1024,
+      "x": { "scale": 0.049583, "offset": 506.7 },
+      "y": { "scale": -0.049108, "offset": 506.3 },
+      "verified": false,
+      "provenance": "Replay manifest map.calibration of the local replay bundles tagged 7.41f, the same record the replay viewer and the rune spot projection use (apps/desktop/src/live/runeSpotCoordinates.ts). World units are GSI minimap xpos and ypos; the result is the image fraction (x to the right, y downwards) of the square map. The replay bundles record no Dota build, so map_build is null.",
+      "verification": "NOT_RUN. The transform error of the own hero against its icon on the captured Kohbor minimap (UI-027 AC-5, tools/last_seen_transform_error.py) has not been measured on Windows. Until it is, this record is a reuse of the replay calibration, not a measured one."
+    }
+  ]
+}

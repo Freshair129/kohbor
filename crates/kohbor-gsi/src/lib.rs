@@ -7,6 +7,7 @@
 
 pub mod admission;
 pub mod config;
+pub mod last_seen;
 pub mod observed;
 pub mod session;
 pub mod snapshot;

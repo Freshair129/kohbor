@@ -66,11 +66,11 @@ test("every existing settings control and renderer section occurs exactly once",
     "mockCaptureReason",
     "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket",
     "orbEnable", "orbDwell", "orbFocus", "orbMixer", "orbMusicApp", "orbMixerFocus", "orbMixerReset",
-    "gsiConnection", "heroCardDisplay", "riskTestCue",
+    "gsiConnection", "heroCardDisplay", "riskTestCue", "lastSeenEnemies",
   ];
   const expectedComponents = [
     "generalPreferences", "developerPreferences", "objectiveAlerts", "objectiveCardLayout", "minimapCapture",
-    "gsiConnection", "replayAnalytics", "showAppHotkey", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "orbAudio", "heroCardDisplay", "riskTestCue",
+    "gsiConnection", "replayAnalytics", "showAppHotkey", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "orbAudio", "heroCardDisplay", "riskTestCue", "lastSeenEnemies",
   ];
   assert.deepEqual([...model.SETTINGS_CONTROL_IDS].sort(), [...expectedControls].sort());
   assert.deepEqual([...model.SETTINGS_COMPONENT_IDS].sort(), [...expectedComponents].sort());

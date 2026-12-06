@@ -1,0 +1,25 @@
+/* Last-seen enemy marks (UI-027). All text is at least 12 px. The layer never receives pointer events and never scrolls. */
+.live-last-seen-layer { position: absolute; inset: 0; z-index: 3; margin: 0; padding: 0; list-style: none; pointer-events: none; overflow: hidden; }
+.live-last-seen-mark { position: absolute; display: flex; align-items: center; gap: 3px; width: 0; height: 0; transform: none; pointer-events: none; }
+.live-last-seen-mark[data-fade="0"] { opacity: 1; }
+.live-last-seen-mark[data-fade="1"] { opacity: .72; }
+.live-last-seen-mark[data-fade="2"] { opacity: .46; }
+.live-last-seen-portrait, .live-last-seen-chip { position: absolute; left: -12px; top: -12px; box-sizing: border-box; width: 24px; height: 24px; border: 2px solid var(--text, #fff); border-radius: 50%; background: #10151b; object-fit: cover; }
+.live-last-seen-mark[data-ambiguous="true"] .live-last-seen-portrait,
+.live-last-seen-mark[data-ambiguous="true"] .live-last-seen-chip { border-style: dashed; }
+.live-last-seen-chip { display: grid; place-items: center; color: var(--text, #fff); font-size: 12px; font-weight: 800; line-height: 1; letter-spacing: 0; overflow: hidden; }
+.live-last-seen-age { position: absolute; top: -8px; white-space: nowrap; color: #fff; font-size: 12px; font-weight: 700; line-height: 16px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #090b0e, 1px 0 2px #090b0e, -1px 0 2px #090b0e, 0 -1px 2px #090b0e; }
+.live-last-seen-mark[data-label-side="right"] .live-last-seen-age { left: 16px; }
+.live-last-seen-mark[data-label-side="left"] .live-last-seen-age { right: 16px; }
+.live-last-seen-legend { display: flex; align-items: center; margin: 0; padding: 0 2px; min-height: 16px; box-sizing: border-box; color: var(--text-2, #aeb6c2); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; overflow: hidden; }
+/* Pinned second-monitor layout: the legend is a third row under the square map, and the map gives up that height. */
+.sm-map-region .live-map-body.is-pinned[data-last-seen="legend"] { --pinned-legend-height: 32px; }
+.sm-map-region .live-map-body.is-pinned[data-last-seen="legend"] > .live-map-pinned-stack { grid-template-rows: var(--pinned-scoreboard-height) auto var(--pinned-legend-height); align-content: start; width: min(100cqw, calc(100cqh - var(--pinned-scoreboard-height) - var(--pinned-legend-height))); }
+.sm-map-region .live-map-body.is-pinned[data-last-seen="legend"] > .live-map-pinned-stack > .live-last-seen-legend { height: var(--pinned-legend-height); align-self: start; }
+/* Centred layout: the square map gives up the legend height as well. */
+.live-map-body.is-field[data-last-seen="legend"] { --field-legend-height: 32px; height: calc(min(100cqw, calc(100cqh - var(--field-legend-height))) + var(--field-legend-height)); }
+.live-map-body.is-field[data-last-seen="legend"] > .live-map-square-slot { width: min(100cqw, calc(100cqh - var(--field-legend-height))); height: min(100cqw, calc(100cqh - var(--field-legend-height))); }
+.live-map-body.is-field[data-last-seen="legend"] > .live-last-seen-legend { flex: none; width: min(100cqw, calc(100cqh - var(--field-legend-height))); height: var(--field-legend-height); }
+.deck-field-map .live-map-body.is-field[data-last-seen="legend"] { height: calc(min(100cqw, calc(100cqh - 54px - var(--field-legend-height))) + var(--field-legend-height)); }
+.deck-field-map .live-map-body.is-field[data-last-seen="legend"] > .live-map-square-slot { width: min(100cqw, calc(100cqh - 54px - var(--field-legend-height))); height: min(100cqw, calc(100cqh - 54px - var(--field-legend-height))); }
+.deck-field-map .live-map-body.is-field[data-last-seen="legend"] > .live-last-seen-legend { width: min(100cqw, calc(100cqh - 54px - var(--field-legend-height))); }

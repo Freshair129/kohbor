@@ -14,6 +14,7 @@ import { deckStateReasonForLocale, deriveDeckState } from "./deck/deckState";
 import { Guide } from "./Guide";
 import { startLiveCollection, useCaptureStatus } from "./live";
 import { MinimapPanel } from "./live/MinimapPanel";
+import { LastSeenSetting } from "./settings/LastSeenSetting";
 import { OwnHero } from "./OwnHero";
 import { OverviewPage } from "./overview/OverviewPage";
 import { NewsSettings } from "./overview/NewsSettings";
@@ -380,6 +381,7 @@ export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: {
                     <section className="shell-capture-settings" aria-label={displayLocale === "th" ? "ตั้งค่าแผนที่ย่อและการจับภาพ" : "Minimap and capture settings"}>
                       <MinimapPanel locale={displayLocale === "en" ? "en" : "th"} layout="settings" />
                     </section>
+                    <LastSeenSetting locale={displayLocale} />
                     <div className="shell-guide-slot">
                       {status && !hostLost ? <Guide status={status} locale={displayLocale} setup={setup} /> : (
                         <p className={hostLost ? "banner banner-warn" : "muted"} role={hostLost ? "alert" : "status"}>
