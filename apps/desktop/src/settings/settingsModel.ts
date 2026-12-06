@@ -7,13 +7,13 @@ export const SETTINGS_CONTROL_IDS = [
   "minimapCropConfirm", "captureDisplayRate", "capturePause", "mapFeedback", "captureRetry", "captureResourceDetails",
   "mockCaptureReason", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket",
   "orbEnable", "orbDwell", "orbFocus", "orbMixer", "orbMusicApp", "orbMixerFocus", "orbMixerReset",
-  "gsiConnection", "heroCardDisplay", "riskTestCue",
+  "gsiConnection", "heroCardDisplay", "riskTestCue", "lastSeenEnemies",
 ] as const;
 
 export const SETTINGS_COMPONENT_IDS = [
   "generalPreferences", "developerPreferences", "objectiveAlerts", "objectiveCardLayout", "minimapCapture",
   "gsiConnection", "replayAnalytics", "showAppHotkey", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "orbAudio",
-  "heroCardDisplay", "riskTestCue",
+  "heroCardDisplay", "riskTestCue", "lastSeenEnemies",
 ] as const;
 
 export const SETTINGS_SECTIONS = [
@@ -25,9 +25,9 @@ export const SETTINGS_SECTIONS = [
     controlIds: [
       "minimapCropPosition", "minimapCropSize", "minimapCropReset", "minimapDetectCrop", "minimapCropProposal",
       "minimapCropConfirm", "captureDisplayRate", "capturePause", "mapFeedback", "captureRetry", "captureResourceDetails",
-      "mockCaptureReason", "gsiConnection",
+      "mockCaptureReason", "gsiConnection", "lastSeenEnemies",
     ],
-    componentIds: ["minimapCapture", "gsiConnection"],
+    componentIds: ["minimapCapture", "gsiConnection", "lastSeenEnemies"],
   },
   { id: "replay-ai", controlIds: ["replayStorage", "replayAutoParse", "replayAutoFetch", "analyticsAssistant"], componentIds: ["replayAnalytics"] },
   { id: "hero-card", controlIds: ["heroCardDisplay"], componentIds: ["heroCardDisplay"] },

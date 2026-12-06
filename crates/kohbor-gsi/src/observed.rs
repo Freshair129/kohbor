@@ -382,3 +382,71 @@ fn item_extras(block: Option<&Value>) -> Field<Vec<ItemExtras>> {
     out.sort_by(|a, b| a.key.cmp(&b.key));
     Field::Value(out)
 }
+
+// ---- minimap hero objects (UI-027, last-seen enemy marks) ----
+
+const MINIMAP_HERO_PREFIX: &str = "npc_dota_hero";
+const MINIMAP_MAX_NAME_LEN: usize = 64;
+const MINIMAP_MAX_OBJECTS: usize = 512;
+const MINIMAP_MAX_ABS_COORD: i64 = 20_000;
+
+/// One hero object of the `minimap` block, in world units.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HeroObject {
+    pub unitname: String,
+    /// GSI `team` value (2 radiant, 3 dire). Never trusted for roster membership.
+    pub team: i64,
+    pub x: i64,
+    pub y: i64,
+}
+
+/// Hero objects of a `minimap` block. `None` when the block is absent or not an object, which is
+/// unknown (not "nobody visible"). Objects that are not heroes, or that lack a field, are skipped.
+pub fn heroes_from_block(block: Option<&Value>) -> Option<Vec<HeroObject>> {
+    let object = block?.as_object()?;
+    let mut keyed: Vec<(u64, &String, &Value)> = object
+        .iter()
+        .take(MINIMAP_MAX_OBJECTS)
+        .map(|(key, value)| (object_index(key), key, value))
+        .collect();
+    keyed.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(b.1)));
+    let mut heroes = Vec::new();
+    for (_, _, value) in keyed {
+        let Some(unitname) = value.get("unitname").and_then(Value::as_str) else {
+            continue;
+        };
+        if !unitname.starts_with(MINIMAP_HERO_PREFIX) || !valid_unitname(unitname) {
+            continue;
+        }
+        let (Some(team), Some(x), Some(y)) = (
+            value.get("team").and_then(Value::as_i64),
+            value.get("xpos").and_then(Value::as_i64),
+            value.get("ypos").and_then(Value::as_i64),
+        ) else {
+            continue;
+        };
+        if x.abs() > MINIMAP_MAX_ABS_COORD || y.abs() > MINIMAP_MAX_ABS_COORD {
+            continue;
+        }
+        heroes.push(HeroObject {
+            unitname: unitname.to_owned(),
+            team,
+            x,
+            y,
+        });
+    }
+    Some(heroes)
+}
+
+fn object_index(key: &str) -> u64 {
+    key.strip_prefix('o')
+        .and_then(|digits| digits.parse::<u64>().ok())
+        .unwrap_or(u64::MAX)
+}
+
+fn valid_unitname(name: &str) -> bool {
+    name.len() <= MINIMAP_MAX_NAME_LEN
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+}
