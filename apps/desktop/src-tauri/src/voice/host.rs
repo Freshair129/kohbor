@@ -1542,8 +1542,10 @@ mod tests {
     /// fails here, instead of the renderer silently showing "unknown" and disabling the consent switch.
     #[test]
     fn the_serialised_status_matches_the_shared_renderer_fixture() {
-        let fixture: serde_json::Value =
-            serde_json::from_str(include_str!("../../../../../fixtures/voice-status-reply.json")).unwrap();
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../../fixtures/voice-status-reply.json"
+        ))
+        .unwrap();
         let actual = serde_json::to_value(plain_host("fixture").status(false, false)).unwrap();
         assert_eq!(actual, fixture);
     }
