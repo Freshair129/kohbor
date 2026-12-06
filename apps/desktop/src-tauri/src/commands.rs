@@ -1344,6 +1344,12 @@ pub(crate) fn objective_read_model(state: tauri::State<'_, AppState>) -> Value {
     state.runtime.objective_read_model()
 }
 
+/// Last-seen enemy marks (UI-027). The argument is the user's setting; `false` clears the tracker.
+#[tauri::command(async)]
+pub(crate) fn last_seen_read_model(state: tauri::State<'_, AppState>, enabled: bool) -> Value {
+    state.runtime.last_seen_read_model(enabled)
+}
+
 /// Shared read-model builder used by the command and the passive HUD.
 pub(crate) fn own_snapshot_value(runtime: &crate::intake::Runtime) -> Value {
     lock(&runtime.shared).snapshot()

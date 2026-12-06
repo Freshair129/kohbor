@@ -196,9 +196,14 @@ const OBSERVED: &[&str] = &[
     "items.neutralN.item_level",
     "items.neutralN.purchaser",
     "items.preserved_neutralN.name",
+    "minimap.oN.team",
+    "minimap.oN.unitname",
+    "minimap.oN.xpos",
+    "minimap.oN.ypos",
 ];
 
-/// Never read: the credential, player identifiers, match identifiers, chat text or cosmetics.
+/// Never read: the credential, player identifiers, match identifiers, chat text, cosmetics and the
+/// `minimap` object fields outside the four last-seen fields (UI-027: name, image, yaw, visionrange).
 const NEVER_READ: &[&str] = &[
     "auth.token",
     "events.N.message",
@@ -206,6 +211,10 @@ const NEVER_READ: &[&str] = &[
     "player.accountid",
     "player.name",
     "wearables.wearableN",
+    "minimap.oN.image",
+    "minimap.oN.name",
+    "minimap.oN.visionrange",
+    "minimap.oN.yaw",
 ];
 
 /// Captured but not read by any code today. A gap, not a decision: nothing in `admission` or
@@ -271,14 +280,6 @@ const NOT_READ_YET: &[&str] = &[
     "league.selection_priority.priority_team_choice",
     "league.selection_priority.rules",
     "league.selection_priority.used_coin_toss",
-    "minimap.oN.image",
-    "minimap.oN.name",
-    "minimap.oN.team",
-    "minimap.oN.unitname",
-    "minimap.oN.visionrange",
-    "minimap.oN.xpos",
-    "minimap.oN.yaw",
-    "minimap.oN.ypos",
     "neutralitems",
     "previously.hero.alive",
     "previously.hero.disarmed",

@@ -1220,6 +1220,46 @@
   "code_check": "gap: no code reads this path (NOT_READ_YET)"
  },
  {
+  "path": "minimap.oN.team",
+  "group": "minimap",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม (2 = Radiant, 3 = Dire; ไม่ใช้ตัดสินรายชื่อศัตรู เพราะกะพริบ)",
+  "use": "UI-027 last-seen enemy marks (ในเครื่องเท่านั้น หน่วยความจำเฉพาะแมตช์ ไม่เขียนดิสก์ ล็อก หรือเครือข่าย) อ่านเฉพาะ object ที่ unitname ขึ้นต้นด้วย npc_dota_hero (observed::heroes_from_block)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "ok"
+ },
+ {
+  "path": "minimap.oN.unitname",
+  "group": "minimap",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "ตัวพิมพ์เล็ก ตัวเลข _ ยาวไม่เกิน 64 และขึ้นต้นด้วย npc_dota_hero",
+  "use": "UI-027 last-seen enemy marks (ในเครื่องเท่านั้น หน่วยความจำเฉพาะแมตช์ ไม่เขียนดิสก์ ล็อก หรือเครือข่าย) อ่านเฉพาะ object ที่ unitname ขึ้นต้นด้วย npc_dota_hero (observed::heroes_from_block)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "ok"
+ },
+ {
+  "path": "minimap.oN.xpos",
+  "group": "minimap",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม -20,000 ถึง 20,000 (หน่วยโลก)",
+  "use": "UI-027 last-seen enemy marks (ในเครื่องเท่านั้น หน่วยความจำเฉพาะแมตช์ ไม่เขียนดิสก์ ล็อก หรือเครือข่าย) อ่านเฉพาะ object ที่ unitname ขึ้นต้นด้วย npc_dota_hero (observed::heroes_from_block)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "ok"
+ },
+ {
+  "path": "minimap.oN.ypos",
+  "group": "minimap",
+  "reader": "observed",
+  "source": "test constant",
+  "range": "จำนวนเต็ม -20,000 ถึง 20,000 (หน่วยโลก)",
+  "use": "UI-027 last-seen enemy marks (ในเครื่องเท่านั้น หน่วยความจำเฉพาะแมตช์ ไม่เขียนดิสก์ ล็อก หรือเครือข่าย) อ่านเฉพาะ object ที่ unitname ขึ้นต้นด้วย npc_dota_hero (observed::heroes_from_block)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "ok"
+ },
+ {
   "path": "events.N.message",
   "group": "events",
   "reader": "never read",
@@ -1236,6 +1276,46 @@
   "source": "test constant",
   "range": "",
   "use": "",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "not read"
+ },
+ {
+  "path": "minimap.oN.image",
+  "group": "minimap",
+  "reader": "never read",
+  "source": "test constant",
+  "range": "",
+  "use": "ไม่อ่านโดยตั้งใจ: UI-027 อ่านจาก minimap เพียง unitname, team, xpos, ypos (DEC-MINIMAP-LAST-SEEN-20261206)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "not read"
+ },
+ {
+  "path": "minimap.oN.name",
+  "group": "minimap",
+  "reader": "never read",
+  "source": "test constant",
+  "range": "",
+  "use": "ไม่อ่านโดยตั้งใจ: UI-027 อ่านจาก minimap เพียง unitname, team, xpos, ypos (DEC-MINIMAP-LAST-SEEN-20261206)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "not read"
+ },
+ {
+  "path": "minimap.oN.visionrange",
+  "group": "minimap",
+  "reader": "never read",
+  "source": "test constant",
+  "range": "",
+  "use": "ไม่อ่านโดยตั้งใจ: UI-027 อ่านจาก minimap เพียง unitname, team, xpos, ypos (DEC-MINIMAP-LAST-SEEN-20261206)",
+  "captured": "ไม่พบใน capture 6 บล็อก",
+  "code_check": "not read"
+ },
+ {
+  "path": "minimap.oN.yaw",
+  "group": "minimap",
+  "reader": "never read",
+  "source": "test constant",
+  "range": "",
+  "use": "ไม่อ่านโดยตั้งใจ: UI-027 อ่านจาก minimap เพียง unitname, team, xpos, ypos (DEC-MINIMAP-LAST-SEEN-20261206)",
   "captured": "ไม่พบใน capture 6 บล็อก",
   "code_check": "not read"
  },
@@ -1762,86 +1842,6 @@
  {
   "path": "league.selection_priority.used_coin_toss",
   "group": "league",
-  "reader": "none",
-  "source": "test constant",
-  "range": "",
-  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
-  "captured": "ไม่พบใน capture 6 บล็อก",
-  "code_check": "gap: no code reads this path (NOT_READ_YET)"
- },
- {
-  "path": "minimap.oN.image",
-  "group": "minimap",
-  "reader": "none",
-  "source": "test constant",
-  "range": "",
-  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
-  "captured": "ไม่พบใน capture 6 บล็อก",
-  "code_check": "gap: no code reads this path (NOT_READ_YET)"
- },
- {
-  "path": "minimap.oN.name",
-  "group": "minimap",
-  "reader": "none",
-  "source": "test constant",
-  "range": "",
-  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
-  "captured": "ไม่พบใน capture 6 บล็อก",
-  "code_check": "gap: no code reads this path (NOT_READ_YET)"
- },
- {
-  "path": "minimap.oN.team",
-  "group": "minimap",
-  "reader": "none",
-  "source": "test constant",
-  "range": "",
-  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
-  "captured": "ไม่พบใน capture 6 บล็อก",
-  "code_check": "gap: no code reads this path (NOT_READ_YET)"
- },
- {
-  "path": "minimap.oN.unitname",
-  "group": "minimap",
-  "reader": "none",
-  "source": "test constant",
-  "range": "",
-  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
-  "captured": "ไม่พบใน capture 6 บล็อก",
-  "code_check": "gap: no code reads this path (NOT_READ_YET)"
- },
- {
-  "path": "minimap.oN.visionrange",
-  "group": "minimap",
-  "reader": "none",
-  "source": "test constant",
-  "range": "",
-  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
-  "captured": "ไม่พบใน capture 6 บล็อก",
-  "code_check": "gap: no code reads this path (NOT_READ_YET)"
- },
- {
-  "path": "minimap.oN.xpos",
-  "group": "minimap",
-  "reader": "none",
-  "source": "test constant",
-  "range": "",
-  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
-  "captured": "ไม่พบใน capture 6 บล็อก",
-  "code_check": "gap: no code reads this path (NOT_READ_YET)"
- },
- {
-  "path": "minimap.oN.yaw",
-  "group": "minimap",
-  "reader": "none",
-  "source": "test constant",
-  "range": "",
-  "use": "ยังไม่มีโค้ดอ่าน: ช่องว่าง ไม่ใช่การตัดสินใจ (NOT_READ_YET ใน observed_extras.rs)",
-  "captured": "ไม่พบใน capture 6 บล็อก",
-  "code_check": "gap: no code reads this path (NOT_READ_YET)"
- },
- {
-  "path": "minimap.oN.ypos",
-  "group": "minimap",
   "reader": "none",
   "source": "test constant",
   "range": "",

@@ -208,6 +208,8 @@ pub struct Shared {
     last_observed: Option<ObservedExtras>,
     /// Own Blink Dagger activation edge detector (Blink booster).
     blink: crate::booster::BlinkDetector,
+    /// Last-seen enemy marks (UI-027). Memory only: positions never reach disk, logs or the network.
+    last_seen: kohbor_gsi::last_seen::LastSeenTracker,
     sessions: SessionTracker,
     detector: Detector,
     detector_epoch: Option<u64>,
@@ -559,6 +561,7 @@ impl Shared {
         self.last_loadout = OwnLoadout::unknown();
         self.last_observed = None;
         self.objective_map_fields = None;
+        self.last_seen.reset();
         self.session_hero_id = None;
         self.objective_scheduler.resync_clock();
         self.last_objective_diagnostic = None;
@@ -754,6 +757,7 @@ impl Shared {
             last_loadout: OwnLoadout::unknown(),
             last_observed: None,
             blink: crate::booster::BlinkDetector::default(),
+            last_seen: kohbor_gsi::last_seen::LastSeenTracker::default(),
             sessions,
             detector: Detector::with_config(crate::lab::current_config()),
             detector_epoch: None,
@@ -853,6 +857,38 @@ impl Shared {
         }
     }
 
+    /// Feed the last-seen tracker (UI-027). Only a verified admitted payload counts; anything else
+    /// withdraws the match data. Reads `minimap` hero objects only; nothing is logged or stored.
+    fn observe_last_seen(&mut self, outcome: &Outcome, body: &Value) {
+        match outcome {
+            Outcome::Admitted(admitted) if admitted.ownership == Ownership::Verified => {
+                self.last_seen.observe(&kohbor_gsi::last_seen::Observation {
+                    in_progress: admitted.phase == Phase::Live,
+                    own_team: admitted.team,
+                    clock: admitted.map.clock_time.value().copied(),
+                    match_id: admitted.match_id.as_deref(),
+                    heroes: kohbor_gsi::last_seen::heroes_from_block(body.get("minimap")),
+                });
+            }
+            _ => self.last_seen.reset(),
+        }
+    }
+
+    /// Read model of the last-seen marks (UI-027). `enabled` is the user's setting; turning it off
+    /// clears the tracker at once. Marks are drawn only while the latest admitted payload is fresh.
+    pub(crate) fn last_seen_read_model_at(&mut self, enabled: bool, now: Instant) -> Value {
+        self.last_seen.set_enabled(enabled);
+        let fresh = self
+            .last_age_ms_at(now)
+            .is_some_and(|age| age <= FRESH_MAX_AGE_MS)
+            && self.ownership == Some(Ownership::Verified)
+            && self.phase == Some(Phase::Live);
+        kohbor_gsi::last_seen::read_model(
+            &self.last_seen.view(fresh),
+            kohbor_gsi::last_seen::active_calibration(),
+        )
+    }
+
     fn persist_runtime(&self) {
         let v = json!({"schema_version": "1.0.0", "source_generation": self.generation,
                        "sessions": self.sessions.persisted(),
@@ -867,6 +903,7 @@ impl Shared {
         self.last_loadout = OwnLoadout::unknown();
         self.last_observed = None;
         self.objective_map_fields = None;
+        self.last_seen.reset();
         self.objective_scheduler.resync_clock();
         self.last_objective_diagnostic = None;
         self.reset_detector();
@@ -1439,6 +1476,7 @@ impl Shared {
             self.objective_scheduler.resync_clock();
             self.last_objective_diagnostic = None;
         }
+        self.observe_last_seen(&outcome, body);
         self.objective_map_fields = match &outcome {
             Outcome::Admitted(admitted)
                 if admitted.ownership == Ownership::Verified
@@ -1600,6 +1638,11 @@ impl Runtime {
     /// Read-only objective schedule and explicitly admitted map fields for the pinned deck.
     pub(crate) fn objective_read_model(&self) -> Value {
         lock(&self.shared).objective_read_model_at(Instant::now())
+    }
+
+    /// Last-seen enemy marks for the Live minimap (UI-027); image-space values only.
+    pub(crate) fn last_seen_read_model(&self, enabled: bool) -> Value {
+        lock(&self.shared).last_seen_read_model_at(enabled, Instant::now())
     }
 
     /// Return only the fresh verified own 32-bit account ID; never expose SteamID64 over IPC.
@@ -2434,6 +2477,174 @@ mod tests {
         assert!(shared
             .minimap_recorder_snapshot_at(received_at + Duration::from_millis(2_101))
             .is_none());
+    }
+
+    fn with_minimap(mut body: Value, clock: i64, heroes: &[(&str, i64, i64, i64)]) -> Value {
+        body["map"]["clock_time"] = json!(clock);
+        let mut block = serde_json::Map::new();
+        for (index, (name, team, x, y)) in heroes.iter().enumerate() {
+            block.insert(
+                format!("o{index}"),
+                json!({"unitname": format!("npc_dota_hero_{name}"), "team": team, "xpos": x, "ypos": y,
+                       "name": "never read", "image": "minimap_hero", "yaw": 3, "visionrange": 1800}),
+            );
+        }
+        body["minimap"] = Value::Object(block);
+        body
+    }
+
+    #[test]
+    fn last_seen_marks_follow_fresh_verified_live_payloads_and_clear_on_every_exit() {
+        let mut shared = shared_with_token();
+        let token = shared.token.clone().unwrap();
+        let live = in_game(&token); // own team radiant
+        let at = Instant::now();
+        let five = [
+            ("axe", 3, 1000, -2000),
+            ("bane", 3, 1100, -2000),
+            ("lion", 3, 1200, -2000),
+            ("pudge", 3, 1300, -2000),
+            ("sven", 3, 1400, -2000),
+        ];
+        assert_eq!(
+            shared.accept(&with_minimap(live.clone(), 100, &five), at, Some(owner())),
+            200
+        );
+        let seen = |shared: &mut Shared, enabled: bool, now: Instant| {
+            shared.last_seen_read_model_at(enabled, now)
+        };
+        let all_visible = seen(&mut shared, true, at + Duration::from_millis(50));
+        assert_eq!(all_visible["availability"], "fresh");
+        assert!(all_visible["marks"].as_array().unwrap().is_empty());
+
+        let t1 = at + Duration::from_millis(1000);
+        shared.accept(
+            &with_minimap(live.clone(), 104, &[("axe", 3, 1010, -2010)]),
+            t1,
+            Some(owner()),
+        );
+        let model = seen(&mut shared, true, t1 + Duration::from_millis(10));
+        assert_eq!(model["game_clock_s"], 104);
+        let marks = model["marks"].as_array().unwrap();
+        assert_eq!(marks.len(), 4, "four enemies are not visible, axe is");
+        assert!(marks.iter().all(|m| m["age_s"] == 4 && m["fade"] == 0));
+        assert!(!marks.iter().any(|m| m["unitname"] == "npc_dota_hero_axe"));
+        let text = model.to_string();
+        for forbidden in [
+            "never read",
+            "minimap_hero",
+            "yaw",
+            "visionrange",
+            "xpos",
+            "auth",
+        ] {
+            assert!(
+                !text.contains(forbidden),
+                "{forbidden} leaked into the read model"
+            );
+        }
+
+        // A payload older than the freshness limit hides every mark; the setting off clears them.
+        let stale = seen(
+            &mut shared,
+            true,
+            t1 + Duration::from_millis(FRESH_MAX_AGE_MS + 1),
+        );
+        assert_eq!(stale["availability"], "stale_source");
+        assert!(stale["marks"].as_array().unwrap().is_empty());
+        let off = seen(&mut shared, false, t1 + Duration::from_millis(20));
+        assert_eq!(off["availability"], "setting_off");
+        assert!(off["marks"].as_array().unwrap().is_empty());
+        shared.accept(
+            &with_minimap(live.clone(), 106, &five),
+            t1 + Duration::from_millis(500),
+            Some(owner()),
+        );
+        shared.accept(
+            &with_minimap(live.clone(), 108, &[]),
+            t1 + Duration::from_millis(900),
+            Some(owner()),
+        );
+        let still_off = seen(&mut shared, false, t1 + Duration::from_millis(950));
+        assert!(
+            still_off["marks"].as_array().unwrap().is_empty(),
+            "nothing recorded while off"
+        );
+        let on = seen(&mut shared, true, t1 + Duration::from_millis(960));
+        assert!(
+            on["marks"].as_array().unwrap().is_empty(),
+            "turning on starts from nothing"
+        );
+
+        // An unverified owner never contributes, and a menu payload clears.
+        shared.accept(
+            &with_minimap(live.clone(), 110, &five),
+            t1 + Duration::from_millis(1000),
+            Some(owner()),
+        );
+        shared.accept(
+            &with_minimap(live.clone(), 112, &[]),
+            t1 + Duration::from_millis(1100),
+            Some(owner()),
+        );
+        assert_eq!(
+            seen(&mut shared, true, t1 + Duration::from_millis(1110))["marks"]
+                .as_array()
+                .unwrap()
+                .len(),
+            5
+        );
+        shared.accept(
+            &menu(&token),
+            t1 + Duration::from_millis(1200),
+            Some(owner()),
+        );
+        let after_menu = seen(&mut shared, true, t1 + Duration::from_millis(1210));
+        assert!(after_menu["marks"].as_array().unwrap().is_empty());
+        assert_eq!(after_menu["availability"], "not_in_progress");
+
+        // Session end clears as well.
+        shared.accept(
+            &with_minimap(live.clone(), 120, &five),
+            t1 + Duration::from_millis(1300),
+            Some(owner()),
+        );
+        shared.accept(
+            &with_minimap(live.clone(), 122, &[]),
+            t1 + Duration::from_millis(1400),
+            Some(owner()),
+        );
+        assert!(shared.end_live_session());
+        assert!(
+            seen(&mut shared, true, t1 + Duration::from_millis(1410))["marks"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn last_seen_ignores_a_payload_whose_owner_is_not_verified() {
+        let mut shared = shared_with_token();
+        let token = shared.token.clone().unwrap();
+        let live = in_game(&token);
+        let at = Instant::now();
+        let five = [
+            ("axe", 3, 1000, -2000),
+            ("bane", 3, 1100, -2000),
+            ("lion", 3, 1200, -2000),
+            ("pudge", 3, 1300, -2000),
+            ("sven", 3, 1400, -2000),
+        ];
+        shared.accept(&with_minimap(live.clone(), 100, &five), at, None);
+        shared.accept(
+            &with_minimap(live.clone(), 102, &[]),
+            at + Duration::from_millis(100),
+            None,
+        );
+        let model = shared.last_seen_read_model_at(true, at + Duration::from_millis(120));
+        assert!(model["marks"].as_array().unwrap().is_empty());
+        assert_ne!(model["availability"], "fresh");
     }
 
     #[test]
