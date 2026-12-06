@@ -5,10 +5,12 @@
   Everything lands under $DemoRoot (default F:\kohbor-demo, outside git): venv\, models\. Models already on this machine
   (earlier spikes) are COPIED after a sha256 check; only missing ones are downloaded from public hubs (GitHub release,
   Hugging Face), no account, no key. Nothing is written into the repository. Run it again any time: finished steps are skipped.
+  STT: OpenThai2.1 ASR Edge is the default (about 0.24 GB, fetched from Hugging Face with sha256 checks, LICENSE and NOTICE copied next to
+  the weights). faster-whisper small (0.46 GB) is only fetched with -WithWhisper (fallback engine).
   Licence note: DEMO ONLY, not for distribution. Kokoro-Thai code is Apache-2.0, its training-data provenance is UNCONFIRMED.
   Piper Thai (CC BY-NC-SA), espeak-ng and anything GPL are deliberately not installed.
 #>
-param([switch]$Force)
+param([switch]$Force, [switch]$WithWhisper)
 . "$PSScriptRoot\common.ps1"
 function Step([string]$t) { Write-Host "`n== $t" }
 
@@ -58,9 +60,15 @@ function Get-Model([string]$Dir, [hashtable]$Sha, [string[]]$ReuseDirs, [string]
 Step 'TTS model: Kokoro-Thai (AWS FastThaiG2P v0.3.0 release)'
 Get-Model $TtsModelDir $TtsFiles $TtsReuse $TtsUrlBase
 
-Step 'STT model: faster-whisper small (CTranslate2, Systran)'
-$sttSha = [ordered]@{ 'config.json' = $null; 'model.bin' = $SttModelBinSha; 'tokenizer.json' = $null; 'vocabulary.txt' = $null }
-Get-Model $SttModelDir $sttSha $SttReuse $SttUrlBase
+Step 'STT model: OpenThai2.1 ASR Edge (onnx files, OpenThai Community License 1.0; model is not in git, fetched here)'
+Get-Model $SttEdgeDir $SttEdgeFiles $SttEdgeReuse ($SttEdgeUrlBase + 'onnx/')
+Get-Model $SttEdgeDir $SttEdgeLicenceFiles $SttEdgeLicenceReuse $SttEdgeUrlBase
+
+if ($WithWhisper) {
+    Step 'STT fallback model: faster-whisper small (CTranslate2, Systran)'
+    $sttSha = [ordered]@{ 'config.json' = $null; 'model.bin' = $SttModelBinSha; 'tokenizer.json' = $null; 'vocabulary.txt' = $null }
+    Get-Model $SttModelDir $sttSha $SttReuse $SttUrlBase
+} else { Write-Host 'faster-whisper fallback model not fetched (add -WithWhisper to get it)' }
 
 Step 'notice files'
 $notice = @"
@@ -71,7 +79,11 @@ They must NOT be committed to git, copied into an installer, uploaded, or given 
 
 - tts\kokoro-thai-fastthai : AWS FastThaiG2P v0.3.0 Kokoro-Thai (code and release Apache-2.0).
   The training data and voice (voicepack thai_som) provenance is NOT confirmed. Owner/legal must confirm before any shipping.
-- stt\faster-whisper-small : OpenAI Whisper small converted by Systran for CTranslate2 (MIT per model card; not re-verified here).
+- stt\openthai-edge : OpenThai2.1 ASR Edge by iApp Technology, OpenThai Community License 1.0 (LICENSE and NOTICE sit next to the weights; keep them).
+  Free commercial use only while the organisation's group revenue is <= USD 10M a year; passing the weights on means passing the licence,
+  NOTICE and the line 'Built on [name] by iApp Technology, released under the OpenThai Community License 1.0.' Owner accepted these terms
+  2026-12-06 (docs/governance/DECISION-LOG.md); legal review not done.
+- stt\faster-whisper-small (only with -WithWhisper): OpenAI Whisper small converted by Systran for CTranslate2 (MIT per model card; not re-verified here).
 - Excluded on purpose: Piper Thai (CC BY-NC-SA), espeak-ng and phonemizer (GPL), Windows OneCore voices.
 Decision record: PM decision under delegation, 2026-12-06, not owner-confirmed on licence.
 "@
@@ -82,6 +94,6 @@ Write-Host "wrote README-DEMO-ONLY.txt"
 Step 'sidecar config for this machine'
 $cfgPath = Join-Path $DemoRoot 'voice-sidecars.json'
 $dev = New-VoiceSidecarsConfig -OutFile $cfgPath
-Write-Host "wrote $cfgPath (STT device: $dev). run-demo.ps1 writes a fresh copy into each demo data dir."
+Write-Host "wrote $cfgPath (STT: OpenThai Edge on $dev). run-demo.ps1 writes a fresh copy into each demo data dir."
 
 Write-Host "`nDone. Next: .\check-env.ps1 -Deep   then   .\run-demo.ps1"

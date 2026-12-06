@@ -10,7 +10,7 @@
   powershell -ExecutionPolicy Bypass -File demo\voice\run-demo.ps1
 #>
 param([ValidateSet('auto', 'cuda', 'cpu')][string]$SttDevice = 'auto', [ValidateSet('auto', 'th')][string]$Language = 'auto',
-      [switch]$NoLaunch, [switch]$SkipWarm)
+      [ValidateSet('edge', 'whisper')][string]$SttEngine = 'edge', [switch]$NoLaunch, [switch]$SkipWarm)
 . "$PSScriptRoot\common.ps1"
 
 & "$PSScriptRoot\check-env.ps1" | Out-Host
@@ -21,10 +21,11 @@ $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $dataDir = Join-Path $DemoRoot "run\$stamp"
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
 $cfg = Join-Path $dataDir 'voice-sidecars.json'
-$dev = New-VoiceSidecarsConfig -OutFile $cfg -SttDevice $SttDevice -Language $Language
+$dev = New-VoiceSidecarsConfig -OutFile $cfg -SttDevice $SttDevice -Language $Language -SttEngine $SttEngine
 & $VenvPython -I -B (Join-Path $PSScriptRoot 'validate_config.py') $cfg
 if ($LASTEXITCODE -ne 0) { Write-Host 'STOP: generated config rejected.'; exit 1 }
-Write-Host "STT device: $dev" $(if ($dev -eq 'cpu') { '(CPU fallback: expect 5-9 s per question; say so honestly in the pitch)' } else { '(GPU, small int8_float16)' })
+if ($SttEngine -eq 'edge') { Write-Host 'STT: OpenThai Edge (ONNX Runtime, CPU, whole utterance after key-up; about 0.2-0.5 s per short clip on synthetic audio)' }
+else { Write-Host "STT: faster-whisper fallback, device $dev" $(if ($dev -eq 'cpu') { '(CPU: expect 5-9 s per question; say so honestly in the pitch)' } else { '(GPU, small int8_float16)' }) }
 
 $chars = [char[]]('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')
 $token = -join (1..32 | ForEach-Object { $chars | Get-Random })

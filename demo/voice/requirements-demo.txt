@@ -1,6 +1,6 @@
 # DEMO ONLY kit (demo/voice). Pins taken from the 2026-12-04 spikes (voice-stt-gpu, voice-tts), Python 3.12.
 # Deliberately absent: kokoro-onnx, phonemizer, espeakng-loader, piper-tts (GPL espeak-ng / Piper path is excluded for this demo).
-# STT: faster-whisper on CUDA (CUDA and cuDNN come from the pip wheels, no system CUDA toolkit needed)
+# STT fallback: faster-whisper on CUDA (CUDA and cuDNN come from the pip wheels, no system CUDA toolkit needed)
 faster-whisper==1.2.1
 ctranslate2==4.9.1
 nvidia-cublas-cu12==12.9.2.10
@@ -8,6 +8,8 @@ nvidia-cudnn-cu12==9.29.0.40
 nvidia-cuda-nvrtc-cu12==12.9.86
 numpy==2.5.5
 onnxruntime==1.32.0
+# STT default: OpenThai2.1 ASR Edge (ONNX Runtime, CPU): numpy + onnxruntime above + sentencepiece (tokenizer). No NeMo, no torch.
+sentencepiece==0.2.3
 # TTS: Kokoro-Thai through AWS FastThaiG2P (Apache-2.0 code; training data provenance unconfirmed)
 fastthaig2p @ git+https://github.com/awslabs/FastThaiG2P.git@c41fa9006869dd3f7b8fc861de16388e89d8ad0c
 pythainlp==5.4.0

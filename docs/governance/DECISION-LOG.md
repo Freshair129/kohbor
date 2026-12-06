@@ -885,3 +885,13 @@ Owner words, chat 2026-12-05 (source `coord:reports/owner-adopted-recommendation
 11. MVP row count: `contracts/requirements.json` is the source of truth (130 requirements: 84 `mvp`, 42 `extension`, 4 `deferred`). `docs/delivery/M0-PLAN.md` said 70 MVP and 13 extensions; plain text corrected in the same change.
 12. Parked as before: OBS beyond S8-1, player card, event cards, brand follow-ups.
 13. Stays with the owner: real-microphone and Dota native tests, `voice-sidecars.json` with real engines, sign-off of licences.
+
+### Owner answer: OpenThai Community License terms accepted and OpenThai2.1-ASR-Edge adopted as the STT sidecar (DEC-OPENTHAI-EDGE-STT-20261206, 2026-12-06)
+
+Recorded by an agent (worker `openthai-edge-stt`), relayed from the PM's task text; no coord file copy of the chat exists. Owner word in chat on 2026-12-06, answering the PM's two questions: "ตกลง". Licence terms summarised by PM from the model's LICENSE text; legal review not done. The licence summary below is not a rights determination.
+
+**Decided (scope exactly as relayed):**
+1. The owner accepts the OpenThai Community License 1.0 terms for the STT model: commercial use is free only while the organisation's group revenue is at most USD 10M a year; redistribution must pass the licence, the NOTICE and the attribution line "Built on [name] by iApp Technology, released under the OpenThai Community License 1.0." to recipients; a changed or converted derivative must say so. Version 2.0 of the model line is OpenMDW-1.1 with no revenue threshold (alternative, not run).
+2. OpenThai2.1-ASR-Edge (33M parameters, ONNX Runtime, TDT head, CPU, about 0.19 s per clip, FLEURS-th CER 10.4% against 26.7% for Whisper small, spike `coord:spikes/voice-licence-compare-20261206/REPORT.md`) is integrated as an STT sidecar speaking the existing KSTT1 protocol (`tools/voice/openthai_edge_sidecar.py`). faster-whisper stays selectable as the fallback in the demo kit. The weights are not in git; the user or installer step fetches them and keeps the model's LICENSE and NOTICE next to them (third-party notice: THIRD-PARTY-DATA).
+
+**Not decided here:** legal review of the licence (not done); whether the group stays at or below USD 10M, or buys an Enterprise License; the shipping packaging and the installer step; real-voice, game-noise and sub-1 s accuracy (untested, NOTES question 72); the DEC-VOICE-CLOUD and DEC-MODELS gates are unchanged. Evidence so far is synthetic only.

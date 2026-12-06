@@ -1,7 +1,7 @@
 {
   "stt": {
     "program": "<DEMO_ROOT>\\venv\\Scripts\\python.exe",
-    "args": ["-I", "-B", "<REPO>\\tools\\voice\\faster_whisper_sidecar.py", "--model-path", "<DEMO_ROOT>\\models\\stt\\faster-whisper-small", "--compute-type", "int8_float16", "--device", "cuda"]
+    "args": ["-I", "-B", "<REPO>\\tools\\voice\\openthai_edge_sidecar.py", "--model-path", "<DEMO_ROOT>\\models\\stt\\openthai-edge", "--head", "tdt", "--threads", "4"]
   },
   "tts": {
     "program": "<DEMO_ROOT>\\venv\\Scripts\\python.exe",
