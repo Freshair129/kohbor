@@ -516,11 +516,11 @@ test("synthetic: derived stat labels stay plain and provenance moves to the cell
   assert.ok(summary, "post-game summary model is implemented");
   const cell = summary.postGameDerivedStatPresentation({
     label: "STR", value: "90", sources: ["hero:strength", "item:item_blink"],
-    basisLabel: "B? · P6989 · R7.42*", basisTitle: "synthetic ruleset provenance",
+    basisLabel: "B? · P7010 · R7.42*", basisTitle: "synthetic ruleset provenance",
   }, "without temporary effects");
   assert.equal(cell.label, "STR");
   assert.equal(cell.value, "90");
-  assert.match(cell.title, /B\? · P6989 · R7\.42\*/);
+  assert.match(cell.title, /B\? · P7010 · R7\.42\*/);
   assert.match(cell.title, /hero:strength/);
   assert.match(cell.title, /without temporary effects/);
   const panel = readFileSync(new URL("../src/live/PostGameSummary.tsx", import.meta.url), "utf8");
@@ -749,7 +749,7 @@ test("frozen cards use the same epoch roster while the host status poll catches 
 test("post-game own derived stats use host end values and expose source and fallback basis", () => {
   assert.ok(heroCardModel, "existing live derived-stat model is available");
   const rows = heroCardModel.finalOwnDerivedStats("npc_dota_hero_axe", 30, [], {
-    build: 6989,
+    build: 7010,
     patch: "7.42",
     heroes: { axe: {
       primaryAttribute: "strength",
@@ -770,7 +770,7 @@ test("post-game own derived stats use host end values and expose source and fall
   const strength = rows.find(row => row.key === "str");
   assert.equal(strength?.value, "78");
   assert.ok(strength?.sources.some(source => source.includes("heroes.axe.attributes.strength")));
-  assert.equal(strength?.basisLabel, "B? · P6989 · R7.42*");
+  assert.equal(strength?.basisLabel, "B? · P7010 · R7.42*");
   assert.match(strength?.basisTitle ?? "", /newest supported fallback/);
 });
 

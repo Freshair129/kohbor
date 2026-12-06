@@ -1984,7 +1984,8 @@
         "DEC-REPLAY-INTEGRATION"
       ],
       "safe_interim": "Stale or contradictory daytime stays unknown. The historical 7.41f mapping is not a verified current game-patch mapping; a live patch field is still absent.",
-      "closure_evidence": "Owner request 2026-11-25, relayed by the lead and recorded by an agent. The measured n=8 rule and source method are recorded in docs/design/MINIMAP-RUNE-ROSHAN-OVERLAY.md."
+      "closure_evidence": "Owner request 2026-11-25, relayed by the lead and recorded by an agent. The measured n=8 rule and source method are recorded in docs/design/MINIMAP-RUNE-ROSHAN-OVERLAY.md.",
+      "amendment_2026_12_06": "Amended by DEC-PATCH-742-DATA-20261206 (owner 'Fix all three', 2026-12-06): the rule is re-measured on 7.42 replays (10 local bundles, game builds 6996-6999, 55 complete transitions) and is unchanged: pit X by day, pit Y by night after the first switch at 15:00; median walk 28.97 s (range 26.83-30.99 s). Provenance now names patch 7.42."
     },
     {
       "id": "DEC-REPLAY-INTEGRATION",
@@ -2734,6 +2735,31 @@
       ],
       "safe_interim": "Until implemented, nothing reads the minimap block.",
       "closure_evidence": "Owner words in chat on 2026-12-06 recorded by an agent; CR coord:reports/2026-12-06-cr-minimap-last-seen-enemies.md; fog check on coord:evidence/gsi-capture-20261201-15blocks/corpus.jsonl."
+    },
+    {
+      "id": "DEC-PATCH-742-DATA-20261206",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Patch of the runtime data behind second-monitor rune spots, the Roshan pit rule and the own-hero stats pack.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-06",
+      "channel": "owner in chat with the lead session 2026-12-06, recorded by an agent",
+      "owner_words": "ปรับให้เป็น patch ล่าสุด / เชคให้หมดนะว่ามีการใช้ค่าหรืออ้างอิงpatch เก่าอยู่ไหม / Fix all three",
+      "decision": "Runtime data moves from pre-7.42 sources to 7.42: (1) second-monitor rune spots come from 7.42 local replay rune events projected with the official 7.42 overview calibration (resource/overviews/dota.txt pos_x -9472, pos_y 9472, scale 18.5; alignment with the captured in-game minimap not yet measured, UI-027 AC-5) instead of the 7.41f replay-viewer calibration; (2) the Roshan pit rule is re-measured on 7.42 replays (10 bundles, 55 transitions) and is unchanged; (3) the own-hero stats pack is re-exported from the installed game, build 7010 (patch unverified; the newest patch-notes key in the installed files is 7.42a), replacing build 6989. UI-016 and UI-018 name the overview calibration.",
+      "reason": "The owner asked that the app use the latest patch everywhere; a repository check found these three runtime data sets still on 7.41f data or an older build.",
+      "affected_requirement_ids": [
+        "UI-016",
+        "UI-018"
+      ],
+      "related": [
+        "DEC-ROSHAN-PIT-SWITCH-20261125",
+        "DEC-MINIMAP-LAST-SEEN-20261206",
+        "DEC-REPLAY-INTEGRATION",
+        "DEC-UX-REVIEW-20261125"
+      ],
+      "safe_interim": "Before this change the app labels the 7.41f data with its patch and shows a schedule-label mismatch.",
+      "closure_evidence": "Owner words in chat 2026-12-06 recorded by an agent; measurement by a Claude sub-agent over the local replay library (bundles of builds 6996-6999); stats pack apps/desktop/src/assets/dota/7010/stats.json sha256 ba65fcb560c31ed6532f2c70975121d47354906e179d2b9bd528056d20242abd. Native and live evidence: NOT_RUN."
     }
   ]
 }

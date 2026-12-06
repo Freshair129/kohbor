@@ -102,7 +102,11 @@ test("unknown positions are omitted; confirmed normalised positions accept count
     { objective: "bounty_rune", text: null, mode: "spawned", remaining: 0, patch_version: "7.42" },
   ], { power_rune: [{ x: 0.25, y: 0.75 }], bounty_rune: [{ x: 0.75, y: 0.25 }] }, true);
   assert.deepEqual(confirmed.map(({ x, y }) => [x, y]), [[0.25, 0.75], [0.75, 0.25]]);
-  assert.ok(confirmed.every(spot => spot.positionPatchDiffers), "7.42 timing rules differ from 7.41f replay positions");
+  assert.ok(confirmed.every(spot => !spot.positionPatchDiffers), "7.42 timing rules match the 7.42 replay positions");
+  const older = spotLabels([
+    { objective: "power_rune", text: "20", mode: "countdown", remaining: 20, patch_version: "7.41f" },
+  ], { power_rune: [{ x: 0.25, y: 0.75 }] }, true);
+  assert.ok(older.length > 0 && older.every(spot => spot.positionPatchDiffers), "a rule label from another patch still reports a position-patch difference");
   assert.ok(RUNE_SPOTS.power_rune.length > 0);
   for (const list of Object.values(RUNE_SPOTS)) for (const spot of list) assert.ok(spot.x > 0 && spot.x < 1 && spot.y > 0 && spot.y < 1);
 });

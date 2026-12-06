@@ -41,6 +41,13 @@ Data files copied into the repository from outside sources. Each entry records o
 - NOT established: any right to redistribute Valve game art or the G-Maiden panel in a shipped product. A rights-team review is required before any public release; the rest of the "no Valve art" rule still applies to every other asset.
 - Update rule: replace only with another reviewed and redacted owner screenshot, recording origin, date, redaction and hash here; the test `the bundled editor screenshot is the reviewed redacted 1920x1080 JPEG without metadata` checks this hash.
 
+## apps/desktop/src/assets/dota/7010/stats.json
+
+- Content: the same compact hero, ability-slot and item attribute export as the 6989 pack below, from game build 7010: 128 hero records and 566 item records. Patch remains unverified: the exporter found no explicit patch string, and the newest patch-notes key in the installed files (`patchnotes_english.txt` in `pak01_694.vpk`) is `DOTA_Patch_7_42a`; the `patchEvidence` line was edited by hand to say so.
+- Use: the own-hero stat estimates, post-game summary, Overview and replay viewer import this pack (since 2026-12-06, DEC-PATCH-742-DATA-20261206); the 6989 pack is no longer imported.
+- Origin: exported on 2026-12-06 from the owner's installed Dota 2 at `G:\steam\steamapps\common\dota 2 beta` (`steam.inf` ClientVersion 7010), read only and without download, by `kohbor-asset-export --stats-only`. 647,674 bytes; SHA-256 `ba65fcb560c31ed6532f2c70975121d47354906e179d2b9bd528056d20242abd`.
+- Authority, NOT established and update rule: as for the 6989 pack below. A re-run of the exporter overwrites the hand-edited `patchEvidence` line until the exporter reads the patch notes itself.
+
 ## apps/desktop/src/assets/dota/6989/stats.json
 
 - Content: compact hero base attributes and growth, primary attributes, armor, attack, movement, base health/mana and regeneration, magic resistance, normalized item attributes and derived-stat effects. Extended on 2026-11-24 with hero ability slots in order, explicit Ultimate classification when `AbilityType` is present, and `AbilityBehavior` flags and modifier names when present. Build 6989; patch remains unverified because the inspected game files contain no explicit 7.41f or 7.42 version string. This export contains 128 hero records, 127 with named ability slots, 1,654 slot rows and 134 rows with explicit Ultimate markers.

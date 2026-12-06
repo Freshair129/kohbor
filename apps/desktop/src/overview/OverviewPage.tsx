@@ -1,7 +1,7 @@
 // Overview page, variant D (owner decision 2026-11-23): own stats in the main column, Kohbor
 // news in the side column. No readiness or GSI content here (OVERVIEW-001).
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import localHeroStats from "../assets/dota/6989/stats.json";
+import localHeroStats from "../assets/dota/7010/stats.json";
 import { dotaIcon } from "../live/dotaIconSet";
 import { overviewCopy, type OverviewLocale } from "./overviewCopy";
 import { overviewClient, type OverviewClient } from "./overviewClient";

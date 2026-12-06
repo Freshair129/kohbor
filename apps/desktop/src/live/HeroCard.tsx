@@ -20,7 +20,7 @@ import {
   HERO_CARD_DISPLAY_EVENT, HERO_CARD_DISPLAY_KEY, normalizeHeroCardDisplay, readHeroCardDisplay, visibleStatKeys,
   type HeroCardDisplay,
 } from "../shared/heroCardDisplay.mjs";
-import liveStatsPack from "../assets/dota/6989/stats.json";
+import liveStatsPack from "../assets/dota/7010/stats.json";
 import type { StatsData } from "../stats/derivedStats";
 import "./heroCard.css";
 

@@ -1,6 +1,6 @@
 import pack741 from "../assets/replay-packs/7.41f/replay-data.json" with { type: "json" };
 import pack742 from "../assets/replay-packs/7.42/replay-data.json" with { type: "json" };
-import installedStats from "../assets/dota/6989/stats.json" with { type: "json" };
+import installedStats from "../assets/dota/7010/stats.json" with { type: "json" };
 
 const PACKS = new Map([["7.41f", pack741], ["7.42", pack742]]);
 const CONTROL_MODIFIER_TERMS = [

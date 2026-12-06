@@ -144,11 +144,11 @@ test("source pack has no verified hero-to-ultimate slots, so the viewer does not
   assert.equal(isUltimateAbility(pack, "npc_dota_hero_lion", "lion_finger_of_death"), false);
 });
 
-test("installed build 6989 ability slots generate the runtime ultimate and control lists", () => {
-  const stats = JSON.parse(readFileSync(new URL("../src/assets/dota/6989/stats.json", import.meta.url), "utf8"));
+test("installed build 7010 ability slots generate the runtime ultimate and control lists", () => {
+  const stats = JSON.parse(readFileSync(new URL("../src/assets/dota/7010/stats.json", import.meta.url), "utf8"));
   const sourcePack = readPack("7.42");
   const generated = installedAbilityData(stats, sourcePack);
-  assert.equal(generated.ability_data_source?.build, 6989);
+  assert.equal(generated.ability_data_source?.build, 7010);
   assert.equal(generated.ultimate_classification.available, true);
   const lionUltimates = generated.ultimate_classification.abilities_by_hero?.lion ?? [];
   assert.ok(lionUltimates.includes("lion_finger_of_death"));
@@ -162,7 +162,7 @@ test("installed build 6989 ability slots generate the runtime ultimate and contr
     ["lion", "lion_impale"],
     ["shadow_shaman", "shadow_shaman_shackles"],
   ] as const) {
-    assert.ok(runtime.pack.ability_names_by_hero[hero]?.includes(ability), `${hero}:${ability} should come from installed build 6989 slots`);
+    assert.ok(runtime.pack.ability_names_by_hero[hero]?.includes(ability), `${hero}:${ability} should come from installed build 7010 slots`);
     assert.ok(sourcePack.control_abilities_by_hero[hero]?.includes(ability), `${hero}:${ability} source semantics should match dotaconstants`);
     assert.ok(runtime.pack.control_abilities_by_hero[hero]?.includes(ability), `${hero}:${ability} should survive installed-slot filtering`);
   }

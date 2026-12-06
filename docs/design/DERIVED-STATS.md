@@ -21,10 +21,12 @@ apps/desktop/src/stats/derivedStats.ts.
 
 ## Game data
 
-apps/desktop/src/assets/dota/6989/stats.json was extracted read-only from the
-installed Dota 2 build 6989. The build number is known; the patch is
-**unverified** because the inspected game files contain no explicit 7.41f or
-7.42 version string. The JSON provenance lists every source script and its
+apps/desktop/src/assets/dota/7010/stats.json was extracted read-only from the
+installed Dota 2 build 7010 (steam.inf ClientVersion, 2026-12-06; it replaced
+the build 6989 pack). The build number is known; the patch is **unverified**:
+the installed patch notes (resource/localization/patchnotes/patchnotes_english.txt)
+list entries up to 7.42a and none newer, but the game files carry no explicit
+build-to-patch statement. The JSON provenance lists every source script and its
 physical VPK path and SHA-256, plus hashes for the VPK files and the exporter
 source commit.
 
@@ -137,7 +139,7 @@ regeneration + STR × hpRegenPerStrength + item health regeneration.
 ## Unknowns and limits
 
 - Missing or invalid hero/item inputs produce null, never a fabricated zero.
-- The caller must select a patch rules object. Build 6989 alone does not prove
+- The caller must select a patch rules object. A build number alone does not prove
   which rules apply.
 - Talents and attribute-bonus levels are not inferred. They are included only
   when their explicit values are passed to heroAttributes or derivedStats;
@@ -163,11 +165,11 @@ regeneration + STR × hpRegenPerStrength + item health regeneration.
 - The reference checks use replay entity attributes rounded to integers with
   tolerance ±0.5. Derived tick numbers are computed from sampleT and dtick
   and are labeled derived in the tests. The reference match is 7.41f/build
-  6976, while the installed data is build 6989 with an unverified patch.
+  6976, while the installed data is build 7010 with an unverified patch.
   Level-15 reference fixtures therefore pass an explicit one-level +2
   attribute bonus inferred from their entity residuals; the Largo fixture
   also uses 7.41f Meteor Hammer Intelligence (+24) from the local replay
-  pack's dotaconstants because build 6989 has +22. These are test-only inputs,
+  pack's dotaconstants because builds 6989 and 7010 have +22. These are test-only inputs,
   not defaults inferred by production code or proof of cross-patch parity.
 - The bundled file contains Valve-derived game data. A rights review is
   required before public release.

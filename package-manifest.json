@@ -12712,6 +12712,11 @@
       "sha256": "46d591c85934799cf2875f6aa432aa60a645ef3c35de131d8772ec6fee77c3de"
     },
     {
+      "path": "apps/desktop/src/assets/dota/7010/stats.json",
+      "bytes": 647674,
+      "sha256": "ba65fcb560c31ed6532f2c70975121d47354906e179d2b9bd528056d20242abd"
+    },
+    {
       "path": "apps/desktop/src/assets/editor/editor-reference-1080p.jpg",
       "bytes": 333443,
       "sha256": "e989e489bd4a4519c9b2b8b346ecee290e6c1495248b4bf3729d4345f1f223ce"
@@ -13219,7 +13224,7 @@
     {
       "path": "apps/desktop/src/live/HeroCard.tsx",
       "bytes": 28236,
-      "sha256": "ddc3cf8804b7c8e27ca888c35b2e02f7f696d741708d90218832063042d71b2c"
+      "sha256": "fefc3e6f1df2b1691486c3d2e1da08fb9cbf39e03569f478ccec1a192b23bf24"
     },
     {
       "path": "apps/desktop/src/live/LiveTab.tsx",
@@ -13228,8 +13233,8 @@
     },
     {
       "path": "apps/desktop/src/live/MapCountdowns.tsx",
-      "bytes": 5967,
-      "sha256": "f4f811507a8f147e687fc1220f0e33bf80d3d6aaaf5248bd7ba91fc8ae1a38da"
+      "bytes": 6109,
+      "sha256": "07a9fa6f6d1da0a32c26c19965615ee2371bb5a82fa59a7d09d56a26cffd95a6"
     },
     {
       "path": "apps/desktop/src/live/MapRoshanStatus.tsx",
@@ -13254,7 +13259,7 @@
     {
       "path": "apps/desktop/src/live/PostGameSummary.tsx",
       "bytes": 14768,
-      "sha256": "3e13af5e151d2eb0fa8856d517f484a1f3c3ae1f6a6eee220915ff74e19de0aa"
+      "sha256": "fe862c6f47ece6e3a09484588ab43d9219c0d3e7a8cd60b09de2aa43e3cb4835"
     },
     {
       "path": "apps/desktop/src/live/PregameDashboard.tsx",
@@ -13413,8 +13418,8 @@
     },
     {
       "path": "apps/desktop/src/live/objectiveCountdownModel.ts",
-      "bytes": 23733,
-      "sha256": "73d6dab21111af2df04cd896e371d1bf5bb10a1278a1bf29199bad439250b395"
+      "bytes": 24020,
+      "sha256": "f553a043a6760273ae636e48b3f6aba478e738eb4585b6b8040a663b501d8c3f"
     },
     {
       "path": "apps/desktop/src/live/pinnedPanelsModel.ts",
@@ -13453,8 +13458,8 @@
     },
     {
       "path": "apps/desktop/src/live/runeSpotCoordinates.ts",
-      "bytes": 1726,
-      "sha256": "e947726daf7bc90826fa8b53a90dd476dc8be8ef8a0dc6add87368c3537d1373"
+      "bytes": 2991,
+      "sha256": "ed26a65a13e62ad41267b83fbf26d6faf62d9eebc3f06f8872ac66e3e3a0de15"
     },
     {
       "path": "apps/desktop/src/live/scoreboardModel.ts",
@@ -13734,7 +13739,7 @@
     {
       "path": "apps/desktop/src/overview/OverviewPage.tsx",
       "bytes": 28975,
-      "sha256": "2e090aa2c47320066068e60e271cf6afdad85d0b998d763fdf24a8df6c33791a"
+      "sha256": "26265175679e6f36602062e89fdea14ab377f34265f01656fee9717e50e75131"
     },
     {
       "path": "apps/desktop/src/overview/overview.css",
@@ -14034,7 +14039,7 @@
     {
       "path": "apps/desktop/src/replay/replayPack.mjs",
       "bytes": 6651,
-      "sha256": "3924c8ddf21e8a91c0e4283db0f34a1c82286c002b471918820189b4e63cc9b6"
+      "sha256": "79a1dff791b5a46d3cfc4b7d3348f4276f2e3e5646cf565ec6fff657b87fafba"
     },
     {
       "path": "apps/desktop/src/riskTestCueModel.ts",
@@ -14474,7 +14479,7 @@
     {
       "path": "apps/desktop/tests/derived-stats.test.ts",
       "bytes": 13760,
-      "sha256": "c59b7fea4ea09e11a2d9b63ad6a4ec8d82ea7a87d13fbdd24abd4beded1bd2ce"
+      "sha256": "b7ef97970a108e3ca6dbaa9607272544e98dde5fa58b9127c906e054a39c47b5"
     },
     {
       "path": "apps/desktop/tests/dialog.test.ts",
@@ -14669,7 +14674,7 @@
     {
       "path": "apps/desktop/tests/live-hero-card.test.ts",
       "bytes": 30145,
-      "sha256": "aba9cef94860a5f68e38f87cc36028619b88a2c978831e0cb59a44608fda76cf"
+      "sha256": "4b95d9d99891cfb5aa7cf180130e33f24d8ed7b32327641ef8f6d3977a44cb85"
     },
     {
       "path": "apps/desktop/tests/live-layout.test.ts",
@@ -14679,7 +14684,7 @@
     {
       "path": "apps/desktop/tests/live-postgame-summary.test.ts",
       "bytes": 47303,
-      "sha256": "fc868a3d3fb85eacb9a658c592a9e9e2435cbda990e89b46b063b2c3054497ff"
+      "sha256": "aa2bed8aed7c5acab2699f3645f5a6f89efbbe72364728bfdfc7219d17b9d20f"
     },
     {
       "path": "apps/desktop/tests/live-pregame-dashboard.test.ts",
@@ -14713,8 +14718,8 @@
     },
     {
       "path": "apps/desktop/tests/live-second-monitor-map.test.ts",
-      "bytes": 14733,
-      "sha256": "cc5a22d2d7c29cf66778408d17530506b76bf76d5e0e2d15fdce4a97b59ef27d"
+      "bytes": 15073,
+      "sha256": "6e41c099f8b49d103db1104a8b2e5ceda74d7f58bc965d411369f7156e326276"
     },
     {
       "path": "apps/desktop/tests/live-second-monitor.test.ts",
@@ -14863,8 +14868,8 @@
     },
     {
       "path": "apps/desktop/tests/pinned-panels-model.test.ts",
-      "bytes": 17229,
-      "sha256": "ec63da3b824fccbd937cb9d9ab37235c4e3c3fea8bda5bc0f367d37bbd0af3ea"
+      "bytes": 19824,
+      "sha256": "992419bb1ef885bb662b9c0145974c4e58e024eade431aedb8e058af0f353837"
     },
     {
       "path": "apps/desktop/tests/playback.test.ts",
@@ -14909,7 +14914,7 @@
     {
       "path": "apps/desktop/tests/replay-packs.test.ts",
       "bytes": 11805,
-      "sha256": "6952b508f28458ad29059d53139af3922a18daf29b632c42893c740305a65b52"
+      "sha256": "137451420b6e169cfe244528632c6a32ffe17a86ac4b0025b3bdc226da1220c8"
     },
     {
       "path": "apps/desktop/tests/risk-test-cue.test.ts",
@@ -15193,8 +15198,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 264530,
-      "sha256": "9f4c1e8dc143d606d2b3bf11a546c9a014735ddd8c953ca498037ed51e2f6a85"
+      "bytes": 267200,
+      "sha256": "238f34b87c532e0da17ffefa8198bb3b0c24fd8e4e2e76659dd244d93890ada1"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -15298,8 +15303,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 444326,
-      "sha256": "749f7e3dd178c4e94b78663cc08e08ebd7ece60aff332b66026fe8a427c2b229"
+      "bytes": 444632,
+      "sha256": "48a7b2140072f4e92788a282222873d71bb972c1aaa7e9169d5fde7c980dd484"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -16578,8 +16583,8 @@
     },
     {
       "path": "docs/design/DERIVED-STATS.md",
-      "bytes": 9853,
-      "sha256": "1f4cc29040abe9048bbce029ff227bc57da919cc3791b8c2edbce1a80edd5f0a"
+      "bytes": 10045,
+      "sha256": "fed7b2639bccba64c40b5f49683042ec43e928a69c8dca39429f32f8513f40c5"
     },
     {
       "path": "docs/design/DRAFT-BAR-SPEC.md",
@@ -16628,8 +16633,8 @@
     },
     {
       "path": "docs/design/MINIMAP-RUNE-ROSHAN-OVERLAY.md",
-      "bytes": 5547,
-      "sha256": "80f6da4932763289d38cc90ff7548bb3e1f8da4c63e7ef5080ffdb5e68e3a3bb"
+      "bytes": 7396,
+      "sha256": "6d4baf5f264f4f8ca1ef81ea39af818432d8c35400e45c27b85a5f260d5ff2a1"
     },
     {
       "path": "docs/design/PACKAGE-FORMAT-REVIEW.md",
@@ -16653,8 +16658,8 @@
     },
     {
       "path": "docs/design/REPLAY-PIPELINE.md",
-      "bytes": 19461,
-      "sha256": "ec1f561b6c5e724286d8e8e6320dfd4707b0a2056487d9ebfcce5c500747b8b1"
+      "bytes": 19556,
+      "sha256": "023fb21c07feb3e4758ec106d28ad46283527520125bfed656930a502c155dc8"
     },
     {
       "path": "docs/design/RISK-ADMISSION-SPEC.md",
@@ -17158,8 +17163,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 203396,
-      "sha256": "96de5f8dee0cb271445b6024d09122ea7782c666fee98116f251e5f7f77b869d"
+      "bytes": 205090,
+      "sha256": "3e1084a4e1bc87fd5be69f7bb9b809923f225a3d4702edeaab4b3ab5e246bb65"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17188,8 +17193,8 @@
     },
     {
       "path": "docs/governance/THIRD-PARTY-DATA.md",
-      "bytes": 12419,
-      "sha256": "fd7966a61b58ca47f789a1925c8baa5a6b90b9da0f4edc596ed864dc983b1c61"
+      "bytes": 13563,
+      "sha256": "98fedd5541af15020900e7718a7a0eb32ebc7201080c41bb0df0ee85fd99a60d"
     },
     {
       "path": "docs/governance/proposals/DESIGN-SYSTEM-DECISIONS-PROPOSAL.md",
@@ -17328,8 +17333,8 @@
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 311106,
-      "sha256": "ec3b72668e080d8e5e515dd6c6069fa0f68ea21c734f4304fbf06ffb1c854605"
+      "bytes": 311412,
+      "sha256": "f7013bd0055c273b64d9abfe126eca5165b1185960e57eed7131392a82fea1f2"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
@@ -18480,6 +18485,11 @@
       "path": "tools/replay_export/privacy.py",
       "bytes": 3427,
       "sha256": "bb2689f7efc71a35486898ca6a8082840caa64224ff0059be8100d6c22885624"
+    },
+    {
+      "path": "tools/roshan_pit_rule.py",
+      "bytes": 5150,
+      "sha256": "9d278fb52dd272cba509f824594ecff86ad57033e19e3840857fa2dc47e36db3"
     },
     {
       "path": "tools/run_record.py",

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { PostGameMatchSummaryBlocks } from "../analytics/knowledge";
-import liveStatsPack from "../assets/dota/6989/stats.json";
+import liveStatsPack from "../assets/dota/7010/stats.json";
 import { dotaIcon } from "./dotaIconSet";
 import { HeroPortrait } from "../deck/HeroPortrait";
 import { finalOwnDerivedStats } from "./heroCardModel";

@@ -2,7 +2,7 @@
 // Timing belongs to ALERT-008. This renderer holds no spawn table and uses only the admitted GSI clock.
 
 // @ts-ignore Node's built-in TypeScript loader requires explicit source extensions for pure-model tests.
-import { RUNE_SPOTS as REPLAY_RUNE_SPOTS, RUNE_SPOT_PROVENANCE } from "./runeSpotCoordinates.ts";
+import { OVERVIEW_CALIBRATION, projectOverview, RUNE_SPOTS as REPLAY_RUNE_SPOTS, RUNE_SPOT_PROVENANCE } from "./runeSpotCoordinates.ts";
 
 /** Objectives the minimap labels. Tormentor and Roshan are not labelled here. */
 export const COUNTDOWN_OBJECTIVES = ["power_rune", "bounty_rune", "wisdom_rune", "lotus"] as const;
@@ -182,27 +182,30 @@ export function deriveRoshanPitRuleFromTransitions(input: {
   };
 }
 
-/** Measured rule and map projection. The source replay bundles do not record a Dota build. */
+/** Measured rule and map projection. The 7.42 bundles record builds 6996-6999; the 7.41f ones did not. */
 export const ROSHAN_PIT_PROVENANCE = {
-  source: "3.2 local replay match.meta.daynight joined to world.json tracks where k=rosh",
-  patch: "7.41f",
-  engineVersion: "0.4.1",
-  replayCount: 3,
-  transitionCount: 8,
+  source: "local replay match.meta.daynight (schema 3.2/3.3) joined to world.json tracks where k=rosh",
+  patch: "7.42",
+  engineVersion: "0.4.2 (3 bundles) / 0.5.0 (7 bundles)",
+  replayCount: 10,
+  transitionCount: 55,
   gameBuild: null,
+  gameBuilds: [6996, 6997, 6998, 6999],
   activationSeconds: 900,
   preActivationPit: "x",
   dayPit: "x",
   nightPit: "y",
-  switchStartOffsetSecondsMedian: 0.41,
-  switchStartOffsetSecondsRange: [-18.34, 0.74],
-  walkSecondsMedian: 29.13,
-  walkSecondsRange: [28.55, 45.79],
-  outlierCount: 1,
+  switchStartOffsetSecondsMedian: 0.49,
+  switchStartOffsetSecondsRange: [-0.73, 0.75],
+  walkSecondsMedian: 28.97,
+  walkSecondsRange: [26.83, 30.99],
+  outlierCount: 0,
+  // Eight 7.42 bundles have a clean 300 s day/night cycle (39 transitions); two contain extra night edges (10 + 6 transitions).
+  firstSwitchSecondsRange: [900.36, 900.81],
   clusterRadiusWorldUnits: 100,
   clusters: { x: { worldX: -3192, worldY: 2392 }, y: { worldX: 2864, worldY: -2768 } },
-  method: "Cumulative p deltas from track t0; time deltas are half-seconds and positions use world.qu=8. Interpolate first exit and last arrival across 100-unit endpoint-cluster circles; match each track to the nearest schema 3.2 daynight edge within 20 seconds.",
-  calibration: "(0.049583 * worldX + 506.7) / 1024; (-0.049108 * worldY + 506.3) / 1024",
+  method: "Cumulative p deltas from track t0; time deltas are half-seconds and positions use world.qu=8. Interpolate first exit and last arrival across 100-unit endpoint-cluster circles; match each track to the nearest schema 3.2/3.3 daynight edge within 20 seconds. Reproducible with tools/roshan_pit_rule.py.",
+  calibration: `${OVERVIEW_CALIBRATION.record}: (worldX + 9472) / 18.5 / 1024; (9472 - worldY) / 18.5 / 1024`,
 } as const;
 
 export const ROSHAN_PIT_RULE: RoshanPitCycleRule = {
@@ -223,8 +226,7 @@ export const ROSHAN_PIT_RULE: RoshanPitCycleRule = {
 
 function projectRoshanPit(worldX: number, worldY: number): { x: number; y: number; worldX: number; worldY: number } {
   return {
-    x: (0.049583 * worldX + 506.7) / RUNE_SPOT_PROVENANCE.mapSize,
-    y: (-0.049108 * worldY + 506.3) / RUNE_SPOT_PROVENANCE.mapSize,
+    ...projectOverview(worldX, worldY),
     worldX,
     worldY,
   };
@@ -390,7 +392,7 @@ export function countdownLabels(schedule: ObjectiveSchedule | null, receivedAtMs
 }
 
 /**
- * Replay-derived coordinates retain their 7.41f source patch and unknown Dota build in the data file.
+ * Replay-derived coordinates retain their 7.42 source patch and per-bundle Dota builds in the data file.
  */
 export const RUNE_SPOTS: Readonly<Record<CountdownObjective, readonly { x: number; y: number }[]>> = REPLAY_RUNE_SPOTS;
 export { RUNE_SPOT_PROVENANCE };
