@@ -483,8 +483,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/commands.rs",
-      "bytes": 100433,
-      "sha256": "586d74f5ed63c761d19588938c9cc903577d6cf75f1e8d21d0f37ee532d05d84"
+      "bytes": 97442,
+      "sha256": "289d01c18ba20383ef2815fdceee0ab3c5e910e79c7e62c8c22510e7b7a8163a"
     },
     {
       "path": "apps/desktop/src-tauri/src/containment.rs",
@@ -638,8 +638,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 82516,
-      "sha256": "380413fe2327f3da301cd0e9ac14bf87ed3d5b01319555152a6bce7fba55f4ee"
+      "bytes": 80439,
+      "sha256": "b70e077599e38cddee167aefe9bb13ffdfa9ff1fe238d62b808ec1ee230857c7"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -15793,13 +15793,13 @@
     },
     {
       "path": "crates/kohbor-gsi/src/last_seen_calibration.json",
-      "bytes": 2332,
-      "sha256": "1337d6bc298fe53334bcdcab9933d70ef288c49f905ecd36a17a6edb38802aa2"
+      "bytes": 2403,
+      "sha256": "af5eaaba1565fad914a9c26a908d073df4484670f2ba41e68e782b35b3e30a3e"
     },
     {
       "path": "crates/kohbor-gsi/src/lib.rs",
-      "bytes": 759,
-      "sha256": "ec735ad9e4ba6b0e6a2a541d63b58f8ce4d4140bd6f60799bbdaf404514b4303"
+      "bytes": 739,
+      "sha256": "3385b9744636a722c7cfe55dfd06e8e3f7236e55bf630518ff25530de72c75e8"
     },
     {
       "path": "crates/kohbor-gsi/src/observed.rs",
