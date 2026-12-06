@@ -11,6 +11,7 @@ export type VoiceFailureKind =
 export interface VoiceStatus {
   state: VoiceHostState;
   providers: "unavailable" | "configured";
+  answer: "unavailable" | "ready";
   mic_consent: boolean;
   ptt_registered: boolean;
   last_outcome: null | "mic_consent_off" | "completed" | "cancelled" | "failed";
@@ -29,7 +30,7 @@ const STATES = ["stopped", "unavailable", "idle", "preparing", "listening", "tra
 const OUTCOMES = ["mic_consent_off", "completed", "cancelled", "failed"];
 const STAGES = ["capture", "stt", "answer", "tts"];
 const KINDS = ["preparing", "missing_model", "device_missing", "permission_denied", "timeout", "unavailable"];
-const STATUS_KEYS = ["state", "providers", "mic_consent", "ptt_registered", "last_outcome", "failure_stage", "failure_kind"];
+const STATUS_KEYS = ["state", "providers", "answer", "mic_consent", "ptt_registered", "last_outcome", "failure_stage", "failure_kind"];
 const PTT_KEYS = ["enabled", "binding", "registered", "error_code"];
 
 function exactRecord(value: unknown, keys: readonly string[]): Record<string, unknown> | null {
@@ -47,7 +48,8 @@ function oneOf(value: unknown, allowed: readonly string[], nullable: boolean): b
 export function parseVoiceStatus(value: unknown): VoiceStatus | null {
   const row = exactRecord(value, STATUS_KEYS);
   if (!row) return null;
-  if (!oneOf(row.state, STATES, false) || !oneOf(row.providers, ["unavailable", "configured"], false)) return null;
+  if (!oneOf(row.state, STATES, false) || !oneOf(row.providers, ["unavailable", "configured"], false)
+    || !oneOf(row.answer, ["unavailable", "ready"], false)) return null;
   if (typeof row.mic_consent !== "boolean" || typeof row.ptt_registered !== "boolean") return null;
   if (!oneOf(row.last_outcome, OUTCOMES, true) || !oneOf(row.failure_stage, STAGES, true)
     || !oneOf(row.failure_kind, KINDS, true)) return null;
