@@ -1,7 +1,24 @@
 {
   "schema_version": 1,
-  "active": "dota-overview-1024-patch-7.42-build-6997",
+  "active": "captured-minimap-p1080-default-v3-patch-7.42-terrain-20261207",
   "records": [
+    {
+      "id": "captured-minimap-p1080-default-v3-patch-7.42-terrain-20261207",
+      "map_build": null,
+      "patch": "7.42",
+      "map_size": 1024,
+      "x": {
+        "scale": 0.057143,
+        "offset": 511.82
+      },
+      "y": {
+        "scale": -0.057143,
+        "offset": 511.98
+      },
+      "verified": false,
+      "provenance": "Registered 2026-12-07 from terrain only, no hero position: the official 7.42 overview image (apps/desktop/src/assets/replay-packs/7.42/map.png, world transform pos -9472/9472, scale 18.5 on 1024 px) was aligned by scale and shift to the median of 57 captured in-game minimap frames (Windows, 1920x1080, capture profile p1080-default-v3, 280x280 crop, live 7.42 match) by cross-correlating gradient images over the whole map. Best fit: the overview drawn at 296/1024 of its size, shifted -8.05 px and -8.01 px in the crop. Composed with the overview transform this is 17.500 world units per px in 1024 units of the crop. The captured minimap shows less than the overview's +-9472 square, which is why the overview record measured median 6.41 px (AC-5 FAIL, coord report 2026-12-06-cr-minimap-last-seen-enemies.md). Valid only for this capture crop; another profile, resolution or minimap setting needs its own record.",
+      "verification": "Checked on Windows 2026-12-07 against 24 own-hero positions from the same live match, which were not used to make this record: median 0.613 px, max 1.141 px on the 280 px crop, gate median <= 4 px (tools/last_seen_transform_error.py). The hero positions are mostly the Radiant safe lane plus two near the centre; the terrain fit itself covers the whole map. verified stays false until the result is bound to a commit."
+    },
     {
       "id": "dota-overview-1024-patch-7.42-build-6997",
       "map_build": "6997",

@@ -942,22 +942,22 @@ mod tests {
         let c = active_calibration().expect("embedded record parses");
         assert!(
             !c.verified,
-            "the 7.42 overview calibration is not measured on Windows yet"
+            "the captured-minimap record is not bound to a committed AC-5 result yet"
         );
-        assert_eq!(c.map_build.as_deref(), Some("6997"));
-        // Official 7.42 overview: pos_x -9472, pos_y 9472, scale 18.5 on 1024 px.
+        assert_eq!(c.patch, "7.42");
+        assert_eq!(c.map_build, None);
+        // Registered from terrain onto the captured 1080p minimap crop: 0.057143 per world unit
+        // on 1024 px (17.5 world units per px), offsets 511.82 and 511.98.
         let (x, y) = c.project(0, 0).unwrap();
-        assert!((x - 0.5).abs() < 1e-6 && (y - 0.5).abs() < 1e-6);
-        let (x, y) = c.project(-9472, 9472).unwrap();
+        assert!((x - 511.82 / 1024.0).abs() < 1e-6 && (y - 511.98 / 1024.0).abs() < 1e-6);
+        let (x, y) = c.project(5932, -4643).unwrap();
         assert!(
-            x.abs() < 1e-6 && y.abs() < 1e-6,
-            "top-left corner of the overview"
+            (x * 280.0 - 233.0).abs() < 1.0 && (y * 280.0 - 212.0).abs() < 1.0,
+            "a measured own-hero position lands within 1 px of its icon in the 280 px crop"
         );
-        let (x, y) = c.project(9471, -9471).unwrap();
-        assert!(
-            (x - 1.0).abs() < 1e-3 && (y - 1.0).abs() < 1e-3,
-            "bottom-right corner of the overview"
-        );
+        // The minimap shows less than the overview's +-9472 square: its corners fall outside.
+        assert!(c.project(-9472, 9472).is_none());
+        assert!(c.project(9471, -9471).is_none());
         assert!(c.project(-20_000, 0).is_none());
         assert!(c.project(0, 20_000).is_none());
         // y grows downwards while the world y grows upwards.
