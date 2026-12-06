@@ -873,8 +873,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/host.rs",
-      "bytes": 60845,
-      "sha256": "69f46e6de4fdbd45d532c8dbeb09d9bd7caed04dd73cc6299c760fc8e9820b48"
+      "bytes": 61535,
+      "sha256": "8d2a7f25fbf60cd4731fec6e0f7f694e89c53ee0a5350ba8eff361cc72b828a7"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/launcher.rs",
@@ -14363,8 +14363,8 @@
     },
     {
       "path": "apps/desktop/src/voiceModel.ts",
-      "bytes": 15117,
-      "sha256": "acb126db47ca44b6def4e5c7e621909f2cff9a73cc17320ce4621834ef7ec7fa"
+      "bytes": 15221,
+      "sha256": "2023938ecbec30cb46fb62b533cbba84d48545dd3b6fb034746a20717be1c193"
     },
     {
       "path": "apps/desktop/tests/account-registration.test.ts",
@@ -15013,8 +15013,8 @@
     },
     {
       "path": "apps/desktop/tests/voice-settings.test.ts",
-      "bytes": 7724,
-      "sha256": "22a5c4abf32b0c53314b43e981861f4149f00bbb297c33c4b9876d82d209cb09"
+      "bytes": 8358,
+      "sha256": "4a34f4322f0aea014065cdb2c8cbb007be05299fd99a20f5c570dd339e6a201e"
     },
     {
       "path": "apps/desktop/tsconfig.json",
@@ -18005,6 +18005,11 @@
       "path": "fixtures/user-settings-valid.json",
       "bytes": 289,
       "sha256": "948bd10c28f0506f2ee2ac2e944c3c83dff74f190012351c33d92cb0001b2aa1"
+    },
+    {
+      "path": "fixtures/voice-status-reply.json",
+      "bytes": 210,
+      "sha256": "bb75b09405eec3ebc6552a670d669852168b1a9cf962f16619b248a4615247e5"
     },
     {
       "path": "rust-toolchain.toml",

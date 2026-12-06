@@ -8,7 +8,7 @@ const {
 } = model;
 
 const base = {
-  state: "unavailable", providers: "unavailable", mic_consent: false, ptt_registered: false,
+  state: "unavailable", providers: "unavailable", answer: "unavailable", mic_consent: false, ptt_registered: false,
   last_outcome: null, failure_stage: null, failure_kind: null,
 };
 const ptt = { enabled: false, binding: "Ctrl+Alt+V", registered: false, error_code: null };
@@ -36,6 +36,15 @@ test("status parser accepts the host reply and rejects drift", () => {
   assert.equal(parseVoiceStatus(null), null);
   assert.deepEqual(parsePttReply(ptt), ptt);
   assert.equal(parsePttReply({ ...ptt, binding: "" }), null);
+});
+
+test("status parser accepts the exact reply shape the Rust host serialises (shared fixture)", () => {
+  const fixture = JSON.parse(readFileSync(new URL("../../../fixtures/voice-status-reply.json", import.meta.url), "utf8"));
+  assert.notEqual(parseVoiceStatus(fixture), null, "the host reply must parse, or the consent switch stays disabled");
+  assert.deepEqual(parseVoiceStatus({ ...fixture, answer: "ready" })?.answer, "ready");
+  assert.equal(parseVoiceStatus({ ...fixture, answer: "maybe" }), null);
+  const { answer: _dropped, ...without } = fixture;
+  assert.equal(parseVoiceStatus(without), null);
 });
 
 test("unavailable renders honest text and never a ready chip", () => {

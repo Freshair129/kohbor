@@ -1,0 +1,10 @@
+{
+  "state": "unavailable",
+  "providers": "unavailable",
+  "answer": "unavailable",
+  "mic_consent": false,
+  "ptt_registered": false,
+  "last_outcome": null,
+  "failure_stage": null,
+  "failure_kind": null
+}

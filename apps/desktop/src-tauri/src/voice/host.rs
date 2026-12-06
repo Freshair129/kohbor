@@ -1537,6 +1537,17 @@ mod tests {
         );
     }
 
+    /// Cross-language contract: the renderer parses exactly this shape (fixtures/voice-status-reply.json,
+    /// read by apps/desktop/tests/voice-settings.test.ts). If the host adds or renames a status field this
+    /// fails here, instead of the renderer silently showing "unknown" and disabling the consent switch.
+    #[test]
+    fn the_serialised_status_matches_the_shared_renderer_fixture() {
+        let fixture: serde_json::Value =
+            serde_json::from_str(include_str!("../../../../../fixtures/voice-status-reply.json")).unwrap();
+        let actual = serde_json::to_value(plain_host("fixture").status(false, false)).unwrap();
+        assert_eq!(actual, fixture);
+    }
+
     #[test]
     fn the_status_reports_answer_ready_only_after_a_successful_probe() {
         let gate = answer_gate(ProbeOutcome::Ready);
