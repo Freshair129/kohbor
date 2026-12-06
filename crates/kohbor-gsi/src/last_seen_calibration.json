@@ -1,14 +1,37 @@
 {
   "schema_version": 1,
-  "active": "replay-manifest-1024-patch-7.41f",
+  "active": "dota-overview-1024-patch-7.42-build-6997",
   "records": [
+    {
+      "id": "dota-overview-1024-patch-7.42-build-6997",
+      "map_build": "6997",
+      "patch": "7.42",
+      "map_size": 1024,
+      "x": {
+        "scale": 0.054054054,
+        "offset": 512.0
+      },
+      "y": {
+        "scale": -0.054054054,
+        "offset": 512.0
+      },
+      "verified": false,
+      "provenance": "Official game overview calibration of patch 7.42, game build 6997: resource/overviews/dota.txt pos_x=-9472, pos_y=9472, scale=18.5 on the 1024 px overview, as recorded in apps/desktop/src/assets/replay-packs/7.42/provenance.json (map_asset.calibration). px = (x - pos_x) / scale; py = (pos_y - y) / scale. This is the transform the game uses for its own minimap, which Kohbor captures; the replay viewer's fitted record in replay-data.json applies only to its alternate detailed texture and is not used here. World units are GSI minimap xpos and ypos; the result is the image fraction (x to the right, y downwards). map_build is the build of the map asset, not proof of the installed game build.",
+      "verification": "NOT_RUN. The transform error of the own hero against its icon on the captured Kohbor minimap (UI-027 AC-5, tools/last_seen_transform_error.py) has not been measured on Windows."
+    },
     {
       "id": "replay-manifest-1024-patch-7.41f",
       "map_build": null,
       "patch": "7.41f",
       "map_size": 1024,
-      "x": { "scale": 0.049583, "offset": 506.7 },
-      "y": { "scale": -0.049108, "offset": 506.3 },
+      "x": {
+        "scale": 0.049583,
+        "offset": 506.7
+      },
+      "y": {
+        "scale": -0.049108,
+        "offset": 506.3
+      },
       "verified": false,
       "provenance": "Replay manifest map.calibration of the local replay bundles tagged 7.41f, the same record the replay viewer and the rune spot projection use (apps/desktop/src/live/runeSpotCoordinates.ts). World units are GSI minimap xpos and ypos; the result is the image fraction (x to the right, y downwards) of the square map. The replay bundles record no Dota build, so map_build is null.",
       "verification": "NOT_RUN. The transform error of the own hero against its icon on the captured Kohbor minimap (UI-027 AC-5, tools/last_seen_transform_error.py) has not been measured on Windows. Until it is, this record is a reuse of the replay calibration, not a measured one."

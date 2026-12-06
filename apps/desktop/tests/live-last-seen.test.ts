@@ -43,7 +43,7 @@ const mark = (unitname: string, over: Partial<LastSeenMark> = {}): LastSeenMark 
   ({ unitname, x: 0.25, y: 0.5, age_s: 12, fade: 0, ambiguous: false, ...over });
 const readModel = (marks: unknown[], over: Record<string, unknown> = {}) => ({
   schema_version: 1, availability: "fresh", game_clock_s: 600,
-  calibration: { id: "replay-manifest-1024-patch-7.41f", patch: "7.41f", map_build: null, verified: false }, marks, ...over,
+  calibration: { id: "dota-overview-1024-patch-7.42-build-6997", patch: "7.42", map_build: "6997", verified: false }, marks, ...over,
 });
 const portraits = (known: string[]) => (unitname: string) => known.includes(unitname) ? `/icons/${unitname}.png` : null;
 

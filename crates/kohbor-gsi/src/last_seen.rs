@@ -940,10 +940,24 @@ mod tests {
     #[test]
     fn calibration_projects_into_the_image_and_drops_points_outside() {
         let c = active_calibration().expect("embedded record parses");
-        assert!(!c.verified, "the reused replay calibration is not measured");
-        assert_eq!(c.map_build, None);
+        assert!(
+            !c.verified,
+            "the 7.42 overview calibration is not measured on Windows yet"
+        );
+        assert_eq!(c.map_build.as_deref(), Some("6997"));
+        // Official 7.42 overview: pos_x -9472, pos_y 9472, scale 18.5 on 1024 px.
         let (x, y) = c.project(0, 0).unwrap();
-        assert!((x - 506.7 / 1024.0).abs() < 1e-9 && (y - 506.3 / 1024.0).abs() < 1e-9);
+        assert!((x - 0.5).abs() < 1e-6 && (y - 0.5).abs() < 1e-6);
+        let (x, y) = c.project(-9472, 9472).unwrap();
+        assert!(
+            x.abs() < 1e-6 && y.abs() < 1e-6,
+            "top-left corner of the overview"
+        );
+        let (x, y) = c.project(9471, -9471).unwrap();
+        assert!(
+            (x - 1.0).abs() < 1e-3 && (y - 1.0).abs() < 1e-3,
+            "bottom-right corner of the overview"
+        );
         assert!(c.project(-20_000, 0).is_none());
         assert!(c.project(0, 20_000).is_none());
         // y grows downwards while the world y grows upwards.
