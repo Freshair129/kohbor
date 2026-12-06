@@ -687,6 +687,17 @@ Recorded by an agent. Owner words in chat on 2026-12-05: "ร่าง CR ให
 
 **Not decided here:** any feature that reads `minimap`, `events` or `buildings`; retention of positions (DEC-RETENTION); a policy review (DEC-VALVE-POLICY).
 
+### Owner instruction: runtime data moves to patch 7.42 (DEC-PATCH-742-DATA-20261206, 2026-12-06)
+
+Recorded by an agent. Owner words in chat on 2026-12-06: "ปรับให้เป็น patch ล่าสุด" ("move it to the latest patch"), then "เชคให้หมดนะว่ามีการใช้ค่าหรืออ้างอิงpatch เก่าอยู่ไหม" ("check everything for values or references to an old patch"), then "Fix all three" for the three runtime findings of that check.
+
+**Decided:**
+1. Second-monitor rune spots (UI-018) come from rune pickup events in 10 local 7.42 replay bundles (game builds 6996-6999), projected with the official 7.42 overview calibration (`resource/overviews/dota.txt` pos_x -9472, pos_y 9472, scale 18.5). Its alignment with the captured in-game minimap is not yet measured (UI-027 AC-5). This replaces the 7.41f replay-viewer calibration; the world positions are unchanged and the drawn positions move by up to about 29 px on the 1024 px map.
+2. The Roshan pit rule of DEC-ROSHAN-PIT-SWITCH-20261125 is re-measured on the same 10 bundles: 55 complete transitions, the rule is unchanged (pit X by day, pit Y by night after the first switch at 15:00; Roshan follows the regular 300 s clock cycle and ignored the forced-night edges seen in two bundles), median walk 28.97 s (26.83-30.99 s). Provenance names 7.42.
+3. The own-hero stats pack is re-exported from the installed game, build 7010; its patch stays unverified (the newest patch-notes key in the installed files is 7.42a). Build 6989 is no longer imported.
+
+UI-016 and UI-018 now name the overview calibration. Native and live evidence: NOT_RUN.
+
 ### Owner decision: last-seen enemy marks on the Live minimap (DEC-MINIMAP-LAST-SEEN-20261206, 2026-12-06)
 
 Recorded by an agent. Owner words in chat on 2026-12-06: "Write B1 CR", then "Approve as recommended" for the change request `coord:reports/2026-12-06-cr-minimap-last-seen-enemies.md`, which follows DEC-GSI-FIFTEEN-BLOCKS-20261205 ("the first minimap feature is last-seen enemy marks ... through its own change request").

@@ -64,7 +64,7 @@ function card(snapshot = liveSnapshot(), icons = noIcons, slot: number | null = 
     abilities: loadout.abilities.tiles, abilitiesStale: loadout.abilities.stale, slot, icons });
 }
 
-const liveStatsPack = JSON.parse(readFileSync(new URL("../src/assets/dota/6989/stats.json", import.meta.url), "utf8")) as StatsData;
+const liveStatsPack = JSON.parse(readFileSync(new URL("../src/assets/dota/7010/stats.json", import.meta.url), "utf8")) as StatsData;
 function derivedCard(firstItem = "item_blink", options: { stale?: boolean; itemsStale?: boolean } = {}) {
   const snapshot = liveSnapshot(firstItem);
   const loadout = deriveLoadoutViewModel(snapshot, false);
@@ -148,8 +148,8 @@ test("Lion level-12 GSI hero and item IDs populate labelled estimates with a tru
   const view = derivedCard();
   assert.equal(view.heroId, "npc_dota_hero_lion");
   assert.equal(view.levelText, "12");
-  assert.equal(view.derivedBasis?.label, "B? · P6989 · R7.42*");
-  assert.match(view.derivedBasis?.title ?? "", /Game build unknown; stats pack build 6989; rules 7\.42 selected as the newest supported fallback/);
+  assert.equal(view.derivedBasis?.label, "B? · P7010 · R7.42*");
+  assert.match(view.derivedBasis?.title ?? "", /Game build unknown; stats pack build 7010; rules 7\.42 selected as the newest supported fallback/);
   const cells = new Map(view.stats.map(cell => [cell.key, cell]));
   for (const key of ["str", "agi", "int", "dmg", "reg", "arm", "mr", "amp", "as", "ms", "ev", "sr", "ls"] as const) {
     const cell = cells.get(key);
@@ -160,7 +160,7 @@ test("Lion level-12 GSI hero and item IDs populate labelled estimates with a tru
   assert.equal(cells.get("gpm")?.value, "412", "observed GPM stays the GSI value");
   assert.equal(cells.get("xpm")?.value, "520", "observed XPM stays the GSI value");
   const title = cells.get("arm")?.basis ?? "";
-  assert.match(title, /Game build unknown; stats pack build 6989/);
+  assert.match(title, /Game build unknown; stats pack build 7010/);
   assert.equal(selectLiveDerivedRules(null, liveStatsPack).rules.patch, "7.42");
 });
 

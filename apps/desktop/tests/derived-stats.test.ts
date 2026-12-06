@@ -9,7 +9,7 @@ import {
 } from "../src/stats/derivedStats.ts";
 
 const stats = JSON.parse(
-  readFileSync(new URL("../src/assets/dota/6989/stats.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../src/assets/dota/7010/stats.json", import.meta.url), "utf8"),
 ) as StatsData;
 
 const closeTo = (actual: number | null, expected: number, tolerance = 0.000001) => {
@@ -184,7 +184,7 @@ test("matches rounded entity attributes from the real 7.41f replay", () => {
   // phase boots, meteor hammer, magic wand, soul ring, bracer, tiara of Selemene.
   const currentMeteorHammer = stats.items.item_meteor_hammer;
   assert.ok(currentMeteorHammer);
-  // The installed 6989 script has +22 Intelligence, while the 7.41f reference
+  // The installed 7010 script has +22 Intelligence, while the 7.41f reference
   // pack's items.json has +24. Use the observed replay-patch value only here.
   const replayMeteorHammer = {
     ...currentMeteorHammer,

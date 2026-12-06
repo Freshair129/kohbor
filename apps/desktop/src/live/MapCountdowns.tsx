@@ -85,11 +85,13 @@ export function MapCountdowns({ schedule, receivedAtMs, locale, gameClockSeconds
       {spots.length > 0 && <ul className="sm-countdowns" aria-label={locale === "th" ? "ตัวนับเวลารูน" : "Rune timers"}>
         {spots.map(spot => {
           const positionPatch = RUNE_SPOT_PROVENANCE.patch;
+          const { gameBuilds } = RUNE_SPOT_PROVENANCE;
+          const buildsText = `${gameBuilds[0]}–${gameBuilds[gameBuilds.length - 1]}`;
           const patch = spot.labels.find(label => label.patch_version)?.patch_version ?? "—";
           const names = spot.labels.map(label => labelDescription(label, locale)).join(", ");
           const tooltip = locale === "th"
-            ? `${names} · เวลาเกิดตามกฎ ALERT-008 แพตช์ ${patch} · ตำแหน่งจากรีเพลย์แพตช์ ${positionPatch} (ไม่ทราบ build เกม)`
-            : `${names} · Spawn timing from ALERT-008 patch ${patch} · position from replay patch ${positionPatch} (game build unknown)`;
+            ? `${names} · เวลาเกิดตามกฎ ALERT-008 แพตช์ ${patch} · ตำแหน่งจากรีเพลย์แพตช์ ${positionPatch} (build เกม ${buildsText})`
+            : `${names} · Spawn timing from ALERT-008 patch ${patch} · position from replay patch ${positionPatch} (game builds ${buildsText})`;
           return <li key={spot.key} className="sm-countdown-spot" style={{ left: (spot.x * 100) + "%", top: (spot.y * 100) + "%" }}
             data-position-patch-differs={spot.positionPatchDiffers || undefined}
             aria-label={names} title={tooltip}>

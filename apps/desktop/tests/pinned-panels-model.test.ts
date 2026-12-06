@@ -86,7 +86,7 @@ test("objective timers use the accepted ALERT-008 patch, GSI observations, unkno
   assert.deepEqual(known.find(row => row.id === "lotus"), { id: "lotus", state: "unknown", text: "— ไม่ทราบ", patchVersion: null });
   assert.deepEqual(known.find(row => row.id === "day_night"), { id: "day_night", state: "observed", text: "กลางคืน · สลับ — ไม่ทราบ", patchVersion: null });
   assert.deepEqual(known.find(row => row.id === "roshan"), { id: "roshan", state: "countdown", text: "00:42", patchVersion: null });
-  assert.deepEqual(known.find(row => row.id === "roshan_switch"), { id: "roshan_switch", state: "countdown", text: "ย้ายใน 8m", patchVersion: "7.41f" });
+  assert.deepEqual(known.find(row => row.id === "roshan_switch"), { id: "roshan_switch", state: "countdown", text: "ย้ายใน 8m", patchVersion: "7.42" });
   const justSpawned = parseObjectiveSchedule({ ...schedule, observed_clock_seconds: 482, upcoming: [
     { objective: "power_rune", occurrence_seconds: 600, last_occurrence_seconds: 480, lead_s: [] },
   ] });
@@ -133,15 +133,23 @@ test("map markers use replay-normalised coordinates with recorded patch/build pr
     { objective: "bounty_rune" as const, text: "55", mode: "seconds" as const, remaining: 55, patch_version: "7.42" },
   ];
   const shared = spotLabels(labels).find(spot => spot.x === RUNE_SPOTS.power_rune[0].x && spot.y === RUNE_SPOTS.power_rune[0].y);
-  assert.deepEqual([RUNE_SPOTS.power_rune[0].x, RUNE_SPOTS.power_rune[0].y], [0.4154139453125, 0.441105375]);
+  assert.deepEqual([RUNE_SPOTS.power_rune[0].x, RUNE_SPOTS.power_rune[0].y], [0.41342905405405406, 0.44130067567567566]);
   assert.deepEqual(shared?.labels.map(label => label.objective), ["bounty_rune", "power_rune"], "co-located runes keep both countdowns");
   assert.deepEqual(RUNE_SPOTS.bounty_rune.map(({ x, y }) => [x, y]), [
-    [0.4154139453125, 0.441105375], [0.44659700390625, 0.28193598828125],
-    [0.5236346533203124, 0.717913359375], [0.55196087890625, 0.55274934375],
+    [0.41342905405405406, 0.44130067567567566], [0.4474239864864865, 0.2661000844594595],
+    [0.5314083614864865, 0.7459881756756757], [0.5622888513513513, 0.5641891891891891],
   ]);
+  assert.deepEqual(RUNE_SPOTS.bounty_rune.map(spot => (spot as unknown as { world: { x: number; y: number } }).world),
+    [{ x: -1640, y: 1112 }, { x: -996, y: 4431 }, { x: 595, y: -4660 }, { x: 1180, y: -1216 }],
+    "world positions are the unchanged replay rune-event coordinates");
+  for (const spot of RUNE_SPOTS.power_rune) {
+    const { world } = spot as unknown as { world: { x: number; y: number } };
+    assert.deepEqual([spot.x, spot.y], [(world.x + 9472) / 18.5 / 1024, (9472 - world.y) / 18.5 / 1024], "official 7.42 overview calibration");
+  }
   assert.equal(RUNE_SPOTS.wisdom_rune.length, 0);
   assert.equal(RUNE_SPOTS.lotus.length, 0);
-  assert.deepEqual([RUNE_SPOT_PROVENANCE.patch, RUNE_SPOT_PROVENANCE.gameBuild, RUNE_SPOT_PROVENANCE.replayBundles], ["7.41f", null, 3]);
+  assert.deepEqual([RUNE_SPOT_PROVENANCE.patch, RUNE_SPOT_PROVENANCE.gameBuild, RUNE_SPOT_PROVENANCE.gameBuilds, RUNE_SPOT_PROVENANCE.replayBundles],
+    ["7.42", null, [6996, 6997, 6998, 6999], 10]);
   assert.deepEqual(spotLabels(labels, { power_rune: [{ x: 1.2, y: -0.1 }] }, true), []);
   assert.deepEqual(spotLabels(labels, RUNE_SPOTS, false), []);
 });
@@ -176,35 +184,59 @@ test("Roshan pit remains unknown without an admitted pit field or verified rule"
   assert.equal(canShowRoshanDeathControl({ minSeconds: 480, maxSeconds: 660, patchVerified: true }), true);
 });
 
-test("Roshan pit rule derives from the schema 3.2 day/night and transition fixture", () => {
+test("Roshan pit rule derives from a real 7.42 bundle day/night series and transition fixture", () => {
+  // Fixture: local replay bundle 9114356891 (patch 7.42, build 6999, schema 3.3): meta.daynight and its six complete k=rosh transitions.
   const dayNight = [
-    { timeSeconds: -90, phase: "night" as const }, { timeSeconds: 0, phase: "day" as const },
-    { timeSeconds: 300, phase: "night" as const }, { timeSeconds: 600, phase: "day" as const },
+    { timeSeconds: -90, phase: "night" as const }, { timeSeconds: 0.1, phase: "day" as const },
+    { timeSeconds: 300.1, phase: "night" as const }, { timeSeconds: 600.1, phase: "day" as const },
     { timeSeconds: 900.1, phase: "night" as const }, { timeSeconds: 1_200.1, phase: "day" as const },
-    { timeSeconds: 1_500.2, phase: "night" as const }, { timeSeconds: 1_800.2, phase: "day" as const },
-    { timeSeconds: 2_100.2, phase: "night" as const },
+    { timeSeconds: 1_500.1, phase: "night" as const }, { timeSeconds: 1_800.1, phase: "day" as const },
+    { timeSeconds: 2_100.2, phase: "night" as const }, { timeSeconds: 2_400.2, phase: "day" as const },
+    { timeSeconds: 2_700.2, phase: "night" as const }, { timeSeconds: 3_000.2, phase: "day" as const },
+    { timeSeconds: 3_300.3, phase: "night" as const },
   ];
   const transitions = [
-    { fromPit: "x" as const, toPit: "y" as const, startSeconds: 900.73, arrivalSeconds: 929.73 },
-    { fromPit: "y" as const, toPit: "x" as const, startSeconds: 1_200.38, arrivalSeconds: 1_229.65 },
-    { fromPit: "x" as const, toPit: "y" as const, startSeconds: 1_500.73, arrivalSeconds: 1_529.73 },
-    { fromPit: "y" as const, toPit: "x" as const, startSeconds: 1_800.38, arrivalSeconds: 1_829.65 },
-    { fromPit: "x" as const, toPit: "y" as const, startSeconds: 2_081.86, arrivalSeconds: 2_127.65 },
-    { fromPit: "x" as const, toPit: "y" as const, startSeconds: 900.84, arrivalSeconds: 929.39 },
-    { fromPit: "y" as const, toPit: "x" as const, startSeconds: 1_800.51, arrivalSeconds: 1_829.69 },
-    { fromPit: "x" as const, toPit: "y" as const, startSeconds: 900.61, arrivalSeconds: 929.69 },
+    { fromPit: "x" as const, toPit: "y" as const, startSeconds: 900.81, arrivalSeconds: 929.58 },
+    { fromPit: "y" as const, toPit: "x" as const, startSeconds: 1_200.59, arrivalSeconds: 1_229.68 },
+    { fromPit: "x" as const, toPit: "y" as const, startSeconds: 1_500.85, arrivalSeconds: 1_529.33 },
+    { fromPit: "y" as const, toPit: "x" as const, startSeconds: 1_800.57, arrivalSeconds: 1_829.66 },
+    { fromPit: "x" as const, toPit: "y" as const, startSeconds: 2_100.85, arrivalSeconds: 2_129.33 },
+    { fromPit: "y" as const, toPit: "x" as const, startSeconds: 3_000.67, arrivalSeconds: 3_029.75 },
   ];
-  const derived = deriveRoshanPitRuleFromTransitions({ patchVersion: "7.41f", replayCount: 3, dayNight, transitions });
+  const derived = deriveRoshanPitRuleFromTransitions({ patchVersion: "7.42", replayCount: 1, dayNight, transitions });
   assert.ok(derived);
   assert.deepEqual(derived && {
     activationSeconds: derived.activationSeconds, dayPit: derived.dayPit, nightPit: derived.nightPit,
     switchStartOffsetSeconds: derived.switchStartOffsetSeconds, walkSeconds: derived.walkSeconds,
     sampleCount: derived.sampleCount, replayCount: derived.replayCount,
-  }, { activationSeconds: 900, dayPit: "x", nightPit: "y", switchStartOffsetSeconds: 0.41, walkSeconds: 29.13, sampleCount: 8, replayCount: 3 });
+  }, { activationSeconds: 900, dayPit: "x", nightPit: "y", switchStartOffsetSeconds: 0.57, walkSeconds: 28.93, sampleCount: 6, replayCount: 1 });
   const contradiction = transitions.map((transition, index) => index === 0 ? { ...transition, toPit: "x" as const } : transition);
-  assert.equal(deriveRoshanPitRuleFromTransitions({ patchVersion: "7.41f", replayCount: 3, dayNight, transitions: contradiction }), null);
-  assert.deepEqual([ROSHAN_PIT_RULE.patchVersion, ROSHAN_PIT_RULE.dayPit, ROSHAN_PIT_RULE.nightPit,
-    ROSHAN_PIT_PROVENANCE.transitionCount, ROSHAN_PIT_PROVENANCE.replayCount], ["7.41f", "x", "y", 8, 3]);
+  assert.equal(deriveRoshanPitRuleFromTransitions({ patchVersion: "7.42", replayCount: 1, dayNight, transitions: contradiction }), null);
+  // Pooled constants: 10 local 7.42 bundles, 55 complete transitions (see MINIMAP-RUNE-ROSHAN-OVERLAY.md).
+  assert.deepEqual([ROSHAN_PIT_RULE.patchVersion, ROSHAN_PIT_RULE.dayPit, ROSHAN_PIT_RULE.nightPit, ROSHAN_PIT_RULE.activationSeconds,
+    ROSHAN_PIT_PROVENANCE.transitionCount, ROSHAN_PIT_PROVENANCE.replayCount, ROSHAN_PIT_PROVENANCE.gameBuild, ROSHAN_PIT_PROVENANCE.gameBuilds],
+  ["7.42", "x", "y", 900, 55, 10, null, [6996, 6997, 6998, 6999]]);
+  assert.deepEqual([ROSHAN_PIT_RULE.switchStartOffsetSeconds, ROSHAN_PIT_RULE.walkSeconds], [0.49, 28.97]);
+  assert.deepEqual([ROSHAN_PIT_PROVENANCE.walkSecondsRange, ROSHAN_PIT_PROVENANCE.switchStartOffsetSecondsRange], [[26.83, 30.99], [-0.73, 0.75]]);
+});
+
+test("Roshan rule matching accepts a start up to 20 s before an edge and rejects one beyond it", () => {
+  // Synthetic timing only (not measured data): exercises the nearest-edge window, not a replay result.
+  const dayNight = [
+    { timeSeconds: -90, phase: "night" as const }, { timeSeconds: 0, phase: "day" as const },
+    { timeSeconds: 900, phase: "night" as const }, { timeSeconds: 1_200, phase: "day" as const },
+    { timeSeconds: 1_500, phase: "night" as const },
+  ];
+  const make = (earlyStart: number) => [
+    { fromPit: "x" as const, toPit: "y" as const, startSeconds: 900.5, arrivalSeconds: 929.5 },
+    { fromPit: "y" as const, toPit: "x" as const, startSeconds: 1_200.5, arrivalSeconds: 1_229.5 },
+    { fromPit: "x" as const, toPit: "y" as const, startSeconds: earlyStart, arrivalSeconds: earlyStart + 45 },
+  ];
+  const inside = deriveRoshanPitRuleFromTransitions({ patchVersion: "7.42", replayCount: 1, dayNight, transitions: make(1_482) });
+  assert.ok(inside, "an 18 s early start still joins its edge");
+  assert.equal(inside?.sampleCount, 3);
+  assert.equal(deriveRoshanPitRuleFromTransitions({ patchVersion: "7.42", replayCount: 1, dayNight, transitions: make(1_470) }), null,
+    "a 30 s early start is outside the 20 s window");
 });
 
 test("Roshan countdown uses two-character rune timing and measured walk seconds across switch boundaries", () => {
@@ -212,8 +244,8 @@ test("Roshan countdown uses two-character rune timing and measured walk seconds 
   assert.equal(formatRuneCountdown(59), "59");
   assert.equal(formatRuneCountdown(1), "01");
   assert.deepEqual(deriveRoshanPitStatus(899.9, true, ROSHAN_PIT_RULE), {
-    state: "countdown", pit: "x", targetPit: "y", secondsUntilSwitch: 0.5099999999999909,
-    patchVersion: "7.41f", sampleCount: 8, replayCount: 3,
+    state: "countdown", pit: "x", targetPit: "y", secondsUntilSwitch: 0.5900000000000318,
+    patchVersion: "7.42", sampleCount: 55, replayCount: 10,
   });
   assert.equal(deriveRoshanPitStatus(900.6, false, ROSHAN_PIT_RULE).state, "moving");
   const moving = deriveRoshanPitStatus(900.6, false, ROSHAN_PIT_RULE);
@@ -226,7 +258,7 @@ test("Roshan countdown uses two-character rune timing and measured walk seconds 
 });
 
 test("Roshan patch mismatch copy names the schedule label and replay source", () => {
-  assert.equal(liveCopy("th").pinnedPanels.roshanMeasured("7.41f", 8), "วัดจากรีเพลย์ 7.41f · n=8");
+  assert.equal(liveCopy("th").pinnedPanels.roshanMeasured("7.42", 55), "วัดจากรีเพลย์ 7.42 · n=55");
   assert.equal(liveCopy("th").pinnedPanels.roshanPatchMismatch("7.42", "7.41f"),
     "ป้ายแพตช์กฎ ALERT-008 7.42 ต่างจากรีเพลย์ 7.41f; GSI ไม่มีแพตช์เกมสด");
   assert.equal(liveCopy("en").pinnedPanels.roshanPatchMismatch("7.42", "7.41f"),
