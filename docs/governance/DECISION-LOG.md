@@ -687,6 +687,18 @@ Recorded by an agent. Owner words in chat on 2026-12-05: "ร่าง CR ให
 
 **Not decided here:** any feature that reads `minimap`, `events` or `buildings`; retention of positions (DEC-RETENTION); a policy review (DEC-VALVE-POLICY).
 
+### Owner decision: last-seen enemy marks on the Live minimap (DEC-MINIMAP-LAST-SEEN-20261206, 2026-12-06)
+
+Recorded by an agent. Owner words in chat on 2026-12-06: "Write B1 CR", then "Approve as recommended" for the change request `coord:reports/2026-12-06-cr-minimap-last-seen-enemies.md`, which follows DEC-GSI-FIFTEEN-BLOCKS-20261205 ("the first minimap feature is last-seen enemy marks ... through its own change request").
+
+**Decided:** for each enemy hero not visible now but seen earlier in the match, Kohbor's Live minimap (centred and pinned second-monitor layouts) draws a mark at its last visible position with its GSI `unitname` identity and its age in game seconds. The setting is on by default; marks fade at 15 s and 30 s and disappear at 60 s; GAME_IN_PROGRESS only; identity is a portrait from Kohbor's per-build dataset or a short-name chip, never image recognition; illusions give a dashed mark; a dead enemy (top bar) loses its mark. Positions are memory-only for the current match. No arrows, paths, predictions, alerts or sound. Requirement UI-027.
+
+**Amended:** DATA-005 admits the GSI `minimap` block as an enemy-position source for this display only; UI-016 keeps "never identifies heroes" for image pixels and allows the GSI identity on last-seen marks; UI-002 treats a last-seen mark as an observed past value shown with its age.
+
+**Why it is fair:** in the 2026-12-01 fifteen-block capture (20,387 in-progress payloads) the block listed 0 to 5 enemy hero objects per payload, changing constantly, so it shows only enemies the team can see.
+
+**Not decided here:** marks over the in-game minimap (a later change request, with the capture-exclusion and OBS-visibility questions); any storage of positions (DEC-RETENTION); a policy review (DEC-VALVE-POLICY). Native and live evidence: NOT_RUN.
+
 ### Owner decision: repeated keys are accepted inside the GSI diff blocks (DEC-GSI-DIFF-DUPLICATES-20261205, 2026-12-05)
 
 Recorded by an agent. Owner words in chat on 2026-12-05: "Allow it in previously", choosing the first of three options offered after a live fifteen-block match.
