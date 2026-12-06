@@ -870,6 +870,13 @@ Feature: Brand-neutral desktop companion target behavior
     Then the composition, gold and XP match the rules exactly, and the labels and "ต้องตรวจ" marks are visible
     And failure behavior is: Values whose sources disagree carry "ต้องตรวจ" with both sources. A denied creep gives the enemy no gold, and the flagbearer bonus is lost.
 
+  @UI-027 @mvp
+  Scenario: AC-UI-027 Last-seen enemy marks on the Live minimap
+    Given recorded fifteen-block GSI payloads and synthetic fixtures covering visibility changes, illusions, team-value noise, dead and unknown life states, stale and backward clocks, and the setting toggle
+    When the tracker and the Live minimap process them
+    Then no mark is drawn for a visible hero; ages count game seconds; marks fade at 15 s and 30 s and vanish at 60 s; dead enemies lose their mark and unknown life keeps it; illusions give a dashed mark; a stale or backward clock hides all marks; the legend is present with text at least 12 px and no scroll or clipping from 1280x720 to 1920x1080 in both layouts; no position reaches disk, logs or network; and on Windows the transform error of the own hero against its captured icon is reported (median and max pixels over at least 20 points) against a gate fixed before measuring
+    And failure behavior is: A visible enemy, an enemy read dead by the top bar (VISION-005), a mark older than 60 s, an unknown own team, a phase other than GAME_IN_PROGRESS, a point outside the calibrated map image, or the setting turned off yields no mark; turning the setting off clears all marks within one cycle. A stale or backward game clock hides every mark until a fresh clock arrives; a past position is never shown as current. Unknown top-bar life state keeps the mark.
+
   @UI-014 @extension
   Scenario: AC-UI-014 Display-only item popularity
     Given each STATS-004 state, own items present and absent, a repick, and 1920x1080 with and without strategy time

@@ -2706,6 +2706,34 @@
       ],
       "safe_interim": "None needed once implemented; before it, about 0.7 % of fifteen-block payloads are dropped as GSI_BODY_REJECTED.",
       "closure_evidence": "Owner words in chat on 2026-12-05 recorded by an agent; evidence coord:evidence/gsi15-live-20261205/README.md runs 3 and 4 (74 and 47 parse rejections; probe strict-probe.jsonl shows 47 duplicate_key findings, all under previously/events/event); implementation crates/kohbor-gsi/src/strict_json.rs with tests."
+    },
+    {
+      "id": "DEC-MINIMAP-LAST-SEEN-20261206",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Last-seen enemy marks on the Live minimap from the GSI minimap block, and the amendments of DATA-005, UI-002 and UI-016 they need.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-06",
+      "channel": "owner in chat with the lead session 2026-12-06, recorded by an agent",
+      "owner_words": "Write B1 CR / Approve as recommended",
+      "decision": "Kohbor's Live minimap (centred and pinned layouts) shows, for each enemy hero not visible now but seen earlier in the match, a mark at its last visible position with its GSI identity and its age in game seconds; setting on by default; fade at 15 s and 30 s, removed at 60 s; GAME_IN_PROGRESS only; hero portrait from Kohbor's per-build dataset with a short-name chip fallback; memory only for the current match; no arrows, paths, predictions, alerts or sound. DATA-005 admits the GSI minimap block as an enemy-position source for this display only; UI-016 keeps 'no hero identification' for image pixels and allows the GSI identity on last-seen marks; UI-002 treats a last-seen mark as an observed past value. Requirement UI-027. Marks over the in-game minimap remain a later change request.",
+      "reason": "The fifteen-block capture of 2026-12-01 (20,387 in-progress payloads) lists 0 to 5 enemy hero objects per payload, changing constantly, so the block shows only enemies the team can see; remembering their last position adds peripheral awareness without hidden information.",
+      "affected_requirement_ids": [
+        "UI-027",
+        "DATA-005",
+        "UI-002",
+        "UI-016"
+      ],
+      "related": [
+        "DEC-GSI-FIFTEEN-BLOCKS-20261205",
+        "DEC-LIVE-SECOND-MONITOR",
+        "DEC-TOPBAR-CV",
+        "DEC-VALVE-POLICY",
+        "DEC-RETENTION"
+      ],
+      "safe_interim": "Until implemented, nothing reads the minimap block.",
+      "closure_evidence": "Owner words in chat on 2026-12-06 recorded by an agent; CR coord:reports/2026-12-06-cr-minimap-last-seen-enemies.md; fog check on coord:evidence/gsi-capture-20261201-15blocks/corpus.jsonl."
     }
   ]
 }
