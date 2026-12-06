@@ -935,7 +935,7 @@ fn load_or_create_manifest(
 }
 
 fn ensure_recording_root(root: &Path) -> Result<(), String> {
-    if safe_directory_if_present(root)? == false {
+    if !safe_directory_if_present(root)? {
         fs::create_dir_all(root).map_err(|_| "MINIMAP_RECORDING_WRITE_FAILED".to_owned())?;
     }
     if !safe_directory(root) {
@@ -1140,7 +1140,7 @@ impl RecorderControl {
 
     fn take_sample_slot(&self, sampled_at_ms: u64) -> bool {
         let fps = self.sampling_rate_fps.load(Ordering::Acquire).clamp(1, 5);
-        let interval_ms = (1000_u64 + u64::from(fps) - 1) / u64::from(fps);
+        let interval_ms = 1000_u64.div_ceil(u64::from(fps));
         loop {
             let last = self.last_sample_at_ms.load(Ordering::Acquire);
             if last != 0 && sampled_at_ms.saturating_sub(last) < interval_ms {
@@ -1481,10 +1481,6 @@ pub fn submit_from_capture_host(sample: FrameSample, sampled_at_ms: u64) -> bool
 
 pub fn recording_enabled() -> bool {
     service().is_some_and(|service| service.control.enabled.load(Ordering::Acquire))
-}
-
-pub fn recording_indicator() -> bool {
-    service().is_some_and(|service| service.recording_indicator())
 }
 
 fn unix_time_ms() -> u64 {

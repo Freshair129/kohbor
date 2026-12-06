@@ -231,6 +231,12 @@ impl CaptureConfigStore {
         }
     }
 
+    /// Read only by the Lab minimap recorder hook; the live crop state is the atomic copy.
+    #[cfg(feature = "lab")]
+    fn crop_confirmed(&self) -> bool {
+        self.crop_confirmed.load(Ordering::Acquire)
+    }
+
     fn get(&self) -> CaptureConfig {
         lock(&self.state).config.clone()
     }
@@ -3899,23 +3905,27 @@ impl GsiSnapshot {
     }
 }
 
+/// GSI snapshot plus the Lab recorder's intake snapshot, read together.
+#[cfg(feature = "lab")]
+type RecorderRead = Arc<
+    dyn Fn() -> (
+            GsiSnapshot,
+            Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>,
+        ) + Send
+        + Sync,
+>;
+
 /// Read-only accessor for the own-hero facts.
 #[derive(Clone)]
 pub struct GsiView {
     read: Arc<dyn Fn() -> GsiSnapshot + Send + Sync>,
     #[cfg(feature = "lab")]
-    recorder_read: Option<
-        Arc<
-            dyn Fn() -> (
-                    GsiSnapshot,
-                    Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>,
-                ) + Send
-                + Sync,
-        >,
-    >,
+    recorder_read: Option<RecorderRead>,
 }
 
 impl GsiView {
+    // A Lab build wires the host through `with_minimap_recorder`; tests still use `new`.
+    #[cfg_attr(feature = "lab", allow(dead_code))]
     pub fn new(read: impl Fn() -> GsiSnapshot + Send + Sync + 'static) -> Self {
         Self {
             read: Arc::new(read),

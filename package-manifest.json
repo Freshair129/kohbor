@@ -473,8 +473,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 348229,
-      "sha256": "87b79bb9bab6914fedfa333c784c6b549e6e58d2cb0877f529f6e4e054fa7fc9"
+      "bytes": 348657,
+      "sha256": "0f37fed0fb274832e25d84061bb8d7d848fa67683d8929c4cd362bd4aac624b6"
     },
     {
       "path": "apps/desktop/src-tauri/src/clock.rs",
@@ -498,8 +498,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/draft_bar.rs",
-      "bytes": 78116,
-      "sha256": "6c07823c398c52aee5c26e005cd3599c45a05baf979065174ba329271933c367"
+      "bytes": 78160,
+      "sha256": "413731c24fe3acd4967de9db71501ed5f0e0f6d4786ec5acfa1d26b1f59f92a8"
     },
     {
       "path": "apps/desktop/src-tauri/src/draft_roster.rs",
@@ -698,8 +698,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/minimap_recorder/mod.rs",
-      "bytes": 58593,
-      "sha256": "4d134b121b6e45724b3b503476b0fc7c91d14b90816b9673569c7baa45cbf472"
+      "bytes": 58461,
+      "sha256": "062f35598d33d828f1b83e007435bd4422580b3fd4192a51446c8f20b35858a4"
     },
     {
       "path": "apps/desktop/src-tauri/src/mixer/mod.rs",
