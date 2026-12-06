@@ -16303,8 +16303,8 @@
     },
     {
       "path": "crates/kohbor-voice/NOTES.md",
-      "bytes": 29116,
-      "sha256": "b3c2d5c6777d6fd9811801b93f03224fa05085846a100726a248a235e8fd7294"
+      "bytes": 30877,
+      "sha256": "fd24601b4d18aad68da172ea0277b19f5dfd7b2be92f3ff7f8a586ceeec3f1da"
     },
     {
       "path": "crates/kohbor-voice/src/answer.rs",
@@ -16403,43 +16403,43 @@
     },
     {
       "path": "demo/voice/README.md",
-      "bytes": 4225,
-      "sha256": "2be4a5a995e62ba2136ce30732e6fed214f9937d6d74a3b608ef91dd0750d3b9"
+      "bytes": 5088,
+      "sha256": "25037900545c05aff17fa1d47bb6ae58bb2f4b42d5f4e0b1f0d885394615b983"
     },
     {
       "path": "demo/voice/check-env.ps1",
-      "bytes": 6502,
-      "sha256": "60ee273c4b97b7517846fb059c9d2f7e36815e491a8bda2f6ec3fa10c3e401e0"
+      "bytes": 7439,
+      "sha256": "a070fd9f3e95562c4c2dcc5fd703e9771e787ce8740c2562048b0a9f70c30432"
     },
     {
       "path": "demo/voice/common.ps1",
-      "bytes": 6223,
-      "sha256": "83510a37497d7384f17db8d68a5da57a666d7fdb11338484e1c7e6dcb089e661"
+      "bytes": 8376,
+      "sha256": "107d93f824f3e1f387eab3f37ca0cb9d0b6cc51e74d8bf6bc2379c7040c07918"
     },
     {
       "path": "demo/voice/requirements-demo.txt",
-      "bytes": 737,
-      "sha256": "685102492c04ee9e396629309e7bd147310d78ad8b227fe9a8db82357508b086"
+      "bytes": 898,
+      "sha256": "43f045df1ac5d53d7596189f2fcc3e025f43b5ebf60f936c14d0a2b683c2a241"
     },
     {
       "path": "demo/voice/requirements-lock.txt",
-      "bytes": 883,
-      "sha256": "92efc53c5c2d228f0608dad01280c05010c707c3d6b4c5422acca475c8e3af40"
+      "bytes": 904,
+      "sha256": "6ddaddc1b425cd0f6c9d7bbb507cee16e3202a465eaa02a543137817b996b682"
     },
     {
       "path": "demo/voice/run-demo.ps1",
-      "bytes": 4328,
-      "sha256": "283c01228246c5a9622c69e6f6e7f0ddecb5be2e7257f2f828d8c4b3be77c575"
+      "bytes": 4600,
+      "sha256": "ac9f8efe71e2ee99035da07ae1851df1ceb65959a6f074e2cfd2da85b9839211"
     },
     {
       "path": "demo/voice/setup-demo.ps1",
-      "bytes": 4697,
-      "sha256": "aaaaa25c67fb57b0ca640da74065f991ab536044cd00ef3e8f91958277eb19b2"
+      "bytes": 5904,
+      "sha256": "1308a66334a60483428449f7b1a0082fb0ecd55eb877ae0d8cc4d7b819365a20"
     },
     {
       "path": "demo/voice/smoke_e2e.py",
-      "bytes": 13452,
-      "sha256": "4ee44576d167b3eacd0f47ca69166c30d522c251386c99f5fa25504cdaf6ef7d"
+      "bytes": 15387,
+      "sha256": "6261b819b1de9d4939bba4989c21b44d58497551d1a79412c84d254f08337ed9"
     },
     {
       "path": "demo/voice/start-replay.ps1",
@@ -16448,8 +16448,8 @@
     },
     {
       "path": "demo/voice/test_demo_kit.py",
-      "bytes": 2368,
-      "sha256": "f7c278bdd8f947054bd16dba62947eb8e41c93366fd99cdb494622a7e27b95fa"
+      "bytes": 4643,
+      "sha256": "fe89a3edb1beede947c9e1171fe6f81b10a909cb90ce4c392340811f3e883f55"
     },
     {
       "path": "demo/voice/validate_config.py",
@@ -16457,9 +16457,14 @@
       "sha256": "adc78ed99dbe6dfc6f6cff2d85687f6dbc7fdd3dc481303a86ba9c1409841d2f"
     },
     {
-      "path": "demo/voice/voice-sidecars.template.json",
+      "path": "demo/voice/voice-sidecars.faster-whisper.template.json",
       "bytes": 933,
       "sha256": "2a5e2accc5b0c5ec951107580e9a47f23aeccedef7d0f1c5fcf62b40b193ce8c"
+    },
+    {
+      "path": "demo/voice/voice-sidecars.template.json",
+      "bytes": 906,
+      "sha256": "4f0b23fb9fcab653c026212b451bcacd8f8e79058b661d7d4f08b3de2cd2fe21"
     },
     {
       "path": "demo/voice/warm-ollama.ps1",
@@ -16468,8 +16473,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 39776,
-      "sha256": "3d68f9a2ee10c3a0b07dd769e201a201b6b62c1d215bb2b7dd435cc504dde003"
+      "bytes": 39858,
+      "sha256": "c564f48b93424a196600962daa7ad2ea0d0eefdc7f8570cbbb505eae523e9bd3"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17208,8 +17213,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 205090,
-      "sha256": "3e1084a4e1bc87fd5be69f7bb9b809923f225a3d4702edeaab4b3ab5e246bb65"
+      "bytes": 207033,
+      "sha256": "59f3baf3651cb22ff76d7718d2d34403585fbaca5566774be102aaefaa729913"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17238,8 +17243,8 @@
     },
     {
       "path": "docs/governance/THIRD-PARTY-DATA.md",
-      "bytes": 13563,
-      "sha256": "98fedd5541af15020900e7718a7a0eb32ebc7201080c41bb0df0ee85fd99a60d"
+      "bytes": 17600,
+      "sha256": "faba3e59a95edc0fb893eb11035c922144f53b05d304978b9e070494061add22"
     },
     {
       "path": "docs/governance/proposals/DESIGN-SYSTEM-DECISIONS-PROPOSAL.md",
@@ -18757,6 +18762,11 @@
       "sha256": "acf4452bd62373788fcb66c080599a5e9bc664143c0ce800a51498eeca773cec"
     },
     {
+      "path": "tools/voice/openthai_edge_sidecar.py",
+      "bytes": 12485,
+      "sha256": "683e4433af14c14f6b20598a2a6f15d9085980cf2b88747bcd148fe94beac89e"
+    },
+    {
       "path": "tools/voice/test_faster_whisper_sidecar.py",
       "bytes": 3743,
       "sha256": "3bf2354bb649810830e0bff4d652525f1660667f1394c97d1bdbe88b9afc78a8"
@@ -18765,6 +18775,11 @@
       "path": "tools/voice/test_kokoro_tts_sidecar.py",
       "bytes": 4658,
       "sha256": "3dea8963e546b6bc33ef449fde02d89abedd40382df1700ef25b7eb3c66d96ca"
+    },
+    {
+      "path": "tools/voice/test_openthai_edge_sidecar.py",
+      "bytes": 13581,
+      "sha256": "363d261d4605c96ad0f2d3ee929ce13225e29f9d7440ef5f382f2c6929b1bfba"
     },
     {
       "path": "tools/warning_quality.py",

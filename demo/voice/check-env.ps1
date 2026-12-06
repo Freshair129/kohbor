@@ -25,7 +25,7 @@ if (Test-Path -LiteralPath $VenvPython) {
     Say PASS "venv present: $VenvPython (Python $v)"
     $probe = @'
 import importlib.metadata as m, json
-want = ["faster-whisper","ctranslate2","onnxruntime","numpy","fastthaig2p","pythainlp","tltk","scipy","nvidia-cublas-cu12","nvidia-cudnn-cu12"]
+want = ["faster-whisper","ctranslate2","onnxruntime","numpy","sentencepiece","fastthaig2p","pythainlp","tltk","scipy","nvidia-cublas-cu12","nvidia-cudnn-cu12"]
 out = {}
 for w in want:
     try: out[w] = m.version(w)
@@ -46,16 +46,27 @@ except Exception: print('absent')"
 } else { Say FAIL "venv missing at $VenvDir (run setup-demo.ps1)" }
 
 # --- Sidecar scripts in the repo
-foreach ($s in @($SttScript, $TtsScript)) {
+foreach ($s in @($SttEdgeScript, $SttScript, $TtsScript)) {
     if (Test-Path -LiteralPath $s) { Say PASS "sidecar script: $s" } else { Say FAIL "sidecar script missing: $s" }
 }
 
 # --- Models
+foreach ($f in $SttEdgeFiles.Keys) {
+    $p = Join-Path $SttEdgeDir $f
+    if (-not (Test-Path -LiteralPath $p)) { Say FAIL "STT (OpenThai Edge) file missing: $p (run setup-demo.ps1)"; continue }
+    if ($Deep -and (Get-FileSha256 $p) -ne $SttEdgeFiles[$f]) { Say FAIL "STT (OpenThai Edge) file sha256 mismatch: $p" }
+    else { Say PASS ("STT (OpenThai Edge) file: {0} ({1:N1} MB)" -f $p, ((Get-Item -LiteralPath $p).Length / 1MB)) }
+}
+foreach ($f in $SttEdgeLicenceFiles.Keys) {
+    $p = Join-Path $SttEdgeDir $f
+    if (-not (Test-Path -LiteralPath $p)) { Say FAIL "OpenThai Edge $f missing next to the weights: $p (licence duty; run setup-demo.ps1)"; continue }
+    if ($Deep -and (Get-FileSha256 $p) -ne $SttEdgeLicenceFiles[$f]) { Say WARN "OpenThai Edge $f differs from the 2026-12-06 revision" } else { Say PASS "OpenThai Edge $f present next to the weights" }
+}
 $sttBin = Join-Path $SttModelDir 'model.bin'
 if (Test-Path -LiteralPath $sttBin) {
-    $msg = "STT model: $sttBin ({0:N0} MB)" -f ((Get-Item -LiteralPath $sttBin).Length / 1MB)
+    $msg = "STT fallback model (faster-whisper small): $sttBin ({0:N0} MB)" -f ((Get-Item -LiteralPath $sttBin).Length / 1MB)
     if ($Deep -and (Get-FileSha256 $sttBin) -ne $SttModelBinSha) { Say WARN "$msg sha256 differs from the 2026-12-04 spike value" } else { Say PASS $msg }
-} else { Say FAIL "STT model missing: $sttBin (run setup-demo.ps1)" }
+} else { Say WARN "STT fallback model (faster-whisper small) not present: $sttBin (only needed for run-demo.ps1 -SttEngine whisper; setup-demo.ps1 -WithWhisper fetches it)" }
 foreach ($f in $TtsFiles.Keys) {
     $p = Join-Path $TtsModelDir $f
     if (-not (Test-Path -LiteralPath $p)) { Say FAIL "TTS file missing: $p (run setup-demo.ps1)"; continue }
@@ -83,9 +94,8 @@ if ($g) {
     Say PASS ("GPU: {0}, {1} MiB total, {2} MiB used, {3} MiB free" -f $g.Name, $g.TotalMiB, $g.UsedMiB, $g.FreeMiB)
     $free = $g.FreeMiB
     if (-not $resident) { $free = $g.FreeMiB - $OllamaLoadMiB; Say WARN "projected headroom after $OllamaModel loads: about $free MiB (measured 5.8 GB resident; a game and the overlay take more)" }
-    if ($free -ge $SttGpuNeedMiB) { Say PASS "VRAM headroom $free MiB >= $SttGpuNeedMiB MiB: STT (small, int8_float16) can run on GPU" }
-    else { Say WARN "VRAM headroom $free MiB < $SttGpuNeedMiB MiB: STT will fall back to CPU (about 5-9 s per clip in the CPU trial, too slow to feel live)" }
-} else { Say WARN "nvidia-smi not available: STT will run on CPU (slow)" }
+    Say PASS "default STT (OpenThai Edge) runs on the CPU and needs no VRAM; headroom $free MiB only matters for the faster-whisper fallback (needs $SttGpuNeedMiB MiB)"
+} else { Say PASS "nvidia-smi not available: default STT (OpenThai Edge) runs on the CPU anyway" }
 
 # --- Ports and tools
 if (Test-PortListening 1420) { Say WARN "port 1420 (Vite dev server) is already in use: close the other dev app first" } else { Say PASS "port 1420 free for the dev server" }

@@ -6,16 +6,16 @@
 | File | Purpose |
 | --- | --- |
 | `check-env.ps1` | Honest PASS/FAIL/WARN list: Python 3.12, venv packages, models (`-Deep` hashes), GPU and VRAM headroom, Ollama up/model present/resident, ports, tools. Changes nothing. |
-| `setup-demo.ps1` | Creates the venv, installs `requirements-demo.txt` (pins; `requirements-lock.txt` is the measured freeze), reuses models already on the machine (copy after sha256) or downloads missing ones from public hubs (GitHub release, Hugging Face; no account). Idempotent. |
-| `run-demo.ps1` | Fresh DEMO data dir, generated `voice-sidecars.json`, config check, Ollama warm-up, prints the steps, starts `tauri dev`. `-NoLaunch` prepares only. |
+| `setup-demo.ps1` | Creates the venv, installs `requirements-demo.txt` (pins; `requirements-lock.txt` is the measured freeze), reuses models already on the machine (copy after sha256) or downloads missing ones from public hubs (GitHub release, Hugging Face; no account). Idempotent. Default STT model: OpenThai2.1 ASR Edge with its LICENSE and NOTICE; `-WithWhisper` also fetches the faster-whisper fallback. |
+| `run-demo.ps1` | Fresh DEMO data dir, generated `voice-sidecars.json`, config check, Ollama warm-up, prints the steps, starts `tauri dev`. `-NoLaunch` prepares only. `-SttEngine whisper` selects the faster-whisper fallback (default `edge`). |
 | `start-replay.ps1` | DEMO game state: replays a recorded GSI session into the DEMO instance (see below). |
 | `warm-ollama.ps1` | Loads the configured model (cold load measured 60-90 s, far above the app's 10 s first-byte timeout). Touches no other model. |
-| `smoke_e2e.py` | No-microphone end-to-end check on SYNTHETIC audio (TTS speaks a Thai question, STT transcribes, Ollama answers, TTS speaks the answer). Prints latencies, asserts non-empty transcript, answer and audio bytes. Plays nothing. |
+| `smoke_e2e.py` | No-microphone end-to-end check on SYNTHETIC audio (TTS speaks a Thai question, STT transcribes, Ollama answers, TTS speaks the answer). Prints latencies and the STT CER against the known text, asserts non-empty transcript, answer and audio bytes. `--question-wav-dir` feeds pre-rendered synthetic 16 kHz WAVs (read with the stdlib `wave` module, no `av`). Plays nothing. |
 | `validate_config.py`, `test_demo_kit.py` | Python mirror of the rules in `apps/desktop/src-tauri/src/voice/config.rs`, with unit tests. |
-| `voice-sidecars.template.json` | Shape of the generated config (placeholders; the real one is generated with absolute paths). |
+| `voice-sidecars.template.json` | Shape of the generated config with the default STT (OpenThai Edge); placeholders, the real one is generated with absolute paths. `voice-sidecars.faster-whisper.template.json` is the same with the faster-whisper fallback. |
 | `DEMO-SCRIPT.md` | 10-step Thai rehearsal script and what to say if something fails. |
 
-The sidecars are the existing reference scripts `tools/voice/faster_whisper_sidecar.py` (protocol `KSTT1`) and `tools/voice/kokoro_tts_sidecar.py` (protocol `KTTS1`); the kit does not copy or fork them. Only the Thai Kokoro voice is configured (English answers are spoken by the Thai voice badly or not at all: UNVERIFIED). Excluded on purpose: Piper Thai (CC BY-NC-SA), espeak-ng, phonemizer, kokoro-onnx (GPL path).
+The default STT sidecar is `tools/voice/openthai_edge_sidecar.py` (protocol `KSTT1`, OpenThai2.1 ASR Edge on ONNX Runtime, CPU, not streaming; OpenThai Community License 1.0, owner accepted 2026-12-06, notice in `docs/governance/THIRD-PARTY-DATA.md`; the model stays out of git and is fetched by `setup-demo.ps1`, so keep the model's LICENSE and NOTICE next to it). The fallback and the TTS sidecar are the existing reference scripts `tools/voice/faster_whisper_sidecar.py` (protocol `KSTT1`) and `tools/voice/kokoro_tts_sidecar.py` (protocol `KTTS1`); the kit does not copy or fork them. Only the Thai Kokoro voice is configured (English answers are spoken by the Thai voice badly or not at all: UNVERIFIED). Excluded on purpose: Piper Thai (CC BY-NC-SA), espeak-ng, phonemizer, kokoro-onnx (GPL path).
 
 ## Commands
 ```powershell
