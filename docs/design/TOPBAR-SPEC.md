@@ -3,7 +3,7 @@ title: "In-game top bar: per-slot life state, hero identity, ally ultimate dot a
 doc_id: "TOPBAR-SPEC"
 status: draft
 version: "0.1.0"
-updated: "2026-12-01"
+updated: "2026-12-08"
 authority: "Lead design under DEC-TOPBAR-CV for requirement VISION-005. Written by an agent from the owner-approved change request and proposal in the coordination ledger; it adds no permission beyond DEC-TOPBAR-CV."
 approval_status: "owner_approved_scope; design not reviewed"
 ---
@@ -12,7 +12,7 @@ approval_status: "owner_approved_scope; design not reviewed"
 
 During a match the game draws a bar of ten hero portraits at the top of the screen. This design reads that bar from the frame the minimap path already captures and publishes, per slot and in memory only, what the screen shows: whether the hero is alive or dead, which hero it is, the ally ultimate dot and, for a dead slot, the respawn countdown number.
 
-Sources: [DECISION-LOG DEC-TOPBAR-CV](../governance/DECISION-LOG.md), the change request `coord:reports/2026-11-22-cr-ingame-topbar-cv.md` (sections 2-5, 9, 10 and 11) and the proposal `coord:reports/2026-11-22-topbar-spec-proposal.md` (sections A-E and the 2026-11-23 additions). The governing requirement is [VISION-005](../requirements/SRS.md); it was called VISION-TOPBAR-001 in the coordination reports of 2026-11-22/23. Numbers marked **[P]** are desk proposals, not measurements. Nothing in this document has been built or run.
+Sources: [DECISION-LOG DEC-TOPBAR-CV](../governance/DECISION-LOG.md), the change request `coord:reports/2026-11-22-cr-ingame-topbar-cv.md` (sections 2-5, 9, 10 and 11) and the proposal `coord:reports/2026-11-22-topbar-spec-proposal.md` (sections A-E and the 2026-11-23 additions). The governing requirement is [VISION-005](../requirements/SRS.md); it was called VISION-TOPBAR-001 in the coordination reports of 2026-11-22/23. Numbers marked **[P]** are desk proposals, not measurements. The reader, same-frame capture wiring, settings path and dead-mark intake consumer are implemented in source. Synthetic checks do not establish native or live accuracy; VISION-005 and full UI-027 acceptance remain NOT_RUN.
 
 ## 1. Purpose and scope
 
@@ -133,19 +133,21 @@ Observed = read from a frame that passed the structural check, at a known `frame
 
 - **C2, deck enemy column** (control window only): per enemy slot "ตาย", "มีชีวิต" or "ไม่รู้", the age of the observation and, when admitted, the respawn seconds (labelled derived between reads).
 - **Second-monitor cards** (UI-017, control window, DEC-LIVE-SECOND-MONITOR): ally `life_state` and `ally_ult_state` as `topbar.ally_ult_state`. Whether the ally card shows the respawn number is not decided (see DEC-TOPBAR-CV). If UI-017 ever renders outside the control window, that needs a contract check first.
+- **Last-seen minimap consumer** (UI-027, implemented in source): the top-bar crop is read from the same acquired frame as the minimap. A current, observed dead enemy slot from the fresh, verified Live GSI team's current epoch removes that enemy's last-seen mark; intake rechecks setting, freshness, phase, ownership, team and epoch before removal. Unknown or stale life state, or the top-bar reader setting being off, keeps the mark. This is separate from C1 risk admission.
 - **C1, risk admission hook:** reads the latest roster snapshot, read-only, and never waits on the top-bar consumer. It stays unwired until the RISK-ADMISSION-SPEC 0.2.0 amendment (proposal section D) is approved under DEC-RISK-DETAIL. Exclusion only, no death discount.
 - Not consumers: the overlay, events, alerts, announcer text, logs and any network path.
 
 ## 7. Data contract
 
 - **Lifetime:** the current match only. Cleared at match end (PostGame), on session epoch change, when the setting is turned off (top-bar fields only, not the draft fields) and on app exit. A crash must leave nothing (no dump of these structures).
-- **Forbidden sinks:** the [DRAFT-BAR-SPEC](DRAFT-BAR-SPEC.md) §4 item 3 list, with no overlay exception: disk (settings, caches, logs, crash reports, receipts), network, events and the event catalog, announcer text and clips, audio history, share and export files, peer projections, runtime-status and any contract schema. Logs may carry counts and reasons only, never a hero, a value per slot or a digit.
+- **Persisted preference:** the only persisted top-bar-specific value is the `topbar_reader_enabled` boolean (default `true`; [user-settings.schema.json](../../contracts/user-settings.schema.json)). No top-bar observation is persisted.
+- **Forbidden sinks:** top-bar observations are barred from the [DRAFT-BAR-SPEC](DRAFT-BAR-SPEC.md) §4 item 3 sinks: disk (including caches, logs, crash reports and receipts), network, events and the event catalog, announcer text and clips, audio history, share and export files, peer projections, runtime-status and any contract schema. Logs may carry counts and reasons only, never a hero, a value per slot or a digit. The persisted boolean above is the only top-bar setting exception.
 - Any new sink, longer lifetime or new field (including `streak_flame`, ally HP/mana or an enemy ultimate field) requires a new version of this contract and an owner decision.
 - **Critical path:** no synchronous disk, network or inference work in critical admission (ALERT-001).
 
 ## 8. Setting
 
-Label "อ่านแถบฮีโร่ด้านบนระหว่างเกม", default ON, separate from the Draft Bar and from the minimap. One click turns it off: the crop stops and the top-bar fields are cleared at once.
+Label "อ่านแถบฮีโร่ด้านบนระหว่างเกม", default ON, separate from Draft Bar, minimap and last-seen settings. One click turns it off: the crop stops and the top-bar fields are cleared at once; existing last-seen marks remain untouched.
 
 ## 9. Cost and change detection
 
@@ -165,7 +167,7 @@ Label "อ่านแถบฮีโร่ด้านบนระหว่า�
 - Digit-reading accuracy, the right-group digit centre and whether Windows.Media.Ocr reads these digits.
 - The colour of a `ready_no_mana` dot (blue never observed).
 - The cost of the second crop in the Live cycle and its effect on the minimap rate.
-- Whether one acquired frame serves two rectangles in the current capture controller without reopening the source (design work in `capture_host.rs`).
+- The paired minimap/top-bar crop is wired through `grab_pair` from one acquired desktop frame in source; native confirmation and the second crop's effect on minimap rate remain unmeasured (VISION-005).
 - The timing of the top-bar death display relative to the minimap vanish, which matters for the C1 window, and relative to the GSI kill entry.
 - Spectator and replay views, other HUD settings, and any output other than 1920x1080 at 100 %.
 - The meaning of the gold bracket above some timer boxes.

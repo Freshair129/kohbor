@@ -1300,6 +1300,7 @@ pub fn run() {
                 crate::log_warn!("resources", "sampler_unavailable", format!("{error}"));
             }
             let gsi_runtime = runtime.clone();
+            let dead_mark_runtime = runtime.clone();
             #[cfg(feature = "lab")]
             let gsi = capture_host::GsiView::with_minimap_recorder(move || {
                 let now = std::time::Instant::now();
@@ -1314,6 +1315,9 @@ pub fn run() {
             let gsi = capture_host::GsiView::new(move || {
                 intake::lock(&gsi_runtime.shared).capture_gsi_snapshot_at(std::time::Instant::now())
             });
+            let gsi = gsi.with_dead_mark_sink(move |keys, live_team, epoch| {
+                dead_mark_runtime.mark_dead_topbar_heroes(keys, live_team, epoch);
+            });
             let resource_sample = sample.clone();
             let resources = capture_host::ResourceView::new(move || {
                 let (s, _) = *intake::lock(&resource_sample);
@@ -1322,6 +1326,7 @@ pub fn run() {
                     working_set_bytes: s.working_set_bytes,
                 }
             });
+            capture_host::set_topbar_reader_enabled(runtime.topbar_reader_enabled());
             capture_host::start(app.handle().clone(), gsi, resources, settings_dir.clone());
             // The reader exposes only the exact GSI screen and the fields needed by its gate.
             let draft_window = hero_stats::host::create_window(app);
@@ -1570,6 +1575,8 @@ pub fn run() {
         commands::gsi_setup,
         commands::settings_get,
         commands::settings_patch,
+        commands::topbar_reader_setting_get,
+        commands::topbar_reader_setting_set,
         commands::replay_auto_fetch_set,
         commands::objective_prefs_get,
         commands::objective_prefs_patch,
@@ -1762,6 +1769,8 @@ pub fn run() {
         commands::gsi_setup,
         commands::settings_get,
         commands::settings_patch,
+        commands::topbar_reader_setting_get,
+        commands::topbar_reader_setting_set,
         commands::replay_auto_fetch_set,
         commands::objective_prefs_get,
         commands::objective_prefs_patch,

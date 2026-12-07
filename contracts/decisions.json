@@ -2734,7 +2734,7 @@
         "DEC-RETENTION"
       ],
       "safe_interim": "Until implemented, nothing reads the minimap block.",
-      "closure_evidence": "Owner words in chat on 2026-12-06 recorded by an agent; CR coord:reports/2026-12-06-cr-minimap-last-seen-enemies.md; fog check on coord:evidence/gsi-capture-20261201-15blocks/corpus.jsonl."
+      "closure_evidence": "Owner words in chat on 2026-12-06 recorded by an agent; CR coord:reports/2026-12-06-cr-minimap-last-seen-enemies.md; fog check on coord:evidence/gsi-capture-20261201-15blocks/corpus.jsonl. Scoped AC-5 status (2026-12-08): measured PASS, median 0.613 px / maximum 1.141 px for the 1920x1080 p1080-default-v3 280 px crop; owner in-game check on 2026-12-07. The active record has map_build=null and does not yet qualify UI-027 under the per-map-build calibration rule; binding remains open. Full UI-027 native/live evidence remains NOT_RUN (coord:evidence/match-capture-20261207-034418/ac5)."
     },
     {
       "id": "DEC-PATCH-742-DATA-20261206",

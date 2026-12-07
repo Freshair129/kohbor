@@ -3,7 +3,7 @@ title: "User Acceptance Test Plan"
 doc_id: "UAT-PLAN"
 status: "draft"
 version: "0.3.6"
-updated: "2026-11-20"
+updated: "2026-12-08"
 owner_role: "UAT operator — unassigned"
 approval_status: "not_approved"
 authority: "DEC-BASELINE; defines player acceptance tasks and decisions for the SRS requirements. It verifies the baseline and cannot change it; acceptance results need receipts bound to a revision and artifact hash."
@@ -68,6 +68,22 @@ When scheduled, validate PN-014/STATS-001–003 separately under UAT-07. In a cl
 ### UAT-12 — Update and retain control
 
 **PN-012; UPDATE-001–004, QUALITY-008; PREMIUM-001–003/UI-007 deferred.** Prepare a signed test candidate and recovery route. Request update during gameplay, then at a safe boundary; confirm deferred installation and usable data afterward. If premium is separately scheduled, test lease loss/regain without map disruption or safety gating. **Evidence:** artifact/signature/install/recovery receipts; premium outcomes remain NOT_RUN until its prerequisites exist.
+
+### UAT-13 — In-game top-bar reader
+
+**VISION-005.** In a supported Windows Live or bot match, observe the in-game top-bar fields and the minimap during the same capture cycle. Exercise observed alive/dead states, covered or unavailable slots, the reader setting, and respawn-number reads. Confirm that disabling the reader clears only its fields and does not remove existing last-seen marks; verify that observations do not reach disk. Keep synthetic, native and live results separate and record the exact build and supported display configuration. Apply only the existing VISION-005 criteria.
+
+### UAT-14 — Last-seen minimap and calibration
+
+**UI-027.** In a Live match, observe a seen enemy leave visibility, then exercise the dead and unknown top-bar states, the last-seen setting, age/fade behavior and stale-clock handling. Record the active calibration's map build and apply the existing per-map-build rule before claiming qualification. The current `map_build=null` AC-5 record does not qualify UI-027; binding remains open. Record native and live observations separately from the AC-5 measurement and use only the existing UI-027 acceptance criteria.
+
+### UAT-15 — Lab minimap recorder
+
+**LAB-001.** Use an isolated Lab test profile and a build with the Lab capability enabled. Check the default-off consent, then enable recording and confirm that only eligible Live/fresh/confirmed minimap crops are written with the specified privacy-safe manifest. After restart, open the Lab page to initialize the recorder service before checking recording; automatic resume is not required by LAB-001. Delete only the selected test recording after the existing confirmation.
+
+### UAT-16 — Replay library recovery
+
+**MEM-007.** Use an isolated Windows test library and replay folder. Open a library with a complete canonical match folder absent from `index.json`, and confirm it is adopted. Then create a conflict for one watched match while other eligible matches are present; confirm the conflict is reported for that match while the remaining eligible matches can queue. Inspect bundle state and replay-file immutability without deleting user data. Keep native results bound to the exact build and library fixture.
 
 ## 3. Scope gates and acceptance record
 

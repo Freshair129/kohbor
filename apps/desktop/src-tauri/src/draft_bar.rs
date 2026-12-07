@@ -215,6 +215,24 @@ impl DraftBarMemory {
         &self.roster
     }
 
+    pub(crate) fn observe_topbar(&mut self, snapshot: &crate::topbar_cv::TopbarSnapshot) {
+        self.roster.observe_topbar(snapshot);
+    }
+
+    pub(crate) fn clear_topbar(&mut self, reason: &'static str) {
+        self.roster.clear_topbar(reason);
+    }
+
+    pub(crate) fn dead_enemy_hero_keys(
+        &self,
+        live_team: Option<crate::hero_stats::counters::Side>,
+        now_ms: u64,
+        session_epoch: u64,
+    ) -> Vec<String> {
+        self.roster
+            .dead_enemy_hero_keys(live_team, now_ms, session_epoch)
+    }
+
     /// Recorder projection contains only complete hero-ID lineups; player fields never leave
     /// this in-memory roster. Unknown side, missing heroes, duplicate heroes, and invalid IDs
     /// remain unknown for both teams.

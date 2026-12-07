@@ -3,7 +3,7 @@ title: "Sprint Roadmap"
 doc_id: "SPRINT-ROADMAP"
 status: draft
 version: "0.3.8"
-updated: "2026-11-30"
+updated: "2026-12-08"
 authority: "SDP milestones; planning metadata only. Scope, priority and acceptance stay in PRD/SRS and the registry"
 owner_role: "Engineering lead"
 approval_status: "not_approved"
@@ -29,7 +29,7 @@ Model column: **Luna** = `gpt-6-luna`, effort `max` (general worker). **Terra** 
 | B. Events and audio | 1 | M2 | Deterministic event detector and arbitration | Terra first, then Luna | **partial** — source/synthetic detector work; event-catalog owner capture and `first_blood` remain unresolved (`9c8faf1`, DEC-EVENT-AUDIO) |
 | B. Events and audio | 2 | M2 | Verified package cache: bounded, hostile-input safe, atomic | Terra first, then Luna, Lead reads R2 | **partial** — source/synthetic package-gate results; the original task record has no owner WebM clip, and RTM has no requirement-level acceptance receipt (`d69b3ce`, `3a907ad`) |
 | B. Events and audio | 3 | M2 | Native audio owner and the independent critical warning path | Luna, Terra harness, Owner measures | **partial** — source/synthetic plus native digital-silence observations; acoustic QUALITY-001 and authorized critical-media readiness remain NOT_RUN (`5501472`, `6333241`) |
-| C. Vision and overlay | 4 | M3 | Calibrated capture admission and observation boundary | Luna spike, then Terra first | **partial** — source/synthetic plus a native capture observation; calibration and acceptance measurements are not established (`22a7510`, `7df30bc`) |
+| C. Vision and overlay | 4 | M3 | Calibrated capture admission and observation boundary | Luna spike, then Terra first | **partial** — AC-5 transform measurement PASS (median 0.613 px / maximum 1.141 px for the 1920x1080 `p1080-default-v3` 280 px crop) and owner in-game check on 2026-12-07. The active record has `map_build=null`, so it does not qualify UI-027 under the per-map-build rule; binding remains open and full native/live acceptance is NOT_RUN. The top-bar dead-mark consumer is wired in source; VISION-005 remains NOT_RUN (UI-027; VISION-005; DEC-MINIMAP-LAST-SEEN-20261206; `crates/kohbor-gsi/src/last_seen_calibration.json`) |
 | C. Vision and overlay | 5 | M3 | Risk heuristic and alert policy | Terra first, then Luna | **partial** — source/synthetic heuristic work: the count-based Danger Meter (`411476c`) and the unwired DEC-RISK-DETAIL admission package in `kohbor_risk::admission` (score, ETA, aggregation, gates, cooldowns, correction; 45 frozen fixtures; audible cue compile-time off) (`015129b3`). Corrected 2026-11-30: the earlier "ALERT-002/003 formulas unimplemented" claim was wrong |
 | C. Vision and overlay | 6 | M3 | Overlay window, banner stage, Session Monitor | Luna, Terra state tests | **partial** — source/synthetic UI work and one narrow live ALERT-008/UI-015 receipt; that receipt does not accept the rest of M3 (`a4ff0bc`, `8d9f8c3`, `owner-live-9c96013.receipt.json`) |
 | D. Demonstration | 7 | M4a | One recorded live evidence match | Owner, Luna fixes | **partial** — tags `v0.4.0-alpha.1`..`alpha.4` exist (alpha.4 at `2d450b8b`), but no M4a recorded-match acceptance receipt exists; a published installer is not that receipt (corrected 2026-11-30, verified with `git tag`) |
@@ -115,7 +115,7 @@ The status values are `done`, `partial`, `not started` and `superseded`. A worke
 
 ## Sprint 4 — Capture and observation boundary (M3)
 
-**Status (2026-11-25): partial.** The capture path has a development-machine native observation and boundary tests are synthetic. The recorded minimap CV work has no labelled real frames, and these results are not a calibrated/native acceptance measurement. Evidence: `22a7510`, `7df30bc`, `76c5917`; `tools/spikes/minimap-hero-id/results.json`.
+**Status (2026-12-08): partial.** The capture path has a development-machine native observation and boundary tests are synthetic. AC-5 has a scoped transform measurement (median 0.613 px / maximum 1.141 px on the 1920x1080 `p1080-default-v3` 280 px crop), but the active record has `map_build=null`, so it does not qualify UI-027 under the per-map-build rule; binding remains open. Full UI-027 native/live acceptance is NOT_RUN, and the recorded minimap CV work still has no labelled real frames. The top-bar dead-mark consumer is wired in source; VISION-005 remains NOT_RUN. Evidence: `22a7510`, `7df30bc`, `76c5917`; `tools/spikes/minimap-hero-id/results.json`; `coord:evidence/match-capture-20261207-034418/ac5`.
 
 Requirements: VISION-001, VISION-002, VISION-003, VISION-004, DATA-005, DATA-006.
 

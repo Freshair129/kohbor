@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { copy, type Locale } from "../copy";
 import { HeroCardDisplaySettings } from "./HeroCardDisplaySettings";
+import { TopbarReaderSetting } from "./TopbarReaderSetting";
 import {
   DEFAULT_SETTINGS_SECTION,
   initialSettingsSection,
@@ -60,6 +61,7 @@ export function SettingsPage({ locale, sections, objectiveAlerts, initialSection
           const label = section.id === "hero-card" ? (locale === "en" ? "Hero card" : "การ์ดฮีโร่") : text.shell.settingsSections[section.id];
           const sectionContent = section.id === "alerts-objectives" ? objectiveAlerts
             : section.id === "hero-card" ? sections[section.id] ?? <HeroCardDisplaySettings locale={locale} />
+            : section.id === "minimap-capture" ? <>{sections[section.id]}<TopbarReaderSetting locale={locale} /></>
             : sections[section.id];
           return (
             <section key={section.id} id={`settings-section-${section.id}`} className="settings-section"

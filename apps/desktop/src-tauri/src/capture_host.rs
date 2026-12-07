@@ -31,6 +31,7 @@ const STATUS_INTERVAL: Duration = Duration::from_millis(500);
 const RESOURCE_INTERVAL: Duration = Duration::from_secs(1);
 const OCCLUSION_INTERVAL: Duration = Duration::from_millis(500);
 const CAPTURE_TIMEOUT_MS: u32 = 15;
+const TOPBAR_SAMPLE_INTERVAL: Duration = Duration::from_millis(200);
 const RETRY_INITIAL: Duration = Duration::from_millis(500);
 const RETRY_MAX: Duration = Duration::from_secs(5);
 const CROP_SEARCH_INFLATION: i32 = 48;
@@ -52,6 +53,7 @@ static HOST_STARTED: AtomicBool = AtomicBool::new(false);
 static HOST_STOP: AtomicBool = AtomicBool::new(false);
 static HOST_THREAD: Mutex<Option<thread::JoinHandle<()>>> = Mutex::new(None);
 static DRAFT_BAR: OnceLock<DraftBarAccess> = OnceLock::new();
+static TOPBAR_READER_ENABLED: AtomicBool = AtomicBool::new(true);
 
 struct DraftBarAccess {
     memory: Arc<Mutex<DraftBarMemory>>,
@@ -1179,7 +1181,21 @@ trait FrameSource {
         None
     }
     fn crop_occluded(&self, rect: Rect) -> Option<bool>;
+    fn topbar_crop_occluded(&self, rect: Rect) -> Option<bool> {
+        self.crop_occluded(rect)
+    }
     fn grab(&mut self, rect: Rect, timeout_ms: u32, out: &mut Vec<u8>) -> Grab;
+    fn grab_pair(
+        &mut self,
+        primary: Rect,
+        secondary: Option<Rect>,
+        timeout_ms: u32,
+        primary_out: &mut Vec<u8>,
+        _secondary_out: &mut Vec<u8>,
+    ) -> (Grab, Option<Grab>) {
+        let _ = secondary;
+        (self.grab(primary, timeout_ms, primary_out), None)
+    }
     fn gpu_local_bytes(&self) -> Option<u64>;
     fn close(&mut self);
 }
@@ -1221,10 +1237,32 @@ impl FrameSource for NativeFrameSource {
         self.grabber.as_ref()?.crop_occluded(rect)
     }
 
+    fn topbar_crop_occluded(&self, rect: Rect) -> Option<bool> {
+        self.grabber
+            .as_ref()?
+            .crop_occluded_including_click_through(rect)
+    }
+
     fn grab(&mut self, rect: Rect, timeout_ms: u32, out: &mut Vec<u8>) -> Grab {
         match self.grabber.as_mut() {
             Some(grabber) => grabber.grab(rect, timeout_ms, out),
             None => Grab::Failed("grabber_not_open".to_owned()),
+        }
+    }
+
+    fn grab_pair(
+        &mut self,
+        primary: Rect,
+        secondary: Option<Rect>,
+        timeout_ms: u32,
+        primary_out: &mut Vec<u8>,
+        secondary_out: &mut Vec<u8>,
+    ) -> (Grab, Option<Grab>) {
+        match self.grabber.as_mut() {
+            Some(grabber) => {
+                grabber.grab_pair(primary, secondary, timeout_ms, primary_out, secondary_out)
+            }
+            None => (Grab::Failed("grabber_not_open".to_owned()), None),
         }
     }
 
@@ -1825,6 +1863,10 @@ struct CaptureHostWorker<S, C, A, R, E, H> {
     capture_enabled: bool,
     source_open: bool,
     grab_buffer: Vec<u8>,
+    topbar_buffer: Vec<u8>,
+    topbar_reader: Option<crate::topbar_cv::TopbarReader>,
+    topbar_session_epoch: Option<u64>,
+    next_topbar_sample_at: Instant,
     proposal_buffer: Vec<u8>,
     proposal_search_rect: Option<Rect>,
     proposal_frames_seen: u8,
@@ -1925,6 +1967,10 @@ where
             capture_enabled: services.capture_enabled,
             source_open: false,
             grab_buffer: Vec::new(),
+            topbar_buffer: Vec::new(),
+            topbar_reader: None,
+            topbar_session_epoch: None,
+            next_topbar_sample_at: now,
             proposal_buffer: Vec::new(),
             proposal_search_rect: None,
             proposal_frames_seen: 0,
@@ -2183,6 +2229,15 @@ where
         let gsi = catch_unwind(AssertUnwindSafe(|| self.gsi.read())).ok();
         let was_game_capture_allowed = game_phase_allows_capture(self.game_phase);
         self.game_phase = gsi.as_ref().and_then(|snapshot| snapshot.game_phase);
+        let observed_topbar_epoch = gsi.as_ref().and_then(|snapshot| snapshot.session_epoch);
+        if observed_topbar_epoch != self.topbar_session_epoch {
+            self.clear_topbar("epoch_changed", true);
+            self.topbar_session_epoch = observed_topbar_epoch;
+        }
+        if self.game_phase == Some(GamePhase::PostGame) {
+            self.clear_topbar("match_ended", true);
+            self.topbar_session_epoch = None;
+        }
         let game_capture_allowed = game_phase_allows_capture(self.game_phase);
         let draft_epoch = gsi.as_ref().and_then(draft_epoch);
         let draft_mode = draft_epoch.is_some();
@@ -2277,6 +2332,7 @@ where
                 }
             }
         }
+        self.update_dead_enemy_marks(now_ms, gsi.as_ref());
         self.log_draft_capture(gsi.as_ref());
 
         if now >= self.next_analysis {
@@ -2416,6 +2472,7 @@ where
     fn refresh_capture_profile(&mut self, now: Instant, now_ms: u64, gsi: Option<&GsiSnapshot>) {
         self.invalidate_for_user(now_ms);
         let Some(output) = self.source.output() else {
+            self.clear_topbar("output_unavailable", true);
             self.mark_lost(now);
             self.close_source("output_unavailable");
             self.schedule_retry(now);
@@ -2431,11 +2488,13 @@ where
         );
         let Some(window_rect) = window_rect else {
             self.unsupported_reason = Some("no_game_window");
+            self.clear_topbar("no_game_window", true);
             self.clear_frames();
             return;
         };
         let Some((rect, profile)) = self.source.profile_rect(&output) else {
             self.unsupported_reason = Some("unsupported_resolution");
+            self.clear_topbar("unsupported_output", true);
             self.profile_rect = None;
             self.profile_name = None;
             self.config.clear_profile();
@@ -2455,6 +2514,7 @@ where
         }
         let Some(effective_rect) = config.effective_rect.map(Rect::from) else {
             self.unsupported_reason = Some("crop_out_of_bounds");
+            self.clear_topbar("unsupported_output", true);
             self.profile_rect = None;
             self.profile_name = Some(profile);
             self.clear_frames();
@@ -2500,6 +2560,7 @@ where
         }
         let Some(session_epoch) = next_epoch else {
             self.environment = Some(environment);
+            self.clear_topbar("session_unknown", true);
             self.clear_frames();
             return;
         };
@@ -2928,9 +2989,10 @@ where
         }
     }
 
-    fn capture_one(&mut self, now: Instant, now_ms: u64, _gsi: Option<&GsiSnapshot>) {
+    fn capture_one(&mut self, now: Instant, now_ms: u64, gsi: Option<&GsiSnapshot>) {
         let command_generation = self.config.command_generation.load(Ordering::Acquire);
         if !game_phase_allows_capture(self.game_phase)
+            || !self.capture_enabled
             || self.recalibration_pending
             || self.paused
             || self.user_invalidated
@@ -2947,11 +3009,47 @@ where
         else {
             return;
         };
+        if crate::topbar_cv::topbar_geometry(
+            output.width,
+            output.height,
+            if output.dpi == 96 { 100 } else { 0 },
+        )
+        .is_err()
+        {
+            self.clear_topbar("unsupported_output", true);
+        }
+        let setting_enabled = TOPBAR_READER_ENABLED.load(Ordering::Acquire);
+        if !setting_enabled {
+            self.clear_topbar("setting_disabled", true);
+        }
+        let capture_active = self.capture_enabled
+            && !self.recalibration_pending
+            && !self.paused
+            && !self.user_invalidated
+            && self.occlusion != Some(true)
+            && command_generation == self.command_generation;
+        let topbar_context = topbar_read_context(
+            Some(output),
+            gsi,
+            session_epoch,
+            setting_enabled,
+            capture_active,
+        );
+        let topbar_due = topbar_context.is_some() && now >= self.next_topbar_sample_at;
+        let topbar_rect = topbar_due.then(|| topbar_context.expect("checked above").geometry.band);
+        if topbar_due {
+            self.next_topbar_sample_at = now + TOPBAR_SAMPLE_INTERVAL;
+        }
         self.grab_buffer.clear();
+        self.topbar_buffer.clear();
         let grab_started = Instant::now();
-        let grab = self
-            .source
-            .grab(rect, CAPTURE_TIMEOUT_MS, &mut self.grab_buffer);
+        let (grab, topbar_grab) = self.source.grab_pair(
+            rect,
+            topbar_rect,
+            CAPTURE_TIMEOUT_MS,
+            &mut self.grab_buffer,
+            &mut self.topbar_buffer,
+        );
         let grab_finished = Instant::now();
         self.grab_duration.record(
             grab_finished,
@@ -3002,6 +3100,9 @@ where
                     || stride != min_stride
                     || expected_len != Some(self.grab_buffer.len())
                 {
+                    if topbar_due {
+                        self.clear_topbar("frame_unqualified", false);
+                    }
                     self.record_malformed_frame(now, now_ms);
                     return;
                 }
@@ -3019,6 +3120,9 @@ where
                 let structural_ok =
                     self.analyzer
                         .structural_check(&self.grab_buffer, width, height, stride, mode);
+                if topbar_due && !structural_ok {
+                    self.clear_topbar("frame_unqualified", false);
+                }
                 let was_crop_visible = self
                     .controller
                     .as_ref()
@@ -3081,6 +3185,30 @@ where
                     bgra: Arc::from(self.grab_buffer.as_slice()),
                     structural_ok,
                 };
+                if let (
+                    Some(context),
+                    Some(Grab::Frame {
+                        width,
+                        height,
+                        stride,
+                        ..
+                    }),
+                ) = (topbar_due.then_some(topbar_context).flatten(), topbar_grab)
+                {
+                    if structural_ok {
+                        self.observe_topbar(TopbarReadObservation {
+                            context,
+                            width,
+                            height,
+                            stride,
+                            frame_generation: sequence,
+                            observed_at_ms: now_ms,
+                            session_epoch,
+                        });
+                    }
+                } else if topbar_due && structural_ok {
+                    self.clear_topbar("paired_crop_unavailable", false);
+                }
                 if crop_visible {
                     self.admit_candidate(candidate, now_ms);
                 }
@@ -3099,6 +3227,106 @@ where
         self.lost = true;
         self.phase_reason = Some("reopening");
         self.clear_frames();
+    }
+
+    fn clear_topbar(&mut self, reason: &'static str, drop_templates: bool) {
+        if let Some(reader) = self.topbar_reader.as_mut() {
+            reader.clear(drop_templates);
+        }
+        lock(&self.draft).clear_topbar(reason);
+    }
+
+    fn observe_topbar(&mut self, observation: TopbarReadObservation) {
+        let TopbarReadObservation {
+            context,
+            width,
+            height,
+            stride,
+            frame_generation,
+            observed_at_ms,
+            session_epoch,
+        } = observation;
+        if self
+            .topbar_reader
+            .as_ref()
+            .is_none_or(|reader| *reader.geometry() != context.geometry)
+        {
+            self.topbar_reader = Some(crate::topbar_cv::TopbarReader::new(context.geometry));
+        }
+
+        let occluded = std::array::from_fn(|index| {
+            let slot = context.geometry.slots[index];
+            let left = slot.portrait.x.min(slot.timer.x);
+            let top = slot.portrait.y.min(slot.timer.y);
+            let right = (slot.portrait.x + slot.portrait.width as i32)
+                .max(slot.timer.x + slot.timer.width as i32);
+            let bottom = (slot.portrait.y + slot.portrait.height as i32)
+                .max(slot.timer.y + slot.timer.height as i32);
+            let crop = Rect {
+                x: left,
+                y: top,
+                width: u32::try_from(right - left).unwrap_or_default(),
+                height: u32::try_from(bottom - top).unwrap_or_default(),
+            };
+            self.source
+                .topbar_crop_occluded(crop)
+                .is_none_or(|occluded| occluded)
+        });
+        let input = crate::topbar_cv::TopbarInput {
+            session_epoch,
+            frame_generation,
+            observed_at_ms,
+            game_clock_s: context.game_clock_s,
+            occluded,
+            force_recompute: false,
+        };
+        let frame = crate::topbar_cv::TopbarFrame {
+            pixels: &self.topbar_buffer,
+            width,
+            height,
+            stride,
+        };
+        let snapshot = catch_unwind(AssertUnwindSafe(|| {
+            self.topbar_reader
+                .as_mut()
+                .expect("top-bar reader is initialized")
+                .observe(&frame, &input)
+        }));
+        match snapshot {
+            Ok(snapshot) => lock(&self.draft).observe_topbar(&snapshot),
+            Err(_) => {
+                self.topbar_reader = None;
+                lock(&self.draft).clear_topbar("reader_failed");
+            }
+        }
+    }
+
+    fn update_dead_enemy_marks(&self, now_ms: u64, gsi: Option<&GsiSnapshot>) {
+        let command_generation = self.config.command_generation.load(Ordering::Acquire);
+        let capture_active = self.capture_enabled
+            && !self.recalibration_pending
+            && !self.paused
+            && !self.user_invalidated
+            && self.occlusion != Some(true)
+            && command_generation == self.command_generation;
+        let (Some(output), Some(session_epoch)) = (self.output, self.session_epoch) else {
+            return;
+        };
+        let Some(context) = topbar_read_context(
+            Some(output),
+            gsi,
+            session_epoch,
+            TOPBAR_READER_ENABLED.load(Ordering::Acquire),
+            capture_active,
+        ) else {
+            return;
+        };
+        let dead_enemy_keys = {
+            let draft = lock(&self.draft);
+            draft.dead_enemy_hero_keys(Some(context.live_team), now_ms, session_epoch)
+        };
+        self.gsi
+            .remove_dead_enemy_marks(&dead_enemy_keys, context.live_team, session_epoch);
     }
 
     fn admit_candidate(&mut self, candidate: CandidateFrame, now_ms: u64) -> bool {
@@ -3823,6 +4051,64 @@ fn game_phase_allows_capture(phase: Option<GamePhase>) -> bool {
     matches!(phase, Some(GamePhase::Pregame | GamePhase::Live))
 }
 
+#[derive(Clone, Copy)]
+struct TopbarReadContext {
+    geometry: crate::topbar_cv::TopbarGeometry,
+    live_team: crate::hero_stats::counters::Side,
+    game_clock_s: Option<i32>,
+}
+
+struct TopbarReadObservation {
+    context: TopbarReadContext,
+    width: u32,
+    height: u32,
+    stride: u32,
+    frame_generation: u64,
+    observed_at_ms: u64,
+    session_epoch: u64,
+}
+
+/// The top-bar reader is admitted only for the supported output and a fresh Live GSI snapshot
+/// from the same session. Its setting and the capture host's pause/invalidation gates are passed
+/// explicitly so a caller cannot accidentally widen the read window.
+fn topbar_read_context(
+    output: Option<OutputInfo>,
+    snapshot: Option<&GsiSnapshot>,
+    session_epoch: u64,
+    setting_enabled: bool,
+    capture_active: bool,
+) -> Option<TopbarReadContext> {
+    if !setting_enabled || !capture_active {
+        return None;
+    }
+    let output = output?;
+    let snapshot = snapshot?;
+    if snapshot.game_phase != Some(GamePhase::Live)
+        || !snapshot.in_match
+        || snapshot
+            .age_ms
+            .is_none_or(|age| age > kohbor_gsi::FRESH_MAX_AGE_MS)
+        || snapshot.session_epoch != Some(session_epoch)
+    {
+        return None;
+    }
+    let live_team = match snapshot.team.as_deref() {
+        Some("radiant") => crate::hero_stats::counters::Side::Radiant,
+        Some("dire") => crate::hero_stats::counters::Side::Dire,
+        _ => return None,
+    };
+    let scale_percent = if output.dpi == 96 { 100 } else { 0 };
+    let geometry =
+        crate::topbar_cv::topbar_geometry(output.width, output.height, scale_percent).ok()?;
+    Some(TopbarReadContext {
+        geometry,
+        live_team,
+        game_clock_s: snapshot
+            .game_clock_s
+            .and_then(|seconds| i32::try_from(seconds).ok()),
+    })
+}
+
 pub(crate) fn draft_epoch(snapshot: &GsiSnapshot) -> Option<u64> {
     draft_gate(snapshot).ok()
 }
@@ -3916,9 +4202,12 @@ type RecorderRead = Arc<
 >;
 
 /// Read-only accessor for the own-hero facts.
+type DeadMarkSink = dyn Fn(&[String], crate::hero_stats::counters::Side, u64) + Send + Sync;
+
 #[derive(Clone)]
 pub struct GsiView {
     read: Arc<dyn Fn() -> GsiSnapshot + Send + Sync>,
+    dead_mark: Arc<DeadMarkSink>,
     #[cfg(feature = "lab")]
     recorder_read: Option<RecorderRead>,
 }
@@ -3929,8 +4218,30 @@ impl GsiView {
     pub fn new(read: impl Fn() -> GsiSnapshot + Send + Sync + 'static) -> Self {
         Self {
             read: Arc::new(read),
+            dead_mark: Arc::new(|_, _, _| {}),
             #[cfg(feature = "lab")]
             recorder_read: None,
+        }
+    }
+
+    /// Attach the intake-owned mark sink. Keys are passed only after the capture host has
+    /// released the roster lock, so the intake callback never participates in nested locking.
+    pub fn with_dead_mark_sink(
+        mut self,
+        sink: impl Fn(&[String], crate::hero_stats::counters::Side, u64) + Send + Sync + 'static,
+    ) -> Self {
+        self.dead_mark = Arc::new(sink);
+        self
+    }
+
+    fn remove_dead_enemy_marks(
+        &self,
+        keys: &[String],
+        live_team: crate::hero_stats::counters::Side,
+        session_epoch: u64,
+    ) {
+        if !keys.is_empty() {
+            (self.dead_mark)(keys, live_team, session_epoch);
         }
     }
 
@@ -3953,6 +4264,7 @@ impl GsiView {
         let gsi_read = Arc::clone(&paired);
         Self {
             read: Arc::new(move || gsi_read().0),
+            dead_mark: Arc::new(|_, _, _| {}),
             recorder_read: Some(paired),
         }
     }
@@ -4026,6 +4338,17 @@ pub fn start(app: tauri::AppHandle, gsi: GsiView, resources: ResourceView, data_
                 "thread_start_failed",
                 format!("capture-host unavailable: {error}")
             );
+        }
+    }
+}
+
+/// Called only after the host has persisted the user's setting. Disabling it clears the shared
+/// top-bar fields synchronously; the capture worker drops its private templates on its next tick.
+pub(crate) fn set_topbar_reader_enabled(enabled: bool) {
+    TOPBAR_READER_ENABLED.store(enabled, Ordering::Release);
+    if !enabled {
+        if let Some(draft) = DRAFT_BAR.get() {
+            lock(&draft.memory).clear_topbar("setting_disabled");
         }
     }
 }
@@ -4260,6 +4583,224 @@ mod tests {
 
     static STATUS_TEST_GATE: Mutex<()> = Mutex::new(());
 
+    #[test]
+    fn topbar_read_context_requires_fresh_live_supported_enabled_capture() {
+        let output = OutputInfo {
+            output_id: 4,
+            width: 1920,
+            height: 1080,
+            dpi: 96,
+        };
+        let live = GsiSnapshot {
+            team: Some("radiant".to_owned()),
+            session_epoch: Some(7),
+            in_match: true,
+            game_phase: Some(GamePhase::Live),
+            age_ms: Some(kohbor_gsi::FRESH_MAX_AGE_MS),
+            game_clock_s: Some(321),
+            ..GsiSnapshot::default()
+        };
+
+        assert!(topbar_read_context(Some(output), Some(&live), 7, true, true).is_some());
+        assert!(topbar_read_context(Some(output), Some(&live), 7, false, true).is_none());
+        assert!(topbar_read_context(Some(output), Some(&live), 7, true, false).is_none());
+        assert!(topbar_read_context(None, Some(&live), 7, true, true).is_none());
+
+        for phase in [GamePhase::Draft, GamePhase::Pregame, GamePhase::PostGame] {
+            let mut outside_live = live.clone();
+            outside_live.game_phase = Some(phase);
+            assert!(
+                topbar_read_context(Some(output), Some(&outside_live), 7, true, true).is_none()
+            );
+        }
+        let mut stale = live.clone();
+        stale.age_ms = Some(kohbor_gsi::FRESH_MAX_AGE_MS + 1);
+        assert!(topbar_read_context(Some(output), Some(&stale), 7, true, true).is_none());
+        let mut wrong_epoch = live.clone();
+        wrong_epoch.session_epoch = Some(8);
+        assert!(topbar_read_context(Some(output), Some(&wrong_epoch), 7, true, true).is_none());
+        let mut no_live_match = live.clone();
+        no_live_match.in_match = false;
+        assert!(topbar_read_context(Some(output), Some(&no_live_match), 7, true, true).is_none());
+        let mut unknown_team = live.clone();
+        unknown_team.team = Some("unknown".to_owned());
+        assert!(topbar_read_context(Some(output), Some(&unknown_team), 7, true, true).is_none());
+        assert!(topbar_read_context(Some(output), None, 7, true, true).is_none());
+
+        for unsupported in [
+            OutputInfo {
+                width: 2560,
+                height: 1440,
+                ..output
+            },
+            OutputInfo { dpi: 120, ..output },
+        ] {
+            assert!(topbar_read_context(Some(unsupported), Some(&live), 7, true, true).is_none());
+        }
+    }
+
+    #[test]
+    fn capture_pairs_the_band_only_with_a_fresh_live_minimap_frame() {
+        let output = OutputInfo {
+            output_id: 4,
+            width: 1920,
+            height: 1080,
+            dpi: 96,
+        };
+        let (profile, _) = kohbor_capture_native::profile_rect(&output).unwrap();
+        let band = crate::topbar_cv::topbar_geometry(1920, 1080, 100)
+            .unwrap()
+            .band;
+        let mut worker = worker_with_profile(Instant::now(), profile);
+        worker.game_phase = Some(GamePhase::Live);
+        worker.session_epoch = Some(7);
+        worker.controller.as_mut().unwrap().validated = true;
+        worker.source.topbar_occlusion_result = Some(false);
+        worker
+            .source
+            .queue_sized_frame(profile.width, profile.height, 1);
+        worker.source.queue_topbar_frame();
+        let live = GsiSnapshot {
+            team: Some("radiant".to_owned()),
+            session_epoch: Some(7),
+            in_match: true,
+            game_phase: Some(GamePhase::Live),
+            age_ms: Some(0),
+            game_clock_s: Some(321),
+            ..GsiSnapshot::default()
+        };
+
+        worker.capture_one(Instant::now(), 100, Some(&live));
+
+        assert_eq!(worker.source.topbar_requests, [Some(band)]);
+        assert_eq!(worker.source.pair_calls, 1);
+        assert_eq!(
+            worker.source.grab_calls, 1,
+            "one frame acquisition serves both crops"
+        );
+        assert_eq!(worker.source.topbar_occlusion_checks.get(), 10);
+        let draft = lock(&worker.draft);
+        assert_eq!(draft.roster().slots[0].life_state.frame_generation, Some(1));
+        assert_eq!(draft.roster().slots[0].life_state.session_epoch, Some(7));
+        assert_eq!(draft.roster().slots[0].life_state.observed_at_ms, Some(100));
+        drop(draft);
+        let _ = std::fs::remove_dir_all(&worker.config.data_dir);
+
+        for (phase, age, unsupported) in [
+            (GamePhase::Pregame, Some(0), false),
+            (GamePhase::Live, Some(2_001), false),
+            (GamePhase::Live, Some(0), true),
+            (GamePhase::Draft, Some(0), false),
+            (GamePhase::PostGame, Some(0), false),
+        ] {
+            let start = Instant::now();
+            let mut worker = worker_with_profile(start, profile);
+            worker.game_phase = Some(phase);
+            worker.session_epoch = Some(7);
+            worker.controller.as_mut().unwrap().validated = true;
+            if unsupported {
+                worker.output = Some(OutputInfo {
+                    width: 2560,
+                    height: 1440,
+                    ..output
+                });
+            }
+            worker
+                .source
+                .queue_sized_frame(profile.width, profile.height, 2);
+            let gsi = GsiSnapshot {
+                team: Some("radiant".to_owned()),
+                session_epoch: Some(7),
+                in_match: phase == GamePhase::Live,
+                game_phase: Some(phase),
+                age_ms: age,
+                ..GsiSnapshot::default()
+            };
+            worker.capture_one(start, 200, Some(&gsi));
+            let expected = if game_phase_allows_capture(Some(phase)) {
+                vec![None]
+            } else {
+                Vec::new()
+            };
+            assert_eq!(worker.source.topbar_requests, expected, "{phase:?}");
+            assert_eq!(worker.source.topbar_occlusion_checks.get(), 0, "{phase:?}");
+            let _ = std::fs::remove_dir_all(&worker.config.data_dir);
+        }
+    }
+
+    #[test]
+    fn capture_pause_and_invalidation_skip_topbar_pairing() {
+        let output = OutputInfo {
+            output_id: 4,
+            width: 1920,
+            height: 1080,
+            dpi: 96,
+        };
+        let (profile, _) = kohbor_capture_native::profile_rect(&output).unwrap();
+        for paused in [true, false] {
+            let start = Instant::now();
+            let mut worker = worker_with_profile(start, profile);
+            worker.game_phase = Some(GamePhase::Live);
+            worker.session_epoch = Some(7);
+            worker.controller.as_mut().unwrap().validated = true;
+            worker.paused = paused;
+            worker.user_invalidated = !paused;
+            worker
+                .source
+                .queue_sized_frame(profile.width, profile.height, 1);
+            let gsi = GsiSnapshot {
+                team: Some("radiant".to_owned()),
+                session_epoch: Some(7),
+                in_match: true,
+                game_phase: Some(GamePhase::Live),
+                age_ms: Some(0),
+                ..GsiSnapshot::default()
+            };
+            worker.capture_one(start, 0, Some(&gsi));
+            assert!(worker.source.topbar_requests.is_empty());
+            assert_eq!(worker.source.topbar_occlusion_checks.get(), 0);
+            let _ = std::fs::remove_dir_all(&worker.config.data_dir);
+        }
+    }
+
+    #[test]
+    fn topbar_occlusion_is_applied_per_slot_and_remains_unknown() {
+        let output = OutputInfo {
+            output_id: 4,
+            width: 1920,
+            height: 1080,
+            dpi: 96,
+        };
+        let (profile, _) = kohbor_capture_native::profile_rect(&output).unwrap();
+        let start = Instant::now();
+        let mut worker = worker_with_profile(start, profile);
+        worker.game_phase = Some(GamePhase::Live);
+        worker.session_epoch = Some(7);
+        worker.controller.as_mut().unwrap().validated = true;
+        *worker.source.topbar_occlusion_results.borrow_mut() =
+            (0..10).map(|slot| Some(slot == 4)).collect();
+        worker
+            .source
+            .queue_sized_frame(profile.width, profile.height, 1);
+        worker.source.queue_topbar_frame();
+        let gsi = GsiSnapshot {
+            team: Some("radiant".to_owned()),
+            session_epoch: Some(7),
+            in_match: true,
+            game_phase: Some(GamePhase::Live),
+            age_ms: Some(0),
+            ..GsiSnapshot::default()
+        };
+
+        worker.capture_one(start, 100, Some(&gsi));
+
+        let draft = lock(&worker.draft);
+        assert_eq!(draft.roster().slots[4].life_state.reason, Some("occluded"));
+        assert_ne!(draft.roster().slots[3].life_state.reason, Some("occluded"));
+        drop(draft);
+        let _ = std::fs::remove_dir_all(&worker.config.data_dir);
+    }
+
     fn test_config_dir(name: &str) -> PathBuf {
         let nonce = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -4280,12 +4821,19 @@ mod tests {
         opened: bool,
         open_calls: usize,
         grabs: VecDeque<(Grab, Vec<u8>)>,
+        paired_frames: VecDeque<Vec<u8>>,
         grabbed_rects: Vec<Rect>,
+        topbar_requests: Vec<Option<Rect>>,
+        grab_calls: usize,
+        pair_calls: usize,
         grab_buffer_addresses: Vec<usize>,
         grab_buffer_capacities_on_entry: Vec<usize>,
         after_grab: Option<Arc<dyn Fn() + Send + Sync>>,
         occlusion_result: Option<bool>,
         occlusion_checks: std::cell::Cell<usize>,
+        topbar_occlusion_result: Option<bool>,
+        topbar_occlusion_results: std::cell::RefCell<VecDeque<Option<bool>>>,
+        topbar_occlusion_checks: std::cell::Cell<usize>,
     }
 
     impl FakeFrameSource {
@@ -4317,12 +4865,19 @@ mod tests {
                 opened: false,
                 open_calls: 0,
                 grabs: VecDeque::new(),
+                paired_frames: VecDeque::new(),
                 grabbed_rects: Vec::new(),
+                topbar_requests: Vec::new(),
+                grab_calls: 0,
+                pair_calls: 0,
                 grab_buffer_addresses: Vec::new(),
                 grab_buffer_capacities_on_entry: Vec::new(),
                 after_grab: None,
                 occlusion_result: None,
                 occlusion_checks: std::cell::Cell::new(0),
+                topbar_occlusion_result: None,
+                topbar_occlusion_results: std::cell::RefCell::new(VecDeque::new()),
+                topbar_occlusion_checks: std::cell::Cell::new(0),
             }
         }
 
@@ -4353,6 +4908,11 @@ mod tests {
                 },
                 vec![sequence as u8; len],
             ));
+        }
+
+        fn queue_topbar_frame(&mut self) {
+            let bytes = (crate::topbar_cv::BAND_WIDTH * crate::topbar_cv::BAND_HEIGHT * 4) as usize;
+            self.paired_frames.push_back(vec![0; bytes]);
         }
     }
 
@@ -4392,7 +4952,17 @@ mod tests {
             self.occlusion_result
         }
 
+        fn topbar_crop_occluded(&self, _rect: Rect) -> Option<bool> {
+            self.topbar_occlusion_checks
+                .set(self.topbar_occlusion_checks.get() + 1);
+            self.topbar_occlusion_results
+                .borrow_mut()
+                .pop_front()
+                .unwrap_or(self.topbar_occlusion_result)
+        }
+
         fn grab(&mut self, rect: Rect, _timeout_ms: u32, out: &mut Vec<u8>) -> Grab {
+            self.grab_calls += 1;
             self.grabbed_rects.push(rect);
             let Some((result, pixels)) = self.grabs.pop_front() else {
                 return Grab::Timeout;
@@ -4406,6 +4976,40 @@ mod tests {
                 hook();
             }
             result
+        }
+
+        fn grab_pair(
+            &mut self,
+            primary: Rect,
+            secondary: Option<Rect>,
+            timeout_ms: u32,
+            primary_out: &mut Vec<u8>,
+            secondary_out: &mut Vec<u8>,
+        ) -> (Grab, Option<Grab>) {
+            self.pair_calls += 1;
+            self.topbar_requests.push(secondary);
+            let primary_result = self.grab(primary, timeout_ms, primary_out);
+            let acquired_us = match &primary_result {
+                Grab::Frame { acquired_us, .. } => *acquired_us,
+                _ => return (primary_result, None),
+            };
+            let Some(secondary) = secondary else {
+                return (primary_result, None);
+            };
+            self.grabbed_rects.push(secondary);
+            let Some(pixels) = self.paired_frames.pop_front() else {
+                return (primary_result, None);
+            };
+            secondary_out.extend_from_slice(&pixels);
+            (
+                primary_result,
+                Some(Grab::Frame {
+                    width: secondary.width,
+                    height: secondary.height,
+                    stride: secondary.width.saturating_mul(4),
+                    acquired_us,
+                }),
+            )
         }
 
         fn gpu_local_bytes(&self) -> Option<u64> {

@@ -316,6 +316,7 @@ pub(crate) struct NativeCapture {
     duplication: Option<IDXGIOutputDuplication>,
     recreate_pending: bool,
     staging: Option<(u32, u32, ID3D11Texture2D)>,
+    secondary_staging: Option<(u32, u32, ID3D11Texture2D)>,
     output_info: crate::OutputInfo,
     opened_at: Instant,
     _thread_bound: PhantomData<Rc<()>>,
@@ -446,6 +447,7 @@ impl NativeCapture {
             duplication: Some(duplication),
             recreate_pending: false,
             staging: None,
+            secondary_staging: None,
             output_info,
             opened_at: Instant::now(),
             _thread_bound: PhantomData,
@@ -571,6 +573,188 @@ impl NativeCapture {
         Ok(NativeGrab::Frame { acquired_us })
     }
 
+    /// Copies the primary crop and, if optional staging and readback succeed, a second crop
+    /// from one acquired desktop texture. Secondary failure never discards the primary pixels.
+    pub(crate) fn grab_pair(
+        &mut self,
+        primary_rect: Rect,
+        primary_layout: crate::capture_frame::CropLayout,
+        secondary: Option<(Rect, crate::capture_frame::CropLayout)>,
+        timeout_ms: u32,
+        primary_out: &mut Vec<u8>,
+        secondary_out: &mut Vec<u8>,
+    ) -> Result<(NativeGrab, Option<NativeGrab>), String> {
+        secondary_out.clear();
+        if self.recreate_pending {
+            self.recreate_duplication()?;
+        }
+        self.ensure_staging(primary_rect.width, primary_rect.height)?;
+        let primary_box = source_box(primary_rect)?;
+
+        let secondary_ready = if let Some((rect, _)) = secondary {
+            crate::capture_frame::rect_fits_output(
+                rect,
+                self.output_info.width,
+                self.output_info.height,
+            ) && source_box(rect).is_ok()
+                && self
+                    .ensure_secondary_staging(rect.width, rect.height)
+                    .is_ok()
+        } else {
+            false
+        };
+        let secondary_box = if secondary_ready {
+            secondary.and_then(|(rect, _)| source_box(rect).ok())
+        } else {
+            None
+        };
+
+        let mut frame_info = Default::default();
+        let mut resource: Option<IDXGIResource> = None;
+        let acquire_result = {
+            let duplication = self
+                .duplication
+                .as_ref()
+                .ok_or_else(|| "DXGI duplication is unavailable".to_owned())?;
+            // SAFETY: the output parameters are local and live through the call.
+            unsafe { duplication.AcquireNextFrame(timeout_ms, &mut frame_info, &mut resource) }
+        };
+        if let Err(error) = acquire_result {
+            if error.code() == DXGI_ERROR_WAIT_TIMEOUT {
+                return Ok((NativeGrab::Timeout, None));
+            }
+            if error.code() == DXGI_ERROR_ACCESS_LOST {
+                self.duplication = None;
+                self.recreate_pending = true;
+                return Ok((NativeGrab::AccessLost, None));
+            }
+            return Err(format!("AcquireNextFrame failed: {error}"));
+        }
+        let acquired_us = u64::try_from(self.opened_at.elapsed().as_micros()).unwrap_or(u64::MAX);
+
+        let duplication = self
+            .duplication
+            .as_ref()
+            .ok_or_else(|| "DXGI duplication disappeared after acquire".to_owned())?;
+        let Some(resource) = resource else {
+            // SAFETY: a successful AcquireNextFrame always requires one release.
+            let _ = unsafe { duplication.ReleaseFrame() };
+            return Err("AcquireNextFrame succeeded without a desktop resource".to_owned());
+        };
+        // SAFETY: the acquired desktop resource is supplied by Desktop Duplication.
+        let desktop: ID3D11Texture2D = match resource.cast() {
+            Ok(texture) => texture,
+            Err(error) => {
+                // SAFETY: this acquire owns one release, including cast failure.
+                let _ = unsafe { duplication.ReleaseFrame() };
+                return Err(format!("desktop resource is not a texture: {error}"));
+            }
+        };
+
+        let Some((_, _, primary_staging)) = self.staging.as_ref() else {
+            // SAFETY: successful acquisition requires one matching release.
+            let _ = unsafe { duplication.ReleaseFrame() };
+            return Err("primary staging texture is unavailable".to_owned());
+        };
+        // SAFETY: both rectangles are output-bounded and each staging texture matches its crop.
+        unsafe {
+            self.context.CopySubresourceRegion(
+                primary_staging,
+                0,
+                0,
+                0,
+                0,
+                &desktop,
+                0,
+                Some(&primary_box),
+            );
+            if let (Some((_, _)), Some(secondary_box)) = (secondary, secondary_box) {
+                if let Some((_, _, secondary_staging)) = self.secondary_staging.as_ref() {
+                    self.context.CopySubresourceRegion(
+                        secondary_staging,
+                        0,
+                        0,
+                        0,
+                        0,
+                        &desktop,
+                        0,
+                        Some(&secondary_box),
+                    );
+                }
+            }
+        }
+
+        // Release immediately after the GPU copies, before mapping or row copies.
+        // SAFETY: this acquire owns exactly one matching ReleaseFrame call.
+        let release_result = unsafe { duplication.ReleaseFrame() };
+        drop(resource);
+        drop(desktop);
+        if let Err(error) = release_result {
+            if error.code() == DXGI_ERROR_ACCESS_LOST {
+                self.duplication = None;
+                self.recreate_pending = true;
+                return Ok((NativeGrab::AccessLost, None));
+            }
+            return Err(format!("ReleaseFrame failed: {error}"));
+        }
+
+        let mut primary_mapped = D3D11_MAPPED_SUBRESOURCE::default();
+        // SAFETY: the primary staging texture is CPU-readable and is unmapped below.
+        unsafe {
+            self.context.Map(
+                primary_staging,
+                0,
+                D3D11_MAP_READ,
+                0,
+                Some(&mut primary_mapped),
+            )
+        }
+        .map_err(|error| format!("Map primary staging texture failed: {error}"))?;
+        let primary_copy = copy_mapped_rows(
+            &primary_mapped,
+            primary_layout,
+            primary_rect.height,
+            primary_out,
+        );
+        // SAFETY: the resource was successfully mapped above and is unmapped once.
+        unsafe { self.context.Unmap(primary_staging, 0) };
+        primary_copy?;
+
+        let secondary_copy_succeeded = if secondary_ready {
+            match (secondary, self.secondary_staging.as_ref()) {
+                (Some((rect, layout)), Some((_, _, secondary_staging))) => {
+                    let mut mapped = D3D11_MAPPED_SUBRESOURCE::default();
+                    // SAFETY: the secondary staging texture is CPU-readable and is unmapped below.
+                    if unsafe {
+                        self.context
+                            .Map(secondary_staging, 0, D3D11_MAP_READ, 0, Some(&mut mapped))
+                    }
+                    .is_err()
+                    {
+                        false
+                    } else {
+                        let copied =
+                            copy_mapped_rows(&mapped, layout, rect.height, secondary_out).is_ok();
+                        // SAFETY: the resource was successfully mapped above and is unmapped once.
+                        unsafe { self.context.Unmap(secondary_staging, 0) };
+                        if !copied {
+                            secondary_out.clear();
+                        }
+                        copied
+                    }
+                }
+                _ => false,
+            }
+        } else {
+            false
+        };
+
+        Ok((
+            NativeGrab::Frame { acquired_us },
+            secondary_copy_succeeded.then_some(NativeGrab::Frame { acquired_us }),
+        ))
+    }
+
     pub(crate) fn gpu_local_bytes(&self) -> Option<u64> {
         // SAFETY: adapter is the live adapter that owns this capture output.
         let adapter: IDXGIAdapter3 = self.adapter.cast().ok()?;
@@ -594,6 +778,20 @@ impl NativeCapture {
         if !size_matches {
             let texture = create_staging_texture(&self.device, width, height)?;
             self.staging = Some((width, height, texture));
+        }
+        Ok(())
+    }
+
+    fn ensure_secondary_staging(&mut self, width: u32, height: u32) -> Result<(), String> {
+        let size_matches =
+            self.secondary_staging
+                .as_ref()
+                .is_some_and(|(current_width, current_height, _)| {
+                    *current_width == width && *current_height == height
+                });
+        if !size_matches {
+            let texture = create_staging_texture(&self.device, width, height)?;
+            self.secondary_staging = Some((width, height, texture));
         }
         Ok(())
     }
@@ -667,6 +865,23 @@ fn create_duplication(
         return Err("rotated DXGI duplication output is unsupported".to_owned());
     }
     Ok(duplication)
+}
+
+fn source_box(rect: Rect) -> Result<D3D11_BOX, String> {
+    let left = u32::try_from(rect.x).map_err(|_| "negative crop origin".to_owned())?;
+    let top = u32::try_from(rect.y).map_err(|_| "negative crop origin".to_owned())?;
+    Ok(D3D11_BOX {
+        left,
+        top,
+        front: 0,
+        right: left
+            .checked_add(rect.width)
+            .ok_or_else(|| "crop right edge overflows".to_owned())?,
+        bottom: top
+            .checked_add(rect.height)
+            .ok_or_else(|| "crop bottom edge overflows".to_owned())?,
+        back: 1,
+    })
 }
 
 fn create_staging_texture(

@@ -36,6 +36,11 @@
       "default": false,
       "description": "Separate, default-off consent for sending the closed cloud-context projection (contracts/cloud-context.schema.json) to a cloud advice provider (ADVICE-002). Missing or invalid values are treated as off. Never granted by sign-in, provider selection, key entry or Ask."
     },
+    "topbar_reader_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Default-on preference for reading the in-game hero top bar during a Live match (VISION-005, UI-027 dead-mark removal). Missing or invalid values are treated as on. Only this boolean is persisted; top-bar observations stay in memory and never reach disk, logs or the network."
+    },
     "voice_mic_consent": {
       "type": "boolean",
       "default": false,

@@ -3,7 +3,7 @@ title: "Software Verification Test Plan"
 doc_id: "TEST-PLAN"
 status: "draft"
 version: "0.3.6"
-updated: "2026-11-20"
+updated: "2026-12-08"
 owner_role: "Verification lead — unassigned"
 approval_status: "not_approved"
 authority: "DEC-BASELINE; defines the verification strategy, procedures, evidence classes and gates for the SRS requirements. It verifies the baseline and cannot change it."
@@ -68,6 +68,14 @@ When scheduled, verify STATS-001–003 under TP-08 with a controlled provider. C
 **TP-12 — Update and capability authority.** UPDATE-001–004; PREMIUM-001–003 and UI-007 only when scheduled. Reject invalid signatures, defer unsafe installation, simulate interruption and verify approved recovery with migration compatibility. Compare candidate/stable bytes and signatures. For premium, test valid-offline lease, expiry/revocation and late detail responses; base safety/map persist without fabricated authority. Use test keys/services; this plan does not authorize publication.
 
 **TP-13 — Quality budgets and certification.** CORE-002, QUALITY-001–008. Verify actual child-process containment. Measure T3−T0 from acquisition due/input arrival to loopback first audio: ≥300 samples/scenario/profile, p50≤250 ms, every sample≤300 ms; all 100 overlap trials must pass. Warm up two minutes; measure each NFR phase ten minutes × three runs at one-second sampling. Enforce CPU≤10%, report full Working Set and, when the GPU is used, dedicated GPU memory per process with raw receipts (no RAM or VRAM limit until the owner sets one from the first baseline; the VRAM method is stated before measurement), and ≤3% FPS loss per three matched ≥60-second pairs. Apply per-class vision, warning, language and ≥10-live-session-per-cell protocols without changing denominators.
+
+**TP-14 — In-game top-bar reader.** VISION-005. Exercise the synthetic slot, freshness, session-epoch, team, unknown and setting cases, including the dead-mark callback and minimap-failure isolation. Inspect source behavior for a single acquired frame feeding the paired minimap and top-bar crops; confirm no observation is persisted. Use UAT-13 for Windows native/live behavior and report measured accuracy and cost without adding thresholds.
+
+**TP-15 — Last-seen minimap.** UI-027. Replay the recorded GSI payloads and synthetic fixtures for visibility changes, repeated hero identities, dead and unknown life states, stale/backward clocks, settings and persistence boundaries. Run the existing AC-5 transform measurement against the active capture profile and record its map build; the current `map_build=null` record does not yet qualify the per-map-build rule. Use UAT-14 for full native/live acceptance; apply only the existing UI-027 criteria.
+
+**TP-16 — Lab minimap recorder.** LAB-001. Use the isolated synthetic recorder inputs to check consent, fresh confirmed-crop admission, bounded queue behavior, manifest contents, capacity behavior and selected-match deletion. After restart, open the Lab page to invoke the lazily initialized service; automatic resume is not a LAB-001 acceptance condition. Keep fixture results labeled synthetic.
+
+**TP-17 — Replay library recovery and retention.** MEM-007. With isolated replay-library fixtures, open a library with a complete canonical match folder missing from `index.json`, a suppressed folder and an unreadable/incomplete folder; then exercise a watched-match `storage_conflict` alongside other eligible matches. Verify orphan adoption, suppression, per-match isolation, automatic queueing, interruption recovery and the existing retention rules. Use UAT-16 for Windows native verification; do not modify the user's Dota files.
 
 ## 5. Results, defects and reruns
 

@@ -1382,6 +1382,50 @@ pub(crate) fn settings_get(state: tauri::State<'_, AppState>) -> Result<Value, S
     settings::get(&state.settings_dir)
 }
 
+fn topbar_reader_setting_get_with(data_dir: &std::path::Path) -> bool {
+    settings::topbar_reader_enabled(data_dir)
+}
+
+fn topbar_reader_setting_set_with(
+    data_dir: &std::path::Path,
+    enabled: bool,
+    apply: impl FnOnce(bool),
+) -> Result<bool, String> {
+    let enabled = settings::set_topbar_reader_enabled(data_dir, enabled)?;
+    apply(enabled);
+    Ok(enabled)
+}
+
+#[tauri::command(async)]
+pub(crate) fn topbar_reader_setting_get(
+    webview: tauri::Webview,
+    state: tauri::State<'_, AppState>,
+) -> Result<bool, String> {
+    require_control(&webview)?;
+    let _settings_guard = lock(&state.settings_gate);
+    Ok(topbar_reader_setting_get_with(&state.settings_dir))
+}
+
+#[tauri::command(async)]
+pub(crate) fn topbar_reader_setting_set(
+    webview: tauri::Webview,
+    state: tauri::State<'_, AppState>,
+    enabled: bool,
+) -> Result<bool, String> {
+    require_control(&webview)?;
+    if state.host.shutdown_started() {
+        return Err("CANCELLED".to_owned());
+    }
+    let _settings_guard = lock(&state.settings_gate);
+    if state.host.shutdown_started() {
+        return Err("CANCELLED".to_owned());
+    }
+    topbar_reader_setting_set_with(&state.settings_dir, enabled, |enabled| {
+        state.runtime.set_topbar_reader_enabled(enabled);
+        crate::capture_host::set_topbar_reader_enabled(enabled);
+    })
+}
+
 #[tauri::command(async)]
 pub(crate) fn settings_patch(
     state: tauri::State<'_, AppState>,
@@ -2959,6 +3003,56 @@ mod replay_auto_fetch_command_tests {
         );
         assert_eq!(result, Err("settings_write_failed".to_owned()));
         assert!(revoked.get());
+    }
+}
+
+#[cfg(test)]
+mod topbar_reader_setting_command_tests {
+    use super::{topbar_reader_setting_get_with, topbar_reader_setting_set_with};
+    use crate::intake;
+    use std::cell::Cell;
+
+    #[test]
+    fn setting_get_and_set_round_trip_through_host_persistence() {
+        let dir = std::env::temp_dir().join(format!(
+            "kohbor-topbar-command-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let applied = Cell::new(None);
+
+        assert!(topbar_reader_setting_get_with(&dir));
+        assert_eq!(
+            topbar_reader_setting_set_with(&dir, false, |enabled| applied.set(Some(enabled))),
+            Ok(false)
+        );
+        assert_eq!(applied.get(), Some(false));
+        assert!(!topbar_reader_setting_get_with(&dir));
+        assert_eq!(
+            topbar_reader_setting_set_with(&dir, true, |enabled| applied.set(Some(enabled))),
+            Ok(true)
+        );
+        assert_eq!(applied.get(), Some(true));
+        assert!(topbar_reader_setting_get_with(&dir));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn failed_persist_does_not_apply_the_capture_setting() {
+        let dir = std::env::temp_dir().join(format!(
+            "kohbor-topbar-command-fail-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::create_dir_all(intake::settings_path(&dir)).unwrap();
+        let applied = Cell::new(false);
+        assert!(topbar_reader_setting_set_with(&dir, false, |_| applied.set(true)).is_err());
+        assert!(!applied.get());
+        let _ = std::fs::remove_dir_all(dir);
     }
 }
 

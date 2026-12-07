@@ -32,7 +32,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - Replay discovery, parse queue, manual re-parse, retention and host commands map to [REPLAY-PIPELINE](../../design/REPLAY-PIPELINE.md), `apps/desktop/src-tauri/src/replay_library/` and `apps/desktop/src-tauri/src/analytics/` (DEC-REPLAY-AUTO-PARSE; DEC-REPLAY-INTEGRATION).
 - Current-build owner/native acceptance and remaining host gates are pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE).
 - GSI assumptions remain open at their source (GSI-INTAKE-SPEC section 10.1; M1-STATUS); resource ceilings are governed by DEC-RESOURCE-BUDGET-DEFER-20261130 (QUALITY-002).
-- The intake requests all 15 registered GSI blocks (`DATA_BLOCKS`, crates/kohbor-gsi/src/config.rs; DATA-007). Next: a read-model contract per new block before any code reads it; the first is the second-monitor last-seen enemy marks (own change request, DEC-GSI-FIFTEEN-BLOCKS-20261205).
+- UI-027 is the implemented read-model contract for last-seen enemy marks, and the Live minimap source plus top-bar dead-state consumer are wired. Remaining qualification is binding AC-5 to a map build under the per-map-build rule and completing full native/live acceptance (UI-027; DEC-MINIMAP-LAST-SEEN-20261206; [TOPBAR-SPEC](../../design/TOPBAR-SPEC.md); `crates/kohbor-gsi/src/last_seen_calibration.json`).
 - Generated GSI data views are reached by pointer only: docs/data/README.md and docs/data/spec-view.html (DATA-005).
 - `update_manifest_origin` in `contracts/product-identity.json` is still null although DEC-UPDATE-ENDPOINT is decided; track Q-HC-5 and [UPDATER](../../design/UPDATER.md).
 

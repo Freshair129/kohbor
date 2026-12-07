@@ -145,12 +145,13 @@ pub(crate) fn validate_persisted_settings(value: &Value) -> Result<(u64, &str), 
     let Some(object) = value.as_object() else {
         return Err(SOURCE_INVALID);
     };
-    // Four required keys; three separate, independent consent booleans are optional.
+    // Four required keys; independent feature booleans are optional for old settings files.
     const REQUIRED: [&str; 4] = ["schema_version", "revision", "locale", "gsi"];
-    const OPTIONAL: [&str; 3] = [
+    const OPTIONAL: [&str; 4] = [
         "replay_auto_fetch_enabled",
         "cloud_advice_consent",
         "voice_mic_consent",
+        "topbar_reader_enabled",
     ];
     if !REQUIRED.iter().all(|key| object.contains_key(*key))
         || !object
@@ -230,6 +231,31 @@ pub(crate) fn replay_auto_fetch_enabled(data_dir: &Path) -> bool {
                 .and_then(Value::as_bool)
         })
         .unwrap_or(false)
+}
+
+/// The top-bar reader defaults on. The only persisted value is this setting boolean;
+/// observations remain in the in-memory roster.
+pub(crate) fn topbar_reader_enabled(data_dir: &Path) -> bool {
+    settings_for_patch(data_dir)
+        .ok()
+        .filter(|settings| validate_persisted_settings(settings).is_ok())
+        .and_then(|settings| {
+            settings
+                .get("topbar_reader_enabled")
+                .and_then(Value::as_bool)
+        })
+        .unwrap_or(true)
+}
+
+pub(crate) fn set_topbar_reader_enabled(data_dir: &Path, enabled: bool) -> Result<bool, String> {
+    let mut settings = settings_for_patch(data_dir)?;
+    validate_persisted_settings(&settings).map_err(|_| SOURCE_INVALID.to_owned())?;
+    let next_revision = checked_next_revision(&settings["revision"]).map_err(str::to_owned)?;
+    settings["revision"] = json!(next_revision);
+    settings["topbar_reader_enabled"] = json!(enabled);
+    let bytes = serde_json::to_vec_pretty(&settings).map_err(|_| WRITE_FAILED.to_owned())?;
+    atomic::write(&intake::settings_path(data_dir), &bytes).map_err(|_| WRITE_FAILED.to_owned())?;
+    Ok(enabled)
 }
 
 /// Enable only after the renderer has shown the replay-fetch disclosure and the user accepted it.
@@ -413,6 +439,29 @@ mod tests {
         fs::write(&path, corrupt).unwrap();
         assert_eq!(get(&dir), Err(SOURCE_INVALID.to_owned()));
         assert_eq!(fs::read(&path).unwrap(), corrupt);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn topbar_reader_setting_defaults_on_and_persists_only_its_boolean() {
+        let dir = data_dir();
+        assert!(topbar_reader_enabled(&dir));
+
+        let original = settings_with_gsi();
+        write_settings(&dir, &original);
+        assert!(topbar_reader_enabled(&dir));
+        assert_eq!(set_topbar_reader_enabled(&dir, false), Ok(false));
+        assert!(!topbar_reader_enabled(&dir));
+
+        let saved: Value =
+            serde_json::from_slice(&fs::read(intake::settings_path(&dir)).unwrap()).unwrap();
+        assert_eq!(saved["topbar_reader_enabled"], json!(false));
+        assert_eq!(saved["revision"], json!(8));
+        assert_eq!(saved["gsi"], original["gsi"]);
+        assert!(saved.get("topbar_observations").is_none());
+
+        assert_eq!(set_topbar_reader_enabled(&dir, true), Ok(true));
+        assert!(topbar_reader_enabled(&dir));
         let _ = fs::remove_dir_all(dir);
     }
 
@@ -798,6 +847,22 @@ mod tests {
         assert_eq!(
             schema["properties"]["voice_mic_consent"]["type"],
             json!("boolean")
+        );
+    }
+
+    #[test]
+    fn topbar_reader_setting_key_is_declared_in_the_settings_schema() {
+        let schema: Value = serde_json::from_str(include_str!(
+            "../../../../contracts/user-settings.schema.json"
+        ))
+        .unwrap();
+        assert_eq!(
+            schema["properties"]["topbar_reader_enabled"]["type"],
+            json!("boolean")
+        );
+        assert_eq!(
+            schema["properties"]["topbar_reader_enabled"]["default"],
+            json!(true)
         );
     }
 }

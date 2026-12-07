@@ -710,6 +710,8 @@ Recorded by an agent. Owner words in chat on 2026-12-06: "Write B1 CR", then "Ap
 
 **Not decided here:** marks over the in-game minimap (a later change request, with the capture-exclusion and OBS-visibility questions); any storage of positions (DEC-RETENTION); a policy review (DEC-VALVE-POLICY). Native and live evidence: NOT_RUN.
 
+**Scoped calibration status (2026-12-08):** AC-5 measured PASS, median 0.613 px / maximum 1.141 px for the 1920x1080 `p1080-default-v3` 280 px crop; the owner checked the marks in-game on 2026-12-07. The active AC-5 record has `map_build=null`, so it does not yet qualify UI-027 under the per-map-build calibration rule; binding remains open. Full UI-027 native/live evidence remains NOT_RUN (`coord:evidence/match-capture-20261207-034418/ac5`).
+
 ### Owner decision: repeated keys are accepted inside the GSI diff blocks (DEC-GSI-DIFF-DUPLICATES-20261205, 2026-12-05)
 
 Recorded by an agent. Owner words in chat on 2026-12-05: "Allow it in previously", choosing the first of three options offered after a live fifteen-block match.

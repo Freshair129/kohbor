@@ -119,6 +119,22 @@ impl MinimapGrabber {
         }
     }
 
+    /// Top-bar slot visibility also counts visible click-through windows, since their pixels
+    /// can still cover the game even though they do not receive pointer input.
+    pub fn crop_occluded_including_click_through(&self, rect: Rect) -> Option<bool> {
+        #[cfg(windows)]
+        {
+            self.native
+                .screen_rect(rect)
+                .and_then(occlusion::platform::crop_occluded_including_click_through)
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = rect;
+            None
+        }
+    }
+
     /// Copies `rect` as tight BGRA rows into `out`.
     pub fn grab(&mut self, rect: Rect, timeout_ms: u32, out: &mut Vec<u8>) -> Grab {
         if !capture_frame::rect_fits_output(rect, self.output.width, self.output.height) {
@@ -153,6 +169,83 @@ impl MinimapGrabber {
         {
             let _ = (timeout_ms, out, layout);
             Grab::Failed("DXGI Desktop Duplication requires Windows".to_owned())
+        }
+    }
+
+    /// Copies the primary crop and an optional secondary crop from the same acquired frame.
+    /// A missing or failed secondary read never changes the primary minimap result.
+    pub fn grab_pair(
+        &mut self,
+        primary_rect: Rect,
+        secondary_rect: Option<Rect>,
+        timeout_ms: u32,
+        primary_out: &mut Vec<u8>,
+        secondary_out: &mut Vec<u8>,
+    ) -> (Grab, Option<Grab>) {
+        secondary_out.clear();
+        if !capture_frame::rect_fits_output(primary_rect, self.output.width, self.output.height) {
+            return (
+                Grab::Failed("capture rectangle is empty or outside the output".to_owned()),
+                None,
+            );
+        }
+        let Some(primary_layout) = capture_frame::crop_layout(primary_rect) else {
+            return (
+                Grab::Failed("capture rectangle size overflows BGRA layout".to_owned()),
+                None,
+            );
+        };
+        let secondary = secondary_rect.and_then(|rect| {
+            capture_frame::rect_fits_output(rect, self.output.width, self.output.height)
+                .then(|| capture_frame::crop_layout(rect).map(|layout| (rect, layout)))
+                .flatten()
+        });
+
+        #[cfg(windows)]
+        {
+            let secondary_info = secondary;
+            let result = self.native.grab_pair(
+                primary_rect,
+                primary_layout,
+                secondary_info,
+                timeout_ms.min(15),
+                primary_out,
+                secondary_out,
+            );
+            let convert = |rect: Rect, layout: capture_frame::CropLayout, native| match native {
+                dxgi::NativeGrab::Frame { acquired_us } => Grab::Frame {
+                    width: rect.width,
+                    height: rect.height,
+                    stride: layout.stride,
+                    acquired_us,
+                },
+                dxgi::NativeGrab::Timeout => Grab::Timeout,
+                dxgi::NativeGrab::AccessLost => Grab::AccessLost,
+            };
+            match result {
+                Ok((primary, secondary)) => {
+                    if matches!(&primary, dxgi::NativeGrab::AccessLost) {
+                        self.report(
+                            "DXGI access lost; duplication will be recreated on the next grab",
+                        );
+                    }
+                    let secondary = match (secondary, secondary_info) {
+                        (Some(native), Some((rect, layout))) => Some(convert(rect, layout, native)),
+                        _ => None,
+                    };
+                    (convert(primary_rect, primary_layout, primary), secondary)
+                }
+                Err(error) => {
+                    self.report(&error);
+                    (Grab::Failed(error), None)
+                }
+            }
+        }
+
+        #[cfg(not(windows))]
+        {
+            let _ = (secondary, secondary_out, primary_layout);
+            (self.grab(primary_rect, timeout_ms, primary_out), None)
         }
     }
 

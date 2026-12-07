@@ -1180,11 +1180,25 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src-tauri/src/capture_host.rs",
+          "apps/desktop/src-tauri/src/topbar_cv.rs",
+          "apps/desktop/src-tauri/src/draft_roster.rs",
+          "apps/desktop/src-tauri/src/draft_bar.rs",
+          "apps/desktop/src-tauri/src/intake.rs",
+          "apps/desktop/src-tauri/src/settings.rs",
+          "apps/desktop/src-tauri/src/commands.rs",
+          "apps/desktop/src-tauri/src/lib.rs",
+          "crates/kohbor-capture-native/src/dxgi.rs",
+          "crates/kohbor-capture-native/src/lib.rs",
+          "crates/kohbor-capture-native/src/occlusion.rs",
+          "apps/desktop/src/settings/TopbarReaderSetting.tsx",
+          "apps/desktop/tests/settings-topbar.test.ts"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
-          "TP-02",
-          "UAT-02"
+          "TP-14",
+          "UAT-13"
         ]
       },
       "contract_refs": [],
@@ -8751,21 +8765,41 @@
           "crates/kohbor-gsi/tests/observed_extras.rs",
           "apps/desktop/src-tauri/src/intake.rs",
           "apps/desktop/src-tauri/src/commands.rs",
+          "apps/desktop/src-tauri/src/settings.rs",
+          "apps/desktop/src-tauri/src/lib.rs",
           "apps/desktop/src/live/lastSeenModel.ts",
           "apps/desktop/src/live/useLastSeen.ts",
           "apps/desktop/src/live/LastSeenMarks.tsx",
           "apps/desktop/src/live/lastSeen.css",
           "apps/desktop/src/live/MinimapPanel.tsx",
           "apps/desktop/src/settings/LastSeenSetting.tsx",
+          "apps/desktop/src/settings/SettingsPage.tsx",
+          "apps/desktop/src/settings/TopbarReaderSetting.tsx",
+          "apps/desktop/src/settings/settingsModel.ts",
+          "apps/desktop/src/settings/topbarReaderModel.ts",
+          "apps/desktop/src/settings/useTopbarReaderSetting.ts",
+          "apps/desktop/src/copy.ts",
+          "apps/desktop/src-tauri/src/capture_host.rs",
+          "apps/desktop/src-tauri/src/draft_bar.rs",
+          "apps/desktop/src-tauri/src/draft_roster.rs",
+          "crates/kohbor-capture-native/src/dxgi.rs",
+          "crates/kohbor-capture-native/src/lib.rs",
+          "crates/kohbor-capture-native/src/occlusion.rs",
+          "apps/desktop/tests/settings-topbar.test.ts",
+          "apps/desktop/tests/settings-layout.test.ts",
           "apps/desktop/tests/live-last-seen.test.ts",
           "tools/last_seen_replay.py",
           "tools/last_seen_transform_error.py",
           "tools/tests/test_last_seen_transform_error.py"
         ],
-        "evidence_refs": [],
+        "evidence_refs": [
+          "coord:evidence/match-capture-20261207-034418/ac5/calib-terrain.json",
+          "coord:evidence/match-capture-20261207-034418/ac5/selected.json",
+          "coord:evidence/match-capture-20261207-034418/ac5/samples.jsonl"
+        ],
         "procedure_ids": [
-          "TP-05",
-          "UAT-05"
+          "TP-15",
+          "UAT-14"
         ]
       },
       "contract_refs": [],
@@ -9063,8 +9097,8 @@
           "apps/desktop/tests/settings-layout.test.ts"
         ],
         "procedure_ids": [
-          "TP-07",
-          "UAT-08"
+          "TP-17",
+          "UAT-16"
         ]
       },
       "contract_refs": [
@@ -9233,8 +9267,8 @@
           "apps/desktop/tests/evidence/LAB-001-synthetic.receipt.json"
         ],
         "procedure_ids": [
-          "TP-02",
-          "TP-05"
+          "TP-16",
+          "UAT-15"
         ]
       },
       "contract_refs": [],
