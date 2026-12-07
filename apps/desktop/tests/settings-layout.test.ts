@@ -66,11 +66,11 @@ test("every existing settings control and renderer section occurs exactly once",
     "mockCaptureReason",
     "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket",
     "orbEnable", "orbDwell", "orbFocus", "orbMixer", "orbMusicApp", "orbMixerFocus", "orbMixerReset",
-    "gsiConnection", "heroCardDisplay", "riskTestCue", "lastSeenEnemies",
+    "gsiConnection", "heroCardDisplay", "riskTestCue", "lastSeenEnemies", "topbarReader",
   ];
   const expectedComponents = [
     "generalPreferences", "developerPreferences", "objectiveAlerts", "objectiveCardLayout", "minimapCapture",
-    "gsiConnection", "replayAnalytics", "showAppHotkey", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "orbAudio", "heroCardDisplay", "riskTestCue", "lastSeenEnemies",
+    "gsiConnection", "replayAnalytics", "showAppHotkey", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "orbAudio", "heroCardDisplay", "riskTestCue", "lastSeenEnemies", "topbarReader",
   ];
   assert.deepEqual([...model.SETTINGS_CONTROL_IDS].sort(), [...expectedControls].sort());
   assert.deepEqual([...model.SETTINGS_COMPONENT_IDS].sort(), [...expectedComponents].sort());
@@ -94,6 +94,7 @@ test("every existing settings control and renderer section occurs exactly once",
     '"audio-controls": <OrbSettings',
   ]) assert.ok(appSource.includes(assignment), assignment);
   assert.match(settingsPage, /SETTINGS_SECTIONS\.map/);
+  assert.equal((settingsPage.match(/<TopbarReaderSetting\b/g) ?? []).length, 1, "top-bar reader setting renderer");
   assert.match(settingsPage, /section\.id === "hero-card" \? sections\[section\.id\] \?\? <HeroCardDisplaySettings/);
   assert.doesNotMatch(settingsPage, /ReplayAutoParseSetting/);
   assert.match(settingsPage, /initialSection\?: "overlay-layout" \| "hero-card" \| "replay-ai" \| "hotkeys" \| null/);

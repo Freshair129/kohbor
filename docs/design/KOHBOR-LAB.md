@@ -3,7 +3,7 @@ title: "Kohbor Lab: dev-stage event-logic studio (design)"
 doc_id: "KOHBOR-LAB"
 status: draft
 version: "0.1.2"
-updated: "2026-12-01"
+updated: "2026-12-08"
 authority: "Agent design proposal for owner review; LAB-001 follows the owner instruction recorded 2026-11-24. Changes no unrelated requirement, contract or threshold."
 approval_status: "agent_decision_not_owner_approved"
 ---
@@ -335,6 +335,8 @@ Source and test coverage do not verify the rendered editor, native window placem
 ### 11.4 Lab minimap frame recorder (LAB-001)
 
 The owner instruction to build a Lab tool for minimap test-data collection is recorded in the [Decision Log](../governance/DECISION-LOG.md). The recorder is available through the Lab consent switch only when `lab` is compiled and `KOHBOR_LAB=1`; consent defaults off. It records only the already admitted minimap crop while both capture and GSI phase are live and fresh, the crop is confirmed, and candidate session epoch matches the fresh GSI session. It does not open another capture source, identify heroes or alter UI-016.
+
+The recorder service is initialized lazily by its Lab commands. After an app restart, saved consent alone does not resume recording: the Lab page must call the recorder service (for example, its status command) first. This is an implementation limitation; LAB-001 does not require automatic resume.
 
 One background worker receives `Arc`-backed crop samples through a bounded eight-frame queue. The capture thread uses `try_send` and never encodes or writes. A full queue increments the drop count; later successful frame writes include the current counter in the match manifest. PNG encoding uses the existing `flate2` dependency. Sampling is 1–5 fps (default 2 fps).
 

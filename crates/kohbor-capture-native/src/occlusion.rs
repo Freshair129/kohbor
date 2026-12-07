@@ -6,6 +6,7 @@ struct WindowLayer {
     visible: bool,
     iconic: bool,
     transparent: bool,
+    click_through: bool,
     cloaked: bool,
     is_game: bool,
 }
@@ -22,7 +23,24 @@ fn intersects_crop(crop: Rect, window: Rect) -> bool {
 
 /// Input is EnumWindows order (topmost first). Seeing an occluder without
 /// finding the identified game window does not prove its relative z-order.
+#[cfg(test)]
 fn crop_occluded_by_windows(crop: Rect, windows: &[WindowLayer]) -> Option<bool> {
+    crop_occluded_by_windows_with(crop, windows, false)
+}
+
+#[cfg(test)]
+fn crop_occluded_by_windows_including_click_through(
+    crop: Rect,
+    windows: &[WindowLayer],
+) -> Option<bool> {
+    crop_occluded_by_windows_with(crop, windows, true)
+}
+
+fn crop_occluded_by_windows_with(
+    crop: Rect,
+    windows: &[WindowLayer],
+    include_click_through: bool,
+) -> Option<bool> {
     if crop.width == 0 || crop.height == 0 {
         return None;
     }
@@ -36,6 +54,7 @@ fn crop_occluded_by_windows(crop: Rect, windows: &[WindowLayer]) -> Option<bool>
         window.visible
             && !window.iconic
             && !window.transparent
+            && (include_click_through || !window.click_through)
             && !window.cloaked
             && intersects_crop(crop, window.rect)
     }))
@@ -51,7 +70,7 @@ pub(crate) fn to_screen_rect(rect: Rect, origin_x: i32, origin_y: i32) -> Option
 
 #[cfg(windows)]
 pub(crate) mod platform {
-    use super::{crop_occluded_by_windows, intersects_crop, Rect, WindowLayer};
+    use super::{crop_occluded_by_windows_with, intersects_crop, Rect, WindowLayer};
     use std::mem::size_of;
     use windows::{
         core::BOOL,
@@ -75,6 +94,14 @@ pub(crate) mod platform {
     }
 
     pub(crate) fn crop_occluded(crop: Rect) -> Option<bool> {
+        crop_occluded_with(crop, false)
+    }
+
+    pub(crate) fn crop_occluded_including_click_through(crop: Rect) -> Option<bool> {
+        crop_occluded_with(crop, true)
+    }
+
+    fn crop_occluded_with(crop: Rect, include_click_through: bool) -> Option<bool> {
         let (handle, expected_owner) = crate::dxgi::identified_game_window()?;
         let game = HWND(handle as *mut core::ffi::c_void);
         let mut owner = 0;
@@ -97,7 +124,7 @@ pub(crate) mod platform {
         if scan.failed || !scan.found_game {
             return None;
         }
-        crop_occluded_by_windows(crop, &scan.windows)
+        crop_occluded_by_windows_with(crop, &scan.windows, include_click_through)
     }
 
     unsafe extern "system" fn enum_window(hwnd: HWND, lparam: LPARAM) -> BOOL {
@@ -156,6 +183,7 @@ pub(crate) mod platform {
             return Ok(None);
         }
         let mut transparent = false;
+        let mut click_through = false;
         if !is_game && cloaked == 0 {
             // Zero is also a valid style, so distinguish it from an API failure.
             unsafe { SetLastError(ERROR_SUCCESS) };
@@ -164,8 +192,8 @@ pub(crate) mod platform {
                 return Err(());
             }
             let layered = style as u32 & WS_EX_LAYERED.0 != 0;
-            transparent = layered && style as u32 & WS_EX_TRANSPARENT.0 != 0;
-            if layered && !transparent {
+            click_through = style as u32 & WS_EX_TRANSPARENT.0 != 0;
+            if layered {
                 let mut alpha = 255;
                 let mut flags = LAYERED_WINDOW_ATTRIBUTES_FLAGS::default();
                 // SAFETY: alpha/flags are caller-owned; no pixel or window text is read.
@@ -181,6 +209,7 @@ pub(crate) mod platform {
             visible,
             iconic,
             transparent,
+            click_through,
             cloaked: cloaked != 0,
             is_game,
         }))
@@ -206,6 +235,7 @@ mod tests {
             visible: true,
             iconic: false,
             transparent: false,
+            click_through: false,
             cloaked: false,
             is_game: false,
         }
@@ -287,6 +317,31 @@ mod tests {
         };
         assert_eq!(
             crop_occluded_by_windows(crop(), &[transparent, game()]),
+            Some(false)
+        );
+    }
+
+    #[test]
+    fn click_through_visual_windows_are_checked_for_topbar_slots() {
+        let click_through = WindowLayer {
+            click_through: true,
+            ..window(crop())
+        };
+        assert_eq!(
+            crop_occluded_by_windows(crop(), &[click_through, game()]),
+            Some(false)
+        );
+        assert_eq!(
+            crop_occluded_by_windows_including_click_through(crop(), &[click_through, game()]),
+            Some(true)
+        );
+
+        let invisible = WindowLayer {
+            transparent: true,
+            ..click_through
+        };
+        assert_eq!(
+            crop_occluded_by_windows_including_click_through(crop(), &[invisible, game()]),
             Some(false)
         );
     }

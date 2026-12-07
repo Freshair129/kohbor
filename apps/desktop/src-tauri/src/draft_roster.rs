@@ -406,6 +406,32 @@ impl SlotRoster {
         }
     }
 
+    /// Return enemy hero keys whose life state is currently observed dead in this live session.
+    /// `live_team` must come from fresh in-game GSI; draft-only own-side data is not sufficient.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(crate) fn dead_enemy_hero_keys(
+        &self,
+        live_team: Option<Side>,
+        now_ms: u64,
+        session_epoch: u64,
+    ) -> Vec<String> {
+        let Some(live_team) = live_team else {
+            return Vec::new();
+        };
+
+        self.slots
+            .iter()
+            .filter(|profile| profile.slot_side() != live_team)
+            .filter(|profile| profile.life_state.class == Some(ValueClass::Observed))
+            .filter(|profile| {
+                profile.life_state.current(now_ms, session_epoch) == Some(&LifeState::Dead)
+            })
+            .filter_map(|profile| profile.hero.value.as_deref())
+            .filter(|hero| hero.starts_with("npc_dota_hero_"))
+            .map(str::to_owned)
+            .collect()
+    }
+
     pub(crate) fn counts(&self) -> RosterCounts {
         RosterCounts {
             heroes: self.slots.iter().filter(|p| p.hero.is_known()).count(),
@@ -1043,6 +1069,52 @@ pub(crate) mod tests {
         assert_eq!(field.current(20_000, 6), None, "other session");
         assert_eq!(field.current(19_999, 5), None, "clock went back");
         assert_eq!(roster.slots[0].life_state.current(20_000, 5), None);
+    }
+
+    #[test]
+    fn dead_enemy_hero_keys_require_fresh_observed_life_and_live_team() {
+        let mut roster = SlotRoster::default();
+        roster.slots[0].hero =
+            RosterField::known("npc_dota_hero_axe".to_owned(), 0.9, 1, "draft_bar_5b");
+        roster.slots[5].hero =
+            RosterField::known("npc_dota_hero_lion".to_owned(), 0.9, 1, "draft_bar_5b");
+        roster.slots[6].hero =
+            RosterField::known("npc_dota_hero_pugna".to_owned(), 0.9, 1, "draft_bar_5b");
+        roster.slots[7].hero = RosterField::known(
+            "npc_dota_hero_drow_ranger".to_owned(),
+            0.9,
+            1,
+            "draft_bar_5b",
+        );
+        roster.observe_topbar(&topbar_snapshot(
+            3,
+            41,
+            10_000,
+            &[
+                (0, Some(LifeState::Dead), None),
+                (5, Some(LifeState::Dead), None),
+                (6, Some(LifeState::Dead), None),
+                (7, None, None),
+            ],
+        ));
+        // Slot 6's observation is 5,001 ms old at the query time.
+        roster.slots[6].life_state.observed_at_ms = Some(9_999);
+
+        assert_eq!(
+            roster.dead_enemy_hero_keys(Some(Side::Radiant), 15_000, 3),
+            vec!["npc_dota_hero_lion".to_owned()],
+        );
+        assert!(roster.dead_enemy_hero_keys(None, 15_000, 3).is_empty());
+        assert!(roster
+            .dead_enemy_hero_keys(Some(Side::Radiant), 15_001, 3)
+            .is_empty());
+        assert!(roster
+            .dead_enemy_hero_keys(Some(Side::Radiant), 15_000, 4)
+            .is_empty());
+        assert_eq!(
+            roster.dead_enemy_hero_keys(Some(Side::Dire), 15_000, 3),
+            vec!["npc_dota_hero_axe".to_owned()],
+        );
     }
 
     #[test]

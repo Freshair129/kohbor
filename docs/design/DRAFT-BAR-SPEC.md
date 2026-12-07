@@ -3,7 +3,7 @@ title: "Draft Bar: hero and player-name reading during hero selection (design an
 doc_id: "DRAFT-BAR-SPEC"
 status: draft
 version: "1.4.1"
-updated: "2026-12-01"
+updated: "2026-12-08"
 authority: "Lead design for MVP-2 slice 5 under DEC-DRAFT-BAR. DEC-PICK-STATS (2026-11-21) approves additive 1.2.0 picked-hero strike-out display under UI-010, dependent on 5b."
 approval_status: "owner_approved_projection_display_change_only"
 ---
@@ -36,7 +36,7 @@ GSI with the blocks Kohbor requests (provider, map, player, hero) carries only t
 Third-party personal data = other players' nicknames (and ranks if ever read). Contract:
 1. Source and purpose: read locally from the screen only to show the owner who is in the match. No other purpose.
 2. Lifetime: held in memory for the current match only; cleared at match end, on session change, and on app exit. A crash must leave nothing (no dump of these structures).
-3. Forbidden sinks (hard rules, each with a test): disk (settings, caches, logs, crash reports, receipts), network, events and the event catalog, announcer text and clips, audio history, share/export files, peer projections, runtime-status and any contract schema other than this one. The overlay is a forbidden sink for names, ranks and raw Draft Bar data. The §4.4 display projection is the sole exception for the overlay and its dedicated view contract.
+3. Forbidden sinks (hard rules, each with a test): Draft Bar personal data and projections are never written to disk (settings, caches, logs, crash reports or receipts), network, events and the event catalog, announcer text and clips, audio history, share/export files, peer projections, runtime-status or any contract schema other than this one. The only persisted top-bar-specific value is the `topbar_reader_enabled` boolean (default `true`; `contracts/user-settings.schema.json`); no top-bar observation is persisted. The overlay is a forbidden sink for names, ranks and raw Draft Bar data. The §4.4 display projection is the sole exception for the overlay and its dedicated view contract.
 4. Display: player names, ranks and the raw mirror strip remain in the control window deck. Only locally admitted hero identities and numbers derived locally from them may appear in the display-only pick card under UI-010, after the own pick in HERO_SELECTION or STRATEGY_TIME. V2 waits for 5b. V2 may strike out already-picked heroes in the pre-pick suggestions list using only admitted 5b hero identities; no matchup edge is included until an adequate data source is approved. Other players' names never appear in the overlay.
 5. Control: a visible setting "แสดงชื่อผู้เล่น" (show player names) controls the name path; default ON per the owner's decision, but the choice is visible and one click; turning it off clears the memory immediately and stops the OCR.
 6. Identification of heroes (5b) is not personal data; it follows the same lifetime and sink rules, with the display exception in §4.4. Draft Bar output, including ally and enemy hero IDs and numbers derived from those IDs, never goes to network or disk. The separate STATS-002 route sources the own hero ID from admitted GSI and permits only that ID and an optional user-chosen bracket.
@@ -73,7 +73,7 @@ Each top-bar slot (Radiant 0–4, Dire 0–4) is an independent profile in `draf
 - Every field carries `value`, `confidence`, `observed_at_ms` (unix ms), `source` and `reason`.
 - A known value is kept when a later reading is unknown; the strip leaves the screen after the draft. The roster is replaced only by a newer known reading, and it is cleared with the session.
 - `own_slot` is never guessed from screen position.
-- The roster rides in the control-window packet (`draft_bar_read`) as `roster` while the draft bar is active; the deck parses it with `parseSlotRoster`. Second-monitor hero cards, minimap icons, the draft board, counters and in-game top-bar CV will consume it later (the in-game fields are specified in [TOPBAR-SPEC](TOPBAR-SPEC.md) §6.1; not built).
+- The roster rides in the control-window packet (`draft_bar_read`) as `roster` while the draft bar is active; the deck parses it with `parseSlotRoster`. The in-game top-bar reader is now wired through the capture host into the in-memory per-slot fields; see [TOPBAR-SPEC](TOPBAR-SPEC.md) §§6.1 and 6.3. Native/live accuracy remains unmeasured (VISION-005).
 - Info log `draft_roster_changed` gives counts only: heroes, colours, lanes and whether the own slot is known. It never contains a name, hero or colour.
 
 **Measured boxes (2026-11-23).** These come from three owner 1920x1080 frames: a Steam original in the pick phase (2026-11-19, patch 7.42) and STRATEGY_TIME frames from a050ae8 and 6195c3c. Frames with player names stay outside the repository.

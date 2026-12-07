@@ -210,6 +210,8 @@ pub struct Shared {
     blink: crate::booster::BlinkDetector,
     /// Last-seen enemy marks (UI-027). Memory only: positions never reach disk, logs or the network.
     last_seen: kohbor_gsi::last_seen::LastSeenTracker,
+    /// The top-bar reader setting is persisted separately; observations remain memory-only.
+    topbar_reader_enabled: bool,
     sessions: SessionTracker,
     detector: Detector,
     detector_epoch: Option<u64>,
@@ -305,6 +307,7 @@ fn runtime_path(dir: &Path) -> PathBuf {
 pub(crate) fn default_settings() -> Value {
     json!({"schema_version": "1.0.0", "revision": 1, "locale": "th",
            "replay_auto_fetch_enabled": false,
+           "topbar_reader_enabled": true,
            "gsi": {"game_dir": null, "port": null, "config_sha256": null, "token_ref": null}})
 }
 
@@ -687,6 +690,7 @@ impl Shared {
 
     pub fn new(data_dir: PathBuf) -> Self {
         let _ = fs::create_dir_all(&data_dir);
+        let topbar_reader_enabled = crate::settings::topbar_reader_enabled(&data_dir);
         let rt_path = runtime_path(&data_dir);
         let rt = read_json(&rt_path);
         let generation = rt
@@ -758,6 +762,7 @@ impl Shared {
             last_observed: None,
             blink: crate::booster::BlinkDetector::default(),
             last_seen: kohbor_gsi::last_seen::LastSeenTracker::default(),
+            topbar_reader_enabled,
             sessions,
             detector: Detector::with_config(crate::lab::current_config()),
             detector_epoch: None,
@@ -871,6 +876,51 @@ impl Shared {
                 });
             }
             _ => self.last_seen.reset(),
+        }
+    }
+
+    fn set_topbar_reader_enabled(&mut self, enabled: bool) {
+        self.topbar_reader_enabled = enabled;
+    }
+
+    /// Intake is the final gate for a dead mark. The capture host sends only current, observed
+    /// enemy keys after releasing its roster lock; this check makes sure that the same live
+    /// verified GSI session and team are still current when the callback reaches us.
+    fn mark_dead_topbar_heroes_at(
+        &mut self,
+        keys: &[String],
+        live_team: crate::hero_stats::counters::Side,
+        epoch: u64,
+        now: Instant,
+    ) {
+        if !self.topbar_reader_enabled
+            || self.epoch != Some(epoch)
+            || self.phase != Some(Phase::Live)
+            || self.ownership != Some(Ownership::Verified)
+            || self
+                .last_age_ms_at(now)
+                .is_none_or(|age| age > FRESH_MAX_AGE_MS)
+        {
+            return;
+        }
+        let Some((_, Outcome::Admitted(admitted))) = self.last_admitted.as_ref() else {
+            return;
+        };
+        let current_team = admitted.team.map(|team| match team {
+            Team::Radiant => crate::hero_stats::counters::Side::Radiant,
+            Team::Dire => crate::hero_stats::counters::Side::Dire,
+        });
+        if admitted.phase != Phase::Live
+            || admitted.ownership != Ownership::Verified
+            || current_team != Some(live_team)
+        {
+            return;
+        }
+        for key in keys.iter().filter(|key| {
+            key.strip_prefix("npc_dota_hero_")
+                .is_some_and(|suffix| !suffix.is_empty())
+        }) {
+            self.last_seen.mark_dead(key);
         }
     }
 
@@ -1646,6 +1696,24 @@ impl Runtime {
     /// Last-seen enemy marks for the Live minimap (UI-027); image-space values only.
     pub(crate) fn last_seen_read_model(&self, enabled: bool) -> Value {
         lock(&self.shared).last_seen_read_model_at(enabled, Instant::now())
+    }
+
+    pub(crate) fn topbar_reader_enabled(&self) -> bool {
+        lock(&self.shared).topbar_reader_enabled
+    }
+
+    pub(crate) fn set_topbar_reader_enabled(&self, enabled: bool) {
+        lock(&self.shared).set_topbar_reader_enabled(enabled);
+    }
+
+    /// Called only after the capture host has released its roster lock.
+    pub(crate) fn mark_dead_topbar_heroes(
+        &self,
+        keys: &[String],
+        live_team: crate::hero_stats::counters::Side,
+        epoch: u64,
+    ) {
+        lock(&self.shared).mark_dead_topbar_heroes_at(keys, live_team, epoch, Instant::now());
     }
 
     /// Return only the fresh verified own 32-bit account ID; never expose SteamID64 over IPC.
@@ -2661,6 +2729,99 @@ mod tests {
         );
     }
 
+    fn live_shared_with_last_seen_marks() -> (Shared, Instant, u64) {
+        let mut shared = shared_with_token();
+        let token = shared.token.clone().unwrap();
+        let live = in_game(&token);
+        let arrival = Instant::now();
+        let five = [
+            ("axe", 3, 1000, -2000),
+            ("bane", 3, 1100, -2000),
+            ("lion", 3, 1200, -2000),
+            ("pudge", 3, 1300, -2000),
+            ("sven", 3, 1400, -2000),
+        ];
+        assert_eq!(
+            shared.accept(
+                &with_minimap(live.clone(), 100, &five),
+                arrival,
+                Some(owner())
+            ),
+            200
+        );
+        let marked_at = arrival + Duration::from_millis(100);
+        assert_eq!(
+            shared.accept(&with_minimap(live, 102, &[]), marked_at, Some(owner())),
+            200
+        );
+        let epoch = shared
+            .epoch
+            .expect("verified live GSI establishes an epoch");
+        assert_eq!(shared.last_seen.view(true).marks.len(), 5);
+        (shared, marked_at, epoch)
+    }
+
+    #[test]
+    fn observed_current_dead_enemy_removes_its_last_seen_mark() {
+        let (mut shared, marked_at, epoch) = live_shared_with_last_seen_marks();
+        shared.mark_dead_topbar_heroes_at(
+            &["npc_dota_hero_bane".to_owned()],
+            crate::hero_stats::counters::Side::Radiant,
+            epoch,
+            marked_at + Duration::from_millis(50),
+        );
+        let after = shared.last_seen.view(true).marks;
+        assert_eq!(after.len(), 4);
+        assert!(!after
+            .iter()
+            .any(|mark| mark.unitname == "npc_dota_hero_bane"));
+    }
+
+    #[test]
+    fn unknown_or_stale_topbar_life_state_keeps_last_seen_marks() {
+        let (mut shared, marked_at, epoch) = live_shared_with_last_seen_marks();
+        shared.mark_dead_topbar_heroes_at(
+            &[],
+            crate::hero_stats::counters::Side::Radiant,
+            epoch,
+            marked_at + Duration::from_millis(50),
+        );
+        assert_eq!(shared.last_seen.view(true).marks.len(), 5);
+
+        shared.mark_dead_topbar_heroes_at(
+            &["npc_dota_hero_bane".to_owned()],
+            crate::hero_stats::counters::Side::Radiant,
+            epoch,
+            marked_at + Duration::from_millis(FRESH_MAX_AGE_MS + 1),
+        );
+        assert_eq!(shared.last_seen.view(true).marks.len(), 5);
+    }
+
+    #[test]
+    fn topbar_setting_off_keeps_existing_last_seen_marks_untouched() {
+        let (mut shared, marked_at, epoch) = live_shared_with_last_seen_marks();
+        shared.set_topbar_reader_enabled(false);
+        shared.mark_dead_topbar_heroes_at(
+            &["npc_dota_hero_bane".to_owned()],
+            crate::hero_stats::counters::Side::Radiant,
+            epoch,
+            marked_at + Duration::from_millis(50),
+        );
+        assert_eq!(shared.last_seen.view(true).marks.len(), 5);
+    }
+
+    #[test]
+    fn topbar_dead_mark_from_wrong_live_team_is_ignored() {
+        let (mut shared, marked_at, epoch) = live_shared_with_last_seen_marks();
+        shared.mark_dead_topbar_heroes_at(
+            &["npc_dota_hero_bane".to_owned()],
+            crate::hero_stats::counters::Side::Dire,
+            epoch,
+            marked_at + Duration::from_millis(50),
+        );
+        assert_eq!(shared.last_seen.view(true).marks.len(), 5);
+    }
+
     #[test]
     fn last_seen_ignores_a_payload_whose_owner_is_not_verified() {
         let mut shared = shared_with_token();
@@ -2683,6 +2844,19 @@ mod tests {
         let model = shared.last_seen_read_model_at(true, at + Duration::from_millis(120));
         assert!(model["marks"].as_array().unwrap().is_empty());
         assert_ne!(model["availability"], "fresh");
+    }
+
+    #[test]
+    fn startup_loads_the_persisted_topbar_reader_setting() {
+        let dir = temp_dir("topbar-setting-startup");
+        let mut settings = default_settings();
+        settings["topbar_reader_enabled"] = json!(false);
+        write_json_atomic(&settings_path(&dir), &settings).unwrap();
+
+        let shared = Shared::new(dir.clone());
+        assert!(!shared.topbar_reader_enabled);
+        drop(shared);
+        let _ = fs::remove_dir_all(dir);
     }
 
     #[test]

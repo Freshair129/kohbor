@@ -531,7 +531,7 @@ While admitted fresh GSI reports GAME_IN_PROGRESS, the host shall read the ten i
 
 **AC-VISION-005:** Given a supported 1920x1080 100 % live or bot match with the setting on; when an enemy dies, respawns, disconnects, and the top bar is covered; then that slot reads dead only while the portrait is observed desaturated with a timer strip present, alive only when observed saturated, unknown when covered, disconnected or below confidence; a respawn number is admitted only when read from the timer and plausible against the previous read, and is unknown otherwise; a dark dot reads not_ready without a cause, and no enemy ult field exists unless the frames show one and the owner approves it; nothing is written to disk or network; turning the setting off clears all top-bar fields within one cycle; and the minimap cycle rate is not reduced by more than the measured and reported top-bar cost.
 
-**Verification:** synthetic, native, live; procedures TP-02, UAT-02; status NOT_RUN.
+**Verification:** synthetic, native, live; procedures TP-14, UAT-13; status NOT_RUN.
 
 **Open dependencies:** DEC-RISK-DETAIL, DEC-MODELS.
 
@@ -1556,7 +1556,7 @@ While admitted fresh GSI reports GAME_IN_PROGRESS and the visible setting 'แ�
 
 **AC-UI-027:** Given recorded fifteen-block GSI payloads and synthetic fixtures covering visibility changes, illusions, team-value noise, dead and unknown life states, stale and backward clocks, and the setting toggle; when the tracker and the Live minimap process them; then no mark is drawn for a visible hero; ages count game seconds; marks fade at 15 s and 30 s and vanish at 60 s; dead enemies lose their mark and unknown life keeps it; illusions give a dashed mark; a stale or backward clock hides all marks; the legend is present with text at least 12 px and no scroll or clipping from 1280x720 to 1920x1080 in both layouts; no position reaches disk, logs or network; and on Windows the transform error of the own hero against its captured icon is reported (median and max pixels over at least 20 points) against a gate fixed before measuring.
 
-**Verification:** synthetic, native, live; procedures TP-05, UAT-05; status NOT_RUN.
+**Verification:** synthetic, native, live; procedures TP-15, UAT-14; status NOT_RUN.
 
 **Open dependencies:** DEC-NATIVE-EVIDENCE, DEC-VALVE-POLICY.
 
@@ -2030,7 +2030,7 @@ Replay acquisition keeps the read-only Dota replay-folder watcher and manual .de
 
 **AC-MEM-007:** Given library fixtures with watched and manual sources, newly detected Available entries, newest-first timestamps, removed-entry tombstones, failed and needs_pack entries, persisted default-on/off/corrupt settings, an active and cleared match barrier, queued and running jobs, and retention count and byte limits; when the watcher discovers files, auto is toggled off and on, an explicit manual parse is requested, a watched entry is removed, a replay reaches failed or needs_pack, backlog queueing runs, and a bundle is validated or evicted; then new watched Available entries queue automatically only when enabled, newest first, through the shared one-worker match-barrier queue; manual picks remain explicit; parsing waits until the barrier clears; off cancels queued automatic work but not a running parse; on queues existing Available watched entries once within retention; removed, failed and needs_pack entries are never auto-queued; ready follows validation; retention never deletes .dem, pins, notes or chat; no network (outside MEM-008), Dota writes, match IDs or paths enter logs;  Interrupt a queued/running automatic parse by process restart and by a match starting: it returns to Available and is queued again once safe. A real failure remains failed and manual. Queue and eviction use match end time; eviction removes the bundle but preserves a lightweight match row. Changing retention shows a removal-count preview and takes effect only after Save. UI uses the approved five parse-state labels and uses "วิเคราะห์" only for analysis/AI. [DEC-UX-REVIEW-20261125]..
 
-**Verification:** synthetic, native; procedures TP-07, UAT-08; status NOT_RUN.
+**Verification:** synthetic, native; procedures TP-17, UAT-16; status NOT_RUN.
 
 **Open dependencies:** DEC-NATIVE-EVIDENCE.
 
@@ -3160,7 +3160,7 @@ With the Lab-only consent switch “บันทึกภาพมินิแ�
 
 **AC-LAB-001:** Given Lab consent off and on, synthetic live/fresh/confirmed and ineligible frames, a full bounded queue, and total/per-match cap boundaries; when the player enables recording and eligible minimap frames arrive through the existing capture path; then only eligible minimap crops are written as PNG on the background worker with the specified JSONL and privacy-safe manifest, ineligible frames are ignored, queue overflow is non-blocking and counted, capacity stops the match with a notice, and only the chosen recording is deleted after user confirmation.
 
-**Verification:** synthetic; procedures TP-02, TP-05; status PASS.
+**Verification:** synthetic; procedures TP-16, UAT-15; status PASS.
 
 **Elaboration:** [KOHBOR-LAB.md](../design/KOHBOR-LAB.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 
