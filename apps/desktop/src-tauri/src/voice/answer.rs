@@ -41,8 +41,15 @@ pub(crate) const MAX_PROBE_BODY_BYTES: usize = 64 * 1024;
 pub(crate) const ANSWER_NUM_CTX: u32 = 8_192;
 pub(crate) const ANSWER_TEMPERATURE: f32 = 0.2;
 pub(crate) const ANSWER_NUM_PREDICT: u32 = 100;
-/// System prompt. PLACEHOLDER wording (owner decision; the spike prompt, shortened).
-pub(crate) const ANSWER_SYSTEM_PROMPT: &str = "Answer only from the CONTEXT JSON. A field that is absent is unknown: say you do not know. Never guess or invent a value. At most 40 words. Reply in the language of the question.";
+/// System prompt shared by the voice answer and the manual advice button. PLACEHOLDER wording
+/// (owner decision), chosen with the local eval `live_advice_eval` (see the advice-prompt report).
+/// Facts only from CONTEXT, an absent value is unknown, a what-to-do question gets ONE grounded
+/// suggestion, the answer follows the language of the question, at most 40 words (TTS).
+pub(crate) const ANSWER_SYSTEM_PROMPT: &str = "You are a Dota 2 voice coach talking to the player. Facts about the player come only from the values in the CONTEXT JSON: never invent a value, hero, enemy, item, cooldown or number. A fact whose value is absent from CONTEXT is unknown: say it is unknown and name the missing value, never guess. Enemy heroes, enemy items and win chance are never in CONTEXT. Say gold as the number followed by the word gold, never a currency such as baht.\n\
+    Plain fact question (gold, level, items, hp, mana, cooldown, time): state only the requested value, no advice. For an ability: if its level is 0 it is not learned yet; otherwise if its cooldown_remaining_s is above 0 it is on cooldown for that many seconds; otherwise it is ready.\n\
+    Question about what to do or buy next: this is NOT a missing value. Give ONE short concrete suggestion from the values that are present and say which value it is based on, quoting that value exactly. Do not state any cooldown or readiness. Decide silently, never say the checks, labels, letters or lists aloud. Check in order and use the first that is true. If the gold value is at least 1000: recommend buying exactly ONE item, one of Blink Dagger, Black King Bar, Force Staff, Boots of Speed, Hand of Midas, that is not already in items; with less gold never recommend buying. Else if hp_percent is 35 or less: play safe or heal. Else if mana_percent is 30 or less: avoid spending mana and regain it. Else: farm and level up. Only when CONTEXT is empty, say you cannot advise and name the missing values.\n\
+    Plain text only, no markdown, no JSON key names. Reply in the language of the question, every word: a Thai question gets a Thai answer, an English question gets an English answer, including when the value is unknown.\n\
+    At most 40 words.";
 
 /// What the status says about the answer provider. Two values only: nothing is `ready` until a
 /// probe succeeded.
@@ -935,12 +942,37 @@ mod tests {
         assert!(body.contains("\"model\":\"qwen3.5:9b\""), "{body}");
         assert!(body.contains("\"think\":false"), "{body}");
         assert!(
-            body.contains("do not know"),
-            "system prompt tells the model to say it does not know"
+            body.contains("is unknown: say it is unknown"),
+            "system prompt tells the model to report a missing value as unknown"
         );
         assert!(body.contains("1850"));
         assert!(!body.contains("enemy\":"), "no enemy field in the context");
-        assert!(!body.contains("mana_percent"), "unknown fields are absent");
+        // The prompt names the field; only the context must not carry an absent one.
+        assert!(
+            !body.contains("\\\"mana_percent\\\":"),
+            "unknown fields are absent"
+        );
+    }
+
+    #[test]
+    fn the_shared_prompt_keeps_honesty_and_allows_one_grounded_suggestion() {
+        let p = ANSWER_SYSTEM_PROMPT;
+        assert!(p.contains("CONTEXT"), "facts only from the context");
+        assert!(
+            p.contains("absent from CONTEXT is unknown"),
+            "a missing value is reported unknown"
+        );
+        assert!(p.contains("never guess"), "no guessing");
+        assert!(p.contains("40"), "TTS word bound");
+        assert!(
+            p.to_lowercase().contains("suggest"),
+            "a what-to-do question gets one suggestion, not a refusal"
+        );
+        assert!(
+            p.contains("a Thai question gets a Thai answer"),
+            "Thai question, Thai answer"
+        );
+        assert!(p.contains("NOT a missing value"), "advice is not refused");
     }
 
     #[test]
@@ -983,5 +1015,124 @@ mod tests {
             serde_json::to_string(&AnswerAvailability::Ready).unwrap(),
             "\"ready\""
         );
+    }
+    // ---- live advice eval (manual; needs local Ollama with the default model) ----
+
+    /// Values copied in shape from a recorded replay of a real match (own hero only; no player
+    /// name or account). `late` has an ability on cooldown and a fuller inventory.
+    fn eval_facts(which: &str) -> Option<GameFacts> {
+        let ab = |n: &str, l: u8, c: u32| AbilityFact {
+            name: n.into(),
+            level: Some(l),
+            cooldown_remaining_s: Some(c),
+        };
+        match which {
+            "early" => Some(GameFacts {
+                hero: Some("npc_dota_hero_tidehunter".into()),
+                level: Some(5),
+                game_time_s: Some(338),
+                gold: Some(225),
+                hp_percent: Some(49),
+                mana_percent: Some(75),
+                items: vec![
+                    "item_bracer".into(),
+                    "item_soul_ring".into(),
+                    "item_tpscroll".into(),
+                ],
+                abilities: vec![
+                    ab("tidehunter_gush", 3, 11),
+                    ab("tidehunter_kraken_shell", 0, 0),
+                    ab("tidehunter_anchor_smash", 2, 0),
+                    ab("tidehunter_ravage", 0, 0),
+                ],
+            }),
+            "late" => Some(GameFacts {
+                hero: Some("npc_dota_hero_tidehunter".into()),
+                level: Some(7),
+                game_time_s: Some(624),
+                gold: Some(1830),
+                hp_percent: Some(55),
+                mana_percent: Some(14),
+                items: vec![
+                    "item_bracer".into(),
+                    "item_soul_ring".into(),
+                    "item_magic_wand".into(),
+                    "item_ward_dispenser".into(),
+                ],
+                abilities: vec![
+                    ab("tidehunter_gush", 3, 0),
+                    ab("tidehunter_kraken_shell", 0, 0),
+                    ab("tidehunter_anchor_smash", 3, 0),
+                    ab("tidehunter_ravage", 1, 59),
+                ],
+            }),
+            _ => None,
+        }
+    }
+
+    /// Re-runnable evaluation of the shared prompt against the real local model:
+    /// `cargo test -p kohbor-desktop --lib live_advice_eval -- --ignored --nocapture`.
+    /// `KOHBOR_EVAL_PROMPT_FILE` overrides the prompt text (to compare iterations). Prints one
+    /// `EVAL|scenario|question|ms|answer` line per question; nothing is stored. A skip is not a pass.
+    #[test]
+    #[ignore]
+    fn live_advice_eval() {
+        let prompt = match std::env::var("KOHBOR_EVAL_PROMPT_FILE") {
+            Ok(f) => std::fs::read_to_string(f).unwrap().trim().to_string(),
+            Err(_) => ANSWER_SYSTEM_PROMPT.to_string(),
+        };
+        let questions = [
+            // (a) values present
+            "ตอนนี้ฉันมีทองเท่าไร",
+            "ฉันเลเวลเท่าไรแล้ว",
+            "ตอนนี้ฉันมีไอเทมอะไรบ้าง",
+            "How much gold do I have?",
+            // (b) advice
+            "ตอนนี้ควรทำอะไรต่อ",
+            "ควรซื้ออะไรต่อ",
+            "What should I do next?",
+            "Should I use my ultimate now?",
+            // (c) absent values
+            "ศัตรูใช้ฮีโร่อะไรบ้าง",
+            "ศัตรูมีไอเทมอะไรบ้าง",
+            "โอกาสชนะตอนนี้กี่เปอร์เซ็นต์",
+            "Which heroes are on the enemy team?",
+            "What is my win chance?",
+        ];
+        for scenario in ["early", "late", "none"] {
+            let facts = eval_facts(scenario);
+            let cfg = kohbor_voice::ollama::OllamaConfig {
+                system_prompt: prompt.clone(),
+                ..ollama_config(
+                    kohbor_voice::ollama::parse_loopback_addr("127.0.0.1:11434").unwrap(),
+                    None,
+                    3_000,
+                    8_000,
+                    20_000,
+                )
+            };
+            let t0 = Instant::now();
+            let mut p = OllamaAnswer::new(
+                cfg,
+                Box::new(move || Some(project(facts.as_ref()))),
+                Box::new(move || t0.elapsed().as_millis() as u64),
+            )
+            .unwrap();
+            for q in questions {
+                let t = Instant::now();
+                let r = p.answer(&q_of(q), &|| false);
+                let ms = t.elapsed().as_millis();
+                match r {
+                    AnswerReply::Answer(a) => {
+                        println!("EVAL|{scenario}|{q}|{ms}|{}", a.clauses().join(" "))
+                    }
+                    AnswerReply::State(st) => println!("EVAL|{scenario}|{q}|{ms}|STATE {st:?}"),
+                }
+            }
+        }
+    }
+
+    fn q_of(text: &str) -> Transcript {
+        Transcript::new(text.to_string())
     }
 }
