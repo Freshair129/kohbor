@@ -10,7 +10,7 @@ const {
 
 const base = {
   state: "unavailable", providers: "unavailable", answer: "unavailable", mic_consent: false, ptt_registered: false,
-  last_outcome: null, failure_stage: null, failure_kind: null, stt_model: "cold",
+  last_outcome: null, failure_stage: null, failure_kind: null, stt_model: "cold", tts_model: "cold",
 };
 const ptt = { enabled: false, binding: "Ctrl+Alt+V", registered: false, error_code: null };
 
@@ -38,6 +38,10 @@ test("status parser accepts the host reply and rejects drift", () => {
   const { stt_model: _model, ...noModel } = base;
   assert.equal(parseVoiceStatus(noModel), null);
   for (const model of ["cold", "loading", "ready"]) assert.notEqual(parseVoiceStatus({ ...base, stt_model: model }), null);
+  assert.equal(parseVoiceStatus({ ...base, tts_model: "warm" }), null);
+  const { tts_model: _tts, ...noTts } = base;
+  assert.equal(parseVoiceStatus(noTts), null);
+  for (const model of ["cold", "loading", "ready"]) assert.notEqual(parseVoiceStatus({ ...base, tts_model: model }), null);
   assert.equal(parseVoiceStatus(null), null);
   assert.deepEqual(parsePttReply(ptt), ptt);
   assert.equal(parsePttReply({ ...ptt, binding: "" }), null);
@@ -180,13 +184,32 @@ test("model warm-up shows loading, then ready, and a cold or failed host keeps t
   const loading = voiceChip({ ...idle, stt_model: "loading" }, "th");
   assert.equal(loading.text, "กำลังโหลดโมเดล...");
   assert.equal(loading.tone, "busy");
-  assert.equal(voiceChip({ ...idle, stt_model: "ready" }, "th").text, "พร้อม");
-  assert.equal(voiceChip({ ...idle, stt_model: "ready" }, "th").tone, "ready");
-  assert.equal(voiceChip({ ...idle, stt_model: "ready" }, "en").text, "Ready");
+  assert.equal(voiceChip({ ...idle, stt_model: "ready", tts_model: "ready" }, "th").text, "พร้อม");
+  assert.equal(voiceChip({ ...idle, stt_model: "ready", tts_model: "ready" }, "th").tone, "ready");
+  assert.equal(voiceChip({ ...idle, stt_model: "ready", tts_model: "ready" }, "en").text, "Ready");
   assert.equal(voiceChip({ ...idle, stt_model: "cold" }, "th").text, VOICE_COPY.th.chipReadyFirst);
   // A failed last turn still wins, and an unavailable host never claims a loading or ready model.
   assert.equal(voiceChip({ ...idle, stt_model: "ready", last_outcome: "failed", failure_kind: "timeout", failure_stage: "stt" }, "th").tone, "failed");
   assert.equal(voiceChip({ ...base, stt_model: "loading" }, "th").tone, "unavailable");
+});
+
+test("settings shows loading until BOTH the speech and the voice model are ready, then ready", () => {
+  const idle = { ...base, state: "idle", providers: "configured", mic_consent: true, ptt_registered: true };
+  const loadingText = "กำลังโหลดโมเดล...";
+  // Either model still loading keeps the loading chip, whatever the other says.
+  for (const [stt, tts] of [["loading", "loading"], ["ready", "loading"], ["loading", "ready"], ["cold", "loading"], ["loading", "cold"]]) {
+    const chip = voiceChip({ ...idle, stt_model: stt, tts_model: tts }, "th");
+    assert.equal(chip.text, loadingText, `${stt}/${tts}`);
+    assert.equal(chip.tone, "busy", `${stt}/${tts}`);
+  }
+  // Ready only when both are ready; one ready and one cold (e.g. the voice gave up) is not "ready".
+  assert.equal(voiceChip({ ...idle, stt_model: "ready", tts_model: "ready" }, "th").text, "พร้อม");
+  assert.equal(voiceChip({ ...idle, stt_model: "ready", tts_model: "ready" }, "en").text, "Ready");
+  assert.equal(voiceChip({ ...idle, stt_model: "ready", tts_model: "cold" }, "th").text, VOICE_COPY.th.chipReadyFirst);
+  assert.equal(voiceChip({ ...idle, stt_model: "cold", tts_model: "ready" }, "th").text, VOICE_COPY.th.chipReadyFirst);
+  // A failed last turn still wins; an unavailable host never claims a loading TTS model.
+  assert.equal(voiceChip({ ...idle, stt_model: "ready", tts_model: "loading", last_outcome: "failed", failure_kind: "timeout", failure_stage: "tts" }, "th").tone, "failed");
+  assert.equal(voiceChip({ ...base, tts_model: "loading" }, "th").tone, "unavailable");
 });
 
 test("every busy state shows its Thai label and a hint", () => {

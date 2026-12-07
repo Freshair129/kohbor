@@ -114,6 +114,10 @@ class SidecarSmoke(unittest.TestCase):
     def test_warm_request_is_the_documented_silent_length(self):
         # kohbor_voice::sidecar::WARM_SAMPLES; under the sidecar's 0.1 s (1600 sample) decode floor
         self.assertEqual(smoke_sidecars.WARM_SAMPLES, 1000)
+        # The TTS warm-up word mirrors kohbor_voice::tts_sidecar::WARM_CLAUSE: one short Thai word.
+        self.assertEqual(smoke_sidecars.WARM_WORD, "สวัสดี")
+        rust = open(os.path.join(os.path.dirname(__file__), "..", "..", "crates", "kohbor-voice", "src", "tts_sidecar.rs"), encoding="utf-8").read()
+        self.assertIn('WARM_CLAUSE: &str = "%s"' % smoke_sidecars.WARM_WORD, rust)
         self.assertLess(smoke_sidecars.WARM_SAMPLES, 1600)
 
     def test_default_demo_root_is_not_a_real_game_or_steam_path(self):

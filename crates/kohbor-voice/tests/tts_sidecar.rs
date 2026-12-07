@@ -3,6 +3,7 @@
 //! no model, no device, no audio played. Evidence class: source plus synthetic only.
 
 use kohbor_voice::sidecar::SidecarConfig;
+use kohbor_voice::stt::Warmth;
 use kohbor_voice::tts::*;
 use kohbor_voice::tts_sidecar::*;
 use kohbor_voice::turn::Generation;
@@ -57,6 +58,9 @@ fn fake_sidecar(mode: &str, beat: Option<&str>) {
         let mut reply: Vec<u8> = Vec::new();
         match mode {
             "ready" => ready(&mut reply),
+            // Ready only for exactly the warm-up shape: Thai, one short word.
+            "word_only" if lang == "th" && text == "สวัสดี" => ready(&mut reply),
+            "word_only" => reply = hdr("unavailable"),
             "preparing_then_ready" if first => reply = hdr("preparing"),
             "preparing_then_ready" => ready(&mut reply),
             "preparing" | "missing_model" | "device_error" | "timeout" | "unavailable" => {
@@ -214,6 +218,48 @@ fn preparing_keeps_child_then_ready() {
             .len(),
         SAMPLES
     );
+}
+
+fn warm_loading_keeps_child_and_a_later_warm_is_ready() {
+    let mut s = sidecar("preparing_then_ready", 5_000, 1);
+    assert_eq!(s.warm(), Some(Warmth::Loading));
+    assert!(s.running(), "a loading model keeps its child");
+    assert_eq!(s.warm(), Some(Warmth::Ready));
+    assert!(s.running(), "the first real clause reuses the same child");
+}
+
+fn warm_sends_one_tiny_thai_word_and_discards_the_audio() {
+    // The fake answers ready only for the exact warm-up word in Thai.
+    let mut s = sidecar("word_only", 5_000, 1);
+    assert_eq!(s.warm(), Some(Warmth::Ready));
+    assert_eq!(WARM_CLAUSE.chars().count(), 6, "one short word");
+    assert!(s.running());
+    // A later real clause is not affected by the warm-up (same child, own answer).
+    assert_eq!(
+        state_of(s.synthesize("synthetic", "en", &never)),
+        TtsState::Unavailable
+    );
+}
+
+fn warm_failure_states_end_the_child() {
+    for mode in ["missing_model", "unavailable", "malformed", "device_error"] {
+        let mut s = sidecar(mode, 5_000, 1);
+        assert_eq!(s.warm(), Some(Warmth::Failed), "{mode}");
+        assert!(!s.running(), "{mode}: a failed warm-up leaves no child");
+    }
+    let mut s = sidecar("hang", 50, 20);
+    assert_eq!(s.warm(), Some(Warmth::Failed));
+    assert!(!s.running());
+}
+
+fn cool_kills_the_child_and_a_provider_without_warm_support_says_none() {
+    let mut s = sidecar("ready", 5_000, 1);
+    assert_eq!(s.warm(), Some(Warmth::Ready));
+    s.cool();
+    assert!(!s.running());
+    let mut u = UnavailableTts;
+    assert_eq!(u.warm(), None);
+    u.cool();
 }
 
 fn missing_model_stops_child() {
@@ -510,6 +556,22 @@ fn main() {
         (
             "preparing_keeps_child_then_ready",
             preparing_keeps_child_then_ready,
+        ),
+        (
+            "warm_loading_keeps_child_and_a_later_warm_is_ready",
+            warm_loading_keeps_child_and_a_later_warm_is_ready,
+        ),
+        (
+            "warm_sends_one_tiny_thai_word_and_discards_the_audio",
+            warm_sends_one_tiny_thai_word_and_discards_the_audio,
+        ),
+        (
+            "warm_failure_states_end_the_child",
+            warm_failure_states_end_the_child,
+        ),
+        (
+            "cool_kills_the_child_and_a_provider_without_warm_support_says_none",
+            cool_kills_the_child_and_a_provider_without_warm_support_says_none,
         ),
         ("missing_model_stops_child", missing_model_stops_child),
         (

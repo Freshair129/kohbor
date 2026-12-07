@@ -67,7 +67,17 @@ impl TtsProvider for FakeTts {
     fn synthesize(&mut self, c: &str, _: &str, _: &dyn Fn() -> bool) -> TtsReply {
         (self.0)(c)
     }
+    fn warm(&mut self) -> Option<Warmth> {
+        TTS_WARMS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Some(Warmth::Ready)
+    }
+    fn cool(&mut self) {
+        TTS_COOLS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
 }
+// Only the TTS warm-up test calls warm/cool on the TTS provider.
+static TTS_WARMS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+static TTS_COOLS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 
 struct Obs(Rc<RefCell<Vec<VoiceStatus>>>);
 impl VoiceObserver for Obs {
@@ -269,6 +279,27 @@ fn warming_the_stt_never_opens_the_microphone_and_skips_an_active_turn() {
     assert_eq!(r.pipe.warm_stt(), None);
     r.pipe.cool_stt();
     assert_eq!((WARMS.load(SeqCst), COOLS.load(SeqCst)), (1, 1));
+}
+
+#[test]
+fn warming_the_tts_never_opens_the_microphone_or_the_sink_and_skips_an_active_turn() {
+    use std::sync::atomic::Ordering::SeqCst;
+    let mut r = rig(Script::default());
+    assert_eq!(r.pipe.warm_tts(), Some(Warmth::Ready));
+    assert_eq!(
+        (TTS_WARMS.load(SeqCst), r.opens.get(), r.tts_calls.get()),
+        (1, 0, 0),
+        "warm-up is not a speak: the clause path is untouched"
+    );
+    assert!(!r.pipe.mic_open());
+    r.pipe.cool_tts();
+    assert_eq!(TTS_COOLS.load(SeqCst), 1);
+    // A turn in progress is never disturbed.
+    r.pipe.press(0, OPT);
+    assert!(r.pipe.phase().is_some());
+    assert_eq!(r.pipe.warm_tts(), None);
+    r.pipe.cool_tts();
+    assert_eq!((TTS_WARMS.load(SeqCst), TTS_COOLS.load(SeqCst)), (1, 1));
 }
 
 // ---- (1) VOICE-001 ----

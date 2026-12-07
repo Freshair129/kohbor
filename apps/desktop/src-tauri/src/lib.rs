@@ -1250,10 +1250,11 @@ pub fn run() {
                 Some(host.voice_output()),
                 Some(voice::live_context::intake_reader(runtime.shared.clone())),
             ));
-            // Consent already on at app start: load the speech model now (silent requests to the
-            // sidecar, no microphone) so the first press is fast. Stub providers ignore it.
+            // Consent already on at app start: load the speech and voice models now (silent STT
+            // requests, one discarded TTS word, no microphone, no audio output) so the first press
+            // and the first spoken answer are fast. Stub providers ignore it.
             if settings::voice_mic_consent(&warm_dir) {
-                voice.warm_stt();
+                voice.warm_models();
             }
             let advice = voice.advice();
             host.set_advice_preempt(advice.handle());
