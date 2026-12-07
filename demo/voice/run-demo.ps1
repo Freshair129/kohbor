@@ -28,7 +28,7 @@ if ($SttEngine -eq 'edge') { Write-Host 'STT: OpenThai Edge (ONNX Runtime, CPU, 
 else { Write-Host "STT: faster-whisper fallback, device $dev" $(if ($dev -eq 'cpu') { '(CPU: expect 5-9 s per question; say so honestly in the pitch)' } else { '(GPU, small int8_float16)' }) }
 
 $chars = [char[]]('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')
-$token = -join (1..32 | ForEach-Object { $chars | Get-Random })
+$token = -join (1..43 | ForEach-Object { $chars | Get-Random })
 @{ data_dir = $dataDir; token = $token; started = $stamp } | ConvertTo-Json | Out-File -Encoding ascii (Join-Path $DemoRoot 'run\current.json')
 
 if (-not $SkipWarm) { & "$PSScriptRoot\warm-ollama.ps1"; if ($LASTEXITCODE -ne 0) { Write-Host 'WARN: Ollama warm-up failed; the app will show the answer as unavailable.' } }

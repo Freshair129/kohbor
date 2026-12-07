@@ -64,12 +64,14 @@ pub fn gsi_game_root(demo: Option<&str>, data_dir: &std::path::Path) -> Option<s
 
 /// Validate a demo-only fixed GSI test token (`KOHBOR_TEST_TOKEN`) so the replay tool
 /// (tools/gsi_replay.py) can authenticate to a demo instance without knowing any real token.
-/// Needs `KOHBOR_DEMO=1` and 16-128 URL-safe characters.
+/// Needs `KOHBOR_DEMO=1` and exactly 43 URL-safe characters (the length the GSI config requires,
+/// `kohbor_gsi::config::valid_token`; any other length would make the config write fail).
 #[cfg(any(feature = "demo", debug_assertions))]
 pub fn test_token(demo: Option<&str>, requested: Option<&str>) -> Option<String> {
     let value = requested?;
     let ok = demo_enabled(demo)
-        && (16..=128).contains(&value.len())
+        && kohbor_gsi::config::valid_token(value)
+        && value.len() == 43
         && value
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
@@ -97,12 +99,15 @@ mod tests {
 
     #[test]
     fn test_token_needs_demo_flag_and_a_safe_long_value() {
-        let good = "demo-test-token_0123456789";
+        let good = "demo-test-token_0123456789-0123456789_abcde";
+        assert_eq!(good.len(), 43);
         assert_eq!(test_token(Some("1"), Some(good)).as_deref(), Some(good));
         assert_eq!(test_token(None, Some(good)), None);
         assert_eq!(test_token(Some("0"), Some(good)), None);
         assert_eq!(test_token(Some("1"), None), None);
         assert_eq!(test_token(Some("1"), Some("short")), None);
+        // 32 characters (what the run script used to generate) can never be written into the GSI config.
+        assert_eq!(test_token(Some("1"), Some(&"a".repeat(32))), None);
         assert_eq!(test_token(Some("1"), Some("has space 0123456789")), None);
         assert_eq!(test_token(Some("1"), Some(&"a".repeat(129))), None);
     }
