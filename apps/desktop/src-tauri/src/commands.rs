@@ -1435,6 +1435,9 @@ pub(crate) fn voice_set_mic_consent_with(
     consent_accepted: bool,
 ) -> Result<bool, String> {
     let result = settings::set_voice_mic_consent(data_dir, enabled, consent_accepted);
+    if enabled && result.is_ok() {
+        voice.on_consent_granted();
+    }
     if !enabled {
         // Even when the write failed: closing the microphone is the safe direction.
         voice.on_consent_revoked();
@@ -1461,6 +1464,33 @@ pub(crate) fn voice_status(
         &state.settings_dir,
         &state.voice,
         state.ptt_hotkey.reply().registered,
+    ))
+}
+
+/// The last-turn panel data. A separate command on purpose: `voice_status` stays a closed set of
+/// names with no text. `None` unless demo mode is on and a turn has started (open privacy
+/// decision for the owner, see `voice::last_turn`). `demo` is injected so tests do not touch the
+/// environment.
+pub(crate) fn voice_last_turn_with(
+    voice: &crate::voice::host::VoiceHost,
+    demo: bool,
+) -> Option<crate::voice::last_turn::LastTurn> {
+    if demo {
+        voice.last_turn()
+    } else {
+        None
+    }
+}
+
+#[tauri::command(async)]
+pub(crate) fn voice_last_turn(
+    webview: tauri::Webview,
+    state: tauri::State<'_, AppState>,
+) -> Result<Option<crate::voice::last_turn::LastTurn>, String> {
+    require_control(&webview)?;
+    Ok(voice_last_turn_with(
+        &state.voice,
+        crate::voice::last_turn::demo_mode(),
     ))
 }
 

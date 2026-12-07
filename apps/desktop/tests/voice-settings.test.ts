@@ -5,6 +5,7 @@ import { test } from "node:test";
 const model = await import("../src/voiceModel.ts");
 const {
   parseVoiceStatus, parsePttReply, voiceChip, describeVoiceError, createVoiceController, VOICE_COPY,
+  parseLastTurn, lastTurnView, outcomeLine,
 } = model;
 
 const base = {
@@ -149,4 +150,91 @@ test("component is mounted next to the hotkey settings and shows no speech or tr
   const source = readFileSync(new URL("../src/VoiceSettings.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(source, /transcript|dangerouslySetInnerHTML/i);
   assert.match(source, /aria-modal|<Dialog/);
+});
+
+const turn = {
+  mic_ms: 3200, peak_pct: 41, short_input: false, transcript: "ซื้ออะไรดี", answer: "ซื้อ BKB",
+  stt_ms: 820, answer_ms: 1900, tts_first_audio_ms: 600,
+};
+
+test("configured but never pressed says ready-on-first-press, not 'not installed'", () => {
+  const idle = { ...base, state: "idle", providers: "configured", mic_consent: true, ptt_registered: true };
+  const chip = voiceChip(idle, "th");
+  assert.equal(chip.tone, "ready");
+  assert.equal(chip.text, "พร้อม · จะโหลดโมเดลตอนกดครั้งแรก");
+  assert.doesNotMatch(chip.text + (chip.detail ?? ""), /ยังไม่ได้ติดตั้ง/);
+  // After a press the plain ready text returns; unconfigured keeps the old text.
+  assert.equal(voiceChip({ ...idle, last_outcome: "completed" }, "th").text, VOICE_COPY.th.chipReady);
+  assert.equal(voiceChip(base, "th").detail, VOICE_COPY.th.chipUnavailableDetail);
+  // A failed press with the parts unavailable no longer claims "not installed".
+  const failed = voiceChip({ ...base, last_outcome: "failed", failure_stage: "capture", failure_kind: "device_missing" }, "th");
+  assert.equal(failed.detail, VOICE_COPY.th.chipUnavailableFailedDetail);
+});
+
+test("every busy state shows its Thai label and a hint", () => {
+  const labels = { preparing: "กำลังเตรียม", listening: "กำลังฟัง", transcribing: "กำลังถอดเสียง", answering: "กำลังคิดคำตอบ", speaking: "กำลังพูด" };
+  for (const [state, label] of Object.entries(labels)) {
+    const chip = voiceChip({ ...base, providers: "configured", state }, "th");
+    assert.equal(chip.text, label);
+    assert.ok(chip.detail && chip.detail.length > 0);
+  }
+  assert.match(voiceChip({ ...base, providers: "configured", state: "preparing" }, "th").detail ?? "", /10-20/);
+});
+
+test("last outcome names the failing stage and reason in plain Thai", () => {
+  assert.equal(outcomeLine({ ...base, last_outcome: null }, "th"), null);
+  assert.equal(outcomeLine(null, "th"), null);
+  const done = outcomeLine({ ...base, last_outcome: "completed" }, "th");
+  assert.equal(done?.failed, false);
+  const failed = outcomeLine({ ...base, last_outcome: "failed", failure_stage: "stt", failure_kind: "timeout" }, "th");
+  assert.equal(failed?.failed, true);
+  assert.match(failed?.text ?? "", /ขั้นถอดเสียง/);
+  assert.match(failed?.text ?? "", /ใช้เวลานานเกินไป/);
+  assert.match(outcomeLine({ ...base, last_outcome: "mic_consent_off" }, "th")?.text ?? "", /ยังไม่ได้อนุญาต/);
+});
+
+test("last turn parser is exact and null (outside demo mode) hides the panel", () => {
+  assert.deepEqual(parseLastTurn(turn), turn);
+  assert.equal(parseLastTurn(null), null);
+  assert.equal(parseLastTurn({ ...turn, extra: 1 }), null);
+  assert.equal(parseLastTurn({ ...turn, mic_ms: -1 }), null);
+  assert.equal(parseLastTurn({ ...turn, transcript: 5 }), null);
+  const { answer: _gone, ...without } = turn;
+  assert.equal(parseLastTurn(without), null);
+});
+
+test("last turn view shows audio level, transcript, answer and timings; empty STT is explained", () => {
+  const view = lastTurnView(turn, "th");
+  assert.match(view.mic, /3\.2 วินาที/);
+  assert.match(view.mic, /41%/);
+  assert.equal(view.heard, 'ได้ยินว่า: "ซื้ออะไรดี"');
+  assert.equal(view.answer, "คำตอบ: ซื้อ BKB");
+  assert.match(view.times ?? "", /ถอดเสียง 820 ms/);
+  assert.match(view.times ?? "", /คิดคำตอบ 1,900 ms/);
+  assert.match(view.times ?? "", /เสียงแรกพร้อม 600 ms/);
+  const empty = lastTurnView({ ...turn, transcript: "", answer: null, answer_ms: null, tts_first_audio_ms: null }, "th");
+  assert.match(empty.heard, /ไม่ได้ยินเป็นคำพูด \(เสียงสั้นหรือเบาเกินไป\)/);
+  assert.match(empty.mic, /3\.2 วินาที/, "audio arrival is shown even when STT is empty");
+  assert.match(lastTurnView({ ...turn, peak_pct: 0 }, "th").mic, /เงียบสนิท/);
+  assert.match(lastTurnView({ ...turn, short_input: true, mic_ms: null, peak_pct: null }, "th").mic, /กดสั้นเกินไป/);
+});
+
+test("controller polls the status and the last turn separately; the status never carries text", async () => {
+  const { invoke, calls } = fakeInvoke({ voice_status: base, voice_last_turn: turn });
+  const controller = createVoiceController(invoke);
+  assert.deepEqual(await controller.loadStatus(), base);
+  assert.deepEqual(await controller.loadLastTurn(), turn);
+  assert.deepEqual(calls.map((call) => call.cmd), ["voice_status", "voice_last_turn"]);
+  // Outside demo mode the host returns null; a failing call also hides the panel.
+  assert.equal(await createVoiceController(fakeInvoke({ voice_last_turn: null }).invoke).loadLastTurn(), null);
+  assert.equal(await createVoiceController(fakeInvoke({ voice_last_turn: new Error("x") }).invoke).loadLastTurn(), null);
+  // A status that grows a text field is rejected, so transcripts cannot leak through it.
+  assert.equal(parseVoiceStatus({ ...base, transcript: "hello" }), null);
+});
+
+test("the section polls every 500 ms only while visible and stops on unmount", () => {
+  const source = readFileSync(new URL("../src/VoiceSettings.tsx", import.meta.url), "utf8");
+  assert.match(source, /VOICE_POLL_MS = 500/);
+  assert.match(source, /document\.visibilityState !== "visible"/);
+  assert.match(source, /clearInterval/);
 });

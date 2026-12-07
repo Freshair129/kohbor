@@ -26,6 +26,26 @@ export interface PttReply {
   error_code: string | null;
 }
 
+/**
+ * The last-turn panel reply (`voice_last_turn`), a SEPARATE command from the closed status: it
+ * carries the user's own speech as text, so the host returns it only in demo mode (null
+ * otherwise). Open privacy decision for the owner; see `voice/last_turn.rs`.
+ */
+export interface LastTurn {
+  mic_ms: number | null;
+  peak_pct: number | null;
+  short_input: boolean;
+  transcript: string | null;
+  answer: string | null;
+  stt_ms: number | null;
+  answer_ms: number | null;
+  tts_first_audio_ms: number | null;
+}
+
+const LAST_TURN_KEYS = [
+  "mic_ms", "peak_pct", "short_input", "transcript", "answer", "stt_ms", "answer_ms", "tts_first_audio_ms",
+];
+
 const STATES = ["stopped", "unavailable", "idle", "preparing", "listening", "transcribing", "answering", "speaking"];
 const OUTCOMES = ["mic_consent_off", "completed", "cancelled", "failed"];
 const STAGES = ["capture", "stt", "answer", "tts"];
@@ -65,6 +85,24 @@ export function parsePttReply(value: unknown): PttReply | null {
   return row as unknown as PttReply;
 }
 
+function numberOrNull(value: unknown): boolean {
+  return value === null || (typeof value === "number" && Number.isFinite(value) && value >= 0);
+}
+
+function stringOrNull(value: unknown): boolean {
+  return value === null || typeof value === "string";
+}
+
+/** Parse the last-turn reply. null input (outside demo mode) or any drift gives null: no panel. */
+export function parseLastTurn(value: unknown): LastTurn | null {
+  const row = exactRecord(value, LAST_TURN_KEYS);
+  if (!row) return null;
+  if (typeof row.short_input !== "boolean") return null;
+  if (![row.mic_ms, row.peak_pct, row.stt_ms, row.answer_ms, row.tts_first_audio_ms].every(numberOrNull)) return null;
+  if (!stringOrNull(row.transcript) || !stringOrNull(row.answer)) return null;
+  return row as unknown as LastTurn;
+}
+
 export const VOICE_COPY = {
   th: {
     title: "เสียงพูดคุยกับ Kohbor",
@@ -80,6 +118,41 @@ export const VOICE_COPY = {
       answering: "กำลังคิดคำตอบ", speaking: "กำลังพูด",
     },
     chipFailed: "ครั้งล่าสุดไม่สำเร็จ",
+    chipReadyFirst: "พร้อม · จะโหลดโมเดลตอนกดครั้งแรก",
+    chipUnavailableFailedDetail: "ส่วนรับฟังและตอบด้วยเสียงยังไม่พร้อม (ไม่ได้ติดตั้ง หรือเริ่มทำงานไม่สำเร็จ)",
+    busyHints: {
+      preparing: "กำลังเปิดไมโครโฟนและโหลดโมเดล ครั้งแรกอาจใช้เวลา 10-20 วินาที ถือปุ่มค้างไว้",
+      listening: "พูดได้เลย ปล่อยปุ่มเมื่อพูดจบ",
+      transcribing: "กำลังแปลงเสียงเป็นข้อความ",
+      answering: "กำลังให้ผู้ช่วยคิดคำตอบ",
+      speaking: "กำลังพูดคำตอบ",
+    },
+    outcomeLabel: "ครั้งล่าสุด",
+    outcomes: {
+      mic_consent_off: "กดปุ่มแล้ว แต่ยังไม่ได้อนุญาตให้ใช้ไมโครโฟน",
+      completed: "สำเร็จ",
+      cancelled: "ยกเลิก (กดสั้นเกินไป หรือมีเสียงอื่นแทรก)",
+      failed: "ไม่สำเร็จ",
+    },
+    failureStages: {
+      capture: "ขั้นเปิดไมโครโฟน",
+      stt: "ขั้นถอดเสียง",
+      answer: "ขั้นคิดคำตอบ",
+      tts: "ขั้นพูดตอบ",
+    },
+    lastTurnTitle: "รอบล่าสุด (เฉพาะโหมดเดโม ดูได้ในเครื่องนี้เท่านั้น)",
+    lastTurnMic: (seconds: string, peak: number) =>
+      peak === 0 ? `ไมค์ได้รับเสียง ${seconds} วินาที แต่เงียบสนิท` : `ไมค์ได้รับเสียง ${seconds} วินาที (ระดับสูงสุด ${peak}%)`,
+    lastTurnNoMic: "ยังไม่ได้รับเสียงจากไมค์",
+    lastTurnShort: "กดสั้นเกินไป จึงไม่ได้ส่งเสียงไปถอด",
+    lastTurnHeard: "ได้ยินว่า",
+    lastTurnEmpty: "ไม่ได้ยินเป็นคำพูด (เสียงสั้นหรือเบาเกินไป)",
+    lastTurnAnswer: "คำตอบ",
+    lastTurnPending: "ยังไม่มี",
+    lastTurnTimes: "เวลา",
+    lastTurnStt: "ถอดเสียง",
+    lastTurnAnswerMs: "คิดคำตอบ",
+    lastTurnTts: "เสียงแรกพร้อม",
     failureKinds: {
       preparing: "ระบบเสียงยังเตรียมไม่เสร็จ ลองใหม่อีกครั้ง",
       missing_model: "ยังไม่มีโมเดลเสียงที่ต้องใช้",
@@ -138,6 +211,41 @@ export const VOICE_COPY = {
       answering: "Working on an answer", speaking: "Speaking",
     },
     chipFailed: "Last attempt did not work",
+    chipReadyFirst: "Ready · the model loads on the first press",
+    chipUnavailableFailedDetail: "The listening and answering parts are not ready (not installed, or they failed to start).",
+    busyHints: {
+      preparing: "Opening the microphone and loading the model. The first time can take 10-20 seconds. Keep holding the key.",
+      listening: "Speak now. Release the key when you are done.",
+      transcribing: "Turning speech into text.",
+      answering: "The assistant is working on an answer.",
+      speaking: "Speaking the answer.",
+    },
+    outcomeLabel: "Last time",
+    outcomes: {
+      mic_consent_off: "You pressed the key, but the microphone is not allowed yet",
+      completed: "Done",
+      cancelled: "Cancelled (pressed too briefly, or something interrupted)",
+      failed: "Did not work",
+    },
+    failureStages: {
+      capture: "while opening the microphone",
+      stt: "while transcribing",
+      answer: "while working on the answer",
+      tts: "while speaking",
+    },
+    lastTurnTitle: "Last turn (demo mode only, visible on this PC only)",
+    lastTurnMic: (seconds: string, peak: number) =>
+      peak === 0 ? `The mic delivered ${seconds} s of audio, but it was completely silent` : `The mic delivered ${seconds} s of audio (peak level ${peak}%)`,
+    lastTurnNoMic: "No audio from the mic yet",
+    lastTurnShort: "The press was too short, so no audio was sent to transcription",
+    lastTurnHeard: "Heard",
+    lastTurnEmpty: "No speech was recognised (the audio was too short or too quiet)",
+    lastTurnAnswer: "Answer",
+    lastTurnPending: "none yet",
+    lastTurnTimes: "Timing",
+    lastTurnStt: "transcribe",
+    lastTurnAnswerMs: "answer",
+    lastTurnTts: "first audio",
     failureKinds: {
       preparing: "Voice is still preparing. Try again in a moment.",
       missing_model: "A required voice model is not installed.",
@@ -184,6 +292,50 @@ export const VOICE_COPY = {
   },
 } as const satisfies Record<Locale, Record<string, unknown>>;
 
+export type OutcomeLine = { text: string; failed: boolean };
+
+/** Last outcome in plain words, with the failing stage and reason. null before any press. */
+export function outcomeLine(status: VoiceStatus | null, locale: Locale): OutcomeLine | null {
+  if (!status || status.last_outcome === null) return null;
+  const c = VOICE_COPY[locale];
+  const base = `${c.outcomeLabel}: ${c.outcomes[status.last_outcome]}`;
+  if (status.last_outcome !== "failed") return { text: base, failed: false };
+  const stage = status.failure_stage ? ` (${c.failureStages[status.failure_stage]})` : "";
+  const kind = status.failure_kind ? ` ${c.failureKinds[status.failure_kind]}` : "";
+  return { text: `${base}${stage}${kind}`, failed: true };
+}
+
+export interface LastTurnView {
+  mic: string;
+  heard: string;
+  answer: string;
+  times: string | null;
+}
+
+function ms(value: number | null): string | null {
+  return value === null ? null : `${Math.round(value).toLocaleString("en-US")} ms`;
+}
+
+/** Lines for the last-turn panel. Empty transcript gets its own sentence instead of silence. */
+export function lastTurnView(turn: LastTurn, locale: Locale): LastTurnView {
+  const c = VOICE_COPY[locale];
+  const mic = turn.short_input
+    ? c.lastTurnShort
+    : turn.mic_ms === null ? c.lastTurnNoMic : c.lastTurnMic((turn.mic_ms / 1000).toFixed(1), turn.peak_pct ?? 0);
+  const heardText = turn.transcript === null ? c.lastTurnPending : turn.transcript === "" ? c.lastTurnEmpty : `"${turn.transcript}"`;
+  const parts = [
+    ms(turn.stt_ms) && `${c.lastTurnStt} ${ms(turn.stt_ms)}`,
+    ms(turn.answer_ms) && `${c.lastTurnAnswerMs} ${ms(turn.answer_ms)}`,
+    ms(turn.tts_first_audio_ms) && `${c.lastTurnTts} ${ms(turn.tts_first_audio_ms)}`,
+  ].filter((part): part is string => typeof part === "string");
+  return {
+    mic,
+    heard: `${c.lastTurnHeard}: ${heardText}`,
+    answer: `${c.lastTurnAnswer}: ${turn.answer === null ? c.lastTurnPending : turn.answer}`,
+    times: parts.length > 0 ? `${c.lastTurnTimes}: ${parts.join(" · ")}` : null,
+  };
+}
+
 export type ChipTone = "unavailable" | "unknown" | "stopped" | "ready" | "busy" | "failed";
 export interface VoiceChip { tone: ChipTone; text: string; detail: string | null }
 
@@ -192,14 +344,19 @@ export function voiceChip(status: VoiceStatus | null, locale: Locale): VoiceChip
   const c = VOICE_COPY[locale];
   if (!status) return { tone: "unknown", text: c.chipUnknown, detail: null };
   if (status.state === "unavailable" || status.providers === "unavailable") {
-    return { tone: "unavailable", text: c.chipUnavailable, detail: c.chipUnavailableDetail };
+    // A press that failed with the parts unavailable: the parts did not start (or are not
+    // installed); say that instead of the "not installed" line for a build that never tried.
+    const detail = status.last_outcome === "failed" ? c.chipUnavailableFailedDetail : c.chipUnavailableDetail;
+    return { tone: "unavailable", text: c.chipUnavailable, detail };
   }
   if (status.state === "stopped") return { tone: "stopped", text: c.chipStopped, detail: null };
-  if (status.state !== "idle") return { tone: "busy", text: c.chipBusy[status.state], detail: null };
+  if (status.state !== "idle") return { tone: "busy", text: c.chipBusy[status.state], detail: c.busyHints[status.state] };
   if (status.last_outcome === "failed") {
     const detail = status.failure_kind ? c.failureKinds[status.failure_kind] : null;
     return { tone: "failed", text: c.chipFailed, detail };
   }
+  // Configured, nothing run yet: the sidecars and the model start on the first press.
+  if (status.last_outcome === null) return { tone: "ready", text: c.chipReadyFirst, detail: null };
   return { tone: "ready", text: c.chipReady, detail: null };
 }
 
@@ -230,6 +387,14 @@ export function createVoiceController(invoke: Invoke) {
         invoke("ptt_hotkey_get").then(parsePttReply, () => null),
       ]);
       return { status, ptt };
+    },
+    /** Poll target: the status alone (cheap, closed). null when unreadable. */
+    async loadStatus(): Promise<VoiceStatus | null> {
+      return invoke("voice_status").then(parseVoiceStatus, () => null);
+    },
+    /** The last-turn panel data. null outside demo mode, before any press, or on any error. */
+    async loadLastTurn(): Promise<LastTurn | null> {
+      return invoke("voice_last_turn").then(parseLastTurn, () => null);
     },
     /** Enabling needs the user to have accepted the disclosure; without it the host is not called. */
     async setConsent(enabled: boolean, accepted: boolean): Promise<ConsentResult> {
