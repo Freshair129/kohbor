@@ -11,9 +11,10 @@
 //! TODO(integration owner): `voice_status` codes and fields are not in `contracts/` yet (see
 //! F:\kohbor-coord\reports\voice-wiring-contract-patch-20261204.md).
 
+use super::last_turn::{LastTurn, LastTurnCell, TapAnswer, TapStt, TapTts};
 use super::sink::{ClauseTx, EngineClauseSink};
 use super::worker::{
-    spawn, SendError, StopOutcome, VoiceEvent, VoiceWorker, WorkerConfig, WorkerDeps,
+    spawn, CancelKind, SendError, StopOutcome, VoiceEvent, VoiceWorker, WorkerConfig, WorkerDeps,
 };
 use crate::ptt_hotkey::{EdgeSink, PttEdge, TurnGate};
 use kohbor_voice::answer::UnavailableAnswer;
@@ -292,6 +293,10 @@ pub(crate) struct VoiceHost {
     worker: Mutex<Option<VoiceWorker>>,
     view: Arc<Mutex<View>>,
     providers: ProvidersCell,
+    /// What the providers read as when the host was built; consent being granted again restores it.
+    restore: Providers,
+    /// The local-only last-turn panel data (demo mode). Never part of `status`.
+    last_turn: LastTurnCell,
     output: Option<Arc<dyn ClauseTx>>,
     /// Probe-backed availability of the local answer model; None: no answer provider configured.
     answer: Option<Arc<super::answer::AnswerGate>>,
@@ -340,7 +345,13 @@ impl VoiceHost {
         use kohbor_voice::answer::AnswerProvider;
         use kohbor_voice::sidecar::{SidecarConfig, SidecarStt};
         use kohbor_voice::tts_sidecar::SidecarTts;
-        let cell = ProvidersCell::new(Providers::Unavailable);
+        // Configured, not started: a valid `voice-sidecars.json` is loaded and nothing has failed.
+        // The sidecars start on the first consented press; if that start fails the gate flips the
+        // cell to `Unavailable` and the status says so. Showing "unavailable" before any press
+        // was wrong (the owner saw "not installed" with everything configured).
+        let cell = ProvidersCell::new(Providers::Configured);
+        let last_turn = LastTurnCell::new(super::last_turn::demo_mode());
+        let tap = last_turn.clone();
         let origin = Instant::now();
         // The answer gate: a bounded probe of the local model server, cached, never on the press
         // path. Config already guarantees loopback; if the gate still refuses, stay on defaults.
@@ -393,16 +404,19 @@ impl VoiceHost {
             program: spec.program.clone(),
             args: spec.args.iter().map(std::ffi::OsString::from).collect(),
         };
-        Self::start_with(deps, move |observer| {
+        Self::start_with_last_turn(deps, last_turn, move |observer| {
             let gated = gated;
             let clock = Instant::now();
             let tts_clock = Instant::now();
             VoicePipeline::new(PipelineParts {
                 open_device: Box::new(gated),
-                stt: SidecarStt::new(
-                    to_cfg(&config.stt),
-                    config.timeouts.stt_ms,
-                    Box::new(move || clock.elapsed().as_millis() as Millis),
+                stt: TapStt::new(
+                    SidecarStt::new(
+                        to_cfg(&config.stt),
+                        config.timeouts.stt_ms,
+                        Box::new(move || clock.elapsed().as_millis() as Millis),
+                    ),
+                    tap.clone(),
                 ),
                 answer: {
                     let source: Box<dyn ContextSource> = match live {
@@ -413,12 +427,15 @@ impl VoiceHost {
                     };
                     let inner: Box<dyn AnswerProvider + Send> = ollama_provider(&config, source)
                         .unwrap_or_else(|| Box::new(UnavailableAnswer));
-                    GatedAnswer::new(pipeline_gate, inner)
+                    TapAnswer::new(GatedAnswer::new(pipeline_gate, inner), tap.clone())
                 },
-                tts: SidecarTts::new(
-                    to_cfg(&config.tts),
-                    config.timeouts.tts_clause_ms,
-                    Box::new(move || tts_clock.elapsed().as_millis() as Millis),
+                tts: TapTts::new(
+                    SidecarTts::new(
+                        to_cfg(&config.tts),
+                        config.timeouts.tts_clause_ms,
+                        Box::new(move || tts_clock.elapsed().as_millis() as Millis),
+                    ),
+                    tap,
                 ),
                 sink: match output {
                     Some(tx) => Box::new(EngineClauseSink::new(tx)),
@@ -498,6 +515,25 @@ impl VoiceHost {
             + Send
             + 'static,
     {
+        Self::start_with_last_turn(deps, LastTurnCell::disabled(), build)
+    }
+
+    /// As `start_with`, with the last-turn cell the pipeline's providers write to (the same cell
+    /// the caller wrapped them with). A press that starts a turn clears it.
+    pub(crate) fn start_with_last_turn<D, S, A, T, F>(
+        deps: HostDeps,
+        last_turn: LastTurnCell,
+        build: F,
+    ) -> Self
+    where
+        D: CaptureDevice + 'static,
+        S: kohbor_voice::stt::SttProvider + 'static,
+        A: kohbor_voice::answer::AnswerProvider + 'static,
+        T: kohbor_voice::tts::TtsProvider + 'static,
+        F: FnOnce(Box<dyn kohbor_voice::pipeline::VoiceObserver>) -> VoicePipeline<D, S, A, T>
+            + Send
+            + 'static,
+    {
         let HostDeps {
             now,
             mic_consent,
@@ -514,8 +550,10 @@ impl VoiceHost {
         }));
         let event_view = Arc::clone(&view);
         let event_providers = providers.clone();
-        let events: Arc<dyn Fn(VoiceEvent) + Send + Sync> =
-            Arc::new(move |event| apply_event(&event_view, &gate, &event_providers, event));
+        let event_last = last_turn.clone();
+        let events: Arc<dyn Fn(VoiceEvent) + Send + Sync> = Arc::new(move |event| {
+            apply_event(&event_view, &gate, &event_providers, &event_last, event)
+        });
         let worker = spawn(
             WorkerDeps {
                 now,
@@ -532,9 +570,12 @@ impl VoiceHost {
         if worker.is_none() {
             lock(&view).state = StatusState::Stopped;
         }
+        let restore = providers.get();
         Self {
             worker: Mutex::new(worker),
             view,
+            restore,
+            last_turn,
             providers,
             output,
             answer: None,
@@ -560,8 +601,14 @@ impl VoiceHost {
     /// The closed status. `mic_consent` and `ptt_registered` are read by the caller.
     pub(crate) fn status(&self, mic_consent: bool, ptt_registered: bool) -> VoiceStatusReply {
         let view = lock(&self.view);
+        // An idle host follows the providers as they read now (a revoked consent publishes
+        // "unavailable", granting it again restores the build's own answer).
+        let state = match view.state {
+            StatusState::Unavailable | StatusState::Idle => idle_state(self.providers.get()),
+            busy => busy,
+        };
         VoiceStatusReply {
-            state: view.state,
+            state,
             providers: self.providers.get(),
             answer: self
                 .answer
@@ -575,6 +622,17 @@ impl VoiceHost {
             failure_stage: view.failure_stage,
             failure_kind: view.failure_kind,
         }
+    }
+
+    /// The last turn for the control window: `None` outside demo mode or before any press.
+    pub(crate) fn last_turn(&self) -> Option<LastTurn> {
+        self.last_turn.snapshot()
+    }
+
+    /// Consent was granted again: undo the "unavailable" that a revocation published, so the
+    /// status does not claim the build lacks the voice parts. No device and no sidecar is touched.
+    pub(crate) fn on_consent_granted(&self) {
+        self.providers.set(self.restore);
     }
 
     /// Thin adapter: a push-to-talk press becomes `press`, a release becomes `release`. The
@@ -638,7 +696,13 @@ fn idle_state(providers: Providers) -> StatusState {
     }
 }
 
-fn apply_event(view: &Mutex<View>, gate: &TurnGate, providers: &ProvidersCell, event: VoiceEvent) {
+fn apply_event(
+    view: &Mutex<View>,
+    gate: &TurnGate,
+    providers: &ProvidersCell,
+    last_turn: &LastTurnCell,
+    event: VoiceEvent,
+) {
     let idle = idle_state(providers.get());
     let mut view = lock(view);
     let finish = |view: &mut View, outcome: Outcome| {
@@ -649,7 +713,10 @@ fn apply_event(view: &Mutex<View>, gate: &TurnGate, providers: &ProvidersCell, e
         gate.set_busy(false);
     };
     match event {
-        VoiceEvent::Preparing => active(&mut view, gate, StatusState::Preparing),
+        VoiceEvent::Preparing => {
+            last_turn.begin_turn();
+            active(&mut view, gate, StatusState::Preparing)
+        }
         VoiceEvent::Listening => active(&mut view, gate, StatusState::Listening),
         VoiceEvent::Transcribing => active(&mut view, gate, StatusState::Transcribing),
         VoiceEvent::Answering => active(&mut view, gate, StatusState::Answering),
@@ -661,7 +728,12 @@ fn apply_event(view: &Mutex<View>, gate: &TurnGate, providers: &ProvidersCell, e
             view.failure_kind = None;
         }
         VoiceEvent::Completed => finish(&mut view, Outcome::Completed),
-        VoiceEvent::Cancelled(_) => finish(&mut view, Outcome::Cancelled),
+        VoiceEvent::Cancelled(kind) => {
+            if kind == CancelKind::ShortInput {
+                last_turn.mark_short_input();
+            }
+            finish(&mut view, Outcome::Cancelled)
+        }
         VoiceEvent::Failed { stage, kind } => {
             finish(&mut view, Outcome::Failed);
             view.failure_stage = Some(stage_name(stage));
@@ -1591,5 +1663,146 @@ mod tests {
         assert!(!dump.contains(SECRET), "{dump}");
         assert_eq!(status.answer, AnswerAvailability::Ready);
         host.stop_for_exit(Duration::from_secs(5));
+    }
+
+    // ---- demo feedback: honest configured status and the local last-turn panel ----
+
+    use crate::voice::last_turn::{LastTurnCell, TapAnswer, TapStt, TapTts};
+
+    fn tapped_host(cell: LastTurnCell, clock: Arc<AtomicU64>) -> VoiceHost {
+        let (now_clock, pipe_clock) = (clock.clone(), clock);
+        let tap = cell.clone();
+        VoiceHost::start_with_last_turn(
+            HostDeps {
+                now: Arc::new(move || now_clock.load(Ordering::SeqCst)),
+                mic_consent: Box::new(|| true),
+                gate: Arc::new(TurnGate::default()),
+                providers: ProvidersCell::new(Providers::Configured),
+                output: None,
+                config: WorkerConfig {
+                    queue_capacity: 16,
+                    poll_interval: Duration::ZERO,
+                },
+            },
+            cell,
+            move |observer| {
+                VoicePipeline::new(PipelineParts {
+                    open_device: Box::new(|| ReadyMic {
+                        closes: Arc::new(AtomicU32::new(0)),
+                        closed: false,
+                    }),
+                    stt: TapStt::new(SecretStt, tap.clone()),
+                    answer: TapAnswer::new(SecretAnswer, tap.clone()),
+                    tts: TapTts::new(QuietTts, tap),
+                    sink: Box::new(DiscardSink),
+                    observer,
+                    clock: Box::new(move || pipe_clock.load(Ordering::SeqCst)),
+                    config: PipelineConfig {
+                        stt: SttConfig { timeout_ms: 1_000 },
+                        tts: TtsConfig {
+                            clause_timeout_ms: 1_000,
+                        },
+                        answer_timeout_ms: 1_000,
+                    },
+                })
+            },
+        )
+    }
+
+    fn full_turn(host: &VoiceHost, clock: &AtomicU64) -> VoiceStatusReply {
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(host, |s| s.state == StatusState::Listening);
+        clock.store(1_000, Ordering::SeqCst);
+        host.on_ptt_edge(release()).unwrap();
+        wait_on(host, |s| s.last_outcome == Some(Outcome::Completed))
+    }
+
+    #[test]
+    fn the_last_turn_holds_text_and_figures_but_the_status_never_does() {
+        let clock = Arc::new(AtomicU64::new(0));
+        let host = tapped_host(LastTurnCell::new(true), clock.clone());
+        assert_eq!(host.last_turn(), None, "nothing before the first press");
+        let status = full_turn(&host, &clock);
+        let turn = host.last_turn().expect("a turn happened");
+        assert_eq!(turn.transcript.as_deref(), Some(SECRET));
+        assert_eq!(turn.answer.as_deref(), Some(SECRET));
+        assert!(turn.mic_ms.unwrap() > 0 && turn.peak_pct.is_some());
+        assert!(turn.stt_ms.is_some() && turn.answer_ms.is_some());
+        assert!(turn.tts_first_audio_ms.is_some());
+        let dump = format!("{status:?} {}", serde_json::to_string(&status).unwrap());
+        assert!(!dump.contains(SECRET), "{dump}");
+        assert!(!format!("{turn:?}").contains(SECRET), "Debug is redacted");
+        // The next press overwrites the turn.
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        assert_eq!(host.last_turn().unwrap().transcript, None);
+        host.stop_for_exit(Duration::from_secs(5));
+    }
+
+    #[test]
+    fn a_disabled_cell_keeps_no_text_even_after_a_full_turn() {
+        let clock = Arc::new(AtomicU64::new(0));
+        let host = tapped_host(LastTurnCell::disabled(), clock.clone());
+        full_turn(&host, &clock);
+        assert_eq!(host.last_turn(), None);
+        host.stop_for_exit(Duration::from_secs(5));
+    }
+
+    #[test]
+    fn the_command_returns_none_outside_demo_mode_even_with_data() {
+        let clock = Arc::new(AtomicU64::new(0));
+        let host = tapped_host(LastTurnCell::new(true), clock.clone());
+        full_turn(&host, &clock);
+        assert!(crate::commands::voice_last_turn_with(&host, false).is_none());
+        let shown = crate::commands::voice_last_turn_with(&host, true).unwrap();
+        assert_eq!(shown.transcript.as_deref(), Some(SECRET));
+        host.stop_for_exit(Duration::from_secs(5));
+    }
+
+    #[test]
+    fn a_short_press_is_flagged_in_the_last_turn() {
+        let clock = Arc::new(AtomicU64::new(0));
+        let host = tapped_host(LastTurnCell::new(true), clock.clone());
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        clock.store(10, Ordering::SeqCst);
+        host.on_ptt_edge(PttEdge::Release {
+            at: 10,
+            held_ms: 10,
+            cause: crate::ptt_hotkey::ReleaseCause::KeyUp,
+        })
+        .unwrap();
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::Cancelled));
+        assert!(host.last_turn().unwrap().short_input);
+        host.stop_for_exit(Duration::from_secs(5));
+    }
+
+    #[test]
+    fn a_launched_host_with_a_config_says_configured_before_any_press() {
+        let dir = std::env::temp_dir().join(format!("kohbor-voice-cfg-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let host = VoiceHost::start_launched(
+            dir.clone(),
+            Arc::new(TurnGate::default()),
+            launcher_config(),
+            None,
+            None,
+        );
+        let status = host.status(true, true);
+        assert_eq!(status.providers, Providers::Configured);
+        assert_eq!(status.state, StatusState::Idle);
+        assert_eq!(status.last_outcome, None);
+        // Revoking publishes unavailable; granting again restores the honest configured status.
+        host.on_consent_revoked();
+        assert_eq!(host.status(false, true).state, StatusState::Unavailable);
+        host.on_consent_granted();
+        let again = host.status(true, true);
+        assert_eq!(
+            (again.providers, again.state),
+            (Providers::Configured, StatusState::Idle)
+        );
+        host.stop_for_exit(Duration::from_secs(5));
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

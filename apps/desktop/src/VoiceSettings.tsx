@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "./copy";
 import { Dialog } from "./shared/Dialog";
 import { voiceInvoke } from "./runtime";
 import {
-  createVoiceController, describeVoiceError, voiceChip, VOICE_COPY, type PttReply, type VoiceStatus,
+  createVoiceController, describeVoiceError, lastTurnView, outcomeLine, voiceChip, VOICE_COPY,
+  type LastTurn, type PttReply, type VoiceStatus,
 } from "./voiceModel";
 
 const DEFAULT_PTT = "Ctrl+Alt+V";
+/** How often the status is re-read while this section is mounted and the window is visible. */
+export const VOICE_POLL_MS = 500;
 
 /** Settings section: voice status chip, microphone consent with disclosure, and the push-to-talk switch. */
 export function VoiceSettings({ locale }: { locale: Locale }) {
@@ -19,6 +22,8 @@ export function VoiceSettings({ locale }: { locale: Locale }) {
   const [saving, setSaving] = useState(false);
   const [disclosure, setDisclosure] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastTurn, setLastTurn] = useState<LastTurn | null>(null);
+  const polling = useRef(false);
 
   async function reload() {
     const next = await controller.load();
@@ -37,6 +42,26 @@ export function VoiceSettings({ locale }: { locale: Locale }) {
       setLoading(false);
     });
     return () => { active = false; };
+  }, [controller]);
+
+  // Live feedback: re-read the closed status (and, in demo mode only, the last turn) twice a
+  // second while the section is mounted and the window is visible. One read at a time.
+  useEffect(() => {
+    let active = true;
+    async function tick() {
+      if (polling.current || document.visibilityState !== "visible") return;
+      polling.current = true;
+      try {
+        const [next, turn] = await Promise.all([controller.loadStatus(), controller.loadLastTurn()]);
+        if (!active) return;
+        if (next) setStatus(next);
+        setLastTurn(turn);
+      } finally {
+        polling.current = false;
+      }
+    }
+    const timer = window.setInterval(() => void tick(), VOICE_POLL_MS);
+    return () => { active = false; window.clearInterval(timer); };
   }, [controller]);
 
   async function applyConsent(enabled: boolean, accepted: boolean) {
@@ -64,6 +89,8 @@ export function VoiceSettings({ locale }: { locale: Locale }) {
   if (loading) return <p className="objective-settings-message" role="status">…</p>;
 
   const chip = voiceChip(status, locale);
+  const outcome = outcomeLine(status, locale);
+  const turn = lastTurn ? lastTurnView(lastTurn, locale) : null;
   const consent = status?.mic_consent === true;
   const pttStatus = !ptt ? copy.chipUnknown : !ptt.enabled ? copy.pttOff : ptt.registered ? copy.pttActive : copy.pttInactive;
 
@@ -75,6 +102,20 @@ export function VoiceSettings({ locale }: { locale: Locale }) {
         {copy.statusLabel}: <strong>{chip.text}</strong>
         {chip.detail ? <><br /><small>{chip.detail}</small></> : null}
       </p>
+      {outcome && (
+        <p className="objective-settings-message" role="status" data-voice-tone={outcome.failed ? "failed" : "ready"}>
+          {outcome.text}
+        </p>
+      )}
+      {turn && (
+        <div className="objective-settings-message" role="status" aria-label={copy.lastTurnTitle} data-voice-last-turn="">
+          <strong>{copy.lastTurnTitle}</strong>
+          <br />{turn.mic}
+          <br />{turn.heard}
+          <br />{turn.answer}
+          {turn.times ? <><br /><small>{turn.times}</small></> : null}
+        </div>
+      )}
       {loadFailed && <p className="objective-settings-message" role="alert">{copy.loadFailed}</p>}
       <label className="objective-setting-toggle">
         <input type="checkbox" checked={consent} disabled={saving || status === null}
