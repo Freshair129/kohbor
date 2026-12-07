@@ -51,6 +51,17 @@ pub fn data_dir_override(demo: Option<&str>, dir: Option<&str>) -> Option<std::p
     (path.is_absolute() && !path.as_os_str().is_empty()).then_some(path)
 }
 
+/// Demo-only throwaway "game root" for the GSI configuration: `<data dir>/demo-dota-cfg`. The
+/// intake writes its owned `gamestate_integration_*.cfg` below it (`game/dota/cfg/...`) instead of
+/// the real Dota install, so a demo run (fresh data dir, nothing recorded) never meets the real
+/// file's `GSI_CONFIG_CONFLICT` and never reads or writes it. Needs `KOHBOR_DEMO=1`; the result
+/// always sits under the (demo) data dir. The intake itself knows nothing about demo mode: the
+/// app hands it this root (see `lib.rs`).
+#[cfg(any(feature = "demo", debug_assertions))]
+pub fn gsi_game_root(demo: Option<&str>, data_dir: &std::path::Path) -> Option<std::path::PathBuf> {
+    demo_enabled(demo).then(|| data_dir.join("demo-dota-cfg"))
+}
+
 /// Validate a demo-only fixed GSI test token (`KOHBOR_TEST_TOKEN`) so the replay tool
 /// (tools/gsi_replay.py) can authenticate to a demo instance without knowing any real token.
 /// Needs `KOHBOR_DEMO=1` and 16-128 URL-safe characters.
@@ -94,6 +105,19 @@ mod tests {
         assert_eq!(test_token(Some("1"), Some("short")), None);
         assert_eq!(test_token(Some("1"), Some("has space 0123456789")), None);
         assert_eq!(test_token(Some("1"), Some(&"a".repeat(129))), None);
+    }
+
+    #[cfg(any(feature = "demo", debug_assertions))]
+    #[test]
+    fn gsi_game_root_is_a_demo_only_folder_under_the_data_dir() {
+        let data = std::path::Path::new("D:/demo-data");
+        let root = gsi_game_root(Some("1"), data).expect("demo run");
+        assert_eq!(root, data.join("demo-dota-cfg"));
+        assert!(root.starts_with(data));
+        // Anything but exactly "1" keeps the real install path (no redirect).
+        for off in [None, Some(""), Some("0"), Some("true"), Some("1 ")] {
+            assert_eq!(gsi_game_root(off, data), None, "{off:?}");
+        }
     }
 
     #[test]

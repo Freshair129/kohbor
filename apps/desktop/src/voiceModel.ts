@@ -17,6 +17,8 @@ export interface VoiceStatus {
   last_outcome: null | "mic_consent_off" | "completed" | "cancelled" | "failed";
   failure_stage: null | "capture" | "stt" | "answer" | "tts";
   failure_kind: null | VoiceFailureKind;
+  /** Speech-to-text model: nothing running, loading (warm-up after consent), or loaded. Closed, no text. */
+  stt_model: "cold" | "loading" | "ready";
 }
 
 export interface PttReply {
@@ -50,7 +52,7 @@ const STATES = ["stopped", "unavailable", "idle", "preparing", "listening", "tra
 const OUTCOMES = ["mic_consent_off", "completed", "cancelled", "failed"];
 const STAGES = ["capture", "stt", "answer", "tts"];
 const KINDS = ["preparing", "missing_model", "device_missing", "permission_denied", "timeout", "unavailable"];
-const STATUS_KEYS = ["state", "providers", "answer", "mic_consent", "ptt_registered", "last_outcome", "failure_stage", "failure_kind"];
+const STATUS_KEYS = ["state", "providers", "answer", "mic_consent", "ptt_registered", "last_outcome", "failure_stage", "failure_kind", "stt_model"];
 const PTT_KEYS = ["enabled", "binding", "registered", "error_code"];
 
 function exactRecord(value: unknown, keys: readonly string[]): Record<string, unknown> | null {
@@ -72,7 +74,7 @@ export function parseVoiceStatus(value: unknown): VoiceStatus | null {
     || !oneOf(row.answer, ["unavailable", "ready"], false)) return null;
   if (typeof row.mic_consent !== "boolean" || typeof row.ptt_registered !== "boolean") return null;
   if (!oneOf(row.last_outcome, OUTCOMES, true) || !oneOf(row.failure_stage, STAGES, true)
-    || !oneOf(row.failure_kind, KINDS, true)) return null;
+    || !oneOf(row.failure_kind, KINDS, true) || !oneOf(row.stt_model, ["cold", "loading", "ready"], false)) return null;
   return row as unknown as VoiceStatus;
 }
 
@@ -119,6 +121,9 @@ export const VOICE_COPY = {
     },
     chipFailed: "ครั้งล่าสุดไม่สำเร็จ",
     chipReadyFirst: "พร้อม · จะโหลดโมเดลตอนกดครั้งแรก",
+    chipModelLoading: "กำลังโหลดโมเดล...",
+    chipModelLoadingDetail: "ครั้งแรกอาจใช้เวลา 10-20 วินาที รอให้ขึ้นว่าพร้อมก่อนกดปุ่ม",
+    chipModelReady: "พร้อม",
     chipUnavailableFailedDetail: "ส่วนรับฟังและตอบด้วยเสียงยังไม่พร้อม (ไม่ได้ติดตั้ง หรือเริ่มทำงานไม่สำเร็จ)",
     busyHints: {
       preparing: "กำลังเปิดไมโครโฟนและโหลดโมเดล ครั้งแรกอาจใช้เวลา 10-20 วินาที ถือปุ่มค้างไว้",
@@ -212,6 +217,9 @@ export const VOICE_COPY = {
     },
     chipFailed: "Last attempt did not work",
     chipReadyFirst: "Ready · the model loads on the first press",
+    chipModelLoading: "Loading the model...",
+    chipModelLoadingDetail: "The first time can take 10-20 seconds. Wait for Ready before pressing the key.",
+    chipModelReady: "Ready",
     chipUnavailableFailedDetail: "The listening and answering parts are not ready (not installed, or they failed to start).",
     busyHints: {
       preparing: "Opening the microphone and loading the model. The first time can take 10-20 seconds. Keep holding the key.",
@@ -355,6 +363,9 @@ export function voiceChip(status: VoiceStatus | null, locale: Locale): VoiceChip
     const detail = status.failure_kind ? c.failureKinds[status.failure_kind] : null;
     return { tone: "failed", text: c.chipFailed, detail };
   }
+  // Warm-up after consent: the host says the model is loading, then loaded (silent requests, no mic).
+  if (status.stt_model === "loading") return { tone: "busy", text: c.chipModelLoading, detail: c.chipModelLoadingDetail };
+  if (status.stt_model === "ready" && status.last_outcome === null) return { tone: "ready", text: c.chipModelReady, detail: null };
   // Configured, nothing run yet: the sidecars and the model start on the first press.
   if (status.last_outcome === null) return { tone: "ready", text: c.chipReadyFirst, detail: null };
   return { tone: "ready", text: c.chipReady, detail: null };

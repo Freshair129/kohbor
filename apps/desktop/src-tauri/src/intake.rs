@@ -1624,6 +1624,8 @@ pub struct Runtime {
     server: Mutex<Option<Arc<tiny_http::Server>>>,
     /// Serializes setup: overlapping runs must not interleave file and port work.
     setup_gate: Mutex<()>,
+    /// Game root used instead of the located install (see `set_game_root`); None normally.
+    game_root: Mutex<Option<PathBuf>>,
 }
 
 impl Runtime {
@@ -1632,6 +1634,7 @@ impl Runtime {
             shared: Arc::new(Mutex::new(Shared::new(data_dir))),
             server: Mutex::new(None),
             setup_gate: Mutex::new(()),
+            game_root: Mutex::new(None),
         })
     }
 
@@ -1663,6 +1666,7 @@ impl Runtime {
             ))),
             server: Mutex::new(None),
             setup_gate: Mutex::new(()),
+            game_root: Mutex::new(None),
         });
         (runtime, alert_receiver)
     }
@@ -1732,8 +1736,27 @@ impl Runtime {
         Ok(())
     }
 
-    /// Startup: bind the persisted port only (GSI-INTAKE-SPEC §2.4).
+    /// Use `root` as the game root instead of locating the Steam install: the owned configuration
+    /// is then written below `root/game/dota/cfg/gamestate_integration` by setup and by the restart
+    /// path, and the located install is neither read nor written. The caller decides when this
+    /// applies (an isolated run); nothing here reads the environment.
+    pub fn set_game_root(&self, root: PathBuf) {
+        *lock(&self.game_root) = Some(root);
+    }
+
+    fn game_root(&self) -> Option<PathBuf> {
+        lock(&self.game_root).clone()
+    }
+
+    /// Startup: bind the persisted port only (GSI-INTAKE-SPEC §2.4). With a game root set and
+    /// nothing persisted yet, the first setup runs here, so an isolated run listens without a
+    /// click on setup.
     pub fn start(&self) {
+        self.start_using(locate_game);
+    }
+
+    /// `start` with the install locator injected (tests never read the real Steam install).
+    fn start_using(&self, locate: impl Fn() -> Result<PathBuf, &'static str> + Copy) {
         let (dir, has_token) = {
             let s = lock(&self.shared);
             (s.data_dir.clone(), s.token.is_some())
@@ -1747,6 +1770,9 @@ impl Runtime {
             .and_then(|p| u16::try_from(p).ok())
             .filter(|p| (PORT_FIRST..=PORT_LAST).contains(p));
         let Some(port) = persisted else {
+            if self.game_root().is_some() {
+                let _ = self.setup_using(locate, false);
+            }
             return;
         };
         if self.bind(port, 0).is_ok() {
@@ -1755,7 +1781,7 @@ impl Runtime {
         match game_running() {
             // Game closed: move to another candidate and rewrite the owned file.
             Some(false) => {
-                let _ = self.setup(false);
+                let _ = self.setup_using(locate, false);
             }
             // Game running, or the process list is unreadable: never rewrite the
             // configuration under a game that may be using it.
@@ -1768,7 +1794,19 @@ impl Runtime {
     /// `replace` is the explicit "replace owned configuration" action for a file
     /// that was edited outside the app (GSI-INTAKE-SPEC §2.2); it rotates the token.
     pub fn setup(&self, replace: bool) -> Result<(), &'static str> {
-        let result = self.setup_with(locate_game, replace);
+        self.setup_using(locate_game, replace)
+    }
+
+    /// Setup below the game root when one is set, otherwise with `locate` (the located install).
+    fn setup_using(
+        &self,
+        locate: impl FnOnce() -> Result<PathBuf, &'static str>,
+        replace: bool,
+    ) -> Result<(), &'static str> {
+        let result = match self.game_root() {
+            Some(root) => self.setup_with(|| Ok(root), replace),
+            None => self.setup_with(locate, replace),
+        };
         match result {
             Ok(()) => crate::log_info!("gsi", "setup_result", "GSI setup completed", result = "ok"),
             Err(code) => crate::log_warn!("gsi", "setup_result", "GSI setup failed", code = code),
@@ -3146,6 +3184,67 @@ mod tests {
                 .unwrap()
                 .contains("3000")
         );
+    }
+
+    #[test]
+    fn a_game_root_redirects_setup_below_it_and_never_touches_a_located_install() {
+        let data_dir = temp_dir("root-data");
+        // Stand-in for the located install: a Kohbor-owned file this fresh data dir never
+        // recorded. Setup against it conflicts (the old failure) and leaves it byte for byte.
+        let located = temp_dir("root-located");
+        let located_gdir = gsi_dir(&located);
+        fs::create_dir_all(&located_gdir).unwrap();
+        let located_file = located_gdir.join(owned_config_name());
+        let located_bytes = "\"Kohbor\"
+{
+  \"uri\" \"http://127.0.0.1:3001/\"
+}
+";
+        fs::write(&located_file, located_bytes).unwrap();
+        let rt = Runtime::new(data_dir.clone());
+        assert_eq!(rt.game_root(), None, "no root unless the caller sets one");
+        assert_eq!(
+            rt.install_config(&located, false, |_| Some(3005)),
+            Err("GSI_CONFIG_CONFLICT")
+        );
+
+        let root = data_dir.join("isolated-cfg");
+        rt.set_game_root(root.clone());
+        assert_eq!(rt.game_root(), Some(root.clone()));
+        let never =
+            || -> Result<PathBuf, &'static str> { panic!("the located install must not be used") };
+        rt.setup_using(never, false)
+            .expect("setup below the root needs no install");
+        let written = gsi_dir(&root).join(owned_config_name());
+        assert!(written.is_file());
+        assert!(written.starts_with(&data_dir));
+        assert_eq!(fs::read_to_string(&located_file).unwrap(), located_bytes);
+        assert_eq!(fs::read_dir(&located_gdir).unwrap().count(), 1);
+        let settings = load_settings(&data_dir);
+        assert!(settings["gsi"]["game_dir"]
+            .as_str()
+            .unwrap()
+            .contains("isolated-cfg"));
+        assert_eq!(lock(&rt.shared).state, IntakeState::Listening);
+    }
+
+    #[test]
+    fn start_with_a_game_root_installs_and_listens_and_without_one_installs_nothing() {
+        let data_dir = temp_dir("root-start");
+        let rt = Runtime::new(data_dir.clone());
+        let never =
+            || -> Result<PathBuf, &'static str> { panic!("the located install must not be used") };
+        // No root, nothing persisted: nothing is written and nothing listens (and the locator,
+        // which would read the real install, is never asked).
+        rt.start_using(never);
+        assert!(lock(&rt.shared).port.is_none());
+        assert!(!data_dir.join("isolated-cfg").exists());
+        // With a root the first setup runs at start.
+        let root = data_dir.join("isolated-cfg");
+        rt.set_game_root(root.clone());
+        rt.start_using(never);
+        assert!(gsi_dir(&root).join(owned_config_name()).is_file());
+        assert_eq!(lock(&rt.shared).state, IntakeState::Listening);
     }
 
     #[test]

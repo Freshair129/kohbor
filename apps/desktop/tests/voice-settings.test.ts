@@ -10,7 +10,7 @@ const {
 
 const base = {
   state: "unavailable", providers: "unavailable", answer: "unavailable", mic_consent: false, ptt_registered: false,
-  last_outcome: null, failure_stage: null, failure_kind: null,
+  last_outcome: null, failure_stage: null, failure_kind: null, stt_model: "cold",
 };
 const ptt = { enabled: false, binding: "Ctrl+Alt+V", registered: false, error_code: null };
 
@@ -34,6 +34,10 @@ test("status parser accepts the host reply and rejects drift", () => {
   assert.equal(parseVoiceStatus({ ...base, providers: "cloud" }), null);
   assert.equal(parseVoiceStatus({ ...base, mic_consent: "yes" }), null);
   assert.equal(parseVoiceStatus({ ...base, failure_kind: "boom" }), null);
+  assert.equal(parseVoiceStatus({ ...base, stt_model: "warm" }), null);
+  const { stt_model: _model, ...noModel } = base;
+  assert.equal(parseVoiceStatus(noModel), null);
+  for (const model of ["cold", "loading", "ready"]) assert.notEqual(parseVoiceStatus({ ...base, stt_model: model }), null);
   assert.equal(parseVoiceStatus(null), null);
   assert.deepEqual(parsePttReply(ptt), ptt);
   assert.equal(parsePttReply({ ...ptt, binding: "" }), null);
@@ -169,6 +173,20 @@ test("configured but never pressed says ready-on-first-press, not 'not installed
   // A failed press with the parts unavailable no longer claims "not installed".
   const failed = voiceChip({ ...base, last_outcome: "failed", failure_stage: "capture", failure_kind: "device_missing" }, "th");
   assert.equal(failed.detail, VOICE_COPY.th.chipUnavailableFailedDetail);
+});
+
+test("model warm-up shows loading, then ready, and a cold or failed host keeps the old chips", () => {
+  const idle = { ...base, state: "idle", providers: "configured", mic_consent: true, ptt_registered: true };
+  const loading = voiceChip({ ...idle, stt_model: "loading" }, "th");
+  assert.equal(loading.text, "กำลังโหลดโมเดล...");
+  assert.equal(loading.tone, "busy");
+  assert.equal(voiceChip({ ...idle, stt_model: "ready" }, "th").text, "พร้อม");
+  assert.equal(voiceChip({ ...idle, stt_model: "ready" }, "th").tone, "ready");
+  assert.equal(voiceChip({ ...idle, stt_model: "ready" }, "en").text, "Ready");
+  assert.equal(voiceChip({ ...idle, stt_model: "cold" }, "th").text, VOICE_COPY.th.chipReadyFirst);
+  // A failed last turn still wins, and an unavailable host never claims a loading or ready model.
+  assert.equal(voiceChip({ ...idle, stt_model: "ready", last_outcome: "failed", failure_kind: "timeout", failure_stage: "stt" }, "th").tone, "failed");
+  assert.equal(voiceChip({ ...base, stt_model: "loading" }, "th").tone, "unavailable");
 });
 
 test("every busy state shows its Thai label and a hint", () => {

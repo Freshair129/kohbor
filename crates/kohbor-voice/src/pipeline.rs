@@ -320,6 +320,23 @@ where
         }
     }
 
+    /// Warm the speech-to-text provider with a silent request: never opens the capture device
+    /// and never touches a turn. `None` while a turn is active (a warm-up must not compete with
+    /// it) or when the provider has nothing to warm.
+    pub fn warm_stt(&mut self) -> Option<crate::stt::Warmth> {
+        if self.machine.phase().is_some() || self.holds_transient_data() {
+            return None;
+        }
+        self.stt.warm()
+    }
+
+    /// Stop what `warm_stt` started. Only while idle; an active turn keeps its provider.
+    pub fn cool_stt(&mut self) {
+        if self.machine.phase().is_none() && !self.holds_transient_data() {
+            self.stt.cool();
+        }
+    }
+
     pub fn handle(&self) -> PreemptHandle {
         PreemptHandle {
             fence: self.fence.clone(),

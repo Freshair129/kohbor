@@ -34,6 +34,14 @@ pub(crate) const MAX_START_ATTEMPTS: u32 = 5;
 /// Placeholder: longest `ensure_ready` blocks the caller (grace plus slack).
 pub(crate) const ENSURE_BOUND_MS: u64 = HEALTH_GRACE_MS + 500;
 
+/// Retry delay after `attempts` failed starts (1 = the first failure): `BACKOFF_INITIAL_MS`,
+/// doubled per failure, capped at `BACKOFF_MAX_MS`. Shared with the STT warm-up, which must not
+/// retry faster than the launcher does.
+pub(crate) fn backoff_delay_ms(attempts: u32) -> u64 {
+    let shift = attempts.saturating_sub(1).min(16);
+    (BACKOFF_INITIAL_MS << shift).min(BACKOFF_MAX_MS)
+}
+
 /// A started child, as far as the launcher needs it.
 pub(crate) trait ChildProc: Send {
     fn is_alive(&mut self) -> bool;
@@ -173,10 +181,8 @@ impl Launcher {
         slot.state = if slot.attempts >= MAX_START_ATTEMPTS {
             RoleState::Exhausted
         } else {
-            let shift = slot.attempts.saturating_sub(1).min(16);
-            let delay = (BACKOFF_INITIAL_MS << shift).min(BACKOFF_MAX_MS);
             RoleState::Backoff {
-                until: now_ms.saturating_add(delay),
+                until: now_ms.saturating_add(backoff_delay_ms(slot.attempts)),
             }
         };
     }

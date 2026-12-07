@@ -76,9 +76,29 @@ pub enum SttReply {
     State(SttState),
 }
 
+/// How far a provider's model has come, as learned by a warm-up. Closed; no text.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Warmth {
+    /// The model answered a silent request: the next turn does not wait for a load.
+    Ready,
+    /// The process is up and the model is still loading; ask again later.
+    Loading,
+    /// The provider could not start or answered with a terminal state; no process is left.
+    Failed,
+}
+
 /// The port. `audio` is lent for the call only; a provider must not keep it.
 pub trait SttProvider {
     fn transcribe(&mut self, audio: &mut PcmHandoff) -> SttReply;
+
+    /// Start the provider and learn whether its model is loaded, WITHOUT any audio device: only a
+    /// silent request is sent. `None`: this provider has nothing to warm (the default).
+    fn warm(&mut self) -> Option<Warmth> {
+        None
+    }
+
+    /// Release what `warm` started (stop the process). Idempotent; the default does nothing.
+    fn cool(&mut self) {}
 }
 
 /// Default provider: reports unavailable and zeroes the buffer (DEC-VOICE-BUFFER safe interim).
@@ -196,6 +216,16 @@ impl<P: SttProvider> SttDriver<P> {
 
     pub fn stats(&self) -> SttStats {
         self.stats
+    }
+
+    /// Warm the provider (see `SttProvider::warm`). Touches no device and no turn.
+    pub fn warm(&mut self) -> Option<Warmth> {
+        self.provider.warm()
+    }
+
+    /// Release the provider's process (see `SttProvider::cool`).
+    pub fn cool(&mut self) {
+        self.provider.cool();
     }
 
     /// Run the provider on the handoff, then zero it whatever happened (also on panic).

@@ -26,7 +26,7 @@ use kohbor_voice::pipeline::{
     ConsentState, FailureKind, FailureStage, PreemptHandle, VoiceObserver, VoicePipeline,
     VoiceStatus,
 };
-use kohbor_voice::stt::SttProvider;
+use kohbor_voice::stt::{SttProvider, Warmth};
 use kohbor_voice::tts::{AudioPriority, TtsProvider};
 use kohbor_voice::turn::EndReason;
 use kohbor_voice::Millis;
@@ -34,7 +34,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{sync_channel, Receiver, RecvTimeoutError, SyncSender, TrySendError};
 use std::sync::Arc;
 use std::thread::JoinHandle;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Provisional: edges held between worker reads. A hotkey produces two edges per turn.
 pub(crate) const QUEUE_CAPACITY: usize = 16;
@@ -55,6 +55,104 @@ pub(crate) enum CancelKind {
     Other,
 }
 
+/// Where the speech-to-text model stands, as the host knows it. Closed; no text. `Cold`: nothing
+/// is running (or it was stopped); `Loading`: the sidecar is up and loading its model; `Ready`:
+/// the model answered (a silent warm-up request or a real turn).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum SttModel {
+    Cold,
+    Loading,
+    Ready,
+}
+
+/// Provisional: pause between "still loading" checks of a warming model. A check is one silent
+/// request on the already running sidecar, never a respawn.
+pub(crate) const WARM_LOADING_POLL_MS: u64 = 2_000;
+/// Provisional: "still loading" checks before the warm-up gives up (about two minutes); the first
+/// press then starts the sidecar the old way.
+pub(crate) const WARM_MAX_LOADING_POLLS: u32 = 60;
+
+/// The warm-up schedule, pure and clocked by the caller. A failed start waits the launcher's own
+/// backoff (`backoff_delay_ms`) and gives up after `MAX_START_ATTEMPTS`, so it can never spin; a
+/// loading model is asked again at a fixed slow pace. A fresh `request` (consent toggled on)
+/// starts over; `clear` (consent revoked) stops everything.
+#[derive(Debug, Default)]
+pub(crate) struct WarmPlan {
+    failures: u32,
+    loading_polls: u32,
+    next_at: Option<u64>,
+    poll_ms: u64,
+}
+
+impl WarmPlan {
+    pub(crate) fn new(poll_ms: u64) -> Self {
+        Self {
+            poll_ms,
+            ..Self::default()
+        }
+    }
+
+    /// Warm now, from scratch.
+    pub(crate) fn request(&mut self, now: u64) {
+        self.failures = 0;
+        self.loading_polls = 0;
+        self.next_at = Some(now);
+    }
+
+    pub(crate) fn clear(&mut self) {
+        self.failures = 0;
+        self.loading_polls = 0;
+        self.next_at = None;
+    }
+
+    pub(crate) fn next_at(&self) -> Option<u64> {
+        self.next_at
+    }
+
+    pub(crate) fn due(&self, now: u64) -> bool {
+        self.next_at.is_some_and(|at| now >= at)
+    }
+
+    /// Put a due warm-up off without counting it (a turn is running).
+    pub(crate) fn defer(&mut self, until: u64) {
+        if self.next_at.is_some() {
+            self.next_at = Some(until);
+        }
+    }
+
+    /// Record the result of one warm-up call made at `now`; returns what to tell the UI.
+    pub(crate) fn step(&mut self, now: u64, result: Option<Warmth>) -> SttModel {
+        match result {
+            Some(Warmth::Ready) => {
+                self.clear();
+                SttModel::Ready
+            }
+            Some(Warmth::Loading) => {
+                self.loading_polls += 1;
+                if self.loading_polls > WARM_MAX_LOADING_POLLS {
+                    self.clear();
+                    SttModel::Cold
+                } else {
+                    self.next_at = Some(now.saturating_add(self.poll_ms));
+                    SttModel::Loading
+                }
+            }
+            Some(Warmth::Failed) => {
+                self.failures += 1;
+                self.next_at = (self.failures < super::launcher::MAX_START_ATTEMPTS)
+                    .then(|| now.saturating_add(super::launcher::backoff_delay_ms(self.failures)));
+                SttModel::Cold
+            }
+            // Nothing to warm (stub providers): nothing to schedule.
+            None => {
+                self.clear();
+                SttModel::Cold
+            }
+        }
+    }
+}
+
 /// What the host tells the UI. Closed: nothing here can carry speech or text.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum VoiceEvent {
@@ -66,6 +164,8 @@ pub(crate) enum VoiceEvent {
     Answering,
     Speaking,
     Completed,
+    /// The speech-to-text model state changed (warm-up, a real turn, a stop). Starts no turn.
+    SttModel(SttModel),
     Cancelled(CancelKind),
     Failed {
         stage: FailureStage,
@@ -98,6 +198,8 @@ pub(crate) enum SpawnError {
 pub(crate) struct WorkerConfig {
     pub queue_capacity: usize,
     pub poll_interval: Duration,
+    /// Pause between "still loading" checks while warming the model.
+    pub warm_poll_ms: u64,
 }
 
 impl Default for WorkerConfig {
@@ -105,6 +207,7 @@ impl Default for WorkerConfig {
         Self {
             queue_capacity: QUEUE_CAPACITY,
             poll_interval: POLL_INTERVAL,
+            warm_poll_ms: WARM_LOADING_POLL_MS,
         }
     }
 }
@@ -123,8 +226,17 @@ pub(crate) struct WorkerDeps {
 }
 
 enum Command {
-    Press { at: Millis },
-    Release { at: Millis },
+    Press {
+        at: Millis,
+    },
+    Release {
+        at: Millis,
+    },
+    /// Consent was granted (or the app started with it on): start the STT sidecar and load its
+    /// model with silent requests. Opens no device.
+    Warm,
+    /// Consent was revoked: stop the warm-up and the STT sidecar.
+    Cool,
     Shutdown,
 }
 
@@ -208,7 +320,6 @@ where
     });
     let thread_shared = Arc::clone(&shared);
     let thread_events = Arc::clone(&events);
-    let interval = config.poll_interval;
     let join = std::thread::Builder::new()
         .name("kohbor-voice-worker".to_owned())
         .spawn(move || {
@@ -222,7 +333,8 @@ where
                 &thread_shared,
                 &*mic_consent,
                 preempt_source.as_deref(),
-                interval,
+                config,
+                &*thread_events,
             );
             thread_events(VoiceEvent::Stopped);
             let _ = done_tx.send(());
@@ -246,13 +358,19 @@ fn run<D, S, A, T>(
     shared: &Shared,
     mic_consent: &dyn Fn() -> bool,
     preempt_source: Option<&(dyn Fn() -> u8 + Send + Sync)>,
-    interval: Duration,
+    config: WorkerConfig,
+    events: &(dyn Fn(VoiceEvent) + Send + Sync),
 ) where
     D: CaptureDevice,
     S: SttProvider,
     A: AnswerProvider,
     T: TtsProvider,
 {
+    // Warm-up timing uses the worker's own monotonic clock; the injected edge clock stays for edges.
+    let (interval, warm_poll_ms) = (config.poll_interval, config.warm_poll_ms);
+    let origin = Instant::now();
+    let elapsed = || origin.elapsed().as_millis() as u64;
+    let mut plan = WarmPlan::new(warm_poll_ms);
     loop {
         if shared.stop.load(Ordering::SeqCst) {
             break;
@@ -264,6 +382,15 @@ fn run<D, S, A, T>(
         let active = pipe.phase().is_some() || pipe.holds_transient_data();
         let command = if active {
             match rx.recv_timeout(interval) {
+                Ok(c) => Some(c),
+                Err(RecvTimeoutError::Timeout) => None,
+                Err(RecvTimeoutError::Disconnected) => break,
+            }
+        } else if let Some(at) = plan.next_at() {
+            // A warm-up is scheduled: wake for it, never spin (`at` is always in the future here
+            // unless it is due, in which case the wait is the shortest one).
+            let wait = Duration::from_millis(at.saturating_sub(elapsed()).max(1));
+            match rx.recv_timeout(wait) {
                 Ok(c) => Some(c),
                 Err(RecvTimeoutError::Timeout) => None,
                 Err(RecvTimeoutError::Disconnected) => break,
@@ -288,8 +415,33 @@ fn run<D, S, A, T>(
                 pipe.press(at, consent);
             }
             Some(Command::Release { at }) => pipe.release(at),
+            Some(Command::Warm) => {
+                if mic_consent() {
+                    plan.request(elapsed());
+                }
+            }
+            Some(Command::Cool) => {
+                plan.clear();
+                pipe.cool_stt();
+                events(VoiceEvent::SttModel(SttModel::Cold));
+            }
             Some(Command::Shutdown) => break,
             None => {}
+        }
+        if plan.due(elapsed()) {
+            if !mic_consent() {
+                // Consent went away: stop warming and release the sidecar.
+                plan.clear();
+                pipe.cool_stt();
+                events(VoiceEvent::SttModel(SttModel::Cold));
+            } else if pipe.phase().is_some() || pipe.holds_transient_data() {
+                plan.defer(elapsed().saturating_add(warm_poll_ms.max(1)));
+            } else {
+                events(VoiceEvent::SttModel(SttModel::Loading));
+                let result = pipe.warm_stt();
+                let model = plan.step(elapsed(), result);
+                events(VoiceEvent::SttModel(model));
+            }
         }
         if pipe.phase().is_some() {
             if let Some(priority) = preempt_source
@@ -334,6 +486,17 @@ impl VoiceWorker {
             }
             other => other,
         }
+    }
+
+    /// Ask the worker to warm the STT model (consent granted, or the app started with it on). A
+    /// full queue drops it: the next press loads the model as before.
+    pub(crate) fn warm(&self) -> Result<(), SendError> {
+        self.send(Command::Warm)
+    }
+
+    /// Ask the worker to stop warming and release the STT sidecar (consent revoked).
+    pub(crate) fn cool(&self) -> Result<(), SendError> {
+        self.send(Command::Cool)
     }
 
     /// Two atomic stores: no channel, no lock, no wait on the worker (VOICE-006).
@@ -389,6 +552,7 @@ mod tests {
     use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
     use std::sync::mpsc::{channel, Receiver, Sender};
     use std::sync::Mutex;
+    use std::time::Instant as TestInstant;
 
     const SECRET_Q: &str = "ZZQUESTIONSECRETZZ";
     const SECRET_A: &str = "ZZANSWERSECRETZZ";
@@ -423,8 +587,24 @@ mod tests {
         calls: Arc<AtomicU32>,
         entered: Sender<()>,
         gate: Option<Receiver<()>>,
+        warms: Arc<AtomicU32>,
+        cools: Arc<AtomicU32>,
+        /// Results of successive `warm` calls (front first); empty means `Ready`.
+        warm_results: Arc<Mutex<Vec<Warmth>>>,
     }
     impl SttProvider for FakeStt {
+        fn warm(&mut self) -> Option<Warmth> {
+            self.warms.fetch_add(1, Ordering::SeqCst);
+            let mut results = self.warm_results.lock().unwrap();
+            Some(if results.is_empty() {
+                Warmth::Ready
+            } else {
+                results.remove(0)
+            })
+        }
+        fn cool(&mut self) {
+            self.cools.fetch_add(1, Ordering::SeqCst);
+        }
         fn transcribe(&mut self, _: &mut PcmHandoff) -> SttReply {
             self.calls.fetch_add(1, Ordering::SeqCst);
             let _ = self.entered.send(());
@@ -478,6 +658,9 @@ mod tests {
         events: Receiver<VoiceEvent>,
         seen: Vec<VoiceEvent>,
         preempt_flag: Arc<std::sync::atomic::AtomicU8>,
+        warms: Arc<AtomicU32>,
+        cools: Arc<AtomicU32>,
+        warm_results: Arc<Mutex<Vec<Warmth>>>,
     }
 
     #[derive(Default)]
@@ -503,6 +686,10 @@ mod tests {
         let ev_tx = Mutex::new(ev_tx);
         let preempt_flag = Arc::new(std::sync::atomic::AtomicU8::new(0));
         let pf = preempt_flag.clone();
+        let warms = Arc::new(AtomicU32::new(0));
+        let cools = Arc::new(AtomicU32::new(0));
+        let warm_results = Arc::new(Mutex::new(Vec::new()));
+        let (warms2, cools2, results2) = (warms.clone(), cools.clone(), warm_results.clone());
 
         let (c2, cons2, reads2) = (clock.clone(), consent.clone(), consent_reads.clone());
         let deps = WorkerDeps {
@@ -520,6 +707,8 @@ mod tests {
             config: WorkerConfig {
                 queue_capacity: opt.queue_capacity.unwrap_or(QUEUE_CAPACITY),
                 poll_interval: Duration::ZERO,
+                // Real milliseconds in the warm-up loop: keep the "still loading" pause tiny.
+                warm_poll_ms: 5,
             },
             preempt_source: Some(Arc::new(move || pf.swap(0, Ordering::SeqCst))),
         };
@@ -550,6 +739,9 @@ mod tests {
                     calls: stt2,
                     entered: stt_entered_tx,
                     gate: if block_stt { Some(stt_gate_rx) } else { None },
+                    warms: warms2,
+                    cools: cools2,
+                    warm_results: results2,
                 },
                 answer: FakeAnswer,
                 tts: FakeTts,
@@ -582,6 +774,9 @@ mod tests {
             events,
             seen: Vec::new(),
             preempt_flag,
+            warms,
+            cools,
+            warm_results,
         }
     }
 
@@ -601,6 +796,166 @@ mod tests {
         fn at(&self, ms: u64) {
             self.clock.store(ms, Ordering::SeqCst);
         }
+    }
+
+    // ---- STT warm-up ----
+
+    fn model(m: SttModel) -> VoiceEvent {
+        VoiceEvent::SttModel(m)
+    }
+
+    #[test]
+    fn warm_plan_retries_a_failed_start_only_on_the_launcher_backoff_and_then_gives_up() {
+        use crate::voice::launcher::{backoff_delay_ms, MAX_START_ATTEMPTS};
+        let mut plan = WarmPlan::new(2_000);
+        assert_eq!(plan.next_at(), None);
+        plan.request(1_000);
+        assert!(plan.due(1_000));
+        let mut now = 1_000;
+        for failure in 1..MAX_START_ATTEMPTS {
+            assert_eq!(plan.step(now, Some(Warmth::Failed)), SttModel::Cold);
+            let due = now + backoff_delay_ms(failure);
+            assert_eq!(plan.next_at(), Some(due), "failure {failure}");
+            assert!(!plan.due(due - 1), "never earlier than the backoff");
+            now = due;
+        }
+        // The last allowed failure stops the schedule: no more attempts until consent toggles.
+        assert_eq!(plan.step(now, Some(Warmth::Failed)), SttModel::Cold);
+        assert_eq!(plan.next_at(), None);
+        assert!(!plan.due(u64::MAX));
+        // A new request (consent granted again) starts over.
+        plan.request(now);
+        assert!(plan.due(now));
+    }
+
+    #[test]
+    fn warm_plan_polls_a_loading_model_slowly_then_finishes_or_gives_up() {
+        let mut plan = WarmPlan::new(2_000);
+        plan.request(0);
+        assert_eq!(plan.step(0, Some(Warmth::Loading)), SttModel::Loading);
+        assert_eq!(plan.next_at(), Some(2_000));
+        assert_eq!(plan.step(2_000, Some(Warmth::Ready)), SttModel::Ready);
+        assert_eq!(plan.next_at(), None);
+        // A model that never finishes loading stops the polling after the bound.
+        plan.request(0);
+        for _ in 0..WARM_MAX_LOADING_POLLS {
+            assert_eq!(plan.step(0, Some(Warmth::Loading)), SttModel::Loading);
+        }
+        assert_eq!(plan.step(0, Some(Warmth::Loading)), SttModel::Cold);
+        assert_eq!(plan.next_at(), None);
+        // A provider with nothing to warm schedules nothing; clear stops a pending warm-up.
+        plan.request(0);
+        assert_eq!(plan.step(0, None), SttModel::Cold);
+        assert_eq!(plan.next_at(), None);
+        plan.request(5);
+        plan.clear();
+        assert!(!plan.due(u64::MAX));
+        // A due warm-up put off while a turn runs is not counted as a failure or a poll.
+        plan.request(0);
+        plan.defer(500);
+        assert_eq!(plan.next_at(), Some(500));
+        plan.clear();
+        plan.defer(500);
+        assert_eq!(plan.next_at(), None);
+    }
+
+    #[test]
+    fn warm_command_loads_the_model_without_a_press_and_never_opens_the_microphone() {
+        let mut r = rig(Opt::default());
+        r.worker.warm().unwrap();
+        r.wait_for(model(SttModel::Ready));
+        assert_eq!(
+            r.seen,
+            vec![model(SttModel::Loading), model(SttModel::Ready)]
+        );
+        assert_eq!(r.warms.load(Ordering::SeqCst), 1);
+        assert_eq!(
+            r.opens.load(Ordering::SeqCst),
+            0,
+            "warm-up never opens a device"
+        );
+        assert_eq!(
+            r.stt_calls.load(Ordering::SeqCst),
+            0,
+            "no audio is transcribed"
+        );
+        assert_eq!(
+            r.worker.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn a_loading_model_is_asked_again_until_ready() {
+        let mut r = rig(Opt::default());
+        *r.warm_results.lock().unwrap() = vec![Warmth::Loading, Warmth::Loading];
+        r.worker.warm().unwrap();
+        r.wait_for(model(SttModel::Ready));
+        assert_eq!(r.warms.load(Ordering::SeqCst), 3);
+        assert!(r.seen.contains(&model(SttModel::Loading)));
+        assert_eq!(r.opens.load(Ordering::SeqCst), 0);
+        r.worker.stop_for_exit(Duration::from_secs(5));
+    }
+
+    #[test]
+    fn warm_without_consent_does_nothing_and_a_revoked_consent_stops_a_running_warm_up() {
+        // No consent: the command is ignored.
+        let mut r = rig(Opt::default());
+        r.consent.store(false, Ordering::SeqCst);
+        r.worker.warm().unwrap();
+        r.worker.cool().unwrap(); // a later message proves the warm command was already handled
+        r.wait_for(model(SttModel::Cold));
+        assert_eq!(r.warms.load(Ordering::SeqCst), 0);
+        assert_eq!(r.seen, vec![model(SttModel::Cold)]);
+        r.worker.stop_for_exit(Duration::from_secs(5));
+
+        // Consent revoked while the model is still loading: the next tick stops it and cools.
+        let mut r = rig(Opt::default());
+        *r.warm_results.lock().unwrap() = vec![Warmth::Loading; 40];
+        r.worker.warm().unwrap();
+        r.wait_for(model(SttModel::Loading));
+        r.consent.store(false, Ordering::SeqCst);
+        r.wait_for(model(SttModel::Cold));
+        assert!(
+            r.cools.load(Ordering::SeqCst) >= 1,
+            "the sidecar is released"
+        );
+        let after = r.warms.load(Ordering::SeqCst);
+        std::thread::sleep(Duration::from_millis(120));
+        assert_eq!(
+            r.warms.load(Ordering::SeqCst),
+            after,
+            "no warm-up after revoke"
+        );
+        assert_eq!(r.opens.load(Ordering::SeqCst), 0);
+        r.worker.stop_for_exit(Duration::from_secs(5));
+    }
+
+    #[test]
+    fn a_failed_warm_up_waits_for_the_launcher_backoff_instead_of_spinning() {
+        let mut r = rig(Opt::default());
+        *r.warm_results.lock().unwrap() = vec![Warmth::Failed];
+        r.worker.warm().unwrap();
+        r.wait_for(model(SttModel::Cold));
+        let started = TestInstant::now();
+        std::thread::sleep(Duration::from_millis(150));
+        assert_eq!(
+            r.warms.load(Ordering::SeqCst),
+            1,
+            "a failure waits the backoff ({} ms), not a tight loop; {:?} elapsed",
+            crate::voice::launcher::backoff_delay_ms(1),
+            started.elapsed()
+        );
+        r.worker.stop_for_exit(Duration::from_secs(5));
+    }
+
+    #[test]
+    fn cool_releases_the_provider_and_reports_cold() {
+        let mut r = rig(Opt::default());
+        r.worker.cool().unwrap();
+        r.wait_for(model(SttModel::Cold));
+        assert_eq!(r.cools.load(Ordering::SeqCst), 1);
+        r.worker.stop_for_exit(Duration::from_secs(5));
     }
 
     #[test]

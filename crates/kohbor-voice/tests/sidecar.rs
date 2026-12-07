@@ -39,6 +39,11 @@ fn fake_sidecar(mode: &str) {
             ),
             "preparing_then_ready" if first => "{\"state\":\"preparing\"}".to_string(),
             "preparing_then_ready" => "{\"state\":\"ready\",\"text\":\"synthetic warm\"}".to_string(),
+            // Ready only for exactly the warm-up shape: 1000 samples, every byte zero.
+            "silent_only" if n == 2_000 && pcm.iter().all(|b| *b == 0) => {
+                "{\"state\":\"ready\",\"text\":\"\"}".into()
+            }
+            "silent_only" => "{\"state\":\"unavailable\"}".into(),
             "preparing" => "{\"state\":\"preparing\"}".into(),
             "missing_model" => "{\"state\":\"missing_model\"}".into(),
             "device_error" => "{\"state\":\"device_error\"}".into(),
@@ -162,6 +167,49 @@ fn preparing_keeps_child_then_ready() {
         SttReply::Transcript(t) => assert_eq!(t.text(), "synthetic warm"),
         other => panic!("{other:?}"),
     }
+}
+
+fn warm_loading_keeps_child_and_a_later_warm_is_ready() {
+    let mut s = sidecar("preparing_then_ready", 5_000, 1);
+    assert_eq!(s.warm(), Some(Warmth::Loading));
+    assert!(s.running(), "a loading model keeps its child");
+    assert_eq!(s.warm(), Some(Warmth::Ready));
+    assert!(s.running());
+}
+
+fn warm_sends_only_silence_and_never_a_turn() {
+    // The fake answers ready only for 1000 samples that are all zero.
+    let mut s = sidecar("silent_only", 5_000, 1);
+    assert_eq!(s.warm(), Some(Warmth::Ready));
+    assert_eq!(
+        WARM_SAMPLES, 1_000,
+        "under 0.1 s: the sidecar does not decode"
+    );
+    assert!(s.running());
+}
+
+fn warm_failure_states_end_the_child() {
+    for mode in ["missing_model", "unavailable", "malformed", "device_error"] {
+        let mut s = sidecar(mode, 5_000, 1);
+        assert_eq!(s.warm(), Some(Warmth::Failed), "{mode}");
+        assert!(!s.running(), "{mode}: a failed warm-up leaves no child");
+    }
+    let mut s = sidecar("hang", 50, 20);
+    assert_eq!(s.warm(), Some(Warmth::Failed));
+    assert!(!s.running());
+}
+
+fn cool_kills_the_child_and_a_cancelled_warm_is_failed() {
+    let mut s = sidecar("ready", 5_000, 1);
+    assert_eq!(s.warm(), Some(Warmth::Ready));
+    s.cool();
+    assert!(!s.running());
+}
+
+fn a_provider_without_warm_support_says_none() {
+    let mut u = UnavailableStt;
+    assert_eq!(u.warm(), None);
+    u.cool();
 }
 
 fn missing_model_stops_child() {
@@ -336,6 +384,26 @@ fn main() {
         (
             "preparing_keeps_child_then_ready",
             preparing_keeps_child_then_ready,
+        ),
+        (
+            "warm_loading_keeps_child_and_a_later_warm_is_ready",
+            warm_loading_keeps_child_and_a_later_warm_is_ready,
+        ),
+        (
+            "warm_sends_only_silence_and_never_a_turn",
+            warm_sends_only_silence_and_never_a_turn,
+        ),
+        (
+            "warm_failure_states_end_the_child",
+            warm_failure_states_end_the_child,
+        ),
+        (
+            "cool_kills_the_child_and_a_cancelled_warm_is_failed",
+            cool_kills_the_child_and_a_cancelled_warm_is_failed,
+        ),
+        (
+            "a_provider_without_warm_support_says_none",
+            a_provider_without_warm_support_says_none,
         ),
         ("missing_model_stops_child", missing_model_stops_child),
         (

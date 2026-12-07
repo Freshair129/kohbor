@@ -13,7 +13,7 @@
 //! driver's generation fence (`SttDriver::complete`) drops whatever the call returned.
 
 use crate::pcm::{PcmHandoff, MAX_PCM_BYTES, SAMPLE_RATE_HZ};
-use crate::stt::{DeviceError, SttProvider, SttReply, SttState, Transcript};
+use crate::stt::{DeviceError, SttProvider, SttReply, SttState, Transcript, Warmth};
 use crate::Millis;
 use std::ffi::OsString;
 use std::fmt;
@@ -451,7 +451,29 @@ impl SidecarStt {
     }
 }
 
+/// Samples of the silent warm-up request (62 ms at 16 kHz). Under the sidecar's 0.1 s floor, so a
+/// loaded model answers at once without decoding and a loading one answers `preparing`.
+pub const WARM_SAMPLES: usize = 1_000;
+
 impl SttProvider for SidecarStt {
+    /// A silent request only: the sidecar process starts (lazily, as for a turn) and the reply says
+    /// whether the model is loaded. No microphone, no recording, no turn. A loading model keeps
+    /// its child; every other outcome (including a timeout) leaves none.
+    fn warm(&mut self) -> Option<Warmth> {
+        let silence = [0i16; WARM_SAMPLES];
+        let reply = self.exchange(&silence);
+        self.cancel.0.store(false, Ordering::SeqCst);
+        Some(match reply {
+            SttReply::Transcript(_) => Warmth::Ready,
+            SttReply::State(SttState::Preparing) => Warmth::Loading,
+            SttReply::State(_) => Warmth::Failed,
+        })
+    }
+
+    fn cool(&mut self) {
+        self.stop();
+    }
+
     /// A cancelled call returns `Unavailable` (the port has no cancelled state); the driver drops
     /// it as a superseded turn. The audio is zeroed on every path, also on panic.
     fn transcribe(&mut self, audio: &mut PcmHandoff) -> SttReply {
