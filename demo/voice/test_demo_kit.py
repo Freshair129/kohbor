@@ -8,6 +8,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import validate_config as vc  # noqa: E402
 import smoke_e2e  # noqa: E402
+import smoke_sidecars  # noqa: E402
 
 GOOD = {
     "stt": {"program": "C:\\v\\python.exe", "args": ["-I", "-B", "C:\\s\\stt.py"]},
@@ -94,6 +95,33 @@ class SmokeHelpers(unittest.TestCase):
             self.assertIn(pkg, text)
         for forbidden in ("nemo", "torch"):
             self.assertFalse([l for l in text.lower().splitlines() if not l.startswith("#") and forbidden in l])
+
+
+class SidecarSmoke(unittest.TestCase):
+    def test_specs_use_the_demo_venv_models_and_this_repos_scripts_only(self):
+        stt, tts = smoke_sidecars.build_specs("D:\demo", repo="D:\repo")
+        self.assertEqual(stt["program"], os.path.join("D:\demo", "venv", "Scripts", "python.exe"))
+        self.assertIn(os.path.join("D:\repo", "tools", "voice", "openthai_edge_sidecar.py"), stt["args"])
+        self.assertIn(os.path.join("D:\repo", "tools", "voice", "kokoro_tts_sidecar.py"), tts["args"])
+        self.assertTrue(all(a.startswith("D:") or not os.path.isabs(a) for s in (stt, tts) for a in s["args"]))
+        # isolated mode, no bytecode: same flags the app's generated config uses
+        self.assertEqual(stt["args"][:2], ["-I", "-B"])
+
+    def test_missing_files_lists_only_absolute_paths_that_do_not_exist(self):
+        spec = {"program": os.path.abspath(__file__), "args": ["-I", os.path.join(os.path.dirname(__file__), "nope.bin")]}
+        self.assertEqual(smoke_sidecars.missing_files(spec), [os.path.join(os.path.dirname(__file__), "nope.bin")])
+
+    def test_warm_request_is_the_documented_silent_length(self):
+        # kohbor_voice::sidecar::WARM_SAMPLES; under the sidecar's 0.1 s (1600 sample) decode floor
+        self.assertEqual(smoke_sidecars.WARM_SAMPLES, 1000)
+        self.assertLess(smoke_sidecars.WARM_SAMPLES, 1600)
+
+    def test_default_demo_root_is_not_a_real_game_or_steam_path(self):
+        stt, tts = smoke_sidecars.build_specs(r"F:\kohbor-demo")
+        for spec in (stt, tts):
+            for item in [spec["program"], *spec["args"]]:
+                self.assertNotIn("steam", item.lower())
+                self.assertNotIn("dota", item.lower())
 
 
 if __name__ == "__main__":

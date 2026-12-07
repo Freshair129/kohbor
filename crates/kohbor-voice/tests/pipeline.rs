@@ -38,9 +38,19 @@ impl CaptureDevice for Mic {
 }
 
 struct FakeStt(Box<dyn FnMut(&mut PcmHandoff) -> SttReply>);
+// Only the warm-up test calls warm/cool, so these process-wide counters are exact.
+static WARMS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+static COOLS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 impl SttProvider for FakeStt {
     fn transcribe(&mut self, audio: &mut PcmHandoff) -> SttReply {
         (self.0)(audio)
+    }
+    fn warm(&mut self) -> Option<Warmth> {
+        WARMS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Some(Warmth::Ready)
+    }
+    fn cool(&mut self) {
+        COOLS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     }
 }
 struct FakeAnswer(Box<dyn FnMut(&Transcript) -> AnswerReply>);
@@ -236,6 +246,29 @@ impl Rig {
 
 fn gen(n: u64) -> Generation {
     Generation(n)
+}
+
+// ---- warm-up: provider only, never the microphone ----
+
+#[test]
+fn warming_the_stt_never_opens_the_microphone_and_skips_an_active_turn() {
+    use std::sync::atomic::Ordering::SeqCst;
+    let mut r = rig(Script::default());
+    // Idle (and consent never given): the provider is warmed, the device never opened.
+    assert_eq!(r.pipe.warm_stt(), Some(Warmth::Ready));
+    assert_eq!(
+        (WARMS.load(SeqCst), r.opens.get(), r.stt_calls.get()),
+        (1, 0, 0)
+    );
+    assert!(!r.pipe.mic_open());
+    r.pipe.cool_stt();
+    assert_eq!(COOLS.load(SeqCst), 1);
+    // A turn in progress is never disturbed.
+    r.pipe.press(0, OPT);
+    assert!(r.pipe.phase().is_some());
+    assert_eq!(r.pipe.warm_stt(), None);
+    r.pipe.cool_stt();
+    assert_eq!((WARMS.load(SeqCst), COOLS.load(SeqCst)), (1, 1));
 }
 
 // ---- (1) VOICE-001 ----

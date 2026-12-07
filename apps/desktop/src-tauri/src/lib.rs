@@ -1209,6 +1209,14 @@ pub fn run() {
             app.manage(account_host::DesktopAccountHost::new(settings_dir.clone()));
             let (runtime, objective_alert_receiver) =
                 intake::Runtime::with_objectives(dir.clone(), objective_wiring);
+            // Demo run only: write the GSI configuration to a throwaway folder under the demo data
+            // dir, never the real Dota install, so the demo listener starts and a replay can feed it.
+            #[cfg(any(feature = "demo", debug_assertions))]
+            if let Some(root) =
+                demo::gsi_game_root(std::env::var("KOHBOR_DEMO").ok().as_deref(), &dir)
+            {
+                runtime.set_game_root(root);
+            }
             let sample = Arc::new(Mutex::new((
                 Sample {
                     cpu_percent: None,
@@ -1225,6 +1233,7 @@ pub fn run() {
                 .ok()
                 .map(|resources| resources.join("builtin-packs"));
             let voice_dir = dir.clone();
+            let warm_dir = dir.clone();
             let host = host::Host::start(
                 dir,
                 builtin_packs_dir,
@@ -1241,6 +1250,11 @@ pub fn run() {
                 Some(host.voice_output()),
                 Some(voice::live_context::intake_reader(runtime.shared.clone())),
             ));
+            // Consent already on at app start: load the speech model now (silent requests to the
+            // sidecar, no microphone) so the first press is fast. Stub providers ignore it.
+            if settings::voice_mic_consent(&warm_dir) {
+                voice.warm_stt();
+            }
             let advice = voice.advice();
             host.set_advice_preempt(advice.handle());
             let overlay_window = build_overlay_window(app);

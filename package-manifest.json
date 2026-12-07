@@ -493,8 +493,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/demo.rs",
-      "bytes": 8702,
-      "sha256": "684922cdca0e81cb85b0bd16767a25a963db1944b98cc7ebb98de6a30104c093"
+      "bytes": 10297,
+      "sha256": "479af686ed9df15dc714064db4753bc2b31be6e179d1295d2f6c4b257090865b"
     },
     {
       "path": "apps/desktop/src-tauri/src/draft_bar.rs",
@@ -618,8 +618,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/intake.rs",
-      "bytes": 158559,
-      "sha256": "e4aec5b28edd267b6f2cafdd44ead3824159fbcce84af03189a830ad7527fb95"
+      "bytes": 163049,
+      "sha256": "6a0a648d3ffaa04eae1b19c54fffb241bf734b66fa087bd06ac7a5d603e663eb"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab.rs",
@@ -638,8 +638,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 80509,
-      "sha256": "5edd520994419f29f6fc4e6aca1d1f019f06a8772d3d65a220b0f9b385045eb4"
+      "bytes": 83393,
+      "sha256": "2d5b21343353599523731fe3be61c18dd6df7feadba306fc393f5c7c16cdb545"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -873,18 +873,18 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/host.rs",
-      "bytes": 70680,
-      "sha256": "58f120838be742523716341f00f1e10a763750ae01e37eda9f84a82bbcd36bf2"
+      "bytes": 75327,
+      "sha256": "7b98efb28c52bfe626dccda4df71eb1ccb89facaa40ae8ff77084c54c3cd0fa9"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/last_turn.rs",
-      "bytes": 11880,
-      "sha256": "253bad44437054200f9791cd540fef42d654aeeaefd12b830443f8137561f46f"
+      "bytes": 12397,
+      "sha256": "dcc3603766e58e89d6c957777bef3149615a4de9e4e78bf3c9eb68e75a55ba4b"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/launcher.rs",
-      "bytes": 23084,
-      "sha256": "73df08b95ab4eb7bf9d813d9eecdccdb36d5e9c1f855c61302dec89bd100a541"
+      "bytes": 24037,
+      "sha256": "6f1643a39a94bb1cd335d5ae21ee931cb5636cece2d65e785acfd57f20ae0eaf"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/live_context.rs",
@@ -908,8 +908,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/worker.rs",
-      "bytes": 32519,
-      "sha256": "b02c6c7158cba7ac137a0c7ee3631f9d67f1eff714d80f7d16c165b737d4ad8c"
+      "bytes": 47617,
+      "sha256": "6a9738f1784257eb5ab56ed1e9b9247e4e655672693277ac5a9779544dfc9ba8"
     },
     {
       "path": "apps/desktop/src-tauri/tauri.conf.json",
@@ -14368,8 +14368,8 @@
     },
     {
       "path": "apps/desktop/src/voiceModel.ts",
-      "bytes": 24211,
-      "sha256": "a225ea3e7ee38ba5dedf967ce0fc2d404ebe64528cb4e427ff40be31d7507d31"
+      "bytes": 25714,
+      "sha256": "bc3dc1e66a937b35c497f51a020405c6856b390a9c88c63d6a0b3f9cca55c331"
     },
     {
       "path": "apps/desktop/tests/account-registration.test.ts",
@@ -15018,8 +15018,8 @@
     },
     {
       "path": "apps/desktop/tests/voice-settings.test.ts",
-      "bytes": 14095,
-      "sha256": "7bfba07120a5d5368c686bf91be1c45484f3bb7c2bfef63ff3dffd355649b180"
+      "bytes": 15760,
+      "sha256": "fc0a8d1a18eb2c8044d09e3f887ff5fac2df3f277672f5a6cfcd759f79cf4c76"
     },
     {
       "path": "apps/desktop/tsconfig.json",
@@ -16333,18 +16333,18 @@
     },
     {
       "path": "crates/kohbor-voice/src/pipeline.rs",
-      "bytes": 23622,
-      "sha256": "b2909d90a1789cc40c4528c313cf7f50819cfc9ebb6bd96ee9de8fd86e78f5ea"
+      "bytes": 25010,
+      "sha256": "4fbde4583c98a3374ed2f3aa067fba4fc495a76b8a76ae93b06b860132d2d3d2"
     },
     {
       "path": "crates/kohbor-voice/src/sidecar.rs",
-      "bytes": 15950,
-      "sha256": "bc15648d2eaebf2f62eba0805390cd5975e14d3778648f74e438b86493cb3efa"
+      "bytes": 17407,
+      "sha256": "f1e1ec8c920091986e080c9ea437a65b3f2640b0b13c3649e7b98fc547b52610"
     },
     {
       "path": "crates/kohbor-voice/src/stt.rs",
-      "bytes": 8003,
-      "sha256": "f2ee16145ef152e8782e07cb982807b2a88d403d6657c8203742287046c6e5d2"
+      "bytes": 9401,
+      "sha256": "80040ace62eb636e81f46dabc7da7546cb91192dcd07dfdf1b86979b133c7faa"
     },
     {
       "path": "crates/kohbor-voice/src/tts.rs",
@@ -16378,13 +16378,13 @@
     },
     {
       "path": "crates/kohbor-voice/tests/pipeline.rs",
-      "bytes": 28001,
-      "sha256": "74f9c3d629971d4ba13512d7cb22a17bf365a44f1658792e01cf5e138af55d5f"
+      "bytes": 29304,
+      "sha256": "0f2e94c65a37fb980f9264ec43e28892b55b7cfa3bef4d5f671730aa7438a34d"
     },
     {
       "path": "crates/kohbor-voice/tests/sidecar.rs",
-      "bytes": 14005,
-      "sha256": "1e59597373feee64a7a3b2b2ee5d3970f56f7a1cd2838c5346be210187fd612a"
+      "bytes": 16399,
+      "sha256": "6162b84ae4fc11c3f39c976d273f887170e30db40f23c66ee4e0cf555130325a"
     },
     {
       "path": "crates/kohbor-voice/tests/stt.rs",
@@ -16408,8 +16408,8 @@
     },
     {
       "path": "demo/voice/README.md",
-      "bytes": 6160,
-      "sha256": "4739196fecaf506f81b7526351ff53110d91a689a24769b106547b804ce433cc"
+      "bytes": 7423,
+      "sha256": "27c3c78b10afafcf39f184472dca960ad4a6e95ae39ae066d20a2384f7795004"
     },
     {
       "path": "demo/voice/check-env.ps1",
@@ -16462,14 +16462,19 @@
       "sha256": "6261b819b1de9d4939bba4989c21b44d58497551d1a79412c84d254f08337ed9"
     },
     {
+      "path": "demo/voice/smoke_sidecars.py",
+      "bytes": 6898,
+      "sha256": "a03503a596fca9184f4409f8c8a6e71ef8ef76ebd3f47815da1a5cbef1db6e56"
+    },
+    {
       "path": "demo/voice/start-replay.ps1",
       "bytes": 1668,
       "sha256": "307ccce672f267dcce59b401f70d6989ba7b9fc1ca0a4e45a4d1f0b57ce9e948"
     },
     {
       "path": "demo/voice/test_demo_kit.py",
-      "bytes": 4643,
-      "sha256": "fe89a3edb1beede947c9e1171fe6f81b10a909cb90ce4c392340811f3e883f55"
+      "bytes": 6498,
+      "sha256": "01095c0120597801830b94f6445da70626e9178a835337436b18b8458d972bdb"
     },
     {
       "path": "demo/voice/test_rwang_pack.py",
@@ -18013,8 +18018,8 @@
     },
     {
       "path": "fixtures/voice-status-reply.json",
-      "bytes": 210,
-      "sha256": "bb75b09405eec3ebc6552a670d669852168b1a9cf962f16619b248a4615247e5"
+      "bytes": 244,
+      "sha256": "5f25c82d21d9577b01c8aa1d7ed77bb9c42c420becc7f3088b26b5f2d9fb93b3"
     },
     {
       "path": "rust-toolchain.toml",

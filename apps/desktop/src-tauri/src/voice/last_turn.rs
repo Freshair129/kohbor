@@ -151,6 +151,14 @@ impl<S: SttProvider> SttProvider for TapStt<S> {
         });
         reply
     }
+
+    fn warm(&mut self) -> Option<kohbor_voice::stt::Warmth> {
+        self.inner.warm()
+    }
+
+    fn cool(&mut self) {
+        self.inner.cool();
+    }
 }
 
 pub(crate) struct TapAnswer<A> {

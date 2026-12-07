@@ -6,5 +6,6 @@
   "ptt_registered": false,
   "last_outcome": null,
   "failure_stage": null,
-  "failure_kind": null
+  "failure_kind": null,
+  "stt_model": "cold"
 }

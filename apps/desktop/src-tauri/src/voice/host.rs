@@ -224,6 +224,9 @@ pub(crate) struct VoiceStatusReply {
     pub(crate) last_outcome: Option<Outcome>,
     pub(crate) failure_stage: Option<&'static str>,
     pub(crate) failure_kind: Option<&'static str>,
+    /// Closed state of the speech-to-text model: `cold` (nothing running), `loading`, `ready`.
+    /// Learned from silent warm-up requests and real turns; never from the microphone.
+    pub(crate) stt_model: super::worker::SttModel,
 }
 
 fn stage_name(stage: FailureStage) -> &'static str {
@@ -251,6 +254,7 @@ struct View {
     last_outcome: Option<Outcome>,
     failure_stage: Option<&'static str>,
     failure_kind: Option<&'static str>,
+    stt_model: super::worker::SttModel,
 }
 
 /// Everything the host needs that is not a provider; tests inject time and consent.
@@ -547,6 +551,7 @@ impl VoiceHost {
             last_outcome: None,
             failure_stage: None,
             failure_kind: None,
+            stt_model: super::worker::SttModel::Cold,
         }));
         let event_view = Arc::clone(&view);
         let event_providers = providers.clone();
@@ -621,6 +626,7 @@ impl VoiceHost {
             last_outcome: view.last_outcome,
             failure_stage: view.failure_stage,
             failure_kind: view.failure_kind,
+            stt_model: view.stt_model,
         }
     }
 
@@ -633,6 +639,17 @@ impl VoiceHost {
     /// status does not claim the build lacks the voice parts. No device and no sidecar is touched.
     pub(crate) fn on_consent_granted(&self) {
         self.providers.set(self.restore);
+        self.warm_stt();
+    }
+
+    /// Ask the worker to start the STT sidecar and load its model now, so the first press is not
+    /// the one that waits 10-20 s. Sends only a message: no device is opened here or by the
+    /// warm-up (silent requests to the sidecar), the worker re-reads consent itself, and stub
+    /// providers have nothing to warm. Safe to call at startup and after a consent grant.
+    pub(crate) fn warm_stt(&self) {
+        if let Some(worker) = lock(&self.worker).as_ref() {
+            let _ = worker.warm();
+        }
     }
 
     /// Thin adapter: a push-to-talk press becomes `press`, a release becomes `release`. The
@@ -667,11 +684,14 @@ impl VoiceHost {
     pub(crate) fn on_consent_revoked(&self) {
         // The providers are no longer usable for the user: say so at once (no lock taken).
         self.providers.set(Providers::Unavailable);
+        lock(&self.view).stt_model = super::worker::SttModel::Cold;
         if let Some(output) = &self.output {
             output.cancel();
         }
         if let Some(worker) = lock(&self.worker).as_ref() {
             let _ = worker.release();
+            // Stop warming and release the sidecar (the worker also re-checks consent itself).
+            let _ = worker.cool();
         }
     }
 
@@ -727,7 +747,12 @@ fn apply_event(
             view.failure_stage = None;
             view.failure_kind = None;
         }
-        VoiceEvent::Completed => finish(&mut view, Outcome::Completed),
+        VoiceEvent::SttModel(model) => view.stt_model = model,
+        // A finished turn proves the model is loaded.
+        VoiceEvent::Completed => {
+            view.stt_model = super::worker::SttModel::Ready;
+            finish(&mut view, Outcome::Completed)
+        }
         VoiceEvent::Cancelled(kind) => {
             if kind == CancelKind::ShortInput {
                 last_turn.mark_short_input();
@@ -736,6 +761,10 @@ fn apply_event(
         }
         VoiceEvent::Failed { stage, kind } => {
             finish(&mut view, Outcome::Failed);
+            if matches!(stage, FailureStage::Stt) {
+                // A failed STT stage ends the sidecar (timeout, terminal state): not loaded now.
+                view.stt_model = super::worker::SttModel::Cold;
+            }
             view.failure_stage = Some(stage_name(stage));
             view.failure_kind = Some(kind_name(kind));
         }
@@ -787,6 +816,7 @@ pub(crate) mod testing {
                 config: WorkerConfig {
                     queue_capacity: 16,
                     poll_interval: Duration::ZERO,
+                    ..WorkerConfig::default()
                 },
             },
             move |observer| {
@@ -1122,6 +1152,9 @@ mod tests {
         fn transcribe(&mut self, _: &mut PcmHandoff) -> SttReply {
             SttReply::Transcript(Transcript::new(SECRET.to_string()))
         }
+        fn warm(&mut self) -> Option<kohbor_voice::stt::Warmth> {
+            Some(kohbor_voice::stt::Warmth::Ready)
+        }
     }
     struct SecretAnswer;
     impl AnswerProvider for SecretAnswer {
@@ -1154,6 +1187,7 @@ mod tests {
                 config: WorkerConfig {
                     queue_capacity: 16,
                     poll_interval: Duration::ZERO,
+                    ..WorkerConfig::default()
                 },
             },
             move |observer| {
@@ -1193,6 +1227,70 @@ mod tests {
     }
 
     #[test]
+    fn warming_turns_the_status_model_ready_without_a_press_and_revoking_consent_resets_it() {
+        use crate::voice::worker::SttModel;
+        let (clock, closes, gate) = (
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        let host = ready_host(clock, closes.clone(), gate.clone());
+        assert_eq!(host.status(true, true).stt_model, SttModel::Cold);
+        host.on_consent_granted();
+        let status = wait_on(&host, |s| s.stt_model == SttModel::Ready);
+        assert_eq!(status.state, StatusState::Idle, "a warm-up is not a turn");
+        assert!(gate.is_idle(), "a warm-up never marks the pipeline busy");
+        assert_eq!(status.last_outcome, None);
+        assert_eq!(
+            closes.load(Ordering::SeqCst),
+            0,
+            "no device was opened or closed"
+        );
+        host.on_consent_revoked();
+        assert_eq!(host.status(false, true).stt_model, SttModel::Cold);
+        // Closed values only: the serialised word is one of the three.
+        let json = serde_json::to_value(host.status(false, true)).unwrap();
+        assert_eq!(json["stt_model"], "cold");
+    }
+
+    #[test]
+    fn the_status_model_follows_turn_outcomes() {
+        use crate::voice::worker::SttModel;
+        let view = Mutex::new(View {
+            state: StatusState::Idle,
+            last_outcome: None,
+            failure_stage: None,
+            failure_kind: None,
+            stt_model: SttModel::Cold,
+        });
+        let gate = TurnGate::default();
+        let providers = ProvidersCell::new(Providers::Configured);
+        let cell = LastTurnCell::new(false);
+        let apply = |event| apply_event(&view, &gate, &providers, &cell, event);
+        apply(VoiceEvent::SttModel(SttModel::Loading));
+        assert_eq!(lock(&view).stt_model, SttModel::Loading);
+        apply(VoiceEvent::SttModel(SttModel::Ready));
+        assert_eq!(lock(&view).stt_model, SttModel::Ready);
+        // A failure at another stage leaves a loaded model loaded; an STT failure means it is not.
+        apply(VoiceEvent::Failed {
+            stage: FailureStage::Tts,
+            kind: FailureKind::Unavailable,
+        });
+        assert_eq!(lock(&view).stt_model, SttModel::Ready);
+        apply(VoiceEvent::Failed {
+            stage: FailureStage::Stt,
+            kind: FailureKind::Timeout,
+        });
+        assert_eq!(lock(&view).stt_model, SttModel::Cold);
+        apply(VoiceEvent::Completed);
+        assert_eq!(
+            lock(&view).stt_model,
+            SttModel::Ready,
+            "a real turn proves the model"
+        );
+    }
+
+    #[test]
     fn a_full_turn_leaves_no_speech_or_text_in_the_status() {
         let (clock, closes, gate) = (
             Arc::new(AtomicU64::new(0)),
@@ -1222,7 +1320,8 @@ mod tests {
                 "mic_consent",
                 "providers",
                 "ptt_registered",
-                "state"
+                "state",
+                "stt_model"
             ]
         );
         assert_eq!(
@@ -1266,6 +1365,7 @@ mod tests {
                 config: WorkerConfig {
                     queue_capacity: 4,
                     poll_interval: Duration::ZERO,
+                    ..WorkerConfig::default()
                 },
             },
             move |observer| {
@@ -1405,6 +1505,7 @@ mod tests {
                 config: WorkerConfig {
                     queue_capacity: 16,
                     poll_interval: Duration::ZERO,
+                    ..WorkerConfig::default()
                 },
             },
             move |observer| {
@@ -1520,6 +1621,7 @@ mod tests {
                 config: WorkerConfig {
                     queue_capacity: 16,
                     poll_interval: Duration::ZERO,
+                    ..WorkerConfig::default()
                 },
             },
             move |observer| {
@@ -1682,6 +1784,7 @@ mod tests {
                 config: WorkerConfig {
                     queue_capacity: 16,
                     poll_interval: Duration::ZERO,
+                    ..WorkerConfig::default()
                 },
             },
             cell,
