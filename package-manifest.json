@@ -483,8 +483,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/commands.rs",
-      "bytes": 98370,
-      "sha256": "e1fbaa8e094c431ca1a47bb01e365d7184d927dbf8004d5f3ca103f57cfeb8a5"
+      "bytes": 100623,
+      "sha256": "0041945aa3d9bf5fb2c0da38361a7ef7b8d1a69daebd3d455f1ba1e9c0495097"
     },
     {
       "path": "apps/desktop/src-tauri/src/containment.rs",
@@ -638,8 +638,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 81388,
-      "sha256": "d7ef5e11dddef2946437738cae4897018e0022e888eff557fcc942303b79b3d7"
+      "bytes": 81448,
+      "sha256": "8d9d206c15fa7ed4e036e157802050a21d05398beee5bad027e44e94e2d345ad"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -878,18 +878,23 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/host.rs",
-      "bytes": 79224,
-      "sha256": "1fc6a5cf31f5bcd2dda7becd0f488b46fc5241f88481585a202b3fdf6036dda7"
+      "bytes": 92221,
+      "sha256": "dd212f05c4e3f8b2a2aa0ce7290d40e7f3affabb5155743a5ec6958808693f96"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/last_turn.rs",
-      "bytes": 12188,
-      "sha256": "2448dd8c04602283f35499499d35bc35cc694d79403e4dbaf91ddf2237cecdde"
+      "bytes": 13338,
+      "sha256": "dcf261126bf0d3edfd2195cfbc7244fd5ccf6912d72da85281047c8a5c5ae736"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/launcher.rs",
       "bytes": 23366,
       "sha256": "479fd96c3ee9d43896dddab52dd4068a154f06ce23c243881f10e44fd715bb34"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/voice/live.rs",
+      "bytes": 23032,
+      "sha256": "18e0dd155660df4a8653e8fbd0ec3898882ba3e651bfefd5f3c55c7acdf08672"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/live_context.rs",
@@ -903,8 +908,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",
-      "bytes": 2586,
-      "sha256": "8536b2c94aea0337df16298ebf676a84d44d3e7c343fb75bc5046be7ed8de9a2"
+      "bytes": 2607,
+      "sha256": "eabf7f8b7f6f019873dc2f2a76ab48a2cc7757959ac3b5683f10676a083af42b"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/sink.rs",
@@ -943,8 +948,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 28932,
-      "sha256": "5ac9d7e14630f5da715ecb13e9bd5b058206e2f53195ca22f14f7a4538b93c34"
+      "bytes": 29357,
+      "sha256": "d72f85dfeaea25f747de80915f6f349ed2cf939d5645894bf2a9140df86ec547"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -1015,6 +1020,11 @@
       "path": "apps/desktop/src/ShowHotkeySettings.tsx",
       "bytes": 4396,
       "sha256": "5e15ba4b7388fb3ef0ef763339535172e5215b6157a1b569da41cbcd3ef66501"
+    },
+    {
+      "path": "apps/desktop/src/VoiceHud.tsx",
+      "bytes": 11665,
+      "sha256": "6d47b114ed372c71439c43ae9d5adb8e6d7680706fb24bbbc9011e401d8cadc7"
     },
     {
       "path": "apps/desktop/src/VoiceSettings.tsx",
@@ -13693,8 +13703,8 @@
     },
     {
       "path": "apps/desktop/src/mock/harness.tsx",
-      "bytes": 49560,
-      "sha256": "4d617bca320a3182a88dcd7de10ee55e72819e1f94f9d5607c1d02b42e415a49"
+      "bytes": 49880,
+      "sha256": "84b0fa092a1e2d4dd1157a5271b7da0e16dee8da87750d301ef81dc69dd1efac"
     },
     {
       "path": "apps/desktop/src/mock/hudState.ts",
@@ -13710,6 +13720,11 @@
       "path": "apps/desktop/src/mock/updateHarness.ts",
       "bytes": 3157,
       "sha256": "793acd46eea1712375c3d1cb78cf7b0397b7e6d40c41fe499c1e59ab65ca2cd9"
+    },
+    {
+      "path": "apps/desktop/src/mock/voiceHudMock.ts",
+      "bytes": 5588,
+      "sha256": "4e0ad69f0e6d40c6c4595323412d0351a12e3051459ba3e43b8816f043f23611"
     },
     {
       "path": "apps/desktop/src/objectiveAlertModel.ts",
@@ -14103,8 +14118,8 @@
     },
     {
       "path": "apps/desktop/src/settings/SettingsPage.tsx",
-      "bytes": 3440,
-      "sha256": "c95f2dd503dbbfde225cf5f96ad5b7803a1b2d4e1e2565e29248a59865991459"
+      "bytes": 3519,
+      "sha256": "30dfa4e18cf320c790e209b99760c60e5ae56e3e08dd7b3f3fcb5882bacb3459"
     },
     {
       "path": "apps/desktop/src/settings/heroCardDisplaySettings.css",
@@ -14113,8 +14128,8 @@
     },
     {
       "path": "apps/desktop/src/settings/settingsModel.ts",
-      "bytes": 4310,
-      "sha256": "a2861690bfd2ea131fcb9a3a0355c0200ed559730c8b8ecaf33e9ac354f88e68"
+      "bytes": 4372,
+      "sha256": "f76ea3fb1ff75225ff23e71001c0e6d8a9f10f685445938a44f2b1a3a50379a6"
     },
     {
       "path": "apps/desktop/src/shared/Dialog.tsx",
@@ -14370,6 +14385,16 @@
       "path": "apps/desktop/src/useMediaListing.ts",
       "bytes": 1977,
       "sha256": "e154226035428d0fdb036a3432b0892f741dda36e46997392b14362928df0bc7"
+    },
+    {
+      "path": "apps/desktop/src/voiceHud.css",
+      "bytes": 7045,
+      "sha256": "0963b4fe47cdd21d3b1d4b2d30f7d69b6735a91b58403d3a0a83d172c9cbb18e"
+    },
+    {
+      "path": "apps/desktop/src/voiceHudModel.ts",
+      "bytes": 28356,
+      "sha256": "3f2cfacf24ff0a747b16d938deea4ff211502ef5b9b5e03bc3295b1f655c1349"
     },
     {
       "path": "apps/desktop/src/voiceModel.ts",
@@ -14968,8 +14993,8 @@
     },
     {
       "path": "apps/desktop/tests/settings-layout.test.ts",
-      "bytes": 12273,
-      "sha256": "19d01d0fdb8d9370b47d09172ee30c7532778f75a51cd69f3fa07c575f6d0ad2"
+      "bytes": 12286,
+      "sha256": "d1c85e882cf8dae5da3733eb88d648b1fafea9cf6de6af4a0b9ac244217cea54"
     },
     {
       "path": "apps/desktop/tests/shell-css.test.ts",
@@ -15020,6 +15045,16 @@
       "path": "apps/desktop/tests/update.test.ts",
       "bytes": 13482,
       "sha256": "ba81771d3f1995daef1693b68fa7bc9095dad17e9e4512a9bdc3f88a64dc811c"
+    },
+    {
+      "path": "apps/desktop/tests/voice-hud-render.test.ts",
+      "bytes": 9517,
+      "sha256": "6ebafe5a60d4cc696536b69df02f9f1a3bb37af8f0e4511a89ab4fda1bbef671"
+    },
+    {
+      "path": "apps/desktop/tests/voice-hud.test.ts",
+      "bytes": 15979,
+      "sha256": "8c47e05443955b530f16abb2ff65bd5b61ee16a5c66999565d649d8f144168e0"
     },
     {
       "path": "apps/desktop/tests/voice-settings.test.ts",
@@ -18020,6 +18055,11 @@
       "path": "fixtures/user-settings-valid.json",
       "bytes": 289,
       "sha256": "948bd10c28f0506f2ee2ac2e944c3c83dff74f190012351c33d92cb0001b2aa1"
+    },
+    {
+      "path": "fixtures/voice-live-reply.json",
+      "bytes": 767,
+      "sha256": "ccd8fb66f2af133eac24c35e7c5f3daef70071403bff54afe7b30ba2bfb0b86b"
     },
     {
       "path": "fixtures/voice-status-reply.json",

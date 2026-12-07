@@ -1467,6 +1467,24 @@ pub(crate) fn voice_status(
     ))
 }
 
+/// The HUD's live view: state, time in state, one mic level integer, the bounded event ring and
+/// the budget flags. Closed names and counters only (no speech, no text, no audio); control window
+/// only. Never opens a device: it reads what the host already tracks.
+pub(crate) fn voice_live_with(
+    voice: &crate::voice::host::VoiceHost,
+) -> crate::voice::live::VoiceLiveReply {
+    voice.live()
+}
+
+#[tauri::command(async)]
+pub(crate) fn voice_live(
+    webview: tauri::Webview,
+    state: tauri::State<'_, AppState>,
+) -> Result<crate::voice::live::VoiceLiveReply, String> {
+    require_control(&webview)?;
+    Ok(voice_live_with(&state.voice))
+}
+
 /// The last-turn panel data. A separate command on purpose: `voice_status` stays a closed set of
 /// names with no text. `None` unless demo mode is on and a turn has started (open privacy
 /// decision for the owner, see `voice::last_turn`). `demo` is injected so tests do not touch the
@@ -3017,5 +3035,47 @@ mod voice_command_tests {
         assert_eq!(json["last_outcome"], "failed");
         assert_eq!(json["failure_kind"], "device_missing");
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn voice_live_is_control_window_only_and_closed() {
+        // The command checks the window label before it reads anything.
+        let source = include_str!("commands.rs");
+        let at = source.find("pub(crate) fn voice_live(").unwrap();
+        let body = &source[at..at + 400];
+        assert!(body.contains("require_control(&webview)?;"), "{body}");
+        let r = rig(true);
+        let json = serde_json::to_value(super::voice_live_with(&r.host)).unwrap();
+        let mut keys: Vec<_> = json.as_object().unwrap().keys().cloned().collect();
+        keys.sort();
+        assert_eq!(
+            keys,
+            [
+                "budget",
+                "elapsed_ms_in_state",
+                "events",
+                "failure_kind",
+                "failure_stage",
+                "game_data",
+                "live_mic_level",
+                "state",
+                "turn",
+            ]
+        );
+        assert_eq!(json["live_mic_level"], 0);
+        assert_eq!(json["events"], serde_json::json!([]));
+    }
+
+    #[test]
+    fn a_refused_press_shows_in_the_live_ring_without_opening_the_microphone() {
+        let r = rig(false);
+        r.host
+            .on_ptt_edge(crate::ptt_hotkey::PttEdge::Press { at: 0 })
+            .unwrap();
+        r.wait(|s| s.last_outcome.is_some());
+        let json = serde_json::to_value(super::voice_live_with(&r.host)).unwrap();
+        assert_eq!(json["events"][0]["event"], "consent_off");
+        assert_eq!(json["events"][0]["turn"], 0);
+        assert_eq!(r.opens.load(std::sync::atomic::Ordering::SeqCst), 0);
     }
 }

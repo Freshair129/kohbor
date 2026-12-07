@@ -1,0 +1,19 @@
+{
+  "state": "answering",
+  "elapsed_ms_in_state": 1200,
+  "live_mic_level": 0,
+  "turn": 3,
+  "events": [
+    { "turn": 0, "event": "stt_ready", "t_ms": 0, "ago_ms": 41000 },
+    { "turn": 3, "event": "press", "t_ms": 0, "ago_ms": 5200 },
+    { "turn": 3, "event": "mic_open", "t_ms": 140, "ago_ms": 5060 },
+    { "turn": 3, "event": "release", "t_ms": 2400, "ago_ms": 2800 },
+    { "turn": 3, "event": "stt_start", "t_ms": 2400, "ago_ms": 2800 },
+    { "turn": 3, "event": "stt_done", "t_ms": 4000, "ago_ms": 1200 },
+    { "turn": 3, "event": "answer_start", "t_ms": 4000, "ago_ms": 1200 }
+  ],
+  "budget": { "stt_over": false, "answer_over": false, "tts_over": false, "turn_over": false },
+  "game_data": "fresh",
+  "failure_stage": null,
+  "failure_kind": null
+}

@@ -190,11 +190,22 @@ impl<A: AnswerProvider> AnswerProvider for TapAnswer<A> {
 pub(crate) struct TapTts<T> {
     inner: T,
     cell: LastTurnCell,
+    live: Option<super::live::LiveTrace>,
 }
 
 impl<T> TapTts<T> {
     pub(crate) fn new(inner: T, cell: LastTurnCell) -> Self {
-        Self { inner, cell }
+        Self {
+            inner,
+            cell,
+            live: None,
+        }
+    }
+
+    /// Also tell the HUD's event ring when the first audible clause of a turn is ready.
+    pub(crate) fn with_live(mut self, live: super::live::LiveTrace) -> Self {
+        self.live = Some(live);
+        self
     }
 }
 
@@ -207,6 +218,9 @@ impl<T: TtsProvider> TtsProvider for TapTts<T> {
         let started = Instant::now();
         let reply = self.inner.synthesize(clause, language, abort);
         if matches!(reply, TtsReply::Clause(_)) {
+            if let Some(live) = &self.live {
+                live.record_tts_first_audio();
+            }
             let took = started.elapsed().as_millis() as u64;
             self.cell.write(|t| {
                 t.tts_first_audio_ms.get_or_insert(took);
@@ -367,5 +381,23 @@ mod tests {
         cell.write(|t| t.tts_first_audio_ms = Some(7));
         let _ = tap.synthesize("y", "th", &|| false);
         assert_eq!(cell.snapshot().unwrap().tts_first_audio_ms, Some(7));
+    }
+
+    #[test]
+    fn the_tts_tap_tells_the_live_ring_once_per_turn_and_works_when_the_cell_is_disabled() {
+        use crate::voice::live::{LiveEvent, LiveTrace};
+        use crate::voice::worker::VoiceEvent;
+        let live = LiveTrace::new(std::sync::Arc::new(|| 0));
+        let mut tap = TapTts::new(Tts, LastTurnCell::disabled()).with_live(live.clone());
+        live.observe(&VoiceEvent::Preparing);
+        let _ = tap.synthesize("x", "th", &|| false);
+        let _ = tap.synthesize("y", "th", &|| false);
+        let count = live
+            .snapshot(true)
+            .events
+            .iter()
+            .filter(|e| e.event == LiveEvent::TtsFirstAudio)
+            .count();
+        assert_eq!(count, 1);
     }
 }
