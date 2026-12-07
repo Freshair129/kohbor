@@ -12,6 +12,7 @@ import { addSampleLoadout } from "./sampleLoadout";
 import { MockAudioPrefs } from "../audioPrefs";
 import { HUD_MOCK_INTERVAL_MS, mockHudStatePayload } from "./hudState";
 import { createMockUpdater, parseMockUpdateScenario } from "./updateHarness";
+import { voiceHudMockInvoke } from "./voiceHudMock";
 import { HUD_DEFAULT_LAYOUT_EVENT } from "../hudModel";
 import { clampObjectiveWidget, defaultLayoutDocument, parseLayoutDocument, type LayoutDocument } from "../layoutEditor/model";
 import { OBJECTIVE_PREF_KEYS, parseObjectivePrefs, type ObjectiveId, type ObjectivePrefs } from "../objectivePrefs";
@@ -603,6 +604,9 @@ export function installMockHarness() {
       return callbackId;
     },
     async invoke(command, args = {}) {
+      // Voice HUD scenarios (?mockVoice=listening|failed|...): synthetic closed replies, no host.
+      const voiceMock = voiceHudMockInvoke(command, new URLSearchParams(window.location.search).get("mockVoice"));
+      if (voiceMock !== undefined) return voiceMock;
       if (command === "runtime_get_status") return currentStatus();
       // Explicit synthetic build metadata; never a production-version fallback.
       if (command === "app_version") return { version: "0.0.0-dev-sample", git_commit: null, build_date: null, profile: "debug", demo: true };

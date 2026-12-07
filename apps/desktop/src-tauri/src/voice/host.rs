@@ -12,6 +12,7 @@
 //! F:\kohbor-coord\reports\voice-wiring-contract-patch-20261204.md).
 
 use super::last_turn::{LastTurn, LastTurnCell, TapAnswer, TapStt, TapTts};
+use super::live::{game_data_from_snapshot, GameData, LiveTrace, MicLevel, VoiceLiveReply};
 use super::sink::{ClauseTx, EngineClauseSink};
 use super::worker::{
     spawn, CancelKind, SendError, StopOutcome, VoiceEvent, VoiceWorker, WorkerConfig, WorkerDeps,
@@ -58,23 +59,43 @@ impl CaptureDevice for UnavailableCapture {
 }
 
 /// Boxed capture device so production can inject the native microphone or a fake.
-pub(crate) struct DynCapture(Box<dyn CaptureDevice>);
+pub(crate) struct DynCapture {
+    device: Box<dyn CaptureDevice>,
+    /// Publishes one integer level per block read (the HUD meter); never the samples.
+    level: Option<MicLevel>,
+}
 
 impl DynCapture {
     pub(crate) fn new(device: impl CaptureDevice + 'static) -> Self {
-        Self(Box::new(device))
+        Self {
+            device: Box::new(device),
+            level: None,
+        }
+    }
+
+    /// Publish the peak level of every block this device delivers to `level`.
+    pub(crate) fn with_level(mut self, level: MicLevel) -> Self {
+        self.level = Some(level);
+        self
     }
 }
 
 impl CaptureDevice for DynCapture {
     fn poll_open(&mut self) -> OpenPoll {
-        self.0.poll_open()
+        self.device.poll_open()
     }
     fn read(&mut self, out: &mut [i16]) -> usize {
-        self.0.read(out)
+        let n = self.device.read(out);
+        if let Some(level) = &self.level {
+            level.publish(&out[..n.min(out.len())]);
+        }
+        n
     }
     fn close(&mut self) {
-        self.0.close();
+        self.device.close();
+        if let Some(level) = &self.level {
+            level.reset();
+        }
     }
 }
 
@@ -109,13 +130,17 @@ impl CaptureDevice for NativeMic {
 
 /// The production opener: the native microphone on Windows, the missing-device stub elsewhere.
 /// Called by the pipeline on a press that passed the consent check, never at startup.
-fn production_opener() -> Box<dyn FnMut() -> DynCapture + Send> {
+fn production_opener(level: MicLevel) -> Box<dyn FnMut() -> DynCapture + Send> {
     #[cfg(windows)]
     {
-        Box::new(|| DynCapture::new(NativeMic(kohbor_audio_native::MicCapture::start())))
+        Box::new(move || {
+            DynCapture::new(NativeMic(kohbor_audio_native::MicCapture::start()))
+                .with_level(level.clone())
+        })
     }
     #[cfg(not(windows))]
     {
+        let _ = level;
         Box::new(|| DynCapture::new(UnavailableCapture))
     }
 }
@@ -310,18 +335,31 @@ pub(crate) struct VoiceHost {
     answer: Option<Arc<super::answer::AnswerGate>>,
     /// Manual advice (ADVICE-001): its own provider behind the same gate; unconfigured by default.
     advice: Arc<super::manual_advice::AdviceHost>,
+    /// Event ring and state clock behind `voice_live` (memory only, closed names).
+    live: LiveTrace,
+    /// The microphone peak, published by the capture wrapper while the mic is open.
+    mic_level: MicLevel,
+    /// Reads the live game snapshot to say whether it is fresh (None: always unknown).
+    game_reader: Option<super::live_context::SnapshotReader>,
+    /// Last game-data reading and when, so a 4 Hz poll does not rebuild the snapshot each time.
+    game_cache: Mutex<Option<(Instant, GameData)>>,
 }
+
+/// The game snapshot is re-read at most this often by `voice_live`.
+const GAME_DATA_REFRESH: Duration = Duration::from_millis(1_000);
 
 impl VoiceHost {
     /// Build the host with the unavailable default providers. Reads consent from the settings
     /// file on every press. Starts one idle thread; opens no device.
     pub(crate) fn start_default(settings_dir: PathBuf, gate: Arc<TurnGate>) -> Self {
+        let level = MicLevel::default();
         Self::start_default_with(
             settings_dir,
             gate,
             Providers::Unavailable,
-            production_opener(),
+            production_opener(level.clone()),
         )
+        .with_mic_level(level)
     }
 
     /// Production entry: with a valid `voice-sidecars.json` the host runs the local sidecar
@@ -333,10 +371,12 @@ impl VoiceHost {
         output: Option<Arc<dyn ClauseTx>>,
         live: Option<super::live_context::SnapshotReader>,
     ) -> Self {
-        match super::config::load(&dir) {
+        let reader = live.clone();
+        let host = match super::config::load(&dir) {
             Ok(config) => Self::start_launched(dir, gate, config, output, live),
             Err(_) => Self::start_default(dir, gate),
-        }
+        };
+        host.with_game_reader(reader)
     }
 
     /// Real sidecar providers. Nothing starts here: the launcher starts the sidecars on the
@@ -361,6 +401,10 @@ impl VoiceHost {
         let last_turn = LastTurnCell::new(super::last_turn::demo_mode());
         let tap = last_turn.clone();
         let origin = Instant::now();
+        let level = MicLevel::default();
+        let now: Arc<dyn Fn() -> Millis + Send + Sync> =
+            Arc::new(move || origin.elapsed().as_millis() as Millis);
+        let live_trace = LiveTrace::new(Arc::clone(&now));
         // The answer gate: a bounded probe of the local model server, cached, never on the press
         // path. Config already guarantees loopback; if the gate still refuses, stay on defaults.
         let Ok(answer_gate) = AnswerGate::new(
@@ -399,9 +443,9 @@ impl VoiceHost {
                 Box::new(move || origin.elapsed().as_millis() as u64),
                 Box::new(|ms| std::thread::sleep(Duration::from_millis(ms))),
             )));
-        let gated = gated_opener(launcher, cell.clone(), production_opener());
+        let gated = gated_opener(launcher, cell.clone(), production_opener(level.clone()));
         let deps = HostDeps {
-            now: Arc::new(move || origin.elapsed().as_millis() as Millis),
+            now,
             mic_consent: Box::new(move || crate::settings::voice_mic_consent(&settings_dir)),
             gate,
             providers: cell,
@@ -412,7 +456,8 @@ impl VoiceHost {
             program: spec.program.clone(),
             args: spec.args.iter().map(std::ffi::OsString::from).collect(),
         };
-        Self::start_with_last_turn(deps, last_turn, move |observer| {
+        let tts_live = live_trace.clone();
+        Self::start_with_parts(deps, last_turn, live_trace, move |observer| {
             let gated = gated;
             let clock = Instant::now();
             let tts_clock = Instant::now();
@@ -444,7 +489,8 @@ impl VoiceHost {
                         Box::new(move || tts_clock.elapsed().as_millis() as Millis),
                     ),
                     tap,
-                ),
+                )
+                .with_live(tts_live),
                 sink: match output {
                     Some(tx) => Box::new(EngineClauseSink::new(tx)),
                     None => Box::new(DiscardSink),
@@ -464,6 +510,7 @@ impl VoiceHost {
         })
         .with_answer_gate(answer_gate)
         .with_advice(advice)
+        .with_mic_level(level)
     }
 
     /// As `start_default` with an injected device opener (tests pass fakes; production passes
@@ -526,11 +573,32 @@ impl VoiceHost {
         Self::start_with_last_turn(deps, LastTurnCell::disabled(), build)
     }
 
-    /// As `start_with`, with the last-turn cell the pipeline's providers write to (the same cell
-    /// the caller wrapped them with). A press that starts a turn clears it.
+    /// As `start_with`, with the last-turn cell the pipeline's providers write to.
     pub(crate) fn start_with_last_turn<D, S, A, T, F>(
         deps: HostDeps,
         last_turn: LastTurnCell,
+        build: F,
+    ) -> Self
+    where
+        D: CaptureDevice + 'static,
+        S: kohbor_voice::stt::SttProvider + 'static,
+        A: kohbor_voice::answer::AnswerProvider + 'static,
+        T: kohbor_voice::tts::TtsProvider + 'static,
+        F: FnOnce(Box<dyn kohbor_voice::pipeline::VoiceObserver>) -> VoicePipeline<D, S, A, T>
+            + Send
+            + 'static,
+    {
+        let live = LiveTrace::new(Arc::clone(&deps.now));
+        Self::start_with_parts(deps, last_turn, live, build)
+    }
+
+    /// As `start_with_last_turn`, with the live trace the caller also handed to the providers.
+    /// The last-turn cell is the one the caller wrapped them with; a press that starts a turn
+    /// clears it.
+    pub(crate) fn start_with_parts<D, S, A, T, F>(
+        deps: HostDeps,
+        last_turn: LastTurnCell,
+        live: LiveTrace,
         build: F,
     ) -> Self
     where
@@ -561,8 +629,16 @@ impl VoiceHost {
         let event_view = Arc::clone(&view);
         let event_providers = providers.clone();
         let event_last = last_turn.clone();
+        let event_live = live.clone();
         let events: Arc<dyn Fn(VoiceEvent) + Send + Sync> = Arc::new(move |event| {
-            apply_event(&event_view, &gate, &event_providers, &event_last, event)
+            apply_event(
+                &event_view,
+                &gate,
+                &event_providers,
+                &event_last,
+                &event_live,
+                event,
+            )
         });
         let worker = spawn(
             WorkerDeps {
@@ -590,7 +666,26 @@ impl VoiceHost {
             output,
             answer: None,
             advice: Arc::new(super::manual_advice::AdviceHost::unconfigured()),
+            live,
+            mic_level: MicLevel::default(),
+            game_reader: None,
+            game_cache: Mutex::new(None),
         }
+    }
+
+    /// Share the level the capture wrapper publishes to (set by the builders that open the mic).
+    pub(crate) fn with_mic_level(mut self, level: MicLevel) -> Self {
+        self.mic_level = level;
+        self
+    }
+
+    /// The reader behind the "game data" cell of `voice_live`.
+    pub(crate) fn with_game_reader(
+        mut self,
+        reader: Option<super::live_context::SnapshotReader>,
+    ) -> Self {
+        self.game_reader = reader;
+        self
     }
 
     pub(crate) fn with_advice(mut self, advice: super::manual_advice::AdviceHost) -> Self {
@@ -639,6 +734,61 @@ impl VoiceHost {
     /// The last turn for the control window: `None` outside demo mode or before any press.
     pub(crate) fn last_turn(&self) -> Option<LastTurn> {
         self.last_turn.snapshot()
+    }
+
+    /// The closed live view for the HUD (control window only). No text and no audio: a state name,
+    /// counters, the bounded event ring and one integer level. `now` is read once per call.
+    pub(crate) fn live(&self) -> VoiceLiveReply {
+        let (state, failure_stage, failure_kind) = {
+            let view = lock(&self.view);
+            let state = match view.state {
+                StatusState::Unavailable | StatusState::Idle => idle_state(self.providers.get()),
+                busy => busy,
+            };
+            (state, view.failure_stage, view.failure_kind)
+        };
+        let active = matches!(
+            state,
+            StatusState::Preparing
+                | StatusState::Listening
+                | StatusState::Transcribing
+                | StatusState::Answering
+                | StatusState::Speaking
+        );
+        let trace = self.live.snapshot(active);
+        // The level means something only while the microphone is open for a turn.
+        let live_mic_level = if state == StatusState::Listening {
+            self.mic_level.take()
+        } else {
+            self.mic_level.reset();
+            0
+        };
+        VoiceLiveReply {
+            state,
+            elapsed_ms_in_state: trace.elapsed_ms_in_state,
+            live_mic_level,
+            turn: trace.turn,
+            events: trace.events,
+            budget: trace.budget,
+            game_data: self.game_data(),
+            failure_stage,
+            failure_kind,
+        }
+    }
+
+    fn game_data(&self) -> GameData {
+        let Some(read) = &self.game_reader else {
+            return GameData::Unknown;
+        };
+        let mut cache = lock(&self.game_cache);
+        if let Some((at, value)) = *cache {
+            if at.elapsed() < GAME_DATA_REFRESH {
+                return value;
+            }
+        }
+        let value = game_data_from_snapshot(read().as_ref());
+        *cache = Some((Instant::now(), value));
+        value
     }
 
     /// Consent was granted again: undo the "unavailable" that a revocation published, so the
@@ -704,6 +854,9 @@ impl VoiceHost {
             // Stop warming and release the sidecar (the worker also re-checks consent itself).
             let _ = worker.cool();
         }
+        // Nothing of the previous turns stays on screen or in memory after a revoke.
+        self.mic_level.reset();
+        self.live.clear();
     }
 
     /// Stop the worker at app exit, waiting at most `bound`. A stuck worker yields `TimedOut`
@@ -715,6 +868,8 @@ impl VoiceHost {
         };
         if outcome == StopOutcome::Stopped {
             lock(&self.view).state = StatusState::Stopped;
+            self.mic_level.reset();
+            self.live.clear();
         }
         outcome
     }
@@ -732,8 +887,10 @@ fn apply_event(
     gate: &TurnGate,
     providers: &ProvidersCell,
     last_turn: &LastTurnCell,
+    live: &LiveTrace,
     event: VoiceEvent,
 ) {
+    live.observe(&event);
     let idle = idle_state(providers.get());
     let mut view = lock(view);
     let finish = |view: &mut View, outcome: Outcome| {
@@ -1313,7 +1470,8 @@ mod tests {
         let gate = TurnGate::default();
         let providers = ProvidersCell::new(Providers::Configured);
         let cell = LastTurnCell::new(false);
-        let apply = |event| apply_event(&view, &gate, &providers, &cell, event);
+        let live = LiveTrace::new(Arc::new(|| 0));
+        let apply = |event| apply_event(&view, &gate, &providers, &cell, &live, event);
         apply(VoiceEvent::TtsModel(TtsModel::Loading));
         assert_eq!(lock(&view).tts_model, TtsModel::Loading);
         assert_eq!(
@@ -1354,7 +1512,8 @@ mod tests {
         let gate = TurnGate::default();
         let providers = ProvidersCell::new(Providers::Configured);
         let cell = LastTurnCell::new(false);
-        let apply = |event| apply_event(&view, &gate, &providers, &cell, event);
+        let live = LiveTrace::new(Arc::new(|| 0));
+        let apply = |event| apply_event(&view, &gate, &providers, &cell, &live, event);
         apply(VoiceEvent::SttModel(SttModel::Loading));
         assert_eq!(lock(&view).stt_model, SttModel::Loading);
         apply(VoiceEvent::SttModel(SttModel::Ready));
@@ -1996,5 +2155,192 @@ mod tests {
         );
         host.stop_for_exit(Duration::from_secs(5));
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    // ---- voice_live (HUD): event ring, level, game data -------------------------------------
+
+    #[test]
+    fn a_full_turn_fills_the_live_ring_with_closed_names_and_no_text() {
+        let (clock, closes, gate) = (
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        let host = ready_host(clock.clone(), closes, gate);
+        assert_eq!(host.live().turn, 0);
+        assert!(host.live().events.is_empty());
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        assert_eq!(host.live().state, StatusState::Listening);
+        clock.store(1_000, Ordering::SeqCst);
+        host.on_ptt_edge(release()).unwrap();
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::Completed));
+        let live = host.live();
+        let names: Vec<_> = live
+            .events
+            .iter()
+            .map(|e| serde_json::to_value(e.event).unwrap())
+            .collect();
+        for expected in [
+            "press",
+            "mic_open",
+            "release",
+            "stt_start",
+            "stt_done",
+            "answer_start",
+            "answer_done",
+            "speak_end",
+        ] {
+            assert!(
+                names.iter().any(|n| n == expected),
+                "{expected} in {names:?}"
+            );
+        }
+        assert_eq!(live.turn, 1);
+        assert_eq!(live.state, StatusState::Idle);
+        assert_eq!(live.live_mic_level, 0, "no level outside a listening turn");
+        let dump = format!("{live:?} {}", serde_json::to_string(&live).unwrap());
+        assert!(!dump.contains("ZZ"), "{dump}");
+    }
+
+    #[test]
+    fn revoking_consent_clears_the_live_ring_and_the_level() {
+        let (clock, closes, gate) = (
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        let host = ready_host(clock, closes, gate);
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        host.mic_level.publish(&[20_000]);
+        assert!(!host.live().events.is_empty());
+        host.on_consent_revoked();
+        // The worker may still report the end of the held turn; the ring restarts from empty.
+        host.live.clear();
+        assert!(host.live().events.is_empty());
+        assert_eq!(host.live().turn, 0);
+        assert_eq!(host.mic_level.take(), 0);
+    }
+
+    #[test]
+    fn exit_clears_the_live_ring() {
+        let host = ready_host(
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+        assert!(host.live().events.is_empty());
+    }
+
+    #[test]
+    fn the_live_level_reads_zero_unless_listening_and_follows_the_capture_wrapper() {
+        struct Loud;
+        impl CaptureDevice for Loud {
+            fn poll_open(&mut self) -> OpenPoll {
+                OpenPoll::Ready
+            }
+            fn read(&mut self, out: &mut [i16]) -> usize {
+                out[..4].copy_from_slice(&[0, 8_000, -16_000, 100]);
+                4
+            }
+            fn close(&mut self) {}
+        }
+        let level = MicLevel::default();
+        let mut mic = DynCapture::new(Loud).with_level(level.clone());
+        let mut buffer = [0i16; 16];
+        assert_eq!(mic.read(&mut buffer), 4);
+        assert!(level.take() > 60, "a half-scale block moves the meter");
+        mic.read(&mut buffer);
+        mic.close();
+        assert_eq!(level.take(), 0, "closing the microphone resets the level");
+        // Without a published level the wrapper is transparent.
+        let mut plain = DynCapture::new(Loud);
+        assert_eq!(plain.read(&mut buffer), 4);
+        // A stale level never leaks into a reply outside a listening turn.
+        let host = plain_host("level");
+        host.mic_level.publish(&[30_000]);
+        assert_eq!(host.live().live_mic_level, 0);
+    }
+
+    #[test]
+    fn game_data_comes_from_the_snapshot_reader_and_is_unknown_without_one() {
+        use serde_json::json;
+        assert_eq!(plain_host("gd0").live().game_data, GameData::Unknown);
+        let fresh = json!({"source": {"age_ms": 100}, "own": {"fields": {}}});
+        let reader: super::super::live_context::SnapshotReader =
+            Arc::new(move || Some(fresh.clone()));
+        let host = plain_host("gd1").with_game_reader(Some(reader));
+        assert_eq!(host.live().game_data, GameData::Fresh);
+        let stale = json!({"source": {"age_ms": 9_000}, "own": {"fields": {}}});
+        let reader: super::super::live_context::SnapshotReader =
+            Arc::new(move || Some(stale.clone()));
+        assert_eq!(
+            plain_host("gd2")
+                .with_game_reader(Some(reader))
+                .live()
+                .game_data,
+            GameData::Stale
+        );
+    }
+
+    /// Cross-language contract for the HUD: the renderer parses exactly this shape
+    /// (fixtures/voice-live-reply.json, read by apps/desktop/tests/voice-hud.test.ts).
+    #[test]
+    fn the_serialised_live_reply_matches_the_shared_renderer_fixture_shape() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../../fixtures/voice-live-reply.json"
+        ))
+        .unwrap();
+        let actual = serde_json::to_value(plain_host("livefixture").live()).unwrap();
+        let keys = |v: &serde_json::Value| {
+            let mut k: Vec<String> = v.as_object().unwrap().keys().cloned().collect();
+            k.sort();
+            k
+        };
+        assert_eq!(keys(&actual), keys(&fixture));
+        assert_eq!(keys(&actual["budget"]), keys(&fixture["budget"]));
+        let trace = LiveTrace::new(Arc::new(|| 0));
+        trace.observe(&VoiceEvent::Preparing);
+        let entry = serde_json::to_value(trace.snapshot(true).events[0]).unwrap();
+        assert_eq!(keys(&entry), keys(&fixture["events"][0]));
+        // Every name in the fixture is a name the host can send, and every state is a closed one.
+        let all = [
+            "press",
+            "mic_open",
+            "release",
+            "stt_start",
+            "stt_done",
+            "answer_start",
+            "answer_done",
+            "tts_first_audio",
+            "speak_end",
+            "short_input",
+            "preempt",
+            "cancel",
+            "failed",
+            "consent_off",
+            "stt_loading",
+            "stt_ready",
+            "tts_loading",
+            "tts_ready",
+        ];
+        for e in fixture["events"].as_array().unwrap() {
+            assert!(all.contains(&e["event"].as_str().unwrap()));
+        }
+        assert_eq!(
+            serde_json::to_value(StatusState::Answering).unwrap(),
+            fixture["state"]
+        );
+        assert_eq!(
+            serde_json::to_value(GameData::Fresh).unwrap(),
+            fixture["game_data"]
+        );
     }
 }

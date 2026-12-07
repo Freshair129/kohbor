@@ -44,6 +44,7 @@ import { DraftSettings } from "./draft/DraftSettings";
 import { ObjectiveSettings } from "./ObjectiveSettings";
 import { ShowHotkeySettings } from "./ShowHotkeySettings";
 import { VoiceSettings } from "./VoiceSettings";
+import { VoiceHud } from "./VoiceHud";
 import { AdviceSettings } from "./AdviceSettings";
 import { LayoutEditor } from "./layoutEditor/LayoutEditor";
 import { useDotaLauncher, useShowSteamName, useSteamStatus } from "./steam/hooks";
@@ -103,7 +104,7 @@ export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: {
   const steamName = useShowSteamName();
   const launch = useDotaLauncher(steamStatus);
   const [activePage, setActivePage] = useState<ShellPage>(DEFAULT_SHELL_DESTINATION);
-  const [settingsEntryPoint, setSettingsEntryPoint] = useState<"hero-card" | "replay-ai" | null>(null);
+  const [settingsEntryPoint, setSettingsEntryPoint] = useState<"hero-card" | "replay-ai" | "hotkeys" | null>(null);
   const [analyticsDetail, setAnalyticsDetail] = useState<AnalyticsReplayDetailsRoute | null>(null);
   const [analyticsRestore, setAnalyticsRestore] = useState<AnalyticsReturnContext | null>(null);
   const [openReplayLibraryNonce, setOpenReplayLibraryNonce] = useState(0);
@@ -246,6 +247,12 @@ export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: {
   const openReplaySettings = () => {
     setSettingsEntryPoint("replay-ai");
     setActivePage("settings");
+  };
+  // The voice HUD's "turn it on" link: Settings > Hotkeys. Reset first so the same entry works again from the Settings page.
+  const openVoiceSettings = () => {
+    setSettingsEntryPoint(null);
+    setActivePage("settings");
+    window.setTimeout(() => setSettingsEntryPoint("hotkeys"), 0);
   };
   const openHeroCardSettings = () => {
     setSettingsEntryPoint("hero-card");
@@ -461,6 +468,7 @@ export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: {
           presence: text.shell.presence }}
         currentPage={activePage} navigate={(page) => setActivePage(page)} />
       <VolumeToast locale={displayLocale} />
+      <VoiceHud locale={displayLocale} onOpenSettings={openVoiceSettings} />
       {showGsiFirstRun && status && !hostLost && (
         <GsiFirstRunDialog
           locale={displayLocale}
