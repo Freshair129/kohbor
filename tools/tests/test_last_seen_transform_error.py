@@ -32,7 +32,7 @@ class TransformErrorTool(unittest.TestCase):
 
     def test_calibration_file_is_the_one_the_host_embeds(self):
         calibration = tool.load_calibration(tool.DEFAULT_CALIBRATION)
-        self.assertFalse(calibration["verified"])
+        self.assertTrue(calibration["verified"], "the active captured-minimap record passed AC-5")
         self.assertEqual(calibration["map_size"], 1024.0)
 
     def test_median_and_max(self):
