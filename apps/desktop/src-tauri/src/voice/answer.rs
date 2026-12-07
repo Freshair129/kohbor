@@ -269,7 +269,8 @@ impl AnswerProvider for GatedAnswer {
         if self.gate.availability() != AnswerAvailability::Ready {
             return AnswerReply::State(AnswerState::Unavailable);
         }
-        self.inner.answer(question, abort)
+        // Raw context field names (hp_percent ...) never reach the screen or the TTS.
+        crate::voice::answer_filter::filter_reply(self.inner.answer(question, abort))
     }
 }
 
@@ -736,6 +737,48 @@ mod tests {
         assert_eq!(calls.load(Ordering::SeqCst), 1);
     }
 
+    struct SayInner(Vec<String>);
+    impl AnswerProvider for SayInner {
+        fn answer(&mut self, _: &Transcript, _: &dyn Fn() -> bool) -> AnswerReply {
+            AnswerReply::Answer(kohbor_voice::answer::AnswerText::new(
+                "th".to_string(),
+                self.0.clone(),
+            ))
+        }
+    }
+
+    fn ready_gate() -> Arc<AnswerGate> {
+        let (gate, _c, _n) = gate_with(vec![ProbeOutcome::Ready]);
+        gate.probe_blocking();
+        gate
+    }
+
+    #[test]
+    fn a_ready_gate_removes_context_keys_from_the_answer_before_it_is_returned() {
+        let observed = "มีเงิน 133 gold และเลือด 33% ควรเล่นอย่างระมัดระวังหรือรักษาเลือดตามค่า hp_percent 33";
+        let mut p = GatedAnswer::new(ready_gate(), Box::new(SayInner(vec![observed.to_string()])));
+        match p.answer(&q("x"), &|| false) {
+            AnswerReply::Answer(a) => {
+                assert_eq!(
+                    a.clauses(),
+                    ["มีเงิน 133 gold และเลือด 33% ควรเล่นอย่างระมัดระวังหรือรักษาเลือด"]
+                );
+                assert!(!format!("{a:?}").contains("gold"));
+            }
+            AnswerReply::State(s) => panic!("{s:?}"),
+        }
+    }
+
+    #[test]
+    fn a_ready_gate_reports_unavailable_when_only_a_key_was_said() {
+        let mut p = GatedAnswer::new(
+            ready_gate(),
+            Box::new(SayInner(vec!["ตามค่า hp_percent 33".to_string()])),
+        );
+        let r = p.answer(&q("x"), &|| false);
+        assert!(matches!(r, AnswerReply::State(AnswerState::Unavailable)));
+    }
+
     #[test]
     fn the_unavailable_default_stays_unavailable_behind_the_gate() {
         let (gate, _c, _n) = gate_with(vec![ProbeOutcome::Ready]);
@@ -1124,7 +1167,11 @@ mod tests {
                 let ms = t.elapsed().as_millis();
                 match r {
                     AnswerReply::Answer(a) => {
-                        println!("EVAL|{scenario}|{q}|{ms}|{}", a.clauses().join(" "))
+                        let raw = a.clauses().join(" ");
+                        let kept = crate::voice::answer_filter::strip_context_keys(&raw)
+                            .unwrap_or_else(|| raw.clone());
+                        println!("EVAL|{scenario}|{q}|{ms}|{raw}");
+                        println!("FILT|{scenario}|{q}|{kept}");
                     }
                     AnswerReply::State(st) => println!("EVAL|{scenario}|{q}|{ms}|STATE {st:?}"),
                 }
