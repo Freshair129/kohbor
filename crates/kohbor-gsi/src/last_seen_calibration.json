@@ -15,9 +15,9 @@
         "scale": -0.057143,
         "offset": 511.98
       },
-      "verified": false,
+      "verified": true,
       "provenance": "Registered 2026-12-07 from terrain only, no hero position: the official 7.42 overview image (apps/desktop/src/assets/replay-packs/7.42/map.png, world transform pos -9472/9472, scale 18.5 on 1024 px) was aligned by scale and shift to the median of 57 captured in-game minimap frames (Windows, 1920x1080, capture profile p1080-default-v3, 280x280 crop, live 7.42 match) by cross-correlating gradient images over the whole map. Best fit: the overview drawn at 296/1024 of its size, shifted -8.05 px and -8.01 px in the crop. Composed with the overview transform this is 17.500 world units per px in 1024 units of the crop. The captured minimap shows less than the overview's +-9472 square, which is why the overview record measured median 6.41 px (AC-5 FAIL, coord report 2026-12-06-cr-minimap-last-seen-enemies.md). Valid only for this capture crop; another profile, resolution or minimap setting needs its own record.",
-      "verification": "Checked on Windows 2026-12-07 against 24 own-hero positions from the same live match, which were not used to make this record: median 0.613 px, max 1.141 px on the 280 px crop, gate median <= 4 px (tools/last_seen_transform_error.py). The hero positions are mostly the Radiant safe lane plus two near the centre; the terrain fit itself covers the whole map. verified stays false until the result is bound to a commit."
+      "verification": "VERIFIED 2026-12-07 on Windows (UI-027 AC-5). Against 24 own-hero positions from a live 7.42 match, which were not used to make this record: median 0.613 px, max 1.141 px on the 280 px crop, gate median <= 4 px (tools/last_seen_transform_error.py). Result bound to commit 799bbe27 (PR #168, merged as 84c54d4f); evidence in the coord report 2026-12-06-cr-minimap-last-seen-enemies.md. The owner also checked the marks in a live match with build 84c54d4f5 and called them accurate. Limits: the hero positions are mostly the Radiant safe lane plus two near the centre; the terrain registration covers the whole map. Verified only for the 1080p p1080-default-v3 crop with the minimap settings recorded in the provenance."
     },
     {
       "id": "dota-overview-1024-patch-7.42-build-6997",

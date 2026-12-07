@@ -941,8 +941,8 @@ mod tests {
     fn calibration_projects_into_the_image_and_drops_points_outside() {
         let c = active_calibration().expect("embedded record parses");
         assert!(
-            !c.verified,
-            "the captured-minimap record is not bound to a committed AC-5 result yet"
+            c.verified,
+            "the captured-minimap record passed AC-5 on Windows (median 0.613 px)"
         );
         assert_eq!(c.patch, "7.42");
         assert_eq!(c.map_build, None);
@@ -973,7 +973,7 @@ mod tests {
         assert_eq!(model["schema_version"], 1);
         assert_eq!(model["availability"], "fresh");
         assert_eq!(model["game_clock_s"], 104);
-        assert_eq!(model["calibration"]["verified"], false);
+        assert_eq!(model["calibration"]["verified"], true);
         let marks = model["marks"].as_array().unwrap();
         assert_eq!(marks.len(), 5);
         for mark in marks {
