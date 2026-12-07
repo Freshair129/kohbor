@@ -863,13 +863,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/answer.rs",
-      "bytes": 47137,
-      "sha256": "e9d383f5c29c425a5caba212a598f9e29f330d234c2c7d28440f89a53952c6b4"
+      "bytes": 45952,
+      "sha256": "0112373082f6942bcac711a30a0061f0808aae4170e1c1cb013d98446d21891d"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/answer_filter.rs",
-      "bytes": 18823,
-      "sha256": "090371692cb854d01256e8e93fcb9f4a920141821ef3ddaaa889f4e0979e5169"
+      "bytes": 18325,
+      "sha256": "fb6f1946a6a50c7e991df92f71b69512c8be37e602338cae3829aefa75a59101"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/config.rs",
