@@ -40,8 +40,9 @@ impl Serialize for CancelReason {
 /// bound (one short question), not a product threshold. The renderer mirrors it (a test keeps them equal).
 pub(crate) const MAX_ADVICE_REQUEST_CHARS: usize = 400;
 
-/// Asked when the user sends no text. Fixed; the answer language is the provider's choice.
-pub(crate) const DEFAULT_QUESTION: &str = "What should I do next?";
+/// Asked when the user sends no text. Fixed and Thai ("what should I do next now"): the answer
+/// follows the language of the question, so the default advice comes back in Thai.
+pub(crate) const DEFAULT_QUESTION: &str = "ตอนนี้ควรทำอะไรต่อ";
 
 #[derive(Debug)]
 pub(crate) enum AdviceOutcome {
@@ -260,6 +261,18 @@ impl AdviceHost {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_default_question_is_thai_so_the_answer_is_thai() {
+        assert!(
+            DEFAULT_QUESTION
+                .chars()
+                .any(|c| ('\u{0E00}'..='\u{0E7F}').contains(&c)),
+            "a Thai question makes the model answer in Thai"
+        );
+        assert!(DEFAULT_QUESTION.chars().count() <= MAX_ADVICE_REQUEST_CHARS);
+    }
+
     use crate::voice::answer::{AnswerGate, GatedAnswer, ModelProbe, ProbeOutcome};
     use std::net::{IpAddr, Ipv4Addr, SocketAddr};
     use std::sync::atomic::{AtomicBool, AtomicU32};
