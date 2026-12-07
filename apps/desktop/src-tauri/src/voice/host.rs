@@ -227,6 +227,9 @@ pub(crate) struct VoiceStatusReply {
     /// Closed state of the speech-to-text model: `cold` (nothing running), `loading`, `ready`.
     /// Learned from silent warm-up requests and real turns; never from the microphone.
     pub(crate) stt_model: super::worker::SttModel,
+    /// Closed state of the text-to-speech model, learned from a tiny discarded synthesis (never
+    /// played, never stored) and real turns.
+    pub(crate) tts_model: super::worker::TtsModel,
 }
 
 fn stage_name(stage: FailureStage) -> &'static str {
@@ -255,6 +258,7 @@ struct View {
     failure_stage: Option<&'static str>,
     failure_kind: Option<&'static str>,
     stt_model: super::worker::SttModel,
+    tts_model: super::worker::TtsModel,
 }
 
 /// Everything the host needs that is not a provider; tests inject time and consent.
@@ -552,6 +556,7 @@ impl VoiceHost {
             failure_stage: None,
             failure_kind: None,
             stt_model: super::worker::SttModel::Cold,
+            tts_model: super::worker::TtsModel::Cold,
         }));
         let event_view = Arc::clone(&view);
         let event_providers = providers.clone();
@@ -627,6 +632,7 @@ impl VoiceHost {
             failure_stage: view.failure_stage,
             failure_kind: view.failure_kind,
             stt_model: view.stt_model,
+            tts_model: view.tts_model,
         }
     }
 
@@ -639,14 +645,15 @@ impl VoiceHost {
     /// status does not claim the build lacks the voice parts. No device and no sidecar is touched.
     pub(crate) fn on_consent_granted(&self) {
         self.providers.set(self.restore);
-        self.warm_stt();
+        self.warm_models();
     }
 
-    /// Ask the worker to start the STT sidecar and load its model now, so the first press is not
-    /// the one that waits 10-20 s. Sends only a message: no device is opened here or by the
-    /// warm-up (silent requests to the sidecar), the worker re-reads consent itself, and stub
-    /// providers have nothing to warm. Safe to call at startup and after a consent grant.
-    pub(crate) fn warm_stt(&self) {
+    /// Ask the worker to start the STT and TTS sidecars and load their models now, so the first
+    /// press and the first spoken answer are not the ones that wait 10-20 s. Sends only a message:
+    /// no device is opened here or by the warm-up (silent STT requests, one discarded Thai word
+    /// for TTS, never played or stored), the worker re-reads consent itself, and stub providers
+    /// have nothing to warm. Safe to call at startup and after a consent grant.
+    pub(crate) fn warm_models(&self) {
         if let Some(worker) = lock(&self.worker).as_ref() {
             let _ = worker.warm();
         }
@@ -684,7 +691,11 @@ impl VoiceHost {
     pub(crate) fn on_consent_revoked(&self) {
         // The providers are no longer usable for the user: say so at once (no lock taken).
         self.providers.set(Providers::Unavailable);
-        lock(&self.view).stt_model = super::worker::SttModel::Cold;
+        {
+            let mut view = lock(&self.view);
+            view.stt_model = super::worker::SttModel::Cold;
+            view.tts_model = super::worker::TtsModel::Cold;
+        }
         if let Some(output) = &self.output {
             output.cancel();
         }
@@ -748,9 +759,11 @@ fn apply_event(
             view.failure_kind = None;
         }
         VoiceEvent::SttModel(model) => view.stt_model = model,
+        VoiceEvent::TtsModel(model) => view.tts_model = model,
         // A finished turn proves the model is loaded.
         VoiceEvent::Completed => {
             view.stt_model = super::worker::SttModel::Ready;
+            view.tts_model = super::worker::TtsModel::Ready;
             finish(&mut view, Outcome::Completed)
         }
         VoiceEvent::Cancelled(kind) => {
@@ -761,6 +774,10 @@ fn apply_event(
         }
         VoiceEvent::Failed { stage, kind } => {
             finish(&mut view, Outcome::Failed);
+            if matches!(stage, FailureStage::Tts) {
+                // A failed TTS stage ends the sidecar the same way: not loaded now.
+                view.tts_model = super::worker::TtsModel::Cold;
+            }
             if matches!(stage, FailureStage::Stt) {
                 // A failed STT stage ends the sidecar (timeout, terminal state): not loaded now.
                 view.stt_model = super::worker::SttModel::Cold;
@@ -1164,6 +1181,9 @@ mod tests {
     }
     struct QuietTts;
     impl TtsProvider for QuietTts {
+        fn warm(&mut self) -> Option<kohbor_voice::stt::Warmth> {
+            Some(kohbor_voice::stt::Warmth::Ready)
+        }
         fn readiness(&self) -> TtsReadiness {
             TtsReadiness::Ready
         }
@@ -1254,6 +1274,73 @@ mod tests {
     }
 
     #[test]
+    fn warming_turns_the_tts_model_ready_too_and_revoking_consent_resets_both() {
+        use crate::voice::worker::TtsModel;
+        let (clock, closes, gate) = (
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        let host = ready_host(clock, closes.clone(), gate.clone());
+        assert_eq!(host.status(true, true).tts_model, TtsModel::Cold);
+        host.on_consent_granted();
+        let status = wait_on(&host, |s| s.tts_model == TtsModel::Ready);
+        assert_eq!(status.state, StatusState::Idle, "a warm-up is not a turn");
+        assert!(gate.is_idle());
+        assert_eq!(status.last_outcome, None);
+        assert_eq!(closes.load(Ordering::SeqCst), 0, "no device was opened");
+        host.on_consent_revoked();
+        let after = host.status(false, true);
+        assert_eq!(
+            (after.stt_model, after.tts_model),
+            (TtsModel::Cold, TtsModel::Cold)
+        );
+        let json = serde_json::to_value(host.status(false, true)).unwrap();
+        assert_eq!(json["tts_model"], "cold");
+    }
+
+    #[test]
+    fn the_tts_model_follows_events_and_turn_outcomes() {
+        use crate::voice::worker::TtsModel;
+        let view = Mutex::new(View {
+            state: StatusState::Idle,
+            last_outcome: None,
+            failure_stage: None,
+            failure_kind: None,
+            stt_model: TtsModel::Cold,
+            tts_model: TtsModel::Cold,
+        });
+        let gate = TurnGate::default();
+        let providers = ProvidersCell::new(Providers::Configured);
+        let cell = LastTurnCell::new(false);
+        let apply = |event| apply_event(&view, &gate, &providers, &cell, event);
+        apply(VoiceEvent::TtsModel(TtsModel::Loading));
+        assert_eq!(lock(&view).tts_model, TtsModel::Loading);
+        assert_eq!(
+            lock(&view).stt_model,
+            TtsModel::Cold,
+            "the two are separate"
+        );
+        apply(VoiceEvent::TtsModel(TtsModel::Ready));
+        assert_eq!(lock(&view).tts_model, TtsModel::Ready);
+        // A failure at another stage leaves a loaded model loaded; a TTS failure means it is not.
+        apply(VoiceEvent::Failed {
+            stage: FailureStage::Stt,
+            kind: FailureKind::Unavailable,
+        });
+        assert_eq!(lock(&view).tts_model, TtsModel::Ready);
+        apply(VoiceEvent::Failed {
+            stage: FailureStage::Tts,
+            kind: FailureKind::Timeout,
+        });
+        assert_eq!(lock(&view).tts_model, TtsModel::Cold);
+        // A completed turn spoke through the sidecar: both models are proven.
+        apply(VoiceEvent::Completed);
+        assert_eq!(lock(&view).tts_model, TtsModel::Ready);
+        assert_eq!(lock(&view).stt_model, TtsModel::Ready);
+    }
+
+    #[test]
     fn the_status_model_follows_turn_outcomes() {
         use crate::voice::worker::SttModel;
         let view = Mutex::new(View {
@@ -1262,6 +1349,7 @@ mod tests {
             failure_stage: None,
             failure_kind: None,
             stt_model: SttModel::Cold,
+            tts_model: SttModel::Cold,
         });
         let gate = TurnGate::default();
         let providers = ProvidersCell::new(Providers::Configured);
@@ -1321,7 +1409,8 @@ mod tests {
                 "providers",
                 "ptt_registered",
                 "state",
-                "stt_model"
+                "stt_model",
+                "tts_model"
             ]
         );
         assert_eq!(

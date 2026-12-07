@@ -19,6 +19,8 @@ export interface VoiceStatus {
   failure_kind: null | VoiceFailureKind;
   /** Speech-to-text model: nothing running, loading (warm-up after consent), or loaded. Closed, no text. */
   stt_model: "cold" | "loading" | "ready";
+  /** Text-to-speech model: same closed values; warmed by one discarded word, never played. */
+  tts_model: "cold" | "loading" | "ready";
 }
 
 export interface PttReply {
@@ -52,7 +54,7 @@ const STATES = ["stopped", "unavailable", "idle", "preparing", "listening", "tra
 const OUTCOMES = ["mic_consent_off", "completed", "cancelled", "failed"];
 const STAGES = ["capture", "stt", "answer", "tts"];
 const KINDS = ["preparing", "missing_model", "device_missing", "permission_denied", "timeout", "unavailable"];
-const STATUS_KEYS = ["state", "providers", "answer", "mic_consent", "ptt_registered", "last_outcome", "failure_stage", "failure_kind", "stt_model"];
+const STATUS_KEYS = ["state", "providers", "answer", "mic_consent", "ptt_registered", "last_outcome", "failure_stage", "failure_kind", "stt_model", "tts_model"];
 const PTT_KEYS = ["enabled", "binding", "registered", "error_code"];
 
 function exactRecord(value: unknown, keys: readonly string[]): Record<string, unknown> | null {
@@ -74,7 +76,8 @@ export function parseVoiceStatus(value: unknown): VoiceStatus | null {
     || !oneOf(row.answer, ["unavailable", "ready"], false)) return null;
   if (typeof row.mic_consent !== "boolean" || typeof row.ptt_registered !== "boolean") return null;
   if (!oneOf(row.last_outcome, OUTCOMES, true) || !oneOf(row.failure_stage, STAGES, true)
-    || !oneOf(row.failure_kind, KINDS, true) || !oneOf(row.stt_model, ["cold", "loading", "ready"], false)) return null;
+    || !oneOf(row.failure_kind, KINDS, true) || !oneOf(row.stt_model, ["cold", "loading", "ready"], false)
+    || !oneOf(row.tts_model, ["cold", "loading", "ready"], false)) return null;
   return row as unknown as VoiceStatus;
 }
 
@@ -363,9 +366,10 @@ export function voiceChip(status: VoiceStatus | null, locale: Locale): VoiceChip
     const detail = status.failure_kind ? c.failureKinds[status.failure_kind] : null;
     return { tone: "failed", text: c.chipFailed, detail };
   }
-  // Warm-up after consent: the host says the model is loading, then loaded (silent requests, no mic).
-  if (status.stt_model === "loading") return { tone: "busy", text: c.chipModelLoading, detail: c.chipModelLoadingDetail };
-  if (status.stt_model === "ready" && status.last_outcome === null) return { tone: "ready", text: c.chipModelReady, detail: null };
+  // Warm-up after consent: loading until BOTH models are loaded (silent STT requests, one discarded
+  // TTS word, no mic, no audio output); ready only when the speech and the voice model both are.
+  if (status.stt_model === "loading" || status.tts_model === "loading") return { tone: "busy", text: c.chipModelLoading, detail: c.chipModelLoadingDetail };
+  if (status.stt_model === "ready" && status.tts_model === "ready" && status.last_outcome === null) return { tone: "ready", text: c.chipModelReady, detail: null };
   // Configured, nothing run yet: the sidecars and the model start on the first press.
   if (status.last_outcome === null) return { tone: "ready", text: c.chipReadyFirst, detail: null };
   return { tone: "ready", text: c.chipReady, detail: null };

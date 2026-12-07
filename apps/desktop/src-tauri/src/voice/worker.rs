@@ -66,6 +66,9 @@ pub(crate) enum SttModel {
     Ready,
 }
 
+/// Where the text-to-speech model stands: the same closed three values as `SttModel`.
+pub(crate) type TtsModel = SttModel;
+
 /// Provisional: pause between "still loading" checks of a warming model. A check is one silent
 /// request on the already running sidecar, never a respawn.
 pub(crate) const WARM_LOADING_POLL_MS: u64 = 2_000;
@@ -166,6 +169,8 @@ pub(crate) enum VoiceEvent {
     Completed,
     /// The speech-to-text model state changed (warm-up, a real turn, a stop). Starts no turn.
     SttModel(SttModel),
+    /// The text-to-speech model state changed (warm-up, a real turn, a stop). Starts no turn.
+    TtsModel(TtsModel),
     Cancelled(CancelKind),
     Failed {
         stage: FailureStage,
@@ -232,10 +237,10 @@ enum Command {
     Release {
         at: Millis,
     },
-    /// Consent was granted (or the app started with it on): start the STT sidecar and load its
-    /// model with silent requests. Opens no device.
+    /// Consent was granted (or the app started with it on): start the STT and TTS sidecars and
+    /// load their models (silent requests; one discarded Thai word). Opens no device, no sink.
     Warm,
-    /// Consent was revoked: stop the warm-up and the STT sidecar.
+    /// Consent was revoked: stop both warm-ups and release both sidecars.
     Cool,
     Shutdown,
 }
@@ -370,7 +375,9 @@ fn run<D, S, A, T>(
     let (interval, warm_poll_ms) = (config.poll_interval, config.warm_poll_ms);
     let origin = Instant::now();
     let elapsed = || origin.elapsed().as_millis() as u64;
+    // One schedule per sidecar: speech-to-text and text-to-speech load side by side.
     let mut plan = WarmPlan::new(warm_poll_ms);
+    let mut tts_plan = WarmPlan::new(warm_poll_ms);
     loop {
         if shared.stop.load(Ordering::SeqCst) {
             break;
@@ -386,7 +393,11 @@ fn run<D, S, A, T>(
                 Err(RecvTimeoutError::Timeout) => None,
                 Err(RecvTimeoutError::Disconnected) => break,
             }
-        } else if let Some(at) = plan.next_at() {
+        } else if let Some(at) = [plan.next_at(), tts_plan.next_at()]
+            .into_iter()
+            .flatten()
+            .min()
+        {
             // A warm-up is scheduled: wake for it, never spin (`at` is always in the future here
             // unless it is due, in which case the wait is the shortest one).
             let wait = Duration::from_millis(at.saturating_sub(elapsed()).max(1));
@@ -418,29 +429,56 @@ fn run<D, S, A, T>(
             Some(Command::Warm) => {
                 if mic_consent() {
                     plan.request(elapsed());
+                    tts_plan.request(elapsed());
                 }
             }
             Some(Command::Cool) => {
                 plan.clear();
+                tts_plan.clear();
                 pipe.cool_stt();
+                pipe.cool_tts();
                 events(VoiceEvent::SttModel(SttModel::Cold));
+                events(VoiceEvent::TtsModel(TtsModel::Cold));
             }
             Some(Command::Shutdown) => break,
             None => {}
         }
-        if plan.due(elapsed()) {
+        let (stt_due, tts_due) = (plan.due(elapsed()), tts_plan.due(elapsed()));
+        if stt_due || tts_due {
             if !mic_consent() {
-                // Consent went away: stop warming and release the sidecar.
+                // Consent went away: stop warming and release both sidecars.
                 plan.clear();
+                tts_plan.clear();
                 pipe.cool_stt();
+                pipe.cool_tts();
                 events(VoiceEvent::SttModel(SttModel::Cold));
+                events(VoiceEvent::TtsModel(TtsModel::Cold));
             } else if pipe.phase().is_some() || pipe.holds_transient_data() {
-                plan.defer(elapsed().saturating_add(warm_poll_ms.max(1)));
+                // A started press is never disturbed: put the warm-up off without counting it.
+                let later = elapsed().saturating_add(warm_poll_ms.max(1));
+                if stt_due {
+                    plan.defer(later);
+                }
+                if tts_due {
+                    tts_plan.defer(later);
+                }
             } else {
-                events(VoiceEvent::SttModel(SttModel::Loading));
-                let result = pipe.warm_stt();
-                let model = plan.step(elapsed(), result);
-                events(VoiceEvent::SttModel(model));
+                // Announce loading for both first, so the status never reads ready while the
+                // other model has not even been asked.
+                if stt_due {
+                    events(VoiceEvent::SttModel(SttModel::Loading));
+                }
+                if tts_due {
+                    events(VoiceEvent::TtsModel(TtsModel::Loading));
+                }
+                if stt_due {
+                    let result = pipe.warm_stt();
+                    events(VoiceEvent::SttModel(plan.step(elapsed(), result)));
+                }
+                if tts_due {
+                    let result = pipe.warm_tts();
+                    events(VoiceEvent::TtsModel(tts_plan.step(elapsed(), result)));
+                }
             }
         }
         if pipe.phase().is_some() {
@@ -488,13 +526,13 @@ impl VoiceWorker {
         }
     }
 
-    /// Ask the worker to warm the STT model (consent granted, or the app started with it on). A
+    /// Ask the worker to warm the STT and TTS models (consent granted, or the app started with it on). A
     /// full queue drops it: the next press loads the model as before.
     pub(crate) fn warm(&self) -> Result<(), SendError> {
         self.send(Command::Warm)
     }
 
-    /// Ask the worker to stop warming and release the STT sidecar (consent revoked).
+    /// Ask the worker to stop warming and release both sidecars (consent revoked).
     pub(crate) fn cool(&self) -> Result<(), SendError> {
         self.send(Command::Cool)
     }
@@ -623,8 +661,25 @@ mod tests {
             ))
         }
     }
-    struct FakeTts;
+    struct FakeTts {
+        warms: Arc<AtomicU32>,
+        cools: Arc<AtomicU32>,
+        /// Results of successive `warm` calls (front first); empty means `Ready`.
+        warm_results: Arc<Mutex<Vec<Warmth>>>,
+    }
     impl TtsProvider for FakeTts {
+        fn warm(&mut self) -> Option<Warmth> {
+            self.warms.fetch_add(1, Ordering::SeqCst);
+            let mut results = self.warm_results.lock().unwrap();
+            Some(if results.is_empty() {
+                Warmth::Ready
+            } else {
+                results.remove(0)
+            })
+        }
+        fn cool(&mut self) {
+            self.cools.fetch_add(1, Ordering::SeqCst);
+        }
         fn readiness(&self) -> TtsReadiness {
             TtsReadiness::Ready
         }
@@ -661,6 +716,9 @@ mod tests {
         warms: Arc<AtomicU32>,
         cools: Arc<AtomicU32>,
         warm_results: Arc<Mutex<Vec<Warmth>>>,
+        tts_warms: Arc<AtomicU32>,
+        tts_cools: Arc<AtomicU32>,
+        tts_warm_results: Arc<Mutex<Vec<Warmth>>>,
     }
 
     #[derive(Default)]
@@ -690,6 +748,14 @@ mod tests {
         let cools = Arc::new(AtomicU32::new(0));
         let warm_results = Arc::new(Mutex::new(Vec::new()));
         let (warms2, cools2, results2) = (warms.clone(), cools.clone(), warm_results.clone());
+        let tts_warms = Arc::new(AtomicU32::new(0));
+        let tts_cools = Arc::new(AtomicU32::new(0));
+        let tts_warm_results = Arc::new(Mutex::new(Vec::new()));
+        let (twarms2, tcools2, tresults2) = (
+            tts_warms.clone(),
+            tts_cools.clone(),
+            tts_warm_results.clone(),
+        );
 
         let (c2, cons2, reads2) = (clock.clone(), consent.clone(), consent_reads.clone());
         let deps = WorkerDeps {
@@ -744,7 +810,11 @@ mod tests {
                     warm_results: results2,
                 },
                 answer: FakeAnswer,
-                tts: FakeTts,
+                tts: FakeTts {
+                    warms: twarms2,
+                    cools: tcools2,
+                    warm_results: tresults2,
+                },
                 sink: Box::new(Sink(clauses2)),
                 observer,
                 clock: Box::new(move || c2.load(Ordering::SeqCst)),
@@ -777,6 +847,9 @@ mod tests {
             warms,
             cools,
             warm_results,
+            tts_warms,
+            tts_cools,
+            tts_warm_results,
         }
     }
 
@@ -802,6 +875,18 @@ mod tests {
 
     fn model(m: SttModel) -> VoiceEvent {
         VoiceEvent::SttModel(m)
+    }
+
+    fn tts(m: TtsModel) -> VoiceEvent {
+        VoiceEvent::TtsModel(m)
+    }
+
+    /// Only the speech-to-text model events of a log (the text-to-speech ones are checked apart).
+    fn stt_only(seen: &[VoiceEvent]) -> Vec<VoiceEvent> {
+        seen.iter()
+            .copied()
+            .filter(|e| matches!(e, VoiceEvent::SttModel(_)))
+            .collect()
     }
 
     #[test]
@@ -865,7 +950,7 @@ mod tests {
         r.worker.warm().unwrap();
         r.wait_for(model(SttModel::Ready));
         assert_eq!(
-            r.seen,
+            stt_only(&r.seen),
             vec![model(SttModel::Loading), model(SttModel::Ready)]
         );
         assert_eq!(r.warms.load(Ordering::SeqCst), 1);
@@ -906,7 +991,7 @@ mod tests {
         r.worker.cool().unwrap(); // a later message proves the warm command was already handled
         r.wait_for(model(SttModel::Cold));
         assert_eq!(r.warms.load(Ordering::SeqCst), 0);
-        assert_eq!(r.seen, vec![model(SttModel::Cold)]);
+        assert_eq!(stt_only(&r.seen), vec![model(SttModel::Cold)]);
         r.worker.stop_for_exit(Duration::from_secs(5));
 
         // Consent revoked while the model is still loading: the next tick stops it and cools.
@@ -955,6 +1040,124 @@ mod tests {
         r.worker.cool().unwrap();
         r.wait_for(model(SttModel::Cold));
         assert_eq!(r.cools.load(Ordering::SeqCst), 1);
+        r.worker.stop_for_exit(Duration::from_secs(5));
+    }
+
+    // ---- TTS warm-up (same schedule, same worker thread, same child as the first real turn) ----
+
+    #[test]
+    fn warm_command_loads_the_tts_model_without_a_press_a_device_or_the_sink() {
+        let mut r = rig(Opt::default());
+        r.worker.warm().unwrap();
+        r.wait_for(tts(TtsModel::Ready));
+        // Loading is announced for both before either call, so the status never flashes ready early.
+        assert_eq!(
+            r.seen,
+            vec![
+                model(SttModel::Loading),
+                tts(TtsModel::Loading),
+                model(SttModel::Ready),
+                tts(TtsModel::Ready),
+            ]
+        );
+        assert_eq!(r.tts_warms.load(Ordering::SeqCst), 1);
+        assert_eq!(r.opens.load(Ordering::SeqCst), 0, "no device is opened");
+        assert_eq!(r.clauses.load(Ordering::SeqCst), 0, "the sink is not used");
+        assert_eq!(r.stt_calls.load(Ordering::SeqCst), 0);
+        assert_eq!(
+            r.worker.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn a_loading_tts_model_is_asked_again_until_ready_without_touching_stt() {
+        let mut r = rig(Opt::default());
+        *r.tts_warm_results.lock().unwrap() = vec![Warmth::Loading, Warmth::Loading];
+        r.worker.warm().unwrap();
+        r.wait_for(tts(TtsModel::Ready));
+        assert_eq!(r.tts_warms.load(Ordering::SeqCst), 3);
+        assert_eq!(r.warms.load(Ordering::SeqCst), 1, "STT was already ready");
+        assert_eq!(r.opens.load(Ordering::SeqCst), 0);
+        r.worker.stop_for_exit(Duration::from_secs(5));
+    }
+
+    #[test]
+    fn a_failed_tts_warm_up_waits_for_the_launcher_backoff_and_does_not_spin() {
+        let mut r = rig(Opt::default());
+        *r.tts_warm_results.lock().unwrap() = vec![Warmth::Failed];
+        r.worker.warm().unwrap();
+        r.wait_for(tts(TtsModel::Cold));
+        std::thread::sleep(Duration::from_millis(150));
+        assert_eq!(
+            r.tts_warms.load(Ordering::SeqCst),
+            1,
+            "a failure waits the backoff ({} ms), not a tight loop",
+            crate::voice::launcher::backoff_delay_ms(1)
+        );
+        r.worker.stop_for_exit(Duration::from_secs(5));
+    }
+
+    #[test]
+    fn revoking_consent_stops_the_tts_warm_up_and_releases_its_child() {
+        let mut r = rig(Opt::default());
+        *r.tts_warm_results.lock().unwrap() = vec![Warmth::Loading; 40];
+        r.worker.warm().unwrap();
+        r.wait_for(tts(TtsModel::Loading));
+        r.consent.store(false, Ordering::SeqCst);
+        r.wait_for(tts(TtsModel::Cold));
+        assert!(
+            r.tts_cools.load(Ordering::SeqCst) >= 1,
+            "the child is released"
+        );
+        let after = r.tts_warms.load(Ordering::SeqCst);
+        std::thread::sleep(Duration::from_millis(120));
+        assert_eq!(
+            r.tts_warms.load(Ordering::SeqCst),
+            after,
+            "no warm-up after revoke"
+        );
+        assert_eq!(r.opens.load(Ordering::SeqCst), 0);
+        r.worker.stop_for_exit(Duration::from_secs(5));
+
+        // Without consent the warm command is ignored for TTS as well; cool releases it.
+        let mut r = rig(Opt::default());
+        r.consent.store(false, Ordering::SeqCst);
+        r.worker.warm().unwrap();
+        r.worker.cool().unwrap();
+        r.wait_for(tts(TtsModel::Cold));
+        assert_eq!(r.tts_warms.load(Ordering::SeqCst), 0);
+        assert_eq!(r.tts_cools.load(Ordering::SeqCst), 1);
+        r.worker.stop_for_exit(Duration::from_secs(5));
+    }
+
+    #[test]
+    fn a_press_during_the_tts_warm_up_runs_its_turn_undisturbed() {
+        let mut r = rig(Opt::default());
+        *r.tts_warm_results.lock().unwrap() = vec![Warmth::Loading; 40];
+        r.worker.warm().unwrap();
+        r.wait_for(tts(TtsModel::Loading));
+        r.at(0);
+        r.worker.press().unwrap();
+        r.wait_for(VoiceEvent::Listening);
+        r.at(1_000);
+        r.worker.release().unwrap();
+        r.wait_for(VoiceEvent::Completed);
+        assert_eq!(r.clauses.load(Ordering::SeqCst), 2, "the real turn spoke");
+        assert_eq!(r.opens.load(Ordering::SeqCst), 1);
+        let start = r
+            .seen
+            .iter()
+            .position(|e| *e == VoiceEvent::Preparing)
+            .unwrap();
+        let during: Vec<_> = r.seen[start..]
+            .iter()
+            .filter(|e| matches!(e, VoiceEvent::TtsModel(_) | VoiceEvent::SttModel(_)))
+            .collect();
+        assert!(
+            during.is_empty(),
+            "no warm-up event inside a turn: {during:?}"
+        );
         r.worker.stop_for_exit(Duration::from_secs(5));
     }
 

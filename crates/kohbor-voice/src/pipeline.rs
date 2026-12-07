@@ -337,6 +337,23 @@ where
         }
     }
 
+    /// Warm the text-to-speech provider with one tiny discarded synthesis: never opens the capture
+    /// device, never uses the clause sink and never touches a turn. `None` while a turn is active
+    /// or when the provider has nothing to warm.
+    pub fn warm_tts(&mut self) -> Option<crate::stt::Warmth> {
+        if self.machine.phase().is_some() || self.holds_transient_data() {
+            return None;
+        }
+        self.tts.warm()
+    }
+
+    /// Stop what `warm_tts` started. Only while idle; an active turn keeps its provider.
+    pub fn cool_tts(&mut self) {
+        if self.machine.phase().is_none() && !self.holds_transient_data() {
+            self.tts.cool();
+        }
+    }
+
     pub fn handle(&self) -> PreemptHandle {
         PreemptHandle {
             fence: self.fence.clone(),

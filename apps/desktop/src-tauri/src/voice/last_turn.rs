@@ -214,6 +214,14 @@ impl<T: TtsProvider> TtsProvider for TapTts<T> {
         }
         reply
     }
+
+    fn warm(&mut self) -> Option<kohbor_voice::stt::Warmth> {
+        self.inner.warm()
+    }
+
+    fn cool(&mut self) {
+        self.inner.cool();
+    }
 }
 
 /// Demo mode as the rest of the app reads it: `KOHBOR_DEMO=1`, and only in builds that carry the

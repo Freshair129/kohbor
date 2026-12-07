@@ -18,7 +18,7 @@
 //! and Debug is redacted. No cloud code.
 
 use crate::sidecar::{zero_bytes, SidecarConfig};
-use crate::stt::DeviceError;
+use crate::stt::{DeviceError, Warmth};
 use crate::tts::{PcmClause, TtsProvider, TtsReadiness, TtsReply, TtsState};
 use crate::Millis;
 use std::fmt;
@@ -38,6 +38,8 @@ pub const MIN_SAMPLE_RATE: u32 = 8_000;
 pub const MAX_SAMPLE_RATE: u32 = 48_000;
 /// Longest header line accepted; a longer one is a protocol error.
 pub const MAX_HEADER_LINE: usize = 4096;
+/// The one short Thai word of the warm-up request (a greeting). Its audio is discarded.
+pub const WARM_CLAUSE: &str = "สวัสดี";
 /// Real-time wait slice between checks of the cancel flags and the injected clock.
 const POLL: Duration = Duration::from_millis(5);
 
@@ -466,6 +468,28 @@ impl SidecarTts {
 }
 
 impl TtsProvider for SidecarTts {
+    /// One tiny Thai word, audio discarded: the sidecar process starts (lazily, as for a clause) and
+    /// the reply says whether the model is loaded. A loading model answers `preparing` at once
+    /// without synthesising anything; only the final "is it ready" probe costs one short word. The
+    /// returned samples are zeroed and dropped: nothing is played, stored or sent to a sink. A
+    /// loading model keeps its child; every other outcome (including a timeout) leaves none.
+    fn warm(&mut self) -> Option<Warmth> {
+        let reply = self.exchange(WARM_CLAUSE, "th", &|| false);
+        self.cancel.0.store(false, Ordering::SeqCst);
+        Some(match reply {
+            TtsReply::Clause(mut clause) => {
+                clause.samples.fill(0);
+                Warmth::Ready
+            }
+            TtsReply::State(TtsState::Preparing) => Warmth::Loading,
+            TtsReply::State(_) => Warmth::Failed,
+        })
+    }
+
+    fn cool(&mut self) {
+        self.stop();
+    }
+
     /// Readiness is only learned by asking: a loading or missing model is answered by the first
     /// `synthesize` (`Preparing`, `MissingModel`), so this reports `Ready`.
     fn readiness(&self) -> TtsReadiness {

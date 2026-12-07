@@ -9,7 +9,10 @@ What it proves (plumbing and latency, not real-speech quality):
      1000-sample request the app sends after mic consent) is answered `preparing` and then `ready`;
      the time from process start to `ready` is the model-load time a first press would have waited;
   2. a warm STT turn on synthetic Thai speech returns a non-empty transcript (latency printed);
-  3. the TTS sidecar returns non-empty audio for a Thai sentence (cold and warm latency printed).
+  3. the TTS sidecar returns non-empty audio for a Thai sentence (cold and warm latency printed);
+  4. TTS warm path: a fresh TTS sidecar is polled with the app's warm-up word (one discarded Thai word, audio
+     dropped, never played) until it answers ready; the first real answer clause after that is timed against
+     the cold figure of check 3 (the delay the warm-up removes from the first spoken answer).
 Exit 0 only when every check passes. Run with the demo venv:
   F:\\kohbor-demo\\venv\\Scripts\\python.exe -I -B demo\\voice\\smoke_sidecars.py
 """
@@ -28,6 +31,7 @@ import smoke_e2e as e2e  # noqa: E402  (same-folder helpers: Sidecar, tts, resam
 QUESTION = "ตอนนี้ฉันมีทองเท่าไหร่"
 ANSWER = "ตอนนี้คุณมีทองหนึ่งพันสองร้อยสามสิบสี่"
 WARM_SAMPLES = 1000  # must equal kohbor_voice::sidecar::WARM_SAMPLES (62 ms, under the 0.1 s decode floor)
+WARM_WORD = "สวัสดี"  # must equal kohbor_voice::tts_sidecar::WARM_CLAUSE (one short Thai word, audio discarded)
 WARM_LIMIT_S = 120.0
 POLL_S = 0.5
 
@@ -69,6 +73,29 @@ def warm_stt(sc):
         state = json.loads(sc.p.stdout.readline().decode("ascii"))["state"]
         if state == "ready" or state != "preparing" or time.perf_counter() - t0 > WARM_LIMIT_S:
             return time.perf_counter() - t0, polls, state
+        time.sleep(POLL_S)
+
+
+def warm_tts(sc):
+    """The app's TTS warm-up: one tiny discarded request per poll until the sidecar answers ready.
+    Returns (seconds, polls, last state). The audio of the final ready reply is read and dropped."""
+    t0 = time.perf_counter()
+    polls = 0
+    while True:
+        polls += 1
+        sc.p.stdin.write(("KTTS1 th %s" % WARM_WORD + chr(10)).encode("utf-8"))
+        sc.p.stdin.flush()
+        head = json.loads(sc.p.stdout.readline().decode("ascii"))
+        if head["state"] == "ready":
+            left = head["byte_length"]
+            while left > 0:  # drain and drop: never kept, never played
+                chunk = sc.p.stdout.read(left)
+                if not chunk:
+                    raise RuntimeError("tts sidecar closed mid-audio")
+                left -= len(chunk)
+            return time.perf_counter() - t0, polls, "ready"
+        if head["state"] != "preparing" or time.perf_counter() - t0 > WARM_LIMIT_S:
+            return time.perf_counter() - t0, polls, head["state"]
         time.sleep(POLL_S)
 
 
@@ -120,6 +147,20 @@ def main(argv=None):
             % (st, tts_warm, len(pcm2), len(pcm2) / 2 / rate if rate else 0.0, rate))
         if st != "ready" or not pcm2:
             failures.append("tts warm state=%s empty=%s" % (st, not pcm2))
+        # 4. TTS warm path on a fresh process (the cold figure above is the baseline it is compared with).
+        tts_sc.close()
+        tts_sc = e2e.Sidecar(tts_spec)
+        tw_s, tw_polls, tw_state = warm_tts(tts_sc)
+        out("TTS warm-up (one discarded word, no playback): state=%s after %d request(s); %.2f s from process start to ready"
+            % (tw_state, tw_polls, tw_s))
+        if tw_state != "ready":
+            failures.append("tts warm-up ended %s" % tw_state)
+            raise SystemExit
+        st, rate, pcm3, first = e2e.tts(tts_sc, ANSWER)
+        out("TTS first answer clause AFTER warm-up: state=%s %.2f s, %d bytes (cold first clause was %.2f s; the warm-up moves %.2f s off the first answer)"
+            % (st, first, len(pcm3), tts_cold, max(0.0, tts_cold - first)))
+        if st != "ready" or not pcm3:
+            failures.append("tts after warm-up state=%s empty=%s" % (st, not pcm3))
     except SystemExit:
         pass
     finally:

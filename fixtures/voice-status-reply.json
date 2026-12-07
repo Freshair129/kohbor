@@ -7,5 +7,6 @@
   "last_outcome": null,
   "failure_stage": null,
   "failure_kind": null,
-  "stt_model": "cold"
+  "stt_model": "cold",
+  "tts_model": "cold"
 }

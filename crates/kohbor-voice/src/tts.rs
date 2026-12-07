@@ -7,7 +7,7 @@
 //! superseded the request is dropped before the sink sees it, so no stale answer resumes
 //! (VOICE-003, VOICE-006 failure text). There is no cloud fallback and nothing here is stored.
 
-use crate::stt::DeviceError;
+use crate::stt::{DeviceError, Warmth};
 use crate::turn::{EndReason, Generation};
 use crate::Millis;
 use std::fmt;
@@ -96,6 +96,16 @@ pub enum TtsReply {
 pub trait TtsProvider {
     fn readiness(&self) -> TtsReadiness;
     fn synthesize(&mut self, clause: &str, language: &str, abort: &dyn Fn() -> bool) -> TtsReply;
+
+    /// Start the provider and learn whether its model is loaded, WITHOUT any audio device and
+    /// without the output: one tiny synthesis whose audio is discarded (zeroed, never played, never
+    /// stored). `None`: this provider has nothing to warm (the default).
+    fn warm(&mut self) -> Option<Warmth> {
+        None
+    }
+
+    /// Release what `warm` started (stop the process). Idempotent; the default does nothing.
+    fn cool(&mut self) {}
 }
 
 /// Default provider: reports unavailable.
@@ -263,6 +273,16 @@ impl<P: TtsProvider> TtsDriver<P> {
 
     pub fn stats(&self) -> TtsStats {
         self.stats
+    }
+
+    /// Warm the provider (see `TtsProvider::warm`). Touches no device, no sink and no speak.
+    pub fn warm(&mut self) -> Option<Warmth> {
+        self.provider.warm()
+    }
+
+    /// Release the provider's process (see `TtsProvider::cool`).
+    pub fn cool(&mut self) {
+        self.provider.cool();
     }
 
     /// Run one speak on the worker. The caller admits the generation on `fence` first; the
