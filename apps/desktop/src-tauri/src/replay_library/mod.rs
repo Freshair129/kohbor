@@ -467,6 +467,13 @@ impl ReplayLibrary {
                 unavailable = Some(reason);
             }
         }
+        if unavailable.is_none() {
+            match adopt_orphan_match_folders(&root, &mut index) {
+                Ok(0) => {}
+                Ok(count) => eprintln!("replay_library_adopted_orphans count={count}"),
+                Err(reason) => eprintln!("replay_library_adopt_orphans_failed reason={reason}"),
+            }
+        }
         let (sender, receiver) = if unavailable.is_none() {
             let (sender, receiver) = mpsc::channel();
             (Some(sender), Some(receiver))
@@ -1490,10 +1497,15 @@ impl ReplayLibrary {
         watched.sort_by(|left, right| right.0.cmp(&left.0).then_with(|| right.1.cmp(&left.1)));
 
         let mut discovered = 0;
+        // A folder conflict belongs to one match; it must not hold back the rest of the pass.
+        let mut match_conflict = None;
         for (_, match_id, path) in watched {
             match self.add_available(match_id, &path, ReplaySource::DotaReplaysFolder) {
                 Ok(true) => discovered += 1,
                 Ok(false) => {}
+                Err("storage_conflict") => {
+                    match_conflict.get_or_insert("storage_conflict");
+                }
                 Err(error) => {
                     scan_error.get_or_insert(error);
                 }
@@ -1519,10 +1531,11 @@ impl ReplayLibrary {
             }
             lock(&self.inner.stable_watched_match_ids).clear();
         }
-        self.record_watcher_state(true, scan_error);
+        let reported_error = scan_error.or(match_conflict);
+        self.record_watcher_state(true, reported_error);
         eprintln!(
             "{}",
-            watcher_summary_log_line(discovered, stable.len(), queued, scan_error)
+            watcher_summary_log_line(discovered, stable.len(), queued, reported_error)
         );
         Ok(discovered)
     }
@@ -2513,53 +2526,103 @@ fn rebuild_index_from_metadata(root: &Path) -> Result<ReplayIndex, &'static str>
         if canonical_match_id(name).as_deref() != Some(name) || !seen.insert(name.to_owned()) {
             continue;
         }
-        let directory = item.path();
-        let meta_path = directory.join("meta.json");
-        if !meta_path.exists() {
-            continue;
+        if let Some(entry) = entry_from_match_folder(&item.path(), name)? {
+            index.entries.push(entry);
         }
-        let mut entry: ReplayLibraryEntry = read_json_limited(&meta_path, MAX_META_BYTES)
-            .and_then(|value| serde_json::from_value(value).map_err(|_| "index_invalid"))?;
-        if entry.match_id != name {
-            return Err("index_invalid");
-        }
-        let metadata = fs::metadata(&meta_path).map_err(|_| "storage_unavailable")?;
-        if entry.created_at_unix_ms == 0 {
-            entry.created_at_unix_ms = metadata
-                .modified()
-                .ok()
-                .and_then(system_time_unix_ms)
-                .unwrap_or(0);
-        }
-        let mut bundle_bytes = 0u64;
-        let mut complete_bundle = true;
-        for name in ["manifest.json", "match.json", "world.json"] {
-            match fs::metadata(directory.join(name)) {
-                Ok(metadata) => bundle_bytes = bundle_bytes.saturating_add(metadata.len()),
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                    complete_bundle = false
-                }
-                Err(_) => return Err("storage_unavailable"),
-            }
-        }
-        if entry.status == ReplayStatus::Ready && !complete_bundle {
-            entry.status = ReplayStatus::Evicted;
-            bundle_bytes = 0;
-        }
-        entry.bundle_bytes = if entry.status == ReplayStatus::Ready {
-            bundle_bytes
-        } else {
-            0
-        };
-        entry.storage_bytes = entry.bundle_bytes.saturating_add(metadata.len());
-        if matches!(entry.status, ReplayStatus::Queued | ReplayStatus::Parsing) {
-            entry.status = ReplayStatus::Available;
-            entry.auto_queued = true;
-            write_meta(&directory, &entry)?;
-        }
-        index.entries.push(entry);
     }
     Ok(index)
+}
+
+/// Reads one match folder's `meta.json` into an index entry, with sizes taken from disk.
+/// `Ok(None)` when the folder has no `meta.json`.
+fn entry_from_match_folder(
+    directory: &Path,
+    name: &str,
+) -> Result<Option<ReplayLibraryEntry>, &'static str> {
+    let meta_path = directory.join("meta.json");
+    if !meta_path.exists() {
+        return Ok(None);
+    }
+    let mut entry: ReplayLibraryEntry = read_json_limited(&meta_path, MAX_META_BYTES)
+        .and_then(|value| serde_json::from_value(value).map_err(|_| "index_invalid"))?;
+    if entry.match_id != name {
+        return Err("index_invalid");
+    }
+    let metadata = fs::metadata(&meta_path).map_err(|_| "storage_unavailable")?;
+    if entry.created_at_unix_ms == 0 {
+        entry.created_at_unix_ms = metadata
+            .modified()
+            .ok()
+            .and_then(system_time_unix_ms)
+            .unwrap_or(0);
+    }
+    let mut bundle_bytes = 0u64;
+    let mut complete_bundle = true;
+    for name in ["manifest.json", "match.json", "world.json"] {
+        match fs::metadata(directory.join(name)) {
+            Ok(metadata) => bundle_bytes = bundle_bytes.saturating_add(metadata.len()),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => complete_bundle = false,
+            Err(_) => return Err("storage_unavailable"),
+        }
+    }
+    if entry.status == ReplayStatus::Ready && !complete_bundle {
+        entry.status = ReplayStatus::Evicted;
+        bundle_bytes = 0;
+    }
+    entry.bundle_bytes = if entry.status == ReplayStatus::Ready {
+        bundle_bytes
+    } else {
+        0
+    };
+    entry.storage_bytes = entry.bundle_bytes.saturating_add(metadata.len());
+    if matches!(entry.status, ReplayStatus::Queued | ReplayStatus::Parsing) {
+        entry.status = ReplayStatus::Available;
+        entry.auto_queued = true;
+        write_meta(directory, &entry)?;
+    }
+    Ok(Some(entry))
+}
+
+/// Adds complete match folders that `index.json` does not list. Such a folder is left behind
+/// when another process rewrote the index from an older copy: every Kohbor removal or eviction
+/// renames the folder away first, so a canonical folder with its own `meta.json` was never
+/// deleted on purpose. A match the user removed from watching stays out. A folder whose
+/// metadata cannot be read is skipped and left untouched.
+fn adopt_orphan_match_folders(root: &Path, index: &mut ReplayIndex) -> Result<usize, &'static str> {
+    let directories = fs::read_dir(root).map_err(|_| "storage_unavailable")?;
+    let mut adopted = Vec::new();
+    for item in directories {
+        let Ok(item) = item else { continue };
+        if !item.file_type().is_ok_and(|kind| kind.is_dir()) {
+            continue;
+        }
+        let name = item.file_name();
+        let Some(name) = name.to_str() else { continue };
+        if canonical_match_id(name).as_deref() != Some(name)
+            || index.entries.iter().any(|entry| entry.match_id == name)
+            || adopted
+                .iter()
+                .any(|entry: &ReplayLibraryEntry| entry.match_id == name)
+            || index
+                .suppressed_watched_match_ids
+                .iter()
+                .any(|id| id == name)
+        {
+            continue;
+        }
+        if let Ok(Some(entry)) = entry_from_match_folder(&item.path(), name) {
+            adopted.push(entry);
+        }
+    }
+    if adopted.is_empty() {
+        return Ok(0);
+    }
+    let mut next = index.clone();
+    next.entries.extend(adopted);
+    write_index(root, &next)?;
+    let count = next.entries.len() - index.entries.len();
+    *index = next;
+    Ok(count)
 }
 
 fn recover_interrupted_entries(root: &Path, index: &mut ReplayIndex) -> Result<(), &'static str> {
@@ -4208,6 +4271,108 @@ mod tests {
         let reopened = ReplayLibrary::new_for_tests(root.clone(), ReplayLibraryLimits::default());
         assert_eq!(reopened.watch_replay_folder_for_test(&folder).unwrap(), 0);
         assert!(reopened.list().unwrap().matches.is_empty());
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn complete_match_folder_missing_from_the_index_is_adopted_on_open() {
+        let root = temp_dir("adopt-orphan");
+        let library = ReplayLibrary::new_for_tests(root.clone(), ReplayLibraryLimits::default());
+        let source = root.join("source");
+        for id in ["301", "302"] {
+            let dem = write_demo(&source, id);
+            library
+                .add_available(id.to_owned(), &dem, ReplaySource::ManualPick)
+                .unwrap();
+        }
+        drop(library);
+        // Another process rewrites the index from a copy taken before 302 was added.
+        let mut stale: ReplayIndex =
+            serde_json::from_slice(&fs::read(root.join("index.json")).unwrap()).unwrap();
+        stale.entries.retain(|entry| entry.match_id == "301");
+        write_index(&root, &stale).unwrap();
+
+        let reopened = ReplayLibrary::new_for_tests(root.clone(), ReplayLibraryLimits::default());
+        let mut ids: Vec<_> = reopened
+            .list()
+            .unwrap()
+            .matches
+            .into_iter()
+            .map(|entry| entry.match_id)
+            .collect();
+        ids.sort();
+        assert_eq!(ids, ["301", "302"]);
+        let saved: ReplayIndex =
+            serde_json::from_slice(&fs::read(root.join("index.json")).unwrap()).unwrap();
+        assert_eq!(saved.entries.len(), 2);
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn orphan_folder_of_a_suppressed_or_unreadable_match_stays_out() {
+        let root = temp_dir("adopt-skip");
+        let library = ReplayLibrary::new_for_tests(root.clone(), ReplayLibraryLimits::default());
+        let dem = write_demo(&root.join("source"), "401");
+        library
+            .add_available("401".to_owned(), &dem, ReplaySource::ManualPick)
+            .unwrap();
+        drop(library);
+        let unreadable = root.join("402");
+        fs::create_dir_all(&unreadable).unwrap();
+        fs::write(unreadable.join("meta.json"), b"{ not json").unwrap();
+        let mut index: ReplayIndex =
+            serde_json::from_slice(&fs::read(root.join("index.json")).unwrap()).unwrap();
+        index.entries.clear();
+        index.suppressed_watched_match_ids = vec!["401".to_owned()];
+        write_index(&root, &index).unwrap();
+
+        let reopened = ReplayLibrary::new_for_tests(root.clone(), ReplayLibraryLimits::default());
+        assert!(reopened.list().unwrap().matches.is_empty());
+        assert!(root.join("401").join("meta.json").exists());
+        assert_eq!(
+            fs::read(unreadable.join("meta.json")).unwrap(),
+            b"{ not json"
+        );
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn folder_conflict_on_one_watched_match_does_not_block_auto_queueing_others() {
+        let root = temp_dir("conflict-one");
+        let folder = root.join("dota-replays");
+        write_demo(&folder, "9103");
+        write_demo(&folder, "9104");
+        // A folder for 9103 with no metadata: cannot be adopted, so adding 9103 conflicts.
+        let library = controlled_library(
+            root.clone(),
+            ReplayLibraryLimits::default(),
+            Arc::new(AtomicBool::new(true)),
+            Arc::new(|| {}),
+        );
+        fs::create_dir_all(library.inner.root.join("9103")).unwrap();
+
+        library.watch_replay_folder_for_test(&folder).unwrap();
+        library.watch_replay_folder_for_test(&folder).unwrap();
+        wait_until(|| {
+            library
+                .list()
+                .unwrap()
+                .matches
+                .iter()
+                .any(|entry| entry.match_id == "9104" && entry.status == ReplayStatus::Queued)
+        });
+        assert!(library
+            .list()
+            .unwrap()
+            .matches
+            .iter()
+            .all(|entry| entry.match_id != "9103"));
+        assert_eq!(
+            lock(&library.inner.watcher_state)
+                .last_error_code
+                .as_deref(),
+            Some("storage_conflict")
+        );
         let _ = fs::remove_dir_all(root);
     }
 
