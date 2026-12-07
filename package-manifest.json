@@ -863,8 +863,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/answer.rs",
-      "bytes": 44932,
-      "sha256": "8d881fd43d0413e6100cacb996a73cbce363e15f2270bf3f88d7018f76631b3b"
+      "bytes": 47137,
+      "sha256": "e9d383f5c29c425a5caba212a598f9e29f330d234c2c7d28440f89a53952c6b4"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/voice/answer_filter.rs",
+      "bytes": 18823,
+      "sha256": "090371692cb854d01256e8e93fcb9f4a920141821ef3ddaaa889f4e0979e5169"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/config.rs",
@@ -893,13 +898,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/manual_advice.rs",
-      "bytes": 24305,
-      "sha256": "de455d678cfadcf2b4a3bd7b0f47be0f7430a98985fcb2db1a75edf5a1740c51"
+      "bytes": 23657,
+      "sha256": "61e70809f3e4f729251b91cfd5c01b59df80ad73ecc88239462660f835933eed"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",
-      "bytes": 2556,
-      "sha256": "50e44a3f0491859c59e94dfd26a45e817c6d88508ed624269bd34c4014363e69"
+      "bytes": 2586,
+      "sha256": "8536b2c94aea0337df16298ebf676a84d44d3e7c343fb75bc5046be7ed8de9a2"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/sink.rs",
