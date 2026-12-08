@@ -543,7 +543,7 @@ use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const DEFAULT_TOTAL_CAP_BYTES: u64 = 5_000_000_000;
-const PER_MATCH_FRAME_CAP_BYTES: u64 = 150_000_000;
+const PER_MATCH_FRAME_CAP_BYTES: u64 = 1_000_000_000;
 const FRAME_QUEUE_CAPACITY: usize = 8;
 const FRESH_CAPTURE_MAX_AGE_MS: u64 = 2_000;
 const RECORDING_INDICATOR_FRESH_MS: u64 = 1_500;
