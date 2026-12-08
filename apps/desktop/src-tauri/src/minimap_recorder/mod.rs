@@ -347,6 +347,34 @@ mod tests {
     }
 
     #[test]
+    fn cached_sizes_track_frames_and_follow_a_deletion() {
+        let directory = root("size-cache");
+        let store = RecordingStore::new(directory.clone(), vec![7; 32]);
+        let config = enabled_config(5_000_000);
+        let first = sample(41);
+        assert_eq!(
+            store.record_frame(&config, &first, 0).unwrap(),
+            RecordOutcome::Recorded
+        );
+        assert_eq!(
+            store.record_frame(&config, &sample(41), 0).unwrap(),
+            RecordOutcome::Recorded
+        );
+        let match_hash = install_keyed_match_hash(&[7; 32], 41);
+        let match_dir = directory.join(&match_hash);
+        {
+            let cache = store.sizes.lock().unwrap();
+            assert_eq!(
+                cache.match_png.as_ref().map(|(_, bytes)| *bytes),
+                Some(directory_png_bytes(&match_dir).unwrap())
+            );
+        }
+        store.delete_match(&match_hash).unwrap();
+        let cache = store.sizes.lock().unwrap();
+        assert!(cache.root_total.is_none() && cache.match_png.is_none());
+    }
+
+    #[test]
     fn a_full_frame_queue_drops_without_waiting_for_the_receiver() {
         let (sender, _receiver) = sync_channel(1);
         let drops = AtomicU64::new(0);
@@ -545,6 +573,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 const DEFAULT_TOTAL_CAP_BYTES: u64 = 5_000_000_000;
 const PER_MATCH_FRAME_CAP_BYTES: u64 = 1_000_000_000;
 const FRAME_QUEUE_CAPACITY: usize = 8;
+const SIZE_CACHE_RESCAN_FRAMES: u32 = 120;
 const FRESH_CAPTURE_MAX_AGE_MS: u64 = 2_000;
 const RECORDING_INDICATOR_FRESH_MS: u64 = 1_500;
 const MANIFEST_UPDATE_HEADROOM_BYTES: u64 = 64;
@@ -733,10 +762,21 @@ struct RecordingSummary {
     enemy_hero_ids: Option<Vec<String>>,
 }
 
+/// Cached byte totals so a recorded frame does not rescan every stored PNG. The cache is
+/// rebuilt from disk lazily, after any failure or deletion, and every
+/// `SIZE_CACHE_RESCAN_FRAMES` frames to absorb manifest rewrites.
+#[derive(Default)]
+struct SizeCache {
+    root_total: Option<u64>,
+    match_png: Option<(String, u64)>,
+    frames_since_rescan: u32,
+}
+
 pub struct RecordingStore {
     root: PathBuf,
     install_key: Vec<u8>,
     per_match_frame_cap_bytes: u64,
+    sizes: Mutex<SizeCache>,
 }
 
 impl RecordingStore {
@@ -745,6 +785,51 @@ impl RecordingStore {
             root,
             install_key,
             per_match_frame_cap_bytes: PER_MATCH_FRAME_CAP_BYTES,
+            sizes: Mutex::new(SizeCache::default()),
+        }
+    }
+
+    fn invalidate_sizes(&self) {
+        *self.sizes.lock().unwrap_or_else(|error| error.into_inner()) = SizeCache::default();
+    }
+
+    fn cached_root_total(&self) -> Result<u64, String> {
+        let mut cache = self.sizes.lock().unwrap_or_else(|error| error.into_inner());
+        if let Some(total) = cache.root_total {
+            return Ok(total);
+        }
+        let total = directory_bytes(&self.root)?;
+        cache.root_total = Some(total);
+        Ok(total)
+    }
+
+    fn cached_match_png(&self, match_hash: &str, match_dir: &Path) -> Result<u64, String> {
+        let mut cache = self.sizes.lock().unwrap_or_else(|error| error.into_inner());
+        if let Some((hash, bytes)) = &cache.match_png {
+            if hash == match_hash {
+                return Ok(*bytes);
+            }
+        }
+        let bytes = directory_png_bytes(match_dir)?;
+        cache.match_png = Some((match_hash.to_owned(), bytes));
+        Ok(bytes)
+    }
+
+    fn note_frame_written(&self, match_hash: &str, png_bytes: u64, added_bytes: u64) {
+        let mut cache = self.sizes.lock().unwrap_or_else(|error| error.into_inner());
+        if let Some((hash, bytes)) = &mut cache.match_png {
+            if hash == match_hash {
+                *bytes = bytes.saturating_add(png_bytes);
+            }
+        }
+        if let Some(total) = &mut cache.root_total {
+            *total = total.saturating_add(added_bytes);
+        }
+        cache.frames_since_rescan = cache.frames_since_rescan.saturating_add(1);
+        if cache.frames_since_rescan >= SIZE_CACHE_RESCAN_FRAMES {
+            cache.root_total = None;
+            cache.match_png = None;
+            cache.frames_since_rescan = 0;
         }
     }
 
@@ -754,6 +839,7 @@ impl RecordingStore {
             root,
             install_key,
             per_match_frame_cap_bytes: cap_bytes,
+            sizes: Mutex::new(SizeCache::default()),
         }
     }
 
@@ -780,7 +866,7 @@ impl RecordingStore {
         };
         let png = encode_png_bgra(sample.width, sample.height, sample.stride, &sample.pixels)?;
         let match_dir = self.root.join(&match_hash);
-        let existing_frames = directory_png_bytes(&match_dir)?;
+        let existing_frames = self.cached_match_png(&match_hash, &match_dir)?;
         if existing_frames.saturating_add(png.len() as u64) > self.per_match_frame_cap_bytes {
             self.mark_stopped(&match_dir, config.total_cap_bytes);
             return Ok(RecordOutcome::CapReached);
@@ -796,7 +882,7 @@ impl RecordingStore {
         if manifest.match_hash_source != match_hash_source {
             return Err("MINIMAP_RECORDING_MATCH_INVALID".to_owned());
         }
-        let existing_total = directory_bytes(&self.root)?;
+        let existing_total = self.cached_root_total()?;
         let mut frame_number = manifest.frame_count.saturating_add(1);
         let (frame_name, frame_path) = loop {
             let name = format!("frame-{frame_number:06}.png");
@@ -850,6 +936,7 @@ impl RecordingStore {
             .map_err(|_| "MINIMAP_RECORDING_WRITE_FAILED".to_owned())?;
         if frame_file.write_all(&png).is_err() {
             let _ = fs::remove_file(&frame_path);
+            self.invalidate_sizes();
             return Err("MINIMAP_RECORDING_WRITE_FAILED".to_owned());
         }
         drop(frame_file);
@@ -865,6 +952,7 @@ impl RecordingStore {
         if index.write_all(&index_line).is_err() {
             let _ = index.set_len(old_index_len);
             let _ = fs::remove_file(&frame_path);
+            self.invalidate_sizes();
             return Err("MINIMAP_RECORDING_WRITE_FAILED".to_owned());
         }
         drop(index);
@@ -874,8 +962,14 @@ impl RecordingStore {
                 let _ = index.set_len(old_index_len);
             }
             let _ = fs::remove_file(&frame_path);
+            self.invalidate_sizes();
             return Err("MINIMAP_RECORDING_WRITE_FAILED".to_owned());
         }
+        self.note_frame_written(
+            &match_hash,
+            png.len() as u64,
+            (png.len() as u64).saturating_add(index_line.len() as u64),
+        );
         Ok(RecordOutcome::Recorded)
     }
 
@@ -895,7 +989,7 @@ impl RecordingStore {
         let Ok(updated) = serde_json::to_vec_pretty(&manifest) else {
             return;
         };
-        let Ok(total) = directory_bytes(&self.root) else {
+        let Ok(total) = self.cached_root_total() else {
             return;
         };
         if total.saturating_add(updated.len() as u64) > total_cap_bytes {
@@ -930,7 +1024,7 @@ impl RecordingStore {
         manifest.dropped_frames = dropped_frames;
         let updated = serde_json::to_vec_pretty(&manifest)
             .map_err(|_| "MINIMAP_RECORDING_WRITE_FAILED".to_owned())?;
-        let current_total = directory_bytes(&self.root)?;
+        let current_total = self.cached_root_total()?;
         if current_total
             .saturating_add(updated.len() as u64)
             .saturating_add(MANIFEST_UPDATE_HEADROOM_BYTES)
@@ -1002,7 +1096,10 @@ impl RecordingStore {
         if !safe_directory(&path) {
             return Err("MINIMAP_RECORDING_PATH_INVALID".to_owned());
         }
-        fs::remove_dir_all(&path).map_err(|_| "MINIMAP_RECORDING_DELETE_FAILED".to_owned())
+        let result =
+            fs::remove_dir_all(&path).map_err(|_| "MINIMAP_RECORDING_DELETE_FAILED".to_owned());
+        self.invalidate_sizes();
+        result
     }
 }
 
@@ -1463,6 +1560,7 @@ fn persist_pending_drops(
         Ok(true) => *persisted_drops = dropped_frames,
         Ok(false) => {}
         Err(code) => {
+            log_recorder_stop(epoch, &code);
             control.stopped_epoch.store(epoch, Ordering::Release);
             *control
                 .stop_reason
@@ -1546,6 +1644,7 @@ fn recorder_worker(
                 persisted_dropped_frames = persisted_dropped_frames.max(job.dropped_frames);
             }
             Ok(RecordOutcome::CapReached) => {
+                log_recorder_stop(epoch, "cap_reached");
                 control.stopped_epoch.store(epoch, Ordering::Release);
                 *control
                     .stop_reason
@@ -1554,6 +1653,7 @@ fn recorder_worker(
             }
             Ok(RecordOutcome::Ignored) => {}
             Err(code) => {
+                log_recorder_stop(epoch, &code);
                 control.stopped_epoch.store(epoch, Ordering::Release);
                 *control
                     .stop_reason
@@ -1563,6 +1663,21 @@ fn recorder_worker(
         }
         persist_pending_drops(&store, &control, epoch, &mut persisted_dropped_frames);
     }
+}
+
+/// Writes why the recorder stopped to the application log. Only the session epoch and a fixed
+/// error code are logged, never a match hash or a path.
+fn log_recorder_stop(epoch: u64, code: &str) {
+    let mut fields = serde_json::Map::new();
+    fields.insert("session_epoch".to_owned(), json!(epoch));
+    fields.insert("code".to_owned(), json!(code));
+    crate::logging::emit(
+        crate::logging::Level::Warn,
+        "lab",
+        "minimap_recorder_stopped",
+        "minimap recorder stopped for this session",
+        fields,
+    );
 }
 
 static RECORDER_SERVICE: OnceLock<Arc<RecorderService>> = OnceLock::new();
