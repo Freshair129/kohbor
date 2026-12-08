@@ -548,8 +548,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/host.rs",
-      "bytes": 88132,
-      "sha256": "6561da6473b1f7d1cb523d1fcae370977da578368e2f6af128a9552df779b7c9"
+      "bytes": 88295,
+      "sha256": "4085c78a1cf86fc17cea3eefdafeaf07c78bd85d70f30242a58427e9f5b0b8b4"
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/layout.rs",
@@ -623,8 +623,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab.rs",
-      "bytes": 46685,
-      "sha256": "36672450be67b14af88f4f6d4124d5e3e96f876c98f48a2f7a040505c8086d3f"
+      "bytes": 47136,
+      "sha256": "7d9d05ad2cc60edec2c4e92e7363cc75156c4ddc7554b415e95cbd011a3a3c55"
     },
     {
       "path": "apps/desktop/src-tauri/src/latency.rs",
@@ -638,8 +638,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 81944,
-      "sha256": "0f029e416bec49200fab2d1b750430ed414dbfece10fbea535abed0a1e5fe864"
+      "bytes": 82265,
+      "sha256": "b5d83b83c9f8effa0c9701d1bb066719a0ed58a857d0476e9c1806cb09e36b74"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -753,8 +753,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/orb/host.rs",
-      "bytes": 45107,
-      "sha256": "8fb160906b9b50932fe8b62682de9e90e7e00417b363b576c7672f512adfcf61"
+      "bytes": 45280,
+      "sha256": "e5de7bfa4d7ed38ff7f42eca8d2f2bc5fcefba57051a8d1a929cc1b316b200d4"
     },
     {
       "path": "apps/desktop/src-tauri/src/orb/mod.rs",
@@ -16853,8 +16853,8 @@
     },
     {
       "path": "docs/design/UX-SPEC.md",
-      "bytes": 66249,
-      "sha256": "1ea669d6ef0adafaa25b7dad5424d244a4d21e4cc2e76f9eeec41131504efca1"
+      "bytes": 66846,
+      "sha256": "cb11d74bdf3eb6ed440be7363fb3e13d7f8c80a43575c4013d074485863182ad"
     },
     {
       "path": "docs/design/VISUAL-DESIGN-PROPOSAL.md",

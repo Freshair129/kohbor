@@ -1413,6 +1413,9 @@ pub(crate) fn create_window(
         .inner_size(180.0, 488.0)
         .build()
         .ok()?;
+        if let Err(error) = crate::overlay_capture_exclusion::apply(&window) {
+            crate::log_warn!("draft", "capture_exclusion_failed", error);
+        }
         let configured = window.set_ignore_cursor_events(true).is_ok()
             && crate::overlay_hwnd(&window).is_some_and(apply_no_activate_styles);
         if !configured {

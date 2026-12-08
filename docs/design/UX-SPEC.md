@@ -205,6 +205,8 @@ Presentation changes do not clear native timers, stop peer producers or change c
 
 The `overlay` and `hud` windows remain passive and click-through under UI-001. Every in-game surface preserves Dota's keyboard input and clears essential minimap, skill, shop and status regions. Use the shared typography and colors with lighter layout than the control window.
 
+All Kohbor overlay windows (overlay, HUD, edge orb and draft column) are hidden from every screen capture, including OBS display capture. This is the provisional option (a) while owner decision B5 (whether overlays should be visible to OBS) remains open. It prevents Kohbor's own DXGI minimap/top-bar capture from reading its overlay pixels; the normal control window remains capturable. Owner live checks required: confirm each overlay is visible to the player; confirm each is absent from an OBS display capture; confirm Kohbor's top-bar and minimap readings are unchanged with overlays shown.
+
 Retain the baseline arrangement: own-stat row near the top-left, risk indicator near top-center, event banner below the game's announcement area and companion presence near top-right. Exact native placement and media dimensions require measurement on the supported matrix. Screenshot-box geometry alone does not prove native banner clearance.
 
 Provide per-module enabled state, position, scale and opacity, with saved profiles and a clearly labelled editor preview. Customized values survive ordinary settings migrations. Treat missing observations independently from user-disabled modules.
