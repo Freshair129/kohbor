@@ -2,7 +2,7 @@
 // Timing belongs to ALERT-008. This renderer holds no spawn table and uses only the admitted GSI clock.
 
 // @ts-ignore Node's built-in TypeScript loader requires explicit source extensions for pure-model tests.
-import { OVERVIEW_CALIBRATION, projectOverview, RUNE_SPOTS as REPLAY_RUNE_SPOTS, RUNE_SPOT_PROVENANCE } from "./runeSpotCoordinates.ts";
+import { OVERVIEW_CALIBRATION, projectOverview, RUNE_SPOTS as REPLAY_RUNE_SPOTS, RUNE_SPOT_PROVENANCE, BOUNTY_OPENING_ONLY_SPOTS } from "./runeSpotCoordinates.ts";
 
 /** Objectives the minimap labels. Tormentor and Roshan are not labelled here. */
 export const COUNTDOWN_OBJECTIVES = ["power_rune", "bounty_rune", "wisdom_rune", "lotus"] as const;
@@ -344,7 +344,11 @@ export function parseObjectiveReadModel(value: unknown): ObjectiveReadModel | nu
 
 export const READY_WINDOW_SECONDS = 3;
 
-export interface CountdownLabel { objective: CountdownObjective; text: string | null; mode: "countdown" | "spawned"; remaining: number; patch_version: string | null }
+export interface CountdownLabel {
+  objective: CountdownObjective; text: string | null; mode: "countdown" | "spawned"; remaining: number; patch_version: string | null;
+  /** GSI game-clock second of the occurrence this label counts to (or just saw). Absent means unknown. */
+  occurrence_seconds?: number;
+}
 
 /** The map counter is limited to two characters; long timers stay off-map until they fit. */
 export function formatRuneCountdown(seconds: number): string | null {
@@ -371,12 +375,13 @@ export function countdownLabel(item: ScheduledObjective, clockSeconds: number, p
   const sinceLastOccurrence = item.last_occurrence_seconds === undefined || item.last_occurrence_seconds === null
     ? null : clockSeconds - item.last_occurrence_seconds;
   if (remaining === 0 || (sinceLastOccurrence !== null && sinceLastOccurrence >= 0 && sinceLastOccurrence <= READY_WINDOW_SECONDS)) {
-    return { objective: item.objective as CountdownObjective, text: null, mode: "spawned", remaining: 0, patch_version: patchVersion };
+    const occurrence = remaining === 0 ? item.occurrence_seconds : item.last_occurrence_seconds as number;
+    return { objective: item.objective as CountdownObjective, text: null, mode: "spawned", remaining: 0, patch_version: patchVersion, occurrence_seconds: occurrence };
   }
   if (remaining < 1) return null;
   const text = formatRuneCountdown(remaining);
   if (text === null) return null;
-  return { objective: item.objective as CountdownObjective, text, mode: "countdown", remaining, patch_version: patchVersion };
+  return { objective: item.objective as CountdownObjective, text, mode: "countdown", remaining, patch_version: patchVersion, occurrence_seconds: item.occurrence_seconds };
 }
 
 /** A schedule older than this (wall time since it arrived) is treated as unknown: the labels disappear. */
@@ -395,7 +400,21 @@ export function countdownLabels(schedule: ObjectiveSchedule | null, receivedAtMs
  * Replay-derived coordinates retain their 7.42 source patch and per-bundle Dota builds in the data file.
  */
 export const RUNE_SPOTS: Readonly<Record<CountdownObjective, readonly { x: number; y: number }[]>> = REPLAY_RUNE_SPOTS;
-export { RUNE_SPOT_PROVENANCE };
+export { RUNE_SPOT_PROVENANCE, BOUNTY_OPENING_ONLY_SPOTS };
+
+/**
+ * The two river spots hold a bounty rune only at the 0:00 spawn; every later spawn there is a power rune.
+ * A bounty label that is not known to be the 0:00 spawn is therefore drawn only at the jungle bounty spots.
+ */
+function spotsFor(
+  label: CountdownLabel,
+  positions: Readonly<Partial<Record<CountdownObjective, readonly { x: number; y: number }[]>>>,
+): readonly { x: number; y: number }[] {
+  const all = positions[label.objective] ?? [];
+  if (label.objective !== "bounty_rune" || positions !== RUNE_SPOTS) return all;
+  if (label.occurrence_seconds !== undefined && label.occurrence_seconds <= 0) return all;
+  return all.filter(spot => !BOUNTY_OPENING_ONLY_SPOTS.some(river => river.x === spot.x && river.y === spot.y));
+}
 
 export interface SpotLabel { key: string; x: number; y: number; labels: CountdownLabel[]; positionPatchDiffers: boolean }
 
@@ -408,7 +427,7 @@ export function spotLabels(
   if (!positionsConfirmed) return [];
   const bySpot = new Map<string, SpotLabel>();
   for (const label of labels) {
-    for (const spot of positions[label.objective] ?? []) {
+    for (const spot of spotsFor(label, positions)) {
       if (!Number.isFinite(spot.x) || !Number.isFinite(spot.y) || spot.x < 0 || spot.x > 1 || spot.y < 0 || spot.y > 1) continue;
       const key = `${spot.x}:${spot.y}`;
       const current = bySpot.get(key);

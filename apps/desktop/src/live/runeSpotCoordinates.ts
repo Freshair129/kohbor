@@ -58,6 +58,9 @@ function project(worldX: number, worldY: number): RuneSpot {
   };
 }
 
+/** River spots: bounty rune at the 0:00 spawn only, power runes afterwards (owner game knowledge, 2026-12-08; matches the replay selection, where bounty events at these spots occur only in the first second). */
+export const BOUNTY_OPENING_ONLY_SPOTS = [project(-1640, 1112), project(1180, -1216)] as const;
+
 export const RUNE_SPOTS = {
   power_rune: [project(-1640, 1112), project(1180, -1216)],
   bounty_rune: [project(-1640, 1112), project(-996, 4431), project(595, -4660), project(1180, -1216)],
