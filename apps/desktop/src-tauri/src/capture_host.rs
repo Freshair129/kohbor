@@ -3465,6 +3465,20 @@ where
                             stale: false,
                             crop_confirmed: true,
                             game_build: None,
+                            own_hero: if recorder_snapshot.own_hero_x.is_some()
+                                || recorder_snapshot.own_hero_y.is_some()
+                                || recorder_snapshot.own_hero_alive.is_some()
+                                || recorder_snapshot.map_paused.is_some()
+                            {
+                                Some(crate::lab::minimap_recorder::OwnHeroFrameData {
+                                    x: recorder_snapshot.own_hero_x,
+                                    y: recorder_snapshot.own_hero_y,
+                                    alive: recorder_snapshot.own_hero_alive,
+                                    paused: recorder_snapshot.map_paused,
+                                })
+                            } else {
+                                None
+                            },
                             resolution: Some(crate::lab::minimap_recorder::Dimensions {
                                 width: output.width,
                                 height: output.height,

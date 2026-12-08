@@ -42,6 +42,12 @@ mod tests {
                 stale: false,
                 crop_confirmed: true,
                 game_build: None,
+                own_hero: Some(OwnHeroFrameData {
+                    x: Some(1234),
+                    y: Some(-4321),
+                    alive: Some(true),
+                    paused: Some(false),
+                }),
                 resolution: Some(Dimensions {
                     width: 1920,
                     height: 1080,
@@ -163,7 +169,88 @@ mod tests {
         assert!(index.contains("\"game_clock_seconds\":120"));
         assert!(index.contains("\"session_epoch\":7"));
         assert!(index.contains("\"stale\":false"));
+        let row: Value = serde_json::from_str(index.lines().next().unwrap()).unwrap();
+        assert_eq!(
+            row["own_hero"],
+            json!({"x":1234,"y":-4321,"alive":true,"paused":false})
+        );
+        assert_eq!(row["own_hero"].as_object().unwrap().len(), 4);
         assert!(!index.contains("raw-match-id"));
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn unknown_own_hero_fields_remain_unknown_and_old_metadata_without_the_field_parses() {
+        let directory = root("unknown-own-hero");
+        let store = RecordingStore::new(directory.clone(), b"synthetic-install-key".to_vec());
+        let mut partial = sample(7);
+        partial.metadata.own_hero = Some(OwnHeroFrameData {
+            x: None,
+            y: None,
+            alive: Some(true),
+            paused: None,
+        });
+        assert_eq!(
+            store
+                .record_frame(&enabled_config(1_000_000), &partial, 0)
+                .unwrap(),
+            RecordOutcome::Recorded
+        );
+
+        let mut unknown = sample(7);
+        unknown.metadata.own_hero = None;
+        assert_eq!(
+            store
+                .record_frame(&enabled_config(1_000_000), &unknown, 0)
+                .unwrap(),
+            RecordOutcome::Recorded
+        );
+
+        let hash = install_keyed_match_hash(b"synthetic-install-key", 7);
+        let index = fs::read_to_string(directory.join(hash).join("frames.jsonl")).unwrap();
+        let rows = index
+            .lines()
+            .map(|line| serde_json::from_str::<Value>(line).unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(
+            rows[0]["own_hero"],
+            json!({"x":null,"y":null,"alive":true,"paused":null})
+        );
+        assert!(rows[1]["own_hero"].is_null());
+
+        let mut old_metadata = serde_json::to_value(&unknown.metadata).unwrap();
+        old_metadata.as_object_mut().unwrap().remove("own_hero");
+        let decoded: FrameMetadata = serde_json::from_value(old_metadata).unwrap();
+        assert_eq!(decoded.own_hero, None);
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn schema_v1_recording_resumes_and_upgrades_its_manifest_to_v2() {
+        let directory = root("schema-upgrade");
+        let store = RecordingStore::new(directory.clone(), b"synthetic-install-key".to_vec());
+        let config = enabled_config(1_000_000);
+        assert_eq!(
+            store.record_frame(&config, &sample(7), 0).unwrap(),
+            RecordOutcome::Recorded
+        );
+
+        let hash = install_keyed_match_hash(b"synthetic-install-key", 7);
+        let match_dir = directory.join(hash);
+        let manifest_path = match_dir.join("manifest.json");
+        let mut manifest: Value =
+            serde_json::from_slice(&fs::read(&manifest_path).unwrap()).unwrap();
+        manifest["schema_version"] = json!(1);
+        fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
+
+        assert_eq!(
+            store.record_frame(&config, &sample(7), 0).unwrap(),
+            RecordOutcome::Recorded
+        );
+        let upgraded: Value = serde_json::from_slice(&fs::read(&manifest_path).unwrap()).unwrap();
+        assert_eq!(upgraded["schema_version"], 2);
+        assert_eq!(upgraded["frame_count"], 2);
         fs::remove_dir_all(directory).unwrap();
     }
 
@@ -525,6 +612,19 @@ pub(crate) struct RecorderIntakeSnapshot {
     pub match_hash: Option<String>,
     pub game_clock_seconds: Option<i64>,
     pub team_side: Option<crate::hero_stats::counters::Side>,
+    pub own_hero_x: Option<i64>,
+    pub own_hero_y: Option<i64>,
+    pub own_hero_alive: Option<bool>,
+    pub map_paused: Option<bool>,
+}
+
+/// Own-hero position and state admitted for a single Lab recording frame.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct OwnHeroFrameData {
+    pub x: Option<i64>,
+    pub y: Option<i64>,
+    pub alive: Option<bool>,
+    pub paused: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -541,6 +641,8 @@ pub struct FrameMetadata {
     pub stale: bool,
     pub crop_confirmed: bool,
     pub game_build: Option<String>,
+    #[serde(default)]
+    pub own_hero: Option<OwnHeroFrameData>,
     pub resolution: Option<Dimensions>,
     pub dpi: Option<u32>,
     pub capture_profile: Option<String>,
@@ -606,6 +708,8 @@ struct MatchManifest {
     stop_reason: Option<String>,
 }
 
+const MATCH_MANIFEST_SCHEMA_VERSION: u32 = 2;
+
 #[derive(Debug, Serialize)]
 struct FrameIndexEntry<'a> {
     frame_file: &'a str,
@@ -616,6 +720,7 @@ struct FrameIndexEntry<'a> {
     crop_rect: RectData,
     capture_size: Dimensions,
     stale: bool,
+    own_hero: Option<&'a OwnHeroFrameData>,
 }
 
 #[derive(Debug, Serialize)]
@@ -710,6 +815,7 @@ impl RecordingStore {
             crop_rect: sample.metadata.crop_rect,
             capture_size: sample.metadata.capture_size,
             stale: sample.metadata.stale,
+            own_hero: sample.metadata.own_hero.as_ref(),
         };
         let index_path = match_dir.join("frames.jsonl");
         let _ = safe_regular_file_if_present(&index_path)?;
@@ -909,10 +1015,16 @@ fn load_or_create_manifest(
 ) -> Result<MatchManifest, String> {
     let path = match_dir.join("manifest.json");
     match fs::read(&path) {
-        Ok(bytes) => serde_json::from_slice(&bytes)
-            .map_err(|_| "MINIMAP_RECORDING_MANIFEST_INVALID".to_owned()),
+        Ok(bytes) => {
+            let mut manifest: MatchManifest = serde_json::from_slice(&bytes)
+                .map_err(|_| "MINIMAP_RECORDING_MANIFEST_INVALID".to_owned())?;
+            if manifest.schema_version == 1 {
+                manifest.schema_version = MATCH_MANIFEST_SCHEMA_VERSION;
+            }
+            Ok(manifest)
+        }
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(MatchManifest {
-            schema_version: 1,
+            schema_version: MATCH_MANIFEST_SCHEMA_VERSION,
             match_hash: match_hash.to_owned(),
             match_hash_source,
             game_build: metadata.game_build.clone(),

@@ -1183,6 +1183,19 @@ impl Shared {
                 Team::Radiant => crate::hero_stats::counters::Side::Radiant,
                 Team::Dire => crate::hero_stats::counters::Side::Dire,
             }),
+            own_hero_x: self
+                .last_observed
+                .as_ref()
+                .and_then(|observed| observed.hero.xpos.value().copied()),
+            own_hero_y: self
+                .last_observed
+                .as_ref()
+                .and_then(|observed| observed.hero.ypos.value().copied()),
+            own_hero_alive: admitted.hero.alive.value().copied(),
+            map_paused: self
+                .last_observed
+                .as_ref()
+                .and_then(|observed| observed.map.paused.value().copied()),
         })
     }
 
@@ -2539,6 +2552,10 @@ mod tests {
         let mut live = in_game(&token);
         live["map"]["matchid"] = json!("8000000001");
         live["map"]["clock_time"] = json!(321);
+        live["map"]["paused"] = json!(false);
+        live["hero"]["xpos"] = json!(1234);
+        live["hero"]["ypos"] = json!(-4321);
+        live["hero"]["alive"] = json!(true);
         let received_at = Instant::now();
         assert_eq!(shared.accept(&live, received_at, Some(owner())), 200);
 
@@ -2547,6 +2564,10 @@ mod tests {
             .expect("fresh live GSI provides a recorder snapshot");
         assert_eq!(snapshot.session_epoch, shared.epoch.unwrap());
         assert_eq!(snapshot.game_clock_seconds, Some(321));
+        assert_eq!(snapshot.own_hero_x, Some(1234));
+        assert_eq!(snapshot.own_hero_y, Some(-4321));
+        assert_eq!(snapshot.own_hero_alive, Some(true));
+        assert_eq!(snapshot.map_paused, Some(false));
         assert_eq!(
             snapshot.team_side,
             Some(crate::hero_stats::counters::Side::Radiant)
@@ -2580,8 +2601,29 @@ mod tests {
         assert_eq!(fallback.session_epoch, snapshot.session_epoch);
         assert_eq!(fallback.match_hash, None);
         assert_eq!(fallback.game_clock_seconds, Some(321));
+
+        let mut unknown = missing_match_id;
+        unknown["hero"].as_object_mut().unwrap().remove("xpos");
+        unknown["hero"].as_object_mut().unwrap().remove("ypos");
+        unknown["hero"].as_object_mut().unwrap().remove("alive");
+        unknown["map"].as_object_mut().unwrap().remove("paused");
+        assert_eq!(
+            shared.accept(
+                &unknown,
+                received_at + Duration::from_millis(200),
+                Some(owner())
+            ),
+            200
+        );
+        let unknown_snapshot = shared
+            .minimap_recorder_snapshot_at(received_at + Duration::from_millis(220))
+            .expect("fresh live payload still admits a recorder snapshot");
+        assert_eq!(unknown_snapshot.own_hero_x, None);
+        assert_eq!(unknown_snapshot.own_hero_y, None);
+        assert_eq!(unknown_snapshot.own_hero_alive, None);
+        assert_eq!(unknown_snapshot.map_paused, None);
         assert!(shared
-            .minimap_recorder_snapshot_at(received_at + Duration::from_millis(2_101))
+            .minimap_recorder_snapshot_at(received_at + Duration::from_millis(2_301))
             .is_none());
     }
 

@@ -8790,6 +8790,7 @@
           "apps/desktop/tests/live-last-seen.test.ts",
           "tools/last_seen_replay.py",
           "tools/last_seen_transform_error.py",
+          "tools/last_seen_ac5_from_recording.py",
           "tools/tests/test_last_seen_transform_error.py"
         ],
         "evidence_refs": [
@@ -9254,6 +9255,7 @@
         ],
         "implementation_refs": [
           "apps/desktop/src-tauri/src/capture_host.rs",
+          "apps/desktop/src-tauri/src/intake.rs",
           "apps/desktop/src-tauri/src/minimap_recorder/mod.rs",
           "apps/desktop/src-tauri/src/lab.rs",
           "apps/desktop/src-tauri/src/lib.rs",
@@ -9261,7 +9263,8 @@
           "apps/desktop/src/lab/minimapRecorderModel.ts",
           "apps/desktop/tests/minimap-recorder-model.test.ts",
           "tools/spikes/minimap-hero-id/evaluate.mjs",
-          "tools/spikes/minimap-hero-id/evaluate.test.mjs"
+          "tools/spikes/minimap-hero-id/evaluate.test.mjs",
+          "tools/last_seen_ac5_from_recording.py"
         ],
         "evidence_refs": [
           "apps/desktop/tests/evidence/LAB-001-synthetic.receipt.json"
