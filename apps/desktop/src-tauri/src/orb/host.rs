@@ -868,6 +868,9 @@ mod native {
         .build()
         .map_err(|_| "ORB_WINDOW_CREATE_FAILED".to_owned())?;
         let configured = (|| {
+            if let Err(error) = crate::overlay_capture_exclusion::apply(&window) {
+                crate::log_warn!("orb", "capture_exclusion_failed", error);
+            }
             window
                 .set_ignore_cursor_events(true)
                 .map_err(|_| "ORB_CLICK_THROUGH_UNAVAILABLE")?;

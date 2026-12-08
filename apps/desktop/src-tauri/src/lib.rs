@@ -359,6 +359,10 @@ fn build_overlay_window(app: &mut tauri::App<tauri::Wry>) -> Option<OverlayWindo
         }
     };
 
+    if let Err(error) = overlay_capture_exclusion::apply(&window) {
+        crate::log_warn!("overlay", "capture_exclusion_failed", error);
+    }
+
     // Placement is repeated before every content show; the first Windows mapping also needs a valid target.
     let _placement_succeeded = place_overlay_window(&window);
     let mut visibility = overlay::OverlayVisibilityMachine::default();
@@ -702,6 +706,10 @@ fn build_hud_window(app: &mut tauri::App<tauri::Wry>) -> Option<tauri::WebviewWi
             return None;
         }
     };
+
+    if let Err(error) = overlay_capture_exclusion::apply(&window) {
+        crate::log_warn!("hud", "capture_exclusion_failed", error);
+    }
 
     let layouts = hud::effective_hud_layouts();
     let _ = place_hud_window(&window, &layouts);
@@ -2067,6 +2075,7 @@ mod containment_failure_tests {
 mod demo;
 mod lab;
 mod overlay;
+mod overlay_capture_exclusion;
 
 #[cfg(test)]
 mod webview_args_tests {
