@@ -85,6 +85,16 @@ pub mod dev {
         if !enabled() {
             return;
         }
+        // The minimap recorder service is otherwise created only by a Lab UI command, so a
+        // saved enabled=true recorded nothing after a restart until the status page was opened.
+        #[cfg(feature = "lab")]
+        if minimap_recorder_service(app).is_err() {
+            crate::log_warn!(
+                "lab",
+                "minimap_recorder_start_failed",
+                "minimap recorder could not start"
+            );
+        }
         let Ok(dir) = data_dir_path(app) else {
             return;
         };
