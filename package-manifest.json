@@ -473,8 +473,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 371719,
-      "sha256": "11ceec529bbfba77d3f10b32432cf51d97c083a0d00687de5cd11a188238dc5f"
+      "bytes": 372570,
+      "sha256": "24b8c82c5d6ff0c5fc1cd03d5c009fb099d393648c0697aacdae6f3d32d80737"
     },
     {
       "path": "apps/desktop/src-tauri/src/clock.rs",
@@ -618,8 +618,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/intake.rs",
-      "bytes": 169421,
-      "sha256": "70060f138b7ebe447c42db9c2b00d6723ede882013f3c4b6f200fc74c9f69f9c"
+      "bytes": 171301,
+      "sha256": "ab7297258d9fae39012a29bcdb786e3f62a7ddb6c507e7fa2ac18345e1ba70bd"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab.rs",
@@ -698,8 +698,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/minimap_recorder/mod.rs",
-      "bytes": 58461,
-      "sha256": "062f35598d33d828f1b83e007435bd4422580b3fd4192a51446c8f20b35858a4"
+      "bytes": 62827,
+      "sha256": "243830fbc97ee5a79a68fd146464dcb881bb47bc85e991de9dd6b1338ae220a4"
     },
     {
       "path": "apps/desktop/src-tauri/src/mixer/mod.rs",
@@ -15398,8 +15398,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 447364,
-      "sha256": "6c5973735031baf4a30fafaa386e41c4aacb84370f3985cb0b72575871996989"
+      "bytes": 447516,
+      "sha256": "d2f73386f20d720d43b9f2aa217a5a33e5c7c28c5e669286da3a030ab518c21b"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -16758,8 +16758,8 @@
     },
     {
       "path": "docs/design/KOHBOR-LAB.md",
-      "bytes": 42611,
-      "sha256": "127baef9cb1304fda1167e54230fab2c51837c9d98662aeae1fe9e4de3ccdc0b"
+      "bytes": 44253,
+      "sha256": "a873c6b40a28035c580c1ea3968ecf294c09f793aea5b63b9857b7875b2834dd"
     },
     {
       "path": "docs/design/LANE-EXPECTATION.md",
@@ -17458,8 +17458,8 @@
     },
     {
       "path": "docs/quality/TEST-PLAN.md",
-      "bytes": 13675,
-      "sha256": "4a8f7b8f6c779ed645749595f849193d2c61f9ebc425b9968479c8207e96376a"
+      "bytes": 13988,
+      "sha256": "67c04354547042a69f7cfcdce0335895f1154000d1f114f1db69dd6584159ffd"
     },
     {
       "path": "docs/quality/UAT-PLAN.md",
@@ -17468,8 +17468,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 84150,
-      "sha256": "b2fc6e9cea9da2a6d48be3020ca26d7bed4c131851765397cd014e7c95150d33"
+      "bytes": 84263,
+      "sha256": "17cc8d4f7abb560a58b3e893416c6b13a8f07f57c2112f3b8e46bb49d43ae2c6"
     },
     {
       "path": "docs/requirements/SRS.md",
@@ -18515,6 +18515,11 @@
       "path": "tools/janitor.py",
       "bytes": 17838,
       "sha256": "362129997f85d3820423582af13ba6678c67bede846206b1a1307c294710e84c"
+    },
+    {
+      "path": "tools/last_seen_ac5_from_recording.py",
+      "bytes": 22677,
+      "sha256": "ddafbdf600ecf58a6a74086d64fed206e53dc5c63571342c8fca9e623f2f36a3"
     },
     {
       "path": "tools/last_seen_replay.py",
