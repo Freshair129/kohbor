@@ -698,8 +698,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/minimap_recorder/mod.rs",
-      "bytes": 62827,
-      "sha256": "243830fbc97ee5a79a68fd146464dcb881bb47bc85e991de9dd6b1338ae220a4"
+      "bytes": 62829,
+      "sha256": "1ca7857e61735b2b7a9228e03204bbb702637b3691d85fc331c9ba18d181b6fd"
     },
     {
       "path": "apps/desktop/src-tauri/src/mixer/mod.rs",
@@ -16758,8 +16758,8 @@
     },
     {
       "path": "docs/design/KOHBOR-LAB.md",
-      "bytes": 44253,
-      "sha256": "a873c6b40a28035c580c1ea3968ecf294c09f793aea5b63b9857b7875b2834dd"
+      "bytes": 44431,
+      "sha256": "1f7d47574c504d412bd3bdb145dcb2fd501d8f86fd2a8578e2108db1853332b7"
     },
     {
       "path": "docs/design/LANE-EXPECTATION.md",
