@@ -121,7 +121,7 @@ test("objective timers use the accepted ALERT-008 patch, GSI observations, unkno
   assert.deepEqual(unknown.find(row => row.id === "roshan_switch"), { id: "roshan_switch", state: "unknown", text: "— ไม่ทราบ", patchVersion: null });
   assert.ok(deriveObjectiveTimerRows(schedule, 1_000, 1_100, 450, mapFields, "stale").every(row => row.state === "unknown"));
   assert.deepEqual(countdownLabel({ objective: "power_rune", occurrence_seconds: 480, last_occurrence_seconds: 480, lead_s: [] }, 480),
-    { objective: "power_rune", text: null, mode: "spawned", remaining: 0, patch_version: null });
+    { objective: "power_rune", text: null, mode: "spawned", remaining: 0, patch_version: null, occurrence_seconds: 480 });
   assert.deepEqual(countdownLabel({ objective: "power_rune", occurrence_seconds: 600, last_occurrence_seconds: 480, lead_s: [] }, 483)?.mode, "spawned");
   assert.equal(countdownLabel({ objective: "power_rune", occurrence_seconds: 480, last_occurrence_seconds: 480, lead_s: [] }, 484), null,
     "the full-colour spawned pulse is brief and does not use wall-clock extrapolation");
@@ -130,7 +130,7 @@ test("objective timers use the accepted ALERT-008 patch, GSI observations, unkno
 test("map markers use replay-normalised coordinates with recorded patch/build provenance", () => {
   const labels = [
     { objective: "power_rune" as const, text: "60", mode: "seconds" as const, remaining: 60, patch_version: "7.42" },
-    { objective: "bounty_rune" as const, text: "55", mode: "seconds" as const, remaining: 55, patch_version: "7.42" },
+    { objective: "bounty_rune" as const, text: "55", mode: "seconds" as const, remaining: 55, patch_version: "7.42", occurrence_seconds: 0 },
   ];
   const shared = spotLabels(labels).find(spot => spot.x === RUNE_SPOTS.power_rune[0].x && spot.y === RUNE_SPOTS.power_rune[0].y);
   assert.deepEqual([RUNE_SPOTS.power_rune[0].x, RUNE_SPOTS.power_rune[0].y], [0.41342905405405406, 0.44130067567567566]);
@@ -275,4 +275,29 @@ test("agent orb reports real output level when supplied, playback activity when 
   assert.deepEqual(deriveAgentOrbMotion({ outputLevel: 0.8, playbackActive: true, reducedMotion: true, visible: true }),
     { source: "level", level: 0.8, motion: "static", animate: false });
   assert.equal(deriveAgentOrbMotion({ outputLevel: null, playbackActive: true, reducedMotion: false, visible: false }).animate, false);
+});
+
+test("river spots carry the bounty timer only for the 0:00 spawn", () => {
+  const isRiver = (spot: { x: number; y: number }) => RUNE_SPOTS.power_rune.some(power => power.x === spot.x && power.y === spot.y);
+  const bounty = (occurrence: number | undefined) => ({ objective: "bounty_rune" as const, text: "4m", mode: "countdown" as const, remaining: 200, patch_version: "7.42",
+    ...(occurrence === undefined ? {} : { occurrence_seconds: occurrence }) });
+  const power = { objective: "power_rune" as const, text: "2m", mode: "countdown" as const, remaining: 100, patch_version: "7.42", occurrence_seconds: 360 };
+
+  assert.equal(spotLabels([{ ...bounty(0), remaining: 55, text: "55" }]).length, 4, "before 0:00 all four spots count down to the opening bounty");
+
+  const later = spotLabels([bounty(240), power]);
+  const laterBounty = later.filter(spot => spot.labels.some(label => label.objective === "bounty_rune"));
+  assert.equal(laterBounty.length, 2, "after 0:00 the bounty timer stays on the two jungle spots");
+  assert.ok(laterBounty.every(spot => !isRiver(spot)));
+  for (const spot of later.filter(isRiver)) {
+    assert.deepEqual(spot.labels.map(label => label.objective), ["power_rune"], "river spots show only the power rune timer");
+  }
+
+  assert.ok(spotLabels([bounty(undefined)]).every(spot => !isRiver(spot)), "an unknown occurrence does not claim a river bounty");
+
+  const spawnedLater = countdownLabel({ objective: "bounty_rune", occurrence_seconds: 480, last_occurrence_seconds: 240, lead_s: [] }, 242);
+  assert.equal(spawnedLater?.occurrence_seconds, 240);
+  assert.ok(spotLabels(spawnedLater ? [spawnedLater] : []).every(spot => !isRiver(spot)));
+  const spawnedOpening = countdownLabel({ objective: "bounty_rune", occurrence_seconds: 180, last_occurrence_seconds: 0, lead_s: [] }, 2);
+  assert.equal(spotLabels(spawnedOpening ? [spawnedOpening] : []).length, 4, "the brief 0:00 spawned pulse shows at all four spots");
 });

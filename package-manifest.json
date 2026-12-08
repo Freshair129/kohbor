@@ -13453,8 +13453,8 @@
     },
     {
       "path": "apps/desktop/src/live/objectiveCountdownModel.ts",
-      "bytes": 24020,
-      "sha256": "f553a043a6760273ae636e48b3f6aba478e738eb4585b6b8040a663b501d8c3f"
+      "bytes": 25135,
+      "sha256": "40b3962fa9189e0d0fac2bb99f5e670c1440b63a6cc41b03e1871c6bea73ee69"
     },
     {
       "path": "apps/desktop/src/live/pinnedPanelsModel.ts",
@@ -13493,8 +13493,8 @@
     },
     {
       "path": "apps/desktop/src/live/runeSpotCoordinates.ts",
-      "bytes": 2991,
-      "sha256": "ed26a65a13e62ad41267b83fbf26d6faf62d9eebc3f06f8872ac66e3e3a0de15"
+      "bytes": 3300,
+      "sha256": "705b6e01e464e6ca48c96d848525a226c451cb18d0327753f76b95017dc8cde8"
     },
     {
       "path": "apps/desktop/src/live/scoreboardModel.ts",
@@ -14948,8 +14948,8 @@
     },
     {
       "path": "apps/desktop/tests/pinned-panels-model.test.ts",
-      "bytes": 19824,
-      "sha256": "992419bb1ef885bb662b9c0145974c4e58e024eade431aedb8e058af0f353837"
+      "bytes": 21825,
+      "sha256": "b54dbc829be8f88e28a432b572de918ffbe402c76b95e39d47fde62d596e886c"
     },
     {
       "path": "apps/desktop/tests/playback.test.ts",
@@ -16773,8 +16773,8 @@
     },
     {
       "path": "docs/design/MINIMAP-RUNE-ROSHAN-OVERLAY.md",
-      "bytes": 7676,
-      "sha256": "2357af2405d3fa8ba56fb8ce39e9a2dc9f64f4c7931f09abc79909f9b7a56d73"
+      "bytes": 7984,
+      "sha256": "ff142a75142982caea2b93af26c48a10ed64bf326460daa6de8dd8bc6d33dff1"
     },
     {
       "path": "docs/design/PACKAGE-FORMAT-REVIEW.md",
