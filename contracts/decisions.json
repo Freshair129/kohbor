@@ -259,7 +259,8 @@
       "blocks": "production premium grant",
       "owner_role": "service/security architect",
       "safe_interim": "Base UI; authority absent; premium fixtures only in tests.",
-      "closure_evidence": "Accepted subject/device/RLS/key/revocation/rollback design and native signed-lease tests."
+      "closure_evidence": "Accepted subject/device/RLS/key/revocation/rollback design and native signed-lease tests.",
+      "draft_2026_12_09": "Draft decision text and lease design: coord:reports/2026-12-09-draft-dec-premium.md. Drafting authorised by DEC-REVENUE-ORDER-20261209; status stays deferred (M7) and the draft is not an accepted design."
     },
     {
       "id": "DEC-SOCIAL",
@@ -2760,6 +2761,69 @@
       ],
       "safe_interim": "Before this change the app labels the 7.41f data with its patch and shows a schedule-label mismatch.",
       "closure_evidence": "Owner words in chat 2026-12-06 recorded by an agent; measurement by a Claude sub-agent over the local replay library (bundles of builds 6996-6999); stats pack apps/desktop/src/assets/dota/7010/stats.json sha256 ba65fcb560c31ed6532f2c70975121d47354906e179d2b9bd528056d20242abd. Native and live evidence: NOT_RUN."
+    },
+    {
+      "id": "DEC-PRIVACY-CONSENT-20261209",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Wording of the user-data rule in AGENTS.md; any future flow that sends screen images, crops or live game state off the machine.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-09",
+      "channel": "owner in chat with the lead session 2026-12-09, recorded by an agent",
+      "owner_words": "ยกเลิกกฏห้าม ส่งภาพหรือสถานะเกมสดขึ้นเซิร์ฟเวอร์ (earlier the same day: user data may leave the machine only with the user's consent)",
+      "decision": "The blanket ban on sending screen images or live game state to a server is lifted. User data, including screen images, crops and live game state, may leave the machine only through a flow that the player consents to: off by default, one opt-in per purpose naming exact fields and recipient, revocable. The agent kept the consent condition because the owner set it earlier the same day; the owner may widen it. AGENTS.md wording is committed on branch docs/privacy-consent-rule (commit 6caac5b9) and takes effect only when the owner merges it.",
+      "reason": "Competitor study showed a server-first design needs uploads; the owner wants a business and a product-improvement loop without giving up consent.",
+      "not_decided": "docs/security/SECURITY-PRIVACY.md cells that still say Forbidden (rewrite waits for an approved CR); retention, jurisdictions, minors, ingest design.",
+      "related": [
+        "DEC-IMPROVEMENT-PROGRAM-CR-20261209",
+        "DEC-REVENUE-ORDER-20261209"
+      ]
+    },
+    {
+      "id": "DEC-REVENUE-ORDER-20261209",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Order of commercial work; drafting of DEC-PREMIUM and the improvement-program CR; closed beta.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-09",
+      "channel": "owner in chat with the lead session 2026-12-09, recorded by an agent",
+      "owner_words": "approve (confirmed 'ถูกต้อง' to the agent's reading: items 1, 2, 3, 4 and 6 approved, item 5 not)",
+      "decision": "(1) PRD rule 8 stays: a tier changes presentation only. (2) First revenue steps in order: announcer packs (DEC-STORE-SCOPE), then presentation-only Premium. (3) The agent may draft DEC-PREMIUM from coord:reports/2026-12-09-draft-dec-premium.md; no code, no provider. (4) The agent may draft the improvement-program CR from coord:reports/2026-12-09-draft-cr-improvement-program.md. (5) A closed beta without payments is approved; measurement only through opt-in channels.",
+      "not_decided": "Payment provider, currency, price, tax, refunds and trial rules (owner and legal); capability gating (voice assistant, draft advice and similar) which needs its own owner decision changing rule 8; DEC-PREMIUM closure (stays deferred, M7); no price, subscription or payment authorisation exists.",
+      "evidence": "coord:reports/2026-12-09-business-model-premium-and-improvement-program-proposal.md (agent proposal, no market data)",
+      "related": [
+        "DEC-PREMIUM",
+        "DEC-STORE-SCOPE"
+      ]
+    },
+    {
+      "id": "DEC-IMPROVEMENT-PROGRAM-CR-20261209",
+      "status": "open",
+      "milestone": "M7",
+      "blocks": "Any upload of crops, labels or match summaries; the rewrite of the SECURITY-PRIVACY.md rows for screen images and live state.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-09",
+      "channel": "owner in chat with the lead session 2026-12-09, recorded by an agent",
+      "owner_words": "approve (drafting only; see DEC-REVENUE-ORDER-20261209)",
+      "decision": "Drafting of the consented 'Help improve Kohbor' program is authorised. The CR draft (coord:reports/2026-12-09-draft-cr-improvement-program.md) is NOT approved: no requirement, no code, no endpoint until the owner approves a CR.",
+      "open_questions": [
+        "Retention period",
+        "Jurisdictions and consent wording",
+        "Minors",
+        "Samples that may show other people's names",
+        "Who may use samples and for what",
+        "Training a model that is later sold",
+        "Rights in crops with Valve interface art",
+        "Ingest and storage budget (paid service, owner decision)"
+      ],
+      "safe_interim": "Nothing leaves the machine; no recipient exists.",
+      "related": [
+        "DEC-PRIVACY-CONSENT-20261209",
+        "DEC-PREMIUM"
+      ]
     }
   ]
 }
