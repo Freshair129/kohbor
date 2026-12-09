@@ -13,7 +13,8 @@ Then route by domain: read docs/INDEX.md (the only index of documents), docs/dom
 - Separate inherited targets, proposed schemas, implementation choices and unverified assumptions.
 - A conflict is a decision to resolve, not permission to choose whichever behavior is easiest.
 - Open decisions block only their named dependencies. Continue independent authorized work.
-- Do not add cloud data, paid services, telemetry, game automation, extra platforms or product features because a dependency makes them convenient.
+- User data never leaves the player's machine without the player's informed, revocable consent: off by default, a separate opt-in per purpose that names the exact fields and the recipient (docs/security/SECURITY-PRIVACY.md consent states). Screen images, crops and live game state are user data under this rule; the owner lifted the blanket ban on sending them to a server on 2026-12-09, so they may be sent only through such a consented flow. Downloads of public, non-user data (for example per-build game data) need no consent but must send nothing beyond an ordinary HTTPS request.
+- Do not add cloud data, paid services, unconsented telemetry, game automation, extra platforms or product features because a dependency makes them convenient. A consented data flow still needs its own owner-approved change request and consent specification before implementation.
 - Unknown is a real state. Never fill production with fixture data, fabricated readiness, unobserved enemy fields, or default values masquerading as measurements.
 
 ## Data specification (events and game-state data)

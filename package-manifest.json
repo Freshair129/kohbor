@@ -18,8 +18,8 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 9766,
-      "sha256": "7bdfe34c2a172aac677c7d35584500deaf888de92f0b1ed4adf23f719249a298"
+      "bytes": 10484,
+      "sha256": "eba1185e37f388035d24fecb56e5a9768ebeb63662dc094b9842559897555b7e"
     },
     {
       "path": "CHANGELOG.md",
@@ -765,6 +765,11 @@
       "path": "apps/desktop/src-tauri/src/overlay.rs",
       "bytes": 28450,
       "sha256": "402f259dfcd6d59c848d2f10c08ed5c479a1924ca75a7613606b2f9a27a261c7"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/overlay_capture_exclusion.rs",
+      "bytes": 967,
+      "sha256": "5e1bef7fb5192a0f257470b542a96fa7266cedffa0b062d63a01de7d7ae8dcf0"
     },
     {
       "path": "apps/desktop/src-tauri/src/overview_insights.rs",
