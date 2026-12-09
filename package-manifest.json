@@ -767,6 +767,11 @@
       "sha256": "402f259dfcd6d59c848d2f10c08ed5c479a1924ca75a7613606b2f9a27a261c7"
     },
     {
+      "path": "apps/desktop/src-tauri/src/overlay_capture_exclusion.rs",
+      "bytes": 967,
+      "sha256": "5e1bef7fb5192a0f257470b542a96fa7266cedffa0b062d63a01de7d7ae8dcf0"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/overview_insights.rs",
       "bytes": 5769,
       "sha256": "f4e8862fca82b6f2075cb31e020a71291d13b89c31df8749e152c0142211df85"
@@ -12818,8 +12823,8 @@
     },
     {
       "path": "apps/desktop/src/deck/Deck.tsx",
-      "bytes": 22065,
-      "sha256": "62ed8796c2362f720a84e2007537dabb2336603d531a638916fbfb64c1b581ec"
+      "bytes": 22470,
+      "sha256": "5973c0c8deb9b28a585908dad6886872673a8e9a4dbcfa918b540d7f108b2fc0"
     },
     {
       "path": "apps/desktop/src/deck/DraftBarStrip.tsx",
@@ -13243,8 +13248,8 @@
     },
     {
       "path": "apps/desktop/src/live/HeroCard.tsx",
-      "bytes": 28236,
-      "sha256": "fefc3e6f1df2b1691486c3d2e1da08fb9cbf39e03569f478ccec1a192b23bf24"
+      "bytes": 39942,
+      "sha256": "287629881e98e8b90272f93e880c312211f4e5883228ab702100d2fc7a7bcce5"
     },
     {
       "path": "apps/desktop/src/live/LastSeenMarks.tsx",
@@ -13413,8 +13418,8 @@
     },
     {
       "path": "apps/desktop/src/live/live.css",
-      "bytes": 40237,
-      "sha256": "c0e5a5919a7d79b6b091728c2bbdf61afd702d985a8544e8b40e536a000d5f5f"
+      "bytes": 45572,
+      "sha256": "c3d1331b2d32a100c06d2ff7c7cdda2d15f160047af67ca3020be4d5e12b2d95"
     },
     {
       "path": "apps/desktop/src/live/mapFrameModel.ts",
@@ -13463,8 +13468,8 @@
     },
     {
       "path": "apps/desktop/src/live/postGameSummaryModel.ts",
-      "bytes": 26045,
-      "sha256": "89baa75d061fc18106bbfa2f1bc1cac40f182c3bc3d584079446c9d05d72bf0c"
+      "bytes": 27848,
+      "sha256": "b4b4f21c01be24e087b57c0b9e20487dfbd6ae427d9745faf92745bf6fe0d172"
     },
     {
       "path": "apps/desktop/src/live/pregameDashboardModel.ts",
@@ -14703,8 +14708,8 @@
     },
     {
       "path": "apps/desktop/tests/item-icon-aspect.test.ts",
-      "bytes": 4671,
-      "sha256": "c92979b1090a2fd1ae9cbcd96b7ea14b45e7541aaf2b67760c0681b0e14aef3e"
+      "bytes": 4832,
+      "sha256": "d8bf4bc69645e8b36adc640d3e552e4c00bc59e5c29775eefb70ddda89c6cef1"
     },
     {
       "path": "apps/desktop/tests/jungle-map-model.test.mjs",
@@ -14763,8 +14768,8 @@
     },
     {
       "path": "apps/desktop/tests/live-postgame-summary.test.ts",
-      "bytes": 47303,
-      "sha256": "aa2bed8aed7c5acab2699f3645f5a6f89efbbe72364728bfdfc7219d17b9d20f"
+      "bytes": 51031,
+      "sha256": "bb6a9364c333b4c01f3f96d865479ee328df01e4ae63d7062f8a83f9c64d9380"
     },
     {
       "path": "apps/desktop/tests/live-pregame-dashboard.test.ts",
@@ -16563,8 +16568,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 39858,
-      "sha256": "c564f48b93424a196600962daa7ad2ea0d0eefdc7f8570cbbb505eae523e9bd3"
+      "bytes": 40449,
+      "sha256": "6ab787af91109b338081bfd153a21034fb8ed0d039375525ec57a0985f75c122"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -16785,6 +16790,16 @@
       "path": "docs/design/POSITION-DANGER-SIGNAL.md",
       "bytes": 12052,
       "sha256": "95a74713d4e9313e2cac28d93c9368625cb9d47af249771987e09ec6ff9043b5"
+    },
+    {
+      "path": "docs/design/POSTGAME-FINAL-CARDS/DESIGN-BRIEF.md",
+      "bytes": 16003,
+      "sha256": "2e19471a277ade05e3c6aa1d8dae93e2ffe9e274024c16b632e0ec47e1634b97"
+    },
+    {
+      "path": "docs/design/POSTGAME-FINAL-CARDS/WIREFRAME.md",
+      "bytes": 16423,
+      "sha256": "bcb78f9f14d3a7eb75b563959e8b530dd9f6e7847d4a692d3b00458f9ae4600e"
     },
     {
       "path": "docs/design/REMAINING-SYSTEM-DESIGN.md",
