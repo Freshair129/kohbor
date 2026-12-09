@@ -3,10 +3,11 @@
 // Own hero: the full card filled from GSI with labelled, source-tooltipped derived stats. Allies and enemies: the same
 // structure in a denser variant, built from the second-monitor card model. Unknown renders "—" or a dashed slot; no
 // path traces or enemy value without an admitted source.
-import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { seconds, type Locale } from "../copy";
 import { HeroPortrait } from "../deck/HeroPortrait";
 import { displayHeroName } from "../deck/heroName";
+import { displayItemName } from "../deck/itemName";
 import { GsiSetupHint } from "../deck/OwnLoadout";
 import { retainFreshLoadout, type FreshLoadoutCache, type LoadoutViewModel } from "../deck/loadoutModel";
 import { ownHeroLifeLabel, type OwnHeroViewModel } from "../deck/ownHeroModel";
@@ -388,41 +389,181 @@ export function CompactHeroCards({ cards, locale, label, tile = false, fieldCard
   );
 }
 
-/** Frozen post-game cards: identities stay from the ended draft roster; values come from the host record or linked digest. */
+type FinalCardView = PostGameSummaryView["frozenCards"][number];
+
+function finalCardCopy(th: boolean) {
+  return {
+    you: th ? "คุณ" : "You",
+    final: th ? "ค่าสุดท้าย" : "Final",
+    level: (n: string) => th ? `เลเวล ${n}` : `Level ${n}`,
+    levelUnknown: th ? "ไม่ทราบเลเวล" : "Level unknown",
+    kdaCaption: th ? "คิล / ตาย / ช่วย" : "K / D / A",
+    kills: th ? "คิล" : "Kills", deaths: th ? "ตาย" : "Deaths", assists: th ? "ช่วย" : "Assists",
+    lhdnTip: th ? "ครีป / ปฏิเสธ" : "Last hits / Denies",
+    gpmTip: th ? "ทองต่อนาที" : "Gold per minute",
+    xpmTip: th ? "ค่าประสบการณ์ต่อนาที" : "Experience per minute",
+    netWorth: th ? "มูลค่าสุทธิ" : "Net worth",
+    unknown: th ? "ไม่ทราบ" : "unknown",
+    netWorthUnknown: th ? "ไม่ทราบ" : "Unknown",
+    netWorthMissingTip: th ? "ไม่มีค่ามูลค่าสุทธิของฮีโร่นี้ จึงไม่แสดงแถบเปรียบเทียบ" : "No net worth value for this hero, so the comparison bar is hidden.",
+    barTip: (p: number) => th ? `${p}% ของมูลค่าสุทธิสูงสุดในการ์ดที่แสดง` : `${p}% of the highest net worth among the cards shown`,
+    barLeaderTip: th ? "สูงสุดในการ์ดที่มีข้อมูล" : "Highest among cards with data",
+    barSingleTip: th ? "มีค่าเดียว จึงยังเทียบไม่ได้" : "Only one value is known, so there is nothing to compare yet.",
+    needsReplayChip: th ? "รอรีเพลย์" : "Needs replay",
+    needsReplayMessage: th ? "ค่าสุดท้ายของฮีโร่นี้มาจากรีเพลย์เท่านั้น" : "Final values for this hero come only from the replay.",
+    needsReplayTip: th ? "แยกรีเพลย์ของแมตช์นี้เพื่อดูค่า" : "Parse this match's replay to see them.",
+    notInReplayChip: th ? "ไม่พบในรีเพลย์" : "Not in replay",
+    notInReplayMessage: th ? "ไม่พบฮีโร่นี้ในรีเพลย์ที่แยกแล้ว" : "This hero was not found in the parsed replay.",
+    unknownHero: th ? "ไม่ทราบฮีโร่" : "Unknown hero",
+    slot: (n: number) => th ? `ช่อง ${n}` : `Slot ${n}`,
+    items: th ? "ไอเท็มสุดท้าย" : "Final items",
+    itemsUnknown: th ? "ไม่ทราบไอเท็ม" : "Items unknown",
+    itemNone: (n: number) => th ? `ช่อง ${n}: ไม่มีไอเท็มในข้อมูล` : `Slot ${n}: no item recorded`,
+    itemTip: (name: string, n: number) => th ? `${name} · ช่อง ${n}` : `${name} · Slot ${n}`,
+  };
+}
+type FinalCopy = ReturnType<typeof finalCardCopy>;
+
+const UNKNOWN_VALUE = "—";
+
+/** A visible dash for one missing value, with a spoken "unknown" so it is never silent. */
+function Unknown({ copy }: { copy: FinalCopy }) {
+  return <><span className="live-postgame-final-card-unknown" aria-hidden="true">{UNKNOWN_VALUE}</span><span className="live-postgame-final-card-vh">{copy.unknown}</span></>;
+}
+
+function FinalItemWell({ id, index, copy }: { id: string | null; index: number; copy: FinalCopy }) {
+  const [failed, setFailed] = useState(false);
+  const n = index + 1;
+  if (!id) return <span role="listitem" className="live-postgame-final-card-item is-empty" aria-label={copy.itemNone(n)} />;
+  const icon = failed ? null : dotaIcon("item", id);
+  const name = displayItemName(id)?.name ?? id.replace(/^item_/, "").replace(/_/g, " ");
+  const tip = copy.itemTip(name, n);
+  return <span role="listitem" className={`live-postgame-final-card-item${icon ? "" : " is-fallback"}`} title={tip} aria-label={tip}>
+    {icon ? <img src={icon} alt="" draggable={false} onError={() => setFailed(true)} /> : <span aria-hidden="true">{id.replace(/^item_/, "").slice(0, 3)}</span>}
+  </span>;
+}
+
+/** Full-detail tip in the top layer so the clipped card list cannot cut it; closes on Escape and stays while hovered. */
+function FinalCardTip({ anchor, side, children }: { anchor: HTMLElement | null; side: "radiant" | "dire"; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const tip = ref.current;
+    if (!tip || !anchor) return;
+    const rect = anchor.getBoundingClientRect();
+    tip.style.top = `${Math.max(4, Math.min(rect.top, window.innerHeight - tip.offsetHeight - 4))}px`;
+    if (side === "radiant") { tip.style.left = `${rect.right + 6}px`; tip.style.right = "auto"; }
+    else { tip.style.right = `${window.innerWidth - rect.left + 6}px`; tip.style.left = "auto"; }
+    try { tip.showPopover(); } catch { /* an older webview shows the tip through the card's accessible label only */ }
+    return () => { try { tip.hidePopover(); } catch { /* already hidden */ } };
+  }, [anchor, side]);
+  return <div ref={ref} popover="manual" className={`live-postgame-final-card-tip is-toward-${side === "radiant" ? "right" : "left"}`}>{children}</div>;
+}
+
+function FinalCardItem({ card, th, label, copy, nwMax, nwCount }: {
+  card: FinalCardView; th: boolean; label: string; copy: FinalCopy; nwMax: number | null; nwCount: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const itemRef = useRef<HTMLLIElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const show = () => { window.clearTimeout(closeTimer.current); setOpen(true); };
+  const hide = () => { window.clearTimeout(closeTimer.current); closeTimer.current = window.setTimeout(() => setOpen(false), 150); };
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  const number = (value: number | null) => value === null ? UNKNOWN_VALUE : value.toLocaleString(th ? "th-TH" : "en-US");
+  const spoken = (value: number | null) => value === null ? copy.unknown : value.toLocaleString(th ? "th-TH" : "en-US");
+  const hero = displayHeroName(card.heroId)?.name ?? null;
+  const heroText = hero ?? copy.unknownHero;
+  const slotNumber = (card.slot % 5) + 1;
+  const teamName = card.team === "radiant" ? "Radiant" : "Dire";
+  const needsReplay = card.dataState !== "final";
+  const chip = card.dataState === "not_in_replay" ? copy.notInReplayChip : copy.needsReplayChip;
+  const message = card.dataState === "not_in_replay" ? copy.notInReplayMessage : copy.needsReplayMessage;
+  const values = [card.level, card.kills, card.deaths, card.assists, card.lastHits, card.denies, card.gpm, card.xpm, card.netWorth];
+  const partial = !needsReplay && (values.some(value => value === null) || card.items === null);
+  const hasBar = !needsReplay && card.netWorth !== null && nwMax !== null && nwMax > 0 && nwCount >= 2;
+  const ratio = hasBar ? Math.max(0, Math.min(1, card.netWorth! / nwMax!)) : 0;
+  const leader = hasBar && card.netWorth === nwMax;
+  const percent = Math.round(ratio * 100);
+  const barTip = needsReplay ? null : card.netWorth === null ? copy.netWorthMissingTip
+    : !hasBar ? copy.barSingleTip : leader ? copy.barLeaderTip : copy.barTip(percent);
+  const recordedItems = (card.items ?? []).slice(0, 6).map(id => displayItemName(id)?.name ?? id);
+  const itemNames = card.items === null ? copy.itemsUnknown
+    : recordedItems.length === 0 ? copy.itemNone(1).replace(/^[^:]*: /, "")
+    : `${recordedItems.join(", ")}${recordedItems.length < 6 ? ` (${copy.itemNone(recordedItems.length + 1).replace(/^[^:]*: /, "")})` : ""}`;
+  const stateText = needsReplay ? chip : copy.final;
+  const accessibleName = needsReplay
+    ? `${teamName} · ${heroText} · ${stateText}`
+    : `${teamName} · ${heroText} · ${card.level === null ? copy.levelUnknown : copy.level(spoken(card.level))} · K ${spoken(card.kills)} D ${spoken(card.deaths)} A ${spoken(card.assists)} · ${copy.netWorth} ${spoken(card.netWorth)}${hasBar ? ` (${copy.barTip(percent)})` : ""} · ${stateText}`;
+  const classes = ["lhc", "live-postgame-final-card", `is-${card.team}`, card.own ? "is-own" : "", card.heroId ? "" : "is-unknown",
+    needsReplay ? "is-needs-replay" : "", partial ? "is-partial" : "", leader ? "is-nw-leader" : ""].filter(Boolean).join(" ");
+  return <li ref={itemRef} className={classes} tabIndex={0} data-testid={`post-game-final-card-${card.team}-${card.slot}`} data-slot={card.slot}
+    data-state={card.dataState} aria-label={`${label} · ${accessibleName}`}
+    onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide}
+    onKeyDown={event => { if (event.key === "Escape") { window.clearTimeout(closeTimer.current); setOpen(false); } }}>
+    <div className="live-postgame-final-card-heading">
+      <span className="live-postgame-final-card-portrait">
+        <HeroPortrait heroId={card.heroId} size="md" alt={heroText} />
+        {!needsReplay && <span className={`live-postgame-final-card-level${card.level === null ? " is-unknown-value" : ""}`} aria-hidden="true">{card.level === null ? UNKNOWN_VALUE : number(card.level)}</span>}
+      </span>
+      <span className="live-postgame-final-card-namebox">
+        <strong className="live-postgame-final-card-name" title={heroText}>{heroText}</strong>
+        {card.own && <span className="live-postgame-final-card-you">{copy.you}</span>}
+        <small className="live-postgame-final-card-meta">{card.heroId ? copy.final : copy.slot(slotNumber)}</small>
+      </span>
+      {needsReplay
+        ? <span className="live-postgame-final-card-state">{`◌ ${chip}`}</span>
+        : <span className="live-postgame-final-card-kda" title={`${copy.kdaCaption}`}>
+            <span className="live-postgame-final-card-kda-value">
+              {[card.kills, card.deaths, card.assists].map((part, index) => <Fragment key={index}>
+                {index > 0 && <span className="live-postgame-final-card-kda-sep" aria-hidden="true"> / </span>}
+                {part === null ? <Unknown copy={copy} /> : <span>{number(part)}</span>}
+              </Fragment>)}
+            </span>
+            <small className="live-postgame-final-card-kda-caption">{copy.kdaCaption}</small>
+          </span>}
+    </div>
+    {needsReplay
+      ? <p className="live-postgame-final-card-message">{message}</p>
+      : <>
+        <dl className="live-postgame-final-card-stats">
+          <div className="live-postgame-final-card-stat"><dt>LH / DN</dt><dd>{card.lastHits === null ? <Unknown copy={copy} /> : number(card.lastHits)} / {card.denies === null ? <Unknown copy={copy} /> : number(card.denies)}</dd></div>
+          <div className="live-postgame-final-card-stat"><dt>GPM</dt><dd>{card.gpm === null ? <Unknown copy={copy} /> : number(card.gpm)}</dd></div>
+          <div className="live-postgame-final-card-stat"><dt>XPM</dt><dd>{card.xpm === null ? <Unknown copy={copy} /> : number(card.xpm)}</dd></div>
+        </dl>
+        {card.items === null
+          ? <div className="live-postgame-final-card-items-unknown">{copy.itemsUnknown}</div>
+          : <div className="live-postgame-final-card-items" role="list" aria-label={copy.items}>
+              {Array.from({ length: 6 }, (_, index) => <FinalItemWell key={index} id={card.items?.[index] ?? null} index={index} copy={copy} />)}
+            </div>}
+        <div className="live-postgame-final-card-networth">
+          <span className="live-postgame-final-card-networth-label">{copy.netWorth}</span>
+          <span className="live-postgame-final-card-networth-value">{card.netWorth === null ? copy.netWorthUnknown : number(card.netWorth)}</span>
+        </div>
+        {hasBar && <span className="live-postgame-final-card-networth-bar" aria-hidden="true" style={{ "--pg-nw-ratio": ratio } as CSSProperties}><i className="live-postgame-final-card-networth-fill" /></span>}
+      </>}
+    {open && <FinalCardTip anchor={itemRef.current} side={card.team}>
+      <strong>{heroText} · {teamName}</strong>
+      <span>{copy.slot(slotNumber)}{needsReplay || card.level === null ? "" : ` · ${copy.level(number(card.level))}`}</span>
+      {needsReplay ? <><span>{message}</span><span>{copy.needsReplayTip}</span></> : <>
+        <span>{copy.kills} {spoken(card.kills)} · {copy.deaths} {spoken(card.deaths)} · {copy.assists} {spoken(card.assists)}</span>
+        <span>{copy.lhdnTip}: {spoken(card.lastHits)} / {spoken(card.denies)}</span>
+        <span>GPM {spoken(card.gpm)} · XPM {spoken(card.xpm)} ({copy.gpmTip} / {copy.xpmTip})</span>
+        <span>{copy.netWorth}: {spoken(card.netWorth)}{barTip ? ` — ${barTip}` : ""}</span>
+        <span>{copy.items}: {itemNames}</span></>}
+    </FinalCardTip>}
+  </li>;
+}
+
+/** Frozen post-game cards: identities stay from the ended draft roster; values come from the host record or linked digest.
+ *  A card without a source says so (needs replay) instead of drawing rows of dashes. */
 export function PostGameFinalCards({ cards, locale, label }: {
   cards: PostGameSummaryView["frozenCards"]; locale: Locale; label: string;
 }) {
   const th = locale !== "en";
-  const value = (number: number | null) => number === null ? "—" : number.toLocaleString(th ? "th-TH" : "en-US");
-  const finalLabel = th ? "ค่าสุดท้าย / Final" : "Final / ค่าสุดท้าย";
+  const copy = finalCardCopy(th);
+  const ordered = cards.slice().sort((left, right) => left.slot - right.slot);
+  const withNetWorth = ordered.flatMap(card => card.dataState === "final" && card.netWorth !== null ? [card.netWorth] : []);
+  const nwMax = withNetWorth.length > 0 ? Math.max(...withNetWorth) : null;
   return <ul className="lhc-list lhc-list-field live-postgame-final-card-list" aria-label={label}>
-    {cards.slice().sort((left, right) => left.slot - right.slot).map(card => {
-      const hero = displayHeroName(card.heroId)?.name ?? "—";
-      const items = Array.from({ length: 6 }, (_, index) => card.items?.[index] ?? null);
-      return <li key={`${card.team}-${card.slot}`} className={`lhc live-postgame-final-card is-${card.team}${card.own ? " is-own" : ""}${card.heroId ? "" : " is-unknown"}`}
-        data-testid={`post-game-final-card-${card.team}-${card.slot}`} data-slot={card.slot} aria-label={`${label} · ${hero} · ${finalLabel}`}>
-        <div className="live-postgame-final-card-heading">
-          <HeroPortrait heroId={card.heroId} size="sm" alt={hero} />
-          <strong title={hero}>{hero}</strong>
-          {card.own && <span className="live-postgame-final-card-you">{th ? "คุณ" : "You"}</span>}
-          <span className="live-postgame-final-card-level">{th ? "เลเวล" : "Level"} {value(card.level)}</span>
-          <small>{finalLabel}</small>
-        </div>
-        <dl className="live-postgame-final-card-stats">
-          <div><dt>K/D/A</dt><dd>{value(card.kills)} / {value(card.deaths)} / {value(card.assists)}</dd></div>
-          <div><dt>LH / DN</dt><dd>{value(card.lastHits)} / {value(card.denies)}</dd></div>
-          <div><dt>GPM / XPM</dt><dd>{value(card.gpm)} / {value(card.xpm)}</dd></div>
-          <div><dt>{th ? "มูลค่าสุทธิ" : "Net worth"}</dt><dd>{value(card.netWorth)}</dd></div>
-        </dl>
-        <div className="live-postgame-final-card-items" aria-label={th ? "ไอเท็มสุดท้าย" : "Final items"}>
-          {items.map((item, index) => {
-            const icon = item ? dotaIcon("item", item) : null;
-            return <span key={`${index}-${item ?? "unknown"}`} title={item ?? undefined} aria-label={`${th ? "ไอเท็ม" : "Item"} ${index + 1}: ${item ?? "—"}`}>
-              {icon ? <img src={icon} alt="" /> : item ? item.replace(/^item_/, "").slice(0, 3) : "—"}
-            </span>;
-          })}
-        </div>
-      </li>;
-    })}
+    {ordered.map(card => <FinalCardItem key={`${card.team}-${card.slot}`} card={card} th={th} label={label} copy={copy} nwMax={nwMax} nwCount={withNetWorth.length} />)}
   </ul>;
 }

@@ -117,7 +117,12 @@ export interface PostGameSummaryInput {
   roster?: readonly DraftRosterSlotView[];
   rosterEpoch?: number | null;
   ownSlot?: { team: "radiant" | "dire"; slot: number } | null;
+  /** Own team when it is known but the own draft slot is not (the draft was never captured). */
+  ownTeam?: "radiant" | "dire" | null;
 }
+
+/** Why a final card shows what it shows. "final" = values are real end values; the rest are explicit no-data states. */
+export type FrozenCardDataState = "final" | "needs_replay" | "not_in_replay";
 
 export interface PostGameSummaryView {
   result: "win" | "loss" | null;
@@ -167,6 +172,7 @@ export interface PostGameSummaryView {
     heroId: string | null;
     own: boolean;
     final: true;
+    dataState: FrozenCardDataState;
     level: number | null;
     kills: number | null;
     deaths: number | null;
@@ -421,9 +427,17 @@ function frozenCards(input: PostGameSummaryInput, lastMatch: LastFinishedMatchVi
   );
   const rows = rawHeroRows(digest);
   const model: MatchSummaryViewModel | null = digest === null ? null : buildMatchSummaryViewModel(digest);
-  const ownSlot = input.ownSlot ? internalRosterSlot(input.ownSlot.team, input.ownSlot.slot) : null;
+  const resolvedOwnSlot = input.ownSlot ? internalRosterSlot(input.ownSlot.team, input.ownSlot.slot) : null;
+  // The host keeps the own end values even when the draft was never captured, so the own hero has no roster slot. Place it
+  // on its team's first slot whose hero is unknown; the other cards of that side are unnamed anyway. With no known team the
+  // own values are not placed on a card (the centre summary still shows them) rather than guessed onto a side.
+  const fallbackOwnSlot = resolvedOwnSlot === null && lastMatch !== null && input.ownTeam
+    ? roster.find(slot => slot.team === input.ownTeam && slot.heroId === null)?.slot ?? null
+    : null;
+  const ownSlot = resolvedOwnSlot ?? fallbackOwnSlot;
+  const ownCardTeam = input.ownSlot?.team ?? input.ownTeam ?? null;
   return roster.map(slot => {
-      const own = input.ownSlot?.team === slot.team && ownSlot === slot.slot;
+      const own = ownCardTeam === slot.team && ownSlot === slot.slot;
       const expectedHeroId = own ? lastMatch?.endValues.heroId ?? slot.heroId : slot.heroId;
       const heroRow = rows.find(hero => hero.side === slot.team && internalRosterSlot(slot.team, hero.slot) === slot.slot)
         ?? rows.find(hero => hero.id === expectedHeroId && hero.side === slot.team);
@@ -444,6 +458,9 @@ function frozenCards(input: PostGameSummaryInput, lastMatch: LastFinishedMatchVi
         heroId: model && digest !== null ? scoreboardRow?.heroId ?? digestHeroId : digestHeroId,
         own,
         final: true as const,
+        dataState: (model && digest !== null
+          ? scoreboardRow ? "final" : "not_in_replay"
+          : own && end ? "final" : "needs_replay") as FrozenCardDataState,
         level: model && digest !== null
           ? numberField(heroRow?.level) ?? (own ? numberField(end?.level) : null)
           : own && end ? numberField(end.level) : null,
