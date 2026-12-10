@@ -20,6 +20,7 @@ import {
 } from "../replay/replayLibraryModel";
 import { MatchViewerSurface, analyticsPlayerShadowCss } from "../replay/MatchViewPanel";
 import { BUNDLED } from "../replay/bundledIcons";
+import { ReplayHeatmapPanel } from "../replay/ReplayHeatmapPanel";
 import { admitLibraryBundle, type MatchBundle } from "../replay/matchBundle";
 import { chooseMapCalibration, replayPackForPatch } from "../replay/replayPack.mjs";
 import { ANALYTICS_TEMPLATE_QUESTIONS, answerAnalyticsTemplate, clock } from "../replay/coach";
@@ -204,6 +205,7 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
   const [library, setLibrary] = useState<ReplayLibraryList | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [bundle, setBundle] = useState<MatchBundle | null>(null);
+  const [heatmapOpen, setHeatmapOpen] = useState(false);
   const summaryMapCalibration = useMemo(() => {
     if (!bundle) return null;
     const lookup = replayPackForPatch(bundle.patch);
@@ -1169,6 +1171,10 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
         aria-label={t(locale, "สลับการ์ดฮีโร่", "Toggle hero cards")} title={t(locale, "สลับการ์ดฮีโร่", "Toggle hero cards")} onClick={() => updatePanePreferences(current => ({ ...current, collapsed: { ...current.collapsed, ...toggleCardColumns(current.collapsed) } }))}>
         <span aria-hidden="true">▤</span><span className="analytics-toolbar-label">{t(locale, "การ์ด", "Cards")}</span>
       </button>
+      <button type="button" className="analytics-toolbar-action" aria-pressed={heatmapOpen}
+        aria-label={t(locale, "ฮีทแมปข้ามแมตช์", "Cross-match heatmap")} title={t(locale, "ฮีทแมปข้ามแมตช์", "Cross-match heatmap")} onClick={() => setHeatmapOpen(open => !open)}>
+        <span aria-hidden="true">◍</span><span className="analytics-toolbar-label">{t(locale, "ฮีทแมป", "Heatmap")}</span>
+      </button>
       <button type="button" className="analytics-toolbar-action" aria-pressed={sideCollapsed}
         aria-label={t(locale, "สลับแผงวิเคราะห์", "Toggle analysis pane")} title={t(locale, "สลับแผงวิเคราะห์", "Toggle analysis pane")} onClick={() => updatePanePreferences(current => ({ ...current, collapsed: { ...current.collapsed, side: !current.collapsed.side } }))}>
         <span aria-hidden="true">◫</span><span className="analytics-toolbar-label">{t(locale, "แผง", "Pane")}</span>
@@ -1270,9 +1276,10 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
         </section>
       </aside> : <button className="analytics-expand analytics-summary-rail" aria-label={t(locale, "เปิดสรุป", "Open summary")} onClick={() => setLeftCollapsed(false)}>▤</button>}
       <main className="analytics-column analytics-centre">
-        {!bundle && <div className="analytics-empty" role="status">{state === "empty" ? t(locale, "ยังไม่มีรีเพลย์ในคลัง", "No replays in the library") : selected?.status.state === "parsing" || selected?.status.state === "queued" ? t(locale, statusText(selected.status, "th"), statusText(selected.status, "en")) : t(locale, "เลือกรีเพลย์ที่พร้อมดู", "Select a replay that is ready to view")}</div>}
+        {heatmapOpen && <ReplayHeatmapPanel locale={locale} entries={rows} openBundle={matchId => libraryClient.open(matchId)} onClose={() => setHeatmapOpen(false)} />}
+        {!heatmapOpen && !bundle && <div className="analytics-empty" role="status">{state === "empty" ? t(locale, "ยังไม่มีรีเพลย์ในคลัง", "No replays in the library") : selected?.status.state === "parsing" || selected?.status.state === "queued" ? t(locale, statusText(selected.status, "th"), statusText(selected.status, "en")) : t(locale, "เลือกรีเพลย์ที่พร้อมดู", "Select a replay that is ready to view")}</div>}
         {selected?.status.state === "failed" && <p className="analytics-error" role="status">{t(locale, "แยกรีเพลย์ไม่สำเร็จ ตรวจสอบไฟล์แล้วลองอีกครั้งได้", "Replay parsing failed. Check the file and try again.")}</p>}
-        {bundle && <div className="analytics-viewer-frame">
+        {!heatmapOpen && bundle && <div className="analytics-viewer-frame">
           <MatchViewerSurface locale={locale} bundle={bundle} onHeroSelect={setHero} statLabelMode="icon" heroCardDisplay={heroCardDisplay}
             selectedHeroId={hero ?? ownHero ?? selected?.own_hero ?? knowledge?.own_hero_id ?? null} density={layout.density}
             cardsCollapsed={{ radiant: layout.collapsed.radiant, dire: layout.collapsed.dire }}
