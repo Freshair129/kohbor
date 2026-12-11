@@ -190,6 +190,7 @@ Promoted owner records are copies of coordination-ledger files that hold owner w
 | [Voice assistant owner decisions](governance/records/2026-11-20-voice-assistant-owner-decisions.md) | `coord:design/voice-assistant-20261120/OWNER-DECISIONS.md` | 3742dadc3ca9 |
 | [Owner approval of the Analytics parity design, 2026-12-11 (DEC-ANALYTICS-PARITY-20261211)](governance/records/2026-12-11-analytics-parity-owner-approval.md) | `coord:design/analytics-domain-20261210/OWNER-APPROVAL-20261211.md` | 51fde7fc1868 |
 | [Owner answers on keys, panels, jungle section and Performance tab, 2026-12-11 (DEC-ANALYTICS-PARITY-20261211)](governance/records/2026-12-11-analytics-parity-owner-answers.md) | `coord:reports/2026-12-11-analytics-parity-owner-answers.md` | 5ce897874092 |
+| [Owner confirmation of the requirement wording UI-028 to UI-036, 2026-12-11 (DEC-ANALYTICS-PARITY-20261211)](governance/records/2026-12-11-analytics-parity-owner-confirmation.md) | `coord:design/analytics-domain-20261210/OWNER-APPROVAL-20261211.md` (section 9) | 78fa009bb790 |
 
 ### External records
 
