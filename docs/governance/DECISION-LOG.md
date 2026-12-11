@@ -461,6 +461,8 @@ Decided by the product owner 2026-11-25, relayed by the lead, recorded by an age
 
 UI-021 is amended to the measured pane system. This layout decision supersedes DEC-UX-REVIEW-20261125 item 6 where its fixed 423 px and 289 px chat widths conflict with the approved pane measurements, and D2 removes that review's matchup strip from the replay stage. The four summary, compare, AI, and notes tabs remain; reading mode is preserved only where it does not conflict with D1–D3. Pure-logic source checks do not establish rendered, native, live-match or packaged WebView acceptance; those remain NOT_RUN.
 
+**Amended in part by DEC-ANALYTICS-PARITY-20261211 (2026-12-11).** D1 and D2 are superseded in part: the three-region replay workspace becomes the Playback tab of a ten-tab match page and the header also carries the section bar. D3 to D8 stand.
+
 ### Owner amendment: replay engine 0.4.1 and Roshan pit-switch countdown (2026-11-25) (DEC-ROSHAN-PIT-SWITCH-20261125)
 
 **Owner 2026-11-25, relayed by the lead, recorded by an agent.** The owner approved the buff-data engine request and requested the Roshan pit-switch countdown. Pin replay-engine-rs 0.4.1 and admit Match Bundle schemas 3.0, 3.1 and 3.2. Schema 3.2 exposes long modifier intervals, modifier stacks and a match day/night series; Analytics consumes the modifier series under its separate workstream.
@@ -486,6 +488,8 @@ Decided by the product owner 2026-11-26 in the lead session, recorded by an agen
 3. **Native evidence.** The owner opens the summary tab of a real match they played in a release build bound to a commit and exe hash; a receipt like ALERT-008's records the build, the keyed match hash, which sections showed values or unknown, and whether seeking worked. A screenshot alone is not PASS.
 
 The page follows the owner's 2026-11-26 request for a post-match summary modelled on Dotabuff and STRATZ screenshots (“Combine both”). Those references are layout inspiration only: no names, logos, colours, rank badges or data from those services. The summary files traced under UI-021 in eecb12e move to UI-023. UI-023 has no diagram mapping; no diagram changes. UI-023 remains NOT_RUN: unit fixtures are synthetic evidence only.
+
+**Amended in part by DEC-ANALYTICS-PARITY-20261211 (2026-12-11).** The content of UI-023 moves to the Overview, Scoreboard, Graphs, Log and Focus tabs with its rules unchanged; until the destination tab opens the content stays where it is.
 
 ### Owner decision: post-game summary breakdown (DEC-POSTGAME-BREAKDOWN, 2026-11-27)
 
@@ -905,6 +909,27 @@ Recorded by an agent (worker `openthai-edge-stt`), relayed from the PM's task te
 2. OpenThai2.1-ASR-Edge (33M parameters, ONNX Runtime, TDT head, CPU, about 0.19 s per clip, FLEURS-th CER 10.4% against 26.7% for Whisper small, spike `coord:spikes/voice-licence-compare-20261206/REPORT.md`) is integrated as an STT sidecar speaking the existing KSTT1 protocol (`tools/voice/openthai_edge_sidecar.py`). faster-whisper stays selectable as the fallback in the demo kit. The weights are not in git; the user or installer step fetches them and keeps the model's LICENSE and NOTICE next to them (third-party notice: THIRD-PARTY-DATA).
 
 **Not decided here:** legal review of the licence (not done); whether the group stays at or below USD 10M, or buys an Enterprise License; the shipping packaging and the installer step; real-voice, game-noise and sub-1 s accuracy (untested, NOTES question 72); the DEC-VOICE-CLOUD and DEC-MODELS gates are unchanged. Evidence so far is synthetic only.
+
+### Owner decision: Analytics parity design (DEC-ANALYTICS-PARITY-20261211, 2026-12-11)
+
+Decided by the product owner on 2026-12-11 in chat with the analytics-domain session and in the app's question dialog of the governance session, recorded by agents. Records: `governance/records/2026-12-11-analytics-parity-owner-approval.md` (owner words, the question asked, the hashes of the files shown) and `governance/records/2026-12-11-analytics-parity-owner-answers.md` (the four answers). The frozen design bundle is listed in INDEX under External records. The owner approved the design, not requirement wording, and set no threshold. The approval grants no commit, push, pull request or merge.
+
+1. **Scope.** Analytics covers the owner's own matches and profile (“แมตช์+โปรไฟล์ของฉัน”). As a design floor it offers at least the views STRATZ and Dotabuff give for those, and leads with visual data such as the heatmap. World pages (hero meta, leaderboards, leagues, other players' profiles) are out. The Dotabuff side was not checked on its real pages.
+2. **Information architecture.** Five sections under the `insights` route: Home, Matches, Profile, Heroes, Visual Lab. The match page has ten tabs in STRATZ's order: Overview, Scoreboard, Builds, Lanes, Log, Graphs, Maps, Focus, Performance, Playback (“10 แท็บแบบ STRATZ”). The 8-tab variant stays on record in the design's Appendix A and is not chosen.
+3. **What it replaces.** The design replaces the Analytics workspace layout of UI-021 (“อนุมัติ แทนของเดิม”) and DEC-ANALYTICS-LAYOUT D1 and D2 in part. D3 to D8, DEC-ANALYTICS-V2, DEC-LANE-EXPECTATION and DEC-MATCH-SUMMARY stand; the summary content moves to the Overview, Scoreboard, Graphs, Log and Focus tabs with its rules unchanged.
+4. **Match switching keys.** Owner answer: Alt+Left and Alt+Right open the previous and next match and keep the tab. `[` and `]` keep changing playback speed.
+5. **Assistant and left panel.** Owner answer: the UI-022 assistant is a right pane and the notes and reports panel a left pane, each collapsible on every match tab. Rules, consent and Ctrl+J are unchanged.
+6. **Jungle section.** Owner answer: the UI-024 jungle section stays in the Playback tab for now and moves to Maps › Farm and Focus when those open. The owner had first accepted the draft's placement (“ที่เหลือ 3 เรื่องเอาตามที่แนะนำ”) and chose this after being told that Farm needs parser work and Focus is closed in phases 0 and 1. Both answers are recorded; the later one governs.
+7. **Performance tab.** Owner answer: this match against the owner's own earlier matches, computed locally, no data about other players. Built after phase 1; shown disabled until then.
+8. **Phases.** Requirements cover phases 0 and 1 only: the section frame (UI-028), the ten-tab match page (UI-029), Overview (UI-030), Scoreboard (UI-031), Log (UI-032), Graphs (UI-033), Maps (UI-034), Profile › Maps (UI-035) and the visual module contract (UI-036). UI-021 to UI-024 are amended for placement. Tabs and sections not yet built are shown disabled with “ยังไม่เปิด / not open yet” and never open an empty page.
+
+**Owner confirmation of the requirement wording (2026-12-11, later the same day).** Asked what still waited for the owner, the owner answered “ยืนยันข้อกำหนดตามที่แนะนำ” (record `governance/records/2026-12-11-analytics-parity-owner-confirmation.md`). The agent reads it as accepting the requirement text as drafted, with each item below taken as the governance session's own recommendation. It is not a statement on thresholds, outside data, retention, privacy or the Dotabuff check, and grants no commit, push, pull request or merge.
+
+**Agent recommendations the owner accepted.** The wording of UI-028 to UI-036 and of the amendments; priority P1 and milestone M5, as for UI-021 and UI-023; that content whose new tab is closed (hero comparison, “คู่ปรับ”, lane cards) stays where it is until the tab opens; that seek steps keep the viewer's behaviour (1 s, Shift 10 s) where the design says 5 s and 1 min; that search by match ID, the “top 3 moments” block and the `/` key are left out (search touches the raw-match-ID rule of DEC-REPLAY-INTEGRATION item 4, and “top 3 moments” needs a selection rule, which is a threshold). Still open, not decided: the test of Alt+Left in the packaged WebView, as Ctrl+0 is under DEC-ANALYTICS-LAYOUT D8.
+
+**Not decided here.** Any threshold or pass line; outside data for comparison numbers, performance scores or win probability; chat and peers; minimum samples of the habit sentences; the Dotabuff check. DEC-RETENTION and DEC-PRIVACY-LEGAL stay open and untouched, and nothing new is stored.
+
+**Evidence.** The design was a wireframe with seeded sample data, not measured behaviour. Source, synthetic, native and live evidence for UI-028 to UI-036 is NOT_RUN; no code was written.
 
 ### Owner decision: Lab-only scoreboard debug clips (DEC-LAB-DEBUG-CLIPS, 2026-12-11)
 

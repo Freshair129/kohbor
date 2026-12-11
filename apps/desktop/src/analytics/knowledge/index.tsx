@@ -465,7 +465,11 @@ function OpponentsSection({ digest, ownHeroId, matchData }: Pick<KnowledgePanelP
   </section>;
 }
 
-export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHeroId, matchData }: Pick<KnowledgePanelProps, "digest" | "loading" | "onSeek" | "mapCalibration" | "ownHeroId" | "matchData">) {
+/** Blocks of the match summary. A tab of the match page (UI-029) shows the blocks that moved to it (DEC-ANALYTICS-PARITY-20261211). */
+export type SummaryBlockId = "header" | "opponents" | "cards" | "advantage" | "series" | "matrix" | "buildings" | "lanes" | "scoreboards" | "support" | "draft" | "teamfights" | "objectives";
+export const ALL_SUMMARY_BLOCKS: ReadonlySet<SummaryBlockId> = new Set(["header", "opponents", "cards", "advantage", "series", "matrix", "buildings", "lanes", "scoreboards", "support", "draft", "teamfights", "objectives"]);
+
+export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHeroId, matchData, show = ALL_SUMMARY_BLOCKS }: Pick<KnowledgePanelProps, "digest" | "loading" | "onSeek" | "mapCalibration" | "ownHeroId" | "matchData"> & { show?: ReadonlySet<SummaryBlockId> }) {
   if (loading) return <div className="a2k-empty" role="status">กำลังอ่านข้อมูลแมตช์…</div>;
   if (!digest) return <div className="a2k-empty">สรุปข้อมูลแมตช์ยังไม่พร้อม</div>;
   const view = buildMatchSummaryViewModel(digest);
@@ -482,8 +486,9 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
   const metricText = (metric: { value: number | null; reason: string | null }) => metric.value === null ? "— ไม่ทราบ" : Math.round(metric.value).toLocaleString("th-TH");
   const metricTitle = (metric: { value: number | null; reason: string | null }) => metric.value === null ? metric.reason ?? undefined : undefined;
   const sideNames: Record<string, string> = { radiant: "Radiant", dire: "Dire" };
+  const on = (id: SummaryBlockId) => show.has(id);
   return <div className="a2k-summary">
-    <header className="a2k-summary__header">
+    {on("header") && <><header className="a2k-summary__header">
       <div><h2>สรุปแมตช์</h2><strong className={`a2k-summary__winner is-${header.winner ?? "unknown"}`}>{header.winnerText}</strong></div>
       <div className="a2k-summary__facts">
         <span>คะแนนสังหาร · Radiant <b title={metricTitle(header.kills.radiant)}>{metricText(header.kills.radiant)}</b> : <b title={metricTitle(header.kills.dire)}>{metricText(header.kills.dire)}</b> Dire</span>
@@ -493,11 +498,11 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
         {header.winnerSource && <span>ที่มาผลแมตช์ · {header.winnerSource}</span>}
       </div>
     </header>
-    {header.warning && <p className="a2k-result-warning" role="alert">{header.warning}</p>}
+    {header.warning && <p className="a2k-result-warning" role="alert">{header.warning}</p>}</>}
 
-    <OpponentsSection digest={digest} ownHeroId={ownHeroId} matchData={matchData} />
+    {on("opponents") && <OpponentsSection digest={digest} ownHeroId={ownHeroId} matchData={matchData} />}
 
-    <section className="a2k-summary__hero-teams" aria-label="การ์ดฮีโร่ทั้งสองทีม">
+    {on("cards") && <section className="a2k-summary__hero-teams" aria-label="การ์ดฮีโร่ทั้งสองทีม">
       <h3>ฮีโร่ในแมตช์</h3>
       {(["radiant", "dire"] as const).map((side) => <section className={`a2k-summary__hero-team is-${side}`} key={side} aria-label={`ฮีโร่ทีม ${sideNames[side]}`}>
         <h4>{sideNames[side]}</h4>
@@ -517,18 +522,18 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
           </article>) : <p className="a2k-summary__unknown">— ไม่ทราบ · ไม่มีข้อมูลฮีโร่ของทีมนี้ใน digest</p>}</div>
         </div>
       </section>)}
-    </section>
+    </section>}
 
-    <section className="a2k-summary__middle" aria-label="ความได้เปรียบ แผนที่ และผลเลน">
-      <AdvantageChart digest={digest} onSeek={onSeek} />
-      <HeroSeriesChart digest={digest} onSeek={onSeek} />
-      <KillMatrix digest={digest} />
-      <BuildingLosses digest={digest} mapCalibration={mapCalibration} onSeek={onSeek}
-        mapImageUrl={replayMapUrlForPatch(matchData?.meta?.patch ?? matchData?.patch)} />
-      <div className="a2k-summary__lane-results"><h3>ผลเลน</h3><LaneCards digest={digest} onSeek={onSeek} /></div>
-    </section>
+    {(on("advantage") || on("series") || on("matrix") || on("buildings") || on("lanes")) && <section className="a2k-summary__middle" aria-label="ความได้เปรียบ แผนที่ และผลเลน">
+      {on("advantage") && <AdvantageChart digest={digest} onSeek={onSeek} />}
+      {on("series") && <HeroSeriesChart digest={digest} onSeek={onSeek} />}
+      {on("matrix") && <KillMatrix digest={digest} />}
+      {on("buildings") && <BuildingLosses digest={digest} mapCalibration={mapCalibration} onSeek={onSeek}
+        mapImageUrl={replayMapUrlForPatch(matchData?.meta?.patch ?? matchData?.patch)} />}
+      {on("lanes") && <div className="a2k-summary__lane-results"><h3>ผลเลน</h3><LaneCards digest={digest} onSeek={onSeek} /></div>}
+    </section>}
 
-    <section className="a2k-scoreboards" aria-label="ตารางสถิติรายทีม">
+    {on("scoreboards") && <section className="a2k-scoreboards" aria-label="ตารางสถิติรายทีม">
       <h3>ตารางสถิติ</h3>
       {(["radiant", "dire"] as const).map((side) => {
         const team = scoreboard[side];
@@ -566,11 +571,11 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
           </div>
         </section>;
       })}
-    </section>
+    </section>}
 
-    <SupportPurchases digest={digest} />
+    {on("support") && <SupportPurchases digest={digest} />}
 
-    <section className="a2k-draft" aria-label="ลำดับการเลือกและแบนฮีโร่">
+    {on("draft") && <section className="a2k-draft" aria-label="ลำดับการเลือกและแบนฮีโร่">
       <h3>ดราฟต์ · เลือกและแบนตามลำดับ</h3>
       {draft.state === "unknown" ? <p title={draft.reason ?? undefined}>— ไม่ทราบ · {draft.reason ?? "ไม่มีข้อมูลดราฟต์"}</p>
         : draft.state === "empty" ? <p>ไม่มีรายการเลือกหรือแบนในข้อมูลรีเพลย์</p>
@@ -587,11 +592,11 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
               </li>)}</ol>
             </section>;
           })}</div>}
-    </section>
+    </section>}
 
-    <TeamfightSummary digest={digest} onSeek={onSeek} />
+    {on("teamfights") && <TeamfightSummary digest={digest} onSeek={onSeek} />}
 
-    <section className="a2k-objectives"><h3>วัตถุประสงค์</h3>
+    {on("objectives") && <section className="a2k-objectives"><h3>วัตถุประสงค์</h3>
       {unknownBuildingCount > 0 && <small>ไม่ทราบสถานะอาคาร {unknownBuildingCount} รายการ</small>}
       {objectiveGroups.length === 0 ? <p>{Array.isArray(digest.objectives?.wards) && Array.isArray(digest.objectives?.other_tracks)
         ? "ไม่พบวอร์ดหรือวัตถุประสงค์อื่นใน digest"
@@ -603,7 +608,7 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
             <span>{typeof item.name === "string" ? item.name : group.label}</span></li>;
         })}</ul>
       </details>)}
-    </section>
+    </section>}
   </div>;
 }
 

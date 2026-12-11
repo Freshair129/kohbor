@@ -20,6 +20,7 @@ import {
 } from "../replay/replayLibraryModel";
 import { MatchViewerSurface, analyticsPlayerShadowCss } from "../replay/MatchViewPanel";
 import { BUNDLED } from "../replay/bundledIcons";
+import { ReplayHeatmapPanel } from "../replay/ReplayHeatmapPanel";
 import { admitLibraryBundle, type MatchBundle } from "../replay/matchBundle";
 import { chooseMapCalibration, replayPackForPatch } from "../replay/replayPack.mjs";
 import { ANALYTICS_TEMPLATE_QUESTIONS, answerAnalyticsTemplate, clock } from "../replay/coach";
@@ -40,6 +41,10 @@ import {
   type KnowledgeDigest, type SavedReport,
 } from "./knowledge";
 import { providerErrorKind, shouldOfferSaveAsNote } from "./provider-model.mjs";
+import { MatchPage } from "./MatchPage";
+import { SectionBar } from "./AnalyticsFrame";
+import { PROFILE_VIEWS, matchPageKeyAction, neighbourMatchId, type MatchTabId, type SectionId } from "./matchPageModel.mjs";
+import type { SummaryBlockId } from "./knowledge";
 import "./analytics.css";
 
 type Note = { id: string; title: string; ai: boolean };
@@ -119,6 +124,7 @@ function appendAssistantDelta(turns: ChatTurn[], delta: string): ChatTurn[] {
 
 const t = (locale: Locale, thai: string, english: string) => locale === "th" ? thai : english;
 const SYSTEM_NOTE_ID = "สรุปแมตช์.md";
+const LEFT_SUMMARY_BLOCKS: ReadonlySet<SummaryBlockId> = new Set(["opponents"]);
 const CONSENT_TEXT_VERSION = 3;
 const libraryClient = {
   list: () => invoke<ReplayLibraryList>("replay_library_list"),
@@ -204,6 +210,11 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
   const [library, setLibrary] = useState<ReplayLibraryList | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [bundle, setBundle] = useState<MatchBundle | null>(null);
+  const [section, setSection] = useState<SectionId>("matches");
+  const [matchTab, setMatchTab] = useState<MatchTabId>("overview");
+  const [playbackStart, setPlaybackStart] = useState(0);
+  const [profileMounted, setProfileMounted] = useState(false);
+  const [returnToProfile, setReturnToProfile] = useState(false);
   const summaryMapCalibration = useMemo(() => {
     if (!bundle) return null;
     const lookup = replayPackForPatch(bundle.patch);
@@ -541,6 +552,8 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
   }, []);
 
   const rows = useMemo(() => library?.matches ?? [], [library]);
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
   const matchGroups = useMemo(() => groupReplayMatches(rows, {
     dateFilter, resultFilter, specificDay, now: filterNow,
     unknownDay: ANALYTICS_MATCH_LIST_COPY.unknownDay,
@@ -560,6 +573,7 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
   const timeCitations = [...noteText.matchAll(/\[[^\]]+\]\(#t=(\d{1,7})\)/g)].map(match => Number(match[1])).filter(Number.isFinite);
 
   async function selectEntry(entry: ReplayLibraryEntry) {
+    setSection("matches");
     setSelectedId(analyticsReplaySelection(entry).selectedId); setShowList(false); setCreatedNote(null); setNoteFallback(false); setError(null);
   }
   async function parseSelectedEntry(entry: ReplayLibraryEntry | null) {
@@ -737,12 +751,31 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
     const range = viewerRoot.current?.querySelector<HTMLInputElement>("#rv-scrub");
     if (range) { range.value = String(safe); range.dispatchEvent(new Event("input", { bubbles: true })); }
   }, [bundle]);
+  const chooseMatchTab = useCallback((id: MatchTabId) => {
+    setMatchTab(id);
+    if (id === "playback") setPlaybackStart(currentTime);
+  }, [currentTime]);
+  const openInPlayback = useCallback((seconds: number) => {
+    const start = typeof bundle?.match.t0 === "number" ? bundle.match.t0 : 0;
+    const target = Math.max(start, seconds - 5);
+    setCurrentTime(target);
+    setPlaybackStart(target);
+    setMatchTab("playback");
+  }, [bundle]);
+  const openMatchFromMap = useCallback((matchId: string) => {
+    const entry = rowsRef.current.find(row => row.match_id === matchId);
+    if (!entry) return;
+    setReturnToProfile(true);
+    setSection("matches");
+    setSelectedId(entry.match_id); setShowList(false); setError(null);
+  }, []);
   const handledMatchKey = useRef<number | null>(null);
   useEffect(() => {
     if (!openMatchKey || handledMatchKey.current === openMatchKey.nonce || !library) return;
     const entry = library.matches.find(row => row.match_key === openMatchKey.key);
     if (!entry) return;
     handledMatchKey.current = openMatchKey.nonce;
+    setSection("matches");
     setSelectedId(entry.match_id); setShowList(false); setError(null);
   }, [openMatchKey, library]);
   const handledOpenReplayLibrary = useRef(0);
@@ -821,6 +854,18 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
         }
         return;
       }
+      if (section === "matches" && bundle) {
+        const nav = matchPageKeyAction({ key: event.key, altKey: event.altKey, ctrlKey: event.ctrlKey, metaKey: event.metaKey, shiftKey: event.shiftKey, target: event.composedPath()[0] });
+        if (nav?.type === "tab") { event.preventDefault(); chooseMatchTab(nav.id); return; }
+        if (nav?.type === "disabled-tab") { event.preventDefault(); return; }
+        if (nav?.type === "match") {
+          event.preventDefault();
+          const next = neighbourMatchId(rowsRef.current.map(row => row.match_id), selectedId, nav.direction);
+          const entry = next ? rowsRef.current.find(row => row.match_id === next) : null;
+          if (entry) void selectEntry(entry);
+          return;
+        }
+      }
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       const path = event.composedPath();
       const origin = path.find((item): item is Element => item instanceof Element);
@@ -835,7 +880,7 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [active, currentTime, seek, rightCollapsed, pageSize.width, paneSizeClass, developerMode]);
+  }, [active, currentTime, seek, rightCollapsed, pageSize.width, paneSizeClass, developerMode, section, bundle, selectedId, chooseMatchTab]);
   function onMarkdownAction(event: MouseEvent<HTMLDivElement>) {
     const target = (event.target as Element | null)?.closest<HTMLElement>("[data-seek-time],[data-seek-event],[data-doc-id],[data-md-copy-url],[data-md-copy-code]");
     if (!target) return;
@@ -939,7 +984,7 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
     preferences: panePreferences,
   });
   const sideCollapsed = layout.collapsed.side;
-  const topBarLayout = analyticsTopBarLayout(shellBarWidth || pageSize.width);
+  const topBarLayout = analyticsTopBarLayout(Math.max(0, (shellBarWidth || pageSize.width) - 330)); // the section bar takes the first 330 px of the row
   const layoutStyle = {
     "--an-card-w": `${layout.cardWidth}px`,
     "--an-r-card-w": `${layout.cardWidths.radiant}px`,
@@ -1138,7 +1183,8 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
       </div>
     </>, playerSlot) : null;
   const shellToolbar = shellToolsTarget ? createPortal(
-    <div className="analytics-topbar" data-toolbar-size={shellBarWidth >= 1181 ? "wide" : shellBarWidth >= 981 ? "medium" : shellBarWidth >= 760 ? "narrow" : "compact"}>
+    <div className="analytics-topbar" data-toolbar-size={shellBarWidth - 330 >= 1181 ? "wide" : shellBarWidth - 330 >= 981 ? "medium" : shellBarWidth - 330 >= 760 ? "narrow" : "compact"}>
+      <SectionBar locale={locale} section={section} onSection={next => { setSection(next); if (next === "profile") setProfileMounted(true); }} />
       <div className="analytics-replay-select">
         <button type="button" className="analytics-match-step" aria-label={ANALYTICS_MATCH_LIST_COPY.previous} title={ANALYTICS_MATCH_LIST_COPY.previous} onClick={() => {
           const index = rows.findIndex(row => row.match_id === selectedId); if (rows.length) void selectEntry(rows[(index - 1 + rows.length) % rows.length]!);
@@ -1239,7 +1285,11 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
           <KnowledgeTabs activeTab={knowledgeTab} onSelectTab={setKnowledgeTab} />
           <div className="analytics-knowledge-panel" data-analytics-quotable="summary">
             {knowledgeTab === "summary" && <MatchSummaryTab digest={knowledge?.digest ?? null} loading={!knowledge && !!selectedId} onSeek={seek}
-              mapCalibration={summaryMapCalibration} ownHeroId={ownHero ?? (ownHeroChoice || null)} matchData={bundle?.match ?? null} />}
+              mapCalibration={summaryMapCalibration} ownHeroId={ownHero ?? (ownHeroChoice || null)} matchData={bundle?.match ?? null} show={LEFT_SUMMARY_BLOCKS} />}
+            {knowledgeTab === "summary" && <div className="a01-summary-moved" role="note">
+              <span>{t(locale, "ส่วนสรุปย้ายไปแท็บของหน้าแมตช์แล้ว: ภาพรวม ตารางคะแนน กราฟ บันทึก แผนที่", "The summary moved to the match page tabs: Overview, Scoreboard, Graphs, Log, Maps")}</span>
+              {bundle && <button type="button" onClick={() => { setSection("matches"); chooseMatchTab("overview"); }}>{t(locale, "เปิดภาพรวม", "Open Overview")}</button>}
+            </div>}
             {knowledgeTab === "compare" && <HeroComparisonTab digest={knowledge?.digest ?? null} selectedHeroId={hero ?? ownHero ?? knowledge?.own_hero_id ?? null}
               opponentHeroId={compareHero} onSelectHero={setHero} onSelectOpponentHero={setCompareHero} />}
             {knowledgeTab === "ai" && <AiReportTab reports={reportRows} selectedReportId={selectedReportId ?? reportRows[0]?.id ?? null}
@@ -1270,23 +1320,37 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
         </section>
       </aside> : <button className="analytics-expand analytics-summary-rail" aria-label={t(locale, "เปิดสรุป", "Open summary")} onClick={() => setLeftCollapsed(false)}>▤</button>}
       <main className="analytics-column analytics-centre">
-        {!bundle && <div className="analytics-empty" role="status">{state === "empty" ? t(locale, "ยังไม่มีรีเพลย์ในคลัง", "No replays in the library") : selected?.status.state === "parsing" || selected?.status.state === "queued" ? t(locale, statusText(selected.status, "th"), statusText(selected.status, "en")) : t(locale, "เลือกรีเพลย์ที่พร้อมดู", "Select a replay that is ready to view")}</div>}
-        {selected?.status.state === "failed" && <p className="analytics-error" role="status">{t(locale, "แยกรีเพลย์ไม่สำเร็จ ตรวจสอบไฟล์แล้วลองอีกครั้งได้", "Replay parsing failed. Check the file and try again.")}</p>}
-        {bundle && <div className="analytics-viewer-frame">
-          <MatchViewerSurface locale={locale} bundle={bundle} onHeroSelect={setHero} statLabelMode="icon" heroCardDisplay={heroCardDisplay}
-            selectedHeroId={hero ?? ownHero ?? selected?.own_hero ?? knowledge?.own_hero_id ?? null} density={layout.density}
-            cardsCollapsed={{ radiant: layout.collapsed.radiant, dire: layout.collapsed.dire }}
-            onTimeChange={onTimeChange} onReady={onViewerReady} initialTime={0} disableKeyboard />
-          <div className="analytics-resize-handle analytics-handle-cards-left" role="separator" tabIndex={0} aria-orientation="vertical"
-            aria-valuenow={layout.cardWidth} aria-valuemin={232} aria-valuemax={420} aria-controls="rv-cards-r"
-            aria-label={t(locale, "ปรับความกว้างการ์ด Radiant", "Resize Radiant cards")}
-            onPointerDown={event => beginPaneResize(event, "card-left")} onDoubleClick={() => resetHandle("cards")} onKeyDown={event => onPaneHandleKey(event, "card-left")} />
-          <div className="analytics-resize-handle analytics-handle-cards-right" role="separator" tabIndex={0} aria-orientation="vertical"
-            aria-valuenow={layout.cardWidth} aria-valuemin={232} aria-valuemax={420} aria-controls="rv-cards-d"
-            aria-label={t(locale, "ปรับความกว้างการ์ด Dire", "Resize Dire cards")}
-            onPointerDown={event => beginPaneResize(event, "card-right")} onDoubleClick={() => resetHandle("cards")} onKeyDown={event => onPaneHandleKey(event, "card-right")} />
-        </div>}
-        {player}
+        {profileMounted && <section className="a01-profile" hidden={section !== "profile"} aria-label={t(locale, "โปรไฟล์", "Profile")}>
+          <div className="a01-profile-views" role="tablist" aria-label={t(locale, "มุมมองโปรไฟล์", "Profile views")}>
+            {PROFILE_VIEWS.map(view => <button key={view.id} type="button" role="tab" aria-selected={view.id === "maps"} aria-disabled={!view.built} data-not-open={!view.built}
+              title={view.built ? undefined : t(locale, "ยังไม่เปิด / not open yet", "not open yet / ยังไม่เปิด")}
+              aria-label={view.built ? t(locale, view.th, view.en) : `${t(locale, view.th, view.en)} — ${t(locale, "ยังไม่เปิด / not open yet", "not open yet / ยังไม่เปิด")}`}>{t(locale, view.th, view.en)}</button>)}
+          </div>
+          <ReplayHeatmapPanel locale={locale} entries={rows} openBundle={matchId => libraryClient.open(matchId)} onOpenMatch={openMatchFromMap} />
+        </section>}
+        {section === "matches" && !bundle && <div className="analytics-empty" role="status">{state === "empty" ? t(locale, "ยังไม่มีรีเพลย์ในคลัง", "No replays in the library") : selected?.status.state === "parsing" || selected?.status.state === "queued" ? t(locale, statusText(selected.status, "th"), statusText(selected.status, "en")) : t(locale, "เลือกรีเพลย์ที่พร้อมดู", "Select a replay that is ready to view")}</div>}
+        {section === "matches" && selected?.status.state === "failed" && <p className="analytics-error" role="status">{t(locale, "แยกรีเพลย์ไม่สำเร็จ ตรวจสอบไฟล์แล้วลองอีกครั้งได้", "Replay parsing failed. Check the file and try again.")}</p>}
+        {section === "matches" && bundle && <MatchPage locale={locale} bundle={bundle} digest={knowledge?.digest ?? null} loading={!knowledge && !!selectedId}
+          tab={matchTab} onTab={chooseMatchTab} ownHeroId={ownHero ?? selected?.own_hero ?? knowledge?.own_hero_id ?? null} time={currentTime} onSeek={seek}
+          onOpenInPlayback={openInPlayback} calibration={summaryMapCalibration as never} dateText={selected ? thaiDate(selected, locale) : null}
+          parseNote={returnToProfile ? <button type="button" className="a01-back" onClick={() => { setReturnToProfile(false); setSection("profile"); }}>‹ {t(locale, "กลับไปแผนที่โปรไฟล์", "Back to the Profile map")}</button> : null}
+          playback={<>
+            <div className="analytics-viewer-frame">
+              <MatchViewerSurface locale={locale} bundle={bundle} onHeroSelect={setHero} statLabelMode="icon" heroCardDisplay={heroCardDisplay}
+                selectedHeroId={hero ?? ownHero ?? selected?.own_hero ?? knowledge?.own_hero_id ?? null} density={layout.density}
+                cardsCollapsed={{ radiant: layout.collapsed.radiant, dire: layout.collapsed.dire }}
+                onTimeChange={onTimeChange} onReady={onViewerReady} initialTime={playbackStart} disableKeyboard />
+              <div className="analytics-resize-handle analytics-handle-cards-left" role="separator" tabIndex={0} aria-orientation="vertical"
+                aria-valuenow={layout.cardWidth} aria-valuemin={232} aria-valuemax={420} aria-controls="rv-cards-r"
+                aria-label={t(locale, "ปรับความกว้างการ์ด Radiant", "Resize Radiant cards")}
+                onPointerDown={event => beginPaneResize(event, "card-left")} onDoubleClick={() => resetHandle("cards")} onKeyDown={event => onPaneHandleKey(event, "card-left")} />
+              <div className="analytics-resize-handle analytics-handle-cards-right" role="separator" tabIndex={0} aria-orientation="vertical"
+                aria-valuenow={layout.cardWidth} aria-valuemin={232} aria-valuemax={420} aria-controls="rv-cards-d"
+                aria-label={t(locale, "ปรับความกว้างการ์ด Dire", "Resize Dire cards")}
+                onPointerDown={event => beginPaneResize(event, "card-right")} onDoubleClick={() => resetHandle("cards")} onKeyDown={event => onPaneHandleKey(event, "card-right")} />
+            </div>
+            {player}
+          </>} />}
       </main>
       <div className="analytics-resize-handle analytics-handle-side" role="separator" tabIndex={0} aria-orientation="vertical"
         aria-valuenow={layout.sideWidth} aria-valuemin={300} aria-valuemax={640} aria-controls="analytics-side-pane"

@@ -163,7 +163,7 @@ test("builds per-hero net-worth and level lines for the ten heroes and keeps a m
   assert.equal(first.points[1].nw.reason, "net-worth sample is missing at this minute");
   assert.deepEqual(first.points.map((point) => point.lvl.value), [1, 2, null]);
   assert.equal(first.points[2].lvl.reason, "level sample is missing at this minute");
-  assert.deepEqual(first.knownCount, { nw: 2, lvl: 2, xp: 0 });
+  assert.deepEqual(first.knownCount, { nw: 2, lvl: 2, xp: 0, lh: 0, dn: 0, k: 0, d: 0 });
   assert.equal(first.known, true);
   const noSeries = series.heroes[1];
   assert.equal(noSeries.known, false);
@@ -278,7 +278,7 @@ test("per-hero experience line keeps a missing xp sample unknown with its reason
   assert.deepEqual(first.points.map((point) => point.xp.value), [0, null, null, 1200]);
   assert.equal(first.points[1].xp.reason, "experience sample is missing at this minute");
   assert.equal(first.points[2].xp.reason, "xp sample is unavailable in the digest");
-  assert.deepEqual(first.knownCount, { nw: 4, lvl: 4, xp: 2 });
+  assert.deepEqual(first.knownCount, { nw: 4, lvl: 4, xp: 2, lh: 0, dn: 0, k: 0, d: 0 });
 });
 
 const lossDigest = () => {

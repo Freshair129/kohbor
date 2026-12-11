@@ -136,6 +136,7 @@ pub(crate) fn build_with_sources(
             t1,
             duration,
             death_data_available,
+            death_series_gap(match_data, &deaths),
             fight_data_available,
             engine_schema_31,
             &phase_names,
@@ -572,6 +573,7 @@ fn hero_profile<'a>(
     t1: Option<f64>,
     duration: Option<f64>,
     death_data_available: bool,
+    death_series_gap: Option<&'static str>,
     fight_data_available: bool,
     engine_schema_31: bool,
     phase_names: &[&str; 3],
@@ -810,7 +812,7 @@ fn hero_profile<'a>(
         "at_10": Value::Object(at_10),
         "rates": Value::Object(rates),
         "phases": Value::Object(phases),
-        "series_per_min": hero_series_per_min(hero.source, t0, t1),
+        "series_per_min": hero_series_per_min(hero.source, t0, t1, &hero.id, heroes, deaths, death_series_gap),
         "series_per_min_reason": t1.is_none().then_some("match end time is missing").map(Value::from),
         "items": purchase_timings(hero.source),
         "final_items": final_items,
@@ -1222,19 +1224,69 @@ fn sum_metric(heroes: &[&HeroInfo<'_>], metric: Metric, time: f64, t0: f64) -> O
     })
 }
 
-/// One row per whole minute with the hero's own net-worth (eco column 1) and level samples.
-/// A missing sample stays null with its reason; it is never zero or interpolated.
-fn hero_series_per_min(hero: &Value, t0: f64, t1: Option<f64>) -> Value {
+/// Why the kill and death counts of the per-minute series cannot be exact for this bundle, or `None` when they can.
+/// Counts are exact only when the deaths array exists and every recorded death could be read (time, victim on the roster).
+fn death_series_gap(match_data: &Value, deaths: &[DeathSample]) -> Option<&'static str> {
+    let Some(raw) = match_data.get("deaths").and_then(Value::as_array) else {
+        return Some("death events are missing from the bundle");
+    };
+    (raw.len() != deaths.len())
+        .then_some("a recorded death could not be read, so kill and death counts are not exact")
+}
+
+/// One row per whole minute with the hero's own net-worth (eco column 1), last hits (column 2), denies (column 3),
+/// level samples and the running kill and death counts. Each value is the state at that minute's second.
+/// Kills count recorded deaths at or before that second whose killer is this hero on the opposite side of the victim;
+/// deaths count recorded deaths of this hero. If any death up to that second has no recorded hero killer, the kill count
+/// is unknown for that minute. A missing sample stays null with its reason; it is never zero or interpolated.
+/// Assists, hero damage dealt per minute and damage received per minute are not derivable and are not emitted.
+fn hero_series_per_min(
+    hero: &Value,
+    t0: f64,
+    t1: Option<f64>,
+    hero_id: &str,
+    heroes: &[HeroInfo<'_>],
+    deaths: &[DeathSample],
+    death_gap: Option<&'static str>,
+) -> Value {
     let Some(end) = t1 else { return Value::Null };
     if end < 0.0 {
         return Value::Null;
     }
+    let side_of = |id: &str| {
+        heroes
+            .iter()
+            .find(|item| item.id == id)
+            .map(|item| item.side)
+    };
+    let own_side = side_of(hero_id);
     let last_minute = (end / 60.0).floor() as usize;
     Value::Array((0..=last_minute).map(|minute| {
         let time = (minute * 60) as f64;
         let nw = eco_number(hero, 1, time, t0);
+        let lh = eco_number(hero, 2, time, t0);
+        let dn = eco_number(hero, 3, time, t0);
         let lvl = sample_number(hero, "lvl", time, t0);
         let xp = sample_number(hero.get("st").unwrap_or(&Value::Null), "xp", time, t0);
+        let (kills, kills_reason, deaths_count, deaths_reason) = match death_gap {
+            Some(reason) => (None, Some(reason), None, Some(reason)),
+            None => {
+                let until = || deaths.iter().filter(|death| death.time <= time);
+                let deaths_count = until().filter(|death| death.hero_id == hero_id).count() as f64;
+                if until().any(|death| death.killer_kind == "unknown") {
+                    (None, Some("a death up to this minute has no recorded hero killer"), Some(deaths_count), None)
+                } else {
+                    let kills = until()
+                        .filter(|death| {
+                            death.killer_id.as_deref() == Some(hero_id)
+                                && own_side.is_some()
+                                && side_of(&death.hero_id).is_some_and(|victim_side| Some(victim_side) != own_side)
+                        })
+                        .count() as f64;
+                    (Some(kills), None, Some(deaths_count), None)
+                }
+            }
+        };
         json!({
             "minute": minute,
             "t": time as i64,
@@ -1243,7 +1295,15 @@ fn hero_series_per_min(hero: &Value, t0: f64, t1: Option<f64>) -> Value {
             "lvl": lvl.map(number_json).unwrap_or(Value::Null),
             "lvl_reason": lvl.is_none().then_some("level sample is missing at this minute").map(Value::from),
             "xp": xp.map(number_json).unwrap_or(Value::Null),
-            "xp_reason": xp.is_none().then_some("experience sample is missing at this minute").map(Value::from)
+            "xp_reason": xp.is_none().then_some("experience sample is missing at this minute").map(Value::from),
+            "lh": lh.map(number_json).unwrap_or(Value::Null),
+            "lh_reason": lh.is_none().then_some("last-hit sample is missing at this minute").map(Value::from),
+            "dn": dn.map(number_json).unwrap_or(Value::Null),
+            "dn_reason": dn.is_none().then_some("deny sample is missing at this minute").map(Value::from),
+            "k": kills.map(number_json).unwrap_or(Value::Null),
+            "k_reason": kills_reason.map(Value::from),
+            "d": deaths_count.map(number_json).unwrap_or(Value::Null),
+            "d_reason": deaths_reason.map(Value::from)
         })
     }).collect())
 }
@@ -2347,7 +2407,15 @@ mod tests {
         xp[60] = Value::Null;
         xp[120] = json!(900);
         let hero = json!({"eco": eco, "lvl": lvl, "st": {"xp": xp}});
-        let rows = hero_series_per_min(&hero, 0.0, Some(120.0));
+        let rows = hero_series_per_min(
+            &hero,
+            0.0,
+            Some(120.0),
+            "npc_dota_hero_axe",
+            &[],
+            &[],
+            Some("death events are missing from the bundle"),
+        );
         let rows = rows.as_array().unwrap();
         assert_eq!(rows.len(), 3);
         assert_eq!(rows[0]["nw"], 600);
@@ -2356,10 +2424,255 @@ mod tests {
         assert!(rows[1]["lvl_reason"].as_str().is_some());
         assert_eq!(rows[2]["xp"], 900);
         assert!(rows[1]["xp"].is_null() && rows[1]["xp_reason"].as_str().is_some());
-        assert!(hero_series_per_min(&json!({}), 0.0, None).is_null());
-        let empty = hero_series_per_min(&json!({}), 0.0, Some(60.0));
+        assert!(
+            hero_series_per_min(&json!({}), 0.0, None, "npc_dota_hero_axe", &[], &[], None)
+                .is_null()
+        );
+        let empty = hero_series_per_min(
+            &json!({}),
+            0.0,
+            Some(60.0),
+            "npc_dota_hero_axe",
+            &[],
+            &[],
+            None,
+        );
         assert!(empty[0]["nw"].is_null() && empty[0]["nw_reason"].as_str().is_some());
         assert!(empty[0]["xp"].is_null() && empty[0]["xp_reason"].as_str().is_some());
+    }
+
+    const AXE: &str = "npc_dota_hero_axe";
+    const LUNA: &str = "npc_dota_hero_luna";
+    const PUDGE: &str = "npc_dota_hero_pudge";
+
+    fn series_roster(sources: &[Value; 3]) -> Vec<HeroInfo<'_>> {
+        [
+            (AXE, "radiant", 0),
+            (LUNA, "radiant", 1),
+            (PUDGE, "dire", 0),
+        ]
+        .iter()
+        .zip(sources)
+        .map(|((id, side, slot), source)| HeroInfo {
+            source,
+            id: (*id).to_owned(),
+            name: (*id).to_owned(),
+            side,
+            slot: *slot,
+            lane: None,
+            lane_share: None,
+        })
+        .collect()
+    }
+
+    fn series_death(time: f64, victim: &str, killer: Option<&str>) -> DeathSample {
+        let killer_id = killer
+            .filter(|id| id.starts_with("npc_dota_hero_"))
+            .map(str::to_owned);
+        DeathSample {
+            index: 0,
+            time,
+            hero_id: victim.to_owned(),
+            killer_kind: match killer {
+                Some(_) if killer_id.is_some() => "hero",
+                Some(id) if id.starts_with("npc_dota_hero_") => "unknown",
+                Some(_) => "other",
+                None => "unknown",
+            },
+            killer_id,
+            position: None,
+            gold_lost: None,
+        }
+    }
+
+    fn eco_hero(rows: usize) -> Value {
+        // Sample i (one per second from t0 = 0): last hits i / 10, denies i / 30.
+        let eco = (0..rows)
+            .map(|i| json!([i, i * 2, i / 10, i / 30]))
+            .collect::<Vec<_>>();
+        json!({"eco": eco})
+    }
+
+    #[test]
+    fn series_last_hits_and_denies_read_the_eco_columns_per_minute() {
+        let hero = eco_hero(181);
+        let rows = hero_series_per_min(&hero, 0.0, Some(180.0), AXE, &[], &[], None);
+        let rows = rows.as_array().unwrap();
+        assert_eq!(rows.len(), 4);
+        assert_eq!(
+            (rows[0]["lh"].as_i64(), rows[0]["dn"].as_i64()),
+            (Some(0), Some(0))
+        );
+        assert_eq!(
+            (rows[2]["lh"].as_i64(), rows[2]["dn"].as_i64()),
+            (Some(12), Some(4))
+        );
+        assert_eq!(
+            (rows[3]["lh"].as_i64(), rows[3]["dn"].as_i64()),
+            (Some(18), Some(6))
+        );
+        assert!(rows[3]["lh_reason"].is_null() && rows[3]["dn_reason"].is_null());
+    }
+
+    #[test]
+    fn series_last_hits_and_denies_stay_null_when_a_column_or_sample_is_missing() {
+        let mut eco = eco_hero(121)["eco"].as_array().unwrap().clone();
+        eco[60] = json!([60, 120]); // short row: no last-hit or deny column
+        eco[120] = Value::Null; // no sample at all
+        let rows = hero_series_per_min(&json!({"eco": eco}), 0.0, Some(120.0), AXE, &[], &[], None);
+        let rows = rows.as_array().unwrap();
+        assert_eq!(rows[0]["lh"], 0);
+        for row in [&rows[1], &rows[2]] {
+            assert!(row["lh"].is_null() && row["lh_reason"].as_str().is_some());
+            assert!(row["dn"].is_null() && row["dn_reason"].as_str().is_some());
+        }
+        // The hero without any eco track: every minute null, never zero.
+        let none = hero_series_per_min(&json!({}), 0.0, Some(60.0), AXE, &[], &[], None);
+        assert!(none[1]["lh"].is_null() && none[1]["dn"].is_null());
+    }
+
+    #[test]
+    fn series_kills_and_deaths_count_recorded_deaths_up_to_each_minute() {
+        let sources = [json!({}), json!({}), json!({})];
+        let heroes = series_roster(&sources);
+        let deaths = vec![
+            series_death(30.0, PUDGE, Some(AXE)),  // axe kill, pudge death
+            series_death(60.0, LUNA, Some(PUDGE)), // exactly on the minute: counted at minute 1
+            series_death(100.0, PUDGE, Some(AXE)), // axe kill, pudge death
+            series_death(110.0, LUNA, Some("npc_dota_creep_badguys_melee")), // creep kill: nobody's kill
+            series_death(130.0, PUDGE, Some(LUNA)),                          // luna kill
+            series_death(140.0, AXE, Some(AXE)), // suicide: a death, not a kill
+            series_death(150.0, LUNA, Some(AXE)), // ally denies luna: a death, not a kill for axe
+        ];
+        let hero = json!({});
+        let at =
+            |id: &str| hero_series_per_min(&hero, 0.0, Some(180.0), id, &heroes, &deaths, None);
+        let (axe, luna, pudge) = (at(AXE), at(LUNA), at(PUDGE));
+        let pick = |rows: &Value, key: &str| {
+            rows.as_array()
+                .unwrap()
+                .iter()
+                .map(|row| row[key].as_i64())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(pick(&axe, "k"), vec![Some(0), Some(1), Some(2), Some(2)]);
+        assert_eq!(pick(&axe, "d"), vec![Some(0), Some(0), Some(0), Some(1)]);
+        assert_eq!(pick(&luna, "k"), vec![Some(0), Some(0), Some(0), Some(1)]);
+        assert_eq!(pick(&luna, "d"), vec![Some(0), Some(1), Some(2), Some(3)]);
+        assert_eq!(pick(&pudge, "k"), vec![Some(0), Some(1), Some(1), Some(1)]);
+        assert_eq!(pick(&pudge, "d"), vec![Some(0), Some(1), Some(2), Some(3)]);
+        assert!(axe[3]["k_reason"].is_null() && axe[3]["d_reason"].is_null());
+        // Assists, damage dealt and damage received per minute are never emitted.
+        for key in ["a", "hd", "dr"] {
+            assert!(axe[0].get(key).is_none(), "{key} must stay absent");
+        }
+    }
+
+    #[test]
+    fn series_kills_turn_unknown_from_the_first_death_without_a_hero_killer() {
+        let sources = [json!({}), json!({}), json!({})];
+        let heroes = series_roster(&sources);
+        let deaths = vec![
+            series_death(30.0, PUDGE, Some(AXE)),
+            series_death(90.0, LUNA, None), // killer missing
+        ];
+        let rows = hero_series_per_min(&json!({}), 0.0, Some(180.0), AXE, &heroes, &deaths, None);
+        let rows = rows.as_array().unwrap();
+        assert_eq!(rows[0]["k"], 0);
+        assert_eq!(rows[1]["k"], 1);
+        for row in &rows[2..] {
+            assert!(row["k"].is_null() && row["k_reason"].as_str().is_some());
+        }
+        // A hero killer that is not on the roster is read as "unknown" by the death reader and has the same effect.
+        let outside = DeathSample {
+            killer_id: None,
+            killer_kind: "unknown",
+            ..series_death(45.0, PUDGE, None)
+        };
+        let rows = hero_series_per_min(&json!({}), 0.0, Some(60.0), AXE, &heroes, &[outside], None);
+        assert_eq!(rows[0]["k"], 0);
+        assert!(rows[1]["k"].is_null());
+        // Deaths of the victim are still exact: the victim is recorded even when the killer is not.
+        let luna = hero_series_per_min(&json!({}), 0.0, Some(180.0), LUNA, &heroes, &deaths, None);
+        assert_eq!(luna[1]["d"], 0);
+        assert_eq!(luna[2]["d"], 1);
+        assert!(luna[2]["d_reason"].is_null() && luna[2]["k"].is_null());
+    }
+
+    #[test]
+    fn series_kills_and_deaths_are_null_when_deaths_are_missing_or_unreadable() {
+        let hero = json!({});
+        let rows = hero_series_per_min(
+            &hero,
+            0.0,
+            Some(60.0),
+            AXE,
+            &[],
+            &[],
+            Some("death events are missing from the bundle"),
+        );
+        for key in ["k", "d"] {
+            assert!(rows[1][key].is_null());
+            assert_eq!(
+                rows[1][format!("{key}_reason")],
+                "death events are missing from the bundle"
+            );
+        }
+        let no_array = json!({"heroes": []});
+        assert_eq!(
+            death_series_gap(&no_array, &[]),
+            Some("death events are missing from the bundle")
+        );
+        let empty = json!({"deaths": []});
+        assert_eq!(death_series_gap(&empty, &[]), None);
+        // One raw death has no time: it is dropped by the reader, so the counts are not exact.
+        let partial = json!({"deaths": [{"hero": PUDGE}, {"t": 5, "hero": PUDGE, "killer": AXE}]});
+        let read = [series_death(5.0, PUDGE, Some(AXE))];
+        assert!(death_series_gap(&partial, &read).is_some());
+        assert_eq!(
+            death_series_gap(&json!({"deaths": [{"t": 5}]}), &[]),
+            Some("a recorded death could not be read, so kill and death counts are not exact")
+        );
+    }
+
+    #[test]
+    fn series_short_match_and_empty_samples_do_not_invent_values() {
+        let sources = [json!({}), json!({}), json!({})];
+        let heroes = series_roster(&sources);
+        // A match shorter than one minute still has the minute-0 row; no second row.
+        let short = hero_series_per_min(&eco_hero(30), 0.0, Some(30.0), AXE, &heroes, &[], None);
+        assert_eq!(short.as_array().unwrap().len(), 1);
+        assert_eq!(short[0]["lh"], 0);
+        // An empty sample list: lh and dn null, but recorded deaths (none) still give exact zero counts.
+        let empty = hero_series_per_min(
+            &json!({"eco": []}),
+            0.0,
+            Some(60.0),
+            AXE,
+            &heroes,
+            &[],
+            None,
+        );
+        assert!(empty[1]["lh"].is_null() && empty[1]["dn"].is_null());
+        assert_eq!(
+            (empty[1]["k"].as_i64(), empty[1]["d"].as_i64()),
+            (Some(0), Some(0))
+        );
+        // A hero that is not on the roster has no side, so no kill is attributed to it.
+        let stray = hero_series_per_min(
+            &json!({}),
+            0.0,
+            Some(60.0),
+            "npc_dota_hero_zeus",
+            &heroes,
+            &[series_death(10.0, PUDGE, Some("npc_dota_hero_zeus"))],
+            None,
+        );
+        assert_eq!(stray[1]["k"], 0);
+        // Negative end time and missing end time give no series at all.
+        assert!(
+            hero_series_per_min(&json!({}), 0.0, Some(-1.0), AXE, &heroes, &[], None).is_null()
+        );
     }
 
     #[test]
@@ -2854,7 +3167,7 @@ mod tests {
         let hash = format!("{:x}", Sha256::digest(&bytes));
         assert_eq!(
             hash,
-            "1cbdffc6c8136926b05ceebd24e890d7051b1dbad6ddfd6fe8c27e078b160c4a"
+            "17def712cdddd0a4a31b914e790bf762c3caed1b6ba82f004984c452f9349202"
         );
     }
 
@@ -2884,7 +3197,7 @@ mod tests {
         );
         assert_eq!(
             format!("{:x}", Sha256::digest(canonical_bytes(&digest).unwrap())),
-            "f43f6aae80b70d0543896a4c35fecec5cc51bbbe14818e6d228a9692d40c7ca2"
+            "2cba3495d429c41cc25df908c82f7306ad837fd1b77e24dc1efe40be5e5738c9"
         );
     }
 
@@ -2916,7 +3229,7 @@ mod tests {
         assert_eq!(digest["heroes"][0]["damage_out_reason"], reparse);
         assert_eq!(
             format!("{:x}", Sha256::digest(canonical_bytes(&digest).unwrap())),
-            "77b7ba6a1fa69576dc32b4af96cb2c5596a3dcfa11fdd709c53214e6a81bb736"
+            "70d398933a201e512e6b5df9379951ade867214d4f16e472aab9e7a9d4bf2d4b"
         );
     }
 
