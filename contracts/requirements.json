@@ -2,7 +2,7 @@
   "schema_version": "1.3.0",
   "spec_version": "0.3.6",
   "status": "draft",
-  "updated": "2026-12-01",
+  "updated": "2026-12-11",
   "all_new_build_evidence": "NOT_RUN",
   "target_milestone_rule": "Earliest docs/delivery/SDP.md milestone that must deliver an implementation of the requirement. Planning metadata only: it does not change scope, priority or acceptance, and final release acceptance remains M8.",
   "requirements": [
@@ -8205,20 +8205,20 @@
     },
     {
       "id": "UI-021",
-      "title": "Analytics three-column replay analysis",
+      "title": "Analytics replay workspace (Playback tab) and match library",
       "module": "ui",
       "scope": "mvp",
       "priority": "P1",
       "target_milestone": "M5",
       "basis": "owner_decision",
-      "decision_basis": "DEC-ANALYTICS-V2; DEC-ANALYTICS-LAYOUT; DEC-LANE-EXPECTATION",
-      "statement": "The Analytics destination shall retain the `insights` route and provide a measured three-region replay workspace: Radiant cards, a centre replay stage and Dire cards alongside a resizable right pane with summary above the assistant. The shell header contains Analytics controls in one row; complete picker fields collapse in the approved order or move into a menu, and labels never truncate. The stage uses a square map with the playback timeline directly below it; the lane strip is removed and kill scores move into team headers. Size classes use measured page width, per-class stored pane preferences, clamped dimensions, four keyboard-accessible resize handles, reversible collapse rails and reset. Target map sides are 374 px at 1366×768, 448 px at 1440×900, 640 px at 1920×1080, 1,068 px at 2560×1440 and 440 px at 1920×1080 at 125 percent scaling. At compact sizes, non-selected cards use compact density and the selected hero retains every setting-visible row; hero cards do not scale below 85 percent before the roster-strip fallback. Analytics stat labels use the available stat icons at the approved larger size with accessible titles. The status tray shows only bundle-provided modifiers, prioritized icons, duration rings and seconds, a “+N” overflow list, and never removes crowd-control entries; for bundles older than schema 3.2 or where fields are unknown, missing permanent buffs, auras and stack counts show “บัฟถาวร ออร่า และจำนวนสแต็ก ยังไม่มีในข้อมูลรีเพลย์”. The renderer never derives Duel-win or tower buffs. One shared 13-checkbox hero-card display preference defaults every field on, removes hidden cells and reflows rows without gaps, and is exposed in Settings and Analytics quick access; Live wiring follows the OV merge. Selecting text offers Ask, Go to time when its timestamp is known, and Note. Ask puts a source/time quote chip in the composer without a tab change; one selected passage creates one note. Keyboard controls include Ctrl+\\, Ctrl+Shift+\\, Ctrl+J, Ctrl+Alt+0, F6/Shift+F6, I and Ctrl+Shift+A/N. Lane analysis shall preserve the approved raw lane result and add a separate score, expected score and verdict. Expectations use the role baseline and reviewed coach rows only; an unavailable expectation displays \"ยังไม่มีค่าคาดหมาย\" with the raw result, never a guessed value. Every added reading is labelled \"ทดลอง · เกณฑ์ชั่วคราว\" until R1, R2 and R3 pass. Show the user's own lane average separately as \"ค่าเฉลี่ยของคุณ\" and never blend it into the expectation. Lane cards show score, available components, expectation source and verdict; the matchup strip repeats \"เกินคาด / ตามคาด / ต่ำกว่าคาด\" and optional \"มาก\" when space permits, and falls back to the lane card when crowded. Turbo boundaries and unsupported or unknown lane shapes remain unknown. Match result sources resolve in order: engine, local GSI history keyed by match hash, own OpenDota history only when enabled, then unknown; conflicting sources produce unknown and a warning. Calibration refuses fewer than 30 lanes and writes a report plus proposed constants v1 and its hash without changing the shipped constants table. Coach review enforces blind, half-blind and revealed stages and exports constants and bundle hashes without personal data. R1 requires calibration on at least 30 lanes; R2 requires at least 15 blind coach reviews, at least 70 percent agreement and no opposite-direction pair; R3 requires no unexplained contradiction between score sign and the coach reading of raw values. The Analytics host stores local derived lane rows for all three lanes at <app data dir>/analytics/lane-history.json, atomically and bounded to the newest 1,500 rows. Rows contain no player names or IDs, match IDs or match hashes, or file paths. Clear-history deletes the lane store and calibration report. Coach Review belongs in Lab or Developer mode. \"ค่าเฉลี่ยของคุณ\" may appear on screen but is never part of an AI digest/request. Provide per-match deletion of chat, notes and reports even when replay data has been evicted or removed. Lane dedup uses a separate irreversible HMAC(install key, bundle hash) token file, deleted by clear-history; clear the existing lane store once. The Analytics match list replaces the match dropdown and the Replay/JSON report sub-tab. It is bounded to the page and independently scrolls with up to 200 rows, groups rows under newest-first Thai calendar-day headings, offers date chips for all/today/7 days/30 days and a picker for one day, result filters for win/loss/all, and a filtered count. Rows show time, own hero portrait/name, result, duration, replay state, and open/parse/re-parse/remove actions; one “เพิ่มไฟล์ .dem” button sits by the list. Unlinked rows derive own hero/result only from a replay bundle carrying player account IDs and a locally known own account ID; otherwise both remain “— ไม่ทราบ”.",
+      "decision_basis": "DEC-ANALYTICS-V2; DEC-ANALYTICS-LAYOUT; DEC-LANE-EXPECTATION; DEC-ANALYTICS-PARITY-20261211",
+      "statement": "The Analytics destination shall retain the `insights` route. Its sections and match page are governed by UI-028 and UI-029 (DEC-ANALYTICS-PARITY-20261211). The measured three-region replay workspace below is the Playback tab of the match page, and every rule of this requirement applies there unchanged unless the text says otherwise. The workspace has Radiant cards, a centre replay stage and Dire cards alongside a resizable right pane that holds the assistant of UI-022; that pane and the left notes and reports panel each collapse to a rail on every tab of the match page. The summary that sat above the assistant is now shown on the Overview, Scoreboard, Graphs, Log and Focus tabs (UI-023). The shell header contains Analytics controls in one row, now including the section bar of UI-028; complete picker fields collapse in the approved order or move into a menu, and labels never truncate. The stage uses a square map with the playback timeline directly below it; the lane strip is removed and kill scores move into team headers. Size classes use measured page width, per-class stored pane preferences, clamped dimensions, four keyboard-accessible resize handles, reversible collapse rails and reset. Target map sides are 374 px at 1366×768, 448 px at 1440×900, 640 px at 1920×1080, 1,068 px at 2560×1440 and 440 px at 1920×1080 at 125 percent scaling. At compact sizes, non-selected cards use compact density and the selected hero retains every setting-visible row; hero cards do not scale below 85 percent before the roster-strip fallback. Analytics stat labels use the available stat icons at the approved larger size with accessible titles. The status tray shows only bundle-provided modifiers, prioritized icons, duration rings and seconds, a “+N” overflow list, and never removes crowd-control entries; for bundles older than schema 3.2 or where fields are unknown, missing permanent buffs, auras and stack counts show “บัฟถาวร ออร่า และจำนวนสแต็ก ยังไม่มีในข้อมูลรีเพลย์”. The renderer never derives Duel-win or tower buffs. One shared 13-checkbox hero-card display preference defaults every field on, removes hidden cells and reflows rows without gaps, and is exposed in Settings and Analytics quick access; Live wiring follows the OV merge. Selecting text offers Ask, Go to time when its timestamp is known, and Note. Ask puts a source/time quote chip in the composer without a tab change; one selected passage creates one note. Keyboard controls include Ctrl+\\, Ctrl+Shift+\\, Ctrl+J, Ctrl+Alt+0, F6/Shift+F6, I and Ctrl+Shift+A/N. Lane analysis shall preserve the approved raw lane result and add a separate score, expected score and verdict; the lane cards, readings and “ค่าเฉลี่ยของคุณ” display move to the Lanes tab when it opens, unchanged, and stay where they are until then. Expectations use the role baseline and reviewed coach rows only; an unavailable expectation displays \"ยังไม่มีค่าคาดหมาย\" with the raw result, never a guessed value. Every added reading is labelled \"ทดลอง · เกณฑ์ชั่วคราว\" until R1, R2 and R3 pass. Show the user's own lane average separately as \"ค่าเฉลี่ยของคุณ\" and never blend it into the expectation. Lane cards show score, available components, expectation source and verdict; the matchup strip repeats \"เกินคาด / ตามคาด / ต่ำกว่าคาด\" and optional \"มาก\" when space permits, and falls back to the lane card when crowded. Turbo boundaries and unsupported or unknown lane shapes remain unknown. Match result sources resolve in order: engine, local GSI history keyed by match hash, own OpenDota history only when enabled, then unknown; conflicting sources produce unknown and a warning. Calibration refuses fewer than 30 lanes and writes a report plus proposed constants v1 and its hash without changing the shipped constants table. Coach review enforces blind, half-blind and revealed stages and exports constants and bundle hashes without personal data. R1 requires calibration on at least 30 lanes; R2 requires at least 15 blind coach reviews, at least 70 percent agreement and no opposite-direction pair; R3 requires no unexplained contradiction between score sign and the coach reading of raw values. The Analytics host stores local derived lane rows for all three lanes at <app data dir>/analytics/lane-history.json, atomically and bounded to the newest 1,500 rows. Rows contain no player names or IDs, match IDs or match hashes, or file paths. Clear-history deletes the lane store and calibration report. Coach Review belongs in Lab or Developer mode. \"ค่าเฉลี่ยของคุณ\" may appear on screen but is never part of an AI digest/request. Provide per-match deletion of chat, notes and reports even when replay data has been evicted or removed. Lane dedup uses a separate irreversible HMAC(install key, bundle hash) token file, deleted by clear-history; clear the existing lane store once. The Analytics match list replaces the match dropdown and the Replay/JSON report sub-tab, and is the library of the Matches section (UI-028). It is bounded to the page and independently scrolls with up to 200 rows, groups rows under newest-first Thai calendar-day headings, offers date chips for all/today/7 days/30 days and a picker for one day, result filters for win/loss/all, and a filtered count. Rows show time, own hero portrait/name, result, duration, replay state, and open/parse/re-parse/remove actions; one “เพิ่มไฟล์ .dem” button sits by the list. Unlinked rows derive own hero/result only from a replay bundle carrying player account IDs and a locally known own account ID; otherwise both remain “— ไม่ทราบ”.",
       "failure_behavior": "Invalid or evicted bundles show an explicit unavailable or replay-removed state. Missing result, own hero, lineup, duration, score, size, card or chart values remain unknown and render “—”. If saved chat history cannot be read, show an unavailable state rather than inventing or replacing the transcript. Raw HTML and model-controlled SVG attributes are inert; unsafe schemes and invalid document IDs cannot navigate; only approved #t= and #ev= links seek. An invalid or over-limit kohbor-chart block is shown as a code block with a validation reason. A missing reviewed expectation stays null and shows \"ยังไม่มีค่าคาดหมาย\" with the raw result. Unknown boundaries, unsupported shapes and missing required score components stay null with a reason. Calibration does not write the constants table, and no reading loses its trial label before R1, R2 and R3 pass. Conflicting match result sources show unknown and emit one warning. Corrupt lane history is unavailable and logged; a failed atomic write preserves the previous file. The lane store never exceeds 1,500 rows and contains no person or match identifiers. A failed clear reports the deletion failure. Personal-average values never enter AI request projection, digest, transcript or provider payload. Per-match chat, notes and reports remain independently deletable when replay files or bundles are absent. Clear-history removes the dedup token file and the current lane store according to the one-time migration. Pane values remain clamped by the measured window class, and reset changes only that class. When status data is absent, render the approved information note rather than estimating permanent, aura, Duel-win or tower effects. A hidden card field is removed from layout rather than replaced by an empty placeholder. A selected quote without a known timestamp remains quotable and can be saved as one note, but offers no seek action.",
       "acceptance": {
         "scenario_id": "AC-UI-021",
         "given": "the 1366×768, 1440×900, 1920×1080, 2560×1440 and 1920×1080-at-125-percent window models, known and unknown replay bundle fields, known and unknown replay bundle fields, complete same-match chat.json turns, hostile and safe Markdown, valid and invalid kohbor-chart fences, and the 1440×900 and 1920×1080 viewport models, lane score and expectation fixtures with missing values, empty and reviewed expert tables, calibration sets below and above the 30-lane threshold, blind-review stages, and conflicting result sources, an empty or corrupt local lane store, more than 1,500 lane rows, and clear-history fixtures; and a replay library with up to 200 dated and undated rows, linked local-history rows, bundle identities that match or do not match the locally known account, and unknown result/hero values.",
         "when": "the user resizes and collapses panes, resets a size class, changes hero-card checkboxes, selects text, asks about a quote, seeks when a timestamp exists, saves a note and opens status overflow; the user opens Analytics, selects a replay and hero, reads the transcript, receives streamed Markdown, follows time/evidence/document links, filters rows, collapses a panel and opens detailed Replay tools, compares the raw result with the trial reading, runs calibration and completes a coach review, captures lane rows, restarts, and clears Analytics history",
-        "then": "both viewports use measured page-width pane geometry without overlap or page-level scrolling; the map sides match the five target models; the top bar keeps labels whole or moves controls into More; pane dimensions clamp and persist by size class with reset; compact non-selected cards contract while the selected hero retains every setting-visible row; cards stay at or above 85 percent before the roster fallback; hidden card fields reflow without gaps from a default-all-on shared setting; status overflow retains every crowd-control entry and reports hidden effects; missing permanent, aura and stack fields display the approved note without inferred Duel or tower buffs; selected text creates a source/time quote chip in the composer without changing tabs and saves one note per selection; every chat turn renders through the safe streaming renderer; document links open in the left panel; only time and evidence links seek; charts render only after validation; unknown values remain em dashes; and no context chips are shown; raw lane results remain unchanged; unknown expectations render \"ยังไม่มีค่าคาดหมาย\"; personal averages stay separate; all added readings keep the trial label; crowded strips fall back to lane cards; Turbo and unsupported shapes remain unknown; source conflicts show unknown and warn; calibration refuses fewer than 30 lanes and never changes shipped constants; and blind review cannot skip a stage; the local store keeps the newest 1,500 three-lane rows without person or match identifiers; writes are atomic; corrupt data remains unavailable; and clear-history deletes the lane store and calibration report; Coach Review is located in Lab or Developer mode. Personal average is visible only in the UI and absent from every AI request. Per-match chat, notes and reports can be deleted without a replay. Lane bundle dedup uses the separate keyed-token file and clear-history removes it; the legacy lane store is cleared once. [DEC-UX-REVIEW-20261125]. The Analytics match list has newest-first Thai day headings, date chips for all/today/7 days/30 days and a one-day picker, win/loss/all filters, and a filtered match count. Its bounded list scrolls independently with 200 rows, and rows expose time, own hero portrait/name, result, duration, replay state and open/parse/re-parse/remove actions beside one “เพิ่มไฟล์ .dem” button. The Replay/JSON report sub-tab and dropdown are absent. Unlinked identity is derived only from bundle player IDs plus the locally known own account ID; otherwise hero/result show “— ไม่ทราบ”."
+        "then": "on the Playback tab both viewports use measured page-width pane geometry without overlap or page-level scrolling; the map sides match the five target models; the top bar keeps labels whole or moves controls into More; pane dimensions clamp and persist by size class with reset; compact non-selected cards contract while the selected hero retains every setting-visible row; cards stay at or above 85 percent before the roster fallback; hidden card fields reflow without gaps from a default-all-on shared setting; status overflow retains every crowd-control entry and reports hidden effects; missing permanent, aura and stack fields display the approved note without inferred Duel or tower buffs; selected text creates a source/time quote chip in the composer without changing tabs and saves one note per selection; every chat turn renders through the safe streaming renderer; document links open in the left panel; only time and evidence links seek; charts render only after validation; unknown values remain em dashes; and no context chips are shown; raw lane results remain unchanged; unknown expectations render \"ยังไม่มีค่าคาดหมาย\"; personal averages stay separate; all added readings keep the trial label; crowded strips fall back to lane cards; Turbo and unsupported shapes remain unknown; source conflicts show unknown and warn; calibration refuses fewer than 30 lanes and never changes shipped constants; and blind review cannot skip a stage; the local store keeps the newest 1,500 three-lane rows without person or match identifiers; writes are atomic; corrupt data remains unavailable; and clear-history deletes the lane store and calibration report; Coach Review is located in Lab or Developer mode. Personal average is visible only in the UI and absent from every AI request. Per-match chat, notes and reports can be deleted without a replay. Lane bundle dedup uses the separate keyed-token file and clear-history removes it; the legacy lane store is cleared once. [DEC-UX-REVIEW-20261125]. The Analytics match list has newest-first Thai day headings, date chips for all/today/7 days/30 days and a one-day picker, win/loss/all filters, and a filtered match count. Its bounded list scrolls independently with 200 rows, and rows expose time, own hero portrait/name, result, duration, replay state and open/parse/re-parse/remove actions beside one “เพิ่มไฟล์ .dem” button. The Replay/JSON report sub-tab and dropdown are absent. Unlinked identity is derived only from bundle player IDs plus the locally known own account ID; otherwise hero/result show “— ไม่ทราบ”."
       },
       "verification": {
         "required_evidence": [
@@ -8319,8 +8319,8 @@
       "priority": "extension",
       "target_milestone": "M6",
       "basis": "owner_decision",
-      "decision_basis": "DEC-ANALYTICS-V2",
-      "statement": "The optional Analytics assistant shall support Anthropic, OpenAI Platform API key, OpenRouter, Google Gemini, xAI Grok, DeepSeek, Qwen in DashScope compatible mode, Ollama, LiteLLM and user-entered OpenAI-compatible endpoints, using API keys only and no ChatGPT subscription sign-in. A provider remains hidden until an owner-side verified flag is set after a recorded live test; the off-by-default “แสดงผู้ให้บริการที่ยังไม่ทดสอบ” toggle reveals untested providers without verifying them. AI is off by default. A request requires explicit submit, a selected provider and model, consent for that provider and current origin, and its key where required. No question is sent during draft, pregame or live phases. Ollama and loopback LiteLLM are user-run programs that Kohbor never starts; the loopback label says Kohbor cannot know whether the local program forwards data. Fixed providers use compiled HTTPS hosts; Qwen uses a closed host list; custom endpoints allow HTTPS or HTTP only to 127.0.0.1, [::1] or localhost, without credentials, query or fragment, and redirects are never followed. Each key is DPAPI-protected per provider and bound to its origin, never returned to the renderer, logged or stored in the ledger. Every request always sends the assistant rules and tool definitions, the locally computed whole-match digest (all ten heroes, phases, lanes, deaths, fights and objectives), viewer facts, the saved-note index and stored AI report when present, replay clock, selected hero, explicit question and earlier user and assistant turns from the same match chat, including prior-provider replies. The digest cache lasts one hour. Other replay details are available through bounded read-only local tools; an open document is never inlined into the request. Consent names the recipient and host, describes this always-sent content and local read tools, and is shown again once for this consent-text update. The AI report is generated only after an explicit user click, shows a cost note, uses the Settings model (default `claude-opus-5-5`) and may be regenerated on request. The user pays providers directly; Kohbor adds no account, server, telemetry or billing. Models use a reviewed list, an explicit user-triggered fetch or validated free text except Anthropic, which keeps its closed list of three. The host streams where supported, validates note tools and offers a user-pressed “บันทึกเป็นโน้ต” action when tool calling is unavailable or fails. With AI off, missing consent or required key, invalid endpoint or an active match phase, no request occurs and local template questions remain available. Consent also names the newly sent lane fields: raw lane result; lane score and its available components; expected score, uncertainty, verdict and source; the separate personal average when available; and the source and state of the match result. The assistant must cite the supplied expectation source, never invent an expectation, and never state a match result when it is unknown. This digest change increments the consent text version so the user reviews consent again. The untested-provider toggle is visible only in Developer mode. In ordinary mode, AI is presented as unavailable in this release and the chat is collapsed. The screen-only \"ค่าเฉลี่ยของคุณ\" is excluded from AI content and transport.",
+      "decision_basis": "DEC-ANALYTICS-V2; DEC-ANALYTICS-PARITY-20261211",
+      "statement": "The optional Analytics assistant shall support Anthropic, OpenAI Platform API key, OpenRouter, Google Gemini, xAI Grok, DeepSeek, Qwen in DashScope compatible mode, Ollama, LiteLLM and user-entered OpenAI-compatible endpoints, using API keys only and no ChatGPT subscription sign-in. A provider remains hidden until an owner-side verified flag is set after a recorded live test; the off-by-default “แสดงผู้ให้บริการที่ยังไม่ทดสอบ” toggle reveals untested providers without verifying them. AI is off by default. A request requires explicit submit, a selected provider and model, consent for that provider and current origin, and its key where required. No question is sent during draft, pregame or live phases. Ollama and loopback LiteLLM are user-run programs that Kohbor never starts; the loopback label says Kohbor cannot know whether the local program forwards data. Fixed providers use compiled HTTPS hosts; Qwen uses a closed host list; custom endpoints allow HTTPS or HTTP only to 127.0.0.1, [::1] or localhost, without credentials, query or fragment, and redirects are never followed. Each key is DPAPI-protected per provider and bound to its origin, never returned to the renderer, logged or stored in the ledger. Every request always sends the assistant rules and tool definitions, the locally computed whole-match digest (all ten heroes, phases, lanes, deaths, fights and objectives), viewer facts, the saved-note index and stored AI report when present, replay clock, selected hero, explicit question and earlier user and assistant turns from the same match chat, including prior-provider replies. The digest cache lasts one hour. Other replay details are available through bounded read-only local tools; an open document is never inlined into the request. Consent names the recipient and host, describes this always-sent content and local read tools, and is shown again once for this consent-text update. The AI report is generated only after an explicit user click, shows a cost note, uses the Settings model (default `claude-opus-5-5`) and may be regenerated on request. The user pays providers directly; Kohbor adds no account, server, telemetry or billing. Models use a reviewed list, an explicit user-triggered fetch or validated free text except Anthropic, which keeps its closed list of three. The host streams where supported, validates note tools and offers a user-pressed “บันทึกเป็นโน้ต” action when tool calling is unavailable or fails. With AI off, missing consent or required key, invalid endpoint or an active match phase, no request occurs and local template questions remain available. Consent also names the newly sent lane fields: raw lane result; lane score and its available components; expected score, uncertainty, verdict and source; the separate personal average when available; and the source and state of the match result. The assistant must cite the supplied expectation source, never invent an expectation, and never state a match result when it is unknown. This digest change increments the consent text version so the user reviews consent again. The untested-provider toggle is visible only in Developer mode. In ordinary mode, AI is presented as unavailable in this release and the chat is collapsed. The screen-only \"ค่าเฉลี่ยของคุณ\" is excluded from AI content and transport. Placement (DEC-ANALYTICS-PARITY-20261211): the assistant is a right-hand pane that collapses to a rail and is available on every tab of the match page, with Ctrl+J unchanged; this changes only its place, not its consent, transport or unknown rules.",
       "failure_behavior": "Missing provider, model, key, current-origin consent or AI enablement fails closed without transport. An active draft, pregame or live phase blocks sending with a clear message. Invalid or changed endpoints fail closed; changing a user endpoint deletes that provider key and consent. API key, permission, billing or quota, bad request, not-found, rate limit, overload, refusal, truncation, local-program-unavailable and network/TLS errors stay distinct and never include a key. A redirect is an error and is never followed. Unknown usage remains unknown; tool failures fall back to the user-pressed save-as-note action without writing automatically. Invalid tool input writes nothing. Consent revocation invalidates active work. An open document is not inlined, and no forbidden identity, raw match ID or file path is sent. Do not expose the untested-provider toggle outside Developer mode. In ordinary mode do not present AI as open for use; keep its chat collapsed. Never include personal average in a request, digest or provider payload.",
       "acceptance": {
         "scenario_id": "AC-UI-022",
@@ -8433,19 +8433,19 @@
     },
     {
       "id": "UI-023",
-      "title": "Analytics match summary tab",
+      "title": "Analytics match summary content (match-page tabs)",
       "module": "ui",
       "scope": "mvp",
       "priority": "P1",
       "target_milestone": "M5",
       "basis": "owner_decision",
-      "decision_basis": "DEC-MATCH-SUMMARY; DEC-ANALYTICS-LAYOUT; DEC-LANE-EXPECTATION",
-      "statement": "The Analytics summary tab shall show, for the selected local match and from its local replay digest only: a header with winner, team kill totals, duration, game mode and patch; ten hero cards (five per team) with hero, K/D/A, net worth or, when net worth is absent and labelled as such, gold earned, lane and lane result; a per-minute Radiant-minus-Dire advantage chart with kill markers; buildings destroyed, on the minimap when a replay map calibration and building positions exist and otherwise as a list; lane results against the lane expectation; one scoreboard per team with K, D, A, net worth, LH/DN, GPM/XPM, hero damage and final items with purchase minute; the draft in pick and ban order; and key teamfights and objectives. Selecting a chart minute, kill marker, building, teamfight or objective seeks the replay to that time. The tab makes no network request and shows no data that is not in the digest. The summary includes a “คู่ปรับ” section for the selected own hero: five headline stats and one row per enemy hero with kills, deaths to that hero, kill gold and gold lost. Stats 1 and 3 use recorded deaths, killer identity and victim team. Non-enemy hero deaths are grouped as “อื่น ๆ”, ties show all leaders, and a zero event count says “ไม่มี”. Stats 2, 4 and 5 stay — with “ต้องแยกรีเพลย์ด้วยเอนจินรุ่นใหม่” until complete typed engine values are present; estimates and unknown-as-zero are forbidden. The chart also offers per-hero lines of net worth and level for the ten heroes from the same digest samples (the hero net-worth column and level samples), selectable by hero, with the same unknown rules; and a heroes-killed matrix (killer hero by victim hero, counts) from recorded deaths with killer identity, where non-hero killers are grouped under “อื่น ๆ”. Win probability, MVP, per-player hero damage over time, damage received, support contribution and per-ability or per-source breakdowns are not part of this requirement. Phase 2a adds, from the same digest and under the same unknown rules: a per-hero experience line next to the net-worth and level lines (the hero's experience samples), and a death-loss figure on each scoreboard row (the sum of the gold lost recorded on that hero's deaths, shown as unknown when any of its deaths lacks the value, never as zero). Phase 2b adds, only when the digest carries them (replay-engine schema 3.4): per-hero damage dealt to enemy heroes and damage received per minute as lines beside the other per-hero lines, and total damage received on each scoreboard row; when the digest lacks them the chart and the column show the unknown mark with “ต้องแยกรีเพลย์ด้วยเอนจินรุ่นใหม่”, never zero. Phase 3a adds a support-contribution row per hero from the hero's recorded purchases only: counts of observer wards, sentry wards, dust and smoke bought; an unknown purchase list is unknown, not zero, and no gold figure is shown for it. Support gold, per-ability or per-source breakdowns, win probability and MVP remain outside this requirement.",
+      "decision_basis": "DEC-MATCH-SUMMARY; DEC-ANALYTICS-LAYOUT; DEC-LANE-EXPECTATION; DEC-ANALYTICS-PARITY-20261211",
+      "statement": "Placement (DEC-ANALYTICS-PARITY-20261211): the header, ten hero cards, advantage chart, buildings, lane results, draft and key fights and objectives are shown on the Overview tab (UI-030); the scoreboards, death loss, damage received and support purchases on the Scoreboard tab (UI-031); the per-hero lines of net worth, level, experience and damage on the Graphs tab (UI-033); the heroes-killed matrix on the Log tab (UI-032); and the “คู่ปรับ” section on the Focus tab. While the destination tab is not open, the block stays where it is today and moves when that tab opens. The content and every unknown rule below are unchanged and apply wherever a block is shown.\n\nThe Analytics match summary shall show, for the selected local match and from its local replay digest only: a header with winner, team kill totals, duration, game mode and patch; ten hero cards (five per team) with hero, K/D/A, net worth or, when net worth is absent and labelled as such, gold earned, lane and lane result; a per-minute Radiant-minus-Dire advantage chart with kill markers; buildings destroyed, on the minimap when a replay map calibration and building positions exist and otherwise as a list; lane results against the lane expectation; one scoreboard per team with K, D, A, net worth, LH/DN, GPM/XPM, hero damage and final items with purchase minute; the draft in pick and ban order; and key teamfights and objectives. Selecting a chart minute, kill marker, building, teamfight or objective seeks the replay to that time. The summary blocks make no network request and show no data that is not in the digest; the tabs of UI-029 read the local replay bundle under their own requirements. The summary includes a “คู่ปรับ” section for the selected own hero: five headline stats and one row per enemy hero with kills, deaths to that hero, kill gold and gold lost. Stats 1 and 3 use recorded deaths, killer identity and victim team. Non-enemy hero deaths are grouped as “อื่น ๆ”, ties show all leaders, and a zero event count says “ไม่มี”. Stats 2, 4 and 5 stay — with “ต้องแยกรีเพลย์ด้วยเอนจินรุ่นใหม่” until complete typed engine values are present; estimates and unknown-as-zero are forbidden. The chart also offers per-hero lines of net worth and level for the ten heroes from the same digest samples (the hero net-worth column and level samples), selectable by hero, with the same unknown rules; and a heroes-killed matrix (killer hero by victim hero, counts) from recorded deaths with killer identity, where non-hero killers are grouped under “อื่น ๆ”. Win probability, MVP, per-player hero damage over time, damage received, support contribution and per-ability or per-source breakdowns are not part of this requirement. Phase 2a adds, from the same digest and under the same unknown rules: a per-hero experience line next to the net-worth and level lines (the hero's experience samples), and a death-loss figure on each scoreboard row (the sum of the gold lost recorded on that hero's deaths, shown as unknown when any of its deaths lacks the value, never as zero). Phase 2b adds, only when the digest carries them (replay-engine schema 3.4): per-hero damage dealt to enemy heroes and damage received per minute as lines beside the other per-hero lines, and total damage received on each scoreboard row; when the digest lacks them the chart and the column show the unknown mark with “ต้องแยกรีเพลย์ด้วยเอนจินรุ่นใหม่”, never zero. Phase 3a adds a support-contribution row per hero from the hero's recorded purchases only: counts of observer wards, sentry wards, dust and smoke bought; an unknown purchase list is unknown, not zero, and no gold figure is shown for it. Support gold, per-ability or per-source breakdowns, win probability and MVP remain outside this requirement.",
       "failure_behavior": "Every value absent from the digest renders “—” or “— ไม่ทราบ” with the digest's reason where one exists, never zero or an estimate. Team totals render only when all five heroes have the value. Unknown items differ from an empty item list. A building whose state is unknown is counted as unknown, not standing. Without map calibration or positions the building map is replaced by a list with the stated reason. A missing draft, series or outcome shows an unknown state; the tab never infers a winner. The “คู่ปรับ” section never attributes non-enemy deaths to a hero. Tied leaders all remain visible and zero event counts say “ไม่มี”. Stats 2, 4 and 5 without complete engine values render — with “ต้องแยกรีเพลย์ด้วยเอนจินรุ่นใหม่”; missing, incomplete or malformed values never become an estimate or zero. The post-game summary shows this section only when the just-finished match has a parsed, hash-linked replay.",
       "acceptance": {
         "scenario_id": "AC-UI-023",
         "given": "digest fixtures with complete data, each field missing in turn (outcome, duration, mode, patch, net worth with and without gold earned, items, draft, advantage series, building positions, lane outcome), a roster with fewer than five heroes per team, and map calibration present and absent; and one real replay of a match the owner played; and own-hero death samples with enemy, allied, tower, creep, neutral, deny, suicide and unknown killers; tied and zero event counts; absent, partial, malformed and complete per-victim kill-gold, per-killer gold-loss and neutral-camp aggregates; plus post-game replay states that are missing, unparsed, hash-unlinked or ready and hash-linked.",
-        "when": "the user opens the summary tab and selects chart minutes, kill markers, buildings, teamfights and objectives",
+        "when": "the user opens the Overview, Scoreboard, Graphs, Log and Focus tabs and selects chart minutes, kill markers, buildings, teamfights and objectives",
         "then": "present values match the digest exactly; every missing value shows the unknown mark with its reason and nothing is inferred; team totals appear only for complete rosters; the building view falls back to a list with its reason; each selection seeks the replay to the stated time; and no network request is made. The “คู่ปรับ” section shows all five headline stats and per-enemy kill/death/gold rows for the own hero; stats 1 and 3 use deaths, killer and victim team, other deaths remain under “อื่น ๆ”, ties retain every leader, and zero events say “ไม่มี”. Stats 2, 4 and 5 show — with “ต้องแยกรีเพลย์ด้วยเอนจินรุ่นใหม่” until complete engine data is present; unknown values are never estimated or shown as zero. The per-hero net-worth and level lines and the heroes-killed matrix show only values present in the digest, keep the unknown mark with its reason for missing samples, and never estimate a hero's value from its team. The per-hero experience line and the death-loss figure appear only from digest values, keep the unknown mark with its reason for missing samples or any death without a gold-lost value, and are never estimated. Damage lines, damage received and the support-contribution counts come only from digest values or recorded purchases, show the unknown mark with its reason when absent, and are never estimated."
       },
       "verification": {
@@ -8511,8 +8511,8 @@
       "priority": "extension",
       "target_milestone": "M6",
       "basis": "owner_decision",
-      "decision_basis": "DEC-JUNGLE-MAP-20261129; DEC-GAME-DATA-20261129",
-      "statement": "UI-024's planning content moves from Analytics into the ข้อมูลเกม module's Jungle sub-module (UI-025). That content is the map, zones, the camp tooltip, the time control, zone totals and the route builder.\n\nThe replay-based parts stay in Analytics, as a jungle section of an open replay:\n- the user's observed gold per camp;\n- the own hero's camp order.\n\nTheir source and schema-3.3 rules are unchanged.",
+      "decision_basis": "DEC-JUNGLE-MAP-20261129; DEC-GAME-DATA-20261129; DEC-ANALYTICS-PARITY-20261211",
+      "statement": "UI-024's planning content moves from Analytics into the ข้อมูลเกม module's Jungle sub-module (UI-025). That content is the map, zones, the camp tooltip, the time control, zone totals and the route builder.\n\nThe replay-based parts stay in Analytics, as a jungle section of an open replay:\n- the user's observed gold per camp;\n- the own hero's camp order.\n\nTheir source and schema-3.3 rules are unchanged.\n\nPlacement (DEC-ANALYTICS-PARITY-20261211): the jungle section stays in the Playback tab, where it is today, and moves to Maps › Farm and Focus when those open.",
       "failure_behavior": "For schema 3.3 or later and a ready, hash-linked own replay, the jungle section shows observed gold per camp and the own hero camp order. Bundles below schema 3.3 show no observed gold or own route, with a reason. The section makes no network request.",
       "acceptance": {
         "scenario_id": "AC-UI-024",
@@ -8822,6 +8822,571 @@
       ],
       "design_refs": [
         "docs/design/SDD.md",
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "primary_design_component_id": "CMP-READMODEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "UI-028",
+      "title": "Analytics sections, scope and source frame",
+      "module": "ui",
+      "scope": "mvp",
+      "priority": "P1",
+      "target_milestone": "M5",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-ANALYTICS-PARITY-20261211",
+      "statement": "The Analytics destination shall keep the `insights` route and show one section bar in this order: Home, Matches, Profile, Heroes and Visual Lab, with the local-only privacy badge, in the one-row shell header of UI-021. In this phase Matches (the match list and the match page of UI-029) and the Maps view of Profile (UI-035) are built; every other section and sub-view is shown disabled with “ยังไม่เปิด / not open yet” and never opens an empty page or offers a control that does nothing. Until Home is built, Analytics opens on Matches. A view that aggregates more than one match shall show a scope chip that names the matches, the patch and the hero filter it includes, counts the matches a filter left out and opens the filter sheet when pressed; a view never mixes patches without saying so. Every visual shall show the source of its data: replay file, observed live or outside dataset; only the replay file is used in this phase. Empty and parse states (no replay yet, parsing, parse failed, field not in this replay version) name their reason and offer one action. Opening the cross-match map never hides or replaces the per-match page, and choosing a match in any view always opens that match. Analytics reads local replay bundles and local history only and makes no network request.",
+      "failure_behavior": "A section or sub-view that is not built is disabled, never empty. A filter that leaves no match shows the scope chip with zero matches and the reason. Mixed or unknown patches are refused by naming the patches they found. A visual that cannot name its source is not shown. Unknown values stay unknown and render “—”. A match with local history but no replay shows the views that need only history and marks the rest as needing the replay.",
+      "acceptance": {
+        "scenario_id": "AC-UI-028",
+        "given": "zero, one and many local matches; matches on one patch and on mixed or unknown patches; bundles that are not parsed, parsing, failed and ready; and the cross-match map open with a selection of matches",
+        "when": "the user opens Analytics, switches sections, opens the cross-match map, filters by hero or patch, and chooses a match from the list and from the map",
+        "then": "the five sections appear in the stated order with the privacy badge; sections and sub-views that are not built are disabled with the stated words and open nothing; Analytics opens on Matches; every aggregate view shows a scope chip with the matches, patch, hero filter and the count left out; mixed patches are refused with their names; every visual shows its source; each empty or parse state shows its reason and one action; the cross-match map leaves the per-match page reachable, choosing a match opens that match, and going back returns to the map with its scope unchanged; and no network request is made"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "evidence_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/analytics/AnalyticsPage.tsx"
+        ],
+        "procedure_ids": [
+          "TP-05",
+          "UAT-05"
+        ]
+      },
+      "contract_refs": [
+        "contracts/replay-bundle.schema.json"
+      ],
+      "spec_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "open_decisions": [
+        "DEC-NATIVE-EVIDENCE"
+      ],
+      "implementation_freedom": "Reuse the current replay library, match viewer and digest; keep view-model and visual-build logic as pure functions testable without launching the app, preserve unknown values and their reasons, and add no store of positions or other data.",
+      "product_need_ids": [
+        "PN-008"
+      ],
+      "design_component_ids": [
+        "CMP-READMODEL",
+        "CMP-MEMORY"
+      ],
+      "design_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "primary_design_component_id": "CMP-READMODEL",
+      "diagram_ids": [
+        "DGM-017"
+      ],
+      "diagram_refs": [
+        "docs/diagrams/source/DGM-017-user-flow.mmd"
+      ]
+    },
+    {
+      "id": "UI-029",
+      "title": "Analytics match page: ten tabs and shared controls",
+      "module": "ui",
+      "scope": "mvp",
+      "priority": "P1",
+      "target_milestone": "M5",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-ANALYTICS-PARITY-20261211",
+      "statement": "Opening a match shall show a header band (both teams' hero portraits, score, duration, patch, date and winner, with the player's own hero marked), a tab bar and one time scrubber. The ten tabs are, in this order: Overview, Scoreboard, Builds, Lanes, Log, Graphs, Maps, Focus, Performance and Playback. In this phase Overview, Scoreboard, Log, Graphs, Maps and Playback are built; Builds, Lanes, Focus and Performance are shown disabled with “ยังไม่เปิด / not open yet” and open nothing. Playback is the replay workspace governed by UI-021, unchanged in behaviour. The assistant of UI-022 (a right pane) and the notes and reports panel (a left pane) each collapse to a rail and are available on every tab. The page keeps one perspective (Me, My team, Enemy, All) and one selection of heroes (ten chips in two team rows) across tabs. The scrubber is anchored at the bottom of the page with the clock, a play control, a range brush, the phase presets Laning, Mid and Late on the 10:00 and 25:00 boundaries of DEC-ANALYTICS-V2 decision 7, and event ticks. Every table, graph and map on the page shows the state at the scrubbed time or the range up to it; choosing an event moves the scrubber; “Open in Playback” seeks the viewer to five seconds before the event. Hovering a hero in a table highlights that hero on every map and graph of the page. Every table, graph and map offers a table view of the same data. The keys 1 to 9 and 0 select tabs 1 to 10, M opens the map layers and T toggles the table view; a disabled tab ignores its key, and these keys act only when focus is not in a text field, input, select or button. Alt+Left and Alt+Right open the previous and next match of the list and keep the selected tab. `[` and `]` keep changing playback speed, and Space, the arrow keys, F, N, I and Esc keep their present behaviour in Playback. A value that the replay's schema version does not carry shows “—” or “ไม่มีในรีเพลย์รุ่นนี้ / not in this replay version”, never zero, a default or an empty picture without a reason. The page makes no network request.",
+      "failure_behavior": "A disabled tab never opens an empty page. A tab whose data is absent for this replay shows its reason with one action instead of a blank page. A match with local history but no replay shows the tabs that need only history and marks the rest as needing the replay. A digit, M or T typed into a text field is text. When no previous or next match exists the key does nothing. Unknown values stay unknown and never become zero.",
+      "acceptance": {
+        "scenario_id": "AC-UI-029",
+        "given": "a ready replay bundle of schema 3.2 and one of schema 3.3; a match with history but no replay; a list with a first, a middle and a last match; and a text field, the assistant composer and a note editor holding focus",
+        "when": "the user opens a match, changes tab with the mouse and the keys, scrubs, plays, selects a perspective and heroes, hovers rows, chooses an event, opens it in Playback, collapses both side panels and switches to the previous and next match",
+        "then": "the header band and the ten tabs appear in the stated order; Builds, Lanes, Focus and Performance are disabled with the stated words; changing tab keeps the scrubbed time, perspective and hero selection; every table, graph and map follows the scrubber; choosing an event moves the scrubber and Open in Playback seeks five seconds earlier; the side panels collapse on every tab; digit, M and T keys change tab, layers and table view only when focus is outside a text field, and a disabled tab does nothing; Alt+Left and Alt+Right switch match and keep the tab, and in the packaged build they are not taken as browser back and forward; `[` and `]` still change playback speed; absent fields show the stated words and never zero; and no network request is made"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "evidence_refs": [],
+        "implementation_refs": [],
+        "procedure_ids": [
+          "TP-05",
+          "UAT-05"
+        ]
+      },
+      "contract_refs": [
+        "contracts/replay-bundle.schema.json"
+      ],
+      "spec_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "open_decisions": [
+        "DEC-NATIVE-EVIDENCE"
+      ],
+      "implementation_freedom": "Reuse the current replay library, match viewer and digest; keep view-model and visual-build logic as pure functions testable without launching the app, preserve unknown values and their reasons, and add no store of positions or other data.",
+      "product_need_ids": [
+        "PN-008"
+      ],
+      "design_component_ids": [
+        "CMP-READMODEL",
+        "CMP-MEMORY"
+      ],
+      "design_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "primary_design_component_id": "CMP-READMODEL",
+      "diagram_ids": [
+        "DGM-017"
+      ],
+      "diagram_refs": [
+        "docs/diagrams/source/DGM-017-user-flow.mmd"
+      ]
+    },
+    {
+      "id": "UI-030",
+      "title": "Analytics match page: Overview tab",
+      "module": "ui",
+      "scope": "mvp",
+      "priority": "P1",
+      "target_milestone": "M5",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-ANALYTICS-PARITY-20261211",
+      "statement": "The Overview tab shall show, from the local replay digest only and under the unknown rules of UI-023: the header, ten hero cards, advantage chart with kill markers, buildings destroyed, lane results against the lane expectation, the draft in pick and ban order and the key teamfights and objectives described in UI-023; the net-worth lead and the experience lead of one team over the other per minute with event marks; a compact scoreboard; and the player's own movement map. A lead is shown for a minute only when all ten heroes have the value. The draft is shown only when the replay carries it; otherwise the tab says it is not in this replay and gives the recorded reason. The own-hero map is shown only when the replay has position samples for the own hero and a map calibration; otherwise it is replaced by its reason. Selecting a chart minute or an event moves the scrubber.",
+      "failure_behavior": "Every value absent from the digest renders “—” or “— ไม่ทราบ” with the digest's reason, never zero or an estimate. A missing draft, outcome or own hero shows an unknown state; the tab never infers a winner or the own hero. Without a map calibration or positions the own map is replaced by its reason.",
+      "acceptance": {
+        "scenario_id": "AC-UI-030",
+        "given": "digest fixtures with complete data and with each of draft, outcome, experience, net worth, own hero, positions and map calibration missing in turn; and replays of schema 3.2 and 3.3",
+        "when": "the user opens the Overview tab and selects chart minutes and events",
+        "then": "present values match the digest exactly; a lead is drawn only for minutes where all ten heroes have the value; a missing draft shows its recorded reason; the own map appears only with positions and calibration and otherwise shows its reason; each selection moves the scrubber; and nothing is inferred"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "evidence_refs": [],
+        "implementation_refs": [],
+        "procedure_ids": [
+          "TP-05",
+          "UAT-05"
+        ]
+      },
+      "contract_refs": [
+        "contracts/replay-bundle.schema.json"
+      ],
+      "spec_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "open_decisions": [
+        "DEC-NATIVE-EVIDENCE"
+      ],
+      "implementation_freedom": "Reuse the current replay library, match viewer and digest; keep view-model and visual-build logic as pure functions testable without launching the app, preserve unknown values and their reasons, and add no store of positions or other data.",
+      "product_need_ids": [
+        "PN-008"
+      ],
+      "design_component_ids": [
+        "CMP-READMODEL",
+        "CMP-MEMORY"
+      ],
+      "design_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "primary_design_component_id": "CMP-READMODEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "UI-031",
+      "title": "Analytics match page: Scoreboard tab",
+      "module": "ui",
+      "scope": "mvp",
+      "priority": "P1",
+      "target_milestone": "M5",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-ANALYTICS-PARITY-20261211",
+      "statement": "The Scoreboard tab shall show one table per team for the scrubbed time with, for each of its five heroes, the sub-views Standard (level, K/D/A, net worth, last hits and denies, GPM and the items held), Damage (hero damage dealt, damage received and death loss) and Support (the support purchases of UI-023). The final items with the minute bought, death loss, damage received and support purchases follow the rules and unknown marks of UI-023. A value the replay holds as samples shows the sample at the scrubbed time; a value the replay holds only as a final figure is labelled as final while the scrubber is before the end, and is never extrapolated or computed from another value. Team totals show only when all five heroes have the value. Columns that need replay fields the bundle schema does not carry (building damage, healing, buffs and kill contribution) are not shown in this phase. Selecting a row selects that hero for the page.",
+      "failure_behavior": "A value absent from the replay renders “—” with its reason, never zero. A team total with any missing hero value is unknown. Unknown items differ from an empty item list. A damage-received column without replay-engine schema 3.4 shows the unknown mark with “ต้องแยกรีเพลย์ด้วยเอนจินรุ่นใหม่”.",
+      "acceptance": {
+        "scenario_id": "AC-UI-031",
+        "given": "replay bundles of schema 3.2, 3.3 and 3.4 with samples at several times; a bundle missing last-hit, item or damage fields in turn; and rosters with fewer than five heroes per team",
+        "when": "the user opens the Scoreboard tab, scrubs through the match and opens each sub-view",
+        "then": "level, net worth, last hits and denies at the scrubbed time equal the bundle samples at that index; final-only figures are labelled final and never extrapolated; missing values show the unknown mark with its reason; team totals appear only for complete rosters; damage received and support purchases follow UI-023; and unbuilt columns are absent rather than empty"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "evidence_refs": [],
+        "implementation_refs": [],
+        "procedure_ids": [
+          "TP-05",
+          "UAT-05"
+        ]
+      },
+      "contract_refs": [
+        "contracts/replay-bundle.schema.json"
+      ],
+      "spec_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "open_decisions": [
+        "DEC-NATIVE-EVIDENCE"
+      ],
+      "implementation_freedom": "Reuse the current replay library, match viewer and digest; keep view-model and visual-build logic as pure functions testable without launching the app, preserve unknown values and their reasons, and add no store of positions or other data.",
+      "product_need_ids": [
+        "PN-008"
+      ],
+      "design_component_ids": [
+        "CMP-READMODEL",
+        "CMP-MEMORY"
+      ],
+      "design_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "primary_design_component_id": "CMP-READMODEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "UI-032",
+      "title": "Analytics match page: Log tab",
+      "module": "ui",
+      "scope": "mvp",
+      "priority": "P1",
+      "target_milestone": "M5",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-ANALYTICS-PARITY-20261211",
+      "statement": "The Log tab shall have two sub-views. Events is a chronological log of hero kills, building, Roshan and Tormentor events and rune pickups, filterable by event kind and by the selected heroes; choosing a row moves the scrubber. Kills is a killer-by-victim table of hero kills with the count printed in each cell and one hue for the cell shading, built from the recorded deaths with killer identity under the rules of UI-023 (non-hero killers under “อื่น ๆ”, unknown killer identity unknown), with the kill gold and gold lost of UI-023 where complete engine values are present. Items, buybacks, pauses and chat are not shown in this phase; chat is outside this requirement, and nothing here reads, stores or shows other players' chat or names.",
+      "failure_behavior": "An event or kill without the needed field shows the unknown mark with its reason. A killer that is not a hero is grouped, never attributed to a hero. A zero count in the kills table is printed as 0 only when the replay records deaths and otherwise shows “—”. Rows never invent a time.",
+      "acceptance": {
+        "scenario_id": "AC-UI-032",
+        "given": "bundles with deaths carrying hero, creep, tower, neutral, deny and unknown killers; bundles with and without building, Roshan, Tormentor and rune tracks; and a replay without kill-gold values",
+        "when": "the user opens Log › Events, filters by kind and hero, chooses a row, and opens Log › Kills",
+        "then": "the events listed match the recorded deaths, building and rune tracks; filters narrow the list; choosing a row moves the scrubber; the kills table totals per killer and per victim equal the count of recorded deaths; non-hero killers sit under “อื่น ๆ”; and no chat or other players' names appear"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "evidence_refs": [],
+        "implementation_refs": [],
+        "procedure_ids": [
+          "TP-05",
+          "UAT-05"
+        ]
+      },
+      "contract_refs": [
+        "contracts/replay-bundle.schema.json"
+      ],
+      "spec_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "open_decisions": [
+        "DEC-NATIVE-EVIDENCE"
+      ],
+      "implementation_freedom": "Reuse the current replay library, match viewer and digest; keep view-model and visual-build logic as pure functions testable without launching the app, preserve unknown values and their reasons, and add no store of positions or other data.",
+      "product_need_ids": [
+        "PN-008"
+      ],
+      "design_component_ids": [
+        "CMP-READMODEL",
+        "CMP-MEMORY"
+      ],
+      "design_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "primary_design_component_id": "CMP-READMODEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "UI-033",
+      "title": "Analytics match page: Graphs tab",
+      "module": "ui",
+      "scope": "mvp",
+      "priority": "P1",
+      "target_milestone": "M5",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-ANALYTICS-PARITY-20261211",
+      "statement": "The Graphs tab shall show one graph at a time, chosen from net worth, experience, level, K/D/A, last hits and hero damage dealt, and damage received only when the digest carries it (replay-engine schema 3.4, under UI-023). All graphs share the match time axis and the scrubber. Comparing heroes uses one small panel per hero or team, never two vertical axes in one panel. A minute without a sample is a gap, never zero. Every graph has a legend and a table view, and choosing a point moves the scrubber. Healing, losses and APM are not shown in this phase. Win probability and a performance score are not shown until the owner decides an outside dataset or a model, and are never shown uncalibrated.",
+      "failure_behavior": "A missing sample, hero or series shows the unknown mark with its reason; a graph whose series is absent for this replay says so instead of drawing an empty chart; nothing is estimated from the team.",
+      "acceptance": {
+        "scenario_id": "AC-UI-033",
+        "given": "digest and bundle fixtures with complete series, a gap minute, a missing hero series and, separately, damage received present and absent",
+        "when": "the user opens the Graphs tab, switches between graphs, compares heroes and chooses points",
+        "then": "one graph shows at a time on the shared axis; gaps stay gaps; hero comparison uses separate panels with no second vertical axis; every graph has a legend and a table view with the same values; choosing a point moves the scrubber; and healing, losses, APM, win probability and performance score are absent"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "evidence_refs": [],
+        "implementation_refs": [],
+        "procedure_ids": [
+          "TP-05",
+          "UAT-05"
+        ]
+      },
+      "contract_refs": [
+        "contracts/replay-bundle.schema.json"
+      ],
+      "spec_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "open_decisions": [
+        "DEC-NATIVE-EVIDENCE"
+      ],
+      "implementation_freedom": "Reuse the current replay library, match viewer and digest; keep view-model and visual-build logic as pure functions testable without launching the app, preserve unknown values and their reasons, and add no store of positions or other data.",
+      "product_need_ids": [
+        "PN-008"
+      ],
+      "design_component_ids": [
+        "CMP-READMODEL",
+        "CMP-MEMORY"
+      ],
+      "design_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "primary_design_component_id": "CMP-READMODEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "UI-034",
+      "title": "Analytics match page: Maps tab",
+      "module": "ui",
+      "scope": "mvp",
+      "priority": "P1",
+      "target_milestone": "M5",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-ANALYTICS-PARITY-20261211",
+      "statement": "The Maps tab shall show the layers Movement, Deaths and kills, Vision and Objectives for the selected heroes and the time range of the scrubber, as two maps (one per team) or one, on the replay map with the replay's calibration. Movement draws the position samples of the selected heroes as a heatmap or path; Deaths and kills draws a pin per recorded death with its killer where known; Vision draws ward tracks with team and lifetime and shows no ward type until the type is verified in the bundle; Objectives shows building, Roshan and Tormentor state at the scrubbed time. Each layer has a legend and a table view. Side is shown by colour and by shape (ally ring, enemy diamond), never by colour alone, and hero identity does not use a different colour per hero. The Runes, Farm and Fights layers are not part of this phase. A layer is drawn only when the replay carries its fields and a map calibration; otherwise it shows its reason.",
+      "failure_behavior": "Without a map calibration or position samples a layer is replaced by its reason, never an empty map. A ward without a verified type is drawn as a ward without a type. A time range with no samples says so. Unknown stays unknown.",
+      "acceptance": {
+        "scenario_id": "AC-UI-034",
+        "given": "bundles with and without position samples, ward tracks, building tracks and map calibration; a time range with no samples; and heroes selected on one team and on both",
+        "when": "the user opens the Maps tab, switches layers, selects heroes, brushes a time range and changes between two maps and one",
+        "then": "each layer shows only data present in the replay for the selected heroes and range; side is distinguishable without colour; wards show no type; a layer without its fields or calibration shows its reason; every layer has a legend and a table view; and Runes, Farm and Fights are absent"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "evidence_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/replay/heatmapMerge.mjs"
+        ],
+        "procedure_ids": [
+          "TP-05",
+          "UAT-05"
+        ]
+      },
+      "contract_refs": [
+        "contracts/replay-bundle.schema.json"
+      ],
+      "spec_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "open_decisions": [
+        "DEC-NATIVE-EVIDENCE"
+      ],
+      "implementation_freedom": "Reuse the current replay library, match viewer and digest; keep view-model and visual-build logic as pure functions testable without launching the app, preserve unknown values and their reasons, and add no store of positions or other data.",
+      "product_need_ids": [
+        "PN-008"
+      ],
+      "design_component_ids": [
+        "CMP-READMODEL",
+        "CMP-MEMORY"
+      ],
+      "design_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "primary_design_component_id": "CMP-READMODEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "UI-035",
+      "title": "Analytics Profile: cross-match Maps",
+      "module": "ui",
+      "scope": "mvp",
+      "priority": "P1",
+      "target_milestone": "M5",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-ANALYTICS-PARITY-20261211",
+      "statement": "The Profile section shall have a Maps view that shows the cross-match heatmap and death pins of the owner's own hero across the selected local replays of one patch, using the true positions in the replay file and never what Kohbor observed in game. It follows UI-028 for the scope chip, the source badge and the refusal of mixed or unknown patches; the side flip is off by default and labelled approximate when on. Choosing a match from the map opens that match page; going back returns to the map with its scope unchanged. The map is opened from Profile and never hides, replaces or disables the per-match page.",
+      "failure_behavior": "Replays of mixed or unknown patches are refused by naming the patches. A selection with no ready replay shows an empty state with its reason. A replay without positions is left out and counted by the scope chip. Unknown calibration shows the reason instead of drawing.",
+      "acceptance": {
+        "scenario_id": "AC-UI-035",
+        "given": "ready replays of one patch, of mixed patches and of an unknown patch; replays without position samples; and a selection of matches",
+        "when": "the user opens Profile › Maps, selects matches, turns the side flip on, chooses a match from the map and returns",
+        "then": "one patch merges and shows its scope chip and source label; mixed or unknown patches are refused with their names; the flip is off by default and labelled approximate when on; leftover replays are counted; choosing a match opens that match page and back restores the map with the same scope; and the per-match page is never hidden by opening the map"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "evidence_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/replay/heatmapMerge.mjs",
+          "apps/desktop/src/replay/heatmapMerge.d.mts",
+          "apps/desktop/src/replay/ReplayHeatmapPanel.tsx",
+          "apps/desktop/tests/replay-heatmap.test.ts",
+          "apps/desktop/src/analytics/AnalyticsPage.tsx"
+        ],
+        "procedure_ids": [
+          "TP-05",
+          "UAT-05"
+        ]
+      },
+      "contract_refs": [
+        "contracts/replay-bundle.schema.json"
+      ],
+      "spec_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "open_decisions": [
+        "DEC-NATIVE-EVIDENCE"
+      ],
+      "implementation_freedom": "Reuse the current replay library, match viewer and digest; keep view-model and visual-build logic as pure functions testable without launching the app, preserve unknown values and their reasons, and add no store of positions or other data.",
+      "product_need_ids": [
+        "PN-008"
+      ],
+      "design_component_ids": [
+        "CMP-READMODEL",
+        "CMP-MEMORY"
+      ],
+      "design_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "primary_design_component_id": "CMP-READMODEL",
+      "diagram_ids": [
+        "DGM-017"
+      ],
+      "diagram_refs": [
+        "docs/diagrams/source/DGM-017-user-flow.mmd"
+      ]
+    },
+    {
+      "id": "UI-036",
+      "title": "Analytics visual modules",
+      "module": "ui",
+      "scope": "mvp",
+      "priority": "P1",
+      "target_milestone": "M5",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-ANALYTICS-PARITY-20261211",
+      "statement": "Every visual in Analytics shall be one module that declares its id, its Thai and English titles, its scope (match, multi-match or both), the replay fields it needs, its source, its minimum sample, a pure build function from data and filters to a model, a draw function that reads no data, and a legend and a table function. A module whose needed field is absent from the replay's version says “ไม่มีในรีเพลย์รุ่นนี้ / not in this replay version” and draws nothing; below its minimum sample it says so instead of drawing. A module's minimum sample is set in its own definition before it ships and is not set by this requirement. Every module receives the same filters: scope of matches, patch, perspective, hero set and time range, and side normalisation off by default. In this phase the modules are the movement heatmap, the death and kill map, the time-brushed heatmap, the vision map, the objective strip and the advantage river; adding a visual does not need a new page design.",
+      "failure_behavior": "A module with a missing field or too small a sample shows its reason and draws nothing. A module without a legend or a table function is not registered. Unknown stays unknown and is never drawn as zero.",
+      "acceptance": {
+        "scenario_id": "AC-UI-036",
+        "given": "module definitions for the six modules of this phase; hand-made inputs that are empty, hold one sample, lack a needed field or hold a time range with no samples; and a module definition missing its legend or table function",
+        "when": "the build functions run on those inputs and the modules are registered",
+        "then": "each build function returns the expected model or a stated reason for every input; a module with an absent field or a too small sample draws nothing and says why; a module missing its legend or table function is refused; and the draw function reads no data"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "evidence_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/replay/heatmapMerge.mjs",
+          "apps/desktop/tests/replay-heatmap.test.ts"
+        ],
+        "procedure_ids": [
+          "TP-05",
+          "UAT-05"
+        ]
+      },
+      "contract_refs": [
+        "contracts/replay-bundle.schema.json"
+      ],
+      "spec_refs": [
+        "docs/design/UX-SPEC.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "open_decisions": [
+        "DEC-NATIVE-EVIDENCE"
+      ],
+      "implementation_freedom": "Reuse the current replay library, match viewer and digest; keep view-model and visual-build logic as pure functions testable without launching the app, preserve unknown values and their reasons, and add no store of positions or other data.",
+      "product_need_ids": [
+        "PN-008"
+      ],
+      "design_component_ids": [
+        "CMP-READMODEL",
+        "CMP-MEMORY"
+      ],
+      "design_refs": [
         "docs/design/UX-SPEC.md",
         "docs/governance/DECISION-LOG.md"
       ],

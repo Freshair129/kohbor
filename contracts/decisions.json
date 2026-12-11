@@ -1817,10 +1817,20 @@
       ],
       "related": [
         "DEC-ANALYTICS-V2",
-        "DEC-UX-REVIEW-20261125"
+        "DEC-UX-REVIEW-20261125",
+        "DEC-ANALYTICS-PARITY-20261211"
       ],
       "safe_interim": "The replay-engine schema 3.2 request is pending. Keep permanent buffs, auras and stack counts unknown, show the approved note, and do not derive Duel-win or tower buffs. Use Ctrl+Alt+0 until packaged Windows shortcut handling is confirmed.",
-      "closure_evidence": "Owner words ?Approve D1?D8?, relayed by the lead and recorded by an agent on 2026-11-25. Pure logic checks do not establish rendered, native, live-match or packaged WebView acceptance; those remain NOT_RUN."
+      "closure_evidence": "Owner words ?Approve D1?D8?, relayed by the lead and recorded by an agent on 2026-11-25. Pure logic checks do not establish rendered, native, live-match or packaged WebView acceptance; those remain NOT_RUN.",
+      "amendments": [
+        {
+          "amended_on": "2026-12-11",
+          "decided_by": "product_owner",
+          "owner_words": "อนุมัติ แทนของเดิม",
+          "channel": "owner in chat with the analytics-domain session 2026-12-11, recorded by an agent; see DEC-ANALYTICS-PARITY-20261211",
+          "decision": "D1 and D2 are superseded in part by DEC-ANALYTICS-PARITY-20261211: the shell header also carries the section bar, the three-region replay workspace becomes the Playback tab of the match page, and the summary that D2 put above the assistant is shown on the Overview, Scoreboard, Graphs, Log and Focus tabs. D3 to D8 stand. Pane measurements are not re-measured by that decision."
+        }
+      ]
     },
     {
       "id": "DEC-MATCH-SUMMARY",
@@ -1848,10 +1858,20 @@
       "related": [
         "DEC-ANALYTICS-LAYOUT",
         "DEC-LANE-EXPECTATION",
-        "DEC-NATIVE-EVIDENCE"
+        "DEC-NATIVE-EVIDENCE",
+        "DEC-ANALYTICS-PARITY-20261211"
       ],
       "safe_interim": "Until the native receipt exists, UI-023 stays NOT_RUN; unit fixtures are synthetic evidence only.",
-      "closure_evidence": "Owner words “Approve as recommended” in the lead session on 2026-11-26, recorded by an agent. Synthetic unit checks do not establish rendered, native or live-match acceptance; those remain NOT_RUN."
+      "closure_evidence": "Owner words “Approve as recommended” in the lead session on 2026-11-26, recorded by an agent. Synthetic unit checks do not establish rendered, native or live-match acceptance; those remain NOT_RUN.",
+      "amendments": [
+        {
+          "amended_on": "2026-12-11",
+          "decided_by": "product_owner",
+          "owner_words": "อนุมัติ แทนของเดิม",
+          "channel": "owner in chat with the analytics-domain session 2026-12-11, recorded by an agent; see DEC-ANALYTICS-PARITY-20261211",
+          "decision": "The summary tab is no longer one tab: its content moves, rules unchanged, to the Overview, Scoreboard, Graphs, Log and Focus tabs of the ten-tab match page (UI-030 to UI-033; UI-023 keeps the content and unknown rules). The native evidence rule of item 3 stands and the receipt names which tabs and sections showed values or unknown."
+        }
+      ]
     },
     {
       "id": "DEC-REPLAY-AUTO-PARSE",
@@ -2760,6 +2780,70 @@
       ],
       "safe_interim": "Before this change the app labels the 7.41f data with its patch and shows a schedule-label mismatch.",
       "closure_evidence": "Owner words in chat 2026-12-06 recorded by an agent; measurement by a Claude sub-agent over the local replay library (bundles of builds 6996-6999); stats pack apps/desktop/src/assets/dota/7010/stats.json sha256 ba65fcb560c31ed6532f2c70975121d47354906e179d2b9bd528056d20242abd. Native and live evidence: NOT_RUN."
+    },
+    {
+      "id": "DEC-ANALYTICS-PARITY-20261211",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "The Analytics information architecture (five sections, a ten-tab match page), the amendments of UI-021, UI-022, UI-023 and UI-024 and the new requirements UI-028 to UI-036 for phases 0 and 1.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the analytics-domain session and in the app's question dialog of the governance session, 2026-12-11; recorded by agents (docs/governance/records/2026-12-11-analytics-parity-owner-approval.md and 2026-12-11-analytics-parity-owner-answers.md)",
+      "owner_words": "แมตช์+โปรไฟล์ของฉัน / 10 แท็บแบบ STRATZ / เขียนspec 8 แท็บไว้ด้วย / อนุมัติ แทนของเดิม / ใช่ทุกแท็บ / ที่เหลือ 3 เรื่องเอาตามที่แนะนำ / Alt+← / Alt+→ (แนะนำ) / แผงพับได้ทุกแท็บ (แนะนำ) / คงใน Playback ก่อน (แนะนำ) / เทียบประวัติตัวเอง (แนะนำ)",
+      "decision": "The product owner approved the Analytics design in place of the current Analytics layout (owner words “อนุมัติ แทนของเดิม”, asked about UI-021 to UI-024) and answered the four inputs the approval left open. The owner approved the design, not requirement wording.\n1. Scope. Analytics covers the owner's own matches and profile (“แมตช์+โปรไฟล์ของฉัน”). As a design floor it offers at least the views STRATZ and Dotabuff give for those, and it leads with visual data such as the heatmap. World pages (hero meta, leaderboards, leagues, other players' profiles) are out. The Dotabuff side was not checked on its real pages; no requirement claims parity with Dotabuff.\n2. Information architecture. Five sections under the `insights` route: Home, Matches, Profile, Heroes and Visual Lab. The match page has ten tabs in STRATZ's order: Overview, Scoreboard, Builds, Lanes, Log, Graphs, Maps, Focus, Performance and Playback (“10 แท็บแบบ STRATZ”). An 8-tab variant stays on record in the design's Appendix A and is not chosen (“เขียนspec 8 แท็บไว้ด้วย”).\n3. What it replaces. The design replaces the Analytics workspace layout of UI-021 and DEC-ANALYTICS-LAYOUT D1 and D2 in part: the existing three-region replay workspace becomes the Playback tab, and the header now also carries the section bar. DEC-ANALYTICS-LAYOUT D3 to D8, DEC-ANALYTICS-V2, DEC-LANE-EXPECTATION and DEC-MATCH-SUMMARY stand. The summary content of DEC-MATCH-SUMMARY moves to the Overview, Scoreboard, Graphs, Log and Focus tabs with its rules unchanged.\n4. Match switching keys (F1). Alt+Left and Alt+Right open the previous and next match and keep the tab. `[` and `]` keep changing playback speed.\n5. Assistant and left panel (F2). The UI-022 assistant is a right pane, and the notes and reports panel a left pane, each collapsible and available on every match tab. Their rules, consent and Ctrl+J are unchanged.\n6. Jungle section (F3). The UI-024 jungle section stays in the Playback tab, where it is today, and moves to Maps › Farm and Focus when those open. The owner first accepted the draft's Maps › Farm and Focus (“ที่เหลือ 3 เรื่องเอาตามที่แนะนำ”) and then, shown that Farm needs parser work and Focus is closed in phases 0 and 1, chose to keep it in Playback first.\n7. Performance tab. This match against the owner's own earlier matches on the same hero or role, computed locally, with no data about other players. It is built after phase 1; until then the tab is shown disabled.\n8. Phases. This decision's requirements cover phases 0 and 1: the section frame, the match page with Overview, Scoreboard, Log, Graphs, Maps and Playback, Profile › Maps and the visual module contract. Tabs not yet built (Builds, Lanes, Focus, Performance) and sections not yet built (Home, Heroes, Visual Lab, and Profile views other than Maps) are shown disabled with “ยังไม่เปิด / not open yet” and never open an empty page. Later phases need their own change request.\nNot decided here: requirement wording, any threshold or pass line, outside data for comparison numbers, performance scores or win probability, chat and peers, the minimum samples of the habit sentences, retention and the Dotabuff check.",
+      "reason": "The owner asked for Analytics with at least what STRATZ and Dotabuff offer for the owner's own matches and profile, leading with visual data and easy to use. The approved design places every existing Analytics feature on a ten-tab match page; the requirements must say so, or the layout of UI-021 and the design contradict each other.",
+      "alternatives_considered": [
+        "An 8-tab match page (kept on record in the design's Appendix A, not chosen).",
+        "Keep the UI-021 layout and add the new views elsewhere (rejected by the owner's approval to replace it).",
+        "`[` and `]` for previous and next match (rejected: the replay viewer already uses them for playback speed).",
+        "Ctrl+[ and Ctrl+] or no key in phase 0 and 1 for match switching (offered, not chosen).",
+        "Assistant and notes only in the Playback tab (offered, not chosen).",
+        "Jungle section in Maps › Farm and Focus at once (offered, not chosen: Farm needs parser work and Focus is closed in phase 0 and 1)."
+      ],
+      "affected_need_ids": [
+        "PN-008"
+      ],
+      "affected_requirement_ids": [
+        "UI-021",
+        "UI-022",
+        "UI-023",
+        "UI-024",
+        "UI-028",
+        "UI-029",
+        "UI-030",
+        "UI-031",
+        "UI-032",
+        "UI-033",
+        "UI-034",
+        "UI-035",
+        "UI-036"
+      ],
+      "related": [
+        "DEC-ANALYTICS",
+        "DEC-ANALYTICS-V2",
+        "DEC-ANALYTICS-LAYOUT",
+        "DEC-MATCH-SUMMARY",
+        "DEC-LANE-EXPECTATION",
+        "DEC-UX-REVIEW-20261125",
+        "DEC-JUNGLE-MAP-20261129",
+        "DEC-GAME-DATA-20261129",
+        "DEC-REPLAY-INTEGRATION",
+        "DEC-DESIGN-SYSTEM-20261203",
+        "DEC-NATIVE-EVIDENCE",
+        "DEC-RETENTION",
+        "DEC-PRIVACY-LEGAL",
+        "DEC-PRO-PLAYER-CARD"
+      ],
+      "proposal_ref": "coord:design/analytics-domain-20261210/approved-20261211/ (design bundle frozen at approval); coord:design/analytics-domain-20261210/DRAFT-DEC-ANALYTICS-PARITY-20261211.md (agent draft, verified and corrected by this record)",
+      "safe_interim": "Until the build lands, the current Analytics layout of UI-021 is what the app does. The requirements UI-028 to UI-036 are an agent draft of wording the owner has not confirmed, with priority P1 and milestone M5 assumed like UI-021 and UI-023. No code changes under this decision. Nothing new is stored, so DEC-RETENTION and DEC-PRIVACY-LEGAL stay open and untouched; chat, peers and the observed-live layer stay out. Content whose new tab is not yet open stays where it is today.",
+      "closure_evidence": "Owner words as listed, recorded in docs/governance/records/2026-12-11-analytics-parity-owner-approval.md and docs/governance/records/2026-12-11-analytics-parity-owner-answers.md. The design was shown as a wireframe with seeded sample data, not measured behaviour. Source, synthetic, native and live evidence for UI-028 to UI-036 is NOT_RUN: no code was written.",
+      "open_questions": [
+        "Owner to confirm the wording of UI-028 to UI-036 and the amendments of UI-021 to UI-024, and the assumed priority P1 and milestone M5.",
+        "Owner to confirm the agent's reading that content whose new tab is closed (the hero comparison tab, “คู่ปรับ”, lane cards) stays where it is today until the tab opens; the design does not say.",
+        "Seek step sizes: the design says arrows seek 5 s and Shift+arrows 1 min, the viewer seeks 1 s and 10 s; the requirements keep the viewer's behaviour until the owner chooses.",
+        "Search by match ID, the “top 3 moments” block, and the keys `/` are not in UI-028 to UI-036: search touches the raw-match-ID display rule of DEC-REPLAY-INTEGRATION item 4, and “top 3 moments” needs a selection rule."
+      ]
     }
   ]
 }

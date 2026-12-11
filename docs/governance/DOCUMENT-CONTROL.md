@@ -93,6 +93,10 @@ Where information is incomplete, resolve the named decision into a concrete neut
 3. A repository document cites a coord file only through the logical root `coord:`, never an absolute drive path. A coord file is not evidence of approval by itself.
 4. Once a decision text is transcribed into DECISION-LOG and decisions.json, the coord original may carry a first line "transcribed into <DEC id> on <date>; the repository record governs" (a ledger edit by the lead).
 
+## Change record for DEC-ANALYTICS-PARITY-20261211 (2026-12-11, same baseline version)
+
+The 2026-12-11 owner approval of the Analytics design adds DEC-ANALYTICS-PARITY-20261211, amends UI-021 and UI-023 (and UI-022 and UI-024 for placement only) and adds UI-028 to UI-036 under PN-008 for phases 0 and 1: the section frame, the ten-tab match page, the Overview, Scoreboard, Log, Graphs and Maps tabs, Profile › Maps and the visual module contract. The owner approved the design, not the requirement wording; the wording is an agent draft awaiting the owner. DEC-ANALYTICS-LAYOUT and DEC-MATCH-SUMMARY carry an amendment note. Both owner records are promoted under section 6.1 and the design bundle is listed in the INDEX. SRS, RTM, Gherkin, PRD, SDD, UX-SPEC, the domain state and DGM-017 (source, image and validation entry) are aligned. DEC-RETENTION and DEC-PRIVACY-LEGAL stay open and untouched; no threshold is added. Runtime and native evidence remain NOT_RUN.
+
 ## Change record for DEC-REPLAY-AUTOFETCH (2026-11-27, same baseline version)
 
 The 2026-11-27 owner-approved CR-REPLAY-AUTOFETCH adds DEC-REPLAY-AUTOFETCH and requirement MEM-008 (opt-in replay fetch via OpenDota and Valve's replay host, off by default, automatic at match end, download deleted after parse), and amends MEM-007's no-network rule and UI-002's match ID use to allow that fetch only. REPLAY-PIPELINE and UX-SPEC are aligned. SRS, RTM and Gherkin are regenerated. No diagram changes. Runtime and native evidence remain NOT_RUN.

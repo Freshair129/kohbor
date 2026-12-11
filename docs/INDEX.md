@@ -176,6 +176,8 @@ Promoted owner records are copies of coordination-ledger files that hold owner w
 | --- | --- | --- |
 | [Owner approvals of the 2026-11-20 contracts](governance/records/2026-11-20-contract-approvals.md) | `coord:reports/2026-11-20-contract-approvals.md` | 536a82653d4d |
 | [Owner decision text for the UI core (Command Deck)](governance/records/2026-11-20-dec-visuals-ui-core.md) | `coord:reports/2026-11-20-dec-visuals-ui-core.md` | ebeadc7a24eb |
+| `coord:design/analytics-domain-20261210/approved-20261211/` | frozen design bundle the owner approved on 2026-12-11: `ANALYTICS-SPEC-20261211.md` (cbb04ee2b554), `ANALYTICS-SITEMAP-20261211.md` (cc4d6ef7889a), `analytics-wireframe-20261211.html` (ae21e7b5bc47), `DRAFT-CR-ANALYTICS-MATCH-PAGE.md` (c056286c3d4c); `SHA256SUMS.txt` lists full hashes; the wireframe uses seeded sample data; design only, no requirement wording | DECISION-LOG, decisions.json, UI-028 to UI-036 | DEC-ANALYTICS-PARITY-20261211 |
+| `coord:reports/2026-12-10-analytics-replay-scope-cut-list.md` | agent report (26 rows); its direction is reversed by DEC-ANALYTICS-PARITY-20261211 for the owner's own matches and profile; rows about other players' data stay out | DECISION-LOG, decisions.json | DEC-ANALYTICS-PARITY-20261211 |
 | [Change request: item suggestions](governance/records/2026-11-22-cr-item-suggestions.md) | `coord:reports/2026-11-22-cr-item-suggestions.md` | ad3984820033 |
 | [Change request: counter picks](governance/records/2026-11-22-cr-counter-picks.md) | `coord:reports/2026-11-22-cr-counter-picks.md` | 4ecdd4c5ddc8 |
 | [Change request: in-game top-bar CV (DEC-TOPBAR-CV)](governance/records/2026-11-22-cr-ingame-topbar-cv.md) | `coord:reports/2026-11-22-cr-ingame-topbar-cv.md` | b23f77390d19 |
@@ -186,6 +188,8 @@ Promoted owner records are copies of coordination-ledger files that hold owner w
 | [Packs browse decisions](governance/records/2026-11-20-packs-browse-decisions.md) | `coord:design/packs-browse-20261120/DECISIONS.md` | 6010d65ffbae |
 | [GoVibe reference owner decisions](governance/records/2026-11-20-govibe-ref-owner-decisions.md) | `coord:design/govibe-ref/OWNER-DECISIONS.md` | a2e815911d7f |
 | [Voice assistant owner decisions](governance/records/2026-11-20-voice-assistant-owner-decisions.md) | `coord:design/voice-assistant-20261120/OWNER-DECISIONS.md` | 3742dadc3ca9 |
+| [Owner approval of the Analytics parity design, 2026-12-11 (DEC-ANALYTICS-PARITY-20261211)](governance/records/2026-12-11-analytics-parity-owner-approval.md) | `coord:design/analytics-domain-20261210/OWNER-APPROVAL-20261211.md` | 51fde7fc1868 |
+| [Owner answers on keys, panels, jungle section and Performance tab, 2026-12-11 (DEC-ANALYTICS-PARITY-20261211)](governance/records/2026-12-11-analytics-parity-owner-answers.md) | `coord:reports/2026-12-11-analytics-parity-owner-answers.md` | 5ce897874092 |
 
 ### External records
 

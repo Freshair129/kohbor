@@ -49,6 +49,15 @@
     "UI-025",
     "UI-026",
     "UI-027",
+    "UI-028",
+    "UI-029",
+    "UI-030",
+    "UI-031",
+    "UI-032",
+    "UI-033",
+    "UI-034",
+    "UI-035",
+    "UI-036",
     "PCARD-001",
     "PCARD-002",
     "PCARD-003"
@@ -81,7 +90,8 @@
     "DEC-OWN-HERO-CARD-DENSITY",
     "DEC-SETTINGS-LAYOUT",
     "DEC-BANNER-WARMUP",
-    "DEC-PRO-PLAYER-CARD"
+    "DEC-PRO-PLAYER-CARD",
+    "DEC-ANALYTICS-PARITY-20261211"
   ],
   "task_id_prefixes": [],
   "artefacts": [

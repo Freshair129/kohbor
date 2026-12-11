@@ -30,12 +30,16 @@ flowchart TB
 
   Read --> Truth["Show fresh, stale or unknown"]
   Overlay --> Truth
-  Tools --> Analytics["Analytics: match list and replay workspace"]
-  Analytics --> MatchList["Thai day groups, date/result filters, .dem and row actions"]
-  MatchList --> ReplayDetail["Open selected match detail"]
-  Analytics --> Documents["Left: read-only system note and AI Markdown tabs"]
-  Analytics --> Map["Centre: replay map, hero cards and playback"]
-  Analytics --> ChatPanel["Right: optional AI chat"]
+  Tools --> Analytics["Analytics: five sections under one route"]
+  Analytics --> Sections["Section bar: Home, Matches, Profile, Heroes, Visual Lab; unbuilt sections disabled"]
+  Sections --> MatchList["Matches: Thai day groups, date/result filters, .dem and row actions"]
+  Sections --> ProfileMaps["Profile: Maps, cross-match heatmap of one patch"]
+  ProfileMaps --> ReplayDetail
+  MatchList --> ReplayDetail["Open selected match: ten tabs and one scrubber"]
+  ReplayDetail --> Tabs["Overview, Scoreboard, Log, Graphs, Maps; Builds, Lanes, Focus, Performance disabled"]
+  ReplayDetail --> Map["Playback tab: replay map, hero cards and timeline"]
+  ReplayDetail --> Documents["Left, collapsible: notes and AI Markdown reports"]
+  ReplayDetail --> ChatPanel["Right, collapsible: optional AI chat"]
   ChatPanel --> AiGate{"Key, consent and AI on?"}
   AiGate -->|No| Template["No-AI state and local coach templates"]
   AiGate -->|Yes| Submit{"User submits a question?"}

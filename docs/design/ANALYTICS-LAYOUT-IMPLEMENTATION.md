@@ -11,6 +11,8 @@ authority: "Implementation notes for the Analytics layout under DEC-ANALYTICS-LA
 
 # Analytics layout implementation notes
 
+**Placement update (DEC-ANALYTICS-PARITY-20261211, 2026-12-11):** the workspace these notes describe is now the Playback tab of the match page governed by UI-029; the section frame is UI-028. The pane model, hero-card setting and status tray described here are unchanged. The summary notes below describe content that moves to the Overview, Scoreboard, Graphs, Log and Focus tabs (UI-023, UI-030 to UI-033); until those tabs are built the code stays as described.
+
 **Decision:** DEC-ANALYTICS-LAYOUT, approved by the product owner on 2026-11-25. The detailed visual and interaction source remains `F:\kohbor-coord\design\analytics-layout-20261125\DESIGN.md`; its `prototype.html` is a visual reference, not application evidence.
 
 ## Implemented wiring
