@@ -2940,6 +2940,26 @@
         "DEC-MON-ACCOUNT-REQUIRED-20261211",
         "DEC-MON-DATA-EGRESS-20261211"
       ]
+    },
+    {
+      "id": "DEC-MON-SUB-SCOPE-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "The entitlement matrix, the Analytics gating design, the rewrite of UI-020 to UI-026 and MEM-006 to MEM-008, and the subscription price structure.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-4 ตามแนะนำ (answering decision D-4 of the design package)",
+      "decision": "The monthly subscription gates full Analytics: the ten match tabs, Profile, Heroes, Trends, Visual Lab, cross-match maps, habits and benchmarks against the player's own history, unlimited within published fair-use limits. Free for every signed-in account (there is no guest): the last-match summary card (one screen, for the newest matches within a free quota) and playback of a locally parsed replay (the 2D viewer), which works offline because it shows what happened and recommends nothing. Reflex features (DEC-MON-OFFLINE-LINE-20261211), installed packs and replay parsing into the local bundle are never gated.",
+      "reason": "Gives the subscription a clear product (Analytics) and leaves a free taste and the plain replay viewer without making safety or local features depend on payment.",
+      "not_decided": "The free quota of matches for the summary card; the fair-use limits (DEC-MON-FAIR-USE); price, trial and billing rules; which tabs or fields the free card shows; whether features that already ship ungated in the installer are withdrawn (this decision withdraws none). Limit stated plainly: any gate that only a client check enforces on data already in the local bundle can be patched out by someone who edits the installer, so only server-computed Analytics views are protected in fact; the design must say which views are which (package CR-8, U-11). No requirement text changes (UI-020 to UI-026, MEM-006 to MEM-008 and the 2026-12-11 Analytics spec stay as written until their change requests are approved) and no build is authorised.",
+      "evidence": "coord:design/monetization-20261211/01-business-model.md section 3 (agent proposal)",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-OFFLINE-LINE-20261211",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211"
+      ]
     }
   ]
 }

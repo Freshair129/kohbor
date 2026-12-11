@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.28"
+version: "0.3.29"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -960,3 +960,14 @@ Recorded by an agent. Owner words in chat: "ตอบ D-3 ตามแนะน�
 3. Test for a new feature: if the server vanished, could the output still be exactly right? Yes: reflex. It needs judgement, statistics or history: counsel.
 
 **Not decided here:** the gate on each counsel feature (subscription, credits or a free quota: D-4, D-5, D-6); the classification of features that already ship in the installer and compute advice locally (counter-picks, item suggestions, risk heuristics, the draft bar): none is withdrawn and nothing says they move; how long a stored session lets the app start offline. No requirement text changes and no build is authorised.
+
+### Owner decision: what the subscription gates (DEC-MON-SUB-SCOPE-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-4 ตามแนะนำ", answering decision D-4 of the design package (`coord:design/monetization-20261211/01-business-model.md` section 3; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:**
+1. The monthly subscription gates **full Analytics**: the ten match tabs, Profile, Heroes, Trends, Visual Lab, cross-match maps, habits and benchmarks against the player's own history, unlimited within published fair-use limits.
+2. Free for every signed-in account (there is no guest mode): the **last-match summary card** (one screen, newest matches within a free quota) and **playback of a locally parsed replay** (the 2D viewer; it works offline because it shows what happened and recommends nothing).
+3. Never gated: reflex features (DEC-MON-OFFLINE-LINE-20261211), installed packs, and replay parsing into the local bundle.
+
+**Not decided here:** the free quota of matches; the fair-use limits (DEC-MON-FAIR-USE); price, trial and billing rules; which fields the free card shows; whether features that already ship ungated in the installer are withdrawn (none is). **Stated limit:** a gate enforced only by a client check on data already in the local bundle can be patched out by someone who edits the installer, so only server-computed views are protected in fact; the design has to say which views are which (package CR-8, U-11). UI-020 to UI-026, MEM-006 to MEM-008 and the 2026-12-11 Analytics spec stay as written until their change requests are approved; no build is authorised.
