@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { buildScopeChip, SOURCE_REPLAY_FILE } from "../analytics/matchPageModel.mjs";
 import type { Locale } from "../copy";
 import type { ReplayLibraryEntry } from "./replayLibraryClient";
 import { formatReplayMatchDate, replayEntryHero, replayEntryTimeMs } from "./replayLibraryModel";
@@ -33,12 +34,15 @@ type Shown =
   | { state: "error"; message: string }
   | { state: "ready"; result: Extract<MergeResult, { ok: true }>; mapUrl: string | null; cal: ReturnType<typeof chooseMapCalibration>["calibration"] };
 
-export function ReplayHeatmapPanel({ locale, entries, openBundle, onClose }: {
+export function ReplayHeatmapPanel({ locale, entries, openBundle, onClose, onOpenMatch }: {
   locale: Locale;
   entries: readonly ReplayLibraryEntry[];
   openBundle: (matchId: string) => Promise<unknown>;
-  onClose: () => void;
+  onClose?: () => void;
+  /** UI-035: choosing a match from the map opens that match page; the map keeps its scope while it is away. */
+  onOpenMatch?: (matchId: string) => void;
 }) {
+  const [filterOpen, setFilterOpen] = useState(true);
   const ready = useMemo(() => entries.filter(entry => entry.status.state === "ready"), [entries]);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [flip, setFlip] = useState<boolean>(DEFAULT_FLIP); // default OFF: owner has not decided
@@ -112,14 +116,25 @@ export function ReplayHeatmapPanel({ locale, entries, openBundle, onClose }: {
   }, [shown]);
 
   const ownHeroMissing = (entry: ReplayLibraryEntry) => !replayEntryHero(entry);
+  const openFromPin = (event: ReactMouseEvent<HTMLCanvasElement>) => {
+    if (shown.state !== "ready" || !onOpenMatch) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    const px = ((event.clientX - box.left) / box.width) * CANVAS, py = ((event.clientY - box.top) / box.height) * CANVAS;
+    let best: { key: string; d: number } | null = null;
+    for (const pin of shown.result.pins) {
+      const d = Math.hypot((pin.cell[0] + 0.5) / shown.result.n * CANVAS - px, (pin.cell[1] + 0.5) / shown.result.n * CANVAS - py);
+      if (d <= 10 && (!best || d < best.d)) best = { key: pin.key, d };
+    }
+    if (best) onOpenMatch(best.key);
+  };
 
   return (
     <section className="analytics-heatmap" aria-label={t(locale, "แผนที่ความร้อนข้ามแมตช์", "Cross-match heatmap")}
       style={{ display: "grid", gridTemplateColumns: "minmax(220px, 300px) minmax(0, 1fr)", gap: 12, padding: 12, minHeight: 0, overflow: "auto" }}>
-      <div style={{ display: "grid", gap: 8, alignContent: "start" }}>
+      <div style={{ display: "grid", gap: 8, alignContent: "start" }} hidden={!filterOpen} id="a01-heatmap-filter">
         <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
           <strong>{t(locale, "ฮีทแมปข้ามแมตช์ (แพตช์เดียว)", "Cross-match heatmap (one patch)")}</strong>
-          <button type="button" onClick={onClose}>{t(locale, "ปิด", "Close")}</button>
+          {onClose && <button type="button" onClick={onClose}>{t(locale, "ปิด", "Close")}</button>}
         </header>
         <p role="note" style={{ margin: 0 }}>{HEATMAP_SOURCE_LABEL[locale]}</p>
         <p style={{ margin: 0, opacity: 0.8 }}>{t(locale, "แสดงเฉพาะฮีโร่ของคุณเอง การตายมาจากรายการตายใน match.json", "Own hero only. Deaths come from the match.json death records.")}</p>
@@ -148,19 +163,30 @@ export function ReplayHeatmapPanel({ locale, entries, openBundle, onClose }: {
       </div>
       <div style={{ display: "grid", gap: 6, alignContent: "start", minWidth: 0 }}>
         {shown.state === "ready" ? <>
-          <p role="note" style={{ margin: 0 }}>
-            <strong>{HEATMAP_SOURCE_LABEL[locale]}</strong>
-            {" · "}{t(locale, `แพตช์ ${shown.result.patch}`, `Patch ${shown.result.patch}`)}
-            {" · "}{t(locale, `${shown.result.used.length} แมตช์`, `${shown.result.used.length} matches`)}
-            {" · "}{t(locale, `${shown.result.pins.length} การตาย`, `${shown.result.pins.length} deaths`)}
-            {shown.result.flip && ` · ${t(locale, "หมุน 180° (โดยประมาณ)", "rotated 180° (approximate)")}`}
-          </p>
+          {(() => {
+            const chip = buildScopeChip({ matchCount: shown.result.used.length, leftOut: shown.result.skipped.length, patch: shown.result.patch, heroFilter: t(locale, "ฮีโร่ของฉันในแต่ละแมตช์", "my hero in each match") });
+            return <p role="note" style={{ margin: 0, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+              <button type="button" className="a01-scope-chip" aria-expanded={filterOpen} aria-controls="a01-heatmap-filter" onClick={() => setFilterOpen(open => !open)}
+                title={t(locale, "เปิดตัวกรอง", "Open the filter sheet")}>{t(locale, chip.text, chip.textEn)}{chip.leftOutText ? ` · ${chip.leftOutText}` : ""}</button>
+              <span className="a01-source" data-source={SOURCE_REPLAY_FILE.id}>{t(locale, SOURCE_REPLAY_FILE.th, SOURCE_REPLAY_FILE.en)}</span>
+              <strong>{HEATMAP_SOURCE_LABEL[locale]}</strong>
+              {" · "}{t(locale, `${shown.result.pins.length} การตาย`, `${shown.result.pins.length} deaths`)}
+              {shown.result.flip && ` · ${t(locale, "หมุน 180° (โดยประมาณ)", "rotated 180° (approximate)")}`}
+            </p>;
+          })()}
           {shown.result.skipped.length > 0 && <p role="status" style={{ margin: 0 }}>{t(locale, `ข้าม ${shown.result.skipped.length} แมตช์ (ไม่ทราบฮีโร่ของคุณ)`, `${shown.result.skipped.length} matches skipped (own hero unknown)`)}</p>}
           {shown.result.outside + shown.result.pinsOutside > 0 && <p role="status" style={{ margin: 0 }}>{t(locale, `จุดนอกแผนที่ ${shown.result.outside + shown.result.pinsOutside} จุดไม่ถูกวาด`, `${shown.result.outside + shown.result.pinsOutside} points outside the map were not drawn`)}</p>}
-          <canvas ref={canvas} width={CANVAS} height={CANVAS} style={{ width: "100%", maxWidth: CANVAS, aspectRatio: "1 / 1" }}
+          <canvas ref={canvas} width={CANVAS} height={CANVAS} style={{ width: "100%", maxWidth: CANVAS, aspectRatio: "1 / 1", cursor: onOpenMatch ? "pointer" : undefined }} onClick={openFromPin}
             aria-label={t(locale, "ฮีทแมปและจุดตายรวมหลายแมตช์", "Merged heatmap and death pins across matches")} />
           <p style={{ margin: 0, opacity: 0.75 }}>{t(locale, "ค่าปรับแผนที่ 7.42 ยังไม่ได้ตรวจกับรีเพลย์ 7.42 ความคลาดเคลื่อนที่คาดไว้ราว 4 พิกเซล ห้ามอ้างว่าแม่นยำทางภาพ", "The 7.42 map calibration is not validated against a 7.42 replay (expected error about 4 px); do not read it as visually exact.")} {DEATH_PIN_SOURCE}</p>
-        </> : <p style={{ margin: 0, opacity: 0.8 }}>{HEATMAP_SOURCE_LABEL[locale]}</p>}
+          {onOpenMatch && <ul className="a01-heat-matches" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 6 }} aria-label={t(locale, "แมตช์ในแผนที่นี้", "Matches in this map")}>
+            {shown.result.used.map(key => { const entry = entries.find(item => item.match_id === key); const time = entry ? replayEntryTimeMs(entry) : null;
+              return <li key={key}><button type="button" onClick={() => onOpenMatch(key)}>{time === null ? key : formatReplayMatchDate(time, locale, true)} ›</button></li>; })}
+          </ul>}
+        </> : <>
+          <p style={{ margin: 0, opacity: 0.8 }}>{HEATMAP_SOURCE_LABEL[locale]}</p>
+          {ready.length === 0 && <p role="status" style={{ margin: 0 }}>{t(locale, "ยังไม่มีรีเพลย์ที่พร้อมดู แยกรีเพลย์ในแท็บแมตช์ก่อน", "No replay is ready yet. Parse a replay on the Matches section first.")}</p>}
+        </>}
       </div>
     </section>
   );
