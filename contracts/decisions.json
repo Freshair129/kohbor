@@ -2981,6 +2981,26 @@
         "DEC-MON-SUB-SCOPE-20261211",
         "DEC-MON-DATA-EGRESS-20261211"
       ]
+    },
+    {
+      "id": "DEC-MON-CREDIT-POLICY-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "The credit wallet design, the price book structure for credits, and the agent billing flow. Selling credits is blocked until the legal question below is answered.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-6 ตามแนะนำ (answering decision D-6 of the design package)",
+      "decision": "Credits pay only for the Kohbor agent. (1) Fixed credit price per action class, shown to the player before the action; token counts never appear in the bill. (2) The in-match coach session costs a flat amount per match, reserved in full at match start, so a balance never runs out mid-match and a player never watches a meter during a fight; a match that started with a valid reservation keeps it to its end. (3) Paid credits do not expire while the account exists. (4) Bonus credits always expire, and are spent first, then paid credits oldest first. (5) Credits are a closed, single-purpose balance: non-transferable, not redeemable for money, usable only for the Kohbor agent, with a per-account balance cap. (6) A refund covers a wholly unused purchase within a stated window; otherwise local law applies. (7) A chargeback freezes the disputed credits and never removes local features.",
+      "reason": "A predictable price per action and a balance that cannot run out mid-fight fit a game, and a closed non-expiring balance is the safer consumer-protection default.",
+      "not_decided": "Every number: credit price per pack, action-class prices, the free starter and subscriber grants, the balance cap, the refund window. The legal question stays open and is not answered by this decision: whether a closed-loop prepaid credit balance needs an e-payment licence in Thailand, and the rules on expiry of prepaid value for Thai and USD buyers (the package found only a dated secondary source). The package says a lawyer must confirm before credits are sold: credits are therefore not sold, and no purchase flow is built, until the owner records that answer. Also not decided: the payment provider, VAT and tax display, trial terms (DEC-MON-TRIAL), whether the agent itself ships. No requirement text changes (PREMIUM-005 stays deferred) and no build is authorised.",
+      "evidence": "coord:design/monetization-20261211/01-business-model.md sections 5 to 7 and 08 section 4 D-6 (agent proposal)",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-LIVE-ADVICE-20261211",
+        "DEC-MON-SUB-SCOPE-20261211"
+      ]
     }
   ]
 }

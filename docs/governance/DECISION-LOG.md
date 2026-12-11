@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.30"
+version: "0.3.31"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -979,3 +979,18 @@ Recorded by an agent. Owner words in chat: "ตอบ D-5 ตามแนะน�
 **Decided:** standard live advice produced without an LLM (draft suggestions, item path, lane expectation) is counsel under DEC-MON-OFFLINE-LINE-20261211: the server produces it and it needs the network and a signed-in account. Every signed-in account gets it within a **free fair-use quota**. Subscribers get it **unlimited within fair use and personalized** to their own history. It costs no credits; credits and the agent stay a separate line.
 
 **Not decided here:** the size and period of the free quota and what happens when it runs out (a match that has started keeps the advice it was entitled to at its start, as PRD rule 8 now says); the fair-use limits; the exact list of what counts as standard live advice; whether advice features that already ship in the installer (counter-picks, item suggestions, the draft bar) move to the server (none is withdrawn). Personalization from history needs the Kohbor Online opt-in, and memory-based items need the memory switch (DEC-MON-DATA-EGRESS-20261211). No requirement text changes and no build is authorised.
+
+### Owner decision: credit policy (DEC-MON-CREDIT-POLICY-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-6 ตามแนะนำ", answering decision D-6 of the design package (`coord:design/monetization-20261211/01-business-model.md` sections 5 to 7; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** credits pay only for the Kohbor agent.
+1. A fixed credit price per action class, shown before the action; token counts never appear in the bill.
+2. The in-match coach session costs a flat amount per match, reserved in full at match start, so a balance never runs out mid-match; a match that started with a valid reservation keeps it to its end.
+3. Paid credits do not expire while the account exists.
+4. Bonus credits always expire; spend order is bonus first, then paid credits oldest first.
+5. Credits are a closed, single-purpose balance: non-transferable, not redeemable for money, usable only for the agent, with a per-account cap.
+6. A refund covers a wholly unused purchase within a stated window; otherwise local law applies.
+7. A chargeback freezes the disputed credits and never removes local features.
+
+**Not decided here:** every number (credit price, action-class prices, starter and subscriber grants, balance cap, refund window); the payment provider; VAT and tax display; trial terms (DEC-MON-TRIAL). **Open legal question, not answered by this decision:** whether a closed-loop prepaid credit balance needs an e-payment licence in Thailand, and the rules on expiry of prepaid value for Thai and USD buyers (the package found only a dated secondary source). The package says a lawyer must confirm before credits are sold, so credits are not sold and no purchase flow is built until the owner records that answer. PREMIUM-005 stays deferred; no requirement text changes and no build is authorised.
