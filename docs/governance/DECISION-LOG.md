@@ -11,6 +11,14 @@ approval_status: "not_approved"
 
 # Decision Log and Open Items
 
+## Owner decision: player-started enemy timers in the in-game overlay (DEC-UI007-TAP-START-20261209)
+
+Owner words relayed in the B2-3 task instruction: "b 2", "(b) แตะเริ่มเอง", the correction that the tap must be in the in-game overlay rather than the control window, and "เอาตามHG" for ultimate-level handling. Options (a) and (c) were not chosen. This records the owner's decision; it is not an agent approval.
+
+**Decided:** UI-007 is MVP; the player starts a timer by clicking its in-game icon. Ultimate level is estimated for the current game minute and a player override holds for that match. The timer strip is the only interactive in-game surface; other overlays remain click-through.
+
+**Not decided here:** DEC-PREMIUM and DEC-INTERFACES remain open. The implementation assumes UI-007 is not entitlement-gated unless a later owner decision says otherwise.
+
 ## Hero-only Sniper ultimate cue — 2026-11-25
 
 - **DEC-HERO-PACK-SNIPER-ULT** (decided by the product owner on 2026-11-25; relayed by the lead and recorded by an agent). Owner direction, translated: “Add a special voice pack. This pack works with Sniper only: if Sniper uses his ultimate, play this sound. It's an internet meme.” The aim-call should play during the ultimate cast time. GSI does not expose cast start, so the owner approved implementing the GSI slice first and said they will record a clip; a later screen-capture detector is outside this slice.
@@ -922,3 +930,14 @@ Decided by the product owner on 2026-12-11 in chat with the analytics-domain ses
 **Not decided here.** Any threshold or pass line; outside data for comparison numbers, performance scores or win probability; chat and peers; minimum samples of the habit sentences; the Dotabuff check. DEC-RETENTION and DEC-PRIVACY-LEGAL stay open and untouched, and nothing new is stored.
 
 **Evidence.** The design was a wireframe with seeded sample data, not measured behaviour. Source, synthetic, native and live evidence for UI-028 to UI-036 is NOT_RUN; no code was written.
+
+### Owner decision: Lab-only scoreboard debug clips (DEC-LAB-DEBUG-CLIPS, 2026-12-11)
+
+Owner decision in chat 2026-12-11, approved in chat with the lead session, relayed by the lead and recorded by an agent (implementation worker `lab-debug-clips-impl`). No coord file copy of the chat exists; the agent did not see the chat first-hand. Status: **owner-approved in chat 2026-12-11, pending formal baseline entry** (no baseline version change and no reviewer assignment have been made). Proposal: `coord:reports/2026-12-11-lab-debug-clip-design.md`. This is not an agent approval.
+
+**Decided (as relayed):**
+1. Privacy: the owner approves storing local debug clips (scoreboard-region screenshots that can contain other players' names and avatars and part of the owner's screen), Lab-only, off by default, local only, never uploaded, folder deletable by the owner. Recorded as [LAB-002](../requirements/SRS.md); LAB-001's exclusion of player names and full-screen frames stays a LAB-001 rule and does not govern LAB-002.
+2. Cap behaviour: when the 1 GB total folder cap is reached, saving STOPS (like the minimap recorder; one warning `lab_debug_clip_cap_reached`). Old clips are NOT deleted automatically (LAB-001 precedent).
+3. Name blackout: not in phase A. The scoreboard crop is saved unmodified, so clips are unredacted; they stay local and the owner can delete them.
+
+**Not decided here:** phase B (a small whole-frame context, needs a capture-native change), a manual save command or hotkey, a Lab page control, and any use of a clip as acceptance evidence (clips are diagnostic only). Native and live evidence: NOT_RUN.

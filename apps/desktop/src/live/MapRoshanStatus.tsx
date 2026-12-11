@@ -1,4 +1,4 @@
-import { formatRuneCountdown, type RoshanPit, type RoshanPitStatus } from "./objectiveCountdownModel";
+import { formatCompactCountdown, type RoshanPit, type RoshanPitStatus } from "./objectiveCountdownModel";
 import type { RoshanObservation } from "./pinnedPanelsModel";
 import { deriveRoshanOverlay } from "./pinnedPanelsModel";
 import { liveCopy, type LiveLocale } from "./copy";
@@ -24,7 +24,7 @@ export function MapRoshanStatus({
     const patchDiffers = comparisonPatch !== null && comparisonPatch !== status.patchVersion;
     const timer = status.state === "moving"
       ? String(Math.ceil(status.secondsRemaining)).padStart(2, "0")
-      : formatRuneCountdown(status.secondsUntilSwitch);
+      : formatCompactCountdown(status.secondsUntilSwitch);
     const phaseText = status.state === "moving"
       ? copy.roshanMoving(Math.ceil(status.secondsRemaining))
       : copy.roshanSwitchIn(timer ?? "—");

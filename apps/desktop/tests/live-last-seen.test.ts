@@ -35,7 +35,8 @@ async function loadComponents() {
     + "\nmodule.exports = { LastSeenMarks, LastSeenLegend };";
   const wrapped = runInThisContext(`(function(exports, require, module) { ${code}\n })`, { filename: path });
   const mod = { exports: {} as Record<string, unknown> };
-  wrapped(mod.exports, (specifier: string) => specifier === "./lastSeenModel" ? model : requireFromApp(specifier), mod);
+  const heroIconStub = { useHeroMapIcon: (unitname: string) => (globalThis as { __heroIcons?: Record<string, string> }).__heroIcons?.[unitname] ?? null };
+  wrapped(mod.exports, (specifier: string) => specifier === "./lastSeenModel" ? model : specifier === "./heroMapIcon" ? heroIconStub : requireFromApp(specifier), mod);
   return mod.exports as { LastSeenMarks: React.ComponentType<Record<string, unknown>>; LastSeenLegend: React.ComponentType<Record<string, unknown>> };
 }
 
@@ -140,6 +141,35 @@ test("the layer is a list of marks: dashed when ambiguous, portrait or chip, age
   assert.match(html, /data-label-side="left"/, "a mark near the right edge keeps its age text inside the map");
   assert.doesNotMatch(html, /<audio|<video|onclick|autoplay|<svg|<path|<polyline|<line /i, "no sound, path or arrow");
   assert.equal(renderToStaticMarkup(React.createElement(LastSeenMarks, { marks: [], locale: "th" })), "");
+});
+
+test("a readable game hero icon replaces the portrait circle; without it the portrait still shows", async () => {
+  const { LastSeenMarks } = await loadComponents();
+  const marks = deriveLastSeenMarks({
+    enabled: true, nowMs: 10_000, portrait: portraits(["npc_dota_hero_axe", "npc_dota_hero_lion"]),
+    received: received([mark("npc_dota_hero_axe", { ambiguous: true }), mark("npc_dota_hero_lion", { fade: 2, x: 0.8 })]),
+  }, "th");
+  const g = globalThis as { __heroIcons?: Record<string, string> };
+  g.__heroIcons = { npc_dota_hero_axe: "data:image/png;base64,AAAA" };
+  try {
+    const html = renderToStaticMarkup(React.createElement(LastSeenMarks, { marks, locale: "th" }));
+    assert.match(html, /<img class="live-last-seen-icon" src="data:image\/png;base64,AAAA"/);
+    assert.equal((html.match(/live-last-seen-portrait/g) ?? []).length, 1, "only the hero without a readable icon keeps its portrait");
+    assert.match(html, /data-ambiguous="true"/);
+    assert.match(html, /data-fade="2"/);
+    assert.match(html, />12 วิ</, "the age label is unchanged");
+  } finally { delete g.__heroIcons; }
+  const css = src("live/lastSeen.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const icon = css.match(/\.live-last-seen-icon\s*\{([^}]+)\}/)?.[1] ?? "";
+  assert.doesNotMatch(icon, /border-radius/, "natural icon shape, no circle crop");
+  assert.doesNotMatch(icon, /solid\s+var\(--text/, "no white ring");
+  assert.match(css, /data-ambiguous="true"\]\s*\.live-last-seen-icon\s*\{[^}]*dashed/);
+});
+
+test("the hero icon id is the exact internal hero name and the host kind is the shared icon command", () => {
+  const source = src("live/heroMapIcon.ts");
+  assert.match(source, /invoke<[^>]+>\("timer_icon", \{ kind: "hero_icon", id \}\)/);
+  assert.doesNotMatch(source, /localStorage|sessionStorage|writeFile|fetch\(/, "kept in memory only, never persisted or downloaded");
 });
 
 test("the legend under the map says the marks are not current positions", async () => {

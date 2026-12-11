@@ -2,9 +2,9 @@
 title: "Kohbor Lab: dev-stage event-logic studio (design)"
 doc_id: "KOHBOR-LAB"
 status: draft
-version: "0.1.2"
-updated: "2026-12-08"
-authority: "Agent design proposal for owner review; LAB-001 follows the owner instruction recorded 2026-11-24. Changes no unrelated requirement, contract or threshold."
+version: "0.1.3"
+updated: "2026-12-11"
+authority: "Agent design proposal for owner review; LAB-001 follows the owner instruction recorded 2026-11-24; LAB-002 follows the owner decision in chat 2026-12-11. Changes no unrelated requirement, contract or threshold."
 approval_status: "agent_decision_not_owner_approved"
 ---
 
@@ -354,3 +354,13 @@ python -I -B tools/last_seen_transform_error.py <recording-folder>/last-seen-ac5
 Review `last-seen-ac5-contact-sheet.png` before using the samples. The second tool still requires at least 20 samples and reports median and maximum error; its median gate remains **4 px**. The recording tool uses the active calibration record and reports sample counts per map quadrant. Its `--self-test` is synthetic and cannot establish AC-5 evidence. Record the crop profile and map build with native results; a missing map-build binding remains subject to the existing UI-027 qualification rule. The sample JSONL and contact sheet are stored beside the recording so deleting it removes them too.
 
 The capture-hook intake snapshot supplies team side, session epoch, game clock and the optional own-hero values above from the current read model; game build remains unknown until an approved view supplies it. Missing or invalid values stay null. Dota's hero-icon toggle and hero-size values are read without writes from the active Steam user's convars file. The host status payload exposes `minimap_recording` for the Live status chip, but its UI consumer remains outside this change's authorized file scope. The evaluator adapter reads `manifest.json`, `frames.jsonl` and PNG crops; human marker annotations remain a separate input and are never inferred.
+
+### 11.5 Lab scoreboard debug clips (LAB-002, phase A)
+
+Owner decision in chat 2026-12-11 (DEC-LAB-DEBUG-CLIPS in the [Decision Log](../governance/DECISION-LOG.md)); design `coord:reports/2026-12-11-lab-debug-clip-design.md`. The module `apps/desktop/src-tauri/src/lab_debug_clips/` is compiled only with the `lab` feature and starts at launch (in `dev::initialize_saved`) only when `KOHBOR_LAB=1` and `KOHBOR_LAB_DEBUG_CLIPS=1` are both set; there is no saved setting, so every other start is off and creates no thread, memory or folder.
+
+While the scoreboard gate holds (in a match), each scoreboard sample (about 3 Hz) is copied once into a ring of the last 8 crops before the reader zeroes its buffer; the ring is cleared on a new session epoch and frames older than 5 s are left out of a clip. A clip starts on a `scoreboard_false_open_suspect` line, a `scoreboard_slot_scores` line with `confirmed = 0`, a `scoreboard_roster_state` line with abstained rows, or a coarse panel pass rejected by the flat clause with 5 or 6 flat rows (no own log line). It takes the ring plus the next 2 samples, or fewer after 1.5 s. One background worker writes `sb_00.png` .. `sb_09.png` with the minimap recorder's PNG encoder and a `clip.json`, into `clip_NNNN.partial/` renamed to `clip_NNNN/` under `<app-data>/lab/lab-debug-clips/`. The capture thread never encodes, writes or waits.
+
+Limits: one clip in flight; automatic clips at least 10 s apart (flat rejects 30 s); 20 clips per session; per kind 6 false-open suspects, 6 unconfirmed reads, 4 abstained-row states, 4 flat rejects; 1,000,000,000 bytes in total, checked before writing. At the total cap saving stops for the session with one `lab_debug_clip_cap_reached` warning; no clip is deleted automatically. Skips are counted, with one `lab_debug_clip_skipped` line per reason per session; a write failure logs `lab_debug_clip_failed` and stops clips for the session.
+
+Each saved clip logs one `lab_debug_clip_saved` line with `id` (= `clip_id`), `folder` (e.g. `clip_0007`, no path), `trigger`, `trigger_event`, `emitted`, `opening`, `game_clock_s` (equal to the trigger line and to `clip.json` `trigger.*`; -1 = unknown), `frames`, `post_frames_missing` and `bytes`. Frames are unredacted and can show other players' names and avatars and any window over the scoreboard area; see [SECURITY-PRIVACY](../security/SECURITY-PRIVACY.md). Clips are diagnostic only, never acceptance evidence. Not built: a whole-frame context (phase B), a manual save command, a Lab page control.

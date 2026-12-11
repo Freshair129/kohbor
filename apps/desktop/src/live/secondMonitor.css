@@ -74,20 +74,16 @@
 .sm-map-overlay { position: relative; z-index: 2; pointer-events: none; }
 .sm-countdown-layer { position: absolute; inset: 0; pointer-events: none; }
 .sm-countdowns { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
-.sm-countdown-spot { position: absolute; width: 24px; height: 24px; transform: translate(-50%, -50%); list-style: none; }
-.sm-countdown-anchor { position: absolute; z-index: 0; inset: 0; border: 1px solid #ffe08a; border-radius: 50%; background: rgba(23,25,29,.64); box-shadow: 0 0 0 2px rgba(10,12,16,.88); }
-.sm-countdown-spot[data-position-patch-differs="true"] .sm-countdown-anchor { border-style: dashed; }
-.sm-countdown { position: absolute; z-index: 1; display: flex; flex-direction: row; align-items: center; gap: 2px; }
-.sm-countdown[data-placement="upper-left"] { right: 12px; bottom: 12px; }
-.sm-countdown[data-placement="upper-right"] { left: 12px; bottom: 12px; }
-.sm-countdown[data-placement="lower-left"] { right: 12px; top: 12px; }
-.sm-countdown[data-placement="lower-right"] { left: 12px; top: 12px; }
-.sm-countdown-entry { position: relative; display: inline-block; flex: none; width: 24px; height: 24px; }
-.sm-countdown-icon { display: block; width: 24px; height: 24px; object-fit: contain; }
+/* The rune icon sits on the spot itself and the number is drawn on the icon: no ring, no offset (icon 20 px, number 12 px). */
+.sm-countdown-spot { position: absolute; width: 20px; height: 20px; transform: translate(-50%, -50%); list-style: none; }
+.sm-countdown { position: absolute; left: 50%; top: 50%; display: flex; flex-direction: row; align-items: center; transform: translate(-50%, -50%); }
+.sm-countdown-spot[data-position-patch-differs="true"] .sm-countdown-entry { outline: 1px dashed #ffe08a; outline-offset: 0; border-radius: 50%; }
+.sm-countdown-entry { position: relative; display: inline-block; flex: none; width: 20px; height: 20px; }
+.sm-countdown-icon { display: block; width: 20px; height: 20px; object-fit: contain; }
 .sm-countdown-entry[data-mode="countdown"] .sm-countdown-icon { filter: grayscale(1); opacity: .58; }
 .sm-countdown-entry[data-mode="spawned"] .sm-countdown-icon { filter: none; opacity: 1; }
-.sm-countdown-fallback { display: grid; width: 24px; height: 24px; place-items: center; color: #f2f4f7; font-size: 21px; line-height: 24px; text-shadow: 0 1px 2px #101317, 0 0 3px #101317; }
-.sm-countdown-text { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 800; line-height: 1; text-shadow: 0 1px 2px #090b0e, 1px 0 2px #090b0e, -1px 0 2px #090b0e, 0 -1px 2px #090b0e; -webkit-text-stroke: .3px #090b0e; }
+.sm-countdown-fallback { display: grid; width: 20px; height: 20px; place-items: center; color: #f2f4f7; font-size: 18px; line-height: 20px; text-shadow: 0 1px 2px #101317, 0 0 3px #101317; }
+.sm-countdown-text { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 800; line-height: 1; letter-spacing: -.4px; white-space: nowrap; text-shadow: 0 1px 2px #090b0e, 1px 0 2px #090b0e, -1px 0 2px #090b0e, 0 -1px 2px #090b0e; -webkit-text-stroke: .3px #090b0e; }
 .sm-roshan-marker { position: absolute; z-index: 3; width: 30px; height: 30px; transform: translate(-50%, -50%); pointer-events: auto; color: #fff; }
 .sm-roshan-marker[data-position-patch-differs="true"] .sm-roshan-icon { border-style: dashed; }
 .sm-roshan-icon { position: absolute; inset: 1px; display: grid; place-items: center; border: 1px solid #ffe08a; border-radius: 50%; background: rgba(10,12,16,.9); box-shadow: 0 0 0 2px rgba(10,12,16,.82); }

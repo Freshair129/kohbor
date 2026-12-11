@@ -1,7 +1,7 @@
 // @ts-ignore Node's built-in TypeScript loader requires explicit source extensions for pure-model tests.
 import { pinnedMapContents, type PlacedLayout, type Rect } from "./secondMonitorLayout.ts";
 // @ts-ignore Node's built-in TypeScript loader requires explicit source extensions for pure-model tests.
-import { deriveRoshanPitStatus, formatRuneCountdown, READY_WINDOW_SECONDS, ROSHAN_PIT_RULE, type CountdownObjective, type ObjectiveAvailability, type ObjectiveMapFields, type ObjectiveSchedule, type RoshanPitCycleRule as RoshanPitCycleRuleType, type ScheduleObjective } from "./objectiveCountdownModel.ts";
+import { deriveRoshanPitStatus, formatCompactCountdown, READY_WINDOW_SECONDS, ROSHAN_PIT_RULE, type CountdownObjective, type ObjectiveAvailability, type ObjectiveMapFields, type ObjectiveSchedule, type RoshanPitCycleRule as RoshanPitCycleRuleType, type ScheduleObjective } from "./objectiveCountdownModel.ts";
 
 export interface LiveMatchSample {
   sequence: number;
@@ -171,7 +171,7 @@ export function deriveObjectiveTimerRows(
         const seconds = Math.ceil(pitStatus.secondsRemaining);
         return { id, state: "moving", text: locale === "th" ? `กำลังย้าย ${seconds} วิ` : `Moving ${seconds}s`, patchVersion: pitStatus.patchVersion };
       }
-      const compact = formatRuneCountdown(pitStatus.secondsUntilSwitch);
+      const compact = formatCompactCountdown(pitStatus.secondsUntilSwitch);
       const minutes = Math.floor(Math.ceil(pitStatus.secondsUntilSwitch) / 60);
       const seconds = Math.ceil(pitStatus.secondsUntilSwitch) % 60;
       const time = compact ?? `${minutes}:${String(seconds).padStart(2, "0")}`;

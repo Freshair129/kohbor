@@ -54,7 +54,7 @@ test("no item image is cropped with object-fit cover", () => {
   const imgRules = rules(heroCss).filter(rule => rule.selectors.some(itemImg));
   assert.ok(imgRules.length >= 3, "expected item image guards for Live, Live replay-style and Replay cards");
   for (const rule of imgRules) assert.equal(rule.props.get("object-fit"), "contain", rule.selectors.join(", "));
-  const postGame = rules(liveCss).find(rule => rule.selectors.includes(".live-postgame-final-card-items img"));
+  const postGame = rules(liveCss).find(rule => rule.selectors.includes(".live-postgame-final-card-item img"));
   assert.equal(postGame?.props.get("object-fit"), "contain");
 });
 
@@ -70,17 +70,18 @@ test("every fixed item tile size keeps the 88:64 ratio within one pixel", () => 
   assert.ok(checked >= 10, `expected to check the item size variants, checked ${checked}`);
 });
 
-test("post-game final item boxes derive width from height, not from the column", () => {
-  const box = rules(liveCss).find(rule => rule.selectors.includes(".live-postgame-final-card-items > span"));
+test("post-game final item wells are 33x24 (88:64 within one pixel) and never crop the art", () => {
+  const box = rules(liveCss).find(rule => rule.selectors.includes(".live-postgame-final-card-item"));
   assert.ok(box);
-  assert.equal(box!.props.get("aspect-ratio"), "88 / 64");
   assert.equal(box!.props.get("flex"), "none");
-  assert.equal(box!.props.get("box-sizing"), "content-box");
-  assert.match(box!.props.get("height") ?? "", /^calc\(min\(100%, 24px\) - 2px\)$/);
+  assert.equal(box!.props.get("box-sizing"), "border-box");
+  assert.equal(box!.props.get("width"), "33px");
+  assert.match(box!.props.get("height") ?? "", /^var\(--pg-item-h\)$/);
+  assert.ok(Math.abs(33 - 24 * RATIO) <= 1, "33x24 keeps the item art ratio within one pixel");
   const row = rules(liveCss).find(rule => rule.selectors.includes(".live-postgame-final-card-items"));
   assert.equal(row?.props.get("display"), "flex");
   assert.doesNotMatch(row?.props.get("grid-template-columns") ?? "", /fr/);
-  const img = rules(liveCss).find(rule => rule.selectors.includes(".live-postgame-final-card-items img"));
+  const img = rules(liveCss).find(rule => rule.selectors.includes(".live-postgame-final-card-item img"));
   assert.equal(img?.props.get("position"), "absolute");
   assert.equal(img?.props.get("height"), "100%");
 });

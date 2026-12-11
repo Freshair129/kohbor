@@ -5,12 +5,15 @@
 .live-last-seen-mark[data-fade="1"] { opacity: .72; }
 .live-last-seen-mark[data-fade="2"] { opacity: .46; }
 .live-last-seen-portrait, .live-last-seen-chip { position: absolute; left: -12px; top: -12px; box-sizing: border-box; width: 24px; height: 24px; border: 2px solid var(--text, #fff); border-radius: 50%; background: #10151b; object-fit: cover; }
+/* The game's minimap hero icon: natural 32 px art drawn at 28 px, no circle crop and no white ring (the dashed outline marks a possible illusion). */
+.live-last-seen-icon { position: absolute; left: -14px; top: -14px; box-sizing: border-box; width: 28px; height: 28px; border: 1px solid transparent; image-rendering: auto; }
+.live-last-seen-mark[data-ambiguous="true"] .live-last-seen-icon { border: 1px dashed var(--text, #fff); }
 .live-last-seen-mark[data-ambiguous="true"] .live-last-seen-portrait,
 .live-last-seen-mark[data-ambiguous="true"] .live-last-seen-chip { border-style: dashed; }
 .live-last-seen-chip { display: grid; place-items: center; color: var(--text, #fff); font-size: 12px; font-weight: 800; line-height: 1; letter-spacing: 0; overflow: hidden; }
 .live-last-seen-age { position: absolute; top: -8px; white-space: nowrap; color: #fff; font-size: 12px; font-weight: 700; line-height: 16px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #090b0e, 1px 0 2px #090b0e, -1px 0 2px #090b0e, 0 -1px 2px #090b0e; }
-.live-last-seen-mark[data-label-side="right"] .live-last-seen-age { left: 16px; }
-.live-last-seen-mark[data-label-side="left"] .live-last-seen-age { right: 16px; }
+.live-last-seen-mark[data-label-side="right"] .live-last-seen-age { left: 18px; }
+.live-last-seen-mark[data-label-side="left"] .live-last-seen-age { right: 18px; }
 .live-last-seen-legend { display: flex; align-items: center; margin: 0; padding: 0 2px; min-height: 16px; box-sizing: border-box; color: var(--text-2, #aeb6c2); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; overflow: hidden; }
 /* Pinned second-monitor layout: the legend is a third row under the square map, and the map gives up that height. */
 .sm-map-region .live-map-body.is-pinned[data-last-seen="legend"] { --pinned-legend-height: 32px; }

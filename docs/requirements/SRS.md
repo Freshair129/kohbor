@@ -1065,7 +1065,7 @@ Keyboard interaction shall use visible focus, meaningful names and ordered Escap
 
 #### UI-007 — Native estimated timers
 
-**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** mvp · **Priority:** later · **Target milestone:** M3 · **Basis:** owner_decision / DEC-UI007-TAP-START-20261209
 
 **Product needs:** PN-012 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL, CMP-INGEST, CMP-ENTITLEMENT
 
@@ -3373,5 +3373,23 @@ With the Lab-only consent switch “บันทึกภาพมินิแ�
 **Elaboration:** [KOHBOR-LAB.md](../design/KOHBOR-LAB.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 
 **Implementation freedom:** Use only the already admitted minimap crop and existing dependencies; do not add game automation, cloud transfer, labels, new capture sources or automatic retention cleanup.
+
+#### LAB-002 — Lab-only scoreboard debug clips
+
+**Scope:** extension · **Priority:** P1 · **Target milestone:** M3 · **Basis:** owner_instruction / Owner decision in chat 2026-12-11 (DEC-LAB-DEBUG-CLIPS), relayed by the lead and recorded by an agent in DECISION-LOG.md
+
+**Product needs:** PN-002 · **Primary design:** CMP-RECORDER · **Design components:** CMP-RECORDER, CMP-VISION
+
+Only in a build with the Lab feature, and only when both KOHBOR_LAB=1 and KOHBOR_LAB_DEBUG_CLIPS=1 are set at launch (off on every other start), Kohbor shall keep in memory the last 8 scoreboard crops (the reader's 620 x 730 grab) sampled while the scoreboard gate holds in a match, clear them on a new session epoch, and save a local debug clip of up to 10 frames (8 before and up to 2 after the trigger) as lossless numbered PNGs plus a clip.json on one bounded background worker when a scoreboard false-open suspect, an unconfirmed slot-score read, a roster state with abstained rows, or a panel flat-clause reject with 5 or 6 flat rows occurs. Clips are stored unredacted under app data `lab/lab-debug-clips/clip_NNNN/`, never uploaded, logged with the trigger, clip id, folder name and numbers only (no path), and limited to one clip in flight, 10 s between clips (30 s for flat rejects), 20 clips per session, 6/6/4/4 per trigger kind and 1,000,000,000 bytes in total; at the total cap saving stops for the session and no clip is deleted automatically.
+
+**Failure behavior:** With either switch unset nothing is created; a busy worker or full queue skips the clip without waiting and counts it; a cap or write failure stops clips for the session with one warning; an unfinished clip folder is never reported as saved; unknown values are recorded as -1.
+
+**AC-LAB-002:** Given synthetic scoreboard crops, both launch switches unset and set, a full worker queue, rate-limit and total-cap boundaries and a failing write; when a trigger condition occurs during a sampled session; then only with both switches set are the last crops and post frames written as numbered PNGs with a clip.json whose trigger fields equal the path-free saved log line, limits skip without blocking, the cap stops saving without deleting clips, and a failed write leaves no clip folder.
+
+**Verification:** synthetic; procedures TP-18; status NOT_RUN.
+
+**Elaboration:** [KOHBOR-LAB.md](../design/KOHBOR-LAB.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Implementation freedom:** Use only the scoreboard crop already grabbed by the reader and existing dependencies; do not add a whole-frame grab, name masking, upload, telemetry, automatic deletion or a change to the reader's behaviour.
 
 <!-- END GENERATED REQUIREMENTS -->

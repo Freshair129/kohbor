@@ -3,6 +3,23 @@
   "baseline": "DEC-BASELINE",
   "decisions": [
     {
+      "id": "DEC-UI007-TAP-START-20261209",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "player-started enemy ULT/BKB/TP timers in the in-game overlay",
+      "owner_role": "product owner",
+      "safe_interim": "Timers start only after a player click in a dedicated in-game strip. The strip does not activate or focus Dota. Unknown cooldowns remain disabled.",
+      "closure_evidence": "Owner words of 2026-12-09 relayed in the B2-3 task instruction; source and synthetic checks remain distinct from native/live acceptance.",
+      "selected_options": {
+        "start_behavior": "(b) แตะเริ่มเอง",
+        "input_surface": "Tap must be in the in-game overlay, not the control window.",
+        "ult_level_handling": "เอาตามHG: estimate for the current game minute; player override holds for the match."
+      },
+      "not_selected": ["(a)", "(c)"],
+      "decided_on": "2026-12-09",
+      "decided_by": "product owner (owner words relayed in B2-3 task instruction)"
+    },
+    {
       "id": "DEC-NAME",
       "status": "decided",
       "milestone": "M0",
@@ -2846,6 +2863,27 @@
         "The test of Alt+Left in the packaged WebView, as Ctrl+0 under DEC-ANALYTICS-LAYOUT D8: not run.",
         "Search by match ID, the “top 3 moments” block and the `/` key are left out of UI-028 to UI-036 by the confirmed wording; adding any of them needs its own change request (search touches the raw-match-ID rule of DEC-REPLAY-INTEGRATION item 4; “top 3 moments” needs a selection rule, which is a threshold)."
       ]
+    },
+    {
+      "id": "DEC-LAB-DEBUG-CLIPS",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Lab-only scoreboard debug clips (LAB-002): storing scoreboard crops with other players' names and avatars, the total-cap behaviour and name masking.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner decision in chat 2026-12-11 with the lead session, relayed by the lead, recorded by an agent; owner-approved in chat 2026-12-11, pending formal baseline entry",
+      "decision": "(1) Privacy: store local debug clips (scoreboard-region screenshots that can contain other players' names and avatars and part of the owner's screen), Lab-only, off by default, local only, never uploaded, folder deletable by the owner. (2) At the 1 GB total folder cap saving stops; old clips are not deleted automatically. (3) No name blackout in phase A: crops are saved unredacted.",
+      "reason": "The owner asked for a debug mode that saves what the screen showed next to the log, to see the frame when a scoreboard read fails.",
+      "affected_requirement_ids": [
+        "LAB-002"
+      ],
+      "related": [
+        "DEC-OVERLAY-CAPTURE-VISIBLE-20261209",
+        "DEC-RESOURCE-BUDGET-DEFER-20261130"
+      ],
+      "safe_interim": "Without both launch switches nothing is captured or stored; release builds do not contain the feature.",
+      "closure_evidence": "Owner decision relayed in the implementation task of 2026-12-11; design coord:reports/2026-12-11-lab-debug-clip-design.md. Synthetic tests only; native and live evidence NOT_RUN."
     }
   ]
 }

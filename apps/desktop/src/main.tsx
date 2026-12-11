@@ -14,6 +14,8 @@ import bannerWarmupUrl from "./assets/overlay/banner-warmup.webm";
 import { HudStage } from "./HudStage";
 import { OrbStage } from "./orb/OrbStage";
 import { DraftStage } from "./draft/DraftStage";
+import { EnemyTimersOverlay, type EnemyTimerRow, type RunningTimer } from "./EnemyTimersOverlay";
+import { invoke } from "@tauri-apps/api/core";
 import { installDraftMockCommands } from "./draft/draftMock";
 import {
   emitOverlayReady,
@@ -25,6 +27,7 @@ import {
 } from "./runtime";
 import type { RuntimeStatus } from "./types";
 import "./styles.css";
+import "./enemyTimers.css";
 import { installFrontendLogging } from "./logs/frontend";
 import { logHostInvoke } from "./logs/host";
 
@@ -34,7 +37,12 @@ const overlayView = params.get("view") === "overlay";
 const hudView = params.get("view") === "hud";
 const orbView = params.get("view") === "orb";
 const draftView = params.get("view") === "draft";
-if (!overlayView && !hudView && !orbView && !draftView) installFrontendLogging(window, logHostInvoke);
+const timersView = params.get("view") === "timers";
+if (!timersView) {
+  if (!overlayView && !hudView && !orbView && !draftView) installFrontendLogging(window, logHostInvoke);
+}
+// Overlay windows never show the browser context menu (Back/Refresh/Print); right-click on one must do nothing.
+if (overlayView || hudView || orbView || draftView || timersView) document.addEventListener("contextmenu", (event) => event.preventDefault());
 document.documentElement.classList.toggle("overlay-body", overlayView);
 document.body.classList.toggle("overlay-body", overlayView);
 document.documentElement.classList.toggle("hud-body", hudView);
@@ -43,6 +51,31 @@ document.documentElement.classList.toggle("orb-body", orbView);
 document.body.classList.toggle("orb-body", orbView);
 document.documentElement.classList.toggle("draft-body", draftView);
 document.body.classList.toggle("draft-body", draftView);
+document.documentElement.classList.toggle("timers-body", timersView);
+document.body.classList.toggle("timers-body", timersView);
+
+function TimersStage() {
+  const [view, setView] = useState<{ visible: boolean; reason: string | null; build?: number | null; table_build?: number | null; cooldowns_estimated?: boolean; enemies: EnemyTimerRow[]; timers: RunningTimer[] } | null>(null);
+  useEffect(() => {
+    let stopped = false;
+    const refresh = async () => {
+      try {
+        const result = await invoke<{ visible: boolean; reason: string | null; build?: number | null; table_build?: number | null; cooldowns_estimated?: boolean; enemies_known?: number; enemies: Array<Omit<EnemyTimerRow, "heroId"> & { hero_id: string | null }>; timers: RunningTimer[] }>("enemy_timers_list");
+        if (!stopped) setView({ ...result, enemies: result.enemies.map(({ hero_id, ...row }) => ({ ...row, heroId: hero_id ?? null })) });
+      } catch { if (!stopped) setView({ visible: false, reason: "สถานะตัวจับเวลาไม่พร้อม", enemies: [], timers: [] }); }
+    };
+    void refresh();
+    const interval = window.setInterval(() => void refresh(), 250);
+    return () => { stopped = true; window.clearInterval(interval); };
+  }, []);
+  // Hidden reasons are for the log only; the player never sees an error code on the game screen.
+  if (!view?.visible) return null;
+  return <EnemyTimersOverlay rows={view.enemies} timers={view.timers}
+    estimate={{ estimated: view.cooldowns_estimated, tableBuild: view.table_build, installedBuild: view.build }}
+    onStart={(slot, kind) => { void invoke("enemy_timers_start", { slot, kind }).catch(() => {}); }}
+    onSetLevel={(slot, level) => { void invoke("enemy_timers_set_level", { slot, level }).catch(() => {}); }}
+    onReset={(slot, kind) => { void invoke("enemy_timers_reset", { slot, kind }).catch(() => {}); }} />;
+}
 
 function mediaFromOverlayStatus(payload: unknown): RuntimeStatus["media"] | null {
   if (typeof payload !== "object" || payload === null || Array.isArray(payload)) return null;
@@ -202,7 +235,9 @@ async function start() {
   const HudMockHarness = mockHarness?.HudMockHarness;
   createRoot(root).render(
     <StrictMode>
-      {draftView ? (
+      {timersView ? (
+        <TimersStage />
+      ) : draftView ? (
         <DraftStage />
       ) : orbView ? (
         <OrbStage />

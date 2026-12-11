@@ -250,6 +250,13 @@ def curate(norm: Path, out: Path, rules: dict, rules_path: str, rules_sha256: st
     numbers["counts"] = R.validate_bundle(numbers)
     lint_numbers_profile(numbers)
 
+    timer_numbers = {
+        "schema": "kohbor.enemy-timer-cooldowns/1", "profile": "numbers", "build": build,
+        "patch": builds["patch_label"], "source": "Valve local game files extracted by tools/gamedata",
+        "heroes": _load(norm, "enemy_timer_cooldowns"),
+    }
+    lint_numbers_profile(timer_numbers)
+
     # text + images profile
     value_lists = {n: {k: (r["v"] if r["st"] == "known" else None) for k, r in a.get("values", {}).items()}
                    for n, a in abilities_out.items()}
@@ -313,6 +320,7 @@ def curate(norm: Path, out: Path, rules: dict, rules_path: str, rules_sha256: st
     text_bytes = dump(text_bundle)
     (out / "numbers").mkdir(exist_ok=True)
     (out / "numbers" / f"gamedata-b{build}.numbers.json").write_bytes(numbers_bytes)
+    (out / "numbers" / f"cooldowns-b{build}.numbers.json").write_bytes(dump(timer_numbers))
     (out / "text_images" / f"gamedata-b{build}.text.json").write_bytes(text_bytes)
     files = {}
     for path in sorted(p for p in out.rglob("*") if p.is_file() and p.name != "manifest.json"):

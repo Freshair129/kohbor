@@ -1133,6 +1133,12 @@ impl Shared {
             let draft = self.draft_column_observation_at(now);
             view.own_side = draft.own_side;
             view.own_hero_key = draft.own_hero_key;
+            // Only the two strip screens authorize identification; TEAM_SHOWCASE keeps
+            // `draft_bar_allowed` (UI-012 strip shown) but is `None` here (owner 2026-12-11).
+            view.draft_screen = draft.phase.map(|phase| match phase {
+                crate::hero_stats::DraftPhase::HeroSelection => "hero_selection",
+                crate::hero_stats::DraftPhase::StrategyTime => "strategy_time",
+            });
         }
         view.recent_events = self
             .recent_health_events(now, 5000)
@@ -1691,6 +1697,16 @@ pub struct Runtime {
     game_root: Mutex<Option<PathBuf>>,
 }
 
+pub(crate) struct EnemyTimerIntake {
+    pub(crate) epoch: Option<u64>,
+    pub(crate) live: bool,
+    pub(crate) fresh: bool,
+    pub(crate) paused: Option<bool>,
+    pub(crate) game_s: Option<i64>,
+    pub(crate) own_side: Option<crate::hero_stats::counters::Side>,
+    pub(crate) match_ended: bool,
+}
+
 impl Runtime {
     pub fn new(data_dir: PathBuf) -> Arc<Self> {
         Arc::new(Self {
@@ -1704,6 +1720,58 @@ impl Runtime {
     /// Read-only objective schedule and explicitly admitted map fields for the pinned deck.
     pub(crate) fn objective_read_model(&self) -> Value {
         lock(&self.shared).objective_read_model_at(Instant::now())
+    }
+
+    /// Timer input from the currently admitted Live GSI payload; missing pause/clock is frozen.
+    pub(crate) fn enemy_timer_clock(&self) -> EnemyTimerIntake {
+        let shared = lock(&self.shared);
+        let now = Instant::now();
+        let fresh = shared
+            .last_age_ms_at(now)
+            .is_some_and(|age| age <= FRESH_MAX_AGE_MS);
+        let live = fresh
+            && shared.phase == Some(Phase::Live)
+            && shared.ownership == Some(Ownership::Verified);
+        let paused = shared
+            .last_observed
+            .as_ref()
+            .and_then(|observed| observed.map.paused.value().copied());
+        let clock = live
+            .then(|| {
+                shared
+                    .objective_map_fields
+                    .as_ref()
+                    .and_then(|fields| fields.clock_time.value().copied())
+            })
+            .flatten();
+        let own_side = live
+            .then(|| {
+                shared
+                    .last_admitted
+                    .as_ref()
+                    .and_then(|(_, outcome)| match outcome {
+                        Outcome::Admitted(admitted)
+                            if admitted.phase == Phase::Live
+                                && admitted.ownership == Ownership::Verified =>
+                        {
+                            admitted.team.map(|team| match team {
+                                Team::Radiant => crate::hero_stats::counters::Side::Radiant,
+                                Team::Dire => crate::hero_stats::counters::Side::Dire,
+                            })
+                        }
+                        _ => None,
+                    })
+            })
+            .flatten();
+        EnemyTimerIntake {
+            epoch: shared.epoch,
+            live,
+            fresh,
+            paused,
+            game_s: clock,
+            own_side,
+            match_ended: shared.phase == Some(Phase::PostGame),
+        }
     }
 
     /// Last-seen enemy marks for the Live minimap (UI-027); image-space values only.
@@ -3110,6 +3178,24 @@ mod tests {
         assert!(view.draft_bar_allowed);
         assert_eq!(view.draft_age_ms, Some(250));
         assert_eq!(crate::capture_host::draft_epoch(&view), Some(1));
+        assert_eq!(view.draft_screen, Some("hero_selection"));
+
+        // TEAM_SHOWCASE keeps the Draft Bar gate open (UI-012 strip) but is not an exact draft
+        // screen, so its frames are never scored (owner 2026-12-11).
+        let mut showcase = body.clone();
+        showcase["map"]["game_state"] = json!("DOTA_GAMERULES_STATE_TEAM_SHOWCASE");
+        assert_eq!(shared.accept(&showcase, arrival, Some(owner())), 200);
+        let view = shared.capture_gsi_snapshot_at(now);
+        assert!(view.draft_bar_allowed);
+        assert_eq!(crate::capture_host::draft_epoch(&view), Some(1));
+        assert_eq!(view.draft_screen, None);
+        let mut strategy = body.clone();
+        strategy["map"]["game_state"] = json!("DOTA_GAMERULES_STATE_STRATEGY_TIME");
+        assert_eq!(shared.accept(&strategy, arrival, Some(owner())), 200);
+        assert_eq!(
+            shared.capture_gsi_snapshot_at(now).draft_screen,
+            Some("strategy_time")
+        );
 
         // Stale intake still closes the gate.
         let stale = shared.capture_gsi_snapshot_at(now + Duration::from_millis(FRESH_MAX_AGE_MS));

@@ -13,7 +13,7 @@ import {
   type LiveMatchSample,
 } from "../src/live/pinnedPanelsModel.ts";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
-import { countdownLabel, deriveRoshanPitRuleFromTransitions, deriveRoshanPitStatus, formatRuneCountdown, parseObjectiveReadModel, parseObjectiveSchedule, ROSHAN_PIT_PROVENANCE, ROSHAN_PIT_RULE, ROSHAN_PIT_SPOTS, RUNE_SPOT_PROVENANCE, RUNE_SPOTS, spotLabels } from "../src/live/objectiveCountdownModel.ts";
+import { countdownLabel, deriveRoshanPitRuleFromTransitions, deriveRoshanPitStatus, formatCompactCountdown, formatRuneCountdown, parseObjectiveReadModel, parseObjectiveSchedule, ROSHAN_PIT_PROVENANCE, ROSHAN_PIT_RULE, ROSHAN_PIT_SPOTS, RUNE_SPOT_PROVENANCE, RUNE_SPOTS, spotLabels } from "../src/live/objectiveCountdownModel.ts";
 
 const sample = (sequence: number, atMs: number, gameSeconds: number | null, hp: number | null,
   gpm: number | null = null, xpm: number | null = null, lastHits: number | null = null): LiveMatchSample =>
@@ -134,7 +134,7 @@ test("map markers use replay-normalised coordinates with recorded patch/build pr
   ];
   const shared = spotLabels(labels).find(spot => spot.x === RUNE_SPOTS.power_rune[0].x && spot.y === RUNE_SPOTS.power_rune[0].y);
   assert.deepEqual([RUNE_SPOTS.power_rune[0].x, RUNE_SPOTS.power_rune[0].y], [0.41342905405405406, 0.44130067567567566]);
-  assert.deepEqual(shared?.labels.map(label => label.objective), ["bounty_rune", "power_rune"], "co-located runes keep both countdowns");
+  assert.deepEqual(shared?.labels.map(label => label.objective), ["bounty_rune"], "co-located runes show only the next one to spawn");
   assert.deepEqual(RUNE_SPOTS.bounty_rune.map(({ x, y }) => [x, y]), [
     [0.41342905405405406, 0.44130067567567566], [0.4474239864864865, 0.2661000844594595],
     [0.5314083614864865, 0.7459881756756757], [0.5622888513513513, 0.5641891891891891],
@@ -240,9 +240,10 @@ test("Roshan rule matching accepts a start up to 20 s before an edge and rejects
 });
 
 test("Roshan countdown uses two-character rune timing and measured walk seconds across switch boundaries", () => {
-  assert.equal(formatRuneCountdown(120), "2m");
-  assert.equal(formatRuneCountdown(59), "59");
-  assert.equal(formatRuneCountdown(1), "01");
+  assert.equal(formatCompactCountdown(120), "2m");
+  assert.equal(formatCompactCountdown(59), "59");
+  assert.equal(formatCompactCountdown(1), "01");
+  assert.equal(formatRuneCountdown(120), "120", "the rune map label is plain seconds");
   assert.deepEqual(deriveRoshanPitStatus(899.9, true, ROSHAN_PIT_RULE), {
     state: "countdown", pit: "x", targetPit: "y", secondsUntilSwitch: 0.5900000000000318,
     patchVersion: "7.42", sampleCount: 55, replayCount: 10,
@@ -300,4 +301,20 @@ test("river spots carry the bounty timer only for the 0:00 spawn", () => {
   assert.ok(spotLabels(spawnedLater ? [spawnedLater] : []).every(spot => !isRiver(spot)));
   const spawnedOpening = countdownLabel({ objective: "bounty_rune", occurrence_seconds: 180, last_occurrence_seconds: 0, lead_s: [] }, 2);
   assert.equal(spotLabels(spawnedOpening ? [spawnedOpening] : []).length, 4, "the brief 0:00 spawned pulse shows at all four spots");
+});
+
+test("one rune timer per map spot: the sooner one shows, then the next after it passes; other spots are unaffected", () => {
+  const mk = (objective: "power_rune" | "bounty_rune", remaining: number, occurrence: number) => ({
+    objective, text: String(remaining), mode: "countdown" as const, remaining, patch_version: "7.42", occurrence_seconds: occurrence });
+  const river = RUNE_SPOTS.power_rune[0];
+  const atRiver = (labels: ReturnType<typeof mk>[]) =>
+    spotLabels(labels).find(spot => spot.x === river.x && spot.y === river.y)?.labels.map(label => `${label.objective}:${label.remaining}`);
+  assert.deepEqual(atRiver([mk("power_rune", 381, 480), mk("bounty_rune", 21, 0)]), ["bounty_rune:21"], "bounty due first hides the later power timer");
+  assert.deepEqual(atRiver([mk("power_rune", 381, 480), { ...mk("bounty_rune", 0, 0), text: null, mode: "spawned" as never }]), ["bounty_rune:0"], "a spawned pulse stays the single label");
+  assert.deepEqual(atRiver([mk("power_rune", 360, 480)]), ["power_rune:360"], "after the bounty passes the power timer begins");
+  assert.deepEqual(atRiver([mk("power_rune", 30, 120), mk("bounty_rune", 30, 120)]), ["power_rune:30"], "ties break by power, bounty, wisdom, lotus order");
+  const all = spotLabels([mk("power_rune", 381, 480), mk("bounty_rune", 21, 0)]);
+  assert.ok(all.every(spot => spot.labels.length === 1), "never two numbers on one spot");
+  const jungle = RUNE_SPOTS.bounty_rune.find(b => !RUNE_SPOTS.power_rune.some(p => p.x === b.x && p.y === b.y))!;
+  assert.deepEqual(all.find(spot => spot.x === jungle.x && spot.y === jungle.y)?.labels.map(l => l.objective), ["bounty_rune"], "a spot with a single rune is unaffected");
 });

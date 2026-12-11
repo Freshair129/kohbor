@@ -275,7 +275,7 @@ Feature: Brand-neutral desktop companion target behavior
     Then first close the inline detail, then its parent surface, restoring control focus safely; Live has no inspector step (UI-005 retired)
     And failure behavior is: Do not steal focus from the game or announce every timer tick.
 
-  @UI-007 @deferred
+  @UI-007 @mvp
   Scenario: AC-UI-007 Native estimated timers
     Given game clock pauses or becomes stale
     When wall time passes
@@ -988,4 +988,11 @@ Feature: Brand-neutral desktop companion target behavior
     When the player enables recording and eligible minimap frames arrive through the existing capture path
     Then only eligible minimap crops are written as PNG on the background worker with the specified JSONL and privacy-safe manifest, ineligible frames are ignored, queue overflow is non-blocking and counted, capacity stops the match with a notice, and only the chosen recording is deleted after user confirmation
     And failure behavior is: Frames outside a fresh live confirmed-crop admission are ignored; a full queue drops without waiting and increments the match drop counter; a capacity hit stops recording for that match and reports the reason; deleting one match never removes another; unknown data stays null.
+
+  @LAB-002 @extension
+  Scenario: AC-LAB-002 Lab-only scoreboard debug clips
+    Given synthetic scoreboard crops, both launch switches unset and set, a full worker queue, rate-limit and total-cap boundaries and a failing write
+    When a trigger condition occurs during a sampled session
+    Then only with both switches set are the last crops and post frames written as numbered PNGs with a clip.json whose trigger fields equal the path-free saved log line, limits skip without blocking, the cap stops saving without deleting clips, and a failed write leaves no clip folder
+    And failure behavior is: With either switch unset nothing is created; a busy worker or full queue skips the clip without waiting and counts it; a cap or write failure stops clips for the session with one warning; an unfinished clip folder is never reported as saved; unknown values are recorded as -1.
 
