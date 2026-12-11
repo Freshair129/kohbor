@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.41"
+version: "0.3.45"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1087,3 +1087,35 @@ Recorded by an agent. Owner words in chat: "ตอบ D-16 ตามแนะน
 **Decided:** the server agent is built so it can use two model vendors, a primary and a fallback, behind one gateway, with templates and deterministic counsel as the last fallback. No named vendor, model or price is chosen by this record or by an agent. A vendor may be used only after the owner chooses it and its terms meet these conditions: no training on Kohbor inputs or outputs; stated retention (short or zero preferred); stated processing region and sub-processor list; a breach-notice term; the account is held by the owner's entity, never a personal key; prompts carry no names, ids or account identifiers. Every vendor used is a listed recipient in the privacy notice and bumps the consent or notice version where required. A speech vendor, only if server transcription is ever offered (DEC-MON-VOICE-AUDIO-20261211), must also not store audio.
 
 **Not decided here:** which two vendors and which models; prices, budget caps and the LLM spend ceiling; the processing region; the legal basis and cross-border mechanism for sending prompts abroad (lawyer); whether the owner's entity exists yet to hold an account. The THB 0 alpha spend ceiling stands, so first work uses a fake gateway. No vendor account or key is created by an agent. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: top-bar facts may be uploaded, never the picture (DEC-MON-TOPBAR-UPLOAD-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ ที่เหลือ ตามแนะนำ", answering decision D-17 of the design package (`coord:design/monetization-20261211/02-client-server-split.md` section 4 and `08-baseline-impact-and-owner-decisions.md` B31, U-12; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** facts derived from the in-game top-bar read (per-slot life state, hero identity, ally ultimate state, respawn number) may be uploaded, but only for a signed-in account that has accepted Kohbor Online (DEC-MON-DATA-EGRESS-20261211), and only as structured facts with their age, as what the player could see. Crops, images and pixels never leave the PC. This amends only the "never disk or net" condition of DEC-TOPBAR-CV, for those derived facts. Every other condition of DEC-TOPBAR-CV stays: the separate visible setting that stops the read and clears memory at once, 1920x1080 at 100 percent only, runtime-built templates with no Valve art, low confidence is unknown, no memory read, input or automation, the minimap never delayed. The fields are not back-filled from any other source about the same live match.
+
+**Not decided here:** the dated amendment entry inside DEC-TOPBAR-CV and the matching edits to the VISION-005 consumers and the live-frame schema are not made by this record (change request CR-7 applies them). Until they are made and a real server exists, nothing is uploaded. No requirement text changes and no build is authorised.
+
+### Owner decision: a signed build before any paid sale (DEC-MON-SIGNING-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ ที่เหลือ ตามแนะนำ", answering decision D-18 of the design package (`coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md` section 2 and `07-operations-rollout-cost.md` section 7; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** an Authenticode-signed installer and binaries are required before the first paid line (packs) goes on sale; no paid line is sold from an unsigned build. The certificate is to be bought before that launch.
+
+**Not decided here:** the purchase itself: the certificate type, the seller, the price, the date and who holds it are the owner's spend decision, which the owner has not stated. No certificate is bought and no signing is set up by this record; the THB 0 alpha spend ceiling stands until the owner states a spend. The existing updater-signing key and its procedure, kept in the owner's vault, are separate and unchanged. No requirement text changes.
+
+### Owner decision: a Valve position is recorded before the subscription launches (DEC-MON-VALVE-TIMING-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ ที่เหลือ ตามแนะนำ", answering decision D-19 of the design package (`coord:design/monetization-20261211/07-operations-rollout-cost.md` section 7 and risk R5; agent proposal, Valve's position not checked). Structured copy: `contracts/decisions.json`.
+
+**Decided:** before the subscription launches, the owner records a position under DEC-VALVE-POLICY: either a written Valve position on GSI-derived data and a tool that uploads derived state and sells advice, or a recorded decision to proceed without one. The position is not needed before packs go on sale. DEC-VALVE-POLICY stays open and keeps its safe interim (no hosted sharing of GSI-derived data), so no real server receives such data before the position is recorded; work before then uses fakes only.
+
+**Not decided here:** what the position is, whether to ask Valve and how, and who talks to Valve. This record does not close DEC-VALVE-POLICY. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: the in-game identity link is optional and minimal (DEC-MON-IDENTITY-LINK-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ ที่เหลือ ตามแนะนำ", answering decision D-20 of the design package (`coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md` section 4.4 and `08-baseline-impact-and-owner-decisions.md` section 4; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** linking an account to an in-game identity is optional and is offered only when match verification is actually pursued. If it is built, only a keyed hash of the identity is stored, never the raw identity, and no paid line requires the link. Without a link a match stays unverified and the account's analytics are not blocked; unverified matches are excluded from improvement use (DEC-MON-MEMORY-DATA-USE-20261211).
+
+**Not decided here:** whether match verification is pursued at all; the public match source and any provider; display rules and who may see the link. DEC-STEAM-BINDING stays open and still needs the owner's decision on storage and display, because the link widens privacy beyond SECURITY-PRIVACY line 25. Nothing is built. No requirement text changes and no spend is authorised.

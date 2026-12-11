@@ -3209,6 +3209,86 @@
         "DEC-MON-LOCAL-LLM-20261211",
         "DEC-MON-DATA-EGRESS-20261211"
       ]
+    },
+    {
+      "id": "DEC-MON-TOPBAR-UPLOAD-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Whether facts read from the in-game top bar may leave the PC, which DEC-TOPBAR-CV currently forbids (never disk or net).",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ ที่เหลือ ตามแนะนำ (answering decision D-17 of the design package; \"the rest as recommended\" after D-16)",
+      "decision": "Facts derived from the in-game top-bar read (per-slot life state, hero identity, ally ultimate state, respawn number) may be uploaded, but only for a signed-in account that has accepted Kohbor Online (DEC-MON-DATA-EGRESS-20261211), and only as structured facts with their age, as what the player could see. Crops, images and pixels never leave the PC. This amends only the \"never disk or net\" condition of DEC-TOPBAR-CV for those derived facts. Every other condition of DEC-TOPBAR-CV stays: the separate visible setting that stops the read and clears memory at once, 1920x1080 at 100 percent only, runtime-built templates with no Valve art, low confidence is unknown, no memory read, input or automation, the minimap never delayed. The fields are not back-filled from any other source about the same live match.",
+      "reason": "The design's fair-play-safe counsel needs what the player could see, and the owner has already reversed the no-data-leaves-the-PC rule for facts; the picture itself stays local, which is where the sensitivity is.",
+      "not_decided": "The dated amendment entry in DEC-TOPBAR-CV and the matching edit to the VISION-005 consumers and the live-frame schema are not made by this record (change request CR-7 applies them). Until they are made and a real server exists, the fields stay out of any stream: nothing is uploaded now. Whether an offline or signed-out user is affected (they upload nothing). No requirement text changes and no build is authorised.",
+      "evidence": "coord:design/monetization-20261211/02-client-server-split.md section 4 and 08-baseline-impact-and-owner-decisions.md B31, U-12, section 4 D-17 (agent proposal)",
+      "related": [
+        "DEC-TOPBAR-CV",
+        "DEC-MON-DATA-EGRESS-20261211",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211",
+        "DEC-MON-MODEL-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-SIGNING-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Whether the installer and binaries must be Authenticode-signed before any paid line goes on sale.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ ที่เหลือ ตามแนะนำ (answering decision D-18 of the design package)",
+      "decision": "An Authenticode-signed installer and binaries are required before the first paid line (packs) goes on sale; no paid line is sold from an unsigned build. The certificate is to be bought before that launch.",
+      "reason": "Signing protects players from tampered builds more than it protects Kohbor, and a store that takes money from an unsigned installer is an unnecessary risk. It is deferred today only by the THB 0 rule.",
+      "not_decided": "The purchase itself: the certificate type, the seller, the price, the date and who holds it are the owner's spend decision, which the owner has not stated. No certificate is bought and no signing is set up by this record; the THB 0 alpha spend ceiling stands until the owner states a spend. The existing updater-signing key and its procedure, kept in the owner's vault, are separate and unchanged. No requirement text changes.",
+      "evidence": "coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md section 2 and 07-operations-rollout-cost.md launch gates, 08-baseline-impact-and-owner-decisions.md section 4 D-18 (agent proposal)",
+      "related": [
+        "DEC-MON-HOSTING-SEQUENCE-20261211",
+        "DEC-MON-SELLER-PAY-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-VALVE-TIMING-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "When a position toward Valve must be recorded for DEC-VALVE-POLICY relative to the paid lines.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ ที่เหลือ ตามแนะนำ (answering decision D-19 of the design package)",
+      "decision": "Before the subscription launches, the owner records a position under DEC-VALVE-POLICY: either a written Valve position on GSI-derived data and a tool that uploads derived state and sells advice, or a recorded decision to proceed without one. The position is not needed before packs go on sale. DEC-VALVE-POLICY stays open and keeps its safe interim (no hosted sharing of GSI-derived data), so no real server receives such data before the position is recorded; the work before then uses fakes only.",
+      "reason": "A tool that uploads derived game state and sells advice is the case most likely to draw a policy or anti-cheat reaction, so the owner should decide knowingly before money depends on it.",
+      "not_decided": "What the position is; whether to ask Valve, and how; who talks to Valve. Valve's current position has not been checked. This record does not close DEC-VALVE-POLICY. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/07-operations-rollout-cost.md launch gates and risk R5 and 08-baseline-impact-and-owner-decisions.md section 4 D-19 (agent proposal; Valve position not checked)",
+      "related": [
+        "DEC-VALVE-POLICY",
+        "DEC-MON-HOSTING-SEQUENCE-20261211",
+        "DEC-MON-SEQUENCE-MVP-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-IDENTITY-LINK-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Whether and how an account may be linked to an in-game identity to verify that a match was played.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ ที่เหลือ ตามแนะนำ (answering decision D-20 of the design package)",
+      "decision": "Linking an account to an in-game identity is optional and is offered only when match verification is actually pursued. If it is built, only a keyed hash of the identity is stored, never the raw identity, and no paid line requires the link. Without a link a match stays unverified and the account's analytics are not blocked; unverified matches are excluded from improvement use (DEC-MON-MEMORY-DATA-USE-20261211).",
+      "reason": "Verification helps against invented matches, but the link expands what Kohbor holds about a person, so it should be optional, minimal and used only when needed.",
+      "not_decided": "Whether match verification is pursued at all; the public match source and any provider (an open decision); display rules; who may see the link. DEC-STEAM-BINDING stays open and still needs the owner's decision on storage and display, because the link widens privacy beyond SECURITY-PRIVACY line 25. Nothing is built. No requirement text changes and no spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md section 4.4 and 08-baseline-impact-and-owner-decisions.md section 4 D-20 (agent proposal)",
+      "related": [
+        "DEC-STEAM-BINDING",
+        "DEC-MON-MEMORY-DATA-USE-20261211",
+        "DEC-MON-DATA-EGRESS-20261211"
+      ]
     }
   ]
 }
