@@ -3166,6 +3166,27 @@
         "DEC-MON-SUB-SCOPE-20261211",
         "DEC-MON-HOSTING-SEQUENCE-20261211"
       ]
+    },
+    {
+      "id": "DEC-MON-MEMORY-DATA-USE-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "What the agent may remember about a player, how the player controls it, and whether player data may be used to improve Kohbor's own models.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-15 ตามแนะนำ (answering decision D-15 of the design package)",
+      "decision": "Agent memory and use of player data to improve Kohbor are two separate consent switches, each off by default, each stating its purpose, fields and recipient, never pre-ticked, and as easy to revoke as to grant; buying a subscription or credits switches neither on (DEC-MON-DATA-EGRESS-20261211). Memory: with the switch off the agent works only from the current match and question. With it on, it keeps five tiers (profile facts, play-style aggregates, per-match summaries, an advice ledger, confirmed goals and preferences). Only typed sources write memory; a model may propose a goal or preference but it is stored only after the player confirms; every item has provenance. The player can see every item in plain words with its source, edit or delete it, ask why an answer used it, export all of it, pause writes, forget one match or forget everything, and a forget is durable and not re-learned from old data. No message implies memory will be lost to discourage cancelling; after a lapse memory is kept for a stated period, shown as a plain fact in settings, and stays exportable. Improvement use: only de-identified digests and feedback, only from verified matches, only while the switch is on; turning it off stops future use, and removal from aggregates already built is not promised and the notice says so.",
+      "reason": "Memory is what makes the agent feel personal and keeps players on the platform, so it must earn that by being visible, editable and honest; using player data to build Kohbor's own models is a different purpose from serving that player and needs its own consent.",
+      "not_decided": "The period memory is kept after a lapse and every other retention number (owner and lawyer only); the legal basis for each switch and the privacy notice wording; the size of memory caps and compaction limits; what de-identified means in practice and the review step before anything becomes shared knowledge; whether any model is trained at all. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/03-agent-memory-and-local-llm.md sections 4.2 to 4.5, 06-security-anti-tamper-privacy-compliance.md consent layers and 08-baseline-impact-and-owner-decisions.md section 4 D-15 (agent proposal)",
+      "related": [
+        "DEC-MON-DATA-EGRESS-20261211",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211",
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-AGE-20261211"
+      ]
     }
   ]
 }

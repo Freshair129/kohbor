@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.39"
+version: "0.3.40"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1066,3 +1066,16 @@ Recorded by an agent. Owner words in chat: "ตอบ D-14 ตามแนะน
 **Decided:** a pack, once bought or granted, is kept and playable offline for good; no subscription or account state ever disables an installed pack (STORE-001, STORE-002). Subscribers may get a percentage discount on pack purchases and may now and then be granted a keep-forever pack as a promotion, only for packs whose rights allow free grants (the rights team decides). Access to the catalogue while subscribed, where a pack stops working when the subscription lapses, is rejected. Packs are not bought with credits, and a pack does not unlock Analytics. The three lines stay separate and non-convertible.
 
 **Not decided here:** the discount percentage, how often and which packs are granted, any bundle of a pack with a first month (possible later as one order with two entitlements, each refunded separately), gifts and promo codes, and every price. Rights and licensing for any sold or granted pack stay with the owner's rights team; real-person voices and source-brand assets stay excluded. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: agent memory and improvement use are separate consents (DEC-MON-MEMORY-DATA-USE-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-15 ตามแนะนำ", answering decision D-15 of the design package (`coord:design/monetization-20261211/03-agent-memory-and-local-llm.md` sections 4.2 to 4.5, `06-security-anti-tamper-privacy-compliance.md` consent layers and `08-baseline-impact-and-owner-decisions.md` section 4; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:**
+1. Agent memory and use of player data to improve Kohbor are two separate consent switches, each off by default, each stating its purpose, fields and recipient, never pre-ticked, and as easy to revoke as to grant. Buying a subscription or credits switches neither on (DEC-MON-DATA-EGRESS-20261211).
+2. Memory: with the switch off the agent works only from the current match and question. With it on it keeps five tiers (profile facts, play-style aggregates, per-match summaries, an advice ledger, confirmed goals and preferences). Only typed sources write memory; a model may propose a goal or preference but it is stored only after the player confirms; every item has provenance.
+3. The player can see every item in plain words with its source, edit or delete it, ask why an answer used it, export all of it, pause writes, forget one match or forget everything. A forget is durable and is not re-learned from old data.
+4. No message implies memory will be lost to discourage cancelling. After a lapse memory is kept for a stated period, shown as a plain fact in settings, and stays exportable.
+5. Improvement use: only de-identified digests and feedback, only from verified matches, only while the switch is on. Turning it off stops future use; removal from aggregates already built is not promised and the notice says so.
+
+**Not decided here:** the period memory is kept after a lapse and every other retention number (owner and lawyer only); the legal basis for each switch and the privacy notice wording; memory size caps and compaction limits; what de-identified means in practice and the review step before anything becomes shared knowledge; whether any model is trained at all. No requirement text changes and no build or spend is authorised.
