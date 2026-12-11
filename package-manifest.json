@@ -15298,8 +15298,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 294545,
-      "sha256": "252b19683127cf986acf29ef09b8714d5a2fcf7bfc12b0080de3eb4677a37f50"
+      "bytes": 297258,
+      "sha256": "60dffdc7ceb08971b7e5f540a27261546bb7f85d3ed95dd2be3fae7c23487896"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17308,8 +17308,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 223383,
-      "sha256": "594b7a982509f1c2b1be864614575377cc4d33d139b782fd177419a2c01c8f39"
+      "bytes": 225281,
+      "sha256": "8989d21e5a1eaad800049c7851a7d67cecc53b34ed06f3c0f0ced67107be39d4"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",

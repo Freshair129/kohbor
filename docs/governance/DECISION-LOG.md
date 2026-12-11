@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.31"
+version: "0.3.32"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -994,3 +994,16 @@ Recorded by an agent. Owner words in chat: "ตอบ D-6 ตามแนะน�
 7. A chargeback freezes the disputed credits and never removes local features.
 
 **Not decided here:** every number (credit price, action-class prices, starter and subscriber grants, balance cap, refund window); the payment provider; VAT and tax display; trial terms (DEC-MON-TRIAL). **Open legal question, not answered by this decision:** whether a closed-loop prepaid credit balance needs an e-payment licence in Thailand, and the rules on expiry of prepaid value for Thai and USD buyers (the package found only a dated secondary source). The package says a lawyer must confirm before credits are sold, so credits are not sold and no purchase flow is built until the owner records that answer. PREMIUM-005 stays deferred; no requirement text changes and no build is authorised.
+
+### Owner decision: local LLM and bring-your-own-key as connector mode (DEC-MON-LOCAL-LLM-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-7 ตามแนะนำ", answering decision D-7 of the design package (`coord:design/monetization-20261211/03-agent-memory-and-local-llm.md` section 6; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** a local or own-key model is offered only as **connector mode**.
+1. The Kohbor server does the counsel work and produces a compact structured brief (facts, findings, recommendation, confidence, sources). The user's own model, local (Ollama or another OpenAI-compatible loopback endpoint) or their own cloud key, only turns the brief into conversation.
+2. For Analytics subscribers; no credits, because Kohbor has no inference cost; brief requests are rate-limited.
+3. Outside matches only until measurements justify more (draft, pregame and live phases stay blocked, as DEC-AI-PROVIDERS already rules).
+4. No offline use: no brief, no answer. Kohbor ships no model weights and starts no model process.
+5. A brief never contains knowledge tables, prompts or thresholds, and anything in a brief is treated as public. Answers are labelled "worded by your own model"; Kohbor's quality gates do not cover them. No model is labelled compatible before measurement.
+
+**Not decided here:** the brief request cap; whether the existing bring-your-own-key Analytics chat that works without the Kohbor server is retired or kept (the package assumed guests could keep it, and there is no guest mode); a bundled model later for wording or speech tasks (needs measurement, a redistribution licence and the signed delivery path); in-match use (needs the measurements of package 03 section 6.5); the effect on credit sales. DEC-AI-PROVIDERS stays as written; no requirement text changes and no build is authorised.
