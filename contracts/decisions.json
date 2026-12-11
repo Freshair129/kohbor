@@ -3104,6 +3104,26 @@
         "DEC-MON-CREDIT-POLICY-20261211",
         "DEC-MON-DATA-EGRESS-20261211"
       ]
+    },
+    {
+      "id": "DEC-MON-GRANT-RECORD-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Whether anything is kept after an account is deleted so that a trial or starter grant cannot be claimed again, and the deletion-ledger exception that would need.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-12 ตามแนะนำ (answering decision D-12 of the design package)",
+      "decision": "Nothing new is kept after an account is deleted to block repeat grants. The existing deletion ledger on main (DEC-DELETION-LEDGER: one entry holding only the keyed login-identity hash and the deletion time, purged 30 days after deletion) is the only record, and it gets no new exception. A person who deletes an account and comes back after those 30 days may receive a trial or starter grant again. If farming of trials or starter credits is observed, the owner is asked to decide a stronger measure then; no measure is pre-approved here.",
+      "reason": "Keeps the no-tombstone deletion promise whole and avoids a new retained identifier whose legal basis and period are unverified. The package's alternative (a 180-day keyed hash of the installation key) would stretch DEC-DELETION-LEDGER and needs a lawyer first.",
+      "not_decided": "What counts as observed farming and who watches for it; any later stronger measure (including the package's 180-day keyed installation hash, which stays unapproved and needs legal review); trial length and starter amounts, which are numbers only the owner can give. This record does not change DEC-DELETION-LEDGER. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md grant claims after deletion and 08-baseline-impact-and-owner-decisions.md section 4 D-12 (agent proposal)",
+      "related": [
+        "DEC-DELETION-LEDGER",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211",
+        "DEC-MON-DATA-EGRESS-20261211"
+      ]
     }
   ]
 }

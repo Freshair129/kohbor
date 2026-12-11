@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.36"
+version: "0.3.37"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1042,3 +1042,11 @@ Recorded by an agent. Owner words in chat: "ตอบ D-11 ตามแนะน
 **Decided:** the minimum age to create an account and the age to make a purchase are set by a lawyer, not by an agent or by this record; no number is chosen here. The product keeps only an age band, never a birth date. Kohbor shows no behavioural advertising to anyone and builds no feature aimed at minors. No purchase flow (credits, subscription, packs) is built or sold until the owner records the lawyer's answer on both ages.
 
 **Not decided here:** the minimum account age, the purchase age, the bands themselves, how a band is asked and checked, parental consent if any, and who the lawyer is and when. The sign-in screen stays as it is until the owner records the answer. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: no new record after deletion to block repeat grants (DEC-MON-GRANT-RECORD-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-12 ตามแนะนำ", answering decision D-12 of the design package (`coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md` grant claims after deletion and `08-baseline-impact-and-owner-decisions.md` section 4; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** nothing new is kept after an account is deleted to block repeat grants. The existing deletion ledger (DEC-DELETION-LEDGER: one entry holding only the keyed login-identity hash and the deletion time, purged 30 days after deletion) is the only record and gets no new exception. A person who deletes an account and returns after those 30 days may receive a trial or starter grant again. If farming of trials or starter credits is observed, the owner is asked to decide a stronger measure then; none is pre-approved.
+
+**Not decided here:** what counts as observed farming and who watches for it; any later stronger measure, including the package's 180-day keyed installation hash, which stays unapproved and needs legal review first; trial length and starter amounts (owner numbers). DEC-DELETION-LEDGER is unchanged. No requirement text changes and no build or spend is authorised.
