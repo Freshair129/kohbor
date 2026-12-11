@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.34"
+version: "0.3.35"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1026,3 +1026,11 @@ Recorded by an agent. Owner words in chat: "ตอบ D-9 ตามแนะน�
 **Decided:** microphone audio does not leave the PC at first launch. The first release uses local speech handling only: typed input, hotkey intents and templated voice answers, plus a local recogniser where one is good enough on that PC. Sending push-to-talk audio to a server for transcription may be offered later, only as its own separate, off-by-default consent switch, after a vendor with no-retention and no-training terms is contracted and after legal review. Until then VOICE-005 and the PRD statement that there is no cloud microphone processing stay as written.
 
 **Not decided here:** whether and when server transcription is ever offered; the vendor; the legal basis and review; which local recogniser is used (separate decisions). No requirement text changes and no build is authorised.
+
+### Owner decision: what may start before M3 and M4a close (DEC-MON-SEQUENCE-MVP-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-10 ตามแนะนำ", answering decision D-10 of the design package (`coord:design/monetization-20261211/08-baseline-impact-and-owner-decisions.md` section 4 and `07-operations-rollout-cost.md` phase P1 and risk R16; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** before M3 and M4a close, only phase P1 of the design package may start: fakes, the ledger library with property tests, the fake payment provider and fake LLM gateway, the loopback fake server, the client digest builder with byte-budget measurement on recorded captures, consent screens, router and templates, and the installation-key spike. It runs only on capacity the MVP does not need, so MVP work keeps priority, and it does not rewrite or slow any shipped local feature. Nothing from P2 onward (a real server, a real payment provider, the store, the agent, any spend) starts before the owner records that the MVP gates the owner set are met. The rule that the M4a demo waits for all of M3 is unchanged.
+
+**Not decided here:** no work order, claim or task is issued by this decision; the owner starts P1 by issuing one. Which MVP gates must close before P2, who works P1 and when are open. Every amount, vendor and the legal answer on credits stay open, and the THB 0 alpha spend ceiling stands. No requirement text changes and no build or spend is authorised.

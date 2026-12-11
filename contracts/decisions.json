@@ -3064,6 +3064,26 @@
         "DEC-MON-MODEL-20261211",
         "DEC-VOICE-BUFFER"
       ]
+    },
+    {
+      "id": "DEC-MON-SEQUENCE-MVP-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "When any monetization or server work may start against the unfinished MVP (M3, M4a), and which phases are allowed before those close.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-10 ตามแนะนำ (answering decision D-10 of the design package)",
+      "decision": "Before M3 and M4a close, only phase P1 of the design package may start: fakes, the ledger library with property tests, the fake payment provider and fake LLM gateway, the loopback fake server, the client digest builder with byte-budget measurement on recorded captures, consent screens, router and templates, and the installation-key spike. It runs only on capacity the MVP does not need, so MVP work keeps priority, and it does not rewrite or slow any shipped local feature. Nothing from P2 onward (a real server, a real payment provider, the store, the agent, any spend) starts before the owner records that the MVP gates the owner set are met. The rule that the M4a demo waits for all of M3 is unchanged.",
+      "reason": "The design is a second product on top of an unfinished MVP (package risk R16). Fakes and measurements cost no spend and no user-facing risk, and they test the design's assumptions early; everything else would compete with the MVP.",
+      "not_decided": "No work order, claim or task is issued by this decision; the owner starts P1 by issuing one. Not decided: which MVP gates must close before P2, who works P1, and when. Every amount, vendor and the legal answer on credits stay open. The THB 0 alpha spend ceiling stands. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/08-baseline-impact-and-owner-decisions.md section 4 D-10 and B41, 07-operations-rollout-cost.md phase P1 and risk R16 (agent proposal)",
+      "related": [
+        "DEC-MON-HOSTING-SEQUENCE-20261211",
+        "DEC-MON-MODEL-20261211",
+        "DEC-M4A-DEMO-SUBSET-20261201"
+      ]
     }
   ]
 }
