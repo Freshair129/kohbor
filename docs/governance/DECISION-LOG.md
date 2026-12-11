@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.40"
+version: "0.3.41"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1079,3 +1079,11 @@ Recorded by an agent. Owner words in chat: "ตอบ D-15 ตามแนะน
 5. Improvement use: only de-identified digests and feedback, only from verified matches, only while the switch is on. Turning it off stops future use; removal from aggregates already built is not promised and the notice says so.
 
 **Not decided here:** the period memory is kept after a lapse and every other retention number (owner and lawyer only); the legal basis for each switch and the privacy notice wording; memory size caps and compaction limits; what de-identified means in practice and the review step before anything becomes shared knowledge; whether any model is trained at all. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: two model vendors, on stated terms (DEC-MON-LLM-VENDORS-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-16 ตามแนะนำ", answering decision D-16 of the design package (`coord:design/monetization-20261211/03-agent-memory-and-local-llm.md` section 3 and `06-security-anti-tamper-privacy-compliance.md` section 11; agent proposal, vendor facts not verified). Structured copy: `contracts/decisions.json`.
+
+**Decided:** the server agent is built so it can use two model vendors, a primary and a fallback, behind one gateway, with templates and deterministic counsel as the last fallback. No named vendor, model or price is chosen by this record or by an agent. A vendor may be used only after the owner chooses it and its terms meet these conditions: no training on Kohbor inputs or outputs; stated retention (short or zero preferred); stated processing region and sub-processor list; a breach-notice term; the account is held by the owner's entity, never a personal key; prompts carry no names, ids or account identifiers. Every vendor used is a listed recipient in the privacy notice and bumps the consent or notice version where required. A speech vendor, only if server transcription is ever offered (DEC-MON-VOICE-AUDIO-20261211), must also not store audio.
+
+**Not decided here:** which two vendors and which models; prices, budget caps and the LLM spend ceiling; the processing region; the legal basis and cross-border mechanism for sending prompts abroad (lawyer); whether the owner's entity exists yet to hold an account. The THB 0 alpha spend ceiling stands, so first work uses a fake gateway. No vendor account or key is created by an agent. No requirement text changes and no build or spend is authorised.

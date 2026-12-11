@@ -3187,6 +3187,28 @@
         "DEC-MON-MODEL-20261211",
         "DEC-MON-AGE-20261211"
       ]
+    },
+    {
+      "id": "DEC-MON-LLM-VENDORS-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Which model vendors Kohbor's server may use for the agent, and the terms any vendor must meet before use.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-16 ตามแนะนำ (answering decision D-16 of the design package)",
+      "decision": "The server agent is built so that it can use two model vendors, a primary and a fallback, behind one gateway, with templates and deterministic counsel as the last fallback. No named vendor, model or price is chosen by this record or by an agent. A vendor may be used only after the owner chooses it and its terms meet these conditions: no training on Kohbor inputs or outputs; stated retention, short or zero preferred; stated processing region and sub-processor list; a breach-notice term; the account is held by the owner's entity, never a personal key; prompts carry no names, ids or account identifiers. Every vendor used is a listed recipient in the privacy notice and bumps the consent or notice version where required. A speech vendor (only if server transcription is ever offered, see DEC-MON-VOICE-AUDIO-20261211) additionally must not store audio.",
+      "reason": "Two vendors avoid a single point of failure and a single price-setter; the conditions keep player data from being retained or trained on, and keep the key and the account with the owner. Vendor choice and spend are the owner's.",
+      "not_decided": "Which two vendors and which models; prices, budget caps and the LLM spend ceiling; the processing region; the legal basis and cross-border mechanism for sending prompts abroad (lawyer); whether the owner's entity exists yet to hold an account. The THB 0 alpha spend ceiling stands, so the first work uses a fake gateway. No vendor account or key is created by an agent. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/03-agent-memory-and-local-llm.md section 3 vendor terms and 06-security-anti-tamper-privacy-compliance.md section 11 vendor terms, 08-baseline-impact-and-owner-decisions.md section 4 D-16 (agent proposal; vendor facts not verified)",
+      "related": [
+        "DEC-MON-HOSTING-SEQUENCE-20261211",
+        "DEC-MON-SELLER-PAY-20261211",
+        "DEC-MON-VOICE-AUDIO-20261211",
+        "DEC-MON-LOCAL-LLM-20261211",
+        "DEC-MON-DATA-EGRESS-20261211"
+      ]
     }
   ]
 }
