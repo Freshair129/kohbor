@@ -1,0 +1,134 @@
+DEMO ONLY smoke test. ALL INPUT IS SYNTHETIC: Thai text spoken by the Kokoro-Thai TTS itself (no person, no mic,
+no speaker). Same-engine loop on clean audio: NOT evidence of real-speech quality. Context is an invented DEMO context.
+date: 2026-12-06 00:23:09   ollama model: qwen3.5:9b   stt args: --model-path F:\kohbor-demo\models\stt\faster-whisper-small --compute-type int8_float16 --device cuda
+VRAM used before: 9176 MiB
+TTS cold (incl. model load, warm-up wait): state=ready 11.90 s
+Ollama warm-up (loads qwen3.5:9b if it is not resident; the app's first_byte timeout would NOT survive this): 0.27 s
+STT first call: state=ready model-load wait 2.00 s then decode 0.76 s
+
+Q1 spoken (synthetic, 1.4 s audio): ตอนนี้ฉันมีทองเท่าไหร่
+   transcript : ตอนนี้ฉันมีทองเท่าไร   [STT 0.76 s]
+   answer     : ฉันมีทอง 1234 ตามข้อมูลใน CONTEXT JSON   [LLM first token 0.19 s, total 0.45 s]
+   answer audio: 215520 bytes, 4.5 s at 24000 Hz   [TTS 1.76 s]
+   informational: expected digits 1234 in answer: True (not an assertion)
+   end-to-end after speech end (STT + LLM + TTS, serial): 2.97 s
+
+Q2 spoken (synthetic, 1.4 s audio): เลือดฉันเหลือกี่เปอร์เซ็นต์
+   transcript : แล้วเลือดฉันเหลือกี่%   [STT 0.40 s]
+   answer     : จากข้อมูล CONTEXT แสดงว่าเลือดเหลือ 50%   [LLM first token 0.15 s, total 0.37 s]
+   answer audio: 167040 bytes, 3.5 s at 24000 Hz   [TTS 1.34 s]
+   informational: expected digits 50 in answer: True (not an assertion)
+   end-to-end after speech end (STT + LLM + TTS, serial): 2.12 s
+
+Q3 spoken (synthetic, 1.4 s audio): ตอนนี้ฉันเลเวลเท่าไหร่
+   transcript : ตอนนี้ฉันเลวเว้นเท่าไร   [STT 0.51 s]
+   answer     : จากข้อมูลที่มีอยู่ ไม่สามารถระบุได้ว่า "เลวเว้น" หมายถึงอะไร จึงไม่สามารถตอบได้   [LLM first token 0.16 s, total 0.53 s]
+   answer audio: 226080 bytes, 4.7 s at 24000 Hz   [TTS 1.80 s]
+   informational: expected digits 11 in answer: False (not an assertion)
+   end-to-end after speech end (STT + LLM + TTS, serial): 2.84 s
+
+VRAM used before / after: 9176 / 7669 MiB (sidecars closed after)
+median STT 0.51 s | median LLM total 0.45 s | median TTS(answer) 1.76 s | median serial total 2.84 s (n=3)
+Note: TTS time is whole-clause synthesis (no streaming); time-to-first-audio equals that figure.
+
+RESULT: PASS (synthetic plumbing only)
+Not covered: real microphone, real speech, game noise, Dota fullscreen, playback on speakers, app UI.
+
+--- Notes added by the worker (same session, same machine) ---
+1. An earlier run of the same script FAILED honestly: qwen3.5:9b was not resident in Ollama (ollama ps was empty, GPU 2.5 GB used),
+   the first request waited longer than the script's 60 s limit (cold model load roughly 60-90 s on this disk) and q1 got no answer.
+   The app's configured Ollama first-byte timeout is 10 s, so a COLD Ollama gives "unavailable" in the app: warm the model before the demo
+   (demo/voice/warm-ollama.ps1). The final run above includes a warm-up step and then the model was resident (ollama ps: 5.8 GB, 100% GPU, ctx 8192).
+2. Q3 shows a real STT error on synthetic audio: "เลเวล" heard as "เลวเว้น" (loanword), and the LLM correctly said it cannot answer
+   instead of inventing a level. Q1/Q2 transcripts differ slightly from the spoken text but the answers were right.
+3. STT ran on CUDA (small, int8_float16); VRAM used rose from 9176 MiB (model resident, sidecars not yet started) while both sidecars ran; closing them returned it to 7669 MiB.
+   The TTS ran on CPU (4 threads), as in the 2026-12-04 spike. Latencies are one run on a shared GPU, not match-load evidence.
+4. Scope: synthetic text-to-speech-to-text loop only. No microphone, no recording of a person, no audio played. Not an acceptance result (evidence class: synthetic).
+
+
+=== APPENDED 2026-12-06 (openthai-edge-stt worker, branch feat/openthai-edge-stt) ===
+Run B: STT = OpenThai2.1 ASR Edge (TDT head, ONNX Runtime, CPU, 4 threads) through tools/voice/openthai_edge_sidecar.py. LABEL: SYNTHETIC audio, NOT a live test:
+the questions are the 3 pre-rendered Kokoro-Thai WAVs F:\kohbor-demo\smoke\synthetic-q1..q3.wav (16 kHz mono i16, read with the stdlib wave module; no person, no mic, nothing played).
+Known text per clip: q1 'ตอนนี้ฉันมีทองเท่าไหร่', q2 'เลือดฉันเหลือกี่เปอร์เซ็นต์', q3 'ตอนนี้ฉันเลเวลเท่าไหร่'. Same machine, GPU shared (qwen3.5:9b resident). One run, n=3.
+Summary B: STT CER vs known text 0.00 / 0.11 / 0.06 (mean 0.055); STT decode latency 0.09 / 0.07 / 0.08 s (median 0.08 s) after a 7.7 s cold start (model load + warm-up decode, the sidecar answers 'preparing' meanwhile);
+whisper small (run A earlier today, GPU int8_float16): median 0.51 s, Q3 'เลเวล' misheard. Clean synthetic speech from the same TTS: says nothing about real voices, noise or sub-1 s commands.
+--- Run B full output ---
+DEMO ONLY smoke test. ALL INPUT IS SYNTHETIC: Thai text spoken by the Kokoro-Thai TTS itself (no person, no mic,
+no speaker). Same-engine loop on clean audio: NOT evidence of real-speech quality. Context is an invented DEMO context.
+date: 2026-12-06 22:34:01   ollama model: qwen3.5:9b   stt args: --model-path F:\kohbor-demo\models\stt\openthai-edge --head tdt --threads 4
+question audio: pre-recorded SYNTHETIC WAVs from F:\kohbor-demo\smoke (earlier TTS output, read with the stdlib wave module; no person)
+VRAM used before: 3450 MiB
+TTS cold (incl. model load, warm-up wait): state=ready 14.57 s
+Ollama warm-up (loads qwen3.5:9b if it is not resident; the app's first_byte timeout would NOT survive this): 16.09 s
+STT first call: state=ready model-load wait 7.71 s then decode 0.09 s
+
+Q1 spoken (synthetic, 1.4 s audio): ตอนนี้ฉันมีทองเท่าไหร่
+   transcript : ตอนนี้ฉันมีทองเท่าไหร่   [STT 0.09 s, CER vs known text 0.00]
+   answer     : ฉันมีทอง 1234   [LLM first token 0.62 s, total 0.86 s]
+   answer audio: 101280 bytes, 2.1 s at 24000 Hz   [TTS 1.28 s]
+   informational: expected digits 1234 in answer: True (not an assertion)
+   end-to-end after speech end (STT + LLM + TTS, serial): 2.23 s
+
+Q2 spoken (synthetic, 1.4 s audio): เลือดฉันเหลือกี่เปอร์เซ็นต์
+   transcript : ก็เลือกฉันเหลือกี่เปอร์เซ็นต์   [STT 0.07 s, CER vs known text 0.11]
+   answer     : ฉันเหลือ 50% (hp_percent) และ 60% (mana_percent) ตามข้อมูลใน CONTEXT JSON   [LLM first token 0.31 s, total 1.03 s]
+   answer audio: 343680 bytes, 7.2 s at 24000 Hz   [TTS 5.23 s]
+   informational: expected digits 50 in answer: True (not an assertion)
+   end-to-end after speech end (STT + LLM + TTS, serial): 6.32 s
+
+Q3 spoken (synthetic, 1.4 s audio): ตอนนี้ฉันเลเวลเท่าไหร่
+   transcript : ตอนนี้ฉันเลเวนเท่าไหร่   [STT 0.08 s, CER vs known text 0.06]
+   answer     : จากข้อมูลที่มีอยู่ ไม่สามารถระบุระดับเลเวน (level) ของคุณได้ เนื่องจากข้อมูลใน JSON แสดงเฉพาะระดับของฮีโร่ (hero) ซึ่งอยู่ที่ 11   [LLM first token 0.32 s, total 1.25 s]
+   answer audio: 370560 bytes, 7.7 s at 24000 Hz   [TTS 5.28 s]
+   informational: expected digits 11 in answer: True (not an assertion)
+   end-to-end after speech end (STT + LLM + TTS, serial): 6.61 s
+
+VRAM used before / after: 3450 / 10097 MiB (sidecars closed after)
+median STT 0.08 s | median LLM total 1.03 s | median TTS(answer) 5.23 s | median serial total 6.32 s (n=3)
+mean STT CER vs known text 0.055 (n=3, synthetic clean audio: not a real-speech accuracy figure)
+Note: TTS time is whole-clause synthesis (no streaming); time-to-first-audio equals that figure.
+
+RESULT: PASS (synthetic plumbing only)
+Not covered: real microphone, real speech, game noise, Dota fullscreen, playback on speakers, app UI.
+
+
+--- Run C: fallback check, STT = faster-whisper small on CUDA int8_float16 via the generated config (-SttEngine whisper), same 3 WAVs, same label (SYNTHETIC, not a live test) ---
+Summary C: CER 0.06 / 0.58 / 0.18 (mean 0.273); STT latency first call 18.5 s (cold CUDA, GPU shared with the resident qwen3.5:9b) then 1.06 / 1.23 s. The wav path no longer needs `av` for decoding.
+--- Run C full output ---
+DEMO ONLY smoke test. ALL INPUT IS SYNTHETIC: Thai text spoken by the Kokoro-Thai TTS itself (no person, no mic,
+no speaker). Same-engine loop on clean audio: NOT evidence of real-speech quality. Context is an invented DEMO context.
+date: 2026-12-06 22:35:09   ollama model: qwen3.5:9b   stt args: --model-path F:\kohbor-demo\models\stt\faster-whisper-small --compute-type int8_float16 --device cuda
+question audio: pre-recorded SYNTHETIC WAVs from F:\kohbor-demo\smoke (earlier TTS output, read with the stdlib wave module; no person)
+VRAM used before: 10098 MiB
+TTS cold (incl. model load, warm-up wait): state=ready 16.40 s
+Ollama warm-up (loads qwen3.5:9b if it is not resident; the app's first_byte timeout would NOT survive this): 0.21 s
+STT first call: state=ready model-load wait 13.36 s then decode 18.53 s
+
+Q1 spoken (synthetic, 1.4 s audio): ตอนนี้ฉันมีทองเท่าไหร่
+   transcript : ตอนนี้ฉันมีทองเท่าไร   [STT 18.53 s, CER vs known text 0.06]
+   answer     : ฉันมีทอง 1234 ตามข้อมูลในบริบท   [LLM first token 0.36 s, total 0.78 s]
+   answer audio: 151680 bytes, 3.2 s at 24000 Hz   [TTS 2.53 s]
+   informational: expected digits 1234 in answer: True (not an assertion)
+   end-to-end after speech end (STT + LLM + TTS, serial): 21.84 s
+
+Q2 spoken (synthetic, 1.4 s audio): เลือดฉันเหลือกี่เปอร์เซ็นต์
+   transcript : แล้วเลือดฉันเหลือกี่%   [STT 1.06 s, CER vs known text 0.58]
+   answer     : เลือดของคุณเหลือ 50% ตามข้อมูลใน JSON (hp_percent: 50)   [LLM first token 0.28 s, total 0.97 s]
+   answer audio: 246240 bytes, 5.1 s at 24000 Hz   [TTS 3.16 s]
+   informational: expected digits 50 in answer: True (not an assertion)
+   end-to-end after speech end (STT + LLM + TTS, serial): 5.18 s
+
+Q3 spoken (synthetic, 1.4 s audio): ตอนนี้ฉันเลเวลเท่าไหร่
+   transcript : ตอนนี้ฉันเลวเว้นเท่าไร   [STT 1.23 s, CER vs known text 0.18]
+   answer     : ฉันไม่ทราบข้อมูลเกี่ยวกับ "เลวเว้น" จากบริบทที่ให้มา   [LLM first token 0.29 s, total 0.78 s]
+   answer audio: 155520 bytes, 3.2 s at 24000 Hz   [TTS 2.47 s]
+   informational: expected digits 11 in answer: False (not an assertion)
+   end-to-end after speech end (STT + LLM + TTS, serial): 4.48 s
+
+VRAM used before / after: 10098 / 10087 MiB (sidecars closed after)
+median STT 1.23 s | median LLM total 0.78 s | median TTS(answer) 2.53 s | median serial total 5.18 s (n=3)
+mean STT CER vs known text 0.273 (n=3, synthetic clean audio: not a real-speech accuracy figure)
+Note: TTS time is whole-clause synthesis (no streaming); time-to-first-audio equals that figure.
+
+RESULT: PASS (synthetic plumbing only)
+Not covered: real microphone, real speech, game noise, Dota fullscreen, playback on speakers, app UI.

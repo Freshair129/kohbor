@@ -1,0 +1,120 @@
+   Compiling kohbor-desktop v0.4.0-alpha.4 (F:\kohbor-wt\vs24\apps\desktop\src-tauri)
+warning: constant `ENDPOINT_HOST` is never used
+ --> apps\desktop\src-tauri\src\analytics\providers\anthropic.rs:3:18
+  |
+3 | pub(crate) const ENDPOINT_HOST: &str = "api.anthropic.com";
+  |                  ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `ENDPOINT_PATH` is never used
+ --> apps\desktop\src-tauri\src\analytics\providers\anthropic.rs:4:18
+  |
+4 | pub(crate) const ENDPOINT_PATH: &str = "/v1/messages";
+  |                  ^^^^^^^^^^^^^
+
+warning: method `read_key` is never used
+   --> apps\desktop\src-tauri\src\analytics\store.rs:194:19
+    |
+172 | impl AnalyticsStore {
+    | ------------------- method in this implementation
+...
+194 |     pub(crate) fn read_key(&self) -> Result<Option<Vec<u8>>, &'static str> {
+    |                   ^^^^^^^^
+
+warning: method `crop_confirmed` is never used
+   --> apps\desktop\src-tauri\src\capture_host.rs:234:8
+    |
+190 | impl CaptureConfigStore {
+    | ----------------------- method in this implementation
+...
+234 |     fn crop_confirmed(&self) -> bool {
+    |        ^^^^^^^^^^^^^^
+
+warning: function `valid_match_key` is never used
+   --> apps\desktop\src-tauri\src\post_game_replay.rs:163:4
+    |
+163 | fn valid_match_key(key: &str) -> bool {
+    |    ^^^^^^^^^^^^^^^
+
+warning: `kohbor-desktop` (lib test) generated 5 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10m 58s
+     Running unittests src\lib.rs (target\debug\deps\kohbor_desktop_lib-8b3d03f8f3ad9cca.exe)
+
+running 9 tests
+test voice::worker::tests::every_pipeline_status_maps_to_a_closed_event_without_generation_or_text ... FAILED
+test voice::worker::tests::press_then_release_drives_a_full_turn_and_reports_closed_events ... FAILED
+test voice::worker::tests::a_full_queue_refuses_a_press_but_never_loses_a_release ... FAILED
+test voice::worker::tests::stop_for_exit_is_bounded_when_the_worker_is_stuck_in_a_provider ... FAILED
+test voice::worker::tests::dropping_the_handle_stops_the_worker_without_blocking ... FAILED
+test voice::worker::tests::stop_for_exit_closes_the_mic_emits_stopped_and_refuses_later_edges ... FAILED
+test voice::worker::tests::edge_times_come_from_the_caller_clock_not_from_when_the_worker_reads_them ... FAILED
+test voice::worker::tests::preempt_settles_the_turn_and_closes_the_mic_without_the_channel ... FAILED
+test voice::worker::tests::consent_is_re_read_on_every_press_and_a_closed_mic_is_never_opened ... FAILED
+
+failures:
+
+---- voice::worker::tests::every_pipeline_status_maps_to_a_closed_event_without_generation_or_text stdout ----
+
+thread 'voice::worker::tests::every_pipeline_status_maps_to_a_closed_event_without_generation_or_text' (39196) panicked at apps\desktop\src-tauri\src\voice\worker.rs:614:13:
+assertion `left == right` failed
+  left: Stopped
+ right: MicConsentOff
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- voice::worker::tests::press_then_release_drives_a_full_turn_and_reports_closed_events stdout ----
+
+thread 'voice::worker::tests::press_then_release_drives_a_full_turn_and_reports_closed_events' (57740) panicked at apps\desktop\src-tauri\src\voice\worker.rs:337:10:
+spawn: Thread
+
+---- voice::worker::tests::a_full_queue_refuses_a_press_but_never_loses_a_release stdout ----
+
+thread 'voice::worker::tests::a_full_queue_refuses_a_press_but_never_loses_a_release' (45776) panicked at apps\desktop\src-tauri\src\voice\worker.rs:337:10:
+spawn: Thread
+
+---- voice::worker::tests::stop_for_exit_is_bounded_when_the_worker_is_stuck_in_a_provider stdout ----
+
+thread 'voice::worker::tests::stop_for_exit_is_bounded_when_the_worker_is_stuck_in_a_provider' (412) panicked at apps\desktop\src-tauri\src\voice\worker.rs:337:10:
+spawn: Thread
+
+---- voice::worker::tests::dropping_the_handle_stops_the_worker_without_blocking stdout ----
+
+thread 'voice::worker::tests::dropping_the_handle_stops_the_worker_without_blocking' (49624) panicked at apps\desktop\src-tauri\src\voice\worker.rs:337:10:
+spawn: Thread
+
+---- voice::worker::tests::stop_for_exit_closes_the_mic_emits_stopped_and_refuses_later_edges stdout ----
+
+thread 'voice::worker::tests::stop_for_exit_closes_the_mic_emits_stopped_and_refuses_later_edges' (37772) panicked at apps\desktop\src-tauri\src\voice\worker.rs:337:10:
+spawn: Thread
+
+---- voice::worker::tests::edge_times_come_from_the_caller_clock_not_from_when_the_worker_reads_them stdout ----
+
+thread 'voice::worker::tests::edge_times_come_from_the_caller_clock_not_from_when_the_worker_reads_them' (22012) panicked at apps\desktop\src-tauri\src\voice\worker.rs:337:10:
+spawn: Thread
+
+---- voice::worker::tests::preempt_settles_the_turn_and_closes_the_mic_without_the_channel stdout ----
+
+thread 'voice::worker::tests::preempt_settles_the_turn_and_closes_the_mic_without_the_channel' (52172) panicked at apps\desktop\src-tauri\src\voice\worker.rs:337:10:
+spawn: Thread
+
+---- voice::worker::tests::consent_is_re_read_on_every_press_and_a_closed_mic_is_never_opened stdout ----
+
+thread 'voice::worker::tests::consent_is_re_read_on_every_press_and_a_closed_mic_is_never_opened' (55452) panicked at apps\desktop\src-tauri\src\voice\worker.rs:337:10:
+spawn: Thread
+
+
+failures:
+    voice::worker::tests::a_full_queue_refuses_a_press_but_never_loses_a_release
+    voice::worker::tests::consent_is_re_read_on_every_press_and_a_closed_mic_is_never_opened
+    voice::worker::tests::dropping_the_handle_stops_the_worker_without_blocking
+    voice::worker::tests::edge_times_come_from_the_caller_clock_not_from_when_the_worker_reads_them
+    voice::worker::tests::every_pipeline_status_maps_to_a_closed_event_without_generation_or_text
+    voice::worker::tests::preempt_settles_the_turn_and_closes_the_mic_without_the_channel
+    voice::worker::tests::press_then_release_drives_a_full_turn_and_reports_closed_events
+    voice::worker::tests::stop_for_exit_closes_the_mic_emits_stopped_and_refuses_later_edges
+    voice::worker::tests::stop_for_exit_is_bounded_when_the_worker_is_stuck_in_a_provider
+
+test result: FAILED. 0 passed; 9 failed; 0 ignored; 0 measured; 1572 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p kohbor-desktop --lib`
+EXIT 101

@@ -1,0 +1,166 @@
+   Compiling kohbor-voice v0.4.0-alpha.4 (F:\kohbor-wt\ans1\crates\kohbor-voice)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.04s
+     Running tests\ollama.rs (F:\kohbor-wt\ans1\target\debug\deps\ollama-bca67ffd0a978260.exe)
+
+running 24 tests
+test bad_options_are_refused ... FAILED
+test address_strings_parse_only_as_ip_literals_never_names ... FAILED
+test non_loopback_address_is_refused_with_a_typed_error ... FAILED
+test http_404_is_missing_model ... FAILED
+test debug_output_never_contains_text ... FAILED
+test a_cancel_before_the_call_does_not_poison_the_next_call ... FAILED
+test first_byte_timeout_is_timeout ... FAILED
+test done_line_ends_the_call_even_if_the_server_keeps_the_socket_open ... FAILED
+test other_http_errors_are_unavailable ... ok
+test error_line_in_a_200_stream_is_missing_model_or_unavailable ... FAILED
+test empty_or_truncated_answers_are_unavailable ... ok
+test oversize_content_length_is_refused ... ok
+test refused_connection_is_unavailable ... ok
+test request_is_the_fixed_template_with_no_extra_fields_or_headers ... FAILED
+test streamed_answer_assembled_from_chunked_body_split_mid_line ... FAILED
+test streamed_answer_assembled_from_content_length_body ... FAILED
+test thai_question_gets_thai_language_tag ... FAILED
+test total_timeout_is_timeout_when_the_stream_never_finishes ... FAILED
+test missing_context_sends_nothing ... ok
+test oversize_question_or_context_is_refused_before_connecting ... ok
+test late_result_of_a_superseded_call_is_dropped ... FAILED
+test abort_closure_mid_stream_stops_the_call ... FAILED
+test cancel_handle_mid_stream_returns_fast_and_closes_the_socket ... FAILED
+test oversize_response_is_bounded ... FAILED
+
+failures:
+
+---- bad_options_are_refused stdout ----
+
+thread 'bad_options_are_refused' (54480) panicked at crates\kohbor-voice\tests\ollama.rs:461:5:
+assertion `left == right` failed
+  left: None
+ right: Some(EmptyModel)
+
+---- address_strings_parse_only_as_ip_literals_never_names stdout ----
+
+thread 'address_strings_parse_only_as_ip_literals_never_names' (62188) panicked at crates\kohbor-voice\tests\ollama.rs:431:48:
+called `Result::unwrap()` on an `Err` value: BadAddress
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- non_loopback_address_is_refused_with_a_typed_error stdout ----
+
+thread 'non_loopback_address_is_refused_with_a_typed_error' (58432) panicked at crates\kohbor-voice\tests\ollama.rs:422:9:
+assertion `left == right` failed: 192.0.2.1:11434
+  left: None
+ right: Some(NotLoopback)
+
+---- http_404_is_missing_model stdout ----
+
+thread 'http_404_is_missing_model' (10124) panicked at crates\kohbor-voice\tests\ollama.rs:220:5:
+assertion `left == right` failed
+  left: Unavailable
+ right: MissingModel
+
+---- debug_output_never_contains_text stdout ----
+
+thread 'debug_output_never_contains_text' (55460) panicked at crates\kohbor-voice\tests\ollama.rs:639:5:
+assertion failed: dbg.contains("127.0.0.1")
+
+---- a_cancel_before_the_call_does_not_poison_the_next_call stdout ----
+
+thread 'a_cancel_before_the_call_does_not_poison_the_next_call' (46560) panicked at crates\kohbor-voice\tests\ollama.rs:116:34:
+expected answer, got state Unavailable
+
+---- first_byte_timeout_is_timeout stdout ----
+
+thread 'first_byte_timeout_is_timeout' (30344) panicked at crates\kohbor-voice\tests\ollama.rs:264:5:
+assertion `left == right` failed
+  left: Unavailable
+ right: Timeout
+
+---- done_line_ends_the_call_even_if_the_server_keeps_the_socket_open stdout ----
+
+thread 'done_line_ends_the_call_even_if_the_server_keeps_the_socket_open' (43744) panicked at crates\kohbor-voice\tests\ollama.rs:116:34:
+expected answer, got state Unavailable
+
+---- error_line_in_a_200_stream_is_missing_model_or_unavailable stdout ----
+
+thread 'error_line_in_a_200_stream_is_missing_model_or_unavailable' (9952) panicked at crates\kohbor-voice\tests\ollama.rs:229:5:
+assertion `left == right` failed
+  left: Unavailable
+ right: MissingModel
+
+---- request_is_the_fixed_template_with_no_extra_fields_or_headers stdout ----
+
+thread 'request_is_the_fixed_template_with_no_extra_fields_or_headers' (14592) panicked at crates\kohbor-voice\tests\ollama.rs:116:34:
+expected answer, got state Unavailable
+
+---- streamed_answer_assembled_from_chunked_body_split_mid_line stdout ----
+
+thread 'streamed_answer_assembled_from_chunked_body_split_mid_line' (2452) panicked at crates\kohbor-voice\tests\ollama.rs:116:34:
+expected answer, got state Unavailable
+
+---- streamed_answer_assembled_from_content_length_body stdout ----
+
+thread 'streamed_answer_assembled_from_content_length_body' (44600) panicked at crates\kohbor-voice\tests\ollama.rs:116:34:
+expected answer, got state Unavailable
+
+---- thai_question_gets_thai_language_tag stdout ----
+
+thread 'thai_question_gets_thai_language_tag' (38544) panicked at crates\kohbor-voice\tests\ollama.rs:116:34:
+expected answer, got state Unavailable
+
+---- total_timeout_is_timeout_when_the_stream_never_finishes stdout ----
+
+thread 'total_timeout_is_timeout_when_the_stream_never_finishes' (14960) panicked at crates\kohbor-voice\tests\ollama.rs:291:5:
+assertion `left == right` failed
+  left: Unavailable
+ right: Timeout
+
+---- late_result_of_a_superseded_call_is_dropped stdout ----
+
+thread 'late_result_of_a_superseded_call_is_dropped' (30016) panicked at crates\kohbor-voice\tests\ollama.rs:116:34:
+expected answer, got state Unavailable
+
+---- abort_closure_mid_stream_stops_the_call stdout ----
+
+thread 'abort_closure_mid_stream_stops_the_call' (45220) panicked at crates\kohbor-voice\tests\ollama.rs:363:5:
+assertion `left == right` failed
+  left: Err(Timeout)
+ right: Ok("streaming")
+
+---- cancel_handle_mid_stream_returns_fast_and_closes_the_socket stdout ----
+
+thread '<unnamed>' (44896) panicked at crates\kohbor-voice\tests\ollama.rs:331:9:
+assertion `left == right` failed
+  left: Err(Timeout)
+ right: Ok("streaming")
+
+thread 'cancel_handle_mid_stream_returns_fast_and_closes_the_socket' (8248) panicked at crates\kohbor-voice\tests\ollama.rs:346:31:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+
+---- oversize_response_is_bounded stdout ----
+
+thread 'oversize_response_is_bounded' (22376) panicked at crates\kohbor-voice\tests\ollama.rs:390:57:
+called `Result::unwrap()` on an `Err` value: Timeout
+
+
+failures:
+    a_cancel_before_the_call_does_not_poison_the_next_call
+    abort_closure_mid_stream_stops_the_call
+    address_strings_parse_only_as_ip_literals_never_names
+    bad_options_are_refused
+    cancel_handle_mid_stream_returns_fast_and_closes_the_socket
+    debug_output_never_contains_text
+    done_line_ends_the_call_even_if_the_server_keeps_the_socket_open
+    error_line_in_a_200_stream_is_missing_model_or_unavailable
+    first_byte_timeout_is_timeout
+    http_404_is_missing_model
+    late_result_of_a_superseded_call_is_dropped
+    non_loopback_address_is_refused_with_a_typed_error
+    oversize_response_is_bounded
+    request_is_the_fixed_template_with_no_extra_fields_or_headers
+    streamed_answer_assembled_from_chunked_body_split_mid_line
+    streamed_answer_assembled_from_content_length_body
+    thai_question_gets_thai_language_tag
+    total_timeout_is_timeout_when_the_stream_never_finishes
+
+test result: FAILED. 6 passed; 18 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.01s
+
+error: test failed, to rerun pass `-p kohbor-voice --test ollama`
