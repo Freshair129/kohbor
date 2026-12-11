@@ -15298,8 +15298,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 330439,
-      "sha256": "1aa57fc53d775c3867ac8cb4db9ad6130a91d1cda46fab0f7e91d948094188df"
+      "bytes": 330957,
+      "sha256": "64277d4c371f84fad0d55ef4c15fc39414795ca56b62e7a52e345aa1029f6731"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17303,13 +17303,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 43721,
-      "sha256": "0898ac4e07a33cf17023a93733be1f8d0eef0f9aaf9668442cc89c5a6df2dd76"
+      "bytes": 44237,
+      "sha256": "ba4035705c441d82a82f510dc353b47a4efe9e29a9793d5f5f465d032b9dccef"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 248072,
-      "sha256": "d8451b05c53b18c5c390ebbe30c9a8446936d8faaa062e605a79fc2b074b1b22"
+      "bytes": 249438,
+      "sha256": "b5c6dfd12803a577ee0e188f456f0c6e451a8fea47267a18ce6f9ba4ba0cb3ba"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17483,8 +17483,8 @@
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
-      "bytes": 24336,
-      "sha256": "b64151fe6b8fb550e5bfd02a409502944e8b052329458dbf17859e84a16371fc"
+      "bytes": 32122,
+      "sha256": "547ca2d5f69b8f7eb034aeca5e6d41c74195f0cd0fc65a0b5e9be8f070796ce5"
     },
     {
       "path": "fixtures/audio-outcome-admitted-valid.json",

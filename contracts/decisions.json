@@ -2781,7 +2781,8 @@
       "related": [
         "DEC-IMPROVEMENT-PROGRAM-CR-20261209",
         "DEC-REVENUE-ORDER-20261209"
-      ]
+      ],
+      "applied_by": "CR-SECURITY-PRIVACY-ONLINE-SERVICE approved 2026-12-12: docs/security/SECURITY-PRIVACY.md 0.3.10 (deferred until the online service is released); the decision stays open to later change requests (screens, contracts, retention numbers)"
     },
     {
       "id": "DEC-REVENUE-ORDER-20261209",
@@ -2893,7 +2894,8 @@
         "DEC-TOPBAR-CV",
         "DEC-SIGNIN-OPTIONAL"
       ],
-      "superseded_in_part_by": "DEC-MON-ACCOUNT-REQUIRED-20261211: item (2) \"guests are fully local and upload nothing\" no longer applies because there is no guest mode. Items (1), (3), (4) and (5) stand: a signed-in account that has not accepted Kohbor Online uploads nothing."
+      "superseded_in_part_by": "DEC-MON-ACCOUNT-REQUIRED-20261211: item (2) \"guests are fully local and upload nothing\" no longer applies because there is no guest mode. Items (1), (3), (4) and (5) stand: a signed-in account that has not accepted Kohbor Online uploads nothing.",
+      "applied_by": "CR-SECURITY-PRIVACY-ONLINE-SERVICE approved 2026-12-12: docs/security/SECURITY-PRIVACY.md 0.3.10 (deferred until the online service is released); the decision stays open to later change requests (screens, contracts, retention numbers)"
     },
     {
       "id": "DEC-MON-ACCOUNT-REQUIRED-20261211",

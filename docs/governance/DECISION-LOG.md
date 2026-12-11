@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.46"
+version: "0.3.47"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1127,3 +1127,11 @@ Recorded by an agent. Owner words in chat with the lead session on 2026-12-12: "
 **Applied to the working tree of branch `docs/dec-mon-model-20261211`:** PRD purpose, stakeholders, rules 1, 4 and the voice rule, non-goals, scope rows, PN-001, PN-006, PN-007, PN-008, PN-020 and new PN-021 to PN-023; amended CORE-001, ACCOUNT-002, -005, -006, -007, -008, -009, SOCIAL-001 and the guest wording; 15 new deferred (M7, NOT_RUN) requirements in five new families (ONLINE-001 to 005, COUNSEL-001 to 003, SUB-001, AGENT-001 to 004, WALLET-001 and 002); new SDD components CMP-ONLINE and CMP-COUNSEL; SRS, RTM and scenarios regenerated; TEST-PLAN and UAT-PLAN lines; a note under rule 26 of ACCOUNT-IDENTITY-REVIEW and a scope note on STORE-009. DEC-GUEST-PEER moves from open to superseded.
 
 **Q1 as approved:** the sign-in-before-use text takes effect when the online service is released; the alpha keeps optional sign-in until then. No requirement of this change request enters the MVP gate, and it authorises no build, price, provider, hosting or spend. Every number (offline validity of a stored session, quotas, fair-use limits, retention periods, minimum and purchase age) stays the owner's and is not in the requirement text. The wording of the remaining guest mentions in ACCOUNT-REGISTRATION-UX and SHARING-MODEL-REVIEW is not edited here (package CR-12).
+
+### Change request approved: SECURITY-PRIVACY for the Kohbor online service (CR-SECURITY-PRIVACY-ONLINE-SERVICE, 2026-12-12)
+
+Recorded by an agent. Owner words in chat with the lead session on 2026-12-12: "อนุมัติตามแนะนำ" (approval of Q1 to Q8 of `coord:reports/2026-12-12-cr-security-privacy-online-service.md`, package CR-6).
+
+**Applied:** `docs/security/SECURITY-PRIVACY.md` 0.3.10: a deferred "Kohbor online service" column in the route matrix (structured facts with age; never images, crops, replay files, other people's names, ids or chat, or microphone audio), the Kohbor Online consent (two unticked purposes), separate consents for memory, voice audio and improvement use, account-before-use authority wording and token audiences, the online data store, erasure with the existing deletion ledger as suppression list, export, processor conditions, age band, and a longer list of values to close before shipping. Every change is deferred until the online service is released.
+
+**Not decided here:** retention periods, lawful bases, cross-border mechanisms, the optional full-bundle upload (stays Forbidden), the treatment of a paid balance at deletion, saved chat text, vendors and host. The text is a privacy contract, not a legal opinion; lawyer review comes before any upload ships. No build or spend is authorised.
