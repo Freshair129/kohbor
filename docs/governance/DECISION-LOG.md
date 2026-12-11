@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.35"
+version: "0.3.36"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1034,3 +1034,11 @@ Recorded by an agent. Owner words in chat: "ตอบ D-10 ตามแนะน
 **Decided:** before M3 and M4a close, only phase P1 of the design package may start: fakes, the ledger library with property tests, the fake payment provider and fake LLM gateway, the loopback fake server, the client digest builder with byte-budget measurement on recorded captures, consent screens, router and templates, and the installation-key spike. It runs only on capacity the MVP does not need, so MVP work keeps priority, and it does not rewrite or slow any shipped local feature. Nothing from P2 onward (a real server, a real payment provider, the store, the agent, any spend) starts before the owner records that the MVP gates the owner set are met. The rule that the M4a demo waits for all of M3 is unchanged.
 
 **Not decided here:** no work order, claim or task is issued by this decision; the owner starts P1 by issuing one. Which MVP gates must close before P2, who works P1 and when are open. Every amount, vendor and the legal answer on credits stay open, and the THB 0 alpha spend ceiling stands. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: minimum and purchase age are set by a lawyer (DEC-MON-AGE-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-11 ตามแนะนำ", answering decision D-11 of the design package (`coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md` minors section and `08-baseline-impact-and-owner-decisions.md` section 4; agent proposal, Thai and foreign rules not verified). Structured copy: `contracts/decisions.json`.
+
+**Decided:** the minimum age to create an account and the age to make a purchase are set by a lawyer, not by an agent or by this record; no number is chosen here. The product keeps only an age band, never a birth date. Kohbor shows no behavioural advertising to anyone and builds no feature aimed at minors. No purchase flow (credits, subscription, packs) is built or sold until the owner records the lawyer's answer on both ages.
+
+**Not decided here:** the minimum account age, the purchase age, the bands themselves, how a band is asked and checked, parental consent if any, and who the lawyer is and when. The sign-in screen stays as it is until the owner records the answer. No requirement text changes and no build or spend is authorised.
