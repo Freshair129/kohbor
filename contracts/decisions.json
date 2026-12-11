@@ -2920,6 +2920,26 @@
         "DEC-MON-DATA-EGRESS-20261211",
         "DEC-GUEST-PEER"
       ]
+    },
+    {
+      "id": "DEC-MON-OFFLINE-LINE-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Classification of every feature as local or server-produced; the client and server split; which features may work offline.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-3 ตามแนะนำ (answering decision D-3 of the design package)",
+      "decision": "The offline line is reflex versus counsel. Reflex is a deterministic cue or fact computed from the player's own admitted state, a timer or a locally observed frame by code that ships in the installer (examples: rune and objective timers, own danger and health warnings, buyback available, coverage lost, announcer lines for events). Reflex runs locally, is free, works offline and is never gated by an entitlement or a balance. This includes critical warnings and the latency-critical danger path (QUALITY-001), which stay local. Counsel is anything that recommends an action, ranks options, predicts an outcome, explains why, compares with history, or uses a model, a table or a memory that Kohbor holds (examples: pick or buy advice, fight or risk model scores, post-match review, the agent); it is produced by the server and needs the network and a signed-in account. Test for a new feature: if the server vanished, could the output still be exactly right? If yes it is reflex; if it needs judgement, statistics or history it is counsel.",
+      "reason": "Safety cues must not depend on the network inside a fight, and the valuable trainable logic stays on the server where it can be protected.",
+      "not_decided": "Which gate applies to each counsel feature (subscription, credits or free quota: D-4, D-5, D-6); the classification of features that already ship in the installer and compute advice locally (counter-picks, item suggestions, the risk heuristics, the draft bar): this decision withdraws none of them and says nothing about moving them; how long the stored session lets the app start offline (DEC-MON-ACCOUNT-REQUIRED-20261211). No requirement text changes (QUALITY-001, CORE-001 and PRD rule 1 are untouched here) and no build is authorised.",
+      "evidence": "coord:design/monetization-20261211/02-client-server-split.md section 1 (agent proposal)",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211",
+        "DEC-MON-DATA-EGRESS-20261211"
+      ]
     }
   ]
 }

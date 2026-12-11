@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.27"
+version: "0.3.28"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -949,3 +949,14 @@ Recorded by an agent. Owner words in chat: "บังคับให้ต้อ
 **Decided:** there is no guest mode. Every user has a Kohbor account and signs in before using the app. The first launch on an installation needs the network; afterwards the app starts offline on the stored session, with the offline features already decided (local cues from the player's own admitted state, installed packs); server-produced capabilities need the network. Kohbor keeps a user profile per account to analyse that player's play. This reverses DEC-SIGNIN-OPTIONAL ("mandatory sign-in for the whole app is rejected"), which is now superseded, and removes item 2 of DEC-MON-DATA-EGRESS-20261211 (guests fully local); its other items stand, so a signed-in account that has not accepted Kohbor Online uploads nothing.
 
 **Not decided here:** how long a stored session lets the app start offline; what the profile holds and how long it is kept (the rule 26 allow-list, ACCOUNT-002 "no email, profile or provider token" and the alpha's deviations need a successor); the lawful basis and PDPA review for a mandatory account and profile (consent cannot be a condition of use, so the Kohbor Online opt-in still decides what is uploaded); minimum age (D-11); sign-in providers beyond Google; migration of existing alpha testers; onboarding screens. No requirement text changes now: CORE-001, PRD rule 1 and ACCOUNT-002 stay as written until their change requests are approved (package CR-3, CR-4, CR-5). CR-RULE8-CAPABILITY-GATING stays valid because an account is not an entitlement. No build is authorised.
+
+### Owner decision: the offline line is reflex versus counsel (DEC-MON-OFFLINE-LINE-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-3 ตามแนะนำ", answering decision D-3 of the design package (`coord:design/monetization-20261211/02-client-server-split.md` section 1; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:**
+1. **Reflex** is a deterministic cue or fact computed from the player's own admitted state, a timer or a locally observed frame, by code that ships in the installer (rune and objective timers, own danger and health warnings, buyback available, coverage lost, announcer lines for events). It runs locally, is free, works offline and is never gated by an entitlement or a balance. Critical warnings and the latency-critical danger path (QUALITY-001) are reflex and stay local.
+2. **Counsel** is anything that recommends an action, ranks options, predicts an outcome, explains why, compares with history, or uses a model, table or memory that Kohbor holds (pick and buy advice, fight and risk model scores, post-match review, the agent). The server produces it; it needs the network and a signed-in account.
+3. Test for a new feature: if the server vanished, could the output still be exactly right? Yes: reflex. It needs judgement, statistics or history: counsel.
+
+**Not decided here:** the gate on each counsel feature (subscription, credits or a free quota: D-4, D-5, D-6); the classification of features that already ship in the installer and compute advice locally (counter-picks, item suggestions, risk heuristics, the draft bar): none is withdrawn and nothing says they move; how long a stored session lets the app start offline. No requirement text changes and no build is authorised.
