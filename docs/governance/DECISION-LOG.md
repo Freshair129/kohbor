@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.29"
+version: "0.3.30"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -971,3 +971,11 @@ Recorded by an agent. Owner words in chat: "ตอบ D-4 ตามแนะน�
 3. Never gated: reflex features (DEC-MON-OFFLINE-LINE-20261211), installed packs, and replay parsing into the local bundle.
 
 **Not decided here:** the free quota of matches; the fair-use limits (DEC-MON-FAIR-USE); price, trial and billing rules; which fields the free card shows; whether features that already ship ungated in the installer are withdrawn (none is). **Stated limit:** a gate enforced only by a client check on data already in the local bundle can be patched out by someone who edits the installer, so only server-computed views are protected in fact; the design has to say which views are which (package CR-8, U-11). UI-020 to UI-026, MEM-006 to MEM-008 and the 2026-12-11 Analytics spec stay as written until their change requests are approved; no build is authorised.
+
+### Owner decision: who gets non-LLM live advice (DEC-MON-LIVE-ADVICE-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-5 ตามแนะนำ", answering decision D-5 of the design package (`coord:design/monetization-20261211/01-business-model.md` section 3; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** standard live advice produced without an LLM (draft suggestions, item path, lane expectation) is counsel under DEC-MON-OFFLINE-LINE-20261211: the server produces it and it needs the network and a signed-in account. Every signed-in account gets it within a **free fair-use quota**. Subscribers get it **unlimited within fair use and personalized** to their own history. It costs no credits; credits and the agent stay a separate line.
+
+**Not decided here:** the size and period of the free quota and what happens when it runs out (a match that has started keeps the advice it was entitled to at its start, as PRD rule 8 now says); the fair-use limits; the exact list of what counts as standard live advice; whether advice features that already ship in the installer (counter-picks, item suggestions, the draft bar) move to the server (none is withdrawn). Personalization from history needs the Kohbor Online opt-in, and memory-based items need the memory switch (DEC-MON-DATA-EGRESS-20261211). No requirement text changes and no build is authorised.
