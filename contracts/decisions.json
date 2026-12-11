@@ -779,7 +779,7 @@
     },
     {
       "id": "DEC-GUEST-PEER",
-      "status": "open",
+      "status": "superseded",
       "milestone": "M6",
       "blocks": "SOCIAL-001 wording (guest rooms) and the optional join-with-code path",
       "owner_role": "product owner",
@@ -789,7 +789,8 @@
       "proposal_ref": "docs/design/SHARING-MODEL-REVIEW.md",
       "related": [
         "DEC-SIGNIN-OPTIONAL"
-      ]
+      ],
+      "superseded_by": "DEC-MON-ACCOUNT-REQUIRED-20261211 (CR-ONLINE-ACCOUNT-AND-SERVER-DATA approved 2026-12-12): there is no guest mode, so a peer room needs a signed-in account; the guest wording is cleaned from SOCIAL-001 and the SRS."
     },
     {
       "id": "DEC-PEER-ECONOMY",

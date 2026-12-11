@@ -25,7 +25,7 @@ The baseline targets a new product identity with an independent trust namespace.
 |---|---|---|
 | Player during a match | Timely information without focus theft or gameplay disruption | Native critical path, passive overlay, bounded work and actual acoustic/FPS evidence |
 | Player managing personal data | Understand what is observed, shared, retained and forgotten | Separate data projections and consent domains, local ownership, durable forget semantics and traffic/filesystem evidence |
-| Guest/offline player | Use local functions without remote authorization | Account-independent startup; optional service failures remain separate |
+| Signed-in offline player | Use local functions without remote authorization | Account-independent local operation after the first sign-in; optional service failures remain separate |
 | Consenting teammate | Correct recipients, current vitals and reliable leave behavior | Native-owned peer transport, room/match/team admission and generation/freshness fences |
 | Product owner | Preserve intended MVP and extension boundaries through a rebuild | PRD-to-SRS traceability and explicit decisions for unresolved scope |
 | Implementer/reviewer | Integrate components without guessing ownership or races | Stable component IDs, frozen interfaces, bounded queues and SDD state/cancellation rules |
@@ -149,7 +149,7 @@ These reasons explain existing choices; they do not add a feature or relax an ob
 | DEC-SESSION / DEC-RETENTION | Complete/partial semantics, archive/clip bounds and deletion | Preserve truthful partial history; no silent destructive eviction |
 | DEC-PACK-CRYPTO | New canonical signing bytes, trusted keys and test vectors | No package-provided key establishes authority |
 | DEC-OBS-BUDGET | Acceptance boundary for combined application-plus-recorder resources | Report separate and combined measurements; no unqualified overall recording-profile pass |
-| DEC-SOCIAL / DEC-PREMIUM | Private service schemas, transaction order, revocation and operations | Guest/base local behavior remains available; authority-dependent features stay unavailable |
+| DEC-SOCIAL / DEC-PREMIUM | Private service schemas, transaction order, revocation and operations | Local core and base behavior remain available; authority-dependent features stay unavailable |
 | DEC-NATIVE-EVIDENCE | Actual devices, profiles, matches and operators | Record NOT_RUN/SKIP/INDETERMINATE where appropriate, never synthetic success |
 
 The decision log remains authoritative for status and closure evidence. This table identifies architectural consequences, not new approvals or alternative thresholds.

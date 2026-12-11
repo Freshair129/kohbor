@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.45"
+version: "0.3.46"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1119,3 +1119,11 @@ Recorded by an agent. Owner words in chat: "ตอบ ที่เหลือ �
 **Decided:** linking an account to an in-game identity is optional and is offered only when match verification is actually pursued. If it is built, only a keyed hash of the identity is stored, never the raw identity, and no paid line requires the link. Without a link a match stays unverified and the account's analytics are not blocked; unverified matches are excluded from improvement use (DEC-MON-MEMORY-DATA-USE-20261211).
 
 **Not decided here:** whether match verification is pursued at all; the public match source and any provider; display rules and who may see the link. DEC-STEAM-BINDING stays open and still needs the owner's decision on storage and display, because the link widens privacy beyond SECURITY-PRIVACY line 25. Nothing is built. No requirement text changes and no spend is authorised.
+
+### Change request approved: account before use, Kohbor Online data and the server-side requirement families (CR-ONLINE-ACCOUNT-AND-SERVER-DATA, 2026-12-12)
+
+Recorded by an agent. Owner words in chat with the lead session on 2026-12-12: "อนุมัติตามแนะนำ" (approval of all eight questions Q1 to Q8 of the change request at `coord:reports/2026-12-12-cr-online-account-and-server-data.md`, which is the slice of package CR-3, CR-4 and CR-5 that the owner decisions D-1 to D-20 allow).
+
+**Applied to the working tree of branch `docs/dec-mon-model-20261211`:** PRD purpose, stakeholders, rules 1, 4 and the voice rule, non-goals, scope rows, PN-001, PN-006, PN-007, PN-008, PN-020 and new PN-021 to PN-023; amended CORE-001, ACCOUNT-002, -005, -006, -007, -008, -009, SOCIAL-001 and the guest wording; 15 new deferred (M7, NOT_RUN) requirements in five new families (ONLINE-001 to 005, COUNSEL-001 to 003, SUB-001, AGENT-001 to 004, WALLET-001 and 002); new SDD components CMP-ONLINE and CMP-COUNSEL; SRS, RTM and scenarios regenerated; TEST-PLAN and UAT-PLAN lines; a note under rule 26 of ACCOUNT-IDENTITY-REVIEW and a scope note on STORE-009. DEC-GUEST-PEER moves from open to superseded.
+
+**Q1 as approved:** the sign-in-before-use text takes effect when the online service is released; the alpha keeps optional sign-in until then. No requirement of this change request enters the MVP gate, and it authorises no build, price, provider, hosting or spend. Every number (offline validity of a stored session, quotas, fair-use limits, retention periods, minimum and purchase age) stays the owner's and is not in the requirement text. The wording of the remaining guest mentions in ACCOUNT-REGISTRATION-UX and SHARING-MODEL-REVIEW is not edited here (package CR-12).

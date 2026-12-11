@@ -8,20 +8,20 @@
   "requirements": [
     {
       "id": "CORE-001",
-      "title": "Account-independent local startup",
+      "title": "Sign-in before use, account-independent local operation after",
       "module": "core",
       "scope": "mvp",
       "priority": "P0",
       "target_milestone": "M1",
       "basis": "inherited_target",
-      "decision_basis": "DEC-BASELINE",
-      "statement": "The local core shall start without account, network or premium authority.",
-      "failure_behavior": "Do not lock gameplay functionality behind sign-in or an entitlement check. Account work runs on its own worker and is never awaited by intake, overlay or alert paths.",
+      "decision_basis": "DEC-MON-ACCOUNT-REQUIRED-20261211",
+      "statement": "A user shall sign in before first use, and the first launch on an installation shall need the network. After that the local core shall start without network or paid entitlement from the stored session. The local core shall never depend on a paid entitlement. This takes effect when the online service is released; until then the alpha keeps optional sign-in (CR-ONLINE-ACCOUNT-AND-SERVER-DATA, Q1).",
+      "failure_behavior": "Do not lock gameplay functionality behind an entitlement check or behind a network call after the first sign-in. Account work runs on its own worker and is never awaited by intake, overlay or alert paths. First launch with no network shows an honest sign-in-needs-the-network state and starts nothing it cannot honestly run.",
       "acceptance": {
         "scenario_id": "AC-CORE-001",
-        "given": "a cold installed application with no account and no network",
+        "given": "an installation that has signed in once and now has no network, and a cold installation that has never signed in and has no network",
         "when": "the player starts the application",
-        "then": "local setup, permitted intake, overlay and available local functions are usable; account services show unavailable; account work runs on its own worker and intake, overlay and alert paths never await it"
+        "then": "the signed-in installation starts and its local setup, permitted intake, overlay and available local functions are usable with account services shown unavailable and without any prompt; the never-signed-in installation shows that sign-in needs the network; account work runs on its own worker and intake, overlay and alert paths never await it"
       },
       "verification": {
         "required_evidence": [
@@ -49,10 +49,14 @@
         "docs/product/PRD.md",
         "docs/design/SAD.md"
       ],
-      "open_decisions": [],
+      "open_decisions": [
+        "DEC-ALPHA-AUTH-DEVIATION",
+        "DEC-PRIVACY-LEGAL"
+      ],
       "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
       "product_need_ids": [
-        "PN-001"
+        "PN-001",
+        "PN-021"
       ],
       "design_component_ids": [
         "CMP-STARTUP"
@@ -5872,13 +5876,13 @@
       "target_milestone": "M6",
       "basis": "inherited_target",
       "decision_basis": "DEC-BASELINE",
-      "statement": "The service stores a keyed hash of the provider subject and no email, profile or provider token",
-      "failure_behavior": "The requirement fails if service storage contains the raw provider subject, email, profile data or a provider token.",
+      "statement": "The service stores a keyed hash of the provider subject and no email, provider profile data or provider token. The Kohbor play profile of an account is held in the online data store, not in the identity record.",
+      "failure_behavior": "The requirement fails if service storage contains the raw provider subject, email, provider profile data or a provider token.",
       "acceptance": {
         "scenario_id": "AC-ACCOUNT-002",
         "given": "an external identity provider has authenticated a user",
         "when": "the account service stores the login identity",
-        "then": "it stores a keyed hash of the provider subject and stores no email, profile or provider token"
+        "then": "it stores a keyed hash of the provider subject and stores no email, provider profile data or provider token"
       },
       "verification": {
         "required_evidence": [
@@ -6064,13 +6068,13 @@
       "target_milestone": "M6",
       "basis": "inherited_target",
       "decision_basis": "DEC-BASELINE",
-      "statement": "Sessions are Kohbor-issued, short-lived, rotating, device-bound and stored under OS user-scoped protection; sign-out and switch erase all cached account data",
-      "failure_behavior": "A session that is not Kohbor-issued, short-lived, rotating, device-bound and OS user-protected fails; cached account data remaining after sign-out or switch also fails.",
+      "statement": "Sessions are Kohbor-issued, short-lived, rotating, device-bound and stored under OS user-scoped protection; sign-out and switch erase all cached account data, stop uploads at once and return the app to the sign-in screen",
+      "failure_behavior": "A session that is not Kohbor-issued, short-lived, rotating, device-bound and OS user-protected fails; cached account data remaining after sign-out or switch, or an upload after sign-out, also fails.",
       "acceptance": {
         "scenario_id": "AC-ACCOUNT-005",
         "given": "a user has a Kohbor account session and cached account data",
         "when": "the session is renewed, then the user signs out or switches accounts",
-        "then": "the session is short-lived, rotating, device-bound and stored under OS user-scoped protection, and all cached account data is erased"
+        "then": "the session is short-lived, rotating, device-bound and stored under OS user-scoped protection, all cached account data is erased, uploads stop at once and the app shows the sign-in screen"
       },
       "verification": {
         "required_evidence": [
@@ -6136,11 +6140,11 @@
       "target_milestone": "M6",
       "basis": "inherited_target",
       "decision_basis": "DEC-BASELINE",
-      "statement": "With no network or no account service, startup and every local function are unaffected; the account surface reports offline or unavailable without prompting",
+      "statement": "With no network or no account service, startup and every local function of a signed-in installation are unaffected; the account surface reports offline or unavailable without prompting",
       "failure_behavior": "Network or account-service unavailability must not interrupt startup or any local function, or prompt the user.",
       "acceptance": {
         "scenario_id": "AC-ACCOUNT-006",
-        "given": "the device has no network or the account service is unavailable",
+        "given": "the device has no network or the account service is unavailable and the installation has signed in before",
         "when": "the application starts and the user uses local functions",
         "then": "startup and every local function are unaffected and the account surface reports offline or unavailable without prompting"
       },
@@ -6200,13 +6204,13 @@
       "target_milestone": "M6",
       "basis": "inherited_target",
       "decision_basis": "DEC-BASELINE",
-      "statement": "Tokens and tickets carry a Kohbor issuer and a single audience; a token from any other product or audience is rejected",
+      "statement": "Tokens and tickets carry a Kohbor issuer and a single audience (broker, relay, and for the online service commerce, live and analytics); a token from any other product or audience is rejected",
       "failure_behavior": "A token or ticket with an issuer other than Kohbor, or with an audience other than its single authorized audience, is rejected.",
       "acceptance": {
         "scenario_id": "AC-ACCOUNT-007",
         "given": "a token or ticket is presented for account or relay authority",
         "when": "its issuer and audience are checked",
-        "then": "only a Kohbor issuer with one audience is accepted and tokens from another product or audience are rejected"
+        "then": "only a Kohbor issuer with one of the audiences broker, relay, commerce, live or analytics is accepted, by the service that audience names, and tokens from another product or audience are rejected"
       },
       "verification": {
         "required_evidence": [
@@ -6265,13 +6269,13 @@
       "target_milestone": "M6",
       "basis": "inherited_target",
       "decision_basis": "DEC-BASELINE",
-      "statement": "The user can export and delete the account from the app; deletion removes every server record and local cache. The only record kept is one deletion-ledger entry outside the database, holding the keyed login-identity hash and the deletion time, used only to repeat the deletion after a backup restore and purged 30 days after the deletion, never before every backup taken before the deletion has been rotated out",
+      "statement": "The user can export and delete the account from the app; deletion removes every server record and local cache, including the server profile, digests, match rows, memory, consent copies and grant claims of that account; nothing new is kept to block repeat grants. Records a law requires are the exception named by DEC-STORE-RECORDS (open). The only record kept is one deletion-ledger entry outside the database, holding the keyed login-identity hash and the deletion time, used only to repeat the deletion after a backup restore and purged 30 days after the deletion, never before every backup taken before the deletion has been rotated out",
       "failure_behavior": "Export or deletion unavailable in the app, any server record or local cache remaining after deletion, a ledger entry holding anything beyond the keyed login-identity hash and deletion time, a ledger stored inside the restored database, a replay that deletes an account created after the recorded deletion, or an entry kept past 30 days once no earlier backup remains, or purged while one does, fails.",
       "acceptance": {
         "scenario_id": "AC-ACCOUNT-008",
         "given": "a user has an account and can access its controls in the app",
         "when": "the user exports and then deletes the account",
-        "then": "the account can be exported; deletion removes every server record and local cache and writes one ledger entry with only the keyed login-identity hash and deletion time; after a backup restore, replay removes the restored account but not a newer account with the same login hash; the entry is purged after 30 days once no earlier backup remains"
+        "then": "the account can be exported; deletion removes every server record (profile, digests, memory, consent copies, grant claims) and local cache and writes one ledger entry with only the keyed login-identity hash and deletion time; after a backup restore, replay removes the restored account but not a newer account with the same login hash; the entry is purged after 30 days once no earlier backup remains"
       },
       "verification": {
         "required_evidence": [
@@ -6309,11 +6313,13 @@
         "DEC-DELETION-LEDGER",
         "DEC-ACCOUNT-ORIGIN",
         "DEC-PRIVACY-LEGAL",
-        "DEC-RETENTION"
+        "DEC-RETENTION",
+        "DEC-STORE-RECORDS"
       ],
       "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
       "product_need_ids": [
-        "PN-010"
+        "PN-010",
+        "PN-021"
       ],
       "design_component_ids": [
         "CMP-SOCIAL"
@@ -6335,13 +6341,13 @@
       "target_milestone": "M6",
       "basis": "inherited_target",
       "decision_basis": "DEC-BASELINE",
-      "statement": "No platform identity is bound to an account unless DEC-STEAM-BINDING is decided; when bound it is proven by provider verification plus a local match and is never a login, recovery credential, search key or displayed value",
+      "statement": "No platform identity is bound to an account unless DEC-STEAM-BINDING is decided; when bound it is proven by provider verification plus a local match and is never a login, recovery credential, search key or displayed value. The link is optional, only a keyed hash of it is stored and no paid line requires it",
       "failure_behavior": "A platform identity bound before DEC-STEAM-BINDING is decided, without both proofs, or used as a login, recovery credential, search key or displayed value fails.",
       "acceptance": {
         "scenario_id": "AC-ACCOUNT-009",
         "given": "DEC-STEAM-BINDING is undecided or a binding is enabled under a decided record",
         "when": "a platform identity is considered for an account",
-        "then": "none is bound while undecided; any bound identity has provider verification and a local match and is not a login, recovery credential, search key or displayed value"
+        "then": "none is bound while undecided; any bound identity has provider verification and a local match and is not a login, recovery credential, search key or displayed value; the link is optional, stored only as a keyed hash and required by no paid line"
       },
       "verification": {
         "required_evidence": [
@@ -6451,20 +6457,20 @@
     },
     {
       "id": "SOCIAL-001",
-      "title": "Optional account boundary",
+      "title": "Account boundary for social actions",
       "module": "social",
       "scope": "extension",
       "priority": "extension",
       "target_milestone": "M6",
       "basis": "inherited_target",
-      "decision_basis": "DEC-BASELINE",
-      "statement": "Friends/presence/targeted invitations shall require private server-authorized account actions without gating guest rooms. The account is located only by an exact server-minted friend code; denial reasons are indistinguishable.",
+      "decision_basis": "DEC-MON-ACCOUNT-REQUIRED-20261211",
+      "statement": "Friends/presence/targeted invitations shall require private server-authorized account actions without making any account action depend on a friend relationship or a room. The account is located only by an exact server-minted friend code; denial reasons are indistinguishable.",
       "failure_behavior": "No public social directory or implicit platform-friend import. A lookup must use an exact server-minted friend code; denial reasons for unknown code, blocked pair and requests-off outcomes are indistinguishable.",
       "acceptance": {
         "scenario_id": "AC-SOCIAL-001",
-        "given": "a signed-out user opens core or joins a guest room, or a signed-in user submits a friend lookup",
+        "given": "a signed-in user submits a friend lookup, or a user who has not signed in opens the app",
         "when": "account checks and exact friend-code lookups run",
-        "then": "core and permitted guest flow remain available; account-only social actions are unavailable to signed-out users; lookup locates an account only by an exact server-minted friend code, and unknown-code, blocked-pair and requests-off denials are indistinguishable"
+        "then": "the app requires sign-in before use; account-only social actions run only for a signed-in account; lookup locates an account only by an exact server-minted friend code, and unknown-code, blocked-pair and requests-off denials are indistinguishable"
       },
       "verification": {
         "required_evidence": [
@@ -6598,7 +6604,7 @@
         "scenario_id": "AC-SOCIAL-003",
         "given": "a block/revoke races an invitation or admission",
         "when": "authorization resolves",
-        "then": "the frozen server transaction order rejects stale authority; no auto guest fallback occurs"
+        "then": "the frozen server transaction order rejects stale authority; no automatic fallback to another route occurs"
       },
       "verification": {
         "required_evidence": [
@@ -9413,6 +9419,874 @@
         "docs/design/KOHBOR-LAB.md"
       ],
       "primary_design_component_id": "CMP-RECORDER",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "ONLINE-001",
+      "title": "Kohbor Online opt-in",
+      "module": "online",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-DATA-EGRESS-20261211",
+      "statement": "Upload to Kohbor's server shall start only after the signed-in user accepts Kohbor Online: an explicit, unticked choice that states what is uploaded, why, where it is stored, what never leaves and the recipient, and that can be revoked as easily as it was given. Signing in, buying a subscription or buying credits is not that consent. Declining leaves a signed-in account with packs and social only.",
+      "failure_behavior": "Any upload before acceptance, a pre-ticked or bundled acceptance, or treating sign-in or a purchase as consent fails.",
+      "acceptance": {
+        "scenario_id": "AC-ONLINE-001",
+        "given": "a signed-in account that has not accepted Kohbor Online",
+        "when": "the app runs, including a match",
+        "then": "nothing is uploaded and online features show the off state; after acceptance, uploads start and the choice can be revoked in as few steps as it was given"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-10",
+          "UAT-10"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [
+        "DEC-PRIVACY-LEGAL"
+      ],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-021"
+      ],
+      "design_component_ids": [
+        "CMP-ONLINE"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-ONLINE",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "ONLINE-002",
+      "title": "Facts only",
+      "module": "online",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-DATA-EGRESS-20261211",
+      "statement": "What leaves the PC shall be structured facts with their age. Never pixels or crops, replay files, names or Steam ids of other people, or chat. Facts derived from the in-game top-bar read may be uploaded once the DEC-TOPBAR-CV amendment is applied and the player has accepted Kohbor Online.",
+      "failure_behavior": "An image, crop, replay file, other person's name or id, or chat text in an upload fails.",
+      "acceptance": {
+        "scenario_id": "AC-ONLINE-002",
+        "given": "an upload built from a live match with Kohbor Online accepted",
+        "when": "its content is inspected",
+        "then": "it holds only structured facts with age and none of the forbidden kinds"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-10",
+          "UAT-10"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [
+        "DEC-PRIVACY-LEGAL"
+      ],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-021"
+      ],
+      "design_component_ids": [
+        "CMP-ONLINE"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-ONLINE",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "ONLINE-003",
+      "title": "Revocation",
+      "module": "online",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-DATA-EGRESS-20261211",
+      "statement": "Revoking Kohbor Online shall stop uploads at once, with a consent generation fence so late responses are discarded, and the user shall choose to keep or delete the stored history.",
+      "failure_behavior": "An upload after revocation, a late response applied after revocation, or deleting or keeping history without the user's choice fails.",
+      "acceptance": {
+        "scenario_id": "AC-ONLINE-003",
+        "given": "an account with uploads in flight",
+        "when": "the user revokes Kohbor Online",
+        "then": "uploads stop at once, late responses are discarded and the user is asked to keep or delete the stored history"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-10",
+          "UAT-10"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [
+        "DEC-PRIVACY-LEGAL"
+      ],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-021"
+      ],
+      "design_component_ids": [
+        "CMP-ONLINE"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-ONLINE",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "ONLINE-004",
+      "title": "Separate switches",
+      "module": "online",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-MEMORY-DATA-USE-20261211",
+      "statement": "Agent memory, voice audio to a server and help improve Kohbor shall each be a separate consent, off by default and never pre-ticked, naming purpose, fields and recipient. Voice audio to a server is not offered at first release. Buying a subscription or credits switches none of them on.",
+      "failure_behavior": "A switch on by default, a switch turned on by sign-in or a purchase, or voice audio uploaded at first release fails.",
+      "acceptance": {
+        "scenario_id": "AC-ONLINE-004",
+        "given": "a new account that has accepted Kohbor Online and bought a subscription",
+        "when": "the three switches are read",
+        "then": "all are off, none was turned on by the purchase and the voice-audio switch is not offered"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-10",
+          "UAT-10"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [
+        "DEC-PRIVACY-LEGAL"
+      ],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-021"
+      ],
+      "design_component_ids": [
+        "CMP-ONLINE"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-ONLINE",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "ONLINE-005",
+      "title": "Age band and advertising",
+      "module": "online",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-AGE-20261211",
+      "statement": "The product shall keep only an age band and never a birth date, show no behavioural advertising to anyone, and build no feature aimed at minors. The minimum account age and the purchase age are set by a lawyer and are not stated here; no purchase flow is built or sold until the owner records both.",
+      "failure_behavior": "A stored birth date, behavioural advertising, or a purchase flow built before the owner records the ages fails.",
+      "acceptance": {
+        "scenario_id": "AC-ONLINE-005",
+        "given": "an account created in any build",
+        "when": "stored data and advertising are inspected",
+        "then": "only an age band exists, no behavioural advertising appears, and no purchase flow exists before the ages are recorded"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-10",
+          "UAT-10"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [
+        "DEC-PRIVACY-LEGAL"
+      ],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-021"
+      ],
+      "design_component_ids": [
+        "CMP-ONLINE"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-ONLINE",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "COUNSEL-001",
+      "title": "Reflex and counsel",
+      "module": "counsel",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-OFFLINE-LINE-20261211",
+      "statement": "Reflex, a deterministic cue or fact computed on the PC from the player's own admitted state, a timer or a locally observed frame, shall run locally, free and offline and shall never be gated by an entitlement or balance, including critical warnings. Counsel, anything that recommends, ranks, predicts, explains, compares with history or uses a model, table or memory that Kohbor holds, shall be produced by the server and need the network and a signed-in account.",
+      "failure_behavior": "A reflex cue that waits for the server or an entitlement, or counsel produced offline from stale server data and shown as current, fails.",
+      "acceptance": {
+        "scenario_id": "AC-COUNSEL-001",
+        "given": "a signed-in installation with no network during a match",
+        "when": "a reflex cue and a counsel request occur",
+        "then": "the reflex cue sounds on time and the counsel request shows unavailable with its reason"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-08",
+          "UAT-07"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-007",
+        "PN-023"
+      ],
+      "design_component_ids": [
+        "CMP-COUNSEL"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-COUNSEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "COUNSEL-002",
+      "title": "Honest counsel unavailability",
+      "module": "counsel",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-OFFLINE-LINE-20261211",
+      "statement": "When counsel is unavailable (offline, quota used, entitlement missing, service error) the product shall say so with the reason and shall never present a stale or weaker answer as the full one.",
+      "failure_behavior": "A silent downgrade, a stale answer presented as current, or no reason shown fails.",
+      "acceptance": {
+        "scenario_id": "AC-COUNSEL-002",
+        "given": "counsel is requested while the server is unreachable or the quota is used",
+        "when": "the request runs",
+        "then": "an honest unavailable state with its reason is shown and no substitute answer is presented as the full one"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-08",
+          "UAT-07"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-007",
+        "PN-023"
+      ],
+      "design_component_ids": [
+        "CMP-COUNSEL"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-COUNSEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "COUNSEL-003",
+      "title": "Live advice access",
+      "module": "counsel",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-LIVE-ADVICE-20261211",
+      "statement": "Non-LLM live advice is counsel: every signed-in account shall have a fair-use free quota, subscribers shall be unlimited and personalised, and it shall cost no credits. Quota size and fair-use limits are owner numbers and are not stated here.",
+      "failure_behavior": "Charging credits for it, gating the free quota on a subscription, or any hidden cap fails.",
+      "acceptance": {
+        "scenario_id": "AC-COUNSEL-003",
+        "given": "a free account and a subscriber",
+        "when": "each requests live advice",
+        "then": "the free account is served within its published quota and the subscriber is served without a quota, neither is charged credits"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-08",
+          "UAT-07"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-007",
+        "PN-023"
+      ],
+      "design_component_ids": [
+        "CMP-COUNSEL"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-COUNSEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "SUB-001",
+      "title": "Analytics gating",
+      "module": "premium",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-SUB-SCOPE-20261211",
+      "statement": "The subscription shall gate full Analytics, unlimited within fair use. Free for a signed-in account: the last-match summary card within the free quota and local replay playback. Server-computed views shall be gated on the server, because a client-only gate can be patched. The view-by-view mapping belongs to the Analytics specification.",
+      "failure_behavior": "A paid view served to a free account, or a free item withdrawn, fails.",
+      "acceptance": {
+        "scenario_id": "AC-SUB-001",
+        "given": "a signed-in account without a subscription",
+        "when": "it opens Analytics",
+        "then": "the last-match summary card within its quota and local replay playback work and the paid views show unavailable, decided by the server"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-12",
+          "UAT-12"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-020",
+        "PN-023"
+      ],
+      "design_component_ids": [
+        "CMP-ENTITLEMENT"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-ENTITLEMENT",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "AGENT-001",
+      "title": "Grounded minimal agent",
+      "module": "agent",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-LLM-VENDORS-20261211",
+      "statement": "An agent answer shall be produced by the server from structured digests and tool results; prompts shall carry no names, ids or account identifiers.",
+      "failure_behavior": "A prompt carrying a name, id or account identifier, or an answer stating a value absent from its tool results, fails.",
+      "acceptance": {
+        "scenario_id": "AC-AGENT-001",
+        "given": "an agent turn for a signed-in account",
+        "when": "the prompt and answer are inspected",
+        "then": "the prompt holds only structured facts without identifiers and every stated value is grounded in tool results"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-08",
+          "UAT-07"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [
+        "DEC-PRIVACY-LEGAL"
+      ],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-022"
+      ],
+      "design_component_ids": [
+        "CMP-COUNSEL"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-COUNSEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "AGENT-002",
+      "title": "Vendor preconditions",
+      "module": "agent",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-LLM-VENDORS-20261211",
+      "statement": "A model vendor shall be used only after the owner chooses it and its terms state: no training on Kohbor inputs or outputs; retention; processing region and sub-processors; a breach-notice term; the account held by the owner's entity. Every vendor is a listed recipient in the privacy notice. At most two vendors sit behind one gateway, with templates as the last fallback.",
+      "failure_behavior": "A vendor used before the owner chooses it or without these terms, or an unlisted recipient, fails.",
+      "acceptance": {
+        "scenario_id": "AC-AGENT-002",
+        "given": "a model vendor proposed for use",
+        "when": "it is considered for the gateway",
+        "then": "it is used only if the owner chose it and every term is on record and listed in the privacy notice"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-08",
+          "UAT-07"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [
+        "DEC-PRIVACY-LEGAL"
+      ],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-022"
+      ],
+      "design_component_ids": [
+        "CMP-COUNSEL"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-COUNSEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "AGENT-003",
+      "title": "Memory controls",
+      "module": "agent",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-MEMORY-DATA-USE-20261211",
+      "statement": "With the memory switch off the agent shall work from the current match and question only. With it on: five tiers; only typed sources write; a model's proposal is stored only after the player confirms; every item has provenance; the player can view, edit, delete, export, pause, forget one match or forget all; a forget is durable and is not re-learned from old data; no message implies memory is lost to discourage cancelling; and the retention period after a lapse is stated in settings.",
+      "failure_behavior": "A memory write with the switch off, an unconfirmed proposal stored, a forgotten item relearned, or a retention period not shown fails.",
+      "acceptance": {
+        "scenario_id": "AC-AGENT-003",
+        "given": "an account with the memory switch on",
+        "when": "the player forgets all and the agent later recomputes",
+        "then": "nothing forgotten reappears, and with the switch off nothing is written"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-07",
+          "UAT-08"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [
+        "DEC-PRIVACY-LEGAL",
+        "DEC-RETENTION"
+      ],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-008",
+        "PN-022"
+      ],
+      "design_component_ids": [
+        "CMP-COUNSEL"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-COUNSEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "AGENT-004",
+      "title": "Local-model connector",
+      "module": "agent",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-LOCAL-LLM-20261211",
+      "statement": "For subscribers the server may produce a structured brief that the user's own local or own-key model words. It costs no credits, is rate-limited, is not available during a match until measured, needs the network, and ships no model weights or model process.",
+      "failure_behavior": "Credits charged, use during a match before it is measured, offline use, or a bundled model fails.",
+      "acceptance": {
+        "scenario_id": "AC-AGENT-004",
+        "given": "a subscriber with a connected local model",
+        "when": "a brief is requested outside a match and during a match",
+        "then": "outside a match a rate-limited brief is returned at no credit cost; during a match it is unavailable until measured"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-08",
+          "UAT-07"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-022"
+      ],
+      "design_component_ids": [
+        "CMP-COUNSEL"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-COUNSEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "WALLET-001",
+      "title": "Credit rules",
+      "module": "premium",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-CREDIT-POLICY-20261211",
+      "statement": "Credits shall be priced per action class at a fixed price with a flat per-match coach reserve. Paid credits shall not expire; bonus credits shall expire and be spent first. The balance is closed, non-transferable and capped. Unused purchases shall be refundable and a chargeback shall freeze the credits. No credit is sold and no purchase flow is built until the owner records the legal answer on prepaid credits.",
+      "failure_behavior": "A sale or purchase flow before the legal answer, an expiring paid credit, a transfer, or a spend above the cap fails.",
+      "acceptance": {
+        "scenario_id": "AC-WALLET-001",
+        "given": "a build with credits present",
+        "when": "a credit sale is attempted",
+        "then": "none is possible until the owner records the legal answer; when enabled the stated rules hold"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-12",
+          "UAT-12"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [
+        "DEC-PRIVACY-LEGAL",
+        "DEC-STORE-PAYMENT-PROVIDER",
+        "DEC-STORE-REFUND"
+      ],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-020"
+      ],
+      "design_component_ids": [
+        "CMP-ENTITLEMENT"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-ENTITLEMENT",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "WALLET-002",
+      "title": "Append-only ledger",
+      "module": "premium",
+      "scope": "deferred",
+      "priority": "later",
+      "target_milestone": "M7",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-MON-CREDIT-POLICY-20261211",
+      "statement": "Every credit movement shall be an append-only double-entry ledger row. A reservation shall be committed or released, shall never take a balance below zero, and shall be idempotent by a client action id.",
+      "failure_behavior": "An updated or deleted ledger row, a negative balance, or a double-spend of one reservation fails.",
+      "acceptance": {
+        "scenario_id": "AC-WALLET-002",
+        "given": "a credit action retried with the same client action id",
+        "when": "the server processes both requests",
+        "then": "one reservation exists, the ledger holds append-only rows and the balance never goes below zero"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-12",
+          "UAT-12"
+        ]
+      },
+      "contract_refs": [
+        "contracts/decisions.json"
+      ],
+      "spec_refs": [
+        "docs/governance/DECISION-LOG.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "open_decisions": [
+        "DEC-STORE-PAYMENT-PROVIDER"
+      ],
+      "implementation_freedom": "Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.",
+      "product_need_ids": [
+        "PN-020"
+      ],
+      "design_component_ids": [
+        "CMP-ENTITLEMENT"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md"
+      ],
+      "primary_design_component_id": "CMP-ENTITLEMENT",
       "diagram_ids": [],
       "diagram_refs": []
     }

@@ -180,11 +180,35 @@ For UI-011 and MEDIA-009, allocate a native mixer module. One host COM thread ow
 
 | Responsibility | Inputs | Outputs | Failure and cancellation |
 |---|---|---|---|
-| Coordinate server-authorized private account/social operations while preserving guest/core independence. | Authenticated account/broker authority, relation/block settings, explicit presence/invitation actions and reviewed relay proof/ticket. | Authorized minimal social projection, transaction result and account generation changes. | Sign-out/revoke/switch invalidate account credentials/work only. Friendship is not sharing consent; failed social admission cannot silently become guest admission or expand gameplay recipients. |
+| Coordinate server-authorized private account/social operations while preserving local-core independence. | Authenticated account/broker authority, relation/block settings, explicit presence/invitation actions and reviewed relay proof/ticket. | Authorized minimal social projection, transaction result and account generation changes. | Sign-out/revoke/switch invalidate account credentials/work only. Friendship is not sharing consent; failed social admission cannot silently become guest admission or expand gameplay recipients. |
 
 **Primary SRS allocation:** `ACCOUNT-001`, `ACCOUNT-002`, `ACCOUNT-003`, `ACCOUNT-004`, `ACCOUNT-005`, `ACCOUNT-006`, `ACCOUNT-007`, `ACCOUNT-008`, `ACCOUNT-009`, `ACCOUNT-010`, `CORE-003`, `SOCIAL-001`, `SOCIAL-002`, `SOCIAL-003`.
 
 **Collaborating components:** CMP-PEER, CMP-READMODEL, CMP-ENTITLEMENT.
+
+### CMP-ONLINE
+
+**Responsibility name:** Kohbor Online consent and upload (deferred).
+
+| Responsibility | Inputs | Outputs | Failure and cancellation |
+|---|---|---|---|
+| Hold the Kohbor Online opt-in and the separate memory, voice-audio and improvement switches, and send only structured facts to Kohbor's server. | Explicit, revocable consent per purpose, admitted structured facts with age, consent generation. | Uploads, the off state, and the keep-or-delete choice on revocation. | Revoke, sign-out or switch stops uploads at once and discards late responses; nothing forbidden (pixels, crops, replay files, other people's names or ids, chat) is ever built into an upload; service design remains deferred. |
+
+**Primary SRS allocation:** `ONLINE-001`, `ONLINE-002`, `ONLINE-003`, `ONLINE-004`, `ONLINE-005`.
+
+**Collaborating components:** CMP-SOCIAL, CMP-READMODEL, CMP-STARTUP.
+
+### CMP-COUNSEL
+
+**Responsibility name:** Server counsel and agent (deferred).
+
+| Responsibility | Inputs | Outputs | Failure and cancellation |
+|---|---|---|---|
+| Produce counsel, which recommends, ranks, predicts, explains, compares with history or uses a model, table or memory Kohbor holds, and run the agent with its memory controls. | Structured digests, tool results, the player's question text, memory under its own consent, entitlement and quota. | Counsel and agent answers, or an honest unavailable state with its reason. | Offline, quota used, missing entitlement or vendor failure show unavailable and never a stale or weaker answer as the full one; reflex cues are never produced here and never wait for it. |
+
+**Primary SRS allocation:** `COUNSEL-001`, `COUNSEL-002`, `COUNSEL-003`, `AGENT-001`, `AGENT-002`, `AGENT-003`, `AGENT-004`.
+
+**Collaborating components:** CMP-ONLINE, CMP-ENTITLEMENT, CMP-MEMORY, CMP-ADVICE.
 
 ### CMP-RECORDER
 
@@ -221,7 +245,7 @@ The Lab data path and frame contract are specified in [Kohbor Lab](KOHBOR-LAB.md
 |---|---|---|---|
 | Admit native-verified paid capabilities independently of gameplay data and consent. | Reviewed server authority (subscription, balance, pack receipt), expiry/revocation evidence and generation. | Free or admitted paid capability with fenced detail/action state. | Absent/expired/revoked/unverifiable authority or an empty balance returns quietly to the free or unavailable state. It never locks the protected set, enlarges source access or restores stale selections; an entitlement valid at match start holds to the match end; service design remains deferred. |
 
-**Primary SRS allocation:** `PREMIUM-001`, `PREMIUM-002`, `PREMIUM-003`, `PREMIUM-004`, `PREMIUM-005`.
+**Primary SRS allocation:** `PREMIUM-001`, `PREMIUM-002`, `PREMIUM-003`, `PREMIUM-004`, `PREMIUM-005`, `SUB-001`, `WALLET-001`, `WALLET-002`.
 
 **Collaborating components:** CMP-SOCIAL, CMP-READMODEL.
 

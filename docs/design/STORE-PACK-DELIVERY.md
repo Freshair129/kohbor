@@ -276,7 +276,7 @@ Proposed ids for a later `store` module; the governance lead applies them if the
 | STORE-006 | No entitlement decision shall depend on the local wall clock |
 | STORE-007 | A download shall use a short-lived URL issued after an entitlement check; the client shall verify digest and signature independently of the storage provider and shall resume interrupted downloads |
 | STORE-008 | A local import shall never gain store authority (restates MEDIA-008) |
-| STORE-009 | The store schema shall persist only its allow-list and never the deny-list of section 3 |
+| STORE-009 | The store schema shall persist only its allow-list and never the deny-list of section 3 (scope: the store and entitlement tables; the online data store of CR-ONLINE-ACCOUNT-AND-SERVER-DATA has its own allow-list and deny-list) |
 | STORE-010 | Sign-out and account switch shall not remove or deactivate installed packs |
 | STORE-011 | A store outage shall not block app updates and an update outage shall not block the store |
 | STORE-012 | Payment events shall enter only through a verified, idempotent provider webhook, and no card or bank data shall touch Kohbor |
