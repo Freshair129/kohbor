@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.33"
+version: "0.3.34"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1018,3 +1018,11 @@ Recorded by an agent. Owner words in chat: "ตอบ D-8 ตามแนะน�
 3. **Order of sale:** announcer packs first, then the subscription, then credits and the agent.
 
 **Not decided here:** every amount and vendor contract (host plan and price, region, recovery objectives, LLM vendor, payment provider and seller entity, budget caps for staging and LLM spend). The owner's alpha spend ceiling of THB 0 stands until the owner states a spend. When the fakes start against the MVP queue is open (the package says "if capacity allows"; the owner rule that the M4a demo waits for all of M3 is unchanged), and no work order, claim or task has been issued by this decision. The prerequisites of each phase stay open and must be met before the phase that needs them: the legal answer on credits, rights documents per pack, DEC-STORE-* closed, the price book, fair-use limits, privacy notice and terms after legal review. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: microphone audio stays on the PC at first (DEC-MON-VOICE-AUDIO-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-9 ตามแนะนำ", answering decision D-9 of the design package (`coord:design/monetization-20261211/03-agent-memory-and-local-llm.md` section 3.4; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** microphone audio does not leave the PC at first launch. The first release uses local speech handling only: typed input, hotkey intents and templated voice answers, plus a local recogniser where one is good enough on that PC. Sending push-to-talk audio to a server for transcription may be offered later, only as its own separate, off-by-default consent switch, after a vendor with no-retention and no-training terms is contracted and after legal review. Until then VOICE-005 and the PRD statement that there is no cloud microphone processing stay as written.
+
+**Not decided here:** whether and when server transcription is ever offered; the vendor; the legal basis and review; which local recogniser is used (separate decisions). No requirement text changes and no build is authorised.

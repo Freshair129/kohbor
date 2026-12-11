@@ -3044,6 +3044,26 @@
         "DEC-REVENUE-ORDER-20261209",
         "DEC-MON-ACCOUNT-REQUIRED-20261211"
       ]
+    },
+    {
+      "id": "DEC-MON-VOICE-AUDIO-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Whether microphone audio ever goes to a Kohbor or vendor server; the speech-input design of the agent.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-9 ตามแนะนำ (answering decision D-9 of the design package)",
+      "decision": "Microphone audio does not leave the PC at first launch. The first release uses local speech handling only: typed input, hotkey intents and templated voice answers, plus a local recogniser where one is good enough on that PC. Sending push-to-talk audio to a server for transcription may be offered later, and only as its own separate, off-by-default consent switch, after a vendor with a no-retention and no-training term is contracted and after legal review. Until then VOICE-005 and the PRD statement that there is no cloud microphone processing stay as written.",
+      "reason": "Keeps the strongest privacy default for the one input that is most sensitive, and avoids a reversal of VOICE-005 before a vendor and legal review exist.",
+      "not_decided": "Whether and when server transcription is ever offered; the vendor; the legal basis and review; the buffer bounds beyond the existing ones; which local recogniser is used (the voice assistant plan and the owner's FUNG-based Thai recogniser are separate decisions). No requirement text changes and no build is authorised.",
+      "evidence": "coord:design/monetization-20261211/03-agent-memory-and-local-llm.md section 3.4 and 08 section 4 D-9 (agent proposal)",
+      "related": [
+        "DEC-MON-DATA-EGRESS-20261211",
+        "DEC-MON-MODEL-20261211",
+        "DEC-VOICE-BUFFER"
+      ]
     }
   ]
 }
