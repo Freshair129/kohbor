@@ -452,7 +452,7 @@
     },
     {
       "id": "DEC-SIGNIN-OPTIONAL",
-      "status": "decided",
+      "status": "superseded",
       "milestone": "M6",
       "blocks": "Account boundary for the whole product (SOCIAL-001, CORE-001)",
       "owner_role": "product owner",
@@ -467,7 +467,8 @@
       "related": [
         "DEC-SHARE-LIST",
         "DEC-GUEST-PEER"
-      ]
+      ],
+      "superseded_by": "DEC-MON-ACCOUNT-REQUIRED-20261211 (2026-12-11): sign-in is required before the app is used; the earlier rejection of mandatory sign-in for the whole app is reversed by the owner."
     },
     {
       "id": "DEC-TEAM-SHARE",
@@ -2841,9 +2842,10 @@
       "reason": "Owner wants recurring revenue from Analytics, usage revenue from the agent and one-time revenue from packs, with the server holding the analytics and the agent.",
       "not_decided": "Every other decision of the package (D-2 to D-20 in 08-baseline-impact-and-owner-decisions.md): upload contract and consent model, the offline line (reflex versus counsel), what the subscription gates, free-account quota, credit policy and prepaid-balance rules, local LLM and own-key mode, production hosting, spend and timing, voice audio, minimum age, memory, LLM vendors, the top-bar upload amendment, Valve position, identity link. No price, currency amount, payment provider, seller entity, tax, refund rule, trial rule or fair-use limit. PRD rule 8 and PREMIUM-001 to 005 are rewritten by the approved CR; DEC-PREMIUM is superseded. No build is authorised. ",
       "open_conflicts": [
-        "The Analytics design approved on 2026-12-11 (coord:design/analytics-domain-20261210/OWNER-APPROVAL-20261211.md) says local and private by default, no upload, no account. Not reconciled.",
-        "DEC-PRIVACY-CONSENT-20261209 requires off by default and one opt-in per purpose; the package default 'accepted at account creation' (D-2) is not yet owner-approved and would have to fit that rule. The AGENTS.md wording is on branch docs/privacy-consent-rule and is not merged.",
-        "Alpha rules (THB 0 spend ceiling, broker on the owner's PC) cannot run a paid agent service."
+        "The Analytics design approved on 2026-12-11 says local and private by default, no upload, no account. Partly settled by DEC-MON-DATA-EGRESS-20261211: guests stay fully local and upload nothing; accounts that accept Kohbor Online may upload. The Analytics spec still needs its amendment (package CR-8).",
+        "Settled in principle by DEC-MON-DATA-EGRESS-20261211 (explicit, unticked, revocable opt-in at account creation that names fields and recipient). Open: whether one Kohbor Online switch satisfies \"one opt-in per purpose\"; the consent specification must decide. The AGENTS.md wording is on branch docs/privacy-consent-rule and is not merged.",
+        "Alpha rules (THB 0 spend ceiling, broker on the owner's PC) cannot run a paid agent service.",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211 (sign-in before use, no guest) conflicts with CORE-001 (the local core starts without account), PRD rule 1 and the protected-set wording that cites rule 1, and with ACCOUNT-002 / rule 26 (no profile stored). Owner-approved CR-RULE8-CAPABILITY-GATING stays valid because an account is not an entitlement; the account rules need their own change requests (package CR-3, CR-4, CR-5)."
       ],
       "evidence": "coord:design/monetization-20261211/ (agent design proposal, not approved, no market data, no verified prices)",
       "related": [
@@ -2868,6 +2870,55 @@
         "DEC-PREMIUM",
         "PREMIUM-001",
         "PREMIUM-002"
+      ]
+    },
+    {
+      "id": "DEC-MON-DATA-EGRESS-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "The upload contract and consent model of any server-side feature (live counsel, digests, Analytics, agent, memory); the consent specification and the SECURITY-PRIVACY rewrite (package CR-6).",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-2 เรื่องความยินยอมตามแนะนำ (answering decision D-2 of the design package)",
+      "decision": "(1) What leaves the PC is structured facts only: never pixels or crops, never player names, Steam ids of other people or chat, and no replay file. (2) Guests are fully local and upload nothing. (3) A signed-in account may use the online features after it accepts Kohbor Online at account creation: an explicit opt-in, not pre-ticked, that states what is uploaded, why, where it is stored, what never leaves and the recipient, and that can be revoked as easily as it was given. Signing in, buying a subscription or buying credits is not that consent. Declining leaves a signed-in account with packs and social only. (4) Three separate switches, off by default: agent memory, voice audio to a server, and help improve Kohbor (use of de-identified digests and feedback). (5) Revoking stops uploads at once; the player chooses to keep or delete the stored history. This is the consented flow of DEC-PRIVACY-CONSENT-20261209; it keeps that rule's conditions (off by default, named fields and recipient, revocable).",
+      "reason": "Owner wants server-side analytics and an agent with memory while keeping consent visible and revocable.",
+      "not_decided": "Top-bar-derived facts (D-17): DEC-TOPBAR-CV 'never disk or net' stands, those fields stay out of the stream. The optional full replay-bundle upload for a cross-device library (the package lists it as opt-in, its own D-2 text says no replays: not decided). Marketing messages. Retention periods, jurisdictions, minimum age (D-11), legal basis and PDPA review, processors and LLM vendors (D-16), fair-use limits, the byte budgets (design targets, unmeasured). Whether one Kohbor Online switch satisfies 'one opt-in per purpose' of the 2026-12-09 rule. No requirement or SECURITY-PRIVACY text is changed, AGENTS.md is untouched and no build is authorised: a consented flow still needs its own owner-approved change request and consent specification (package CR-6).",
+      "evidence": "coord:design/monetization-20261211/ files 02 section 4 and 06 section 8 (agent proposal)",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-PRIVACY-CONSENT-20261209",
+        "DEC-TOPBAR-CV",
+        "DEC-SIGNIN-OPTIONAL"
+      ],
+      "superseded_in_part_by": "DEC-MON-ACCOUNT-REQUIRED-20261211: item (2) \"guests are fully local and upload nothing\" no longer applies because there is no guest mode. Items (1), (3), (4) and (5) stand: a signed-in account that has not accepted Kohbor Online uploads nothing."
+    },
+    {
+      "id": "DEC-MON-ACCOUNT-REQUIRED-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Onboarding and startup flow, the account requirements (CORE-001, ACCOUNT-001 to 002 and following), the rule 26 allow-list, and any user-profile schema for analytics.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "บังคับให้ต้องมีไอดี ไม่เอาแบบguest เราจะเก็บเป็นuser profile เพื่อวิเคราะห์ (scope chosen by the owner when asked: \"ต้องล็อกอินก่อนใช้แอป\")",
+      "decision": "There is no guest mode. Every user has a Kohbor account and signs in before using the app. The first launch on an installation needs the network to sign in; afterwards the app starts offline on the stored session and the offline features (local cues from the own admitted state, installed packs) work as already decided, while server-produced capabilities need the network. Kohbor keeps a user profile per account to analyse that player's play. This reverses the owner's earlier rejection of mandatory sign-in for the whole app (DEC-SIGNIN-OPTIONAL).",
+      "reason": "Owner wants every player on the platform with a profile for personalised analytics and a harder-to-copy product.",
+      "not_decided": "How long a stored session lets the app start offline before it must be verified online again; what the profile holds and its retention (the rule 26 allow-list, ACCOUNT-002 'no email, profile or provider token' and the alpha's recorded deviations need a successor); the lawful basis and PDPA review for a mandatory account and profile (consent cannot be made a condition of use, so the Kohbor Online opt-in of DEC-MON-DATA-EGRESS-20261211 still decides what is uploaded); minimum age (D-11); sign-in provider options beyond Google; migration of existing alpha testers; the onboarding screens. No requirement text changes yet: CORE-001, PRD rule 1 and ACCOUNT-002 stay as written until their change requests are approved. No build is authorised.",
+      "open_conflicts": [
+        "CORE-001 ('local core starts without account') and PRD rule 1.",
+        "ACCOUNT-002 and rule 26 (stores no profile).",
+        "DEC-GUEST-PEER and guest wording in the SRS and SECURITY-PRIVACY (five SRS mentions, two in SECURITY-PRIVACY) become moot and need clean-up in the change requests.",
+        "DEC-ALPHA gating: current alpha builds have optional sign-in."
+      ],
+      "evidence": "coord:design/monetization-20261211/ files 02 and 06 (agent proposal; the package assumed guests, so its guest sections no longer apply)",
+      "related": [
+        "DEC-SIGNIN-OPTIONAL",
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-DATA-EGRESS-20261211",
+        "DEC-GUEST-PEER"
       ]
     }
   ]
