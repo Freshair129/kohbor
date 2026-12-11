@@ -84,7 +84,7 @@ export interface MatchSummaryViewModel {
   };
 }
 
-export interface MatchSummaryHeroSeriesPoint { minute: number; nw: MatchSummaryMetric; lvl: MatchSummaryMetric; xp: MatchSummaryMetric }
+export interface MatchSummaryHeroSeriesPoint { minute: number; nw: MatchSummaryMetric; lvl: MatchSummaryMetric; xp: MatchSummaryMetric; lh: MatchSummaryMetric; dn: MatchSummaryMetric; k: MatchSummaryMetric; d: MatchSummaryMetric }
 export interface MatchSummaryHeroSeries {
   heroId: string;
   heroIconName: string | null;
@@ -94,7 +94,7 @@ export interface MatchSummaryHeroSeries {
   known: boolean;
   reason: string | null;
   points: MatchSummaryHeroSeriesPoint[];
-  knownCount: { nw: number; lvl: number; xp: number };
+  knownCount: { nw: number; lvl: number; xp: number; lh: number; dn: number; k: number; d: number };
 }
 export interface MatchSummaryHeroSeriesViewModel {
   heroes: MatchSummaryHeroSeries[];

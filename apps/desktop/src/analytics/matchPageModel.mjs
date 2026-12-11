@@ -254,19 +254,31 @@ export function buildScoreboardAt(digest, seconds) {
       const nw = sampleOf(row.heroId, "nw");
       const lvl = sampleOf(row.heroId, "lvl");
       const xp = sampleOf(row.heroId, "xp");
+      const lh = sampleOf(row.heroId, "lh");
+      const dn = sampleOf(row.heroId, "dn");
+      const kills = sampleOf(row.heroId, "k");
+      const deaths = sampleOf(row.heroId, "d");
+      // A per-minute sample is shown as a sample; with no sample the figure falls back to the final value, labelled as final.
+      // At the end of the match the final figure is used when the digest holds it.
+      const sampled = (metric, fallback) => {
+        if (atEnd && finite(fallback?.value)) return { ...fallback, final: false };
+        return metric.sample ? { value: metric.value, reason: null, final: false } : { ...fallback, final: finalLabel };
+      };
       const items = row.itemsKnown
         ? row.items.filter(item => atEnd || (finite(item.purchaseTimeSeconds) && item.purchaseTimeSeconds <= seconds))
         : [];
+      const kdaK = sampled(kills, row.metrics.k);
+      const kdaD = sampled(deaths, row.metrics.d);
       return {
         heroId: row.heroId,
         hero: row.hero,
         slot: row.slot,
         standard: {
           level: lvl,
-          kda: { k: row.metrics.k, d: row.metrics.d, a: row.metrics.a, final: finalLabel },
+          kda: { k: kdaK, d: kdaD, a: { ...row.metrics.a, final: finalLabel }, final: Boolean(kdaK.final || kdaD.final || (finalLabel && finite(row.metrics.a?.value))) },
           netWorth: nw.sample ? { ...nw, final: false } : { value: atEnd ? row.metrics.nw.value : null, reason: atEnd ? row.metrics.nw.reason : nw.reason, final: atEnd },
-          lastHits: { ...row.metrics.lh, final: finalLabel },
-          denies: { ...row.metrics.dn, final: finalLabel },
+          lastHits: sampled(lh, row.metrics.lh),
+          denies: sampled(dn, row.metrics.dn),
           gpm: { ...row.metrics.gpm, final: finalLabel },
           items: { known: row.itemsKnown, reason: row.itemsReason, rows: items, final: finalLabel },
         },
@@ -313,7 +325,8 @@ export const GRAPH_DEFS = Object.freeze([
   { id: "nw", th: "มูลค่าสุทธิ", en: "Net worth", key: "nw" },
   { id: "xp", th: "ค่าประสบการณ์", en: "Experience", key: "xp" },
   { id: "lvl", th: "เลเวล", en: "Level", key: "lvl" },
-  { id: "kda", th: "K/D/A", en: "K/D/A", key: "k" },
+  { id: "kda", th: "K/D/A (แสดงเฉพาะ K)", en: "K/D/A (K only)", key: "k" },
+  { id: "deaths", th: "ตาย", en: "Deaths", key: "d" },
   { id: "lh", th: "ลาสต์ฮิต", en: "Last hits", key: "lh" },
   { id: "hd", th: "ดาเมจใส่ฮีโร่", en: "Hero damage dealt", key: "hd" },
   { id: "dr", th: "ดาเมจที่ได้รับ", en: "Damage received", key: "dr", needsSchema: "3.4" },
@@ -337,7 +350,7 @@ export function buildGraph(digest, graphId) {
       side: hero.side === "dire" ? "dire" : "radiant",
       points: hasField ? points : [],
       known: hasField && points.some(point => point.value !== null),
-      reason: !rows ? (hero.series_per_min_reason ?? "per-hero minute samples are not in the digest") : (hasField ? null : `${NOT_IN_REPLAY_TH} / ${NOT_IN_REPLAY_EN}`),
+      reason: !rows ? (hero.series_per_min_reason ?? "per-hero minute samples are not in the digest") : (hasField ? (points.some(point => point.value !== null) ? null : (rows.map(row => row?.[`${def.key}_reason`]).find(item => typeof item === "string") ?? "no sample in this replay")) : `${NOT_IN_REPLAY_TH} / ${NOT_IN_REPLAY_EN}`),
     };
   });
   const known = series.filter(item => item.known);

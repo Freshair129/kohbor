@@ -260,7 +260,8 @@ function sortedRoster(digest) {
 }
 
 /**
- * Per-hero net-worth and level lines from the digest's `series_per_min` rows (one per whole minute).
+ * Per-hero lines (net worth, level, experience, last hits, denies, kills, deaths) from the digest's `series_per_min` rows (one per whole minute).
+ * Digests written before the Rust series extension lack lh, dn, k and d: those points carry a value of null and a reason.
  * A missing row or sample stays `value: null` with a reason; nothing is zero-filled or interpolated.
  */
 export function buildHeroSeriesViewModel(digest) {
@@ -268,7 +269,7 @@ export function buildHeroSeriesViewModel(digest) {
     const rows = Array.isArray(hero.series_per_min) ? hero.series_per_min : null;
     const reason = rows ? null : (typeof hero.series_per_min_reason === "string" ? hero.series_per_min_reason : HERO_SERIES_MISSING);
     const points = (rows ?? []).flatMap((row) => Number.isInteger(row?.minute) && row.minute >= 0
-      ? [{ minute: row.minute, nw: seriesValue(row, "nw"), lvl: seriesValue(row, "lvl"), xp: seriesValue(row, "xp") }]
+      ? [{ minute: row.minute, nw: seriesValue(row, "nw"), lvl: seriesValue(row, "lvl"), xp: seriesValue(row, "xp"), lh: seriesValue(row, "lh"), dn: seriesValue(row, "dn"), k: seriesValue(row, "k"), d: seriesValue(row, "d") }]
       : []);
     points.sort((left, right) => left.minute - right.minute);
     return {
@@ -280,7 +281,7 @@ export function buildHeroSeriesViewModel(digest) {
       known: points.length > 0,
       reason: points.length > 0 ? null : (reason ?? HERO_SERIES_MISSING),
       points,
-      knownCount: { nw: points.filter((point) => point.nw.value !== null).length, lvl: points.filter((point) => point.lvl.value !== null).length, xp: points.filter((point) => point.xp.value !== null).length },
+      knownCount: { nw: points.filter((point) => point.nw.value !== null).length, lvl: points.filter((point) => point.lvl.value !== null).length, xp: points.filter((point) => point.xp.value !== null).length, lh: points.filter((point) => point.lh.value !== null).length, dn: points.filter((point) => point.dn.value !== null).length, k: points.filter((point) => point.k.value !== null).length, d: points.filter((point) => point.d.value !== null).length },
     };
   });
   return { heroes, state: heroes.length === 0 ? "unknown" : "available", reason: heroes.length === 0 ? "no hero roster in the digest" : null };

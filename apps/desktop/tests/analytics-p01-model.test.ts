@@ -163,6 +163,54 @@ test("graphs leave a gap for a missing minute, report absent fields and show dam
   assert.equal(buildGraph(digestWithSeries(), "win-probability").state, "unknown");
 });
 
+function withRustSeries(digest: any, { unknownKills = false }: { unknownKills?: boolean } = {}) {
+  // Rows shaped like the Rust digest: lh, dn, k, d per minute with `_reason` beside a null value.
+  digest.heroes = digest.heroes.map((hero: any, index: number) => ({
+    ...hero,
+    series_per_min: hero.series_per_min.map((row: any) => ({
+      ...row,
+      lh: row.minute * 10 + index, lh_reason: null,
+      dn: row.minute, dn_reason: null,
+      k: unknownKills && row.minute >= 2 ? null : row.minute, k_reason: unknownKills && row.minute >= 2 ? "a death up to this minute has no recorded hero killer" : null,
+      d: Math.floor(row.minute / 2), d_reason: null,
+    })),
+  }));
+  return digest;
+}
+
+test("scoreboard reads last hits, denies, kills and deaths as samples at the scrubbed minute; assists stay unknown", () => {
+  const digest = withRustSeries(digestWithSeries());
+  const row = buildScoreboardAt(digest, 150).radiant.rows[0];
+  assert.deepEqual([row.standard.lastHits.value, row.standard.lastHits.final], [20, false]);
+  assert.deepEqual([row.standard.denies.value, row.standard.denies.final], [2, false]);
+  assert.deepEqual([row.standard.kda.k.value, row.standard.kda.d.value], [2, 1]);
+  // Assists are never sampled: a figure the digest holds is a final figure (labelled), an absent one stays unknown.
+  assert.equal(row.standard.kda.a.final, true);
+  assert.equal(buildScoreboardAt(withRustSeries({ ...digest, heroes: digest.heroes.map((hero: any) => ({ ...hero, final: { ...hero.final, a: null, a_reason: "exact assists are not in the bundle" } })) }), 150).radiant.rows[0].standard.kda.final, false);
+  // Digests written before the series extension keep the final figures, labelled final.
+  const old = buildScoreboardAt(digestWithSeries(), 150).radiant.rows[0];
+  assert.equal(old.standard.lastHits.final, true);
+  assert.equal(old.standard.kda.final, true);
+});
+
+test("graphs draw the new series, keep an unknown minute as a gap with its reason, and still hide absent fields", () => {
+  const digest = withRustSeries(digestWithSeries(), { unknownKills: true });
+  const lh = buildGraph(digest, "lh");
+  assert.equal(lh.state, "available");
+  assert.equal(lh.series[0].points.find(point => point.minute === 3)?.value, 30);
+  const kills = buildGraph(digest, "kda");
+  assert.equal(kills.series[0].points.find(point => point.minute === 1)?.value, 1);
+  assert.equal(kills.series[0].points.find(point => point.minute === 3)?.value, null);
+  assert.equal(buildGraph(digest, "deaths").state, "available");
+  assert.equal(buildGraph(digest, "hd").state, "missing");
+  // A field that exists but is null in every row reports the digest's own reason.
+  const none = withRustSeries(digestWithSeries());
+  for (const hero of none.heroes) for (const row of hero.series_per_min) { row.k = null; row.k_reason = "death events are missing from the bundle"; }
+  const unknown = buildGraph(none, "kda");
+  assert.equal(unknown.state, "missing");
+  assert.equal(unknown.reason, "death events are missing from the bundle");
+});
+
 test("scope chip names matches, patch and hero filter and counts what the filter left out", () => {
   const chip = buildScopeChip({ matchCount: 6, leftOut: 2, patch: "7.42", heroFilter: "Axe" });
   assert.match(chip.text, /6 แมตช์ · 7\.42 · Axe/);
