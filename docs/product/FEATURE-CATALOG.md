@@ -31,7 +31,7 @@ approval_status: "not_approved"
 | Friends/invitations | Optional extension | Separate private account services |
 | OBS local highlights | Explicit MVP slice | User-started external recorder, local clips |
 | Local action damage | Tracked feature | Exact patch data/formulas/coverage not frozen here |
-| Premium inspector/timers | Deferred authority integration | No widening of data/consent; native timer clock |
+| Premium inspector/timers; subscription, credit wallet and pack entitlements | Deferred authority integration (CR-RULE8-CAPABILITY-GATING) | No widening of data/consent; native timer clock; the protected set never depends on an entitlement |
 | Deep match review / recovery coach | Later | Separate requirements beyond ≤3-point summary |
 | Multi-provider router / tone presets | Later | Never on alert path |
 | Broadcast co-host / dynamic soundtrack | Later | Distinct privacy and media requirements |

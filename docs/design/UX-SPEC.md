@@ -186,20 +186,21 @@ Parsed selected-unit skills remain unavailable until ownership admission succeed
 
 | State or transition | Required UI |
 |---|---|
-| Signed-out / absent authority | Base field, neutral inspector, available event feed |
-| Valid Pro | Enable eligible inspector, timers, peer detail and reviewed review integration |
+| Signed-out / absent authority (free) | Base field, neutral inspector, available event feed; paid capabilities show an honest "sign in" or "not included" state |
+| Subscriber | Enable the server-produced capabilities that an owner decision names for the subscription |
+| Balance sufficient | Show the cost of a credit action before it starts; reserve, then commit or release |
+| Balance insufficient | Honest unavailable state with the cost and the balance; no weaker answer presented as the full one; no purchase prompt over the game |
+| Offline | Permanent entitlements (packs) keep working; server-produced capabilities show unavailable |
+| Lapsed / revoked / unverifiable | Return to the free or unavailable state; a match in progress keeps the entitlement or reservation it began with |
+| Regained | Restore available actions; keep selection neutral |
 
-The inspector named in these two rows does not exist while UI-005 is retired (2026-11-30, section 5). Whether Pro should gain any per-hero detail surface is product scope and stays the owner's open question; these rows are not changed by the retirement.
+The inspector that earlier versions of this section named does not exist while UI-005 is retired (2026-11-30, section 5). Whether any per-hero detail surface becomes a paid capability stays the owner's open question.
 
-| Offline with valid lease | Retain Pro; evaluate source freshness separately |
-| Lapsed / revoked / unverifiable | Immediately return to base presentation |
-| Pro regained | Restore available actions; keep selection neutral |
-
-Production authority must be real and verified. Local storage, fixture input and the renderer cannot grant access. Without authority, production stays base; fixture mode may simulate tier behavior explicitly.
+Production authority must be real and verified. Local storage, fixture input and the renderer cannot grant access. Without authority, production stays in the free state; fixture mode may simulate entitlement behavior explicitly.
 
 On downgrade, remove Pro detail, selection, expanded state and late responses in one coherent transition. Preserve the route, map bounds, own/base observations and local event feed. Do not show a blank frame, redirect, modal, toast or sound. Recover focus to an available card or region heading without stealing game focus.
 
-Presentation changes do not clear native timers, stop peer producers or change consent. Core telemetry, alerts, gameplay overlay and voice alerts remain independent of tier.
+Presentation changes do not clear native timers, stop peer producers or change consent. Core telemetry, alerts, gameplay overlay, voice alerts and installed packs remain independent of entitlement and balance.
 
 ## 8. Gameplay overlay
 

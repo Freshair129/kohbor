@@ -67,7 +67,7 @@ When scheduled, validate PN-014/STATS-001–003 separately under UAT-07. In a cl
 
 ### UAT-12 — Update and retain control
 
-**PN-012; UPDATE-001–004, QUALITY-008; PREMIUM-001–003/UI-007 deferred.** Prepare a signed test candidate and recovery route. Request update during gameplay, then at a safe boundary; confirm deferred installation and usable data afterward. If premium is separately scheduled, test lease loss/regain without map disruption or safety gating. **Evidence:** artifact/signature/install/recovery receipts; premium outcomes remain NOT_RUN until its prerequisites exist.
+**PN-012; UPDATE-001–004, QUALITY-008; PREMIUM-001–005/UI-007 deferred.** Prepare a signed test candidate and recovery route. Request update during gameplay, then at a safe boundary; confirm deferred installation and usable data afterward. If paid capabilities are separately scheduled, test entitlement loss/regain and an empty balance mid-match without map disruption or safety gating. **Evidence:** artifact/signature/install/recovery receipts; premium outcomes remain NOT_RUN until its prerequisites exist.
 
 ### UAT-13 — In-game top-bar reader
 

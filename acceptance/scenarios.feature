@@ -731,25 +731,39 @@ Feature: Brand-neutral desktop companion target behavior
     And failure behavior is: A network error, HTTP error, oversized or invalid file keeps the cached feed, shown as offline with its fetch time, or shows unavailable when nothing is cached. A missing or tampered image is left out. With news off nothing is fetched and no post is shown.
 
   @PREMIUM-001 @deferred
-  Scenario: AC-PREMIUM-001 Native trusted capability lease
-    Given a renderer/local fixture claims premium without a valid grant
+  Scenario: AC-PREMIUM-001 Native trusted capability authority
+    Given a renderer or local fixture claims an entitlement without valid server authority
     When capability admission runs
-    Then base remains active and protected details are not enabled
-    And failure behavior is: Production issuing/key/RLS/device design is deferred.
+    Then the capability stays off, the free state remains active and protected-set items are unaffected
+    And failure behavior is: Production issuing, key, RLS and device design is deferred (DEC-MON-ENTITLEMENT-AUTHORITY).
 
   @PREMIUM-002 @deferred
   Scenario: AC-PREMIUM-002 Quiet loss and regain
-    Given a selected premium detail is open
-    When authority is lost then later regained
-    Then detail/late responses clear quietly; map/feed remain; regain does not reopen selection
-    And failure behavior is: Offline with a still-valid signed lease retains capabilities.
+    Given a paid detail is open and the subscription or balance is lost during a match
+    When authority is lost and later regained
+    Then the match keeps the entitlement held at its start; afterwards the detail and late responses clear quietly, map and feed remain, and regain does not reopen the selection
+    And failure behavior is: Offline, a server-produced capability shows an honest unavailable state; a permanent entitlement with a verified receipt retains access.
 
   @PREMIUM-003 @deferred
-  Scenario: AC-PREMIUM-003 No premium data or safety expansion
-    Given base user is in a valid match and a premium user lacks peer consent
+  Scenario: AC-PREMIUM-003 No paid-tier data or safety expansion
+    Given a base user with a zero balance is in a valid match and a paid user lacks peer consent
     When features evaluate access
-    Then base alerts/GSI/overlay work and premium cannot access unconsented or unavailable fields
-    And failure behavior is: A paid tier is not evidence of game data availability.
+    Then alerts, GSI intake, overlay and installed packs work, and the paid user cannot access unconsented or unavailable fields
+    And failure behavior is: A paid tier or a balance is not evidence of game data availability; a zero balance never blocks the protected set.
+
+  @PREMIUM-004 @deferred
+  Scenario: AC-PREMIUM-004 Separate entitlement kinds
+    Given a player owns a pack, has a lapsed subscription and a zero balance
+    When entitlements are evaluated
+    Then the pack plays and re-downloads under its own receipt, Analytics and agent show unavailable, and no balance or receipt changes
+    And failure behavior is: An ended subscription or an empty balance leaves installed and owned packs playable and re-downloadable.
+
+  @PREMIUM-005 @deferred
+  Scenario: AC-PREMIUM-005 Credit spend is explicit and bounded
+    Given a balance below the cost of an action
+    When the player starts the action
+    Then the cost is shown, the action does not start, no reservation is left and the protected set is unaffected
+    And failure behavior is: An insufficient balance yields an honest unavailable state, never a weaker answer presented as the full one.
 
   @QUALITY-001 @mvp
   Scenario: AC-QUALITY-001 Acoustic warning latency

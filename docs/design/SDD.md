@@ -215,13 +215,13 @@ The Lab data path and frame contract are specified in [Kohbor Lab](KOHBOR-LAB.md
 
 ### CMP-ENTITLEMENT
 
-**Responsibility name:** Deferred premium presentation authority.
+**Responsibility name:** Deferred capability authority.
 
 | Responsibility | Inputs | Outputs | Failure and cancellation |
 |---|---|---|---|
-| Admit native-verified presentation capabilities independently of gameplay data and consent. | Reviewed server lease/subject/installation authority, expiry/revocation evidence and generation. | Base or admitted premium presentation capability with fenced detail/action state. | Absent/expired/revoked/unverifiable authority returns quietly to base. It never locks local core, enlarges source access or restores stale selections; service design remains deferred. |
+| Admit native-verified paid capabilities independently of gameplay data and consent. | Reviewed server authority (subscription, balance, pack receipt), expiry/revocation evidence and generation. | Free or admitted paid capability with fenced detail/action state. | Absent/expired/revoked/unverifiable authority or an empty balance returns quietly to the free or unavailable state. It never locks the protected set, enlarges source access or restores stale selections; an entitlement valid at match start holds to the match end; service design remains deferred. |
 
-**Primary SRS allocation:** `PREMIUM-001`, `PREMIUM-002`, `PREMIUM-003`.
+**Primary SRS allocation:** `PREMIUM-001`, `PREMIUM-002`, `PREMIUM-003`, `PREMIUM-004`, `PREMIUM-005`.
 
 **Collaborating components:** CMP-SOCIAL, CMP-READMODEL.
 
@@ -305,7 +305,7 @@ Idle → user-authorized starting → ready/replay-buffering → clip requested 
 
 ## 11. Capability transitions
 
-Base → premium only after native trusted authority admits a currently valid lease. Offline with a valid lease retains premium. Expired, revoked or unverifiable authority immediately returns to base presentation and invalidates pending detail responses. No map shift, forced navigation, modal, sound or automatic selection is allowed. Native timers/producers and user consent are not owned by this presentation state.
+Free → paid only after native trusted authority admits a currently valid entitlement. Offline, permanent entitlements (packs) keep working and server-produced capabilities show unavailable. Expired, revoked or unverifiable authority or an empty balance returns to the free or unavailable state (a match in progress keeps what it began with) and invalidates pending detail responses. No map shift, forced navigation, modal, sound or automatic selection is allowed. Native timers/producers and user consent are not owned by this presentation state.
 
 ## 12. Independent cancellation domains
 
@@ -329,7 +329,7 @@ The component table is an allocation view; the normative state rules above, the 
 - CMP-RISK may produce an informational score while CMP-ALERT keeps audible missing-gank unavailable pending complete evidence/admission definitions.
 - CMP-MEDIA owns actual audio/visual admission; CMP-RECORDER observes eligible events independently of ordinary audio suppression.
 - CMP-VOICE may read bounded approved local memory; CMP-ADVICE constructs its cloud projection separately and cannot reuse that local context as a cloud payload.
-- CMP-ENTITLEMENT changes presentation capability, not ownership of producers, clocks, source admission or consent.
+- CMP-ENTITLEMENT changes paid capability, not ownership of producers, clocks, source admission or consent.
 - CMP-PERFORMANCE records the scopes it actually measured; a component implementation or fixture pass is not a native/live result.
 
 These examples restate the defined boundaries and do not introduce alternate algorithms. Missing interface/race details remain in the decision log and must close before the affected integration. In particular, deferred native timer-store details are not supplied merely by allocating UI-007 to its presentation adapter.

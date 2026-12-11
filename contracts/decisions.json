@@ -254,13 +254,14 @@
     },
     {
       "id": "DEC-PREMIUM",
-      "status": "deferred",
+      "status": "superseded",
       "milestone": "M7",
       "blocks": "production premium grant",
       "owner_role": "service/security architect",
       "safe_interim": "Base UI; authority absent; premium fixtures only in tests.",
       "closure_evidence": "Accepted subject/device/RLS/key/revocation/rollback design and native signed-lease tests.",
-      "draft_2026_12_09": "Draft decision text and lease design: coord:reports/2026-12-09-draft-dec-premium.md. Drafting authorised by DEC-REVENUE-ORDER-20261209; status stays deferred (M7) and the draft is not an accepted design."
+      "draft_2026_12_09": "Draft decision text and lease design: coord:reports/2026-12-09-draft-dec-premium.md. Drafting authorised by DEC-REVENUE-ORDER-20261209; status stays deferred (M7) and the draft is not an accepted design.",
+      "superseded_by": "DEC-MON-MODEL-20261211 (CR-RULE8-CAPABILITY-GATING approved 2026-12-11); the open lease, token and installation-limit work moves to DEC-MON-ENTITLEMENT-AUTHORITY"
     },
     {
       "id": "DEC-SOCIAL",
@@ -2793,6 +2794,7 @@
       "decision": "(1) PRD rule 8 stays: a tier changes presentation only. (2) First revenue steps in order: announcer packs (DEC-STORE-SCOPE), then presentation-only Premium. (3) The agent may draft DEC-PREMIUM from coord:reports/2026-12-09-draft-dec-premium.md; no code, no provider. (4) The agent may draft the improvement-program CR from coord:reports/2026-12-09-draft-cr-improvement-program.md. (5) A closed beta without payments is approved; measurement only through opt-in channels.",
       "not_decided": "Payment provider, currency, price, tax, refunds and trial rules (owner and legal); capability gating (voice assistant, draft advice and similar) which needs its own owner decision changing rule 8; DEC-PREMIUM closure (stays deferred, M7); no price, subscription or payment authorisation exists.",
       "evidence": "coord:reports/2026-12-09-business-model-premium-and-improvement-program-proposal.md (agent proposal, no market data)",
+      "superseded_in_part_by": "DEC-MON-MODEL-20261211 (2026-12-11): items 1 and 2 (PRD rule 8 stays; presentation-only Premium) are replaced by the owner. Items 3 to 5 stand.",
       "related": [
         "DEC-PREMIUM",
         "DEC-STORE-SCOPE"
@@ -2823,6 +2825,49 @@
       "related": [
         "DEC-PRIVACY-CONSENT-20261209",
         "DEC-PREMIUM"
+      ]
+    },
+    {
+      "id": "DEC-MON-MODEL-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Any design, change request or build that depends on a subscription, a credit wallet or a server-side agent; requirement text beyond the rule 8 slice (other change requests of the design package).",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "รับโมเดล 3 ทางตามที่แนะนำ แล้วบันทึกเป็นมติ (answering decision D-1 of the design package); later the same day, asked whether the model replaces PRD rule 8: แทนข้อ 8",
+      "decision": "Kohbor has three revenue lines with separate entitlements that never convert into each other: (1) a monthly subscription that gives unlimited use of the Analytics module, under fair-use limits that are published; (2) a credit wallet, topped up by the player, that is the quota for the AI agent in the game and in the app; (3) announcer packs bought once, kept permanently and playable offline (STORE-PACK-DELIVERY, DEC-STORE-SCOPE). This replaces PRD rule 8 (a tier changes presentation only): owner answer \"แทนข้อ 8\" on 2026-12-11. Gating Analytics by subscription and the agent by credits is therefore allowed capability gating; the PRD text itself is not edited here. Recorded as the owner's design input, not as decisions: the owner statements of 2026-12-11 that server-side storage of user data is wanted, that offline use is for features that do not recommend (for example packs), that advice comes from the server, that a local LLM option is wanted and that the agent has per-player memory.",
+      "reason": "Owner wants recurring revenue from Analytics, usage revenue from the agent and one-time revenue from packs, with the server holding the analytics and the agent.",
+      "not_decided": "Every other decision of the package (D-2 to D-20 in 08-baseline-impact-and-owner-decisions.md): upload contract and consent model, the offline line (reflex versus counsel), what the subscription gates, free-account quota, credit policy and prepaid-balance rules, local LLM and own-key mode, production hosting, spend and timing, voice audio, minimum age, memory, LLM vendors, the top-bar upload amendment, Valve position, identity link. No price, currency amount, payment provider, seller entity, tax, refund rule, trial rule or fair-use limit. PRD rule 8 and PREMIUM-001 to 005 are rewritten by the approved CR; DEC-PREMIUM is superseded. No build is authorised. ",
+      "open_conflicts": [
+        "The Analytics design approved on 2026-12-11 (coord:design/analytics-domain-20261210/OWNER-APPROVAL-20261211.md) says local and private by default, no upload, no account. Not reconciled.",
+        "DEC-PRIVACY-CONSENT-20261209 requires off by default and one opt-in per purpose; the package default 'accepted at account creation' (D-2) is not yet owner-approved and would have to fit that rule. The AGENTS.md wording is on branch docs/privacy-consent-rule and is not merged.",
+        "Alpha rules (THB 0 spend ceiling, broker on the owner's PC) cannot run a paid agent service."
+      ],
+      "evidence": "coord:design/monetization-20261211/ (agent design proposal, not approved, no market data, no verified prices)",
+      "related": [
+        "DEC-PREMIUM",
+        "DEC-REVENUE-ORDER-20261209",
+        "DEC-PRIVACY-CONSENT-20261209",
+        "DEC-STORE-SCOPE",
+        "DEC-STORE-PAYMENT-PROVIDER"
+      ],
+      "cr_approved": "CR-RULE8-CAPABILITY-GATING approved by the owner 2026-12-11 (\"อนุมัติตามแนะนำ\", Q1 to Q6 as recommended) and applied to PRD rule 8, PREMIUM-001 to 005, PN-012 and PN-020, UX-SPEC section 7, SDD, SAD, FEATURE-CATALOG, TP-12 and UAT-12. Record: coord:reports/2026-12-11-cr-rule8-capability-gating.md"
+    },
+    {
+      "id": "DEC-MON-ENTITLEMENT-AUTHORITY",
+      "status": "open",
+      "milestone": "M7",
+      "blocks": "Production issuing of any paid-capability authority: subscription, credit balance and pack receipt authority.",
+      "owner_role": "service/security architect",
+      "safe_interim": "Free state only; authority absent; fixtures only in tests.",
+      "closure_evidence": "Accepted subject, installation, RLS, key custody, revocation and rollback design, a decision on lease or token lifetime, refresh and installation limit (the former planned 7 days, 24 h and 2 installations are no longer requirement text), and native signed-authority tests.",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-PREMIUM",
+        "PREMIUM-001",
+        "PREMIUM-002"
       ]
     }
   ]

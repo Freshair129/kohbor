@@ -2,8 +2,8 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.24"
-updated: "2026-12-09"
+version: "0.3.25"
+updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
 approval_status: "not_approved"
@@ -908,3 +908,21 @@ Recorded by an agent from the owner's chat words; structured copies are in `cont
 3. DEC-IMPROVEMENT-PROGRAM-CR-20261209 (open): drafting authorised only. The CR is not approved.
 
 **Not decided here:** payment provider, currency, price, tax, refunds and trial rules; capability gating, which needs its own decision changing rule 8; DEC-PREMIUM stays deferred (M7) and its draft is not an accepted design; the SECURITY-PRIVACY.md rows for screen images and live state still say Forbidden until a CR is approved; retention, jurisdictions, minors, ingest design and budget. No market data was used.
+
+### Owner decision: three revenue lines with separate entitlements (DEC-MON-MODEL-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "รับโมเดล 3 ทางตามที่แนะนำ แล้วบันทึกเป็นมติ", answering decision D-1 of the design package `coord:design/monetization-20261211/` (agent proposal, not approved; no market data; no price or vendor fact verified). Structured copy: `contracts/decisions.json`.
+
+**Decided:** three revenue lines with separate entitlements that never convert into each other: (1) a monthly subscription giving unlimited use of the Analytics module under published fair-use limits; (2) a top-up credit wallet that is the quota for the AI agent, in the game and in the app; (3) announcer packs bought once, kept permanently and playable offline.
+
+**Replaces PRD rule 8 (owner answer "แทนข้อ 8", same day; CR approved "อนุมัติตามแนะนำ" and applied the same day, record `coord:reports/2026-12-11-cr-rule8-capability-gating.md`):** the owner said this model replaces PRD rule 8 ("a tier changes presentation only") and items 1 and 2 of DEC-REVENUE-ORDER-20261209 (rule 8 stays; presentation-only Premium after packs). Gating Analytics by subscription and the agent by credits is therefore allowed. AGENTS.md is not edited. The approved CR rewrote PRD rule 8, PREMIUM-001 to 005, PN-012, PN-020 and the aligned design text, and superseded DEC-PREMIUM; the open lease, token and installation-limit work is DEC-MON-ENTITLEMENT-AUTHORITY. Every PREMIUM requirement stays deferred and NOT_RUN.
+
+**Owner input recorded, not decided:** on 2026-12-11 the owner also said that Kohbor's own servers should store user data for personalised analytics, that offline use is for features that do not recommend (for example packs), that advice comes from the server, that a local LLM option is wanted and that the agent has per-player memory. These shaped the package; each open point is a separate decision in section 4 of its file 08.
+
+**Not decided here:** decisions D-2 to D-20 of the package (upload contract and consent model, the offline line, what the subscription gates, free-account quota, credit and prepaid-balance policy, local LLM and own-key mode, production hosting, spend and timing, voice audio, minimum age, memory, LLM vendors, top-bar upload amendment, Valve position, identity link); price, amounts, payment provider, seller entity, tax, refunds, trials and fair-use limits. No PRD, SRS or AGENTS.md text changes, no build is authorised, and DEC-PREMIUM stays deferred.
+
+**Open conflicts (agent flags; the owner has not resolved them):**
+1. Resolved: PRD rule 8 (see "Replaces PRD rule 8" above).
+2. The Analytics design approved on 2026-12-11 says local and private by default, no upload, no account.
+3. DEC-PRIVACY-CONSENT-20261209 requires off by default and one opt-in per purpose; the package default "accepted at account creation" must fit it. That AGENTS.md wording is on branch `docs/privacy-consent-rule` and is not merged.
+4. The alpha rules (THB 0 spend ceiling, broker on the owner's PC) cannot run a paid agent service.

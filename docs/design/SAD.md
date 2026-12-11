@@ -132,7 +132,7 @@ Configuration and recovery procedures belong to the [runbook](../operations/RUNB
 | Verified media prepared off the hot path | Package validation/decode cannot consume the critical admission budget | Missing critical assets remain a readiness blocker; no implicit synthesized replacement |
 | JSONL journal plus versioned snapshot | Retains inspectable local evidence and reproducible bounded aggregates | Retention, completion and snapshot migration still need explicit contracts |
 | External recording through OBS | Implements the requested recording slice without redefining the critical observation source | External lifecycle, encoder load and combined-resource acceptance need separate evidence |
-| Optional account/premium services | Identity and presentation authority remain independent of gameplay access | Remote capability loss must preserve the base view and local safety functions |
+| Optional account and paid-capability services | Identity and capability authority remain independent of gameplay access | Remote capability loss must preserve the base view and local safety functions (the protected set) |
 | OS containment plus independent measurement | Resource setup has a defined fail-closed boundary and a measurable runtime state | Intended child inheritance is insufficient; actual membership and cleanup require native proof |
 
 These reasons explain existing choices; they do not add a feature or relax an obligation. A different approach requires a recorded decision identifying affected SRS IDs, interfaces, evidence and rollback.
@@ -156,7 +156,7 @@ The decision log remains authoritative for status and closure evidence. This tab
 
 ## 12. Design allocation and evolution
 
-The SDD refines the responsibility groups into the sixteen stable component IDs. In particular, startup containment and performance accounting are separated into CMP-STARTUP and CMP-PERFORMANCE, while purpose-specific network responsibilities map to CMP-ADVICE, CMP-PEER and CMP-SOCIAL. Deferred presentation authority is allocated to CMP-ENTITLEMENT without moving authority into the UI.
+The SDD refines the responsibility groups into the sixteen stable component IDs. In particular, startup containment and performance accounting are separated into CMP-STARTUP and CMP-PERFORMANCE, while purpose-specific network responsibilities map to CMP-ADVICE, CMP-PEER and CMP-SOCIAL. Deferred capability authority is allocated to CMP-ENTITLEMENT without moving authority into the UI.
 
 The [feature catalog](../product/FEATURE-CATALOG.md) retains reference algorithms and their scope; the [media specification](MEDIA-PACK-SPEC.md) owns package/playback detail. The [delivery plan](../delivery/SDP.md) orders integration without treating a demonstration as a completed MVP.
 

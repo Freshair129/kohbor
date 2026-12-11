@@ -2900,21 +2900,21 @@ The native host shall fetch only https://raw.githubusercontent.com/Freshair129/k
 
 ### PREMIUM
 
-#### PREMIUM-001 — Native trusted capability lease
+#### PREMIUM-001 — Native trusted capability authority
 
-**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-MODEL-20261211
 
 **Product needs:** PN-012 · **Primary design:** CMP-ENTITLEMENT · **Design components:** CMP-ENTITLEMENT
 
-Premium presentation shall require native-verified server authority; planned lease lifetime 7 days, refresh 24h and max 2 installations.
+A paid capability shall be admitted only on native-verified server authority; the renderer, local storage and fixtures cannot grant it. Lease or token lifetime, refresh and installation limit are set by DEC-MON-ENTITLEMENT-AUTHORITY.
 
-**Failure behavior:** Production issuing/key/RLS/device design is deferred.
+**Failure behavior:** Production issuing, key, RLS and device design is deferred (DEC-MON-ENTITLEMENT-AUTHORITY).
 
-**AC-PREMIUM-001:** Given a renderer/local fixture claims premium without a valid grant; when capability admission runs; then base remains active and protected details are not enabled.
+**AC-PREMIUM-001:** Given a renderer or local fixture claims an entitlement without valid server authority; when capability admission runs; then the capability stays off, the free state remains active and protected-set items are unaffected.
 
 **Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
 
-**Open dependencies:** DEC-PREMIUM.
+**Open dependencies:** DEC-MON-ENTITLEMENT-AUTHORITY.
 
 **Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 
@@ -2924,19 +2924,19 @@ Premium presentation shall require native-verified server authority; planned lea
 
 #### PREMIUM-002 — Quiet loss and regain
 
-**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-MODEL-20261211
 
 **Product needs:** PN-012 · **Primary design:** CMP-ENTITLEMENT · **Design components:** CMP-ENTITLEMENT, CMP-READMODEL
 
-Expired/revoked/unverifiable premium authority shall reduce presentation to base without disturbing the live map.
+Loss, expiry, revocation or an empty balance shall return the affected capability quietly to its free or unavailable state without disturbing the live map, feed or any protected-set item; regain shall not reopen a selection. An entitlement or credit reservation valid when a match began shall hold until that match ends. Permanent entitlements (packs) keep working offline; server-produced capabilities show unavailable offline.
 
-**Failure behavior:** Offline with a still-valid signed lease retains capabilities.
+**Failure behavior:** Offline, a server-produced capability shows an honest unavailable state; a permanent entitlement with a verified receipt retains access.
 
-**AC-PREMIUM-002:** Given a selected premium detail is open; when authority is lost then later regained; then detail/late responses clear quietly; map/feed remain; regain does not reopen selection.
+**AC-PREMIUM-002:** Given a paid detail is open and the subscription or balance is lost during a match; when authority is lost and later regained; then the match keeps the entitlement held at its start; afterwards the detail and late responses clear quietly, map and feed remain, and regain does not reopen the selection.
 
 **Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
 
-**Open dependencies:** DEC-PREMIUM.
+**Open dependencies:** DEC-MON-ENTITLEMENT-AUTHORITY.
 
 **Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 
@@ -2944,27 +2944,71 @@ Expired/revoked/unverifiable premium authority shall reduce presentation to base
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
-#### PREMIUM-003 — No premium data or safety expansion
+#### PREMIUM-003 — No paid-tier data or safety expansion
 
-**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-MODEL-20261211
 
 **Product needs:** PN-012 · **Primary design:** CMP-ENTITLEMENT · **Design components:** CMP-ENTITLEMENT
 
-Premium shall never gate safety/core or enlarge source/consent permissions.
+An entitlement or balance shall never gate the protected set (local startup, core alerts and local cues from the own admitted state, installed pack playback, source admission, consent and data permissions) or enlarge source, consent or data permissions.
 
-**Failure behavior:** A paid tier is not evidence of game data availability.
+**Failure behavior:** A paid tier or a balance is not evidence of game data availability; a zero balance never blocks the protected set.
 
-**AC-PREMIUM-003:** Given base user is in a valid match and a premium user lacks peer consent; when features evaluate access; then base alerts/GSI/overlay work and premium cannot access unconsented or unavailable fields.
+**AC-PREMIUM-003:** Given a base user with a zero balance is in a valid match and a paid user lacks peer consent; when features evaluate access; then alerts, GSI intake, overlay and installed packs work, and the paid user cannot access unconsented or unavailable fields.
 
 **Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
 
-**Open dependencies:** DEC-PREMIUM.
+**Open dependencies:** DEC-MON-ENTITLEMENT-AUTHORITY.
 
 **Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 
 **Contracts:** [decisions.json](../../contracts/decisions.json)
 
 **Diagram views:** [DGM-017](../diagrams/source/DGM-017-user-flow.mmd)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### PREMIUM-004 — Separate entitlement kinds
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-MODEL-20261211
+
+**Product needs:** PN-012, PN-020 · **Primary design:** CMP-ENTITLEMENT · **Design components:** CMP-ENTITLEMENT
+
+Subscription, credit balance and pack receipt shall be separate entitlements: none converts into another and a pack receipt is not withdrawn because a subscription ends.
+
+**Failure behavior:** An ended subscription or an empty balance leaves installed and owned packs playable and re-downloadable.
+
+**AC-PREMIUM-004:** Given a player owns a pack, has a lapsed subscription and a zero balance; when entitlements are evaluated; then the pack plays and re-downloads under its own receipt, Analytics and agent show unavailable, and no balance or receipt changes.
+
+**Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
+
+**Open dependencies:** DEC-MON-ENTITLEMENT-AUTHORITY.
+
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### PREMIUM-005 — Credit spend is explicit and bounded
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-MODEL-20261211
+
+**Product needs:** PN-012, PN-020 · **Primary design:** CMP-ENTITLEMENT · **Design components:** CMP-ENTITLEMENT
+
+A credit spend shall show its cost before it happens, be reserved before the work and committed or released after it, and shall never take a balance below zero.
+
+**Failure behavior:** An insufficient balance yields an honest unavailable state, never a weaker answer presented as the full one.
+
+**AC-PREMIUM-005:** Given a balance below the cost of an action; when the player starts the action; then the cost is shown, the action does not start, no reservation is left and the protected set is unaffected.
+
+**Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
+
+**Open dependencies:** DEC-MON-ENTITLEMENT-AUTHORITY.
+
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json)
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
