@@ -40,8 +40,8 @@ function moduleData(ctx: TabContext): ModuleData {
 function filtersFor(ctx: TabContext, heroIds: readonly string[] | null, range: [number, number] | null = ctx.range): Partial<ModuleFilters> {
   return { patch: ctx.bundle.patch, heroIds: heroIds ? [...heroIds] : null, range };
 }
-const figure = (ctx: TabContext, def: ModuleDefinition, heroIds: readonly string[] | null, aspect: "map" | "strip" = "map", caption?: string) => (
-  <ModuleFigure key={`${def.id}-${caption ?? ""}`} locale={ctx.locale} def={def} aspect={aspect} caption={caption}
+const figure = (ctx: TabContext, def: ModuleDefinition, heroIds: readonly string[] | null, aspect: "map" | "strip" = "map", caption?: string, mark?: "ring" | "diamond") => (
+  <ModuleFigure key={`${def.id}-${caption ?? ""}`} locale={ctx.locale} def={def} aspect={aspect} caption={caption} mark={mark}
     mapUrl={aspect === "map" ? replayMapUrlForPatch(ctx.bundle.patch) : null}
     result={runModule(def, moduleData(ctx), filtersFor(ctx, heroIds))} />
 );
@@ -145,10 +145,10 @@ export function ScoreboardTab({ ctx }: { ctx: TabContext }) {
   const { locale } = ctx;
   if (!ctx.digest) return <div className="a01-tab"><Pending ctx={ctx} /></div>;
   return <div className="a01-tab">
-    <div className="a01-seg" role="group" aria-label={t(locale, "มุมมองตาราง", "Table view")}>
+    <div className="a01-toolbar"><div className="a01-seg" role="group" aria-label={t(locale, "มุมมองตาราง", "Table view")}>
       {(["standard", "damage", "support"] as const).map(id => <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>
         {id === "standard" ? t(locale, "มาตรฐาน", "Standard") : id === "damage" ? t(locale, "ดาเมจ", "Damage") : t(locale, "ซัพพอร์ต", "Support")}</button>)}
-    </div>
+    </div></div>
     {view === "support" ? <SupportPurchases digest={ctx.digest} /> : <ScoreboardTable ctx={ctx} view={view} />}
     <p className="a01-caption">{t(locale, "คอลัมน์ที่ไบนารีรีเพลย์ไม่มี (ดาเมจอาคาร การรักษา บัฟ ส่วนร่วมการสังหาร) ยังไม่แสดงในช่วงนี้", "Columns the replay does not carry (building damage, healing, buffs, kill contribution) are not shown in this phase")}</p>
   </div>;
@@ -170,13 +170,13 @@ export function LogTab({ ctx }: { ctx: TabContext }) {
   const toggle = (kind: LogEventKind) => setKinds(current => { const next = new Set(current); if (next.has(kind)) next.delete(kind); else next.add(kind); return next; });
   const who = (id: string | null | undefined) => (id === "other" ? t(locale, "อื่น ๆ", "Other") : id ? heroName(ctx.digest, id) : t(locale, "— ไม่ทราบ", "— unknown"));
   return <div className="a01-tab">
-    <div className="a01-seg" role="group" aria-label={t(locale, "มุมมองบันทึก", "Log view")}>
+    <div className="a01-toolbar"><div className="a01-seg" role="group" aria-label={t(locale, "มุมมองบันทึก", "Log view")}>
       <button type="button" aria-pressed={view === "events"} onClick={() => setView("events")}>{t(locale, "เหตุการณ์", "Events")}</button>
       <button type="button" aria-pressed={view === "kills"} onClick={() => setView("kills")}>{t(locale, "ใครฆ่าใคร", "Kills")}</button>
-    </div>
+    </div></div>
     {view === "events" ? <section className="a01-module" data-module="log-events">
       <header><h3>{t(locale, "บันทึกเหตุการณ์", "Event log")}</h3><SourceBadge locale={locale} /></header>
-      <div className="a01-seg" role="group" aria-label={t(locale, "ชนิดเหตุการณ์", "Event kinds")}>
+      <div className="a01-seg a01-seg-multi" role="group" aria-label={t(locale, "ชนิดเหตุการณ์", "Event kinds")}>
         {LOG_EVENT_KINDS.map(kind => <button key={kind} type="button" aria-pressed={kinds.has(kind)} onClick={() => toggle(kind)}>{t(locale, KIND_TEXT[kind][0], KIND_TEXT[kind][1])}</button>)}
       </div>
       {log.reason && <StateNote reason={log.reason} />}
@@ -219,13 +219,15 @@ export function GraphsTab({ ctx }: { ctx: TabContext }) {
     : chosen.map((item: { heroId: string; hero: string }) => ({ key: item.heroId, title: heroName(ctx.digest, item.heroId), series: [item] }));
   const hi = Math.max(1, graph.maxValue), hiMin = Math.max(1, graph.maxMinute);
   return <div className="a01-tab">
-    <div className="a01-seg" role="group" aria-label={t(locale, "เลือกกราฟ", "Choose graph")}>
-      {GRAPH_DEFS.map(def => <button key={def.id} type="button" aria-pressed={graphId === def.id} onClick={() => setGraphId(def.id)}>{t(locale, def.th, def.en)}</button>)}
-    </div>
-    <div className="a01-seg" role="group" aria-label={t(locale, "เปรียบเทียบ", "Compare")}>
-      <button type="button" aria-pressed={mode === "teams"} onClick={() => setMode("teams")}>{t(locale, "แผงต่อทีม", "Panel per team")}</button>
-      <button type="button" aria-pressed={mode === "heroes"} onClick={() => setMode("heroes")}>{t(locale, "แผงต่อฮีโร่", "Panel per hero")}</button>
-      <button type="button" aria-pressed={table} onClick={() => setTable(on => !on)}>{t(locale, "ตาราง", "Table")}</button>
+    <div className="a01-toolbar">
+      <div className="a01-seg" role="group" aria-label={t(locale, "เลือกกราฟ", "Choose graph")}>
+        {GRAPH_DEFS.map(def => <button key={def.id} type="button" aria-pressed={graphId === def.id} onClick={() => setGraphId(def.id)}>{t(locale, def.th, def.en)}</button>)}
+      </div>
+      <div className="a01-seg" role="group" aria-label={t(locale, "เปรียบเทียบ", "Compare")}>
+        <button type="button" aria-pressed={mode === "teams"} onClick={() => setMode("teams")}>{t(locale, "แผงต่อทีม", "Panel per team")}</button>
+        <button type="button" aria-pressed={mode === "heroes"} onClick={() => setMode("heroes")}>{t(locale, "แผงต่อฮีโร่", "Panel per hero")}</button>
+        <button type="button" aria-pressed={table} onClick={() => setTable(on => !on)}>{t(locale, "ตาราง", "Table")}</button>
+      </div>
     </div>
     {graph.state !== "available" ? <section className="a01-module"><header><h3>{t(locale, graph.def?.th ?? "", graph.def?.en ?? "")}</h3><SourceBadge locale={locale} /></header>
       <StateNote reason={`${t(locale, "ไม่มีกราฟนี้ในรีเพลย์นี้", "This graph is not available for this replay")} · ${graph.reason ?? ""}`} /></section>
@@ -265,20 +267,41 @@ export function MapsTab({ ctx }: { ctx: TabContext }) {
   const [layer, setLayer] = useState<(typeof LAYERS)[number]["id"]>("movement");
   const [two, setTwo] = useState(true);
   const { locale } = ctx;
-  const heroes = ctx.digest?.heroes ?? [];
-  const pick = (side: "radiant" | "dire") => heroes.filter(hero => hero.side === side && (ctx.selectedHeroIds.length === 0 || ctx.selectedHeroIds.includes(hero.id))).map(hero => hero.id);
+  const digestHeroes = ctx.digest?.heroes ?? [];
+  const bundleHeroes = (Array.isArray(ctx.bundle.match.heroes) ? ctx.bundle.match.heroes : []) as Array<{ id?: unknown; team?: unknown }>;
+  const roster: Array<{ id: string; side: "radiant" | "dire" }> = digestHeroes.length > 0
+    ? digestHeroes.map(hero => ({ id: hero.id, side: hero.side as "radiant" | "dire" }))
+    : bundleHeroes.flatMap(hero => (typeof hero.id === "string" && (hero.team === 2 || hero.team === 3) ? [{ id: hero.id, side: hero.team === 2 ? "radiant" as const : "dire" as const }] : []));
+  // A team with none of its heroes selected shows the whole team instead of an empty map.
+  const pick = (side: "radiant" | "dire") => {
+    const team = roster.filter(hero => hero.side === side).map(hero => hero.id);
+    const chosen = team.filter(id => ctx.selectedHeroIds.length === 0 || ctx.selectedHeroIds.includes(id));
+    return chosen.length > 0 ? { ids: chosen, team: team.length, whole: false } : { ids: team, team: team.length, whole: true };
+  };
+  const scope = (side: "radiant" | "dire") => {
+    const { ids, team, whole } = pick(side);
+    if (whole) return t(locale, "ทั้งทีม (ไม่ได้เลือกฮีโร่)", "Whole team (none selected)");
+    if (ids.length === 1) return heroName(ctx.digest, ids[0]!);
+    return ids.length >= team ? t(locale, "ทั้งทีม", "Whole team") : t(locale, `${ids.length} ฮีโร่`, `${ids.length} heroes`);
+  };
   const selected = ctx.selectedHeroIds.length === 0 ? null : [...ctx.selectedHeroIds];
   const def = layer === "movement" ? (ctx.range ? TIME_BRUSHED_HEATMAP : MOVEMENT_HEATMAP) : layer === "deaths" ? DEATH_KILL_MAP : layer === "vision" ? VISION_MAP : OBJECTIVE_STRIP;
-  const perTeam = two && (layer === "movement" || layer === "deaths");
+  const canSplit = layer === "movement" || layer === "deaths";
+  const perTeam = two && canSplit;
   const buildings = (ctx.digest?.objectives?.buildings ?? []) as Array<{ name?: string; team?: string; destroyed?: boolean | null; destroyed_at_s?: number }>;
-  return <div className="a01-tab">
-    <div className="a01-seg" role="group" aria-label={t(locale, "เลเยอร์แผนที่", "Map layer")}>
-      {LAYERS.map(item => <button key={item.id} type="button" aria-pressed={layer === item.id} onClick={() => setLayer(item.id)}>{t(locale, item.th, item.en)}</button>)}
-      <button type="button" aria-pressed={two} disabled={!(layer === "movement" || layer === "deaths")} onClick={() => setTwo(on => !on)}>{t(locale, "สองแผนที่ (ต่อทีม)", "Two maps (per team)")}</button>
+  return <div className="a01-tab a01-maps" data-fill={layer !== "objectives"}>
+    <div className="a01-toolbar">
+      <div className="a01-seg" role="group" aria-label={t(locale, "เลเยอร์แผนที่", "Map layer")}>
+        {LAYERS.map(item => <button key={item.id} type="button" aria-pressed={layer === item.id} onClick={() => setLayer(item.id)}>{t(locale, item.th, item.en)}</button>)}
+      </div>
+      <div className="a01-seg" role="group" aria-label={t(locale, "จัดวางแผนที่", "Map arrangement")}>
+        <button type="button" aria-pressed={perTeam} disabled={!canSplit} onClick={() => setTwo(on => !on)}
+          title={canSplit ? undefined : t(locale, "ใช้ได้กับเลเยอร์การเคลื่อนที่และตายและสังหาร", "Available for the movement and deaths layers")}>{t(locale, "สองแผนที่ (ต่อทีม)", "Two maps (per team)")}</button>
+      </div>
+      <span className="a01-range">{ctx.range ? t(locale, `ช่วงเวลา ${clockText(ctx.range[0])}–${clockText(ctx.range[1])}`, `Range ${clockText(ctx.range[0])}–${clockText(ctx.range[1])}`) : t(locale, "ทั้งแมตช์ · ลากช่วงเวลาที่แถบเวลาเพื่อจำกัด", "Whole match · brush a range on the scrubber to limit")}</span>
     </div>
-    <p className="a01-caption">{ctx.range ? t(locale, `ช่วงเวลา ${clockText(ctx.range[0])}–${clockText(ctx.range[1])}`, `Range ${clockText(ctx.range[0])}–${clockText(ctx.range[1])}`) : t(locale, "ทั้งแมตช์ (ลากช่วงเวลาที่แถบเวลาเพื่อจำกัด)", "Whole match (brush a range on the scrubber to limit)")}</p>
-    <div className={perTeam ? "a01-grid" : undefined}>
-      {perTeam ? (["radiant", "dire"] as const).map(side => figure(ctx, def, pick(side), "map", sideName(side)))
+    <div className="a01-grid a01-figures" data-count={perTeam ? 2 : 1}>
+      {perTeam ? (["radiant", "dire"] as const).map(side => figure(ctx, def, pick(side).ids, "map", `${sideName(side)} · ${scope(side)}`, side === "radiant" ? "ring" : "diamond"))
         : figure(ctx, def, selected, layer === "objectives" ? "strip" : "map")}
     </div>
     {layer === "objectives" && <section className="a01-module"><header><h3>{t(locale, "สถานะอาคาร ณ เวลาที่เลือก", "Buildings at the scrubbed time")} · {clockText(ctx.time)}</h3><SourceBadge locale={locale} /></header>

@@ -129,22 +129,21 @@ export function ReplayHeatmapPanel({ locale, entries, openBundle, onClose, onOpe
   };
 
   return (
-    <section className="analytics-heatmap" aria-label={t(locale, "แผนที่ความร้อนข้ามแมตช์", "Cross-match heatmap")}
-      style={{ display: "grid", gridTemplateColumns: "minmax(220px, 300px) minmax(0, 1fr)", gap: 12, padding: 12, minHeight: 0, overflow: "auto" }}>
-      <div style={{ display: "grid", gap: 8, alignContent: "start" }} hidden={!filterOpen} id="a01-heatmap-filter">
-        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+    <section className="analytics-heatmap a01-heat" aria-label={t(locale, "แผนที่ความร้อนข้ามแมตช์", "Cross-match heatmap")}>
+      <div className="a01-heat-side" hidden={!filterOpen} id="a01-heatmap-filter">
+        <header className="a01-heat-head">
           <strong>{t(locale, "ฮีทแมปข้ามแมตช์ (แพตช์เดียว)", "Cross-match heatmap (one patch)")}</strong>
           {onClose && <button type="button" onClick={onClose}>{t(locale, "ปิด", "Close")}</button>}
         </header>
-        <p role="note" style={{ margin: 0 }}>{HEATMAP_SOURCE_LABEL[locale]}</p>
-        <p style={{ margin: 0, opacity: 0.8 }}>{t(locale, "แสดงเฉพาะฮีโร่ของคุณเอง การตายมาจากรายการตายใน match.json", "Own hero only. Deaths come from the match.json death records.")}</p>
+        <p role="note" className="a01-caption">{HEATMAP_SOURCE_LABEL[locale]}</p>
+        <p className="a01-caption">{t(locale, "แสดงเฉพาะฮีโร่ของคุณเอง การตายมาจากรายการตายใน match.json", "Own hero only. Deaths come from the match.json death records.")}</p>
         {ready.length === 0 && <p role="status">{t(locale, "ยังไม่มีรีเพลย์ที่พร้อมดู", "No replays are ready")}</p>}
-        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 4, maxHeight: 320, overflow: "auto" }}>
+        <ul className="a01-heat-list">
           {ready.map(entry => {
             const time = replayEntryTimeMs(entry), disabled = ownHeroMissing(entry);
             return (
               <li key={entry.match_id}>
-                <label title={disabled ? t(locale, "ยังไม่ทราบฮีโร่ของคุณในแมตช์นี้", "Own hero unknown for this match") : undefined}>
+                <label className="a01-pick" title={disabled ? t(locale, "ยังไม่ทราบฮีโร่ของคุณในแมตช์นี้", "Own hero unknown for this match") : undefined}>
                   <input type="checkbox" disabled={disabled} checked={selected.has(entry.match_id)} onChange={() => toggle(entry.match_id)} />{" "}
                   {time === null ? "—" : formatReplayMatchDate(time, locale, true)} · {entry.patch ?? t(locale, "ไม่ทราบแพตช์", "unknown patch")} · {(replayEntryHero(entry) ?? "—").replace("npc_dota_hero_", "")}
                 </label>
@@ -152,20 +151,20 @@ export function ReplayHeatmapPanel({ locale, entries, openBundle, onClose, onOpe
             );
           })}
         </ul>
-        <label>
+        <label className="a01-pick">
           <input type="checkbox" checked={flip} onChange={event => setFlip(event.currentTarget.checked)} />{" "}
           {t(locale, "หมุน 180° ให้ฐานตัวเองอยู่มุมเดียวกัน (โดยประมาณ)", "Rotate 180° so own base is one corner (approximate)")}
         </label>
-        {flip && <p role="note" style={{ margin: 0, opacity: 0.8 }}>{t(locale, "โดยประมาณ: น้ำพุ Dire ย้ายใน 7.42 ตำแหน่งใหม่เป็นค่าประมาณ ยังคลาดเคลื่อนได้ราว 340 หน่วยโลก", "Approximate: the Dire fountain moved in 7.42 and its new position is an estimate; about 340 world units of mismatch remain.")}</p>}
-        <button type="button" disabled={selected.size === 0 || shown.state === "loading"} onClick={() => void show()}>{t(locale, "แสดง", "Show")}</button>
+        {flip && <p role="note" className="a01-caption">{t(locale, "โดยประมาณ: น้ำพุ Dire ย้ายใน 7.42 ตำแหน่งใหม่เป็นค่าประมาณ ยังคลาดเคลื่อนได้ราว 340 หน่วยโลก", "Approximate: the Dire fountain moved in 7.42 and its new position is an estimate; about 340 world units of mismatch remain.")}</p>}
+        <button type="button" className="a01-primary" disabled={selected.size === 0 || shown.state === "loading"} onClick={() => void show()}>{t(locale, "แสดง", "Show")}</button>
         {shown.state === "loading" && <p role="status">{t(locale, "กำลังอ่านรีเพลย์ในเครื่อง", "Reading local replays")}</p>}
         {(shown.state === "refused" || shown.state === "error") && <p role="alert">{shown.message}</p>}
       </div>
-      <div style={{ display: "grid", gap: 6, alignContent: "start", minWidth: 0 }}>
+      <div className="a01-heat-stage">
         {shown.state === "ready" ? <>
           {(() => {
             const chip = buildScopeChip({ matchCount: shown.result.used.length, leftOut: shown.result.skipped.length, patch: shown.result.patch, heroFilter: t(locale, "ฮีโร่ของฉันในแต่ละแมตช์", "my hero in each match") });
-            return <p role="note" style={{ margin: 0, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+            return <p role="note" className="a01-heat-meta">
               <button type="button" className="a01-scope-chip" aria-expanded={filterOpen} aria-controls="a01-heatmap-filter" onClick={() => setFilterOpen(open => !open)}
                 title={t(locale, "เปิดตัวกรอง", "Open the filter sheet")}>{t(locale, chip.text, chip.textEn)}{chip.leftOutText ? ` · ${chip.leftOutText}` : ""}</button>
               <span className="a01-source" data-source={SOURCE_REPLAY_FILE.id}>{t(locale, SOURCE_REPLAY_FILE.th, SOURCE_REPLAY_FILE.en)}</span>
@@ -174,18 +173,24 @@ export function ReplayHeatmapPanel({ locale, entries, openBundle, onClose, onOpe
               {shown.result.flip && ` · ${t(locale, "หมุน 180° (โดยประมาณ)", "rotated 180° (approximate)")}`}
             </p>;
           })()}
-          {shown.result.skipped.length > 0 && <p role="status" style={{ margin: 0 }}>{t(locale, `ข้าม ${shown.result.skipped.length} แมตช์ (ไม่ทราบฮีโร่ของคุณ)`, `${shown.result.skipped.length} matches skipped (own hero unknown)`)}</p>}
-          {shown.result.outside + shown.result.pinsOutside > 0 && <p role="status" style={{ margin: 0 }}>{t(locale, `จุดนอกแผนที่ ${shown.result.outside + shown.result.pinsOutside} จุดไม่ถูกวาด`, `${shown.result.outside + shown.result.pinsOutside} points outside the map were not drawn`)}</p>}
-          <canvas ref={canvas} width={CANVAS} height={CANVAS} style={{ width: "100%", maxWidth: CANVAS, aspectRatio: "1 / 1", cursor: onOpenMatch ? "pointer" : undefined }} onClick={openFromPin}
+          {shown.result.skipped.length > 0 && <p role="status" className="a01-caption">{t(locale, `ข้าม ${shown.result.skipped.length} แมตช์ (ไม่ทราบฮีโร่ของคุณ)`, `${shown.result.skipped.length} matches skipped (own hero unknown)`)}</p>}
+          {shown.result.outside + shown.result.pinsOutside > 0 && <p role="status" className="a01-caption">{t(locale, `จุดนอกแผนที่ ${shown.result.outside + shown.result.pinsOutside} จุดไม่ถูกวาด`, `${shown.result.outside + shown.result.pinsOutside} points outside the map were not drawn`)}</p>}
+          <canvas ref={canvas} width={CANVAS} height={CANVAS} className="a01-heat-canvas" data-clickable={onOpenMatch ? "true" : undefined} onClick={openFromPin}
             aria-label={t(locale, "ฮีทแมปและจุดตายรวมหลายแมตช์", "Merged heatmap and death pins across matches")} />
-          <p style={{ margin: 0, opacity: 0.75 }}>{t(locale, "ค่าปรับแผนที่ 7.42 ยังไม่ได้ตรวจกับรีเพลย์ 7.42 ความคลาดเคลื่อนที่คาดไว้ราว 4 พิกเซล ห้ามอ้างว่าแม่นยำทางภาพ", "The 7.42 map calibration is not validated against a 7.42 replay (expected error about 4 px); do not read it as visually exact.")} {DEATH_PIN_SOURCE}</p>
-          {onOpenMatch && <ul className="a01-heat-matches" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 6 }} aria-label={t(locale, "แมตช์ในแผนที่นี้", "Matches in this map")}>
+          <p className="a01-caption">{t(locale, "ค่าปรับแผนที่ 7.42 ยังไม่ได้ตรวจกับรีเพลย์ 7.42 ความคลาดเคลื่อนที่คาดไว้ราว 4 พิกเซล ห้ามอ้างว่าแม่นยำทางภาพ", "The 7.42 map calibration is not validated against a 7.42 replay (expected error about 4 px); do not read it as visually exact.")} {DEATH_PIN_SOURCE}</p>
+          {onOpenMatch && <ul className="a01-heat-matches" aria-label={t(locale, "แมตช์ในแผนที่นี้", "Matches in this map")}>
             {shown.result.used.map(key => { const entry = entries.find(item => item.match_id === key); const time = entry ? replayEntryTimeMs(entry) : null;
               return <li key={key}><button type="button" onClick={() => onOpenMatch(key)}>{time === null ? key : formatReplayMatchDate(time, locale, true)} ›</button></li>; })}
           </ul>}
         </> : <>
-          <p style={{ margin: 0, opacity: 0.8 }}>{HEATMAP_SOURCE_LABEL[locale]}</p>
-          {ready.length === 0 && <p role="status" style={{ margin: 0 }}>{t(locale, "ยังไม่มีรีเพลย์ที่พร้อมดู แยกรีเพลย์ในแท็บแมตช์ก่อน", "No replay is ready yet. Parse a replay on the Matches section first.")}</p>}
+          <p className="a01-caption">{HEATMAP_SOURCE_LABEL[locale]}</p>
+          <div className="a01-state a01-heat-empty" role="status">
+            <i className="a01-state-mark" aria-hidden="true">i</i>
+            <p className="a01-state-text">
+              <span>{ready.length === 0 ? t(locale, "ยังไม่มีรีเพลย์ที่พร้อมดู แยกรีเพลย์ในแท็บแมตช์ก่อน", "No replay is ready yet. Parse a replay on the Matches section first.") : t(locale, "ยังไม่ได้เลือกแมตช์", "No match selected yet")}</span>
+              {ready.length > 0 && <small>{t(locale, "ติ๊กแมตช์ทางซ้ายอย่างน้อยหนึ่งรายการ แล้วกด “แสดง”", "Tick at least one match on the left, then press “Show”")}</small>}
+            </p>
+          </div>
         </>}
       </div>
     </section>

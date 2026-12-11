@@ -37,9 +37,13 @@ export function SourceBadge({ locale }: { locale: Locale }) {
   return <span className="a01-source" data-source={SOURCE_REPLAY_FILE.id}>{t(locale, SOURCE_REPLAY_FILE.th, SOURCE_REPLAY_FILE.en)}</span>;
 }
 
-/** Empty, parse and missing-field states: one reason and at most one action. */
-export function StateNote({ reason, actionLabel, onAction }: { reason: string; actionLabel?: string; onAction?: () => void }) {
-  return <div className="a01-state" role="status"><span>{reason}</span>{actionLabel && onAction && <button type="button" onClick={onAction}>{actionLabel}</button>}</div>;
+/** Empty, parse and missing-field states: one reason, an optional hint on what the user can do, and at most one action. */
+export function StateNote({ reason, hint, actionLabel, onAction }: { reason: string; hint?: string; actionLabel?: string; onAction?: () => void }) {
+  return <div className="a01-state" role="status">
+    <i className="a01-state-mark" aria-hidden="true">i</i>
+    <p className="a01-state-text"><span>{reason}</span>{hint && <small>{hint}</small>}</p>
+    {actionLabel && onAction && <button type="button" onClick={onAction}>{actionLabel}</button>}
+  </div>;
 }
 
 /** UI-029: ten tabs in STRATZ order. Unbuilt tabs are disabled and open nothing. */
@@ -60,8 +64,7 @@ export function MatchTabBar({ locale, tab, onTab }: { locale: Locale; tab: Match
       data-not-open={!item.built} title={item.built ? `${item.digit}` : notOpenText(locale)}
       aria-label={item.built ? t(locale, item.th, item.en) : `${t(locale, item.th, item.en)} — ${notOpenText(locale)}`}
       onKeyDown={event => move(event, index)} onClick={() => { if (item.built) onTab(item.id); }}>
-      <span>{t(locale, item.th, item.en)}</span>
-      {!item.built && <small>{t(locale, NOT_OPEN_TH, NOT_OPEN_EN)}</small>}
+      {t(locale, item.th, item.en)}
     </button>)}
   </div>;
 }
@@ -90,11 +93,13 @@ export function MatchHeaderBand({ locale, heroes, facts, ownHeroId }: { locale: 
   return <header className="a01-header" aria-label={t(locale, "สรุปแมตช์", "Match header")}>
     {side("radiant")}
     <div className="a01-header-facts">
-      <strong className="a01-score"><span data-side="radiant">{score(facts.kills.radiant)}</span><span aria-hidden="true"> : </span><span data-side="dire">{score(facts.kills.dire)}</span></strong>
-      <span>{winnerText}</span>
-      <span>{clockText(facts.durationSeconds)}</span>
-      <span>{facts.patch ?? t(locale, "ไม่ทราบแพตช์", "patch unknown")}</span>
-      <span>{facts.dateText ?? UNKNOWN_MARK}</span>
+      <strong className="a01-score"><span data-side="radiant">{score(facts.kills.radiant)}</span><span aria-hidden="true" className="a01-score-sep">:</span><span data-side="dire">{score(facts.kills.dire)}</span></strong>
+      <span className="a01-meta">
+        <span className="a01-meta-win" data-winner={facts.winner ?? "unknown"}>{winnerText}</span>
+        <span>{clockText(facts.durationSeconds)}</span>
+        <span>{facts.patch ?? t(locale, "ไม่ทราบแพตช์", "patch unknown")}</span>
+        <span>{facts.dateText ?? UNKNOWN_MARK}</span>
+      </span>
     </div>
     {side("dire")}
   </header>;
@@ -109,8 +114,9 @@ export function PerspectiveBar({ locale, perspective, onPerspective, heroes, sel
   locale: Locale; perspective: Perspective; onPerspective: (value: Perspective) => void;
   heroes: readonly HeaderHero[]; selected: readonly string[]; onToggle: (id: string) => void; ownKnown: boolean;
 }) {
-  const row = (side: "radiant" | "dire") => <div className="a01-chip-row" data-side={side}>
-    <span className="a01-chip-label">{side === "radiant" ? "Radiant" : "Dire"}</span>
+  const sideName = (side: "radiant" | "dire") => (side === "radiant" ? "Radiant" : "Dire");
+  const row = (side: "radiant" | "dire") => <div className="a01-chip-row" data-side={side} role="group" aria-label={sideName(side)}>
+    <span className="a01-chip-label" aria-hidden="true">{sideName(side)}</span>
     {heroes.filter(hero => hero.side === side).sort((a, b) => a.slot - b.slot).map(hero => {
       const on = selected.includes(hero.id);
       return <button key={hero.id} type="button" className="a01-chip" aria-pressed={on} data-side={side} onClick={() => onToggle(hero.id)} title={hero.hero}>

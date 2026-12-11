@@ -39,32 +39,41 @@ function GlyphFor({ shape }: { shape?: string }) {
  * Draws one visual module result (UI-036). The figure reads only the module model; a missing field or a too-small sample
  * draws nothing and shows its reason. Every figure has a legend, a table view and the source badge.
  */
-export function ModuleFigure({ locale, def, result, mapUrl = null, aspect = "map", caption }: {
-  locale: Locale; def: ModuleDefinition; result: ModuleResult; mapUrl?: string | null; aspect?: "map" | "strip"; caption?: string;
+export function ModuleFigure({ locale, def, result, mapUrl = null, aspect = "map", caption, mark }: {
+  locale: Locale; def: ModuleDefinition; result: ModuleResult; mapUrl?: string | null; aspect?: "map" | "strip"; caption?: string; mark?: "ring" | "diamond";
 }) {
   const [table, setTable] = useState(false);
   const title = t(locale, def.th, def.en);
+  const sub = caption ? <span className="a01-sub">{mark && <GlyphFor shape={mark} />}{caption}</span> : null;
   if (result.state !== "ok") {
-    return <section className="a01-module" data-module={def.id} data-state={result.state}>
-      <header><h3>{title}</h3><SourceBadge locale={locale} /></header>
-      <StateNote reason={result.reason} />
+    const hint = result.state === "small_sample"
+      ? t(locale, "เลือกฮีโร่เพิ่มหรือขยายช่วงเวลาที่แถบเวลา", "Select more heroes or widen the time range on the scrubber")
+      : t(locale, "ข้อมูลส่วนนี้ไม่อยู่ในรีเพลย์ ลองแมตช์อื่นหรือแยกรีเพลย์ใหม่", "This data is not in the replay: try another match or re-parse it");
+    return <section className="a01-module" data-module={def.id} data-state={result.state} data-mark={mark} data-sub={sub ? "true" : undefined}>
+      <header><h3>{title}</h3>{sub}<SourceBadge locale={locale} /></header>
+      <StateNote reason={result.reason} hint={hint} />
     </section>;
   }
   const model = result.model;
   const primitives = def.draw(model);
+  const indexed = primitives.map((primitive, index) => ({ primitive, index }));
+  const heat = indexed.filter(item => item.primitive.hue === "heat");
+  const rest = indexed.filter(item => item.primitive.hue !== "heat");
+  const blurId = `a01-blur-${def.id}-${mark ?? "all"}`;
   const legend = def.legend(model);
   const data = def.table(model);
-  return <section className="a01-module" data-module={def.id} data-state="ok">
-    <header><h3>{title}</h3><SourceBadge locale={locale} />
+  return <section className="a01-module" data-module={def.id} data-state="ok" data-mark={mark} data-sub={sub ? "true" : undefined}>
+    <header><h3>{title}</h3>{sub}<SourceBadge locale={locale} />
       <button type="button" aria-pressed={table} onClick={() => setTable(on => !on)}>{table ? t(locale, "ดูภาพ", "Figure") : t(locale, "ตาราง", "Table")}</button>
     </header>
-    {caption && <p className="a01-caption">{caption}</p>}
     {table ? <div className="a01-table-wrap"><table><thead><tr>{data.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
       <tbody>{data.rows.map((row, index) => <tr key={index}>{row.map((cell, cellIndex) => <td key={cellIndex}>{typeof cell === "number" ? cell : String(cell ?? "—")}</td>)}</tr>)}</tbody></table></div>
       : <svg className="a01-figure" data-aspect={aspect} viewBox="0 0 1 1" preserveAspectRatio={aspect === "map" ? "xMidYMid meet" : "none"} role="img" aria-label={title}>
         <rect width="1" height="1" className="a01-figure-bg" />
         {aspect === "map" && mapUrl && <image href={mapUrl} width="1" height="1" opacity="0.85" />}
-        {primitives.map((primitive, index) => Shape({ primitive, index }))}
+        <defs><filter id={blurId} x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="0.0075" /></filter></defs>
+        {heat.length > 0 && <g className="a01-heat-layer" filter={`url(#${blurId})`}>{heat.map(({ primitive, index }) => Shape({ primitive, index }))}</g>}
+        {rest.map(({ primitive, index }) => Shape({ primitive, index }))}
       </svg>}
     <ul className="a01-legend" aria-label={t(locale, "คำอธิบายสัญลักษณ์", "Legend")}>
       {legend.map(item => <li key={item.id}><GlyphFor shape={item.shape} /><span>{t(locale, item.th, item.en)}</span></li>)}
