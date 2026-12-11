@@ -26,6 +26,8 @@ export interface OrbState {
   locked: boolean;
   panel: OrbRect | null;
   layout: OrbLayout | null;
+  /** The orb window's rectangle in monitor logical px (a small pin, or the drawer while the panel is open). */
+  frame: OrbRect | null;
 }
 
 export type ChannelKind = "game" | "kohbor" | "music" | "app";
@@ -107,7 +109,7 @@ function layout(value: unknown): OrbLayout | null {
 }
 
 export const HIDDEN_ORB: OrbState = {
-  visible: false, phase: "hidden", reason: null, dwell_ms: 1000, charge_ms: null, locked: false, panel: null, layout: null,
+  visible: false, phase: "hidden", reason: null, dwell_ms: 1000, charge_ms: null, locked: false, panel: null, layout: null, frame: null,
 };
 
 /** Parse `orb://state`. Anything malformed hides the orb (fail closed). */
@@ -126,7 +128,24 @@ export function parseOrbState(payload: unknown): OrbState {
     locked: p.locked === true,
     panel: p.panel === null || p.panel === undefined ? null : rect(p.panel),
     layout: parsedLayout,
+    frame: p.frame === null || p.frame === undefined ? null : rect(p.frame),
   };
+}
+
+/** Monitor-to-window offset: the host draws in monitor logical px; the window starts at the frame's corner. */
+export function frameOffset(state: OrbState): { x: number; y: number } {
+  return state.frame ? { x: state.frame.x, y: state.frame.y } : { x: 0, y: 0 };
+}
+
+/** The panel shows only once the window has grown to hold it (half a px of rounding allowed). */
+export function panelFits(state: OrbState): boolean {
+  const panel = state.panel;
+  if (!panel) return false;
+  const frame = state.frame;
+  if (!frame) return true;
+  const slack = 0.5;
+  return panel.x >= frame.x - slack && panel.y >= frame.y - slack
+    && panel.x + panel.w <= frame.x + frame.w + slack && panel.y + panel.h <= frame.y + frame.h + slack;
 }
 
 /** The tucked disc grows linearly 80 -> 100 % (opacity 60 -> 100 %) over the dwell. Reduced motion: no scale. */

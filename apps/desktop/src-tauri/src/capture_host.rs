@@ -1,6 +1,6 @@
 //! MVP-1 W3 host capture loop, frame transport, and observation/risk event bridge.
 
-use crate::draft_bar::{draft_bar_geometry, DraftBarMatcher, DraftBarMemory};
+use crate::draft_bar::{draft_bar_geometry, DraftBarMatcher, DraftBarMemory, SLOT_COUNT};
 use kohbor_capture::{
     AdmittedFrame, CalibrationMethod, CalibrationPhase, CaptureController, CapturePhase,
     CaptureSource, Coverage, CycleOutcome, Environment, FrameHeader, InvalidationReason, Rect,
@@ -54,6 +54,60 @@ static HOST_STOP: AtomicBool = AtomicBool::new(false);
 static HOST_THREAD: Mutex<Option<thread::JoinHandle<()>>> = Mutex::new(None);
 static DRAFT_BAR: OnceLock<DraftBarAccess> = OnceLock::new();
 static TOPBAR_READER_ENABLED: AtomicBool = AtomicBool::new(true);
+/// Latest scoreboard snapshot published by the capture worker (slice 2); read-only for later
+/// consumers through [`scoreboard_snapshot`].
+static SCOREBOARD_SNAPSHOT: Mutex<Option<crate::scoreboard_reader::ScoreboardSnapshot>> =
+    Mutex::new(None);
+
+/// A copy of the held scoreboard snapshot of the current session epoch, or `None` before the
+/// capture worker bound one. Field ages are part of the state: callers must check them.
+#[allow(dead_code)] // No consumer is wired yet (UI and timers come later).
+pub(crate) fn scoreboard_snapshot() -> Option<crate::scoreboard_reader::ScoreboardSnapshot> {
+    lock(&SCOREBOARD_SNAPSHOT).clone()
+}
+
+/// Held level of scoreboard row `slot` (Radiant 0-4, Dire 5-9) and how old that observation is,
+/// or `None` while unknown. A held level is never current by itself: callers must check the age.
+pub(crate) fn scoreboard_level(slot: usize) -> Option<(u8, Duration)> {
+    let now = Instant::now();
+    let snapshot = lock(&SCOREBOARD_SNAPSHOT);
+    let level = snapshot.as_ref()?.slots.get(slot)?.level.as_ref()?;
+    Some((level.value, level.age(now)))
+}
+
+/// True while the reader currently sees the scoreboard panel open (debounced). False when unknown.
+/// This is the cheap pixel pre-check only: it also passes on some normal play frames (live log
+/// 2026-12-10). The reader and diagnostics use it; UI that hides for the scoreboard must use
+/// [`scoreboard_panel_confirmed`].
+#[allow(dead_code)] // Kept for the reader's consumers and diagnostics.
+pub(crate) fn scoreboard_panel_open() -> bool {
+    lock(&SCOREBOARD_SNAPSHOT)
+        .as_ref()
+        .is_some_and(|snapshot| snapshot.panel_open)
+}
+
+/// True only while a scoreboard is CONFIRMED open: the panel check holds and the latest identity
+/// read of this opening accepted at least `CONFIRM_MIN_HERO_ROWS` portraits, or the opening has
+/// not been read yet and is younger than `CONFIRM_PENDING_GRACE` (1.5 s). False when unknown.
+pub(crate) fn scoreboard_panel_confirmed() -> bool {
+    let now = Instant::now();
+    lock(&SCOREBOARD_SNAPSHOT)
+        .as_ref()
+        .is_some_and(|snapshot| snapshot.panel_confirmed(now))
+}
+
+/// Held scoreboard level of the row whose confirmed hero is `hero_id`, or `None` while unknown.
+/// Levels only ever rise, so a held value is a floor for the current level.
+pub(crate) fn scoreboard_level_for_hero(hero_id: &str) -> Option<u8> {
+    let snapshot = lock(&SCOREBOARD_SNAPSHOT);
+    snapshot
+        .as_ref()?
+        .slots
+        .iter()
+        .find(|slot| slot.hero.as_ref().is_some_and(|hero| hero.value == hero_id))
+        .and_then(|slot| slot.level.as_ref())
+        .map(|level| level.value)
+}
 
 struct DraftBarAccess {
     memory: Arc<Mutex<DraftBarMemory>>,
@@ -1184,6 +1238,14 @@ trait FrameSource {
     fn topbar_crop_occluded(&self, rect: Rect) -> Option<bool> {
         self.crop_occluded(rect)
     }
+    /// Scoreboard occlusion: the minimap's policy (click-through windows are not occluders).
+    /// Kohbor's own click-through overlays (the edge-orb window spans x 0..311 of the full
+    /// screen height; the HUD band y 0..97) would otherwise cover every scoreboard row for the
+    /// whole match. Opaque windows (e.g. the enemy timers strip, which takes pointer input)
+    /// still mask the rows they cover.
+    fn scoreboard_crop_occluded(&self, rect: Rect) -> Option<bool> {
+        self.crop_occluded(rect)
+    }
     fn grab(&mut self, rect: Rect, timeout_ms: u32, out: &mut Vec<u8>) -> Grab;
     fn grab_pair(
         &mut self,
@@ -1939,6 +2001,429 @@ struct CaptureHostWorker<S, C, A, R, E, H> {
     draft_log_scores: Option<(Vec<u8>, Instant)>,
     /// Last logged roster counts (heroes, colours, lanes, own slot); no names or values.
     draft_log_roster: Option<crate::draft_roster::RosterCounts>,
+    /// Last logged Draft Bar identification gate (draft screen known or not) while in the draft.
+    draft_log_identify: Option<Option<&'static str>>,
+    /// Rate limit of `draft_slot_hero_changed` (per session epoch).
+    draft_slot_change_log: SlotChangeLog,
+    /// Last logged duplicate-hero slot mask with its session epoch.
+    roster_duplicate_log: Option<(Option<u64>, u16)>,
+    /// Scoreboard reader: grab buffer (zeroed after each sample), opening edge, read schedule
+    /// and held snapshot, the session whose references were requested and the pending build.
+    scoreboard_buffer: Vec<u8>,
+    scoreboard: crate::scoreboard_reader::ScoreboardTracker,
+    scoreboard_refs_epoch: Option<u64>,
+    scoreboard_refs_pending: Option<(u64, std::sync::mpsc::Receiver<DraftBarMatcher>)>,
+    scoreboard_log: Option<(ScoreboardLog, Instant)>,
+    scoreboard_diag: ScoreboardDiag,
+    scoreboard_suspect: FalseOpenSuspectLog,
+    scoreboard_roster_log: RosterStateLog,
+    scoreboard_scores_log: SlotScoresLog,
+    scoreboard_conflict_log: RosterConflictLog,
+    /// Level digit templates rendered from the installed game fonts: built once in the
+    /// background (no retry after a failure); without them levels stay unknown.
+    level_templates: fn() -> Option<crate::scoreboard_reader::LevelTemplates>,
+    scoreboard_levels: Option<crate::scoreboard_reader::LevelTemplates>,
+    scoreboard_levels_requested: bool,
+    scoreboard_levels_pending:
+        Option<std::sync::mpsc::Receiver<Option<crate::scoreboard_reader::LevelTemplates>>>,
+}
+
+/// Counts of one scoreboard read for the rate-limited info log (no ids, names or values).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct ScoreboardLog {
+    merge: Option<crate::draft_roster::ScoreboardMerge>,
+    fields: crate::scoreboard_reader::ReadCounts,
+    /// The read left the opening confirmed (see `scoreboard_panel_confirmed`).
+    confirmed: bool,
+}
+
+/// Rate limit and per-opening state of the `scoreboard_false_open_suspect` event: at most one
+/// per opening, one per `FALSE_OPEN_SUSPECT_MIN_GAP` and `FALSE_OPEN_SUSPECT_MAX` per session.
+#[derive(Debug, Default)]
+struct FalseOpenSuspectLog {
+    epoch: Option<u64>,
+    emitted: u32,
+    suppressed: u32,
+    last_emit_at: Option<Instant>,
+    /// Opening (`openings_total`) already handled, so one event per opening at most.
+    handled_opening: Option<u64>,
+    current_opening_at: Option<Instant>,
+    previous_opening_at: Option<Instant>,
+}
+
+const FALSE_OPEN_SUSPECT_MIN_GAP: Duration = Duration::from_secs(2);
+const FALSE_OPEN_SUSPECT_MAX: u32 = 200;
+
+/// Rate limit of the `scoreboard_roster_state` event: only after a read that left the opening
+/// confirmed, at most one per `ROSTER_STATE_MIN_GAP` and `ROSTER_STATE_MAX` per session epoch.
+#[derive(Debug, Default)]
+struct RosterStateLog {
+    epoch: Option<u64>,
+    emitted: u32,
+    last_emit_at: Option<Instant>,
+}
+
+const ROSTER_STATE_MIN_GAP: Duration = Duration::from_secs(5);
+const ROSTER_STATE_MAX: u32 = 120;
+
+impl RosterStateLog {
+    fn admit(&mut self, epoch: u64, confirmed: bool, now: Instant) -> bool {
+        if self.epoch != Some(epoch) {
+            *self = Self {
+                epoch: Some(epoch),
+                ..Self::default()
+            };
+        }
+        if !confirmed
+            || self.emitted >= ROSTER_STATE_MAX
+            || self
+                .last_emit_at
+                .is_some_and(|at| now.saturating_duration_since(at) < ROSTER_STATE_MIN_GAP)
+        {
+            return false;
+        }
+        self.emitted += 1;
+        self.last_emit_at = Some(now);
+        true
+    }
+}
+
+/// Rate limit of the `scoreboard_slot_scores` event: after any read that scored rows (the
+/// opening confirmed or not, so failing reads where every row abstains are logged too). Reads
+/// on a confirmed panel and unconfirmed reads have separate budgets, so false openings cannot
+/// starve a confirmed line: each kind at most one per `SLOT_SCORES_MIN_GAP` (spacing per kind)
+/// and `SLOT_SCORES_CONFIRMED_MAX` / `SLOT_SCORES_UNCONFIRMED_MAX` per session epoch. A read
+/// without a matcher scored nothing and uses no budget.
+#[derive(Debug, Default)]
+struct SlotScoresLog {
+    epoch: Option<u64>,
+    confirmed: SlotScoresBudget,
+    unconfirmed: SlotScoresBudget,
+}
+
+/// One kind's share of [`SlotScoresLog`]: lines emitted this session and the last one's time.
+#[derive(Debug, Default)]
+struct SlotScoresBudget {
+    emitted: u32,
+    last_emit_at: Option<Instant>,
+}
+
+const SLOT_SCORES_MIN_GAP: Duration = Duration::from_secs(5);
+const SLOT_SCORES_CONFIRMED_MAX: u32 = 30;
+const SLOT_SCORES_UNCONFIRMED_MAX: u32 = 60;
+
+impl SlotScoresLog {
+    fn admit(&mut self, epoch: u64, scored_rows: usize, confirmed: bool, now: Instant) -> bool {
+        if self.epoch != Some(epoch) {
+            *self = Self {
+                epoch: Some(epoch),
+                ..Self::default()
+            };
+        }
+        let (budget, max) = if confirmed {
+            (&mut self.confirmed, SLOT_SCORES_CONFIRMED_MAX)
+        } else {
+            (&mut self.unconfirmed, SLOT_SCORES_UNCONFIRMED_MAX)
+        };
+        if scored_rows == 0
+            || budget.emitted >= max
+            || budget
+                .last_emit_at
+                .is_some_and(|at| now.saturating_duration_since(at) < SLOT_SCORES_MIN_GAP)
+        {
+            return false;
+        }
+        budget.emitted += 1;
+        budget.last_emit_at = Some(now);
+        true
+    }
+
+    /// Lines of this kind emitted in the current session (the line's `emitted` field).
+    fn emitted(&self, confirmed: bool) -> u32 {
+        if confirmed {
+            self.confirmed.emitted
+        } else {
+            self.unconfirmed.emitted
+        }
+    }
+}
+
+/// A row the matcher accepted but the roster did not take from this read (duplicate or
+/// conflict: `confirmed[slot]` stayed empty although the merge ran) gets reason 3.
+fn slot_scores_after_merge(
+    mut scores: Vec<crate::scoreboard_reader::SlotScore>,
+    merged: bool,
+    confirmed: &[Option<String>],
+) -> Vec<crate::scoreboard_reader::SlotScore> {
+    use crate::scoreboard_reader::SlotScoreReason;
+    if merged {
+        for (slot, score) in scores.iter_mut().enumerate() {
+            if score.reason == SlotScoreReason::ReadOk
+                && confirmed.get(slot).is_none_or(Option::is_none)
+            {
+                score.reason = SlotScoreReason::RosterRejected;
+            }
+        }
+    }
+    scores
+}
+
+/// One row the matcher accepted (score and margin passed) that the roster refused because the
+/// slot already holds a different hero (the hold rule's conflict, a case of reason 3). Hero ids
+/// are game facts; no pixels.
+#[derive(Clone, Debug, PartialEq)]
+struct RosterConflict {
+    row: usize,
+    held_hero_id: String,
+    read_hero_id: String,
+    best: f32,
+    margin: f32,
+}
+
+/// The conflicts of one merged read: rows coded `RosterRejected` whose slot holds a hero other
+/// than the one read. Duplicates (the slot is empty but the hero is held or read elsewhere) are
+/// not conflicts. `held` is the roster after the merge (a conflict never changes it).
+fn roster_conflicts(
+    scores: &[crate::scoreboard_reader::SlotScore],
+    readings: &[Option<crate::scoreboard_reader::ScoreboardHero>],
+    held: &[Option<&str>],
+) -> Vec<RosterConflict> {
+    use crate::scoreboard_reader::SlotScoreReason;
+    scores
+        .iter()
+        .enumerate()
+        .filter(|(_, score)| score.reason == SlotScoreReason::RosterRejected)
+        .filter_map(|(row, score)| {
+            let read = readings.get(row)?.as_ref()?;
+            let held = (*held.get(row)?)?;
+            (held != read.hero_id).then(|| RosterConflict {
+                row,
+                held_hero_id: held.to_owned(),
+                read_hero_id: read.hero_id.clone(),
+                best: score.best.unwrap_or(read.confidence),
+                margin: score.margin.unwrap_or(0.0),
+            })
+        })
+        .collect()
+}
+
+/// Rate limit of the `scoreboard_roster_conflict` event: at most one line per row per
+/// `ROSTER_CONFLICT_ROW_GAP` and `ROSTER_CONFLICT_MAX` per session epoch.
+#[derive(Debug, Default)]
+struct RosterConflictLog {
+    epoch: Option<u64>,
+    emitted: u32,
+    last_by_row: [Option<Instant>; crate::draft_bar::SLOT_COUNT],
+}
+
+const ROSTER_CONFLICT_ROW_GAP: Duration = Duration::from_secs(30);
+const ROSTER_CONFLICT_MAX: u32 = 20;
+
+impl RosterConflictLog {
+    fn admit(&mut self, epoch: u64, row: usize, now: Instant) -> bool {
+        if self.epoch != Some(epoch) {
+            *self = Self {
+                epoch: Some(epoch),
+                ..Self::default()
+            };
+        }
+        let Some(last) = self.last_by_row.get_mut(row) else {
+            return false;
+        };
+        if self.emitted >= ROSTER_CONFLICT_MAX
+            || last.is_some_and(|at| now.saturating_duration_since(at) < ROSTER_CONFLICT_ROW_GAP)
+        {
+            return false;
+        }
+        self.emitted += 1;
+        *last = Some(now);
+        true
+    }
+}
+
+/// Rate limit of the `draft_slot_hero_changed` event: at most `SLOT_CHANGE_LOG_MAX` lines per
+/// session epoch (a normal draft sets ten slots; replacements are the case to see).
+#[derive(Debug, Default)]
+struct SlotChangeLog {
+    epoch: Option<u64>,
+    emitted: u32,
+}
+
+const SLOT_CHANGE_LOG_MAX: u32 = 60;
+
+impl SlotChangeLog {
+    fn admit(&mut self, epoch: u64) -> bool {
+        if self.epoch != Some(epoch) {
+            *self = Self {
+                epoch: Some(epoch),
+                emitted: 0,
+            };
+        }
+        if self.emitted >= SLOT_CHANGE_LOG_MAX {
+            return false;
+        }
+        self.emitted += 1;
+        true
+    }
+}
+
+/// Count-only roster state after one scoreboard read: no hero ids, names or pixels. Slot masks
+/// use bit `n` for roster slot `n` (Radiant 0-4, Dire 5-9).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct RosterState {
+    radiant_known: u8,
+    dire_known: u8,
+    unknown_mask: u16,
+    abstained_mask: u16,
+}
+
+impl RosterState {
+    fn new(
+        slots: &[crate::draft_roster::SlotProfile],
+        readings: &[Option<crate::scoreboard_reader::ScoreboardHero>],
+    ) -> Self {
+        let mut state = Self::default();
+        // A hero held in two or more slots counts as unknown (owner 2026-12-11).
+        let heroes = crate::draft_roster::output_heroes(slots);
+        for (slot, hero) in heroes.iter().enumerate().take(crate::draft_bar::SLOT_COUNT) {
+            if hero.is_some() {
+                if slot < 5 {
+                    state.radiant_known += 1;
+                } else {
+                    state.dire_known += 1;
+                }
+            } else {
+                state.unknown_mask |= 1 << slot;
+            }
+        }
+        for (slot, reading) in readings
+            .iter()
+            .enumerate()
+            .take(crate::draft_bar::SLOT_COUNT)
+        {
+            if reading.is_none() {
+                state.abstained_mask |= 1 << slot;
+            }
+        }
+        state
+    }
+
+    /// Known heroes on the side that is not `own_side` ("radiant" | "dire").
+    fn enemy_known(&self, own_side: &str) -> Option<u8> {
+        match own_side {
+            "radiant" => Some(self.dire_known),
+            "dire" => Some(self.radiant_known),
+            _ => None,
+        }
+    }
+}
+
+impl FalseOpenSuspectLog {
+    fn bind(&mut self, epoch: u64) {
+        if self.epoch != Some(epoch) {
+            *self = Self {
+                epoch: Some(epoch),
+                ..Self::default()
+            };
+        }
+    }
+
+    fn opened(&mut self, now: Instant) {
+        self.previous_opening_at = self.current_opening_at.replace(now);
+    }
+
+    /// Whether to emit for `opening` now; counts a suppressed one. Marks the opening handled.
+    fn admit(&mut self, opening: u64, now: Instant) -> bool {
+        if self.handled_opening == Some(opening) {
+            return false;
+        }
+        self.handled_opening = Some(opening);
+        let spaced = self
+            .last_emit_at
+            .is_none_or(|at| now.saturating_duration_since(at) >= FALSE_OPEN_SUSPECT_MIN_GAP);
+        if !spaced || self.emitted >= FALSE_OPEN_SUSPECT_MAX {
+            self.suppressed = self.suppressed.saturating_add(1);
+            return false;
+        }
+        self.emitted += 1;
+        self.last_emit_at = Some(now);
+        true
+    }
+}
+
+fn join_csv(values: &[i64]) -> String {
+    values
+        .iter()
+        .map(i64::to_string)
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+/// Numbers-only fields of one `scoreboard_false_open_suspect` event (no pixels, ids or names).
+#[derive(Debug, Clone, PartialEq)]
+struct FalseOpenSuspect {
+    opening: u64,
+    opening_age_ms: i64,
+    since_previous_opening_ms: i64,
+    reads_in_opening: u32,
+    hero_rows: usize,
+    rows_pass: usize,
+    rows_clear: usize,
+    /// Per row 0-9: gap-strip luminance mean (rounded), -1 when masked.
+    row_mean: Vec<i64>,
+    /// Per row 0-9: gap-strip luminance standard deviation x10 (rounded), -1 when masked.
+    row_sd_x10: Vec<i64>,
+    /// Per row 0-9: `pass`, `fail_mean`, `fail_sd`, `fail_mean_sd` or `masked`.
+    row_rule: Vec<&'static str>,
+}
+
+impl FalseOpenSuspect {
+    fn new(
+        stats: &[crate::scoreboard_reader::PanelRowStat; SLOT_COUNT],
+        opening: u64,
+        hero_rows: usize,
+        reads_in_opening: u32,
+        opening_age: Duration,
+        since_previous_opening: Option<Duration>,
+    ) -> Self {
+        let ms = |d: Duration| i64::try_from(d.as_millis()).unwrap_or(i64::MAX);
+        Self {
+            opening,
+            opening_age_ms: ms(opening_age),
+            since_previous_opening_ms: since_previous_opening.map_or(-1, ms),
+            reads_in_opening,
+            hero_rows,
+            rows_pass: stats.iter().filter(|row| row.passes()).count(),
+            rows_clear: stats.iter().filter(|row| row.mean_sd.is_some()).count(),
+            row_mean: stats
+                .iter()
+                .map(|row| row.mean_sd.map_or(-1, |(mean, _)| mean.round() as i64))
+                .collect(),
+            row_sd_x10: stats
+                .iter()
+                .map(|row| row.mean_sd.map_or(-1, |(_, sd)| (sd * 10.0).round() as i64))
+                .collect(),
+            row_rule: stats.iter().map(|row| row.rule()).collect(),
+        }
+    }
+}
+
+/// Panel-check strip numbers of one read as comma strings for `scoreboard_slot_scores` (the
+/// logger drops arrays): per row 0-9 the rounded mean and SD x10, -1 when masked. Log-only.
+#[derive(Debug, Clone, Default, PartialEq)]
+struct PanelStripCsv {
+    mean: String,
+    sd_x10: String,
+}
+
+impl PanelStripCsv {
+    fn new(stats: &[crate::scoreboard_reader::PanelRowStat; SLOT_COUNT]) -> Self {
+        let suspect = FalseOpenSuspect::new(stats, 0, 0, 0, Duration::ZERO, None);
+        Self {
+            mean: join_csv(&suspect.row_mean),
+            sd_x10: join_csv(&suspect.row_sd_x10),
+        }
+    }
 }
 
 impl<S, C, A, R, E, H> CaptureHostWorker<S, C, A, R, E, H>
@@ -2045,6 +2530,23 @@ where
             draft_log_identified: None,
             draft_log_scores: None,
             draft_log_roster: None,
+            draft_log_identify: None,
+            draft_slot_change_log: SlotChangeLog::default(),
+            roster_duplicate_log: None,
+            scoreboard_buffer: Vec::new(),
+            scoreboard: crate::scoreboard_reader::ScoreboardTracker::default(),
+            scoreboard_refs_epoch: None,
+            scoreboard_refs_pending: None,
+            scoreboard_log: None,
+            scoreboard_diag: ScoreboardDiag::default(),
+            scoreboard_suspect: FalseOpenSuspectLog::default(),
+            scoreboard_roster_log: RosterStateLog::default(),
+            scoreboard_scores_log: SlotScoresLog::default(),
+            scoreboard_conflict_log: RosterConflictLog::default(),
+            level_templates: || None,
+            scoreboard_levels: None,
+            scoreboard_levels_requested: false,
+            scoreboard_levels_pending: None,
         }
     }
 
@@ -2106,7 +2608,20 @@ where
             self.draft_log_identified = None;
             self.draft_log_scores = None;
             self.draft_log_roster = None;
+            self.draft_log_identify = None;
             return;
+        }
+        if let Some(snapshot) = gsi.filter(|snapshot| draft_gate(snapshot).is_ok()) {
+            if self.draft_log_identify != Some(snapshot.draft_screen) {
+                crate::log_info!(
+                    "capture_host",
+                    "draft_identify_gate",
+                    "draft bar identification gate changed (frames are scored only on the hero-selection and strategy-time screens)",
+                    identify = snapshot.draft_screen.is_some(),
+                    draft_screen = snapshot.draft_screen.unwrap_or("none")
+                );
+                self.draft_log_identify = Some(snapshot.draft_screen);
+            }
         }
         let (frame, detail, identified) = {
             let memory = lock(&self.draft);
@@ -2332,8 +2847,10 @@ where
                 }
             }
         }
+        self.scoreboard_watchdog(now, gsi.as_ref());
         self.update_dead_enemy_marks(now_ms, gsi.as_ref());
         self.log_draft_capture(gsi.as_ref());
+        self.log_roster_duplicates(gsi.as_ref());
 
         if now >= self.next_analysis {
             self.analysis_tick(now_ms, gsi.as_ref());
@@ -2964,14 +3481,24 @@ where
                 && stride == width * 4
                 && scratch.0.len() == (stride * height) as usize =>
             {
-                if draft_epoch(&self.gsi.read()) == Some(epoch)
+                let fresh = self.gsi.read();
+                if draft_epoch(&fresh) == Some(epoch)
                     && self.config.command_generation.load(Ordering::Acquire) == command_generation
                     && !self.config.get().paused
                     && !HOST_STOP.load(Ordering::Acquire)
                     && self.source.game_window() == Some(window)
                     && self.source.crop_occluded(rect) == Some(false)
                 {
-                    lock(&draft).accept(&scratch.0, &geometry, finished);
+                    // Owner 2026-12-11: score and merge only hero-selection and strategy-time
+                    // frames. TEAM_SHOWCASE frames are kept for display only.
+                    if let Some(screen) = fresh.draft_screen {
+                        let changes = lock(&draft).accept(&scratch.0, &geometry, finished);
+                        for change in changes {
+                            self.log_draft_slot_change(&change, epoch, screen, fresh.game_clock_s);
+                        }
+                    } else {
+                        lock(&draft).accept_display_only(&scratch.0, finished);
+                    }
                     self.record_grab(now);
                     self.retry.reset();
                 } else {
@@ -2990,6 +3517,9 @@ where
     }
 
     fn capture_one(&mut self, now: Instant, now_ms: u64, gsi: Option<&GsiSnapshot>) {
+        // A scoreboard crop left by an early return of the previous cycle never outlives it.
+        self.scoreboard_buffer.fill(0);
+        self.scoreboard_buffer.clear();
         let command_generation = self.config.command_generation.load(Ordering::Acquire);
         if !game_phase_allows_capture(self.game_phase)
             || !self.capture_enabled
@@ -3035,7 +3565,19 @@ where
             setting_enabled,
             capture_active,
         );
-        let topbar_due = topbar_context.is_some() && now >= self.next_topbar_sample_at;
+        let scoreboard_mask = self.scoreboard_sample_due(
+            now,
+            output,
+            gsi,
+            session_epoch,
+            capture_active,
+            command_generation,
+        );
+        let scoreboard_due = scoreboard_mask.is_some();
+        // One secondary crop per acquired frame: a due scoreboard read takes this frame and the
+        // top-bar sample follows on the next cycle (its schedule is not advanced).
+        let topbar_due =
+            !scoreboard_due && topbar_context.is_some() && now >= self.next_topbar_sample_at;
         let topbar_rect = topbar_due.then(|| topbar_context.expect("checked above").geometry.band);
         if topbar_due {
             self.next_topbar_sample_at = now + TOPBAR_SAMPLE_INTERVAL;
@@ -3043,13 +3585,28 @@ where
         self.grab_buffer.clear();
         self.topbar_buffer.clear();
         let grab_started = Instant::now();
-        let (grab, topbar_grab) = self.source.grab_pair(
-            rect,
-            topbar_rect,
-            CAPTURE_TIMEOUT_MS,
-            &mut self.grab_buffer,
-            &mut self.topbar_buffer,
-        );
+        let (grab, topbar_grab) = if scoreboard_due {
+            self.source.grab_pair(
+                rect,
+                Some(crate::scoreboard_reader::GRAB_RECT),
+                CAPTURE_TIMEOUT_MS,
+                &mut self.grab_buffer,
+                &mut self.scoreboard_buffer,
+            )
+        } else {
+            self.source.grab_pair(
+                rect,
+                topbar_rect,
+                CAPTURE_TIMEOUT_MS,
+                &mut self.grab_buffer,
+                &mut self.topbar_buffer,
+            )
+        };
+        let (topbar_grab, scoreboard_grab) = if scoreboard_due {
+            (None, topbar_grab)
+        } else {
+            (topbar_grab, None)
+        };
         let grab_finished = Instant::now();
         self.grab_duration.record(
             grab_finished,
@@ -3209,6 +3766,28 @@ where
                 } else if topbar_due && structural_ok {
                     self.clear_topbar("paired_crop_unavailable", false);
                 }
+                if let Some(Grab::Frame {
+                    width,
+                    height,
+                    stride,
+                    ..
+                }) = scoreboard_grab
+                {
+                    if structural_ok {
+                        let game_clock_s = gsi.and_then(|snapshot| snapshot.game_clock_s);
+                        self.observe_scoreboard(
+                            ScoreboardGrab {
+                                width,
+                                height,
+                                stride,
+                                occluded_rows: scoreboard_mask.unwrap_or([true; SLOT_COUNT]),
+                            },
+                            session_epoch,
+                            now,
+                            game_clock_s,
+                        );
+                    }
+                }
                 if crop_visible {
                     self.admit_candidate(candidate, now_ms);
                 }
@@ -3227,6 +3806,722 @@ where
         self.lost = true;
         self.phase_reason = Some("reopening");
         self.clear_frames();
+    }
+
+    /// Scoreboard panel sample gate. A sample (one grab of the scoreboard region) is due about
+    /// 3 times per second only while ALL hold: supported output (1920x1080, 100 %), capture
+    /// active, phase Live or Pregame with `in_match`, fresh GSI of this session epoch, the draft
+    /// memory bound to the same epoch, and the occlusion of the grab region known. It runs on
+    /// every opening, also after the roster is complete. No input hooks: the panel is detected
+    /// from pixels only. References for hero identity are built once per epoch in the
+    /// background; the other fields do not need them.
+    ///
+    /// Returns the per-row occlusion mask of a due sample. A window over the grab (e.g. the
+    /// enemy timers strip of a Dire player over Radiant row 0, or the HUD band) masks only the
+    /// rows whose read band it covers; those rows abstain and the panel check still runs on the
+    /// others. When the occlusion is unknown or too few rows remain for the panel check, no grab
+    /// is taken and a closed sample is fed instead (unknown is never "open").
+    fn scoreboard_sample_due(
+        &mut self,
+        now: Instant,
+        output: OutputInfo,
+        gsi: Option<&GsiSnapshot>,
+        session_epoch: u64,
+        capture_active: bool,
+        command_generation: u64,
+    ) -> Option<[bool; SLOT_COUNT]> {
+        self.poll_scoreboard_references();
+        self.poll_level_templates();
+        if self.scoreboard.bind(session_epoch) {
+            self.publish_scoreboard();
+        }
+        let (memory_epoch, has_matcher) = {
+            let memory = lock(&self.draft);
+            (memory.session_epoch(), memory.has_matcher())
+        };
+        self.scoreboard_diag.evaluated = true;
+        if let Some(reason) = scoreboard_gate_failure(
+            Some(output),
+            gsi,
+            session_epoch,
+            capture_active && command_generation == self.command_generation,
+            memory_epoch,
+        ) {
+            self.scoreboard_diag.skip(reason);
+            if self.scoreboard.suspend() {
+                self.publish_scoreboard();
+            }
+            return None;
+        }
+        self.request_level_templates();
+        if !has_matcher {
+            self.request_scoreboard_references(session_epoch);
+        }
+        if !self.scoreboard.take_sample_slot(now) {
+            return None;
+        }
+        self.scoreboard_diag.samples_attempted += 1;
+        let mask = match self
+            .source
+            .scoreboard_crop_occluded(crate::scoreboard_reader::GRAB_RECT)
+        {
+            Some(false) => Some([false; SLOT_COUNT]),
+            None => {
+                self.scoreboard_diag.skip("occlusion_unknown");
+                None
+            }
+            Some(true) => {
+                let mask: [bool; SLOT_COUNT] = std::array::from_fn(|slot| {
+                    self.source
+                        .scoreboard_crop_occluded(crate::scoreboard_reader::row_read_rect(slot))
+                        != Some(false)
+                });
+                let clear = mask.iter().filter(|occluded| !**occluded).count();
+                self.scoreboard_diag.last_sample_rows_clear = Some(clear);
+                if !crate::scoreboard_reader::panel_detectable(&mask) {
+                    self.scoreboard_diag.skip("rows_occluded");
+                }
+                crate::scoreboard_reader::panel_detectable(&mask).then_some(mask)
+            }
+        };
+        if mask == Some([false; SLOT_COUNT]) {
+            self.scoreboard_diag.last_sample_rows_clear = Some(SLOT_COUNT);
+        }
+        if mask.is_some() {
+            self.scoreboard_diag.samples_due += 1;
+        }
+        if mask.is_none() {
+            let (event, _) = self.scoreboard.sample(false, now);
+            if event != crate::scoreboard_reader::EdgeEvent::None {
+                self.publish_scoreboard();
+            }
+        }
+        mask
+    }
+
+    /// The published panel state never outlives its conditions: it is cleared at once when the
+    /// GSI context of the scoreboard gate no longer holds (phase not Live/Pregame, not in a
+    /// match, stale GSI, another session epoch) and when no panel sample arrived for
+    /// `STALE_SAMPLE_AFTER` (e.g. capture paused, minimap occluded, grabs failing).
+    fn scoreboard_watchdog(&mut self, now: Instant, gsi: Option<&GsiSnapshot>) {
+        let bound_epoch = self.scoreboard.snapshot().map(|snapshot| snapshot.epoch);
+        let context_holds = gsi.is_some_and(|snapshot| {
+            matches!(
+                snapshot.game_phase,
+                Some(GamePhase::Live | GamePhase::Pregame)
+            ) && snapshot.in_match
+                && snapshot
+                    .age_ms
+                    .is_some_and(|age| age <= kohbor_gsi::FRESH_MAX_AGE_MS)
+                && snapshot.session_epoch.is_some()
+                && snapshot.session_epoch == bound_epoch
+        });
+        if (!context_holds || self.scoreboard.open_but_stale(now)) && self.scoreboard.suspend() {
+            self.publish_scoreboard();
+        }
+        self.log_scoreboard_diag(now, gsi);
+    }
+
+    /// Count-only diagnostics of the scoreboard sampler, one line every `SCOREBOARD_DIAG_INTERVAL`
+    /// while the GSI phase is Live, emitted from the cycle itself so it also appears when every
+    /// sample is skipped (or the sampler is never reached). Counts cover the last interval.
+    fn log_scoreboard_diag(&mut self, now: Instant, gsi: Option<&GsiSnapshot>) {
+        let live = gsi.is_some_and(|snapshot| snapshot.game_phase == Some(GamePhase::Live));
+        let diag = &mut self.scoreboard_diag;
+        if live && !diag.evaluated {
+            diag.skip("not_reached");
+        }
+        diag.evaluated = false;
+        if !live {
+            *diag = ScoreboardDiag::default();
+            return;
+        }
+        let started = *diag.window_started.get_or_insert(now);
+        if now.saturating_duration_since(started) < SCOREBOARD_DIAG_INTERVAL {
+            return;
+        }
+        let snapshot = self.scoreboard.snapshot();
+        let (panel_open, reads, openings) = snapshot.map_or((false, 0, 0), |s| {
+            (s.panel_open, s.reads_total, s.openings_total)
+        });
+        let d = std::mem::take(&mut self.scoreboard_diag);
+        let skipped = |name: &str| {
+            d.skipped
+                .iter()
+                .find(|(reason, _)| *reason == name)
+                .map_or(0, |(_, count)| *count)
+        };
+        crate::log_info!(
+            "capture_host",
+            "scoreboard_diag",
+            "scoreboard sampler counts",
+            samples_attempted = d.samples_attempted,
+            samples_due = d.samples_due,
+            samples_taken = d.samples_taken,
+            panel_open = panel_open,
+            reads_total = reads,
+            openings_total = openings,
+            last_sample_rows_clear = d.last_sample_rows_clear.map_or(-1, |n| n as i64),
+            panel_flat_rejects = d.panel_flat_rejects,
+            reads_skipped_frame_closed = d.reads_skipped_frame_closed
+        );
+        // Split from `scoreboard_diag` (19 fields there exceeded the logger's 16-field cap and
+        // dropped the last three keys in sort order). Same window, same counts.
+        crate::log_info!(
+            "capture_host",
+            "scoreboard_diag_skips",
+            "scoreboard sampler skip counts",
+            skipped_by_gate_not_reached = skipped("not_reached"),
+            skipped_by_gate_no_gsi = skipped("no_gsi"),
+            skipped_by_gate_output = skipped("output"),
+            skipped_by_gate_capture_inactive = skipped("capture_inactive"),
+            skipped_by_gate_phase = skipped("phase"),
+            skipped_by_gate_in_match = skipped("in_match"),
+            skipped_by_gate_gsi_stale = skipped("gsi_stale"),
+            skipped_by_gate_epoch = skipped("epoch"),
+            skipped_by_gate_memory_epoch = skipped("memory_epoch"),
+            skipped_by_gate_occlusion_unknown = skipped("occlusion_unknown"),
+            skipped_by_gate_rows_occluded = skipped("rows_occluded"),
+            skipped_by_gate_frame_unusable = d.samples_due.saturating_sub(d.samples_taken)
+        );
+        self.scoreboard_diag.window_started = Some(now);
+    }
+
+    /// Build references off the capture thread, once per session epoch (the VPK read must not
+    /// stall the Live minimap loop). Draft references, when the draft was seen, are reused.
+    fn request_scoreboard_references(&mut self, epoch: u64) {
+        if self.scoreboard_refs_epoch == Some(epoch) || self.scoreboard_refs_pending.is_some() {
+            return;
+        }
+        self.scoreboard_refs_epoch = Some(epoch);
+        let (sender, receiver) = std::sync::mpsc::channel();
+        let build = self.draft_references;
+        let spawned = thread::Builder::new()
+            .name("kohbor-scoreboard-refs".to_owned())
+            .spawn(move || {
+                let _ = sender.send(build());
+            });
+        if spawned.is_ok() {
+            self.scoreboard_refs_pending = Some((epoch, receiver));
+        }
+    }
+
+    /// Render the level templates off the capture thread, once per worker.
+    fn request_level_templates(&mut self) {
+        if self.scoreboard_levels_requested {
+            return;
+        }
+        self.scoreboard_levels_requested = true;
+        let (sender, receiver) = std::sync::mpsc::channel();
+        let build = self.level_templates;
+        let spawned = thread::Builder::new()
+            .name("kohbor-scoreboard-levels".to_owned())
+            .spawn(move || {
+                let _ = sender.send(build());
+            });
+        if spawned.is_ok() {
+            self.scoreboard_levels_pending = Some(receiver);
+        }
+    }
+
+    fn poll_level_templates(&mut self) {
+        let Some(receiver) = self.scoreboard_levels_pending.as_ref() else {
+            return;
+        };
+        match receiver.try_recv() {
+            Ok(templates) => {
+                self.scoreboard_levels_pending = None;
+                self.scoreboard_levels = templates;
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => {}
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                self.scoreboard_levels_pending = None;
+            }
+        }
+    }
+
+    fn poll_scoreboard_references(&mut self) {
+        let Some((epoch, receiver)) = self.scoreboard_refs_pending.as_ref() else {
+            return;
+        };
+        let epoch = *epoch;
+        match receiver.try_recv() {
+            Ok(matcher) => {
+                self.scoreboard_refs_pending = None;
+                // Installed only if the memory still holds that session and has no references.
+                let _ = lock(&self.draft).install_scoreboard_references(epoch, matcher);
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => {}
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                self.scoreboard_refs_pending = None;
+            }
+        }
+    }
+
+    /// One panel sample: debounce the open/closed state from the grabbed crop and, when a read
+    /// is due (opening edge, refresh, re-read while open), read the rows, merge heroes into the
+    /// roster under the hold rule and update the held snapshot. Pixels are zeroed afterwards;
+    /// only counts are logged.
+    fn observe_scoreboard(
+        &mut self,
+        grab: ScoreboardGrab,
+        session_epoch: u64,
+        now: Instant,
+        game_clock_s: Option<i64>,
+    ) {
+        let fresh_epoch = self.gsi.read().session_epoch == Some(session_epoch);
+        let frame = crate::scoreboard_reader::ScoreboardFrame {
+            pixels: &self.scoreboard_buffer,
+            width: grab.width,
+            height: grab.height,
+            stride: grab.stride,
+            occluded_rows: grab.occluded_rows,
+        };
+        self.scoreboard_diag.samples_taken += 1;
+        let check = crate::scoreboard_reader::panel_check(&frame);
+        if fresh_epoch && check.rejected_by_flat_clause() {
+            self.scoreboard_diag.panel_flat_rejects += 1;
+        }
+        let open = fresh_epoch && check.open();
+        let (event, read) = self.scoreboard.sample_read(open, now);
+        // A due read is taken only on a frame whose own panel check passed; on a failing frame
+        // (the panel closing before the 2-sample debounce ends) it is skipped and stays due.
+        let read_due = read == crate::scoreboard_reader::SampleRead::Read;
+        if read == crate::scoreboard_reader::SampleRead::SkippedFrameClosed {
+            self.scoreboard_diag.reads_skipped_frame_closed += 1;
+        }
+        // LAB-002 (Lab builds, KOHBOR_LAB_DEBUG_CLIPS=1 only): copy this crop into the debug
+        // clip ring before the buffer is zeroed. A no-op when the service is off.
+        #[cfg(feature = "lab")]
+        crate::lab::debug_clips::on_scoreboard_sample(
+            &frame,
+            check,
+            event,
+            read_due,
+            fresh_epoch,
+            session_epoch,
+            game_clock_s,
+            now,
+        );
+        self.scoreboard_suspect.bind(session_epoch);
+        if event == crate::scoreboard_reader::EdgeEvent::Opened {
+            self.scoreboard_suspect.opened(now);
+        }
+        let mut log = None;
+        let mut suspect = None;
+        let mut roster_log = None;
+        let mut scores_log = None;
+        let mut conflicts_log = Vec::new();
+        if read_due {
+            let rows = crate::scoreboard_reader::read_rows(&frame, self.scoreboard_levels.as_ref());
+            let (merge, confirmed, accepted, roster_state, slot_scores, conflicts) = {
+                let mut memory = lock(&self.draft);
+                let scored = memory.scoreboard_matcher().map(|matcher| {
+                    crate::scoreboard_reader::read_portraits_scored(matcher, &frame)
+                });
+                let readings = scored.as_ref().map(|rows| {
+                    rows.iter()
+                        .map(|(hero, _)| hero.clone())
+                        .collect::<Vec<_>>()
+                });
+                let accepted = readings
+                    .as_ref()
+                    .map(|readings| readings.iter().flatten().count());
+                let merge = readings
+                    .as_ref()
+                    .and_then(|readings| memory.observe_scoreboard(session_epoch, readings));
+                let roster_state = readings
+                    .as_ref()
+                    .filter(|_| merge.is_some())
+                    .map(|readings| RosterState::new(&memory.roster().slots, readings));
+                // A hero counts as observed only when the roster now holds what this read saw
+                // (accepted or agreed); conflicts and duplicates change nothing. A hero held in
+                // two or more slots is unknown, so it is never confirmed (owner 2026-12-11).
+                let confirmed: Vec<Option<String>> = (0..crate::draft_bar::SLOT_COUNT)
+                    .map(|slot| {
+                        let reading = readings.as_ref()?.get(slot)?.as_ref()?;
+                        let held = crate::draft_roster::output_hero(&memory.roster().slots, slot)?;
+                        (merge.is_some() && held == reading.hero_id)
+                            .then(|| reading.hero_id.clone())
+                    })
+                    .collect();
+                let slot_scores = scored.map(|rows| {
+                    slot_scores_after_merge(
+                        rows.iter().map(|(_, score)| *score).collect(),
+                        merge.is_some(),
+                        &confirmed,
+                    )
+                });
+                // Log-only: rows the matcher accepted that the hold rule refused because the
+                // slot holds a different hero. Nothing here changes the roster.
+                let conflicts = match (&slot_scores, &readings) {
+                    (Some(scores), Some(readings)) if merge.is_some() => {
+                        let held: Vec<Option<&str>> = memory
+                            .roster()
+                            .slots
+                            .iter()
+                            .map(|profile| profile.hero.value.as_deref())
+                            .collect();
+                        roster_conflicts(scores, readings, &held)
+                    }
+                    _ => Vec::new(),
+                };
+                (
+                    merge,
+                    confirmed,
+                    accepted,
+                    roster_state,
+                    slot_scores,
+                    conflicts,
+                )
+            };
+            for conflict in conflicts {
+                if self
+                    .scoreboard_conflict_log
+                    .admit(session_epoch, conflict.row, now)
+                {
+                    conflicts_log.push((conflict, self.scoreboard_conflict_log.emitted));
+                }
+            }
+            // Indicator fields and levels are stored only from a confirmed read (owner
+            // 2026-12-11); an unconfirmed one still logs what it read.
+            let read_confirmed = crate::scoreboard_reader::read_confirmed(accepted);
+            let fields =
+                self.scoreboard
+                    .apply_read(now, game_clock_s, &confirmed, &rows, read_confirmed);
+            if let Some(accepted) = accepted {
+                self.scoreboard.note_identity_read(accepted);
+            }
+            let snapshot = self.scoreboard.snapshot();
+            // The panel check passed but the read found no scoreboard portrait: a suspected
+            // false opening. Numbers of the panel check only (no pixels), once per opening.
+            if accepted == Some(0) {
+                if let Some((snapshot, stats)) =
+                    snapshot.zip(crate::scoreboard_reader::panel_row_stats(&frame))
+                {
+                    if self.scoreboard_suspect.admit(snapshot.openings_total, now) {
+                        let opened_at = snapshot.opened_at.unwrap_or(now);
+                        suspect = Some(FalseOpenSuspect::new(
+                            &stats,
+                            snapshot.openings_total,
+                            0,
+                            snapshot.opening_reads,
+                            now.saturating_duration_since(opened_at),
+                            self.scoreboard_suspect
+                                .previous_opening_at
+                                .map(|at| opened_at.saturating_duration_since(at)),
+                        ));
+                    }
+                }
+            }
+            let confirmed = snapshot.is_some_and(|snapshot| snapshot.panel_confirmed(now));
+            if let Some(state) = roster_state {
+                if self
+                    .scoreboard_roster_log
+                    .admit(session_epoch, confirmed, now)
+                {
+                    roster_log = Some(state);
+                }
+            }
+            if let Some(scores) = slot_scores {
+                // Confirmed or not: failing reads (all rows abstain) are the ones to diagnose.
+                // Separate budgets per kind, so false openings never starve a confirmed line.
+                if self
+                    .scoreboard_scores_log
+                    .admit(session_epoch, scores.len(), confirmed, now)
+                {
+                    let opening = self.scoreboard.snapshot().map_or(0, |s| s.openings_total);
+                    // Log-only luminance of the portrait boxes, computed only for an admitted
+                    // line and before the buffer is zeroed below; numbers only, no pixels kept.
+                    let luma = crate::scoreboard_reader::portrait_luma(&frame);
+                    // Log-only: the panel-check strip numbers of this read, so confirmed (real)
+                    // and unconfirmed (false) openings can be compared. Same rule, unchanged.
+                    let panel = crate::scoreboard_reader::panel_row_stats(&frame)
+                        .map(|stats| PanelStripCsv::new(&stats))
+                        .unwrap_or_default();
+                    scores_log = Some((scores, luma, panel, opening, confirmed));
+                }
+            }
+            log = Some(ScoreboardLog {
+                merge,
+                fields,
+                confirmed,
+            });
+        }
+        self.scoreboard_buffer.fill(0);
+        self.scoreboard_buffer.clear();
+        if event != crate::scoreboard_reader::EdgeEvent::None || log.is_some() {
+            self.publish_scoreboard();
+        }
+        if let Some(log) = log {
+            self.log_scoreboard(log);
+        }
+        if let Some(suspect) = suspect {
+            #[cfg(feature = "lab")]
+            let opening = suspect.opening;
+            self.log_false_open_suspect(suspect, game_clock_s);
+            #[cfg(feature = "lab")]
+            crate::lab::debug_clips::trigger(
+                crate::lab::debug_clips::Trigger::false_open_suspect(
+                    self.scoreboard_suspect.emitted,
+                    opening,
+                    game_clock_s,
+                ),
+                session_epoch,
+                now,
+            );
+        }
+        if let Some(state) = roster_log {
+            #[cfg(feature = "lab")]
+            let abstained = state.abstained_mask != 0;
+            self.log_roster_state(state, game_clock_s);
+            #[cfg(feature = "lab")]
+            if abstained {
+                crate::lab::debug_clips::trigger(
+                    crate::lab::debug_clips::Trigger::abstained_rows(
+                        self.scoreboard_roster_log.emitted,
+                        self.scoreboard.snapshot().map_or(0, |s| s.openings_total),
+                        game_clock_s,
+                    ),
+                    session_epoch,
+                    now,
+                );
+            }
+        }
+        if let Some((scores, luma, panel, opening, confirmed)) = scores_log {
+            self.log_slot_scores(&scores, &luma, &panel, opening, confirmed, game_clock_s);
+            #[cfg(feature = "lab")]
+            if !confirmed {
+                crate::lab::debug_clips::trigger(
+                    crate::lab::debug_clips::Trigger::unconfirmed_read(
+                        self.scoreboard_scores_log.emitted(false),
+                        opening,
+                        game_clock_s,
+                    ),
+                    session_epoch,
+                    now,
+                );
+            }
+        }
+        for (conflict, emitted) in conflicts_log {
+            Self::log_roster_conflict(&conflict, emitted, game_clock_s);
+        }
+    }
+
+    /// One `draft_slot_hero_changed` line (owner 2026-12-11): a draft-strip reading set or
+    /// replaced a slot's roster hero. Hero ids are game facts; no pixels or player data. At most
+    /// `SLOT_CHANGE_LOG_MAX` lines per session epoch; the line number is `emitted`.
+    fn log_draft_slot_change(
+        &mut self,
+        change: &crate::draft_roster::HeroChange,
+        epoch: u64,
+        draft_screen: &'static str,
+        game_clock_s: Option<i64>,
+    ) {
+        if !self.draft_slot_change_log.admit(epoch) {
+            return;
+        }
+        let hundredths = |value: f32| (value.clamp(0.0, 1.0) * 100.0).round() as i32;
+        crate::log_info!(
+            "capture_host",
+            "draft_slot_hero_changed",
+            "draft strip set or replaced a slot hero in the roster",
+            slot = change.slot,
+            old_hero_id = change.old_hero_id.as_deref().unwrap_or("none"),
+            new_hero_id = change.new_hero_id.as_str(),
+            score_x100 = hundredths(change.confidence),
+            margin_x100 = hundredths(change.margin),
+            draft_screen = draft_screen,
+            game_clock_s = game_clock_s.unwrap_or(-1),
+            emitted = self.draft_slot_change_log.emitted
+        );
+    }
+
+    /// One `draft_roster_duplicate_heroes` line whenever the set of slots holding a hero that
+    /// another slot also holds changes (session included). Those slots are unknown for every
+    /// output; the roster memory is unchanged. Hero ids are game facts; no pixels.
+    fn log_roster_duplicates(&mut self, gsi: Option<&GsiSnapshot>) {
+        let (epoch, mask, heroes) = {
+            let memory = lock(&self.draft);
+            let slots = &memory.roster().slots;
+            (
+                memory.session_epoch(),
+                crate::draft_roster::duplicate_hero_mask(slots),
+                crate::draft_roster::duplicated_heroes(slots).join(","),
+            )
+        };
+        let previous = self.roster_duplicate_log;
+        if previous.is_none_or(|(_, last)| last == 0) && mask == 0 {
+            self.roster_duplicate_log = Some((epoch, 0));
+            return;
+        }
+        if previous == Some((epoch, mask)) {
+            return;
+        }
+        self.roster_duplicate_log = Some((epoch, mask));
+        crate::log_info!(
+            "capture_host",
+            "draft_roster_duplicate_heroes",
+            "roster slots holding a hero held in another slot changed; those slots are unknown for output",
+            slots_mask = mask,
+            slots = mask.count_ones(),
+            hero_ids = heroes,
+            game_clock_s = gsi.and_then(|snapshot| snapshot.game_clock_s).unwrap_or(-1)
+        );
+    }
+
+    /// One `scoreboard_roster_conflict` line: a row the matcher accepted (score and margin
+    /// passed) that the roster refused because the slot holds a different hero. Hero ids are game
+    /// facts; no pixels. Rate-limited per row by `RosterConflictLog`.
+    fn log_roster_conflict(conflict: &RosterConflict, emitted: u32, game_clock_s: Option<i64>) {
+        let hundredths = |value: f32| (value.clamp(0.0, 1.0) * 100.0).round() as i32;
+        crate::log_info!(
+            "capture_host",
+            "scoreboard_roster_conflict",
+            "scoreboard row accepted by the matcher but refused by the roster hold rule",
+            row = conflict.row,
+            held_hero_id = conflict.held_hero_id.as_str(),
+            read_hero_id = conflict.read_hero_id.as_str(),
+            best_x100 = hundredths(conflict.best),
+            margin_x100 = hundredths(conflict.margin),
+            game_clock_s = game_clock_s.unwrap_or(-1),
+            emitted = emitted
+        );
+    }
+
+    /// One `scoreboard_slot_scores` line after a scored read, confirmed or not (`confirmed`
+    /// 0/1): per row the best score, the runner-up, the margin (hundredths, -1 = no score) and a
+    /// coded reason (see `SlotScoreReason`), plus the panel-check strip mean and SD x10 per row.
+    /// Numbers only: no hero ids, names or pixels. 15 of the logger's 16 fields.
+    fn log_slot_scores(
+        &self,
+        scores: &[crate::scoreboard_reader::SlotScore],
+        luma: &crate::scoreboard_reader::PortraitLuma,
+        panel: &PanelStripCsv,
+        opening: u64,
+        confirmed: bool,
+        game_clock_s: Option<i64>,
+    ) {
+        let line = crate::scoreboard_reader::encode_slot_scores(scores);
+        crate::log_info!(
+            "capture_host",
+            "scoreboard_slot_scores",
+            "scoreboard row scores after a scoreboard read",
+            best_x100 = line.best_x100,
+            second_x100 = line.second_x100,
+            margin_x100 = line.margin_x100,
+            reasons = line.reasons,
+            flat_mask = line.flat_mask,
+            // Portrait-box mean luminance 0..255 per row (-1 = occluded), row 0 top/bottom
+            // half means and top-half SD: tooltip over row 0 (dark, flat top) vs a portrait.
+            portrait_luma = luma.rows.as_str(),
+            row0_top_luma = luma.row0_top,
+            row0_bottom_luma = luma.row0_bottom,
+            row0_top_sd = luma.row0_top_sd,
+            // Panel-check gap strip per row (-1 = masked): mean 0..255 and SD x10.
+            panel_mean = panel.mean.as_str(),
+            panel_sd_x10 = panel.sd_x10.as_str(),
+            opening = opening,
+            confirmed = u8::from(confirmed),
+            game_clock_s = game_clock_s.unwrap_or(-1),
+            // Count within this line's kind (confirmed and unconfirmed have separate budgets).
+            emitted = self.scoreboard_scores_log.emitted(confirmed)
+        );
+    }
+
+    /// One `scoreboard_roster_state` line: which roster slots still lack a hero after a confirmed
+    /// read and which abstained in it. Counts and slot bitmasks only (bit n = slot n).
+    fn log_roster_state(&self, state: RosterState, game_clock_s: Option<i64>) {
+        let own_side = self
+            .gsi
+            .read()
+            .team
+            .as_deref()
+            .and_then(crate::hero_stats::counters::Side::from_slot_team)
+            .map(|side| match side {
+                crate::hero_stats::counters::Side::Radiant => "radiant",
+                crate::hero_stats::counters::Side::Dire => "dire",
+            });
+        crate::log_info!(
+            "capture_host",
+            "scoreboard_roster_state",
+            "roster slots after a confirmed scoreboard read",
+            radiant_known = state.radiant_known,
+            dire_known = state.dire_known,
+            unknown_slots_mask = state.unknown_mask,
+            abstained_slots_mask = state.abstained_mask,
+            own_side = own_side,
+            enemy_known = own_side.and_then(|side| state.enemy_known(side)),
+            game_clock_s = game_clock_s.unwrap_or(-1),
+            emitted = self.scoreboard_roster_log.emitted
+        );
+    }
+
+    /// One `scoreboard_false_open_suspect` line: numbers of the panel check that passed on a
+    /// frame whose read accepted no portrait. Counts and luminance statistics only.
+    fn log_false_open_suspect(&self, suspect: FalseOpenSuspect, game_clock_s: Option<i64>) {
+        crate::log_info!(
+            "capture_host",
+            "scoreboard_false_open_suspect",
+            "scoreboard panel check passed but the read found no portrait",
+            opening = suspect.opening,
+            opening_age_ms = suspect.opening_age_ms,
+            since_previous_opening_ms = suspect.since_previous_opening_ms,
+            reads_in_opening = suspect.reads_in_opening,
+            hero_rows = suspect.hero_rows,
+            rows_pass = suspect.rows_pass,
+            rows_clear = suspect.rows_clear,
+            // Joined strings: the logger drops array values.
+            row_mean = join_csv(&suspect.row_mean),
+            row_sd_x10 = join_csv(&suspect.row_sd_x10),
+            row_rule = suspect.row_rule.join(","),
+            game_clock_s = game_clock_s.unwrap_or(-1),
+            suspects_emitted = self.scoreboard_suspect.emitted,
+            suspects_suppressed = self.scoreboard_suspect.suppressed
+        );
+    }
+
+    fn publish_scoreboard(&self) {
+        *lock(&SCOREBOARD_SNAPSHOT) = self.scoreboard.snapshot().cloned();
+    }
+
+    /// Counts only, on change and at most every 10 s otherwise. No hero ids, names or pixels.
+    fn log_scoreboard(&mut self, read: ScoreboardLog) {
+        const SCOREBOARD_LOG_INTERVAL: Duration = Duration::from_secs(10);
+        let now = Instant::now();
+        if self.scoreboard_log.as_ref().is_some_and(|(last, at)| {
+            *last == read && now.saturating_duration_since(*at) < SCOREBOARD_LOG_INTERVAL
+        }) {
+            return;
+        }
+        let heroes = lock(&self.draft).roster().counts().heroes;
+        let merge = read.merge.unwrap_or_default();
+        let (reads, openings) = self
+            .scoreboard
+            .snapshot()
+            .map_or((0, 0), |s| (s.reads_total, s.openings_total));
+        crate::log_info!(
+            "capture_host",
+            "scoreboard_read",
+            "scoreboard read",
+            accepted = merge.accepted,
+            agreed = merge.agreed,
+            abstained = merge.abstained,
+            conflicts = merge.conflicts,
+            duplicates = merge.duplicates,
+            heroes = heroes,
+            hero_rows = read.fields.heroes,
+            scepter_rows = read.fields.scepter,
+            shard_rows = read.fields.shard,
+            talent_rows = read.fields.talents,
+            ult_rows = read.fields.ult,
+            level_rows = read.fields.level,
+            reads = reads,
+            openings = openings,
+            slots = 10,
+            confirmed = read.confirmed
+        );
+        self.scoreboard_log = Some((read, now));
     }
 
     fn clear_topbar(&mut self, reason: &'static str, drop_templates: bool) {
@@ -3992,11 +5287,43 @@ fn run_capture_host(
     >::new(NativeFrameSource::new(), services, now);
     worker.draft = draft;
     worker.draft_references = load_draft_references;
+    worker.level_templates = load_level_templates;
     worker.run();
 }
 
-/// Build 5b references from the installed game and log the outcome: counts and a failure code
-/// only, never a path (paths contain the Windows user name) or a hero name.
+/// Render the scoreboard level templates from the installed game fonts and log the outcome:
+/// counts and a failure code only, never a path.
+fn load_level_templates() -> Option<crate::scoreboard_reader::LevelTemplates> {
+    let result = crate::intake::locate_game()
+        .map_err(|_| "game_not_found")
+        .and_then(|game| crate::scoreboard_reader::LevelTemplates::from_game(&game));
+    match result {
+        Ok(templates) => {
+            crate::log_info!(
+                "capture_host",
+                "scoreboard_level_templates",
+                "scoreboard level templates built",
+                templates = templates.len(),
+                failure = "none"
+            );
+            Some(templates)
+        }
+        Err(failure) => {
+            crate::log_info!(
+                "capture_host",
+                "scoreboard_level_templates",
+                "scoreboard level templates not built",
+                templates = 0,
+                failure = failure
+            );
+            None
+        }
+    }
+}
+
+/// Build 5b references from the installed game and log the outcome: counts, a failure code and
+/// the bounded internal `npc_dota_hero_*` ids that have no reference image (game data, not player
+/// data); never a path (paths contain the Windows user name) or a display name.
 fn load_draft_references() -> DraftBarMatcher {
     let Ok(game) = crate::intake::locate_game() else {
         crate::log_info!(
@@ -4027,8 +5354,12 @@ fn load_draft_references() -> DraftBarMatcher {
         built = report.built,
         ycocg = report.ycocg,
         missing = report.missing,
+        missing_ids = report.missing_ids_field(),
         unreadable = report.unreadable,
         decode_failed = report.decode_failed,
+        templates = report.templates(),
+        alternates_added = report.alternates_added,
+        heroes_with_alternates = report.heroes_with_alternates,
         failure = report.failure
     );
     matcher
@@ -4123,6 +5454,105 @@ fn topbar_read_context(
     })
 }
 
+/// One grabbed scoreboard crop's shape and per-row occlusion (the pixels stay in the worker's
+/// buffer).
+#[derive(Clone, Copy)]
+struct ScoreboardGrab {
+    width: u32,
+    height: u32,
+    stride: u32,
+    occluded_rows: [bool; SLOT_COUNT],
+}
+
+/// Pure scoreboard gate: supported output, active capture, Live or Pregame with `in_match`, fresh
+/// GSI of `session_epoch` and draft memory bound to the same epoch. It does not stop once the
+/// roster is complete (owner clarification 2026-12-09: every opening is read).
+fn scoreboard_gate(
+    output: Option<OutputInfo>,
+    snapshot: Option<&GsiSnapshot>,
+    session_epoch: u64,
+    capture_active: bool,
+    memory_epoch: Option<u64>,
+) -> bool {
+    scoreboard_gate_failure(
+        output,
+        snapshot,
+        session_epoch,
+        capture_active,
+        memory_epoch,
+    )
+    .is_none()
+}
+
+/// The first failed condition of [`scoreboard_gate`] as a fixed, log-safe name.
+fn scoreboard_gate_failure(
+    output: Option<OutputInfo>,
+    snapshot: Option<&GsiSnapshot>,
+    session_epoch: u64,
+    capture_active: bool,
+    memory_epoch: Option<u64>,
+) -> Option<&'static str> {
+    let Some(snapshot) = snapshot else {
+        return Some("no_gsi");
+    };
+    let Some(output) = output else {
+        return Some("output");
+    };
+    if !crate::scoreboard_reader::output_supported(output.width, output.height, output.dpi) {
+        Some("output")
+    } else if !capture_active {
+        Some("capture_inactive")
+    } else if !matches!(
+        snapshot.game_phase,
+        Some(GamePhase::Live | GamePhase::Pregame)
+    ) {
+        Some("phase")
+    } else if !snapshot.in_match {
+        Some("in_match")
+    } else if !snapshot
+        .age_ms
+        .is_some_and(|age| age <= kohbor_gsi::FRESH_MAX_AGE_MS)
+    {
+        Some("gsi_stale")
+    } else if snapshot.session_epoch != Some(session_epoch) {
+        Some("epoch")
+    } else if memory_epoch != Some(session_epoch) {
+        Some("memory_epoch")
+    } else {
+        None
+    }
+}
+
+/// Per-interval counts of the scoreboard sampler (see `log_scoreboard_diag`).
+#[derive(Debug, Default)]
+struct ScoreboardDiag {
+    window_started: Option<Instant>,
+    /// The sampler was evaluated in the current cycle.
+    evaluated: bool,
+    samples_attempted: u64,
+    samples_due: u64,
+    samples_taken: u64,
+    skipped: Vec<(&'static str, u64)>,
+    last_sample_rows_clear: Option<usize>,
+    /// Samples the coarse panel rule would have opened but the stricter flat-dark clause
+    /// rejected (`scoreboard_reader::PanelCheck::rejected_by_flat_clause`). Log-only.
+    panel_flat_rejects: u64,
+    /// Samples where a read was due but the frame failed the panel check, so it was not read
+    /// (`scoreboard_reader::SampleRead::SkippedFrameClosed`). Log-only.
+    reads_skipped_frame_closed: u64,
+}
+
+impl ScoreboardDiag {
+    fn skip(&mut self, reason: &'static str) {
+        match self.skipped.iter_mut().find(|(name, _)| *name == reason) {
+            Some((_, count)) => *count += 1,
+            None => self.skipped.push((reason, 1)),
+        }
+    }
+}
+
+const SCOREBOARD_DIAG_INTERVAL: Duration = Duration::from_secs(5);
+
 pub(crate) fn draft_epoch(snapshot: &GsiSnapshot) -> Option<u64> {
     draft_gate(snapshot).ok()
 }
@@ -4168,6 +5598,10 @@ pub struct GsiSnapshot {
     /// the roster's own slot. Unknown otherwise.
     pub own_side: Option<crate::hero_stats::counters::Side>,
     pub own_hero_key: Option<String>,
+    /// Exact draft screen ("hero_selection" | "strategy_time") from verified GSI while the
+    /// Draft Bar is allowed; `None` otherwise, including TEAM_SHOWCASE. Draft Bar frames are
+    /// scored and merged into the roster only while this is known (owner 2026-12-11).
+    pub draft_screen: Option<&'static str>,
     /// Health events detected in the recent GSI window. Defaults to empty.
     pub recent_events: Vec<GsiEvent>,
     /// Game clock in seconds (`map.clock_time.value`, negative before the horn); evidence log only.
@@ -4199,6 +5633,7 @@ impl GsiSnapshot {
             draft_age_ms: None,
             own_side: None,
             own_hero_key: None,
+            draft_screen: None,
             recent_events: Vec::new(),
             game_clock_s: snapshot["map"]["clock_time"]["value"].as_i64(),
         }
@@ -4475,6 +5910,84 @@ pub(crate) fn draft_bar_snapshot() -> crate::hero_stats::host::DraftBarObservati
     }
 }
 
+/// The five enemy slots in strip order (the roster's own slot order, Radiant 0-4 or Dire 5-9),
+/// each with its held hero or `None` when that slot is still unknown, only from the current,
+/// fresh Live GSI session. The roster is held in match-local draft memory; no pixels or other
+/// fields leave this accessor. `Err("ROSTER_UNKNOWN")` when a session precondition fails or when no
+/// enemy hero is known. A hero held in two or more of the ten slots (either team) is `None` in
+/// every slot that holds it (unknown beats wrong, owner 2026-12-11).
+/// A consumer that needs all five heroes must check that every slot is `Some` itself.
+pub(crate) fn enemy_roster_snapshot() -> Result<Vec<Option<String>>, &'static str> {
+    let Some(draft) = DRAFT_BAR.get() else {
+        return Err("ROSTER_UNKNOWN");
+    };
+    let memory = lock(&draft.memory);
+    let snapshot = draft.gsi.read();
+    enemy_roster_slots(
+        EnemyRosterGate {
+            gsi_epoch: snapshot.session_epoch,
+            memory_epoch: memory.session_epoch(),
+            live: snapshot.game_phase == Some(GamePhase::Live),
+            in_match: snapshot.in_match,
+            fresh: snapshot
+                .age_ms
+                .is_some_and(|age| age <= kohbor_gsi::FRESH_MAX_AGE_MS),
+            team: snapshot.team.as_deref(),
+        },
+        &memory.roster().slots,
+    )
+}
+
+/// Session preconditions of [`enemy_roster_slots`], read from the GSI snapshot and draft memory.
+#[derive(Clone, Copy, Debug)]
+struct EnemyRosterGate<'a> {
+    gsi_epoch: Option<u64>,
+    memory_epoch: Option<u64>,
+    live: bool,
+    in_match: bool,
+    fresh: bool,
+    team: Option<&'a str>,
+}
+
+/// Pure core of [`enemy_roster_snapshot`]: the five enemy slots in roster order with `None` for
+/// an unknown (or malformed) hero or a hero held in two or more of the ten slots; `Err` when a
+/// precondition fails or no enemy is known.
+fn enemy_roster_slots(
+    gate: EnemyRosterGate<'_>,
+    slots: &[crate::draft_roster::SlotProfile],
+) -> Result<Vec<Option<String>>, &'static str> {
+    let epoch = gate.gsi_epoch.ok_or("ROSTER_UNKNOWN")?;
+    if !gate.live || !gate.in_match || !gate.fresh || gate.memory_epoch != Some(epoch) {
+        return Err("ROSTER_UNKNOWN");
+    }
+    let own_side = gate
+        .team
+        .and_then(crate::hero_stats::counters::Side::from_slot_team)
+        .ok_or("ROSTER_UNKNOWN")?;
+    let own_side_name = match own_side {
+        crate::hero_stats::counters::Side::Radiant => "radiant",
+        crate::hero_stats::counters::Side::Dire => "dire",
+    };
+    // A hero held in two or more of the ten slots (either team) is unknown in every slot that
+    // holds it (owner 2026-12-11); the roster memory is unchanged.
+    let heroes = crate::draft_roster::output_heroes(slots);
+    let enemies: Vec<Option<String>> = slots
+        .iter()
+        .zip(&heroes)
+        .filter(|(slot, _)| slot.side != own_side_name)
+        .map(|(_, hero)| {
+            hero.filter(|hero| hero.starts_with("npc_dota_hero_") && hero.len() <= 128)
+                .map(str::to_owned)
+        })
+        .collect();
+    let known: Vec<&String> = enemies.iter().flatten().collect();
+    let unique = known.iter().collect::<std::collections::HashSet<_>>();
+    if enemies.len() != 5 || known.is_empty() || unique.len() != known.len() {
+        return Err("ROSTER_UNKNOWN");
+    }
+    Ok(enemies)
+}
+
 #[tauri::command(async)]
 pub(crate) async fn capture_get_config() -> CaptureConfig {
     CAPTURE_CONFIG
@@ -4743,6 +6256,583 @@ mod tests {
     }
 
     #[test]
+    fn scoreboard_false_open_suspects_are_once_per_opening_spaced_capped_and_numbers_only() {
+        let start = Instant::now();
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        let mut log = FalseOpenSuspectLog::default();
+        log.bind(1);
+        log.opened(at(0));
+        assert!(log.admit(1, at(0)));
+        assert!(!log.admit(1, at(5_000)), "one per opening");
+        log.opened(at(1_000));
+        assert!(!log.admit(2, at(1_000)), "within 2 s of the last one");
+        assert_eq!(log.suppressed, 1);
+        assert!(log.admit(3, at(2_000)));
+        assert_eq!(
+            log.previous_opening_at
+                .map(|p| log.current_opening_at.unwrap() - p),
+            Some(Duration::from_secs(1))
+        );
+        // Session cap.
+        for opening in 4..400_u64 {
+            log.admit(opening, at(opening * 2_000));
+        }
+        assert_eq!(log.emitted, FALSE_OPEN_SUSPECT_MAX);
+        // A new session starts again.
+        log.bind(2);
+        assert_eq!((log.emitted, log.suppressed), (0, 0));
+        assert!(log.admit(1, at(900_000)));
+
+        let mut stats = [crate::scoreboard_reader::PanelRowStat::default(); SLOT_COUNT];
+        stats[1].mean_sd = Some((35.4, 0.84));
+        stats[2].mean_sd = Some((140.0, 30.0));
+        let suspect = FalseOpenSuspect::new(
+            &stats,
+            7,
+            0,
+            1,
+            Duration::from_millis(300),
+            Some(Duration::from_millis(4_250)),
+        );
+        assert_eq!(suspect.row_mean[..3], [-1, 35, 140]);
+        assert_eq!(suspect.row_sd_x10[..3], [-1, 8, 300]);
+        assert_eq!(suspect.row_rule[..3], ["masked", "pass", "fail_mean_sd"]);
+        assert_eq!((suspect.rows_pass, suspect.rows_clear), (1, 2));
+        assert_eq!(
+            (suspect.opening_age_ms, suspect.since_previous_opening_ms),
+            (300, 4_250)
+        );
+    }
+
+    #[test]
+    fn panel_strip_csv_is_per_row_mean_and_sd_x10_with_masked_rows() {
+        let mut stats = [crate::scoreboard_reader::PanelRowStat::default(); SLOT_COUNT];
+        stats[1].mean_sd = Some((35.4, 0.84));
+        stats[9].mean_sd = Some((22.5, 0.0));
+        let csv = PanelStripCsv::new(&stats);
+        assert_eq!(csv.mean, "-1,35,-1,-1,-1,-1,-1,-1,-1,23");
+        assert_eq!(csv.sd_x10, "-1,8,-1,-1,-1,-1,-1,-1,-1,0");
+        assert_eq!(
+            PanelStripCsv::default().mean,
+            "",
+            "malformed grab: empty fields"
+        );
+    }
+
+    #[test]
+    fn scoreboard_gate_requires_live_or_pregame_fresh_and_bound_epoch() {
+        let output = OutputInfo {
+            output_id: 4,
+            width: 1920,
+            height: 1080,
+            dpi: 96,
+        };
+        let live = GsiSnapshot {
+            team: Some("dire".to_owned()),
+            session_epoch: Some(7),
+            in_match: true,
+            game_phase: Some(GamePhase::Live),
+            age_ms: Some(kohbor_gsi::FRESH_MAX_AGE_MS),
+            ..GsiSnapshot::default()
+        };
+        let gate =
+            |output: Option<OutputInfo>,
+             gsi: Option<&GsiSnapshot>,
+             active: bool,
+             memory: Option<u64>,
+             _complete: bool| { scoreboard_gate(output, gsi, 7, active, memory) };
+        assert!(gate(Some(output), Some(&live), true, Some(7), false));
+        let pregame = GsiSnapshot {
+            game_phase: Some(GamePhase::Pregame),
+            ..live.clone()
+        };
+        assert!(gate(Some(output), Some(&pregame), true, Some(7), false));
+        // Every opening is read: a complete roster does not stop the reader.
+        assert!(gate(Some(output), Some(&live), true, Some(7), true));
+        assert!(
+            !gate(Some(output), Some(&live), false, Some(7), false),
+            "inactive"
+        );
+        assert!(
+            !gate(Some(output), Some(&live), true, None, false),
+            "unbound memory"
+        );
+        assert!(
+            !gate(Some(output), Some(&live), true, Some(6), false),
+            "other epoch"
+        );
+        assert!(!gate(None, Some(&live), true, Some(7), false));
+        assert!(!gate(Some(output), None, true, Some(7), false));
+        for phase in [GamePhase::Draft, GamePhase::PostGame] {
+            let outside = GsiSnapshot {
+                game_phase: Some(phase),
+                ..live.clone()
+            };
+            assert!(!gate(Some(output), Some(&outside), true, Some(7), false));
+        }
+        let not_in_match = GsiSnapshot {
+            in_match: false,
+            ..live.clone()
+        };
+        assert!(!gate(
+            Some(output),
+            Some(&not_in_match),
+            true,
+            Some(7),
+            false
+        ));
+        let stale = GsiSnapshot {
+            age_ms: Some(kohbor_gsi::FRESH_MAX_AGE_MS + 1),
+            ..live.clone()
+        };
+        assert!(!gate(Some(output), Some(&stale), true, Some(7), false));
+        let no_age = GsiSnapshot {
+            age_ms: None,
+            ..live.clone()
+        };
+        assert!(!gate(Some(output), Some(&no_age), true, Some(7), false));
+        let other_epoch = GsiSnapshot {
+            session_epoch: Some(8),
+            ..live.clone()
+        };
+        assert!(!gate(
+            Some(output),
+            Some(&other_epoch),
+            true,
+            Some(7),
+            false
+        ));
+        for unsupported in [
+            OutputInfo {
+                width: 2560,
+                height: 1440,
+                ..output
+            },
+            OutputInfo { dpi: 120, ..output },
+        ] {
+            assert!(!gate(Some(unsupported), Some(&live), true, Some(7), false));
+        }
+        // The diagnostic names the first failed condition.
+        let reason = |gsi: &GsiSnapshot, active: bool, memory: Option<u64>| {
+            scoreboard_gate_failure(Some(output), Some(gsi), 7, active, memory)
+        };
+        assert_eq!(reason(&live, true, Some(7)), None);
+        assert_eq!(reason(&live, false, Some(7)), Some("capture_inactive"));
+        assert_eq!(reason(&not_in_match, true, Some(7)), Some("in_match"));
+        assert_eq!(reason(&stale, true, Some(7)), Some("gsi_stale"));
+        assert_eq!(reason(&other_epoch, true, Some(7)), Some("epoch"));
+        assert_eq!(reason(&live, true, Some(6)), Some("memory_epoch"));
+        assert_eq!(
+            scoreboard_gate_failure(Some(output), None, 7, true, Some(7)),
+            Some("no_gsi")
+        );
+        assert_eq!(
+            scoreboard_gate_failure(None, Some(&live), 7, true, Some(7)),
+            Some("output")
+        );
+    }
+
+    #[test]
+    fn scoreboard_read_shares_the_frame_fills_unknown_slots_and_holds_them() {
+        use crate::scoreboard_reader::{portrait_rect, GRAB_RECT};
+        let output = OutputInfo {
+            output_id: 4,
+            width: 1920,
+            height: 1080,
+            dpi: 96,
+        };
+        let (profile, _) = kohbor_capture_native::profile_rect(&output).unwrap();
+        let band = crate::topbar_cv::topbar_geometry(1920, 1080, 100)
+            .unwrap()
+            .band;
+        let start = Instant::now();
+        let mut worker = worker_with_profile(start, profile);
+        worker.game_phase = Some(GamePhase::Live);
+        worker.session_epoch = Some(7);
+        worker.controller.as_mut().unwrap().validated = true;
+        worker.source.topbar_occlusion_result = Some(false);
+        worker.draft_references = crate::draft_bar::tests::synthetic_matcher;
+        let live = GsiSnapshot {
+            team: Some("radiant".to_owned()),
+            session_epoch: Some(7),
+            in_match: true,
+            game_phase: Some(GamePhase::Live),
+            age_ms: Some(0),
+            ..GsiSnapshot::default()
+        };
+        let read = live.clone();
+        worker.gsi = GsiView::new(move || read.clone());
+        lock(&worker.draft).observe(Some(7), false, false);
+        let stride = GRAB_RECT.width as usize * 4;
+        let board = |paint: &[(usize, u32)]| {
+            let mut pixels = vec![24_u8; stride * GRAB_RECT.height as usize];
+            for (slot, seed) in paint {
+                let rect = portrait_rect(*slot);
+                let local = Rect {
+                    x: rect.x - GRAB_RECT.x,
+                    y: rect.y - GRAB_RECT.y,
+                    ..rect
+                };
+                crate::draft_bar::tests::paint_reference_art(&mut pixels, stride, local, *seed);
+            }
+            pixels
+        };
+
+        let closed = || {
+            // Textured terrain: no flat dark panel strip.
+            let mut state = 0x1234_5678_u32;
+            (0..stride * GRAB_RECT.height as usize / 4)
+                .flat_map(|_| {
+                    state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                    let value = 40 + (state >> 25) as u8;
+                    [value, value, value, 255]
+                })
+                .collect::<Vec<u8>>()
+        };
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        let mut cycle = 0_u64;
+        let mut sample = |worker: &mut CaptureHostWorker<
+            FakeFrameSource,
+            FakeCaptureAccess,
+            FakeAnalyzer,
+            FakeRisk,
+            FakeEvents,
+            MvpFrameHeaderCodec,
+        >,
+                          ms: u64,
+                          pixels: Option<Vec<u8>>| {
+            cycle += 1;
+            worker
+                .source
+                .queue_sized_frame(profile.width, profile.height, cycle);
+            match pixels {
+                Some(pixels) => worker.source.paired_frames.push_back(pixels),
+                None => worker.source.queue_topbar_frame(),
+            }
+            worker.capture_one(at(ms), ms, Some(&live));
+            *worker.source.topbar_requests.last().unwrap()
+        };
+
+        // First sample: the panel is open but one sample is not an opening. References for hero
+        // identity are requested in the background; sampling does not wait for them.
+        assert_eq!(
+            sample(&mut worker, 0, Some(board(&[(5, 1), (7, 2)]))),
+            Some(GRAB_RECT)
+        );
+        assert_eq!(worker.source.grab_calls, 1, "one acquisition per cycle");
+        assert_eq!(worker.scoreboard.snapshot().unwrap().reads_total, 0);
+        for _ in 0..400 {
+            worker.poll_scoreboard_references();
+            if lock(&worker.draft).scoreboard_matcher().is_some() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert!(lock(&worker.draft).scoreboard_matcher().is_some());
+        assert!(worker.scoreboard_buffer.is_empty(), "pixels are not kept");
+
+        // Within the sample interval the frame serves the top bar.
+        assert_eq!(sample(&mut worker, 100, None), Some(band));
+
+        // Second consecutive open sample: the opening edge, read at once.
+        assert_eq!(
+            sample(&mut worker, 300, Some(board(&[(5, 1), (7, 2)]))),
+            Some(GRAB_RECT)
+        );
+        {
+            let draft = lock(&worker.draft);
+            let slots = &draft.roster().slots;
+            assert_eq!(
+                slots[5].hero.value.as_deref(),
+                Some("npc_dota_hero_synthetic_one")
+            );
+            assert_eq!(slots[5].hero.source, "scoreboard");
+            assert_eq!(
+                slots[7].hero.value.as_deref(),
+                Some("npc_dota_hero_synthetic_two")
+            );
+            assert!(slots
+                .iter()
+                .enumerate()
+                .all(|(slot, p)| [5, 7].contains(&slot) || p.hero.value.is_none()));
+        }
+        assert!(worker.scoreboard_buffer.is_empty(), "pixels are not kept");
+        let snapshot = worker.scoreboard.snapshot().unwrap().clone();
+        assert_eq!(
+            (
+                snapshot.epoch,
+                snapshot.reads_total,
+                snapshot.openings_total
+            ),
+            (7, 1, 1)
+        );
+        assert!(snapshot.panel_open);
+        let hero5 = snapshot.slots[5].hero.clone().unwrap();
+        assert_eq!(hero5.value, "npc_dota_hero_synthetic_one");
+        assert_eq!(hero5.observed_at, at(300));
+        assert!(snapshot.slots[0].hero.is_none());
+        // Only 2 portraits were accepted (fewer than CONFIRM_MIN_HERO_ROWS): an unconfirmed read.
+        // Its indicator fields (dark Aghanim on the flat rows) are read and counted but not
+        // stored (owner 2026-12-11); the confirmed path is covered in `scoreboard_reader`.
+        assert!(snapshot.slots[0].aghs_scepter.is_none());
+        assert!(snapshot.slots[0].talents_learned.is_none());
+        assert!(snapshot.slots[0].ult_ready.is_none() && snapshot.slots[0].level.is_none());
+
+        // Still open: sampled, but not read again before the refresh about 1 s after the edge.
+        assert_eq!(
+            sample(&mut worker, 600, Some(board(&[(5, 2)]))),
+            Some(GRAB_RECT)
+        );
+        assert_eq!(worker.scoreboard.snapshot().unwrap().reads_total, 1);
+        // The refresh: a different reading for held slot 5 is a conflict, the hold stays and
+        // the snapshot hero keeps its older observation (age grows).
+        assert_eq!(
+            sample(&mut worker, 1300, Some(board(&[(5, 2)]))),
+            Some(GRAB_RECT)
+        );
+        let snapshot = worker.scoreboard.snapshot().unwrap().clone();
+        assert_eq!(snapshot.reads_total, 2);
+        assert_eq!(
+            lock(&worker.draft).roster().slots[5].hero.value.as_deref(),
+            Some("npc_dota_hero_synthetic_one")
+        );
+        assert_eq!(
+            snapshot.slots[5].hero.as_ref().unwrap().observed_at,
+            at(300)
+        );
+        assert_eq!(
+            snapshot.last_read_age(at(1500)),
+            Some(Duration::from_millis(200))
+        );
+
+        // Two closed samples close it; the next opening is read again (roster state does not
+        // matter).
+        sample(&mut worker, 1600, Some(closed()));
+        sample(&mut worker, 1900, Some(closed()));
+        assert!(!worker.scoreboard.snapshot().unwrap().panel_open);
+        sample(&mut worker, 2200, Some(board(&[(5, 1), (7, 2)])));
+        sample(&mut worker, 2500, Some(board(&[(5, 1), (7, 2)])));
+        let snapshot = worker.scoreboard.snapshot().unwrap().clone();
+        assert_eq!((snapshot.reads_total, snapshot.openings_total), (3, 2));
+        assert_eq!(
+            snapshot.slots[5].hero.as_ref().unwrap().observed_at,
+            at(2500)
+        );
+
+        // A window over Radiant row 0 only (the Dire player's enemy timers strip): the region is
+        // still grabbed, the panel is still detected (9 rows) and row 0 abstains.
+        sample(&mut worker, 2800, Some(closed()));
+        sample(&mut worker, 3100, Some(closed()));
+        assert!(!worker.scoreboard.snapshot().unwrap().panel_open);
+        for ms in [3400, 3700] {
+            worker
+                .source
+                .topbar_occlusion_results
+                .borrow_mut()
+                .extend([Some(true), Some(true)].into_iter().chain([Some(false); 9]));
+            assert_eq!(
+                sample(&mut worker, ms, Some(board(&[(5, 1), (7, 2)]))),
+                Some(GRAB_RECT)
+            );
+        }
+        let snapshot = worker.scoreboard.snapshot().unwrap().clone();
+        assert!(
+            snapshot.panel_open,
+            "opened within two samples despite the strip"
+        );
+        assert_eq!((snapshot.reads_total, snapshot.openings_total), (4, 3));
+        let observed = |slot: usize| {
+            snapshot.slots[slot]
+                .aghs_scepter
+                .as_ref()
+                .map(|o| o.observed_at)
+        };
+        // Every read here is unconfirmed (2 portraits), so no indicator was ever stored.
+        assert_eq!(observed(0), None, "the occluded row stays unknown");
+        assert_eq!(observed(1), None, "unconfirmed reads store no indicator");
+
+        // The panel flag clears at once when the GSI context ends, and when samples stop.
+        let mut ended = live.clone();
+        ended.game_phase = Some(GamePhase::PostGame);
+        worker.scoreboard_watchdog(at(3750), Some(&ended));
+        assert!(!worker.scoreboard.snapshot().unwrap().panel_open);
+        for ms in [4000, 4300] {
+            sample(&mut worker, ms, Some(board(&[(5, 1)])));
+        }
+        assert!(worker.scoreboard.snapshot().unwrap().panel_open);
+        worker.scoreboard_watchdog(at(5000), Some(&live));
+        assert!(
+            worker.scoreboard.snapshot().unwrap().panel_open,
+            "a sample 700 ms ago is not stale"
+        );
+        worker.scoreboard_watchdog(at(5400), Some(&live));
+        assert!(
+            !worker.scoreboard.snapshot().unwrap().panel_open,
+            "no sample for over 1 s"
+        );
+        let mut next_epoch = live.clone();
+        next_epoch.session_epoch = Some(8);
+        for ms in [5700, 6000] {
+            sample(&mut worker, ms, Some(board(&[(5, 1)])));
+        }
+        assert!(worker.scoreboard.snapshot().unwrap().panel_open);
+        worker.scoreboard_watchdog(at(6010), Some(&next_epoch));
+        assert!(
+            !worker.scoreboard.snapshot().unwrap().panel_open,
+            "another epoch clears the flag"
+        );
+
+        // Unknown occlusion, or too few unoccluded rows for the panel check: no grab, and a
+        // closed sample is fed instead.
+        for ms in [6300, 6600] {
+            sample(&mut worker, ms, Some(board(&[(5, 1)])));
+        }
+        assert!(worker.scoreboard.snapshot().unwrap().panel_open);
+        worker.source.topbar_occlusion_result = Some(true);
+        assert_ne!(sample(&mut worker, 6900, None), Some(GRAB_RECT));
+        assert_ne!(sample(&mut worker, 7200, None), Some(GRAB_RECT));
+        assert!(
+            !worker.scoreboard.snapshot().unwrap().panel_open,
+            "two unreadable samples close it"
+        );
+        worker.source.topbar_occlusion_result = None;
+        assert_ne!(sample(&mut worker, 7500, None), Some(GRAB_RECT));
+
+        // Diagnostics count every skip, also when the sampler is never reached, and reset
+        // after each 5 s line (and outside Live).
+        let diag = &worker.scoreboard_diag;
+        assert!(diag.samples_attempted >= 1 && diag.samples_taken >= 1);
+        let count = |worker: &CaptureHostWorker<_, _, _, _, _, _>, name: &str| {
+            worker
+                .scoreboard_diag
+                .skipped
+                .iter()
+                .find(|(reason, _)| *reason == name)
+                .map_or(0, |(_, n)| *n)
+        };
+        assert!(count(&worker, "occlusion_unknown") >= 1);
+        assert!(count(&worker, "rows_occluded") >= 2);
+        worker.scoreboard_diag = ScoreboardDiag::default();
+        worker.scoreboard_watchdog(at(8000), Some(&live));
+        worker.scoreboard_watchdog(at(8100), Some(&live));
+        assert_eq!(count(&worker, "not_reached"), 2);
+        worker.scoreboard_watchdog(at(13_100), Some(&live));
+        assert_eq!(count(&worker, "not_reached"), 0, "emitted and reset");
+        assert_eq!(worker.scoreboard_diag.window_started, Some(at(13_100)));
+        worker.scoreboard_watchdog(at(13_200), Some(&ended));
+        assert!(worker.scoreboard_diag.window_started.is_none());
+
+        // A new session epoch clears the snapshot.
+        assert!(worker.scoreboard.bind(8));
+        assert_eq!(worker.scoreboard.snapshot().unwrap().reads_total, 0);
+        let _ = std::fs::remove_dir_all(&worker.config.data_dir);
+    }
+
+    /// Owner 2026-12-11 (clip_0006 / log 06:14:29.447Z): a read that falls due on a frame whose
+    /// own panel check fails (the panel already closed, debounce not yet ended) is skipped and
+    /// counted, and taken on the next passing frame.
+    #[test]
+    fn scoreboard_read_due_on_a_closed_frame_is_skipped_and_taken_on_the_next_open_one() {
+        use crate::scoreboard_reader::{portrait_rect, GRAB_RECT};
+        let output = OutputInfo {
+            output_id: 4,
+            width: 1920,
+            height: 1080,
+            dpi: 96,
+        };
+        let (profile, _) = kohbor_capture_native::profile_rect(&output).unwrap();
+        let start = Instant::now();
+        let mut worker = worker_with_profile(start, profile);
+        worker.game_phase = Some(GamePhase::Live);
+        worker.session_epoch = Some(7);
+        worker.controller.as_mut().unwrap().validated = true;
+        worker.source.topbar_occlusion_result = Some(false);
+        worker.draft_references = crate::draft_bar::tests::synthetic_matcher;
+        let live = GsiSnapshot {
+            team: Some("radiant".to_owned()),
+            session_epoch: Some(7),
+            in_match: true,
+            game_phase: Some(GamePhase::Live),
+            age_ms: Some(0),
+            ..GsiSnapshot::default()
+        };
+        let read = live.clone();
+        worker.gsi = GsiView::new(move || read.clone());
+        lock(&worker.draft).observe(Some(7), false, false);
+        let stride = GRAB_RECT.width as usize * 4;
+        let board = || {
+            let mut pixels = vec![24_u8; stride * GRAB_RECT.height as usize];
+            let rect = portrait_rect(5);
+            let local = Rect {
+                x: rect.x - GRAB_RECT.x,
+                y: rect.y - GRAB_RECT.y,
+                ..rect
+            };
+            crate::draft_bar::tests::paint_reference_art(&mut pixels, stride, local, 1);
+            pixels
+        };
+        let closed = || {
+            let mut state = 0x1234_5678_u32;
+            (0..stride * GRAB_RECT.height as usize / 4)
+                .flat_map(|_| {
+                    state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                    let value = 40 + (state >> 25) as u8;
+                    [value, value, value, 255]
+                })
+                .collect::<Vec<u8>>()
+        };
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        let mut cycle = 0_u64;
+        let mut sample = |worker: &mut CaptureHostWorker<
+            FakeFrameSource,
+            FakeCaptureAccess,
+            FakeAnalyzer,
+            FakeRisk,
+            FakeEvents,
+            MvpFrameHeaderCodec,
+        >,
+                          ms: u64,
+                          pixels: Vec<u8>| {
+            cycle += 1;
+            worker
+                .source
+                .queue_sized_frame(profile.width, profile.height, cycle);
+            worker.source.paired_frames.push_back(pixels);
+            worker.capture_one(at(ms), ms, Some(&live));
+        };
+        let reads = |worker: &CaptureHostWorker<_, _, _, _, _, _>| {
+            worker.scoreboard.snapshot().unwrap().reads_total
+        };
+
+        // Opening edge at 300 ms: read on that (passing) frame, exactly as before.
+        sample(&mut worker, 0, board());
+        sample(&mut worker, 300, board());
+        assert_eq!(reads(&worker), 1);
+        assert_eq!(worker.scoreboard_diag.reads_skipped_frame_closed, 0);
+        // 1300 ms: the refresh is due but the frame fails the panel check. Still open (one
+        // failing sample), no read, counted once.
+        sample(&mut worker, 1300, closed());
+        assert!(worker.scoreboard.snapshot().unwrap().panel_open);
+        assert_eq!(reads(&worker), 1, "no read on a closed frame");
+        assert_eq!(worker.scoreboard_diag.reads_skipped_frame_closed, 1);
+        assert!(worker.scoreboard_buffer.is_empty(), "pixels are not kept");
+        // 1600 ms: the next passing frame takes the refresh that stayed due.
+        sample(&mut worker, 1600, board());
+        assert_eq!(reads(&worker), 2);
+        assert_eq!(
+            worker.scoreboard.snapshot().unwrap().last_read_at,
+            Some(at(1600))
+        );
+        // Two failing frames: the first is not due (the refresh was taken), the second closes.
+        sample(&mut worker, 1900, closed());
+        sample(&mut worker, 2200, closed());
+        assert!(!worker.scoreboard.snapshot().unwrap().panel_open);
+        assert_eq!(reads(&worker), 2);
+        assert_eq!(worker.scoreboard_diag.reads_skipped_frame_closed, 1);
+        let _ = std::fs::remove_dir_all(&worker.config.data_dir);
+    }
+
+    #[test]
     fn capture_pause_and_invalidation_skip_topbar_pairing() {
         let output = OutputInfo {
             output_id: 4,
@@ -4973,6 +7063,11 @@ mod tests {
                 .borrow_mut()
                 .pop_front()
                 .unwrap_or(self.topbar_occlusion_result)
+        }
+
+        // The fake scripts both secondary-crop occlusion queries from the same queue.
+        fn scoreboard_crop_occluded(&self, rect: Rect) -> Option<bool> {
+            self.topbar_crop_occluded(rect)
         }
 
         fn grab(&mut self, rect: Rect, _timeout_ms: u32, out: &mut Vec<u8>) -> Grab {
@@ -5941,6 +8036,7 @@ mod tests {
         let feed = Arc::new(Mutex::new(GsiSnapshot {
             game_phase: Some(GamePhase::Draft),
             draft_bar_allowed: true,
+            draft_screen: Some("strategy_time"),
             session_epoch: Some(7),
             draft_age_ms: Some(0),
             ..GsiSnapshot::default()
@@ -6015,9 +8111,22 @@ mod tests {
         assert!(roster.fields["colours"].is_u64() && roster.fields["lanes"].is_u64());
         assert!(!roster.fields.to_string().contains("synthetic_one"));
         assert_eq!(scores.fields["threshold"], 82);
+        // Owner 2026-12-11: `draft_slot_hero_changed` logs hero ids (game facts) of slot
+        // changes; no other line carries a hero id, and no line carries player data.
+        let change = logs
+            .iter()
+            .find(|entry| entry.event == "draft_slot_hero_changed")
+            .expect("the first identification of a slot is logged");
+        assert_eq!(change.fields["old_hero_id"], "none");
+        assert_eq!(change.fields["draft_screen"], "strategy_time");
+        assert!(change.fields["score_x100"].as_i64().unwrap() >= 82);
+        assert_eq!(change.fields["emitted"], 1);
         for entry in logs {
             let serialized = serde_json::to_string(&entry).unwrap();
-            assert!(!serialized.contains("synthetic_one") && !serialized.contains("PRIVATE_LABEL"));
+            assert!(!serialized.contains("PRIVATE_LABEL"));
+            if entry.event != "draft_slot_hero_changed" {
+                assert!(!serialized.contains("synthetic_one"), "{serialized}");
+            }
         }
         let emitted = lock(&published);
         assert!(emitted
@@ -6069,6 +8178,160 @@ mod tests {
         assert_eq!(draft_gate(&snapshot), Err("draft_bar_not_allowed"));
         snapshot.game_phase = Some(GamePhase::Pregame);
         assert_eq!(draft_gate(&snapshot), Err("not_draft_phase"));
+    }
+
+    /// Owner 2026-12-11: during TEAM_SHOWCASE (`draft_bar_allowed` but no exact draft screen)
+    /// the strip is still grabbed for the control-window display, but no frame is scored and the
+    /// roster stays as it was. Evidence class: synthetic.
+    #[test]
+    fn team_showcase_frames_are_grabbed_for_display_but_never_identified() {
+        let _gate = lock(&STATUS_TEST_GATE);
+        let start = Instant::now();
+        let geometry = draft_bar_geometry(1920, 1080, 100).unwrap();
+        let rect = geometry.strip_rect;
+        let mut source = phase_source();
+        source.occlusion_result = Some(false);
+        source.grabs.push_back((
+            Grab::Frame {
+                width: rect.width,
+                height: rect.height,
+                stride: rect.width * 4,
+                acquired_us: 0,
+            },
+            crate::draft_bar::tests::synthetic_strip(&geometry),
+        ));
+        let mut worker = fake_worker(source, true, start, events());
+        worker.draft_references = crate::draft_bar::tests::synthetic_matcher;
+        worker.gsi = GsiView::new(|| GsiSnapshot {
+            game_phase: Some(GamePhase::Draft),
+            draft_bar_allowed: true,
+            draft_screen: None,
+            session_epoch: Some(7),
+            draft_age_ms: Some(0),
+            ..GsiSnapshot::default()
+        });
+        let logs = crate::logging::collect_test_logs(|| {
+            worker.cycle_at(start, 0);
+            worker.cycle_at(start + Duration::from_secs(1), 1000);
+        });
+        assert_eq!(worker.source.grabbed_rects, [rect]);
+        assert_eq!(worker.grab_total, 1);
+        let memory = lock(&worker.draft);
+        assert_eq!(memory.roster().counts().heroes, 0);
+        let (has_frame, _, identified) = memory.log_summary();
+        assert!(
+            has_frame,
+            "the showcase frame is kept for the strip display"
+        );
+        assert_eq!(identified, 0);
+        drop(memory);
+        let events: Vec<&str> = logs.iter().map(|entry| entry.event.as_str()).collect();
+        assert!(!events.contains(&"draft_slot_hero_changed"), "{events:?}");
+        let gate = logs
+            .iter()
+            .find(|entry| entry.event == "draft_identify_gate")
+            .expect("the identification gate is logged");
+        assert_eq!(gate.fields["identify"], false);
+        assert_eq!(gate.fields["draft_screen"], "none");
+    }
+
+    /// Evidence class: synthetic. The slot-change log stops at 60 lines per session epoch and
+    /// starts again for a new epoch.
+    #[test]
+    fn slot_change_log_is_capped_per_session() {
+        let mut log = SlotChangeLog::default();
+        for _ in 0..SLOT_CHANGE_LOG_MAX {
+            assert!(log.admit(3));
+        }
+        assert!(!log.admit(3));
+        assert_eq!(log.emitted, 60);
+        assert!(log.admit(4));
+        assert_eq!(log.emitted, 1);
+    }
+
+    /// Evidence class: synthetic. The duplicate-hero line is written once per change of the slot
+    /// mask, not on every cycle, and once more when the duplicate is gone.
+    #[test]
+    fn roster_duplicate_line_is_logged_once_per_change() {
+        let _gate = lock(&STATUS_TEST_GATE);
+        let start = Instant::now();
+        let mut worker = fake_worker(phase_source(), true, start, events());
+        {
+            let mut memory = lock(&worker.draft);
+            memory.observe(Some(7), false, false);
+        }
+        let draft = worker.draft.clone();
+        let set = |slot: usize, hero: &str| {
+            lock(&draft).roster_mut().slots[slot].hero.value = Some(hero.to_owned());
+        };
+        let logs = crate::logging::collect_test_logs(|| {
+            worker.log_roster_duplicates(None);
+            set(2, "npc_dota_hero_queenofpain");
+            set(6, "npc_dota_hero_queenofpain");
+            worker.log_roster_duplicates(None);
+            worker.log_roster_duplicates(None);
+            set(6, "npc_dota_hero_omniknight");
+            worker.log_roster_duplicates(None);
+            worker.log_roster_duplicates(None);
+        });
+        let lines: Vec<_> = logs
+            .iter()
+            .filter(|entry| entry.event == "draft_roster_duplicate_heroes")
+            .collect();
+        assert_eq!(lines.len(), 2, "{lines:?}");
+        assert_eq!(lines[0].fields["slots_mask"], (1 << 2) | (1 << 6));
+        assert_eq!(lines[0].fields["slots"], 2);
+        assert_eq!(lines[0].fields["hero_ids"], "npc_dota_hero_queenofpain");
+        assert_eq!(lines[1].fields["slots_mask"], 0);
+    }
+
+    /// Owner 2026-12-11: a hero held in one enemy slot and one ally slot is unknown in the
+    /// enemy roster; the other enemies stay known. Evidence class: synthetic.
+    #[test]
+    fn enemy_roster_hides_a_hero_also_held_in_an_ally_slot() {
+        // The 2026-12-10 case: own side Dire, Queen of Pain held in Radiant 2 and Dire 6.
+        let roster = roster_with(&[
+            (0, "npc_dota_hero_rubick"),
+            (1, "npc_dota_hero_skeleton_king"),
+            (2, "npc_dota_hero_queenofpain"),
+            (3, "npc_dota_hero_shadow_shaman"),
+            (4, "npc_dota_hero_bex"),
+            (6, "npc_dota_hero_queenofpain"),
+            (9, "npc_dota_hero_sniper"),
+        ]);
+        let slots = enemy_roster_slots(partial_roster_gate("dire"), &roster.slots).unwrap();
+        assert_eq!(slots[2], None);
+        assert_eq!(slots[0].as_deref(), Some("npc_dota_hero_rubick"));
+        assert_eq!(slots[4].as_deref(), Some("npc_dota_hero_bex"));
+        // The memory still holds both copies.
+        assert_eq!(
+            roster.slots[2].hero.value.as_deref(),
+            Some("npc_dota_hero_queenofpain")
+        );
+        // A duplicate within the enemy team is unknown in both slots, the rest stays known.
+        let roster = roster_with(&[
+            (5, "npc_dota_hero_axe"),
+            (6, "npc_dota_hero_bane"),
+            (8, "npc_dota_hero_axe"),
+        ]);
+        let slots = enemy_roster_slots(partial_roster_gate("radiant"), &roster.slots).unwrap();
+        assert_eq!(
+            slots,
+            vec![
+                None,
+                Some("npc_dota_hero_bane".to_owned()),
+                None,
+                None,
+                None
+            ]
+        );
+        // The roster-state line counts duplicated slots as unknown.
+        let state = RosterState::new(&roster.slots, &[]);
+        assert_eq!(state.dire_known, 1);
+        assert_eq!(
+            state.unknown_mask & ((1 << 5) | (1 << 8)),
+            (1 << 5) | (1 << 8)
+        );
     }
 
     #[test]
@@ -10283,5 +12546,392 @@ mod tests {
             assert_eq!(payload["visible"], Value::Null, "{payload}");
             assert!(!has_event(&payload, "enemy_missing"));
         }
+    }
+
+    fn partial_roster_gate(team: &str) -> EnemyRosterGate<'_> {
+        EnemyRosterGate {
+            gsi_epoch: Some(9),
+            memory_epoch: Some(9),
+            live: true,
+            in_match: true,
+            fresh: true,
+            team: Some(team),
+        }
+    }
+
+    fn roster_with(heroes: &[(usize, &str)]) -> crate::draft_roster::SlotRoster {
+        let mut roster = crate::draft_roster::SlotRoster::default();
+        for (slot, hero) in heroes {
+            roster.slots[*slot].hero.value = Some((*hero).to_owned());
+        }
+        roster
+    }
+
+    const DIRE_FIVE: [(usize, &str); 5] = [
+        (5, "npc_dota_hero_axe"),
+        (6, "npc_dota_hero_bane"),
+        (7, "npc_dota_hero_chen"),
+        (8, "npc_dota_hero_dazzle"),
+        (9, "npc_dota_hero_enigma"),
+    ];
+
+    /// Evidence class: synthetic. Five known enemies come back in roster (strip) order.
+    #[test]
+    fn enemy_roster_returns_five_known_enemies_in_strip_order() {
+        let mut heroes = DIRE_FIVE.to_vec();
+        heroes.push((0, "npc_dota_hero_bex"));
+        let roster = roster_with(&heroes);
+        let slots = enemy_roster_slots(partial_roster_gate("radiant"), &roster.slots).unwrap();
+        assert_eq!(
+            slots,
+            DIRE_FIVE
+                .iter()
+                .map(|(_, hero)| Some((*hero).to_owned()))
+                .collect::<Vec<_>>()
+        );
+    }
+
+    /// Evidence class: synthetic. One unread enemy keeps its column index as `None`.
+    #[test]
+    fn enemy_roster_keeps_an_unknown_slot_at_its_index() {
+        let roster = roster_with(&[DIRE_FIVE[0], DIRE_FIVE[1], DIRE_FIVE[3], DIRE_FIVE[4]]);
+        let slots = enemy_roster_slots(partial_roster_gate("radiant"), &roster.slots).unwrap();
+        assert_eq!(slots.len(), 5);
+        assert_eq!(slots[0].as_deref(), Some("npc_dota_hero_axe"));
+        assert_eq!(slots[1].as_deref(), Some("npc_dota_hero_bane"));
+        assert_eq!(slots[2], None);
+        assert_eq!(slots[3].as_deref(), Some("npc_dota_hero_dazzle"));
+        assert_eq!(slots[4].as_deref(), Some("npc_dota_hero_enigma"));
+        // A Dire player sees the Radiant slots 0-4 in the same order.
+        let roster = roster_with(&[(1, "npc_dota_hero_axe"), (4, "npc_dota_hero_bane")]);
+        let slots = enemy_roster_slots(partial_roster_gate("dire"), &roster.slots).unwrap();
+        assert_eq!(
+            slots,
+            vec![
+                None,
+                Some("npc_dota_hero_axe".to_owned()),
+                None,
+                None,
+                Some("npc_dota_hero_bane".to_owned())
+            ]
+        );
+    }
+
+    /// Evidence class: synthetic. No known enemy, a duplicate or a malformed id is not a roster.
+    #[test]
+    fn enemy_roster_rejects_none_known_and_duplicates() {
+        let roster = roster_with(&[(0, "npc_dota_hero_bex")]);
+        assert_eq!(
+            enemy_roster_slots(partial_roster_gate("radiant"), &roster.slots),
+            Err("ROSTER_UNKNOWN")
+        );
+        let roster = roster_with(&[(5, "npc_dota_hero_axe"), (8, "npc_dota_hero_axe")]);
+        assert_eq!(
+            enemy_roster_slots(partial_roster_gate("radiant"), &roster.slots),
+            Err("ROSTER_UNKNOWN")
+        );
+        // A malformed id is treated as unknown, not as a hero.
+        let roster = roster_with(&[(5, "axe"), (6, "npc_dota_hero_bane")]);
+        let slots = enemy_roster_slots(partial_roster_gate("radiant"), &roster.slots).unwrap();
+        assert_eq!(slots[0], None);
+        assert_eq!(slots[1].as_deref(), Some("npc_dota_hero_bane"));
+    }
+
+    /// Evidence class: synthetic. Every session precondition still gates the roster.
+    #[test]
+    fn enemy_roster_keeps_every_session_precondition() {
+        let roster = roster_with(&DIRE_FIVE);
+        let base = partial_roster_gate("radiant");
+        assert!(enemy_roster_slots(base, &roster.slots).is_ok());
+        let failing = [
+            EnemyRosterGate {
+                memory_epoch: Some(8),
+                ..base
+            },
+            EnemyRosterGate {
+                memory_epoch: None,
+                ..base
+            },
+            EnemyRosterGate {
+                gsi_epoch: None,
+                ..base
+            },
+            EnemyRosterGate {
+                live: false,
+                ..base
+            },
+            EnemyRosterGate {
+                in_match: false,
+                ..base
+            },
+            EnemyRosterGate {
+                fresh: false,
+                ..base
+            },
+            EnemyRosterGate { team: None, ..base },
+            EnemyRosterGate {
+                team: Some("spectator"),
+                ..base
+            },
+        ];
+        for gate in failing {
+            assert_eq!(
+                enemy_roster_slots(gate, &roster.slots),
+                Err("ROSTER_UNKNOWN"),
+                "{gate:?}"
+            );
+        }
+    }
+
+    /// Evidence class: synthetic. Roster-state counts and masks carry slot numbers only.
+    #[test]
+    fn roster_state_counts_sides_and_masks_unknown_and_abstained_slots() {
+        let roster = roster_with(&[
+            (0, "npc_dota_hero_bex"),
+            (1, "npc_dota_hero_axe"),
+            (5, "npc_dota_hero_bane"),
+            (6, "npc_dota_hero_chen"),
+            (7, "npc_dota_hero_dazzle"),
+            (9, "npc_dota_hero_enigma"),
+        ]);
+        let mut readings: Vec<Option<crate::scoreboard_reader::ScoreboardHero>> = (0..10)
+            .map(|_| {
+                Some(crate::scoreboard_reader::ScoreboardHero {
+                    hero_id: "npc_dota_hero_x".to_owned(),
+                    confidence: 1.0,
+                })
+            })
+            .collect();
+        readings[8] = None;
+        readings[3] = None;
+        let state = RosterState::new(&roster.slots, &readings);
+        assert_eq!(state.radiant_known, 2);
+        assert_eq!(state.dire_known, 4);
+        assert_eq!(
+            state.unknown_mask,
+            (1 << 2) | (1 << 3) | (1 << 4) | (1 << 8)
+        );
+        assert_eq!(state.abstained_mask, (1 << 3) | (1 << 8));
+        assert_eq!(state.enemy_known("radiant"), Some(4));
+        assert_eq!(state.enemy_known("dire"), Some(2));
+        assert_eq!(state.enemy_known("spectator"), None);
+    }
+
+    /// Evidence class: synthetic. The roster-state line needs a confirmed panel, waits 5 s
+    /// between lines, stops at 120 per session and starts over for a new session.
+    #[test]
+    fn roster_state_log_is_rate_limited_per_session() {
+        let start = Instant::now();
+        let mut log = RosterStateLog::default();
+        assert!(!log.admit(1, false, start));
+        assert!(log.admit(1, true, start));
+        assert!(!log.admit(1, true, start + Duration::from_secs(4)));
+        assert!(log.admit(1, true, start + Duration::from_secs(5)));
+        for step in 2..200u64 {
+            log.admit(1, true, start + Duration::from_secs(5 * step));
+        }
+        assert_eq!(log.emitted, ROSTER_STATE_MAX);
+        assert!(!log.admit(1, true, start + Duration::from_secs(5_000)));
+        assert!(log.admit(2, true, start + Duration::from_secs(5_000)));
+        assert_eq!(log.emitted, 1);
+    }
+
+    /// Evidence class: synthetic. The unconfirmed slot-scores line needs scored rows, waits 5 s
+    /// between lines, stops at 60 per session and starts over for a new session.
+    #[test]
+    fn slot_scores_log_is_rate_limited_per_session() {
+        let start = Instant::now();
+        let mut log = SlotScoresLog::default();
+        assert!(!log.admit(1, 0, false, start));
+        assert_eq!(log.emitted(false), 0);
+        assert!(log.admit(1, 10, false, start));
+        assert!(!log.admit(1, 10, false, start + Duration::from_millis(4_999)));
+        assert!(log.admit(1, 10, false, start + Duration::from_secs(5)));
+        for step in 2..200u64 {
+            log.admit(1, 10, false, start + Duration::from_secs(5 * step));
+        }
+        assert_eq!(log.emitted(false), SLOT_SCORES_UNCONFIRMED_MAX);
+        assert_eq!(SLOT_SCORES_UNCONFIRMED_MAX, 60);
+        assert_eq!(log.emitted(true), 0);
+        assert!(!log.admit(1, 10, false, start + Duration::from_secs(5_000)));
+        assert!(log.admit(2, 10, false, start + Duration::from_secs(5_000)));
+        assert_eq!(log.emitted(false), 1);
+    }
+
+    /// Evidence class: synthetic. The 2026-12-10 20:11 match: false openings used the whole
+    /// unconfirmed budget, yet a confirmed read later in the session (and right after an
+    /// unconfirmed line) is still admitted, because the kinds have separate budgets and spacing.
+    #[test]
+    fn slot_scores_confirmed_line_is_not_starved_by_unconfirmed_lines() {
+        let start = Instant::now();
+        let at = |s: u64| start + Duration::from_secs(s);
+        let mut log = SlotScoresLog::default();
+        for step in 0..SLOT_SCORES_UNCONFIRMED_MAX as u64 {
+            assert!(log.admit(1, 10, false, at(5 * step)));
+        }
+        let last = 5 * (SLOT_SCORES_UNCONFIRMED_MAX as u64 - 1);
+        assert!(
+            !log.admit(1, 10, false, at(last + 5)),
+            "unconfirmed budget used up"
+        );
+        // Same instant as the last unconfirmed line: spacing is per kind.
+        assert!(log.admit(1, 10, true, at(last)));
+        assert_eq!(log.emitted(true), 1);
+        assert_eq!(log.emitted(false), SLOT_SCORES_UNCONFIRMED_MAX);
+        // A confirmed read without scored rows still uses no budget.
+        assert!(!log.admit(1, 0, true, at(last + 100)));
+        assert_eq!(log.emitted(true), 1);
+    }
+
+    /// Evidence class: synthetic. Confirmed lines wait 5 s between them (independent of
+    /// unconfirmed ones), stop at 30 per session and start over for a new session.
+    #[test]
+    fn slot_scores_confirmed_budget_is_capped_and_spaced() {
+        let start = Instant::now();
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        let mut log = SlotScoresLog::default();
+        assert!(log.admit(1, 10, true, at(0)));
+        assert!(!log.admit(1, 10, true, at(4_999)), "confirmed spacing");
+        assert!(
+            log.admit(1, 10, false, at(1_000)),
+            "unconfirmed not held by confirmed"
+        );
+        assert!(!log.admit(1, 10, false, at(5_999)), "unconfirmed spacing");
+        assert!(log.admit(1, 10, true, at(5_000)));
+        for step in 2..200u64 {
+            log.admit(1, 10, true, at(5_000 * step));
+        }
+        assert_eq!(log.emitted(true), SLOT_SCORES_CONFIRMED_MAX);
+        assert_eq!(SLOT_SCORES_CONFIRMED_MAX, 30);
+        assert!(!log.admit(1, 10, true, at(5_000_000)));
+        assert_eq!(log.emitted(false), 1);
+        assert!(
+            log.admit(1, 10, false, at(5_000_000)),
+            "unconfirmed budget unaffected"
+        );
+        assert!(log.admit(2, 10, true, at(5_000_000)));
+        assert_eq!((log.emitted(true), log.emitted(false)), (1, 0));
+    }
+
+    /// Evidence class: synthetic. An unconfirmed read where all 10 rows abstain (the 2026-12-10
+    /// 16:12 match) is admitted (from the unconfirmed budget), and the merge keeps abstain
+    /// codes (no row turns into code 3).
+    #[test]
+    fn slot_scores_are_admitted_for_unconfirmed_all_abstain_reads() {
+        use crate::scoreboard_reader::{SlotScore, SlotScoreReason as R};
+        let abstain = SlotScore {
+            best: Some(0.41),
+            margin: Some(0.03),
+            reason: R::BelowThreshold,
+            flat: false,
+        };
+        let none: Vec<Option<String>> = vec![None; 10];
+        let scores = slot_scores_after_merge(vec![abstain; 10], true, &none);
+        assert!(scores.iter().all(|s| s.reason == R::BelowThreshold));
+        let start = Instant::now();
+        let mut log = SlotScoresLog::default();
+        assert!(log.admit(7, scores.len(), false, start));
+        assert!(!log.admit(7, scores.len(), false, start + Duration::from_secs(1)));
+        assert!(log.admit(7, scores.len(), false, start + Duration::from_secs(5)));
+        assert_eq!(log.emitted(false), 2);
+        let line = crate::scoreboard_reader::encode_slot_scores(&scores);
+        assert_eq!(line.reasons, "1111111111");
+        assert_eq!(line.best_x100, "41,41,41,41,41,41,41,41,41,41");
+        assert_eq!(line.second_x100, "38,38,38,38,38,38,38,38,38,38");
+    }
+
+    /// Evidence class: synthetic. A row the matcher accepted but the roster did not take from
+    /// this read is coded 3; other codes and an unmerged read are left alone.
+    #[test]
+    fn slot_scores_mark_roster_rejected_rows_only_after_a_merge() {
+        use crate::scoreboard_reader::{SlotScore, SlotScoreReason as R};
+        let row = |reason| SlotScore {
+            best: Some(0.9),
+            margin: Some(0.2),
+            reason,
+            flat: false,
+        };
+        let scores = vec![row(R::ReadOk), row(R::ReadOk), row(R::BelowThreshold)];
+        let confirmed = vec![Some("a".to_owned()), None, None];
+        let reasons = |scores: Vec<SlotScore>| scores.iter().map(|s| s.reason).collect::<Vec<_>>();
+        assert_eq!(
+            reasons(slot_scores_after_merge(scores.clone(), true, &confirmed)),
+            vec![R::ReadOk, R::RosterRejected, R::BelowThreshold]
+        );
+        assert_eq!(
+            reasons(slot_scores_after_merge(scores, false, &confirmed)),
+            vec![R::ReadOk, R::ReadOk, R::BelowThreshold]
+        );
+    }
+
+    /// Evidence class: synthetic. Only rows coded 3 whose slot holds a DIFFERENT hero are
+    /// conflicts; duplicates (slot empty), agreements and other codes are not.
+    #[test]
+    fn roster_conflicts_are_reason_3_rows_held_by_another_hero() {
+        use crate::scoreboard_reader::{ScoreboardHero, SlotScore, SlotScoreReason as R};
+        let row = |reason, best| SlotScore {
+            best: Some(best),
+            margin: Some(0.38),
+            reason,
+            flat: false,
+        };
+        let read = |id: &str| {
+            Some(ScoreboardHero {
+                hero_id: id.to_owned(),
+                confidence: 0.93,
+            })
+        };
+        let scores = vec![
+            row(R::ReadOk, 0.9),          // agreed
+            row(R::RosterRejected, 0.93), // conflict
+            row(R::RosterRejected, 0.88), // duplicate: slot empty
+            row(R::BelowThreshold, 0.5),  // abstained, slot held
+            row(R::RosterRejected, 0.91), // reason 3 but same hero held: not a conflict
+        ];
+        let readings = vec![read("a"), read("b"), read("c"), None, read("e")];
+        let held = vec![Some("a"), Some("x"), None, Some("d"), Some("e")];
+        let conflicts = roster_conflicts(&scores, &readings, &held);
+        assert_eq!(
+            conflicts,
+            vec![RosterConflict {
+                row: 1,
+                held_hero_id: "x".to_owned(),
+                read_hero_id: "b".to_owned(),
+                best: 0.93,
+                margin: 0.38,
+            }]
+        );
+        // Short inputs never panic.
+        assert!(roster_conflicts(&scores, &readings[..1], &held).is_empty());
+    }
+
+    /// Evidence class: synthetic. Conflict lines: one per row per 30 s (other rows independent),
+    /// at most 20 per session, counters reset for a new session.
+    #[test]
+    fn roster_conflict_log_is_rate_limited_per_row_and_session() {
+        let start = Instant::now();
+        let mut log = RosterConflictLog::default();
+        assert!(log.admit(1, 1, start));
+        assert!(!log.admit(1, 1, start + Duration::from_millis(29_999)));
+        assert!(log.admit(1, 2, start + Duration::from_secs(1)));
+        assert!(log.admit(1, 1, start + Duration::from_secs(30)));
+        assert!(!log.admit(1, crate::draft_bar::SLOT_COUNT, start));
+        assert_eq!(log.emitted, 3);
+        for step in 2..100u64 {
+            log.admit(1, 0, start + Duration::from_secs(30 * step));
+        }
+        assert_eq!(log.emitted, ROSTER_CONFLICT_MAX);
+        assert_eq!(ROSTER_CONFLICT_MAX, 20);
+        assert!(!log.admit(1, 9, start + Duration::from_secs(10_000)));
+        assert!(log.admit(2, 1, start + Duration::from_secs(10_000)));
+        assert_eq!(log.emitted, 1);
+    }
+
+    /// Evidence class: synthetic. Array log values are dropped by the logger, so the false-open
+    /// rows are joined into one string.
+    #[test]
+    fn join_csv_keeps_negative_markers() {
+        assert_eq!(join_csv(&[12, -1, 3]), "12,-1,3");
+        assert_eq!(join_csv(&[]), "");
     }
 }

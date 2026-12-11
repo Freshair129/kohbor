@@ -350,8 +350,14 @@ export interface CountdownLabel {
   occurrence_seconds?: number;
 }
 
-/** The map counter is limited to two characters; long timers stay off-map until they fit. */
+/** Rune timer on the map: plain whole seconds, rounded up, no unit and no padding ("125", "9"). Null below one second. */
 export function formatRuneCountdown(seconds: number): string | null {
+  if (!Number.isFinite(seconds) || seconds < 1) return null;
+  return String(Math.ceil(seconds));
+}
+
+/** Compact two-character timing used by the Roshan switch countdown: two-digit seconds, then rounded-up minutes ("4m"). */
+export function formatCompactCountdown(seconds: number): string | null {
   if (!Number.isFinite(seconds) || seconds < 1) return null;
   const remaining = Math.ceil(seconds);
   if (remaining < 60) return String(remaining).padStart(2, "0");
@@ -443,9 +449,19 @@ export function spotLabels(
   }
   return [...bySpot.values()].map(spot => ({
     ...spot,
-    labels: spot.labels.sort((left, right) => left.objective.localeCompare(right.objective)),
+    labels: [nextRuneLabel(spot.labels)],
     positionPatchDiffers: spot.labels.some(label => label.patch_version !== null && label.patch_version !== RUNE_SPOT_PROVENANCE.patch),
   }));
+}
+
+/**
+ * One timer per map spot: the label that spawns next (smallest remaining time; a spawned label has 0 and
+ * therefore wins until its brief pulse ends, after which the next rune begins to show).
+ * Ties break by the fixed COUNTDOWN_OBJECTIVES order (power, bounty, wisdom, lotus).
+ */
+export function nextRuneLabel(labels: readonly CountdownLabel[]): CountdownLabel {
+  const rank = (label: CountdownLabel) => (COUNTDOWN_OBJECTIVES as readonly string[]).indexOf(label.objective);
+  return [...labels].sort((left, right) => left.remaining - right.remaining || rank(left) - rank(right))[0] as CountdownLabel;
 }
 
 export function objectiveShortName(objective: CountdownObjective, locale: "th" | "en"): string {

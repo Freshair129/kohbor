@@ -2,8 +2,8 @@
 title: "Security and Privacy Specification"
 doc_id: "SECURITY-PRIVACY"
 status: "draft"
-version: "0.3.9"
-updated: "2026-11-25"
+version: "0.3.10"
+updated: "2026-12-11"
 owner: "Product Owner"
 approval_status: "not_approved"
 authority: "DEC-BASELINE; elaborates admission, consent, data flow, authority and protection for the requirements that cite it in contracts/requirements.json. PRD/SRS and recorded decisions govern; it adds no permission or data flow."
@@ -31,6 +31,7 @@ This document specifies target behavior, not a verified implementation. Naming a
 | Account identifiers, contacts, credentials and security data | Minimal identity operations | Forbidden in prompts | Account tokens/identifiers forbidden | Purpose-limited identity/social authorization | Forbidden |
 | Private friendships, blocks, presence and invitations | Account UI | Forbidden | Only separately specified proof/ticket exchange | Private bounded records | Forbidden |
 | Diagnostic paths, logs and performance samples | Local diagnostics | Forbidden | Forbidden | No automatic upload | Forbidden |
+| Lab debug clips (LAB-002): unredacted scoreboard crops that can show other players' names and avatars and part of the owner's screen, with `clip.json` numbers | Lab builds only, both launch switches set; local folder `lab/lab-debug-clips/` | Forbidden | Forbidden | Forbidden; never uploaded | Forbidden |
 | Static persona and fixed instructions with no player data | Local configuration | Permitted | Unnecessary | Unnecessary | Forbidden |
 | Own hero ID from admitted GSI and optional manually chosen bracket for public hero statistics | Native public statistics adapter | Separate advice projection above | Separate relay projection below | Forbidden | Permitted only with separate explicit consent |
 | Selected replay hero ID for OpenDota benchmarks; optional parameterless public hero list for ID mapping | Native benchmark adapter; percentile comparison stays local | Forbidden | Forbidden | Forbidden | Permitted only with separate benchmarks consent; benchmark request contains only the hero ID, while `/api/heroes` has no parameters |
@@ -139,6 +140,8 @@ Player memory is derived locally. Clearing it writes a durable nondecreasing log
 
 Secret/private keys and authentication tokens never enter prompts, ordinary logs, URLs or source control. Public verification keys may be version controlled and shipped. Provider keys belong only in the authentication channel for the selected provider. Signing private keys belong to the release service, separate from verification keys shipped to clients. Production storage for signing and provider keys, and key rotation/revocation, still need explicit platform decisions before those services ship.
 
+Lab debug clips (LAB-002, DEC-LAB-DEBUG-CLIPS, owner decision in chat 2026-12-11) are the one stored screen-image exception: only a build with the Lab feature, and only when `KOHBOR_LAB=1` and `KOHBOR_LAB_DEBUG_CLIPS=1` are both set at launch, stores scoreboard crops. The frames are unredacted (no name blackout in phase A) and can contain other players' names and avatars and any window over the scoreboard area, Kohbor overlays included. They stay in the local app-data folder `lab/lab-debug-clips/`, are never uploaded or logged (log lines carry numbers and the folder name, no path) and are never committed. The owner deletes them by deleting the folder or a `clip_NNNN` folder; the app keeps no index. At the 1 GB total cap saving stops; nothing is deleted automatically. Clips are diagnostic only.
+
 No automatic gameplay analytics, crash uploads or diagnostic exports. Local audits contain sanitized reason codes/metadata, never forbidden payloads or credentials.
 
 ### Account sessions, credentials and offline cache
@@ -161,6 +164,7 @@ Inspect actual outbound payloads and filesystem writes during success, failure, 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.10 | 2026-12-11 | DEC-LAB-DEBUG-CLIPS adds the Lab-only debug clip route (LAB-002): local unredacted scoreboard crops, two launch switches, stop at cap without deletion. |
 | 0.3.9 | 2026-11-25 | DEC-AI-PROVIDERS records per-provider consent and DPAPI keys, fixed/loopback/custom routes, no redirects, match-phase blocking and loopback disclosure. |
 | 0.3.8 | 2026-11-23 | DEC-OVERVIEW adds the Kohbor news route (UPDATE-005) and the local own-match history (MEM-006). |
 | 0.3.6 | 2026-11-20 | DEC-PICK-STATS adds a separate public hero statistics route, opt-in and cache erasure rules (STATS-001–003). |

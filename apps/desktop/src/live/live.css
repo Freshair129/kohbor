@@ -226,27 +226,67 @@ main.live-tab.live-dashboard { display: grid; grid-template-columns: minmax(0, 1
 .live-postgame-watcher { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .live-postgame-parse-state { font-weight: 650; }
 .live-postgame-reopen { justify-self: center; min-height: 36px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 650; }
-.live-postgame-final-card-list { gap: 3px; overflow: hidden; }
-.live-postgame-final-card { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 3px; min-height: 0; padding: 4px; overflow: hidden; border-left-width: 3px; border-radius: 5px; }
-.live-postgame-final-card.is-radiant { --c: var(--ally); }
-.live-postgame-final-card.is-dire { --c: var(--enemy); }
-.live-postgame-final-card.is-own { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ally) 22%, transparent); }
-.live-postgame-final-card.is-unknown { border-style: dashed; }
-.live-postgame-final-card-heading { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 3px 6px; min-width: 0; }
-.live-postgame-final-card-heading .hero-portrait { width: 32px; height: 32px; }
-.live-postgame-final-card-heading > strong { grid-column: 2; grid-row: 1; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.live-postgame-final-card-heading > span:not(.hero-portrait) { color: var(--text-2); font-size: 12px; white-space: nowrap; }
-.live-postgame-final-card-heading > .live-postgame-final-card-you { grid-column: 3; grid-row: 1; padding: 2px 6px; border: 1px solid var(--ally); border-radius: 999px; color: var(--ally); font-size: 12px; font-weight: 700; }
-.live-postgame-final-card-heading > .live-postgame-final-card-level { grid-column: 2; grid-row: 2; overflow: hidden; text-overflow: ellipsis; }
-.live-postgame-final-card-heading > small { grid-column: 3; grid-row: 2; color: var(--muted); font-size: 12px; line-height: 1.2; text-align: right; white-space: normal; }
-.live-postgame-final-card-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; margin: 0; font-size: 12px; line-height: 1.2; }
-.live-postgame-final-card-stats > div { display: flex; justify-content: space-between; gap: 4px; min-width: 0; }
-.live-postgame-final-card-stats dt { color: var(--text-2); white-space: nowrap; }
-.live-postgame-final-card-stats dd { overflow: hidden; margin: 0; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
-/* Final items keep the native 88x64 art ratio: the box takes its width from its height, never from the column. */
-.live-postgame-final-card-items { display: flex; align-items: flex-end; justify-content: flex-start; gap: 2px; min-width: 0; min-height: 0; overflow: hidden; }
-.live-postgame-final-card-items > span { position: relative; display: grid; flex: none; place-items: center; box-sizing: content-box; min-width: 0; height: calc(min(100%, 24px) - 2px); aspect-ratio: 88 / 64; overflow: hidden; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.live-postgame-final-card-items img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.live-postgame-final-card-list { gap: 4px; overflow: hidden; container-type: inline-size; }
+/* Final hero card: see docs/design/POSTGAME-FINAL-CARDS. 340x115 cell; text never below 12px. */
+.live-postgame-final-card { --pg-portrait: 44px; --pg-item-h: 24px; --pg-nw-w: 96px; --pg-tint: var(--ally-surface); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--pg-nw-w); grid-template-rows: var(--pg-portrait) 18px var(--pg-item-h) 4px; column-gap: 8px; row-gap: 4px; align-content: center; min-height: 0; padding: 6px 8px 5px; overflow: hidden; border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 6px; background: var(--surface); color: var(--text); font-size: 12px; line-height: 1.35; }
+.live-postgame-final-card.is-radiant { --c: var(--ally); --pg-tint: var(--ally-surface); }
+.live-postgame-final-card.is-dire { --c: var(--enemy); --pg-tint: var(--enemy-surface); }
+.live-postgame-final-card.is-own { border-color: var(--accent); border-left-color: var(--c); }
+.live-postgame-final-card.is-unknown { border-top-style: dashed; border-right-style: dashed; border-bottom-style: dashed; border-color: var(--stale); }
+.live-postgame-final-card.is-unknown .hero-portrait { border-style: dashed; border-color: var(--stale); color: var(--muted); }
+.live-postgame-final-card:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
+.live-postgame-final-card-heading { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: var(--pg-portrait) minmax(96px, 1fr) auto; align-items: center; gap: 8px; min-width: 0; margin: -6px -8px 0 -8px; padding: 6px 8px 0; background: linear-gradient(90deg, var(--pg-tint) 0, var(--surface) 55%); }
+.live-postgame-final-card-portrait { position: relative; display: block; width: var(--pg-portrait); height: var(--pg-portrait); }
+.live-postgame-final-card-portrait .hero-portrait { --hero-portrait-size: var(--pg-portrait); border-radius: 6px; }
+.live-postgame-final-card-level { position: absolute; right: -6px; bottom: -4px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 3px; box-sizing: border-box; border: 1px solid var(--c); border-radius: 999px; background: var(--ground); color: var(--text); font: 700 12px/18px var(--font-mono); font-variant-numeric: tabular-nums; }
+.live-postgame-final-card-level.is-unknown-value { border-style: dashed; color: var(--muted); }
+.live-postgame-final-card-namebox { display: grid; grid-template-columns: minmax(0, auto) auto; grid-template-rows: 19px 16px; align-content: center; justify-content: start; align-items: center; column-gap: 6px; min-width: 0; }
+.live-postgame-final-card-name { grid-column: 1; overflow: hidden; font-size: 14px; font-weight: 600; line-height: 19px; text-overflow: ellipsis; white-space: nowrap; }
+.live-postgame-final-card.is-unknown .live-postgame-final-card-name { color: var(--text-2); }
+.live-postgame-final-card-you { grid-column: 2; height: 18px; padding: 0 6px; box-sizing: border-box; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-surface); color: var(--text); font-size: 12px; font-weight: 600; line-height: 16px; }
+.live-postgame-final-card-meta { grid-column: 1 / -1; color: var(--muted); font-size: 12px; line-height: 16px; }
+.live-postgame-final-card-kda { display: grid; justify-items: end; max-width: 120px; }
+.live-postgame-final-card-kda-value { font: 700 18px/22px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.live-postgame-final-card-kda-sep, .live-postgame-final-card-unknown { color: var(--muted); }
+.live-postgame-final-card-kda-caption { color: var(--muted); font-size: 12px; line-height: 16px; }
+.live-postgame-final-card-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.live-postgame-final-card-stats { grid-column: 1; grid-row: 2; display: flex; align-items: center; gap: 10px; margin: 0; overflow: hidden; white-space: nowrap; line-height: 18px; }
+.live-postgame-final-card-stat { display: flex; gap: 4px; min-width: 0; }
+.live-postgame-final-card-stat dt { color: var(--muted); }
+.live-postgame-final-card-stat dd { margin: 0; font: 600 12px/18px var(--font-mono); font-variant-numeric: tabular-nums; }
+/* Final items keep the native 88x64 art ratio in 33x24 wells. */
+.live-postgame-final-card-items, .live-postgame-final-card-items-unknown { grid-column: 1; grid-row: 3; display: flex; align-items: center; gap: 3px; min-width: 0; height: var(--pg-item-h); overflow: hidden; }
+.live-postgame-final-card-item { position: relative; display: grid; flex: none; place-items: center; box-sizing: border-box; width: 33px; height: var(--pg-item-h); overflow: hidden; border: 1px solid var(--line-strong); border-radius: 3px; box-shadow: inset 0 0 0 1px var(--ground); background: var(--ground); color: var(--text-2); font: 600 12px/24px var(--font-ui); }
+.live-postgame-final-card-item.is-fallback { background: var(--raised); }
+.live-postgame-final-card-item.is-empty { border-color: var(--line-subtle); box-shadow: none; background: transparent; }
+.live-postgame-final-card-item img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.live-postgame-final-card-items-unknown { justify-content: center; box-sizing: border-box; width: 213px; max-width: 100%; border: 1px dashed var(--stale); border-radius: 3px; color: var(--muted); font-size: 12px; }
+.live-postgame-final-card-networth { grid-column: 2; grid-row: 2 / 4; display: grid; align-content: center; justify-items: end; min-width: 0; }
+.live-postgame-final-card-networth-label { color: var(--muted); font-size: 12px; line-height: 18px; }
+.live-postgame-final-card-networth-value { font: 700 16px/24px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.live-postgame-final-card-networth-bar { grid-column: 1 / -1; grid-row: 4; display: block; height: 4px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.live-postgame-final-card-networth-fill { display: block; width: calc(var(--pg-nw-ratio, 0) * 100%); height: 100%; background: var(--c); transition: width 240ms var(--ease-out, ease-out); }
+.live-postgame-final-card.is-nw-leader .live-postgame-final-card-networth-fill { box-shadow: 2px 0 0 var(--text); }
+/* No source for this hero: compact, calm, no value slots and no dashes. */
+.live-postgame-final-card.is-needs-replay { grid-template-rows: var(--pg-portrait) auto; align-content: center; border-style: dashed; border-color: var(--stale); border-left-color: color-mix(in srgb, var(--c) 45%, transparent); background: repeating-linear-gradient(45deg, var(--hatch) 0 1px, transparent 1px 7px), var(--surface); }
+.live-postgame-final-card.is-needs-replay .live-postgame-final-card-heading { margin: 0; padding: 0; background: none; }
+.live-postgame-final-card-state { padding: 0 6px; border: 1px dashed var(--stale); border-radius: 6px; color: var(--text-2); font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; }
+.live-postgame-final-card-message { grid-column: 1 / -1; grid-row: 2; margin: 0 0 0 calc(var(--pg-portrait) + 8px); color: var(--text-2); font-size: 12px; line-height: 1.5; }
+.live-postgame-final-card-tip { position: fixed; inset: auto; margin: 0; display: grid; gap: 2px; max-width: 280px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--raised); color: var(--text); font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+@container (max-width: 319px) {
+  .live-postgame-final-card { --pg-nw-w: 80px; }
+  .live-postgame-final-card-stats { gap: 4px; }
+  .live-postgame-final-card-stat { gap: 3px; }
+  .live-postgame-final-card-stat dd { letter-spacing: -.02em; }
+  .live-postgame-final-card-kda-caption { display: none; }
+  .live-postgame-final-card-kda-value { font-size: 16px; }
+}
+@container (max-width: 259px) {
+  .live-postgame-final-card-stats { display: none; }
+  .live-postgame-final-card-message { display: none; }
+  .live-postgame-final-card-networth-label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .live-postgame-final-card-networth-fill { transition: none; } }
 .live-postgame-summary { transform-origin: left center; backface-visibility: hidden; animation: live-centre-flip 600ms cubic-bezier(.2,.7,.2,1) both; }
 @keyframes live-centre-flip { from { opacity: .35; transform: perspective(900px) rotateY(-78deg); } to { opacity: 1; transform: perspective(900px) rotateY(0); } }
 @media (prefers-reduced-motion: reduce) { .live-postgame-summary { animation: none; } }

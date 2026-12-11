@@ -208,6 +208,61 @@ def _abilities(defs, ids: dict[str, int], build: int, run_id: str):
     return identities, versions, values
 
 
+def enemy_timer_cooldowns(raw_dir: Path, manifest: dict) -> list[dict]:
+    """Read ultimate, BKB and TP cooldown numbers from this build's local scripts."""
+    hero_files = sorted(row["path"] for row in manifest["files"]
+                        if row["path"].startswith("scripts/npc/heroes/npc_dota_hero_"))
+    ability_root = keyvalues.parse(raw_file(raw_dir, PAK, "scripts/npc/npc_abilities.txt").decode("utf-8"))
+    definitions = {name.lower(): value for name, value in (ability_root.object("DOTAAbilities") or ability_root).entries
+                   if isinstance(value, keyvalues.KvObject)}
+    for path in hero_files:
+        root = keyvalues.parse(raw_file(raw_dir, PAK, path).decode("utf-8"))
+        for _, hero in (root.object("DOTAHeroes") or root).entries:
+            defs = hero.object("AbilityDefinitions") if isinstance(hero, keyvalues.KvObject) else None
+            for name, value in (defs.entries if defs else []):
+                if isinstance(value, keyvalues.KvObject):
+                    definitions.setdefault(name.lower(), value)
+
+    def cooldown(value):
+        raw = None
+        if isinstance(value, keyvalues.KvObject):
+            raw = value.scalar("AbilityCooldown")
+            if raw is None:  # newer format: AbilityValues > AbilityCooldown > value
+                block = (value.object("AbilityValues") or keyvalues.KvObject([])).object("AbilityCooldown")
+                raw = block.scalar("value") if block else (value.object("AbilityValues") or keyvalues.KvObject([])).scalar("AbilityCooldown")
+        values = parse_number_list(raw or "")
+        return values if values and all(isinstance(v, (int, float)) and v > 0 for v in values) else None
+
+    heroes_out = []
+    for path in hero_files:
+        root = keyvalues.parse(raw_file(raw_dir, PAK, path).decode("utf-8"))
+        for hero_id, hero in (root.object("DOTAHeroes") or root).entries:
+            if not hero_id.startswith("npc_dota_hero_") or not isinstance(hero, keyvalues.KvObject):
+                continue
+            ultimate = None
+            for slot in range(1, 10):
+                ability_id = hero.scalar(f"Ability{slot}")
+                ability = definitions.get((ability_id or "").lower())
+                if ability and ability.scalar("AbilityType") == "ABILITY_TYPE_ULTIMATE":
+                    values = cooldown(ability)
+                    if values and len(values) == 1:  # flat cooldown at every level
+                        ultimate = {"status": "known", "ability_id": ability_id, "seconds_by_level": values * 3}
+                    elif values and len(values) >= 3:
+                        ultimate = {"status": "known", "ability_id": ability_id, "seconds_by_level": values[:3]}
+                    break
+            heroes_out.append({"hero_id": hero_id, "ultimate": ultimate or {"status": "unknown", "reason": "NOT_IN_SOURCE"}})
+
+    item_root = keyvalues.parse(raw_file(raw_dir, PAK, "scripts/npc/items.txt").decode("utf-8"))
+    items = item_root.object("DOTAAbilities") or item_root
+    def item_cooldown(item_id):
+        values = cooldown(items.object(item_id))
+        return {"status": "known", "seconds": values[0]} if values else {"status": "unknown", "reason": "NOT_IN_SOURCE"}
+    bkb, tp = item_cooldown("item_black_king_bar"), item_cooldown("item_tpscroll")
+    return [{"hero_id": row["hero_id"], "ultimate": row["ultimate"], "bkb": bkb, "tp": tp,
+             "source": ["scripts/npc/items.txt", "scripts/npc/npc_abilities.txt", *hero_files]}
+            for row in sorted(heroes_out, key=lambda item: item["hero_id"])]
+
+
 def load_localization(raw_dir: Path) -> dict[str, dict[str, tuple[str, str]]]:
     """locale -> lowercased token -> (text, source path). First file wins, as in game_data.rs."""
     out: dict[str, dict[str, tuple[str, str]]] = {}
@@ -405,6 +460,7 @@ def normalize(raw_dir: Path, out_dir: Path, run: dict, rules: dict, kinds: dict[
                       + [{"run_id": run_id, "source_path": f"install:{c['path']}", "sha256": c["sha256"],
                           "bytes": c["bytes"], "role": c["role"]} for c in manifest["containers"]],
         "units": units, "unit_versions": unit_versions, "unit_abilities": unit_abilities,
+        "enemy_timer_cooldowns": enemy_timer_cooldowns(raw_dir, manifest),
         "abilities": abilities, "ability_versions": ability_versions, "ability_values": ability_values,
         "texts": texts, "assets": assets, "entity_assets": entity_assets, "asset_failures": asset_failures,
         "lane_entities": entities, "lane_paths": paths, "value_conflicts": conflicts(unit_versions, rules),

@@ -13,7 +13,7 @@ test("Lion is a display name while its original GSI id is preserved", () => {
 test("internal aliases use their supplied in-game exception names", () => {
   for (const [internal, name] of [["nevermore", "Shadow Fiend"], ["zuus", "Zeus"], ["wisp", "Io"],
     ["furion", "Nature's Prophet"], ["antimage", "Anti-Mage"], ["obsidian_destroyer", "Outworld Destroyer"],
-    ["keeper_of_the_light", "Keeper of the Light"], ["skeleton_king", "Wraith King"]]) {
+    ["keeper_of_the_light", "Keeper of the Light"], ["skeleton_king", "Wraith King"], ["bex", "Bex & Bogg"]]) {
     assert.equal(displayHeroName(`npc_dota_hero_${internal}`)?.name, name);
   }
 });

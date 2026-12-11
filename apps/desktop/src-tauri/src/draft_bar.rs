@@ -38,8 +38,18 @@ const MIN_VALID_TILES: usize = 8;
 const MIN_SLOT_CONTRAST: f32 = 8.0;
 const MIN_MATCH_CONFIDENCE: f32 = 0.82;
 const MIN_MATCH_MARGIN: f32 = 0.08;
+
+/// The accept thresholds (best score, margin to the runner-up), read-only for log diagnostics.
+pub(crate) const fn accept_thresholds() -> (f32, f32) {
+    (MIN_MATCH_CONFIDENCE, MIN_MATCH_MARGIN)
+}
+const SHIFT_SEARCH_PX: i32 = 2;
 const ROSTER_PATH: &str = "scripts/npc/npc_heroes.txt";
 const MAX_ROSTER_BYTES: usize = 8 * 1024 * 1024;
+/// Root folder of the landscape hero images (default and cosmetic alternate portraits).
+const HERO_IMAGE_DIR: &str = "panorama/images/heroes";
+/// At most this many alternate portrait templates are built (installed 7022 files: 67).
+const MAX_ALTERNATE_TEMPLATES: usize = 512;
 const FRAME_FRESHNESS: Duration = Duration::from_secs(1);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -146,6 +156,10 @@ pub(crate) struct DraftBarMemory {
 }
 
 impl DraftBarMemory {
+    pub(crate) fn session_epoch(&self) -> Option<u64> {
+        self.epoch
+    }
+
     pub fn observe(&mut self, epoch: Option<u64>, match_ended: bool, active: bool) {
         let epoch = if match_ended { None } else { epoch };
         if should_clear_session(self.epoch, epoch, match_ended) {
@@ -215,6 +229,51 @@ impl DraftBarMemory {
         &self.roster
     }
 
+    #[cfg(test)]
+    pub(crate) fn roster_mut(&mut self) -> &mut crate::draft_roster::SlotRoster {
+        &mut self.roster
+    }
+
+    /// The session references when they are built (draft or scoreboard), for the scoreboard
+    /// reader. `None` before references exist or when building them produced none.
+    pub(crate) fn scoreboard_matcher(&self) -> Option<&DraftBarMatcher> {
+        self.matcher
+            .as_ref()
+            .filter(|matcher| !matcher.references.is_empty())
+    }
+
+    /// References exist for this session (possibly empty when the game files were unreadable).
+    pub(crate) fn has_matcher(&self) -> bool {
+        self.matcher.is_some()
+    }
+
+    /// Install references built for the scoreboard reader, only for the session they were
+    /// requested in and only when none exist yet (draft references are never replaced).
+    pub(crate) fn install_scoreboard_references(
+        &mut self,
+        epoch: u64,
+        matcher: DraftBarMatcher,
+    ) -> bool {
+        if self.epoch != Some(epoch) || self.matcher.is_some() {
+            return false;
+        }
+        self.matcher = Some(matcher);
+        true
+    }
+
+    /// Merge one scoreboard read into this session's roster. `None` (nothing merged) when the
+    /// read belongs to another session epoch than the one this memory holds.
+    pub(crate) fn observe_scoreboard(
+        &mut self,
+        epoch: u64,
+        readings: &[Option<crate::scoreboard_reader::ScoreboardHero>],
+    ) -> Option<crate::draft_roster::ScoreboardMerge> {
+        if self.epoch != Some(epoch) {
+            return None;
+        }
+        Some(self.roster.observe_scoreboard(readings, unix_ms()))
+    }
+
     pub(crate) fn observe_topbar(&mut self, snapshot: &crate::topbar_cv::TopbarSnapshot) {
         self.roster.observe_topbar(snapshot);
     }
@@ -272,11 +331,16 @@ impl DraftBarMemory {
             return None;
         }
         let mut unique = HashSet::with_capacity(5);
+        // A hero held in two or more of the ten slots is unknown on both sides (2026-12-11).
+        let duplicate_mask = crate::draft_roster::duplicate_hero_mask(&self.roster.slots);
         slots
             .into_iter()
             .map(|slot| {
                 let hero_id = slot.hero.value.as_ref()?;
-                if !hero_id.starts_with("npc_dota_hero_") || !unique.insert(hero_id) {
+                if !hero_id.starts_with("npc_dota_hero_")
+                    || duplicate_mask & (1 << slot.slot) != 0
+                    || !unique.insert(hero_id)
+                {
                     return None;
                 }
                 Some(hero_id.clone())
@@ -284,7 +348,16 @@ impl DraftBarMemory {
             .collect()
     }
 
-    pub fn accept(&mut self, pixels: &[u8], geometry: &DraftBarGeometry, at: Instant) {
+    /// Identify the strip and merge it into the roster. Only for frames of the hero-selection
+    /// and strategy-time screens; see [`Self::accept_display_only`] for the team showcase.
+    /// Returns the slots whose roster hero was set or replaced (log-only).
+    pub fn accept(
+        &mut self,
+        pixels: &[u8],
+        geometry: &DraftBarGeometry,
+        at: Instant,
+    ) -> Vec<crate::draft_roster::HeroChange> {
+        let mut changes = Vec::new();
         if let Some(matcher) = &mut self.matcher {
             let width = geometry.strip_rect.width;
             matcher.identify_strip(
@@ -301,10 +374,11 @@ impl DraftBarMemory {
                 .map(|slot| crate::draft_roster::HeroReading {
                     hero_id: slot.hero_id.as_deref(),
                     confidence: slot.confidence,
+                    margin: matcher.effective_margin(slot.slot),
                     reason: reason_code(slot.reason),
                 })
                 .collect();
-            self.roster.observe_strip(
+            changes = self.roster.observe_strip(
                 &crate::draft_roster::StripPixels {
                     pixels,
                     width,
@@ -316,6 +390,19 @@ impl DraftBarMemory {
                 unix_ms(),
             );
         }
+        self.keep_frame(pixels, at);
+        changes
+    }
+
+    /// Team showcase (owner 2026-12-11): the frame is kept for the control-window strip, but it
+    /// is neither scored nor merged. The 3D hero lineup is not the strip, so a confident match
+    /// there would replace a held hero for the rest of the match. Held heroes, the last
+    /// strategy-time readings and the roster stay as they were.
+    pub fn accept_display_only(&mut self, pixels: &[u8], at: Instant) {
+        self.keep_frame(pixels, at);
+    }
+
+    fn keep_frame(&mut self, pixels: &[u8], at: Instant) {
         self.pixels.resize(pixels.len(), 0);
         self.pixels.copy_from_slice(pixels);
         self.frame_at = Some(at);
@@ -380,17 +467,48 @@ pub struct DraftBarDiagnostics {
     pub cycle_ms: f32,
 }
 
-/// Reference build outcome for the info log: counts and a failure code only.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// At most this many roster ids without a reference image are kept for the info log.
+pub const MAX_REPORTED_MISSING_IDS: usize = 8;
+
+/// Reference build outcome for the info log: counts, a failure code, and the internal
+/// `npc_dota_hero_*` ids (game data, never player data) of roster entries with no reference
+/// image, bounded to `MAX_REPORTED_MISSING_IDS`. `missing` stays the full count.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ReferenceReport {
     pub roster: usize,
     pub built: usize,
     pub ycocg: usize,
     pub lane_icons: usize,
     pub missing: usize,
+    pub missing_ids: Vec<String>,
     pub unreadable: usize,
     pub decode_failed: usize,
     pub failure: Option<&'static str>,
+    /// Cosmetic alternate portraits built as extra templates of their hero (scoreboard only).
+    pub alternates_added: usize,
+    /// Distinct heroes with at least one alternate template.
+    pub heroes_with_alternates: usize,
+}
+
+impl ReferenceReport {
+    /// Every template the scoreboard reader scores: defaults plus alternates.
+    pub fn templates(&self) -> usize {
+        self.built + self.alternates_added
+    }
+}
+
+impl ReferenceReport {
+    /// Space-separated bounded list for one log field ("" when nothing is missing).
+    pub fn missing_ids_field(&self) -> String {
+        self.missing_ids.join(" ")
+    }
+}
+
+/// One roster hero's reference image as found in the installed files.
+enum ReferenceSource {
+    Missing,
+    Unreadable,
+    Bytes(Vec<u8>),
 }
 
 struct ReferenceTemplate {
@@ -412,6 +530,17 @@ struct SlotResult {
     reason: MatchReason,
 }
 
+/// One classified box for readers outside the draft strip: an accepted hero id (only above both
+/// thresholds and the contrast floor) or `None` with the reason.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct BoxReading {
+    pub(crate) hero_id: Option<String>,
+    pub(crate) confidence: f32,
+    /// Best score minus the runner-up of the kept box (0 when nothing was scored). Log-only.
+    pub(crate) margin: f32,
+    pub(crate) reason: MatchReason,
+}
+
 struct BgraFrame<'a> {
     pixels: &'a [u8],
     width: u32,
@@ -419,9 +548,21 @@ struct BgraFrame<'a> {
     stride: u32,
 }
 
+/// Which templates a box is scored against. The draft bar uses the default portraits only; the
+/// scoreboard also scores the cosmetic alternate portraits, because the scoreboard shows the art
+/// of the equipped cosmetic (fable weak-score report 2026-12-10, hypothesis 1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TemplateSet {
+    Defaults,
+    WithAlternates,
+}
+
 /// Session-local references and changed-slot cache. Images and IDs are never serialized here.
 pub struct DraftBarMatcher {
     references: Vec<ReferenceTemplate>,
+    /// Cosmetic alternate portraits (`npc_dota_hero_<id>_alt1` and similar), each keyed by the
+    /// SAME hero id as its default. Scored only for the scoreboard (`TemplateSet::WithAlternates`).
+    alternates: Vec<ReferenceTemplate>,
     slots: [Option<CachedSlot>; SLOT_COUNT],
     /// F3 (owner, 2026-11-23): the last hero accepted for each slot in the current draft. It
     /// stands while later readings are unknown, is replaced only when another hero is accepted
@@ -435,6 +576,7 @@ impl DraftBarMatcher {
     pub fn empty() -> Self {
         Self {
             references: Vec::new(),
+            alternates: Vec::new(),
             slots: std::array::from_fn(|_| None),
             held: std::array::from_fn(|_| None),
             lane_icons: crate::draft_roster::LaneIcons::default(),
@@ -464,19 +606,95 @@ impl DraftBarMatcher {
             return (matcher, report);
         }
         let heroes = parse_hero_ids(&roster);
-        report.roster = heroes.len();
-        for hero_id in heroes {
-            let Some(entry) = hero_portrait_path(&hero_id)
+        // Alternate portraits sit in the same root folder as the defaults. An unreadable listing
+        // or no such file means no extra templates, never an error.
+        let alternates = vpk
+            .list_dir(HERO_IMAGE_DIR, "vtex_c")
+            .map(|entries| {
+                let roster: HashSet<&str> = heroes.iter().map(String::as_str).collect();
+                entries
+                    .into_iter()
+                    .filter_map(|entry| {
+                        let name = entry.path().rsplit('/').next()?;
+                        let hero_id = alternate_hero_id(name, &roster)?;
+                        Some((hero_id, entry))
+                    })
+                    .take(MAX_ALTERNATE_TEMPLATES)
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        matcher.add_references(heroes, &mut report, |hero_id| {
+            let Some(entry) = hero_portrait_path(hero_id)
                 .into_iter()
                 .next()
                 .and_then(|path| vpk.find(&path))
             else {
-                report.missing += 1;
+                return ReferenceSource::Missing;
+            };
+            vpk.read(&entry)
+                .map_or(ReferenceSource::Unreadable, ReferenceSource::Bytes)
+        });
+        matcher.add_alternates(alternates, &mut report, |entry| {
+            vpk.read(entry)
+                .map_or(ReferenceSource::Unreadable, ReferenceSource::Bytes)
+        });
+        matcher.lane_icons = crate::draft_roster::LaneIcons::from_vpk(vpk);
+        report.lane_icons = matcher.lane_icons.len();
+        (matcher, report)
+    }
+
+    /// Build the cosmetic alternate portraits as extra templates of their hero. An alternate that
+    /// cannot be read or decoded is skipped (it only removes an extra template).
+    fn add_alternates<T>(
+        &mut self,
+        alternates: Vec<(String, T)>,
+        report: &mut ReferenceReport,
+        mut source: impl FnMut(&T) -> ReferenceSource,
+    ) {
+        let mut heroes = HashSet::new();
+        for (hero_id, handle) in alternates {
+            let ReferenceSource::Bytes(bytes) = source(&handle) else {
                 continue;
             };
-            let Ok(bytes) = vpk.read(&entry) else {
-                report.unreadable += 1;
+            let Some(features) = decode_reference(&bytes).and_then(|image| rgba_features(&image))
+            else {
                 continue;
+            };
+            heroes.insert(hero_id.clone());
+            self.alternates.push(ReferenceTemplate {
+                hero_id: hero_id.into_bytes(),
+                features,
+            });
+        }
+        self.alternates
+            .sort_by(|left, right| left.hero_id.cmp(&right.hero_id));
+        report.alternates_added = self.alternates.len();
+        report.heroes_with_alternates = heroes.len();
+    }
+
+    /// Build one reference per roster hero from `source`, counting every outcome in `report`.
+    /// A hero with no image is counted and its id listed (bounded); it never affects the others.
+    fn add_references(
+        &mut self,
+        heroes: Vec<String>,
+        report: &mut ReferenceReport,
+        mut source: impl FnMut(&str) -> ReferenceSource,
+    ) {
+        report.roster = heroes.len();
+        for hero_id in heroes {
+            let bytes = match source(&hero_id) {
+                ReferenceSource::Missing => {
+                    report.missing += 1;
+                    if report.missing_ids.len() < MAX_REPORTED_MISSING_IDS {
+                        report.missing_ids.push(hero_id);
+                    }
+                    continue;
+                }
+                ReferenceSource::Unreadable => {
+                    report.unreadable += 1;
+                    continue;
+                }
+                ReferenceSource::Bytes(bytes) => bytes,
             };
             if stored_as_ycocg(&bytes) {
                 report.ycocg += 1;
@@ -489,26 +707,27 @@ impl DraftBarMatcher {
                 report.decode_failed += 1;
                 continue;
             };
-            matcher.references.push(ReferenceTemplate {
+            self.references.push(ReferenceTemplate {
                 hero_id: hero_id.into_bytes(),
                 features,
             });
         }
-        report.built = matcher.references.len();
-        matcher.lane_icons = crate::draft_roster::LaneIcons::from_vpk(vpk);
-        report.lane_icons = matcher.lane_icons.len();
+        report.built = self.references.len();
         if report.built == 0 {
             report.failure = Some("no_reference_built");
         }
-        matcher
-            .references
+        self.references
             .sort_by(|left, right| left.hero_id.cmp(&right.hero_id));
-        (matcher, report)
     }
 
     #[cfg(test)]
     pub fn reference_count(&self) -> usize {
         self.references.len()
+    }
+
+    #[cfg(test)]
+    pub fn alternate_count(&self) -> usize {
+        self.alternates.len()
     }
 
     /// Match each slot in a captured strip. A slot is scored again only when its pixels change.
@@ -570,8 +789,7 @@ impl DraftBarMatcher {
         let result = if self.references.is_empty() {
             SlotResult::unknown(0.0, MatchReason::ReferencesUnavailable)
         } else {
-            let features = frame.features(rect)?;
-            self.classify(&features)
+            self.classify_with_shift_search(frame, rect)?
         };
         if result.hero_id.is_some() {
             if let Some(mut previous) = self.held[slot].replace(result.clone()) {
@@ -587,7 +805,99 @@ impl DraftBarMatcher {
         Some(true)
     }
 
-    fn classify(&self, features: &[u8]) -> SlotResult {
+    /// Classify one portrait box of a BGRA frame with the draft thresholds and shift search,
+    /// without the draft cache or hold. `None` when no references exist or the box is outside
+    /// the frame. Used by the scoreboard reader (same constants, not copied). It also scores the
+    /// cosmetic alternate portraits; the margin is taken against the best OTHER hero.
+    pub(crate) fn classify_frame_box(
+        &self,
+        pixels: &[u8],
+        width: u32,
+        height: u32,
+        stride: u32,
+        rect: Rect,
+    ) -> Option<BoxReading> {
+        if self.references.is_empty() {
+            return None;
+        }
+        let frame = BgraFrame {
+            pixels,
+            width,
+            height,
+            stride,
+        };
+        if !frame.contains(rect) {
+            return None;
+        }
+        let result =
+            self.classify_with_shift_search_in(&frame, rect, TemplateSet::WithAlternates)?;
+        Some(BoxReading {
+            hero_id: result
+                .hero_id
+                .as_deref()
+                .and_then(|bytes| std::str::from_utf8(bytes).ok())
+                .map(str::to_owned),
+            confidence: result.confidence,
+            margin: result.margin,
+            reason: result.reason,
+        })
+    }
+
+    /// No references were built (every box would abstain).
+    pub(crate) fn is_empty(&self) -> bool {
+        self.references.is_empty()
+    }
+
+    /// Score the nominal slot box and boxes shifted by up to `SHIFT_SEARCH_PX` in each direction
+    /// and keep the best reading. The thresholds are unchanged: a hero is accepted only when the
+    /// best box clears `MIN_MATCH_CONFIDENCE` and `MIN_MATCH_MARGIN`. This absorbs a small
+    /// difference between the measured box and the live frame (the live Dire boxes scored about
+    /// 0.08 below the same cards in a still screenshot).
+    fn classify_with_shift_search(&self, frame: &BgraFrame<'_>, rect: Rect) -> Option<SlotResult> {
+        self.classify_with_shift_search_in(frame, rect, TemplateSet::Defaults)
+    }
+
+    /// `classify_with_shift_search` over the chosen template set (the scoreboard adds alternates).
+    fn classify_with_shift_search_in(
+        &self,
+        frame: &BgraFrame<'_>,
+        rect: Rect,
+        set: TemplateSet,
+    ) -> Option<SlotResult> {
+        let mut best: Option<SlotResult> = None;
+        // A blank or flat nominal box stays blank or flat: shifting never rescues an empty slot.
+        let nominal = self.classify(&frame.features(rect)?, set);
+        if matches!(
+            nominal.reason,
+            MatchReason::EmptySlot | MatchReason::LowContrast
+        ) {
+            return Some(nominal);
+        }
+        for (dx, dy) in shift_offsets() {
+            let shifted = Rect {
+                x: rect.x + dx,
+                y: rect.y + dy,
+                ..rect
+            };
+            if !frame.contains(shifted) {
+                continue;
+            }
+            let Some(features) = frame.features(shifted) else {
+                continue;
+            };
+            let result = self.classify(&features, set);
+            let better = best.as_ref().is_none_or(|held| {
+                (result.hero_id.is_some(), result.confidence)
+                    > (held.hero_id.is_some(), held.confidence)
+            });
+            if better {
+                best = Some(result);
+            }
+        }
+        best
+    }
+
+    fn classify(&self, features: &[u8], set: TemplateSet) -> SlotResult {
         let contrast = grayscale_contrast(features);
         let mean = grayscale_mean(features);
         if mean < 14.0 && contrast < MIN_SLOT_CONTRAST {
@@ -595,6 +905,9 @@ impl DraftBarMatcher {
         }
         if contrast < MIN_SLOT_CONTRAST {
             return SlotResult::unknown(0.0, MatchReason::LowContrast);
+        }
+        if set == TemplateSet::WithAlternates {
+            return self.classify_with_alternates(features);
         }
 
         let mut scored = self
@@ -610,6 +923,43 @@ impl DraftBarMatcher {
             return SlotResult::unknown(0.0, MatchReason::LowConfidence);
         };
         let runner_up = scored.get(1).map_or(0.0, |score| score.0);
+        let margin = (confidence - runner_up).clamp(0.0, 1.0);
+        if confidence < MIN_MATCH_CONFIDENCE || confidence - runner_up < MIN_MATCH_MARGIN {
+            return SlotResult {
+                margin,
+                ..SlotResult::unknown(confidence, MatchReason::LowConfidence)
+            };
+        }
+        SlotResult {
+            hero_id: Some(hero_id.to_vec()),
+            confidence: confidence.clamp(0.0, 1.0),
+            margin,
+            reason: MatchReason::Identified,
+        }
+    }
+
+    /// Score every default and alternate template. The best template gives the score and the
+    /// hero; the runner-up is the best template of ANY OTHER hero, so two templates of the same
+    /// hero never reduce each other's margin. Ties break by hero id as in the default path.
+    /// With one template per hero this equals the default path exactly. Thresholds unchanged.
+    fn classify_with_alternates(&self, features: &[u8]) -> SlotResult {
+        let mut scored = self
+            .references
+            .iter()
+            .chain(self.alternates.iter())
+            .filter_map(|reference| {
+                tile_similarity(&reference.features, features)
+                    .map(|score| (score, reference.hero_id.as_slice()))
+            })
+            .collect::<Vec<_>>();
+        scored.sort_by(|left, right| right.0.total_cmp(&left.0).then_with(|| left.1.cmp(right.1)));
+        let Some((confidence, hero_id)) = scored.first().copied() else {
+            return SlotResult::unknown(0.0, MatchReason::LowConfidence);
+        };
+        let runner_up = scored
+            .iter()
+            .find(|(_, other)| *other != hero_id)
+            .map_or(0.0, |score| score.0);
         let margin = (confidence - runner_up).clamp(0.0, 1.0);
         if confidence < MIN_MATCH_CONFIDENCE || confidence - runner_up < MIN_MATCH_MARGIN {
             return SlotResult {
@@ -655,6 +1005,11 @@ impl DraftBarMatcher {
         self.held[slot].as_ref().or(live)
     }
 
+    /// Top-1 margin of the effective reading of `slot` (0 when none). Log-only.
+    pub(crate) fn effective_margin(&self, slot: usize) -> f32 {
+        self.effective(slot).map_or(0.0, |result| result.margin)
+    }
+
     /// Log-safe per-slot diagnostics from the latest reading: best score and top-1 margin in
     /// hundredths, and a reason code (`held` when an earlier identification stands). No hero ID.
     pub(crate) fn slot_diagnostics(&self) -> Vec<(u8, u8, &'static str)> {
@@ -688,11 +1043,12 @@ impl DraftBarMatcher {
 
     /// Best-effort zeroing before a session transition or app exit.
     pub fn clear(&mut self) {
-        for reference in &mut self.references {
+        for reference in self.references.iter_mut().chain(self.alternates.iter_mut()) {
             reference.hero_id.fill(0);
             reference.features.fill(0);
         }
         self.references.clear();
+        self.alternates.clear();
         self.clear_slots();
         self.clear_held();
     }
@@ -733,6 +1089,37 @@ impl SlotResult {
             reason,
         }
     }
+}
+
+/// The roster hero a root-folder alternate portrait belongs to: the file must be
+/// `npc_dota_hero_<id>_<variant>_png.vtex_c` where `npc_dota_hero_<id>` is a roster hero (longest
+/// match) and `<variant>` is a cosmetic portrait tag seen in the installed files: `alt`, `alt<N>`,
+/// `persona<N>` or `carnival`. Default portraits, units and anything else return `None`.
+fn alternate_hero_id(file_name: &str, roster: &HashSet<&str>) -> Option<String> {
+    let stem = file_name
+        .to_ascii_lowercase()
+        .strip_suffix("_png.vtex_c")?
+        .to_owned();
+    if roster.contains(stem.as_str()) {
+        return None;
+    }
+    let mut best: Option<&str> = None;
+    for (at, _) in stem.match_indices('_') {
+        let (hero, variant) = (&stem[..at], &stem[at + 1..]);
+        if roster.contains(hero) && is_alternate_variant(variant) {
+            best = Some(hero);
+        }
+    }
+    best.map(str::to_owned)
+}
+
+fn is_alternate_variant(variant: &str) -> bool {
+    let digits = |rest: &str| rest.len() <= 2 && rest.bytes().all(|byte| byte.is_ascii_digit());
+    variant == "carnival"
+        || variant.strip_prefix("alt").is_some_and(digits)
+        || variant
+            .strip_prefix("persona")
+            .is_some_and(|rest| !rest.is_empty() && digits(rest))
 }
 
 fn parse_hero_ids(roster: &[u8]) -> Vec<String> {
@@ -1003,6 +1390,15 @@ fn resample_coordinate(target: usize, target_len: usize, source_len: usize) -> O
     Some((((target * 2 + 1) * source_len) / (target_len * 2)).min(source_len - 1))
 }
 
+/// Nominal offset first, then the rest of the square, so ties keep the measured box.
+fn shift_offsets() -> impl Iterator<Item = (i32, i32)> {
+    std::iter::once((0, 0)).chain(
+        (-SHIFT_SEARCH_PX..=SHIFT_SEARCH_PX)
+            .flat_map(|dy| (-SHIFT_SEARCH_PX..=SHIFT_SEARCH_PX).map(move |dx| (dx, dy)))
+            .filter(|offset| *offset != (0, 0)),
+    )
+}
+
 fn luminance(red: u8, green: u8, blue: u8) -> u8 {
     ((u32::from(red) * 77 + u32::from(green) * 150 + u32::from(blue) * 29) >> 8) as u8
 }
@@ -1077,6 +1473,79 @@ pub fn draft_bar_geometry(
 pub(crate) mod tests {
     use super::*;
 
+    /// A minimal 4x4 DXT1 compiled texture (same block layout as the kohbor-game-assets tests).
+    fn tiny_dxt1_vtex() -> Vec<u8> {
+        let (metadata_len, table_start, texture_start) = (124_usize, 16_usize, 96_usize);
+        let mut resource = vec![0_u8; metadata_len];
+        resource[..4].copy_from_slice(&(metadata_len as u32).to_le_bytes());
+        resource[4..8].copy_from_slice(&0x0001_000c_u32.to_le_bytes());
+        resource[8..12].copy_from_slice(&((table_start - 8) as u32).to_le_bytes());
+        resource[12..16].copy_from_slice(&1_u32.to_le_bytes());
+        resource[table_start..table_start + 4].copy_from_slice(b"DATA");
+        resource[table_start + 4..table_start + 8]
+            .copy_from_slice(&((texture_start - table_start - 4) as u32).to_le_bytes());
+        resource[table_start + 8..table_start + 12].copy_from_slice(&28_u32.to_le_bytes());
+        resource[texture_start..texture_start + 2].copy_from_slice(&1_u16.to_le_bytes());
+        resource[texture_start + 20..texture_start + 22].copy_from_slice(&4_u16.to_le_bytes());
+        resource[texture_start + 22..texture_start + 24].copy_from_slice(&4_u16.to_le_bytes());
+        resource[texture_start + 24..texture_start + 26].copy_from_slice(&1_u16.to_le_bytes());
+        resource[texture_start + 26] = 1;
+        resource[texture_start + 27] = 1;
+        resource.extend_from_slice(&[0x00, 0xf8, 0, 0, 0, 0, 0, 0]);
+        resource
+    }
+
+    #[test]
+    fn roster_hero_without_image_is_counted_and_listed_and_others_still_build() {
+        // The installed 7022 roster lists two non-playable entries with no portrait
+        // (npc_dota_hero_base, npc_dota_hero_target_dummy); every playable hero has one.
+        let heroes = [
+            "npc_dota_hero_base",
+            "npc_dota_hero_bex",
+            "npc_dota_hero_lion",
+            "npc_dota_hero_target_dummy",
+            "npc_dota_hero_tinker",
+        ]
+        .map(str::to_owned)
+        .to_vec();
+        let mut matcher = DraftBarMatcher::empty();
+        let mut report = ReferenceReport::default();
+        matcher.add_references(heroes, &mut report, |hero_id| match hero_id {
+            "npc_dota_hero_base" | "npc_dota_hero_target_dummy" => ReferenceSource::Missing,
+            "npc_dota_hero_tinker" => ReferenceSource::Unreadable,
+            _ => ReferenceSource::Bytes(tiny_dxt1_vtex()),
+        });
+        assert_eq!(report.roster, 5);
+        assert_eq!(report.built, 2, "bex and lion still build: {report:?}");
+        assert_eq!(report.missing, 2);
+        assert_eq!(report.unreadable, 1);
+        assert_eq!(report.decode_failed, 0);
+        assert_eq!(report.failure, None);
+        assert_eq!(
+            report.missing_ids_field(),
+            "npc_dota_hero_base npc_dota_hero_target_dummy"
+        );
+        let built: Vec<_> = matcher
+            .references
+            .iter()
+            .map(|reference| String::from_utf8_lossy(&reference.hero_id).into_owned())
+            .collect();
+        assert_eq!(built, ["npc_dota_hero_bex", "npc_dota_hero_lion"]);
+    }
+
+    #[test]
+    fn missing_reference_ids_are_bounded_but_the_count_is_not() {
+        let heroes: Vec<String> = (0..12).map(|n| format!("npc_dota_hero_h{n:02}")).collect();
+        let mut matcher = DraftBarMatcher::empty();
+        let mut report = ReferenceReport::default();
+        matcher.add_references(heroes, &mut report, |_| ReferenceSource::Missing);
+        assert_eq!(report.missing, 12);
+        assert_eq!(report.missing_ids.len(), MAX_REPORTED_MISSING_IDS);
+        assert_eq!(report.missing_ids[0], "npc_dota_hero_h00");
+        assert_eq!(report.failure, Some("no_reference_built"));
+        assert_eq!(ReferenceReport::default().missing_ids_field(), "");
+    }
+
     fn feature_art(seed: u32) -> Vec<u8> {
         let mut state = seed.wrapping_add(1).wrapping_mul(0x9e37_79b9);
         let mut features = Vec::with_capacity(FEATURE_WIDTH * FEATURE_HEIGHT);
@@ -1129,6 +1598,7 @@ pub(crate) mod tests {
                     features: second,
                 },
             ],
+            alternates: Vec::new(),
             slots: std::array::from_fn(|_| None),
             held: std::array::from_fn(|_| None),
             lane_icons: crate::draft_roster::LaneIcons::default(),
@@ -1170,6 +1640,29 @@ pub(crate) mod tests {
                 strip[offset + 1] = value;
                 strip[offset + 2] = value;
                 strip[offset + 3] = 255;
+            }
+        }
+    }
+
+    /// Paint the synthetic reference art `seed` into `rect` of a BGRA frame the way a portrait
+    /// shows it: art in the card top, a flat banner below. Seeds 1 and 2 match
+    /// `synthetic_matcher`; any other seed is art no reference knows.
+    pub(crate) fn paint_reference_art(pixels: &mut [u8], stride: usize, rect: Rect, seed: u32) {
+        let features = feature_art(seed);
+        let (x, y) = (rect.x as usize, rect.y as usize);
+        let (width, height) = (rect.width as usize, rect.height as usize);
+        let card = card_rows(height);
+        for target_y in 0..height {
+            for target_x in 0..width {
+                let value = if target_y < card {
+                    let feature_y = resample_coordinate(target_y, card, FEATURE_HEIGHT).unwrap();
+                    let feature_x = resample_coordinate(target_x, width, FEATURE_WIDTH).unwrap();
+                    features[feature_y * FEATURE_WIDTH + feature_x]
+                } else {
+                    96
+                };
+                let offset = (y + target_y) * stride + (x + target_x) * 4;
+                pixels[offset..offset + 4].copy_from_slice(&[value, value, value, 255]);
             }
         }
     }
@@ -1242,7 +1735,7 @@ pub(crate) mod tests {
     fn matcher_returns_only_hero_ids_above_both_conservative_thresholds() {
         let matcher = synthetic_matcher();
         let features = matcher.references[0].features.clone();
-        let result = matcher.classify(&features);
+        let result = matcher.classify(&features, TemplateSet::Defaults);
         assert_eq!(result.reason, MatchReason::Identified);
         assert_eq!(
             result.hero_id.as_deref(),
@@ -1268,7 +1761,7 @@ pub(crate) mod tests {
                 features: twin,
             },
         ];
-        let result = matcher.classify(&art);
+        let result = matcher.classify(&art, TemplateSet::Defaults);
         assert!(result.confidence >= MIN_MATCH_CONFIDENCE);
         assert!(result.margin < MIN_MATCH_MARGIN);
         assert_eq!(result.hero_id, None);
@@ -1285,7 +1778,7 @@ pub(crate) mod tests {
                 .zip(&other)
                 .map(|(a, b)| ((u32::from(*a) * (20 - step) + u32::from(*b) * step) / 20) as u8)
                 .collect();
-            let result = matcher.classify(&blended);
+            let result = matcher.classify(&blended, TemplateSet::Defaults);
             if result.hero_id.is_some() {
                 assert!(result.confidence >= MIN_MATCH_CONFIDENCE);
                 assert!(result.margin >= MIN_MATCH_MARGIN);
@@ -1563,10 +2056,18 @@ pub(crate) mod tests {
         let geometry = draft_bar_geometry(1920, 1080, 100).unwrap();
         let mut matcher = synthetic_matcher();
         let blank = vec![96; FEATURE_WIDTH * FEATURE_HEIGHT];
-        assert_eq!(matcher.classify(&blank).hero_id, None);
+        assert_eq!(
+            matcher.classify(&blank, TemplateSet::Defaults).hero_id,
+            None
+        );
 
         let medal_placeholder = synthetic_medal_placeholder();
-        assert_eq!(matcher.classify(&medal_placeholder).hero_id, None);
+        assert_eq!(
+            matcher
+                .classify(&medal_placeholder, TemplateSet::Defaults)
+                .hero_id,
+            None
+        );
 
         let mut heavily_covered = feature_art(1);
         for y in 0..FEATURE_HEIGHT * 2 / 3 {
@@ -1574,7 +2075,12 @@ pub(crate) mod tests {
                 heavily_covered[y * FEATURE_WIDTH + x] = if y % 2 == 0 { 220 } else { 30 };
             }
         }
-        assert_eq!(matcher.classify(&heavily_covered).hero_id, None);
+        assert_eq!(
+            matcher
+                .classify(&heavily_covered, TemplateSet::Defaults)
+                .hero_id,
+            None
+        );
 
         let mut low_contrast_strip = blank_strip(&geometry, 0);
         let low_contrast = feature_art(1)
@@ -1630,7 +2136,10 @@ pub(crate) mod tests {
         {
             *value = if i % 3 == 0 { 225 } else { 16 };
         }
-        assert_eq!(matcher.classify(&covered).reason, MatchReason::Identified);
+        assert_eq!(
+            matcher.classify(&covered, TemplateSet::Defaults).reason,
+            MatchReason::Identified
+        );
     }
 
     #[test]
@@ -1781,6 +2290,73 @@ pub(crate) mod tests {
         );
         assert_eq!(enemies, None);
         assert!(!format!("{allies:?}{enemies:?}").contains("player_name"));
+    }
+
+    /// Owner 2026-12-11: a hero held in two or more of the ten slots, across teams, makes both
+    /// lineups unknown; the roster memory keeps the hero.
+    #[test]
+    fn recorder_lineups_treat_a_hero_held_on_both_teams_as_unknown() {
+        let mut memory = DraftBarMemory::default();
+        for (index, slot) in memory.roster.slots.iter_mut().enumerate() {
+            slot.hero.value = Some(format!("npc_dota_hero_test_{index}"));
+        }
+        memory.roster.slots[6].hero.value = Some("npc_dota_hero_test_2".to_owned());
+        let (allies, enemies) =
+            memory.recorder_lineups(Some(crate::hero_stats::counters::Side::Radiant));
+        assert_eq!(allies, None);
+        assert_eq!(enemies, None);
+        assert_eq!(
+            memory.roster.slots[2].hero.value.as_deref(),
+            Some("npc_dota_hero_test_2")
+        );
+    }
+
+    /// Owner 2026-12-11: a team-showcase frame is kept for the strip display but is not scored
+    /// and does not change held heroes or the roster, even when it shows another known hero in
+    /// the slot box. Evidence class: synthetic.
+    #[test]
+    fn showcase_frame_is_display_only_and_never_replaces_a_held_hero() {
+        let start = Instant::now();
+        let geometry = draft_bar_geometry(1920, 1080, 100).unwrap();
+        let mut memory = DraftBarMemory::default();
+        memory.observe(Some(4), false, true);
+        memory.install_references(synthetic_matcher());
+        let changes = memory.accept(&synthetic_strip(&geometry), &geometry, start);
+        assert_eq!(changes.len(), 1);
+        assert_eq!(changes[0].slot, 0);
+        assert_eq!(changes[0].old_hero_id, None);
+        assert_eq!(changes[0].new_hero_id, "npc_dota_hero_synthetic_one");
+        assert!(changes[0].confidence >= MIN_MATCH_CONFIDENCE);
+        assert!(changes[0].margin >= MIN_MATCH_MARGIN);
+
+        // The showcase box shows art that confidently matches another hero.
+        let mut showcase = blank_strip(&geometry, 0);
+        paint_features(&mut showcase, &geometry, 0, &feature_art(2), 1.0);
+        memory.accept_display_only(&showcase, start);
+        assert_eq!(
+            memory.roster().slots[0].hero.value.as_deref(),
+            Some("npc_dota_hero_synthetic_one")
+        );
+        let view = memory.matcher.as_ref().unwrap().deck_view(true);
+        assert_eq!(
+            view.slots[0].hero_id.as_deref(),
+            Some("npc_dota_hero_synthetic_one")
+        );
+        let (has_frame, detail, identified) = memory.log_summary();
+        assert!(has_frame, "the showcase frame is kept for display");
+        assert_eq!(detail, None);
+        assert_eq!(identified, 1);
+
+        // The same frame on a strip screen would replace the hero: the gate is what protects it.
+        let changes = memory.accept(&showcase, &geometry, start);
+        assert_eq!(changes.len(), 1);
+        assert_eq!(
+            changes[0].old_hero_id.as_deref(),
+            Some("npc_dota_hero_synthetic_one")
+        );
+        assert_eq!(changes[0].new_hero_id, "npc_dota_hero_synthetic_two");
+        // An unchanged hero is not reported again.
+        assert!(memory.accept(&showcase, &geometry, start).is_empty());
     }
 
     #[test]
@@ -2024,6 +2600,7 @@ pub(crate) mod tests {
                     .map(|slot| crate::draft_roster::HeroReading {
                         hero_id: slot.hero_id.as_deref(),
                         confidence: slot.confidence,
+                        margin: 0.0,
                         reason: reason_code(slot.reason),
                     })
                     .collect();
@@ -2062,6 +2639,8 @@ pub(crate) mod tests {
         }
     }
 
+    include!("draft_bar_hero_ident_probe.inc");
+
     /// Local-only: dump decoded VPK images listed in `KOHBOR_VPK_DUMP_PATHS` (`;`-separated)
     /// into `KOHBOR_5B_DUMP` as raw RGBA named with their size.
     #[test]
@@ -2091,5 +2670,368 @@ pub(crate) mod tests {
                 stored_as_ycocg(&raw)
             );
         }
+    }
+    // -----------------------------------------------------------------------------------------
+    // Alternate portrait templates (scoreboard only)
+    // -----------------------------------------------------------------------------------------
+
+    fn template(hero: &str, features: Vec<u8>) -> ReferenceTemplate {
+        ReferenceTemplate {
+            hero_id: hero.as_bytes().to_vec(),
+            features,
+        }
+    }
+
+    fn blend(base: &[u8], other: &[u8], other_percent: u32) -> Vec<u8> {
+        base.iter()
+            .zip(other)
+            .map(|(a, b)| {
+                ((u32::from(*a) * (100 - other_percent) + u32::from(*b) * other_percent) / 100)
+                    as u8
+            })
+            .collect()
+    }
+
+    /// A frame holding one scoreboard-sized portrait box (86x52) painted with `seed`'s art.
+    fn portrait_frame(seed: u32) -> (Vec<u8>, u32, u32, Rect) {
+        let (width, height) = (100_u32, 64_u32);
+        let rect = Rect {
+            x: 6,
+            y: 6,
+            width: 86,
+            height: 52,
+        };
+        let mut pixels = vec![0_u8; width as usize * height as usize * 4];
+        paint_reference_art(&mut pixels, width as usize * 4, rect, seed);
+        (pixels, width, height, rect)
+    }
+
+    #[test]
+    fn alternate_file_names_key_to_their_roster_hero_only() {
+        let roster: HashSet<&str> = [
+            "npc_dota_hero_vengefulspirit",
+            "npc_dota_hero_shadow",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_lone_druid",
+        ]
+        .into_iter()
+        .collect();
+        let key = |name: &str| alternate_hero_id(name, &roster);
+        assert_eq!(
+            key("npc_dota_hero_vengefulspirit_alt1_png.vtex_c").as_deref(),
+            Some("npc_dota_hero_vengefulspirit")
+        );
+        assert_eq!(
+            key("NPC_DOTA_HERO_VENGEFULSPIRIT_ALT_png.vtex_c").as_deref(),
+            Some("npc_dota_hero_vengefulspirit")
+        );
+        assert_eq!(
+            key("npc_dota_hero_shadow_shaman_persona1_png.vtex_c").as_deref(),
+            Some("npc_dota_hero_shadow_shaman"),
+            "longest roster prefix wins"
+        );
+        assert_eq!(
+            key("npc_dota_hero_lone_druid_carnival_png.vtex_c").as_deref(),
+            Some("npc_dota_hero_lone_druid")
+        );
+        // Defaults, units, unknown tags and other folders' files are not alternates.
+        assert_eq!(key("npc_dota_hero_vengefulspirit_png.vtex_c"), None);
+        assert_eq!(key("npc_dota_hero_shadow_shaman_png.vtex_c"), None);
+        assert_eq!(key("npc_dota_hero_lone_druid_spirit_bear_png.vtex_c"), None);
+        assert_eq!(key("npc_dota_hero_vengefulspirit_persona_png.vtex_c"), None);
+        assert_eq!(key("npc_dota_hero_unknown_alt1_png.vtex_c"), None);
+        assert_eq!(key("npc_dota_roshan_png.vtex_c"), None);
+        assert_eq!(key("npc_dota_hero_vengefulspirit_alt1.png"), None);
+    }
+
+    #[test]
+    fn alternates_are_counted_per_hero_and_absent_or_broken_ones_add_nothing() {
+        let mut matcher = DraftBarMatcher::empty();
+        let mut report = ReferenceReport::default();
+        matcher.add_references(
+            vec![
+                "npc_dota_hero_bex".to_owned(),
+                "npc_dota_hero_lion".to_owned(),
+            ],
+            &mut report,
+            |_| ReferenceSource::Bytes(tiny_dxt1_vtex()),
+        );
+        // No alternate files installed: no extra template, no failure.
+        matcher.add_alternates(Vec::<(String, u8)>::new(), &mut report, |_| {
+            ReferenceSource::Missing
+        });
+        assert_eq!(
+            (
+                report.built,
+                report.alternates_added,
+                report.heroes_with_alternates
+            ),
+            (2, 0, 0)
+        );
+        assert_eq!(report.templates(), 2);
+        assert_eq!(report.failure, None);
+
+        let alternates = vec![
+            ("npc_dota_hero_lion".to_owned(), 1_u8),
+            ("npc_dota_hero_lion".to_owned(), 2),
+            ("npc_dota_hero_bex".to_owned(), 3),
+            ("npc_dota_hero_bex".to_owned(), 4),
+        ];
+        let mut matcher = DraftBarMatcher::empty();
+        let mut report = ReferenceReport::default();
+        matcher.add_references(
+            vec![
+                "npc_dota_hero_bex".to_owned(),
+                "npc_dota_hero_lion".to_owned(),
+            ],
+            &mut report,
+            |_| ReferenceSource::Bytes(tiny_dxt1_vtex()),
+        );
+        matcher.add_alternates(alternates, &mut report, |handle| match handle {
+            3 => ReferenceSource::Unreadable,
+            4 => ReferenceSource::Bytes(b"not a texture".to_vec()),
+            _ => ReferenceSource::Bytes(tiny_dxt1_vtex()),
+        });
+        assert_eq!(matcher.reference_count(), 2);
+        assert_eq!(matcher.alternate_count(), 2);
+        assert_eq!(
+            (
+                report.built,
+                report.alternates_added,
+                report.heroes_with_alternates,
+                report.templates()
+            ),
+            (2, 2, 1, 4)
+        );
+        assert_eq!(
+            report.decode_failed, 0,
+            "alternate failures never count as defaults"
+        );
+        matcher.clear();
+        assert_eq!(matcher.alternate_count(), 0);
+    }
+
+    /// (1) The scoreboard shows the cosmetic art: the default does not match, the alternate does,
+    /// and the hero is accepted under the unchanged thresholds. The draft path never uses it.
+    #[test]
+    fn scoreboard_accepts_a_hero_through_its_alternate_portrait() {
+        let mut matcher = DraftBarMatcher::empty();
+        matcher.references = vec![
+            template("npc_dota_hero_a", feature_art(10)),
+            template("npc_dota_hero_b", feature_art(20)),
+        ];
+        matcher.alternates = vec![template("npc_dota_hero_a", feature_art(11))];
+        let (pixels, width, height, rect) = portrait_frame(11);
+
+        let reading = matcher
+            .classify_frame_box(&pixels, width, height, width * 4, rect)
+            .unwrap();
+        assert_eq!(reading.hero_id.as_deref(), Some("npc_dota_hero_a"));
+        assert_eq!(reading.reason, MatchReason::Identified);
+        assert!(reading.confidence >= MIN_MATCH_CONFIDENCE);
+        assert!(reading.margin >= MIN_MATCH_MARGIN);
+
+        // Same box without the alternate: abstains, as before this change.
+        let frame = BgraFrame {
+            pixels: &pixels,
+            width,
+            height,
+            stride: width * 4,
+        };
+        let draft = matcher.classify_with_shift_search(&frame, rect).unwrap();
+        assert_eq!(draft.hero_id, None);
+        assert!(draft.confidence < MIN_MATCH_CONFIDENCE);
+    }
+
+    /// (2) Two templates of the same hero never reduce each other's margin: the runner-up is the
+    /// best template of another hero.
+    #[test]
+    fn scoreboard_margin_ignores_templates_of_the_same_hero() {
+        let art = feature_art(40);
+        let mut matcher = DraftBarMatcher::empty();
+        matcher.references = vec![
+            template("npc_dota_hero_a", art.clone()),
+            template("npc_dota_hero_b", feature_art(41)),
+        ];
+        matcher.alternates = vec![
+            template("npc_dota_hero_a", art.clone()),
+            template("npc_dota_hero_a", blend(&art, &feature_art(42), 5)),
+        ];
+        let result = matcher.classify(&art, TemplateSet::WithAlternates);
+        assert_eq!(result.reason, MatchReason::Identified);
+        assert_eq!(
+            result.hero_id.as_deref(),
+            Some(b"npc_dota_hero_a".as_slice())
+        );
+        assert!(result.confidence > 0.99);
+        assert!(
+            result.margin > 0.5,
+            "margin is against hero b: {}",
+            result.margin
+        );
+        // The same scores counted over all templates would give a zero margin.
+        let duplicates = matcher
+            .references
+            .iter()
+            .chain(&matcher.alternates)
+            .filter(|template| template.hero_id == b"npc_dota_hero_a")
+            .filter_map(|template| tile_similarity(&template.features, &art))
+            .filter(|score| *score > 0.99)
+            .count();
+        assert!(duplicates >= 2);
+    }
+
+    /// (3) With no alternates, the scoreboard rule equals the default rule on every input, and
+    /// draft-bar results are unchanged for the existing fixtures whether or not alternates exist.
+    #[test]
+    fn without_alternates_scoreboard_and_draft_results_are_unchanged() {
+        let matcher = synthetic_matcher();
+        let first = feature_art(1);
+        let second = feature_art(2);
+        let mut inputs = vec![first.clone(), second.clone(), feature_art(3)];
+        for step in 0..=20_u32 {
+            inputs.push(blend(&first, &feature_art(3), step * 5));
+            inputs.push(blend(&first, &second, step * 5));
+        }
+        inputs.push(vec![0; FEATURE_WIDTH * FEATURE_HEIGHT]);
+        inputs.push(vec![120; FEATURE_WIDTH * FEATURE_HEIGHT]);
+        inputs.push(synthetic_medal_placeholder());
+        for features in &inputs {
+            let default = matcher.classify(features, TemplateSet::Defaults);
+            let scoreboard = matcher.classify(features, TemplateSet::WithAlternates);
+            assert_eq!(default.hero_id, scoreboard.hero_id);
+            assert_eq!(default.reason, scoreboard.reason);
+            assert_eq!(
+                default.confidence.to_bits(),
+                scoreboard.confidence.to_bits()
+            );
+            assert_eq!(default.margin.to_bits(), scoreboard.margin.to_bits());
+        }
+
+        // Draft bar: identical deck and diagnostics with and without alternates installed, even
+        // when a slot shows exactly an alternate's art (the draft path never scores it).
+        let geometry = draft_bar_geometry(1920, 1080, 100).unwrap();
+        let mut strip = blank_strip(&geometry, 0);
+        paint_features(&mut strip, &geometry, 0, &first, 1.0);
+        paint_features(&mut strip, &geometry, 1, &second, 1.0);
+        paint_features(&mut strip, &geometry, 2, &feature_art(3), 1.0);
+        paint_features(&mut strip, &geometry, 3, &blend(&first, &second, 40), 1.0);
+        paint_features(&mut strip, &geometry, 4, &first, 0.45);
+        paint_features(
+            &mut strip,
+            &geometry,
+            6,
+            &synthetic_medal_placeholder(),
+            1.0,
+        );
+        let mut plain = synthetic_matcher();
+        let mut with_alternates = synthetic_matcher();
+        with_alternates.alternates = vec![
+            template("npc_dota_hero_synthetic_one", feature_art(3)),
+            template("npc_dota_hero_synthetic_two", first.clone()),
+        ];
+        identify(&mut plain, &geometry, &strip);
+        identify(&mut with_alternates, &geometry, &strip);
+        assert_eq!(
+            serde_json::to_value(plain.deck_view(true)).unwrap(),
+            serde_json::to_value(with_alternates.deck_view(true)).unwrap()
+        );
+        assert_eq!(plain.slot_diagnostics(), with_alternates.slot_diagnostics());
+        assert_eq!(plain.deck_view(true).slots[2].hero_id, None);
+        assert_eq!(
+            plain.deck_view(true).slots[0].hero_id.as_deref(),
+            Some("npc_dota_hero_synthetic_one")
+        );
+    }
+
+    /// (4) A lookalike: the box resembles one hero's alternate and another hero's default about
+    /// equally. The cross-hero margin still holds, so the reader abstains.
+    #[test]
+    fn scoreboard_lookalike_of_another_heros_alternate_still_abstains() {
+        let shown = feature_art(30);
+        let mut matcher = DraftBarMatcher::empty();
+        matcher.references = vec![
+            template("npc_dota_hero_a", feature_art(50)),
+            template("npc_dota_hero_b", blend(&shown, &feature_art(32), 30)),
+        ];
+        matcher.alternates = vec![template(
+            "npc_dota_hero_a",
+            blend(&shown, &feature_art(31), 30),
+        )];
+        let result = matcher.classify(&shown, TemplateSet::WithAlternates);
+        assert!(
+            result.confidence >= MIN_MATCH_CONFIDENCE,
+            "both lookalikes score high: {}",
+            result.confidence
+        );
+        assert!(result.margin < MIN_MATCH_MARGIN, "margin {}", result.margin);
+        assert_eq!(result.hero_id, None);
+        assert_eq!(result.reason, MatchReason::LowConfidence);
+
+        // Unrelated art (no template of the shown hero) abstains with alternates present.
+        let unrelated = matcher.classify(&feature_art(60), TemplateSet::WithAlternates);
+        assert_eq!(unrelated.hero_id, None);
+    }
+    /// Local-only: build references from the installed game and print counts and build time
+    /// (no hero names, no paths). Reads the VPK read-only; nothing is written.
+    #[test]
+    #[ignore]
+    fn installed_alternate_templates_report() {
+        let Ok(game) = crate::intake::locate_game() else {
+            eprintln!("ALT game not found");
+            return;
+        };
+        let vpk = Vpk::open(game.join("game/dota/pak01_dir.vpk")).expect("vpk");
+        let started = Instant::now();
+        let listed = vpk
+            .list_dir(HERO_IMAGE_DIR, "vtex_c")
+            .map_or(0, |e| e.len());
+        let list_ms = started.elapsed().as_millis();
+        let roster_bytes = vpk
+            .read(&vpk.find(ROSTER_PATH).expect("roster"))
+            .expect("roster");
+        let heroes = parse_hero_ids(&roster_bytes);
+        let roster: HashSet<&str> = heroes.iter().map(String::as_str).collect();
+        let candidates: Vec<_> = vpk
+            .list_dir(HERO_IMAGE_DIR, "vtex_c")
+            .unwrap()
+            .into_iter()
+            .filter_map(|entry| {
+                let name = entry.path().rsplit('/').next()?.to_owned();
+                Some((alternate_hero_id(&name, &roster)?, entry))
+            })
+            .collect();
+        let started = Instant::now();
+        let mut read_failed = 0;
+        let mut decode_failed = 0;
+        for (_, entry) in &candidates {
+            match vpk.read(entry) {
+                Err(_) => read_failed += 1,
+                Ok(bytes) => {
+                    if decode_reference(&bytes)
+                        .and_then(|i| rgba_features(&i))
+                        .is_none()
+                    {
+                        decode_failed += 1;
+                    }
+                }
+            }
+        }
+        eprintln!(
+            "ALT candidates={} read_failed={read_failed} decode_failed={decode_failed} alt_decode_ms={}",
+            candidates.len(),
+            started.elapsed().as_millis()
+        );
+        let started = Instant::now();
+        let (matcher, report) = DraftBarMatcher::from_vpk_with_report(&vpk);
+        eprintln!(
+            "ALT listed={listed} list_ms={list_ms} build_ms={} built={} alternates_added={} heroes_with_alternates={} templates={} feature_bytes={}",
+            started.elapsed().as_millis(),
+            report.built,
+            report.alternates_added,
+            report.heroes_with_alternates,
+            report.templates(),
+            (matcher.reference_count() + matcher.alternate_count()) * FEATURE_WIDTH * FEATURE_HEIGHT
+        );
     }
 }

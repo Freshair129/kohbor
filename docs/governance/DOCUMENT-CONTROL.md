@@ -93,6 +93,10 @@ Where information is incomplete, resolve the named decision into a concrete neut
 3. A repository document cites a coord file only through the logical root `coord:`, never an absolute drive path. A coord file is not evidence of approval by itself.
 4. Once a decision text is transcribed into DECISION-LOG and decisions.json, the coord original may carry a first line "transcribed into <DEC id> on <date>; the repository record governs" (a ledger edit by the lead).
 
+## Change record for DEC-LAB-DEBUG-CLIPS (2026-12-11, same baseline version)
+
+The owner decision in chat 2026-12-11 (relayed by the lead, recorded by an agent; pending formal baseline entry) adds DEC-LAB-DEBUG-CLIPS and requirement LAB-002 (Lab-only scoreboard debug clips: two launch switches, local only, unredacted, stop at a 1 GB cap without deletion) under PN-002 and CMP-RECORDER, with verification procedure TP-18. SECURITY-PRIVACY, DDD and KOHBOR-LAB are aligned; LAB-001 is unchanged. SRS, RTM and Gherkin are regenerated. No diagram changes. LAB-002 evidence is NOT_RUN in the registry; synthetic tests exist but no receipt is bound to a commit.
+
 ## Change record for DEC-REPLAY-AUTOFETCH (2026-11-27, same baseline version)
 
 The 2026-11-27 owner-approved CR-REPLAY-AUTOFETCH adds DEC-REPLAY-AUTOFETCH and requirement MEM-008 (opt-in replay fetch via OpenDota and Valve's replay host, off by default, automatic at match end, download deleted after parse), and amends MEM-007's no-network rule and UI-002's match ID use to allow that fetch only. REPLAY-PIPELINE and UX-SPEC are aligned. SRS, RTM and Gherkin are regenerated. No diagram changes. Runtime and native evidence remain NOT_RUN.

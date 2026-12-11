@@ -590,6 +590,8 @@ impl Controller {
         })
     }
 
+    /// Stop and join, for callers that run while the event loop is alive (the updater path).
+    #[cfg_attr(not(feature = "updater"), allow(dead_code))]
     pub(crate) fn stop(&mut self) {
         if let Some(stop) = self.stop.take() {
             let _ = stop.send(());
@@ -597,6 +599,18 @@ impl Controller {
         if let Some(join) = self.join.take() {
             let _ = join.join();
         }
+    }
+
+    /// Application exit: only signal the state thread, never join it. A tick may be inside a
+    /// window call (`primary_monitor`, `is_visible`) that the exiting event loop never answers,
+    /// so a join could hold the exit forever (same rule as `orb::host` and `hero_stats::host`).
+    /// The detached thread owns its `AppHandle`, `Runtime` and window clones, so nothing it
+    /// touches is freed under it; it either stops at its next stop check or ends with the process.
+    pub(crate) fn stop_for_exit(&mut self) {
+        if let Some(stop) = self.stop.take() {
+            let _ = stop.send(());
+        }
+        drop(self.join.take());
     }
 }
 
@@ -1626,5 +1640,34 @@ mod tests {
         controller.stop();
         controller.stop();
         assert!(controller.join.is_none());
+    }
+
+    #[test]
+    fn controller_stop_for_exit_signals_without_joining_a_blocked_worker() {
+        let (release_tx, release_rx) = std::sync::mpsc::channel::<()>();
+        let (seen_tx, seen_rx) = std::sync::mpsc::channel::<bool>();
+        let controller = Controller::spawn("hud-exit-test", move |stop| {
+            // Stands in for a window call that the exiting event loop never answers.
+            let _ = release_rx.recv();
+            let _ = seen_tx.send(stop.recv_timeout(Duration::from_secs(5)).is_ok());
+        })
+        .unwrap();
+
+        // Run the exit stop on another thread so a regression to joining fails instead of hanging.
+        let (done_tx, done_rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut controller = controller;
+            controller.stop_for_exit();
+            let _ = done_tx.send(controller);
+        });
+        let mut controller = done_rx
+            .recv_timeout(Duration::from_secs(2))
+            .expect("stop_for_exit must not wait for a blocked worker");
+        assert!(controller.stop.is_none());
+        assert!(controller.join.is_none());
+        controller.stop();
+
+        release_tx.send(()).unwrap();
+        assert_eq!(seen_rx.recv_timeout(Duration::from_secs(5)), Ok(true));
     }
 }

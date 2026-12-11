@@ -26,6 +26,7 @@ PAK_FILES = [
     "scripts/npc/npc_units.txt",
     "scripts/npc/npc_abilities.txt",
     "scripts/npc/npc_ability_ids.txt",
+    "scripts/npc/items.txt",
     "resource/localization/abilities_thai.txt",
     "resource/localization/dota_thai.txt",
     "resource/localization/abilities_english.txt",

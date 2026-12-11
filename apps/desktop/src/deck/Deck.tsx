@@ -231,6 +231,7 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
     roster: endedRoster,
     rosterEpoch: postGame?.epoch ?? null,
     ownSlot: endedOwnSlot === null || endedOwnTeam === null ? null : { team: endedOwnTeam, slot: endedOwnSlot },
+    ownTeam: endedOwnTeam,
   };
   const baseSummary = postGameSummaryModel(summaryInput, locale === "en" ? "en" : "th");
   useEffect(() => {

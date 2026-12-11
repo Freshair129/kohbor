@@ -16,6 +16,7 @@ mod commands;
 pub mod containment;
 mod draft_bar;
 mod draft_roster;
+mod enemy_timers;
 mod game_data;
 mod gamedata_bundle;
 mod hero_stats;
@@ -42,6 +43,7 @@ mod replay_autofetch;
 mod replay_library;
 mod risk_admission;
 mod risk_test_cue;
+mod scoreboard_reader;
 pub mod secrets;
 pub mod settings;
 mod show_hotkey;
@@ -137,6 +139,7 @@ pub(crate) struct AppState {
     /// Separate optional OpenDota hero benchmarks for Analytics comparisons.
     pub(crate) benchmarks: hero_stats::benchmarks::BenchmarksHost,
     pub(crate) objectives: objectives::ObjectiveHost,
+    pub(crate) enemy_timers: enemy_timers::EnemyTimersHost,
     /// OVERVIEW-002 local own-match history (written by intake, read by the Overview).
     pub(crate) match_history: match_history::MatchHistoryStore,
     /// Opt-in, own-account OpenDota cache; never populated while consent is off.
@@ -297,6 +300,25 @@ pub(crate) fn show_without_activation(window: &tauri::WebviewWindow<tauri::Wry>)
         let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         IsWindowVisible(hwnd).as_bool()
     }
+}
+
+/// Counterpart of `show_without_activation`. Tauri/tao keeps its own visibility flag and skips `hide()` when that
+/// flag already says hidden; a raw `ShowWindow` show never updates it, so `window.hide()` would do nothing
+/// (RCA 2026-12-09: the timers strip stayed on screen). Hide with the same raw call.
+#[cfg(windows)]
+pub(crate) fn hide_without_activation(window: &tauri::WebviewWindow<tauri::Wry>) {
+    use windows::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_HIDE};
+
+    if let Some(hwnd) = overlay_hwnd(window) {
+        unsafe {
+            let _ = ShowWindow(hwnd, SW_HIDE);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+pub(crate) fn hide_without_activation(window: &tauri::WebviewWindow<tauri::Wry>) {
+    let _ = window.hide();
 }
 
 /// Non-Windows builds have no foreground race to avoid; keep the plain show.
@@ -721,6 +743,175 @@ fn build_hud_window(app: &mut tauri::App<tauri::Wry>) -> Option<tauri::WebviewWi
         crate::log_warn!("hud", "click_through_unavailable", "HUD remains hidden");
     }
     Some(window)
+}
+
+fn build_timers_window(
+    app: &mut tauri::App<tauri::Wry>,
+) -> Option<tauri::WebviewWindow<tauri::Wry>> {
+    let window = tauri::WebviewWindowBuilder::new(
+        app,
+        "timers",
+        tauri::WebviewUrl::App("index.html?view=timers".into()),
+    )
+    .transparent(true)
+    .decorations(false)
+    .always_on_top(true)
+    .skip_taskbar(true)
+    .focusable(false)
+    .focused(false)
+    .shadow(false)
+    .resizable(false)
+    .visible(false)
+    .additional_browser_args(WEBVIEW2_BROWSER_ARGS)
+    .inner_size(310.0, 59.0)
+    .build()
+    .map_err(|error| {
+        crate::log_warn!("enemy_timers", "window_unavailable", format!("{error}"));
+    })
+    .ok()?;
+    if let Err(error) = overlay_capture_exclusion::apply(&window) {
+        crate::log_warn!("enemy_timers", "capture_exclusion_failed", error);
+    }
+    if let Err(error) = window.set_ignore_cursor_events(false) {
+        crate::log_warn!(
+            "enemy_timers",
+            "pointer_input_unavailable",
+            format!("{error}")
+        );
+        return None;
+    }
+    #[cfg(windows)]
+    if !overlay_has_no_activate_style(&window) {
+        crate::log_warn!(
+            "enemy_timers",
+            "no_activate_unavailable",
+            "timer window stays hidden",
+            reason = "WS_EX_NOACTIVATE_MISSING"
+        );
+        return None;
+    }
+    Some(window)
+}
+
+/// Strip top edge in screen pixels (1080p): directly under the top bar's respawn readout, which ends near y 60
+/// (TOPBAR-SPEC), so the strip is flush with the bar and never covers a dead hero's countdown.
+const TIMERS_STRIP_TOP: i32 = 62;
+
+fn place_timers_window(
+    window: &tauri::WebviewWindow<tauri::Wry>,
+    own_side: crate::hero_stats::counters::Side,
+) -> bool {
+    let Ok(Some(monitor)) = window.primary_monitor() else {
+        return false;
+    };
+    let size = monitor.size();
+    if size.width != 1920 || size.height != 1080 {
+        return false;
+    }
+    let position = monitor.position();
+    // Five compact hero groups fit below the portraits; top-bar and announcement bands stay clear.
+    let enemy_left = own_side == crate::hero_stats::counters::Side::Dire;
+    let x = position.x + if enemy_left { 545 } else { 1066 };
+    window
+        .set_position(tauri::PhysicalPosition::new(
+            x,
+            position.y + TIMERS_STRIP_TOP,
+        ))
+        .is_ok()
+        && window.set_size(tauri::PhysicalSize::new(310, 59)).is_ok()
+}
+
+/// Clip the strip window to its button rectangles so every other pixel passes mouse input to the game.
+/// Done once with a window region (no style toggling, which made the buttons flicker under the cursor).
+#[cfg(windows)]
+fn apply_timers_hit_region(window: &tauri::WebviewWindow<tauri::Wry>) -> bool {
+    use windows::Win32::Graphics::Gdi::{
+        CombineRgn, CreateRectRgn, DeleteObject, SetWindowRgn, RGN_OR,
+    };
+
+    let Some(hwnd) = overlay_hwnd(window) else {
+        return false;
+    };
+    unsafe {
+        let region = CreateRectRgn(0, 0, 0, 0);
+        for (left, top, right, bottom) in enemy_timers::strip_cell_rects() {
+            let part = CreateRectRgn(left, top, right, bottom);
+            let _ = CombineRgn(Some(region), Some(region), Some(part), RGN_OR);
+            let _ = DeleteObject(part.into());
+        }
+        // On success the system owns the region; do not delete it.
+        SetWindowRgn(hwnd, Some(region), true) != 0
+    }
+}
+
+#[cfg(not(windows))]
+fn apply_timers_hit_region(_window: &tauri::WebviewWindow<tauri::Wry>) -> bool {
+    true
+}
+
+fn start_enemy_timers_window_worker(app: tauri::AppHandle<tauri::Wry>) {
+    let worker_app = app.clone();
+    if let Err(error) = std::thread::Builder::new()
+        .name("enemy-timers-window".into())
+        .spawn(move || {
+            let mut last_reason: Option<Option<&'static str>> = None;
+            let mut region_applied = false;
+            loop {
+                std::thread::sleep(Duration::from_millis(250));
+                let state = worker_app.state::<AppState>();
+                if state.host.shutdown_started() {
+                    break;
+                }
+                let Some(window) = worker_app.get_webview_window("timers") else {
+                    break;
+                };
+                let timer_intake = state.runtime.enemy_timer_clock();
+                let visible = timer_intake.live
+                    && timer_intake.fresh
+                    && timer_intake.paused.is_some()
+                    && timer_intake.epoch.is_some()
+                    && state.enemy_timers.is_visible(&worker_app);
+                let reason = state.enemy_timers.hidden_reason(&worker_app);
+                if last_reason != Some(reason) {
+                    last_reason = Some(reason);
+                    crate::log_info!(
+                        "enemy_timers",
+                        "visibility_reason",
+                        format!("{}", reason.unwrap_or("SHOWN"))
+                    );
+                }
+                if !visible {
+                    hide_without_activation(&window);
+                    continue;
+                }
+                let Some(own_side) = timer_intake.own_side else {
+                    hide_without_activation(&window);
+                    continue;
+                };
+                if !place_timers_window(&window, own_side) {
+                    crate::log_warn!(
+                        "enemy_timers",
+                        "placement_unavailable",
+                        "timer strip stays hidden"
+                    );
+                    hide_without_activation(&window);
+                    continue;
+                }
+                if !region_applied && apply_timers_hit_region(&window) {
+                    region_applied = true;
+                }
+                if !window.is_visible().unwrap_or(false) && !show_without_activation(&window) {
+                    crate::log_warn!("enemy_timers", "show_failed", "timer strip stays hidden");
+                }
+            }
+        })
+    {
+        crate::log_warn!(
+            "enemy_timers",
+            "window_worker_unavailable",
+            format!("{error}")
+        );
+    }
 }
 
 fn register_overlay_events(
@@ -1268,6 +1459,7 @@ pub fn run() {
             host.set_advice_preempt(advice.handle());
             let overlay_window = build_overlay_window(app);
             let hud_window = build_hud_window(app);
+            let _timers_window = build_timers_window(app);
             let hud_runtime = runtime.clone();
             let (initial_media_state, initial_reason) = host.media_status();
             let initial_overlay_status =
@@ -1486,11 +1678,13 @@ pub fn run() {
                 hero_stats: hero_stats_host,
                 benchmarks: benchmarks_host,
                 objectives: objective_host,
+                enemy_timers: enemy_timers::EnemyTimersHost::default(),
                 match_history,
                 opendota,
                 replay_auto_fetch,
                 news,
             });
+            start_enemy_timers_window_worker(app.handle().clone());
             app.state::<AppState>()
                 .replay_auto_fetch
                 .start(Arc::new(move || {
@@ -1561,6 +1755,7 @@ pub fn run() {
         commands::update_open_release_page,
         portraits::hero_portrait,
         portraits::creep_portrait,
+        portraits::timer_icon,
         game_data::game_data_snapshot,
         booster::booster_status,
         booster::booster_set,
@@ -1579,6 +1774,10 @@ pub fn run() {
         commands::runtime_get_status,
         commands::own_snapshot,
         commands::objective_read_model,
+        enemy_timers::enemy_timers_list,
+        enemy_timers::enemy_timers_start,
+        enemy_timers::enemy_timers_reset,
+        enemy_timers::enemy_timers_set_level,
         commands::last_seen_read_model,
         commands::gsi_setup,
         commands::settings_get,
@@ -1755,6 +1954,7 @@ pub fn run() {
         commands::update_open_release_page,
         portraits::hero_portrait,
         portraits::creep_portrait,
+        portraits::timer_icon,
         game_data::game_data_snapshot,
         booster::booster_status,
         booster::booster_set,
@@ -1773,6 +1973,10 @@ pub fn run() {
         commands::runtime_get_status,
         commands::own_snapshot,
         commands::objective_read_model,
+        enemy_timers::enemy_timers_list,
+        enemy_timers::enemy_timers_start,
+        enemy_timers::enemy_timers_reset,
+        enemy_timers::enemy_timers_set_level,
         commands::last_seen_read_model,
         commands::gsi_setup,
         commands::settings_get,
@@ -1924,28 +2128,63 @@ pub fn run() {
                 logging::flush();
             }
             if matches!(event, tauri::RunEvent::Exit) {
+                // One line before each step, flushed (bounded wait), so a hang on quit leaves the
+                // name of the blocked step as the last `shutdown_step` line in the log.
+                let mut step_index: u32 = 0;
+                let mut shutdown_step = |step: &'static str| {
+                    step_index += 1;
+                    crate::log_info!(
+                        "app",
+                        "shutdown_step",
+                        "shutdown step",
+                        step = step,
+                        index = step_index
+                    );
+                    logging::flush();
+                };
+                shutdown_step("capture_host");
                 capture_host::stop();
                 crate::log_info!("app", "exit", "Kohbor is exiting");
+                shutdown_step("analytics");
                 handle.state::<analytics::AnalyticsService>().cancel_all();
                 let state = handle.state::<AppState>();
+                shutdown_step("supabase");
                 handle.state::<account_supabase::SupabaseAuth>().shutdown();
                 // Orb first (no new clicks), then put every touched audio session back (MEDIA-009).
+                shutdown_step("orb");
                 state.orb.stop_for_exit();
+                shutdown_step("hero_stats");
                 state.hero_stats.stop_for_exit();
+                shutdown_step("opendota");
                 state.opendota.stop_for_exit();
+                shutdown_step("replay_auto_fetch");
                 state.replay_auto_fetch.stop_for_exit();
                 // Push-to-talk first (no new edges), then the voice worker, bounded: a stuck
                 // worker is reported once and never holds the exit.
+                shutdown_step("ptt_hotkey");
                 state.ptt_hotkey.stop_for_exit();
+                shutdown_step("voice");
                 if state.voice.stop_for_exit(voice::worker::STOP_JOIN_BOUND)
                     == voice::worker::StopOutcome::TimedOut
                 {
                     crate::log_warn!("app", "voice_stop_timed_out", "voice worker stop timed out");
                 }
+                shutdown_step("mixer");
                 state.mixer.shutdown();
-                intake::lock(&state.hud).stop();
+                // Signal only: joining the HUD thread could wait on a window call that the
+                // exiting event loop never answers (app hang on quit, 2026-12-11).
+                shutdown_step("hud");
+                intake::lock(&state.hud).stop_for_exit();
+                shutdown_step("hotkeys");
                 intake::lock(&state.hotkeys).stop();
+                shutdown_step("host");
                 state.host.shutdown();
+                crate::log_info!(
+                    "app",
+                    "shutdown_complete",
+                    "shutdown complete",
+                    steps = step_index
+                );
                 crate::log_info!("app", "process_exit", "all host threads stopped");
                 logging::flush();
             }

@@ -2,8 +2,8 @@
 title: "Data Design Description (DDD)"
 doc_id: "DDD"
 status: draft
-version: "0.3.7"
-updated: "2026-11-25"
+version: "0.3.8"
+updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Data engineering owner; people not assigned"
 approval_status: "not_approved"
@@ -73,6 +73,8 @@ Invalidate admitted values on owner/team/session/source-generation changes. Stab
 Use schema versions and migrations with backup/recovery paths. Memory clear first durably advances a nondecreasing logical/epoch forget cutoff comparable with archive source timestamps, then discards derived snapshots. This is not a process-monotonic clock value persisted across restarts; conservatively exclude sources with the same timestamp granularity. It must survive restart without re-learning earlier archives. A corrupt cutoff fails closed. Clearing memory and deleting history are separate user actions.
 
 Define local-log and clip retention quotas before shipping. Until DEC-RETENTION closes, do not implement destructive automatic eviction or claim unlimited storage. On disk pressure, stop new recording or bounded writes with clear status; preserve usable files and core alerts.
+
+Lab debug clips (LAB-002, DEC-LAB-DEBUG-CLIPS) exist only in builds with the Lab feature and only when `KOHBOR_LAB=1` and `KOHBOR_LAB_DEBUG_CLIPS=1` are set at launch. Data: per clip a folder `<app-data>/lab/lab-debug-clips/clip_NNNN/` (four or more digits, numbered after the highest existing clip) holding `sb_00.png` .. `sb_09.png` (unredacted 620 x 730 scoreboard crops, BGRA captured and stored as lossless RGBA8 PNG; up to 8 before and 2 after the trigger) and `clip.json` (schema 1: `clip_id` = `<session_epoch>-<n>`, `folder`, `trigger` {`kind`, `log_event`, `log_emitted`, `opening`, `game_clock_s`, `at_unix_ms`}, session epoch, app version, commit, capture geometry, per-frame panel-check numbers, `post_frames_missing`; -1 = unknown). No player name, account id, match id, OCR text or path is written by the app, although the pixels show names and avatars. Persistence: a clip is written into `clip_NNNN.partial/` and renamed when complete, so a partial clip is never counted as saved; the app removes only its own stale `.partial` folders at start and never follows links. At a total of 1,000,000,000 bytes saving stops for the session; nothing is evicted automatically. Erasure: the owner deletes the whole folder or any clip folder; the app keeps no index.
 
 Media installation uses staging + integrity verification + atomic registry commit. Registry revisions and lease references prevent deleting or mutating assets currently in use. A local installation does not grant publisher authenticity or store entitlement.
 

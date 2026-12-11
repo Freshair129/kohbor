@@ -256,6 +256,96 @@ pub(crate) struct RosterCounts {
     pub(crate) own_slot_known: bool,
 }
 
+/// Log-safe outcome of merging one scoreboard read (counts only, no hero ids).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct ScoreboardMerge {
+    /// Slots that were unknown and now hold the scoreboard hero.
+    pub(crate) accepted: usize,
+    /// Slots whose held hero the scoreboard read confirmed.
+    pub(crate) agreed: usize,
+    /// Slots where the scoreboard read did not clear the thresholds.
+    pub(crate) abstained: usize,
+    /// Slots whose held hero differs from the scoreboard read; the held hero stays.
+    pub(crate) conflicts: usize,
+    /// Accepted readings dropped because the same hero is held or read in another slot.
+    pub(crate) duplicates: usize,
+    /// Rows whose slot holds a hero that two or more of the ten slots hold: that hero is unknown
+    /// for every output (owner 2026-12-11), so the read neither agrees nor conflicts with it, and
+    /// the held hero stays in memory (the hold rule is unchanged).
+    pub(crate) duplicate_held: usize,
+}
+
+/// Bit `n` is set when slot `n` holds a hero that at least one other of the ten slots also
+/// holds (owner 2026-12-11, "unknown beats wrong"). The roster memory itself is not changed.
+pub(crate) fn duplicate_hero_mask(slots: &[SlotProfile]) -> u16 {
+    let mut mask = 0_u16;
+    for (slot, profile) in slots.iter().enumerate().take(SLOT_COUNT) {
+        let Some(hero) = profile.hero.value.as_deref() else {
+            continue;
+        };
+        let repeated = slots
+            .iter()
+            .enumerate()
+            .take(SLOT_COUNT)
+            .any(|(other, p)| other != slot && p.hero.value.as_deref() == Some(hero));
+        if repeated {
+            mask |= 1 << slot;
+        }
+    }
+    mask
+}
+
+/// The hero of `slot` as every output consumer must see it: the held hero, or `None` when the
+/// slot is unknown or its hero is held in two or more of the ten slots.
+pub(crate) fn output_hero(slots: &[SlotProfile], slot: usize) -> Option<&str> {
+    let hero = slots.get(slot)?.hero.value.as_deref()?;
+    (duplicate_hero_mask(slots) & (1 << slot) == 0).then_some(hero)
+}
+
+/// Every slot's output hero (see [`output_hero`]), slot order Radiant 0-4 then Dire 5-9.
+pub(crate) fn output_heroes(slots: &[SlotProfile]) -> Vec<Option<&str>> {
+    let mask = duplicate_hero_mask(slots);
+    slots
+        .iter()
+        .enumerate()
+        .map(|(slot, profile)| {
+            profile
+                .hero
+                .value
+                .as_deref()
+                .filter(|_| slot >= SLOT_COUNT || mask & (1 << slot) == 0)
+        })
+        .collect()
+}
+
+/// The distinct heroes held in two or more slots, sorted (log-only; hero ids are game facts).
+pub(crate) fn duplicated_heroes(slots: &[SlotProfile]) -> Vec<&str> {
+    let mask = duplicate_hero_mask(slots);
+    let mut heroes: Vec<&str> = slots
+        .iter()
+        .enumerate()
+        .filter(|(slot, _)| *slot < SLOT_COUNT && mask & (1 << slot) != 0)
+        .filter_map(|(_, profile)| profile.hero.value.as_deref())
+        .collect();
+    heroes.sort_unstable();
+    heroes.dedup();
+    heroes
+}
+
+/// One slot whose draft-strip hero was set (first identification) or replaced. Log-only input
+/// for `draft_slot_hero_changed`; hero ids are game facts, no pixels or player data.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct HeroChange {
+    pub(crate) slot: usize,
+    pub(crate) old_hero_id: Option<String>,
+    pub(crate) new_hero_id: String,
+    pub(crate) confidence: f32,
+    pub(crate) margin: f32,
+}
+
+/// Roster source label of heroes identified from the open scoreboard.
+pub(crate) const SCOREBOARD_SOURCE: &str = "scoreboard";
+
 /// The match roster: ten independent slot profiles plus the derived own slot.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub(crate) struct SlotRoster {
@@ -282,6 +372,8 @@ impl Default for SlotRoster {
 pub(crate) struct HeroReading<'a> {
     pub(crate) hero_id: Option<&'a str>,
     pub(crate) confidence: f32,
+    /// Best score minus the runner-up of the reading (log-only).
+    pub(crate) margin: f32,
     pub(crate) reason: &'static str,
 }
 
@@ -301,6 +393,7 @@ impl SlotRoster {
     }
 
     /// Update every slot from one accepted strip. Each slot and field is read independently.
+    /// Returns the slots whose hero was set or replaced by this strip (log-only).
     pub(crate) fn observe_strip(
         &mut self,
         strip: &StripPixels<'_>,
@@ -308,9 +401,21 @@ impl SlotRoster {
         heroes: &[HeroReading<'_>],
         lane_icons: &LaneIcons,
         now_ms: u64,
-    ) {
+    ) -> Vec<HeroChange> {
+        let mut changes = Vec::new();
         for (slot, profile) in self.slots.iter_mut().enumerate() {
             if let Some(reading) = heroes.get(slot) {
+                if let Some(hero) = reading.hero_id {
+                    if profile.hero.value.as_deref() != Some(hero) {
+                        changes.push(HeroChange {
+                            slot,
+                            old_hero_id: profile.hero.value.clone(),
+                            new_hero_id: hero.to_owned(),
+                            confidence: reading.confidence,
+                            margin: reading.margin,
+                        });
+                    }
+                }
                 profile.hero.observe(match reading.hero_id {
                     Some(hero) => RosterField::known(
                         hero.to_owned(),
@@ -343,6 +448,71 @@ impl SlotRoster {
             profile.lane_role.observe(lane);
         }
         self.derive_own_slot(now_ms);
+        changes
+    }
+
+    /// Fill unknown hero slots from one scoreboard read (rows Radiant 0-4, Dire 5-9, same slot
+    /// order as the draft strip). The hold rule is strict: a slot that already holds a hero is
+    /// never overwritten; a different reading counts as a conflict and changes nothing (no guess
+    /// about which reading is right). A hero already held in another slot, or read for two
+    /// slots in this read, is not accepted (duplicate). Abstentions change nothing. A held hero
+    /// that two or more slots hold is unknown for the comparison (`duplicate_held`): the read
+    /// neither confirms nor contradicts it, and it is not overwritten.
+    pub(crate) fn observe_scoreboard(
+        &mut self,
+        readings: &[Option<crate::scoreboard_reader::ScoreboardHero>],
+        now_ms: u64,
+    ) -> ScoreboardMerge {
+        let mut merge = ScoreboardMerge::default();
+        let duplicate_mask = duplicate_hero_mask(&self.slots);
+        let read_count = |hero: &str| {
+            readings
+                .iter()
+                .flatten()
+                .filter(|reading| reading.hero_id == hero)
+                .count()
+        };
+        let mut accepted = Vec::new();
+        for (slot, reading) in readings.iter().enumerate().take(self.slots.len()) {
+            let Some(reading) = reading else {
+                merge.abstained += 1;
+                continue;
+            };
+            match self.slots[slot].hero.value.as_deref() {
+                Some(_) if duplicate_mask & (1 << slot) != 0 => merge.duplicate_held += 1,
+                Some(held) if held == reading.hero_id => merge.agreed += 1,
+                Some(_) => merge.conflicts += 1,
+                None => {
+                    let held_elsewhere = self.slots.iter().any(|profile| {
+                        profile.hero.value.as_deref() == Some(reading.hero_id.as_str())
+                    });
+                    if held_elsewhere || read_count(&reading.hero_id) > 1 {
+                        merge.duplicates += 1;
+                    } else {
+                        accepted.push((slot, reading));
+                    }
+                }
+            }
+        }
+        for (slot, reading) in accepted {
+            self.slots[slot].hero = RosterField::known(
+                reading.hero_id.clone(),
+                reading.confidence,
+                now_ms,
+                SCOREBOARD_SOURCE,
+            );
+            merge.accepted += 1;
+        }
+        if merge.accepted > 0 {
+            self.derive_own_slot(now_ms);
+        }
+        merge
+    }
+
+    /// Every one of the ten slots holds a hero.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(crate) fn heroes_complete(&self) -> bool {
+        self.slots.iter().all(|profile| profile.hero.is_known())
     }
 
     /// `own_slot` is the own-team slot whose 5b hero equals the GSI own hero, if exactly one
@@ -418,9 +588,13 @@ impl SlotRoster {
         let Some(live_team) = live_team else {
             return Vec::new();
         };
+        let duplicate_mask = duplicate_hero_mask(&self.slots);
 
         self.slots
             .iter()
+            .filter(|profile| {
+                profile.slot >= SLOT_COUNT || duplicate_mask & (1 << profile.slot) == 0
+            })
             .filter(|profile| profile.slot_side() != live_team)
             .filter(|profile| profile.life_state.class == Some(ValueClass::Observed))
             .filter(|profile| {
@@ -815,6 +989,7 @@ pub(crate) mod tests {
                     _ => None,
                 },
                 confidence: if slot == 0 || slot == 7 { 0.9 } else { 0.4 },
+                margin: if slot == 0 || slot == 7 { 0.3 } else { 0.0 },
                 reason: if slot == 0 || slot == 7 {
                     "identified"
                 } else {
@@ -931,6 +1106,7 @@ pub(crate) mod tests {
             .map(|_| HeroReading {
                 hero_id: None,
                 confidence: 0.0,
+                margin: 0.0,
                 reason: "empty_slot",
             })
             .collect();
@@ -1174,5 +1350,117 @@ pub(crate) mod tests {
             RosterField::known("npc_dota_hero_lion".to_owned(), 0.9, 1, "draft_bar_5b");
         roster.derive_own_slot(3);
         assert_eq!(roster.own_slot.value, Some(1));
+    }
+
+    fn known(hero: &str) -> RosterField<String> {
+        RosterField::known(format!("npc_dota_hero_{hero}"), 0.9, 1, "draft_bar_5b")
+    }
+
+    fn scoreboard_read(
+        entries: &[(usize, &str)],
+    ) -> Vec<Option<crate::scoreboard_reader::ScoreboardHero>> {
+        let mut readings = vec![None; SLOT_COUNT];
+        for (slot, hero) in entries {
+            readings[*slot] = Some(crate::scoreboard_reader::ScoreboardHero {
+                hero_id: format!("npc_dota_hero_{hero}"),
+                confidence: 0.9,
+            });
+        }
+        readings
+    }
+
+    /// Owner 2026-12-11: a hero held in two or more of the ten slots (across teams) is unknown
+    /// for output in every such slot; the memory keeps it. Evidence class: synthetic.
+    #[test]
+    fn a_hero_held_in_two_slots_is_unknown_for_output_only() {
+        let mut roster = SlotRoster::default();
+        assert_eq!(duplicate_hero_mask(&roster.slots), 0);
+        roster.slots[2].hero = known("queenofpain");
+        roster.slots[6].hero = known("queenofpain");
+        roster.slots[3].hero = known("shadow_shaman");
+        assert_eq!(duplicate_hero_mask(&roster.slots), (1 << 2) | (1 << 6));
+        assert_eq!(output_hero(&roster.slots, 2), None);
+        assert_eq!(output_hero(&roster.slots, 6), None);
+        assert_eq!(
+            output_hero(&roster.slots, 3),
+            Some("npc_dota_hero_shadow_shaman")
+        );
+        assert_eq!(output_hero(&roster.slots, 4), None);
+        let heroes = output_heroes(&roster.slots);
+        assert_eq!(heroes.len(), SLOT_COUNT);
+        assert_eq!(heroes[2], None);
+        assert_eq!(heroes[3], Some("npc_dota_hero_shadow_shaman"));
+        assert_eq!(
+            duplicated_heroes(&roster.slots),
+            ["npc_dota_hero_queenofpain"]
+        );
+        // Memory unchanged, and three copies are still one duplicated hero.
+        assert_eq!(
+            roster.slots[2].hero.value.as_deref(),
+            Some("npc_dota_hero_queenofpain")
+        );
+        roster.slots[8].hero = known("queenofpain");
+        assert_eq!(duplicate_hero_mask(&roster.slots).count_ones(), 3);
+        assert_eq!(duplicated_heroes(&roster.slots).len(), 1);
+        assert_eq!(roster.counts().heroes, 4);
+    }
+
+    /// The scoreboard comparison treats a duplicated held hero as unknown: neither agreement nor
+    /// conflict, never confirmed and never overwritten (hold rule unchanged). Other slots merge
+    /// as before. Evidence class: synthetic.
+    #[test]
+    fn scoreboard_comparison_skips_duplicated_held_heroes_without_overwriting() {
+        let mut roster = SlotRoster::default();
+        roster.slots[2].hero = known("queenofpain");
+        roster.slots[6].hero = known("queenofpain");
+        roster.slots[1].hero = known("skeleton_king");
+        let merge = roster.observe_scoreboard(
+            &scoreboard_read(&[
+                (1, "skeleton_king"),
+                (2, "alchemist"),
+                (6, "queenofpain"),
+                (7, "lion"),
+            ]),
+            5,
+        );
+        assert_eq!(merge.duplicate_held, 2);
+        assert_eq!(merge.agreed, 1);
+        assert_eq!(merge.conflicts, 0);
+        assert_eq!(merge.accepted, 1);
+        assert_eq!(
+            roster.slots[2].hero.value.as_deref(),
+            Some("npc_dota_hero_queenofpain")
+        );
+        assert_eq!(
+            roster.slots[6].hero.value.as_deref(),
+            Some("npc_dota_hero_queenofpain")
+        );
+        assert_eq!(
+            roster.slots[7].hero.value.as_deref(),
+            Some("npc_dota_hero_lion")
+        );
+        // Without the duplicate the same row is an ordinary conflict.
+        roster.slots[6].hero = known("omniknight");
+        let merge = roster.observe_scoreboard(&scoreboard_read(&[(2, "alchemist")]), 6);
+        assert_eq!(merge.duplicate_held, 0);
+        assert_eq!(merge.conflicts, 1);
+    }
+
+    /// Dead-enemy keys skip a duplicated hero. Evidence class: synthetic.
+    #[test]
+    fn dead_enemy_keys_skip_a_duplicated_hero() {
+        let mut roster = SlotRoster::default();
+        roster.slots[5].hero = known("queenofpain");
+        roster.slots[1].hero = known("queenofpain");
+        roster.slots[6].hero = known("lion");
+        let dead: Vec<SlotSpec> = (0..SLOT_COUNT)
+            .map(|slot| (slot, Some(LifeState::Dead), None))
+            .collect();
+        let snapshot = topbar_snapshot(3, 1, 10_000, &dead);
+        roster.observe_topbar(&snapshot);
+        assert_eq!(
+            roster.dead_enemy_hero_keys(Some(Side::Radiant), 10_000, 3),
+            ["npc_dota_hero_lion"]
+        );
     }
 }
