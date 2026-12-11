@@ -17,7 +17,8 @@ import {
 
 const t = (locale: Locale, th: string, en: string) => (locale === "th" ? th : en);
 const heroIcon = iconResolver(BUNDLED.icons);
-const OVERVIEW_BLOCKS: ReadonlySet<SummaryBlockId> = new Set(["header", "cards", "advantage", "buildings", "lanes", "draft", "teamfights", "objectives"]);
+// The lane cards, readings and personal average moved to the Lanes tab when it opened (UI-021 transition rule); the hero cards keep each hero's own lane result.
+const OVERVIEW_BLOCKS: ReadonlySet<SummaryBlockId> = new Set(["header", "cards", "advantage", "buildings", "draft", "teamfights", "objectives"]);
 
 export interface TabContext {
   locale: Locale;
@@ -34,10 +35,10 @@ export interface TabContext {
   calibration: ModuleData["calibration"];
 }
 
-function moduleData(ctx: TabContext): ModuleData {
+export function moduleData(ctx: TabContext): ModuleData {
   return { match: ctx.bundle.match, world: ctx.bundle.world, calibration: ctx.calibration, patch: ctx.bundle.patch, digest: ctx.digest ?? undefined, durationSeconds: ctx.bundle.durationS, ownHeroId: ctx.ownHeroId };
 }
-function filtersFor(ctx: TabContext, heroIds: readonly string[] | null, range: [number, number] | null = ctx.range): Partial<ModuleFilters> {
+export function filtersFor(ctx: TabContext, heroIds: readonly string[] | null, range: [number, number] | null = ctx.range): Partial<ModuleFilters> {
   return { patch: ctx.bundle.patch, heroIds: heroIds ? [...heroIds] : null, range };
 }
 const figure = (ctx: TabContext, def: ModuleDefinition, heroIds: readonly string[] | null, aspect: "map" | "strip" = "map", caption?: string, mark?: "ring" | "diamond") => (
@@ -46,10 +47,10 @@ const figure = (ctx: TabContext, def: ModuleDefinition, heroIds: readonly string
     result={runModule(def, moduleData(ctx), filtersFor(ctx, heroIds))} />
 );
 
-const heroName = (digest: KnowledgeDigest | null, id: string | null) => (id ? ((digest?.heroes ?? []).find(hero => hero.id === id)?.hero ?? id.replace("npc_dota_hero_", "")) : "—");
-const sideName = (side: string) => (side === "dire" ? "Dire" : "Radiant");
+export const heroName = (digest: KnowledgeDigest | null, id: string | null) => (id ? ((digest?.heroes ?? []).find(hero => hero.id === id)?.hero ?? id.replace("npc_dota_hero_", "")) : "—");
+export const sideName = (side: string) => (side === "dire" ? "Dire" : "Radiant");
 
-function Pending({ ctx }: { ctx: TabContext }) {
+export function Pending({ ctx }: { ctx: TabContext }) {
   if (ctx.loading) return <StateNote reason={t(ctx.locale, "กำลังอ่านข้อมูลแมตช์…", "Reading match data…")} />;
   return <StateNote reason={t(ctx.locale, "ยังไม่มีสรุปแมตช์ของรีเพลย์นี้ (กำลังแยกข้อมูลหรือแยกไม่สำเร็จ)", "No digest for this replay yet (still parsing or parsing failed)")} />;
 }

@@ -59,7 +59,7 @@ test("disabled match tabs stay visibly disabled without inline clutter but keep 
   const out = html(el(frame.MatchTabBar, { locale: "en", tab: "overview", onTab() {} }));
   assert.doesNotMatch(out, /<small/);
   const disabled = [...out.matchAll(/<button[^>]*aria-disabled="true"[^>]*>/g)].map(m => m[0]);
-  assert.equal(disabled.length, 4);
+  assert.equal(disabled.length, 2);
   for (const button of disabled) {
     assert.match(button, /data-not-open="true"/);
     assert.match(button, /title="[^"]*not open yet[^"]*"/i);

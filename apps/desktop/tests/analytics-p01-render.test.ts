@@ -43,11 +43,11 @@ test("the section bar lists five sections with the unbuilt three disabled and la
   assert.match(out, /aria-current="page"[^>]*data-section="matches"|data-section="matches"[^>]*aria-current="page"/);
 });
 
-test("the match tab bar has ten tabs in STRATZ order and four disabled ones that open nothing", () => {
+test("the match tab bar has ten tabs in STRATZ order and two disabled ones that open nothing", () => {
   const out = html(el(frame.MatchTabBar, { locale: "en", tab: "overview", onTab() {} }));
   const order = [...out.matchAll(/id="a01-tab-([a-z]+)"/g)].map(m => m[1]);
   assert.deepEqual(order, ["overview", "scoreboard", "builds", "lanes", "log", "graphs", "maps", "focus", "performance", "playback"]);
-  assert.equal((out.match(/aria-disabled="true"/g) ?? []).length, 4);
+  assert.equal((out.match(/aria-disabled="true"/g) ?? []).length, 2);
   assert.equal((out.match(/aria-selected="true"/g) ?? []).length, 1);
 });
 

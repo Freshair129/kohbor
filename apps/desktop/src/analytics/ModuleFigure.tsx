@@ -28,7 +28,7 @@ function Shape({ primitive, index }: { primitive: Primitive; index: number }): R
   }
 }
 
-function GlyphFor({ shape }: { shape?: string }) {
+export function GlyphFor({ shape }: { shape?: string }) {
   if (shape === "ring") return <svg viewBox="-1 -1 2 2" aria-hidden="true" className="a01-glyph"><circle r="0.6" fill="none" stroke="currentColor" strokeWidth="0.3" /></svg>;
   if (shape === "diamond") return <svg viewBox="-1 -1 2 2" aria-hidden="true" className="a01-glyph"><polygon points="0,-0.8 0.8,0 0,0.8 -0.8,0" fill="currentColor" /></svg>;
   if (shape === "square") return <svg viewBox="-1 -1 2 2" aria-hidden="true" className="a01-glyph"><rect x="-0.6" y="-0.6" width="1.2" height="1.2" fill="currentColor" /></svg>;

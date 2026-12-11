@@ -309,3 +309,65 @@
 .a01-seg.a01-seg-multi { width: fit-content; }
 .a01-seg-multi button[aria-pressed="true"], .a01-seg-multi button[aria-pressed="true"]:hover:not(:disabled) { border-color: color-mix(in srgb, var(--text) 24%, transparent); }
 .a01-seg-multi button[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+
+/* ---- Builds and Lanes (phase 2): shared table rules, item and ability chips, lane cards ---- */
+.a01-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.a01-pill { display: inline-flex; align-items: center; gap: 4px; min-height: 22px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 11px; line-height: 1.5; color: var(--text-2); white-space: nowrap; }
+.a01-pill[data-kind="experimental"] { border-style: dashed; }
+.a01-pill[data-known="true"] { color: var(--text); }
+.a01-herocell-in { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.a01-herocell-in img { display: block; width: 36px; height: 20px; object-fit: cover; border-radius: 3px; box-shadow: 0 0 0 1px var(--line); flex: none; }
+.a01-herocell-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.a01-own { font-style: normal; font-size: 11px; line-height: 1; color: var(--warning); }
+.a01-module .a01-builds th, .a01-module .a01-builds td, .a01-module .a01-timeline th, .a01-module .a01-timeline td { text-align: left; white-space: normal; vertical-align: middle; }
+.a01-module .a01-builds thead th, .a01-module .a01-timeline thead th { white-space: nowrap; }
+.a01-module .a01-builds tbody tr, .a01-module .a01-timeline tbody tr { cursor: pointer; }
+.a01-module .a01-timeline { table-layout: fixed; width: 100%; }
+.a01-module .a01-timeline th:first-child { width: 176px; }
+.a01-module .a01-timeline td, .a01-module .a01-timeline th[scope="row"] { vertical-align: top; padding: 6px 3px 5px; }
+.a01-module .a01-timeline th[scope="row"] { padding-left: 8px; }
+.a01-timeline .a01-loadout { gap: 3px; }
+.a01-timeline .a01-loadout-item { min-width: 30px; }
+.a01-timeline .a01-loadout-item img { width: 30px; height: 22px; }
+.a01-timeline .a01-charges { top: -5px; right: -4px; min-width: 13px; font-size: 9px; line-height: 13px; }
+.a01-loadout { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.a01-loadout-item { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 1px; min-width: 38px; }
+.a01-loadout-item img { display: block; width: 38px; height: 28px; object-fit: cover; border-radius: 3px; background: var(--ground); box-shadow: 0 0 0 1px var(--line); }
+.a01-loadout-item small { font-size: 10px; line-height: 1.2; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.a01-loadout-item small.a01-unknown { color: var(--muted); }
+.a01-loadout-item[data-kind="neutral"] img { box-shadow: 0 0 0 1px var(--accent); }
+.a01-charges { position: absolute; top: -4px; right: -3px; min-width: 14px; padding: 0 3px; border-radius: 7px; background: var(--raised); box-shadow: 0 0 0 1px var(--line-strong); font-style: normal; font-size: 10px; line-height: 14px; text-align: center; color: var(--text); }
+.a01-neutral { display: inline-flex; align-items: center; gap: 8px; }
+.a01-neutral-text { font-size: 12px; color: var(--text-2); }
+.a01-abilities .a01-loadout-item { min-width: 44px; }
+.a01-abilities .a01-loadout-item img { width: 32px; height: 32px; }
+.a01-builds-tab .a01-unknown small, .a01-lanes-tab .a01-unknown small { margin-left: 6px; font-size: 11px; }
+
+.a01-lane-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 540px), 1fr)); align-items: start; }
+.a01-lane-sides { display: grid; gap: 8px; }
+.a01-lane-sides table { width: 100%; table-layout: fixed; }
+.a01-lane-sides th:first-child { width: 190px; }
+.a01-lane-sides caption { display: flex; align-items: center; gap: 6px; }
+.a01-module .a01-lane-sides td, .a01-module .a01-lane-sides th { padding: 4px 6px; }
+.a01-module .a01-lane-sides th[scope="row"] { white-space: nowrap; }
+.a01-module .a01-lane-sides td { cursor: default; }
+.a01-module .a01-lane-sides tbody tr { cursor: pointer; }
+.a01-module .a01-lane-sides tr.a01-total th, .a01-module .a01-lane-sides tr.a01-total td { color: var(--text-2); font-weight: 600; border-bottom: 0; cursor: default; }
+.a01-lane-meta { display: grid; gap: 3px; margin: 0; padding: 6px 0 0; list-style: none; border-top: 1px solid var(--line-subtle); font-size: 12px; color: var(--text-2); }
+.a01-lane-meta li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.a01-chip-spacer { border-color: transparent; background: transparent; }
+.a01-lane-meta b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.a01-lane-meta b.a01-unknown { color: var(--muted); }
+.a01-lane-results > .a2k-lane-cards, .a01-lane-results > div { min-width: 0; }
+
+/* wide windows (1920 and up): larger item and ability icons so the tables use the space */
+@media (min-width: 1900px) {
+  .a01-loadout-item { min-width: 48px; }
+  .a01-loadout-item img { width: 48px; height: 35px; }
+  .a01-loadout-item small { font-size: 11px; }
+  .a01-timeline .a01-loadout-item { min-width: 42px; }
+  .a01-timeline .a01-loadout-item img { width: 42px; height: 31px; }
+  .a01-abilities .a01-loadout-item img { width: 44px; height: 44px; }
+  .a01-herocell-in img { width: 42px; height: 24px; }
+  .a01-module .a01-builds th, .a01-module .a01-builds td, .a01-module .a01-timeline td, .a01-module .a01-timeline th[scope="row"], .a01-module .a01-lane-sides td, .a01-module .a01-lane-sides th { font-size: 13px; }
+}

@@ -32,8 +32,8 @@ export const PROFILE_VIEWS = Object.freeze([
 export const MATCH_TABS = Object.freeze([
   { id: "overview", th: "ภาพรวม", en: "Overview", built: true, digit: "1" },
   { id: "scoreboard", th: "ตารางคะแนน", en: "Scoreboard", built: true, digit: "2" },
-  { id: "builds", th: "บิลด์", en: "Builds", built: false, digit: "3" },
-  { id: "lanes", th: "เลน", en: "Lanes", built: false, digit: "4" },
+  { id: "builds", th: "บิลด์", en: "Builds", built: true, digit: "3" },
+  { id: "lanes", th: "เลน", en: "Lanes", built: true, digit: "4" },
   { id: "log", th: "บันทึก", en: "Log", built: true, digit: "5" },
   { id: "graphs", th: "กราฟ", en: "Graphs", built: true, digit: "6" },
   { id: "maps", th: "แผนที่", en: "Maps", built: true, digit: "7" },

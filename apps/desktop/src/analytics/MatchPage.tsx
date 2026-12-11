@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Locale } from "../copy";
 import type { MatchBundle } from "../replay/matchBundle";
 import { MatchHeaderBand, MatchScrubber, MatchTabBar, PerspectiveBar, StateNote, type HeaderHero, type ScrubberTick } from "./AnalyticsFrame";
+import { BuildsTab, LanesTab } from "./BuildsLanesTabs";
 import { GraphsTab, LogTab, MapsTab, OverviewTab, ScoreboardTab, type TabContext } from "./MatchTabs";
 import type { KnowledgeDigest } from "./knowledge";
 import { buildEventLog, heroesForPerspective, type MatchTabId, type Perspective } from "./matchPageModel.mjs";
@@ -71,7 +72,9 @@ export function MatchPage({ locale, bundle, digest, loading, tab, onTab, ownHero
             : tab === "log" ? <LogTab ctx={ctx} />
               : tab === "graphs" ? <GraphsTab ctx={ctx} />
                 : tab === "maps" ? <MapsTab ctx={ctx} />
-                  : <StateNote reason={t(locale, "ยังไม่เปิด / not open yet", "not open yet / ยังไม่เปิด")} />}
+                  : tab === "builds" ? <BuildsTab ctx={ctx} />
+                    : tab === "lanes" ? <LanesTab ctx={ctx} />
+                      : <StateNote reason={t(locale, "ยังไม่เปิด / not open yet", "not open yet / ยังไม่เปิด")} />}
     </div>
     {tab !== "playback" && (end !== null
       ? <MatchScrubber locale={locale} start={start} end={end} time={time} onSeek={onSeek} range={range} onRange={setRange} ticks={ticks} />
