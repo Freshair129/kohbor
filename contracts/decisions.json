@@ -3046,7 +3046,8 @@
         "DEC-MON-CREDIT-POLICY-20261211",
         "DEC-REVENUE-ORDER-20261209",
         "DEC-MON-ACCOUNT-REQUIRED-20261211"
-      ]
+      ],
+      "applied_by": "CR-STORE-BACKEND-PRODUCTION approved 2026-12-12: docs/design/STORE-PACK-DELIVERY.md and docs/design/BACKEND-STACK.md 0.2.0 (deferred until commerce goes live); the decision stays open to later change requests"
     },
     {
       "id": "DEC-MON-VOICE-AUDIO-20261211",
@@ -3168,7 +3169,8 @@
         "DEC-MON-CREDIT-POLICY-20261211",
         "DEC-MON-SUB-SCOPE-20261211",
         "DEC-MON-HOSTING-SEQUENCE-20261211"
-      ]
+      ],
+      "applied_by": "CR-STORE-BACKEND-PRODUCTION approved 2026-12-12: docs/design/STORE-PACK-DELIVERY.md and docs/design/BACKEND-STACK.md 0.2.0 (deferred until commerce goes live); the decision stays open to later change requests"
     },
     {
       "id": "DEC-MON-MEMORY-DATA-USE-20261211",

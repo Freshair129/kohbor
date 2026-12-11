@@ -15298,8 +15298,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 334304,
-      "sha256": "26e5cc0934ef489acda3bb252409829eecf1087400ee4a5b112046d1791f8663"
+      "bytes": 334770,
+      "sha256": "acdb30749e9f5fdf0346896b569d3d37b5f55e16eb3bc9625ef70f0869ac8fa5"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16718,8 +16718,8 @@
     },
     {
       "path": "docs/design/BACKEND-STACK.md",
-      "bytes": 23247,
-      "sha256": "9787e9481b2fc59753ca276094f629d497a9e083b4cd8ce39ba20c4939c2de31"
+      "bytes": 26885,
+      "sha256": "45db13238395f11b6fa4e3a26e7f01626e4e211ef30f38c45fe48167ab962dde"
     },
     {
       "path": "docs/design/DDD.md",
@@ -16843,8 +16843,8 @@
     },
     {
       "path": "docs/design/STORE-PACK-DELIVERY.md",
-      "bytes": 38345,
-      "sha256": "d28b7a65398327e430c89a59cdbaf21ea91bb4971c566fe7af451f654485d5d8"
+      "bytes": 43104,
+      "sha256": "667066133de9c46d0403cdbd294002528d21e66820b29ae35091acc89f3cf08e"
     },
     {
       "path": "docs/design/TOPBAR-SPEC.md",
@@ -17303,13 +17303,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 44603,
-      "sha256": "1e20f76299f34dbc3e49e85b55810acf2c5e3ac85fd91755cc546204dbff3ea5"
+      "bytes": 45025,
+      "sha256": "de7c391b8168d1766bbc9e483a1a07eea623fb57094710829f5a4d8077106081"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 250626,
-      "sha256": "48f7a2f4b94d7845607639eb9f792fefc1ddf802f82db92917026fe46cf8c7b3"
+      "bytes": 251750,
+      "sha256": "4eb13a0ae802cf210b5a87eedb61d33bb58cd27545f9561aa0d33742b59835e1"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",

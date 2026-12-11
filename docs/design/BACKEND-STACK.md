@@ -1,9 +1,9 @@
 ---
 title: "Kohbor Backend Stack"
 doc_id: "BACKEND-STACK"
-version: "0.1.1"
+version: "0.2.0"
 status: "draft"
-updated: "2026-11-15"
+updated: "2026-12-12"
 owner_role: "Product and engineering owners"
 approval_status: "not_approved"
 authority: "Agent design of the alpha/beta hosting stack (base text by the codex-backend session), cited by DEC-ACCOUNT-ORIGIN; PROPOSED, provider facts unverified. DECISION-LOG governs the decisions it records; it changes no requirement."
@@ -115,6 +115,32 @@ Related baseline: [account identity](ACCOUNT-IDENTITY-REVIEW.md), [backend archi
 | Backups | Encrypted nightly `pg_dump`; a free Supabase project has no guaranteed point-in-time recovery (UNVERIFIED); restore rehearsed before real accounts | Provider backups plus dumps; objective set by the owner |
 | Signing keys | Online keys on the home PC are acceptable for an alpha with no sales and are a written limit | Key service or hardware-backed signing, owner decision |
 
+## Production hosting *(deferred; no spend authorised; CR-STORE-BACKEND-PRODUCTION, 2026-12-12)*
+
+The alpha text, the THB 0 ceiling and "alpha sells nothing" above are unchanged.
+
+**Principle.** No paid line is sold until production runs on managed hosting; nothing paid is ever served from the owner's home PC (DEC-MON-HOSTING-SEQUENCE). Order of sale: announcer packs, then the subscription, then credits and the agent. An Authenticode-signed build is required before the first paid sale (DEC-MON-SIGNING). The seller, the payment provider and tax are the owner's (DEC-MON-SELLER-PAY).
+
+**Needs (parameters; no vendor named).**
+
+| Need | Requirement |
+| --- | --- |
+| Availability | Managed runtime with health checks and rolling deploys; the stated uptime target is the owner's |
+| Region | Low latency to Thai players, checked from real player networks; hosting outside Thailand is a cross-border transfer (SECURITY-PRIVACY processors and the lawyer's review) |
+| Database | Managed Postgres with point-in-time recovery, automated backups and a standby; roles per service |
+| Object store | Versioned buckets with lifecycle rules for packs, digests, exports and backups |
+| Queue and cache | Durable queue with dead letters; a cache that is never the source of truth |
+| LLM access | Gateway with two vendors on stated terms (DEC-MON-LLM-VENDORS); no vendor is chosen here |
+| Secrets and keys | A secret manager; token and store-authority keys in a key service; publisher and updater keys offline and separate |
+| Observability | Metrics without content, tokens or IP history beyond the edge's short window |
+| Payments | Provider sandbox, then live, behind an idempotent verified webhook layer; no card or bank data in Kohbor |
+
+**Direction.** Managed Postgres (may stay the existing Supabase project on a paid plan) plus a managed container platform in a nearby region with a Cloudflare edge and object store, kept so that a later move to one large provider is a dump-and-restore plus a DNS change (DEC-MON-HOSTING-SEQUENCE item 1). Which vendor, region and plan, and every spend, are the owner's.
+
+**Migration path (gated).** M0 keep broker migrations 1 to 3 untouched; M1 build commerce, ingest, analytics and agent schemas against local Postgres with fakes (no spend, no owner decision beyond acceptance); M2 apply to a staging database that is never the project holding testers' accounts (owner creates it, THB 0 rule); M3 move sign-in to the Kohbor broker (ends DEC-ALPHA-AUTH-DEVIATION) so new services accept only broker tokens; M4 production database with recovery and secrets in a manager (hosting decision and spend authorisation); M5 any host change by dump and restore. No hosted table is created before the successor persistence allow-list is recorded (applied by CR-ONLINE-ACCOUNT-AND-SERVER-DATA).
+
+**Kill switches.** Server-side, versioned, audited: `sales.packs`, `sales.subscription`, `sales.credits` (stop new purchases of that line), agent and class switches, per-vendor routing, daily LLM budget ceiling, `ingest.live` and `ingest.digest`, trial and starter grants, minimum client version, and a per-account freeze. A flag never changes a threshold of an accepted requirement. Clients see only coarse capability states.
+
 ## Home-PC risks *(added by governance-backend-stack)*
 
 | Risk | What it means | Mitigation in this design |
@@ -124,6 +150,7 @@ Related baseline: [account identity](ACCOUNT-IDENTITY-REVIEW.md), [backend archi
 | Isolation from the development machine | If broker and development tools share a session, a compromise of one reaches the other, including signing keys and the repository | Run the broker in its own container, with its own operating-system user if possible; **containers must not mount the project checkout or any app-data folder**; no secrets or tool caches shared with the build machine |
 | Exposure | The service is reachable from the internet through the tunnel | Admin routes are not on the public tunnel; admin only over Tailscale; rate limits per ACCOUNT-IDENTITY-REVIEW; no logs of tokens, signed URLs or identity payloads |
 | Single copy of data | One disk, one PC | Encrypted nightly dumps to a second disk and a copy off the PC; restore rehearsal |
+| Paid service on the home PC | Billing people for a service that stops when a PC sleeps is not defensible | Nothing paid runs on the home PC (DEC-MON-HOSTING-SEQUENCE) |
 | Shared network | Other devices on the home network | Tunnel and containers run with the minimum published ports (none inbound); the owner confirms router settings |
 
 ## Secrets handling *(added by governance-backend-stack)*
@@ -162,3 +189,5 @@ All UNVERIFIED by the author of this section. Read the vendor page and record it
 ## Change note *(added by governance-backend-stack)*
 
 Edits to the `codex-backend` base text: an authorship paragraph; the Website row now states the host-agnostic build; the broker row now states Tunnel only and no port forwarding; the pack-delivery row says R2 is proposed instead of selected (the owner confirmed the stack as proposed, not R2 as final); the provider references are labelled UNVERIFIED. The sections "Alpha versus production", "Home-PC risks", "Secrets handling", "Who does what", "Provider facts" and this note were added.
+
+Version 0.2.0 (2026-12-12): the section "Production hosting" and one Home-PC risk row were added by CR-STORE-BACKEND-PRODUCTION (owner approved "อนุมัติตามแนะนำ"). No alpha text changed.

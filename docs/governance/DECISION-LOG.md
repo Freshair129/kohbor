@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.48"
+version: "0.3.49"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1143,3 +1143,11 @@ Recorded by an agent. Owner words in chat with the lead session on 2026-12-12: "
 **Applied:** a dated amendment appended to DEC-TOPBAR-CV (derived top-bar facts may be uploaded for an account that accepted Kohbor Online, after the online service is released; crops, pixels and the read stay in memory; the not-approved field list is unchanged), DEC-ANALYTICS (no longer "no account, server or billing"; the key-based chat is unchanged and its future is not decided), DEC-AI-PROVIDERS (scope is the Analytics chat only), DEC-COACH-REVIEW (server coaching for online accounts; hero-level rule and the other items stand) and DEC-PICK-STATS (note only). One sentence added to VISION-005. Original text is kept; no status changes.
 
 **Not decided here:** the fate of the key-based Analytics chat, a server source for public hero statistics, and everything in the other package CRs. No build or spend is authorised.
+
+### Change request approved: commerce and production hosting in the store and backend designs (CR-STORE-BACKEND-PRODUCTION, 2026-12-12)
+
+Recorded by an agent. Owner words in chat with the lead session on 2026-12-12: "อนุมัติตามแนะนำ" (approval of Q1 to Q8 of `coord:reports/2026-12-12-cr-store-and-backend-production.md`, package CR-9).
+
+**Applied:** STORE-PACK-DELIVERY 0.2.0 and BACKEND-STACK 0.2.0, all deferred until commerce goes live: a commerce module with its own audience and database role for production, three separate non-convertible entitlement kinds, the entitlement snapshot, the STORE-006 scope note, proposed STORE-013 to STORE-016 (in the design only, not in the registry), build step C0, and a "Production hosting" section with needs as parameters, a gated migration path and kill switches. The alpha text, the THB 0 ceiling and "alpha sells nothing" are unchanged.
+
+**Not decided here:** payment provider, seller entity, tax, refund policy, vendor, region, plan, snapshot lifetime and every spend. The Authenticode purchase is not made. No hosted table is created.
