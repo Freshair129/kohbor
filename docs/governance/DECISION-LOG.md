@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.47"
+version: "0.3.48"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1135,3 +1135,11 @@ Recorded by an agent. Owner words in chat with the lead session on 2026-12-12: "
 **Applied:** `docs/security/SECURITY-PRIVACY.md` 0.3.10: a deferred "Kohbor online service" column in the route matrix (structured facts with age; never images, crops, replay files, other people's names, ids or chat, or microphone audio), the Kohbor Online consent (two unticked purposes), separate consents for memory, voice audio and improvement use, account-before-use authority wording and token audiences, the online data store, erasure with the existing deletion ledger as suppression list, export, processor conditions, age band, and a longer list of values to close before shipping. Every change is deferred until the online service is released.
 
 **Not decided here:** retention periods, lawful bases, cross-border mechanisms, the optional full-bundle upload (stays Forbidden), the treatment of a paid balance at deletion, saved chat text, vendors and host. The text is a privacy contract, not a legal opinion; lawyer review comes before any upload ships. No build or spend is authorised.
+
+### Change request approved: dated amendments to older decisions (CR-DATED-AMENDMENTS-OLDER-DECISIONS, 2026-12-12)
+
+Recorded by an agent. Owner words in chat with the lead session on 2026-12-12: "อนุมัติตามแนะนำ" (approval of Q1 to Q6 of `coord:reports/2026-12-12-cr-dated-amendments-older-decisions.md`, package CR-7).
+
+**Applied:** a dated amendment appended to DEC-TOPBAR-CV (derived top-bar facts may be uploaded for an account that accepted Kohbor Online, after the online service is released; crops, pixels and the read stay in memory; the not-approved field list is unchanged), DEC-ANALYTICS (no longer "no account, server or billing"; the key-based chat is unchanged and its future is not decided), DEC-AI-PROVIDERS (scope is the Analytics chat only), DEC-COACH-REVIEW (server coaching for online accounts; hero-level rule and the other items stand) and DEC-PICK-STATS (note only). One sentence added to VISION-005. Original text is kept; no status changes.
+
+**Not decided here:** the fate of the key-based Analytics chat, a server source for public hero statistics, and everything in the other package CRs. No build or spend is authorised.
