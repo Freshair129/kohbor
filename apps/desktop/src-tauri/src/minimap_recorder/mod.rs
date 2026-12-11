@@ -1163,13 +1163,13 @@ fn ensure_match_directory(path: &Path) -> Result<(), String> {
     fs::create_dir(path).map_err(|_| "MINIMAP_RECORDING_WRITE_FAILED".to_owned())
 }
 
-fn safe_directory(path: &Path) -> bool {
+pub(super) fn safe_directory(path: &Path) -> bool {
     fs::symlink_metadata(path)
         .map(|metadata| metadata.file_type().is_dir())
         .unwrap_or(false)
 }
 
-fn safe_directory_if_present(path: &Path) -> Result<bool, String> {
+pub(super) fn safe_directory_if_present(path: &Path) -> Result<bool, String> {
     match fs::symlink_metadata(path) {
         Ok(metadata) if metadata.file_type().is_dir() => Ok(true),
         Ok(_) => Err("MINIMAP_RECORDING_PATH_INVALID".to_owned()),
@@ -1194,7 +1194,7 @@ fn valid_match_hash(value: &str) -> bool {
             .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
-fn directory_bytes(path: &Path) -> Result<u64, String> {
+pub(super) fn directory_bytes(path: &Path) -> Result<u64, String> {
     if !safe_directory_if_present(path)? {
         return Ok(0);
     }
@@ -1791,7 +1791,12 @@ fn dota_user_convars_path() -> Option<PathBuf> {
     None
 }
 
-fn encode_png_bgra(width: u32, height: u32, stride: u32, bgra: &[u8]) -> Result<Vec<u8>, String> {
+pub(super) fn encode_png_bgra(
+    width: u32,
+    height: u32,
+    stride: u32,
+    bgra: &[u8],
+) -> Result<Vec<u8>, String> {
     if width == 0
         || height == 0
         || width > 4096

@@ -572,6 +572,16 @@ fn parse_client_version(steam_inf: &str) -> Option<u32> {
     })
 }
 
+/// Read only the installed Dota build from the same steam.inf source used by snapshots.
+pub(crate) fn installed_game_build() -> Option<u32> {
+    static BUILD: OnceLock<Option<u32>> = OnceLock::new();
+    *BUILD.get_or_init(|| {
+        let game = crate::intake::locate_game().ok()?;
+        let bytes = fs::read(game.join("game/dota/steam.inf")).ok()?;
+        parse_client_version(std::str::from_utf8(&bytes).ok()?)
+    })
+}
+
 fn format_number(value: f64) -> String {
     if value.fract() == 0.0 {
         format!("{value:.0}")

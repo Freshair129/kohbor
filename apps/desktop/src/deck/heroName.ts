@@ -18,6 +18,8 @@ const EXCEPTIONS: Readonly<Record<string, string>> = {
   troll_warlord: "Troll Warlord", winter_wyvern: "Winter Wyvern", bounty_hunter: "Bounty Hunter",
   crystal_maiden: "Crystal Maiden", chaos_knight: "Chaos Knight", faceless_void: "Faceless Void",
   drow_ranger: "Drow Ranger", lone_druid: "Lone Druid", mirana: "Mirana", tiny: "Tiny",
+  // Verified: npc_dota_hero_bex:n in resource/localization/abilities_english.txt, build 7021.
+  bex: "Bex & Bogg",
 };
 
 export function displayHeroName(heroId: string | null): HeroName | null {

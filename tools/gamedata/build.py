@@ -137,6 +137,16 @@ def publish(run_dir: Path, manifest: dict) -> list[str]:
     return [str(numbers_target), str(assets_target)]
 
 
+def publish_cooldowns_only(run_dir: Path, manifest: dict) -> list[str]:
+    """Publish only the enemy timer numbers profile; never copy localized text or images."""
+    build, patch = manifest["build"], manifest["patch"]
+    source = run_dir / "curated" / "numbers" / f"cooldowns-b{build}.numbers.json"
+    target = REPO / "apps/desktop/src/assets/game-data" / patch / source.name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
+    return [str(target)]
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -145,9 +155,11 @@ def main(argv=None) -> int:
     run_p.add_argument("--out-root", type=Path, default=DEFAULT_OUT)
     run_p.add_argument("--patch-label", default=None, help="defaults to rules.json 'patch'")
     run_p.add_argument("--publish", action="store_true")
+    run_p.add_argument("--publish-cooldowns-only", action="store_true")
     tr_p = sub.add_parser("transform")
     tr_p.add_argument("run_dir", type=Path)
     tr_p.add_argument("--publish", action="store_true")
+    tr_p.add_argument("--publish-cooldowns-only", action="store_true")
     for sp in (run_p, tr_p):
         sp.add_argument("--lane-dem", type=Path, action="append", default=[], help="replay of the same build (repeatable)")
         sp.add_argument("--lane-samples", type=Path, action="append", default=[], help="collected sample file (repeatable)")
@@ -190,12 +202,16 @@ def main(argv=None) -> int:
         raw = run_dir / "raw"
         manifest = transform(new_dir, raw, run, lane_inputs(new_dir, args.lane_dem, args.lane_samples))
         print(json.dumps({"run_id": run["run_id"], "run_dir": str(new_dir), **{k: manifest[k] for k in ("units", "abilities", "images", "counts", "coverage")}}, indent=1))
-        if args.publish:
+        if args.publish_cooldowns_only:
+            print("published:", publish_cooldowns_only(new_dir, manifest))
+        elif args.publish:
             print("published:", publish(new_dir, manifest))
         return 0
     manifest = transform(run_dir, run_dir / "raw", run, lane_inputs(run_dir, args.lane_dem, args.lane_samples))
     print(json.dumps({"run_id": run["run_id"], "run_dir": str(run_dir), **{k: manifest[k] for k in ("units", "abilities", "images", "counts", "coverage")}}, indent=1))
-    if args.publish:
+    if args.publish_cooldowns_only:
+        print("published:", publish_cooldowns_only(run_dir, manifest))
+    elif args.publish:
         print("published:", publish(run_dir, manifest))
     return 0
 

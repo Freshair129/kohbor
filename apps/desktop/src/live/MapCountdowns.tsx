@@ -36,12 +36,6 @@ function useNow(active: boolean): number {
   return Date.now();
 }
 
-function markerPlacement(x: number, y: number): "upper-left" | "upper-right" | "lower-left" | "lower-right" {
-  if (y < 0.35 && x < 0.5) return "upper-left";
-  if (y > 0.65 && x > 0.5) return "lower-right";
-  return x < 0.5 ? "upper-right" : "lower-left";
-}
-
 function RuneIcon({ label }: { label: CountdownLabel }) {
   const [failed, setFailed] = useState(false);
   const iconKey = runeIconKey(label.objective, runeAvailable);
@@ -95,8 +89,7 @@ export function MapCountdowns({ schedule, receivedAtMs, locale, gameClockSeconds
           return <li key={spot.key} className="sm-countdown-spot" style={{ left: (spot.x * 100) + "%", top: (spot.y * 100) + "%" }}
             data-position-patch-differs={spot.positionPatchDiffers || undefined}
             aria-label={names} title={tooltip}>
-            <span className="sm-countdown-anchor" aria-hidden="true" />
-            <span className="sm-countdown" data-placement={markerPlacement(spot.x, spot.y)} aria-hidden="true">
+            <span className="sm-countdown" aria-hidden="true">
               {spot.labels.map(label => <RuneIcon key={label.objective} label={label} />)}
             </span>
           </li>;

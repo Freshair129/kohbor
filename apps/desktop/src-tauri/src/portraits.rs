@@ -53,13 +53,34 @@ fn valid_creep_id(unit_id: &str) -> bool {
 enum PortraitKind {
     Hero,
     Creep,
+    Ability,
+    Item,
+    /// The game's 32x32 hero minimap icon (`panorama/images/heroes/icons`), keyed by `npc_dota_hero_<name>`.
+    HeroMapIcon,
+}
+
+fn valid_icon_id(id: &str) -> bool {
+    (1..=64).contains(&id.len())
+        && id
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
 }
 
 impl PortraitKind {
     fn valid_id(self, id: &str) -> bool {
         match self {
-            Self::Hero => valid_hero_id(id),
+            Self::Hero | Self::HeroMapIcon => valid_hero_id(id),
             Self::Creep => valid_creep_id(id),
+            Self::Ability | Self::Item => valid_icon_id(id),
+        }
+    }
+
+    fn cache_key(self, id: &str) -> String {
+        match self {
+            Self::Hero | Self::Creep => id.to_owned(),
+            Self::Ability => format!("ability:{id}"),
+            Self::Item => format!("item:{id}"),
+            Self::HeroMapIcon => format!("hero_icon:{id}"),
         }
     }
 
@@ -67,6 +88,9 @@ impl PortraitKind {
         match self {
             Self::Hero => "Local hero portrait unavailable",
             Self::Creep => "Local creep portrait unavailable",
+            Self::Ability => "Local ability icon unavailable",
+            Self::Item => "Local item icon unavailable",
+            Self::HeroMapIcon => "Local hero map icon unavailable",
         }
     }
 }
@@ -183,7 +207,8 @@ impl PortraitService {
             return None;
         }
         let mut state = crate::intake::lock(&self.state);
-        if let Some(cached) = state.cache.get(id) {
+        let key = kind.cache_key(id);
+        if let Some(cached) = state.cache.get(&key) {
             return Some(cached.clone());
         }
         if !state.open_attempted {
@@ -200,13 +225,26 @@ impl PortraitService {
             let candidates = match kind {
                 PortraitKind::Hero => hero_portrait_path(id),
                 PortraitKind::Creep => creep_portrait_candidates(id),
+                PortraitKind::Ability => {
+                    vec![format!("panorama/images/spellicons/{id}_png.vtex_c")]
+                }
+                PortraitKind::HeroMapIcon => {
+                    vec![format!("panorama/images/heroes/icons/{id}_png.vtex_c")]
+                }
+                PortraitKind::Item => vec![
+                    format!("panorama/images/items/{id}_png.vtex_c"),
+                    format!("panorama/images/items/item_{id}_png.vtex_c"),
+                ],
             };
             let path = candidates
                 .into_iter()
                 .find(|path| {
                     let preferred_kind = match kind {
                         PortraitKind::Hero => path.starts_with("panorama/images/heroes/selection/"),
-                        PortraitKind::Creep => true,
+                        PortraitKind::Creep
+                        | PortraitKind::Ability
+                        | PortraitKind::Item
+                        | PortraitKind::HeroMapIcon => true,
                     };
                     preferred_kind && vpk.find(path).is_some()
                 })
@@ -225,7 +263,7 @@ impl PortraitService {
         })();
         match result {
             Ok(portrait) => {
-                state.cache.insert(id.to_owned(), portrait.clone());
+                state.cache.insert(key, portrait.clone());
                 Some(portrait)
             }
             Err(reason) => {
@@ -263,6 +301,9 @@ async fn load_on_worker_kind(
     match tauri::async_runtime::spawn_blocking(move || match kind {
         PortraitKind::Hero => service.load(&id),
         PortraitKind::Creep => service.load_creep(&id),
+        PortraitKind::Ability | PortraitKind::Item | PortraitKind::HeroMapIcon => {
+            service.load_kind(&id, kind)
+        }
     })
     .await
     {
@@ -288,6 +329,20 @@ pub(crate) async fn creep_portrait(unit_id: String) -> Option<PortraitResponse> 
         .get_or_init(|| Arc::new(PortraitService::new(|| crate::intake::locate_game().ok())))
         .clone();
     load_creep_on_worker(service, unit_id).await
+}
+
+#[tauri::command(rename_all = "snake_case")]
+pub(crate) async fn timer_icon(kind: String, id: String) -> Option<PortraitResponse> {
+    let kind = match kind.as_str() {
+        "ability" => PortraitKind::Ability,
+        "item" => PortraitKind::Item,
+        "hero_icon" => PortraitKind::HeroMapIcon,
+        _ => return None,
+    };
+    let service = PORTRAITS
+        .get_or_init(|| Arc::new(PortraitService::new(|| crate::intake::locate_game().ok())))
+        .clone();
+    load_on_worker_kind(service, id, kind).await
 }
 
 fn resize_portrait(image: Image) -> Option<Image> {
@@ -385,8 +440,8 @@ fn bounded_dimensions(width: u32, height: u32) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        load_creep_on_worker, load_on_worker, valid_hero_id, LruCache, PortraitResponse,
-        PortraitService, PORTRAIT_CACHE_CAPACITY,
+        load_creep_on_worker, load_on_worker, valid_hero_id, LruCache, PortraitKind,
+        PortraitResponse, PortraitService, PORTRAIT_CACHE_CAPACITY,
     };
     use base64::Engine;
     use std::collections::BTreeMap;
@@ -598,6 +653,49 @@ mod tests {
             .unwrap()
             .contains("npc_dota_neutral_kobold"));
         assert_eq!(crate::intake::lock(&service.state).warned.len(), 1);
+    }
+
+    #[test]
+    fn hero_map_icon_kind_validates_ids_and_reads_the_icons_directory_only() {
+        let _gate = crate::intake::lock(&SERVICE_TEST_GATE);
+        assert!(PortraitKind::HeroMapIcon.valid_id("npc_dota_hero_axe"));
+        for bad in [
+            "",
+            "axe",
+            "npc_dota_hero_",
+            "npc_dota_hero_Axe",
+            "npc_dota_hero_../axe",
+            "npc_dota_hero_a/b",
+            "npc_dota_neutral_kobold",
+        ] {
+            assert!(!PortraitKind::HeroMapIcon.valid_id(bad), "{bad}");
+        }
+        assert_eq!(
+            PortraitKind::HeroMapIcon.cache_key("npc_dota_hero_axe"),
+            "hero_icon:npc_dota_hero_axe"
+        );
+        let game = TempGame::new();
+        game.write_vpk(vec![
+            (selection_path("axe"), make_vtex(1, 1, 28, &[1, 2, 3, 255])),
+            (
+                "panorama/images/heroes/icons/npc_dota_hero_lion_png.vtex_c".into(),
+                make_vtex(1, 1, 28, &[1, 2, 3, 255]),
+            ),
+        ]);
+        let root = game.root.clone();
+        let service = PortraitService::new(move || Some(root.clone()));
+        assert!(
+            service
+                .load_kind("npc_dota_hero_axe", PortraitKind::HeroMapIcon)
+                .is_none(),
+            "the selection portrait is not a map icon"
+        );
+        let icon = service
+            .load_kind("npc_dota_hero_lion", PortraitKind::HeroMapIcon)
+            .expect("icon directory entry loads");
+        assert_eq!((icon.width, icon.height), (1, 1));
+        assert!(service.load("npc_dota_hero_lion").is_none());
+        assert_eq!(crate::intake::lock(&service.state).cache.len(), 1);
     }
 
     #[test]

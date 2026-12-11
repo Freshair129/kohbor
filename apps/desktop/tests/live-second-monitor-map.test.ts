@@ -25,14 +25,14 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf
 // ---- Rune countdowns (UI-018) ----
 const power = { objective: "power_rune" as const, occurrence_seconds: 480, lead_s: [30, 15] };
 
-test("rune labels use compact rounded-up minutes and two-digit final seconds", () => {
+test("rune labels are plain whole seconds with no unit and no padding", () => {
   const at = (clock: number) => countdownLabel({ ...power, last_occurrence_seconds: 480 }, clock, "7.42");
-  assert.deepEqual([at(280)?.text, at(280)?.mode], ["4m", "countdown"]);
-  assert.deepEqual([at(360)?.text, at(360)?.mode], ["2m", "countdown"]);
-  assert.deepEqual([at(419)?.text, at(419)?.mode], ["2m", "countdown"]);
-  assert.deepEqual([at(420)?.text, at(420)?.mode], ["1m", "countdown"]);
+  assert.deepEqual([at(280)?.text, at(280)?.mode], ["200", "countdown"]);
+  assert.deepEqual([at(360)?.text, at(360)?.mode], ["120", "countdown"]);
+  assert.deepEqual([at(419)?.text, at(419)?.mode], ["61", "countdown"]);
+  assert.deepEqual([at(420)?.text, at(420)?.mode], ["60", "countdown"]);
   assert.deepEqual([at(421)?.text, at(421)?.mode], ["59", "countdown"]);
-  assert.equal(at(471)?.text, "09");
+  assert.equal(at(471)?.text, "9");
   assert.deepEqual([at(480)?.text, at(480)?.mode], [null, "spawned"]);
   assert.deepEqual([at(482)?.text, at(482)?.mode], [null, "spawned"]);
   assert.equal(at(484), null, "the spawn pulse is brief and uses no number");
@@ -42,10 +42,13 @@ test("rune countdown formatter handles the requested second and minute boundarie
   const api = ObjectiveModelApi as unknown as Record<string, unknown>;
   const format = api.formatRuneCountdown as (seconds: number) => string | null;
   assert.equal(typeof format, "function", "the rune countdown formatter is part of the pure model");
-  for (const [seconds, expected] of [[200, "4m"], [120, "2m"], [61, "2m"], [60, "1m"], [59, "59"], [9, "09"]] as const) {
+  for (const [seconds, expected] of [[420, "420"], [200, "200"], [120, "120"], [61, "61"], [60, "60"], [59.2, "60"], [59, "59"], [9, "9"], [1, "1"]] as const) {
     assert.equal(format(seconds), expected, `${seconds} seconds`);
   }
   assert.equal(format(0), null, "zero seconds is the spawned state, without a countdown number");
+  assert.equal(format(0.5), null);
+  assert.equal(format(Number.NaN), null);
+  for (const seconds of [420, 120, 59, 9, 1]) assert.match(format(seconds) ?? "", /^[1-9]\d*$/, "digits only: no unit, no colon, no padding");
 });
 
 test("rune presentation uses grayscale before spawn, colour after spawn, and the neutral fallback", () => {
@@ -122,10 +125,14 @@ test("countdown chips use bundled rune icons, stay pointer-inert, and keep names
   assert.match(read("../src/live/secondMonitor.css"), /\.sm-map-overlay\s*\{[^}]*pointer-events:\s*none/);
   assert.doesNotMatch(view, /sm-countdown-legend|sm-countdown-name/);
   assert.match(read("../src/live/secondMonitor.css"), /\.sm-countdown-icon[^}]*filter:\s*grayscale\(1\)/);
-  assert.match(read("../src/live/secondMonitor.css"), /\.sm-countdown-spot[^}]*width:\s*24px[^}]*height:\s*24px/);
+  assert.match(read("../src/live/secondMonitor.css"), /\.sm-countdown-spot\s*\{[^}]*width:\s*20px[^}]*height:\s*20px/);
   assert.match(read("../src/live/secondMonitor.css"), /text-shadow|\-webkit-text-stroke/);
   assert.match(view, /data-position-patch-differs/);
-  assert.match(read("../src/live/secondMonitor.css"), /\.sm-countdown-spot\[data-position-patch-differs="true"\] \.sm-countdown-anchor\s*\{[^}]*border-style:\s*dashed/);
+  assert.match(read("../src/live/secondMonitor.css"), /\.sm-countdown-spot\[data-position-patch-differs="true"\] \.sm-countdown-entry\s*\{[^}]*outline:\s*1px dashed/);
+  // The number is drawn on the icon: no anchor ring and no offset placement.
+  assert.doesNotMatch(read("../src/live/secondMonitor.css"), /sm-countdown-anchor|data-placement/);
+  assert.doesNotMatch(view, /sm-countdown-anchor|markerPlacement|data-placement/);
+  assert.match(read("../src/live/secondMonitor.css"), /\.sm-countdown-text\s*\{[^}]*position:\s*absolute;\s*inset:\s*0/);
   // styles.css paints `.live-map-overlay` with an opaque surface; reusing that name hid the minimap in the first mock.
   assert.doesNotMatch(read("../src/live/MinimapPanel.tsx"), /className="live-map-overlay"/);
   assert.match(read("../src/live/MinimapPanel.tsx"), /gamePhase === "pregame" \|\| gamePhase === "live"/);

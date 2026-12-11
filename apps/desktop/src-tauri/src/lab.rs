@@ -9,6 +9,11 @@ use kohbor_events::{Config, Detector, Event, Tick, UltimateContext};
 #[path = "minimap_recorder/mod.rs"]
 pub(crate) mod minimap_recorder;
 
+// LAB-002: scoreboard debug clips. Lab builds only; off unless KOHBOR_LAB_DEBUG_CLIPS=1 too.
+#[cfg(feature = "lab")]
+#[path = "lab_debug_clips/mod.rs"]
+pub(crate) mod debug_clips;
+
 #[cfg(any(feature = "lab", debug_assertions))]
 pub mod dev {
     use super::*;
@@ -94,6 +99,18 @@ pub mod dev {
                 "minimap_recorder_start_failed",
                 "minimap recorder could not start"
             );
+        }
+        // LAB-002 debug clips: only when KOHBOR_LAB_DEBUG_CLIPS=1 is also set at launch.
+        #[cfg(feature = "lab")]
+        if super::debug_clips::requested() {
+            if let Err(code) = data_dir_path(app).and_then(super::debug_clips::initialize) {
+                crate::log_warn!(
+                    "lab",
+                    "lab_debug_clips_start_failed",
+                    "lab debug clips could not start",
+                    code = code.as_str()
+                );
+            }
         }
         let Ok(dir) = data_dir_path(app) else {
             return;

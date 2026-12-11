@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type WheelEvent } from "react";
 import { mixerApi, orbApi, subscribeMixer, subscribeOrbState } from "./orbApi";
 import {
-  appLabel, channelById, channelLabel, chargeCue, channelNote, controllable, faderPercent, focusTargets, HIDDEN_ORB, isOrbPrimaryButton, orbCopy,
-  panelCssWidth, reasonText, valueText, wheelStep,
+  appLabel, channelById, channelLabel, chargeCue, channelNote, controllable, faderPercent, focusTargets, frameOffset, HIDDEN_ORB, isOrbPrimaryButton,
+  orbCopy, panelCssWidth, panelFits, reasonText, valueText, wheelStep,
   type ChannelId, type ChannelKind, type ChannelReading, type MixerReply, type MixerView, type OrbState,
 } from "./orbModel";
 import "./orb.css";
@@ -182,9 +182,10 @@ export function Panel({ state, view, error, onReply, onError }: {
   if (!layout) return null;
   const top = state.panel?.y ?? Math.max(8, layout.cy - 31 * layout.sp);
   const count = view?.channels.length ?? 3;
+  const offset = frameOffset(state);
   const style = {
-    left: `${layout.panel_x}px`, top: `${top}px`, "--sp": layout.sp, "--cols": count, width: `${panelCssWidth(count)}px`,
-    visibility: state.panel ? "visible" : "hidden",
+    left: `${layout.panel_x - offset.x}px`, top: `${top - offset.y}px`, "--sp": layout.sp, "--cols": count, width: `${panelCssWidth(count)}px`,
+    visibility: panelFits(state) ? "visible" : "hidden",
   } as CSSProperties;
   const level = (id: ChannelId, percent: number, final: boolean) => {
     const now = performance.now();
@@ -286,9 +287,10 @@ export function OrbStage() {
   const layout = state.layout;
   const cue = chargeCue(state, state.phase === "charging" ? now - receivedAt : 0, reduced);
   const out = state.phase === "sliding" || state.phase === "out" || state.phase === "open";
+  const offset = frameOffset(state);
   const discStyle = {
-    width: `${layout.disc}px`, height: `${layout.disc}px`, top: `${layout.cy - layout.disc / 2}px`,
-    left: `${-layout.disc / 2}px`,
+    width: `${layout.disc}px`, height: `${layout.disc}px`, top: `${layout.cy - layout.disc / 2 - offset.y}px`,
+    left: `${-layout.disc / 2 - offset.x}px`,
     transform: `translateX(${out ? layout.out_cx : 0}px) scale(${cue.scale})`,
     opacity: cue.opacity,
   } as CSSProperties;

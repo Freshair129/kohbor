@@ -34,6 +34,8 @@ struct Pending {
 pub(crate) struct Shared {
     machine: Machine,
     geometry: Option<Geometry>,
+    /// The window rectangle last applied for `geometry` (physical px): the pin or, while the panel is open, the drawer.
+    frame: Option<(i32, i32, i32, i32)>,
     orb_hwnd: isize,
     last_hover: Option<Foreground>,
     pending: Vec<Pending>,
@@ -56,6 +58,7 @@ impl Shared {
         Self {
             machine: Machine::new(dwell_ms),
             geometry: None,
+            frame: None,
             orb_hwnd,
             last_hover: None,
             pending: Vec::new(),
@@ -252,7 +255,7 @@ impl OrbHost {
         let (phase, reason, failed_closed, interactions, activations) = match shared {
             Some(shared) => {
                 let shared = lock(&shared);
-                let payload = shared.machine.payload(Instant::now(), None);
+                let payload = shared.machine.payload(Instant::now(), None, None);
                 (
                     payload["phase"].clone(),
                     payload["reason"].clone(),
@@ -386,7 +389,12 @@ fn emit_state(app: &tauri::AppHandle<tauri::Wry>, shared: &Arc<Mutex<Shared>>, f
     let now = Instant::now();
     let payload = {
         let mut shared = lock(shared);
-        let payload = shared.machine.payload(now, shared.geometry.as_ref());
+        let frame = shared
+            .geometry
+            .as_ref()
+            .zip(shared.frame)
+            .map(|(geometry, frame)| geometry.frame_logical(frame));
+        let payload = shared.machine.payload(now, shared.geometry.as_ref(), frame);
         // Charge progress moves every poll; the renderer animates it, so it does not force an emission.
         let mut comparable = payload.clone();
         comparable["charge_ms"] = Value::Null;
@@ -1000,14 +1008,18 @@ mod native {
         )
     }
 
-    fn apply_geometry(window: &tauri::WebviewWindow<tauri::Wry>, geometry: &Geometry) -> bool {
-        let (w, h) = geometry.window_physical();
-        window
-            .set_position(tauri::PhysicalPosition::new(
-                geometry.monitor.0,
-                geometry.monitor.1,
-            ))
-            .is_ok()
+    /// Move and size the window to `frame` (physical x, y, w, h). Callers hold no lock: both calls wait for the
+    /// main thread.
+    fn apply_frame(window: &tauri::WebviewWindow<tauri::Wry>, frame: (i32, i32, i32, i32)) -> bool {
+        let (x, y, w, h) = frame;
+        let (Ok(w), Ok(h)) = (u32::try_from(w), u32::try_from(h)) else {
+            return false;
+        };
+        w > 0
+            && h > 0
+            && window
+                .set_position(tauri::PhysicalPosition::new(x, y))
+                .is_ok()
             && window.set_size(tauri::PhysicalSize::new(w, h)).is_ok()
     }
 
@@ -1042,12 +1054,14 @@ mod native {
             if fg.is_dota() && (now >= next_placement || placed_for.is_none()) {
                 let geometry = placement(&window, &fg);
                 if geometry != placed_for {
-                    let placed = geometry
-                        .as_ref()
-                        .is_some_and(|geometry| apply_geometry(&window, geometry));
-                    placed_for = if placed { geometry } else { None };
-                    lock(&shared).geometry = placed_for;
-                    if !placed {
+                    // The window itself is moved and sized below, from the state (pin or drawer).
+                    placed_for = geometry;
+                    {
+                        let mut s = lock(&shared);
+                        s.geometry = geometry;
+                        s.frame = None;
+                    }
+                    if geometry.is_none() {
                         crate::log_warn!(
                             "orb",
                             "placement_unavailable",
@@ -1058,7 +1072,7 @@ mod native {
                 next_placement = now + PLACEMENT_REFRESH;
             }
             let cursor = cursor();
-            let (wants_click_through, visibility, interval) = {
+            let (wants_click_through, mut visibility, interval, desired_frame, applied_frame) = {
                 let mut s = lock(&shared);
                 if s.in_match_prev && !in_match {
                     crate::log_info!(
@@ -1168,10 +1182,16 @@ mod native {
                     (false, true) => Visibility::Hide,
                     _ => Visibility::Keep,
                 };
+                let desired_frame = s
+                    .geometry
+                    .as_ref()
+                    .map(|geometry| s.machine.window_frame(geometry));
                 (
                     !s.machine.wants_input(),
                     visibility,
                     s.machine.poll_interval(),
+                    desired_frame,
+                    s.frame,
                 )
             };
 
@@ -1197,6 +1217,29 @@ mod native {
                     );
                 } else {
                     lock(&shared).click_through = target;
+                }
+            }
+            // Pin while collapsed, drawer only while the panel is open. No lock is held across the window calls.
+            let mut frame_changed = false;
+            if let Some(desired) = desired_frame.filter(|desired| Some(*desired) != applied_frame) {
+                if apply_frame(&window, desired) {
+                    lock(&shared).frame = Some(desired);
+                    frame_changed = true;
+                } else {
+                    placed_for = None;
+                    {
+                        let mut s = lock(&shared);
+                        s.geometry = None;
+                        s.frame = None;
+                    }
+                    crate::log_warn!(
+                        "orb",
+                        "placement_unavailable",
+                        "orb placement failed; orb hidden"
+                    );
+                    if matches!(visibility, Visibility::Show) {
+                        visibility = Visibility::Keep;
+                    }
                 }
             }
             match visibility {
@@ -1228,7 +1271,7 @@ mod native {
                 }
                 Visibility::Keep => {}
             }
-            emit_state(&app, &shared, false);
+            emit_state(&app, &shared, frame_changed);
             std::thread::sleep(interval);
         }
     }

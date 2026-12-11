@@ -1,5 +1,15 @@
+import { useHeroMapIcon } from "./heroMapIcon";
 import { lastSeenCopy, type LastSeenMarkView } from "./lastSeenModel";
 import "./lastSeen.css";
+
+/** The game's own minimap hero icon at its natural look (no crop, no ring); the selection portrait or a chip when it cannot be read. */
+function MarkArt({ mark }: { mark: LastSeenMarkView }) {
+  const icon = useHeroMapIcon(mark.unitname);
+  if (icon) return <img className="live-last-seen-icon" src={icon} alt="" draggable={false} />;
+  return mark.portrait
+    ? <img className="live-last-seen-portrait" src={mark.portrait} alt="" draggable={false} />
+    : <span className="live-last-seen-chip" aria-hidden="true">{mark.chip}</span>;
+}
 
 /** One mark per roster enemy that is not visible now (UI-027): portrait or short-name chip, with its game-time age. */
 export function LastSeenMarks({ marks, locale }: { marks: LastSeenMarkView[]; locale: "th" | "en" }) {
@@ -12,9 +22,7 @@ export function LastSeenMarks({ marks, locale }: { marks: LastSeenMarkView[]; lo
           data-fade={mark.fade} data-ambiguous={mark.ambiguous ? "true" : "false"}
           data-label-side={parseFloat(mark.left) > 60 ? "left" : "right"}
           aria-label={mark.label} title={mark.title}>
-          {mark.portrait
-            ? <img className="live-last-seen-portrait" src={mark.portrait} alt="" draggable={false} />
-            : <span className="live-last-seen-chip" aria-hidden="true">{mark.chip}</span>}
+          <MarkArt mark={mark} />
           <span className="live-last-seen-age" aria-hidden="true">{mark.ageText}</span>
         </li>
       ))}

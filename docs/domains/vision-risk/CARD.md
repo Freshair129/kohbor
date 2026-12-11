@@ -20,7 +20,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 
 ## 2. Owner decisions
 
-- Decided: DEC-SESSION-MONITOR (the map-dominant monitor that capture serves); DEC-RISK-DETAIL (decided 2026-11-30); DEC-TOPBAR-CV (decided 2026-11-22, amended 2026-12-01); DEC-GANK-TEST-CUE-20261130.
+- Decided: DEC-SESSION-MONITOR (the map-dominant monitor that capture serves); DEC-RISK-DETAIL (decided 2026-11-30); DEC-TOPBAR-CV (decided 2026-11-22, amended 2026-12-01); DEC-GANK-TEST-CUE-20261130; DEC-LAB-DEBUG-CLIPS (owner decision in chat 2026-12-11, pending formal baseline entry).
 - Provisional: DEC-RESOURCE-BUDGET (GPU allowed for the vision path; no RAM or VRAM limit until the first measured baseline; see docs/design/REMAINING-SYSTEM-DESIGN.md section 1.7).
 - Open: DEC-MODELS, DEC-GAME-DATA, DEC-NATIVE-EVIDENCE.
 - Decided: DEC-CRITICAL-MEDIA.
@@ -28,7 +28,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 ## 3. Now / Next / Blocked
 
 - Capture and observation boundaries map to [REMAINING-SYSTEM-DESIGN](../../design/REMAINING-SYSTEM-DESIGN.md), `apps/desktop/src-tauri/src/capture_host.rs`, `minimap_recorder/` and [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (VISION-004; ALERT-002).
-- The opt-in minimap recorder, consent boundary and hero-ID spike map to LAB-001, [KOHBOR-LAB](../../design/KOHBOR-LAB.md) and `tools/spikes/minimap-hero-id/README.md`.
+- The opt-in minimap recorder, consent boundary and hero-ID spike map to LAB-001, [KOHBOR-LAB](../../design/KOHBOR-LAB.md) and `tools/spikes/minimap-hero-id/README.md`; Lab scoreboard debug clips (phase A: unredacted scoreboard crops, Lab build plus `KOHBOR_LAB=1` and `KOHBOR_LAB_DEBUG_CLIPS=1`, stop at the 1 GB cap; synthetic tests only, native and live NOT_RUN) map to LAB-002, KOHBOR-LAB section 11.5 and `apps/desktop/src-tauri/src/lab_debug_clips/` (DEC-LAB-DEBUG-CLIPS).
 - Detector/model readiness and certified classes remain open at their decision sources (DEC-MODELS; DEC-GAME-DATA); risk admission rules and the audible state are recorded in DEC-RISK-DETAIL and [RISK-ADMISSION-SPEC](../../design/RISK-ADMISSION-SPEC.md) (ALERT-003).
 - Audible vision warnings still require authorized warning media (DEC-CRITICAL-MEDIA); the audible gate state and the separate test-only cue are described only in DEC-RISK-DETAIL and DEC-GANK-TEST-CUE-20261130 (`apps/desktop/src-tauri/src/risk_admission.rs`; `apps/desktop/src-tauri/src/risk_test_cue.rs`).
 - AC-5 measured PASS for the 1920x1080 `p1080-default-v3` 280 px crop: median 0.613 px, maximum 1.141 px; the owner checked the marks in-game on 2026-12-07. The active record has `map_build=null`, so it does not yet qualify UI-027 under the per-map-build rule; binding and full UI-027 native/live acceptance remain open. Native/live capture acceptance and detector accuracy remain pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (UI-027; DEC-MINIMAP-LAST-SEEN-20261206; DEC-NATIVE-EVIDENCE; LAB-001; `crates/kohbor-gsi/src/last_seen_calibration.json`).

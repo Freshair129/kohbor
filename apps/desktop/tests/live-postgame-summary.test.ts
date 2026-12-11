@@ -256,8 +256,8 @@ test("Deck resolves the ended history entry by the host session key and refreshe
   assert.match(deck, /PostGameFinalCards cards=\{summary\.frozenCards/);
   assert.match(deck, /hero_benchmarks_state_get/);
   assert.match(deck, /setFrozenRosterMemory\(null\)/);
-  assert.match(cards, /ค่าสุดท้าย \/ Final/);
-  assert.match(cards, /value\(card\.netWorth\)/);
+  assert.match(cards, /ค่าสุดท้าย/);
+  assert.match(cards, /number\(card\.netWorth\)/);
   assert.match(deck, /post_game_replay_summary/);
   assert.match(deck, /sessionEpoch: null/);
   assert.match(deck, /replay-library:\/\/state-changed/);
@@ -704,8 +704,8 @@ test("post-game panes do not enable their own scrolling", () => {
   assert.match(knowledge, /<li key=\{fight\.n\} title=\{eventTitle\}>/);
   assert.match(knowledge, /a2k-postgame-detail-item" key=\{lane\} title=\{lineTitle\}/);
   assert.match(css, /\.live-postgame-stage-two \.a2k-summary__teamfights--compact \.a2k-event-rows li\s*\{[^}]*minmax\(84px, max-content\)/);
-  assert.match(css, /\.live-postgame-final-card-heading > \.live-postgame-final-card-level\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*2/);
-  assert.match(css, /\.live-postgame-final-card-heading > small\s*\{[^}]*grid-column:\s*3;[^}]*grid-row:\s*2/);
+  assert.match(css, /\.live-postgame-final-card-level\s*\{[^}]*position:\s*absolute/);
+  assert.match(css, /\.live-postgame-final-card-meta\s*\{[^}]*grid-column:\s*1 \/ -1/);
   assert.match(summaryComponent, /postGameSummaryLayoutMode\(\{ width: rect\.width, height: rect\.height \}\)/);
   assert.match(summaryComponent, /data-layout-mode=\{layoutMode\}/);
   assert.match(summaryComponent, /summary\.stage2\.ready && summary\.stage2\.digest[\s\S]*?<PostGameMatchSummaryBlocks/);
@@ -811,4 +811,52 @@ test("Debrief harness links its synthetic host record, ten-hero roster, recap an
   assert.match(fixture, /advantage_per_min:/);
   assert.match(fixture, /objectives:/);
   assert.match(fixture, /teamfights:/);
+});
+
+// Reproduction for the owner's report: after a match the ten final cards were all dashes although the host had the own hero's end values.
+const lateRecord = {
+  epoch: 21, matchKey: "c".repeat(64), endedAt: entry.endedAt,
+  endValues: {
+    heroId: "npc_dota_hero_bristleback", result: "win" as const, kills: 7, deaths: 7, assists: 25,
+    lastHits: 291, denies: 1, gpm: 540, xpm: 864, durationSeconds: 2849,
+    radiantScore: 52, direScore: 34, level: 26, netWorth: null,
+    items: ["item_blade_mail", "item_heart", null, "item_pipe", null, null], backpack: [], neutralItem: null,
+  },
+};
+const lateInput = (extra: Record<string, unknown>) => ({
+  entry: null, snapshot: null, scoreboard: { radiant: null, dire: null, clockSeconds: null },
+  recap: null, derivedStats: [], rosterEpoch: 21,
+  replay: { matchKey: lateRecord.matchKey, ready: false, headline: { deaths: null, netWorth: null }, lastFinishedMatch: lateRecord },
+  ...extra,
+});
+
+test("own final card keeps the host end values when the draft roster was never captured", () => {
+  assert.ok(summary, "post-game summary model is implemented");
+  const roster = summary.frozenRosterSlots(null, 21);
+  const view = summary.postGameSummaryModel(lateInput({ roster, ownSlot: null, ownTeam: "radiant" }), "en");
+  const own = view.frozenCards.filter(card => card.own);
+  assert.equal(own.length, 1, "exactly one card is the own hero");
+  assert.equal(own[0]?.team, "radiant");
+  assert.deepEqual([own[0]?.heroId, own[0]?.level, own[0]?.kills, own[0]?.deaths, own[0]?.assists, own[0]?.gpm, own[0]?.xpm],
+    ["npc_dota_hero_bristleback", 26, 7, 7, 25, 540, 864]);
+  assert.deepEqual(own[0]?.items, ["item_blade_mail", "item_heart", "item_pipe"]);
+  assert.equal(own[0]?.dataState, "final");
+});
+
+test("cards without a source say why instead of showing silent dashes", () => {
+  assert.ok(summary, "post-game summary model is implemented");
+  const view = summary.postGameSummaryModel(lateInput({ roster: summary.frozenRosterSlots(null, 21), ownSlot: null, ownTeam: "radiant" }), "en");
+  const others = view.frozenCards.filter(card => !card.own);
+  assert.equal(others.length, 9);
+  assert.ok(others.every(card => card.dataState === "needs_replay"), "no digest: per-hero values need the parsed replay");
+  // Without any own-team knowledge the own values cannot be placed on a team; the state stays explicit, not guessed.
+  const unplaced = summary.postGameSummaryModel(lateInput({ roster: summary.frozenRosterSlots(null, 21), ownSlot: null, ownTeam: null }), "en");
+  assert.equal(unplaced.frozenCards.filter(card => card.own).length, 0);
+  assert.ok(unplaced.frozenCards.every(card => card.dataState === "needs_replay"));
+});
+
+test("final cards render a plain no-data state, not silent dashes", () => {
+  const card = readFileSync(new URL("../src/live/HeroCard.tsx", import.meta.url), "utf8");
+  assert.match(card, /data-state=\{card\.dataState\}/);
+  assert.match(card, /needsReplay/);
 });

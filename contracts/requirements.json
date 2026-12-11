@@ -2888,11 +2888,11 @@
       "id": "UI-007",
       "title": "Native estimated timers",
       "module": "ui",
-      "scope": "deferred",
+      "scope": "mvp",
       "priority": "later",
-      "target_milestone": "M7",
-      "basis": "inherited_target",
-      "decision_basis": "DEC-BASELINE",
+      "target_milestone": "M3",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-UI007-TAP-START-20261209",
       "statement": "Manual enemy timers shall use a reviewed native game-clock store and label expiry estimated-ready.",
       "failure_behavior": "Reviewed enemy ULT/BKB/TP timer scope, at most 15 keys; arbitrary fixture timers remain tests.",
       "acceptance": {
@@ -2912,7 +2912,26 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src-tauri/src/enemy_timers.rs",
+          "apps/desktop/src-tauri/src/lib.rs",
+          "apps/desktop/src-tauri/src/capture_host.rs",
+          "apps/desktop/src-tauri/src/draft_bar.rs",
+          "apps/desktop/src-tauri/src/game_data.rs",
+          "apps/desktop/src-tauri/src/intake.rs",
+          "apps/desktop/src-tauri/src/overlay_capture_exclusion.rs",
+          "apps/desktop/src-tauri/capabilities/timers.json",
+          "apps/desktop/src/main.tsx",
+          "apps/desktop/src/EnemyTimersOverlay.tsx",
+          "apps/desktop/src/styles.css",
+          "apps/desktop/src/enemyTimersModel.mjs",
+          "apps/desktop/src/enemyTimersModel.d.mts",
+          "apps/desktop/tests/enemy-timers-model.test.mjs",
+          "tools/gamedata/extract.py",
+          "tools/gamedata/normalize.py",
+          "tools/gamedata/curate.py",
+          "tools/gamedata/build.py"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-05",
@@ -9291,6 +9310,67 @@
       "design_refs": [
         "docs/design/SDD.md",
         "docs/design/KOHBOR-LAB.md"
+      ],
+      "primary_design_component_id": "CMP-RECORDER",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "LAB-002",
+      "title": "Lab-only scoreboard debug clips",
+      "module": "lab",
+      "scope": "extension",
+      "priority": "P1",
+      "target_milestone": "M3",
+      "basis": "owner_instruction",
+      "decision_basis": "Owner decision in chat 2026-12-11 (DEC-LAB-DEBUG-CLIPS), relayed by the lead and recorded by an agent in DECISION-LOG.md",
+      "statement": "Only in a build with the Lab feature, and only when both KOHBOR_LAB=1 and KOHBOR_LAB_DEBUG_CLIPS=1 are set at launch (off on every other start), Kohbor shall keep in memory the last 8 scoreboard crops (the reader's 620 x 730 grab) sampled while the scoreboard gate holds in a match, clear them on a new session epoch, and save a local debug clip of up to 10 frames (8 before and up to 2 after the trigger) as lossless numbered PNGs plus a clip.json on one bounded background worker when a scoreboard false-open suspect, an unconfirmed slot-score read, a roster state with abstained rows, or a panel flat-clause reject with 5 or 6 flat rows occurs. Clips are stored unredacted under app data `lab/lab-debug-clips/clip_NNNN/`, never uploaded, logged with the trigger, clip id, folder name and numbers only (no path), and limited to one clip in flight, 10 s between clips (30 s for flat rejects), 20 clips per session, 6/6/4/4 per trigger kind and 1,000,000,000 bytes in total; at the total cap saving stops for the session and no clip is deleted automatically.",
+      "failure_behavior": "With either switch unset nothing is created; a busy worker or full queue skips the clip without waiting and counts it; a cap or write failure stops clips for the session with one warning; an unfinished clip folder is never reported as saved; unknown values are recorded as -1.",
+      "acceptance": {
+        "scenario_id": "AC-LAB-002",
+        "given": "synthetic scoreboard crops, both launch switches unset and set, a full worker queue, rate-limit and total-cap boundaries and a failing write",
+        "when": "a trigger condition occurs during a sampled session",
+        "then": "only with both switches set are the last crops and post frames written as numbered PNGs with a clip.json whose trigger fields equal the path-free saved log line, limits skip without blocking, the cap stops saving without deleting clips, and a failed write leaves no clip folder"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md"
+        ],
+        "implementation_refs": [
+          "apps/desktop/src-tauri/src/lab_debug_clips/mod.rs",
+          "apps/desktop/src-tauri/src/lab_debug_clips/tests.rs",
+          "apps/desktop/src-tauri/src/capture_host.rs",
+          "apps/desktop/src-tauri/src/lab.rs",
+          "apps/desktop/src-tauri/src/minimap_recorder/mod.rs"
+        ],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-18"
+        ]
+      },
+      "contract_refs": [],
+      "spec_refs": [
+        "docs/design/KOHBOR-LAB.md",
+        "docs/security/SECURITY-PRIVACY.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "open_decisions": [],
+      "implementation_freedom": "Use only the scoreboard crop already grabbed by the reader and existing dependencies; do not add a whole-frame grab, name masking, upload, telemetry, automatic deletion or a change to the reader's behaviour.",
+      "product_need_ids": [
+        "PN-002"
+      ],
+      "design_component_ids": [
+        "CMP-RECORDER",
+        "CMP-VISION"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md",
+        "docs/design/KOHBOR-LAB.md",
+        "docs/design/DDD.md"
       ],
       "primary_design_component_id": "CMP-RECORDER",
       "diagram_ids": [],

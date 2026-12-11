@@ -33,7 +33,8 @@
     "DATA-006",
     "QUALITY-004",
     "QUALITY-005",
-    "LAB-001"
+    "LAB-001",
+    "LAB-002"
   ],
   "proposed_requirement_ids": [],
   "decision_ids": [
@@ -43,6 +44,7 @@
     "DEC-NATIVE-EVIDENCE",
     "DEC-CRITICAL-MEDIA",
     "DEC-SESSION-MONITOR",
+    "DEC-LAB-DEBUG-CLIPS",
     "DEC-RESOURCE-BUDGET",
     "DEC-POSITIONING-20261125",
     "DEC-REPLAY-INTEGRATION",

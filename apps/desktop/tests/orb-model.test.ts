@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 const model = await import("../src/orb/orbModel.ts");
 const {
-  appLabel, channelById, channelLabel, chargeCue, channelNote, controllable, faderPercent, focusTargets, HIDDEN_ORB, isOrbPrimaryButton, MAX_SLOTS,
+  appLabel, channelById, channelLabel, chargeCue, channelNote, controllable, faderPercent, focusTargets, frameOffset, HIDDEN_ORB, panelFits, isOrbPrimaryButton, MAX_SLOTS,
   moveSlot, panelCssWidth, parseMixer, parseMixerReply, parseOrbPrefs, parseOrbState, reasonText, setSlot, slotChoices, slotKey,
   valueText, wheelStep,
 } = model;
@@ -37,6 +37,21 @@ test("orb state parses and malformed payloads hide the orb", () => {
   assert.deepEqual(parseOrbState(state({ phase: "peek" })), HIDDEN_ORB);
   assert.deepEqual(parseOrbState(state({ layout: null })), HIDDEN_ORB, "visible without geometry is not drawn");
   assert.equal(parseOrbState(state({ visible: false, phase: "hidden", reason: "not_in_match", layout: null })).visible, false);
+});
+
+test("the window frame offsets the drawing and the panel shows only once the window holds it", () => {
+  const pin = { x: 0, y: 278, w: 72, h: 92 };
+  const drawer = { x: 0, y: 278, w: 311, h: 461 };
+  const panel = { x: 72, y: 293, w: 176, h: 403 };
+  assert.deepEqual(parseOrbState(state({ frame: pin })).frame, pin);
+  assert.equal(parseOrbState(state()).frame, null, "an older host without a frame");
+  assert.equal(parseOrbState(state({ frame: { x: 0 } })).frame, null);
+  assert.deepEqual(frameOffset(parseOrbState(state({ frame: pin }))), { x: 0, y: 278 });
+  assert.deepEqual(frameOffset(parseOrbState(state())), { x: 0, y: 0 });
+  assert.equal(panelFits(parseOrbState(state({ phase: "open", panel, frame: pin }))), false, "still the pin: hidden");
+  assert.equal(panelFits(parseOrbState(state({ phase: "open", panel, frame: drawer }))), true);
+  assert.equal(panelFits(parseOrbState(state({ phase: "open", panel: null, frame: drawer }))), false);
+  assert.equal(panelFits(parseOrbState(state({ phase: "open", panel }))), true, "no frame: drawn as before");
 });
 
 test("charge cue grows 80 to 100 percent over the dwell and holds in reduced motion", () => {

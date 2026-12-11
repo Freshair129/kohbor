@@ -7,6 +7,10 @@
 //! fail-closed foreground guard: an activation closes the panel, restores click-through and hides the orb until the
 //! match ends.
 //!
+//! The window is only as big as what it draws: a small pin around the badge while collapsed, and the panel area only
+//! while the panel is open (see `Layout::pin` and `Layout::drawer`). It used to be a full-height strip as wide as the
+//! panel at all times, which sat over the game (scoreboard, capture) even when only the badge showed.
+//!
 //! Window, cursor and foreground access live in `host.rs`. This file holds the preferences, the geometry and
 //! protected-region check, the hit test, the reveal state machine and the guard rule, all covered by tests.
 
@@ -255,6 +259,13 @@ impl RectF {
         x >= self.x && y >= self.y && x < self.x + self.w && y < self.y + self.h
     }
 
+    fn contains_rect(self, other: RectF) -> bool {
+        other.x >= self.x
+            && other.y >= self.y
+            && other.x + other.w <= self.x + self.w
+            && other.y + other.h <= self.y + self.h
+    }
+
     fn intersects(self, other: RectF) -> bool {
         self.x < other.x + other.w
             && other.x < self.x + self.w
@@ -282,6 +293,53 @@ pub(crate) struct Layout {
     pub(crate) panel_x: f64,
     pub(crate) panel_w: f64,
     pub(crate) window_w: f64,
+    /// Collapsed window: the tucked badge, the slid-out disc, the charge ring and the hot rect, with shadow room.
+    pub(crate) pin: RectF,
+    /// Expanded window, used only while the panel is open: the pin plus every place the panel and its shadow can take.
+    pub(crate) drawer: RectF,
+}
+
+/// HG (Highground) reference [measured], coord design/hg-ui-teardown-20261210/components.md section 11 (observed
+/// windows only; no art copied): a 40x40 pin window at (0, 231) holding a ~34 px badge half off the left edge, and a
+/// separate 316x641 drawer window shown only while open. Kohbor keeps one window but sizes it the same way. Its pin is
+/// wider than HG's because the approved disc (52 px at 1080p) slides out 34 px when revealed.
+#[cfg(test)]
+const HG_PIN_PX: (f64, f64) = (40.0, 40.0);
+#[cfg(test)]
+const HG_DRAWER_PX: (f64, f64) = (316.0, 641.0);
+/// Room kept around the badge in the pin (1080p px, scaled by `s`): the disc's drop shadow (0 3px 8px = 11 px) and
+/// the 2.5 px open ring, rounded up.
+const PIN_MARGIN: f64 = 12.0;
+
+/// Where a panel may sit vertically (logical px): below the top 5 % band, above the minimap band (70 %), lined up with
+/// the orb when there is room.
+struct PanelBand {
+    min_top: f64,
+    max_bottom: f64,
+    preferred: f64,
+}
+
+impl PanelBand {
+    fn new(monitor_h: f64, cy: f64, sp: f64) -> Self {
+        Self {
+            min_top: (monitor_h * 0.05).ceil() + 4.0,
+            max_bottom: monitor_h * 0.70 - SHADOW_ROOM,
+            preferred: cy - 31.0 * sp,
+        }
+    }
+
+    /// Top of a panel `height` tall.
+    fn top(&self, height: f64) -> f64 {
+        self.preferred
+            .min(self.max_bottom - height)
+            .max(self.min_top)
+            .floor()
+    }
+
+    /// The lowest bottom edge any panel up to `tallest` can reach (shadow not included).
+    fn lowest_bottom(&self, tallest: f64) -> f64 {
+        (self.min_top + tallest).max((self.preferred + tallest).min(self.max_bottom))
+    }
 }
 
 /// Panel heights at 1080p before the zoom: without the session note (503 px measured in a synthetic browser
@@ -316,6 +374,30 @@ pub(crate) fn layout(monitor_w: f64, monitor_h: f64) -> Option<Layout> {
     let half_h = (r + 8.0 * s).round();
     let panel_x = dead + disc + 12.0;
     let panel_w = (PANEL_MAX_W * sp).ceil();
+    let window_w = (panel_x + panel_w + SHADOW_ROOM).ceil();
+    let out_cx = dead + r;
+    let pin_margin = (PIN_MARGIN * s).ceil();
+    let pin_half = half_h.max(r) + pin_margin;
+    let pin_top = (cy - pin_half).floor().max(0.0);
+    let pin = RectF {
+        x: 0.0,
+        y: pin_top,
+        w: (out_cx + r + pin_margin).ceil(),
+        h: (cy + pin_half).ceil().min(monitor_h) - pin_top,
+    };
+    // The tallest panel `panel_rect` accepts (the cap plus its 1 px tolerance).
+    let tallest = PANEL_MAX_H * sp + 1.0;
+    let band = PanelBand::new(monitor_h, cy, sp);
+    let drawer_top = pin.y.min(band.top(tallest));
+    let drawer_bottom = (pin.y + pin.h)
+        .max((band.lowest_bottom(tallest) + SHADOW_ROOM).ceil())
+        .min(monitor_h);
+    let drawer = RectF {
+        x: 0.0,
+        y: drawer_top,
+        w: window_w,
+        h: drawer_bottom - drawer_top,
+    };
     Some(Layout {
         monitor_w,
         monitor_h,
@@ -330,10 +412,12 @@ pub(crate) fn layout(monitor_w: f64, monitor_h: f64) -> Option<Layout> {
             w: hot_x1 - dead,
             h: half_h * 2.0,
         },
-        out_cx: dead + r,
+        out_cx,
         panel_x,
         panel_w,
-        window_w: (panel_x + panel_w + SHADOW_ROOM).ceil(),
+        window_w,
+        pin,
+        drawer,
     })
 }
 
@@ -360,10 +444,7 @@ pub(crate) fn panel_rect(layout: &Layout, width: f64, height: f64) -> Option<Rec
     if !width.is_finite() || width <= 0.0 || width > layout.panel_w + 1.0 {
         return None;
     }
-    let min_top = (layout.monitor_h * 0.05).ceil() + 4.0;
-    let max_bottom = layout.monitor_h * 0.70 - SHADOW_ROOM;
-    let preferred = layout.cy - 31.0 * layout.sp;
-    let top = preferred.min(max_bottom - height).max(min_top).floor();
+    let top = PanelBand::new(layout.monitor_h, layout.cy, layout.sp).top(height);
     let rect = RectF {
         x: layout.panel_x,
         y: top,
@@ -380,6 +461,10 @@ pub(crate) fn panel_rect(layout: &Layout, width: f64, height: f64) -> Option<Rec
         .iter()
         .any(|region| region.intersects(with_shadow))
     {
+        return None;
+    }
+    // The open window is the drawer: a panel it cannot hold would be clipped, so it stays closed.
+    if !layout.drawer.contains_rect(with_shadow) {
         return None;
     }
     Some(rect)
@@ -411,12 +496,35 @@ impl Geometry {
         })
     }
 
-    /// Window size in physical pixels: the full monitor height (the panel is placed within it), narrow width.
-    pub(crate) fn window_physical(&self) -> (u32, u32) {
+    /// The window rectangle in physical screen pixels (x, y, w, h): the drawer only while the panel is open, the
+    /// small pin otherwise (hidden, tucked, charging, sliding, out). Always inside the monitor.
+    pub(crate) fn frame_physical(&self, panel_open: bool) -> (i32, i32, i32, i32) {
+        let rect = if panel_open {
+            self.layout.drawer
+        } else {
+            self.layout.pin
+        };
+        let (mw, mh) = (self.monitor.2, self.monitor.3);
+        let x0 = ((rect.x * self.scale).floor() as i32).clamp(0, mw);
+        let y0 = ((rect.y * self.scale).floor() as i32).clamp(0, mh);
+        let x1 = (((rect.x + rect.w) * self.scale).ceil() as i32).clamp(x0, mw);
+        let y1 = (((rect.y + rect.h) * self.scale).ceil() as i32).clamp(y0, mh);
         (
-            (self.layout.window_w * self.scale).ceil() as u32,
-            u32::try_from(self.monitor.3).unwrap_or(0),
+            self.monitor.0.saturating_add(x0),
+            self.monitor.1.saturating_add(y0),
+            x1 - x0,
+            y1 - y0,
         )
+    }
+
+    /// An applied physical frame in this monitor's logical px: the renderer offsets its drawing by its origin.
+    pub(crate) fn frame_logical(&self, frame: (i32, i32, i32, i32)) -> RectF {
+        RectF {
+            x: f64::from(frame.0 - self.monitor.0) / self.scale,
+            y: f64::from(frame.1 - self.monitor.1) / self.scale,
+            w: f64::from(frame.2) / self.scale,
+            h: f64::from(frame.3) / self.scale,
+        }
     }
 }
 
@@ -542,6 +650,11 @@ impl Machine {
 
     pub(crate) fn visible(&self) -> bool {
         !matches!(self.phase, Phase::Hidden(_))
+    }
+
+    /// The window rectangle this state needs (physical px): the drawer while the panel is open, else the pin.
+    pub(crate) fn window_frame(&self, geometry: &Geometry) -> (i32, i32, i32, i32) {
+        geometry.frame_physical(self.panel_open())
     }
 
     fn locked(&self, now: Instant) -> bool {
@@ -697,7 +810,13 @@ impl Machine {
     }
 
     /// The renderer's view. `charge_ms` lets it animate the 80 -> 100 % scale cue between polls.
-    pub(crate) fn payload(&self, now: Instant, geometry: Option<&Geometry>) -> Value {
+    /// `frame` is the window rectangle the host last applied (logical px from the monitor's top-left), or `None`.
+    pub(crate) fn payload(
+        &self,
+        now: Instant,
+        geometry: Option<&Geometry>,
+        frame: Option<RectF>,
+    ) -> Value {
         let (phase, reason, charge_ms) = match self.phase {
             Phase::Hidden(reason) => ("hidden", Some(reason.as_str()), None),
             Phase::Tucked => ("tucked", None, None),
@@ -727,6 +846,7 @@ impl Machine {
             "locked": self.locked_until.is_some(),
             "panel": self.panel.map(RectF::to_json),
             "layout": layout,
+            "frame": frame.map(RectF::to_json),
         })
     }
 }
@@ -911,7 +1031,158 @@ mod tests {
         let g = geometry(1.5);
         assert_eq!(zone(at(&g, 50.0, 324.0), &g, true, None), Zone::Disc);
         assert_eq!(zone(at(&g, 61.0, 324.0), &g, true, None), Zone::Outside);
-        assert_eq!(g.window_physical().1, 1620);
+        // The pin at 1.5x: 72x92 logical -> 108x138 physical, at the monitor's left edge.
+        assert_eq!(g.frame_physical(false), (100, 50 + 417, 108, 138));
+    }
+
+    #[test]
+    fn collapsed_window_is_a_small_pin_inside_the_screen() {
+        let reference = layout(1920.0, 1080.0).unwrap();
+        // 1080p: x 0..72, y 278..370 (HG's pin is 40x40 at (0, 231); ours also holds the slid-out disc).
+        assert_eq!(
+            reference.pin,
+            RectF {
+                x: 0.0,
+                y: 278.0,
+                w: 72.0,
+                h: 92.0
+            }
+        );
+        assert!(reference.pin.w * reference.pin.h <= 5.0 * HG_PIN_PX.0 * HG_PIN_PX.1);
+        for (w, h) in [
+            (1280.0, 720.0),
+            (1366.0, 768.0),
+            (1920.0, 1080.0),
+            (2560.0, 1440.0),
+            (3840.0, 2160.0),
+        ] {
+            let layout = layout(w, h).unwrap();
+            let pin = layout.pin;
+            let screen = RectF {
+                x: 0.0,
+                y: 0.0,
+                w,
+                h,
+            };
+            assert!(screen.contains_rect(pin), "{w}x{h}");
+            assert!(
+                pin.w <= 100.0 && pin.h <= 130.0,
+                "small at {w}x{h}: {pin:?}"
+            );
+            // It holds the tucked badge (centre on the edge), the slid-out disc with its shadow, and the hot rect.
+            let r = layout.disc / 2.0;
+            let out_disc = RectF {
+                x: layout.out_cx - r,
+                y: layout.cy - r,
+                w: layout.disc + 8.0,
+                h: layout.disc + 11.0,
+            };
+            assert!(pin.contains_rect(out_disc), "{w}x{h}");
+            assert!(pin.contains_rect(layout.hot), "{w}x{h}");
+            // Never near the scoreboard columns (x 80..700 at 1080p) or the minimap band.
+            assert!(pin.x + pin.w < 80.0 * h / 1080.0 + 25.0, "{w}x{h}");
+            assert!(pin.y + pin.h <= h * 0.70, "{w}x{h}");
+        }
+    }
+
+    #[test]
+    fn expanded_window_holds_every_panel_and_the_orb() {
+        let reference = layout(1920.0, 1080.0).unwrap();
+        // 1080p: x 0..311, y 278..739: same origin as the pin, so opening only grows the window.
+        assert_eq!(
+            reference.drawer,
+            RectF {
+                x: 0.0,
+                y: 278.0,
+                w: 311.0,
+                h: 461.0
+            }
+        );
+        assert!(reference.drawer.w <= HG_DRAWER_PX.0 && reference.drawer.h <= HG_DRAWER_PX.1);
+        for (w, h) in [
+            (1280.0, 720.0),
+            (1366.0, 768.0),
+            (1920.0, 1080.0),
+            (2560.0, 1440.0),
+            (3840.0, 2160.0),
+        ] {
+            let layout = layout(w, h).unwrap();
+            let screen = RectF {
+                x: 0.0,
+                y: 0.0,
+                w,
+                h,
+            };
+            assert!(screen.contains_rect(layout.drawer), "{w}x{h}");
+            assert!(layout.drawer.contains_rect(layout.pin), "{w}x{h}");
+            assert!(layout.drawer.h < h * 0.70, "never full height at {w}x{h}");
+            for channels in 1..=4 {
+                for base_h in [PANEL_BASE_H, PANEL_NOTE_H] {
+                    let panel = panel_rect(
+                        &layout,
+                        PANEL_WIDTHS[channels - 1] * layout.sp,
+                        base_h * layout.sp,
+                    )
+                    .unwrap_or_else(|| panic!("{channels} channels {base_h} at {w}x{h}"));
+                    let with_shadow = RectF {
+                        w: panel.w + SHADOW_ROOM,
+                        h: panel.h + SHADOW_ROOM,
+                        ..panel
+                    };
+                    assert!(layout.drawer.contains_rect(with_shadow), "{w}x{h}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_window_grows_only_while_the_panel_is_open() {
+        let g = geometry(1.0);
+        let pin = g.frame_physical(false);
+        let drawer = g.frame_physical(true);
+        assert_eq!(pin, (100, 50 + 278, 72, 92));
+        assert_eq!(drawer, (100, 50 + 278, 311, 461));
+        assert_eq!(g.frame_logical(pin), g.layout.pin);
+        assert_eq!(g.frame_logical(drawer), g.layout.drawer);
+        // Hidden, tucked, charging, sliding and out keep the pin.
+        let mut machine = Machine::new(300);
+        assert_eq!(machine.window_frame(&g), pin, "hidden");
+        let t0 = Instant::now();
+        machine.tick(t0, Ok(()), Zone::Outside);
+        assert_eq!(machine.window_frame(&g), pin, "tucked");
+        let now = run(&mut machine, t0, 100, Zone::Hot);
+        assert!(matches!(machine.phase, Phase::Charging { .. }));
+        assert_eq!(machine.window_frame(&g), pin, "charging");
+        let now = run(&mut machine, now, 250, Zone::Hot);
+        assert!(matches!(machine.phase, Phase::Sliding { .. }));
+        assert_eq!(machine.window_frame(&g), pin, "sliding");
+        let now = run(&mut machine, now, 200, Zone::Disc);
+        assert!(matches!(machine.phase, Phase::Out { .. }));
+        assert_eq!(machine.window_frame(&g), pin, "out");
+        // A click opens the panel: the drawer; a second click closes it: the pin again.
+        assert_eq!(machine.click_disc(), Ok(true));
+        assert_eq!(machine.window_frame(&g), drawer, "open");
+        assert_eq!(machine.click_disc(), Ok(false));
+        assert_eq!(machine.window_frame(&g), pin, "closed by click");
+        // Closing by leaving, by a critical cue or by losing eligibility also shrinks it.
+        machine.tick(now, Ok(()), Zone::Disc);
+        machine.click_disc().unwrap();
+        let later = run(&mut machine, now, 1600, Zone::Outside);
+        assert_eq!(machine.window_frame(&g), pin, "closed after leaving");
+        machine.tick(later, Ok(()), Zone::Disc);
+        assert_eq!(machine.click_disc(), Ok(true));
+        machine.lock_for_critical(later, Duration::from_millis(500));
+        assert_eq!(machine.window_frame(&g), pin, "critical cue");
+        let later = later + Duration::from_millis(600);
+        machine.tick(later, Ok(()), Zone::Disc);
+        assert_eq!(machine.click_disc(), Ok(true));
+        assert_eq!(machine.window_frame(&g), drawer);
+        machine.tick(later, Err(HideReason::NotInMatch), Zone::Panel);
+        assert_eq!(machine.window_frame(&g), pin, "hidden again");
+        // The renderer gets the applied frame.
+        let payload = machine.payload(later, Some(&g), Some(g.frame_logical(pin)));
+        assert_eq!(payload["frame"]["w"], 72.0);
+        assert!(machine.payload(later, Some(&g), None)["frame"].is_null());
     }
 
     fn run(machine: &mut Machine, start: Instant, ms: u64, zone: Zone) -> Instant {
@@ -1097,7 +1368,7 @@ mod tests {
         let t0 = Instant::now();
         let mut machine = Machine::new(1000);
         machine.tick(t0, Ok(()), Zone::Hot);
-        let payload = machine.payload(t0 + Duration::from_millis(400), None);
+        let payload = machine.payload(t0 + Duration::from_millis(400), None, None);
         assert_eq!(payload["phase"], "charging");
         assert_eq!(payload["charge_ms"], 400);
         assert_eq!(payload["dwell_ms"], 1000);

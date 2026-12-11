@@ -340,6 +340,25 @@ UNITS_TXT = """
 
 
 class NormalizeTests(unittest.TestCase):
+    def test_enemy_timer_cooldowns_are_taken_only_from_source_and_missing_stays_unknown(self):
+        with tempfile.TemporaryDirectory() as folder:
+            raw = Path(folder) / "raw"
+            (raw / "pak01" / "scripts/npc/heroes").mkdir(parents=True)
+            (raw / "pak01" / "scripts/npc/npc_abilities.txt").write_text(
+                '"DOTAAbilities" { "hero_ult" { "AbilityType" "ABILITY_TYPE_ULTIMATE" "AbilityCooldown" "100 80 60" } }', encoding="utf-8")
+            (raw / "pak01" / "scripts/npc/items.txt").write_text(
+                '"DOTAAbilities" { "item_black_king_bar" { "AbilityCooldown" "95" } "item_tpscroll" { "AbilityCooldown" "80" } }', encoding="utf-8")
+            hero_path = "scripts/npc/heroes/npc_dota_hero_test.txt"
+            (raw / "pak01" / hero_path).write_text(
+                '"DOTAHeroes" { "npc_dota_hero_test" { "Ability6" "hero_ult" } }', encoding="utf-8")
+            unknown_path = "scripts/npc/heroes/npc_dota_hero_unknown.txt"
+            (raw / "pak01" / unknown_path).write_text(
+                '"DOTAHeroes" { "npc_dota_hero_unknown" { "Ability6" "missing_ult" } }', encoding="utf-8")
+            rows = normalize.enemy_timer_cooldowns(raw, {"files": [{"path": hero_path}, {"path": unknown_path}]})
+            self.assertEqual(rows[0]["ultimate"], {"status": "known", "ability_id": "hero_ult", "seconds_by_level": [100, 80, 60]})
+            self.assertEqual((rows[0]["bkb"]["seconds"], rows[0]["tp"]["seconds"]), (95, 80))
+            self.assertEqual(rows[1]["ultimate"], {"status": "unknown", "reason": "NOT_IN_SOURCE"})
+
     def test_unit_field_statuses_never_zero_fill(self):
         _, versions, abilities = normalize._units(UNITS_TXT, 1, "run", {})
         unit = next(v for v in versions if v["unit_name"] == "npc_dota_neutral_a")
