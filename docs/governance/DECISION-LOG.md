@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.38"
+version: "0.3.39"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1058,3 +1058,11 @@ Recorded by an agent. Owner words in chat: "ตอบ D-13 ตามแนะน
 **Decided:** the seller entity, the payment provider, whether a merchant of record is used, and the tax and invoice handling are the owner's decisions, taken with an accountant. No agent chooses or recommends a named provider or entity, and no provider account is opened by an agent. The package's selection criteria (a Thai entity can open an account and be paid in THB; PromptPay and cards; recurring billing behaviour; USD and foreign cards; merchant of record or not; webhook quality; refund and dispute APIs; fees on small tickets; stored-value restrictions in the provider's terms; hosted checkout in Thai and English; data location and processor terms) are the checklist for the owner and accountant. DEC-STORE-PAYMENT-PROVIDER and DEC-STORE-CURRENCY-TAX stay open apart from what the owner already stated, and the server work keeps the payment interface provider-neutral.
 
 **Not decided here:** the seller entity, the provider or providers (including a two-provider setup), merchant of record or not, tax registration and treatment, invoice format, fees and the payout account. No payment is activated and no provider account is created. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: packs and the subscription (DEC-MON-PACK-RELATION-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-14 ตามแนะนำ", answering decision D-14 of the design package (`coord:design/monetization-20261211/01-business-model.md` section 8 and `08-baseline-impact-and-owner-decisions.md` section 4; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** a pack, once bought or granted, is kept and playable offline for good; no subscription or account state ever disables an installed pack (STORE-001, STORE-002). Subscribers may get a percentage discount on pack purchases and may now and then be granted a keep-forever pack as a promotion, only for packs whose rights allow free grants (the rights team decides). Access to the catalogue while subscribed, where a pack stops working when the subscription lapses, is rejected. Packs are not bought with credits, and a pack does not unlock Analytics. The three lines stay separate and non-convertible.
+
+**Not decided here:** the discount percentage, how often and which packs are granted, any bundle of a pack with a first month (possible later as one order with two entitlements, each refunded separately), gifts and promo codes, and every price. Rights and licensing for any sold or granted pack stay with the owner's rights team; real-person voices and source-brand assets stay excluded. No requirement text changes and no build or spend is authorised.

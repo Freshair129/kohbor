@@ -3145,6 +3145,27 @@
         "DEC-MON-HOSTING-SEQUENCE-20261211",
         "DEC-MON-CREDIT-POLICY-20261211"
       ]
+    },
+    {
+      "id": "DEC-MON-PACK-RELATION-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "How announcer packs relate to the subscription and to credits.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-14 ตามแนะนำ (answering decision D-14 of the design package)",
+      "decision": "A pack, once bought or granted, is kept and playable offline for good; no subscription or account state ever disables an installed pack (STORE-001, STORE-002). Subscribers may get a percentage discount on pack purchases, and may now and then be granted a keep-forever pack as a promotion, only for packs whose rights allow free grants (the rights team decides). Access to the catalogue while subscribed, where a pack stops working when the subscription lapses, is rejected. Packs are not bought with credits, and a pack does not unlock Analytics. The three lines stay separate and non-convertible (DEC-MON-MODEL-20261211).",
+      "reason": "Keeps offline play independent of any subscription check, keeps refunds and accounting per line, and avoids mixing a service prepayment with goods before the legal question on credits is answered.",
+      "not_decided": "The discount percentage, how often and which packs are granted, any bundle of a pack with a first month (possible later as one order with two entitlements, each refunded separately), gifts and promo codes, and every price. Rights and licensing for any sold or granted pack stay with the owner's rights team; engineering never decides rights, and real-person voices and source-brand assets stay excluded. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/01-business-model.md section 8 and 08-baseline-impact-and-owner-decisions.md section 4 D-14 (agent proposal)",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-CREDIT-POLICY-20261211",
+        "DEC-MON-SUB-SCOPE-20261211",
+        "DEC-MON-HOSTING-SEQUENCE-20261211"
+      ]
     }
   ]
 }
