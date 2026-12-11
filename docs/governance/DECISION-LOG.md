@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.32"
+version: "0.3.33"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1007,3 +1007,14 @@ Recorded by an agent. Owner words in chat: "ตอบ D-7 ตามแนะน�
 5. A brief never contains knowledge tables, prompts or thresholds, and anything in a brief is treated as public. Answers are labelled "worded by your own model"; Kohbor's quality gates do not cover them. No model is labelled compatible before measurement.
 
 **Not decided here:** the brief request cap; whether the existing bring-your-own-key Analytics chat that works without the Kohbor server is retired or kept (the package assumed guests could keep it, and there is no guest mode); a bundled model later for wording or speech tasks (needs measurement, a redistribution licence and the signed delivery path); in-match use (needs the measurements of package 03 section 6.5); the effect on credit sales. DEC-AI-PROVIDERS stays as written; no requirement text changes and no build is authorised.
+
+### Owner decision: hosting direction and order of work and sale (DEC-MON-HOSTING-SEQUENCE-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-8 ตามแนะนำ", answering decision D-8 of the design package (`coord:design/monetization-20261211/07-operations-rollout-cost.md` section 4 and `04-server-architecture-and-data.md` section 3.1; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:**
+1. Production runs on **managed hosting** before any paid line goes on sale; nothing paid is ever served from the owner's home PC. The direction is the package's option A (managed Postgres, which may stay the existing Supabase project on a paid plan, plus a managed container platform in a nearby region, with a Cloudflare edge and object store), kept so a later move to one large provider is a dump-and-restore plus a DNS change.
+2. Work starts with **fakes at no spend**: ledger library with property tests, fake payment provider, fake LLM gateway, loopback fake server, the client digest builder with byte-budget measurement on recorded captures, consent screens, router and templates, and the installation-key spike.
+3. **Order of sale:** announcer packs first, then the subscription, then credits and the agent.
+
+**Not decided here:** every amount and vendor contract (host plan and price, region, recovery objectives, LLM vendor, payment provider and seller entity, budget caps for staging and LLM spend). The owner's alpha spend ceiling of THB 0 stands until the owner states a spend. When the fakes start against the MVP queue is open (the package says "if capacity allows"; the owner rule that the M4a demo waits for all of M3 is unchanged), and no work order, claim or task has been issued by this decision. The prerequisites of each phase stay open and must be met before the phase that needs them: the legal answer on credits, rights documents per pack, DEC-STORE-* closed, the price book, fair-use limits, privacy notice and terms after legal review. No requirement text changes and no build or spend is authorised.

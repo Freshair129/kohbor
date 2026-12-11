@@ -3023,6 +3023,27 @@
         "DEC-MON-SUB-SCOPE-20261211",
         "DEC-MON-ACCOUNT-REQUIRED-20261211"
       ]
+    },
+    {
+      "id": "DEC-MON-HOSTING-SEQUENCE-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Choice of production host and plan, any spend, the order of work against the MVP, and the order in which each paid line goes on sale.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-8 ตามแนะนำ (answering decision D-8 of the design package)",
+      "decision": "(1) Production runs on managed hosting before any paid line goes on sale; nothing paid is ever served from the owner's home PC. The direction is the package's option A (managed Postgres, which may stay the existing Supabase project on a paid plan, plus a managed container platform in a nearby region, with a Cloudflare edge and object store), kept so that a later move to a single large provider is a dump-and-restore plus a DNS change. (2) Work starts with fakes at no spend: a ledger library with property tests, a fake payment provider, a fake LLM gateway, a loopback fake server, the client digest builder with byte-budget measurement on recorded captures, consent screens, router and templates, and the installation-key spike. (3) Order of sale: announcer packs first, then the subscription, then credits and the agent.",
+      "reason": "Packs are the simplest money flow and are already designed; a subscription adds a state machine but no per-use cost; credits add real liabilities and a variable vendor bill, so they come last.",
+      "not_decided": "Every amount and every vendor contract: the host plan and its price, the region, the recovery objectives, any LLM vendor, the payment provider and seller entity, the budget cap for staging and for LLM spend. The owner's alpha spend ceiling of THB 0 stands until the owner states a spend. Not decided: when the fakes start against the MVP queue (the package says 'if capacity allows'; the earlier owner rule that the M4a demo waits for all of M3 is unchanged); no work order, claim or task for any of it has been issued by this decision. Also: the prerequisites of each phase (legal answer on credits, rights documents per pack, DEC-STORE-* closed, price book, fair-use limits, privacy notice and terms after legal review) stay open and must be met before the phase that needs them. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/07-operations-rollout-cost.md section 4, 04-server-architecture-and-data.md section 3.1 and 08 section 4 D-8 (agent proposal)",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-CREDIT-POLICY-20261211",
+        "DEC-REVENUE-ORDER-20261209",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211"
+      ]
     }
   ]
 }
