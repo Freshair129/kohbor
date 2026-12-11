@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.37"
+version: "0.3.38"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1050,3 +1050,11 @@ Recorded by an agent. Owner words in chat: "ตอบ D-12 ตามแนะน
 **Decided:** nothing new is kept after an account is deleted to block repeat grants. The existing deletion ledger (DEC-DELETION-LEDGER: one entry holding only the keyed login-identity hash and the deletion time, purged 30 days after deletion) is the only record and gets no new exception. A person who deletes an account and returns after those 30 days may receive a trial or starter grant again. If farming of trials or starter credits is observed, the owner is asked to decide a stronger measure then; none is pre-approved.
 
 **Not decided here:** what counts as observed farming and who watches for it; any later stronger measure, including the package's 180-day keyed installation hash, which stays unapproved and needs legal review first; trial length and starter amounts (owner numbers). DEC-DELETION-LEDGER is unchanged. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: seller, payment provider and tax stay the owner's (DEC-MON-SELLER-PAY-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-13 ตามแนะนำ", answering decision D-13 of the design package (`coord:design/monetization-20261211/05-api-and-wallet-ledger.md` sections 4.3 and 4.4 and `08-baseline-impact-and-owner-decisions.md` section 4; agent proposal, vendor facts not verified). Structured copy: `contracts/decisions.json`.
+
+**Decided:** the seller entity, the payment provider, whether a merchant of record is used, and the tax and invoice handling are the owner's decisions, taken with an accountant. No agent chooses or recommends a named provider or entity, and no provider account is opened by an agent. The package's selection criteria (a Thai entity can open an account and be paid in THB; PromptPay and cards; recurring billing behaviour; USD and foreign cards; merchant of record or not; webhook quality; refund and dispute APIs; fees on small tickets; stored-value restrictions in the provider's terms; hosted checkout in Thai and English; data location and processor terms) are the checklist for the owner and accountant. DEC-STORE-PAYMENT-PROVIDER and DEC-STORE-CURRENCY-TAX stay open apart from what the owner already stated, and the server work keeps the payment interface provider-neutral.
+
+**Not decided here:** the seller entity, the provider or providers (including a two-provider setup), merchant of record or not, tax registration and treatment, invoice format, fees and the payout account. No payment is activated and no provider account is created. No requirement text changes and no build or spend is authorised.
