@@ -181,7 +181,8 @@
       "safe_interim": "Keep model capability unavailable until admitted; local core remains functional.",
       "closure_evidence": "Vision artifact/class/calibration decisions before M3; local STT/answer model and consented corpus before M5; frozen hashes, quality and resource evidence for each.",
       "owner_note_2026_11_13": "DEC-RESOURCE-BUDGET: the owner allows GPU-based inference for the vision path (for example through a DirectML-class runtime); the model decision is still open and the admission gate of REMAINING-SYSTEM-DESIGN section 1.7 is unchanged",
-      "owner_note_2026_12_05": "owner-confirmed (adopted PM recommendation, 2026-12-05; owner words 'การตัดสินใจเอาตามที่คุณแนะนำเลย', coord:reports/owner-adopted-recommendations-20261205.md): voice timeout defaults, adjustable: STT 5 s; answer first token 3 s, total 6 s; TTS first audio 3 s; whole turn cap 15 s; sidecar health 1.5 s; model probe cache 60 s; live-state staleness 5 s. Packaging: stable sidecar protocol, Python reference sidecars for development, native engine (ONNX/C++) for shipping, revisited after native latency evidence. Local voice path stays the mandatory baseline. Model selection itself stays open, so the status stays open."
+      "owner_note_2026_12_05": "owner-confirmed (adopted PM recommendation, 2026-12-05; owner words 'การตัดสินใจเอาตามที่คุณแนะนำเลย', coord:reports/owner-adopted-recommendations-20261205.md): voice timeout defaults, adjustable: STT 5 s; answer first token 3 s, total 6 s; TTS first audio 3 s; whole turn cap 15 s; sidecar health 1.5 s; model probe cache 60 s; live-state staleness 5 s. Packaging: stable sidecar protocol, Python reference sidecars for development, native engine (ONNX/C++) for shipping, revisited after native latency evidence. Local voice path stays the mandatory baseline. Model selection itself stays open, so the status stays open.",
+      "amended_2026_12_12": "Amended 2026-12-12 (scope clarification): the record governs artifacts that run on the player's PC: the vision models and the local speech recogniser (microphone audio stays on the PC, DEC-MON-VOICE-AUDIO). It does not govern the models behind the Kohbor agent, whose vendors are DEC-MON-LLM-VENDORS, nor the user's own model in connector mode (DEC-MON-LOCAL-LLM). The question whether a local voice path stays a required MVP deliverable is answered yes by DEC-MON-VOICE-AUDIO (the first release uses local speech handling). No model is certified."
     },
     {
       "id": "DEC-VISUALS",
@@ -250,7 +251,8 @@
       "safe_interim": "Bound new writes; stop recording on disk pressure; no destructive auto-cleanup.",
       "closure_evidence": "Documented quotas/lifetimes and explicit user deletion behavior with recovery tests.",
       "owner_statement_note": "2026-11-14, owner (quoted in docs/governance/DECISION-LOG.md section 'Backend workstream owner statements'): run an encrypted pg_dump of the alpha database every night; backup retention is decided together with the account-deletion policy. This sets the schedule only; DEC-RETENTION stays open for periods. 2026-11-21/22: the 30-day deletion-ledger tail for account deletions is decided separately as DEC-DELETION-LEDGER; other periods stay open here.",
-      "owner_note_2026_12_05": "owner-confirmed (adopted PM recommendation, 2026-12-05; owner words 'การตัดสินใจเอาตามที่คุณแนะนำเลย', coord:reports/owner-adopted-recommendations-20261205.md): aggregates are kept until the user clears memory; raw history has no auto-expiry in MVP and is deleted only by explicit user action. Documented quotas and recovery tests named in closure_evidence are not yet recorded, so the status stays open."
+      "owner_note_2026_12_05": "owner-confirmed (adopted PM recommendation, 2026-12-05; owner words 'การตัดสินใจเอาตามที่คุณแนะนำเลย', coord:reports/owner-adopted-recommendations-20261205.md): aggregates are kept until the user clears memory; raw history has no auto-expiry in MVP and is deleted only by explicit user action. Documented quotas and recovery tests named in closure_evidence are not yet recorded, so the status stays open.",
+      "amended_2026_12_12": "Amended 2026-12-12 (items now owed a value, none set): the online service adds retention items that need an owner or lawyer value before the feature ships: match digests (free and subscriber), live session logs, memory items, answers kept for re-delivery, consent history, audit logs, operational logs, backups, snapshots and the offline validity of a stored session. Existing statements stand: alpha backups 30 days, local aggregates until the user clears them, the deletion ledger purged 30 days after deletion."
     },
     {
       "id": "DEC-PREMIUM",
@@ -1163,7 +1165,7 @@
     },
     {
       "id": "DEC-STORE-SCOPE",
-      "status": "provisional",
+      "status": "decided",
       "milestone": "unscheduled",
       "blocks": "Catalog and entitlement scope: what is sold, whether an account is required to buy and to download, guest catalog browsing, free packs, updates of a purchased pack, and the relation to premium",
       "owner_role": "product owner",
@@ -1179,7 +1181,7 @@
       "decided_by": "product_owner",
       "decided_on": "2026-11-14",
       "channel": "Owner statements in the engineering chat (2026-11-14), relayed by the coordinating session; recorded by an agent (governance session). Not a design review, not legal advice; the statements are quoted in docs/governance/DECISION-LOG.md section 'Backend workstream owner statements'",
-      "decision": "Partly decided (quoted in the log): after alpha the first Store release sells announcer packs only; premium is decided separately; a buyer signs in to a Kohbor account before buying and the entitlement is bound to the account for re-download on another device; the catalog may be browsed without signing in, and signing in is required to buy or to download a purchased pack. STILL OPEN: free packs, whether updates of a purchased pack are included, and the relation to premium (DEC-PREMIUM)."
+      "decision": "Partly decided (quoted in the log): after alpha the first Store release sells announcer packs only; premium is decided separately; a buyer signs in to a Kohbor account before buying and the entitlement is bound to the account for re-download on another device; the catalog may be browsed without signing in, and signing in is required to buy or to download a purchased pack. STILL OPEN: free packs, whether updates of a purchased pack are included, and the relation to premium (DEC-PREMIUM). Amended 2026-12-12 by DEC-MON-MODEL, DEC-MON-ACCOUNT-REQUIRED and DEC-MON-PACK-RELATION (change request CR-OLDER-STORE-DECISIONS): (1) Sold: announcer packs first, then the subscription, then credits (DEC-MON-HOSTING-SEQUENCE); the three lines are separate and non-convertible. (2) Account: there is no guest; every user signs in before using the app, so \"catalogue browsable without signing in\" applies only to the public catalogue file, not to a signed-out app; buying and downloading need the account as before. (3) Premium relation: closed by DEC-MON-PACK-RELATION (subscribers may get a percentage discount and now and then a keep-forever promotional pack where the rights allow; no access while subscribed; packs are not bought with credits; a pack does not unlock Analytics). (4) Updates: an owner statement in BACKEND-STACK says a purchase includes updates of the same pack at no extra charge; recorded here as the intended rule. (5) Free packs: allowed; their rights are the rights team's. Nothing is built, priced or paid for."
     },
     {
       "id": "DEC-STORE-HOSTING",
@@ -1262,7 +1264,8 @@
       "related": [
         "DEC-STORE-PAYMENT-PROVIDER",
         "DEC-STORE-OFFLINE-POLICY"
-      ]
+      ],
+      "amended_2026_12_12": "Amended 2026-12-12 (scope and what is already decided; no policy numbers set): the record now covers packs, the subscription and credits. Already decided and unchanged: a full pack refund ends re-download and updates of that pack (owner, 2026-11-14); an unused credit purchase is refundable within a stated window and otherwise local law applies; a chargeback freezes the disputed credits and never removes local features (DEC-MON-CREDIT-POLICY). Still open and the owner's, with the lawyer and accountant: the window length, partial refunds, subscription refund and cancellation terms, and chargeback handling per provider."
     },
     {
       "id": "DEC-STORE-REVENUE-SHARE",
@@ -1293,7 +1296,8 @@
         "DEC-PRIVACY-LEGAL",
         "DEC-RETENTION",
         "DEC-ACCOUNT-ORIGIN"
-      ]
+      ],
+      "amended_2026_12_12": "Amended 2026-12-12 (default recorded, period open): when an account is deleted, orders, ledger entries and payment events that a law requires are kept detached from the account (account_id removed; provider reference and amounts kept) for the statutory period; nothing else about the person is kept (DEC-MON-GRANT-RECORD adds no record). The statutory period and the lawyer's position remain open."
     },
     {
       "id": "DEC-STORE-TAKEDOWN",

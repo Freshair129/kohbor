@@ -9457,7 +9457,8 @@
         ]
       },
       "contract_refs": [
-        "contracts/decisions.json"
+        "contracts/decisions.json",
+        "contracts/user-settings.schema.json"
       ],
       "spec_refs": [
         "docs/governance/DECISION-LOG.md",
@@ -9477,8 +9478,14 @@
         "docs/design/SDD.md"
       ],
       "primary_design_component_id": "CMP-ONLINE",
-      "diagram_ids": [],
-      "diagram_refs": []
+      "diagram_ids": [
+        "DGM-005",
+        "DGM-020"
+      ],
+      "diagram_refs": [
+        "docs/diagrams/source/DGM-005-external-data-flow.mmd",
+        "docs/diagrams/source/DGM-020-consent-upload-gate.mmd"
+      ]
     },
     {
       "id": "ONLINE-002",
@@ -9515,7 +9522,9 @@
         ]
       },
       "contract_refs": [
-        "contracts/decisions.json"
+        "contracts/decisions.json",
+        "contracts/live-frame.schema.json",
+        "contracts/match-digest.schema.json"
       ],
       "spec_refs": [
         "docs/governance/DECISION-LOG.md",
@@ -9535,8 +9544,14 @@
         "docs/design/SDD.md"
       ],
       "primary_design_component_id": "CMP-ONLINE",
-      "diagram_ids": [],
-      "diagram_refs": []
+      "diagram_ids": [
+        "DGM-005",
+        "DGM-020"
+      ],
+      "diagram_refs": [
+        "docs/diagrams/source/DGM-005-external-data-flow.mmd",
+        "docs/diagrams/source/DGM-020-consent-upload-gate.mmd"
+      ]
     },
     {
       "id": "ONLINE-003",
@@ -9573,7 +9588,8 @@
         ]
       },
       "contract_refs": [
-        "contracts/decisions.json"
+        "contracts/decisions.json",
+        "contracts/user-settings.schema.json"
       ],
       "spec_refs": [
         "docs/governance/DECISION-LOG.md",
@@ -9593,8 +9609,12 @@
         "docs/design/SDD.md"
       ],
       "primary_design_component_id": "CMP-ONLINE",
-      "diagram_ids": [],
-      "diagram_refs": []
+      "diagram_ids": [
+        "DGM-020"
+      ],
+      "diagram_refs": [
+        "docs/diagrams/source/DGM-020-consent-upload-gate.mmd"
+      ]
     },
     {
       "id": "ONLINE-004",
@@ -9631,7 +9651,8 @@
         ]
       },
       "contract_refs": [
-        "contracts/decisions.json"
+        "contracts/decisions.json",
+        "contracts/user-settings.schema.json"
       ],
       "spec_refs": [
         "docs/governance/DECISION-LOG.md",
@@ -9651,8 +9672,14 @@
         "docs/design/SDD.md"
       ],
       "primary_design_component_id": "CMP-ONLINE",
-      "diagram_ids": [],
-      "diagram_refs": []
+      "diagram_ids": [
+        "DGM-005",
+        "DGM-020"
+      ],
+      "diagram_refs": [
+        "docs/diagrams/source/DGM-005-external-data-flow.mmd",
+        "docs/diagrams/source/DGM-020-consent-upload-gate.mmd"
+      ]
     },
     {
       "id": "ONLINE-005",
@@ -9804,7 +9831,8 @@
         ]
       },
       "contract_refs": [
-        "contracts/decisions.json"
+        "contracts/decisions.json",
+        "contracts/error-catalog.json"
       ],
       "spec_refs": [
         "docs/governance/DECISION-LOG.md",
@@ -9918,7 +9946,8 @@
         ]
       },
       "contract_refs": [
-        "contracts/decisions.json"
+        "contracts/decisions.json",
+        "contracts/entitlement-snapshot.schema.json"
       ],
       "spec_refs": [
         "docs/governance/DECISION-LOG.md",
@@ -9937,8 +9966,12 @@
         "docs/design/SDD.md"
       ],
       "primary_design_component_id": "CMP-ENTITLEMENT",
-      "diagram_ids": [],
-      "diagram_refs": []
+      "diagram_ids": [
+        "DGM-021"
+      ],
+      "diagram_refs": [
+        "docs/diagrams/source/DGM-021-entitlement-snapshot.mmd"
+      ]
     },
     {
       "id": "AGENT-001",
@@ -10287,8 +10320,12 @@
         "docs/design/SDD.md"
       ],
       "primary_design_component_id": "CMP-ENTITLEMENT",
-      "diagram_ids": [],
-      "diagram_refs": []
+      "diagram_ids": [
+        "DGM-021"
+      ],
+      "diagram_refs": [
+        "docs/diagrams/source/DGM-021-entitlement-snapshot.mmd"
+      ]
     }
   ]
 }

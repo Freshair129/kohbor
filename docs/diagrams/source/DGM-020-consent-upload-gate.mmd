@@ -1,0 +1,19 @@
+flowchart TB
+  Start["Facts ready to send (deferred online service)"]
+  Signed{"Signed in?"}
+  Consent{"Consent for this purpose, current version?"}
+  Allow{"Fields inside the closed contract?"}
+  Cap{"Within the upload cap?"}
+  Send["Send over TLS with the purpose token"]
+  Hold["Nothing is sent; local features unchanged"]
+  Revoke["Revocation: stop, bump generation, ask server to delete"]
+  Start --> Signed
+  Signed -->|"No"| Hold
+  Signed -->|"Yes"| Consent
+  Consent -->|"No"| Hold
+  Consent -->|"Yes"| Allow
+  Allow -->|"No"| Hold
+  Allow -->|"Yes"| Cap
+  Cap -->|"No"| Hold
+  Cap -->|"Yes"| Send
+  Send --> Revoke

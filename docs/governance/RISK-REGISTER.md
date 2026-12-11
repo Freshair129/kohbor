@@ -2,8 +2,8 @@
 title: "Technical and Delivery Risk Register"
 doc_id: "RISK-REGISTER"
 status: draft
-version: "0.3.6"
-updated: "2026-11-11"
+version: "0.3.7"
+updated: "2026-12-12"
 owner_role: "Engineering lead; person not assigned"
 approval_status: "not_approved"
 authority: "DEC-BASELINE; records delivery and technical uncertainty, mitigation and closure evidence. It decides nothing; DECISION-LOG and PRD/SRS govern."
@@ -27,5 +27,13 @@ These are evidenced specification dependencies and unproven feasibility question
 | RISK-10 | Optional-service authority; PN-009/010/012 | Account/friendship/entitlement expands consent or stalls local core | Keep boundaries; freeze service contracts/ownership before affected extension; test loss/withdrawal and stale work | Backend/product; DEC-SOCIAL, DEC-PREMIUM |
 | RISK-11 | Missing native validation access; all needs | Synthetic success is presented as runtime certification | Assign Windows/game/audio/hardware access, execute required test matrix, preserve NOT_RUN otherwise | QA/product; DEC-NATIVE-EVIDENCE |
 | RISK-12 | Incomplete requirement extraction; all needs | An unmapped normative annex clause or behavior is overlooked | Review needs, journeys and annexes against SRS/RTM; resolve gaps through change control; never infer completeness from row count | Product/engineering/QA; baseline review |
+| RISK-13 | Online consent or upload wider than the allow-list; PN-021 to PN-023 | Privacy breach and loss of trust | Runtime payload inspection in success, failure, revoke and sign-out; closed schemas with `additionalProperties: false`; deferred until the online service is released | Product owner, lawyer |
+| RISK-14 | Prepaid credits legal status unknown; PN-020 | Credits cannot be sold | The lawyer's written answer before credits go on sale; no credit sold earlier (DEC-MON-CREDIT-POLICY) | Product owner, lawyer |
+| RISK-15 | Model vendor cost and terms; PN-020 | Margin loss or data use | Two vendors on stated no-training terms; daily budget ceiling; kill switches (DEC-MON-LLM-VENDORS) | Product owner |
+| RISK-16 | Paid line served from the home PC or a free tier | Outage while billing | Nothing paid runs on the home PC; production foundation before any sale (DEC-MON-HOSTING-SEQUENCE) | Product owner |
+| RISK-17 | Account required blocks first run or offline start | Churn | First launch needs the network once; afterwards offline start on the stored session; measured before release (DEC-MON-ACCOUNT-REQUIRED) | UX, engineering |
+| RISK-18 | Unsigned installer on sale | Warnings and lost trust | Signed build before the first paid sale (DEC-MON-SIGNING) | Product owner |
+| RISK-19 | Client entitlement check patched; PN-020 | Free use of local views | Honest soft gate; value protection on server-computed views (CR-ANALYTICS-ONLINE-GATING) | Engineering |
+| RISK-20 | Online scope pulled forward into the MVP | M3 and M4a slip | Only P1 fakes before they close (DEC-MON-SEQUENCE-MVP) | Product owner |
 
 Review risks at each SDP milestone. Add evidence links and an actual closure decision when a risk is resolved; do not mark it closed because a prototype or document exists. New uncertainty that changes behavior, privacy, scope or budgets requires the relevant owner decision. Routine engineering choices can be documented within the existing authority.

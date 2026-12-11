@@ -4,7 +4,7 @@
   "status": "PASS",
   "scope": "Mermaid parse/render and structural SVG validation only. No application execution, visual acceptance or standards conformance claim.",
   "renderer": {
-    "engine": "Mermaid with jsdom DOM and svgdom SVG metrics; direct renderer, no browser",
+    "engine": "Mermaid with jsdom DOM and svgdom SVG metrics; no browser",
     "versions": {
       "mermaid": "12.3.0",
       "jsdom": "31.0.0",
@@ -19,23 +19,23 @@
       "DejaVuSans-BoldOblique.ttf": "c35383d5e56add5cc9cdc9f4e4a899f9e540f7c7e49f1901074c2d03af194eff"
     },
     "core_sha256": "c674cfb9917628c7b9ee6a192380684177396ed4861a894db5c4c82bf2ebe0ae",
-    "execution_note": "The renderer wrapper invocation in this run failed to spawn its child (EPERM). DGM-017 was rendered by the same pinned core and passed parse/hash/SVG structural checks; the other 18 outputs are unchanged and still match their prior full renderer validation."
+    "exit_code": 0
   },
   "diagrams": [
     {
       "id": "DGM-001",
       "status": "PASS",
-      "source_sha256": "92572da9b8a7809ca5a77fda7b8655906f44af5cd76d2033c21caad9ae5f0143",
-      "svg_sha256": "2b17c6344640c92deb4f2097ed12f3f523f6f1023db0d5271e7a43ea77e7425f",
-      "width": 1694.9396362304688,
-      "height": 414.8046875,
-      "text_nodes": 18
+      "source_sha256": "2c72c08001d7dfb342ceabfb04d1a0a7b8f8ed6356bf1a96e2f3bc513a6ddd08",
+      "svg_sha256": "86e75a6f0261b3d47dd6e2c40df19fcfea4f52363b4c35aecfecd4524d1762c6",
+      "width": 1882.71826171875,
+      "height": 497.3046875,
+      "text_nodes": 20
     },
     {
       "id": "DGM-002",
       "status": "PASS",
       "source_sha256": "af27fdc3c66cb92e26174237a8cd68376921c162755b9c6f86dbfad2896b31d6",
-      "svg_sha256": "f9b42adcb1576d2a579bbf3427f45cc0ccf139a14b50c510e50dc9386d2a7776",
+      "svg_sha256": "6e04b73878874c837d83b269dc3402aff0ad08843a7d56769e99e4bd22bdaf9a",
       "width": 2299.960693359375,
       "height": 676.7265625,
       "text_nodes": 22
@@ -44,34 +44,34 @@
       "id": "DGM-003",
       "status": "PASS",
       "source_sha256": "bcef65e30901f193eaf3f5efd0782dc839f156fc9c5739d1430158ed2a27986a",
-      "svg_sha256": "c135a1abdb27310b695fd22ea1f3b73bffdc18663c5b2a9308093d4a01eb53ff",
+      "svg_sha256": "c48e4f1bc5994ff8bafdf14f61ae73abe53c283bedbc38a601daa64982d1d1db",
       "width": 1708.0535888671875,
       "height": 653.765625,
-      "text_nodes": 16
+      "text_nodes": 18
     },
     {
       "id": "DGM-004",
       "status": "PASS",
-      "source_sha256": "e90ce6de4e7fcd834d3849c8c72310b3bbc16d11e6c7aae82a5ff8d39fab5cea",
-      "svg_sha256": "9f548c590ea3c59d5d4fb510817df37ee602a01185b6dc94653949e1551f099a",
-      "width": 3425.9080810546875,
+      "source_sha256": "ad829c2583dc82f72f75b16108d4b48f9103dfb2b8ba7b0f1a392d0bdd25795c",
+      "svg_sha256": "e51d81195952ba24b244e88d6ea30ced7cc41a494e16238b39b29c054d87a423",
+      "width": 3835.0194091796875,
       "height": 2162.3359375,
-      "text_nodes": 50
+      "text_nodes": 74
     },
     {
       "id": "DGM-005",
       "status": "PASS",
-      "source_sha256": "d4772cd9154ce0d537ae779ae227580d6b9fdf0b5d9aed1905d6cf60bb02232c",
-      "svg_sha256": "faf31028e4e8b38dd9d122428904645e86b6aa4398bf58c8e1c51fdc65a0102b",
-      "width": 2383.6688842773438,
+      "source_sha256": "d397d0d32525af1c1319bd3524aea2bdd8a4c6a1627677900a9eff20596069fa",
+      "svg_sha256": "4dace3cbdede277e4dd85e57466dcede3b0aedca6732be651d42a5bbfd5a11ed",
+      "width": 2936.9354858398438,
       "height": 1310.1484375,
-      "text_nodes": 38
+      "text_nodes": 51
     },
     {
       "id": "DGM-006",
       "status": "PASS",
       "source_sha256": "f3db105451fab273eeaaebabbe1acdfe5980dbaf6ead7bed113cc461db04b2f8",
-      "svg_sha256": "2a42b8d44d965d3c3664e765e940d75a05881cc2c3de8f58b1061ce8aee25903",
+      "svg_sha256": "70a2a9124b4fb05b64916fe7028148c8a39a08171d7dd0da089784af5b02ea54",
       "width": 616.7542724609375,
       "height": 484.3046875,
       "text_nodes": 11
@@ -81,8 +81,8 @@
       "status": "PASS",
       "source_sha256": "834ce9505a8c0f662f30553921fb73d3836f70b24c31ea477b3e34557b644d8c",
       "svg_sha256": "53f66eab08f1b863f65e37735c382e1a7d3a52cda7bcacbd112292579582577c",
-      "width": 974.0,
-      "height": 882.0,
+      "width": 974,
+      "height": 882,
       "text_nodes": 27
     },
     {
@@ -90,71 +90,71 @@
       "status": "PASS",
       "source_sha256": "e0b2f53f75b73ed8cf2d163b7af23b1c2e84cbcca5948ebddcd5f813e48ed8e1",
       "svg_sha256": "b83fbb30078bc332271a8f9d3e9f8c3b294dd70ecc2ce0bc7bcc3d3dcf0d3935",
-      "width": 974.0,
-      "height": 1931.0,
+      "width": 974,
+      "height": 1931,
       "text_nodes": 61
     },
     {
       "id": "DGM-009",
       "status": "PASS",
       "source_sha256": "3e3a3be5928e7703b124fe642eff25b6eea56a909ee9586b90dff8f5b3509a50",
-      "svg_sha256": "40a39e5b07c9b9ec5f2094850f31faf7cb1c0beac2fdfe7be7ba132dae99efd6",
+      "svg_sha256": "ea35fe43f92ffb555150b0b8c01b52291298864bcb689a769056216239b4ee6f",
       "width": 1622.29638671875,
       "height": 2089.953125,
-      "text_nodes": 21
+      "text_nodes": 29
     },
     {
       "id": "DGM-010",
       "status": "PASS",
       "source_sha256": "c7c0ee4514ec3e552f6481e4001bdc534f66c191142bb37c667ae4995f85e889",
-      "svg_sha256": "644f28d294507679cb29794990d514722c7160d39e6bd5e693717cddee90dafc",
+      "svg_sha256": "11d1a8b54c6f5b31cb323715ac9449ef0b757241c6daf5017506bb0560cf3d70",
       "width": 725.0172729492188,
       "height": 2300.23291015625,
-      "text_nodes": 29
+      "text_nodes": 33
     },
     {
       "id": "DGM-011",
       "status": "PASS",
       "source_sha256": "f794c558831e40ca79c2911519a8c12309a296a3957664cc076360fc44dcc6cf",
       "svg_sha256": "7bb71b34722a8860f8609773648077686559291beac0bf11be191ee3764b44f6",
-      "width": 974.0,
-      "height": 2461.0,
+      "width": 974,
+      "height": 2461,
       "text_nodes": 86
     },
     {
       "id": "DGM-012",
       "status": "PASS",
       "source_sha256": "96f4fa2ddba720d35ed30b9c8f13666553e6b962af464ec5100e50655f07747f",
-      "svg_sha256": "58bccec8f54990e147a3cbd541dd0245cb5179e4ceee01b322d191843d315b2c",
+      "svg_sha256": "697cfe937b699d3d82712df9c42090a0de688b5fbf27527a6036c8303055e8ab",
       "width": 866.699462890625,
       "height": 1545.709375,
-      "text_nodes": 14
+      "text_nodes": 22
     },
     {
       "id": "DGM-013",
       "status": "PASS",
       "source_sha256": "a95442e0d596cd51f509b780aca73a985a5a6d3efc8f30b061f33c31de471e3c",
-      "svg_sha256": "fed9eac86bc5c99c73a8feef3cea2a14cc8191b3f12570a0e5fb809f43875e80",
+      "svg_sha256": "c18a3679af5299ddf6ba0f5c32c154e010d240f8927c6914ac2f62df8552f4c1",
       "width": 1396.6597900390625,
       "height": 1556.2265625,
-      "text_nodes": 14
+      "text_nodes": 19
     },
     {
       "id": "DGM-014",
       "status": "PASS",
       "source_sha256": "d132e8d971eee2e5eb258eb1df203faf6a9ffc7dbcdaaa2b0bc88786990df8f9",
-      "svg_sha256": "2b00f63ef3f0c5e0aef6cc760e8148961a886e8693bec1c130c551b7407266c3",
+      "svg_sha256": "f0f15fde7ff163d90c625fc31f08356bb837d69d1e73d452ee77381658e7d361",
       "width": 1313.3723388671874,
       "height": 1353.8374999999999,
-      "text_nodes": 15
+      "text_nodes": 21
     },
     {
       "id": "DGM-015",
       "status": "PASS",
       "source_sha256": "3ef6bff9163a21a0f71b981b5cd9f6b557f24b3a914b4bfa47596c5f1c7290e1",
       "svg_sha256": "4844fd126cf7ee683a03aa05d1fa9332b2a38ce3ce274853474987817ad66e72",
-      "width": 981.0,
-      "height": 1411.0,
+      "width": 981,
+      "height": 1411,
       "text_nodes": 43
     },
     {
@@ -162,15 +162,15 @@
       "status": "PASS",
       "source_sha256": "8e119af5943ce12d848aa6f0a67b7dd690fdd0a5da5fc3f5d9c38ecd6cbebe8e",
       "svg_sha256": "c327622031d1d7f08803894fb2333e45dea41f8ccf9159e0f2c133d22119aa9e",
-      "width": 974.0,
-      "height": 1647.0,
+      "width": 974,
+      "height": 1647,
       "text_nodes": 48
     },
     {
       "id": "DGM-017",
       "status": "PASS",
       "source_sha256": "f6d97dc064af48b27fe055b1901c7dfa5d4ec3703b599412b3962d6b5e82ca00",
-      "svg_sha256": "467fdceaaffed6fa4d1183738eb32efc82e42b83aaff40af52a9868ea9a4df56",
+      "svg_sha256": "131e6b612c1456facc3077a9f362fb8d376400942e2b7e97ef83249a2e72da38",
       "width": 2394.13623046875,
       "height": 2655.6796875,
       "text_nodes": 80
@@ -179,22 +179,48 @@
       "id": "DGM-018",
       "status": "PASS",
       "source_sha256": "36c0de17a965f25b06c8fd8622e35b9617381c31cb8b93bfd64ee8e35da4ce85",
-      "svg_sha256": "f0d0c09b4349830232dc3f1e48fffb815ac0b75101f3167fb5f3eb161cf85964",
+      "svg_sha256": "20be29f5c4005a8ca981595799e26ddd14b2cd033e43b0470b11cb2de0a12a21",
       "width": 966.5640869140625,
       "height": 2584.2578125,
-      "text_nodes": 31
+      "text_nodes": 40
     },
     {
       "id": "DGM-019",
       "status": "PASS",
       "source_sha256": "99754d69ceb8c26cdf92956220197fa7dcb9956dfc0bfa6a8b6037006f771e96",
-      "svg_sha256": "a543da8f8a1bbd238c8f8d0b1acf1d0504de89d6d687cace8135ef2f17c39385",
+      "svg_sha256": "7719962028385e1a3010e30a924df29ee4ffcd70218feb34ac6e60c4caad3765",
       "width": 2363.8435180664064,
       "height": 1467.6875,
-      "text_nodes": 23
+      "text_nodes": 32
+    },
+    {
+      "id": "DGM-020",
+      "status": "PASS",
+      "source_sha256": "aa19cdce107954009840de9246e9d67a6597d744a49f56036c35329cdbc55b0c",
+      "svg_sha256": "7a9630f5e81bcae61ec3906f2f81fd558717a4cfffbc7412a0d05109dba92bbc",
+      "width": 491.051025390625,
+      "height": 1429.443359375,
+      "text_nodes": 18
+    },
+    {
+      "id": "DGM-021",
+      "status": "PASS",
+      "source_sha256": "4e0cbd45f285cd5039d22f60fa842e85e8855179af1a09dcfdb33053503f34e0",
+      "svg_sha256": "4a36964115271a4e40d75000cd1c576bfb07ee0a0d8a8e5fce26e81ec92b4929",
+      "width": 447.108642578125,
+      "height": 843.6875,
+      "text_nodes": 14
     }
   ],
   "visual_inspection": "NOT_RUN",
   "application_native_live_acoustic_resource_tests": "NOT_RUN",
-  "error": null
+  "checks": [
+    "explicit Mermaid parse",
+    "SVG generation",
+    "source and output hashes",
+    "well-formed SVG XML",
+    "finite geometry and positive viewBox",
+    "no foreignObject",
+    "nonempty text nodes"
+  ]
 }

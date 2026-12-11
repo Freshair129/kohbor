@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.49"
+version: "0.3.50"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1151,3 +1151,12 @@ Recorded by an agent. Owner words in chat with the lead session on 2026-12-12: "
 **Applied:** STORE-PACK-DELIVERY 0.2.0 and BACKEND-STACK 0.2.0, all deferred until commerce goes live: a commerce module with its own audience and database role for production, three separate non-convertible entitlement kinds, the entitlement snapshot, the STORE-006 scope note, proposed STORE-013 to STORE-016 (in the design only, not in the registry), build step C0, and a "Production hosting" section with needs as parameters, a gated migration path and kill switches. The alpha text, the THB 0 ceiling and "alpha sells nothing" are unchanged.
 
 **Not decided here:** payment provider, seller entity, tax, refund policy, vendor, region, plan, snapshot lifetime and every spend. The Authenticode purchase is not made. No hosted table is created.
+
+## 2026-12-12 — Change requests CR-10 to CR-15 applied (older store decisions, contracts, UX states, diagrams, domains, roadmap)
+
+Source: owner "อนุมัติตามแนะนำทั้งชุด" (approval of the six reports `coord:reports/2026-12-12-cr-older-store-decisions.md`, `-contracts-online-service.md`, `-ux-online-states.md`, `-diagrams-online-routes.md`, `-domains-online-services.md`, `-roadmap-online-phases.md`).
+
+**Applied, all deferred until the online service is released and none a requirement or SRS change:** dated amendments on DEC-STORE-SCOPE (now decided), DEC-STORE-REFUND, DEC-STORE-RECORDS, DEC-RETENTION and DEC-MODELS; additive default-off consent fields in the user-settings schema (schema_version unchanged), 23 new error codes (catalog 1.4.0), proposed closed schemas for the live frame, the match digest and the entitlement snapshot, new domain labels; UX-SPEC section 7 rewritten as states and rules; feature-catalog rows; superseded-wording notes on two guest-era design documents (history kept, not rewritten); DGM-001, 004 and 005 extended and DGM-020 and DGM-021 added and re-rendered; domain registry 0.2.0 with the `online-services` domain (design only) and refreshed commerce and account cards; Phase F in the sprint roadmap, a delivery-strategy paragraph and RISK-13 to RISK-20.
+
+**Not done or not verified:** cargo tests were not run, so Rust consumers of the settings schema are unverified; CR-8 (Analytics gating) stays unapplied until the analytics stack is merged. No charter was created. No build or spend is authorised.
+

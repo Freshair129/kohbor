@@ -40,7 +40,8 @@
         "Account/social traffic does not authorize gameplay, microphone, local history or memory storage.",
         "Remote integrations are optional dependencies, not services provisioned or hosted by this specification. The update route conveys verified release artifacts, not client signing authority.",
         "Starting external recording does not implicitly enable microphone capture; recording and any recorder microphone configuration retain their separate explicit controls.",
-        "The relay arrows distinguish this client's consented own-vitals upload from the authorized peer-vitals response; they do not claim that the response contains only this client's own sample."
+        "The relay arrows distinguish this client's consented own-vitals upload from the authorized peer-vitals response; they do not claim that the response contains only this client's own sample.",
+        "Deferred (CR-DIAGRAMS-ONLINE-ROUTES, 2026-12-12): the Kohbor Online service appears as one optional node; an arrow does not grant data permission."
       ],
       "kind": "flowchart",
       "source": "docs/diagrams/source/DGM-001-system-context.mmd",
@@ -197,7 +198,8 @@
         "Only the dedicated Analytics route in DGM-005 sends the selected derived replay context after explicit submit and its key, consent and AI-on gates. General event archives, memory, summaries, microphone content, peer data and capture-derived data do not flow to external routes.",
         "Replay analysis reads .dem files from the Dota replay folder or a manual picker; that folder and its files remain read-only. Automatic analysis waits for runtime phase none/menu and existing engine admission, one job at a time. Keep newest 20 analysed bundles plus pins within the default 2 GiB cap; eviction removes only unpinned Kohbor-derived bundles.",
         "The system note is generated from local templates and read-only. AI notes and same-match chat are separate user data retained after bundle eviction. Analytics preferences currently live in a versioned analytics/settings.json sidecar; migration to shared settings is a known follow-up.",
-        "Draft Bar 5a crops the same admitted DXGI frame for the control-window mirror; 5b matches portraits locally and yields hero names or unknown reasons. The strip and pick views are in-memory display paths, cleared at match end, session change and exit; Draft Bar data has no log, disk, overlay or network sink. The separate orb mixer reads/writes only approved per-app audio-session levels."
+        "Draft Bar 5a crops the same admitted DXGI frame for the control-window mirror; 5b matches portraits locally and yields hero names or unknown reasons. The strip and pick views are in-memory display paths, cleared at match end, session change and exit; Draft Bar data has no log, disk, overlay or network sink. The separate orb mixer reads/writes only approved per-app audio-session levels.",
+        "Deferred: the local consent and upload-builder state is shown as its own group; no upload happens without it."
       ],
       "kind": "flowchart",
       "source": "docs/diagrams/source/DGM-004-local-data-flow.mmd",
@@ -232,14 +234,18 @@
         "STATS-001",
         "STATS-002",
         "STATS-003",
-        "UI-022"
+        "UI-022",
+        "ONLINE-001",
+        "ONLINE-002",
+        "ONLINE-004"
       ],
       "decision_ids": [
         "DEC-INTERFACES",
         "DEC-SOCIAL",
         "DEC-DRAFT-BAR",
         "DEC-PICK-STATS",
-        "DEC-ANALYTICS"
+        "DEC-ANALYTICS",
+        "DEC-MON-DATA-EGRESS-20261211"
       ],
       "notes": [
         "Draft descriptive view of the current specification baseline; the governing requirements and accepted decisions control. An arrow does not grant data permission or prove implementation.",
@@ -253,7 +259,8 @@
         "Consent, owner, account, source, request and membership generations are rechecked as applicable before send and on delivery. Leave and opt-out fence late results. Optional failure does not disable valid local core behavior.",
         "Draft Bar pixels, identities and unknown reasons stay on the device in memory and have no edge to cloud, peer, account, log or disk routes. Public statistics remain their separate consented projection; the draft strip is not a network input.",
         "Analytics is a distinct user-key Claude route. No request occurs without the user's own key, stored consent, AI enabled and an explicit question submit. Each question sends the selected derived match context, hero names, question, open-document text when included, and all earlier messages in that same match's chat; that history is resent with every question.",
-        "Request content excludes player names, Steam/account IDs, raw match ID and file paths. The user's key is sent directly to Anthropic only as the HTTPS x-api-key authentication header, not prompt content or ledger data; DEC-ANALYTICS currently says the key is never sent and needs owner clarification. No automatic request, Kohbor server, account, telemetry or billing is added."
+        "Request content excludes player names, Steam/account IDs, raw match ID and file paths. The user's key is sent directly to Anthropic only as the HTTPS x-api-key authentication header, not prompt content or ledger data; DEC-ANALYTICS currently says the key is never sent and needs owner clarification. No automatic request, Kohbor server, account, telemetry or billing is added.",
+        "Deferred online route (2026-12-12): closed fields only, separate consent per purpose, signed in; see DGM-020 and SECURITY-PRIVACY."
       ],
       "kind": "flowchart",
       "source": "docs/diagrams/source/DGM-005-external-data-flow.mmd",
@@ -677,7 +684,7 @@
         "The location of local clip controls still requires DEC-VISUALS; this diagram creates no new clips page.",
         "Fresh/stale/unknown views use admitted data; no production fixtures or automatic hero selection. Premium never broadens data rights or gates local core.",
         "On first run or when GSI setup is needed, the control window offers setup and waits for an explicit player choice; setup does not happen implicitly. The Live page shows the ten-slot draft strip only in supported phases and geometry. Public suggestions appear before the own pick and the pick card after it under its separate consent; the edge orb is a separate mouse-only guarded window with per-app volume controls.",
-    "Analytics combines a bounded Thai day-grouped match list with the three-column post-match replay workspace: system and AI Markdown documents on the left, replay map/cards/playback in the centre, optional chat on the right. The JSON report sub-tab and separate Replay destination are removed. With no key, consent or AI-on state, local coach templates remain available; prior messages from the same match chat are resent with every question when the user submits."
+        "Analytics combines a bounded Thai day-grouped match list with the three-column post-match replay workspace: system and AI Markdown documents on the left, replay map/cards/playback in the centre, optional chat on the right. The JSON report sub-tab and separate Replay destination are removed. With no key, consent or AI-on state, local coach templates remain available; prior messages from the same match chat are resent with every question when the user submits."
       ],
       "kind": "flowchart",
       "source": "docs/diagrams/source/DGM-017-user-flow.mmd",
@@ -742,6 +749,52 @@
       "source": "docs/diagrams/source/DGM-019-source-freshness.mmd",
       "rendered": "docs/diagrams/rendered/DGM-019-source-freshness.svg",
       "title_th": "สถานะความสดของข้อมูล",
+      "status": "draft"
+    },
+    {
+      "id": "DGM-020",
+      "title": "Consent and upload gate (deferred)",
+      "purpose": "Show that nothing leaves the PC unless signed in, consented for the purpose, inside the closed contract and within the cap.",
+      "owner_doc": "docs/security/SECURITY-PRIVACY.md",
+      "requirement_ids": [
+        "ONLINE-001",
+        "ONLINE-002",
+        "ONLINE-003",
+        "ONLINE-004"
+      ],
+      "decision_ids": [
+        "DEC-MON-DATA-EGRESS-20261211"
+      ],
+      "notes": [
+        "Deferred: applies when the online service is released. A descriptive view; the governing requirements control.",
+        "An arrow does not grant data permission or prove implementation."
+      ],
+      "kind": "flowchart",
+      "source": "docs/diagrams/source/DGM-020-consent-upload-gate.mmd",
+      "rendered": "docs/diagrams/rendered/DGM-020-consent-upload-gate.svg",
+      "title_th": "เงื่อนไขก่อนส่งข้อมูลออก",
+      "status": "draft"
+    },
+    {
+      "id": "DGM-021",
+      "title": "Entitlement and snapshot (deferred)",
+      "purpose": "Show how a provider event becomes a signed snapshot the client verifies and how offline and lapse behave.",
+      "owner_doc": "docs/design/STORE-PACK-DELIVERY.md",
+      "requirement_ids": [
+        "SUB-001",
+        "WALLET-002"
+      ],
+      "decision_ids": [
+        "DEC-MON-HOSTING-SEQUENCE-20261211"
+      ],
+      "notes": [
+        "Deferred: applies when the online service is released. A descriptive view; the governing requirements control.",
+        "An arrow does not grant data permission or prove implementation."
+      ],
+      "kind": "flowchart",
+      "source": "docs/diagrams/source/DGM-021-entitlement-snapshot.mmd",
+      "rendered": "docs/diagrams/rendered/DGM-021-entitlement-snapshot.svg",
+      "title_th": "สิทธิ์และสแนปชอตที่ลงนาม",
       "status": "draft"
     }
   ]

@@ -10,6 +10,8 @@ authority: "Frontend design output for the product owner; PROPOSED, changes no b
 
 # Account registration UX: first sign-in and account creation
 
+> **Superseded wording (2026-12-12, CR-UX-ONLINE-STATES, owner "อนุมัติตามแนะนำทั้งชุด"):** where this document says guest, signed-out use or optional sign-in, read DEC-MON-ACCOUNT-REQUIRED-20261211: there is no guest mode and every user signs in before using the app, effective when the online service is released (the alpha keeps optional sign-in until then). The text below is kept as history and is not edited.
+
 Author role: frontend designer (an agent). This is a design proposal, not human approval, not a legal review and not product code.
 Artboard: [`visuals/command-deck/register.html`](visuals/command-deck/register.html) (static; open it over HTTP or from disk).
 

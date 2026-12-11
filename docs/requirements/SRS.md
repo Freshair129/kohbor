@@ -3030,7 +3030,9 @@ The subscription shall gate full Analytics, unlimited within fair use. Free for 
 
 **Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
 
-**Contracts:** [decisions.json](../../contracts/decisions.json)
+**Contracts:** [decisions.json](../../contracts/decisions.json), [entitlement-snapshot.schema.json](../../contracts/entitlement-snapshot.schema.json)
+
+**Diagram views:** [DGM-021](../diagrams/source/DGM-021-entitlement-snapshot.mmd)
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
@@ -3075,6 +3077,8 @@ Every credit movement shall be an append-only double-entry ledger row. A reserva
 **Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
 
 **Contracts:** [decisions.json](../../contracts/decisions.json)
+
+**Diagram views:** [DGM-021](../diagrams/source/DGM-021-entitlement-snapshot.mmd)
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
@@ -3296,7 +3300,9 @@ Upload to Kohbor's server shall start only after the signed-in user accepts Kohb
 
 **Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
 
-**Contracts:** [decisions.json](../../contracts/decisions.json)
+**Contracts:** [decisions.json](../../contracts/decisions.json), [user-settings.schema.json](../../contracts/user-settings.schema.json)
+
+**Diagram views:** [DGM-005](../diagrams/source/DGM-005-external-data-flow.mmd), [DGM-020](../diagrams/source/DGM-020-consent-upload-gate.mmd)
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
@@ -3318,7 +3324,9 @@ What leaves the PC shall be structured facts with their age. Never pixels or cro
 
 **Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
 
-**Contracts:** [decisions.json](../../contracts/decisions.json)
+**Contracts:** [decisions.json](../../contracts/decisions.json), [live-frame.schema.json](../../contracts/live-frame.schema.json), [match-digest.schema.json](../../contracts/match-digest.schema.json)
+
+**Diagram views:** [DGM-005](../diagrams/source/DGM-005-external-data-flow.mmd), [DGM-020](../diagrams/source/DGM-020-consent-upload-gate.mmd)
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
@@ -3340,7 +3348,9 @@ Revoking Kohbor Online shall stop uploads at once, with a consent generation fen
 
 **Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
 
-**Contracts:** [decisions.json](../../contracts/decisions.json)
+**Contracts:** [decisions.json](../../contracts/decisions.json), [user-settings.schema.json](../../contracts/user-settings.schema.json)
+
+**Diagram views:** [DGM-020](../diagrams/source/DGM-020-consent-upload-gate.mmd)
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
@@ -3362,7 +3372,9 @@ Agent memory, voice audio to a server and help improve Kohbor shall each be a se
 
 **Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
 
-**Contracts:** [decisions.json](../../contracts/decisions.json)
+**Contracts:** [decisions.json](../../contracts/decisions.json), [user-settings.schema.json](../../contracts/user-settings.schema.json)
+
+**Diagram views:** [DGM-005](../diagrams/source/DGM-005-external-data-flow.mmd), [DGM-020](../diagrams/source/DGM-020-consent-upload-gate.mmd)
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
@@ -3426,7 +3438,7 @@ When counsel is unavailable (offline, quota used, entitlement missing, service e
 
 **Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
 
-**Contracts:** [decisions.json](../../contracts/decisions.json)
+**Contracts:** [decisions.json](../../contracts/decisions.json), [error-catalog.json](../../contracts/error-catalog.json)
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 

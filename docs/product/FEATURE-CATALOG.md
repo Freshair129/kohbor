@@ -2,8 +2,8 @@
 title: "Feature Catalog and Reference Algorithms"
 doc_id: "FEATURE-CATALOG"
 status: draft
-version: "0.3.6"
-updated: "2026-11-11"
+version: "0.3.7"
+updated: "2026-12-12"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
 approval_status: "not_approved"
@@ -36,6 +36,12 @@ approval_status: "not_approved"
 | Multi-provider router / tone presets | Later | Never on alert path |
 | Broadcast co-host / dynamic soundtrack | Later | Distinct privacy and media requirements |
 | Store/wallet/payments/security recovery | Later service | Separate design/operational authorization |
+| Account required before use (no guest) | Deferred | DEC-MON-ACCOUNT-REQUIRED; applies when the online service is released |
+| Store: announcer packs | Deferred | Free to browse and own; sale needs DEC-STORE-* and rights; packs first |
+| Subscription: full Analytics | Deferred | Subscriber; last-match card and Playback stay free (DEC-MON-SUB-SCOPE) |
+| Credit wallet | Deferred | Credits pay only for the agent; sold after the legal answer on prepaid credits (DEC-MON-CREDIT-POLICY) |
+| Kohbor agent and counsel | Deferred | Server-produced; needs network, account and Kohbor Online consent; credits for the agent (DEC-MON-OFFLINE-LINE) |
+| Agent memory | Deferred | Separate consent, off by default (DEC-MON-MEMORY-DATA-USE) |
 
 ## Missing-time heuristic
 

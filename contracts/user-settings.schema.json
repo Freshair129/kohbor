@@ -122,6 +122,32 @@
           }
         }
       }
+    },
+    "kohbor_online_live": {
+      "type": "boolean",
+      "default": false,
+      "description": "Separate, default-off consent for sending live match state to Kohbor's server while a counsel feature is on (ONLINE-001, ONLINE-004). Missing or invalid values are treated as off. Never granted by sign-in, a purchase or any other consent. Deferred: applies when the online service is released."
+    },
+    "kohbor_online_analytics": {
+      "type": "boolean",
+      "default": false,
+      "description": "Separate, default-off consent for uploading the match digest after a match (ONLINE-001, ONLINE-004). Missing or invalid values are treated as off. Deferred: applies when the online service is released."
+    },
+    "agent_memory": {
+      "type": "boolean",
+      "default": false,
+      "description": "Separate, default-off consent for agent memory kept on Kohbor's server (AGENT-003). Missing or invalid values are treated as off. Deferred: applies when the online service is released."
+    },
+    "improvement_use": {
+      "type": "boolean",
+      "default": false,
+      "description": "Separate, default-off consent for use of de-identified digests and feedback to improve Kohbor (DEC-MON-MEMORY-DATA-USE). Missing or invalid values are treated as off. Deferred: applies when the online service is released."
+    },
+    "online_consent_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "Version of the Kohbor Online consent text the user last accepted. A mismatch with the server's version blocks sending until the user is asked again. The cancellation generation is runtime state and is not persisted. Deferred: applies when the online service is released."
     }
   }
 }

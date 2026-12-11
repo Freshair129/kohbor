@@ -193,5 +193,7 @@ Inspect actual outbound payloads and filesystem writes during success, failure, 
 ## Related engineering diagrams
 
 - [DGM-005 — Independent external data routes](../diagrams/INDEX.html#DGM-005)
+- [DGM-020 — Consent and upload gate (deferred)](../diagrams/INDEX.html#DGM-020)
+- [DGM-021 — Entitlement and snapshot (deferred)](../diagrams/INDEX.html#DGM-021)
 
 Read each figure with its catalog notes and linked SRS requirements. Short labels do not replace failure, consent or cancellation guards. The [diagram index](../diagrams/README.md) provides editable sources and maintenance rules.

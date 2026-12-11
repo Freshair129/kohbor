@@ -2,8 +2,8 @@
 title: "Domain Registry"
 doc_id: "DOMAIN-REGISTRY"
 status: draft
-version: "0.1.1"
-updated: "2026-11-25"
+version: "0.2.0"
+updated: "2026-12-12"
 authority: "Process only. The owner approved nine decisions of the domain-steward design on 2026-11-13 (see CHANGELOG 0.3.6); this registry text was written by an agent, is not reviewed by a human and defines no product requirement"
 owner_role: "Governance lead (integration owner)"
 approval_status: "not_approved"
@@ -26,7 +26,8 @@ Tier A and B have a card. Tier C is a registry row only; the "answers for" colum
 | `account` | A | [card](account/CARD.md) | Account and sign-in design (no crate exists yet) | Account, identity, friend code; sharing is a row below | none |
 | `banner-lab` | A | [card](banner-lab/CARD.md) | `lab:` workspace outside the repository | Banner production lab; hands a clip folder to `kohbor-pack-build` | none |
 | `governance` | A | [card](governance/CARD.md) | `docs/governance/**`, `docs/INDEX.md`, `docs/domains/**`, `docs/delivery/{AGENT-WORKFLOW,SPRINT-ROADMAP}.md`, `contracts/{requirements,decisions,product-needs}.json`, generated RTM/SRS/manifest, `tools/*.py`, `AGENTS.md` | Integration owner of every other domain | none |
-| `commerce` | B | [card](commerce/CARD.md) | Nothing yet | Store, wallet, payments, entitlement: not designed | premium |
+| `commerce` | B | [card](commerce/CARD.md) | Design-only: `docs/design/STORE-PACK-DELIVERY.md`, `docs/design/BACKEND-STACK.md` | Store, wallet, payments, entitlement: designed, nothing built, hosted or priced | premium |
+| `online-services` | B | [card](online-services/CARD.md) | Design-only: nothing built | Kohbor Online consent, ingest, counsel, agent and memory: designed, nothing built (ONLINE, COUNSEL, AGENT requirement ids) | none |
 | `host-core` | B | [card](host-core/CARD.md) | `crates/kohbor-gsi`, `kohbor-gsi-capture`; host startup, containment, settings, runtime status, `apps/desktop/src-tauri/src/{analytics,replay_library}` | Game-state intake, replay and Analytics host APIs, and host shell | none |
 | `vision-risk` | B | [card](vision-risk/CARD.md) | `crates/kohbor-capture`, `crates/kohbor-capture-native`, `crates/kohbor-vision`, `crates/kohbor-risk`, `crates/kohbor-minimap-cv`, `crates/kohbor-game-assets`; `apps/desktop/src-tauri/src/{capture_host.rs,minimap_recorder}` | Capture, observation, read-only game assets and risk; live/owner acceptance remains open | none |
 | `ui-overlay` | B | [card](ui-overlay/CARD.md) | `apps/desktop/src/**`, design tokens, `docs/design/visuals/**` | Renderer, overlay window, visual design | none |
