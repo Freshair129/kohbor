@@ -4,7 +4,7 @@ struct DecodedStyle {
     ex_style_flags: Vec<&'static str>,
 }
 
-const STYLE_FLAGS: &[(u32, &'static str)] = &[
+const STYLE_FLAGS: &[(u32, &str)] = &[
     (0x8000_0000, "WS_POPUP"),
     (0x00C0_0000, "WS_CAPTION"),
     (0x0008_0000, "WS_SYSMENU"),
@@ -15,7 +15,7 @@ const STYLE_FLAGS: &[(u32, &'static str)] = &[
     (0x0400_0000, "WS_CLIPSIBLINGS"),
 ];
 
-const EX_STYLE_FLAGS: &[(u32, &'static str)] = &[
+const EX_STYLE_FLAGS: &[(u32, &str)] = &[
     (0x0000_0080, "WS_EX_TOOLWINDOW"),
     (0x0000_0008, "WS_EX_TOPMOST"),
     (0x0008_0000, "WS_EX_LAYERED"),

@@ -66,15 +66,6 @@ pub(crate) fn scoreboard_snapshot() -> Option<crate::scoreboard_reader::Scoreboa
     lock(&SCOREBOARD_SNAPSHOT).clone()
 }
 
-/// Held level of scoreboard row `slot` (Radiant 0-4, Dire 5-9) and how old that observation is,
-/// or `None` while unknown. A held level is never current by itself: callers must check the age.
-pub(crate) fn scoreboard_level(slot: usize) -> Option<(u8, Duration)> {
-    let now = Instant::now();
-    let snapshot = lock(&SCOREBOARD_SNAPSHOT);
-    let level = snapshot.as_ref()?.slots.get(slot)?.level.as_ref()?;
-    Some((level.value, level.age(now)))
-}
-
 /// True while the reader currently sees the scoreboard panel open (debounced). False when unknown.
 /// This is the cheap pixel pre-check only: it also passes on some normal play frames (live log
 /// 2026-12-10). The reader and diagnostics use it; UI that hides for the scoreboard must use
@@ -5464,27 +5455,10 @@ struct ScoreboardGrab {
     occluded_rows: [bool; SLOT_COUNT],
 }
 
-/// Pure scoreboard gate: supported output, active capture, Live or Pregame with `in_match`, fresh
-/// GSI of `session_epoch` and draft memory bound to the same epoch. It does not stop once the
-/// roster is complete (owner clarification 2026-12-09: every opening is read).
-fn scoreboard_gate(
-    output: Option<OutputInfo>,
-    snapshot: Option<&GsiSnapshot>,
-    session_epoch: u64,
-    capture_active: bool,
-    memory_epoch: Option<u64>,
-) -> bool {
-    scoreboard_gate_failure(
-        output,
-        snapshot,
-        session_epoch,
-        capture_active,
-        memory_epoch,
-    )
-    .is_none()
-}
-
-/// The first failed condition of [`scoreboard_gate`] as a fixed, log-safe name.
+/// Pure scoreboard gate: the first failed condition as a fixed, log-safe name, or `None` when the
+/// read may proceed: supported output, active capture, Live or Pregame with `in_match`, fresh GSI
+/// of `session_epoch` and draft memory bound to the same epoch. It does not stop once the roster
+/// is complete (owner clarification 2026-12-09: every opening is read).
 fn scoreboard_gate_failure(
     output: Option<OutputInfo>,
     snapshot: Option<&GsiSnapshot>,
@@ -5509,9 +5483,9 @@ fn scoreboard_gate_failure(
         Some("phase")
     } else if !snapshot.in_match {
         Some("in_match")
-    } else if !snapshot
+    } else if snapshot
         .age_ms
-        .is_some_and(|age| age <= kohbor_gsi::FRESH_MAX_AGE_MS)
+        .is_none_or(|age| age > kohbor_gsi::FRESH_MAX_AGE_MS)
     {
         Some("gsi_stale")
     } else if snapshot.session_epoch != Some(session_epoch) {
@@ -6335,12 +6309,13 @@ mod tests {
             age_ms: Some(kohbor_gsi::FRESH_MAX_AGE_MS),
             ..GsiSnapshot::default()
         };
-        let gate =
-            |output: Option<OutputInfo>,
-             gsi: Option<&GsiSnapshot>,
-             active: bool,
-             memory: Option<u64>,
-             _complete: bool| { scoreboard_gate(output, gsi, 7, active, memory) };
+        let gate = |output: Option<OutputInfo>,
+                    gsi: Option<&GsiSnapshot>,
+                    active: bool,
+                    memory: Option<u64>,
+                    _complete: bool| {
+            scoreboard_gate_failure(output, gsi, 7, active, memory).is_none()
+        };
         assert!(gate(Some(output), Some(&live), true, Some(7), false));
         let pregame = GsiSnapshot {
             game_phase: Some(GamePhase::Pregame),
