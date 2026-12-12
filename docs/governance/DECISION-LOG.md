@@ -2,8 +2,8 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.23"
-updated: "2026-12-01"
+version: "0.3.24"
+updated: "2026-12-09"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
 approval_status: "not_approved"
@@ -941,3 +941,13 @@ Owner decision in chat 2026-12-11, approved in chat with the lead session, relay
 3. Name blackout: not in phase A. The scoreboard crop is saved unmodified, so clips are unredacted; they stay local and the owner can delete them.
 
 **Not decided here:** phase B (a small whole-frame context, needs a capture-native change), a manual save command or hotkey, a Lab page control, and any use of a clip as acceptance evidence (clips are diagnostic only). Native and live evidence: NOT_RUN.
+### Owner decisions of 2026-12-09: consent rule, revenue order, improvement-program drafting (DEC-PRIVACY-CONSENT-20261209, DEC-REVENUE-ORDER-20261209, DEC-IMPROVEMENT-PROGRAM-CR-20261209)
+
+Recorded by an agent from the owner's chat words; structured copies are in `contracts/decisions.json`. Source documents (agent proposals, not approved): `coord:reports/2026-12-09-business-model-premium-and-improvement-program-proposal.md`, `coord:reports/2026-12-09-draft-dec-premium.md`, `coord:reports/2026-12-09-draft-cr-improvement-program.md`.
+
+**Decided**
+1. DEC-PRIVACY-CONSENT-20261209: the blanket ban on sending screen images or live game state to a server is lifted; user data may leave the machine only through a consented flow (off by default, one opt-in per purpose naming fields and recipient, revocable). The agent kept the consent condition the owner set earlier the same day. The AGENTS.md wording (commit 6caac5b9, branch `docs/privacy-consent-rule`) takes effect only when the owner merges it.
+2. DEC-REVENUE-ORDER-20261209: PRD rule 8 stays (a tier changes presentation only); announcer packs first, then presentation-only Premium; drafting of DEC-PREMIUM and of the improvement-program CR is authorised; a closed beta without payments is approved.
+3. DEC-IMPROVEMENT-PROGRAM-CR-20261209 (open): drafting authorised only. The CR is not approved.
+
+**Not decided here:** payment provider, currency, price, tax, refunds and trial rules; capability gating, which needs its own decision changing rule 8; DEC-PREMIUM stays deferred (M7) and its draft is not an accepted design; the SECURITY-PRIVACY.md rows for screen images and live state still say Forbidden until a CR is approved; retention, jurisdictions, minors, ingest design and budget. No market data was used.
