@@ -3,10 +3,11 @@ import { ANALYTICS_TABS } from "../analyticsModel";
 import { ANALYTICS_OPPONENTS_COPY } from "../../copy";
 import { buildLineSegments, heroComparisonEngineMetric, laneBadgeLabel, laneExpectationReading, matchupRows, showLaneExpectationInStrip } from "./presentationModel.mjs";
 import { buildHeroSeriesViewModel, buildKillMatrixViewModel, buildingMapPoint, buildMatchSummaryViewModel } from "./matchSummaryModel.mjs";
+import { buildingLabel, isSeekableBuildingTime, sortBuildingsByDestroyedAt } from "../buildingLabels.mjs";
 import { buildOpponentsViewModel } from "./opponentsModel.mjs";
 import { BUNDLED, replayMapUrlForPatch } from "../../replay/bundledIcons";
 import { gameModeName, iconResolver } from "../../replay/matchBundle";
-import { displayHeroName } from "../../deck/heroName";
+import { displayHeroName, heroDisplayNameForCard } from "../../deck/heroName";
 import type { MapCalibration } from "../../replay/replayPack.mjs";
 import { HeroBenchmarksPanel } from "./HeroBenchmarksPanel";
 import "./knowledge.css";
@@ -321,7 +322,7 @@ export function LaneCards({ digest, onSeek, compact = false, compactLimit = 2 }:
 function BuildingLosses({ digest, mapCalibration, onSeek, mapImageUrl, compact = false, compactLimit = 2 }: Pick<KnowledgePanelProps, "digest" | "mapCalibration" | "onSeek"> & { mapImageUrl?: string | null; compact?: boolean; compactLimit?: number }) {
   const buildings = Array.isArray(digest?.objectives?.buildings) ? digest.objectives.buildings : [];
   const buildingsKnown = Array.isArray(digest?.objectives?.buildings);
-  const destroyed = buildings.filter((item: any) => item.destroyed === true);
+  const destroyed = sortBuildingsByDestroyedAt(buildings.filter((item: any) => item.destroyed === true));
   const unknownCount = buildings.filter((item: any) => item.destroyed == null).length;
   const mapUrl = mapImageUrl ?? null;
   const positioned = destroyed.flatMap((building: any, index: number) => {
@@ -339,13 +340,13 @@ function BuildingLosses({ digest, mapCalibration, onSeek, mapImageUrl, compact =
     {destroyed.length > 0 ? <>
       <ul className="a2k-building-losses__list">{destroyed.slice(0, compactLimit).map((building: any, index: number) => {
         const team = building.team === "radiant" ? "Radiant" : building.team === "dire" ? "Dire" : "ทีมไม่ทราบ";
-        const name = typeof building.name === "string" ? building.name : "อาคารไม่ทราบชื่อ";
+        const name = buildingLabel(building.name);
         const at = timeText(building.destroyed_at_s);
         const buildingTitle = `${team} · ${name} · ${at}`;
         return <li key={`${building.name ?? "building"}-${index}`} title={buildingTitle}>
           <span className={`a2k-side-dot is-${building.team === "radiant" || building.team === "dire" ? building.team : "unknown"}`} aria-hidden="true" />
           <span>{team} · {name}</span>
-          <button type="button" title={buildingTitle} disabled={typeof building.destroyed_at_s !== "number"} onClick={() => typeof building.destroyed_at_s === "number" && onSeek?.(building.destroyed_at_s)}>{at}</button>
+          <button type="button" title={buildingTitle} disabled={!isSeekableBuildingTime(building.destroyed_at_s)} onClick={() => isSeekableBuildingTime(building.destroyed_at_s) && onSeek?.(building.destroyed_at_s)}>{at}</button>
         </li>;
       })}{destroyed.length - Math.min(destroyed.length, compactLimit) + unknownCount > 0 && <li className="a2k-postgame-more" title={`รายการเพิ่มเติม ${destroyed.length - Math.min(destroyed.length, compactLimit)} รายการ · สถานะไม่ทราบ ${unknownCount} รายการ`}>+{destroyed.length - Math.min(destroyed.length, compactLimit) + unknownCount} รายการ</li>}</ul>
     </> : <p className="a2k-building-losses__unknown">{buildingsKnown ? unknownCount > 0 ? `— ไม่ทราบ · อาคาร ${unknownCount} รายการ` : "ไม่พบอาคารที่ถูกทำลาย" : `— ไม่ทราบ · ${digest?.objectives?.buildings_reason ?? mapReason}`}</p>}
@@ -356,8 +357,8 @@ function BuildingLosses({ digest, mapCalibration, onSeek, mapImageUrl, compact =
       <img src={mapUrl} alt="" aria-hidden="true" />
       {positioned.map(({ building, index, point }: any) => {
         const side = building.team === "radiant" || building.team === "dire" ? building.team : "unknown";
-        const at = typeof building.destroyed_at_s === "number" ? building.destroyed_at_s : null;
-        const name = typeof building.name === "string" ? building.name : "อาคารไม่ทราบชื่อ";
+        const at = isSeekableBuildingTime(building.destroyed_at_s) ? building.destroyed_at_s : null;
+        const name = buildingLabel(building.name);
         return <button key={`${building.name ?? "building"}-${index}`} type="button" className={`a2k-building-map__mark is-${side}`}
           style={{ left: `${point.x}%`, top: `${point.y}%` }} disabled={at === null}
           aria-label={`${side === "unknown" ? "ทีมไม่ทราบ" : side === "radiant" ? "Radiant" : "Dire"} · ${name} · ${timeText(at)}`}
@@ -368,9 +369,9 @@ function BuildingLosses({ digest, mapCalibration, onSeek, mapImageUrl, compact =
     {showMap && positioned.length < destroyed.length && <small className="a2k-building-losses__unknown">อาคารที่เหลือไม่มีตำแหน่งซึ่งแปลงได้ด้วย calibration นี้ จึงแสดงเป็นรายการ</small>}
     {destroyed.length > 0 ? <ul className="a2k-building-losses__list">{destroyed.map((building: any, index: number) => <li key={`${building.name ?? "building"}-${index}`}>
       <span className={`a2k-side-dot is-${building.team === "radiant" || building.team === "dire" ? building.team : "unknown"}`} aria-hidden="true" />
-      <span>{building.team === "radiant" ? "Radiant" : building.team === "dire" ? "Dire" : "ทีมไม่ทราบ"} · {typeof building.name === "string" ? building.name : "อาคารไม่ทราบชื่อ"}</span>
-      <button type="button" disabled={typeof building.destroyed_at_s !== "number"} title={building.destroyed_at_s_reason ?? undefined}
-        onClick={() => typeof building.destroyed_at_s === "number" && onSeek?.(building.destroyed_at_s)}>{timeText(building.destroyed_at_s)}</button>
+      <span>{building.team === "radiant" ? "Radiant" : building.team === "dire" ? "Dire" : "ทีมไม่ทราบ"} · {buildingLabel(building.name)}</span>
+      <button type="button" disabled={!isSeekableBuildingTime(building.destroyed_at_s)} title={building.destroyed_at_s_reason ?? undefined}
+        onClick={() => isSeekableBuildingTime(building.destroyed_at_s) && onSeek?.(building.destroyed_at_s)}>{timeText(building.destroyed_at_s)}</button>
     </li>)}</ul> : !buildingsKnown
       ? <p className="a2k-building-losses__unknown">— ไม่ทราบ · {digest?.objectives?.buildings_reason ?? "objective tracks are missing"}</p>
       : unknownCount > 0 ? <p className="a2k-building-losses__unknown">— ไม่ทราบ · สถานะอาคาร {unknownCount} รายการไม่ทราบ</p>
@@ -507,19 +508,23 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
       {(["radiant", "dire"] as const).map((side) => <section className={`a2k-summary__hero-team is-${side}`} key={side} aria-label={`ฮีโร่ทีม ${sideNames[side]}`}>
         <h4>{sideNames[side]}</h4>
         <div className="a2k-summary__hero-scroll" role="region" aria-label={`การ์ดฮีโร่ ${sideNames[side]}`} tabIndex={0}>
-          <div className="a2k-summary__hero-track">{cards[side].length ? cards[side].map((hero, index) => <article className="a2k-summary__hero-card" key={hero.heroId ?? `${side}-${index}`}>
-            {hero.heroIconName ? <img src={localSummaryIcon("hero", hero.heroIconName)} alt="" aria-hidden="true" /> : <span className="a2k-summary__hero-icon-unknown" aria-hidden="true">?</span>}
-            <strong>{hero.hero ?? "— ไม่ทราบ"}</strong>
-            <span className="a2k-summary__hero-side">{sideNames[side]}</span>
-            <span className="a2k-summary__lane" title={hero.laneReason ?? undefined}>{hero.lane ? LANE_NAMES[hero.lane] ?? "— ไม่ทราบ" : "— ไม่ทราบเลน"}</span>
-            <span className={`a2k-summary__lane-result${hero.laneResult ? "" : " is-unknown"}`} title={hero.laneResultReason ?? undefined}>{hero.laneResult ?? "— ไม่ทราบผลเลน"}</span>
-            <span className="a2k-summary__kda" aria-label="สังหาร ตาย ช่วยเหลือ">
-              <b title={metricTitle(hero.kda.k)}>{metricText(hero.kda.k)}</b> /
-              <b title={metricTitle(hero.kda.d)}>{metricText(hero.kda.d)}</b> /
-              <b title={metricTitle(hero.kda.a)}>{metricText(hero.kda.a)}</b>
-            </span>
-            <span className="a2k-summary__economy"><span>{hero.economyLabel}</span><b title={metricTitle(hero.economy)}>{metricText(hero.economy)}</b></span>
-          </article>) : <p className="a2k-summary__unknown">— ไม่ทราบ · ไม่มีข้อมูลฮีโร่ของทีมนี้ใน digest</p>}</div>
+          <div className="a2k-summary__hero-track">{cards[side].length ? cards[side].map((hero, index) => {
+            const name = heroDisplayNameForCard(hero.heroId, hero.hero, hero.heroIconName);
+            const hasLocalPortrait = !!hero.heroIconName && BUNDLED.icons.has(`hero:${hero.heroIconName.toLowerCase()}`);
+            return <article className="a2k-summary__hero-card" key={hero.heroId ?? `${side}-${index}`}>
+              {hasLocalPortrait ? <img src={localSummaryIcon("hero", hero.heroIconName!)} alt="" aria-hidden="true" /> : <span className="a2k-summary__hero-name-fallback">{name}</span>}
+              {hasLocalPortrait && <strong>{name}</strong>}
+              <span className="a2k-summary__hero-side">{sideNames[side]}</span>
+              <span className="a2k-summary__lane" title={hero.laneReason ?? undefined}>{hero.lane ? LANE_NAMES[hero.lane] ?? "— ไม่ทราบ" : "— ไม่ทราบเลน"}</span>
+              <span className={`a2k-summary__lane-result${hero.laneResult ? "" : " is-unknown"}`} title={hero.laneResultReason ?? undefined}>{hero.laneResult ?? "— ไม่ทราบผลเลน"}</span>
+              <span className="a2k-summary__kda" aria-label="สังหาร ตาย ช่วยเหลือ">
+                <b title={metricTitle(hero.kda.k)}>{metricText(hero.kda.k)}</b> /
+                <b title={metricTitle(hero.kda.d)}>{metricText(hero.kda.d)}</b> /
+                <b title={metricTitle(hero.kda.a)}>{metricText(hero.kda.a)}</b>
+              </span>
+              <span className="a2k-summary__economy"><span>{hero.economyLabel}</span><b title={metricTitle(hero.economy)}>{metricText(hero.economy)}</b></span>
+            </article>;
+          }) : <p className="a2k-summary__unknown">— ไม่ทราบ · ไม่มีข้อมูลฮีโร่ของทีมนี้ใน digest</p>}</div>
         </div>
       </section>)}
     </section>}

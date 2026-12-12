@@ -10,12 +10,14 @@ import { syntheticMatchSummaryDigest } from "../src/mock/debriefFixture.mjs";
 let server: ViteDevServer;
 let frame: any;
 let tabs: any;
+let knowledge: any;
 const el = React.createElement;
 
 before(async () => {
   server = await createServer({ root: new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, logLevel: "silent", optimizeDeps: { noDiscovery: true } });
   frame = await server.ssrLoadModule("/src/analytics/AnalyticsFrame.tsx");
   tabs = await server.ssrLoadModule("/src/analytics/MatchTabs.tsx");
+  knowledge = await server.ssrLoadModule("/src/analytics/knowledge/index.tsx");
 });
 after(async () => { await server?.close(); });
 
@@ -80,4 +82,42 @@ test("the maps tab without calibration shows its reason instead of an empty map"
   const out = html(el(tabs.MapsTab, { ctx: ctx() }));
   assert.match(out, /map calibration unknown|not in this replay version/);
   assert.doesNotMatch(out, /<image/);
+});
+
+test("a match hero card uses its display name when the local hero image is absent", () => {
+  const d = digest();
+  d.heroes[0] = { ...d.heroes[0], id: "npc_dota_hero_bex", hero: "npc_dota_hero_bex" };
+  const out = html(el(knowledge.MatchSummaryTab, { digest: d, show: new Set(["cards"]) }));
+  assert.match(out, /class="a2k-summary__hero-name-fallback">Bex &amp; Bogg<\/span>/);
+  assert.doesNotMatch(out, /class="a2k-summary__hero-name-fallback"[^>]*>npc_dota_hero_bex/);
+});
+
+test("destroyed buildings sort by time and reuse readable labels for list and minimap controls", () => {
+  const d = digest();
+  d.objectives.buildings = [
+    { name: "dota_goodguys_tower2_bot", team: "radiant", destroyed: true, destroyed_at_s: 120, position: [10, 10] },
+    { name: "good_rax_melee_mid", team: "dire", destroyed: true, destroyed_at_s: 0, position: [20, 20] },
+    { name: "unknown_fortification_x", team: "unknown", destroyed: true, position: [30, 30] },
+  ];
+  const out = html(el(knowledge.MatchSummaryTab, {
+    digest: d,
+    mapCalibration: { a: 1, b: 0, c: 1, d: 0, size: 100 },
+    matchData: { meta: { patch: "7.42" } },
+    onSeek() {},
+    show: new Set(["buildings"]),
+  }));
+  const list = out.match(/<ul class="a2k-building-losses__list">([\s\S]*?)<\/ul>/)?.[1] ?? "";
+  assert.ok(list.indexOf("ค่ายทหารประชิด · เลนกลาง") < list.indexOf("ป้อมระดับ 2 · เลนล่าง"));
+  assert.ok(list.indexOf("ป้อมระดับ 2 · เลนล่าง") < list.indexOf("unknown_fortification_x · —"));
+  assert.match(out, /aria-label="Radiant · ป้อมระดับ 2 · เลนล่าง · 02:00"/);
+  assert.match(out, /title="Radiant · ป้อมระดับ 2 · เลนล่าง · 02:00"/);
+  assert.match(list, /unknown_fortification_x · —[\s\S]*?disabled=""[^>]*>— ไม่ทราบ<\/button>/);
+});
+
+test("teamfight rows retain the complete time range and label in their rendered content", () => {
+  const d = digest();
+  d.teamfights = [{ n: 1, t: [1774, 1804], deaths: Array.from({ length: 7 }, () => ({})) }];
+  const out = html(el(knowledge.MatchSummaryTab, { digest: d, onSeek() {}, show: new Set(["teamfights"]) }));
+  assert.match(out, /29:34–30:04/);
+  assert.match(out, /ทีมไฟต์ · ตาย 7/);
 });

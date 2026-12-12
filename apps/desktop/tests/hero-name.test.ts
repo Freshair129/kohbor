@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { displayHeroName, heroNameCaption } from "../src/deck/heroName.ts";
+import { displayHeroName, heroNameCaption, heroDisplayNameForCard } from "../src/deck/heroName.ts";
 
 test("absent and empty hero names remain unknown", () => {
   for (const input of [null, "", "   ", "npc_dota_hero_"]) assert.equal(displayHeroName(input), null);
@@ -33,4 +33,13 @@ test("only fallback names that differ from the id receive a muted raw-id caption
   assert.equal(heroNameCaption("npc_dota_hero_tiny"), null);
   assert.equal(heroNameCaption("raw_id"), null);
   assert.equal(heroNameCaption(null), null);
+});
+
+test("a missing hero card icon uses Bex's verified display name instead of the internal key", () => {
+  assert.equal(heroDisplayNameForCard("npc_dota_hero_bex", "npc_dota_hero_bex", "bex"), "Bex & Bogg");
+  assert.equal(heroDisplayNameForCard("npc_dota_hero_bex", null, "bex"), "Bex & Bogg");
+});
+
+test("a hero card with no readable name remains unknown", () => {
+  assert.equal(heroDisplayNameForCard("npc_dota_hero_future_unknown", "npc_dota_hero_future_unknown", "future_unknown"), "— ไม่ทราบ");
 });

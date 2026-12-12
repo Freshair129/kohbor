@@ -63,6 +63,11 @@
 .a2k-event-rows li > span:first-child,.a2k-item-rows li > span:first-child { color: var(--accent); text-align: center; }
 .a2k-event-rows button { justify-self: start; color: var(--accent); background: transparent; border: 0; cursor: pointer; font: inherit; font-variant-numeric: tabular-nums; }
 .a2k-event-rows li > span:last-child,.a2k-item-rows time { min-width: 0; overflow: hidden; color: var(--text-2); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.a2k-summary__teamfights:not(.a2k-summary__teamfights--compact) .a2k-event-rows li { grid-template-columns: 1.2rem minmax(0, 1fr); align-items: start; row-gap: 0; min-height: var(--target-min, 44px); }
+.a2k-summary__teamfights:not(.a2k-summary__teamfights--compact) .a2k-event-rows li > span:first-child { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+.a2k-summary__teamfights:not(.a2k-summary__teamfights--compact) .a2k-event-rows li > :nth-child(2) { grid-column: 2; grid-row: 1; min-width: 0; max-width: 100%; justify-self: start; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+.a2k-summary__teamfights:not(.a2k-summary__teamfights--compact) .a2k-event-rows li > button:nth-child(2) { min-height: var(--target-min, 44px); padding: 4px 6px; font-variant-numeric: tabular-nums; }
+.a2k-summary__teamfights:not(.a2k-summary__teamfights--compact) .a2k-event-rows li > span:last-child { grid-column: 2; grid-row: 2; max-width: 100%; overflow: visible; color: var(--text-2); text-overflow: clip; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
 .a2k-item-rows { grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); }
 .a2k-item-rows li { grid-template-columns: 1.2rem minmax(0,1fr) 3.2rem; }
 .a2k-item-rows time { text-align: right; font-variant-numeric: tabular-nums; }
@@ -100,6 +105,8 @@
 .a2k-summary__hero-card { display: grid; align-content: start; justify-items: start; gap: 5px; width: 188px; min-width: 160px; padding: 9px; border: 1px solid var(--line); border-radius: var(--r-card, 12px); background: var(--surface); }
 .a2k-summary__hero-card > img { width: 100%; height: 72px; object-fit: cover; border-radius: var(--r-control, 8px); background: var(--ground); }
 .a2k-summary__hero-card > strong { max-width: 100%; overflow-wrap: anywhere; }
+.a2k-summary__hero-name-fallback { display: grid; place-items: center; width: 100%; min-height: 72px; padding: 8px; border: 1px dashed var(--line-strong); border-radius: var(--r-control, 8px); background: var(--ground); color: var(--text-2); font-size: 12px; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.a01-overview .a2k-summary__hero-name-fallback { min-height: 52px; padding: 4px; }
 .a2k-summary__hero-icon-unknown { display: grid; place-items: center; width: 32px; height: 32px; border: 1px dashed var(--line-strong); border-radius: var(--r-control, 8px); color: var(--text-2); }
 .a2k-summary__hero-side { color: var(--text-2); }
 .a2k-summary__lane { padding: 2px 6px; border-radius: var(--r-chip, 999px); background: var(--ground); }
