@@ -2419,11 +2419,9 @@ mod no_activate_show_tests {
             .find("ShowWindow(hwnd, SW_SHOWNOACTIVATE)")
             .expect("raw no-activate show");
         assert!(frame_refresh < no_activate_show);
-        assert!(
-            lib.matches("let failure = if !show_without_activation(&window) {")
-                .count()
-                >= 2
-        );
+        // Both mapping sites (overlay and enemy-timer strip) must go through the no-activate show.
+        // The needle appears once in this test, so two code call sites make three matches.
+        assert!(lib.matches("show_without_activation(&window)").count() >= 3);
         assert!(hud.contains("if !crate::show_without_activation(window) {"));
         assert!(
             !hud.contains("window.show()"),
