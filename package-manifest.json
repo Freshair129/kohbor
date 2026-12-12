@@ -663,8 +663,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 91457,
-      "sha256": "a30bd4502d712a59b90aeb9a9b3157a5f7c1cfb32760ae8dd87fdc615236effa"
+      "bytes": 95062,
+      "sha256": "d1ea1a0f56fae996ebb4fb86531227337d20bd537ddf3a2c442524b6d1e2d103"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -955,6 +955,11 @@
       "path": "apps/desktop/src-tauri/src/voice/worker.rs",
       "bytes": 54376,
       "sha256": "ee57ad2a2e8766df8bd014ae200e33ccf1c6457a6aee3c75dac6760492ba37db"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/window_style_probe.rs",
+      "bytes": 16422,
+      "sha256": "9dd50c58e74b107fbe18a616c4c5d3cfa8518c2bac56a32747a4f343d107a41d"
     },
     {
       "path": "apps/desktop/src-tauri/tauri.conf.json",
