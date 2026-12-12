@@ -46,6 +46,16 @@ flowchart TB
     Broker -->|"Purpose-specific credentials"| Social
     Social -->|"Server authorization"| Records
   end
+  subgraph OnlineRoute["Deferred online route: Kohbor Online, separate consent per purpose"]
+    direction TB
+    OnlineLocal["Local facts: closed live frame or post-match digest"]
+    OnlineGate["Signed in, consent for this purpose, upload allow-list; nothing sent otherwise"]
+    OnlineServer["Kohbor online service: counsel, agent, digests"]
+    OnlineAnswer["Counsel answer; reflex features never wait for it"]
+    OnlineLocal --> OnlineGate
+    OnlineGate -->|"Closed fields only; no pixels, names, chat, replay or audio"| OnlineServer
+    OnlineServer -->|"Generation recheck"| OnlineAnswer
+  end
   DraftLocal["Draft Bar 5a/5b: local capture and hero identification"]
   ControlDisplay["Control-window draft strip and pick views"]
   DraftLocal -->|"In-memory only; never an external projection"| ControlDisplay

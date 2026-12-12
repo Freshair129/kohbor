@@ -2,8 +2,8 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.24"
-updated: "2026-12-09"
+version: "0.3.50"
+updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
 approval_status: "not_approved"
@@ -951,3 +951,255 @@ Recorded by an agent from the owner's chat words; structured copies are in `cont
 3. DEC-IMPROVEMENT-PROGRAM-CR-20261209 (open): drafting authorised only. The CR is not approved.
 
 **Not decided here:** payment provider, currency, price, tax, refunds and trial rules; capability gating, which needs its own decision changing rule 8; DEC-PREMIUM stays deferred (M7) and its draft is not an accepted design; the SECURITY-PRIVACY.md rows for screen images and live state still say Forbidden until a CR is approved; retention, jurisdictions, minors, ingest design and budget. No market data was used.
+
+### Owner decision: three revenue lines with separate entitlements (DEC-MON-MODEL-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "รับโมเดล 3 ทางตามที่แนะนำ แล้วบันทึกเป็นมติ", answering decision D-1 of the design package `coord:design/monetization-20261211/` (agent proposal, not approved; no market data; no price or vendor fact verified). Structured copy: `contracts/decisions.json`.
+
+**Decided:** three revenue lines with separate entitlements that never convert into each other: (1) a monthly subscription giving unlimited use of the Analytics module under published fair-use limits; (2) a top-up credit wallet that is the quota for the AI agent, in the game and in the app; (3) announcer packs bought once, kept permanently and playable offline.
+
+**Replaces PRD rule 8 (owner answer "แทนข้อ 8", same day; CR approved "อนุมัติตามแนะนำ" and applied the same day, record `coord:reports/2026-12-11-cr-rule8-capability-gating.md`):** the owner said this model replaces PRD rule 8 ("a tier changes presentation only") and items 1 and 2 of DEC-REVENUE-ORDER-20261209 (rule 8 stays; presentation-only Premium after packs). Gating Analytics by subscription and the agent by credits is therefore allowed. AGENTS.md is not edited. The approved CR rewrote PRD rule 8, PREMIUM-001 to 005, PN-012, PN-020 and the aligned design text, and superseded DEC-PREMIUM; the open lease, token and installation-limit work is DEC-MON-ENTITLEMENT-AUTHORITY. Every PREMIUM requirement stays deferred and NOT_RUN.
+
+**Owner input recorded, not decided:** on 2026-12-11 the owner also said that Kohbor's own servers should store user data for personalised analytics, that offline use is for features that do not recommend (for example packs), that advice comes from the server, that a local LLM option is wanted and that the agent has per-player memory. These shaped the package; each open point is a separate decision in section 4 of its file 08.
+
+**Not decided here:** decisions D-2 to D-20 of the package (upload contract and consent model, the offline line, what the subscription gates, free-account quota, credit and prepaid-balance policy, local LLM and own-key mode, production hosting, spend and timing, voice audio, minimum age, memory, LLM vendors, top-bar upload amendment, Valve position, identity link); price, amounts, payment provider, seller entity, tax, refunds, trials and fair-use limits. No PRD, SRS or AGENTS.md text changes, no build is authorised, and DEC-PREMIUM stays deferred.
+
+**Open conflicts (agent flags; the owner has not resolved them):**
+1. Resolved: PRD rule 8 (see "Replaces PRD rule 8" above).
+2. The Analytics design approved on 2026-12-11 says local and private by default, no upload, no account. Partly settled by DEC-MON-DATA-EGRESS-20261211 (below): guests stay fully local; the spec still needs its amendment.
+3. Settled in principle by DEC-MON-DATA-EGRESS-20261211. Open: whether one Kohbor Online switch satisfies "one opt-in per purpose" of DEC-PRIVACY-CONSENT-20261209; the consent specification decides. That AGENTS.md wording is on branch `docs/privacy-consent-rule` and is not merged.
+4. The alpha rules (THB 0 spend ceiling, broker on the owner's PC) cannot run a paid agent service.
+
+### Owner decision: data leaving the PC and the consent model (DEC-MON-DATA-EGRESS-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-2 เรื่องความยินยอมตามแนะนำ", answering decision D-2 of the design package `coord:design/monetization-20261211/` (agent proposal; files 02 section 4 and 06 section 8). Structured copy: `contracts/decisions.json`.
+
+**Decided:**
+1. What leaves the PC is structured facts only: never pixels or crops, never names, other people's Steam ids or chat, and no replay file.
+2. Guests are fully local and upload nothing.
+3. A signed-in account may use the online features after it accepts **Kohbor Online** at account creation: an explicit opt-in, not pre-ticked, that states what is uploaded, why, where it is stored, what never leaves and the recipient, and that is as easy to revoke as to give. Signing in, a subscription or credits are not that consent. Declining leaves a signed-in account with packs and social only.
+4. Three separate switches, off by default: agent memory, voice audio to a server, help improve Kohbor.
+5. Revoking stops uploads at once; the player chooses to keep or delete the stored history.
+
+This is the consented flow that DEC-PRIVACY-CONSENT-20261209 allows, with its conditions kept (off by default, named fields and recipient, revocable).
+
+**Not decided here:** top-bar-derived facts (DEC-TOPBAR-CV "never disk or net" stands; D-17); the optional full replay-bundle upload (the package lists it as opt-in while its own D-2 text says no replays); marketing messages; retention, jurisdictions, minimum age (D-11), legal basis and PDPA review, processors and LLM vendors (D-16), fair-use limits, byte budgets; whether one Kohbor Online switch meets "one opt-in per purpose". No requirement, SECURITY-PRIVACY or AGENTS.md text changes and no build is authorised: a consented flow still needs its own owner-approved change request and consent specification (package CR-6).
+
+### Owner decision: an account is required, no guest mode (DEC-MON-ACCOUNT-REQUIRED-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "บังคับให้ต้องมีไอดี ไม่เอาแบบguest เราจะเก็บเป็นuser profile เพื่อวิเคราะห์". Asked how far the requirement goes, the owner chose "ต้องล็อกอินก่อนใช้แอป" (sign in before using the app). Structured copy: `contracts/decisions.json`.
+
+**Decided:** there is no guest mode. Every user has a Kohbor account and signs in before using the app. The first launch on an installation needs the network; afterwards the app starts offline on the stored session, with the offline features already decided (local cues from the player's own admitted state, installed packs); server-produced capabilities need the network. Kohbor keeps a user profile per account to analyse that player's play. This reverses DEC-SIGNIN-OPTIONAL ("mandatory sign-in for the whole app is rejected"), which is now superseded, and removes item 2 of DEC-MON-DATA-EGRESS-20261211 (guests fully local); its other items stand, so a signed-in account that has not accepted Kohbor Online uploads nothing.
+
+**Not decided here:** how long a stored session lets the app start offline; what the profile holds and how long it is kept (the rule 26 allow-list, ACCOUNT-002 "no email, profile or provider token" and the alpha's deviations need a successor); the lawful basis and PDPA review for a mandatory account and profile (consent cannot be a condition of use, so the Kohbor Online opt-in still decides what is uploaded); minimum age (D-11); sign-in providers beyond Google; migration of existing alpha testers; onboarding screens. No requirement text changes now: CORE-001, PRD rule 1 and ACCOUNT-002 stay as written until their change requests are approved (package CR-3, CR-4, CR-5). CR-RULE8-CAPABILITY-GATING stays valid because an account is not an entitlement. No build is authorised.
+
+### Owner decision: the offline line is reflex versus counsel (DEC-MON-OFFLINE-LINE-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-3 ตามแนะนำ", answering decision D-3 of the design package (`coord:design/monetization-20261211/02-client-server-split.md` section 1; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:**
+1. **Reflex** is a deterministic cue or fact computed from the player's own admitted state, a timer or a locally observed frame, by code that ships in the installer (rune and objective timers, own danger and health warnings, buyback available, coverage lost, announcer lines for events). It runs locally, is free, works offline and is never gated by an entitlement or a balance. Critical warnings and the latency-critical danger path (QUALITY-001) are reflex and stay local.
+2. **Counsel** is anything that recommends an action, ranks options, predicts an outcome, explains why, compares with history, or uses a model, table or memory that Kohbor holds (pick and buy advice, fight and risk model scores, post-match review, the agent). The server produces it; it needs the network and a signed-in account.
+3. Test for a new feature: if the server vanished, could the output still be exactly right? Yes: reflex. It needs judgement, statistics or history: counsel.
+
+**Not decided here:** the gate on each counsel feature (subscription, credits or a free quota: D-4, D-5, D-6); the classification of features that already ship in the installer and compute advice locally (counter-picks, item suggestions, risk heuristics, the draft bar): none is withdrawn and nothing says they move; how long a stored session lets the app start offline. No requirement text changes and no build is authorised.
+
+### Owner decision: what the subscription gates (DEC-MON-SUB-SCOPE-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-4 ตามแนะนำ", answering decision D-4 of the design package (`coord:design/monetization-20261211/01-business-model.md` section 3; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:**
+1. The monthly subscription gates **full Analytics**: the ten match tabs, Profile, Heroes, Trends, Visual Lab, cross-match maps, habits and benchmarks against the player's own history, unlimited within published fair-use limits.
+2. Free for every signed-in account (there is no guest mode): the **last-match summary card** (one screen, newest matches within a free quota) and **playback of a locally parsed replay** (the 2D viewer; it works offline because it shows what happened and recommends nothing).
+3. Never gated: reflex features (DEC-MON-OFFLINE-LINE-20261211), installed packs, and replay parsing into the local bundle.
+
+**Not decided here:** the free quota of matches; the fair-use limits (DEC-MON-FAIR-USE); price, trial and billing rules; which fields the free card shows; whether features that already ship ungated in the installer are withdrawn (none is). **Stated limit:** a gate enforced only by a client check on data already in the local bundle can be patched out by someone who edits the installer, so only server-computed views are protected in fact; the design has to say which views are which (package CR-8, U-11). UI-020 to UI-026, MEM-006 to MEM-008 and the 2026-12-11 Analytics spec stay as written until their change requests are approved; no build is authorised.
+
+### Owner decision: who gets non-LLM live advice (DEC-MON-LIVE-ADVICE-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-5 ตามแนะนำ", answering decision D-5 of the design package (`coord:design/monetization-20261211/01-business-model.md` section 3; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** standard live advice produced without an LLM (draft suggestions, item path, lane expectation) is counsel under DEC-MON-OFFLINE-LINE-20261211: the server produces it and it needs the network and a signed-in account. Every signed-in account gets it within a **free fair-use quota**. Subscribers get it **unlimited within fair use and personalized** to their own history. It costs no credits; credits and the agent stay a separate line.
+
+**Not decided here:** the size and period of the free quota and what happens when it runs out (a match that has started keeps the advice it was entitled to at its start, as PRD rule 8 now says); the fair-use limits; the exact list of what counts as standard live advice; whether advice features that already ship in the installer (counter-picks, item suggestions, the draft bar) move to the server (none is withdrawn). Personalization from history needs the Kohbor Online opt-in, and memory-based items need the memory switch (DEC-MON-DATA-EGRESS-20261211). No requirement text changes and no build is authorised.
+
+### Owner decision: credit policy (DEC-MON-CREDIT-POLICY-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-6 ตามแนะนำ", answering decision D-6 of the design package (`coord:design/monetization-20261211/01-business-model.md` sections 5 to 7; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** credits pay only for the Kohbor agent.
+1. A fixed credit price per action class, shown before the action; token counts never appear in the bill.
+2. The in-match coach session costs a flat amount per match, reserved in full at match start, so a balance never runs out mid-match; a match that started with a valid reservation keeps it to its end.
+3. Paid credits do not expire while the account exists.
+4. Bonus credits always expire; spend order is bonus first, then paid credits oldest first.
+5. Credits are a closed, single-purpose balance: non-transferable, not redeemable for money, usable only for the agent, with a per-account cap.
+6. A refund covers a wholly unused purchase within a stated window; otherwise local law applies.
+7. A chargeback freezes the disputed credits and never removes local features.
+
+**Not decided here:** every number (credit price, action-class prices, starter and subscriber grants, balance cap, refund window); the payment provider; VAT and tax display; trial terms (DEC-MON-TRIAL). **Open legal question, not answered by this decision:** whether a closed-loop prepaid credit balance needs an e-payment licence in Thailand, and the rules on expiry of prepaid value for Thai and USD buyers (the package found only a dated secondary source). The package says a lawyer must confirm before credits are sold, so credits are not sold and no purchase flow is built until the owner records that answer. PREMIUM-005 stays deferred; no requirement text changes and no build is authorised.
+
+### Owner decision: local LLM and bring-your-own-key as connector mode (DEC-MON-LOCAL-LLM-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-7 ตามแนะนำ", answering decision D-7 of the design package (`coord:design/monetization-20261211/03-agent-memory-and-local-llm.md` section 6; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** a local or own-key model is offered only as **connector mode**.
+1. The Kohbor server does the counsel work and produces a compact structured brief (facts, findings, recommendation, confidence, sources). The user's own model, local (Ollama or another OpenAI-compatible loopback endpoint) or their own cloud key, only turns the brief into conversation.
+2. For Analytics subscribers; no credits, because Kohbor has no inference cost; brief requests are rate-limited.
+3. Outside matches only until measurements justify more (draft, pregame and live phases stay blocked, as DEC-AI-PROVIDERS already rules).
+4. No offline use: no brief, no answer. Kohbor ships no model weights and starts no model process.
+5. A brief never contains knowledge tables, prompts or thresholds, and anything in a brief is treated as public. Answers are labelled "worded by your own model"; Kohbor's quality gates do not cover them. No model is labelled compatible before measurement.
+
+**Not decided here:** the brief request cap; whether the existing bring-your-own-key Analytics chat that works without the Kohbor server is retired or kept (the package assumed guests could keep it, and there is no guest mode); a bundled model later for wording or speech tasks (needs measurement, a redistribution licence and the signed delivery path); in-match use (needs the measurements of package 03 section 6.5); the effect on credit sales. DEC-AI-PROVIDERS stays as written; no requirement text changes and no build is authorised.
+
+### Owner decision: hosting direction and order of work and sale (DEC-MON-HOSTING-SEQUENCE-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-8 ตามแนะนำ", answering decision D-8 of the design package (`coord:design/monetization-20261211/07-operations-rollout-cost.md` section 4 and `04-server-architecture-and-data.md` section 3.1; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:**
+1. Production runs on **managed hosting** before any paid line goes on sale; nothing paid is ever served from the owner's home PC. The direction is the package's option A (managed Postgres, which may stay the existing Supabase project on a paid plan, plus a managed container platform in a nearby region, with a Cloudflare edge and object store), kept so a later move to one large provider is a dump-and-restore plus a DNS change.
+2. Work starts with **fakes at no spend**: ledger library with property tests, fake payment provider, fake LLM gateway, loopback fake server, the client digest builder with byte-budget measurement on recorded captures, consent screens, router and templates, and the installation-key spike.
+3. **Order of sale:** announcer packs first, then the subscription, then credits and the agent.
+
+**Not decided here:** every amount and vendor contract (host plan and price, region, recovery objectives, LLM vendor, payment provider and seller entity, budget caps for staging and LLM spend). The owner's alpha spend ceiling of THB 0 stands until the owner states a spend. When the fakes start against the MVP queue is open (the package says "if capacity allows"; the owner rule that the M4a demo waits for all of M3 is unchanged), and no work order, claim or task has been issued by this decision. The prerequisites of each phase stay open and must be met before the phase that needs them: the legal answer on credits, rights documents per pack, DEC-STORE-* closed, the price book, fair-use limits, privacy notice and terms after legal review. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: microphone audio stays on the PC at first (DEC-MON-VOICE-AUDIO-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-9 ตามแนะนำ", answering decision D-9 of the design package (`coord:design/monetization-20261211/03-agent-memory-and-local-llm.md` section 3.4; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** microphone audio does not leave the PC at first launch. The first release uses local speech handling only: typed input, hotkey intents and templated voice answers, plus a local recogniser where one is good enough on that PC. Sending push-to-talk audio to a server for transcription may be offered later, only as its own separate, off-by-default consent switch, after a vendor with no-retention and no-training terms is contracted and after legal review. Until then VOICE-005 and the PRD statement that there is no cloud microphone processing stay as written.
+
+**Not decided here:** whether and when server transcription is ever offered; the vendor; the legal basis and review; which local recogniser is used (separate decisions). No requirement text changes and no build is authorised.
+
+### Owner decision: what may start before M3 and M4a close (DEC-MON-SEQUENCE-MVP-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-10 ตามแนะนำ", answering decision D-10 of the design package (`coord:design/monetization-20261211/08-baseline-impact-and-owner-decisions.md` section 4 and `07-operations-rollout-cost.md` phase P1 and risk R16; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** before M3 and M4a close, only phase P1 of the design package may start: fakes, the ledger library with property tests, the fake payment provider and fake LLM gateway, the loopback fake server, the client digest builder with byte-budget measurement on recorded captures, consent screens, router and templates, and the installation-key spike. It runs only on capacity the MVP does not need, so MVP work keeps priority, and it does not rewrite or slow any shipped local feature. Nothing from P2 onward (a real server, a real payment provider, the store, the agent, any spend) starts before the owner records that the MVP gates the owner set are met. The rule that the M4a demo waits for all of M3 is unchanged.
+
+**Not decided here:** no work order, claim or task is issued by this decision; the owner starts P1 by issuing one. Which MVP gates must close before P2, who works P1 and when are open. Every amount, vendor and the legal answer on credits stay open, and the THB 0 alpha spend ceiling stands. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: minimum and purchase age are set by a lawyer (DEC-MON-AGE-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-11 ตามแนะนำ", answering decision D-11 of the design package (`coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md` minors section and `08-baseline-impact-and-owner-decisions.md` section 4; agent proposal, Thai and foreign rules not verified). Structured copy: `contracts/decisions.json`.
+
+**Decided:** the minimum age to create an account and the age to make a purchase are set by a lawyer, not by an agent or by this record; no number is chosen here. The product keeps only an age band, never a birth date. Kohbor shows no behavioural advertising to anyone and builds no feature aimed at minors. No purchase flow (credits, subscription, packs) is built or sold until the owner records the lawyer's answer on both ages.
+
+**Not decided here:** the minimum account age, the purchase age, the bands themselves, how a band is asked and checked, parental consent if any, and who the lawyer is and when. The sign-in screen stays as it is until the owner records the answer. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: no new record after deletion to block repeat grants (DEC-MON-GRANT-RECORD-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-12 ตามแนะนำ", answering decision D-12 of the design package (`coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md` grant claims after deletion and `08-baseline-impact-and-owner-decisions.md` section 4; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** nothing new is kept after an account is deleted to block repeat grants. The existing deletion ledger (DEC-DELETION-LEDGER: one entry holding only the keyed login-identity hash and the deletion time, purged 30 days after deletion) is the only record and gets no new exception. A person who deletes an account and returns after those 30 days may receive a trial or starter grant again. If farming of trials or starter credits is observed, the owner is asked to decide a stronger measure then; none is pre-approved.
+
+**Not decided here:** what counts as observed farming and who watches for it; any later stronger measure, including the package's 180-day keyed installation hash, which stays unapproved and needs legal review first; trial length and starter amounts (owner numbers). DEC-DELETION-LEDGER is unchanged. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: seller, payment provider and tax stay the owner's (DEC-MON-SELLER-PAY-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-13 ตามแนะนำ", answering decision D-13 of the design package (`coord:design/monetization-20261211/05-api-and-wallet-ledger.md` sections 4.3 and 4.4 and `08-baseline-impact-and-owner-decisions.md` section 4; agent proposal, vendor facts not verified). Structured copy: `contracts/decisions.json`.
+
+**Decided:** the seller entity, the payment provider, whether a merchant of record is used, and the tax and invoice handling are the owner's decisions, taken with an accountant. No agent chooses or recommends a named provider or entity, and no provider account is opened by an agent. The package's selection criteria (a Thai entity can open an account and be paid in THB; PromptPay and cards; recurring billing behaviour; USD and foreign cards; merchant of record or not; webhook quality; refund and dispute APIs; fees on small tickets; stored-value restrictions in the provider's terms; hosted checkout in Thai and English; data location and processor terms) are the checklist for the owner and accountant. DEC-STORE-PAYMENT-PROVIDER and DEC-STORE-CURRENCY-TAX stay open apart from what the owner already stated, and the server work keeps the payment interface provider-neutral.
+
+**Not decided here:** the seller entity, the provider or providers (including a two-provider setup), merchant of record or not, tax registration and treatment, invoice format, fees and the payout account. No payment is activated and no provider account is created. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: packs and the subscription (DEC-MON-PACK-RELATION-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-14 ตามแนะนำ", answering decision D-14 of the design package (`coord:design/monetization-20261211/01-business-model.md` section 8 and `08-baseline-impact-and-owner-decisions.md` section 4; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** a pack, once bought or granted, is kept and playable offline for good; no subscription or account state ever disables an installed pack (STORE-001, STORE-002). Subscribers may get a percentage discount on pack purchases and may now and then be granted a keep-forever pack as a promotion, only for packs whose rights allow free grants (the rights team decides). Access to the catalogue while subscribed, where a pack stops working when the subscription lapses, is rejected. Packs are not bought with credits, and a pack does not unlock Analytics. The three lines stay separate and non-convertible.
+
+**Not decided here:** the discount percentage, how often and which packs are granted, any bundle of a pack with a first month (possible later as one order with two entitlements, each refunded separately), gifts and promo codes, and every price. Rights and licensing for any sold or granted pack stay with the owner's rights team; real-person voices and source-brand assets stay excluded. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: agent memory and improvement use are separate consents (DEC-MON-MEMORY-DATA-USE-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-15 ตามแนะนำ", answering decision D-15 of the design package (`coord:design/monetization-20261211/03-agent-memory-and-local-llm.md` sections 4.2 to 4.5, `06-security-anti-tamper-privacy-compliance.md` consent layers and `08-baseline-impact-and-owner-decisions.md` section 4; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:**
+1. Agent memory and use of player data to improve Kohbor are two separate consent switches, each off by default, each stating its purpose, fields and recipient, never pre-ticked, and as easy to revoke as to grant. Buying a subscription or credits switches neither on (DEC-MON-DATA-EGRESS-20261211).
+2. Memory: with the switch off the agent works only from the current match and question. With it on it keeps five tiers (profile facts, play-style aggregates, per-match summaries, an advice ledger, confirmed goals and preferences). Only typed sources write memory; a model may propose a goal or preference but it is stored only after the player confirms; every item has provenance.
+3. The player can see every item in plain words with its source, edit or delete it, ask why an answer used it, export all of it, pause writes, forget one match or forget everything. A forget is durable and is not re-learned from old data.
+4. No message implies memory will be lost to discourage cancelling. After a lapse memory is kept for a stated period, shown as a plain fact in settings, and stays exportable.
+5. Improvement use: only de-identified digests and feedback, only from verified matches, only while the switch is on. Turning it off stops future use; removal from aggregates already built is not promised and the notice says so.
+
+**Not decided here:** the period memory is kept after a lapse and every other retention number (owner and lawyer only); the legal basis for each switch and the privacy notice wording; memory size caps and compaction limits; what de-identified means in practice and the review step before anything becomes shared knowledge; whether any model is trained at all. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: two model vendors, on stated terms (DEC-MON-LLM-VENDORS-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ D-16 ตามแนะนำ", answering decision D-16 of the design package (`coord:design/monetization-20261211/03-agent-memory-and-local-llm.md` section 3 and `06-security-anti-tamper-privacy-compliance.md` section 11; agent proposal, vendor facts not verified). Structured copy: `contracts/decisions.json`.
+
+**Decided:** the server agent is built so it can use two model vendors, a primary and a fallback, behind one gateway, with templates and deterministic counsel as the last fallback. No named vendor, model or price is chosen by this record or by an agent. A vendor may be used only after the owner chooses it and its terms meet these conditions: no training on Kohbor inputs or outputs; stated retention (short or zero preferred); stated processing region and sub-processor list; a breach-notice term; the account is held by the owner's entity, never a personal key; prompts carry no names, ids or account identifiers. Every vendor used is a listed recipient in the privacy notice and bumps the consent or notice version where required. A speech vendor, only if server transcription is ever offered (DEC-MON-VOICE-AUDIO-20261211), must also not store audio.
+
+**Not decided here:** which two vendors and which models; prices, budget caps and the LLM spend ceiling; the processing region; the legal basis and cross-border mechanism for sending prompts abroad (lawyer); whether the owner's entity exists yet to hold an account. The THB 0 alpha spend ceiling stands, so first work uses a fake gateway. No vendor account or key is created by an agent. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: top-bar facts may be uploaded, never the picture (DEC-MON-TOPBAR-UPLOAD-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ ที่เหลือ ตามแนะนำ", answering decision D-17 of the design package (`coord:design/monetization-20261211/02-client-server-split.md` section 4 and `08-baseline-impact-and-owner-decisions.md` B31, U-12; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** facts derived from the in-game top-bar read (per-slot life state, hero identity, ally ultimate state, respawn number) may be uploaded, but only for a signed-in account that has accepted Kohbor Online (DEC-MON-DATA-EGRESS-20261211), and only as structured facts with their age, as what the player could see. Crops, images and pixels never leave the PC. This amends only the "never disk or net" condition of DEC-TOPBAR-CV, for those derived facts. Every other condition of DEC-TOPBAR-CV stays: the separate visible setting that stops the read and clears memory at once, 1920x1080 at 100 percent only, runtime-built templates with no Valve art, low confidence is unknown, no memory read, input or automation, the minimap never delayed. The fields are not back-filled from any other source about the same live match.
+
+**Not decided here:** the dated amendment entry inside DEC-TOPBAR-CV and the matching edits to the VISION-005 consumers and the live-frame schema are not made by this record (change request CR-7 applies them). Until they are made and a real server exists, nothing is uploaded. No requirement text changes and no build is authorised.
+
+### Owner decision: a signed build before any paid sale (DEC-MON-SIGNING-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ ที่เหลือ ตามแนะนำ", answering decision D-18 of the design package (`coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md` section 2 and `07-operations-rollout-cost.md` section 7; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** an Authenticode-signed installer and binaries are required before the first paid line (packs) goes on sale; no paid line is sold from an unsigned build. The certificate is to be bought before that launch.
+
+**Not decided here:** the purchase itself: the certificate type, the seller, the price, the date and who holds it are the owner's spend decision, which the owner has not stated. No certificate is bought and no signing is set up by this record; the THB 0 alpha spend ceiling stands until the owner states a spend. The existing updater-signing key and its procedure, kept in the owner's vault, are separate and unchanged. No requirement text changes.
+
+### Owner decision: a Valve position is recorded before the subscription launches (DEC-MON-VALVE-TIMING-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ ที่เหลือ ตามแนะนำ", answering decision D-19 of the design package (`coord:design/monetization-20261211/07-operations-rollout-cost.md` section 7 and risk R5; agent proposal, Valve's position not checked). Structured copy: `contracts/decisions.json`.
+
+**Decided:** before the subscription launches, the owner records a position under DEC-VALVE-POLICY: either a written Valve position on GSI-derived data and a tool that uploads derived state and sells advice, or a recorded decision to proceed without one. The position is not needed before packs go on sale. DEC-VALVE-POLICY stays open and keeps its safe interim (no hosted sharing of GSI-derived data), so no real server receives such data before the position is recorded; work before then uses fakes only.
+
+**Not decided here:** what the position is, whether to ask Valve and how, and who talks to Valve. This record does not close DEC-VALVE-POLICY. No requirement text changes and no build or spend is authorised.
+
+### Owner decision: the in-game identity link is optional and minimal (DEC-MON-IDENTITY-LINK-20261211, 2026-12-11)
+
+Recorded by an agent. Owner words in chat: "ตอบ ที่เหลือ ตามแนะนำ", answering decision D-20 of the design package (`coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md` section 4.4 and `08-baseline-impact-and-owner-decisions.md` section 4; agent proposal). Structured copy: `contracts/decisions.json`.
+
+**Decided:** linking an account to an in-game identity is optional and is offered only when match verification is actually pursued. If it is built, only a keyed hash of the identity is stored, never the raw identity, and no paid line requires the link. Without a link a match stays unverified and the account's analytics are not blocked; unverified matches are excluded from improvement use (DEC-MON-MEMORY-DATA-USE-20261211).
+
+**Not decided here:** whether match verification is pursued at all; the public match source and any provider; display rules and who may see the link. DEC-STEAM-BINDING stays open and still needs the owner's decision on storage and display, because the link widens privacy beyond SECURITY-PRIVACY line 25. Nothing is built. No requirement text changes and no spend is authorised.
+
+### Change request approved: account before use, Kohbor Online data and the server-side requirement families (CR-ONLINE-ACCOUNT-AND-SERVER-DATA, 2026-12-12)
+
+Recorded by an agent. Owner words in chat with the lead session on 2026-12-12: "อนุมัติตามแนะนำ" (approval of all eight questions Q1 to Q8 of the change request at `coord:reports/2026-12-12-cr-online-account-and-server-data.md`, which is the slice of package CR-3, CR-4 and CR-5 that the owner decisions D-1 to D-20 allow).
+
+**Applied to the working tree of branch `docs/dec-mon-model-20261211`:** PRD purpose, stakeholders, rules 1, 4 and the voice rule, non-goals, scope rows, PN-001, PN-006, PN-007, PN-008, PN-020 and new PN-021 to PN-023; amended CORE-001, ACCOUNT-002, -005, -006, -007, -008, -009, SOCIAL-001 and the guest wording; 15 new deferred (M7, NOT_RUN) requirements in five new families (ONLINE-001 to 005, COUNSEL-001 to 003, SUB-001, AGENT-001 to 004, WALLET-001 and 002); new SDD components CMP-ONLINE and CMP-COUNSEL; SRS, RTM and scenarios regenerated; TEST-PLAN and UAT-PLAN lines; a note under rule 26 of ACCOUNT-IDENTITY-REVIEW and a scope note on STORE-009. DEC-GUEST-PEER moves from open to superseded.
+
+**Q1 as approved:** the sign-in-before-use text takes effect when the online service is released; the alpha keeps optional sign-in until then. No requirement of this change request enters the MVP gate, and it authorises no build, price, provider, hosting or spend. Every number (offline validity of a stored session, quotas, fair-use limits, retention periods, minimum and purchase age) stays the owner's and is not in the requirement text. The wording of the remaining guest mentions in ACCOUNT-REGISTRATION-UX and SHARING-MODEL-REVIEW is not edited here (package CR-12).
+
+### Change request approved: SECURITY-PRIVACY for the Kohbor online service (CR-SECURITY-PRIVACY-ONLINE-SERVICE, 2026-12-12)
+
+Recorded by an agent. Owner words in chat with the lead session on 2026-12-12: "อนุมัติตามแนะนำ" (approval of Q1 to Q8 of `coord:reports/2026-12-12-cr-security-privacy-online-service.md`, package CR-6).
+
+**Applied:** `docs/security/SECURITY-PRIVACY.md` 0.3.10: a deferred "Kohbor online service" column in the route matrix (structured facts with age; never images, crops, replay files, other people's names, ids or chat, or microphone audio), the Kohbor Online consent (two unticked purposes), separate consents for memory, voice audio and improvement use, account-before-use authority wording and token audiences, the online data store, erasure with the existing deletion ledger as suppression list, export, processor conditions, age band, and a longer list of values to close before shipping. Every change is deferred until the online service is released.
+
+**Not decided here:** retention periods, lawful bases, cross-border mechanisms, the optional full-bundle upload (stays Forbidden), the treatment of a paid balance at deletion, saved chat text, vendors and host. The text is a privacy contract, not a legal opinion; lawyer review comes before any upload ships. No build or spend is authorised.
+
+### Change request approved: dated amendments to older decisions (CR-DATED-AMENDMENTS-OLDER-DECISIONS, 2026-12-12)
+
+Recorded by an agent. Owner words in chat with the lead session on 2026-12-12: "อนุมัติตามแนะนำ" (approval of Q1 to Q6 of `coord:reports/2026-12-12-cr-dated-amendments-older-decisions.md`, package CR-7).
+
+**Applied:** a dated amendment appended to DEC-TOPBAR-CV (derived top-bar facts may be uploaded for an account that accepted Kohbor Online, after the online service is released; crops, pixels and the read stay in memory; the not-approved field list is unchanged), DEC-ANALYTICS (no longer "no account, server or billing"; the key-based chat is unchanged and its future is not decided), DEC-AI-PROVIDERS (scope is the Analytics chat only), DEC-COACH-REVIEW (server coaching for online accounts; hero-level rule and the other items stand) and DEC-PICK-STATS (note only). One sentence added to VISION-005. Original text is kept; no status changes.
+
+**Not decided here:** the fate of the key-based Analytics chat, a server source for public hero statistics, and everything in the other package CRs. No build or spend is authorised.
+
+### Change request approved: commerce and production hosting in the store and backend designs (CR-STORE-BACKEND-PRODUCTION, 2026-12-12)
+
+Recorded by an agent. Owner words in chat with the lead session on 2026-12-12: "อนุมัติตามแนะนำ" (approval of Q1 to Q8 of `coord:reports/2026-12-12-cr-store-and-backend-production.md`, package CR-9).
+
+**Applied:** STORE-PACK-DELIVERY 0.2.0 and BACKEND-STACK 0.2.0, all deferred until commerce goes live: a commerce module with its own audience and database role for production, three separate non-convertible entitlement kinds, the entitlement snapshot, the STORE-006 scope note, proposed STORE-013 to STORE-016 (in the design only, not in the registry), build step C0, and a "Production hosting" section with needs as parameters, a gated migration path and kill switches. The alpha text, the THB 0 ceiling and "alpha sells nothing" are unchanged.
+
+**Not decided here:** payment provider, seller entity, tax, refund policy, vendor, region, plan, snapshot lifetime and every spend. The Authenticode purchase is not made. No hosted table is created.
+
+## 2026-12-12 — Change requests CR-10 to CR-15 applied (older store decisions, contracts, UX states, diagrams, domains, roadmap)
+
+Source: owner "อนุมัติตามแนะนำทั้งชุด" (approval of the six reports `coord:reports/2026-12-12-cr-older-store-decisions.md`, `-contracts-online-service.md`, `-ux-online-states.md`, `-diagrams-online-routes.md`, `-domains-online-services.md`, `-roadmap-online-phases.md`).
+
+**Applied, all deferred until the online service is released and none a requirement or SRS change:** dated amendments on DEC-STORE-SCOPE (now decided), DEC-STORE-REFUND, DEC-STORE-RECORDS, DEC-RETENTION and DEC-MODELS; additive default-off consent fields in the user-settings schema (schema_version unchanged), 23 new error codes (catalog 1.4.0), proposed closed schemas for the live frame, the match digest and the entitlement snapshot, new domain labels; UX-SPEC section 7 rewritten as states and rules; feature-catalog rows; superseded-wording notes on two guest-era design documents (history kept, not rewritten); DGM-001, 004 and 005 extended and DGM-020 and DGM-021 added and re-rendered; domain registry 0.2.0 with the `online-services` domain (design only) and refreshed commerce and account cards; Phase F in the sprint roadmap, a delivery-strategy paragraph and RISK-13 to RISK-20.
+
+**Not done or not verified:** cargo tests were not run, so Rust consumers of the settings schema are unverified; CR-8 (Analytics gating) stays unapplied until the analytics stack is merged. No charter was created. No build or spend is authorised.
+

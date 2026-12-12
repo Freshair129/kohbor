@@ -15,6 +15,8 @@ approval_status: "Not approved"
 
 Create **Kohbor / เกาะเบาะ**, a Windows companion for Dota 2: permitted observations, timely audio cues, local questions, evidence review and optional coordination with consenting teammates.
 
+For a signed-in account Kohbor also provides server-produced analytics and counsel, under the consent and entitlement rules below.
+
 Match attention is limited. Players need useful information without constant panel switching or intrusive narration. Stale information, false reassurance, gameplay interruption and unconsented context sharing undermine that value.
 
 The intended value is better awareness, less interface effort and control over data, audio and recording. This hypothesis has no demonstrated win-rate effect or validated market-size, adoption, revenue or willingness-to-pay targets.
@@ -27,8 +29,8 @@ This PRD defines **why, for whom, what and priority**. The [SRS](../requirements
 | --- | --- |
 | Local player | Useful cues, honest states, local startup and control over interruption |
 | Consenting teammate | Deliberate, limited sharing within the correct room/match/team |
-| Returning player | Evidence-supported history and a reliable way to forget derived memory |
-| Optional account user | Social/account capabilities independent of local gameplay |
+| Returning player | Evidence-supported history and a reliable way to forget derived memory, including memory kept on Kohbor's server |
+| Account holder | One Kohbor account for the whole app; control over what is uploaded; social and paid capabilities independent of local gameplay |
 | Media user/content owner | Verified event playback, local clips and authorized assets |
 | Product owner | Decide scope, commercial policy, privacy changes and release acceptance |
 | Engineering and validation owners | Implement contracts, report evidence and expose unresolved dependencies |
@@ -41,18 +43,18 @@ Stable need IDs map to SRS requirements within their approved scope. **contracts
 
 | Need ID | User need and intended outcome | Requirement mapping |
 | --- | --- | --- |
-| PN-001 | Start and keep using available local functions while signed out or offline; configure game integration without damaging unrelated settings. | CORE-001, CORE-003, CORE-004, CORE-005, ACCOUNT-005, ACCOUNT-006 |
-| PN-002 | Know which own-player and visible-enemy facts are current, supported and attributable; distinguish unknown from a real zero. | DATA-001, DATA-002, DATA-003, DATA-004, DATA-005, DATA-006, DATA-007, VISION-001, VISION-002, VISION-003, LAB-001, LAB-002, QUALITY-004, VISION-005 |
+| PN-001 | Start and keep using available local functions offline after signing in once; configure game integration without damaging unrelated settings. | CORE-001, CORE-003, CORE-004, CORE-005, ACCOUNT-005, ACCOUNT-006 |
+| PN-002 | Know which own-player and visible-enemy facts are current, supported and attributable; distinguish unknown from a real zero. | DATA-001, DATA-002, DATA-003, DATA-004, DATA-005, DATA-006, DATA-007, VISION-001, VISION-002, VISION-003, LAB-001, QUALITY-004, VISION-005, LAB-002 |
 | PN-003 | Receive justified urgent warnings and corrections without cloud or renderer delays; avoid repeated or unsupported audio. | ALERT-001, ALERT-002, ALERT-003, ALERT-004, ALERT-005, ALERT-006, ALERT-007, QUALITY-001, QUALITY-005, VISION-005 |
 | PN-004 | Hear and see consistent event media from the selected verified pack, with clear installation and activation status. | MEDIA-001, MEDIA-002, MEDIA-003, MEDIA-004, MEDIA-005, MEDIA-006, MEDIA-007, MEDIA-008 |
 | PN-005 | Read the match field and passive overlay at a glance (including from peripheral vision on a second-screen session monitor), inspect by choice and navigate accessibly without disrupting gameplay or performance. | UI-001, UI-002, UI-003, UI-004, UI-005, UI-006, UI-008, CORE-002, QUALITY-002, QUALITY-003, ALERT-008, UI-015, UI-016, UI-017, UI-018, UI-019, UI-027 |
-| PN-006 | Hold a remappable key to ask a private local voice question; understand preparation/failure and yield to urgent audio. | VOICE-001, VOICE-002, VOICE-003, VOICE-004, VOICE-005, VOICE-006, VOICE-007, QUALITY-006, QUALITY-007 |
-| PN-007 | Request useful manual advice while separately controlling whether a narrowly defined context may reach a cloud provider. | ADVICE-001, ADVICE-002, ADVICE-003, ADVICE-004 |
-| PN-008 | Review supported local evidence and concise summaries, then clear derived memory without silently deleting separate history. | MEM-001, MEM-002, MEM-003, MEM-004, MEM-005, MEM-006, UI-020, UI-021, UI-022, UI-023, UI-024, UI-025, UI-026, UI-028, UI-029, UI-030, UI-031, UI-032, UI-033, UI-034, UI-035, UI-036, MEM-007, MEM-008 |
+| PN-006 | Hold a remappable key to ask a private local voice question; understand preparation/failure and yield to urgent audio. Voice audio never leaves the PC. | VOICE-001, VOICE-002, VOICE-003, VOICE-004, VOICE-005, VOICE-006, VOICE-007, QUALITY-006, QUALITY-007 |
+| PN-007 | Request useful advice, from the local backend or, for a signed-in account, from Kohbor's server, while separately controlling what context may leave the PC. | ADVICE-001, ADVICE-002, ADVICE-003, ADVICE-004, COUNSEL-001, COUNSEL-002, COUNSEL-003 |
+| PN-008 | Review supported evidence and concise summaries, then clear derived memory, local or on the server, without silently deleting separate history. | MEM-001, MEM-002, MEM-003, MEM-004, MEM-005, MEM-006, UI-020, UI-021, UI-022, UI-023, UI-024, UI-025, UI-026, MEM-007, MEM-008, AGENT-003, UI-028, UI-029, UI-030, UI-031, UI-032, UI-033, UI-034, UI-035, UI-036 |
 | PN-009 | Deliberately share narrow own-player vitals, and under a separate scope own ability cooldowns, with consenting peers, see freshness and leave without stale information reappearing. | PEER-001, PEER-002, PEER-003, PEER-004, PEER-005, PEER-006, PEER-007, PEER-008, PEER-009, PEER-010 |
 | PN-010 | Use optional friends and invitations without turning friendship, presence or sign-in into gameplay-sharing consent. | SOCIAL-001, SOCIAL-002, SOCIAL-003, ACCOUNT-001, ACCOUNT-002, ACCOUNT-003, ACCOUNT-004, ACCOUNT-005, ACCOUNT-006, ACCOUNT-007, ACCOUNT-008, ACCOUNT-009, ACCOUNT-010 |
 | PN-011 | Explicitly record local highlights with truthful coverage and save status while recorder failure leaves local gameplay services available. | OBS-001, OBS-002, OBS-003, OBS-004, OBS-005, VISION-004 |
-| PN-012 | Receive verified updates and predictable optional capability transitions without losing local core, map context or control. | UPDATE-001, UPDATE-002, UPDATE-003, UPDATE-004, UPDATE-005, PREMIUM-001, PREMIUM-002, PREMIUM-003, UI-007, QUALITY-008 |
+| PN-012 | Receive verified updates and predictable optional capability transitions without losing local core, map context or control. | UPDATE-001, UPDATE-002, UPDATE-003, UPDATE-004, UPDATE-005, PREMIUM-001, PREMIUM-002, PREMIUM-003, PREMIUM-004, PREMIUM-005, UI-007, QUALITY-008 |
 | PN-013 | Use quick audio, display, game, announcer and selected-music volume controls and check actual companion status in-game while Dota keeps focus. | UI-009, UI-011, MEDIA-009 |
 | PN-014 | See read-only public hero suggestions before picking and how the selected hero has performed after picking, with separate consent and clear source, sample and freshness. | UI-010, STATS-001, STATS-002, STATS-003 |
 | PN-015 | See the ten draft-bar hero slots with identified names or an honest unknown reason during supported draft phases, within the control window and with match-only in-memory handling. | UI-012 |
@@ -60,6 +62,10 @@ Stable need IDs map to SRS requirements within their approved scope. **contracts
 | PN-017 | See which items professional players commonly buy for the player's own hero at each game phase, with source, sample and freshness, without the app acting in the game. | STATS-004, UI-014 |
 | PN-018 | See on each live hero card who the slot is (side, slot, colour, own-team lane role, name when admitted) with the source class of each value, without new data fields. | PCARD-001, PCARD-002 |
 | PN-019 | Player profile card (owner: must have): own profile first, then every other player in the match with the same card filled only from what that player's public profile exposes. BLOCKED: public source, consent, card fields, public-profile detection, rating and name handling are undecided; nothing is built until the owner decides. | PCARD-003 |
+| PN-020 | Pay for analytics and agent use through a clear subscription, credits or one-time packs, without losing the local core or being charged without notice. | PREMIUM-004, PREMIUM-005, SUB-001, WALLET-001, WALLET-002 |
+| PN-021 | Sign in once with one Kohbor account and stay in control of what is uploaded, why, and how to stop it. | CORE-001, ONLINE-001, ONLINE-002, ONLINE-003, ONLINE-004, ONLINE-005, ACCOUNT-008 |
+| PN-022 | Have an agent that answers from my own matches and remembers what I choose to let it remember, and see, edit, export and forget all of it. | AGENT-001, AGENT-002, AGENT-003, AGENT-004 |
+| PN-023 | See my own play analysed over time, with free and paid parts stated plainly. | COUNSEL-001, COUNSEL-002, COUNSEL-003, SUB-001 |
 
 ## 4. Scope, features and priority
 
@@ -71,12 +77,12 @@ Stable need IDs map to SRS requirements within their approved scope. **contracts
 | Full MVP: awareness | Local core, admitted vision, deterministic alerts/correction, event announcer, overlay and shared base live field | No hidden enemy information, fabricated readiness or premium dependency |
 | Full MVP: companion | Required local/manual advice, Thai/English local PTT, local memory/history and at most three evidence-linked summary points per completed session | Cloud advice is optional; its consent/projection rules remain mandatory if enabled |
 | Full MVP: media and delivery | User-started OBS highlights, trusted update/recovery and supported-matrix evidence | Demo recording and automated-highlight acceptance have separate gates |
-| Explicit extensions | Guest peer rooms; optional friends/presence/invitations | Separate contracts, consent and operational acceptance |
+| Explicit extensions | Peer rooms for signed-in accounts; optional friends/presence/invitations | Separate contracts, consent and operational acceptance |
 | Explicit extension: edge quick panel | Guarded left-edge orb with a vertical three-channel sound mixer, adjustable Focus mode and honest status | Mouse-only, Dota retains focus, built-in fail-closed activation guard, Settings off switch and critical-alert preemption |
 | Explicit extension: hero pick statistics | Read-only pre-pick suggestions list and display-only post-pick card | Fixed public table requests only (at most four/day) for v1; local filtering; separate default-off consent; v2 strike-out waits for Draft Bar 5b |
 | Explicit extension: deck draft strip | Ten top-bar slots with identified hero names or unknown reasons on the Live page during supported draft phases | 1920×1080 at 100% only; in-memory, control-window only; clear at match end/session change/exit; no overlay/log/disk/network sink |
 | Explicit extension: map-objective timers | Clock-derived rune and Tormentor spawn alerts as a compact card beside the danger meter with a distinct soft synthesized tone per objective, per-objective lead times and a reusable overlay layout editor (UI-015) | GSI game clock only; Roshan and Tormentor respawn unavailable without a death signal; never interrupts announcer or critical audio; per-objective Settings switch (ALERT-008, DEC-EVENT-RUNE-SPAWN) |
-| Deferred capabilities | Premium authority and advanced inspector/timers, deep review, recovery coaching, multi-provider routing, tone presets, broadcast co-host, soundtrack, commerce/security-recovery services | No apparently working production controls backed by invented behavior |
+| Deferred capabilities | Paid-capability authority (subscription, credit wallet, server entitlement), Kohbor Online upload, server memory and agent, counsel, advanced inspector/timers, deep review, recovery coaching, multi-provider routing, tone presets, broadcast co-host, soundtrack, commerce/security-recovery services | No apparently working production controls backed by invented behavior |
 | External dependencies | Media-authoring tool and optional account/catalog/payment services | Rebuilding separate products is not automatically desktop MVP scope |
 
 Local action-damage analysis is excluded from the first demo. Full-MVP inclusion and exact patch/formula coverage remain pending **DEC-GAME-DATA**; neither mandatory nor optional status is silently assumed.
@@ -85,21 +91,21 @@ A logical navigation destination may remain visible with an honest deferred/unav
 
 ### Non-goals
 
-Game-memory access, injection, automated gameplay, unseen enemy feeds, cloud microphone processing, cloud personal memory, default analytics, automatic recording/joining, implicit subscriptions, inherited-format compatibility, and unapproved additional platforms or public services are outside scope.
+Game-memory access, injection, automated gameplay, unseen enemy feeds, cloud microphone processing, cloud personal memory without the separate memory consent, default analytics, automatic recording/joining, implicit subscriptions, inherited-format compatibility, and unapproved additional platforms or public services are outside scope.
 
 DEC-PICK-STATS approves a narrow exception for public hero statistics with separate opt-in. V1 suggestions send no user- or match-specific data: fixed public aggregate tables are fetched at most four times per day and filtered locally. The existing pick-card route may send only the player's own hero ID and optional manually selected bracket.
 
 ## 5. Product and business rules
 
-1. Available local core works without an account, network or premium authority. Optional-service failure does not unlock forbidden data or disable unrelated valid functions.
+1. Every user has a Kohbor account and signs in before using the app. The first launch on an installation needs the network. After that, the local core starts and works without network and without any paid entitlement, from the stored session. Optional-service failure does not unlock forbidden data or disable unrelated valid functions. This takes effect when the online service is released; until then the alpha keeps optional sign-in.
 2. Every displayed conclusion respects source admission, freshness and identity. Unknown, stale, invalid and estimated are meaningful states.
 3. Risk is a labelled heuristic. A high score alone is insufficient evidence for an audible gank warning; corrections require the specified confirming evidence.
-4. Cloud advice, public hero statistics, peer sharing, microphone use and social presence have separate consent. Sign-in or friendship does not substitute.
+4. Cloud advice, public hero statistics, peer sharing, microphone use, social presence, Kohbor Online uploads, agent memory, voice audio to a server and improvement use have separate consent. Sign-in, friendship, a subscription or a purchase does not substitute.
 5. Changing another application's audio-session volume is a bounded exception: only the Dota 2 process and music applications explicitly selected by the user. It is not game automation: no input injection, game memory or file access.
-5. Voice audio, transcript and interpretation stay local. Received peer information remains transient and cannot become AI or memory input.
+5. Microphone audio stays on the PC. Transcript and interpretation stay local unless a later, separate, off-by-default consent for server transcription is added. The text of a question the player typed or that a local recogniser produced may be sent to the server agent under Kohbor Online consent. Received peer information remains transient and cannot become AI or memory input.
 6. Event media comes from the active verified package. Integrity, publisher trust, purchase entitlement and activation are separate decisions.
 7. OBS recording is explicit and local. It neither enables a microphone nor replaces the critical vision source automatically.
-8. Premium changes presentation only. Valid offline leases retain access; invalid authority returns to base quietly. Core alerts and data permissions never depend on tier.
+8. A paid entitlement (subscription, credit balance, purchased pack) may gate a capability that a Kohbor server produces and that an owner decision names. It never gates, and never depends on the state of, the protected set: (a) local startup and the local core (rule 1); (b) core alerts and every cue computed locally from the player's own admitted state, including critical warnings; (c) playback of an installed pack; (d) source admission, consent and data permissions: an entitlement never widens what data may be read, kept or sent, and consent stays separate (rule 4). Authority comes only from native-verified server evidence; the renderer, local storage and fixtures cannot grant it. Loss, expiry, revocation or an empty balance returns the affected capability quietly to its free or unavailable state with an honest reason and never interrupts a live match: an entitlement or reserved credit valid when a match began stays valid until that match ends. (Replaced by owner decision DEC-MON-MODEL-20261211, CR-RULE8-CAPABILITY-GATING, 2026-12-11.)
 9. Deferred commercial behavior has no price, subscription, payment-provider or deployment authorization supplied by this PRD.
 10. Naming and styling may change independently of stable identifiers and approved behavior.
 

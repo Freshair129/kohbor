@@ -198,7 +198,8 @@
       "safe_interim": "Keep model capability unavailable until admitted; local core remains functional.",
       "closure_evidence": "Vision artifact/class/calibration decisions before M3; local STT/answer model and consented corpus before M5; frozen hashes, quality and resource evidence for each.",
       "owner_note_2026_11_13": "DEC-RESOURCE-BUDGET: the owner allows GPU-based inference for the vision path (for example through a DirectML-class runtime); the model decision is still open and the admission gate of REMAINING-SYSTEM-DESIGN section 1.7 is unchanged",
-      "owner_note_2026_12_05": "owner-confirmed (adopted PM recommendation, 2026-12-05; owner words 'การตัดสินใจเอาตามที่คุณแนะนำเลย', coord:reports/owner-adopted-recommendations-20261205.md): voice timeout defaults, adjustable: STT 5 s; answer first token 3 s, total 6 s; TTS first audio 3 s; whole turn cap 15 s; sidecar health 1.5 s; model probe cache 60 s; live-state staleness 5 s. Packaging: stable sidecar protocol, Python reference sidecars for development, native engine (ONNX/C++) for shipping, revisited after native latency evidence. Local voice path stays the mandatory baseline. Model selection itself stays open, so the status stays open."
+      "owner_note_2026_12_05": "owner-confirmed (adopted PM recommendation, 2026-12-05; owner words 'การตัดสินใจเอาตามที่คุณแนะนำเลย', coord:reports/owner-adopted-recommendations-20261205.md): voice timeout defaults, adjustable: STT 5 s; answer first token 3 s, total 6 s; TTS first audio 3 s; whole turn cap 15 s; sidecar health 1.5 s; model probe cache 60 s; live-state staleness 5 s. Packaging: stable sidecar protocol, Python reference sidecars for development, native engine (ONNX/C++) for shipping, revisited after native latency evidence. Local voice path stays the mandatory baseline. Model selection itself stays open, so the status stays open.",
+      "amended_2026_12_12": "Amended 2026-12-12 (scope clarification): the record governs artifacts that run on the player's PC: the vision models and the local speech recogniser (microphone audio stays on the PC, DEC-MON-VOICE-AUDIO). It does not govern the models behind the Kohbor agent, whose vendors are DEC-MON-LLM-VENDORS, nor the user's own model in connector mode (DEC-MON-LOCAL-LLM). The question whether a local voice path stays a required MVP deliverable is answered yes by DEC-MON-VOICE-AUDIO (the first release uses local speech handling). No model is certified."
     },
     {
       "id": "DEC-VISUALS",
@@ -267,17 +268,19 @@
       "safe_interim": "Bound new writes; stop recording on disk pressure; no destructive auto-cleanup.",
       "closure_evidence": "Documented quotas/lifetimes and explicit user deletion behavior with recovery tests.",
       "owner_statement_note": "2026-11-14, owner (quoted in docs/governance/DECISION-LOG.md section 'Backend workstream owner statements'): run an encrypted pg_dump of the alpha database every night; backup retention is decided together with the account-deletion policy. This sets the schedule only; DEC-RETENTION stays open for periods. 2026-11-21/22: the 30-day deletion-ledger tail for account deletions is decided separately as DEC-DELETION-LEDGER; other periods stay open here.",
-      "owner_note_2026_12_05": "owner-confirmed (adopted PM recommendation, 2026-12-05; owner words 'การตัดสินใจเอาตามที่คุณแนะนำเลย', coord:reports/owner-adopted-recommendations-20261205.md): aggregates are kept until the user clears memory; raw history has no auto-expiry in MVP and is deleted only by explicit user action. Documented quotas and recovery tests named in closure_evidence are not yet recorded, so the status stays open."
+      "owner_note_2026_12_05": "owner-confirmed (adopted PM recommendation, 2026-12-05; owner words 'การตัดสินใจเอาตามที่คุณแนะนำเลย', coord:reports/owner-adopted-recommendations-20261205.md): aggregates are kept until the user clears memory; raw history has no auto-expiry in MVP and is deleted only by explicit user action. Documented quotas and recovery tests named in closure_evidence are not yet recorded, so the status stays open.",
+      "amended_2026_12_12": "Amended 2026-12-12 (items now owed a value, none set): the online service adds retention items that need an owner or lawyer value before the feature ships: match digests (free and subscriber), live session logs, memory items, answers kept for re-delivery, consent history, audit logs, operational logs, backups, snapshots and the offline validity of a stored session. Existing statements stand: alpha backups 30 days, local aggregates until the user clears them, the deletion ledger purged 30 days after deletion."
     },
     {
       "id": "DEC-PREMIUM",
-      "status": "deferred",
+      "status": "superseded",
       "milestone": "M7",
       "blocks": "production premium grant",
       "owner_role": "service/security architect",
       "safe_interim": "Base UI; authority absent; premium fixtures only in tests.",
       "closure_evidence": "Accepted subject/device/RLS/key/revocation/rollback design and native signed-lease tests.",
-      "draft_2026_12_09": "Draft decision text and lease design: coord:reports/2026-12-09-draft-dec-premium.md. Drafting authorised by DEC-REVENUE-ORDER-20261209; status stays deferred (M7) and the draft is not an accepted design."
+      "draft_2026_12_09": "Draft decision text and lease design: coord:reports/2026-12-09-draft-dec-premium.md. Drafting authorised by DEC-REVENUE-ORDER-20261209; status stays deferred (M7) and the draft is not an accepted design.",
+      "superseded_by": "DEC-MON-MODEL-20261211 (CR-RULE8-CAPABILITY-GATING approved 2026-12-11); the open lease, token and installation-limit work moves to DEC-MON-ENTITLEMENT-AUTHORITY"
     },
     {
       "id": "DEC-SOCIAL",
@@ -468,7 +471,7 @@
     },
     {
       "id": "DEC-SIGNIN-OPTIONAL",
-      "status": "decided",
+      "status": "superseded",
       "milestone": "M6",
       "blocks": "Account boundary for the whole product (SOCIAL-001, CORE-001)",
       "owner_role": "product owner",
@@ -483,7 +486,8 @@
       "related": [
         "DEC-SHARE-LIST",
         "DEC-GUEST-PEER"
-      ]
+      ],
+      "superseded_by": "DEC-MON-ACCOUNT-REQUIRED-20261211 (2026-12-11): sign-in is required before the app is used; the earlier rejection of mandatory sign-in for the whole app is reversed by the owner."
     },
     {
       "id": "DEC-TEAM-SHARE",
@@ -794,7 +798,7 @@
     },
     {
       "id": "DEC-GUEST-PEER",
-      "status": "open",
+      "status": "superseded",
       "milestone": "M6",
       "blocks": "SOCIAL-001 wording (guest rooms) and the optional join-with-code path",
       "owner_role": "product owner",
@@ -804,7 +808,8 @@
       "proposal_ref": "docs/design/SHARING-MODEL-REVIEW.md",
       "related": [
         "DEC-SIGNIN-OPTIONAL"
-      ]
+      ],
+      "superseded_by": "DEC-MON-ACCOUNT-REQUIRED-20261211 (CR-ONLINE-ACCOUNT-AND-SERVER-DATA approved 2026-12-12): there is no guest mode, so a peer room needs a signed-in account; the guest wording is cleaned from SOCIAL-001 and the SRS."
     },
     {
       "id": "DEC-PEER-ECONOMY",
@@ -1177,7 +1182,7 @@
     },
     {
       "id": "DEC-STORE-SCOPE",
-      "status": "provisional",
+      "status": "decided",
       "milestone": "unscheduled",
       "blocks": "Catalog and entitlement scope: what is sold, whether an account is required to buy and to download, guest catalog browsing, free packs, updates of a purchased pack, and the relation to premium",
       "owner_role": "product owner",
@@ -1193,7 +1198,7 @@
       "decided_by": "product_owner",
       "decided_on": "2026-11-14",
       "channel": "Owner statements in the engineering chat (2026-11-14), relayed by the coordinating session; recorded by an agent (governance session). Not a design review, not legal advice; the statements are quoted in docs/governance/DECISION-LOG.md section 'Backend workstream owner statements'",
-      "decision": "Partly decided (quoted in the log): after alpha the first Store release sells announcer packs only; premium is decided separately; a buyer signs in to a Kohbor account before buying and the entitlement is bound to the account for re-download on another device; the catalog may be browsed without signing in, and signing in is required to buy or to download a purchased pack. STILL OPEN: free packs, whether updates of a purchased pack are included, and the relation to premium (DEC-PREMIUM)."
+      "decision": "Partly decided (quoted in the log): after alpha the first Store release sells announcer packs only; premium is decided separately; a buyer signs in to a Kohbor account before buying and the entitlement is bound to the account for re-download on another device; the catalog may be browsed without signing in, and signing in is required to buy or to download a purchased pack. STILL OPEN: free packs, whether updates of a purchased pack are included, and the relation to premium (DEC-PREMIUM). Amended 2026-12-12 by DEC-MON-MODEL, DEC-MON-ACCOUNT-REQUIRED and DEC-MON-PACK-RELATION (change request CR-OLDER-STORE-DECISIONS): (1) Sold: announcer packs first, then the subscription, then credits (DEC-MON-HOSTING-SEQUENCE); the three lines are separate and non-convertible. (2) Account: there is no guest; every user signs in before using the app, so \"catalogue browsable without signing in\" applies only to the public catalogue file, not to a signed-out app; buying and downloading need the account as before. (3) Premium relation: closed by DEC-MON-PACK-RELATION (subscribers may get a percentage discount and now and then a keep-forever promotional pack where the rights allow; no access while subscribed; packs are not bought with credits; a pack does not unlock Analytics). (4) Updates: an owner statement in BACKEND-STACK says a purchase includes updates of the same pack at no extra charge; recorded here as the intended rule. (5) Free packs: allowed; their rights are the rights team's. Nothing is built, priced or paid for."
     },
     {
       "id": "DEC-STORE-HOSTING",
@@ -1276,7 +1281,8 @@
       "related": [
         "DEC-STORE-PAYMENT-PROVIDER",
         "DEC-STORE-OFFLINE-POLICY"
-      ]
+      ],
+      "amended_2026_12_12": "Amended 2026-12-12 (scope and what is already decided; no policy numbers set): the record now covers packs, the subscription and credits. Already decided and unchanged: a full pack refund ends re-download and updates of that pack (owner, 2026-11-14); an unused credit purchase is refundable within a stated window and otherwise local law applies; a chargeback freezes the disputed credits and never removes local features (DEC-MON-CREDIT-POLICY). Still open and the owner's, with the lawyer and accountant: the window length, partial refunds, subscription refund and cancellation terms, and chargeback handling per provider."
     },
     {
       "id": "DEC-STORE-REVENUE-SHARE",
@@ -1307,7 +1313,8 @@
         "DEC-PRIVACY-LEGAL",
         "DEC-RETENTION",
         "DEC-ACCOUNT-ORIGIN"
-      ]
+      ],
+      "amended_2026_12_12": "Amended 2026-12-12 (default recorded, period open): when an account is deleted, orders, ledger entries and payment events that a law requires are kept detached from the account (account_id removed; provider reference and amounts kept) for the statutory period; nothing else about the person is kept (DEC-MON-GRANT-RECORD adds no record). The statutory period and the lawyer's position remain open."
     },
     {
       "id": "DEC-STORE-TAKEDOWN",
@@ -1445,7 +1452,7 @@
       "decided_on": "2026-11-22",
       "channel": "Owner answers relayed by the coordinating session (local_e6af3702) on 2026-11-22 and 2026-11-23 and recorded by agents; the 2026-12-01 amendment was given by the owner in chat with the lead session and recorded by the lead in the change request section 11.",
       "owner_words": "ตามที่แนะนำทั้งหมด (2026-11-22); 2026-12-01, translated: \"I approve reading the countdown number too. Follow the original spec.\"",
-      "decision": "GO for a separate explicit extension that reads the ten in-game top-bar portraits during GAME_IN_PROGRESS only (not PRE_GAME, not draft) from the same duplicated DXGI frame as the minimap, publishing per slot a life state alive/dead/unknown and a hero identity or unknown, in memory for the current match only. Consumers: C1 (observed-dead enemies excluded from coordinated-disappearance grouping; exclusion only, no death discount, unknown means possibly alive; needs a DEC-RISK-DETAIL amendment, RISK-ADMISSION-SPEC 0.2.0, before it is wired) and C2 (enemy status column in the control-window deck only). Conditions: separate visible setting, default ON, off stops the crop and clears memory at once; never disk or network; references and digit templates built at runtime, no Valve art committed or shipped; low confidence is unknown; 1920x1080 at 100 percent only; cost measured and reported with no limit; no memory read, input or automation; the minimap is never delayed by the top-bar path. Ally extension (2026-11-22): life state also for ally slots for the UI-017 team card; no ally HP. Additions (2026-11-23): ally ultimate dot ally_ult_state ready/ready_no_mana/not_ready/unknown from the observed dot colour; top-bar fields written into the per-slot SlotRoster with one writer per field and per-field provenance; cheap per-slot change detection with no extra capture. Amendment (2026-12-01): option B approved; respawn_s is read only from the on-screen timer of a dead slot with runtime-built digit templates, admitted only when plausible against the previous read, never derived from a formula; a countdown between reads is labelled derived; a failed read is unknown. GSI events kill entries are a second independent source for deaths used for cross-checks; requesting the events block needs its own owner decision.",
+      "decision": "GO for a separate explicit extension that reads the ten in-game top-bar portraits during GAME_IN_PROGRESS only (not PRE_GAME, not draft) from the same duplicated DXGI frame as the minimap, publishing per slot a life state alive/dead/unknown and a hero identity or unknown, in memory for the current match only. Consumers: C1 (observed-dead enemies excluded from coordinated-disappearance grouping; exclusion only, no death discount, unknown means possibly alive; needs a DEC-RISK-DETAIL amendment, RISK-ADMISSION-SPEC 0.2.0, before it is wired) and C2 (enemy status column in the control-window deck only). Conditions: separate visible setting, default ON, off stops the crop and clears memory at once; never disk or network; references and digit templates built at runtime, no Valve art committed or shipped; low confidence is unknown; 1920x1080 at 100 percent only; cost measured and reported with no limit; no memory read, input or automation; the minimap is never delayed by the top-bar path. Ally extension (2026-11-22): life state also for ally slots for the UI-017 team card; no ally HP. Additions (2026-11-23): ally ultimate dot ally_ult_state ready/ready_no_mana/not_ready/unknown from the observed dot colour; top-bar fields written into the per-slot SlotRoster with one writer per field and per-field provenance; cheap per-slot change detection with no extra capture. Amendment (2026-12-01): option B approved; respawn_s is read only from the on-screen timer of a dead slot with runtime-built digit templates, admitted only when plausible against the previous read, never derived from a formula; a countdown between reads is labelled derived; a failed read is unknown. GSI events kill entries are a second independent source for deaths used for cross-checks; requesting the events block needs its own owner decision. Amended 2026-12-12 by DEC-MON-TOPBAR-UPLOAD-20261211 (owner \"ตอบ ที่เหลือ ตามแนะนำ\", change request CR-DATED-AMENDMENTS-OLDER-DECISIONS): the condition \"never disk or network\" is amended only for the derived facts (per-slot life state, hero identity, ally ultimate state, respawn number). Those facts may be sent to Kohbor's server, as structured facts with their age, for a signed-in account that has accepted Kohbor Online, and only after the online service is released. The crops, pixels, references, digit templates and the read itself stay in memory for the current match only and never go to disk or network. Every other condition stands, and the list of fields that are not approved or still candidate (overlay display, new alerts or events, player names, PRE_GAME, streak_flame, ally HP and mana bars, enemy ultimate fields, ready_no_mana, the respawn number on the UI-017 ally card) is unchanged: none of them is uploaded. Turning the setting off still stops the crop and clears memory at once, and now also stops uploading these facts.",
       "affected_need_ids": [
         "PN-002",
         "PN-003"
@@ -1519,7 +1526,7 @@
       "decided_on": "2026-11-21",
       "channel": "Owner approval in change request, coord:reports/2026-11-21-cr-orb-mixer.md and OWNER-QUESTIONS.th.md; “Approve all 11”.",
       "owner_statement_th": "“Approve all 11”.",
-      "decision": "Keep the consented display-only own-pick card after the own pick, and add a read-only suggestions list before the pick in one right-edge column x=1728–1907 at 1920×1080, scaled with height. V1 filters fixed public aggregate tables locally by deck-selected position and bracket; fetch at most four fixed public requests per day, sending no user- or match-specific data for the list. Show historical bracket win rate and game count, low-data below 1,000 games, five estimated position groups labelled “ค่าประมาณ” (estimate), disclose that heroes may be banned or picked, and never show win-chance %. Reuse the existing default-off consent switch with one added sentence and add a separate bar on/off switch. Position and bracket are set in the deck. V2 only strikes out picked heroes using Draft Bar 5b; matchup edge remains an open dependency on an adequate source.",
+      "decision": "Keep the consented display-only own-pick card after the own pick, and add a read-only suggestions list before the pick in one right-edge column x=1728–1907 at 1920×1080, scaled with height. V1 filters fixed public aggregate tables locally by deck-selected position and bracket; fetch at most four fixed public requests per day, sending no user- or match-specific data for the list. Show historical bracket win rate and game count, low-data below 1,000 games, five estimated position groups labelled “ค่าประมาณ” (estimate), disclose that heroes may be banned or picked, and never show win-chance %. Reuse the existing default-off consent switch with one added sentence and add a separate bar on/off switch. Position and bracket are set in the deck. V2 only strikes out picked heroes using Draft Bar 5b; matchup edge remains an open dependency on an adequate source. Amended 2026-12-12 (note, no change of behaviour): the fixed public tables, the four-requests-per-day limit, the local filtering and the separate default-off consent stay as shipped, and Kohbor Online does not replace that consent. A later decision may move the source to Kohbor's server for online accounts; that needs its own change request.",
       "reason": "Show how the picked hero performed in public aggregates, with source and freshness visible, while limiting disclosure and preserving Dota's draft UI.",
       "alternatives_considered": [
         "Offline bundled snapshot or no numbers",
@@ -1631,7 +1638,7 @@
       "decided_on": "2026-11-23",
       "channel": "Owner reply \"As recommended\" to the seven recommendations in coord:reports/2026-11-23-coach-analytics-design.md section 7, relayed by the coordinating session on 2026-11-23 and recorded by an agent.",
       "owner_statement_th": "“As recommended”.",
-      "decision": "1. Amended by DEC-ANALYTICS-V2 (2026-11-25): post-match hero-level coaching may analyse observed data for all ten heroes; player names and claims about people are excluded. Per-person analysis of a friend still needs that friend's consent later. 2. Bring gem-dota 0.14.0 into tools/ as a pinned Lab/dev tool (version and file hashes pinned), using the copy already installed on the owner's machine and downloading nothing; the parser for the product is decided after a feasibility spike. 3. Coach comparisons use the owner's own local history only; no OpenDota or STRATZ. DEC-OVERVIEW revision 4 (2026-11-24) permits the separate opt-in OpenDota own-match history path only; it does not permit OpenDota or STRATZ coach analytics. amended by DEC-POSITIONING-20261125 item 2 (owner \"Approve all 5\", 2026-11-25, relayed by the lead, recorded by an agent): Comparisons may also show OpenDota hero benchmarks under the DEC-PICK-STATS rules (a separate off-by-default switch, only the hero ID or a parameterless hero list sent, at most four counted requests per 24 h, attribution, cache deleted on withdrawal); everything else in item 3 is unchanged. 4. Thresholds such as ganked and lane lost use draft values labelled provisional; the owner confirms them after 3-5 matches and they are not changed after seeing a result. 5. Coach text comes from evidence-citing templates, at most 3 per match; no language model. 6. Slice 1 stores no multi-match trends; reports stay import-only. Amended by DEC-LANE-EXPECTATION (2026-11-25): the Analytics lane corpus stores up to 1,500 local hero-level rows for all three lanes without player or match identifiers and is deleted by clear-history; the viewer's own lane average stays separate and excluded from expectations. 7. The user picks replay files; the app never downloads replays.",
+      "decision": "1. Amended by DEC-ANALYTICS-V2 (2026-11-25): post-match hero-level coaching may analyse observed data for all ten heroes; player names and claims about people are excluded. Per-person analysis of a friend still needs that friend's consent later. 2. Bring gem-dota 0.14.0 into tools/ as a pinned Lab/dev tool (version and file hashes pinned), using the copy already installed on the owner's machine and downloading nothing; the parser for the product is decided after a feasibility spike. 3. Coach comparisons use the owner's own local history only; no OpenDota or STRATZ. DEC-OVERVIEW revision 4 (2026-11-24) permits the separate opt-in OpenDota own-match history path only; it does not permit OpenDota or STRATZ coach analytics. amended by DEC-POSITIONING-20261125 item 2 (owner \"Approve all 5\", 2026-11-25, relayed by the lead, recorded by an agent): Comparisons may also show OpenDota hero benchmarks under the DEC-PICK-STATS rules (a separate off-by-default switch, only the hero ID or a parameterless hero list sent, at most four counted requests per 24 h, attribution, cache deleted on withdrawal); everything else in item 3 is unchanged. 4. Thresholds such as ganked and lane lost use draft values labelled provisional; the owner confirms them after 3-5 matches and they are not changed after seeing a result. 5. Coach text comes from evidence-citing templates, at most 3 per match; no language model. 6. Slice 1 stores no multi-match trends; reports stay import-only. Amended by DEC-LANE-EXPECTATION (2026-11-25): the Analytics lane corpus stores up to 1,500 local hero-level rows for all three lanes without player or match identifiers and is deleted by clear-history; the viewer's own lane average stays separate and excluded from expectations. 7. The user picks replay files; the app never downloads replays. Amended 2026-12-12 by DEC-MON-OFFLINE-LINE-20261211 and DEC-MON-MODEL-20261211: for a signed-in online account, post-match coaching is counsel and may be produced by the server from that account's own digests, for example by the agent; the hero-level rule of item 1 (ten heroes, no player names, no claims about people) applies unchanged. Items 2, 4, 6 and 7 stand (including that the app never downloads replays and that thresholds are provisional). Item 3 stands in substance: comparisons use the player's own history, now held on the server for an online account, and no OpenDota or STRATZ source is added. Item 5 (templates, no language model) describes the local coaching of the shipped build; a model-worded server answer follows DEC-MON-LLM-VENDORS-20261211. Local coaching is not withdrawn.",
       "reason": "Give the owner coach-style post-match analysis from local DEM replays while keeping other players' identities, network use and model narrative out of scope.",
       "alternatives_considered": [
         "Analyse all five teammates",
@@ -1719,7 +1726,7 @@
       "decided_by": "product_owner",
       "decided_on": "2026-11-24",
       "channel": "decided by the product owner 2026-11-24, relayed by the lead, recorded by an agent",
-      "decision": "1. Rename \"สรุปผล\" to Analytics while retaining the route. The page has left analysis and Markdown notes, a centre replay minimap and ten hero cards, and an IDE-style chat on the right. 2. This is a feature-specific exception to the AGENTS.md default against cloud data and paid services. The Analytics chat may call Anthropic Claude Messages API only with the user own API key, after explicit consent, while AI is enabled; AI starts off, can be revoked, and sends nothing automatically. The only content sent is derived selected-match context, hero names, the user question, the earlier user and assistant messages of the same match chat (resent unchanged with each question; owner 2026-11-24: \"Yes, resend them\") and open-document text. Player names, Steam/account IDs, raw match ID and file paths are never sent. The API key is never content: it goes only to api.anthropic.com in the HTTPS x-api-key authentication header. The user pays Anthropic directly; Kohbor adds no account, server, telemetry or billing. Without key, consent or AI enablement, no request occurs and local template fallback remains available. 3. Automatically analyse discovered replays only outside matches, one at a time under existing engine admission. Keep newest 20 analysed bundles plus every pinned \"เก็บไว้\" bundle by default, with a 2 GiB size cap. Eviction never deletes source .dem files, notes or chat. 4. Amendment DEC-AI-PROVIDERS (owner decision 2026-11-24, owner words “Approve 1–7”): the Analytics chat supports Anthropic, OpenAI Platform API key, OpenRouter, Google Gemini, xAI Grok, DeepSeek, Qwen (DashScope compatible mode), user-run Ollama, LiteLLM, and a user-entered OpenAI-compatible endpoint, using API keys only and no ChatGPT subscription login. Unverified providers are hidden by default until an owner-side verified flag is set after a recorded live test; an off-by-default Developer-mode toggle reveals unverified rows without verifying them. Provider consent is per provider and origin; keys are DPAPI-protected per provider and bound to origin. User endpoints are HTTPS or HTTP loopback only, redirects are never followed, and local providers are never started by Kohbor. AI questions are blocked during draft, pregame and live phases. Switching providers in an existing match chat warns that earlier messages and old-provider answers will be sent to the new company. Anthropic keeps its closed three-model list; other providers allow typed model IDs and explicit fetch. A user-pressed “บันทึกเป็นโน้ต” fallback is used when tools are unavailable. No ChatGPT subscription sign-in is supported.",
+      "decision": "1. Rename \"สรุปผล\" to Analytics while retaining the route. The page has left analysis and Markdown notes, a centre replay minimap and ten hero cards, and an IDE-style chat on the right. 2. This is a feature-specific exception to the AGENTS.md default against cloud data and paid services. The Analytics chat may call Anthropic Claude Messages API only with the user own API key, after explicit consent, while AI is enabled; AI starts off, can be revoked, and sends nothing automatically. The only content sent is derived selected-match context, hero names, the user question, the earlier user and assistant messages of the same match chat (resent unchanged with each question; owner 2026-11-24: \"Yes, resend them\") and open-document text. Player names, Steam/account IDs, raw match ID and file paths are never sent. The API key is never content: it goes only to api.anthropic.com in the HTTPS x-api-key authentication header. The user pays Anthropic directly; Kohbor adds no account, server, telemetry or billing. Without key, consent or AI enablement, no request occurs and local template fallback remains available. 3. Automatically analyse discovered replays only outside matches, one at a time under existing engine admission. Keep newest 20 analysed bundles plus every pinned \"เก็บไว้\" bundle by default, with a 2 GiB size cap. Eviction never deletes source .dem files, notes or chat. 4. Amendment DEC-AI-PROVIDERS (owner decision 2026-11-24, owner words “Approve 1–7”): the Analytics chat supports Anthropic, OpenAI Platform API key, OpenRouter, Google Gemini, xAI Grok, DeepSeek, Qwen (DashScope compatible mode), user-run Ollama, LiteLLM, and a user-entered OpenAI-compatible endpoint, using API keys only and no ChatGPT subscription login. Unverified providers are hidden by default until an owner-side verified flag is set after a recorded live test; an off-by-default Developer-mode toggle reveals unverified rows without verifying them. Provider consent is per provider and origin; keys are DPAPI-protected per provider and bound to origin. User endpoints are HTTPS or HTTP loopback only, redirects are never followed, and local providers are never started by Kohbor. AI questions are blocked during draft, pregame and live phases. Switching providers in an existing match chat warns that earlier messages and old-provider answers will be sent to the new company. Anthropic keeps its closed three-model list; other providers allow typed model IDs and explicit fetch. A user-pressed “บันทึกเป็นโน้ต” fallback is used when tools are unavailable. No ChatGPT subscription sign-in is supported. Amended 2026-12-12 by DEC-MON-MODEL-20261211, DEC-MON-ACCOUNT-REQUIRED-20261211 and DEC-MON-LOCAL-LLM-20261211: the statement \"Kohbor adds no account, server, telemetry or billing\" no longer describes the product; Kohbor has an account, a server and billing for the online service. The Analytics chat's own route is unchanged: the user's own provider key, per-provider consent, the derived projection without names, ids or paths, direct payment to the provider, and local template fallback. Whether the key-based chat stays, becomes connector mode (a server-made brief worded by the user's own model, subscribers only) or is retired is not decided. Items 1, 3 and 4 are untouched.",
       "reason": "Provide the Analytics replay workspace and optional user-authorized cloud assistance without a Kohbor service or disclosure of replay identifiers, while bounding derived storage and preserving notes.",
       "alternatives_considered": [
         "Keep only template answers",
@@ -1754,7 +1761,7 @@
       "decided_on": "2026-11-24",
       "channel": "decided by the product owner 2026-11-24, relayed by the lead, recorded by an agent",
       "owner_words": "Approve 1–7",
-      "decision": "Amends DEC-ANALYTICS items 1 and 2 for the Analytics chat only. 1. The Analytics chat may call Anthropic, OpenAI using a Platform API key, OpenRouter, Google Gemini, xAI Grok, DeepSeek, Qwen in DashScope compatible mode, Ollama, LiteLLM and a user-entered OpenAI-compatible endpoint, using the user's API key where required; no ChatGPT subscription sign-in is supported. 2. A provider not tested live with a real key remains hidden from the picker until an owner-side action sets its verified flag after a live test is recorded. The off-by-default toggle “แสดงผู้ให้บริการที่ยังไม่ทดสอบ” reveals untested rows but does not mark them verified. Anthropic remains unverified until a live test is recorded. 3. The user may run Ollama or LiteLLM on loopback; the user starts that program and Kohbor never does. Kohbor sends no questions during draft, pregame or live match phases and shows a clear blocked message. 4. When tool calling is unavailable or fails, the user may press “บันทึกเป็นโน้ต”; no note is written automatically by the fallback. 5. Switching providers in a same-match chat requires a clear warning that earlier messages, including replies from the previous provider, will be sent to the new company. 6. Model IDs may be typed or fetched for every provider except Anthropic, which keeps its closed list of three. 7. Authentication is API key only; there is no Sign in with ChatGPT or subscription login. Existing content projection and direct provider payment in DEC-ANALYTICS remain. Consent is per provider and endpoint origin. Fixed providers use compiled HTTPS hosts; Qwen uses its closed host list; user-entered endpoints allow HTTPS or HTTP only to 127.0.0.1, [::1] or localhost, contain no credentials, query or fragment, and never follow redirects. Keys are stored in per-provider current-user DPAPI records bound to origin and sent only in the provider authentication header; loopback endpoints may omit a key. The app never starts a local model process. A loopback label appears only for loopback endpoints and says Kohbor cannot know whether that local program forwards data. Providers without live evidence stay unverified; synthetic tests never set verified.\nAmendment by DEC-UX-REVIEW-20261125 (owner words \"Approve all 11\"), decision 8: the untested-provider toggle is available only in Developer mode. Other users see that AI is unavailable in this release and the chat stays collapsed.",
+      "decision": "Amends DEC-ANALYTICS items 1 and 2 for the Analytics chat only. 1. The Analytics chat may call Anthropic, OpenAI using a Platform API key, OpenRouter, Google Gemini, xAI Grok, DeepSeek, Qwen in DashScope compatible mode, Ollama, LiteLLM and a user-entered OpenAI-compatible endpoint, using the user's API key where required; no ChatGPT subscription sign-in is supported. 2. A provider not tested live with a real key remains hidden from the picker until an owner-side action sets its verified flag after a live test is recorded. The off-by-default toggle “แสดงผู้ให้บริการที่ยังไม่ทดสอบ” reveals untested rows but does not mark them verified. Anthropic remains unverified until a live test is recorded. 3. The user may run Ollama or LiteLLM on loopback; the user starts that program and Kohbor never does. Kohbor sends no questions during draft, pregame or live match phases and shows a clear blocked message. 4. When tool calling is unavailable or fails, the user may press “บันทึกเป็นโน้ต”; no note is written automatically by the fallback. 5. Switching providers in a same-match chat requires a clear warning that earlier messages, including replies from the previous provider, will be sent to the new company. 6. Model IDs may be typed or fetched for every provider except Anthropic, which keeps its closed list of three. 7. Authentication is API key only; there is no Sign in with ChatGPT or subscription login. Existing content projection and direct provider payment in DEC-ANALYTICS remain. Consent is per provider and endpoint origin. Fixed providers use compiled HTTPS hosts; Qwen uses its closed host list; user-entered endpoints allow HTTPS or HTTP only to 127.0.0.1, [::1] or localhost, contain no credentials, query or fragment, and never follow redirects. Keys are stored in per-provider current-user DPAPI records bound to origin and sent only in the provider authentication header; loopback endpoints may omit a key. The app never starts a local model process. A loopback label appears only for loopback endpoints and says Kohbor cannot know whether that local program forwards data. Providers without live evidence stay unverified; synthetic tests never set verified.\nAmendment by DEC-UX-REVIEW-20261125 (owner words \"Approve all 11\"), decision 8: the untested-provider toggle is available only in Developer mode. Other users see that AI is unavailable in this release and the chat stays collapsed. Amended 2026-12-12 (clarification of scope): this record governs the Analytics chat's user-chosen providers only. It does not govern the Kohbor agent, whose vendors, terms and no-training conditions are DEC-MON-LLM-VENDORS-20261211, nor connector mode (DEC-MON-LOCAL-LLM-20261211). The rule that no question is sent during draft, pregame or live match phases stays for the Analytics chat and for loopback providers. No other change.",
       "reason": "Allow owner-controlled provider choice while preserving explicit consent, key isolation, local-match resource protection and honest verification state.",
       "alternatives_considered": [
         "Keep Anthropic only",
@@ -2902,7 +2909,8 @@
       "related": [
         "DEC-IMPROVEMENT-PROGRAM-CR-20261209",
         "DEC-REVENUE-ORDER-20261209"
-      ]
+      ],
+      "applied_by": "CR-SECURITY-PRIVACY-ONLINE-SERVICE approved 2026-12-12: docs/security/SECURITY-PRIVACY.md 0.3.10 (deferred until the online service is released); the decision stays open to later change requests (screens, contracts, retention numbers)"
     },
     {
       "id": "DEC-REVENUE-ORDER-20261209",
@@ -2917,6 +2925,7 @@
       "decision": "(1) PRD rule 8 stays: a tier changes presentation only. (2) First revenue steps in order: announcer packs (DEC-STORE-SCOPE), then presentation-only Premium. (3) The agent may draft DEC-PREMIUM from coord:reports/2026-12-09-draft-dec-premium.md; no code, no provider. (4) The agent may draft the improvement-program CR from coord:reports/2026-12-09-draft-cr-improvement-program.md. (5) A closed beta without payments is approved; measurement only through opt-in channels.",
       "not_decided": "Payment provider, currency, price, tax, refunds and trial rules (owner and legal); capability gating (voice assistant, draft advice and similar) which needs its own owner decision changing rule 8; DEC-PREMIUM closure (stays deferred, M7); no price, subscription or payment authorisation exists.",
       "evidence": "coord:reports/2026-12-09-business-model-premium-and-improvement-program-proposal.md (agent proposal, no market data)",
+      "superseded_in_part_by": "DEC-MON-MODEL-20261211 (2026-12-11): items 1 and 2 (PRD rule 8 stays; presentation-only Premium) are replaced by the owner. Items 3 to 5 stand.",
       "related": [
         "DEC-PREMIUM",
         "DEC-STORE-SCOPE"
@@ -2947,6 +2956,471 @@
       "related": [
         "DEC-PRIVACY-CONSENT-20261209",
         "DEC-PREMIUM"
+      ]
+    },
+    {
+      "id": "DEC-MON-MODEL-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Any design, change request or build that depends on a subscription, a credit wallet or a server-side agent; requirement text beyond the rule 8 slice (other change requests of the design package).",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "รับโมเดล 3 ทางตามที่แนะนำ แล้วบันทึกเป็นมติ (answering decision D-1 of the design package); later the same day, asked whether the model replaces PRD rule 8: แทนข้อ 8",
+      "decision": "Kohbor has three revenue lines with separate entitlements that never convert into each other: (1) a monthly subscription that gives unlimited use of the Analytics module, under fair-use limits that are published; (2) a credit wallet, topped up by the player, that is the quota for the AI agent in the game and in the app; (3) announcer packs bought once, kept permanently and playable offline (STORE-PACK-DELIVERY, DEC-STORE-SCOPE). This replaces PRD rule 8 (a tier changes presentation only): owner answer \"แทนข้อ 8\" on 2026-12-11. Gating Analytics by subscription and the agent by credits is therefore allowed capability gating; the PRD text itself is not edited here. Recorded as the owner's design input, not as decisions: the owner statements of 2026-12-11 that server-side storage of user data is wanted, that offline use is for features that do not recommend (for example packs), that advice comes from the server, that a local LLM option is wanted and that the agent has per-player memory.",
+      "reason": "Owner wants recurring revenue from Analytics, usage revenue from the agent and one-time revenue from packs, with the server holding the analytics and the agent.",
+      "not_decided": "Every other decision of the package (D-2 to D-20 in 08-baseline-impact-and-owner-decisions.md): upload contract and consent model, the offline line (reflex versus counsel), what the subscription gates, free-account quota, credit policy and prepaid-balance rules, local LLM and own-key mode, production hosting, spend and timing, voice audio, minimum age, memory, LLM vendors, the top-bar upload amendment, Valve position, identity link. No price, currency amount, payment provider, seller entity, tax, refund rule, trial rule or fair-use limit. PRD rule 8 and PREMIUM-001 to 005 are rewritten by the approved CR; DEC-PREMIUM is superseded. No build is authorised. ",
+      "open_conflicts": [
+        "The Analytics design approved on 2026-12-11 says local and private by default, no upload, no account. Partly settled by DEC-MON-DATA-EGRESS-20261211: guests stay fully local and upload nothing; accounts that accept Kohbor Online may upload. The Analytics spec still needs its amendment (package CR-8).",
+        "Settled in principle by DEC-MON-DATA-EGRESS-20261211 (explicit, unticked, revocable opt-in at account creation that names fields and recipient). Open: whether one Kohbor Online switch satisfies \"one opt-in per purpose\"; the consent specification must decide. The AGENTS.md wording is on branch docs/privacy-consent-rule and is not merged.",
+        "Alpha rules (THB 0 spend ceiling, broker on the owner's PC) cannot run a paid agent service.",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211 (sign-in before use, no guest) conflicts with CORE-001 (the local core starts without account), PRD rule 1 and the protected-set wording that cites rule 1, and with ACCOUNT-002 / rule 26 (no profile stored). Owner-approved CR-RULE8-CAPABILITY-GATING stays valid because an account is not an entitlement; the account rules need their own change requests (package CR-3, CR-4, CR-5)."
+      ],
+      "evidence": "coord:design/monetization-20261211/ (agent design proposal, not approved, no market data, no verified prices)",
+      "related": [
+        "DEC-PREMIUM",
+        "DEC-REVENUE-ORDER-20261209",
+        "DEC-PRIVACY-CONSENT-20261209",
+        "DEC-STORE-SCOPE",
+        "DEC-STORE-PAYMENT-PROVIDER"
+      ],
+      "cr_approved": "CR-RULE8-CAPABILITY-GATING approved by the owner 2026-12-11 (\"อนุมัติตามแนะนำ\", Q1 to Q6 as recommended) and applied to PRD rule 8, PREMIUM-001 to 005, PN-012 and PN-020, UX-SPEC section 7, SDD, SAD, FEATURE-CATALOG, TP-12 and UAT-12. Record: coord:reports/2026-12-11-cr-rule8-capability-gating.md"
+    },
+    {
+      "id": "DEC-MON-ENTITLEMENT-AUTHORITY",
+      "status": "open",
+      "milestone": "M7",
+      "blocks": "Production issuing of any paid-capability authority: subscription, credit balance and pack receipt authority.",
+      "owner_role": "service/security architect",
+      "safe_interim": "Free state only; authority absent; fixtures only in tests.",
+      "closure_evidence": "Accepted subject, installation, RLS, key custody, revocation and rollback design, a decision on lease or token lifetime, refresh and installation limit (the former planned 7 days, 24 h and 2 installations are no longer requirement text), and native signed-authority tests.",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-PREMIUM",
+        "PREMIUM-001",
+        "PREMIUM-002"
+      ]
+    },
+    {
+      "id": "DEC-MON-DATA-EGRESS-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "The upload contract and consent model of any server-side feature (live counsel, digests, Analytics, agent, memory); the consent specification and the SECURITY-PRIVACY rewrite (package CR-6).",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-2 เรื่องความยินยอมตามแนะนำ (answering decision D-2 of the design package)",
+      "decision": "(1) What leaves the PC is structured facts only: never pixels or crops, never player names, Steam ids of other people or chat, and no replay file. (2) Guests are fully local and upload nothing. (3) A signed-in account may use the online features after it accepts Kohbor Online at account creation: an explicit opt-in, not pre-ticked, that states what is uploaded, why, where it is stored, what never leaves and the recipient, and that can be revoked as easily as it was given. Signing in, buying a subscription or buying credits is not that consent. Declining leaves a signed-in account with packs and social only. (4) Three separate switches, off by default: agent memory, voice audio to a server, and help improve Kohbor (use of de-identified digests and feedback). (5) Revoking stops uploads at once; the player chooses to keep or delete the stored history. This is the consented flow of DEC-PRIVACY-CONSENT-20261209; it keeps that rule's conditions (off by default, named fields and recipient, revocable).",
+      "reason": "Owner wants server-side analytics and an agent with memory while keeping consent visible and revocable.",
+      "not_decided": "Top-bar-derived facts (D-17): DEC-TOPBAR-CV 'never disk or net' stands, those fields stay out of the stream. The optional full replay-bundle upload for a cross-device library (the package lists it as opt-in, its own D-2 text says no replays: not decided). Marketing messages. Retention periods, jurisdictions, minimum age (D-11), legal basis and PDPA review, processors and LLM vendors (D-16), fair-use limits, the byte budgets (design targets, unmeasured). Whether one Kohbor Online switch satisfies 'one opt-in per purpose' of the 2026-12-09 rule. No requirement or SECURITY-PRIVACY text is changed, AGENTS.md is untouched and no build is authorised: a consented flow still needs its own owner-approved change request and consent specification (package CR-6).",
+      "evidence": "coord:design/monetization-20261211/ files 02 section 4 and 06 section 8 (agent proposal)",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-PRIVACY-CONSENT-20261209",
+        "DEC-TOPBAR-CV",
+        "DEC-SIGNIN-OPTIONAL"
+      ],
+      "superseded_in_part_by": "DEC-MON-ACCOUNT-REQUIRED-20261211: item (2) \"guests are fully local and upload nothing\" no longer applies because there is no guest mode. Items (1), (3), (4) and (5) stand: a signed-in account that has not accepted Kohbor Online uploads nothing.",
+      "applied_by": "CR-SECURITY-PRIVACY-ONLINE-SERVICE approved 2026-12-12: docs/security/SECURITY-PRIVACY.md 0.3.10 (deferred until the online service is released); the decision stays open to later change requests (screens, contracts, retention numbers)"
+    },
+    {
+      "id": "DEC-MON-ACCOUNT-REQUIRED-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Onboarding and startup flow, the account requirements (CORE-001, ACCOUNT-001 to 002 and following), the rule 26 allow-list, and any user-profile schema for analytics.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "บังคับให้ต้องมีไอดี ไม่เอาแบบguest เราจะเก็บเป็นuser profile เพื่อวิเคราะห์ (scope chosen by the owner when asked: \"ต้องล็อกอินก่อนใช้แอป\")",
+      "decision": "There is no guest mode. Every user has a Kohbor account and signs in before using the app. The first launch on an installation needs the network to sign in; afterwards the app starts offline on the stored session and the offline features (local cues from the own admitted state, installed packs) work as already decided, while server-produced capabilities need the network. Kohbor keeps a user profile per account to analyse that player's play. This reverses the owner's earlier rejection of mandatory sign-in for the whole app (DEC-SIGNIN-OPTIONAL).",
+      "reason": "Owner wants every player on the platform with a profile for personalised analytics and a harder-to-copy product.",
+      "not_decided": "How long a stored session lets the app start offline before it must be verified online again; what the profile holds and its retention (the rule 26 allow-list, ACCOUNT-002 'no email, profile or provider token' and the alpha's recorded deviations need a successor); the lawful basis and PDPA review for a mandatory account and profile (consent cannot be made a condition of use, so the Kohbor Online opt-in of DEC-MON-DATA-EGRESS-20261211 still decides what is uploaded); minimum age (D-11); sign-in provider options beyond Google; migration of existing alpha testers; the onboarding screens. No requirement text changes yet: CORE-001, PRD rule 1 and ACCOUNT-002 stay as written until their change requests are approved. No build is authorised.",
+      "open_conflicts": [
+        "CORE-001 ('local core starts without account') and PRD rule 1.",
+        "ACCOUNT-002 and rule 26 (stores no profile).",
+        "DEC-GUEST-PEER and guest wording in the SRS and SECURITY-PRIVACY (five SRS mentions, two in SECURITY-PRIVACY) become moot and need clean-up in the change requests.",
+        "DEC-ALPHA gating: current alpha builds have optional sign-in."
+      ],
+      "evidence": "coord:design/monetization-20261211/ files 02 and 06 (agent proposal; the package assumed guests, so its guest sections no longer apply)",
+      "related": [
+        "DEC-SIGNIN-OPTIONAL",
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-DATA-EGRESS-20261211",
+        "DEC-GUEST-PEER"
+      ]
+    },
+    {
+      "id": "DEC-MON-OFFLINE-LINE-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Classification of every feature as local or server-produced; the client and server split; which features may work offline.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-3 ตามแนะนำ (answering decision D-3 of the design package)",
+      "decision": "The offline line is reflex versus counsel. Reflex is a deterministic cue or fact computed from the player's own admitted state, a timer or a locally observed frame by code that ships in the installer (examples: rune and objective timers, own danger and health warnings, buyback available, coverage lost, announcer lines for events). Reflex runs locally, is free, works offline and is never gated by an entitlement or a balance. This includes critical warnings and the latency-critical danger path (QUALITY-001), which stay local. Counsel is anything that recommends an action, ranks options, predicts an outcome, explains why, compares with history, or uses a model, a table or a memory that Kohbor holds (examples: pick or buy advice, fight or risk model scores, post-match review, the agent); it is produced by the server and needs the network and a signed-in account. Test for a new feature: if the server vanished, could the output still be exactly right? If yes it is reflex; if it needs judgement, statistics or history it is counsel.",
+      "reason": "Safety cues must not depend on the network inside a fight, and the valuable trainable logic stays on the server where it can be protected.",
+      "not_decided": "Which gate applies to each counsel feature (subscription, credits or free quota: D-4, D-5, D-6); the classification of features that already ship in the installer and compute advice locally (counter-picks, item suggestions, the risk heuristics, the draft bar): this decision withdraws none of them and says nothing about moving them; how long the stored session lets the app start offline (DEC-MON-ACCOUNT-REQUIRED-20261211). No requirement text changes (QUALITY-001, CORE-001 and PRD rule 1 are untouched here) and no build is authorised.",
+      "evidence": "coord:design/monetization-20261211/02-client-server-split.md section 1 (agent proposal)",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211",
+        "DEC-MON-DATA-EGRESS-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-SUB-SCOPE-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "The entitlement matrix, the Analytics gating design, the rewrite of UI-020 to UI-026 and MEM-006 to MEM-008, and the subscription price structure.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-4 ตามแนะนำ (answering decision D-4 of the design package)",
+      "decision": "The monthly subscription gates full Analytics: the ten match tabs, Profile, Heroes, Trends, Visual Lab, cross-match maps, habits and benchmarks against the player's own history, unlimited within published fair-use limits. Free for every signed-in account (there is no guest): the last-match summary card (one screen, for the newest matches within a free quota) and playback of a locally parsed replay (the 2D viewer), which works offline because it shows what happened and recommends nothing. Reflex features (DEC-MON-OFFLINE-LINE-20261211), installed packs and replay parsing into the local bundle are never gated.",
+      "reason": "Gives the subscription a clear product (Analytics) and leaves a free taste and the plain replay viewer without making safety or local features depend on payment.",
+      "not_decided": "The free quota of matches for the summary card; the fair-use limits (DEC-MON-FAIR-USE); price, trial and billing rules; which tabs or fields the free card shows; whether features that already ship ungated in the installer are withdrawn (this decision withdraws none). Limit stated plainly: any gate that only a client check enforces on data already in the local bundle can be patched out by someone who edits the installer, so only server-computed Analytics views are protected in fact; the design must say which views are which (package CR-8, U-11). No requirement text changes (UI-020 to UI-026, MEM-006 to MEM-008 and the 2026-12-11 Analytics spec stay as written until their change requests are approved) and no build is authorised.",
+      "evidence": "coord:design/monetization-20261211/01-business-model.md section 3 (agent proposal)",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-OFFLINE-LINE-20261211",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-LIVE-ADVICE-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "The tiering of standard live advice, its server-side design and quota mechanism, and the entitlement matrix row for it.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-5 ตามแนะนำ (answering decision D-5 of the design package)",
+      "decision": "Standard live advice produced without an LLM (draft suggestions, item path, lane expectation) is counsel under DEC-MON-OFFLINE-LINE-20261211, so the server produces it and it needs the network and a signed-in account. Every signed-in account gets it within a free fair-use quota. Subscribers get it unlimited within fair use and personalized to their own history. It does not cost credits. Credits and the agent remain a separate line (DEC-MON-MODEL-20261211).",
+      "reason": "Gives free accounts a real taste of counsel and gives the subscription a clear upgrade (unlimited and personalized) without charging credits for non-LLM advice.",
+      "not_decided": "The size and period of the free quota and what happens when it is used up in a match (a match that has started keeps the advice it was entitled to at its start, per PRD rule 8 as amended); the fair-use limits; the exact list of what counts as standard live advice; whether advice features that already ship in the installer (counter-picks, item suggestions, draft bar) are moved to the server or withdrawn: none is. Personalization from history needs the Kohbor Online opt-in and, for memory-based items, the memory switch (DEC-MON-DATA-EGRESS-20261211). No requirement text changes and no build is authorised.",
+      "evidence": "coord:design/monetization-20261211/01-business-model.md section 3 and 08 section 4 D-5 (agent proposal)",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-OFFLINE-LINE-20261211",
+        "DEC-MON-SUB-SCOPE-20261211",
+        "DEC-MON-DATA-EGRESS-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-CREDIT-POLICY-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "The credit wallet design, the price book structure for credits, and the agent billing flow. Selling credits is blocked until the legal question below is answered.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-6 ตามแนะนำ (answering decision D-6 of the design package)",
+      "decision": "Credits pay only for the Kohbor agent. (1) Fixed credit price per action class, shown to the player before the action; token counts never appear in the bill. (2) The in-match coach session costs a flat amount per match, reserved in full at match start, so a balance never runs out mid-match and a player never watches a meter during a fight; a match that started with a valid reservation keeps it to its end. (3) Paid credits do not expire while the account exists. (4) Bonus credits always expire, and are spent first, then paid credits oldest first. (5) Credits are a closed, single-purpose balance: non-transferable, not redeemable for money, usable only for the Kohbor agent, with a per-account balance cap. (6) A refund covers a wholly unused purchase within a stated window; otherwise local law applies. (7) A chargeback freezes the disputed credits and never removes local features.",
+      "reason": "A predictable price per action and a balance that cannot run out mid-fight fit a game, and a closed non-expiring balance is the safer consumer-protection default.",
+      "not_decided": "Every number: credit price per pack, action-class prices, the free starter and subscriber grants, the balance cap, the refund window. The legal question stays open and is not answered by this decision: whether a closed-loop prepaid credit balance needs an e-payment licence in Thailand, and the rules on expiry of prepaid value for Thai and USD buyers (the package found only a dated secondary source). The package says a lawyer must confirm before credits are sold: credits are therefore not sold, and no purchase flow is built, until the owner records that answer. Also not decided: the payment provider, VAT and tax display, trial terms (DEC-MON-TRIAL), whether the agent itself ships. No requirement text changes (PREMIUM-005 stays deferred) and no build is authorised.",
+      "evidence": "coord:design/monetization-20261211/01-business-model.md sections 5 to 7 and 08 section 4 D-6 (agent proposal)",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-LIVE-ADVICE-20261211",
+        "DEC-MON-SUB-SCOPE-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-LOCAL-LLM-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "The design of the local-model option, the brief format, and what becomes of the existing bring-your-own-key Analytics chat.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-7 ตามแนะนำ (answering decision D-7 of the design package)",
+      "decision": "A local or own-key model is offered only as connector mode. The Kohbor server does all the counsel work and produces a compact structured brief (facts, findings, recommendation, confidence, sources); the user's own model, local (Ollama or another OpenAI-compatible loopback endpoint) or the user's own cloud key, only turns the brief into conversation. Available to Analytics subscribers; it costs no credits because Kohbor has no inference cost; the brief requests are rate-limited by a fair-use cap. Outside matches only until measurements justify more (draft, pregame and live phases blocked, as DEC-AI-PROVIDERS already rules). It does not work offline: no brief, no answer. Kohbor ships no model weights and starts no model process. A brief never contains the knowledge tables, prompts or thresholds, and anything in a brief is treated as public. Answers are labelled as worded by the user's own model and Kohbor's quality gates do not cover them. No model is labelled compatible before measurement.",
+      "reason": "The server stays the brain, nothing new has to be shipped or protected, and the subscription keeps its value.",
+      "not_decided": "The brief request cap; whether the existing bring-your-own-key Analytics chat that works without the Kohbor server is retired or kept (the package assumed guests could keep it; there is no guest mode, DEC-MON-ACCOUNT-REQUIRED-20261211); whether a model may be bundled later for wording or speech tasks (needs measurement, a redistribution licence and the signed delivery path); in-match use (needs the measurements of package 03 section 6.5, bound to model hash, runtime, driver and patch); the effect on credit sales (to be measured). No requirement text changes (DEC-AI-PROVIDERS stays as written) and no build is authorised.",
+      "evidence": "coord:design/monetization-20261211/03-agent-memory-and-local-llm.md section 6 and 08 section 4 D-7 (agent proposal)",
+      "related": [
+        "DEC-AI-PROVIDERS",
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-OFFLINE-LINE-20261211",
+        "DEC-MON-SUB-SCOPE-20261211",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-HOSTING-SEQUENCE-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Choice of production host and plan, any spend, the order of work against the MVP, and the order in which each paid line goes on sale.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-8 ตามแนะนำ (answering decision D-8 of the design package)",
+      "decision": "(1) Production runs on managed hosting before any paid line goes on sale; nothing paid is ever served from the owner's home PC. The direction is the package's option A (managed Postgres, which may stay the existing Supabase project on a paid plan, plus a managed container platform in a nearby region, with a Cloudflare edge and object store), kept so that a later move to a single large provider is a dump-and-restore plus a DNS change. (2) Work starts with fakes at no spend: a ledger library with property tests, a fake payment provider, a fake LLM gateway, a loopback fake server, the client digest builder with byte-budget measurement on recorded captures, consent screens, router and templates, and the installation-key spike. (3) Order of sale: announcer packs first, then the subscription, then credits and the agent.",
+      "reason": "Packs are the simplest money flow and are already designed; a subscription adds a state machine but no per-use cost; credits add real liabilities and a variable vendor bill, so they come last.",
+      "not_decided": "Every amount and every vendor contract: the host plan and its price, the region, the recovery objectives, any LLM vendor, the payment provider and seller entity, the budget cap for staging and for LLM spend. The owner's alpha spend ceiling of THB 0 stands until the owner states a spend. Not decided: when the fakes start against the MVP queue (the package says 'if capacity allows'; the earlier owner rule that the M4a demo waits for all of M3 is unchanged); no work order, claim or task for any of it has been issued by this decision. Also: the prerequisites of each phase (legal answer on credits, rights documents per pack, DEC-STORE-* closed, price book, fair-use limits, privacy notice and terms after legal review) stay open and must be met before the phase that needs them. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/07-operations-rollout-cost.md section 4, 04-server-architecture-and-data.md section 3.1 and 08 section 4 D-8 (agent proposal)",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-CREDIT-POLICY-20261211",
+        "DEC-REVENUE-ORDER-20261209",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211"
+      ],
+      "applied_by": "CR-STORE-BACKEND-PRODUCTION approved 2026-12-12: docs/design/STORE-PACK-DELIVERY.md and docs/design/BACKEND-STACK.md 0.2.0 (deferred until commerce goes live); the decision stays open to later change requests"
+    },
+    {
+      "id": "DEC-MON-VOICE-AUDIO-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Whether microphone audio ever goes to a Kohbor or vendor server; the speech-input design of the agent.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-9 ตามแนะนำ (answering decision D-9 of the design package)",
+      "decision": "Microphone audio does not leave the PC at first launch. The first release uses local speech handling only: typed input, hotkey intents and templated voice answers, plus a local recogniser where one is good enough on that PC. Sending push-to-talk audio to a server for transcription may be offered later, and only as its own separate, off-by-default consent switch, after a vendor with a no-retention and no-training term is contracted and after legal review. Until then VOICE-005 and the PRD statement that there is no cloud microphone processing stay as written.",
+      "reason": "Keeps the strongest privacy default for the one input that is most sensitive, and avoids a reversal of VOICE-005 before a vendor and legal review exist.",
+      "not_decided": "Whether and when server transcription is ever offered; the vendor; the legal basis and review; the buffer bounds beyond the existing ones; which local recogniser is used (the voice assistant plan and the owner's FUNG-based Thai recogniser are separate decisions). No requirement text changes and no build is authorised.",
+      "evidence": "coord:design/monetization-20261211/03-agent-memory-and-local-llm.md section 3.4 and 08 section 4 D-9 (agent proposal)",
+      "related": [
+        "DEC-MON-DATA-EGRESS-20261211",
+        "DEC-MON-MODEL-20261211",
+        "DEC-VOICE-BUFFER"
+      ]
+    },
+    {
+      "id": "DEC-MON-SEQUENCE-MVP-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "When any monetization or server work may start against the unfinished MVP (M3, M4a), and which phases are allowed before those close.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-10 ตามแนะนำ (answering decision D-10 of the design package)",
+      "decision": "Before M3 and M4a close, only phase P1 of the design package may start: fakes, the ledger library with property tests, the fake payment provider and fake LLM gateway, the loopback fake server, the client digest builder with byte-budget measurement on recorded captures, consent screens, router and templates, and the installation-key spike. It runs only on capacity the MVP does not need, so MVP work keeps priority, and it does not rewrite or slow any shipped local feature. Nothing from P2 onward (a real server, a real payment provider, the store, the agent, any spend) starts before the owner records that the MVP gates the owner set are met. The rule that the M4a demo waits for all of M3 is unchanged.",
+      "reason": "The design is a second product on top of an unfinished MVP (package risk R16). Fakes and measurements cost no spend and no user-facing risk, and they test the design's assumptions early; everything else would compete with the MVP.",
+      "not_decided": "No work order, claim or task is issued by this decision; the owner starts P1 by issuing one. Not decided: which MVP gates must close before P2, who works P1, and when. Every amount, vendor and the legal answer on credits stay open. The THB 0 alpha spend ceiling stands. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/08-baseline-impact-and-owner-decisions.md section 4 D-10 and B41, 07-operations-rollout-cost.md phase P1 and risk R16 (agent proposal)",
+      "related": [
+        "DEC-MON-HOSTING-SEQUENCE-20261211",
+        "DEC-MON-MODEL-20261211",
+        "DEC-M4A-DEMO-SUBSET-20261201"
+      ]
+    },
+    {
+      "id": "DEC-MON-AGE-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "The minimum age to create an account and the age to buy anything, and the age screen of the sign-in and store flows.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-11 ตามแนะนำ (answering decision D-11 of the design package)",
+      "decision": "The minimum age to create an account and the age to make a purchase are set by a lawyer, not by an agent or by this record; no number is chosen here. The product keeps only an age band, never a birth date. Kohbor shows no behavioural advertising to anyone and builds no feature aimed at minors. No purchase flow (credits, subscription, packs) is built or sold until the owner records the lawyer's answer on both ages.",
+      "reason": "Dota 2 has a young audience, and the Thai rules on a minor's consent and on contracts made by minors, and the rules of foreign buyers' countries, were not verified in the design session. Guessing an age would be a legal commitment made without the facts.",
+      "not_decided": "The minimum account age; the purchase age; the age bands themselves; how a band is asked and checked; parental consent if any; the lawyer and the date. The sign-in screen stays as it is until the owner records the answer. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md minors section and 08-baseline-impact-and-owner-decisions.md section 4 D-11 (agent proposal; Thai and foreign rules not verified)",
+      "related": [
+        "DEC-MON-ACCOUNT-REQUIRED-20261211",
+        "DEC-MON-CREDIT-POLICY-20261211",
+        "DEC-MON-DATA-EGRESS-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-GRANT-RECORD-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Whether anything is kept after an account is deleted so that a trial or starter grant cannot be claimed again, and the deletion-ledger exception that would need.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-12 ตามแนะนำ (answering decision D-12 of the design package)",
+      "decision": "Nothing new is kept after an account is deleted to block repeat grants. The existing deletion ledger on main (DEC-DELETION-LEDGER: one entry holding only the keyed login-identity hash and the deletion time, purged 30 days after deletion) is the only record, and it gets no new exception. A person who deletes an account and comes back after those 30 days may receive a trial or starter grant again. If farming of trials or starter credits is observed, the owner is asked to decide a stronger measure then; no measure is pre-approved here.",
+      "reason": "Keeps the no-tombstone deletion promise whole and avoids a new retained identifier whose legal basis and period are unverified. The package's alternative (a 180-day keyed hash of the installation key) would stretch DEC-DELETION-LEDGER and needs a lawyer first.",
+      "not_decided": "What counts as observed farming and who watches for it; any later stronger measure (including the package's 180-day keyed installation hash, which stays unapproved and needs legal review); trial length and starter amounts, which are numbers only the owner can give. This record does not change DEC-DELETION-LEDGER. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md grant claims after deletion and 08-baseline-impact-and-owner-decisions.md section 4 D-12 (agent proposal)",
+      "related": [
+        "DEC-DELETION-LEDGER",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211",
+        "DEC-MON-DATA-EGRESS-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-SELLER-PAY-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Who sells, which payment provider and whether a merchant of record is used, and how tax and invoices are handled, for the subscription, credits and packs.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-13 ตามแนะนำ (answering decision D-13 of the design package)",
+      "decision": "The seller entity, the payment provider, whether a merchant of record is used, and the tax and invoice handling are the owner's decisions, taken with an accountant. No agent chooses or recommends a named provider or entity, and no provider account is opened by an agent. The package's selection criteria (Thai entity can open an account and be paid in THB; PromptPay and cards; recurring billing behaviour; USD and foreign cards; merchant-of-record or not; webhook quality; refund and dispute APIs; fees on small tickets; stored-value restrictions in the provider's terms; hosted checkout in Thai and English; data location and processor terms) are the checklist the owner and accountant use. Existing records stay as they are: DEC-STORE-PAYMENT-PROVIDER and DEC-STORE-CURRENCY-TAX remain open apart from what the owner already stated, and the server work keeps the payment interface provider-neutral.",
+      "reason": "Seller, provider and tax choices are legal, financial and spend decisions that belong to the owner; the package's candidate list is unverified (every row marked unknown until the owner reads the vendor's current pages).",
+      "not_decided": "Every one of: the seller entity, the provider or providers (including a two-provider setup), merchant of record or not, tax registration and treatment, invoice format, fees and payout account. No payment is activated and no provider account is created. This record changes no requirement text and authorises no build or spend.",
+      "evidence": "coord:design/monetization-20261211/05-api-and-wallet-ledger.md sections 4.3 and 4.4 and 08-baseline-impact-and-owner-decisions.md section 4 D-13 (agent proposal; vendor facts not verified)",
+      "related": [
+        "DEC-STORE-PAYMENT-PROVIDER",
+        "DEC-STORE-CURRENCY-TAX",
+        "DEC-MON-HOSTING-SEQUENCE-20261211",
+        "DEC-MON-CREDIT-POLICY-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-PACK-RELATION-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "How announcer packs relate to the subscription and to credits.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-14 ตามแนะนำ (answering decision D-14 of the design package)",
+      "decision": "A pack, once bought or granted, is kept and playable offline for good; no subscription or account state ever disables an installed pack (STORE-001, STORE-002). Subscribers may get a percentage discount on pack purchases, and may now and then be granted a keep-forever pack as a promotion, only for packs whose rights allow free grants (the rights team decides). Access to the catalogue while subscribed, where a pack stops working when the subscription lapses, is rejected. Packs are not bought with credits, and a pack does not unlock Analytics. The three lines stay separate and non-convertible (DEC-MON-MODEL-20261211).",
+      "reason": "Keeps offline play independent of any subscription check, keeps refunds and accounting per line, and avoids mixing a service prepayment with goods before the legal question on credits is answered.",
+      "not_decided": "The discount percentage, how often and which packs are granted, any bundle of a pack with a first month (possible later as one order with two entitlements, each refunded separately), gifts and promo codes, and every price. Rights and licensing for any sold or granted pack stay with the owner's rights team; engineering never decides rights, and real-person voices and source-brand assets stay excluded. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/01-business-model.md section 8 and 08-baseline-impact-and-owner-decisions.md section 4 D-14 (agent proposal)",
+      "related": [
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-CREDIT-POLICY-20261211",
+        "DEC-MON-SUB-SCOPE-20261211",
+        "DEC-MON-HOSTING-SEQUENCE-20261211"
+      ],
+      "applied_by": "CR-STORE-BACKEND-PRODUCTION approved 2026-12-12: docs/design/STORE-PACK-DELIVERY.md and docs/design/BACKEND-STACK.md 0.2.0 (deferred until commerce goes live); the decision stays open to later change requests"
+    },
+    {
+      "id": "DEC-MON-MEMORY-DATA-USE-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "What the agent may remember about a player, how the player controls it, and whether player data may be used to improve Kohbor's own models.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-15 ตามแนะนำ (answering decision D-15 of the design package)",
+      "decision": "Agent memory and use of player data to improve Kohbor are two separate consent switches, each off by default, each stating its purpose, fields and recipient, never pre-ticked, and as easy to revoke as to grant; buying a subscription or credits switches neither on (DEC-MON-DATA-EGRESS-20261211). Memory: with the switch off the agent works only from the current match and question. With it on, it keeps five tiers (profile facts, play-style aggregates, per-match summaries, an advice ledger, confirmed goals and preferences). Only typed sources write memory; a model may propose a goal or preference but it is stored only after the player confirms; every item has provenance. The player can see every item in plain words with its source, edit or delete it, ask why an answer used it, export all of it, pause writes, forget one match or forget everything, and a forget is durable and not re-learned from old data. No message implies memory will be lost to discourage cancelling; after a lapse memory is kept for a stated period, shown as a plain fact in settings, and stays exportable. Improvement use: only de-identified digests and feedback, only from verified matches, only while the switch is on; turning it off stops future use, and removal from aggregates already built is not promised and the notice says so.",
+      "reason": "Memory is what makes the agent feel personal and keeps players on the platform, so it must earn that by being visible, editable and honest; using player data to build Kohbor's own models is a different purpose from serving that player and needs its own consent.",
+      "not_decided": "The period memory is kept after a lapse and every other retention number (owner and lawyer only); the legal basis for each switch and the privacy notice wording; the size of memory caps and compaction limits; what de-identified means in practice and the review step before anything becomes shared knowledge; whether any model is trained at all. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/03-agent-memory-and-local-llm.md sections 4.2 to 4.5, 06-security-anti-tamper-privacy-compliance.md consent layers and 08-baseline-impact-and-owner-decisions.md section 4 D-15 (agent proposal)",
+      "related": [
+        "DEC-MON-DATA-EGRESS-20261211",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211",
+        "DEC-MON-MODEL-20261211",
+        "DEC-MON-AGE-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-LLM-VENDORS-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Which model vendors Kohbor's server may use for the agent, and the terms any vendor must meet before use.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ D-16 ตามแนะนำ (answering decision D-16 of the design package)",
+      "decision": "The server agent is built so that it can use two model vendors, a primary and a fallback, behind one gateway, with templates and deterministic counsel as the last fallback. No named vendor, model or price is chosen by this record or by an agent. A vendor may be used only after the owner chooses it and its terms meet these conditions: no training on Kohbor inputs or outputs; stated retention, short or zero preferred; stated processing region and sub-processor list; a breach-notice term; the account is held by the owner's entity, never a personal key; prompts carry no names, ids or account identifiers. Every vendor used is a listed recipient in the privacy notice and bumps the consent or notice version where required. A speech vendor (only if server transcription is ever offered, see DEC-MON-VOICE-AUDIO-20261211) additionally must not store audio.",
+      "reason": "Two vendors avoid a single point of failure and a single price-setter; the conditions keep player data from being retained or trained on, and keep the key and the account with the owner. Vendor choice and spend are the owner's.",
+      "not_decided": "Which two vendors and which models; prices, budget caps and the LLM spend ceiling; the processing region; the legal basis and cross-border mechanism for sending prompts abroad (lawyer); whether the owner's entity exists yet to hold an account. The THB 0 alpha spend ceiling stands, so the first work uses a fake gateway. No vendor account or key is created by an agent. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/03-agent-memory-and-local-llm.md section 3 vendor terms and 06-security-anti-tamper-privacy-compliance.md section 11 vendor terms, 08-baseline-impact-and-owner-decisions.md section 4 D-16 (agent proposal; vendor facts not verified)",
+      "related": [
+        "DEC-MON-HOSTING-SEQUENCE-20261211",
+        "DEC-MON-SELLER-PAY-20261211",
+        "DEC-MON-VOICE-AUDIO-20261211",
+        "DEC-MON-LOCAL-LLM-20261211",
+        "DEC-MON-DATA-EGRESS-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-TOPBAR-UPLOAD-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Whether facts read from the in-game top bar may leave the PC, which DEC-TOPBAR-CV currently forbids (never disk or net).",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ ที่เหลือ ตามแนะนำ (answering decision D-17 of the design package; \"the rest as recommended\" after D-16)",
+      "decision": "Facts derived from the in-game top-bar read (per-slot life state, hero identity, ally ultimate state, respawn number) may be uploaded, but only for a signed-in account that has accepted Kohbor Online (DEC-MON-DATA-EGRESS-20261211), and only as structured facts with their age, as what the player could see. Crops, images and pixels never leave the PC. This amends only the \"never disk or net\" condition of DEC-TOPBAR-CV for those derived facts. Every other condition of DEC-TOPBAR-CV stays: the separate visible setting that stops the read and clears memory at once, 1920x1080 at 100 percent only, runtime-built templates with no Valve art, low confidence is unknown, no memory read, input or automation, the minimap never delayed. The fields are not back-filled from any other source about the same live match.",
+      "reason": "The design's fair-play-safe counsel needs what the player could see, and the owner has already reversed the no-data-leaves-the-PC rule for facts; the picture itself stays local, which is where the sensitivity is.",
+      "not_decided": "The dated amendment entry in DEC-TOPBAR-CV and the matching edit to the VISION-005 consumers and the live-frame schema are not made by this record (change request CR-7 applies them). Until they are made and a real server exists, the fields stay out of any stream: nothing is uploaded now. Whether an offline or signed-out user is affected (they upload nothing). No requirement text changes and no build is authorised.",
+      "evidence": "coord:design/monetization-20261211/02-client-server-split.md section 4 and 08-baseline-impact-and-owner-decisions.md B31, U-12, section 4 D-17 (agent proposal)",
+      "related": [
+        "DEC-TOPBAR-CV",
+        "DEC-MON-DATA-EGRESS-20261211",
+        "DEC-MON-ACCOUNT-REQUIRED-20261211",
+        "DEC-MON-MODEL-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-SIGNING-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Whether the installer and binaries must be Authenticode-signed before any paid line goes on sale.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ ที่เหลือ ตามแนะนำ (answering decision D-18 of the design package)",
+      "decision": "An Authenticode-signed installer and binaries are required before the first paid line (packs) goes on sale; no paid line is sold from an unsigned build. The certificate is to be bought before that launch.",
+      "reason": "Signing protects players from tampered builds more than it protects Kohbor, and a store that takes money from an unsigned installer is an unnecessary risk. It is deferred today only by the THB 0 rule.",
+      "not_decided": "The purchase itself: the certificate type, the seller, the price, the date and who holds it are the owner's spend decision, which the owner has not stated. No certificate is bought and no signing is set up by this record; the THB 0 alpha spend ceiling stands until the owner states a spend. The existing updater-signing key and its procedure, kept in the owner's vault, are separate and unchanged. No requirement text changes.",
+      "evidence": "coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md section 2 and 07-operations-rollout-cost.md launch gates, 08-baseline-impact-and-owner-decisions.md section 4 D-18 (agent proposal)",
+      "related": [
+        "DEC-MON-HOSTING-SEQUENCE-20261211",
+        "DEC-MON-SELLER-PAY-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-VALVE-TIMING-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "When a position toward Valve must be recorded for DEC-VALVE-POLICY relative to the paid lines.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ ที่เหลือ ตามแนะนำ (answering decision D-19 of the design package)",
+      "decision": "Before the subscription launches, the owner records a position under DEC-VALVE-POLICY: either a written Valve position on GSI-derived data and a tool that uploads derived state and sells advice, or a recorded decision to proceed without one. The position is not needed before packs go on sale. DEC-VALVE-POLICY stays open and keeps its safe interim (no hosted sharing of GSI-derived data), so no real server receives such data before the position is recorded; the work before then uses fakes only.",
+      "reason": "A tool that uploads derived game state and sells advice is the case most likely to draw a policy or anti-cheat reaction, so the owner should decide knowingly before money depends on it.",
+      "not_decided": "What the position is; whether to ask Valve, and how; who talks to Valve. Valve's current position has not been checked. This record does not close DEC-VALVE-POLICY. No requirement text changes and no build or spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/07-operations-rollout-cost.md launch gates and risk R5 and 08-baseline-impact-and-owner-decisions.md section 4 D-19 (agent proposal; Valve position not checked)",
+      "related": [
+        "DEC-VALVE-POLICY",
+        "DEC-MON-HOSTING-SEQUENCE-20261211",
+        "DEC-MON-SEQUENCE-MVP-20261211"
+      ]
+    },
+    {
+      "id": "DEC-MON-IDENTITY-LINK-20261211",
+      "status": "decided",
+      "milestone": "M7",
+      "blocks": "Whether and how an account may be linked to an in-game identity to verify that a match was played.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-11",
+      "channel": "owner in chat with the lead session 2026-12-11, recorded by an agent",
+      "owner_words": "ตอบ ที่เหลือ ตามแนะนำ (answering decision D-20 of the design package)",
+      "decision": "Linking an account to an in-game identity is optional and is offered only when match verification is actually pursued. If it is built, only a keyed hash of the identity is stored, never the raw identity, and no paid line requires the link. Without a link a match stays unverified and the account's analytics are not blocked; unverified matches are excluded from improvement use (DEC-MON-MEMORY-DATA-USE-20261211).",
+      "reason": "Verification helps against invented matches, but the link expands what Kohbor holds about a person, so it should be optional, minimal and used only when needed.",
+      "not_decided": "Whether match verification is pursued at all; the public match source and any provider (an open decision); display rules; who may see the link. DEC-STEAM-BINDING stays open and still needs the owner's decision on storage and display, because the link widens privacy beyond SECURITY-PRIVACY line 25. Nothing is built. No requirement text changes and no spend is authorised.",
+      "evidence": "coord:design/monetization-20261211/06-security-anti-tamper-privacy-compliance.md section 4.4 and 08-baseline-impact-and-owner-decisions.md section 4 D-20 (agent proposal)",
+      "related": [
+        "DEC-STEAM-BINDING",
+        "DEC-MON-MEMORY-DATA-USE-20261211",
+        "DEC-MON-DATA-EGRESS-20261211"
       ]
     }
   ]

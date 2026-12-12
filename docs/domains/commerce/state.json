@@ -2,13 +2,18 @@
   "schema_version": "1.0.0",
   "domain": "commerce",
   "tier": "B",
-  "verified_at_commit": "a8b636b",
-  "verified_on": "2026-11-25",
-  "verified_by": "Codex; reviewed source references, not human or owner approval",
+  "verified_at_commit": "7d7375a0",
+  "verified_on": "2026-12-12",
+  "verified_by": "Claude lead session; read of listed source changes, not human or owner approval",
   "write_areas": [
-    "docs/design/STORE-PACK-DELIVERY.md"
+    "docs/design/STORE-PACK-DELIVERY.md",
+    "docs/design/BACKEND-STACK.md"
   ],
-  "requirement_ids": [],
+  "requirement_ids": [
+    "SUB-001",
+    "WALLET-001",
+    "WALLET-002"
+  ],
   "proposed_requirement_ids": [],
   "decision_ids": [
     "DEC-ACCOUNT-ORIGIN",
@@ -28,7 +33,14 @@
     "DEC-STORE-REVENUE-SHARE",
     "DEC-STORE-SCOPE",
     "DEC-STORE-TAKEDOWN",
-    "DEC-POSITIONING-20261125"
+    "DEC-POSITIONING-20261125",
+    "DEC-MON-MODEL-20261211",
+    "DEC-MON-HOSTING-SEQUENCE-20261211",
+    "DEC-MON-PACK-RELATION-20261211",
+    "DEC-MON-CREDIT-POLICY-20261211",
+    "DEC-MON-SELLER-PAY-20261211",
+    "DEC-MON-SIGNING-20261211",
+    "DEC-MON-SUB-SCOPE-20261211"
   ],
   "task_id_prefixes": [],
   "artefacts": [
@@ -36,61 +48,72 @@
       "path": "docs/design/STORE-PACK-DELIVERY.md",
       "type": "design",
       "role": "governing",
-      "reviewed_sha256": "72ed04975fc16b311cbe7cf6f03300c3eec7d042cbf6a21fa4cfe931d028866d"
+      "reviewed_sha256": "667066133de9c46d0403cdbd294002528d21e66820b29ae35091acc89f3cf08e"
     },
     {
       "path": "docs/design/BACKEND-STACK.md",
       "type": "design",
       "role": "reference",
-      "reviewed_sha256": "5d4cab102bf61656da488037e7e7e0fde6f4f8fb2ceb251d549ffd6bb735f665"
+      "reviewed_sha256": "45db13238395f11b6fa4e3a26e7f01626e4e211ef30f38c45fe48167ab962dde"
     },
     {
       "path": "docs/product/FEATURE-CATALOG.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "e9a280450a3ea3c9cf9ab0e48878db0c9a23dc9a9486872bd35c465b8d99bd5f"
+      "reviewed_sha256": "21e72ee43e49469eadf16968d18f6e2df1a58c55605f8758f3a93db94159ee22"
     },
     {
       "path": "docs/design/UX-SPEC.md",
       "type": "spec",
-      "role": "reference"
+      "role": "reference",
+      "reviewed_sha256": "d69adc7491737f30bddf9e563ef341ff70c1f47816e03aef9b0ab0bb84a0726b"
     },
     {
       "path": "docs/design/REMAINING-SYSTEM-DESIGN.md",
       "type": "design",
-      "role": "reference"
+      "role": "reference",
+      "reviewed_sha256": "b9ed793f1c22b882a6143d3b178036e143b6456dec16df6b706d4fe84185d2df"
     },
     {
       "path": "docs/design/PACKAGE-FORMAT-REVIEW.md",
       "type": "review",
-      "role": "neighbour:packs"
+      "role": "neighbour:packs",
+      "reviewed_sha256": "712ccef2a69d0b60a202cd0c61c0374c56228945660ce25732cea9118645568c"
     },
     {
       "path": "docs/design/ACCOUNT-IDENTITY-REVIEW.md",
       "type": "review",
-      "role": "neighbour:account"
+      "role": "neighbour:account",
+      "reviewed_sha256": "78b8ada2e4bed6cc03df17f8d2b578b4e56c2a27736ea5a9b8014abf663cc4a3"
     },
     {
       "path": "contracts/decisions.json",
       "type": "registry",
-      "role": "source-of-truth"
+      "role": "source-of-truth",
+      "reviewed_sha256": "7912fc3ae4e56bf4bf2caa1c11dd4aded5825fbcdde4cdf79616aa25fbcf511d"
     },
     {
       "path": "docs/design/ALPHA-LAUNCH.md",
       "type": "design",
       "role": "reference",
-      "reviewed_sha256": "09369507f8c9cec05d48f5ed95a57dab399e56f56abf4d959f2ab7a92dd23e2e"
+      "reviewed_sha256": "8108d1ee112c335b84488a8acc8c1905769ca4dd0ebeb030d3128dd4fa1630b4"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
       "type": "process",
       "role": "reference",
-      "reviewed_sha256": "9f216cf62e7266d8e6f8e6e63f0c4d2c1789d0ce65875205e547915ff54dbade"
+      "reviewed_sha256": "4eb13a0ae802cf210b5a87eedb61d33bb58cd27545f9561aa0d33742b59835e1"
     },
     {
       "path": "apps/desktop/src/store",
       "type": "code",
       "role": "neighbour:ui-overlay"
+    },
+    {
+      "path": "docs/design/BACKEND-STACK.md",
+      "type": "design",
+      "role": "reference",
+      "reviewed_sha256": "45db13238395f11b6fa4e3a26e7f01626e4e211ef30f38c45fe48167ab962dde"
     }
   ],
   "open_questions": [
@@ -102,9 +125,9 @@
     }
   ],
   "last_handoff": {
-    "task_id": "domain-cards-refresh-2",
-    "on": "2026-11-25",
-    "summary": "Refreshed domain maps from current source documents and assigned existing requirements and crates; source and requirement records were not edited."
+    "task_id": "cr-10-to-15-20261212",
+    "on": "2026-12-12",
+    "summary": "Card and state refreshed for the commerce and online-service design (deferred); no code, no requirement text changed here."
   },
   "crates": []
 }

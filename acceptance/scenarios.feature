@@ -3,11 +3,11 @@
 Feature: Brand-neutral desktop companion target behavior
 
   @CORE-001 @mvp
-  Scenario: AC-CORE-001 Account-independent local startup
-    Given a cold installed application with no account and no network
+  Scenario: AC-CORE-001 Sign-in before use, account-independent local operation after
+    Given an installation that has signed in once and now has no network, and a cold installation that has never signed in and has no network
     When the player starts the application
-    Then local setup, permitted intake, overlay and available local functions are usable; account services show unavailable; account work runs on its own worker and intake, overlay and alert paths never await it
-    And failure behavior is: Do not lock gameplay functionality behind sign-in or an entitlement check. Account work runs on its own worker and is never awaited by intake, overlay or alert paths.
+    Then the signed-in installation starts and its local setup, permitted intake, overlay and available local functions are usable with account services shown unavailable and without any prompt; the never-signed-in installation shows that sign-in needs the network; account work runs on its own worker and intake, overlay and alert paths never await it
+    And failure behavior is: Do not lock gameplay functionality behind an entitlement check or behind a network call after the first sign-in. Account work runs on its own worker and is never awaited by intake, overlay or alert paths. First launch with no network shows an honest sign-in-needs-the-network state and starts nothing it cannot honestly run.
 
   @CORE-002 @mvp
   Scenario: AC-CORE-002 Resource containment before UI
@@ -580,8 +580,8 @@ Feature: Brand-neutral desktop companion target behavior
   Scenario: AC-ACCOUNT-002 Minimal provider identity storage
     Given an external identity provider has authenticated a user
     When the account service stores the login identity
-    Then it stores a keyed hash of the provider subject and stores no email, profile or provider token
-    And failure behavior is: The requirement fails if service storage contains the raw provider subject, email, profile data or a provider token.
+    Then it stores a keyed hash of the provider subject and stores no email, provider profile data or provider token
+    And failure behavior is: The requirement fails if service storage contains the raw provider subject, email, provider profile data or a provider token.
 
   @ACCOUNT-003 @extension
   Scenario: AC-ACCOUNT-003 Separate account identity layers
@@ -601,12 +601,12 @@ Feature: Brand-neutral desktop companion target behavior
   Scenario: AC-ACCOUNT-005 Protected Kohbor sessions and cache clearing
     Given a user has a Kohbor account session and cached account data
     When the session is renewed, then the user signs out or switches accounts
-    Then the session is short-lived, rotating, device-bound and stored under OS user-scoped protection, and all cached account data is erased
-    And failure behavior is: A session that is not Kohbor-issued, short-lived, rotating, device-bound and OS user-protected fails; cached account data remaining after sign-out or switch also fails.
+    Then the session is short-lived, rotating, device-bound and stored under OS user-scoped protection, all cached account data is erased, uploads stop at once and the app shows the sign-in screen
+    And failure behavior is: A session that is not Kohbor-issued, short-lived, rotating, device-bound and OS user-protected fails; cached account data remaining after sign-out or switch, or an upload after sign-out, also fails.
 
   @ACCOUNT-006 @extension
   Scenario: AC-ACCOUNT-006 Offline account independence
-    Given the device has no network or the account service is unavailable
+    Given the device has no network or the account service is unavailable and the installation has signed in before
     When the application starts and the user uses local functions
     Then startup and every local function are unaffected and the account surface reports offline or unavailable without prompting
     And failure behavior is: Network or account-service unavailability must not interrupt startup or any local function, or prompt the user.
@@ -615,21 +615,21 @@ Feature: Brand-neutral desktop companion target behavior
   Scenario: AC-ACCOUNT-007 Product-scoped token authority
     Given a token or ticket is presented for account or relay authority
     When its issuer and audience are checked
-    Then only a Kohbor issuer with one audience is accepted and tokens from another product or audience are rejected
+    Then only a Kohbor issuer with one of the audiences broker, relay, commerce, live or analytics is accepted, by the service that audience names, and tokens from another product or audience are rejected
     And failure behavior is: A token or ticket with an issuer other than Kohbor, or with an audience other than its single authorized audience, is rejected.
 
   @ACCOUNT-008 @extension
   Scenario: AC-ACCOUNT-008 In-app account export and deletion
     Given a user has an account and can access its controls in the app
     When the user exports and then deletes the account
-    Then the account can be exported; deletion removes every server record and local cache and writes one ledger entry with only the keyed login-identity hash and deletion time; after a backup restore, replay removes the restored account but not a newer account with the same login hash; the entry is purged after 30 days once no earlier backup remains
+    Then the account can be exported; deletion removes every server record (profile, digests, memory, consent copies, grant claims) and local cache and writes one ledger entry with only the keyed login-identity hash and deletion time; after a backup restore, replay removes the restored account but not a newer account with the same login hash; the entry is purged after 30 days once no earlier backup remains
     And failure behavior is: Export or deletion unavailable in the app, any server record or local cache remaining after deletion, a ledger entry holding anything beyond the keyed login-identity hash and deletion time, a ledger stored inside the restored database, a replay that deletes an account created after the recorded deletion, or an entry kept past 30 days once no earlier backup remains, or purged while one does, fails.
 
   @ACCOUNT-009 @extension
   Scenario: AC-ACCOUNT-009 No unapproved platform identity binding
     Given DEC-STEAM-BINDING is undecided or a binding is enabled under a decided record
     When a platform identity is considered for an account
-    Then none is bound while undecided; any bound identity has provider verification and a local match and is not a login, recovery credential, search key or displayed value
+    Then none is bound while undecided; any bound identity has provider verification and a local match and is not a login, recovery credential, search key or displayed value; the link is optional, stored only as a keyed hash and required by no paid line
     And failure behavior is: A platform identity bound before DEC-STEAM-BINDING is decided, without both proofs, or used as a login, recovery credential, search key or displayed value fails.
 
   @ACCOUNT-010 @extension
@@ -640,10 +640,10 @@ Feature: Brand-neutral desktop companion target behavior
     And failure behavior is: Any account, identifier, key, secret or endpoint shared with or imported from another product, or any cross-product link without its own decision and consent, fails.
 
   @SOCIAL-001 @extension
-  Scenario: AC-SOCIAL-001 Optional account boundary
-    Given a signed-out user opens core or joins a guest room, or a signed-in user submits a friend lookup
+  Scenario: AC-SOCIAL-001 Account boundary for social actions
+    Given a signed-in user submits a friend lookup, or a user who has not signed in opens the app
     When account checks and exact friend-code lookups run
-    Then core and permitted guest flow remain available; account-only social actions are unavailable to signed-out users; lookup locates an account only by an exact server-minted friend code, and unknown-code, blocked-pair and requests-off denials are indistinguishable
+    Then the app requires sign-in before use; account-only social actions run only for a signed-in account; lookup locates an account only by an exact server-minted friend code, and unknown-code, blocked-pair and requests-off denials are indistinguishable
     And failure behavior is: No public social directory or implicit platform-friend import. A lookup must use an exact server-minted friend code; denial reasons for unknown code, blocked pair and requests-off outcomes are indistinguishable.
 
   @SOCIAL-002 @extension
@@ -657,7 +657,7 @@ Feature: Brand-neutral desktop companion target behavior
   Scenario: AC-SOCIAL-003 Transactional invitation authority
     Given a block/revoke races an invitation or admission
     When authorization resolves
-    Then the frozen server transaction order rejects stale authority; no auto guest fallback occurs
+    Then the frozen server transaction order rejects stale authority; no automatic fallback to another route occurs
     And failure behavior is: Tokens/account IDs do not leak to a relay; production awaits full private design.
 
   @OBS-001 @mvp
@@ -731,25 +731,39 @@ Feature: Brand-neutral desktop companion target behavior
     And failure behavior is: A network error, HTTP error, oversized or invalid file keeps the cached feed, shown as offline with its fetch time, or shows unavailable when nothing is cached. A missing or tampered image is left out. With news off nothing is fetched and no post is shown.
 
   @PREMIUM-001 @deferred
-  Scenario: AC-PREMIUM-001 Native trusted capability lease
-    Given a renderer/local fixture claims premium without a valid grant
+  Scenario: AC-PREMIUM-001 Native trusted capability authority
+    Given a renderer or local fixture claims an entitlement without valid server authority
     When capability admission runs
-    Then base remains active and protected details are not enabled
-    And failure behavior is: Production issuing/key/RLS/device design is deferred.
+    Then the capability stays off, the free state remains active and protected-set items are unaffected
+    And failure behavior is: Production issuing, key, RLS and device design is deferred (DEC-MON-ENTITLEMENT-AUTHORITY).
 
   @PREMIUM-002 @deferred
   Scenario: AC-PREMIUM-002 Quiet loss and regain
-    Given a selected premium detail is open
-    When authority is lost then later regained
-    Then detail/late responses clear quietly; map/feed remain; regain does not reopen selection
-    And failure behavior is: Offline with a still-valid signed lease retains capabilities.
+    Given a paid detail is open and the subscription or balance is lost during a match
+    When authority is lost and later regained
+    Then the match keeps the entitlement held at its start; afterwards the detail and late responses clear quietly, map and feed remain, and regain does not reopen the selection
+    And failure behavior is: Offline, a server-produced capability shows an honest unavailable state; a permanent entitlement with a verified receipt retains access.
 
   @PREMIUM-003 @deferred
-  Scenario: AC-PREMIUM-003 No premium data or safety expansion
-    Given base user is in a valid match and a premium user lacks peer consent
+  Scenario: AC-PREMIUM-003 No paid-tier data or safety expansion
+    Given a base user with a zero balance is in a valid match and a paid user lacks peer consent
     When features evaluate access
-    Then base alerts/GSI/overlay work and premium cannot access unconsented or unavailable fields
-    And failure behavior is: A paid tier is not evidence of game data availability.
+    Then alerts, GSI intake, overlay and installed packs work, and the paid user cannot access unconsented or unavailable fields
+    And failure behavior is: A paid tier or a balance is not evidence of game data availability; a zero balance never blocks the protected set.
+
+  @PREMIUM-004 @deferred
+  Scenario: AC-PREMIUM-004 Separate entitlement kinds
+    Given a player owns a pack, has a lapsed subscription and a zero balance
+    When entitlements are evaluated
+    Then the pack plays and re-downloads under its own receipt, Analytics and agent show unavailable, and no balance or receipt changes
+    And failure behavior is: An ended subscription or an empty balance leaves installed and owned packs playable and re-downloadable.
+
+  @PREMIUM-005 @deferred
+  Scenario: AC-PREMIUM-005 Credit spend is explicit and bounded
+    Given a balance below the cost of an action
+    When the player starts the action
+    Then the cost is shown, the action does not start, no reservation is left and the protected set is unaffected
+    And failure behavior is: An insufficient balance yields an honest unavailable state, never a weaker answer presented as the full one.
 
   @QUALITY-001 @mvp
   Scenario: AC-QUALITY-001 Acoustic warning latency
@@ -995,4 +1009,109 @@ Feature: Brand-neutral desktop companion target behavior
     When a trigger condition occurs during a sampled session
     Then only with both switches set are the last crops and post frames written as numbered PNGs with a clip.json whose trigger fields equal the path-free saved log line, limits skip without blocking, the cap stops saving without deleting clips, and a failed write leaves no clip folder
     And failure behavior is: With either switch unset nothing is created; a busy worker or full queue skips the clip without waiting and counts it; a cap or write failure stops clips for the session with one warning; an unfinished clip folder is never reported as saved; unknown values are recorded as -1.
+
+  @ONLINE-001 @deferred
+  Scenario: AC-ONLINE-001 Kohbor Online opt-in
+    Given a signed-in account that has not accepted Kohbor Online
+    When the app runs, including a match
+    Then nothing is uploaded and online features show the off state; after acceptance, uploads start and the choice can be revoked in as few steps as it was given
+    And failure behavior is: Any upload before acceptance, a pre-ticked or bundled acceptance, or treating sign-in or a purchase as consent fails.
+
+  @ONLINE-002 @deferred
+  Scenario: AC-ONLINE-002 Facts only
+    Given an upload built from a live match with Kohbor Online accepted
+    When its content is inspected
+    Then it holds only structured facts with age and none of the forbidden kinds
+    And failure behavior is: An image, crop, replay file, other person's name or id, or chat text in an upload fails.
+
+  @ONLINE-003 @deferred
+  Scenario: AC-ONLINE-003 Revocation
+    Given an account with uploads in flight
+    When the user revokes Kohbor Online
+    Then uploads stop at once, late responses are discarded and the user is asked to keep or delete the stored history
+    And failure behavior is: An upload after revocation, a late response applied after revocation, or deleting or keeping history without the user's choice fails.
+
+  @ONLINE-004 @deferred
+  Scenario: AC-ONLINE-004 Separate switches
+    Given a new account that has accepted Kohbor Online and bought a subscription
+    When the three switches are read
+    Then all are off, none was turned on by the purchase and the voice-audio switch is not offered
+    And failure behavior is: A switch on by default, a switch turned on by sign-in or a purchase, or voice audio uploaded at first release fails.
+
+  @ONLINE-005 @deferred
+  Scenario: AC-ONLINE-005 Age band and advertising
+    Given an account created in any build
+    When stored data and advertising are inspected
+    Then only an age band exists, no behavioural advertising appears, and no purchase flow exists before the ages are recorded
+    And failure behavior is: A stored birth date, behavioural advertising, or a purchase flow built before the owner records the ages fails.
+
+  @COUNSEL-001 @deferred
+  Scenario: AC-COUNSEL-001 Reflex and counsel
+    Given a signed-in installation with no network during a match
+    When a reflex cue and a counsel request occur
+    Then the reflex cue sounds on time and the counsel request shows unavailable with its reason
+    And failure behavior is: A reflex cue that waits for the server or an entitlement, or counsel produced offline from stale server data and shown as current, fails.
+
+  @COUNSEL-002 @deferred
+  Scenario: AC-COUNSEL-002 Honest counsel unavailability
+    Given counsel is requested while the server is unreachable or the quota is used
+    When the request runs
+    Then an honest unavailable state with its reason is shown and no substitute answer is presented as the full one
+    And failure behavior is: A silent downgrade, a stale answer presented as current, or no reason shown fails.
+
+  @COUNSEL-003 @deferred
+  Scenario: AC-COUNSEL-003 Live advice access
+    Given a free account and a subscriber
+    When each requests live advice
+    Then the free account is served within its published quota and the subscriber is served without a quota, neither is charged credits
+    And failure behavior is: Charging credits for it, gating the free quota on a subscription, or any hidden cap fails.
+
+  @SUB-001 @deferred
+  Scenario: AC-SUB-001 Analytics gating
+    Given a signed-in account without a subscription
+    When it opens Analytics
+    Then the last-match summary card within its quota and local replay playback work and the paid views show unavailable, decided by the server
+    And failure behavior is: A paid view served to a free account, or a free item withdrawn, fails.
+
+  @AGENT-001 @deferred
+  Scenario: AC-AGENT-001 Grounded minimal agent
+    Given an agent turn for a signed-in account
+    When the prompt and answer are inspected
+    Then the prompt holds only structured facts without identifiers and every stated value is grounded in tool results
+    And failure behavior is: A prompt carrying a name, id or account identifier, or an answer stating a value absent from its tool results, fails.
+
+  @AGENT-002 @deferred
+  Scenario: AC-AGENT-002 Vendor preconditions
+    Given a model vendor proposed for use
+    When it is considered for the gateway
+    Then it is used only if the owner chose it and every term is on record and listed in the privacy notice
+    And failure behavior is: A vendor used before the owner chooses it or without these terms, or an unlisted recipient, fails.
+
+  @AGENT-003 @deferred
+  Scenario: AC-AGENT-003 Memory controls
+    Given an account with the memory switch on
+    When the player forgets all and the agent later recomputes
+    Then nothing forgotten reappears, and with the switch off nothing is written
+    And failure behavior is: A memory write with the switch off, an unconfirmed proposal stored, a forgotten item relearned, or a retention period not shown fails.
+
+  @AGENT-004 @deferred
+  Scenario: AC-AGENT-004 Local-model connector
+    Given a subscriber with a connected local model
+    When a brief is requested outside a match and during a match
+    Then outside a match a rate-limited brief is returned at no credit cost; during a match it is unavailable until measured
+    And failure behavior is: Credits charged, use during a match before it is measured, offline use, or a bundled model fails.
+
+  @WALLET-001 @deferred
+  Scenario: AC-WALLET-001 Credit rules
+    Given a build with credits present
+    When a credit sale is attempted
+    Then none is possible until the owner records the legal answer; when enabled the stated rules hold
+    And failure behavior is: A sale or purchase flow before the legal answer, an expiring paid credit, a transfer, or a spend above the cap fails.
+
+  @WALLET-002 @deferred
+  Scenario: AC-WALLET-002 Append-only ledger
+    Given a credit action retried with the same client action id
+    When the server processes both requests
+    Then one reservation exists, the ledger holds append-only rows and the balance never goes below zero
+    And failure behavior is: An updated or deleted ledger row, a negative balance, or a double-spend of one reservation fails.
 

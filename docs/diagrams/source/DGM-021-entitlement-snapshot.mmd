@@ -1,0 +1,15 @@
+flowchart TB
+  Provider["Payment provider event (deferred)"]
+  Ledger["Server ledger: orders, subscription, credits"]
+  Issue["Issue signed entitlement snapshot with server time"]
+  Client["Client verifies signature, key id and expiry"]
+  Gate["Soft gate for local views; server digests need the server"]
+  Offline["Offline: stored snapshot until it expires; local clock never extends it"]
+  Lapse["Lapsed or revoked: back to the free state"]
+  Provider -->|"Verified, idempotent"| Ledger
+  Ledger --> Issue
+  Issue --> Client
+  Client --> Gate
+  Client --> Offline
+  Offline -->|"Expired"| Lapse
+  Gate -->|"Subscription ended"| Lapse

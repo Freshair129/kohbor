@@ -180,11 +180,35 @@ For UI-011 and MEDIA-009, allocate a native mixer module. One host COM thread ow
 
 | Responsibility | Inputs | Outputs | Failure and cancellation |
 |---|---|---|---|
-| Coordinate server-authorized private account/social operations while preserving guest/core independence. | Authenticated account/broker authority, relation/block settings, explicit presence/invitation actions and reviewed relay proof/ticket. | Authorized minimal social projection, transaction result and account generation changes. | Sign-out/revoke/switch invalidate account credentials/work only. Friendship is not sharing consent; failed social admission cannot silently become guest admission or expand gameplay recipients. |
+| Coordinate server-authorized private account/social operations while preserving local-core independence. | Authenticated account/broker authority, relation/block settings, explicit presence/invitation actions and reviewed relay proof/ticket. | Authorized minimal social projection, transaction result and account generation changes. | Sign-out/revoke/switch invalidate account credentials/work only. Friendship is not sharing consent; failed social admission cannot silently become guest admission or expand gameplay recipients. |
 
 **Primary SRS allocation:** `ACCOUNT-001`, `ACCOUNT-002`, `ACCOUNT-003`, `ACCOUNT-004`, `ACCOUNT-005`, `ACCOUNT-006`, `ACCOUNT-007`, `ACCOUNT-008`, `ACCOUNT-009`, `ACCOUNT-010`, `CORE-003`, `SOCIAL-001`, `SOCIAL-002`, `SOCIAL-003`.
 
 **Collaborating components:** CMP-PEER, CMP-READMODEL, CMP-ENTITLEMENT.
+
+### CMP-ONLINE
+
+**Responsibility name:** Kohbor Online consent and upload (deferred).
+
+| Responsibility | Inputs | Outputs | Failure and cancellation |
+|---|---|---|---|
+| Hold the Kohbor Online opt-in and the separate memory, voice-audio and improvement switches, and send only structured facts to Kohbor's server. | Explicit, revocable consent per purpose, admitted structured facts with age, consent generation. | Uploads, the off state, and the keep-or-delete choice on revocation. | Revoke, sign-out or switch stops uploads at once and discards late responses; nothing forbidden (pixels, crops, replay files, other people's names or ids, chat) is ever built into an upload; service design remains deferred. |
+
+**Primary SRS allocation:** `ONLINE-001`, `ONLINE-002`, `ONLINE-003`, `ONLINE-004`, `ONLINE-005`.
+
+**Collaborating components:** CMP-SOCIAL, CMP-READMODEL, CMP-STARTUP.
+
+### CMP-COUNSEL
+
+**Responsibility name:** Server counsel and agent (deferred).
+
+| Responsibility | Inputs | Outputs | Failure and cancellation |
+|---|---|---|---|
+| Produce counsel, which recommends, ranks, predicts, explains, compares with history or uses a model, table or memory Kohbor holds, and run the agent with its memory controls. | Structured digests, tool results, the player's question text, memory under its own consent, entitlement and quota. | Counsel and agent answers, or an honest unavailable state with its reason. | Offline, quota used, missing entitlement or vendor failure show unavailable and never a stale or weaker answer as the full one; reflex cues are never produced here and never wait for it. |
+
+**Primary SRS allocation:** `COUNSEL-001`, `COUNSEL-002`, `COUNSEL-003`, `AGENT-001`, `AGENT-002`, `AGENT-003`, `AGENT-004`.
+
+**Collaborating components:** CMP-ONLINE, CMP-ENTITLEMENT, CMP-MEMORY, CMP-ADVICE.
 
 ### CMP-RECORDER
 
@@ -216,13 +240,13 @@ The Lab data path and frame contract are specified in [Kohbor Lab](KOHBOR-LAB.md
 
 ### CMP-ENTITLEMENT
 
-**Responsibility name:** Deferred premium presentation authority.
+**Responsibility name:** Deferred capability authority.
 
 | Responsibility | Inputs | Outputs | Failure and cancellation |
 |---|---|---|---|
-| Admit native-verified presentation capabilities independently of gameplay data and consent. | Reviewed server lease/subject/installation authority, expiry/revocation evidence and generation. | Base or admitted premium presentation capability with fenced detail/action state. | Absent/expired/revoked/unverifiable authority returns quietly to base. It never locks local core, enlarges source access or restores stale selections; service design remains deferred. |
+| Admit native-verified paid capabilities independently of gameplay data and consent. | Reviewed server authority (subscription, balance, pack receipt), expiry/revocation evidence and generation. | Free or admitted paid capability with fenced detail/action state. | Absent/expired/revoked/unverifiable authority or an empty balance returns quietly to the free or unavailable state. It never locks the protected set, enlarges source access or restores stale selections; an entitlement valid at match start holds to the match end; service design remains deferred. |
 
-**Primary SRS allocation:** `PREMIUM-001`, `PREMIUM-002`, `PREMIUM-003`.
+**Primary SRS allocation:** `PREMIUM-001`, `PREMIUM-002`, `PREMIUM-003`, `PREMIUM-004`, `PREMIUM-005`, `SUB-001`, `WALLET-001`, `WALLET-002`.
 
 **Collaborating components:** CMP-SOCIAL, CMP-READMODEL.
 
@@ -306,7 +330,7 @@ Idle → user-authorized starting → ready/replay-buffering → clip requested 
 
 ## 11. Capability transitions
 
-Base → premium only after native trusted authority admits a currently valid lease. Offline with a valid lease retains premium. Expired, revoked or unverifiable authority immediately returns to base presentation and invalidates pending detail responses. No map shift, forced navigation, modal, sound or automatic selection is allowed. Native timers/producers and user consent are not owned by this presentation state.
+Free → paid only after native trusted authority admits a currently valid entitlement. Offline, permanent entitlements (packs) keep working and server-produced capabilities show unavailable. Expired, revoked or unverifiable authority or an empty balance returns to the free or unavailable state (a match in progress keeps what it began with) and invalidates pending detail responses. No map shift, forced navigation, modal, sound or automatic selection is allowed. Native timers/producers and user consent are not owned by this presentation state.
 
 ## 12. Independent cancellation domains
 
@@ -330,7 +354,7 @@ The component table is an allocation view; the normative state rules above, the 
 - CMP-RISK may produce an informational score while CMP-ALERT keeps audible missing-gank unavailable pending complete evidence/admission definitions.
 - CMP-MEDIA owns actual audio/visual admission; CMP-RECORDER observes eligible events independently of ordinary audio suppression.
 - CMP-VOICE may read bounded approved local memory; CMP-ADVICE constructs its cloud projection separately and cannot reuse that local context as a cloud payload.
-- CMP-ENTITLEMENT changes presentation capability, not ownership of producers, clocks, source admission or consent.
+- CMP-ENTITLEMENT changes paid capability, not ownership of producers, clocks, source admission or consent.
 - CMP-PERFORMANCE records the scopes it actually measured; a component implementation or fixture pass is not a native/live result.
 
 These examples restate the defined boundaries and do not introduce alternate algorithms. Missing interface/race details remain in the decision log and must close before the affected integration. In particular, deferred native timer-store details are not supplied merely by allocating UI-007 to its presentation adapter.

@@ -155,19 +155,21 @@ This controlled section and the structured registry represent the same requireme
 
 ### CORE
 
-#### CORE-001 — Account-independent local startup
+#### CORE-001 — Sign-in before use, account-independent local operation after
 
-**Scope:** mvp · **Priority:** P0 · **Target milestone:** M1 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** mvp · **Priority:** P0 · **Target milestone:** M1 · **Basis:** inherited_target / DEC-MON-ACCOUNT-REQUIRED-20261211
 
-**Product needs:** PN-001 · **Primary design:** CMP-STARTUP · **Design components:** CMP-STARTUP
+**Product needs:** PN-001, PN-021 · **Primary design:** CMP-STARTUP · **Design components:** CMP-STARTUP
 
-The local core shall start without account, network or premium authority.
+A user shall sign in before first use, and the first launch on an installation shall need the network. After that the local core shall start without network or paid entitlement from the stored session. The local core shall never depend on a paid entitlement. This takes effect when the online service is released; until then the alpha keeps optional sign-in (CR-ONLINE-ACCOUNT-AND-SERVER-DATA, Q1).
 
-**Failure behavior:** Do not lock gameplay functionality behind sign-in or an entitlement check. Account work runs on its own worker and is never awaited by intake, overlay or alert paths.
+**Failure behavior:** Do not lock gameplay functionality behind an entitlement check or behind a network call after the first sign-in. Account work runs on its own worker and is never awaited by intake, overlay or alert paths. First launch with no network shows an honest sign-in-needs-the-network state and starts nothing it cannot honestly run.
 
-**AC-CORE-001:** Given a cold installed application with no account and no network; when the player starts the application; then local setup, permitted intake, overlay and available local functions are usable; account services show unavailable; account work runs on its own worker and intake, overlay and alert paths never await it.
+**AC-CORE-001:** Given an installation that has signed in once and now has no network, and a cold installation that has never signed in and has no network; when the player starts the application; then the signed-in installation starts and its local setup, permitted intake, overlay and available local functions are usable with account services shown unavailable and without any prompt; the never-signed-in installation shows that sign-in needs the network; account work runs on its own worker and intake, overlay and alert paths never await it.
 
 **Verification:** synthetic, native, live; procedures TP-01, UAT-01; status NOT_RUN.
+
+**Open dependencies:** DEC-ALPHA-AUTH-DEVIATION, DEC-PRIVACY-LEGAL.
 
 **Elaboration:** [PRD.md](../product/PRD.md), [SAD.md](../design/SAD.md)
 
@@ -525,7 +527,7 @@ OBS recording shall not replace the accepted critical DXGI source without a dist
 
 **Product needs:** PN-002, PN-003 · **Primary design:** CMP-VISION · **Design components:** CMP-VISION, CMP-RISK
 
-While admitted fresh GSI reports GAME_IN_PROGRESS, the host shall read the ten in-game top-bar portrait boxes from the same duplicated frame as the minimap and publish, per slot and in memory only, a life state of alive, dead or unknown, a hero identity or unknown, for ally slots an ultimate-dot state of ready, ready_no_mana, not_ready or unknown, and for a slot read dead a respawn number in seconds or unknown read from the on-screen timer, each with observation class, observation time, frame generation and session epoch.
+While admitted fresh GSI reports GAME_IN_PROGRESS, the host shall read the ten in-game top-bar portrait boxes from the same duplicated frame as the minimap and publish, per slot and in memory only, a life state of alive, dead or unknown, a hero identity or unknown, for ally slots an ultimate-dot state of ready, ready_no_mana, not_ready or unknown, and for a slot read dead a respawn number in seconds or unknown read from the on-screen timer, each with observation class, observation time, frame generation and session epoch. Sending the derived facts to Kohbor's server is governed by ONLINE-001 to 003 and DEC-TOPBAR-CV as amended on 2026-12-12; the read itself never leaves memory.
 
 **Failure behavior:** Low confidence, a failed structural check, stale or occluded frames, an unsupported output, a disconnected or unloaded slot, unknown own team (for ally fields), or a disabled setting yields unknown; unknown is never alive, dead or ready, a past value is never shown as current, respawn seconds are never computed from a formula, and a top-bar failure never delays the minimap or changes capture freshness.
 
@@ -2618,11 +2620,11 @@ Sign-in uses one external identity provider through the system browser with loop
 
 **Product needs:** PN-010 · **Primary design:** CMP-SOCIAL · **Design components:** CMP-SOCIAL
 
-The service stores a keyed hash of the provider subject and no email, profile or provider token
+The service stores a keyed hash of the provider subject and no email, provider profile data or provider token. The Kohbor play profile of an account is held in the online data store, not in the identity record.
 
-**Failure behavior:** The requirement fails if service storage contains the raw provider subject, email, profile data or a provider token.
+**Failure behavior:** The requirement fails if service storage contains the raw provider subject, email, provider profile data or a provider token.
 
-**AC-ACCOUNT-002:** Given an external identity provider has authenticated a user; when the account service stores the login identity; then it stores a keyed hash of the provider subject and stores no email, profile or provider token.
+**AC-ACCOUNT-002:** Given an external identity provider has authenticated a user; when the account service stores the login identity; then it stores a keyed hash of the provider subject and stores no email, provider profile data or provider token.
 
 **Verification:** synthetic, native; procedures TP-10, UAT-10; status NOT_RUN.
 
@@ -2684,11 +2686,11 @@ Friend codes are random, non-sequential, checksummed, rotatable, and use a Kohbo
 
 **Product needs:** PN-001, PN-010 · **Primary design:** CMP-SOCIAL · **Design components:** CMP-SOCIAL
 
-Sessions are Kohbor-issued, short-lived, rotating, device-bound and stored under OS user-scoped protection; sign-out and switch erase all cached account data
+Sessions are Kohbor-issued, short-lived, rotating, device-bound and stored under OS user-scoped protection; sign-out and switch erase all cached account data, stop uploads at once and return the app to the sign-in screen
 
-**Failure behavior:** A session that is not Kohbor-issued, short-lived, rotating, device-bound and OS user-protected fails; cached account data remaining after sign-out or switch also fails.
+**Failure behavior:** A session that is not Kohbor-issued, short-lived, rotating, device-bound and OS user-protected fails; cached account data remaining after sign-out or switch, or an upload after sign-out, also fails.
 
-**AC-ACCOUNT-005:** Given a user has a Kohbor account session and cached account data; when the session is renewed, then the user signs out or switches accounts; then the session is short-lived, rotating, device-bound and stored under OS user-scoped protection, and all cached account data is erased.
+**AC-ACCOUNT-005:** Given a user has a Kohbor account session and cached account data; when the session is renewed, then the user signs out or switches accounts; then the session is short-lived, rotating, device-bound and stored under OS user-scoped protection, all cached account data is erased, uploads stop at once and the app shows the sign-in screen.
 
 **Verification:** synthetic, native; procedures TP-01, TP-10, UAT-10; status NOT_RUN.
 
@@ -2706,11 +2708,11 @@ Sessions are Kohbor-issued, short-lived, rotating, device-bound and stored under
 
 **Product needs:** PN-001, PN-010 · **Primary design:** CMP-SOCIAL · **Design components:** CMP-SOCIAL
 
-With no network or no account service, startup and every local function are unaffected; the account surface reports offline or unavailable without prompting
+With no network or no account service, startup and every local function of a signed-in installation are unaffected; the account surface reports offline or unavailable without prompting
 
 **Failure behavior:** Network or account-service unavailability must not interrupt startup or any local function, or prompt the user.
 
-**AC-ACCOUNT-006:** Given the device has no network or the account service is unavailable; when the application starts and the user uses local functions; then startup and every local function are unaffected and the account surface reports offline or unavailable without prompting.
+**AC-ACCOUNT-006:** Given the device has no network or the account service is unavailable and the installation has signed in before; when the application starts and the user uses local functions; then startup and every local function are unaffected and the account surface reports offline or unavailable without prompting.
 
 **Verification:** synthetic, native; procedures TP-01, UAT-01; status NOT_RUN.
 
@@ -2726,11 +2728,11 @@ With no network or no account service, startup and every local function are unaf
 
 **Product needs:** PN-010 · **Primary design:** CMP-SOCIAL · **Design components:** CMP-SOCIAL
 
-Tokens and tickets carry a Kohbor issuer and a single audience; a token from any other product or audience is rejected
+Tokens and tickets carry a Kohbor issuer and a single audience (broker, relay, and for the online service commerce, live and analytics); a token from any other product or audience is rejected
 
 **Failure behavior:** A token or ticket with an issuer other than Kohbor, or with an audience other than its single authorized audience, is rejected.
 
-**AC-ACCOUNT-007:** Given a token or ticket is presented for account or relay authority; when its issuer and audience are checked; then only a Kohbor issuer with one audience is accepted and tokens from another product or audience are rejected.
+**AC-ACCOUNT-007:** Given a token or ticket is presented for account or relay authority; when its issuer and audience are checked; then only a Kohbor issuer with one of the audiences broker, relay, commerce, live or analytics is accepted, by the service that audience names, and tokens from another product or audience are rejected.
 
 **Verification:** synthetic, native; procedures TP-10, UAT-10; status NOT_RUN.
 
@@ -2746,17 +2748,17 @@ Tokens and tickets carry a Kohbor issuer and a single audience; a token from any
 
 **Scope:** extension · **Priority:** extension · **Target milestone:** M6 · **Basis:** inherited_target / DEC-BASELINE
 
-**Product needs:** PN-010 · **Primary design:** CMP-SOCIAL · **Design components:** CMP-SOCIAL
+**Product needs:** PN-010, PN-021 · **Primary design:** CMP-SOCIAL · **Design components:** CMP-SOCIAL
 
-The user can export and delete the account from the app; deletion removes every server record and local cache. The only record kept is one deletion-ledger entry outside the database, holding the keyed login-identity hash and the deletion time, used only to repeat the deletion after a backup restore and purged 30 days after the deletion, never before every backup taken before the deletion has been rotated out
+The user can export and delete the account from the app; deletion removes every server record and local cache, including the server profile, digests, match rows, memory, consent copies and grant claims of that account; nothing new is kept to block repeat grants. Records a law requires are the exception named by DEC-STORE-RECORDS (open). The only record kept is one deletion-ledger entry outside the database, holding the keyed login-identity hash and the deletion time, used only to repeat the deletion after a backup restore and purged 30 days after the deletion, never before every backup taken before the deletion has been rotated out
 
 **Failure behavior:** Export or deletion unavailable in the app, any server record or local cache remaining after deletion, a ledger entry holding anything beyond the keyed login-identity hash and deletion time, a ledger stored inside the restored database, a replay that deletes an account created after the recorded deletion, or an entry kept past 30 days once no earlier backup remains, or purged while one does, fails.
 
-**AC-ACCOUNT-008:** Given a user has an account and can access its controls in the app; when the user exports and then deletes the account; then the account can be exported; deletion removes every server record and local cache and writes one ledger entry with only the keyed login-identity hash and deletion time; after a backup restore, replay removes the restored account but not a newer account with the same login hash; the entry is purged after 30 days once no earlier backup remains.
+**AC-ACCOUNT-008:** Given a user has an account and can access its controls in the app; when the user exports and then deletes the account; then the account can be exported; deletion removes every server record (profile, digests, memory, consent copies, grant claims) and local cache and writes one ledger entry with only the keyed login-identity hash and deletion time; after a backup restore, replay removes the restored account but not a newer account with the same login hash; the entry is purged after 30 days once no earlier backup remains.
 
 **Verification:** synthetic, native; procedures TP-10, UAT-10; status NOT_RUN.
 
-**Open dependencies:** DEC-DELETION-LEDGER, DEC-ACCOUNT-ORIGIN, DEC-PRIVACY-LEGAL, DEC-RETENTION.
+**Open dependencies:** DEC-DELETION-LEDGER, DEC-ACCOUNT-ORIGIN, DEC-PRIVACY-LEGAL, DEC-RETENTION, DEC-STORE-RECORDS.
 
 **Elaboration:** [ACCOUNT-DATABASE-DESIGN.md](../design/ACCOUNT-DATABASE-DESIGN.md), [ACCOUNT-IDENTITY-REVIEW.md](../design/ACCOUNT-IDENTITY-REVIEW.md), [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
 
@@ -2770,11 +2772,11 @@ The user can export and delete the account from the app; deletion removes every 
 
 **Product needs:** PN-010 · **Primary design:** CMP-SOCIAL · **Design components:** CMP-SOCIAL
 
-No platform identity is bound to an account unless DEC-STEAM-BINDING is decided; when bound it is proven by provider verification plus a local match and is never a login, recovery credential, search key or displayed value
+No platform identity is bound to an account unless DEC-STEAM-BINDING is decided; when bound it is proven by provider verification plus a local match and is never a login, recovery credential, search key or displayed value. The link is optional, only a keyed hash of it is stored and no paid line requires it
 
 **Failure behavior:** A platform identity bound before DEC-STEAM-BINDING is decided, without both proofs, or used as a login, recovery credential, search key or displayed value fails.
 
-**AC-ACCOUNT-009:** Given DEC-STEAM-BINDING is undecided or a binding is enabled under a decided record; when a platform identity is considered for an account; then none is bound while undecided; any bound identity has provider verification and a local match and is not a login, recovery credential, search key or displayed value.
+**AC-ACCOUNT-009:** Given DEC-STEAM-BINDING is undecided or a binding is enabled under a decided record; when a platform identity is considered for an account; then none is bound while undecided; any bound identity has provider verification and a local match and is not a login, recovery credential, search key or displayed value; the link is optional, stored only as a keyed hash and required by no paid line.
 
 **Verification:** synthetic, native; procedures TP-10, UAT-10; status NOT_RUN.
 
@@ -2810,17 +2812,17 @@ No account, identifier, key, secret or endpoint is shared with or imported from 
 
 ### SOCIAL
 
-#### SOCIAL-001 — Optional account boundary
+#### SOCIAL-001 — Account boundary for social actions
 
-**Scope:** extension · **Priority:** extension · **Target milestone:** M6 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** extension · **Priority:** extension · **Target milestone:** M6 · **Basis:** inherited_target / DEC-MON-ACCOUNT-REQUIRED-20261211
 
 **Product needs:** PN-010 · **Primary design:** CMP-SOCIAL · **Design components:** CMP-SOCIAL
 
-Friends/presence/targeted invitations shall require private server-authorized account actions without gating guest rooms. The account is located only by an exact server-minted friend code; denial reasons are indistinguishable.
+Friends/presence/targeted invitations shall require private server-authorized account actions without making any account action depend on a friend relationship or a room. The account is located only by an exact server-minted friend code; denial reasons are indistinguishable.
 
 **Failure behavior:** No public social directory or implicit platform-friend import. A lookup must use an exact server-minted friend code; denial reasons for unknown code, blocked pair and requests-off outcomes are indistinguishable.
 
-**AC-SOCIAL-001:** Given a signed-out user opens core or joins a guest room, or a signed-in user submits a friend lookup; when account checks and exact friend-code lookups run; then core and permitted guest flow remain available; account-only social actions are unavailable to signed-out users; lookup locates an account only by an exact server-minted friend code, and unknown-code, blocked-pair and requests-off denials are indistinguishable.
+**AC-SOCIAL-001:** Given a signed-in user submits a friend lookup, or a user who has not signed in opens the app; when account checks and exact friend-code lookups run; then the app requires sign-in before use; account-only social actions run only for a signed-in account; lookup locates an account only by an exact server-minted friend code, and unknown-code, blocked-pair and requests-off denials are indistinguishable.
 
 **Verification:** synthetic, native; procedures TP-10, UAT-10; status NOT_RUN.
 
@@ -2868,7 +2870,7 @@ Social joins shall use reviewed registered-relay proof and one-use expiring auth
 
 **Failure behavior:** Tokens/account IDs do not leak to a relay; production awaits full private design.
 
-**AC-SOCIAL-003:** Given a block/revoke races an invitation or admission; when authorization resolves; then the frozen server transaction order rejects stale authority; no auto guest fallback occurs.
+**AC-SOCIAL-003:** Given a block/revoke races an invitation or admission; when authorization resolves; then the frozen server transaction order rejects stale authority; no automatic fallback to another route occurs.
 
 **Verification:** synthetic, native; procedures TP-10, UAT-10; status NOT_RUN.
 
@@ -3108,21 +3110,21 @@ The native host shall fetch only https://raw.githubusercontent.com/Freshair129/k
 
 ### PREMIUM
 
-#### PREMIUM-001 — Native trusted capability lease
+#### PREMIUM-001 — Native trusted capability authority
 
-**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-MODEL-20261211
 
 **Product needs:** PN-012 · **Primary design:** CMP-ENTITLEMENT · **Design components:** CMP-ENTITLEMENT
 
-Premium presentation shall require native-verified server authority; planned lease lifetime 7 days, refresh 24h and max 2 installations.
+A paid capability shall be admitted only on native-verified server authority; the renderer, local storage and fixtures cannot grant it. Lease or token lifetime, refresh and installation limit are set by DEC-MON-ENTITLEMENT-AUTHORITY.
 
-**Failure behavior:** Production issuing/key/RLS/device design is deferred.
+**Failure behavior:** Production issuing, key, RLS and device design is deferred (DEC-MON-ENTITLEMENT-AUTHORITY).
 
-**AC-PREMIUM-001:** Given a renderer/local fixture claims premium without a valid grant; when capability admission runs; then base remains active and protected details are not enabled.
+**AC-PREMIUM-001:** Given a renderer or local fixture claims an entitlement without valid server authority; when capability admission runs; then the capability stays off, the free state remains active and protected-set items are unaffected.
 
 **Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
 
-**Open dependencies:** DEC-PREMIUM.
+**Open dependencies:** DEC-MON-ENTITLEMENT-AUTHORITY.
 
 **Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 
@@ -3132,19 +3134,19 @@ Premium presentation shall require native-verified server authority; planned lea
 
 #### PREMIUM-002 — Quiet loss and regain
 
-**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-MODEL-20261211
 
 **Product needs:** PN-012 · **Primary design:** CMP-ENTITLEMENT · **Design components:** CMP-ENTITLEMENT, CMP-READMODEL
 
-Expired/revoked/unverifiable premium authority shall reduce presentation to base without disturbing the live map.
+Loss, expiry, revocation or an empty balance shall return the affected capability quietly to its free or unavailable state without disturbing the live map, feed or any protected-set item; regain shall not reopen a selection. An entitlement or credit reservation valid when a match began shall hold until that match ends. Permanent entitlements (packs) keep working offline; server-produced capabilities show unavailable offline.
 
-**Failure behavior:** Offline with a still-valid signed lease retains capabilities.
+**Failure behavior:** Offline, a server-produced capability shows an honest unavailable state; a permanent entitlement with a verified receipt retains access.
 
-**AC-PREMIUM-002:** Given a selected premium detail is open; when authority is lost then later regained; then detail/late responses clear quietly; map/feed remain; regain does not reopen selection.
+**AC-PREMIUM-002:** Given a paid detail is open and the subscription or balance is lost during a match; when authority is lost and later regained; then the match keeps the entitlement held at its start; afterwards the detail and late responses clear quietly, map and feed remain, and regain does not reopen the selection.
 
 **Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
 
-**Open dependencies:** DEC-PREMIUM.
+**Open dependencies:** DEC-MON-ENTITLEMENT-AUTHORITY.
 
 **Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 
@@ -3152,27 +3154,139 @@ Expired/revoked/unverifiable premium authority shall reduce presentation to base
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
-#### PREMIUM-003 — No premium data or safety expansion
+#### PREMIUM-003 — No paid-tier data or safety expansion
 
-**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-MODEL-20261211
 
 **Product needs:** PN-012 · **Primary design:** CMP-ENTITLEMENT · **Design components:** CMP-ENTITLEMENT
 
-Premium shall never gate safety/core or enlarge source/consent permissions.
+An entitlement or balance shall never gate the protected set (local startup, core alerts and local cues from the own admitted state, installed pack playback, source admission, consent and data permissions) or enlarge source, consent or data permissions.
 
-**Failure behavior:** A paid tier is not evidence of game data availability.
+**Failure behavior:** A paid tier or a balance is not evidence of game data availability; a zero balance never blocks the protected set.
 
-**AC-PREMIUM-003:** Given base user is in a valid match and a premium user lacks peer consent; when features evaluate access; then base alerts/GSI/overlay work and premium cannot access unconsented or unavailable fields.
+**AC-PREMIUM-003:** Given a base user with a zero balance is in a valid match and a paid user lacks peer consent; when features evaluate access; then alerts, GSI intake, overlay and installed packs work, and the paid user cannot access unconsented or unavailable fields.
 
 **Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
 
-**Open dependencies:** DEC-PREMIUM.
+**Open dependencies:** DEC-MON-ENTITLEMENT-AUTHORITY.
 
 **Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 
 **Contracts:** [decisions.json](../../contracts/decisions.json)
 
 **Diagram views:** [DGM-017](../diagrams/source/DGM-017-user-flow.mmd)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### PREMIUM-004 — Separate entitlement kinds
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-MODEL-20261211
+
+**Product needs:** PN-012, PN-020 · **Primary design:** CMP-ENTITLEMENT · **Design components:** CMP-ENTITLEMENT
+
+Subscription, credit balance and pack receipt shall be separate entitlements: none converts into another and a pack receipt is not withdrawn because a subscription ends.
+
+**Failure behavior:** An ended subscription or an empty balance leaves installed and owned packs playable and re-downloadable.
+
+**AC-PREMIUM-004:** Given a player owns a pack, has a lapsed subscription and a zero balance; when entitlements are evaluated; then the pack plays and re-downloads under its own receipt, Analytics and agent show unavailable, and no balance or receipt changes.
+
+**Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
+
+**Open dependencies:** DEC-MON-ENTITLEMENT-AUTHORITY.
+
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### PREMIUM-005 — Credit spend is explicit and bounded
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-MODEL-20261211
+
+**Product needs:** PN-012, PN-020 · **Primary design:** CMP-ENTITLEMENT · **Design components:** CMP-ENTITLEMENT
+
+A credit spend shall show its cost before it happens, be reserved before the work and committed or released after it, and shall never take a balance below zero.
+
+**Failure behavior:** An insufficient balance yields an honest unavailable state, never a weaker answer presented as the full one.
+
+**AC-PREMIUM-005:** Given a balance below the cost of an action; when the player starts the action; then the cost is shown, the action does not start, no reservation is left and the protected set is unaffected.
+
+**Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
+
+**Open dependencies:** DEC-MON-ENTITLEMENT-AUTHORITY.
+
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### SUB-001 — Analytics gating
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-SUB-SCOPE-20261211
+
+**Product needs:** PN-020, PN-023 · **Primary design:** CMP-ENTITLEMENT · **Design components:** CMP-ENTITLEMENT
+
+The subscription shall gate full Analytics, unlimited within fair use. Free for a signed-in account: the last-match summary card within the free quota and local replay playback. Server-computed views shall be gated on the server, because a client-only gate can be patched. The view-by-view mapping belongs to the Analytics specification.
+
+**Failure behavior:** A paid view served to a free account, or a free item withdrawn, fails.
+
+**AC-SUB-001:** Given a signed-in account without a subscription; when it opens Analytics; then the last-match summary card within its quota and local replay playback work and the paid views show unavailable, decided by the server.
+
+**Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json), [entitlement-snapshot.schema.json](../../contracts/entitlement-snapshot.schema.json)
+
+**Diagram views:** [DGM-021](../diagrams/source/DGM-021-entitlement-snapshot.mmd)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### WALLET-001 — Credit rules
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-CREDIT-POLICY-20261211
+
+**Product needs:** PN-020 · **Primary design:** CMP-ENTITLEMENT · **Design components:** CMP-ENTITLEMENT
+
+Credits shall be priced per action class at a fixed price with a flat per-match coach reserve. Paid credits shall not expire; bonus credits shall expire and be spent first. The balance is closed, non-transferable and capped. Unused purchases shall be refundable and a chargeback shall freeze the credits. No credit is sold and no purchase flow is built until the owner records the legal answer on prepaid credits.
+
+**Failure behavior:** A sale or purchase flow before the legal answer, an expiring paid credit, a transfer, or a spend above the cap fails.
+
+**AC-WALLET-001:** Given a build with credits present; when a credit sale is attempted; then none is possible until the owner records the legal answer; when enabled the stated rules hold.
+
+**Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
+
+**Open dependencies:** DEC-PRIVACY-LEGAL, DEC-STORE-PAYMENT-PROVIDER, DEC-STORE-REFUND.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### WALLET-002 — Append-only ledger
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-CREDIT-POLICY-20261211
+
+**Product needs:** PN-020 · **Primary design:** CMP-ENTITLEMENT · **Design components:** CMP-ENTITLEMENT
+
+Every credit movement shall be an append-only double-entry ledger row. A reservation shall be committed or released, shall never take a balance below zero, and shall be idempotent by a client action id.
+
+**Failure behavior:** An updated or deleted ledger row, a negative balance, or a double-spend of one reservation fails.
+
+**AC-WALLET-002:** Given a credit action retried with the same client action id; when the server processes both requests; then one reservation exists, the ledger holds append-only rows and the balance never goes below zero.
+
+**Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
+
+**Open dependencies:** DEC-STORE-PAYMENT-PROVIDER.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json)
+
+**Diagram views:** [DGM-021](../diagrams/source/DGM-021-entitlement-snapshot.mmd)
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
@@ -3391,5 +3505,275 @@ Only in a build with the Lab feature, and only when both KOHBOR_LAB=1 and KOHBOR
 **Elaboration:** [KOHBOR-LAB.md](../design/KOHBOR-LAB.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 
 **Implementation freedom:** Use only the scoreboard crop already grabbed by the reader and existing dependencies; do not add a whole-frame grab, name masking, upload, telemetry, automatic deletion or a change to the reader's behaviour.
+
+### ONLINE
+
+#### ONLINE-001 — Kohbor Online opt-in
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-DATA-EGRESS-20261211
+
+**Product needs:** PN-021 · **Primary design:** CMP-ONLINE · **Design components:** CMP-ONLINE
+
+Upload to Kohbor's server shall start only after the signed-in user accepts Kohbor Online: an explicit, unticked choice that states what is uploaded, why, where it is stored, what never leaves and the recipient, and that can be revoked as easily as it was given. Signing in, buying a subscription or buying credits is not that consent. Declining leaves a signed-in account with packs and social only.
+
+**Failure behavior:** Any upload before acceptance, a pre-ticked or bundled acceptance, or treating sign-in or a purchase as consent fails.
+
+**AC-ONLINE-001:** Given a signed-in account that has not accepted Kohbor Online; when the app runs, including a match; then nothing is uploaded and online features show the off state; after acceptance, uploads start and the choice can be revoked in as few steps as it was given.
+
+**Verification:** synthetic, native; procedures TP-10, UAT-10; status NOT_RUN.
+
+**Open dependencies:** DEC-PRIVACY-LEGAL.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json), [user-settings.schema.json](../../contracts/user-settings.schema.json)
+
+**Diagram views:** [DGM-005](../diagrams/source/DGM-005-external-data-flow.mmd), [DGM-020](../diagrams/source/DGM-020-consent-upload-gate.mmd)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### ONLINE-002 — Facts only
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-DATA-EGRESS-20261211
+
+**Product needs:** PN-021 · **Primary design:** CMP-ONLINE · **Design components:** CMP-ONLINE
+
+What leaves the PC shall be structured facts with their age. Never pixels or crops, replay files, names or Steam ids of other people, or chat. Facts derived from the in-game top-bar read may be uploaded once the DEC-TOPBAR-CV amendment is applied and the player has accepted Kohbor Online.
+
+**Failure behavior:** An image, crop, replay file, other person's name or id, or chat text in an upload fails.
+
+**AC-ONLINE-002:** Given an upload built from a live match with Kohbor Online accepted; when its content is inspected; then it holds only structured facts with age and none of the forbidden kinds.
+
+**Verification:** synthetic, native; procedures TP-10, UAT-10; status NOT_RUN.
+
+**Open dependencies:** DEC-PRIVACY-LEGAL.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json), [live-frame.schema.json](../../contracts/live-frame.schema.json), [match-digest.schema.json](../../contracts/match-digest.schema.json)
+
+**Diagram views:** [DGM-005](../diagrams/source/DGM-005-external-data-flow.mmd), [DGM-020](../diagrams/source/DGM-020-consent-upload-gate.mmd)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### ONLINE-003 — Revocation
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-DATA-EGRESS-20261211
+
+**Product needs:** PN-021 · **Primary design:** CMP-ONLINE · **Design components:** CMP-ONLINE
+
+Revoking Kohbor Online shall stop uploads at once, with a consent generation fence so late responses are discarded, and the user shall choose to keep or delete the stored history.
+
+**Failure behavior:** An upload after revocation, a late response applied after revocation, or deleting or keeping history without the user's choice fails.
+
+**AC-ONLINE-003:** Given an account with uploads in flight; when the user revokes Kohbor Online; then uploads stop at once, late responses are discarded and the user is asked to keep or delete the stored history.
+
+**Verification:** synthetic, native; procedures TP-10, UAT-10; status NOT_RUN.
+
+**Open dependencies:** DEC-PRIVACY-LEGAL.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json), [user-settings.schema.json](../../contracts/user-settings.schema.json)
+
+**Diagram views:** [DGM-020](../diagrams/source/DGM-020-consent-upload-gate.mmd)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### ONLINE-004 — Separate switches
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-MEMORY-DATA-USE-20261211
+
+**Product needs:** PN-021 · **Primary design:** CMP-ONLINE · **Design components:** CMP-ONLINE
+
+Agent memory, voice audio to a server and help improve Kohbor shall each be a separate consent, off by default and never pre-ticked, naming purpose, fields and recipient. Voice audio to a server is not offered at first release. Buying a subscription or credits switches none of them on.
+
+**Failure behavior:** A switch on by default, a switch turned on by sign-in or a purchase, or voice audio uploaded at first release fails.
+
+**AC-ONLINE-004:** Given a new account that has accepted Kohbor Online and bought a subscription; when the three switches are read; then all are off, none was turned on by the purchase and the voice-audio switch is not offered.
+
+**Verification:** synthetic, native; procedures TP-10, UAT-10; status NOT_RUN.
+
+**Open dependencies:** DEC-PRIVACY-LEGAL.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json), [user-settings.schema.json](../../contracts/user-settings.schema.json)
+
+**Diagram views:** [DGM-005](../diagrams/source/DGM-005-external-data-flow.mmd), [DGM-020](../diagrams/source/DGM-020-consent-upload-gate.mmd)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### ONLINE-005 — Age band and advertising
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-AGE-20261211
+
+**Product needs:** PN-021 · **Primary design:** CMP-ONLINE · **Design components:** CMP-ONLINE
+
+The product shall keep only an age band and never a birth date, show no behavioural advertising to anyone, and build no feature aimed at minors. The minimum account age and the purchase age are set by a lawyer and are not stated here; no purchase flow is built or sold until the owner records both.
+
+**Failure behavior:** A stored birth date, behavioural advertising, or a purchase flow built before the owner records the ages fails.
+
+**AC-ONLINE-005:** Given an account created in any build; when stored data and advertising are inspected; then only an age band exists, no behavioural advertising appears, and no purchase flow exists before the ages are recorded.
+
+**Verification:** synthetic, native; procedures TP-10, UAT-10; status NOT_RUN.
+
+**Open dependencies:** DEC-PRIVACY-LEGAL.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+### COUNSEL
+
+#### COUNSEL-001 — Reflex and counsel
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-OFFLINE-LINE-20261211
+
+**Product needs:** PN-007, PN-023 · **Primary design:** CMP-COUNSEL · **Design components:** CMP-COUNSEL
+
+Reflex, a deterministic cue or fact computed on the PC from the player's own admitted state, a timer or a locally observed frame, shall run locally, free and offline and shall never be gated by an entitlement or balance, including critical warnings. Counsel, anything that recommends, ranks, predicts, explains, compares with history or uses a model, table or memory that Kohbor holds, shall be produced by the server and need the network and a signed-in account.
+
+**Failure behavior:** A reflex cue that waits for the server or an entitlement, or counsel produced offline from stale server data and shown as current, fails.
+
+**AC-COUNSEL-001:** Given a signed-in installation with no network during a match; when a reflex cue and a counsel request occur; then the reflex cue sounds on time and the counsel request shows unavailable with its reason.
+
+**Verification:** synthetic, native; procedures TP-08, UAT-07; status NOT_RUN.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### COUNSEL-002 — Honest counsel unavailability
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-OFFLINE-LINE-20261211
+
+**Product needs:** PN-007, PN-023 · **Primary design:** CMP-COUNSEL · **Design components:** CMP-COUNSEL
+
+When counsel is unavailable (offline, quota used, entitlement missing, service error) the product shall say so with the reason and shall never present a stale or weaker answer as the full one.
+
+**Failure behavior:** A silent downgrade, a stale answer presented as current, or no reason shown fails.
+
+**AC-COUNSEL-002:** Given counsel is requested while the server is unreachable or the quota is used; when the request runs; then an honest unavailable state with its reason is shown and no substitute answer is presented as the full one.
+
+**Verification:** synthetic, native; procedures TP-08, UAT-07; status NOT_RUN.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json), [error-catalog.json](../../contracts/error-catalog.json)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### COUNSEL-003 — Live advice access
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-LIVE-ADVICE-20261211
+
+**Product needs:** PN-007, PN-023 · **Primary design:** CMP-COUNSEL · **Design components:** CMP-COUNSEL
+
+Non-LLM live advice is counsel: every signed-in account shall have a fair-use free quota, subscribers shall be unlimited and personalised, and it shall cost no credits. Quota size and fair-use limits are owner numbers and are not stated here.
+
+**Failure behavior:** Charging credits for it, gating the free quota on a subscription, or any hidden cap fails.
+
+**AC-COUNSEL-003:** Given a free account and a subscriber; when each requests live advice; then the free account is served within its published quota and the subscriber is served without a quota, neither is charged credits.
+
+**Verification:** synthetic, native; procedures TP-08, UAT-07; status NOT_RUN.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+### AGENT
+
+#### AGENT-001 — Grounded minimal agent
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-LLM-VENDORS-20261211
+
+**Product needs:** PN-022 · **Primary design:** CMP-COUNSEL · **Design components:** CMP-COUNSEL
+
+An agent answer shall be produced by the server from structured digests and tool results; prompts shall carry no names, ids or account identifiers.
+
+**Failure behavior:** A prompt carrying a name, id or account identifier, or an answer stating a value absent from its tool results, fails.
+
+**AC-AGENT-001:** Given an agent turn for a signed-in account; when the prompt and answer are inspected; then the prompt holds only structured facts without identifiers and every stated value is grounded in tool results.
+
+**Verification:** synthetic, native; procedures TP-08, UAT-07; status NOT_RUN.
+
+**Open dependencies:** DEC-PRIVACY-LEGAL.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### AGENT-002 — Vendor preconditions
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-LLM-VENDORS-20261211
+
+**Product needs:** PN-022 · **Primary design:** CMP-COUNSEL · **Design components:** CMP-COUNSEL
+
+A model vendor shall be used only after the owner chooses it and its terms state: no training on Kohbor inputs or outputs; retention; processing region and sub-processors; a breach-notice term; the account held by the owner's entity. Every vendor is a listed recipient in the privacy notice. At most two vendors sit behind one gateway, with templates as the last fallback.
+
+**Failure behavior:** A vendor used before the owner chooses it or without these terms, or an unlisted recipient, fails.
+
+**AC-AGENT-002:** Given a model vendor proposed for use; when it is considered for the gateway; then it is used only if the owner chose it and every term is on record and listed in the privacy notice.
+
+**Verification:** synthetic, native; procedures TP-08, UAT-07; status NOT_RUN.
+
+**Open dependencies:** DEC-PRIVACY-LEGAL.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### AGENT-003 — Memory controls
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-MEMORY-DATA-USE-20261211
+
+**Product needs:** PN-008, PN-022 · **Primary design:** CMP-COUNSEL · **Design components:** CMP-COUNSEL
+
+With the memory switch off the agent shall work from the current match and question only. With it on: five tiers; only typed sources write; a model's proposal is stored only after the player confirms; every item has provenance; the player can view, edit, delete, export, pause, forget one match or forget all; a forget is durable and is not re-learned from old data; no message implies memory is lost to discourage cancelling; and the retention period after a lapse is stated in settings.
+
+**Failure behavior:** A memory write with the switch off, an unconfirmed proposal stored, a forgotten item relearned, or a retention period not shown fails.
+
+**AC-AGENT-003:** Given an account with the memory switch on; when the player forgets all and the agent later recomputes; then nothing forgotten reappears, and with the switch off nothing is written.
+
+**Verification:** synthetic, native; procedures TP-07, UAT-08; status NOT_RUN.
+
+**Open dependencies:** DEC-PRIVACY-LEGAL, DEC-RETENTION.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
+
+#### AGENT-004 — Local-model connector
+
+**Scope:** deferred · **Priority:** later · **Target milestone:** M7 · **Basis:** owner_decision / DEC-MON-LOCAL-LLM-20261211
+
+**Product needs:** PN-022 · **Primary design:** CMP-COUNSEL · **Design components:** CMP-COUNSEL
+
+For subscribers the server may produce a structured brief that the user's own local or own-key model words. It costs no credits, is rate-limited, is not available during a match until measured, needs the network, and ships no model weights or model process.
+
+**Failure behavior:** Credits charged, use during a match before it is measured, offline use, or a bundled model fails.
+
+**AC-AGENT-004:** Given a subscriber with a connected local model; when a brief is requested outside a match and during a match; then outside a match a rate-limited brief is returned at no credit cost; during a match it is unavailable until measured.
+
+**Verification:** synthetic, native; procedures TP-08, UAT-07; status NOT_RUN.
+
+**Elaboration:** [DECISION-LOG.md](../governance/DECISION-LOG.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md)
+
+**Contracts:** [decisions.json](../../contracts/decisions.json)
+
+**Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
 <!-- END GENERATED REQUIREMENTS -->

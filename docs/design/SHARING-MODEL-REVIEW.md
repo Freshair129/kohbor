@@ -10,6 +10,8 @@ approval_status: "not_approved"
 
 # Sharing and sign-in model review
 
+> **Superseded wording (2026-12-12, CR-UX-ONLINE-STATES, owner "อนุมัติตามแนะนำทั้งชุด"):** where this document says guest, signed-out use or optional sign-in, read DEC-MON-ACCOUNT-REQUIRED-20261211: there is no guest mode and every user signs in before using the app, effective when the online service is released (the alpha keeps optional sign-in until then). The text below is kept as history and is not edited.
+
 Reviewer role: independent product, security and privacy review. This is an agent review, not human approval and not legal advice. Everything in sections 2, 4 and 5 is **PROPOSED by the reviewer**.
 
 Evidence labels: **VERIFIED** = checked against a source on 2026-11-12 (URL given; summaries were read through a fetch tool, so quote wording should be re-read by a human before it is cited externally). **FROM-REPO** = file and section. **UNVERIFIED** = not confirmed; the confirming step is named.

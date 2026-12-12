@@ -2,8 +2,8 @@
 title: "User Experience Specification"
 doc_id: "UX-SPEC"
 status: draft
-version: "0.3.15"
-updated: "2026-11-30"
+version: "0.3.16"
+updated: "2026-12-12"
 baseline: "DEC-BASELINE"
 owner_role: "UX owner; people not assigned"
 approval_status: "not_approved"
@@ -186,20 +186,35 @@ Parsed selected-unit skills remain unavailable until ownership admission succeed
 
 | State or transition | Required UI |
 |---|---|
-| Signed-out / absent authority | Base field, neutral inspector, available event feed |
-| Valid Pro | Enable eligible inspector, timers, peer detail and reviewed review integration |
+| Not signed in | The sign-in screen is the first screen and nothing else opens (account required, DEC-MON-ACCOUNT-REQUIRED). First launch needs the network; afterwards the local core starts offline on the stored session |
+| Signed in, Kohbor Online declined | Packs, social and reflex features work; counsel and Analytics screens show an honest "needs Kohbor Online" with one action that opens the consent screen |
+| Free account | Last-match card and Playback open; gated Analytics views show a locked state with the stated words and open nothing |
+| Subscriber | Gated views open; the privacy badge shows "stored on this PC" or "synced to your account" |
+| Credits sufficient | Show the fixed cost before an agent action; reserve, then commit or release; the per-match coach reserve is shown once at match start |
+| Credits insufficient | Honest unavailable state with the cost and the balance; no weaker answer presented as the full one |
+| Offline | Reflex, packs and local views keep working; counsel shows unavailable; the balance shows its last fetch time; entitlement uses the stored snapshot until it runs out |
+| Lapsed or revoked | Back to the free or unavailable state; a match in progress keeps what it began with |
+| Regained | Available actions return; selection stays neutral |
 
-The inspector named in these two rows does not exist while UI-005 is retired (2026-11-30, section 5). Whether Pro should gain any per-hero detail surface is product scope and stays the owner's open question; these rows are not changed by the retirement.
+*(Deferred: applies when the online service is released.)* Rules for the online screens:
 
-| Offline with valid lease | Retain Pro; evaluate source freshness separately |
-| Lapsed / revoked / unverifiable | Immediately return to base presentation |
-| Pro regained | Restore available actions; keep selection neutral |
+1. No purchase prompt, upsell, modal or sound over the game or during a match, and none on the overlay. Purchase and top-up live in the Store and Account screens only.
+2. A prompt to buy or top up never blocks reflex, packs, Playback or the local core.
+3. Consent screens (Kohbor Online with two unticked purposes, memory, improvement use) state purpose, exact field groups and recipient beside each box; nothing is pre-ticked; revoking is as easy as granting (SECURITY-PRIVACY).
+4. The agent memory page is visible, editable, exportable and deletable; it shows what is remembered and since when; "forget" writes the forget marker first.
+5. The wallet page shows the balance with its fetch time, paid and bonus credits separately, the statement and the fixed price per action class; no token counts and no meter during a fight.
+6. The subscription page shows state, renewal or end date and cancellation without a dark pattern; fair-use limits are shown beside "unlimited".
+7. The deletion screen shows the paid-credit balance, subscription time and owned packs and says what ends (what happens to a paid balance is open).
+8. Only an age band is asked; no birth date.
+9. Every state has Thai and English copy; the Thai wording is the UX owner's; unknown stays "—".
 
-Production authority must be real and verified. Local storage, fixture input and the renderer cannot grant access. Without authority, production stays base; fixture mode may simulate tier behavior explicitly.
+The inspector that earlier versions of this section named does not exist while UI-005 is retired (2026-11-30, section 5). Whether any per-hero detail surface becomes a paid capability stays the owner's open question.
+
+Production authority must be real and verified. Local storage, fixture input and the renderer cannot grant access. Without authority, production stays in the free state; fixture mode may simulate entitlement behavior explicitly.
 
 On downgrade, remove Pro detail, selection, expanded state and late responses in one coherent transition. Preserve the route, map bounds, own/base observations and local event feed. Do not show a blank frame, redirect, modal, toast or sound. Recover focus to an available card or region heading without stealing game focus.
 
-Presentation changes do not clear native timers, stop peer producers or change consent. Core telemetry, alerts, gameplay overlay and voice alerts remain independent of tier.
+Presentation changes do not clear native timers, stop peer producers or change consent. Core telemetry, alerts, gameplay overlay, voice alerts and installed packs remain independent of entitlement and balance.
 
 ## 8. Gameplay overlay
 

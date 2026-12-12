@@ -35,6 +35,12 @@ flowchart TB
     Answer["Local STT and answer runtime"]
     PCM --> Answer
   end
+  subgraph OnlineLocalData["Deferred: online consent and upload state (local)"]
+    direction TB
+    ConsentState["Per-purpose consent and version in user settings; default off"]
+    UploadBuilder["Closed digest or live frame builder; no pixels, names or audio"]
+    ConsentState -->|"Only when granted"| UploadBuilder
+  end
   subgraph Peer["Transient peer: no history or AI"]
     direction TB
     Vitals["Authorized received vitals"]

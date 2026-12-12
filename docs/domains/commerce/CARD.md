@@ -1,10 +1,10 @@
 ---
 domain: commerce
 tier: B
-card_version: 5
-verified_at_commit: a8b636b
-verified_on: 2026-11-25
-verified_by: "Codex worker; reviewed listed source changes, not human or owner approval"
+card_version: 6
+verified_at_commit: 7d7375a0
+verified_on: 2026-12-12
+verified_by: "Claude lead session; read of listed source changes, not human or owner approval"
 ---
 
 # Commerce: store, wallet, payments, entitlement
@@ -14,6 +14,8 @@ A map, not evidence. The delivery design exists as a proposal; nothing is built.
 ## 1. Purpose and boundary
 
 A design of pack delivery exists as an agent proposal, not owner approved (docs/design/STORE-PACK-DELIVERY.md). No requirement is applied, no decision about it is closed, and payments are not designed. Nothing may be built, hosted, priced or paid for from this card or from that document. Later owner of: store service, catalog, wallet, entitlement. Needs `account` (who buys), `packs` (what is sold, signature) and `release-ops` (hosting).
+
+Since 2026-12-12 the design also covers a deferred commerce module, three entitlement kinds, the entitlement snapshot and a production hosting section, still design-only: nothing built, hosted or priced; provider, seller, tax and every spend are the owner's (docs/design/STORE-PACK-DELIVERY.md; DEC-MON-MODEL-20261211; DEC-MON-SELLER-PAY-20261211).
 
 ## 2. Owner intent (a statement, not a design)
 
@@ -27,7 +29,7 @@ A design of pack delivery exists as an agent proposal, not owner approved (docs/
 - Store, wallet and payments are a later service that needs separate design and operational authorization (docs/product/FEATURE-CATALOG.md, capability table).
 - A "Control: Store" destination (catalog, wallet, inventory, history) stays visible with an honest unavailable state and never gates local gameplay (docs/design/UX-SPEC.md section 2).
 - Store commerce remains undecided; the Developer-mode preview maps to [StorePage](../../../apps/desktop/src/store/StorePage.tsx), with current owner gates in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-COMMERCE-INTENT; DEC-POSITIONING-20261125).
-- No code exists beyond that: CMP-ENTITLEMENT is not scheduled (docs/design/REMAINING-SYSTEM-DESIGN.md section 4; DEC-PREMIUM deferred).
+- No code exists beyond that: CMP-ENTITLEMENT is not scheduled (docs/design/REMAINING-SYSTEM-DESIGN.md section 4; DEC-PREMIUM deferred); SUB-001, WALLET-001 and WALLET-002 are deferred (M7) and the proposed store requirements live only in the design (DEC-MON-HOSTING-SEQUENCE-20261211).
 - New account or payment services need a product or contract decision, and no paid service follows from a build request (docs/governance/DECISION-LOG.md; AGENTS.md).
 - Integrity is not purchase entitlement; a local import never gains store authority (MEDIA-008).
 - Recommended default for a later store: signature plus entitlement, no encryption (docs/design/PACKAGE-FORMAT-REVIEW.md section 7).

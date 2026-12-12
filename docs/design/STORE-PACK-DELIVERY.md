@@ -1,9 +1,9 @@
 ---
 title: "Store and Pack Delivery Design"
 doc_id: "STORE-PACK-DELIVERY"
-version: "0.1.1"
+version: "0.2.0"
 status: "draft"
-updated: "2026-11-14"
+updated: "2026-12-12"
 owner: "Product owner"
 approval_status: "not_approved"
 authority: "Agent design for the commerce domain (catalog, entitlement, signed delivery, offline receipts) behind the open DEC-STORE-* decisions; PROPOSED; nothing built, hosted or priced. DECISION-LOG and the owner govern every commercial choice."
@@ -37,7 +37,7 @@ Starting facts, all `[R]`:
 - Store, wallet and payments are a later service; the Store destination stays visible with an honest unavailable state and never gates local gameplay (FEATURE-CATALOG, UX-SPEC section 2).
 - Installation and activation are separate transactions with idempotent retries; the profile registry owns installed revisions; prior revisions are retained and a playing revision is leased (MP-06, MP-07).
 - Integrity, authenticity, entitlement and selection are evaluated independently; a valid hash proves no purchase; a local import never gains store authority; a package-supplied public key never establishes trust (MP-09, MEDIA-008). Authority-dependent operations stay unavailable until the signed-authority ADR and its tests exist (MP-09).
-- Sign-out, revocation and account switch invalidate account requests and credentials while preserving local gameplay and history (CORE-003). Sign-in is optional; guests keep every local feature (DEC-SIGNIN-OPTIONAL).
+- Sign-out, revocation and account switch invalidate account requests and credentials while preserving local gameplay and history (CORE-003). Sign-in is optional; guests keep every local feature (DEC-SIGNIN-OPTIONAL). *(Superseded for the online product by DEC-MON-ACCOUNT-REQUIRED-20261211, effective when the online service is released; the alpha keeps optional sign-in.)*
 - The account service persists only the rule 26 list and never email, raw Google subject, tokens or IP history (ACCOUNT-IDENTITY-REVIEW rule 26). Two deployables with Ed25519 tokens of one audience each (REMAINING-SYSTEM-DESIGN D8). Updates are signed and independent of the account (UPDATE-001).
 - The recommended default for a later Store is signature plus entitlement with no encryption (PACKAGE-FORMAT-REVIEW section 7).
 
@@ -55,6 +55,8 @@ Starting facts, all `[R]`:
 | Publisher signing tool (offline) | Signs a pack revision record with the publisher key at publish time | Publisher private key, on the publisher's machine only | n/a |
 
 **Recommendation: the entitlement service is a module of the account broker, not a third deployable.** It reuses the broker's sessions and access token (audience `broker`), so D8 keeps two deployables and no new audience (ACCOUNT-007 as proposed). Code lives in its own crate (`kohbor-store-core`, name proposed) so it can split into its own deployable later without a rewrite; splitting would then add the audience `store` and a broker-signed exchange. Alternative: a separate store deployable from the start (cleaner failure isolation, one more service and token audience to operate). Chosen for the alpha because the owner runs everything on one PC and a store outage must not look different from a broker outage anyway.
+
+*(Deferred: applies when commerce goes live.)* The alpha keeps entitlement as a broker module with audience `broker`. Once money is involved the entitlement and wallet code moves into a **commerce** module with its own token audience `commerce` and its own database role, because a ledger must not share a credential with sign-in. The pack receipt, the revocation list, the key domains and the client behaviour of this document are unchanged. Only the commerce role writes ledger tables; other services ask it to reserve and commit through an internal authenticated call. Production runs as `core-api`, `live` and `workers` beside the existing relay (monetization package section 2); the alpha stays two deployables (REMAINING-SYSTEM-DESIGN D8) until the owner moves.
 
 Nothing large passes through the broker or the home PC. The broker returns a ticket (a URL and metadata, a few KB `[U]`); the client fetches the bytes from object storage.
 
@@ -91,6 +93,12 @@ Four independent signing domains; none may reuse another's key or domain label (
 
 Consequence: a compromise of the online server can mint receipts (entitlement fraud) but cannot forge a pack, because pack signatures come from the offline publisher key. A compromise of the object store can swap files but not make them verify. Key ceremony, rotation and revocation are part of the signed-authority ADR (MP-09, DEC-PACK-CRYPTO); this document does not invent the wire format.
 
+### 2.4 Entitlement snapshot *(Deferred: applies when commerce goes live.)*
+
+The **entitlement snapshot** is a signed artifact under the store-authority key with its own domain label (`kohbor-entitlement-snapshot-v1`). It carries a snapshot id, the installation id, the subscription state and its end, the feature set, issue and expiry times from the server clock and the key id. It carries **no account id and no wallet balance**. The client verifies it offline and uses it to decide which client-rendered views to show (CR-ANALYTICS-ONLINE-GATING). A view whose data comes from the server is checked again on the server; a patched client that ignores the snapshot gains an empty frame, not the server-held data. Its lifetime is a parameter that is the owner's and is not set here. A wrong local clock must not lock out a paying player: on doubt the client asks for a fresh snapshot and the server answers from its own clock. Offline, the snapshot runs out. If the owner prefers a separate key, that is a fifth key under DEC-PACK-CRYPTO.
+
+**STORE-006 scope note.** STORE-006 (no entitlement decision depends on the local wall clock) is unchanged for packs: receipts never expire and a pack decision never reads the local clock. The snapshot is the one time-bounded artifact; its expiry is judged against server-issued times and a fresh snapshot is requested on any doubt, so a wrong local clock never revokes a pack.
+
 ## 3. Data model
 
 Logical model, not a migration. All store tables live in their own schema, separate from the account schema, so the account allow-list and the store allow-list can be audited independently. The Postgres instance is a new project used as a database only (no vendor authentication product), never shared with another product `[P]`.
@@ -110,6 +118,8 @@ Logical model, not a migration. All store tables live in their own schema, separ
 - It never persists: email, name, postal address, payment instrument or provider customer profile, IP address or per-download history linked to a person, presence, match data, or any pack content other than in object storage.
 - Download counts are aggregate per revision, never per person.
 - The revocation list and the catalog are public and carry no person.
+
+*(Deferred: applies when commerce goes live.)* The `entitlement` concept has three **kinds**: `pack` (this document), `subscription` and `wallet`. They are separate, non-convertible and never share a state machine; credits are not spent on packs and a pack does not unlock Analytics (DEC-MON-PACK-RELATION). Wallet and subscription tables belong to the commerce module's schema in the monetization package design; they are outside the store allow-list of STORE-009 and inside the successor allow-list of CR-ONLINE-ACCOUNT-AND-SERVER-DATA. Subscriber discounts on packs and promotional keep-forever grants are the owner's (DEC-MON-PACK-RELATION), only for packs whose rights allow free grants.
 
 **Account deletion (rule 27 says no tombstone).** Deleting an account removes its `entitlement` rows and its sessions and makes it unable to re-download. `order` rows may need to be kept for a legal period `[U]`; the recommended treatment is to detach them (`account_id` set to null, provider reference kept) rather than keep a person link, so retention does not re-identify the person. Whether retention is required at all, for how long and where backups stand is a legal question: DEC-STORE-RECORDS with DEC-PRIVACY-LEGAL. The deletion screen must say plainly that deleting the account ends the right to re-download purchased packs; packs already installed stay installed (section 4).
 
@@ -276,10 +286,14 @@ Proposed ids for a later `store` module; the governance lead applies them if the
 | STORE-006 | No entitlement decision shall depend on the local wall clock |
 | STORE-007 | A download shall use a short-lived URL issued after an entitlement check; the client shall verify digest and signature independently of the storage provider and shall resume interrupted downloads |
 | STORE-008 | A local import shall never gain store authority (restates MEDIA-008) |
-| STORE-009 | The store schema shall persist only its allow-list and never the deny-list of section 3 |
+| STORE-009 | The store schema shall persist only its allow-list and never the deny-list of section 3 (scope: the store and entitlement tables; the online data store of CR-ONLINE-ACCOUNT-AND-SERVER-DATA has its own allow-list and deny-list) |
 | STORE-010 | Sign-out and account switch shall not remove or deactivate installed packs |
 | STORE-011 | A store outage shall not block app updates and an update outage shall not block the store |
 | STORE-012 | Payment events shall enter only through a verified, idempotent provider webhook, and no card or bank data shall touch Kohbor |
+| STORE-013 | Pack, subscription and wallet entitlements shall be separate kinds with separate state machines; no conversion between them shall exist *(proposed; deferred)* |
+| STORE-014 | An entitlement snapshot shall be signed under its own domain label, bound to the installation, carry no account id and no balance, be verifiable offline, and be used only to decide client-rendered views *(proposed; deferred)* |
+| STORE-015 | Only the commerce role shall write ledger tables; every other service shall reserve and commit through the commerce module; a token for another audience shall be rejected *(proposed; deferred)* |
+| STORE-016 | A sales kill switch for a line shall stop new purchases of that line only; existing entitlements, installed packs and local features shall be unaffected *(proposed; deferred)* |
 
 ## 12. Build order and what blocks each step
 
@@ -294,6 +308,7 @@ Nothing here is scheduled; the order is dependencies only. Steps in group A need
 | A5 | Catalog snapshot format and the signed revision record | A1 |
 | B1 | Alpha hosting: broker with entitlement module, R2 bucket, Postgres, owner-grant admin path, backups and restore rehearsal | DEC-ACCOUNT-ORIGIN, DEC-GOOGLE-PROJECT, DEC-STORE-HOSTING, rule 26 amendment, DEC-STORE-SCOPE, DEC-STORE-OFFLINE-POLICY, rights documents for any pack distributed |
 | B2 | Alpha test with named testers on granted entitlements | B1; owner and tester native evidence (separate evidence class) |
+| C0 | Commerce module against local Postgres with the fakes: ledger library with property tests, fake payment provider, fake LLM gateway (needs no spend; DEC-MON-HOSTING-SEQUENCE item 2) | A1, A3 |
 | C1 | Payments, refunds, tax: provider webhook, checkout hand-off, reconciliation | DEC-STORE-PAYMENT-PROVIDER, DEC-STORE-CURRENCY-TAX, DEC-STORE-REFUND, DEC-STORE-REVENUE-SHARE, DEC-STORE-RECORDS, DEC-PRIVACY-LEGAL, DEC-PREMIUM (if relevant) |
 | C2 | Production hosting and key custody | DEC-STORE-HOSTING (production), DEC-PACK-CRYPTO (custody), B-series evidence |
 | C3 | Takedown handling for a withdrawn pack | DEC-STORE-TAKEDOWN, the rights team |
@@ -304,11 +319,11 @@ Evidence classes stay separate: fake-broker tests are synthetic; the alpha is a 
 
 | DEC | Question | Recommended default |
 | --- | --- | --- |
-| DEC-STORE-SCOPE | What is sold (packs only?), is an account required to buy and to download, may guests browse the catalog, are free packs allowed, do updates of a purchased pack come with it, and does premium include or discount packs (DEC-PREMIUM)? | Packs only; account required to buy and download; guests may browse; updates included; premium relation left to DEC-PREMIUM |
+| DEC-STORE-SCOPE | What is sold (packs only?), is an account required to buy and to download, may guests browse the catalog, are free packs allowed, do updates of a purchased pack come with it, and does premium include or discount packs (DEC-PREMIUM)? | Packs only; account required to buy and download; guests may browse; updates included; premium relation left to DEC-PREMIUM Decided since: packs, subscription and credits are separate lines (DEC-MON-MODEL); an account is required (DEC-MON-ACCOUNT-REQUIRED); subscriber pack discount (DEC-MON-PACK-RELATION). |
 | DEC-STORE-HOSTING (provisional: hosting part decided for the alpha) | Remaining: R2 versus Supabase Storage after the section 14 facts are checked, and where the production stack lives. Decided `[O]`: Pages, home-PC broker through Tunnel, Postgres-only Supabase, GitHub Releases, alpha sells nothing, alpha spending ceiling THB 0 | Keep R2 proposed until its facts are verified; no spend without a new decision |
 | DEC-STORE-OFFLINE-POLICY | Sign-out, account switch and account deletion: installed packs stay; revocation staleness; revoked pack handling | Packs stay; revocation at next online check and match barrier; revoked packs stay installed but inactive |
-| DEC-STORE-PAYMENT-PROVIDER | Which payment provider and which legal operator | None recommended; agents do not choose a provider |
-| DEC-STORE-CURRENCY-TAX | Currency, price display and tax handling | None recommended |
+| DEC-STORE-PAYMENT-PROVIDER | Which payment provider and which legal operator | None recommended; agents do not choose a provider The choice is the owner's, with an accountant (DEC-MON-SELLER-PAY); the payment interface stays provider-neutral. |
+| DEC-STORE-CURRENCY-TAX | Currency, price display and tax handling | None recommended The choice is the owner's, with an accountant (DEC-MON-SELLER-PAY). |
 | DEC-STORE-REFUND | Refund policy, chargebacks, and their effect on entitlement | Refund ends the entitlement through the signed list, as in section 4 |
 | DEC-STORE-REVENUE-SHARE | Creator revenue share and payout | None recommended |
 | DEC-STORE-RECORDS | Order-record retention versus account deletion and backups | Detach orders from the person; retention period from legal advice |
@@ -335,5 +350,6 @@ All `[U]`. Before the owner relies on any row, check the vendor's current offici
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.2.0 | 2026-12-12 | CR-STORE-BACKEND-PRODUCTION (owner approved 2026-12-12, "อนุมัติตามแนะนำ"): deferred commerce module and audience, three entitlement kinds, entitlement snapshot, STORE-006 scope note, proposed STORE-013 to 016, build step C0, owner-question pointers to DEC-MON-*. Alpha unchanged. |
 | 0.1.1 | 2026-11-14 | The hosting part of DEC-STORE-HOSTING is recorded as decided for the alpha/beta phase on the owner's statement (broker on the owner's PC through a Tunnel, Postgres-only Supabase, Cloudflare Pages host-agnostic, GitHub Releases, THB 0 alpha ceiling). R2 stays proposed. Section 8 updated; operating notes moved to BACKEND-STACK. |
 | 0.1.0 | 2026-11-14 | First draft after the owner authorised a design: architecture, data model, client behaviour, failure modes, alpha and production notes, payment boundary, UI states, build order and nine owner questions. Nothing built, hosted, priced or paid for. |
