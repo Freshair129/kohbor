@@ -38,7 +38,7 @@ DEC-NATIVE-EVIDENCE (now decided as a definition):
 
 The first version of this record said native evidence needs "no match". The draft native checklist (`coord:reports/2026-12-13-native-session-checklist.md`, read from `origin/main` `d85f9649`) found in source that this is wrong for part of the items: the edge orb stays hidden unless the game-state feed (GSI) reports phase Pregame or Live (`orb/host.rs`, `match_live`), the timer strip needs live, fresh GSI (timers worker in `lib.rs`), and the pinned second-monitor layout and the objective alerts depend on the same feed. So the orb items, the timer strip, the pinned second-monitor steps and the objective alerts need a Dota 2 game in progress even for the native class. The checklist marks each step "Dota?". The wording above is corrected to say so. The owner asked on 2026-12-13 for this record to be corrected to match the findings; the owner has not decided the points below.
 
-Still not decided (owner questions O-01 and following in the checklist):
+Still not decided at the time of this correction (answered later the same day, see the section "Owner answers of 2026-12-13 to the checklist questions" below):
 
 - Whether a game used only to feed the game-state events (for example a bot match) counts as native or as live for those items.
 - ALERT-008 needs the live evidence class, while the Lab executable can give only native: how this item is to be covered.
@@ -47,3 +47,15 @@ Still not decided (owner questions O-01 and following in the checklist):
 - Whether to back up the real profile first: the Lab executable uses the owner's real profile, because `KOHBOR_DATA_DIR` is honoured only together with `KOHBOR_DEMO=1`, which would also redirect the GSI game root and void the cfg hash group.
 
 Other facts from the checklist that matter for receipts: the embedded commit is 9 characters and may end in `-dirty`, but the `app/started` log line cuts it to 7, so the lead resolves the 40-hex commit and a `-dirty` build is not usable as evidence; log files rotate at 2 MiB with 5 files kept, so every phase's logs must be copied; 35 of 66 checklist steps have no log line and can reach INDETERMINATE at most, including all ten second-monitor steps, until log lines exist.
+
+## Owner answers of 2026-12-13 to the checklist questions
+
+After the native checklist listed 17 open questions, the owner answered in chat (typing slips kept): "native", "ALERT-008 กฦ็เทสเเมทจริงเลย", "มีจอสองด้านขวามือ", "กฎผ่านที่ไม่มีในเอกสารไหนเลย ก็เพิ่มเอกสารซะ", "งเพิ่ม log ในโค้ด". Recorded by the lead (an agent); the owner words are only these phrases and the readings below are the lead's. Machine record: an amendment of `DEC-NATIVE-EVIDENCE` in `contracts/decisions.json`.
+
+- **O-01, bot match:** a game used for the items that need a game-state feed counts as **native**.
+- **O-02, ALERT-008:** tested in a real match. The live class needs a plain build (decision 4 above). Nothing is claimed for ALERT-008 until that run exists.
+- **O-03, second monitor:** one exists, on the **right** of the main monitor. Resolution and scale are not recorded yet.
+- **O-05 to O-08 and O-12, pass rules found in no document:** to be written into `docs/quality/NATIVE-EVIDENCE-PASS-RULES.md`. The owner gave no values; the document takes values from existing documents or from code and marks every other value as a proposal that needs the owner.
+- **Log lines:** the 23 checklist steps with no usable log line get log events added in the code, with no behaviour change, no personal data and at most 16 fields per event.
+
+Not decided: the values in the new pass-rules document; whether the ALERT-008 real-match run is part of the M4a evidence match or a separate match; the checklist questions O-04 and O-09 to O-17 (recording tool, profile backup, exe copy, the list of Lab flags that void a native result, optional steps, observer, date); the date of the native session. Nothing is claimed as PASS.

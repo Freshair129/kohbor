@@ -385,11 +385,24 @@
       "decision": "This decision defines what counts as native and live evidence; it does not claim any native or live result. 1. The evidence classes stay separate: source, synthetic, native, live. A screenshot or a synthetic test never counts as another class. 2. Native: a run of the named executable (SHA-256 recomputed before the run) on the owner's Windows machine that exercises real windows or audio of the operating system. Some native items also need a Dota 2 game in progress: the edge orb, the timer strip, the pinned second-monitor layout and the objective alerts stay hidden unless the game-state feed reports phase Pregame or Live (corrected 2026-12-13 from the first wording 'with no match needed', after the native checklist read the source). Live: a native run plus a real Dota 2 match, reconciled with the app log. 3. A receipt carries the 40-hex commit, the executable SHA-256, the machine (OS build, GPU, display layout), the settings profile, the time, the observer, the raw evidence (log, and a recording or screenshot) and a result per scenario, with the pass rule written before the run. 4. The Lab executable may be used for the native class when the behaviour under test does not depend on a Lab flag and the receipt names the variant; the live class requires a plain build with no Lab or synthetic trigger. 5. Something that can be measured is decided by the log and the tool. Something that needs eyes or ears needs the owner's observation in the owner's own words. An agent records and reads logs but never gives PASS to an item that needs the owner's eyes or ears. An observation without a matching log line is INDETERMINATE. 6. A receipt is valid only for the exact executable SHA-256; a code change requires a re-run of the affected items. 7. The native items not yet run (click-through and focus, second monitor, orb 30 interactions and 200-click foreground run, session-volume restore, CORE-004 hash check, objective alerts not yet covered) are batched into one native session on one Lab executable, with the checklist prepared beforehand.",
       "not_decided": [
         "No native or live receipt exists; every item stays NOT_RUN or INDETERMINATE until a run meets this definition",
-        "Whether a game used only to feed the game-state events (for example a bot match) counts as native or live for the items that need one",
-        "How ALERT-008, which needs the live class, is covered when the Lab executable gives only native",
-        "Pass rules found in no document (orb dwell value, the 100 ms value, test window size, how activation is triggered, how safe-area is measured): no agent sets them",
-        "The list of Lab flags that make a native result unusable (to be listed in the checklist and confirmed by the owner)",
+        "The values of the pass rules in docs/quality/NATIVE-EVIDENCE-PASS-RULES.md (a draft; any value not taken from an existing document or from code is a proposal that needs the owner)",
+        "Whether the real-match run for ALERT-008 is row 3 of the M4a evidence match or a separate match",
+        "The remaining checklist questions: O-04 and O-09 to O-17 in coord:reports/2026-12-13-native-session-checklist.md (recording tool, profile backup, exe copy, the list of Lab flags that make a native result unusable, optional steps, the observer and the date)",
         "The date of the native session"
+      ],
+      "amendments": [
+        {
+          "amended_on": "2026-12-13",
+          "decided_by": "product_owner",
+          "owner_words": "native / ALERT-008 กฦ็เทสเเมทจริงเลย / มีจอสองด้านขวามือ / กฎผ่านที่ไม่มีในเอกสารไหนเลย ก็เพิ่มเอกสารซะ / งเพิ่ม log ในโค้ด",
+          "channel": "owner answers in chat on 2026-12-13 to the lead session (agent), after the native checklist (coord:reports/2026-12-13-native-session-checklist.md) listed 17 open questions; typing slips kept. Recorded by the lead; the owner words are only the phrases quoted, and the text below is the lead's reading of them.",
+          "decision": "1. O-01: a game used for the items that need a game-state feed (orb, timer strip, pinned second-monitor layout, objective alerts) counts as native; the bot match case is answered with the single word 'native'. 2. O-02: ALERT-008 is tested in a real match; the live class needs a plain build (point 4), and nothing is claimed for ALERT-008 until that run exists. 3. O-03: a second monitor exists, on the right of the main monitor; its resolution and scale are not recorded yet. 4. O-05 to O-08 and O-12: the pass rules found in no document are to be written into a document, docs/quality/NATIVE-EVIDENCE-PASS-RULES.md. The owner gave no values; the document takes values from existing documents or code and marks everything else as a proposal. 5. The 23 checklist steps without a usable log line get log events added in the code (no behaviour change, no personal data, at most 16 fields per event).",
+          "not_decided": [
+            "The values of the new pass-rules document are not approved",
+            "Whether the ALERT-008 real-match run is part of the M4a evidence match",
+            "O-04 and O-09 to O-17 of the checklist"
+          ]
+        }
       ],
       "safe_interim": "NOT_RUN or INDETERMINATE, not PASS.",
       "closure_evidence": "Actual device/profile/OS/match/audio measurements and exact artifact receipts."
