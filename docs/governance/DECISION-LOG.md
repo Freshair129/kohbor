@@ -1211,3 +1211,11 @@ Source: owner "อนุมัติตามแนะนำ" (all of Q1 to Q8 o
 
 **Not decided here:** the free quota, fair-use limits and the entitlement's offline validity. No code changed; no build or spend authorised.
 
+
+## 2026-12-13 — Owner answer ("เอาตามที่เเนะนำ"): M4a evidence-match questions and DEC-NATIVE-EVIDENCE
+
+Recorded by the lead session (an agent). The lead presented a decision packet with a recommendation per question. The owner's first reply was typed on the wrong keyboard layout; the lead decoded it, said so, named the three answers that go beyond a plain confirmation, and asked; the owner then typed "เอาตามที่เเนะนำ" (typing slip kept). The owner words are that phrase only. Promoted record: [owner answer 2026-12-13](records/2026-12-13-m4a-criteria-and-native-evidence.md). Machine records: an amendment of `DEC-M4A-DEMO-SUBSET-20261201` and `DEC-NATIVE-EVIDENCE` (now decided as a definition) in `contracts/decisions.json`.
+
+**Decided (the lead's recommendations, accepted):** gate A8 closes only the DEC-VISUALS parts the demo screens use (logo and mascot rights stay open until before public release; DEC-VISUALS stays open); the evidence match may use an unsigned build; "risk must be usable" means Danger Meter and `enemy_missing` (audible missing-gank stays unavailable, no threshold lowered); one plain non-Lab build is authorised for the evidence match only (DEC-LAB-GATE unchanged); the owner writes the match notes. Native evidence: classes stay separate; native is a hash-bound run on the owner's machine, live adds a real match; the Lab executable may serve native when the behaviour does not depend on a Lab flag, live needs a plain build; measurable items are decided by log and tool, items needing eyes or ears by the owner's own words; a receipt is valid only for its executable SHA-256.
+
+**Not decided:** line-by-line confirmation of the draft demo criteria; the frozen commit and the match date; the Lab flags that void a native result; the native session date. No M4a, native or live receipt exists and nothing is claimed as PASS. No code changed; no build or spend is authorised by this record.

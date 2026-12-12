@@ -374,10 +374,20 @@
     },
     {
       "id": "DEC-NATIVE-EVIDENCE",
-      "status": "open",
+      "status": "decided",
       "milestone": "M4-M8",
       "blocks": "native/live certification",
       "owner_role": "validation owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-13",
+      "owner_words": "เอาตามที่เเนะนำ",
+      "channel": "owner answer in chat on 2026-12-13 to the lead session (agent) after a decision packet with a recommendation per question (coord:reports/2026-12-13-decision-packet-m4a-and-native-evidence.th.md). The first reply was typed on the wrong keyboard layout and was confirmed in a second message; see the amendment of DEC-M4A-DEMO-SUBSET-20261201 for the full wording. Recorded by the lead; the owner words are the short phrase only.",
+      "decision": "This decision defines what counts as native and live evidence; it does not claim any native or live result. 1. The evidence classes stay separate: source, synthetic, native, live. A screenshot or a synthetic test never counts as another class. 2. Native: a run of the named executable (SHA-256 recomputed before the run) on the owner's Windows machine that exercises real windows or audio of the operating system, with no match needed. Live: a native run plus a real Dota 2 match, reconciled with the app log. 3. A receipt carries the 40-hex commit, the executable SHA-256, the machine (OS build, GPU, display layout), the settings profile, the time, the observer, the raw evidence (log, and a recording or screenshot) and a result per scenario, with the pass rule written before the run. 4. The Lab executable may be used for the native class when the behaviour under test does not depend on a Lab flag and the receipt names the variant; the live class requires a plain build with no Lab or synthetic trigger. 5. Something that can be measured is decided by the log and the tool. Something that needs eyes or ears needs the owner's observation in the owner's own words. An agent records and reads logs but never gives PASS to an item that needs the owner's eyes or ears. An observation without a matching log line is INDETERMINATE. 6. A receipt is valid only for the exact executable SHA-256; a code change requires a re-run of the affected items. 7. The native items not yet run (click-through and focus, second monitor, orb 30 interactions and 200-click foreground run, session-volume restore, CORE-004 hash check, objective alerts not yet covered) are batched into one native session on one Lab executable, with the checklist prepared beforehand.",
+      "not_decided": [
+        "No native or live receipt exists; every item stays NOT_RUN or INDETERMINATE until a run meets this definition",
+        "The list of Lab flags that make a native result unusable (to be listed in the checklist and confirmed by the owner)",
+        "The date of the native session"
+      ],
       "safe_interim": "NOT_RUN or INDETERMINATE, not PASS.",
       "closure_evidence": "Actual device/profile/OS/match/audio measurements and exact artifact receipts."
     },
@@ -2599,6 +2609,18 @@
             "What \"risk must be usable\" covers. The declared subset lists the audible missing-gank cue (ALERT-003 to ALERT-005) and enemy identity (VISION-003, QUALITY-004) as unavailable, because no certified enemy identity exists and the evaluator fails closed (DEC-RISK-DETAIL). What works today: the Danger Meter (labelled experimental), the enemy_missing notice (ALERT-006) and a test-only count-based siren that is off by default and is not the gank detector. The owner's words stand; the PM changed neither the unavailable table nor any threshold. A decision is needed on which of these \"usable\" means, or on certifying identity first",
             "DEC-VISUALS: the answer named it without a decision. Nothing about DEC-VISUALS is decided by this amendment; its own record carries the owner's 2026-11-20 decision that the PM transcribed separately",
             "The demo acceptance criteria wording, the frozen commit and builder, and whether the evidence match may use an unsigned build: unchanged from the earlier amendment"
+          ]
+        },
+        {
+          "amended_on": "2026-12-13",
+          "decided_by": "product_owner",
+          "owner_words": "เอาตามที่เเนะนำ",
+          "channel": "owner answer in chat on 2026-12-13 to the lead session (agent) after it presented a decision packet (coord:reports/2026-12-13-decision-packet-m4a-and-native-evidence.th.md) with a recommendation for each question. The owner's first reply was a string typed on the wrong keyboard layout; the lead decoded it as this phrase, asked for confirmation, and the owner then typed the phrase quoted here (typing slip kept). Recorded by the lead; the owner words are the short phrase only, and the text below restates the lead's recommendations that the owner accepted.",
+          "decision": "1. Gate A8 'close DEC-VISUALS before the match' is read as closing only the parts the demo screens use: measured token values, pixel approval of the screens the demo shows, and native safe-area evidence for the overlay. The logo vector source and mascot rights stay open until before any public release. DEC-VISUALS itself stays open as a record. Critical-media readiness for the demo needs no more than the already-closed health_danger effect, because risk_alert and risk_revision are shown as unavailable in the declared subset. 2. The evidence match may use an unsigned build; the receipt names it as unsigned and binds it to the commit and the executable SHA-256; signing and publishing stay with the owner. 3. 'Risk must be usable' (owner words 2026-12-02) means demo rows 5 (Danger Meter labelled experimental) and 6 (enemy_missing after more than 5 s of absence with coverage); the audible missing-gank cue stays shown as unavailable; no identification threshold is lowered and the hero-identity chain does not block the demo. 4. One plain (non-Lab) build is authorised for the evidence match only, because the criteria forbid any Lab or synthetic trigger (gate A2); the Lab executable may be used to rehearse and never counts as live evidence. The build is frozen after items 1 and 3 are in effect, is built by a worker in a fresh cargo lane that is not seeded from another worktree, and the lead checks the embedded commit and recomputes the executable SHA-256 before the match. DEC-LAB-GATE is unchanged. 5. The owner writes the timestamped notes of the match in their own words (gate A6); nobody paraphrases them into an approval.",
+          "not_decided": [
+            "Line-by-line confirmation of the draft criteria in coord:reports/2026-12-01-m4a-demo-acceptance-criteria-draft.md (gates A1 to A7, rows B1 to B12, section C, section D): the owner accepted the five open questions, not each row, so the criteria document stays a draft",
+            "The frozen commit itself and the date of the evidence match",
+            "Whether the owner's wording of gate A8 on 2026-12-01 may be read as item 1 above: the lead recommended it and the owner accepted it, which is a looser reading than the full DEC-VISUALS closure"
           ]
         }
       ]
