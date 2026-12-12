@@ -7,6 +7,7 @@ flowchart TB
   Cloud["Optional cloud advisor"]
   Relay["Optional transient peer relay"]
   Social["Optional account and social service"]
+  Online["Deferred: Kohbor Online service (account, counsel, agent), consented and signed in"]
   Player <-->|"Explicit controls and local feedback"| App
   Game -->|"Own telemetry and visible pixels"| App
   Releases -->|"Signed release artifacts"| App
@@ -15,5 +16,6 @@ flowchart TB
   App -->|"Consented own vitals"| Relay
   Relay -->|"Authorized peer vitals"| App
   App <-->|"Purpose-specific account authority"| Social
+  App <-->|"Deferred: closed digests and live frames after separate consent"| Online
   Teammate(["Consenting teammate"])
   Teammate <-->|"Authorized room access"| Relay

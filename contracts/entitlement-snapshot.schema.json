@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/spec/entitlement-snapshot.schema.json",
+  "title": "entitlement-snapshot.schema.json",
+  "description": "Proposed neutral contract (deferred, STORE-014): the signed entitlement snapshot payload. Carries no account id and no wallet balance. Signed under the store-authority key with the domain label in product-identity.json. Issue and expiry times come from the server clock.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "installation_id",
+    "subscription",
+    "features",
+    "issued_at",
+    "expires_at",
+    "key_id"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 64
+    },
+    "installation_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 64
+    },
+    "subscription": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "none",
+            "active",
+            "grace",
+            "ended"
+          ]
+        },
+        "ends_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_.]{1,40}$"
+      },
+      "uniqueItems": true
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "key_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  }
+}

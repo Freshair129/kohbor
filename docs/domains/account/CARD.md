@@ -1,10 +1,10 @@
 ---
 domain: account
 tier: A
-card_version: 4
-verified_at_commit: a8b636b
-verified_on: 2026-11-25
-verified_by: "Codex worker; reviewed listed source changes, not human or owner approval"
+card_version: 5
+verified_at_commit: 7d7375a0
+verified_on: 2026-12-12
+verified_by: "Claude lead session; read of listed source changes, not human or owner approval"
 ---
 
 # Account and identity
@@ -32,6 +32,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - NOW: the [S2 local broker guide](../../../services/kohbor-broker/README.md) describes the isolated Postgres fixture and verified account endpoints.
 - NOW: Google-only sign-in in the system browser, openid scope, keyed hash of the subject, rotatable friend code, no Steam link, no recovery flow (DEC-ACCOUNT-IDENTITY).
 - NOW: guests keep every local feature and have no network sharing in the first release (DEC-SIGNIN-OPTIONAL).
+- DEFERRED (online service): DEC-SIGNIN-OPTIONAL is superseded; there is no guest, every user signs in before use, and the account service gains the token audiences commerce, live and analytics (DEC-MON-ACCOUNT-REQUIRED-20261211; ACCOUNT-007). The alpha keeps optional sign-in until release.
 - NEXT: review the unfrozen relay-ticket issuer proposal separately (DEC-ACCOUNT-REVIEW-APPLIED; Q-ACC-2).
 - NOW (alpha/beta, owner statement 2026-11-14, provisional): broker and relay in Docker on the owner's PC through a Cloudflare Tunnel only, Supabase as Postgres only, free tiers only; nothing is provisioned (DEC-ACCOUNT-ORIGIN; docs/design/BACKEND-STACK.md).
 - BLOCKED for deployment, not for the local build: production hosting and who pays (DEC-ACCOUNT-ORIGIN); the owner creates the Kohbor-only Google project and consent screen (DEC-GOOGLE-PROJECT).

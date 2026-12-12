@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "domain": "online-services",
+  "tier": "B",
+  "verified_at_commit": "7d7375a0",
+  "verified_on": "2026-12-12",
+  "verified_by": "Claude lead session; read of listed documents, not human or owner approval",
+  "write_areas": [
+    "docs/security/SECURITY-PRIVACY.md"
+  ],
+  "requirement_ids": [
+    "ONLINE-001",
+    "ONLINE-002",
+    "ONLINE-003",
+    "ONLINE-004",
+    "ONLINE-005",
+    "COUNSEL-001",
+    "COUNSEL-002",
+    "COUNSEL-003",
+    "AGENT-001",
+    "AGENT-002",
+    "AGENT-003",
+    "AGENT-004"
+  ],
+  "proposed_requirement_ids": [],
+  "decision_ids": [
+    "DEC-MON-MODEL-20261211",
+    "DEC-MON-DATA-EGRESS-20261211",
+    "DEC-MON-OFFLINE-LINE-20261211",
+    "DEC-MON-ACCOUNT-REQUIRED-20261211",
+    "DEC-MON-MEMORY-DATA-USE-20261211",
+    "DEC-MON-VOICE-AUDIO-20261211",
+    "DEC-MON-LLM-VENDORS-20261211",
+    "DEC-MON-LOCAL-LLM-20261211",
+    "DEC-MON-SEQUENCE-MVP-20261211",
+    "DEC-MON-HOSTING-SEQUENCE-20261211",
+    "DEC-MON-AGE-20261211",
+    "DEC-MON-TOPBAR-UPLOAD-20261211",
+    "DEC-PRIVACY-LEGAL",
+    "DEC-RETENTION",
+    "DEC-VALVE-POLICY",
+    "DEC-STEAM-BINDING"
+  ],
+  "task_id_prefixes": [],
+  "artefacts": [
+    {
+      "path": "docs/security/SECURITY-PRIVACY.md",
+      "type": "design",
+      "role": "reference",
+      "reviewed_sha256": "547ca2d5f69b8f7eb034aeca5e6d41c74195f0cd0fc65a0b5e9be8f070796ce5"
+    }
+  ],
+  "open_questions": [],
+  "last_handoff": {
+    "task_id": "cr-10-to-15-20261212",
+    "on": "2026-12-12",
+    "summary": "Domain created as design-only from the approved change requests; nothing built."
+  },
+  "crates": []
+}

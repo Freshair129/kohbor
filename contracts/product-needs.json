@@ -5,9 +5,9 @@
   "needs": [
     {
       "id": "PN-001",
-      "title": "Independent local startup",
+      "title": "Local operation after sign-in",
       "actor": "Local player",
-      "need": "Start and use available local functions without an account or network, with safe game integration setup.",
+      "need": "Start and keep using available local functions offline after signing in once, with safe game integration setup.",
       "outcome": "The player can configure and play locally; account transitions preserve gameplay and unrelated settings.",
       "requirement_ids": [
         "CORE-001",
@@ -107,7 +107,7 @@
       "id": "PN-006",
       "title": "Private local voice interaction",
       "actor": "Player asking a question",
-      "need": "Hold a remappable key to ask a local voice question, understand preparation or failure, and yield to urgent audio.",
+      "need": "Hold a remappable key to ask a local voice question, understand preparation or failure, and yield to urgent audio. Voice audio never leaves the PC.",
       "outcome": "One consented bounded turn remains local, meets per-language quality and timing gates, and cancels correctly under interruption.",
       "requirement_ids": [
         "VOICE-001",
@@ -125,20 +125,23 @@
       "id": "PN-007",
       "title": "Controlled strategic advice",
       "actor": "Player requesting advice",
-      "need": "Request local manual advice and separately decide whether narrowly defined context may reach a cloud provider.",
+      "need": "Request useful advice, from the local backend or, for a signed-in account, from Kohbor's server, while separately deciding what context may leave the PC.",
       "outcome": "Advice uses the admitted backend and permitted projection; consent, backend or session changes fence obsolete requests and answers.",
       "requirement_ids": [
         "ADVICE-001",
         "ADVICE-002",
         "ADVICE-003",
-        "ADVICE-004"
+        "ADVICE-004",
+        "COUNSEL-001",
+        "COUNSEL-002",
+        "COUNSEL-003"
       ]
     },
     {
       "id": "PN-008",
       "title": "Evidence-based memory and forgetting",
       "actor": "Returning player",
-      "need": "Review supported local history and concise summaries, then clear derived memory without silently deleting separate history.",
+      "need": "Review supported history and concise summaries, then clear derived memory, local or on the server, without silently deleting separate history.",
       "outcome": "Local aggregates and bounded summaries retain evidence provenance; durable forgetting prevents deleted knowledge from reappearing.",
       "requirement_ids": [
         "MEM-001",
@@ -164,7 +167,8 @@
         "UI-035",
         "UI-036",
         "MEM-007",
-        "MEM-008"
+        "MEM-008",
+        "AGENT-003"
       ]
     },
     {
@@ -228,7 +232,7 @@
       "title": "Predictable updates and capability changes",
       "actor": "Player and release maintainer",
       "need": "Receive verified updates and predictable optional capability changes without losing local core, map context or control.",
-      "outcome": "Safe update/recovery and identical-artifact promotion have configuration evidence; future premium authority and estimated timers preserve base gameplay and data permissions.",
+      "outcome": "Safe update/recovery and identical-artifact promotion have configuration evidence; future paid-capability authority and estimated timers preserve base gameplay and data permissions.",
       "requirement_ids": [
         "UPDATE-001",
         "UPDATE-002",
@@ -239,7 +243,9 @@
         "PREMIUM-003",
         "UI-007",
         "QUALITY-008",
-        "UPDATE-005"
+        "UPDATE-005",
+        "PREMIUM-004",
+        "PREMIUM-005"
       ]
     },
     {
@@ -317,6 +323,62 @@
       "outcome": "Until the owner closes the blocking decision nothing is built, looked up, sent, fetched, stored, shown or computed for this card, and no value is invented for it.",
       "requirement_ids": [
         "PCARD-003"
+      ]
+    },
+    {
+      "id": "PN-020",
+      "title": "Pay for analytics and agent use without losing the local core",
+      "actor": "Player",
+      "need": "Pay for analytics and agent use through a clear subscription, credits or one-time packs, without losing the local core or being charged without notice.",
+      "outcome": "Paid capabilities rest on separate entitlements with an explicit cost before any credit spend; the protected set (local core, core alerts, installed packs, consent and data permissions) never depends on payment.",
+      "requirement_ids": [
+        "PREMIUM-004",
+        "PREMIUM-005",
+        "SUB-001",
+        "WALLET-001",
+        "WALLET-002"
+      ]
+    },
+    {
+      "id": "PN-021",
+      "title": "One account and control of uploads",
+      "actor": "Account holder",
+      "need": "Sign in once with one Kohbor account and stay in control of what is uploaded, why, and how to stop it.",
+      "outcome": "Nothing leaves the PC before an explicit, revocable opt-in; revoking stops uploads at once; the account can be exported and deleted.",
+      "requirement_ids": [
+        "CORE-001",
+        "ONLINE-001",
+        "ONLINE-002",
+        "ONLINE-003",
+        "ONLINE-004",
+        "ONLINE-005",
+        "ACCOUNT-008"
+      ]
+    },
+    {
+      "id": "PN-022",
+      "title": "An agent that remembers only what I allow",
+      "actor": "Returning player",
+      "need": "Have an agent that answers from my own matches and remembers what I choose to let it remember, and see, edit, export and forget all of it.",
+      "outcome": "Agent answers are grounded; memory is off by default, visible, editable, exportable and durably forgettable; vendors are used only on stated terms.",
+      "requirement_ids": [
+        "AGENT-001",
+        "AGENT-002",
+        "AGENT-003",
+        "AGENT-004"
+      ]
+    },
+    {
+      "id": "PN-023",
+      "title": "Personal analytics with plain free and paid parts",
+      "actor": "Account holder",
+      "need": "See my own play analysed over time, with free and paid parts stated plainly.",
+      "outcome": "Reflex stays free and local; counsel is server-produced with honest unavailable states; the subscription gates full Analytics and nothing safety-related.",
+      "requirement_ids": [
+        "COUNSEL-001",
+        "COUNSEL-002",
+        "COUNSEL-003",
+        "SUB-001"
       ]
     }
   ]

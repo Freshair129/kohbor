@@ -2,39 +2,41 @@
 title: "Security and Privacy Specification"
 doc_id: "SECURITY-PRIVACY"
 status: "draft"
-version: "0.3.10"
-updated: "2026-12-11"
+version: "0.3.11"
+updated: "2026-12-12"
 owner: "Product Owner"
 approval_status: "not_approved"
-authority: "DEC-BASELINE; elaborates admission, consent, data flow, authority and protection for the requirements that cite it in contracts/requirements.json. PRD/SRS and recorded decisions govern; it adds no permission or data flow."
+authority: "DEC-BASELINE; elaborates admission, consent, data flow, authority and protection for the requirements that cite it in contracts/requirements.json. PRD/SRS and recorded decisions govern; it adds no permission or data flow beyond those the recorded decisions allow."
 ---
 
 # Security and Privacy Specification
 
 ## Purpose and authority
 
-This document specifies target behavior, not a verified implementation. Naming and visual identity are implementation choices. Subscription tier, provider choice, account session and friendship cannot expand a data permission.
+This document specifies target behavior, not a verified implementation. Naming and visual identity are implementation choices. Subscription tier, provider choice, account session and friendship cannot expand a data permission. A signed-in account that has accepted Kohbor Online may send the structured facts listed in the route matrix to Kohbor's own server; subscription, credit balance, purchase, sign-in and friendship still cannot expand a data permission. *(Deferred: applies when the online service is released.)*
 
 “Local” means processing and storage on the player's computer. A remotely reachable inference server is not local merely because the same software also runs locally. For the Analytics assistant only, DEC-AI-PROVIDERS permits a user-run Ollama or LiteLLM at a validated literal loopback endpoint. Kohbor never starts or manages that process, never sends Analytics questions during draft, pregame or live match phases, and shows a loopback label that says Kohbor cannot know whether that program forwards data. The same bounded Analytics projection and per-provider consent apply; other local features remain subject to their own resource and process-ownership gates. Voice processing must remain on-device; no automatic cloud fallback is allowed.
 
 ## Data route matrix
 
-| Data | Local consumers | Optional cloud advisor | Team-status relay | Optional account/social service | Public hero statistics provider |
-|---|---|---|---|---| --- |
-| Coarse phase; own hero, level, kills/deaths/assists, gold, net worth, HP%, mana%; team score | Approved local modules | Explicit purpose-specific opt-in only | Only the smaller relay projection below | Not social data | Forbidden |
-| Exact clock, own items, burst estimate | Approved local modules | Forbidden in initial contract | Forbidden in initial protocol | Forbidden | Forbidden |
-| Raw game payload, raw match identifier, local platform identity | Admission and local processing | Forbidden | Forbidden; use scoped match binding | Never add to social gameplay storage | Forbidden |
-| Own hero, level, HP, maxHP, mana%, alive, respawn seconds | Local display | Only fields separately allowed above | Explicit sharing consent and valid membership/scope | Forbidden | Forbidden |
-| Screen images, crops, detections, enemy identity/position and text derived from them | Approved local observation/advice | Forbidden | Forbidden | Forbidden | Forbidden |
-| Local journal, replay, history, player memory and all derived summaries | Approved local modules | Forbidden, including aggregates | Forbidden | Forbidden | Forbidden |
-| Microphone audio, transcript, free-form voice utterance | Transient local voice processing | Forbidden | Forbidden | Forbidden | Forbidden |
-| Account identifiers, contacts, credentials and security data | Minimal identity operations | Forbidden in prompts | Account tokens/identifiers forbidden | Purpose-limited identity/social authorization | Forbidden |
-| Private friendships, blocks, presence and invitations | Account UI | Forbidden | Only separately specified proof/ticket exchange | Private bounded records | Forbidden |
-| Diagnostic paths, logs and performance samples | Local diagnostics | Forbidden | Forbidden | No automatic upload | Forbidden |
-| Lab debug clips (LAB-002): unredacted scoreboard crops that can show other players' names and avatars and part of the owner's screen, with `clip.json` numbers | Lab builds only, both launch switches set; local folder `lab/lab-debug-clips/` | Forbidden | Forbidden | Forbidden; never uploaded | Forbidden |
-| Static persona and fixed instructions with no player data | Local configuration | Permitted | Unnecessary | Unnecessary | Forbidden |
-| Own hero ID from admitted GSI and optional manually chosen bracket for public hero statistics | Native public statistics adapter | Separate advice projection above | Separate relay projection below | Forbidden | Permitted only with separate explicit consent |
-| Selected replay hero ID for OpenDota benchmarks; optional parameterless public hero list for ID mapping | Native benchmark adapter; percentile comparison stays local | Forbidden | Forbidden | Forbidden | Permitted only with separate benchmarks consent; benchmark request contains only the hero ID, while `/api/heroes` has no parameters |
+| Data | Local consumers | Optional cloud advisor | Team-status relay | Optional account/social service | Public hero statistics provider | Kohbor online service (signed-in, Kohbor Online accepted; deferred) |
+|---|---|---|---|---| --- |---|
+| Coarse phase; own hero, level, kills/deaths/assists, gold, net worth, HP%, mana%; team score | Approved local modules | Explicit purpose-specific opt-in only | Only the smaller relay projection below | Not social data | Forbidden | Permitted as structured facts with their age, only while a counsel feature the player uses is on (live session) or after the match (digest); also own items and cooldowns, buyback, and draft picks and bans as hero ids |
+| Exact clock, own items, burst estimate | Approved local modules | Forbidden in initial contract | Forbidden in initial protocol | Forbidden | Forbidden | Coarse clock and phase permitted; exact clock and burst estimate Forbidden |
+| Raw game payload, raw match identifier, local platform identity | Admission and local processing | Forbidden | Forbidden; use scoped match binding | Never add to social gameplay storage | Forbidden | Forbidden; a per-account keyed match binding replaces the match id |
+| Own hero, level, HP, maxHP, mana%, alive, respawn seconds | Local display | Only fields separately allowed above | Explicit sharing consent and valid membership/scope | Forbidden | Forbidden | Permitted (as the first row) |
+| Screen images, crops, detections, enemy identity/position and text derived from them | Approved local observation/advice | Forbidden | Forbidden | Forbidden | Forbidden | Images and crops: Forbidden. Facts derived from them (for example enemy last-seen position from the local minimap read) permitted as structured facts with their age. Top-bar-derived facts only after the DEC-TOPBAR-CV amendment is applied |
+| Local journal, replay, history, player memory and all derived summaries | Approved local modules | Forbidden, including aggregates | Forbidden | Forbidden | Forbidden | Replay files and the full local bundle: Forbidden (the optional cross-device bundle is not decided). Match digest, own series, own events and hero-level totals of the other nine without names or ids: permitted. Agent memory: only under its own consent |
+| Microphone audio, transcript, free-form voice utterance | Transient local voice processing | Forbidden | Forbidden | Forbidden | Forbidden | Audio: Forbidden at first release. The text of a question the player typed or a local recogniser produced: permitted for an agent turn |
+| Account identifiers, contacts, credentials and security data | Minimal identity operations | Forbidden in prompts | Account tokens/identifiers forbidden | Purpose-limited identity/social authorization | Forbidden | Account token and installation proof authenticate requests; never in prompts or logs |
+| Private friendships, blocks, presence and invitations | Account UI | Forbidden | Only separately specified proof/ticket exchange | Private bounded records | Forbidden | Not sent to the online data store (they stay in the account service) |
+| Diagnostic paths, logs and performance samples | Local diagnostics | Forbidden | Forbidden | No automatic upload | Forbidden | No automatic upload; only counter-level operational logs with no content, tokens or IP history beyond the edge's short window |
+| Lab debug clips (LAB-002): unredacted scoreboard crops that can show other players' names and avatars and part of the owner's screen, with `clip.json` numbers | Lab builds only, both launch switches set; local folder `lab/lab-debug-clips/` | Forbidden | Forbidden | Forbidden; never uploaded | Forbidden | Forbidden: clips stay on the PC and are never uploaded |
+| Static persona and fixed instructions with no player data | Local configuration | Permitted | Unnecessary | Unnecessary | Forbidden | Permitted |
+| Own hero ID from admitted GSI and optional manually chosen bracket for public hero statistics | Native public statistics adapter | Separate advice projection above | Separate relay projection below | Forbidden | Permitted only with separate explicit consent | Forbidden |
+| Selected replay hero ID for OpenDota benchmarks; optional parameterless public hero list for ID mapping | Native benchmark adapter; percentile comparison stays local | Forbidden | Forbidden | Forbidden | Permitted only with separate benchmarks consent; benchmark request contains only the hero ID, while `/api/heroes` has no parameters | Forbidden |
+
+Names, Steam ids of other people and chat are Forbidden on every route. Prompts to a model vendor carry no names, ids or account identifiers, and every vendor is a listed recipient of the privacy notice.
 
 Analytics assistant content is a separate provider route governed by UI-022 and DEC-AI-PROVIDERS. Its recipients are the selected provider from the closed list or the user-validated custom endpoint. Consent is per provider and current origin; a provider switch in an existing match chat warns that earlier messages, including previous-provider replies, will be sent to the new recipient. Only derived selected-match context and hero names, enabled scrubber/hero fields, the explicit question, earlier same-match messages and included document text are sent. Player names, Steam/account IDs, raw match IDs and paths are excluded. API keys are DPAPI-protected per provider, bound to origin, and sent only in the authentication header; the ledger records provider id and cloud/loopback class, never prompt, key, URL path or match id. Untested providers remain hidden until owner-side live verification; synthetic evidence does not set verification. Local requests are blocked during draft, pregame and live phases.
 
@@ -42,7 +44,7 @@ Public-profile enrichment is a separate optional integration. Its request fields
 
 ## Separate consent states
 
-Maintain independent settings and cancellation generations for cloud context, public hero statistics, microphone, peer sharing, social presence and profile linking.
+Maintain independent settings and cancellation generations for cloud context, public hero statistics, microphone, peer sharing, social presence, profile linking, Kohbor Online (live counsel and analytics digests), agent memory, voice audio to a server and improvement use.
 
 Cloud context defaults off. Sign-in, entering a provider key, selecting a provider and pressing Ask do not grant consent. Present the purpose and exact permitted field groups beside the opt-in. Persist this preference locally. Construct a purpose-built projection; do not serialize a complete game object and then attempt to remove sensitive fields. An explicit cloud selection with consent off returns a local alternative or unavailable. Automatic provider selection must skip cloud.
 
@@ -122,27 +124,47 @@ Ability and cooldown sharing (PEER-010, DEC-PEER-ABILITIES) uses its own opt-in 
 
 Leave immediately clears local credentials and peer state and invalidates pending work; remote deletion is best effort. Owner leave/expiry closes the room. Invitation rotation blocks future use of the old generation but does not evict current members; kick and rotation are distinct operations. Relay restart clears its memory. Never promise instantaneous remote erasure during a disconnection.
 
+### Kohbor Online consent *(Deferred: applies when the online service is released.)*
+
+Kohbor Online is offered once at account creation and again from settings. The screen has two unticked boxes, one per purpose: *live counsel* (live state during a match, only while a counsel feature is on) and *analytics* (the match digest after a match). Beside each: the exact field groups, why, where they are stored, what never leaves, and the recipient (Kohbor's own server and each model vendor in use). Neither is pre-ticked; signing in, buying a subscription or credits and pressing a button elsewhere do not grant them; declining both leaves a signed-in account with packs and social only. Revoking is as easy as granting. Revoking increments the generation before new work is admitted, stops uploads at once, discards late responses and asks whether to keep or delete the stored history. The consent version is stored on both sides; a changed purpose, field group or vendor category raises the version and asks again.
+
+### Memory, voice audio and improvement use *(Deferred: applies when the online service is released.)*
+
+These are three more separate consents, each off by default and never pre-ticked, each with its own purpose, fields and recipient. Memory: with the switch off the agent works from the current match and question only. Voice audio to a server is not offered at first release; if it ever is, it is its own switch after a no-retention, no-training vendor is contracted and the legal review is done. Improvement use: only de-identified digests and feedback from verified matches and only while on; turning it off stops future use, and the notice says removal from aggregates already built is not promised.
+
 ## Native, account and social authority
 
 The native host owns admission, storage, transport, cancellation and operational permissions. IPC validates calling window/origin and typed arguments; frontend booleans are not authorization.
 
-The server owns account permissions and social visibility. Guest local gameplay and guest room-code access do not require an account. Private social actions require an authenticated account. Sign-out, revocation and account switch invalidate account work without locking the local core.
+The server owns account permissions and social visibility. Every user has an account and signs in before using the app; the first launch needs the network, and afterwards the local core starts offline on the stored session (deferred: applies when the online service is released; the alpha keeps optional sign-in until then). Private social actions and every online feature require an authenticated account. The online service has its own token audiences (`commerce`, `live`, `analytics`) beside `broker` and `relay`; a service rejects any other audience (ACCOUNT-007). Sign-out, revocation and account switch invalidate account work without locking the local core.
 
 Keep account credentials at the account broker. The relay receives neither account JWTs nor private account identifiers. Native code owns member credentials; social storage does not store relay member tokens or room secrets. Registered relay proofs and one-use admission tickets have distinct purposes, expiries and replay protection. Revalidate room owner, generation and capacity after an asynchronous broker exchange.
 
-Presence defaults off and means online in the application, not inferred game activity. Expose only a safe display name and permitted public identity for authorized relationships. No public directory, private contact disclosure or last-seen history. Block/remove must invalidate unredeemed authorization according to transaction ordering; it does not promise immediate eviction from an existing room. Failed social admission must not silently fall back to guest admission.
+Presence defaults off and means online in the application, not inferred game activity. Expose only a safe display name and permitted public identity for authorized relationships. No public directory, private contact disclosure or last-seen history. Block/remove must invalidate unredeemed authorization according to transaction ordering; it does not promise immediate eviction from an existing room. Failed social admission must not silently fall back to another admission route.
 
 ## Persistence, erasure and secrets
 
+### Online data store *(Deferred: applies when the online service is released.)*
+
+The online data store persists only the allow-list of CR-ONLINE-ACCOUNT-AND-SERVER-DATA part 2.4 and never its deny-list (pixels, crops, replay files, other people's names, Steam ids or chat, microphone audio, raw match ids, card or bank data, prompt and answer text beyond the short re-delivery window, IP address history beyond rate-limit counters). Every table is keyed by account id; the service sets the account on its connection and row policies restrict every statement to it; no client-supplied id reads another account's rows; no client database role has a public policy.
+
+Deleting the account removes the account rows and the online data store rows of that account at once. A forget marker is written before memory is deleted and is consulted by every recompute and restore. The only record kept is the existing deletion-ledger entry (keyed login-identity hash and deletion time, outside the database, purged 30 days after deletion and never while an earlier backup remains), reused as the suppression list for every new schema without adding a field. Nothing new is kept to block repeat grants. Orders and payment records that a law requires are kept detached from the account under DEC-STORE-RECORDS (open). The deletion screen shows the paid-credit balance, active subscription time and owned packs and says what ends; what happens to a paid balance is decided with the lawyer and the owner (open). Saved chat text is not stored until the owner decides.
+
+The user can export their data (profile and settings, consent history, memory items, match list and digests, rollups, wallet statement, orders as references and amounts, subscription history, entitlement list, installation list), excluding other people's data, internal abuse scores and vendor payloads, by a short-lived link after a fresh sign-in.
+
+A vendor is used only with a data processing term, a stated region and sub-processor list, encryption, a breach-notice term and deletion on termination; a model vendor additionally has no training on Kohbor inputs or outputs and a stated retention; a speech vendor, if ever used, does not store audio. Payment providers are controllers of payment data; Kohbor stores only opaque references. No vendor is named here.
+
+Only an age band is kept, never a birth date; no behavioural advertising; no feature aimed at minors. The minimum account age and the purchase age are the lawyer's and are not stated here.
+
 Microphone buffers never enter files, journal events, analytics or crash reports. Capture-only operation zeroes/drops buffers on release, hold limit and every cancellation/error/exit. Full STT integration must first specify bounded buffer ownership, decoder handoff and zeroization timing; a release-time deletion rule cannot silently become indefinite retention. User-facing events contain state/timing only. Benchmark audio requires separate speaker consent and remains on-device outside source control.
 
-Player memory is derived locally. Clearing it writes a durable nondecreasing logical/epoch cutoff comparable with archive timestamps (not a persisted process-monotonic clock value) before removing the derived snapshot. Sources at or before that cutoff stay excluded after restart; same-second timestamps are excluded conservatively. An unreadable/corrupt marker fails closed instead of rebuilding forgotten data. Clearing derived memory preserves separately managed journal archives; the interface must explain this distinction. Unknown outcomes, death locations, ratings or style inputs remain unknown.
+Player memory is derived locally. Agent memory kept on Kohbor's server follows the same rule (a forget marker is written first; sources at or before it are never re-learned by recomputation or restore). Clearing it writes a durable nondecreasing logical/epoch cutoff comparable with archive timestamps (not a persisted process-monotonic clock value) before removing the derived snapshot. Sources at or before that cutoff stay excluded after restart; same-second timestamps are excluded conservatively. An unreadable/corrupt marker fails closed instead of rebuilding forgotten data. Clearing derived memory preserves separately managed journal archives; the interface must explain this distinction. Unknown outcomes, death locations, ratings or style inputs remain unknown.
 
 Secret/private keys and authentication tokens never enter prompts, ordinary logs, URLs or source control. Public verification keys may be version controlled and shipped. Provider keys belong only in the authentication channel for the selected provider. Signing private keys belong to the release service, separate from verification keys shipped to clients. Production storage for signing and provider keys, and key rotation/revocation, still need explicit platform decisions before those services ship.
 
 Lab debug clips (LAB-002, DEC-LAB-DEBUG-CLIPS, owner decision in chat 2026-12-11) are the one stored screen-image exception: only a build with the Lab feature, and only when `KOHBOR_LAB=1` and `KOHBOR_LAB_DEBUG_CLIPS=1` are both set at launch, stores scoreboard crops. The frames are unredacted (no name blackout in phase A) and can contain other players' names and avatars and any window over the scoreboard area, Kohbor overlays included. They stay in the local app-data folder `lab/lab-debug-clips/`, are never uploaded or logged (log lines carry numbers and the folder name, no path) and are never committed. The owner deletes them by deleting the folder or a `clip_NNNN` folder; the app keeps no index. At the 1 GB total cap saving stops; nothing is deleted automatically. Clips are diagnostic only.
 
-No automatic gameplay analytics, crash uploads or diagnostic exports. Local audits contain sanitized reason codes/metadata, never forbidden payloads or credentials.
+No upload of gameplay facts, crash reports or diagnostics happens without the player's accepted consent for that purpose, and the client contains no third-party telemetry or analytics SDK. Local audits contain sanitized reason codes/metadata, never forbidden payloads or credentials.
 
 ### Account sessions, credentials and offline cache
 
@@ -150,13 +172,13 @@ The account-session, credential-storage and cache rules below are adopted from A
 
 - **Rule 12:** Kohbor issues its own session. A short access token (proposed 15 minutes) and an opaque rotating refresh token (proposed 30 days idle expiry), bound to the device key, stored server-side as a hash. Reuse of a rotated refresh token revokes the session. One active session per account for sharing purposes; a new-device sign-in pauses every Share list entry until the user confirms.
 - **Rule 13:** Tokens live in the native host only, never in the renderer, a URL or a log. At rest: Windows DPAPI current-user blobs. DPAPI does not stop malware running as the same Windows user.
-- **Rule 14:** The app starts and runs every local feature with no network, signed in or not (CORE-001). A signed-in user with no network sees "signed in, offline": the cached friend list is shown read-only, nothing is sent or received, no dialog appears, and no retry runs on the telemetry or critical-alert path (ALERT-001; PEER-006 retry bounds). Local cache: own friend code and display name, friend list (names and codes), Share list entries and scopes, tokens, device key, pair secrets. All of it is deleted on sign-out and account switch (CORE-003).
+- **Rule 14:** The app starts and runs every local feature with no network once the installation has signed in (CORE-001). A signed-in user with no network sees "signed in, offline": the cached friend list is shown read-only, nothing is sent or received, no dialog appears, and no retry runs on the telemetry or critical-alert path (ALERT-001; PEER-006 retry bounds). Local cache: own friend code and display name, online session state and consent copy, friend list (names and codes), Share list entries and scopes, tokens, device key, pair secrets. All of it is deleted on sign-out and account switch (CORE-003).
 
 Rule 14 defines cache removal on sign-out or account switch and does not set an elapsed-time cache TTL; this specification adds none. The proposed access-token and refresh-token lifetimes in rule 12 remain proposals, not frozen numeric values.
 
 ## Decisions that must be closed before the affected feature ships
 
-Record concrete values and owners for journal retention/size/deletion, private social-record retention and cleanup, service audit retention, and key rotation/revocation. Account credential storage and cache lifecycle follow ACCOUNT-IDENTITY-REVIEW rules 12–14 above. A feature with undefined persistence behavior cannot ship persistent records. These decisions must not weaken the route matrix implicitly.
+Record concrete values and owners for journal retention/size/deletion, private social-record retention and cleanup, service audit retention, and key rotation/revocation. Account credential storage and cache lifecycle follow ACCOUNT-IDENTITY-REVIEW rules 12–14 above. A feature with undefined persistence behavior cannot ship persistent records. Also record owners and values for retention of match digests, live session logs, memory items, saved answers, consent history, audit and operational logs and backups; the offline validity of a stored session; the lawful basis per purpose and the cross-border mechanism for each vendor and the host region; the breach-notification procedure; statutory periods for orders; minimum and purchase age; a data protection officer; and processing records. These decisions must not weaken the route matrix implicitly.
 
 Inspect actual outbound payloads and filesystem writes during success, failure, retry, cancellation, sign-out and revocation. Static review/unit tests alone cannot prove runtime no-egress.
 
@@ -165,6 +187,7 @@ Inspect actual outbound payloads and filesystem writes during success, failure, 
 | Version | Date | Change |
 |---|---|---|
 | 0.3.10 | 2026-12-11 | DEC-LAB-DEBUG-CLIPS adds the Lab-only debug clip route (LAB-002): local unredacted scoreboard crops, two launch switches, stop at cap without deletion. |
+| 0.3.11 | 2026-12-12 | CR-SECURITY-PRIVACY-ONLINE-SERVICE: Kohbor online service column, Kohbor Online and memory, voice-audio and improvement consents, account-before-use authority, online data store persistence, erasure, export, processors and age (all deferred until the online service is released). |
 | 0.3.9 | 2026-11-25 | DEC-AI-PROVIDERS records per-provider consent and DPAPI keys, fixed/loopback/custom routes, no redirects, match-phase blocking and loopback disclosure. |
 | 0.3.8 | 2026-11-23 | DEC-OVERVIEW adds the Kohbor news route (UPDATE-005) and the local own-match history (MEM-006). |
 | 0.3.6 | 2026-11-20 | DEC-PICK-STATS adds a separate public hero statistics route, opt-in and cache erasure rules (STATS-001–003). |
@@ -174,5 +197,7 @@ Inspect actual outbound payloads and filesystem writes during success, failure, 
 ## Related engineering diagrams
 
 - [DGM-005 — Independent external data routes](../diagrams/INDEX.html#DGM-005)
+- [DGM-020 — Consent and upload gate (deferred)](../diagrams/INDEX.html#DGM-020)
+- [DGM-021 — Entitlement and snapshot (deferred)](../diagrams/INDEX.html#DGM-021)
 
 Read each figure with its catalog notes and linked SRS requirements. Short labels do not replace failure, consent or cancellation guards. The [diagram index](../diagrams/README.md) provides editable sources and maintenance rules.

@@ -2,8 +2,8 @@
 title: "Software Development Plan (SDP)"
 doc_id: "SDP"
 status: draft
-version: "0.3.7"
-updated: "2026-11-25"
+version: "0.3.8"
+updated: "2026-12-12"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Engineering lead; people not assigned"
 approval_status: "not_approved"
@@ -15,6 +15,8 @@ approval_status: "not_approved"
 ## Delivery strategy
 
 Use small vertical slices with source, contract and evidence ownership. Do not dispatch a separate agent or worktree per requirement. A reviewer may inspect shared code read-only. The integrator serializes shared contract, event-registry and generated-document writes.
+
+*(Deferred: applies when the online service is released.)* The online service follows the same slice rules (vertical slices, evidence classes kept separate, fakes before hosting) and is gated by Phase F of the Sprint Roadmap (DEC-MON-SEQUENCE-MVP, DEC-MON-HOSTING-SEQUENCE); sale lines open one at a time.
 
 | Milestone | Deliverable | Entry dependencies | Exit gate |
 | --- | --- | --- | --- |

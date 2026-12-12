@@ -2,8 +2,8 @@
 title: "Sprint Roadmap"
 doc_id: "SPRINT-ROADMAP"
 status: draft
-version: "0.3.8"
-updated: "2026-12-08"
+version: "0.3.9"
+updated: "2026-12-12"
 authority: "SDP milestones; planning metadata only. Scope, priority and acceptance stay in PRD/SRS and the registry"
 owner_role: "Engineering lead"
 approval_status: "not_approved"
@@ -195,6 +195,22 @@ Requirements: OBS-001, OBS-002, OBS-003, OBS-004, OBS-005.
 | M8 | UPDATE-001..004, QUALITY-008 | Release candidate; signing and promotion need explicit owner authorization | **partial** — tags `v0.4.0-alpha.1`..`alpha.4` exist (alpha.4 at `2d450b8b`); the supported-matrix/release acceptance steps remain open |
 
 The routing rule does not change in later phases: tests, harnesses and reviews go to Terra; everything else goes to Luna.
+
+## Phase F — Online service (deferred; after M3 and M4a)
+
+*(Deferred: applies when the online service is released.)* Owner order 2026-12-11 (DEC-MON-SEQUENCE-MVP): only P1 fakes may happen before M3 and M4a close; nothing else of the online service starts before then. Order of sale: packs, then the subscription, then credits and the agent (DEC-MON-HOSTING-SEQUENCE). No row is scheduled, dated or priced; every number is the owner's.
+
+| Phase | Work | Needs | Spend | Evidence class |
+| --- | --- | --- | --- | --- |
+| P1 Fakes (allowed before M3 and M4a close) | Ledger library with property tests; fake payment provider; fake LLM gateway; loopback fake server; client digest builder with byte-budget measurement on recorded captures; consent screens; router and templates; installation-key spike; snapshot verification against the fake | Design acceptance only | none | synthetic |
+| P2 Staging, invite-only, no sales | Owner-granted subscription and credits; real matches by the owner and invited testers to measure bytes, latency and quality | Staging host (free-tier fit or an owner-stated spend); consent text reviewed by the lawyer | owner-set | measured on the owner's matches |
+| P3 Production foundation | Managed hosting with recovery, key service, secrets manager, backups with restore rehearsal and suppression replay, monitoring, Authenticode-signed build, published privacy notice, terms and refund policy, payment sandbox | Hosting decision and spend; payment provider and seller entity; lawyer and accountant | owner-set | hosted run |
+| P4a Packs on sale | STORE-PACK-DELIVERY C1 to C3 | Rights documents per pack; DEC-STORE-* closed | provider fees | live purchase tests by the owner |
+| P4b Subscription | Analytics gating, trial, renewal, snapshot | P4a stable; price book; fair-use limits (owner's) | owner-set | same |
+| P4c Credits and agent | Wallet top-up, agent classes, memory with consent, connector mode | Legal answer on prepaid credits; LLM vendor contracts with no-training terms; evaluation gate passed; budgets | LLM spend | evaluation set; live matches |
+| P5 Scale | Second vendor, replicas and the rest as growth demands | Growth | | load tests |
+
+Milestone mapping: P1 is allowed beside M3 to M4a; P2 onward after M4a; the order of M5 to M8 against Phase F is the owner's.
 
 ## Delivered outside the original sprints (2026-11-15 → 2026-11-25)
 

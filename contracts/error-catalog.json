@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.3.0",
+  "schema_version": "1.4.0",
   "message_key_rule": "Each code has a localization key error.<code in lowercase>; localized th/en text comes from the UI string table, never from raw exceptions.",
   "codes": [
     {
@@ -246,6 +246,167 @@
       "safe_to_show": true,
       "raw_exception_allowed": false,
       "message_key": "error.media_unauthorized"
+    },
+    {
+      "code": "NOT_SIGNED_IN",
+      "recovery": "Sign in; local features keep working.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.not_signed_in"
+    },
+    {
+      "code": "INSTALLATION_UNKNOWN",
+      "recovery": "Register this installation again after signing in.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.installation_unknown"
+    },
+    {
+      "code": "PROOF_INVALID",
+      "recovery": "Retry once; if it repeats, sign in again.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.proof_invalid"
+    },
+    {
+      "code": "PROOF_REPLAYED",
+      "recovery": "Discard the request; send a new one with a fresh proof.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.proof_replayed"
+    },
+    {
+      "code": "CLOCK_SKEW",
+      "recovery": "Ask the server for a fresh state; the local clock never decides entitlement.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.clock_skew"
+    },
+    {
+      "code": "CONSENT_REQUIRED_ONLINE",
+      "recovery": "Open the Kohbor Online consent screen; nothing is sent until the user accepts.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.consent_required_online"
+    },
+    {
+      "code": "SUBSCRIPTION_REQUIRED",
+      "recovery": "Show the locked state with the stated words; no purchase prompt over the game.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.subscription_required"
+    },
+    {
+      "code": "INSUFFICIENT_CREDITS",
+      "recovery": "Show the cost and the balance; no weaker answer presented as the full one.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.insufficient_credits"
+    },
+    {
+      "code": "FAIR_USE_LIMIT",
+      "recovery": "Show the published limit and when it resets.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.fair_use_limit"
+    },
+    {
+      "code": "RATE_LIMITED",
+      "recovery": "Wait and retry within bounds; never in a loop on a critical path.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.rate_limited"
+    },
+    {
+      "code": "MATCH_LEASE_EXPIRED",
+      "recovery": "Keep local cues; counsel stops for this match.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.match_lease_expired"
+    },
+    {
+      "code": "AGENT_UNAVAILABLE",
+      "recovery": "Show unavailable honestly; reflex features are unaffected.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.agent_unavailable"
+    },
+    {
+      "code": "AGENT_LIMITED",
+      "recovery": "Show limited mode and why; reflex features are unaffected.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.agent_limited"
+    },
+    {
+      "code": "ANSWER_BLOCKED_POLICY",
+      "recovery": "Show that the answer was withheld by policy; do not retry with the same input.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.answer_blocked_policy"
+    },
+    {
+      "code": "IDEMPOTENCY_MISMATCH",
+      "recovery": "Do not retry with the same key; start a new action.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.idempotency_mismatch"
+    },
+    {
+      "code": "PRICE_CHANGED",
+      "recovery": "Show the new price and ask again; nothing is charged at a price the player did not see.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.price_changed"
+    },
+    {
+      "code": "ORDER_PENDING",
+      "recovery": "Wait for the provider event; show the pending state.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.order_pending"
+    },
+    {
+      "code": "PAYMENT_FAILED",
+      "recovery": "Show the provider reason code; no card data is ever shown or stored.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.payment_failed"
+    },
+    {
+      "code": "ACCOUNT_FROZEN",
+      "recovery": "Show that purchases and agent use are paused; local features are unaffected.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.account_frozen"
+    },
+    {
+      "code": "SERVICE_UNAVAILABLE",
+      "recovery": "Show unavailable; local features and installed packs keep working.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.service_unavailable"
+    },
+    {
+      "code": "CLIENT_TOO_OLD",
+      "recovery": "Prompt to update; local features keep working.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.client_too_old"
+    },
+    {
+      "code": "UPLOAD_CAP_REACHED",
+      "recovery": "Stop sending and show why; the cap is not raised without an owner decision.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.upload_cap_reached"
+    },
+    {
+      "code": "DIGEST_REJECTED",
+      "recovery": "Do not retry the same digest; report the closed reason code.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.digest_rejected"
     }
   ]
 }

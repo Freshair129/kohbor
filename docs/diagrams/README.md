@@ -29,6 +29,8 @@ These are tailored engineering views: system context, containers, deployment, da
 | DGM-017 | [Startup, navigation and explicit user tasks](rendered/DGM-017-user-flow.svg) | flowchart | [UX-SPEC.md](../design/UX-SPEC.md) | [Mermaid](source/DGM-017-user-flow.mmd) |
 | DGM-018 | [Exact-candidate release and safe update](rendered/DGM-018-release-update.svg) | flowchart | [RUNBOOK.md](../operations/RUNBOOK.md) | [Mermaid](source/DGM-018-release-update.mmd) |
 | DGM-019 | [Own-source admission and freshness](rendered/DGM-019-source-freshness.svg) | state | [DDD.md](../design/DDD.md) | [Mermaid](source/DGM-019-source-freshness.mmd) |
+| DGM-020 | [Consent and upload gate (deferred)](rendered/DGM-020-consent-upload-gate.svg) | flowchart | [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md) | [Mermaid](source/DGM-020-consent-upload-gate.mmd) |
+| DGM-021 | [Entitlement and snapshot (deferred)](rendered/DGM-021-entitlement-snapshot.svg) | flowchart | [STORE-PACK-DELIVERY.md](../design/STORE-PACK-DELIVERY.md) | [Mermaid](source/DGM-021-entitlement-snapshot.mmd) |
 
 ## Authority and traceability
 

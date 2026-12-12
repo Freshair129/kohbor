@@ -45,7 +45,7 @@ When scheduled, validate PN-013/UI-009 under UAT-05 with the native focus and cr
 
 ### UAT-07 — Control manual advice context
 
-**PN-007; JRN-005; ADVICE-001–004.** Prepare local advice and, only if scheduled, a controlled cloud endpoint. Request local advice; inspect separate field/purpose consent before enabling cloud; withdraw consent during a pending request. Expect local/preemptible behavior and no late cloud result or forbidden context. **Evidence:** request-generation log and sanitized outbound-field comparison.
+**PN-007; JRN-005; ADVICE-001–004; COUNSEL-001–003 and AGENT-001–004 deferred.** Prepare local advice and, only if scheduled, a controlled cloud endpoint. Request local advice; inspect separate field/purpose consent before enabling cloud; withdraw consent during a pending request. Expect local/preemptible behavior and no late cloud result or forbidden context. **Evidence:** request-generation log and sanitized outbound-field comparison.
 
 When scheduled, validate PN-014/STATS-001–003 separately under UAT-07. In a clean test profile, read the separate public stats disclosure, enable the route, inspect source/window/time/sample and unavailable or stale states, then revoke during a pending request. Inspect sanitized request fields and compare cache state before and after revoke. Confirm late data stays cleared and the local core remains usable.
 
@@ -59,7 +59,7 @@ When scheduled, validate PN-014/STATS-001–003 separately under UAT-07. In a cl
 
 ### UAT-10 — Invite without implicit sharing
 
-**PN-010; JRN-007; SOCIAL-001–003; extension.** Prepare reviewed social services/test accounts. Establish friendship, change presence, send/accept an invitation and test expired authority. Friendship alone must share no gameplay; joining requires fresh sharing consent. Failure must not silently enter a guest route. **Evidence:** sanitized authorization/transaction receipts and both user-visible outcomes.
+**PN-010; PN-021; JRN-007; SOCIAL-001–003; extension; ONLINE-001–005 deferred.** Prepare reviewed social services/test accounts. Establish friendship, change presence, send/accept an invitation and test expired authority. Friendship alone must share no gameplay; joining requires fresh sharing consent. Failure must not silently enter a guest route. **Evidence:** sanitized authorization/transaction receipts and both user-visible outcomes.
 
 ### UAT-11 — Save a truthful highlight
 
@@ -67,7 +67,7 @@ When scheduled, validate PN-014/STATS-001–003 separately under UAT-07. In a cl
 
 ### UAT-12 — Update and retain control
 
-**PN-012; UPDATE-001–004, QUALITY-008; PREMIUM-001–003/UI-007 deferred.** Prepare a signed test candidate and recovery route. Request update during gameplay, then at a safe boundary; confirm deferred installation and usable data afterward. If premium is separately scheduled, test lease loss/regain without map disruption or safety gating. **Evidence:** artifact/signature/install/recovery receipts; premium outcomes remain NOT_RUN until its prerequisites exist.
+**PN-012; UPDATE-001–004, QUALITY-008; PREMIUM-001–005, SUB-001, WALLET-001–002 and UI-007 deferred.** Prepare a signed test candidate and recovery route. Request update during gameplay, then at a safe boundary; confirm deferred installation and usable data afterward. If paid capabilities are separately scheduled, test entitlement loss/regain and an empty balance mid-match without map disruption or safety gating. **Evidence:** artifact/signature/install/recovery receipts; premium outcomes remain NOT_RUN until its prerequisites exist.
 
 ### UAT-13 — In-game top-bar reader
 
