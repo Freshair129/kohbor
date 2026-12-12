@@ -8,12 +8,23 @@ active claims on the same branch; it does not stop you.
 Usage:
   python tools/claim.py open --domain D --task T --write-area PATH [--write-area PATH ...] --branch B
         [--worktree PATH] --session NAME --role lead --profile P --model M [--effort E] [--task-type TYPE]
-        [--hours 24] [--base-commit REF] [--note TEXT] [--tag ID ...] [--coord DIR] [--repo DIR]
+        [--hours 24] [--base-commit REF] [--note TEXT] [--tag ID ...] [--session-id ID] [--parent NAME] [--coord DIR] [--repo DIR] [--registry-root DIR]
   python tools/claim.py tag NAME --add ID [--add ID ...]
   python tools/claim.py renew NAME --hours N
   python tools/claim.py close NAME [--last-commit REF] [--note TEXT] [--status done|abandoned|parked]
         [--done-tag ID=EVIDENCE_PATH ...] [--open-tag ID ...]
   python tools/claim.py list [--all]
+
+``open`` runs the same registry check as ``validate_agents.py --who`` on the claim it is about to write (role, profile, domain, model, effort and
+task type against the registry; a failure names the valid values and writes nothing) and then writes ``holder.registry_checked: true`` plus
+``holder.session_id`` and ``holder.host``. That marker is what makes the later checks fail: validate_agents.py checks the claim against the registry,
+and check_claim_scope.py fails on a path outside its write area or on work after it was closed (see those tools). A crash of either tool also fails
+while the branch has a marked claim. Claims without the marker stay report-only and are never rewritten. Hand-edited claim JSON and a marked
+``--write-area **`` are not blocked (advisory by design); they stay visible.
+``--parent NAME`` is for a side session: the parent must be an active claim opened with the registry check (marked), and the child's write area must
+lie inside the parent's. The check is segment-wise and conservative: a ``..`` segment, a glob inside a child path segment the parent does not
+cover with ``**``, or ``**`` under a parent without ``**`` is refused. The claim then records ``parent: {claim, session}``.
+``--branch`` is free text: ``open`` prints a loud warning (it does not refuse) when it is not the branch checked out in the repo or worktree.
 
 Tags say what a claim serves: a requirement id, ``TASK:<sprint-table task>``, a ``DEC-`` id, or ``PROC:<slug>`` (process work, counted
 separately from product progress). An unknown tag is refused (see tools/tagpool.py). ``close --done-tag`` stores the evidence file's
@@ -26,9 +37,11 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import fnmatch
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import tempfile
@@ -37,6 +50,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_claim_scope as ccs  # noqa: E402
 import tagpool  # noqa: E402
+import validate_agents as va  # noqa: E402
 
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
@@ -56,9 +70,17 @@ def short_head(repo: Path, ref: str = "HEAD") -> str | None:
     return done.stdout.strip() if done.returncode == 0 and done.stdout.strip() else None
 
 
+def strip_dot_slash(text: str) -> str:
+    """Backslashes to slashes and a leading ``./`` removed as a prefix (never as characters: ``.github`` keeps its dot)."""
+    text = text.replace("\\", "/")
+    while text.startswith("./"):
+        text = text[2:]
+    return text
+
+
 def static_prefix(pattern: str) -> str:
-    cut = re.split(r"[*{]", pattern.replace("\\", "/"), maxsplit=1)[0]
-    return cut.lstrip("./").rstrip("/")
+    cut = re.split(r"[*{]", strip_dot_slash(pattern), maxsplit=1)[0]
+    return cut.rstrip("/")
 
 
 def overlaps(a: list[str], a_whole: bool, b: list[str], b_whole: bool) -> list[str]:
@@ -96,6 +118,86 @@ def write_json_atomic(path: Path, data: dict, *, exclusive: bool) -> None:
 def unknown_tags(repo: Path, tags: list[str]) -> list[str]:
     pool = tagpool.load_pool(repo)
     return [t for t in tags if not tagpool.is_valid(t, pool)]
+
+
+REGISTRY = "docs/governance/AGENT-REGISTRY.json"
+
+
+def registry_ids(repo: Path) -> tuple[list[str], list[str], str]:
+    """(role ids, profile ids, error). An unreadable registry is an error: open fails closed rather than skipping the check."""
+    try:
+        reg = json.loads((repo / REGISTRY).read_text(encoding="utf-8-sig"))
+        return [r["id"] for r in reg["roles"]], [p["id"] for p in reg["profiles"]], ""
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return [], [], f"claim: cannot read {REGISTRY} in {repo} ({exc!r}); role and profile cannot be checked, nothing written"
+
+
+def check_registry(repo: Path, role: str, profile: str) -> str:
+    roles, profiles, err = registry_ids(repo)
+    if err:
+        return err
+    bad = []
+    if role not in roles:
+        bad.append(f"role {role!r} is not in {REGISTRY}; valid roles: {', '.join(roles)}")
+    if profile not in profiles:
+        bad.append(f"profile {profile!r} is not in {REGISTRY}; valid profiles: {', '.join(profiles)}")
+    return "claim: " + "; ".join(bad) + "; nothing written" if bad else ""
+
+
+GLOB_CHARS = re.compile(r"[*?\[]")
+
+
+def _segments(pattern: str) -> list[str]:
+    return [seg for seg in strip_dot_slash(pattern).strip().rstrip("/").split("/") if seg != ""]
+
+
+def _seg_equal(a: str, b: str) -> bool:
+    return a.lower() == b.lower() if os.name == "nt" else a == b
+
+
+def pattern_within(child: str, parent: str) -> bool:
+    """True only when every path the child pattern can match is provably matched by the parent pattern. Segment-wise and conservative."""
+    cs, ps = _segments(child), _segments(parent)
+    if not cs or not ps or ".." in cs or ".." in ps or "." in cs:
+        return False
+    if [x.lower() if os.name == "nt" else x for x in cs] == [x.lower() if os.name == "nt" else x for x in ps]:
+        return True
+    parent_has_glob = any(GLOB_CHARS.search(x) for x in ps)
+    if not parent_has_glob:  # a plain folder or file covers everything below it (the same rule as glob_to_regex)
+        return len(cs) >= len(ps) and all(_seg_equal(c, q) for c, q in zip(cs, ps))
+    if "**" in ps[:-1]:  # a ** in the middle: only an identical pattern is accepted (handled above)
+        return False
+    deep = ps[-1] == "**"
+    fixed = ps[:-1] if deep else ps
+    if deep and len(cs) == len(fixed) and not any(GLOB_CHARS.search(x) for x in cs):
+        return all(_seg_equal(c, q) for c, q in zip(cs, fixed))  # the plain folder itself under its own folder/** (everything below it is covered)
+    if len(cs) < len(fixed) + (1 if deep else 0) or (not deep and len(cs) != len(fixed)):
+        return False
+    for c, q in zip(cs, fixed):
+        if _seg_equal(c, q):
+            continue
+        if GLOB_CHARS.search(c) or not GLOB_CHARS.search(q):
+            return False  # a glob in the child segment the parent does not match exactly, or a plain segment that differs
+        if not fnmatch.fnmatchcase(c.lower() if os.name == "nt" else c, q.lower() if os.name == "nt" else q) or "**" in q:
+            return False
+    return True
+
+
+def within_parent(child: list[str], child_whole: bool, parent: list[str], parent_whole: bool) -> list[str]:
+    """Child patterns that are NOT provably inside the parent's write area (see pattern_within; a doubtful case is refused)."""
+    if parent_whole:
+        return []
+    if child_whole:
+        return ["whole checkout"]
+    return [pat for pat in child if not any(pattern_within(pat, q) for q in parent)]
+
+
+def checked_out_branch(path: Path) -> str:
+    try:
+        done = subprocess.run(["git", "--no-optional-locks", "rev-parse", "--abbrev-ref", "HEAD"], cwd=path, capture_output=True, text=True, check=False)
+    except OSError:
+        return ""
+    return done.stdout.strip() if done.returncode == 0 else ""
 
 
 def load_claim(coord: Path, name: str) -> tuple[Path | None, dict | None, str]:
@@ -168,20 +270,61 @@ def cmd_open(opts, coord: Path) -> int:
     if bad:
         print(f"claim: unknown tag(s) {', '.join(bad)}; nothing written (pool: requirement ids, TASK:<sprint task>, DEC- ids, PROC:<slug>)", file=sys.stderr)
         return 2
+    root = (opts.registry_root or repo).resolve()
+    problem = check_registry(root, opts.role, opts.profile)
+    if problem:
+        print(problem, file=sys.stderr)
+        return 2
     base = short_head(repo, opts.base_commit or "HEAD")
+    roots = sorted({os.path.normcase(os.path.normpath(str(repo))), os.path.normcase(os.path.normpath(str(opts.worktree)))} if opts.worktree else {os.path.normcase(os.path.normpath(str(repo)))})
+    parent_info = None
+    if opts.parent:
+        _, pdata, perr = load_claim(coord, opts.parent)
+        if pdata is None:
+            print(perr + "; --parent must name an existing claim; nothing written", file=sys.stderr)
+            return 2
+        if not (isinstance(pdata.get("holder"), dict) and pdata["holder"].get("registry_checked") is True):
+            print(f"claim: parent {opts.parent} was not opened with the registry check (no holder.registry_checked); only a marked claim can be a parent; nothing written", file=sys.stderr)
+            return 2
+        if pdata.get("status") != "active":
+            print(f"claim: parent {opts.parent} is not active ({pdata.get('status')}); a child needs an active parent; nothing written", file=sys.stderr)
+            return 2
+        mine_p, _, mine_whole = ccs.patterns_from_claim({"write_area": opts.write_area}, roots)
+        theirs_p, _, their_whole = ccs.patterns_from_claim(pdata, roots)
+        wider = within_parent(mine_p, mine_whole, theirs_p, their_whole)
+        if wider:
+            print(f"claim: write area {'; '.join(wider[:4])} is not inside the write area of parent {opts.parent}; a child never gets a wider scope than its parent; nothing written", file=sys.stderr)
+            return 2
+        parent_info = {"claim": opts.parent[:-5] if opts.parent.endswith(".json") else opts.parent, "session": (pdata.get("session") or {}).get("name")}
     claim = {
         "domain": opts.domain, "task": opts.task, "write_area": opts.write_area,
         "session": {"kind": opts.session_kind, "name": opts.session},
         "holder": {"role": opts.role, "profile": opts.profile, "model": opts.model, "effort": opts.effort, "session": opts.session,
-                   **({"task_type": opts.task_type} if opts.task_type else {})},
+                   **({"task_type": opts.task_type} if opts.task_type else {}),
+                   "session_id": opts.session_id or os.environ.get("CLAUDE_SESSION_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID") or None,
+                   "host": socket.gethostname(), "registry_checked": True},
+        **({"parent": parent_info} if parent_info else {}),
         "workers": [],
         "model": f"{opts.model}" + (f" ({opts.effort})" if opts.effort else ""),
         "started": now.isoformat(timespec="seconds"), "expires": (now + dt.timedelta(hours=opts.hours)).isoformat(timespec="seconds"),
         "status": "active", "branch": opts.branch, "worktree": opts.worktree, "base_commit": base, "note": opts.note or "",
         "tags": tags, "tags_done": {},
     }
+    try:
+        _, who_problems, _ = va.who(va.load(root), va.domain_info(root), [(name, claim)])
+    except Exception as exc:  # fail closed: a claim that cannot be checked is not written
+        print(f"claim: the registry or the domain registry in {root} cannot be read ({exc!r}); the claim cannot be checked, nothing written", file=sys.stderr)
+        return 2
+    if who_problems:
+        for line in who_problems:
+            print("claim: PROBLEM " + line, file=sys.stderr)
+        print("claim: the claim does not pass the registry check that validate_agents.py applies; nothing written", file=sys.stderr)
+        return 2
+    actual = checked_out_branch(Path(opts.worktree) if opts.worktree and Path(opts.worktree).is_dir() else repo)
+    if actual and actual != opts.branch:
+        print(f"claim: WARNING !!! --branch {opts.branch!r} is NOT the branch checked out here ({actual!r}); the scope check will look at {opts.branch!r} only. "
+              f"Claim written anyway; reopen it with the right branch if this is a mistake.", file=sys.stderr)
     # overlapping active claims on the same branch are listed before the file is written
-    roots = sorted({os.path.normcase(os.path.normpath(str(repo))), os.path.normcase(os.path.normpath(str(opts.worktree)))} if opts.worktree else {os.path.normcase(os.path.normpath(str(repo)))})
     mine, _, my_whole = ccs.patterns_from_claim(claim, roots)
     for other in sorted((coord / "claims").glob("*.json")):
         data = ccs.lenient_json(other)
@@ -295,6 +438,9 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--model", required=True)
     o.add_argument("--effort", default=None)
     o.add_argument("--task-type", default=None)
+    o.add_argument("--session-id", default=None, help="the app session id (default: CLAUDE_SESSION_ID or CLAUDE_CODE_SESSION_ID; stored as null when unknown)")
+    o.add_argument("--registry-root", type=Path, default=None, help="the repository whose registry the claim is checked against (default: --repo)")
+    o.add_argument("--parent", default=None, metavar="NAME", help="side session: the parent's claim; this write area must lie inside the parent's")
     o.add_argument("--hours", type=float, default=24.0)
     o.add_argument("--base-commit", default=None)
     o.add_argument("--note", default="")

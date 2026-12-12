@@ -103,6 +103,116 @@ class ScopeGitTests(unittest.TestCase):
         self.assertIn("has no active claim", out)
         self.assertEqual(self.run_tool("--enforce")[0], 1)
 
+    MARKED = {"role": "general-worker", "profile": "sonnet55-high", "session_id": None, "host": "h", "registry_checked": True}
+
+    def test_a_claim_opened_with_the_registry_check_fails_on_a_path_outside_without_enforce(self) -> None:
+        self.claim("new__t.json", holder=self.MARKED)
+        self.put("crates/a/src/lib.rs", "x")
+        code, out = self.run_tool()
+        self.assertEqual(code, 0, out)  # inside the area: nothing to fail
+        self.put("crates/b/src/lib.rs", "x")
+        code, out = self.run_tool()
+        self.assertEqual(code, 1, out)  # no --enforce, no --sprint-exit: the marker alone makes it fail
+        self.assertIn("OUTSIDE crates/b/src/lib.rs", out)
+        self.assertIn("FAILED", out)
+
+    def test_an_old_claim_without_the_marker_stays_report_only_on_the_same_breach(self) -> None:
+        self.claim("old__t.json", holder={"role": "general-worker", "profile": "sonnet55-high"})  # structured but opened before E1: no marker
+        self.put("crates/b/src/lib.rs", "x")
+        code, out = self.run_tool()
+        self.assertEqual(code, 0, out)
+        self.assertIn("OUTSIDE crates/b/src/lib.rs", out)
+        self.claim("older__t.json", holder="free text")  # a non-dict holder is not marked either
+        self.assertEqual(self.run_tool()[0], 0)
+
+    def test_the_marker_must_be_exactly_true(self) -> None:
+        self.claim("odd__t.json", holder=dict(self.MARKED, registry_checked="yes"))
+        self.put("crates/b/src/lib.rs", "x")
+        self.assertEqual(self.run_tool()[0], 0)
+
+    def test_work_after_close_of_a_marked_claim_fails(self) -> None:
+        self.claim("new__t.json", status="done", last_commit="0000000", holder=self.MARKED)
+        self.put("crates/a/src/lib.rs", "x")
+        code, out = self.run_tool("--include-done")
+        self.assertEqual(code, 1, out)
+        self.assertIn("WORK AFTER CLOSE", out)
+
+    def test_a_closed_marked_claim_is_always_looked_at_without_include_done(self) -> None:
+        self.claim("new__t.json", status="done", last_commit="0000000", holder=self.MARKED)
+        self.put("crates/a/src/lib.rs", "x")
+        code, out = self.run_tool()  # no --include-done
+        self.assertEqual(code, 1, out)
+        self.assertIn("WORK AFTER CLOSE (registry-checked claim) new__t.json", out)
+
+    def test_a_newer_active_marked_claim_covers_the_work_after_the_close_of_an_older_one(self) -> None:
+        self.claim("new__a.json", status="done", last_commit="0000000", holder=self.MARKED)
+        self.claim("new__b.json", holder=self.MARKED)
+        self.put("crates/a/src/lib.rs", "x")
+        self.assertEqual(self.run_tool()[0], 0)
+        self.put("crates/z/src/lib.rs", "x")
+        self.assertEqual(self.run_tool()[0], 1)  # but a path outside the active marked claim still fails
+
+    def test_an_unmarked_double_star_claim_cannot_empty_the_outside_list(self) -> None:
+        self.claim("new__t.json", holder=self.MARKED)
+        self.claim("old__wide.json", write_area=["**"])
+        self.put("crates/b/src/lib.rs", "x")
+        code, out = self.run_tool()
+        self.assertEqual(code, 1, out)
+        self.assertIn("OUTSIDE (registry-checked claims) crates/b/src/lib.rs", out)
+
+    def test_an_old_closed_unmarked_claim_cannot_fail_a_new_marked_one(self) -> None:
+        self.claim("old__t.json", status="done", last_commit="0000000", holder={"role": "lead"})
+        self.claim("new__t.json", holder=self.MARKED)
+        self.put("crates/a/src/lib.rs", "x")
+        self.assertEqual(self.run_tool("--include-done")[0], 0)
+
+    def test_the_diff_base_comes_from_the_marked_claims(self) -> None:
+        self.put("crates/b/early.rs", "x")
+        self.git(self.repo, "add", "-A")
+        self.git(self.repo, "commit", "-q", "-m", "early work")
+        late = self.git(self.repo, "rev-parse", "HEAD").strip()
+        main_sha = self.git(self.repo, "rev-parse", "main").strip()
+        # an unmarked claim started earlier names the recent commit as base and would hide the early commit; the marked claim's base is used
+        self.claim("old__t.json", write_area=["crates/**"], started="2026-01-01T00:00:00+00:00", base_commit=late)
+        self.claim("new__t.json", holder=self.MARKED, started="2026-12-01T00:00:00+00:00", base_commit=main_sha)
+        code, out = self.run_tool()
+        self.assertEqual(code, 1, out)
+        self.assertIn("crates/b/early.rs", out)
+
+    def test_a_crash_fails_with_a_marked_claim_on_the_branch_and_not_without_one(self) -> None:
+        self.claim("old__t.json", base_commit="deadbeefdeadbeef")  # cannot resolve: the run raises
+        code, out = self.run_tool()
+        self.assertEqual(code, 0, out)
+        self.assertIn("crashed", out)
+        self.claim("new__t.json", holder=self.MARKED, base_commit="deadbeefdeadbeef")
+        code, out = self.run_tool()
+        self.assertEqual(code, 1, out)
+        self.assertIn("FAILED", out)
+
+    def test_a_missing_ledger_prints_a_problem_line_and_does_not_fail(self) -> None:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = ccs.main(["--repo", str(self.repo), "--coord", str(self.dir / "no-ledger")])
+        self.assertEqual(code, 0)
+        self.assertIn("PROBLEM coordination ledger or its claims folder not found", out.getvalue())
+        (self.dir / "empty-ledger").mkdir()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(ccs.main(["--repo", str(self.repo), "--coord", str(self.dir / "empty-ledger")]), 0)
+        self.assertIn("PROBLEM coordination ledger or its claims folder not found", out.getvalue())
+
+    def test_a_claim_base_that_is_not_an_ancestor_of_the_merge_base_gets_a_note(self) -> None:
+        self.put("crates/a/one.rs", "x")
+        self.git(self.repo, "add", "-A")
+        self.git(self.repo, "commit", "-q", "-m", "before the claim")
+        mid = self.git(self.repo, "rev-parse", "HEAD").strip()
+        self.claim("new__t.json", holder=self.MARKED, base_commit=mid)
+        code, out = self.run_tool()
+        self.assertIn("is not an ancestor of (or equal to) the merge-base", out)
+        self.assertEqual(code, 0, out)  # a note only
+        self.claim("new__t.json", holder=self.MARKED, base_commit=self.git(self.repo, "rev-parse", "main").strip())
+        self.assertNotIn("merge-base", self.run_tool()[1])
+
     def test_claim_of_another_branch_does_not_count(self) -> None:
         self.claim("other.json", branch="feat/y", write_area=["**"])
         self.put("crates/a/x.rs", "x")
