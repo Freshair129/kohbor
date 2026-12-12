@@ -103,6 +103,40 @@ class ScopeGitTests(unittest.TestCase):
         self.assertIn("has no active claim", out)
         self.assertEqual(self.run_tool("--enforce")[0], 1)
 
+    MARKED = {"role": "general-worker", "profile": "sonnet55-high", "session_id": None, "host": "h", "registry_checked": True}
+
+    def test_a_claim_opened_with_the_registry_check_fails_on_a_path_outside_without_enforce(self) -> None:
+        self.claim("new__t.json", holder=self.MARKED)
+        self.put("crates/a/src/lib.rs", "x")
+        code, out = self.run_tool()
+        self.assertEqual(code, 0, out)  # inside the area: nothing to fail
+        self.put("crates/b/src/lib.rs", "x")
+        code, out = self.run_tool()
+        self.assertEqual(code, 1, out)  # no --enforce, no --sprint-exit: the marker alone makes it fail
+        self.assertIn("OUTSIDE crates/b/src/lib.rs", out)
+        self.assertIn("FAILED", out)
+
+    def test_an_old_claim_without_the_marker_stays_report_only_on_the_same_breach(self) -> None:
+        self.claim("old__t.json", holder={"role": "general-worker", "profile": "sonnet55-high"})  # structured but opened before E1: no marker
+        self.put("crates/b/src/lib.rs", "x")
+        code, out = self.run_tool()
+        self.assertEqual(code, 0, out)
+        self.assertIn("OUTSIDE crates/b/src/lib.rs", out)
+        self.claim("older__t.json", holder="free text")  # a non-dict holder is not marked either
+        self.assertEqual(self.run_tool()[0], 0)
+
+    def test_the_marker_must_be_exactly_true(self) -> None:
+        self.claim("odd__t.json", holder=dict(self.MARKED, registry_checked="yes"))
+        self.put("crates/b/src/lib.rs", "x")
+        self.assertEqual(self.run_tool()[0], 0)
+
+    def test_work_after_close_of_a_marked_claim_fails(self) -> None:
+        self.claim("new__t.json", status="done", last_commit="0000000", holder=self.MARKED)
+        self.put("crates/a/src/lib.rs", "x")
+        code, out = self.run_tool("--include-done")
+        self.assertEqual(code, 1, out)
+        self.assertIn("WORK AFTER CLOSE", out)
+
     def test_claim_of_another_branch_does_not_count(self) -> None:
         self.claim("other.json", branch="feat/y", write_area=["**"])
         self.put("crates/a/x.rs", "x")

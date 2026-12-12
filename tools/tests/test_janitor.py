@@ -129,6 +129,82 @@ class JanitorTests(unittest.TestCase):
         self.assertIn("done-merged", self.run_git(self.repo, "branch"))
         self.assertTrue((self.dir / "report.md").is_file())
 
+    def tip(self, branch: str) -> str:
+        return self.run_git(self.repo, "rev-parse", branch).strip()
+
+    def collect_pr(self, prs, lanes=None, min_age: int = 0) -> dict:
+        return janitor.collect(self.repo, self.coord, "main", min_age, dt.datetime.now(dt.timezone.utc), prs, "", lanes)
+
+    def orphan_names(self, rep: dict) -> dict:
+        return {b["name"]: b["pr_class"] for b in rep["orphans"]["branches"]}
+
+    def test_orphan_branches_need_no_claim_and_no_open_pr(self) -> None:
+        prs = {"wip-unmerged": [{"number": 7, "state": "OPEN", "headRefOid": self.tip("wip-unmerged")}],
+               "done-merged": [{"number": 5, "state": "MERGED", "headRefOid": self.tip("done-merged")}]}
+        names = self.orphan_names(self.collect_pr(prs))
+        self.assertNotIn("main", names)
+        self.assertNotIn("held-by-claim", names)  # active claim
+        self.assertNotIn("wip-unmerged", names)  # open PR
+        self.assertEqual(names["done-merged"], "merged-same")
+
+    def test_merged_same_needs_the_local_tip_to_equal_the_pr_head(self) -> None:
+        stale = {"done-merged": [{"number": 5, "state": "MERGED", "headRefOid": "0" * 40}]}
+        self.assertEqual(self.orphan_names(self.collect_pr(stale))["done-merged"], "merged-diverged")
+        newest_closed = {"wip-unmerged": [{"number": 9, "state": "CLOSED", "headRefOid": self.tip("wip-unmerged")},
+                                          {"number": 3, "state": "MERGED", "headRefOid": self.tip("wip-unmerged")}]}
+        self.assertEqual(self.orphan_names(self.collect_pr(newest_closed))["wip-unmerged"], "closed-unmerged")  # the newest PR decides
+        self.assertEqual(self.orphan_names(self.collect_pr({}))["wip-unmerged"], "no-pr")
+
+    def test_without_pr_data_the_report_says_so_and_does_not_hide_anything(self) -> None:
+        rep = self.collect_pr(None)
+        self.assertEqual(rep["orphans"]["pr_data"], "unavailable")
+        self.assertTrue(any("open-PR exemption was NOT applied" in n for n in rep["notes"]))
+        self.assertEqual(set(self.orphan_names(rep).values()), {"pr-unknown"})
+
+    def test_orphan_worktrees_skip_the_primary_checkout_claims_and_open_prs(self) -> None:
+        for name in ("w-orphan", "w-claimed", "w-pr"):
+            self.run_git(self.repo, "worktree", "add", "-q", str(self.dir / name), "-b", f"br-{name}")
+        (self.coord / "claims" / "c__w.json").write_text(json.dumps({"status": "active", "branch": "br-w-claimed"}), encoding="utf-8")
+        prs = {"br-w-pr": [{"number": 11, "state": "OPEN", "headRefOid": self.tip("br-w-pr")}]}
+        rep = self.collect_pr(prs)
+        self.assertEqual([Path(w["path"]).name for w in rep["orphans"]["worktrees"]], ["w-orphan"])
+        # a claim that names the worktree path but another branch also covers it
+        (self.coord / "claims" / "c__p.json").write_text(json.dumps({"status": "active", "branch": "other", "worktree": str(self.dir / "w-orphan")}), encoding="utf-8")
+        self.assertEqual(self.collect_pr(prs)["orphans"]["worktrees"], [])
+        # an expired but still active claim keeps the item out of the list: it does not free the area
+        (self.coord / "claims" / "c__p.json").write_text(json.dumps({"status": "active", "branch": "other", "worktree": str(self.dir / "w-orphan"), "expires": "2000-01-01T00:00:00+00:00"}), encoding="utf-8")
+        self.assertEqual(self.collect_pr(prs)["orphans"]["worktrees"], [])
+        # a closed claim does not
+        (self.coord / "claims" / "c__p.json").write_text(json.dumps({"status": "done", "branch": "other", "worktree": str(self.dir / "w-orphan")}), encoding="utf-8")
+        self.assertEqual(len(self.collect_pr(prs)["orphans"]["worktrees"]), 1)
+
+    def test_cargo_lanes_without_a_live_worktree_are_listed(self) -> None:
+        self.run_git(self.repo, "worktree", "add", "-q", str(self.dir / "live-feature"), "-b", "feat/live-feature")
+        lanes = self.dir / "lanes"
+        for name in ("live-feature", "live-feature-release", "gone-feature", "main-abc123"):
+            (lanes / name).mkdir(parents=True)
+        (lanes / "gone-feature.log").write_text("log", encoding="utf-8")  # a file is not a lane
+        rep = self.collect_pr({}, lanes)
+        self.assertEqual(sorted(x["lane"] for x in rep["orphans"]["lanes"]), ["gone-feature", "main-abc123"])
+        self.assertTrue(all("name match only" in x["reasons"][0] for x in rep["orphans"]["lanes"]))
+        missing = self.collect_pr({}, self.dir / "no-lanes")
+        self.assertEqual(missing["orphans"]["lanes"], [])
+        self.assertTrue(any("is not present on this machine" in n for n in missing["notes"]))
+
+    def test_the_orphan_report_is_read_only_and_rendered(self) -> None:
+        lanes = self.dir / "lanes"
+        (lanes / "gone-lane").mkdir(parents=True)
+        before = (self.snapshot(), sorted(p.name for p in lanes.iterdir()))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = janitor.main(["--repo", str(self.repo), "--coord", str(self.coord), "--lanes", str(lanes), "--no-gh"])
+        self.assertEqual(code, 0)
+        self.assertEqual(before, (self.snapshot(), sorted(p.name for p in lanes.iterdir())))
+        text = out.getvalue()
+        self.assertIn("## Orphans: no active claim and no open pull request", text)
+        self.assertIn("cargo lane `gone-lane`", text)
+        self.assertIn("branch `wip-unmerged` [pr-unknown]", text)
+
     def test_register_missing_only_appends(self) -> None:
         reg = self.coord / "registry" / "branches.json"
         reg.write_text(json.dumps({"keep": "this", "local_branches": [{"name": "done-merged", "state": "parked", "note": "hand-written"}]}), encoding="utf-8")
@@ -201,6 +277,7 @@ class JanitorSourceGuardTests(unittest.TestCase):
         tree = ast.parse(source)
         forbidden = {"-d", "-D", "remove", "prune", "reset", "push", "clean", "checkout", "gc", "rm", "update-ref", "worktree-remove", "stash-drop", "--force"}
         git_calls = 0
+        gh_calls = 0
         for node in ast.walk(tree):
             if isinstance(node, ast.Call):
                 name = getattr(node.func, "id", getattr(node.func, "attr", ""))
@@ -219,7 +296,13 @@ class JanitorSourceGuardTests(unittest.TestCase):
                     # only the janitor's own lock file may be unlinked
                     self.assertEqual(ast.unparse(node.func), "lock.unlink")
                 if name == "run" and getattr(node.func, "value", None) is not None and getattr(node.func.value, "id", "") == "subprocess":
-                    self.assertIn("--no-optional-locks", ast.unparse(node))
+                    if "gh" in strings:  # the one non-git call: read-only `gh pr list`, nothing that changes a pull request
+                        gh_calls += 1
+                        self.assertTrue({"pr", "list"} <= strings, ast.dump(node))
+                        self.assertFalse({"merge", "close", "edit", "create", "delete", "comment", "review", "ready", "reopen"} & strings, ast.dump(node))
+                    else:
+                        self.assertIn("--no-optional-locks", ast.unparse(node))
+        self.assertEqual(gh_calls, 1)
         self.assertGreater(git_calls, 5)
         self.assertIn("--no-optional-locks", source)
 

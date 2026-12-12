@@ -24,6 +24,10 @@ T2 a claim has a tag that is not in the pool, T3 the branch changes non-shared p
 tags_done evidence file is missing or its hash differs. They are REPORT-ONLY like the rest and fail only under ``--enforce`` (the
 sprint-exit gate). A tag is never compared with the write area: tags say what the work serves, the write area says where it writes.
 
+Enforced part (owner decision of 2026-12-12, scope E2): when a claim on the branch carries ``holder.registry_checked: true`` (written by
+``claim.py open`` since E1), a path outside its write area, work after its close, or an unreadable scope FAILS the run even without
+``--enforce``. Claims without the marker are old and stay report-only. The marker, not a date, decides; ``--sprint-exit`` is not involved.
+
 Source-class evidence about process only.
 """
 
@@ -235,6 +239,11 @@ def run_brief(opts) -> dict:
             "inside": inside, "outside": outside, "explicit_no_write_scope": explicit_none, "no_scope": not patterns and not whole and not explicit_none}
 
 
+def is_marked(claim: dict) -> bool:
+    """A claim opened by claim.py with the registry check (E1) carries holder.registry_checked: its scope breaches fail the run."""
+    return isinstance(claim.get("holder"), dict) and claim["holder"].get("registry_checked") is True
+
+
 def run(opts) -> dict:
     repo = opts.repo.resolve()
     top = (git(repo, "rev-parse", "--show-toplevel") or str(repo)).strip()
@@ -246,6 +255,7 @@ def run(opts) -> dict:
     head = (git(repo, "rev-parse", "--short", "HEAD") or "").strip()
     _, clean = status_paths(repo)
     claims: list[tuple[str, dict]] = []
+    marked_names: list[str] = []
     work_after_close: list[str] = []
     branch_mismatch: list[str] = []
     candidates: list[tuple[str, dict, bool]] = []  # (file name, claim, explicitly given)
@@ -274,8 +284,12 @@ def run(opts) -> dict:
             last_full = (git(repo, "rev-parse", "--verify", "--quiet", f"{last}^{{commit}}") or "").strip() if last else ""
             if not (clean and last_full and head_full and last_full == head_full):  # last_commit must resolve to HEAD itself
                 work_after_close.append(name)  # a closed claim only covers the tree it was closed at
+                if is_marked(data):
+                    marked_names.append(name)
                 continue
         claims.append((name, data))
+        if is_marked(data):
+            marked_names.append(name)
     override, override_source = opts.base, "--base"
     if override is None and os.environ.get("KOHBOR_SCOPE_BASE"):
         override, override_source = os.environ["KOHBOR_SCOPE_BASE"], "KOHBOR_SCOPE_BASE"
@@ -338,7 +352,7 @@ def run(opts) -> dict:
             "tag_findings": tag_findings, "tag_pool_errors": pool["errors"],
             "ignored_entries": ignored, "whole_checkout_claim": whole, "vacuous": whole, "changed": len(paths), "inside": inside,
             "shared_integration_files": shared_hits, "outside": outside, "no_claim": not claims, "work_after_close": work_after_close,
-            "claim_branch_mismatch": branch_mismatch, "base_override_ignored": override_ignored}
+            "claim_branch_mismatch": branch_mismatch, "base_override_ignored": override_ignored, "marked_claims": sorted(set(marked_names))}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -379,6 +393,7 @@ def main(argv: list[str] | None = None) -> int:
                "base_override_ignored": None, "tag_findings": [], "tag_pool_errors": []}
     mode = "ENFORCED" if opts.enforce else "REPORT-ONLY"
     bad = bool(rep["outside"]) or rep["no_claim"] or "error" in rep or bool(rep["tag_findings"])
+    marked_bad = bool(rep.get("marked_claims")) and (bool(rep["outside"]) or bool(rep["work_after_close"]))  # E2: breaches of a registry-checked claim always fail
     if opts.json:
         print(json.dumps(dict(rep, mode=mode), indent=2, ensure_ascii=False))
     else:
@@ -404,7 +419,9 @@ def main(argv: list[str] | None = None) -> int:
             print("NOTE write_area entry is not a path pattern and was ignored: " + entry)
         print(f"check_claim_scope: {mode}: {rep['changed']} changed, {len(rep['inside'])} inside, {len(rep['shared_integration_files'])} shared, "
               f"{len(rep['outside'])} outside; {len(rep['tag_findings'])} tag finding(s); branch {rep['branch']}; base {rep['base']} ({rep['base_source']}); claims {', '.join(rep['claims']) or 'none'}")
-    return 1 if bad and opts.enforce else 0
+    if marked_bad and not opts.json:
+        print(f"check_claim_scope: FAILED: {len(rep['outside'])} path(s) outside or work after close on a claim opened with the registry check ({', '.join(rep['marked_claims'])})")
+    return 1 if (bad and opts.enforce) or marked_bad else 0
 
 
 if __name__ == "__main__":

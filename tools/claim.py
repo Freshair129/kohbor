@@ -8,12 +8,18 @@ active claims on the same branch; it does not stop you.
 Usage:
   python tools/claim.py open --domain D --task T --write-area PATH [--write-area PATH ...] --branch B
         [--worktree PATH] --session NAME --role lead --profile P --model M [--effort E] [--task-type TYPE]
-        [--hours 24] [--base-commit REF] [--note TEXT] [--tag ID ...] [--coord DIR] [--repo DIR]
+        [--hours 24] [--base-commit REF] [--note TEXT] [--tag ID ...] [--session-id ID] [--parent NAME] [--coord DIR] [--repo DIR]
   python tools/claim.py tag NAME --add ID [--add ID ...]
   python tools/claim.py renew NAME --hours N
   python tools/claim.py close NAME [--last-commit REF] [--note TEXT] [--status done|abandoned|parked]
         [--done-tag ID=EVIDENCE_PATH ...] [--open-tag ID ...]
   python tools/claim.py list [--all]
+
+``open`` refuses a ``--role`` or ``--profile`` that is not in docs/governance/AGENT-REGISTRY.json (it names the valid values) and writes
+``holder.registry_checked: true`` plus ``holder.session_id`` and ``holder.host``. That marker is what makes the later checks
+(validate_agents.py, check_claim_scope.py) fail for the claim; claims without it stay report-only and are never rewritten.
+``--parent NAME`` is for a side session: the parent claim must be active and the child's write area must lie inside the parent's
+(a conservative path-prefix check; a doubtful case is refused); the claim then records ``parent: {claim, session}``.
 
 Tags say what a claim serves: a requirement id, ``TASK:<sprint-table task>``, a ``DEC-`` id, or ``PROC:<slug>`` (process work, counted
 separately from product progress). An unknown tag is refused (see tools/tagpool.py). ``close --done-tag`` stores the evidence file's
@@ -29,6 +35,7 @@ import datetime as dt
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import tempfile
@@ -96,6 +103,46 @@ def write_json_atomic(path: Path, data: dict, *, exclusive: bool) -> None:
 def unknown_tags(repo: Path, tags: list[str]) -> list[str]:
     pool = tagpool.load_pool(repo)
     return [t for t in tags if not tagpool.is_valid(t, pool)]
+
+
+REGISTRY = "docs/governance/AGENT-REGISTRY.json"
+
+
+def registry_ids(repo: Path) -> tuple[list[str], list[str], str]:
+    """(role ids, profile ids, error). An unreadable registry is an error: open fails closed rather than skipping the check."""
+    try:
+        reg = json.loads((repo / REGISTRY).read_text(encoding="utf-8-sig"))
+        return [r["id"] for r in reg["roles"]], [p["id"] for p in reg["profiles"]], ""
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return [], [], f"claim: cannot read {REGISTRY} in {repo} ({exc!r}); role and profile cannot be checked, nothing written"
+
+
+def check_registry(repo: Path, role: str, profile: str) -> str:
+    roles, profiles, err = registry_ids(repo)
+    if err:
+        return err
+    bad = []
+    if role not in roles:
+        bad.append(f"role {role!r} is not in {REGISTRY}; valid roles: {', '.join(roles)}")
+    if profile not in profiles:
+        bad.append(f"profile {profile!r} is not in {REGISTRY}; valid profiles: {', '.join(profiles)}")
+    return "claim: " + "; ".join(bad) + "; nothing written" if bad else ""
+
+
+def within_parent(child: list[str], child_whole: bool, parent: list[str], parent_whole: bool) -> list[str]:
+    """Child patterns that are NOT provably inside the parent's write area. Conservative: a glob is judged by its static prefix, so a doubtful case is refused."""
+    if parent_whole:
+        return []
+    if child_whole:
+        return ["whole checkout"]
+    regexes = [ccs.glob_to_regex(p) for p in parent]
+    outside = []
+    for pat in child:
+        prefix = static_prefix(pat)
+        probe = prefix if pat.replace("\\", "/").lstrip("./").rstrip("/") == prefix else (prefix + "/x" if prefix else "x")
+        if not prefix or not any(r.match(probe) for r in regexes):
+            outside.append(pat)
+    return outside
 
 
 def load_claim(coord: Path, name: str) -> tuple[Path | None, dict | None, str]:
@@ -168,12 +215,36 @@ def cmd_open(opts, coord: Path) -> int:
     if bad:
         print(f"claim: unknown tag(s) {', '.join(bad)}; nothing written (pool: requirement ids, TASK:<sprint task>, DEC- ids, PROC:<slug>)", file=sys.stderr)
         return 2
+    problem = check_registry(repo, opts.role, opts.profile)
+    if problem:
+        print(problem, file=sys.stderr)
+        return 2
     base = short_head(repo, opts.base_commit or "HEAD")
+    roots = sorted({os.path.normcase(os.path.normpath(str(repo))), os.path.normcase(os.path.normpath(str(opts.worktree)))} if opts.worktree else {os.path.normcase(os.path.normpath(str(repo)))})
+    parent_info = None
+    if opts.parent:
+        _, pdata, perr = load_claim(coord, opts.parent)
+        if pdata is None:
+            print(perr + "; --parent must name an existing claim; nothing written", file=sys.stderr)
+            return 2
+        if pdata.get("status") != "active":
+            print(f"claim: parent {opts.parent} is not active ({pdata.get('status')}); a child needs an active parent; nothing written", file=sys.stderr)
+            return 2
+        mine_p, _, mine_whole = ccs.patterns_from_claim({"write_area": opts.write_area}, roots)
+        theirs_p, _, their_whole = ccs.patterns_from_claim(pdata, roots)
+        wider = within_parent(mine_p, mine_whole, theirs_p, their_whole)
+        if wider:
+            print(f"claim: write area {'; '.join(wider[:4])} is not inside the write area of parent {opts.parent}; a child never gets a wider scope than its parent; nothing written", file=sys.stderr)
+            return 2
+        parent_info = {"claim": opts.parent[:-5] if opts.parent.endswith(".json") else opts.parent, "session": (pdata.get("session") or {}).get("name")}
     claim = {
         "domain": opts.domain, "task": opts.task, "write_area": opts.write_area,
         "session": {"kind": opts.session_kind, "name": opts.session},
         "holder": {"role": opts.role, "profile": opts.profile, "model": opts.model, "effort": opts.effort, "session": opts.session,
-                   **({"task_type": opts.task_type} if opts.task_type else {})},
+                   **({"task_type": opts.task_type} if opts.task_type else {}),
+                   "session_id": opts.session_id or os.environ.get("CLAUDE_SESSION_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID") or None,
+                   "host": socket.gethostname(), "registry_checked": True},
+        **({"parent": parent_info} if parent_info else {}),
         "workers": [],
         "model": f"{opts.model}" + (f" ({opts.effort})" if opts.effort else ""),
         "started": now.isoformat(timespec="seconds"), "expires": (now + dt.timedelta(hours=opts.hours)).isoformat(timespec="seconds"),
@@ -181,7 +252,6 @@ def cmd_open(opts, coord: Path) -> int:
         "tags": tags, "tags_done": {},
     }
     # overlapping active claims on the same branch are listed before the file is written
-    roots = sorted({os.path.normcase(os.path.normpath(str(repo))), os.path.normcase(os.path.normpath(str(opts.worktree)))} if opts.worktree else {os.path.normcase(os.path.normpath(str(repo)))})
     mine, _, my_whole = ccs.patterns_from_claim(claim, roots)
     for other in sorted((coord / "claims").glob("*.json")):
         data = ccs.lenient_json(other)
@@ -295,6 +365,8 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--model", required=True)
     o.add_argument("--effort", default=None)
     o.add_argument("--task-type", default=None)
+    o.add_argument("--session-id", default=None, help="the app session id (default: CLAUDE_SESSION_ID or CLAUDE_CODE_SESSION_ID; stored as null when unknown)")
+    o.add_argument("--parent", default=None, metavar="NAME", help="side session: the parent's claim; this write area must lie inside the parent's")
     o.add_argument("--hours", type=float, default=24.0)
     o.add_argument("--base-commit", default=None)
     o.add_argument("--note", default="")

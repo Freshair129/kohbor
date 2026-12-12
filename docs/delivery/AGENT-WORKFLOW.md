@@ -70,6 +70,7 @@ CONTEXT:        docs/design/EVENT-AUDIO-SPEC.md section 2; contracts/event-catal
 WORKSPACE:      F:\kohbor, branch m2/events, single writer: this task
 DOMAIN:         events-audio   (card: docs/domains/events-audio/CARD.md)
 CLAIM:          events-audio__S1-T2   (claim file in the coordination ledger)
+SIDE_SESSION:   none | parent claim NAME   (an app side session needs its own claim, opened by the parent BEFORE start_session: python tools/claim.py open --parent NAME --role R --profile P --domain D ...; SCOPE never wider than the parent's; no claim, no accepted report)
 SCOPE:          crates/kohbor-events/src/**            (write)
 READ_ONLY:      crates/kohbor-events/tests/**, contracts/**, fixtures/**
 OUT_OF_SCOPE:   contracts, generated documents, package-manifest.json, git commit/branch/push

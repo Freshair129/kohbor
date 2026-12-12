@@ -49,6 +49,7 @@ class Base(unittest.TestCase):
         self.put("contracts/requirements.json", json.dumps({"requirements": [{"id": "MEDIA-004"}, {"id": "CORE-001"}, {"id": "UI-021"}]}))
         self.put("contracts/decisions.json", json.dumps({"decisions": [{"id": "DEC-ACCOUNT-ORIGIN"}, {"id": "DEC-X"}]}))
         self.put("docs/delivery/SPRINT-ROADMAP.md", ROADMAP)
+        self.put("docs/governance/AGENT-REGISTRY.json", json.dumps({"roles": [{"id": "lead"}], "profiles": [{"id": "sonnet55-high"}]}))  # claim.py open checks role and profile against it (E1)
         self.put("README.md", "x")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "base")
@@ -106,7 +107,7 @@ class ClaimCliTests(Base):
 
     def open(self, task: str = "t1", *extra: str):
         return self.run_cli("open", "--domain", "d", "--task", task, "--write-area", "docs/x/**", "--branch", "feat/x", "--session", "s", "--role", "lead",
-                            "--profile", "p", "--model", "m", *extra)
+                            "--profile", "sonnet55-high", "--model", "m", *extra)
 
     def data(self, name: str = "d__t1") -> dict:
         return json.loads((self.coord / "claims" / f"{name}.json").read_text(encoding="utf-8"))
