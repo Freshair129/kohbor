@@ -154,6 +154,13 @@ test("lane card and matchup strip show trial readings without unsafe HTML sinks"
   assert.doesNotMatch(source, /dangerouslySetInnerHTML/);
 });
 
+test("teamfight rows stack the full range and label within a 44px minimum row", async () => {
+  const css = await readFile(new URL("../src/analytics/knowledge/knowledge.css", import.meta.url), "utf8");
+  assert.match(css, /\.a2k-summary__teamfights:not\(\.a2k-summary__teamfights--compact\) \.a2k-event-rows li\s*\{[^}]*grid-template-columns:\s*1\.2rem minmax\(0,\s*1fr\)/);
+  assert.match(css, /\.a2k-summary__teamfights:not\(\.a2k-summary__teamfights--compact\) \.a2k-event-rows li\s*\{[^}]*min-height:\s*var\(--target-min,\s*44px\)/);
+  assert.match(css, /\.a2k-summary__teamfights:not\(\.a2k-summary__teamfights--compact\) \.a2k-event-rows li > span:last-child\s*\{[^}]*overflow:\s*visible;[^}]*white-space:\s*normal/);
+});
+
 test("coach review page enforces each server-provided blind stage", async () => {
   const source = await readFile(new URL("../src/analytics/LaneReviewPage.tsx", import.meta.url), "utf8");
   assert.match(source, /review\.stage === "blind"/);

@@ -37,3 +37,13 @@ export function heroNameCaption(heroId: string | null): string | null {
   if (!hero || hero.name === hero.rawId || Object.hasOwn(EXCEPTIONS, hero.rawId.slice(PREFIX.length))) return null;
   return hero.rawId;
 }
+
+/** A reader-facing card label; never turn an unverified internal key into a display name. */
+export function heroDisplayNameForCard(heroId: string | null, suppliedName: string | null, iconName: string | null): string {
+  const identity = displayHeroName(heroId);
+  if (identity && identity.name !== identity.rawId && heroNameCaption(heroId) === null) return identity.name;
+
+  const supplied = typeof suppliedName === "string" ? suppliedName.trim() : "";
+  if (supplied && !/^npc_dota_hero_/i.test(supplied) && supplied.toLowerCase() !== iconName?.toLowerCase()) return supplied;
+  return "— ไม่ทราบ";
+}

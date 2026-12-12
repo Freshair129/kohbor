@@ -1267,6 +1267,16 @@
       "sha256": "36e0daac7718ccaa4c70d80d63cff1f711ff9530e7489468c5cefb53505b9fe8"
     },
     {
+      "path": "apps/desktop/src/analytics/buildingLabels.d.mts",
+      "bytes": 266,
+      "sha256": "eeca965533b2659e5dfc1e6cfb4185ed7d3fcf00dfc226a71c3069fc74af4e3e"
+    },
+    {
+      "path": "apps/desktop/src/analytics/buildingLabels.mjs",
+      "bytes": 2323,
+      "sha256": "e35c101bc05232daed88678eeb19d1732fb3415ea8a0c2c343b035cc5b4a394f"
+    },
+    {
       "path": "apps/desktop/src/analytics/buildsLanesModel.d.mts",
       "bytes": 5646,
       "sha256": "1d7cba0f2bc3d235a97bebb4a9928e92601f9c63fd84b074e60c8cb0ea79e98a"
@@ -1318,13 +1328,13 @@
     },
     {
       "path": "apps/desktop/src/analytics/knowledge/index.tsx",
-      "bytes": 65291,
-      "sha256": "64053de8f83854921fd7b925182f80acf8d127806be92b036d66d448958b6ba5"
+      "bytes": 65495,
+      "sha256": "37ec72e0eebe107b0a4f9dec10b76d588206db35697bf0fa9c6a9e3af7766ecb"
     },
     {
       "path": "apps/desktop/src/analytics/knowledge/knowledge.css",
-      "bytes": 18037,
-      "sha256": "7a94bd96e3172cdc8b0fb08b09fc5792df4c735c5bee1f5803d0a16c81376682"
+      "bytes": 19537,
+      "sha256": "01d31d603027386c240f3c374d79a53cf266196653552053ab44144df26bff0d"
     },
     {
       "path": "apps/desktop/src/analytics/knowledge/matchSummaryModel.d.mts",
@@ -13008,8 +13018,8 @@
     },
     {
       "path": "apps/desktop/src/deck/heroName.ts",
-      "bytes": 2793,
-      "sha256": "41b18ad37c883b56f95d5770ed98829d52d41a2553997180d3da04c004224f32"
+      "bytes": 3414,
+      "sha256": "57c9a769456a86c92f458342502e35a3a1a8c6fa637cc68b1c9b260d0d59682f"
     },
     {
       "path": "apps/desktop/src/deck/heroPortrait.css",
@@ -14613,8 +14623,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-knowledge.test.mjs",
-      "bytes": 8977,
-      "sha256": "07d852fb63d4edca7d7e3593698fe707f7e3aede9943b0be70f95f5b6364903c"
+      "bytes": 9706,
+      "sha256": "1e6b23c971778c48d79caca9c0417f6073db1a4fe3dc8fb0a24d39ef37005aec"
     },
     {
       "path": "apps/desktop/tests/analytics-layout.test.mjs",
@@ -14633,8 +14643,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-p01-render.test.ts",
-      "bytes": 4460,
-      "sha256": "a1f488af083dd7964ed6a040905b4e4c7c568f5b9ac8394e9cadbfce37962544"
+      "bytes": 6913,
+      "sha256": "3b4f2138e8a280afac5356b7971d017ed72dc04f25bb45a72da74c6e8ba0d5e5"
     },
     {
       "path": "apps/desktop/tests/analytics-polish-render.test.ts",
@@ -14685,6 +14695,11 @@
       "path": "apps/desktop/tests/browse-ui-models.test.ts",
       "bytes": 14370,
       "sha256": "3b07e12fc92ff011b74e2d7cdc634c0898d7da27a3fa53cf2cdf8d225c35bd54"
+    },
+    {
+      "path": "apps/desktop/tests/building-labels.test.mjs",
+      "bytes": 1999,
+      "sha256": "834094e193f4605498c027618b36c7db4900e835188eeac673567c5ca65cab5e"
     },
     {
       "path": "apps/desktop/tests/builtin-packs-booster.test.ts",
@@ -14873,8 +14888,8 @@
     },
     {
       "path": "apps/desktop/tests/hero-name.test.ts",
-      "bytes": 1845,
-      "sha256": "841a038b36a497a95dde3f15e9b789b4282f9bcc2034f42f983d6d13ca0acff0"
+      "bytes": 2389,
+      "sha256": "10a21aeaa06e9a48ba4b34ced3c85e133bf29e4780a5a1eb4c5433188459586b"
     },
     {
       "path": "apps/desktop/tests/hero-portrait.test.ts",
