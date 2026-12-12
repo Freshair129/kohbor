@@ -2,7 +2,7 @@
 title: "Decision Log and Open Items"
 doc_id: "DECISION-LOG"
 status: draft
-version: "0.3.50"
+version: "0.3.51"
 updated: "2026-12-11"
 authority: "DEC-BASELINE; see DOCUMENT-CONTROL"
 owner_role: "Product and engineering owners; people not assigned"
@@ -1202,4 +1202,12 @@ Source: owner "อนุมัติตามแนะนำทั้งชุ�
 **Applied, all deferred until the online service is released and none a requirement or SRS change:** dated amendments on DEC-STORE-SCOPE (now decided), DEC-STORE-REFUND, DEC-STORE-RECORDS, DEC-RETENTION and DEC-MODELS; additive default-off consent fields in the user-settings schema (schema_version unchanged), 23 new error codes (catalog 1.4.0), proposed closed schemas for the live frame, the match digest and the entitlement snapshot, new domain labels; UX-SPEC section 7 rewritten as states and rules; feature-catalog rows; superseded-wording notes on two guest-era design documents (history kept, not rewritten); DGM-001, 004 and 005 extended and DGM-020 and DGM-021 added and re-rendered; domain registry 0.2.0 with the `online-services` domain (design only) and refreshed commerce and account cards; Phase F in the sprint roadmap, a delivery-strategy paragraph and RISK-13 to RISK-20.
 
 **Not done or not verified:** cargo tests were not run, so Rust consumers of the settings schema are unverified; CR-8 (Analytics gating) stays unapplied until the analytics stack is merged. No charter was created. No build or spend is authorised.
+
+## 2026-12-12 — Change request CR-8 applied (Analytics under the online model)
+
+Source: owner "อนุมัติตามแนะนำ" (all of Q1 to Q8 of `coord:reports/2026-12-12-cr-analytics-online-gating.md`); applied after the analytics stack reached `main` (owner "merge", "ทำ CR-8 ต่อบน main เลย").
+
+**Applied, deferred until the online service is released:** a dated amendment on DEC-ANALYTICS-PARITY-20261211 (principle 8 replaced, two-state badge, free and subscriber mapping, classes L and S, Peers local only); UI-028 badge and acceptance line; UI-022 clause; UI-023, UI-024 and UI-029 notes on what "no network request" means; SUB-001 now points to the new UX-SPEC section "Analytics entitlement mapping".
+
+**Not decided here:** the free quota, fair-use limits and the entitlement's offline validity. No code changed; no build or spend authorised.
 

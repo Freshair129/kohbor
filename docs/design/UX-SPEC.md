@@ -2,7 +2,7 @@
 title: "User Experience Specification"
 doc_id: "UX-SPEC"
 status: draft
-version: "0.3.16"
+version: "0.3.17"
 updated: "2026-12-12"
 baseline: "DEC-BASELINE"
 owner_role: "UX owner; people not assigned"
@@ -215,6 +215,36 @@ Production authority must be real and verified. Local storage, fixture input and
 On downgrade, remove Pro detail, selection, expanded state and late responses in one coherent transition. Preserve the route, map bounds, own/base observations and local event feed. Do not show a blank frame, redirect, modal, toast or sound. Recover focus to an available card or region heading without stealing game focus.
 
 Presentation changes do not clear native timers, stop peer producers or change consent. Core telemetry, alerts, gameplay overlay, voice alerts and installed packs remain independent of entitlement and balance.
+
+## Analytics entitlement mapping
+
+*(Deferred: applies when the online service is released; until then Analytics stays local-only with no account. Owner approved CR-ANALYTICS-ONLINE-GATING on 2026-12-12, "อนุมัติตามแนะนำ".)*
+
+Classes: **L** = rendered on this PC from a local replay bundle or local history, no server call; **S** = computed or held by the server from the account's uploaded digests. Tiers: **Free** = every signed-in account; **Sub** = subscriber, unlimited within published fair-use limits (limits and quota numbers are the owner's).
+
+| Section / view | Class | Tier | Note |
+|---|---|---|---|
+| Matches library: date, hero, result, duration | L | Free | The cross-device list is S and Sub |
+| Last-match summary card | L | Free for the newest N matches | N is the owner's number |
+| Match page, tab 10 Playback | L | Free | Shows what happened, recommends nothing; works offline |
+| Match page, tabs 1 to 9 | L | Sub | Client entitlement check, an honest soft gate |
+| Home | L over local bundles | Sub | Limited to what local bundles retain |
+| Profile, Heroes | L over local bundles; S beyond them | Sub | S adds history older than local bundles and cross-device |
+| Visual Lab | L | Sub | |
+| Performance | L locally; S for long history | Sub | Own data only |
+| Peers tab and any view with other players' names | L only | Sub | Names are never uploaded or synced |
+| Cross-device library, history older than local bundles | S | Sub | Needs the analytics consent; the server enforces |
+| Analytics chat (UI-022) | own provider route | per DEC-AI-PROVIDERS | Separate from Kohbor Online |
+| Agent post-match review | S | Credits | Counsel, not Analytics |
+
+Rules:
+
+1. A gate on an L view is a client entitlement check and can be patched; the value of the subscription rests on class S, the agent and cross-device history. No text claims otherwise.
+2. The check reads the stored signed entitlement snapshot and makes no network request in a render path. A locked view shows the stated words and opens nothing; a view not built stays disabled.
+3. Without a valid snapshot (never signed in, expired, revoked) gated views are locked; the offline validity period is the owner's number and is not set here.
+4. A subscriber who declines the analytics consent keeps every L view; S views and the cross-device library are unavailable and say why. A free account sees the free rows only.
+5. Replay parsing, installed packs and Playback are never gated.
+6. Badge: "Stored on this PC" when the consent is off or the view reads only local bundles; "Synced to your account" when the consent is on and the digest upload for the view's matches is enabled. Until release the badge says "Local only".
 
 ## 8. Gameplay overlay
 
