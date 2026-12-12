@@ -478,8 +478,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 483535,
-      "sha256": "e5feb77bb8fb6b2be7576429e44e6e0284dda2dd3d5afedfb152ef8e7101d84f"
+      "bytes": 482807,
+      "sha256": "fc41e312e029114cc32fe9a0813e4860f7510588c8dc1f8b1e3ae159ae78c78f"
     },
     {
       "path": "apps/desktop/src-tauri/src/clock.rs",
@@ -843,8 +843,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/scoreboard_reader.rs",
-      "bytes": 155594,
-      "sha256": "ef029feecad1618a2d7793f683f356139f05bbde16af9ba138a8995c49cef34b"
+      "bytes": 155708,
+      "sha256": "11ee3db7d871f0709faa1b058c72234db366cbb5ae3364cc265563edf2a9d05a"
     },
     {
       "path": "apps/desktop/src-tauri/src/secrets.rs",
@@ -958,8 +958,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/window_style_probe.rs",
-      "bytes": 20560,
-      "sha256": "46afc70d08ef454971bbeb1fd8ffd0b22024774409773d947299815f8f89e0bc"
+      "bytes": 20544,
+      "sha256": "1cbff305124dddc24d8b212fe87cc89ae25fae0af26a92b62f4c64734adc2f62"
     },
     {
       "path": "apps/desktop/src-tauri/tauri.conf.json",
@@ -15518,8 +15518,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 355101,
-      "sha256": "17e6889b63d98c41ce6c63289cd3ebbaf35747230f8e24bb1da0cbf452625482"
+      "bytes": 355831,
+      "sha256": "32a29a2ea9655d31a4f08ebf7ebd79d62ed9b59229f7194961ffe1913b2baeb1"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17583,8 +17583,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 263169,
-      "sha256": "0b1a0267673a353ee3e36d292dcfd47afa382a380fd6a1829f8cea8cd3eeeb8c"
+      "bytes": 263798,
+      "sha256": "c272e21a7fd4ca1dbc074822b66af19058f5db04d7e1c48dbd1aaee6281f1161"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17713,8 +17713,8 @@
     },
     {
       "path": "docs/governance/records/2026-12-13-m4a-criteria-and-native-evidence.md",
-      "bytes": 4951,
-      "sha256": "1c531a694b3496f422f45979377210a784b0e03167abdcab5de116adf935bc4c"
+      "bytes": 7258,
+      "sha256": "c0ac772cd341f9074f319fb97f7c8ef6c0890bfac5ceb062ec78518ff27552e8"
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",

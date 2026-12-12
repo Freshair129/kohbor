@@ -19,7 +19,7 @@ M4a evidence match (amendment of DEC-M4A-DEMO-SUBSET-20261201):
 DEC-NATIVE-EVIDENCE (now decided as a definition):
 
 - The classes stay separate: source, synthetic, native, live. A screenshot or synthetic test never counts as another class.
-- **Native:** a run of the named executable (SHA-256 recomputed before the run) on the owner's Windows machine, exercising real windows or audio, no match needed. **Live:** native plus a real Dota 2 match, reconciled with the app log.
+- **Native:** a run of the named executable (SHA-256 recomputed before the run) on the owner's Windows machine, exercising real windows or audio. Some native items also need a Dota 2 game in progress (see the correction below). **Live:** native plus a real Dota 2 match, reconciled with the app log.
 - A receipt carries the 40-hex commit, executable SHA-256, machine (OS build, GPU, display layout), settings profile, time, observer, raw evidence (log, and a recording or screenshot) and a result per scenario, with the pass rule written before the run.
 - The Lab executable may serve the native class when the behaviour under test does not depend on a Lab flag and the receipt names the variant. The live class requires a plain build with no Lab or synthetic trigger.
 - What can be measured is decided by the log and the tool. What needs eyes or ears needs the owner's observation in the owner's own words. An agent never gives PASS to such an item. An observation without a matching log line is INDETERMINATE.
@@ -33,3 +33,17 @@ DEC-NATIVE-EVIDENCE (now decided as a definition):
 - Whether reading gate A8 as item 1 is acceptable to the owner as a looser reading than full DEC-VISUALS closure: the lead recommended it and the owner accepted it; this record says so plainly.
 - The list of Lab flags that make a native result unusable, and the date of the native session.
 - No M4a receipt, native receipt or live receipt exists. Every item stays NOT_RUN or INDETERMINATE until a run meets these definitions.
+
+## Correction (2026-12-13, later the same day)
+
+The first version of this record said native evidence needs "no match". The draft native checklist (`coord:reports/2026-12-13-native-session-checklist.md`, read from `origin/main` `d85f9649`) found in source that this is wrong for part of the items: the edge orb stays hidden unless the game-state feed (GSI) reports phase Pregame or Live (`orb/host.rs`, `match_live`), the timer strip needs live, fresh GSI (timers worker in `lib.rs`), and the pinned second-monitor layout and the objective alerts depend on the same feed. So the orb items, the timer strip, the pinned second-monitor steps and the objective alerts need a Dota 2 game in progress even for the native class. The checklist marks each step "Dota?". The wording above is corrected to say so. The owner asked on 2026-12-13 for this record to be corrected to match the findings; the owner has not decided the points below.
+
+Still not decided (owner questions O-01 and following in the checklist):
+
+- Whether a game used only to feed the game-state events (for example a bot match) counts as native or as live for those items.
+- ALERT-008 needs the live evidence class, while the Lab executable can give only native: how this item is to be covered.
+- Whether the owner's machine has a second monitor and on which side.
+- The pass rules the checklist found in no document (orb dwell value, the 100 ms value, the test window size, how activation is triggered, how safe-area is measured). No agent sets these numbers.
+- Whether to back up the real profile first: the Lab executable uses the owner's real profile, because `KOHBOR_DATA_DIR` is honoured only together with `KOHBOR_DEMO=1`, which would also redirect the GSI game root and void the cfg hash group.
+
+Other facts from the checklist that matter for receipts: the embedded commit is 9 characters and may end in `-dirty`, but the `app/started` log line cuts it to 7, so the lead resolves the 40-hex commit and a `-dirty` build is not usable as evidence; log files rotate at 2 MiB with 5 files kept, so every phase's logs must be copied; 35 of 66 checklist steps have no log line and can reach INDETERMINATE at most, including all ten second-monitor steps, until log lines exist.
