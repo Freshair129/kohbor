@@ -15518,8 +15518,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 355831,
-      "sha256": "32a29a2ea9655d31a4f08ebf7ebd79d62ed9b59229f7194961ffe1913b2baeb1"
+      "bytes": 357813,
+      "sha256": "2a1b026d01873bfcf2d8d459c4690d0aa83e35b3f9b422d793711a474f62732f"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17583,8 +17583,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 263798,
-      "sha256": "c272e21a7fd4ca1dbc074822b66af19058f5db04d7e1c48dbd1aaee6281f1161"
+      "bytes": 264869,
+      "sha256": "84209585e557a892751c67b82c3610c29e75fbd8c766bd41f25c0a465f9c5a50"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17713,8 +17713,8 @@
     },
     {
       "path": "docs/governance/records/2026-12-13-m4a-criteria-and-native-evidence.md",
-      "bytes": 7258,
-      "sha256": "c0ac772cd341f9074f319fb97f7c8ef6c0890bfac5ceb062ec78518ff27552e8"
+      "bytes": 9224,
+      "sha256": "e356d533a2743f7c0faf835f9770e69fda81fb3030de15f8d093c0d2f68ea122"
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",
