@@ -18,8 +18,8 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 10484,
-      "sha256": "eba1185e37f388035d24fecb56e5a9768ebeb63662dc094b9842559897555b7e"
+      "bytes": 11211,
+      "sha256": "9981c59be19114e21e3fe0482893766f8890a1e14c2eef5e59a2a64ee6e5b2ad"
     },
     {
       "path": "CHANGELOG.md",
@@ -17203,13 +17203,13 @@
     },
     {
       "path": "docs/diagrams/INDEX.html",
-      "bytes": 12745526,
-      "sha256": "6e4e5115de72576b0205d60b0d9da150bc4666547b786ee141ca23a85b602cca"
+      "bytes": 12744685,
+      "sha256": "57924f5e2ddb925cbf7cc9ef37b7bd2dbff1baef6854e76956595c543f9d2e09"
     },
     {
       "path": "docs/diagrams/README.md",
-      "bytes": 7874,
-      "sha256": "b47803d7381c9830fdc61c75c41ea6c958ae440aee3da97f9706519f1e637a3d"
+      "bytes": 7807,
+      "sha256": "fbba99ba12a01bd32befdc2b8d7ae71fb4fe39063ea916c2ab728082e2f0edbc"
     },
     {
       "path": "docs/diagrams/catalog.json",
