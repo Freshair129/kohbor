@@ -250,6 +250,28 @@ Coordination-ledger files are outside the repository. They are named here by the
 | --- | --- | --- | --- | --- |
 | [Post-match Replay preview](archive/POST-MATCH-REPLAY-PREVIEW.md) | design | historical 0.1.0: the UI it describes was removed on 2026-11-28 on the owner's instruction | Nothing (historical context: former Lab import format, offline replay controls and post-match admission; the current replay intake is in REPLAY-PIPELINE) | Engineering, UX, QA |
 
+## 14. Imported coordination reports
+
+Agent reports and design notes that the documents above already cite as `coord:` paths, copied unchanged from the coordination ledger so their evidence lives with the revision. Each row keeps the ledger path and the first 12 hex digits of the SHA-256 of the copied text. These are agent reports and design notes, not owner-approved baseline documents; an agent review is never owner approval. Plain-text run logs (`*.txt`) sit next to them in `docs/reports/` and are not separate index rows.
+
+| Document | Type | Status / approval | Ledger source | SHA-256 (12) |
+| --- | --- | --- | --- | --- |
+| [DESIGN.md](design/coord/analytics-layout-20261125/DESIGN.md) | design (note) | agent-written, no front matter, not approved | `coord:design/analytics-layout-20261125/DESIGN.md` | `5071cfc5e99e` |
+| [LANE-RULES.md](design/coord/game-data-20261129/LANE-RULES.md) | design (note) | agent-written, no front matter, not approved | `coord:design/game-data-20261129/LANE-RULES.md` | `53f4e1993d98` |
+| [DATA-MODEL.md](design/coord/game-data-pipeline-20261129/DATA-MODEL.md) | design (note) | agent-written, no front matter, not approved | `coord:design/game-data-pipeline-20261129/DATA-MODEL.md` | `82e15b5be2d4` |
+| [PHASE1-COOLDOWN-SLICE.md](design/coord/game-data-pipeline-20261129/PHASE1-COOLDOWN-SLICE.md) | design (note) | agent-written, no front matter, not approved | `coord:design/game-data-pipeline-20261129/PHASE1-COOLDOWN-SLICE.md` | `7048abf2fec7` |
+| [README.th.md](design/coord/live-second-monitor-20261122/README.th.md) | design (note) | agent-written, no front matter, not approved | `coord:design/live-second-monitor-20261122/README.th.md` | `2e93d940dcdf` |
+| [2026-11-20-full-mvp-plan.th.md](reports/2026-11-20-full-mvp-plan.th.md) | report | agent-written, no front matter, not approved | `coord:reports/2026-11-20-full-mvp-plan.th.md` | `2cff5f4218ca` |
+| [2026-11-22-cr-ingame-topbar-cv.md](reports/2026-11-22-cr-ingame-topbar-cv.md) | report | agent-written, no front matter, not approved | `coord:reports/2026-11-22-cr-ingame-topbar-cv.md` | `b23f77390d19` |
+| [2026-11-22-topbar-spec-proposal.md](reports/2026-11-22-topbar-spec-proposal.md) | report | agent-written, no front matter, not approved | `coord:reports/2026-11-22-topbar-spec-proposal.md` | `ab810899bb6a` |
+| [2026-12-09-cr-scoreboard-reader.md](reports/2026-12-09-cr-scoreboard-reader.md) | report | agent-written, no front matter, not approved | `coord:reports/2026-12-09-cr-scoreboard-reader.md` | `4a67f1c67b4d` |
+| [2026-12-11-lab-debug-clip-design.md](reports/2026-12-11-lab-debug-clip-design.md) | report | agent-written, no front matter, not approved | `coord:reports/2026-12-11-lab-debug-clip-design.md` | `28f995481bd4` |
+| [2026-12-11-scoreboard-false-openings.md](reports/2026-12-11-scoreboard-false-openings.md) | report | agent-written, no front matter, not approved | `coord:reports/2026-12-11-scoreboard-false-openings.md` | `756ef9028007` |
+| [rwang-pack-contract-patch-20261206.md](reports/rwang-pack-contract-patch-20261206.md) | report | agent-written, no front matter, not approved | `coord:reports/rwang-pack-contract-patch-20261206.md` | `7e89886547d8` |
+| [update-004-open-questions-20261203.md](reports/update-004-open-questions-20261203.md) | report | agent-written, no front matter, not approved | `coord:reports/update-004-open-questions-20261203.md` | `5211589a5d12` |
+| [voice-host-wiring-plan-20261204.md](reports/voice-host-wiring-plan-20261204.md) | report | agent-written, no front matter, not approved | `coord:reports/voice-host-wiring-plan-20261204.md` | `d48c466a21d8` |
+| [voice-wiring-contract-patch-20261204.md](reports/voice-wiring-contract-patch-20261204.md) | report | agent-written, no front matter, not approved | `coord:reports/voice-wiring-contract-patch-20261204.md` | `8e3495ec3b7d` |
+
 ## Domains
 
 [Domain registry](domains/README.md): who owns which write areas, which decisions and requirements belong to them, and where the domain card is. A card is a map, not evidence: the authority order is unchanged (decisions, PRD/SRS, contracts, code and tests, then the card). Work in progress is tracked outside the repository in the coordination ledger described in the registry.
