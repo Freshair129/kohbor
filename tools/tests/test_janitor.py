@@ -191,6 +191,59 @@ class JanitorTests(unittest.TestCase):
         self.assertEqual(missing["orphans"]["lanes"], [])
         self.assertTrue(any("is not present on this machine" in n for n in missing["notes"]))
 
+    def test_lane_matching_is_exact_or_delimited_not_a_bare_prefix(self) -> None:
+        keys = {"live-feature", "abcd"}
+        self.assertTrue(janitor.lane_matches("live-feature", keys))
+        self.assertTrue(janitor.lane_matches("Live-Feature-release", keys))
+        self.assertTrue(janitor.lane_matches("abcd_r2", keys))
+        self.assertTrue(janitor.lane_matches("abcd.old", keys))
+        self.assertFalse(janitor.lane_matches("abcdef", keys))  # a longer unrelated name is not hidden by a short key
+        self.assertFalse(janitor.lane_matches("live", keys))  # nor is a short lane name hidden by a longer key (the old reverse prefix)
+        self.assertFalse(janitor.lane_matches("live-feat", keys))
+
+    def test_a_full_page_of_pull_requests_is_noted_as_probably_truncated(self) -> None:
+        rows = [{"number": i, "state": "MERGED", "headRefName": f"b{i}", "headRefOid": "0"} for i in range(janitor.PR_LIMIT)]
+        real = janitor.subprocess.run
+        fake = lambda *a, **k: subprocess.CompletedProcess(a, 0, json.dumps(rows), "")  # noqa: E731
+        janitor.subprocess.run = fake
+        try:
+            prs, note = janitor.fetch_prs(self.repo)
+            rep = self.collect_pr(prs)
+            rep2 = janitor.collect(self.repo, self.coord, "main", 0, dt.datetime.now(dt.timezone.utc), prs, note)
+            janitor.subprocess.run = lambda *a, **k: subprocess.CompletedProcess(a, 0, json.dumps(rows[:5]), "")
+            _, small = janitor.fetch_prs(self.repo)
+        finally:
+            janitor.subprocess.run = real
+        self.assertIn("probably truncated", note)
+        self.assertTrue(any("probably truncated" in n for n in rep2["notes"]))
+        self.assertEqual(small, "")
+
+    def test_claim_exposure_lists_orphaned_children_stale_unmarked_claims_and_null_session_ids(self) -> None:
+        (self.repo / "tools").mkdir(exist_ok=True)
+        (self.repo / "tools" / "claim.py").write_text("registry_checked = True\n", encoding="utf-8")
+        self.run_git(self.repo, "add", "-A")
+        self.run_git(self.repo, "commit", "-q", "-m", "E1 lands")
+        landing = janitor.e1_landing_date(self.repo)
+        self.assertTrue(landing)
+        later, earlier = "2999-01-01T00:00:00+00:00", "2000-01-01T00:00:00+00:00"
+        marked = {"role": "lead", "registry_checked": True, "session_id": None}
+        claims = [
+            {"_file": "g__parent.json", "status": "done", "started": later, "holder": marked},
+            {"_file": "g__child.json", "status": "active", "started": later, "holder": dict(marked, session_id="s"), "parent": {"claim": "g__parent"}},
+            {"_file": "g__orphan.json", "status": "active", "started": later, "holder": dict(marked, session_id="s"), "parent": {"claim": "g__ghost"}},
+            {"_file": "g__stale.json", "status": "active", "started": later, "holder": {"role": "lead"}},
+            {"_file": "g__oldstyle.json", "status": "active", "started": earlier, "model": "free text"},
+            {"_file": "g__nullsid.json", "status": "active", "started": later, "holder": marked},
+        ]
+        exp = janitor.claim_exposure(self.repo, claims, dt.datetime.now(dt.timezone.utc))
+        self.assertEqual(exp["e1_landing_date"], landing)
+        self.assertEqual(sorted(x.split(" ")[0] for x in exp["parent_not_active"]), ["g__child.json", "g__orphan.json"])
+        self.assertEqual([x.split(" ")[0] for x in exp["unmarked_after_e1"]], ["g__stale.json"])  # the pre-E1 claim is not listed
+        self.assertEqual(exp["marked_null_session_id"], ["g__nullsid.json"])
+        none = janitor.claim_exposure(self.repo.parent, claims, dt.datetime.now(dt.timezone.utc))
+        self.assertIsNone(none["e1_landing_date"])
+        self.assertEqual(none["unmarked_after_e1"], [])
+
     def test_the_orphan_report_is_read_only_and_rendered(self) -> None:
         lanes = self.dir / "lanes"
         (lanes / "gone-lane").mkdir(parents=True)

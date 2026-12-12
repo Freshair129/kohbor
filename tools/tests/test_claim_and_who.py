@@ -32,7 +32,7 @@ class ClaimTests(unittest.TestCase):
         return code, out.getvalue(), err.getvalue()
 
     def open(self, task="t1", area="docs/x/**", branch="b", **extra) -> tuple[int, str, str]:
-        args = ["open", "--domain", "d", "--task", task, "--write-area", area, "--branch", branch, "--session", "s",
+        args = ["open", "--domain", "governance", "--task", task, "--write-area", area, "--branch", branch, "--session", "s",
                 "--role", "lead", "--profile", "sonnet55-high", "--model", "claude-sonnet-5-5", "--effort", "high"]
         for k, v in extra.items():
             args += [f"--{k.replace('_', '-')}", v]
@@ -41,7 +41,7 @@ class ClaimTests(unittest.TestCase):
     def test_open_writes_valid_json_with_structured_fields(self) -> None:
         code, out, _ = self.open(task_type="governance-change")
         self.assertEqual(code, 0, out)
-        data = json.loads((self.dir / "claims" / "d__t1.json").read_text(encoding="utf-8"))
+        data = json.loads((self.dir / "claims" / "governance__t1.json").read_text(encoding="utf-8"))
         self.assertEqual(data["status"], "active")
         holder = dict(data["holder"])
         self.assertEqual(holder.pop("host"), socket.gethostname())
@@ -55,12 +55,12 @@ class ClaimTests(unittest.TestCase):
 
     def test_open_stores_the_session_id_when_given(self) -> None:
         self.assertEqual(self.open(session_id="local_abc")[0], 0)
-        data = json.loads((self.dir / "claims" / "d__t1.json").read_text(encoding="utf-8"))
+        data = json.loads((self.dir / "claims" / "governance__t1.json").read_text(encoding="utf-8"))
         self.assertEqual(data["holder"]["session_id"], "local_abc")
 
     def test_unknown_role_or_profile_is_refused_naming_the_valid_values_and_nothing_is_written(self) -> None:
         for args, needle in ((("--role", "ghost-role"), "role 'ghost-role' is not in"), (("--profile", "ghost-profile"), "profile 'ghost-profile' is not in")):
-            argv = ["open", "--domain", "d", "--task", "t1", "--write-area", "docs/x/**", "--branch", "b", "--session", "s",
+            argv = ["open", "--domain", "governance", "--task", "t1", "--write-area", "docs/x/**", "--branch", "b", "--session", "s",
                     "--role", "lead", "--profile", "sonnet55-high", "--model", "m"]
             argv[argv.index(args[0]) + 1] = args[1]
             code, _, err = self.run_cli(*argv)
@@ -74,7 +74,7 @@ class ClaimTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, fake, True)
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = cl.main(["--coord", str(self.dir), "--repo", str(fake), "open", "--domain", "d", "--task", "t1", "--write-area", "x/y.py", "--branch", "b",
+            code = cl.main(["--coord", str(self.dir), "--repo", str(fake), "open", "--domain", "governance", "--task", "t1", "--write-area", "x/y.py", "--branch", "b",
                             "--session", "s", "--role", "lead", "--profile", "sonnet55-high", "--model", "m"])
         self.assertEqual(code, 2)
         self.assertIn("cannot read", err.getvalue())
@@ -91,56 +91,119 @@ class ClaimTests(unittest.TestCase):
 
     def test_parent_scope_child_inside_is_accepted_and_recorded(self) -> None:
         self.assertEqual(self.open(task="parent", area="tools/**")[0], 0)
-        code, out, err = self.open(task="child", area="tools/tests/test_x.py", parent="d__parent")
+        code, out, err = self.open(task="child", area="tools/tests/test_x.py", parent="governance__parent")
         self.assertEqual(code, 0, err)
-        data = json.loads((self.dir / "claims" / "d__child.json").read_text(encoding="utf-8"))
-        self.assertEqual(data["parent"], {"claim": "d__parent", "session": "s"})
-        self.assertEqual(self.open(task="child2", area="tools/tests/", parent="d__parent")[0], 0)
-        self.assertEqual(self.open(task="child3", area="tools/*.py", parent="d__parent")[0], 0)
+        data = json.loads((self.dir / "claims" / "governance__child.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["parent"], {"claim": "governance__parent", "session": "s"})
+        self.assertEqual(self.open(task="child2", area="tools/tests/", parent="governance__parent")[0], 0)
+        self.assertEqual(self.open(task="child3", area="tools/*.py", parent="governance__parent")[0], 0)
 
     def test_parent_scope_wider_child_is_refused_and_nothing_is_written(self) -> None:
         self.assertEqual(self.open(task="parent", area="tools/tests/**")[0], 0)
         for i, area in enumerate(("tools/**", "tools/claim.py", "docs/x.md")):
-            code, _, err = self.open(task=f"c{i}", area=area, parent="d__parent")
+            code, _, err = self.open(task=f"c{i}", area=area, parent="governance__parent")
             self.assertEqual(code, 2, (area, err))
-            self.assertIn("not inside the write area of parent d__parent", err)
-            self.assertFalse((self.dir / "claims" / f"d__c{i}.json").exists())
+            self.assertIn("not inside the write area of parent governance__parent", err)
+            self.assertFalse((self.dir / "claims" / f"governance__c{i}.json").exists())
 
     def test_the_error_for_a_bad_role_lists_the_registry_roles(self) -> None:
-        code, _, err = self.run_cli("open", "--domain", "d", "--task", "t1", "--write-area", "x/y.py", "--branch", "b", "--session", "s",
+        code, _, err = self.run_cli("open", "--domain", "governance", "--task", "t1", "--write-area", "x/y.py", "--branch", "b", "--session", "s",
                                     "--role", "nope", "--profile", "sonnet55-high", "--model", "m")
         self.assertEqual(code, 2)
         self.assertIn("general-worker", err)
         self.assertNotIn("profile 'sonnet55-high'", err)
 
-    def test_parent_must_exist_and_be_active(self) -> None:
-        code, _, err = self.open(task="c", area="tools/x.py", parent="d__ghost")
+    def test_open_applies_the_same_registry_check_as_who_and_a_compliant_claim_round_trips(self) -> None:
+        argv = ["open", "--domain", "governance", "--task", "e", "--write-area", "tools/**", "--branch", "feat/x", "--session", "agent-enforcement",
+                "--model", "claude-sonnet-5-5", "--effort", "high"]
+        # the claim as first opened for the enforcement task (general-worker, sonnet55-high, implementation) is not a registry route: refused
+        code, _, err = self.run_cli(*argv, "--role", "general-worker", "--profile", "sonnet55-high", "--task-type", "implementation")
         self.assertEqual(code, 2)
-        self.assertIn("no claim file d__ghost.json", err)
+        self.assertIn("is not a registry route in domain governance", err)
+        self.assertEqual(list((self.dir / "claims").iterdir()), [])
+        # the compliant equivalent opens, and validate_agents accepts exactly what open wrote
+        code, _, err = self.run_cli(*argv, "--role", "lead", "--profile", "sonnet55-high", "--task-type", "governance-change")
+        self.assertEqual(code, 0, err)
+        data = json.loads((self.dir / "claims" / "governance__e.json").read_text(encoding="utf-8"))
+        reg, domains = va.load(REPO_ROOT), va.domain_info(REPO_ROOT)
+        self.assertEqual(va.marked_claim_problems(reg, domains, [("governance__e", data)], "feat/x"), [])
+
+    def test_open_refuses_an_unknown_domain_a_wrong_model_and_a_wrong_effort(self) -> None:
+        for extra, needle in ((("--domain", "ghost"), "domain 'ghost' is not a registry domain"), (("--model", "gpt-6-luna"), "model gpt-6-luna differs"), (("--effort", "low"), "effort low differs")):
+            argv = {"--domain": "governance", "--task": "t", "--write-area": "x/y.py", "--branch": "b", "--session": "s", "--role": "lead", "--profile": "sonnet55-high",
+                    "--model": "claude-sonnet-5-5", "--effort": "high"}
+            argv[extra[0]] = extra[1]
+            code, _, err = self.run_cli("open", *[x for kv in argv.items() for x in kv])
+            self.assertEqual(code, 2, err)
+            self.assertIn(needle, err)
+            self.assertEqual(list((self.dir / "claims").iterdir()), [])
+
+    def test_a_branch_that_is_not_checked_out_gets_a_loud_warning_but_the_claim_is_written(self) -> None:
+        code, _, err = self.open(branch="not-the-checked-out-branch")
+        self.assertEqual(code, 0, err)
+        self.assertIn("WARNING !!!", err)
+        self.assertIn("NOT the branch checked out here", err)
+        self.assertTrue((self.dir / "claims" / "governance__t1.json").is_file())
+        real = va.current_branch(REPO_ROOT)
+        if real:
+            code, _, err = self.open(task="t2", branch=real)
+            self.assertNotIn("WARNING", err)
+
+    def test_an_unmarked_parent_is_refused(self) -> None:
+        (self.dir / "claims" / "governance__old.json").write_text(json.dumps({"status": "active", "branch": "b", "write_area": ["tools/**"], "holder": {"role": "lead"}}), encoding="utf-8")
+        code, _, err = self.open(task="c", area="tools/x.py", parent="governance__old")
+        self.assertEqual(code, 2)
+        self.assertIn("not opened with the registry check", err)
+
+    def test_pattern_within_is_segment_wise_and_refuses_every_known_widening(self) -> None:
+        pw = cl.pattern_within
+        wider = [("tools/**", "tools/*"), ("a/b*", "a/b/**"), ("to*/x", "to/**"), ("tools/../apps/**", "tools/**"), ("tools/a*.py", "tools/*.py"),
+                 ("tools/claim.py", "tools/tests/**"), ("tools/sub/x.py", "tools/*"), ("tool", "tools/**"), ("tools/x*", "tools/y/**"), ("../x", "**/x"), ("tools/./x", "tools/**")]
+        for child, parent in wider:
+            self.assertFalse(pw(child, parent), (child, parent))
+        inside = [(".github/workflows/**", ".github/**"), ("./tools/x.py", "tools/**"), ("tools/tests/x.py", "tools/**"), ("tools/*.py", "tools/**"), ("tools/a.py", "tools/*.py"),
+                  ("tools/tests/", "tools/tests/**"), ("tools/**", "tools/**"), ("tools/tests/**", "tools"), ("tools/x.py", "tools/*"), ("docs/a*/x.md", "docs/**")]
+        for child, parent in inside:
+            self.assertTrue(pw(child, parent), (child, parent))
+        self.assertEqual(cl.strip_dot_slash("./.github/x"), ".github/x")
+        self.assertEqual(cl.static_prefix(".github/workflows/**"), ".github/workflows")
+
+    def test_a_wider_child_is_refused_by_open_for_each_example(self) -> None:
+        for i, (child, parent) in enumerate((("tools/**", "tools/*"), ("a/b*", "a/b/**"), ("to*/x", "to/**"), ("tools/../apps/**", "tools/**"))):
+            self.assertEqual(self.open(task=f"p{i}", area=parent)[0], 0)
+            code, _, err = self.open(task=f"k{i}", area=child, parent=f"governance__p{i}")
+            self.assertEqual(code, 2, (child, parent, err))
+        self.assertEqual(self.open(task="pg", area=".github/**")[0], 0)
+        self.assertEqual(self.open(task="kg", area=".github/workflows/**", parent="governance__pg")[0], 0)
+
+    def test_parent_must_exist_and_be_active(self) -> None:
+        code, _, err = self.open(task="c", area="tools/x.py", parent="governance__ghost")
+        self.assertEqual(code, 2)
+        self.assertIn("no claim file governance__ghost.json", err)
         self.open(task="parent", area="tools/**")
-        self.run_cli("close", "d__parent", "--last-commit", "abc")
-        code, _, err = self.open(task="c", area="tools/x.py", parent="d__parent")
+        self.run_cli("close", "governance__parent", "--last-commit", "abc")
+        code, _, err = self.open(task="c", area="tools/x.py", parent="governance__parent")
         self.assertEqual(code, 2)
         self.assertIn("is not active", err)
 
     def test_whole_checkout_child_needs_a_whole_checkout_parent(self) -> None:
         self.open(task="parent", area="tools/**")
-        code, _, err = self.open(task="c", area=str(REPO_ROOT), parent="d__parent")
+        code, _, err = self.open(task="c", area=str(REPO_ROOT), parent="governance__parent")
         self.assertEqual(code, 2, err)
 
     def test_open_twice_with_one_name_fails_the_second_time_and_keeps_the_first(self) -> None:
         self.assertEqual(self.open(note="first")[0], 0)
-        before = (self.dir / "claims" / "d__t1.json").read_text(encoding="utf-8")
+        before = (self.dir / "claims" / "governance__t1.json").read_text(encoding="utf-8")
         code, _, err = self.open(area="other/**", note="second")
         self.assertEqual(code, 1)
         self.assertIn("already exists", err)
-        self.assertEqual((self.dir / "claims" / "d__t1.json").read_text(encoding="utf-8"), before)
+        self.assertEqual((self.dir / "claims" / "governance__t1.json").read_text(encoding="utf-8"), before)
 
     def test_overlapping_active_claim_on_the_same_branch_is_listed_not_refused(self) -> None:
         self.open(task="t1", area="docs/x/**")
         code, out, _ = self.open(task="t2", area="docs/x/y.md")
         self.assertEqual(code, 0)
-        self.assertIn("OVERLAP with active claim d__t1.json", out)
+        self.assertIn("OVERLAP with active claim governance__t1.json", out)
         code, out, _ = self.open(task="t3", area="docs/x/z.md", branch="other-branch")
         self.assertNotIn("OVERLAP", out)
         code, out, _ = self.open(task="t4", area="crates/**")
@@ -150,10 +213,10 @@ class ClaimTests(unittest.TestCase):
         repo = str(REPO_ROOT)
         self.open(task="t1", area=repo + " (whole checkout)")
         code, out, _ = self.open(task="t2", area="docs/x.md")
-        self.assertIn("OVERLAP with active claim d__t1.json", out)
+        self.assertIn("OVERLAP with active claim governance__t1.json", out)
         self.open(task="t3", area=repo + "/docs/**", branch="other")
         code, out, _ = self.open(task="t4", area="docs/y.md", branch="other")
-        self.assertIn("OVERLAP with active claim d__t3.json", out)
+        self.assertIn("OVERLAP with active claim governance__t3.json", out)
 
     def test_bad_names_are_refused_and_nothing_is_written(self) -> None:
         code, _, err = self.run_cli("open", "--domain", "../evil", "--task", "t", "--write-area", "x", "--branch", "b", "--session", "s", "--role", "lead", "--profile", "p", "--model", "m")
@@ -162,13 +225,13 @@ class ClaimTests(unittest.TestCase):
 
     def test_close_sets_status_and_keeps_the_file(self) -> None:
         self.open()
-        code, out, _ = self.run_cli("close", "d__t1", "--last-commit", "abc1234", "--note", "finished")
+        code, out, _ = self.run_cli("close", "governance__t1", "--last-commit", "abc1234", "--note", "finished")
         self.assertEqual(code, 0, out)
-        data = json.loads((self.dir / "claims" / "d__t1.json").read_text(encoding="utf-8"))
+        data = json.loads((self.dir / "claims" / "governance__t1.json").read_text(encoding="utf-8"))
         self.assertEqual((data["status"], data["last_commit"]), ("done", "abc1234"))
         self.assertIn("finished", data["note"])
         self.assertTrue(data["finished"])
-        self.assertEqual(self.run_cli("close", "d__missing")[0], 1)
+        self.assertEqual(self.run_cli("close", "governance__missing")[0], 1)
 
     def test_close_rewrites_a_legacy_claim_as_valid_json(self) -> None:
         (self.dir / "claims" / "old__x.json").write_text('{"status": "active", "worktree": "F:\\kohbor"}', encoding="utf-8")
@@ -178,17 +241,17 @@ class ClaimTests(unittest.TestCase):
     def test_list_shows_active_claims_and_all_with_the_flag(self) -> None:
         self.open(task="t1")
         self.open(task="t2")
-        self.run_cli("close", "d__t1", "--last-commit", "abc")
+        self.run_cli("close", "governance__t1", "--last-commit", "abc")
         self.assertIn("1 claim(s) listed", self.run_cli("list")[1])
         self.assertIn("2 claim(s) listed", self.run_cli("list", "--all")[1])
 
     def test_close_does_not_touch_an_existing_tmp_file_and_leaves_none_behind(self) -> None:
         self.open()
-        stale = self.dir / "claims" / "d__t1.json.tmp"
+        stale = self.dir / "claims" / "governance__t1.json.tmp"
         stale.write_text("not mine", encoding="utf-8")
-        self.assertEqual(self.run_cli("close", "d__t1", "--last-commit", "abc")[0], 0)
+        self.assertEqual(self.run_cli("close", "governance__t1", "--last-commit", "abc")[0], 0)
         self.assertEqual(stale.read_text(encoding="utf-8"), "not mine")
-        self.assertEqual(sorted(p.name for p in (self.dir / "claims").iterdir()), ["d__t1.json", "d__t1.json.tmp"])
+        self.assertEqual(sorted(p.name for p in (self.dir / "claims").iterdir()), ["governance__t1.json", "governance__t1.json.tmp"])
 
     def test_missing_ledger_is_not_created(self) -> None:
         with self.assertRaises(SystemExit):
@@ -329,6 +392,40 @@ class MarkedClaimTests(unittest.TestCase):
         (d / "gitdirs" / "wt" / "HEAD").write_text("0123456789abcdef\n", encoding="utf-8")
         self.assertEqual(va.current_branch(d / "wt"), "")
         self.assertEqual(va.current_branch(d / "nowhere"), "")
+
+    def test_a_null_session_id_is_a_note_not_a_problem(self) -> None:
+        self.assertEqual(self.problems(self.CLAIM), [])
+        notes = va.marked_claim_notes([("c", self.CLAIM)], "feat/x")
+        self.assertEqual(len(notes), 1)
+        self.assertIn("null session_id", notes[0])
+        self.assertEqual(va.marked_claim_notes([("c", dict(self.CLAIM, holder=dict(self.HOLDER, session_id="local_x")))], "feat/x"), [])
+
+    def test_a_missing_ledger_is_loud_but_does_not_fail(self) -> None:
+        nowhere = Path(tempfile.mkdtemp(prefix="gone-")) / "missing"
+        problems, notes = va.ledger_claim_problems(REPO_ROOT, nowhere)
+        self.assertEqual(problems, [])
+        self.assertTrue(any(n.startswith("PROBLEM coordination ledger or its claims folder not found") for n in notes))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(va.main(["--root", str(REPO_ROOT), "--coord", str(nowhere)]), 0)
+        self.assertIn("NOTE PROBLEM coordination ledger", out.getvalue())
+
+    def test_a_crash_fails_when_the_branch_has_a_marked_claim_and_not_otherwise(self) -> None:
+        branch = va.current_branch(REPO_ROOT)
+        if not branch:
+            self.skipTest("no current branch")
+        d = Path(tempfile.mkdtemp(prefix="crash-"))
+        self.addCleanup(shutil.rmtree, d, True)
+        (d / "claims").mkdir()
+        original = va.check
+        va.check = lambda root: (_ for _ in ()).throw(RuntimeError("boom"))
+        self.addCleanup(setattr, va, "check", original)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(va.main(["--root", str(REPO_ROOT), "--coord", str(d)]), 0)  # no marked claim: report-only, as before
+            (d / "claims" / "m.json").write_text(json.dumps(dict(self.CLAIM, branch=branch)), encoding="utf-8")
+            self.assertEqual(va.main(["--root", str(REPO_ROOT), "--coord", str(d)]), 1)
+        self.assertIn("crashed while the branch has a registry-checked claim", out.getvalue())
 
     def test_the_default_run_fails_for_a_marked_problem_without_enforce(self) -> None:
         d = Path(tempfile.mkdtemp(prefix="marked-"))

@@ -24,9 +24,14 @@ T2 a claim has a tag that is not in the pool, T3 the branch changes non-shared p
 tags_done evidence file is missing or its hash differs. They are REPORT-ONLY like the rest and fail only under ``--enforce`` (the
 sprint-exit gate). A tag is never compared with the write area: tags say what the work serves, the write area says where it writes.
 
-Enforced part (owner decision of 2026-12-12, scope E2): when a claim on the branch carries ``holder.registry_checked: true`` (written by
-``claim.py open`` since E1), a path outside its write area, work after its close, or an unreadable scope FAILS the run even without
-``--enforce``. Claims without the marker are old and stay report-only. The marker, not a date, decides; ``--sprint-exit`` is not involved.
+Enforced part (owner decision of 2026-12-12, scope E2): a claim opened by ``claim.py open`` since E1 carries ``holder.registry_checked: true``
+(it is "marked"). For marked claims of the current branch ONLY, the run FAILS (exit 1) without ``--enforce`` on: a changed path outside the write
+areas of the marked claims (an unmarked or hand-written ``**`` claim on the same branch does not widen them, and the diff base is taken from the
+marked claims); work after a marked claim was closed (the tree is dirty or HEAD is not its ``last_commit``), always, not only with
+``--include-done``, unless another marked claim on the branch is still active and covers it; and a crash of this tool while the branch has a
+marked claim in the ledger. Claims without the marker stay report-only. The marker, not a date, decides; ``--sprint-exit`` is not involved. A missing
+ledger or claims folder prints a PROBLEM line every time but does not fail the everyday gate (a fresh clone passes). Hand-edited claim JSON, a removed
+marker and a marked ``**`` write area are not blocked (advisory by design); the last one is reported as vacuous.
 
 Source-class evidence about process only.
 """
@@ -244,6 +249,22 @@ def is_marked(claim: dict) -> bool:
     return isinstance(claim.get("holder"), dict) and claim["holder"].get("registry_checked") is True
 
 
+def marked_claims_on_branch(repo: Path, coord: Path | None) -> list[str]:
+    """Names of the marked claims of the checked-out branch in the ledger (the crash path uses it: a crash must fail when this is not empty)."""
+    try:
+        if coord is None or not (coord / "claims").is_dir():
+            return []
+        branch = (git(repo.resolve(), "rev-parse", "--abbrev-ref", "HEAD") or "").strip()
+        out = []
+        for f in sorted((coord / "claims").glob("*.json")):
+            data = lenient_json(f)
+            if isinstance(data, dict) and data.get("branch") == branch and is_marked(data) and data.get("status") in ("active", "done"):
+                out.append(f.name)
+        return out
+    except Exception:
+        return []
+
+
 def run(opts) -> dict:
     repo = opts.repo.resolve()
     top = (git(repo, "rev-parse", "--show-toplevel") or str(repo)).strip()
@@ -255,7 +276,6 @@ def run(opts) -> dict:
     head = (git(repo, "rev-parse", "--short", "HEAD") or "").strip()
     _, clean = status_paths(repo)
     claims: list[tuple[str, dict]] = []
-    marked_names: list[str] = []
     work_after_close: list[str] = []
     branch_mismatch: list[str] = []
     candidates: list[tuple[str, dict, bool]] = []  # (file name, claim, explicitly given)
@@ -271,6 +291,23 @@ def run(opts) -> dict:
                 candidates.append((f.name, data, False))
     wanted = {"active", "done"} if opts.include_done else {"active"}
     head_full = (git(repo, "rev-parse", "HEAD") or "").strip()
+    # E2 verdict set: marked claims of this branch only. A closed one is always looked at (close-then-keep-working), whatever --include-done says.
+    marked_valid: list[tuple[str, dict]] = []
+    marked_after_close: list[str] = []
+    marked_any: list[str] = []
+    for name, data, _ in candidates:
+        if not is_marked(data) or data.get("branch") != branch or data.get("status") not in ("active", "done"):
+            continue
+        marked_any.append(name)
+        if data.get("status") == "active":
+            marked_valid.append((name, data))
+            continue
+        last = str(data.get("last_commit") or "")
+        last_full = (git(repo, "rev-parse", "--verify", "--quiet", f"{last}^{{commit}}") or "").strip() if last else ""
+        if clean and last_full and head_full and last_full == head_full:
+            marked_valid.append((name, data))
+        else:
+            marked_after_close.append(name)
     branch_claims = [(n, d) for n, d, _ in candidates if d.get("branch") == branch and d.get("status") in ("active", "done")]
     for name, data, explicit in candidates:
         if data.get("status") not in wanted:
@@ -284,18 +321,15 @@ def run(opts) -> dict:
             last_full = (git(repo, "rev-parse", "--verify", "--quiet", f"{last}^{{commit}}") or "").strip() if last else ""
             if not (clean and last_full and head_full and last_full == head_full):  # last_commit must resolve to HEAD itself
                 work_after_close.append(name)  # a closed claim only covers the tree it was closed at
-                if is_marked(data):
-                    marked_names.append(name)
                 continue
         claims.append((name, data))
-        if is_marked(data):
-            marked_names.append(name)
     override, override_source = opts.base, "--base"
     if override is None and os.environ.get("KOHBOR_SCOPE_BASE"):
         override, override_source = os.environ["KOHBOR_SCOPE_BASE"], "KOHBOR_SCOPE_BASE"
     base, base_source, override_ignored = None, "", None
     bases: list[str] = []
-    dated = sorted((c for _, c in claims if c.get("base_commit")), key=lambda c: str(c.get("started", "")))
+    # when the branch has marked claims, the diff base comes from them only: an unmarked claim with a recent base_commit cannot hide earlier commits
+    dated = sorted((c for _, c in (marked_valid or claims) if c.get("base_commit")), key=lambda c: str(c.get("started", "")))
     for c in dated:
         if git(repo, "rev-parse", "--verify", "--quiet", f"{c['base_commit']}^{{commit}}") is not None:
             base, base_source = str(c["base_commit"]), "claim base_commit"
@@ -320,6 +354,12 @@ def run(opts) -> dict:
         if base is None:
             raise RuntimeError("no base to diff against: there is no claim base_commit, no --base and no main or origin/main")
         bases = [base]
+    base_note = None
+    if base_source.startswith("claim base_commit"):
+        upstream = next((b for b in ("origin/main", "main") if git(repo, "rev-parse", "--verify", "--quiet", b) is not None), None)
+        mb = (git(repo, "merge-base", "HEAD", upstream) or "").strip() if upstream else ""
+        if mb and git(repo, "merge-base", "--is-ancestor", bases[0], mb) is None:
+            base_note = f"the claim's base_commit {bases[0][:9]} is not an ancestor of (or equal to) the merge-base {mb[:9]} with {upstream}: commits between them are not covered by this check"
     patterns: list[str] = []
     ignored: list[str] = []
     whole = False
@@ -343,6 +383,15 @@ def run(opts) -> dict:
             inside.append(path)
         else:
             outside.append(path)
+    marked_outside: list[str] = []
+    if marked_valid:
+        mp, mwhole = [], False
+        for _, claim in marked_valid:
+            p, _, w = patterns_from_claim(claim, sorted(roots))
+            mp += p
+            mwhole = mwhole or w
+        mregex = [glob_to_regex(p) for p in mp]
+        marked_outside = [path for path in paths if not any(r.match(path) for r in shared) and not (mwhole or any(r.match(path) for r in mregex))]
     nonshared = len(inside) + len(outside)
     tagged = any(tagpool.is_valid(t, pool) for _, c in claims for t in (c.get("tags") if isinstance(c.get("tags"), list) else []))
     any_tags = any(isinstance(c.get("tags"), list) and c.get("tags") for _, c in claims)
@@ -352,7 +401,9 @@ def run(opts) -> dict:
             "tag_findings": tag_findings, "tag_pool_errors": pool["errors"],
             "ignored_entries": ignored, "whole_checkout_claim": whole, "vacuous": whole, "changed": len(paths), "inside": inside,
             "shared_integration_files": shared_hits, "outside": outside, "no_claim": not claims, "work_after_close": work_after_close,
-            "claim_branch_mismatch": branch_mismatch, "base_override_ignored": override_ignored, "marked_claims": sorted(set(marked_names))}
+            "claim_branch_mismatch": branch_mismatch, "base_override_ignored": override_ignored, "marked_claims": sorted(set(marked_any)),
+            "marked_outside": marked_outside, "marked_after_close": sorted(marked_after_close), "marked_active": bool([1 for _, c in marked_valid if c.get("status") == "active"]),
+            "base_note": base_note}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -384,21 +435,37 @@ def main(argv: list[str] | None = None) -> int:
             print(f"check_claim_scope: BRIEF {rep['task']}: {rep['changed']} changed path(s), {len(rep['inside'])} inside SCOPE, {len(rep['outside'])} outside")
         return 1 if rep["outside"] or rep["no_scope"] else 0
     coord = opts.coord or (Path(os.environ["KOHBOR_COORD_DIR"]) if os.environ.get("KOHBOR_COORD_DIR") else Path("F:/kohbor-coord"))
-    opts.coord = coord if coord.is_dir() else None
+    ledger_missing = not (coord.is_dir() and (coord / "claims").is_dir())
+    opts.coord = None if ledger_missing else coord
+    crash_marked: list[str] = []
     try:
         rep = run(opts)
-    except Exception as exc:  # a report-only tool must not break the gate by crashing
+    except Exception as exc:  # a report-only tool must not break the gate by crashing; with a marked claim on the branch a crash FAILS
+        crash_marked = marked_claims_on_branch(opts.repo, opts.coord)
         rep = {"error": repr(exc), "outside": [], "no_claim": True, "changed": 0, "claims": [], "inside": [], "shared_integration_files": [], "ignored_entries": [],
                "branch": "?", "diff": "?", "base": "?", "base_source": "?", "vacuous": False, "work_after_close": [], "claim_branch_mismatch": [],
-               "base_override_ignored": None, "tag_findings": [], "tag_pool_errors": []}
+               "base_override_ignored": None, "tag_findings": [], "tag_pool_errors": [], "marked_claims": crash_marked, "marked_outside": [], "marked_after_close": [],
+               "marked_active": False, "base_note": None}
+    rep["ledger_missing"] = ledger_missing
     mode = "ENFORCED" if opts.enforce else "REPORT-ONLY"
     bad = bool(rep["outside"]) or rep["no_claim"] or "error" in rep or bool(rep["tag_findings"])
-    marked_bad = bool(rep.get("marked_claims")) and (bool(rep["outside"]) or bool(rep["work_after_close"]))  # E2: breaches of a registry-checked claim always fail
+    # E2: only marked claims decide; an unmarked claim cannot widen the verdict set and an old closed claim cannot fail a new marked one
+    after_close_fail = bool(rep["marked_after_close"]) and not rep["marked_active"]
+    marked_bad = bool(rep["marked_outside"]) or after_close_fail or ("error" in rep and bool(crash_marked))
     if opts.json:
         print(json.dumps(dict(rep, mode=mode), indent=2, ensure_ascii=False))
     else:
+        if ledger_missing:
+            print(f"PROBLEM coordination ledger or its claims folder not found at {coord}: no claim could be read, so nothing was checked against a claim "
+                  f"(the everyday gate does not fail for this, so a fresh clone passes; --sprint-exit/--enforce fail on a missing claim)")
         if "error" in rep:
             print("PROBLEM check_claim_scope crashed: " + rep["error"])
+        if rep["base_note"]:
+            print("NOTE " + rep["base_note"])
+        for name in rep["marked_after_close"]:
+            print(f"WORK AFTER CLOSE (registry-checked claim) {name} is closed and the tree is dirty or HEAD is not its last_commit")
+        for path in rep["marked_outside"]:
+            print("OUTSIDE (registry-checked claims) " + path)
         for name in rep["work_after_close"]:
             print(f"WORK AFTER CLOSE claim {name} is closed and the tree is dirty or HEAD is not its last_commit: it no longer covers this work")
         for name in rep["claim_branch_mismatch"]:
@@ -420,7 +487,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"check_claim_scope: {mode}: {rep['changed']} changed, {len(rep['inside'])} inside, {len(rep['shared_integration_files'])} shared, "
               f"{len(rep['outside'])} outside; {len(rep['tag_findings'])} tag finding(s); branch {rep['branch']}; base {rep['base']} ({rep['base_source']}); claims {', '.join(rep['claims']) or 'none'}")
     if marked_bad and not opts.json:
-        print(f"check_claim_scope: FAILED: {len(rep['outside'])} path(s) outside or work after close on a claim opened with the registry check ({', '.join(rep['marked_claims'])})")
+        print(f"check_claim_scope: FAILED: {len(rep['marked_outside'])} path(s) outside the registry-checked claims, "
+              f"{len(rep['marked_after_close'])} claim(s) with work after close, crash={'error' in rep}; claims {', '.join(rep['marked_claims'])}")
     return 1 if (bad and opts.enforce) or marked_bad else 0
 
 

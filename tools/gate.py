@@ -460,13 +460,15 @@ def main() -> int:
             required_tool=sys.executable,
             pass_note_prefix="validate_domains:",
         )
-        # Report-only checks: they print problems in their summary and never fail the gate. Making either of
-        # them fail (--enforce) changes what the gate accepts and is the owner's decision.
+        # Report-only checks for claims opened before the registry check existed: their problems are printed and do not fail the gate;
+        # making them fail (--enforce) is the owner's decision. A claim opened with the registry check (holder.registry_checked, E1) IS
+        # enforced here without --enforce: validate_agents.py fails on a registry problem of such a claim and check_claim_scope.py on a
+        # path outside it, on work after its close, or on a crash.
         run_check(
             results,
             log_path,
             log,
-            name="Agent registry and router (" + ("ENFORCED, sprint exit" if args.sprint_exit else "report only") + ")",
+            name="Agent registry and router (" + ("ENFORCED, sprint exit" if args.sprint_exit else "report only; claims opened with the registry check are enforced") + ")",
             args=[sys.executable, str(ROOT / "tools" / "validate_agents.py")] + sprint_exit_args(args.sprint_exit)["agents"],
             required_tool=sys.executable,
             pass_note_prefix="validate_agents:",
@@ -475,7 +477,7 @@ def main() -> int:
             results,
             log_path,
             log,
-            name="Claim scope (" + ("ENFORCED, sprint exit" if args.sprint_exit else "report only") + ")",
+            name="Claim scope (" + ("ENFORCED, sprint exit" if args.sprint_exit else "report only; claims opened with the registry check are enforced") + ")",
             args=[sys.executable, str(ROOT / "tools" / "check_claim_scope.py")] + sprint_exit_args(args.sprint_exit)["scope"],
             required_tool=sys.executable,
             pass_note_prefix="check_claim_scope:",

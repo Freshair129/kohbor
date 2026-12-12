@@ -75,10 +75,13 @@ def load_claims(coord: Path | None) -> list[dict]:
     return claims
 
 
+PR_LIMIT = 1000
+
+
 def fetch_prs(repo: Path) -> tuple[dict[str, list[dict]] | None, str]:
     """Branch name -> pull requests (number, state, headRefOid), newest first, read with ``gh pr list`` only. (None, reason) when unavailable."""
     try:
-        done = subprocess.run(["gh", "pr", "list", "--state", "all", "--limit", "1000", "--json", "number,state,headRefName,headRefOid"],
+        done = subprocess.run(["gh", "pr", "list", "--state", "all", "--limit", str(PR_LIMIT), "--json", "number,state,headRefName,headRefOid"],
                               cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     except OSError as exc:
         return None, f"gh is not available ({exc.__class__.__name__})"
@@ -89,9 +92,10 @@ def fetch_prs(repo: Path) -> tuple[dict[str, list[dict]] | None, str]:
     except ValueError:
         return None, "gh pr list returned something that is not JSON"
     out: dict[str, list[dict]] = {}
+    truncated = f"NOTE gh pr list returned exactly {PR_LIMIT} pull requests: the list is probably truncated, so older branches may show no-pr or merged-diverged wrongly" if isinstance(rows, list) and len(rows) >= PR_LIMIT else ""
     for row in sorted((r for r in rows if isinstance(r, dict)), key=lambda r: -int(r.get("number") or 0)):
         out.setdefault(str(row.get("headRefName")), []).append(row)
-    return out, ""
+    return out, truncated
 
 
 def lane_keys(worktrees: list[dict], main: str) -> set[str]:
@@ -108,7 +112,8 @@ def lane_keys(worktrees: list[dict], main: str) -> set[str]:
 
 def lane_matches(lane: str, keys: set[str]) -> bool:
     name = lane.lower()
-    return any(name == k or name.startswith(k) or (len(name) >= 4 and k.startswith(name)) for k in keys)
+    # exact, or the key followed by a delimiter (main-abc -> main-abc-r2); a bare prefix in either direction would let a short name hide unrelated lanes
+    return any(name == k or any(name.startswith(k + d) for d in ("-", "_", ".")) for k in keys)
 
 
 def scan_lanes(lanes: Path | None, worktrees: list[dict], main: str, now: dt.datetime) -> tuple[list[dict], str]:
@@ -125,6 +130,44 @@ def scan_lanes(lanes: Path | None, worktrees: list[dict], main: str, now: dt.dat
             age = -1
         out.append({"lane": child.name, "age_days": age, "reasons": ["no live worktree with a matching name (name match only; the lane is not proven unused)"]})
     return out, ""
+
+
+def e1_landing_date(repo: Path) -> str | None:
+    """Commit date of the first commit that put the registry_checked marker into tools/claim.py, or None when it is not in this history."""
+    out = (git(repo, "log", "--reverse", "-S", "registry_checked", "--format=%cI", "--", "tools/claim.py") or "").split()
+    return out[0] if out else None
+
+
+def _when(value) -> dt.datetime | None:
+    try:
+        when = dt.datetime.fromisoformat(str(value))
+    except ValueError:
+        return None
+    return when if when.tzinfo else when.replace(tzinfo=dt.timezone.utc)
+
+
+def claim_exposure(repo: Path, claims: list[dict], now: dt.datetime) -> dict:
+    """Report-only: active claims whose parent is not active, active unmarked claims started after E1 landed, marked claims with a null session_id."""
+    by_name = {Path(str(c["_file"])).stem: c for c in claims}
+    parent_gone = []
+    for c in claims:
+        parent = c.get("parent")
+        if c.get("status") == "active" and isinstance(parent, dict) and parent.get("claim"):
+            pc = by_name.get(str(parent["claim"]))
+            if pc is None or pc.get("status") != "active":
+                parent_gone.append(f"{c['_file']} (parent {parent['claim']}: {'missing' if pc is None else pc.get('status')})")
+    landing = e1_landing_date(repo)
+    landed = _when(landing) if landing else None
+    unmarked_after = []
+    if landed:
+        for c in claims:
+            h = c.get("holder")
+            started = _when(c.get("started"))
+            if c.get("status") == "active" and not (isinstance(h, dict) and h.get("registry_checked") is True) and started and started > landed:
+                unmarked_after.append(f"{c['_file']} (started {str(c.get('started'))[:16]}; a stale or bypassed claim.py wrote it)")
+    null_sid = [c["_file"] for c in claims if c.get("status") == "active" and isinstance(c.get("holder"), dict)
+                and c["holder"].get("registry_checked") is True and c["holder"].get("session_id") is None]
+    return {"e1_landing_date": landing, "parent_not_active": parent_gone, "unmarked_after_e1": unmarked_after, "marked_null_session_id": null_sid}
 
 
 def pr_class(name: str, tip_full: str, prs: dict[str, list[dict]] | None) -> tuple[str, list[int]]:
@@ -291,9 +334,12 @@ def collect(repo: Path, coord: Path | None, main: str, min_age_days: int, now: d
     orphan_lanes, lane_note = scan_lanes(lanes, worktrees, main, now)
     if lane_note:
         out["notes"].append(lane_note)
+    if prs is not None and pr_note:
+        out["notes"].append(pr_note)
     if prs is None:
         out["notes"].append("open-PR data unavailable" + (f" ({pr_note})" if pr_note else "") + ": the open-PR exemption was NOT applied, so the orphan lists may include branches that have an open PR")
-    out["orphans"] = {"pr_data": pr_state, "branches": orphan_branches, "worktrees": orphan_worktrees, "lanes": orphan_lanes}
+    out["orphans"] = {"pr_data": pr_state, "branches": orphan_branches, "worktrees": orphan_worktrees, "lanes": orphan_lanes,
+                      "claims": claim_exposure(repo, claims, now)}
     out["claims_active"] = [c["_file"] for c in active_claims]
     out["claims_without_registry_note"] = [c["_file"] for c in claims if c.get("status") == "active" and c.get("expires") and _expired(c["expires"], now)]
     return out
@@ -344,6 +390,11 @@ def render(rep: dict) -> str:
     lines += [f"- branch `{b['name']}` [{b['pr_class']}] last commit {b['last_commit_date']}" + (f", checked out in {b['checked_out_in']}" if b["checked_out_in"] else "")
               for b in orph.get("branches", [])] or ["- branches: none"]
     lines += [f"- cargo lane `{x['lane']}` ({x['age_days']} day(s) old): {x['reasons'][0]}" for x in orph.get("lanes", [])] or ["- cargo lanes: none"]
+    ce = orph.get("claims") or {}
+    lines += ["", f"## Claim exposure (report only; E1 landed {ce.get('e1_landing_date') or 'not found in this history'})"]
+    lines += [f"- parent not active: {x}" for x in ce.get("parent_not_active", [])] or ["- active claims whose parent is not active: none"]
+    lines += [f"- unmarked after E1: {x}" for x in ce.get("unmarked_after_e1", [])] or ["- active unmarked claims started after E1: none"]
+    lines += [f"- NOTE null session_id on a registry-checked claim: {x}" for x in ce.get("marked_null_session_id", [])]
     if rep["remote_merged"]:
         lines += ["", f"## Remote branches already merged into origin/{rep['main']} ({len(rep['remote_merged'])}; informational, never deleted by this tool)"]
         lines += [f"- `{r}`" for r in rep["remote_merged"]]

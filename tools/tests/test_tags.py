@@ -49,7 +49,6 @@ class Base(unittest.TestCase):
         self.put("contracts/requirements.json", json.dumps({"requirements": [{"id": "MEDIA-004"}, {"id": "CORE-001"}, {"id": "UI-021"}]}))
         self.put("contracts/decisions.json", json.dumps({"decisions": [{"id": "DEC-ACCOUNT-ORIGIN"}, {"id": "DEC-X"}]}))
         self.put("docs/delivery/SPRINT-ROADMAP.md", ROADMAP)
-        self.put("docs/governance/AGENT-REGISTRY.json", json.dumps({"roles": [{"id": "lead"}], "profiles": [{"id": "sonnet55-high"}]}))  # claim.py open checks role and profile against it (E1)
         self.put("README.md", "x")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "base")
@@ -106,10 +105,11 @@ class ClaimCliTests(Base):
         return code, out.getvalue(), err.getvalue()
 
     def open(self, task: str = "t1", *extra: str):
-        return self.run_cli("open", "--domain", "d", "--task", task, "--write-area", "docs/x/**", "--branch", "feat/x", "--session", "s", "--role", "lead",
-                            "--profile", "sonnet55-high", "--model", "m", *extra)
+        return self.run_cli("open", "--domain", "governance", "--task", task, "--write-area", "docs/x/**", "--branch", "feat/x", "--session", "s", "--role", "lead",
+                            "--profile", "sonnet55-high", "--model", "claude-sonnet-5-5",
+                            "--registry-root", str(Path(__file__).resolve().parents[2]), *extra)  # the temp repo has no registry: check against the real one (E1)
 
-    def data(self, name: str = "d__t1") -> dict:
+    def data(self, name: str = "governance__t1") -> dict:
         return json.loads((self.coord / "claims" / f"{name}.json").read_text(encoding="utf-8"))
 
     def test_open_with_tags_validates_and_records_them(self) -> None:
@@ -127,50 +127,50 @@ class ClaimCliTests(Base):
         code, _, err = self.open("t1", "--tag", "MEDIA-999")
         self.assertEqual(code, 2)
         self.assertIn("MEDIA-999", err)
-        self.assertFalse((self.coord / "claims" / "d__t1.json").exists())
+        self.assertFalse((self.coord / "claims" / "governance__t1.json").exists())
 
     def test_tag_add(self) -> None:
         self.open("t1")
-        code, out, err = self.run_cli("tag", "d__t1", "--add", "TASK:S1-1", "--add", "DEC-X")
+        code, out, err = self.run_cli("tag", "governance__t1", "--add", "TASK:S1-1", "--add", "DEC-X")
         self.assertEqual(code, 0, err)
         self.assertEqual(self.data()["tags"], ["TASK:S1-1", "DEC-X"])
-        self.run_cli("tag", "d__t1", "--add", "DEC-X")
+        self.run_cli("tag", "governance__t1", "--add", "DEC-X")
         self.assertEqual(self.data()["tags"], ["TASK:S1-1", "DEC-X"])  # idempotent
-        code, _, err = self.run_cli("tag", "d__t1", "--add", "NOPE-1")
+        code, _, err = self.run_cli("tag", "governance__t1", "--add", "NOPE-1")
         self.assertEqual(code, 2)
         self.assertEqual(self.data()["tags"], ["TASK:S1-1", "DEC-X"])  # a refused add changes nothing
 
     def test_tag_needs_an_existing_active_claim(self) -> None:
-        self.assertEqual(self.run_cli("tag", "d__missing", "--add", "DEC-X")[0], 1)
+        self.assertEqual(self.run_cli("tag", "governance__missing", "--add", "DEC-X")[0], 1)
         self.open("t1")
-        self.run_cli("close", "d__t1")
-        code, _, err = self.run_cli("tag", "d__t1", "--add", "DEC-X")
+        self.run_cli("close", "governance__t1")
+        code, _, err = self.run_cli("tag", "governance__t1", "--add", "DEC-X")
         self.assertEqual(code, 1)
         self.assertIn("not active", err)
 
     def test_renew_extends_from_now_and_records_it(self) -> None:
         self.open("t1", "--hours", "1")
         before = self.data()["expires"]
-        code, out, err = self.run_cli("renew", "d__t1", "--hours", "48")
+        code, out, err = self.run_cli("renew", "governance__t1", "--hours", "48")
         self.assertEqual(code, 0, err)
         d = self.data()
         self.assertGreater(d["expires"], before)
         self.assertEqual(len(d["renewed"]), 1)
         self.assertEqual(d["renewed"][0]["hours"], 48.0)
-        self.assertEqual(self.run_cli("renew", "d__t1", "--hours", "0")[0], 2)
-        self.assertEqual(self.run_cli("renew", "d__t1", "--hours", "-5")[0], 2)
+        self.assertEqual(self.run_cli("renew", "governance__t1", "--hours", "0")[0], 2)
+        self.assertEqual(self.run_cli("renew", "governance__t1", "--hours", "-5")[0], 2)
 
     def test_renew_refuses_a_closed_claim(self) -> None:
         self.open("t1")
-        self.run_cli("close", "d__t1")
-        self.assertEqual(self.run_cli("renew", "d__t1", "--hours", "5")[0], 1)
+        self.run_cli("close", "governance__t1")
+        self.assertEqual(self.run_cli("renew", "governance__t1", "--hours", "5")[0], 1)
 
     def test_close_with_done_and_open_tags_computes_hash_and_commit(self) -> None:
         self.open("t1", "--tag", "MEDIA-004", "--tag", "CORE-001")
         self.put("docs/evidence/receipt.json", '{"result": "PASS"}')
         self.commit("evidence")
         head = self.git("rev-parse", "--short", "HEAD").strip()
-        code, out, err = self.run_cli("close", "d__t1", "--done-tag", "MEDIA-004=docs/evidence/receipt.json", "--open-tag", "CORE-001")
+        code, out, err = self.run_cli("close", "governance__t1", "--done-tag", "MEDIA-004=docs/evidence/receipt.json", "--open-tag", "CORE-001")
         self.assertEqual(code, 0, err)
         d = self.data()
         want = hashlib.sha256((self.repo / "docs/evidence/receipt.json").read_bytes()).hexdigest()
@@ -185,26 +185,26 @@ class ClaimCliTests(Base):
     def test_close_refuses_a_done_tag_that_is_not_on_the_claim_or_has_no_file(self) -> None:
         self.open("t1", "--tag", "MEDIA-004")
         self.put("a.txt", "x")
-        code, _, err = self.run_cli("close", "d__t1", "--done-tag", "CORE-001=a.txt")
+        code, _, err = self.run_cli("close", "governance__t1", "--done-tag", "CORE-001=a.txt")
         self.assertEqual(code, 2)
         self.assertIn("not a tag of this claim", err)
-        code, _, err = self.run_cli("close", "d__t1", "--done-tag", "MEDIA-004=nope.txt")
+        code, _, err = self.run_cli("close", "governance__t1", "--done-tag", "MEDIA-004=nope.txt")
         self.assertEqual(code, 2)
         self.assertIn("nope.txt", err)
         self.assertEqual(self.data()["status"], "active")  # nothing was closed
-        code, _, err = self.run_cli("close", "d__t1", "--done-tag", "no-equals-sign")
+        code, _, err = self.run_cli("close", "governance__t1", "--done-tag", "no-equals-sign")
         self.assertEqual(code, 2)
 
     def test_close_without_tag_options_still_prints_a_tags_line_for_the_handoff(self) -> None:
         self.open("t1", "--tag", "DEC-X")
-        code, out, _ = self.run_cli("close", "d__t1")
+        code, out, _ = self.run_cli("close", "governance__t1")
         self.assertEqual(code, 0)
         self.assertIn("Tags: open DEC-X", [l for l in out.splitlines() if l.startswith("Tags:")][0])  # an untouched tag stays open, never silently done
         self.assertEqual(self.data()["tags_open"], ["DEC-X"])
 
     def test_close_of_an_untagged_claim_says_none(self) -> None:
         self.open("t1")
-        _, out, _ = self.run_cli("close", "d__t1")
+        _, out, _ = self.run_cli("close", "governance__t1")
         self.assertIn("Tags: none", out)
 
     def test_list_shows_tags(self) -> None:

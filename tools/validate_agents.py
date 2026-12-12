@@ -6,7 +6,9 @@ failure is reserved for the owner. ``--enforce`` exits 1 on any problem.
 
 One part is enforced without ``--enforce`` (owner decision of 2026-12-12, scope E2): a claim on the current branch that carries
 ``holder.registry_checked: true`` (written by ``claim.py open`` since E1) is checked against the registry and a problem fails
-the run. Claims without the marker are old and stay report-only; the global ``--sprint-exit`` mode is not involved.
+the run; so does a crash of this tool while such a claim exists. Claims without the marker are old and stay report-only; the global
+``--sprint-exit`` mode is not involved. A missing ledger prints a PROBLEM line every time but does not fail (a fresh clone passes).
+A marked claim with a null ``session_id`` is allowed and noted.
 
 Usage:
   python tools/validate_agents.py                                  check and report
@@ -346,6 +348,11 @@ def marked(claim: dict) -> bool:
     return isinstance(claim.get("holder"), dict) and claim["holder"].get("registry_checked") is True
 
 
+def marked_claim_notes(claims: list[tuple[str, dict]], branch: str | None) -> list[str]:
+    return [f"claim {n}: registry-checked claim has a null session_id (allowed; the app did not give one, so who ran it is not recorded)"
+            for n, c in claims if marked(c) and c.get("status") == "active" and (branch is None or c.get("branch") == branch) and c["holder"].get("session_id") is None]
+
+
 def marked_claim_problems(reg: dict, domains: dict[str, dict], claims: list[tuple[str, dict]], branch: str | None) -> list[str]:
     """Problems of the active marked claims on ``branch`` (None = every branch). Pure. These fail the run without --enforce."""
     mine = [(n, c) for n, c in claims if marked(c) and c.get("status") == "active" and (branch is None or c.get("branch") == branch)]
@@ -544,18 +551,37 @@ def current_branch(root: Path) -> str:
     return head[len("ref: refs/heads/"):] if head.startswith("ref: refs/heads/") else ""
 
 
-def ledger_claim_problems(root: Path, coord: Path | None) -> list[str]:
-    """Marked claims of the current branch in the ledger against the registry. No ledger or no branch: nothing to check."""
+def ledger_claim_problems(root: Path, coord: Path | None) -> tuple[list[str], list[str]]:
+    """(problems, notes) of the marked claims of the current branch in the ledger. A missing ledger gives a loud PROBLEM-style note and no failure."""
     import os
 
     import check_claim_scope as ccs
 
     coord = coord or (Path(os.environ["KOHBOR_COORD_DIR"]) if os.environ.get("KOHBOR_COORD_DIR") else Path("F:/kohbor-coord"))
+    if not (coord / "claims").is_dir():
+        return [], [f"PROBLEM coordination ledger or its claims folder not found at {coord}: no claim was checked against the registry (the everyday gate does not fail for this, so a fresh clone passes)"]
     branch = current_branch(root)
-    if not (coord / "claims").is_dir() or not branch:
-        return []
+    if not branch:
+        return [], []
     claims = [(f.stem, d) for f in sorted((coord / "claims").glob("*.json")) if isinstance(d := ccs.lenient_json(f), dict)]
-    return marked_claim_problems(load(root), domain_info(root), claims, branch)
+    return marked_claim_problems(load(root), domain_info(root), claims, branch), marked_claim_notes(claims, branch)
+
+
+def marked_claims_on_branch(root: Path, coord: Path | None) -> list[str]:
+    """Used by the crash path: the marked claims of the checked-out branch (never raises)."""
+    import os
+
+    import check_claim_scope as ccs
+
+    try:
+        coord = coord or (Path(os.environ["KOHBOR_COORD_DIR"]) if os.environ.get("KOHBOR_COORD_DIR") else Path("F:/kohbor-coord"))
+        branch = current_branch(root)
+        if not branch or not (coord / "claims").is_dir():
+            return []
+        return [f.name for f in sorted((coord / "claims").glob("*.json"))
+                if isinstance(d := ccs.lenient_json(f), dict) and d.get("branch") == branch and marked(d) and d.get("status") in ("active", "done")]
+    except Exception:
+        return []
 
 
 def cell(text) -> str:
@@ -662,9 +688,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"refreshed the generated tables in {DOC}")
             return 0
         problems, notes = check(root)
-        claim_problems = ledger_claim_problems(root, opts.coord)
-    except Exception as exc:  # report-only tools must not break the gate by crashing
+        claim_problems, claim_notes = ledger_claim_problems(root, opts.coord)
+        notes = notes + claim_notes
+    except Exception as exc:  # report-only tools must not break the gate by crashing; with a marked claim on the branch a crash FAILS
         problems, notes, claim_problems = [f"validate_agents crashed: {exc!r}"], [], []
+        if marked_claims_on_branch(root, opts.coord):
+            claim_problems = [f"validate_agents crashed while the branch has a registry-checked claim: {exc!r}"]
     mode = "ENFORCED" if opts.enforce else "REPORT-ONLY"
     summary = f"validate_agents: {mode}: {len(problems)} problem(s), {len(notes)} note(s); {len(claim_problems)} enforced claim problem(s)"
     if opts.json:
