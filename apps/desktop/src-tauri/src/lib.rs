@@ -298,7 +298,8 @@ fn overlay_is_foreground(window: &tauri::WebviewWindow<tauri::Wry>) -> bool {
 ///
 /// The pinned Tauri Wry/Tao `show()` path updates Tao's visibility state and uses `SW_SHOWNOACTIVATE` when
 /// `focused(false)` is set. This host keeps the paired raw show/hide path and its current map timing; before showing,
-/// it explicitly refreshes Tao's undecorated frame while preserving the no-activate call.
+/// it explicitly refreshes Tao's undecorated frame while preserving the no-activate call. A failed refresh is logged
+/// but never short-circuits the no-activate show attempt, so it cannot by itself leave the overlay hidden.
 #[cfg(windows)]
 pub(crate) fn show_without_activation(window: &tauri::WebviewWindow<tauri::Wry>) -> bool {
     use windows::Win32::UI::WindowsAndMessaging::{IsWindowVisible, ShowWindow, SW_SHOWNOACTIVATE};
@@ -318,9 +319,9 @@ pub(crate) fn show_without_activation(window: &tauri::WebviewWindow<tauri::Wry>)
             label = window.label(),
             error = format!("{error:#x}")
         );
-        return false;
+    } else {
+        log_native_window_style!(window, "after_no_activate_frame_refresh");
     }
-    log_native_window_style!(window, "after_no_activate_frame_refresh");
 
     unsafe {
         // The return value is the previous visibility, not an error.
@@ -2420,14 +2421,49 @@ mod no_activate_show_tests {
             .expect("raw no-activate show");
         assert!(frame_refresh < no_activate_show);
         assert!(
-            lib.matches("let failure = if !show_without_activation(&window) {")
+            lib.matches("let shown_without_activation = show_without_activation(&window);")
                 .count()
-                >= 2
+                >= 2,
+            "overlay mapping must use the no-activate show"
+        );
+        assert!(
+            lib.matches(
+                "if !window.is_visible().unwrap_or(false) && !show_without_activation(&window) {"
+            )
+            .count()
+                >= 2,
+            "enemy timers must use the no-activate show"
         );
         assert!(hud.contains("if !crate::show_without_activation(window) {"));
         assert!(
             !hud.contains("window.show()"),
             "the HUD must not use the activating show"
+        );
+    }
+
+    #[test]
+    fn failed_frame_refresh_does_not_skip_the_raw_no_activate_show() {
+        let lib = include_str!("lib.rs");
+        let function_start = lib
+            .find("pub(crate) fn show_without_activation")
+            .expect("no-activate show function");
+        let function_end = lib[function_start..]
+            .find("fn refresh_undecorated_frame")
+            .expect("frame refresh helper follows the show function");
+        let show_function = &lib[function_start..function_start + function_end];
+        let refresh_failure = show_function
+            .find("if let Err(error) = refresh_undecorated_frame(hwnd)")
+            .expect("frame refresh failure path");
+        let raw_show = show_function
+            .find("ShowWindow(hwnd, SW_SHOWNOACTIVATE)")
+            .expect("raw no-activate show follows refresh");
+        let failure_path = &show_function[refresh_failure..raw_show];
+
+        assert!(failure_path.contains("crate::log_info!("));
+        assert!(failure_path.contains("\"frame_refresh_failed\""));
+        assert!(
+            !failure_path.contains("return false"),
+            "a refresh failure must continue to the raw no-activate show"
         );
     }
 }

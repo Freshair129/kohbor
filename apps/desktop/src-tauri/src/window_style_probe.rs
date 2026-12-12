@@ -25,6 +25,45 @@ const EX_STYLE_FLAGS: &[(u32, &'static str)] = &[
     (0x0000_0100, "WS_EX_WINDOWEDGE"),
 ];
 
+#[cfg(test)]
+const GEOMETRY_FIELDS: [&str; 16] = [
+    "label",
+    "step",
+    "hwnd",
+    "title",
+    "class",
+    "x",
+    "y",
+    "width",
+    "height",
+    "client_width",
+    "client_height",
+    "visible",
+    "client_screen_x",
+    "client_screen_y",
+    "client_screen_right",
+    "client_screen_bottom",
+];
+
+#[cfg(test)]
+const STYLE_FIELDS: [&str; 15] = [
+    "label",
+    "step",
+    "non_client_left",
+    "non_client_top",
+    "non_client_right",
+    "non_client_bottom",
+    "style",
+    "style_flags",
+    "ex_style",
+    "ex_style_flags",
+    "tauri_decorated",
+    "dwm_extended_frame",
+    "dwm_extended_frame_error",
+    "dwm_caption_buttons",
+    "dwm_caption_buttons_error",
+];
+
 fn decode_style(style: u32, ex_style: u32) -> DecodedStyle {
     DecodedStyle {
         style_flags: decode_flags(style, STYLE_FLAGS),
@@ -211,15 +250,23 @@ mod native {
             height = outer_rect.map(RectEdges::height),
             client_width = client_rect.map(RectEdges::width),
             client_height = client_rect.map(RectEdges::height),
+            visible = visible,
             client_screen_x = client_screen_rect.map(|value| value.left),
             client_screen_y = client_screen_rect.map(|value| value.top),
             client_screen_right = client_screen_rect.map(|value| value.right),
-            client_screen_bottom = client_screen_rect.map(|value| value.bottom),
+            client_screen_bottom = client_screen_rect.map(|value| value.bottom)
+        );
+
+        crate::log_info!(
+            "windowstyle",
+            "snapshot_style",
+            "native window style snapshot",
+            label = label,
+            step = step,
             non_client_left = insets.as_ref().map(|value| value.left),
             non_client_top = insets.as_ref().map(|value| value.top),
             non_client_right = insets.as_ref().map(|value| value.right),
             non_client_bottom = insets.as_ref().map(|value| value.bottom),
-            visible = visible,
             style = style_raw,
             style_flags = decoded.as_ref().map(|value| value.style_flags.join("|")),
             ex_style = ex_style_raw,
@@ -375,7 +422,11 @@ pub(super) fn start_startup_sweep(app: tauri::AppHandle<tauri::Wry>) {
 
 #[cfg(test)]
 mod tests {
-    use super::{decode_style, non_client_insets, DecodedStyle, NonClientInsets, RectEdges};
+    use super::{
+        decode_style, non_client_insets, DecodedStyle, NonClientInsets, RectEdges, GEOMETRY_FIELDS,
+        STYLE_FIELDS,
+    };
+    use std::collections::HashSet;
 
     #[test]
     fn client_rect_matching_outer_rect_has_zero_non_client_insets() {
@@ -473,5 +524,92 @@ mod tests {
                 "WS_EX_WINDOWEDGE",
             ]
         );
+    }
+
+    #[test]
+    fn snapshot_events_stay_within_the_logging_budget_and_cover_the_original_fields() {
+        // MAX_FIELDS in logging.rs is 16; keep this literal aligned with that limit.
+        assert!(GEOMETRY_FIELDS.len() <= 16);
+        assert!(STYLE_FIELDS.len() <= 16);
+        assert_eq!(GEOMETRY_FIELDS[0], "label");
+        assert_eq!(GEOMETRY_FIELDS[1], "step");
+        assert_eq!(STYLE_FIELDS[0], "label");
+        assert_eq!(STYLE_FIELDS[1], "step");
+
+        let geometry_unique = GEOMETRY_FIELDS.iter().copied().collect::<HashSet<_>>();
+        let style_unique = STYLE_FIELDS.iter().copied().collect::<HashSet<_>>();
+        assert_eq!(geometry_unique.len(), GEOMETRY_FIELDS.len());
+        assert_eq!(style_unique.len(), STYLE_FIELDS.len());
+
+        let overlap = GEOMETRY_FIELDS
+            .iter()
+            .copied()
+            .filter(|field| STYLE_FIELDS.contains(field))
+            .collect::<HashSet<_>>();
+        assert_eq!(overlap, HashSet::from(["label", "step"]));
+
+        let actual = GEOMETRY_FIELDS
+            .into_iter()
+            .chain(STYLE_FIELDS)
+            .collect::<HashSet<_>>();
+        let original = [
+            "label",
+            "step",
+            "hwnd",
+            "title",
+            "class",
+            "x",
+            "y",
+            "width",
+            "height",
+            "client_width",
+            "client_height",
+            "client_screen_x",
+            "client_screen_y",
+            "client_screen_right",
+            "client_screen_bottom",
+            "non_client_left",
+            "non_client_top",
+            "non_client_right",
+            "non_client_bottom",
+            "visible",
+            "style",
+            "style_flags",
+            "ex_style",
+            "ex_style_flags",
+            "tauri_decorated",
+            "dwm_extended_frame",
+            "dwm_extended_frame_error",
+            "dwm_caption_buttons",
+            "dwm_caption_buttons_error",
+        ]
+        .into_iter()
+        .collect::<HashSet<_>>();
+
+        assert_eq!(actual.len(), 29);
+        assert_eq!(actual, original);
+    }
+
+    #[test]
+    fn snapshot_log_calls_use_the_tested_field_names_in_order() {
+        fn logged_fields<'a>(source: &'a str, event: &str) -> Vec<&'a str> {
+            let marker = format!(
+                "crate::log_info!(\n            \"windowstyle\",\n            \"{event}\","
+            );
+            let start = source.find(&marker).expect("snapshot log call");
+            let rest = &source[start + marker.len()..];
+            let end = rest.find("\n        );").expect("log call terminator");
+
+            rest[..end]
+                .lines()
+                .filter_map(|line| line.trim().split_once(" = ").map(|(field, _)| field))
+                .collect()
+        }
+
+        let source = include_str!("window_style_probe.rs");
+        let geometry_call_fields = logged_fields(source, "snapshot");
+        let style_call_fields = logged_fields(source, "snapshot_style");
+        assert_eq!(geometry_call_fields.as_slice(), GEOMETRY_FIELDS.as_slice());
+        assert_eq!(style_call_fields.as_slice(), STYLE_FIELDS.as_slice());
     }
 }
