@@ -1208,13 +1208,13 @@
     },
     {
       "path": "apps/desktop/src/analytics/MatchTabs.tsx",
-      "bytes": 32321,
-      "sha256": "31a4077d83184a026ca6d9a7c6b44f30196a0954a1b76bb72f6d6bae0c3477d8"
+      "bytes": 32007,
+      "sha256": "f3b287c8b35a951d2e7737bc1540e4fa7d183c3fb247d72098e03587694e4e1e"
     },
     {
       "path": "apps/desktop/src/analytics/ModuleFigure.tsx",
-      "bytes": 6324,
-      "sha256": "91da36d2e1c397c39628f86604d79aa4a332302de4200d64384612314bcb0b00"
+      "bytes": 6242,
+      "sha256": "e495f9eb834c909e144963bf54abf41c246916adff638dfb0ac05633ae185c1e"
     },
     {
       "path": "apps/desktop/src/analytics/ProviderControls.css",
@@ -1363,8 +1363,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/matchPageModel.mjs",
-      "bytes": 20969,
-      "sha256": "adfca9f7ab939190de6cd191f52cfe752956a0ba314c4a4951af19a21ff0f308"
+      "bytes": 20588,
+      "sha256": "4639ede3768a2c1d038aa8f055146345232841bb67ab0f0d7ad72a4721edfc1a"
     },
     {
       "path": "apps/desktop/src/analytics/provider-model.d.mts",
@@ -16818,8 +16818,8 @@
     },
     {
       "path": "docs/delivery/AGENT-WORKFLOW.md",
-      "bytes": 31397,
-      "sha256": "231b55e1fd44336e46997e7f044f6031914b8b7a8df63f96ce23e5635ff374d1"
+      "bytes": 31670,
+      "sha256": "e29f04cb96644fe40416e275ea5f2078b77ed2d8daa54346fd5a722d3246edff"
     },
     {
       "path": "docs/delivery/M0-PLAN.md",
@@ -18603,13 +18603,13 @@
     },
     {
       "path": "tools/check_claim_scope.py",
-      "bytes": 21038,
-      "sha256": "631508f1ddd5bf43889c2d48a635edebab058c4abe57156901b0ef87339a442b"
+      "bytes": 27271,
+      "sha256": "15cf8e60a06764b221fddffc1d8ae36347491d3e96985e25626dec5bd7160b8b"
     },
     {
       "path": "tools/claim.py",
-      "bytes": 15017,
-      "sha256": "e77a0976d9e17dc4e728941d231ff055dc05fe0ab5a83faefb3e1091eb4f9309"
+      "bytes": 23934,
+      "sha256": "6a9fd43a10fab6ea90b91d9f5a7a9699342e7c1d4bdd7f4608ed7448fa3fac8f"
     },
     {
       "path": "tools/diagram-renderer.json",
@@ -18738,8 +18738,8 @@
     },
     {
       "path": "tools/gate.py",
-      "bytes": 21741,
-      "sha256": "2fa954e8e074a834baddf3d9e2bcfc939f38a68a3804e573ada20ed8ff6953bb"
+      "bytes": 22119,
+      "sha256": "53cf5103e4870af0f456a258e351342b90142959e7ff79832eac357cac8f4fad"
     },
     {
       "path": "tools/gen_risk_admission_fixtures.py",
@@ -18758,8 +18758,8 @@
     },
     {
       "path": "tools/janitor.py",
-      "bytes": 17838,
-      "sha256": "362129997f85d3820423582af13ba6678c67bede846206b1a1307c294710e84c"
+      "bytes": 28279,
+      "sha256": "8f16e6b04dca98ff3fe514168c5e39556baf39cba6ed34aa30471f6fec34a084"
     },
     {
       "path": "tools/last_seen_ac5_from_recording.py",
@@ -18963,13 +18963,13 @@
     },
     {
       "path": "tools/tests/test_check_claim_scope.py",
-      "bytes": 19192,
-      "sha256": "a15f44487b2d0d629b018356f843ca0726e50776d8fe8154b7d3c237233aff47"
+      "bytes": 25522,
+      "sha256": "4fea95b2475f940a0a026e4397b879073c97c140359c0ee6b8b7b5a46a93397d"
     },
     {
       "path": "tools/tests/test_claim_and_who.py",
-      "bytes": 11117,
-      "sha256": "7c544c6516c3515aeb5f0f074867ed01b1369efbf73a2470cd2f0da10410f7b0"
+      "bytes": 27833,
+      "sha256": "39ebfa4bcf30e086720a83b9d0d88b1bf5bf170a307f789b185de74e1d76b510"
     },
     {
       "path": "tools/tests/test_fps_receipt.py",
@@ -19003,8 +19003,8 @@
     },
     {
       "path": "tools/tests/test_janitor.py",
-      "bytes": 12276,
-      "sha256": "95fc7e1f589de196ec642731ef4b2e620084903feea3aa9f5db19c909281f434"
+      "bytes": 21938,
+      "sha256": "51333ff8e5167589c7157997a2ccfe14787aee46c8f4e417784946da41808c67"
     },
     {
       "path": "tools/tests/test_last_seen_transform_error.py",
@@ -19068,8 +19068,8 @@
     },
     {
       "path": "tools/tests/test_tags.py",
-      "bytes": 16032,
-      "sha256": "62decd0c533aa8f148ce231ed725e2dd54247402c0da746642221cec0409a392"
+      "bytes": 16395,
+      "sha256": "7a238f958811260c56b02b97e816ca014b04cad46d303462039b40998e29f271"
     },
     {
       "path": "tools/tests/test_validate_agents.py",
@@ -19093,8 +19093,8 @@
     },
     {
       "path": "tools/validate_agents.py",
-      "bytes": 36108,
-      "sha256": "60d62bbcd46d0a535beb9b68573dea567b2e6659902bea7d56cbb6694d338eb0"
+      "bytes": 40998,
+      "sha256": "79aa74be0ad33cdeeaaac028db3765b47fddf0ddfe25598ed99c56fe3bdc53e5"
     },
     {
       "path": "tools/validate_domains.py",
