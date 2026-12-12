@@ -18,7 +18,7 @@ export function buildingLabel(value) {
   const id = value.trim().toLowerCase();
 
   const tower = TOWER_ID.exec(id);
-  if (tower) return `ป้อมระดับ ${tower[1]} · ${LANES[tower[2]] ?? "—"}`;
+  if (tower) return `ป้อม T${tower[1]} · ${LANES[tower[2]] ?? "—"}`;
 
   const rax = RAX_ID.exec(id);
   if (rax) {

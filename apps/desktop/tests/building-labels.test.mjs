@@ -3,13 +3,20 @@ import test from "node:test";
 import { buildingLabel, isSeekableBuildingTime, sortBuildingsByDestroyedAt } from "../src/analytics/buildingLabels.mjs";
 
 test("building ids resolve to lane, tier, barracks, Ancient, and filler labels", () => {
-  assert.equal(buildingLabel("dota_goodguys_tower2_bot"), "ป้อมระดับ 2 · เลนล่าง");
-  assert.equal(buildingLabel("dota_badguys_tower1_top"), "ป้อมระดับ 1 · เลนบน");
-  assert.equal(buildingLabel("dota_goodguys_tower3_mid"), "ป้อมระดับ 3 · เลนกลาง");
+  assert.equal(buildingLabel("dota_goodguys_tower2_bot"), "ป้อม T2 · เลนล่าง");
+  assert.equal(buildingLabel("dota_goodguys_tower3_mid"), "ป้อม T3 · เลนกลาง");
   assert.equal(buildingLabel("good_rax_melee_mid"), "ค่ายทหารประชิด · เลนกลาง");
   assert.equal(buildingLabel("bad_rax_range_bot"), "ค่ายทหารระยะไกล · เลนล่าง");
   assert.equal(buildingLabel("dota_goodguys_fort"), "Ancient (ป้อมหลัก)");
   assert.equal(buildingLabel("good_filler"), "อาคารเสริม");
+});
+
+test("Dire T1 top tower uses the Dota tier name", () => {
+  assert.equal(buildingLabel("dota_badguys_tower1_top"), "ป้อม T1 · เลนบน");
+});
+
+test("tower4 without a lane keeps the unknown lane mark", () => {
+  assert.equal(buildingLabel("dota_badguys_tower4"), "ป้อม T4 · —");
 });
 
 test("unknown buildings keep their raw id and mark the readable label unknown", () => {

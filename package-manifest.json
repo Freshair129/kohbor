@@ -1278,8 +1278,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/buildingLabels.mjs",
-      "bytes": 2323,
-      "sha256": "e35c101bc05232daed88678eeb19d1732fb3415ea8a0c2c343b035cc5b4a394f"
+      "bytes": 2309,
+      "sha256": "21c26b1e8775af21a4d47c06c3ed6327761f35731f010d18fdb8766727f6b8a8"
     },
     {
       "path": "apps/desktop/src/analytics/buildsLanesModel.d.mts",
@@ -14648,8 +14648,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-p01-render.test.ts",
-      "bytes": 6913,
-      "sha256": "3b4f2138e8a280afac5356b7971d017ed72dc04f25bb45a72da74c6e8ba0d5e5"
+      "bytes": 6857,
+      "sha256": "df81bad2ba57947e2e7bd2d5827aff72fea9d6ff317f2539046df98612715d85"
     },
     {
       "path": "apps/desktop/tests/analytics-polish-render.test.ts",
@@ -14703,8 +14703,8 @@
     },
     {
       "path": "apps/desktop/tests/building-labels.test.mjs",
-      "bytes": 1999,
-      "sha256": "834094e193f4605498c027618b36c7db4900e835188eeac673567c5ca65cab5e"
+      "bytes": 2171,
+      "sha256": "23e3956643e7e5c1e6ccf210427b83ce355f9324246f44d1329f9686b15e2d19"
     },
     {
       "path": "apps/desktop/tests/builtin-packs-booster.test.ts",
