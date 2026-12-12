@@ -56,6 +56,17 @@ mod tray;
 mod update;
 mod version;
 mod voice;
+#[cfg(any(feature = "lab", debug_assertions))]
+mod window_style_probe;
+
+macro_rules! log_native_window_style {
+    ($window:expr, $step:expr) => {{
+        #[cfg(any(feature = "lab", debug_assertions))]
+        {
+            window_style_probe::log_window($window, $step);
+        }
+    }};
+}
 
 macro_rules! generate_handler_with_updater_commands {
     ($($(#[$meta:meta])* $command:path),* $(,)?) => {{
@@ -285,9 +296,9 @@ fn overlay_is_foreground(window: &tauri::WebviewWindow<tauri::Wry>) -> bool {
 
 /// Map a transparent in-game window without making it the active window.
 ///
-/// `WebviewWindow::show` uses `ShowWindow(SW_SHOW)`, which activates. Right after Kohbor starts, Windows lets the
-/// new process take the foreground, so the overlay could steal keyboard focus from Dota at launch
-/// (`activation_detected` on start-up). `SW_SHOWNOACTIVATE` shows the window and leaves the foreground alone.
+/// The pinned Tauri Wry/Tao `show()` path updates Tao's visibility state and uses `SW_SHOWNOACTIVATE` when
+/// `focused(false)` is set. This host keeps the paired raw show/hide path and its current map timing; before showing,
+/// it explicitly refreshes Tao's undecorated frame while preserving the no-activate call.
 #[cfg(windows)]
 pub(crate) fn show_without_activation(window: &tauri::WebviewWindow<tauri::Wry>) -> bool {
     use windows::Win32::UI::WindowsAndMessaging::{IsWindowVisible, ShowWindow, SW_SHOWNOACTIVATE};
@@ -295,11 +306,47 @@ pub(crate) fn show_without_activation(window: &tauri::WebviewWindow<tauri::Wry>)
     let Some(hwnd) = overlay_hwnd(window) else {
         return false;
     };
+
+    // The raw show below deliberately avoids activation, but Tao cannot observe that visibility
+    // change and therefore does not run its normal undecorated-frame refresh. Re-run Tao's frame
+    // calculation while its WM_NCCALCSIZE handler and decoration state are available.
+    if let Err(error) = refresh_undecorated_frame(hwnd) {
+        crate::log_info!(
+            "windowstyle",
+            "frame_refresh_failed",
+            "undecorated window frame refresh failed before no-activate show",
+            label = window.label(),
+            error = format!("{error:#x}")
+        );
+        return false;
+    }
+    log_native_window_style!(window, "after_no_activate_frame_refresh");
+
     unsafe {
         // The return value is the previous visibility, not an error.
         let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         IsWindowVisible(hwnd).as_bool()
     }
+}
+
+#[cfg(windows)]
+fn refresh_undecorated_frame(hwnd: windows::Win32::Foundation::HWND) -> Result<(), u32> {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        SetWindowPos, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
+    };
+
+    unsafe {
+        SetWindowPos(
+            hwnd,
+            None,
+            0,
+            0,
+            0,
+            0,
+            SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
+        )
+    }
+    .map_err(|error| error.code().0 as u32)
 }
 
 /// Counterpart of `show_without_activation`. Tauri/tao keeps its own visibility flag and skips `hide()` when that
@@ -380,13 +427,16 @@ fn build_overlay_window(app: &mut tauri::App<tauri::Wry>) -> Option<OverlayWindo
             return None;
         }
     };
+    log_native_window_style!(&window, "overlay_after_build");
 
     if let Err(error) = overlay_capture_exclusion::apply(&window) {
         crate::log_warn!("overlay", "capture_exclusion_failed", error);
     }
+    log_native_window_style!(&window, "overlay_after_capture_exclusion");
 
     // Placement is repeated before every content show; the first Windows mapping also needs a valid target.
     let _placement_succeeded = place_overlay_window(&window);
+    log_native_window_style!(&window, "overlay_after_initial_placement");
     let mut visibility = overlay::OverlayVisibilityMachine::default();
     #[cfg(windows)]
     if !_placement_succeeded {
@@ -399,7 +449,9 @@ fn build_overlay_window(app: &mut tauri::App<tauri::Wry>) -> Option<OverlayWindo
         return None;
     }
 
-    if let Err(error) = window.set_ignore_cursor_events(spec.ignore_cursor_events) {
+    let ignore_cursor_result = window.set_ignore_cursor_events(spec.ignore_cursor_events);
+    log_native_window_style!(&window, "overlay_after_set_ignore_cursor_events");
+    if let Err(error) = ignore_cursor_result {
         crate::log_warn!("overlay", "click_through_unavailable", format!("{error}"));
         #[cfg(windows)]
         return None;
@@ -417,7 +469,9 @@ fn build_overlay_window(app: &mut tauri::App<tauri::Wry>) -> Option<OverlayWindo
             );
             return None;
         }
-        if !overlay_has_no_activate_style(&window) {
+        let has_no_activate_style = overlay_has_no_activate_style(&window);
+        log_native_window_style!(&window, "overlay_after_no_activate_style_check");
+        if !has_no_activate_style {
             visibility.complete(action, false);
             crate::log_warn!(
                 "overlay",
@@ -427,7 +481,9 @@ fn build_overlay_window(app: &mut tauri::App<tauri::Wry>) -> Option<OverlayWindo
             );
             return None;
         }
-        let failure = if !show_without_activation(&window) {
+        let shown_without_activation = show_without_activation(&window);
+        log_native_window_style!(&window, "overlay_after_show_without_activation");
+        let failure = if !shown_without_activation {
             Some("SHOW_FAILED")
         } else if !window.is_visible().unwrap_or(false) {
             Some("NOT_VISIBLE_AFTER_SHOW")
@@ -728,17 +784,19 @@ fn build_hud_window(app: &mut tauri::App<tauri::Wry>) -> Option<tauri::WebviewWi
             return None;
         }
     };
+    log_native_window_style!(&window, "hud_after_build");
 
     if let Err(error) = overlay_capture_exclusion::apply(&window) {
         crate::log_warn!("hud", "capture_exclusion_failed", error);
     }
+    log_native_window_style!(&window, "hud_after_capture_exclusion");
 
     let layouts = hud::effective_hud_layouts();
     let _ = place_hud_window(&window, &layouts);
-    if window
-        .set_ignore_cursor_events(spec.ignore_cursor_events)
-        .is_err()
-    {
+    log_native_window_style!(&window, "hud_after_initial_placement");
+    let ignore_cursor_result = window.set_ignore_cursor_events(spec.ignore_cursor_events);
+    log_native_window_style!(&window, "hud_after_set_ignore_cursor_events");
+    if ignore_cursor_result.is_err() {
         let _ = window.hide();
         crate::log_warn!("hud", "click_through_unavailable", "HUD remains hidden");
     }
@@ -769,10 +827,14 @@ fn build_timers_window(
         crate::log_warn!("enemy_timers", "window_unavailable", format!("{error}"));
     })
     .ok()?;
+    log_native_window_style!(&window, "timers_after_build");
     if let Err(error) = overlay_capture_exclusion::apply(&window) {
         crate::log_warn!("enemy_timers", "capture_exclusion_failed", error);
     }
-    if let Err(error) = window.set_ignore_cursor_events(false) {
+    log_native_window_style!(&window, "timers_after_capture_exclusion");
+    let ignore_cursor_result = window.set_ignore_cursor_events(false);
+    log_native_window_style!(&window, "timers_after_set_ignore_cursor_events");
+    if let Err(error) = ignore_cursor_result {
         crate::log_warn!(
             "enemy_timers",
             "pointer_input_unavailable",
@@ -781,14 +843,18 @@ fn build_timers_window(
         return None;
     }
     #[cfg(windows)]
-    if !overlay_has_no_activate_style(&window) {
-        crate::log_warn!(
-            "enemy_timers",
-            "no_activate_unavailable",
-            "timer window stays hidden",
-            reason = "WS_EX_NOACTIVATE_MISSING"
-        );
-        return None;
+    {
+        let has_no_activate_style = overlay_has_no_activate_style(&window);
+        log_native_window_style!(&window, "timers_after_no_activate_style_check");
+        if !has_no_activate_style {
+            crate::log_warn!(
+                "enemy_timers",
+                "no_activate_unavailable",
+                "timer window stays hidden",
+                reason = "WS_EX_NOACTIVATE_MISSING"
+            );
+            return None;
+        }
     }
     Some(window)
 }
@@ -856,6 +922,7 @@ fn start_enemy_timers_window_worker(app: tauri::AppHandle<tauri::Wry>) {
         .spawn(move || {
             let mut last_reason: Option<Option<&'static str>> = None;
             let mut region_applied = false;
+            let mut placement_probe_logged = false;
             loop {
                 std::thread::sleep(Duration::from_millis(250));
                 let state = worker_app.state::<AppState>();
@@ -888,7 +955,12 @@ fn start_enemy_timers_window_worker(app: tauri::AppHandle<tauri::Wry>) {
                     hide_without_activation(&window);
                     continue;
                 };
-                if !place_timers_window(&window, own_side) {
+                let placement_succeeded = place_timers_window(&window, own_side);
+                if !placement_probe_logged {
+                    log_native_window_style!(&window, "timers_after_initial_placement");
+                    placement_probe_logged = true;
+                }
+                if !placement_succeeded {
                     crate::log_warn!(
                         "enemy_timers",
                         "placement_unavailable",
@@ -1739,6 +1811,8 @@ pub fn run() {
                     }),
                 );
             }
+            #[cfg(any(feature = "lab", debug_assertions))]
+            window_style_probe::start_startup_sweep(app.handle().clone());
             crate::log_info!("app", "setup_complete", "application setup completed");
             Ok(())
         });
@@ -2331,14 +2405,20 @@ mod webview_args_tests {
 
 #[cfg(test)]
 mod no_activate_show_tests {
-    /// Regression guard for start-up `activation_detected`: the overlay and the HUD must be mapped with
-    /// `SW_SHOWNOACTIVATE`, never with `WebviewWindow::show` (which uses `SW_SHOW` and activates).
+    /// Regression guard that the direct no-activate show refreshes the undecorated frame first.
     #[test]
     fn in_game_windows_are_mapped_without_activation() {
         let lib = include_str!("lib.rs");
         let hud = include_str!("hud.rs");
         // Each needle also appears once in this test, so the code itself must hold a second copy.
         assert!(lib.matches("ShowWindow(hwnd, SW_SHOWNOACTIVATE)").count() >= 2);
+        let frame_refresh = lib
+            .find("refresh_undecorated_frame(hwnd)")
+            .expect("undecorated frame refresh before show");
+        let no_activate_show = lib
+            .find("ShowWindow(hwnd, SW_SHOWNOACTIVATE)")
+            .expect("raw no-activate show");
+        assert!(frame_refresh < no_activate_show);
         assert!(
             lib.matches("let failure = if !show_without_activation(&window) {")
                 .count()
