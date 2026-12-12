@@ -960,11 +960,14 @@ fn correlation(left: &[f32], right: &[f32]) -> f32 {
     cov / (vl * vr).sqrt()
 }
 
+/// One digit's averaged glyph cell and its sample count; `None` until a digit was learned.
+type DigitGlyph = Option<(Vec<f32>, u32)>;
+
 /// In-memory digit templates per font group (level, gold, K/D/A): averaged cells.
 #[derive(Clone, Debug, Default)]
 #[cfg_attr(not(test), allow(dead_code))]
 pub(crate) struct DigitTemplates {
-    fonts: [[Option<(Vec<f32>, u32)>; 10]; 3],
+    fonts: [[DigitGlyph; 10]; 3],
 }
 
 #[cfg_attr(not(test), allow(dead_code))]
@@ -2047,7 +2050,7 @@ mod tests {
         );
         let short = &pixels[..pixels.len() - 4];
         let luma = portrait_luma(&frame(short));
-        assert_eq!(luma.rows, vec!["-1"; SLOT_COUNT].join(","));
+        assert_eq!(luma.rows, ["-1"; SLOT_COUNT].join(","));
         assert_eq!(luma.row0_top, -1);
     }
 
@@ -2897,8 +2900,8 @@ mod tests {
         let counts = tracker.apply(
             at(1300),
             Some(1771),
-            &vec![None; SLOT_COUNT],
-            &vec![RowRead::default(); SLOT_COUNT],
+            &[const { None }; SLOT_COUNT],
+            &[RowRead::default(); SLOT_COUNT],
         );
         assert_eq!(counts, ReadCounts::default());
         let snapshot = tracker.snapshot().unwrap();
@@ -3107,7 +3110,7 @@ mod tests {
                     set(
                         &mut three,
                         x0 + 3 + index * 7 + col,
-                        top + row as i32,
+                        top + row,
                         [230, 230, 230],
                     );
                 }
