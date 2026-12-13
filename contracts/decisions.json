@@ -3539,13 +3539,11 @@
       "owner_role": "product owner",
       "decided_by": "product_owner",
       "decided_on": "2026-12-13",
-      "channel": "owner answer in chat on 2026-12-13 to the lead. Recorded by the lead; the amended requirement wording is an agent draft awaiting the owner's confirmation.",
+      "channel": "owner answer in chat on 2026-12-13 to the lead. Recorded by the lead. On 2026-12-14 the owner confirmed the amended MEDIA-009 wording and decided P5b (see not_decided and the DECISION-LOG entry).",
       "owner_words": "อนุญาตฟิลด์เพิ่ม ร่างแก้ MEDIA-009",
       "decision": "The mixer may log two timing lines per slider or mute apply (apply_start and apply_done) with a per-process request counter, slot kind, target kind, outcome, a short reason code, elapsed milliseconds of the Core Audio call and the number of sessions changed. MEDIA-009 and AC-MEDIA-009 are amended to list the permitted log fields, including three existing fields (muted state, failure code, session count). No executable, process, window, device or session identifier and no path is logged, and the lines are written only on a user action. No pass or fail logic is added and the 100 ms bound of UI-011 is unchanged. The text is in docs/governance/records/2026-12-13-mixer-apply-log-fields.md.",
       "not_decided": [
-        "The owner's confirmation of the drafted MEDIA-009 wording",
-        "What span the UI-011 100 ms bound covers (click to apply, or only the host call); elapsed_ms measures only the host Core Audio call",
-        "Merge of the T3 code (branch claude/mixer-apply-log-20261213, commit 324f5f04)"
+        "Which measurement covers the whole UI-011 100 ms span (click to applied); until one exists the bound is not marked PASS (owner, 2026-12-14: elapsed_ms of 100 or less is not counted as evidence of the bound, because it measures only the host Core Audio call)"
       ],
       "related": [
         "MEDIA-009",

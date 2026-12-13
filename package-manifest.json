@@ -15518,8 +15518,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 372188,
-      "sha256": "d7a37efd3beea1e03ba6c99531ca67f6e54b48783d9dc4fd6a8bfe9129ca1f0a"
+      "bytes": 372196,
+      "sha256": "62f1c1ca8e4bbecfce86248546b151692867dc38a9b4bb88bef6eb3d4fa25b1a"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17613,8 +17613,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 270364,
-      "sha256": "6602fc793b48eac2a29c4e46fa3609a4dbfa7ff43b189c45793d45edead159ef"
+      "bytes": 271415,
+      "sha256": "3284104803b27deb48d92d4718fafb7a04e6a0a7c58202c6efa13decf47ae427"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17743,8 +17743,8 @@
     },
     {
       "path": "docs/governance/records/2026-12-13-critical-media-and-visuals-answers.md",
-      "bytes": 4540,
-      "sha256": "3135b137b3f259eab7a56a26c3c0030c48d06d36ff316bdfeaa93adc96eab6f4"
+      "bytes": 4898,
+      "sha256": "80a3b02c64f16d8d5d511ed4db038486537a27aced4fb4eece7c4c599a19fc13"
     },
     {
       "path": "docs/governance/records/2026-12-13-m4a-criteria-and-native-evidence.md",
@@ -17758,8 +17758,8 @@
     },
     {
       "path": "docs/governance/records/2026-12-13-mixer-apply-log-fields.md",
-      "bytes": 2801,
-      "sha256": "1325f66eaa82682ccd83e0659dd94eb21dc85f59a8c1fb44c85e03c78679769c"
+      "bytes": 2918,
+      "sha256": "1abff6782d37f1005fc44f03a91b814044fdffbaebd3340009b122530e83d9d5"
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",
@@ -17798,8 +17798,8 @@
     },
     {
       "path": "docs/quality/NATIVE-EVIDENCE-PASS-RULES.md",
-      "bytes": 23577,
-      "sha256": "35ecf43795ec44392883c8ce0c1bc858ae44fb08f19182339065b47381b60a45"
+      "bytes": 23726,
+      "sha256": "a6cc23bd170d68178cb354abf43bcf94a8d9f4ce0118e6bff3ece8994e486c8f"
     },
     {
       "path": "docs/quality/NFR.md",

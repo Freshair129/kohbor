@@ -1,6 +1,6 @@
 # MEDIA-009: mixer apply timing log fields allowed (DEC-MIXER-APPLY-LOG-20261213)
 
-Status: **owner decision recorded; the requirement wording is an agent draft awaiting the owner's confirmation.** On 2026-12-13 the owner answered "อนุญาตฟิลด์เพิ่ม ร่างแก้ MEDIA-009" (source: `coord:reports/2026-12-13-owner-answer-mixer-log-fields.md`, SHA-256 prefix `529fddee2f82`). The lead (an agent) drafted the wording below. It is not owner-confirmed text until the owner confirms it.
+Status: **owner decision recorded; the requirement wording was confirmed by the owner on 2026-12-14** (chat answer "ตามที่แนะนำทั้งหมด" to the lead's question; it was an agent draft until then). On 2026-12-13 the owner answered "อนุญาตฟิลด์เพิ่ม ร่างแก้ MEDIA-009" (source: `coord:reports/2026-12-13-owner-answer-mixer-log-fields.md`, SHA-256 prefix `529fddee2f82`). The lead (an agent) drafted the wording below. It is not owner-confirmed text until the owner confirms it.
 
 ## Why
 
