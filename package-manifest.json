@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 130272,
-      "sha256": "75f773d88f77157de6d7f497be00cfb6e05de3f060e2cf2a7bbf212f6d07db9d"
+      "bytes": 130398,
+      "sha256": "e0ffb1cda36a789806822100219702c9f68087f6d2c08c82cc0aa65d4d67bf07"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -15518,8 +15518,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 370111,
-      "sha256": "5ad577057bdce0ced7824344f9f634a65bb99165977e659081ca41ea14953640"
+      "bytes": 372188,
+      "sha256": "d7a37efd3beea1e03ba6c99531ca67f6e54b48783d9dc4fd6a8bfe9129ca1f0a"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -15638,8 +15638,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 531022,
-      "sha256": "769f20f3e3e150a997f46e8e45cf6ed9267131a18d69edd72f4a3b37dafd5fdc"
+      "bytes": 531717,
+      "sha256": "3eb0f15bb1a357dbb8c454b57eb30da346d75947d33dfb595c0ef21b5f505f35"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -16803,8 +16803,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 43214,
-      "sha256": "a2fb4eff24d39bf002cb0907ec905cb764cb82002fd376f72e155a1e1a818a18"
+      "bytes": 43453,
+      "sha256": "5885bbaa626c10654ebf8a8f08582f391ca59e31a1020c1682d2971708be7de8"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17583,13 +17583,13 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 269182,
-      "sha256": "6b923a44daab44ceb27efab95f4f95c593e73d2a962f78a1242e16a2e9a51eb7"
+      "bytes": 270364,
+      "sha256": "6602fc793b48eac2a29c4e46fa3609a4dbfa7ff43b189c45793d45edead159ef"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
-      "bytes": 15291,
-      "sha256": "494da3d6d65642495af258ddc40c4392e00b67110825e2dfbbdf13b724ddfb8a"
+      "bytes": 16015,
+      "sha256": "bf1de28ddd0e2ac7ae4221a1a604e44e5d2af8290eb95b2936dfce4a9c2dd383"
     },
     {
       "path": "docs/governance/GLOSSARY.md",
@@ -17727,6 +17727,11 @@
       "sha256": "3bfc1bc434f9eaee23c750bd3665bbe02b2a7e9d6ae01ce4da484ace71a95b39"
     },
     {
+      "path": "docs/governance/records/2026-12-13-mixer-apply-log-fields.md",
+      "bytes": 2801,
+      "sha256": "1325f66eaa82682ccd83e0659dd94eb21dc85f59a8c1fb44c85e03c78679769c"
+    },
+    {
       "path": "docs/operations/GSI-REPLAY.md",
       "bytes": 6880,
       "sha256": "08873371cea87fe4309a118ac04abd7700ab59166bab7e20ccf7e4a78f424ff8"
@@ -17788,8 +17793,8 @@
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 372023,
-      "sha256": "1615e0e73ca887771b17e63f93f991e5662e2ed81925e49ee27ea1d2d88355c5"
+      "bytes": 372718,
+      "sha256": "e134655646eb2b324e5651947e03b0d0010b3688fbed8fbb76e0ea9ae67151b4"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
