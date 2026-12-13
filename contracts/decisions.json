@@ -3530,6 +3530,31 @@
         "DEC-MON-MEMORY-DATA-USE-20261211",
         "DEC-MON-DATA-EGRESS-20261211"
       ]
+    },
+    {
+      "id": "DEC-MIXER-APPLY-LOG-20261213",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "MEDIA-009 log field list and the measurability of the UI-011 100 ms bound from the app log",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-13",
+      "channel": "owner answer in chat on 2026-12-13 to the lead. Recorded by the lead; the amended requirement wording is an agent draft awaiting the owner's confirmation.",
+      "owner_words": "อนุญาตฟิลด์เพิ่ม ร่างแก้ MEDIA-009",
+      "decision": "The mixer may log two timing lines per slider or mute apply (apply_start and apply_done) with a per-process request counter, slot kind, target kind, outcome, a short reason code, elapsed milliseconds of the Core Audio call and the number of sessions changed. MEDIA-009 and AC-MEDIA-009 are amended to list the permitted log fields, including three existing fields (muted state, failure code, session count). No executable, process, window, device or session identifier and no path is logged, and the lines are written only on a user action. No pass or fail logic is added and the 100 ms bound of UI-011 is unchanged. The text is in docs/governance/records/2026-12-13-mixer-apply-log-fields.md.",
+      "not_decided": [
+        "The owner's confirmation of the drafted MEDIA-009 wording",
+        "What span the UI-011 100 ms bound covers (click to apply, or only the host call); elapsed_ms measures only the host Core Audio call",
+        "Merge of the T3 code (branch claude/mixer-apply-log-20261213, commit 324f5f04)"
+      ],
+      "related": [
+        "MEDIA-009",
+        "UI-011",
+        "DEC-EDGE-ORB",
+        "DEC-NATIVE-EVIDENCE"
+      ],
+      "safe_interim": "Until the code is merged the mixer logs only the existing lines and the 100 ms bound stays INDETERMINATE.",
+      "closure_evidence": "Owner confirmation of the MEDIA-009 wording; merged T3 code with its tests; native evidence of the 100 ms bound under the approved pass rule."
     }
   ]
 }
