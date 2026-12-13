@@ -15518,8 +15518,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 372196,
-      "sha256": "62f1c1ca8e4bbecfce86248546b151692867dc38a9b4bb88bef6eb3d4fa25b1a"
+      "bytes": 374812,
+      "sha256": "8e9d1adf97111b1ea2119d4de23f617ab2e42df303c576862cf2c9946b127eb7"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16898,13 +16898,13 @@
     },
     {
       "path": "docs/delivery/SDP.md",
-      "bytes": 5468,
-      "sha256": "520df643f222bac1a744104c6717ccd396112e51d987b80e5101f609204b5af8"
+      "bytes": 5858,
+      "sha256": "85e47abd9419dd8a5b4c7a625db754ce6a6ffadcf0f13804fdb3968221d2159e"
     },
     {
       "path": "docs/delivery/SPRINT-ROADMAP.md",
-      "bytes": 38860,
-      "sha256": "6a2417561afd885941f0e085189cd77dab50e15c90104a77cfb6d5a1d4a03938"
+      "bytes": 39371,
+      "sha256": "113724ebc4f0011811f160ce7c10b251005b938678c5a0c98b15d9315fcac142"
     },
     {
       "path": "docs/delivery/evidence/m1-live-2026-11-11-draft.png",
@@ -17613,8 +17613,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 271415,
-      "sha256": "3284104803b27deb48d92d4718fafb7a04e6a0a7c58202c6efa13decf47ae427"
+      "bytes": 272497,
+      "sha256": "ea0939b47f4ed2a6b2734cf57fe9304c0f2a738afd20804f4e708af5e6b47294"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",

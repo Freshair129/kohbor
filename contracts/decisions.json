@@ -3553,6 +3553,31 @@
       ],
       "safe_interim": "Until the code is merged the mixer logs only the existing lines and the 100 ms bound stays INDETERMINATE.",
       "closure_evidence": "Owner confirmation of the MEDIA-009 wording; merged T3 code with its tests; native evidence of the 100 ms bound under the approved pass rule."
+    },
+    {
+      "id": "DEC-M4A-NOT-REQUIRED-20261214",
+      "status": "decided",
+      "milestone": "M4a",
+      "blocks": "Whether the M4a first demonstration (one recorded live evidence match) is a gate before the rest of the roadmap.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-14",
+      "channel": "owner words in chat on 2026-12-14 to the lead (an agent); recorded by the lead, then confirmed by the owner's instruction \"บันทึกข้ามเดโมลง SDP เลย\".",
+      "owner_words": "ไม่ต้องทำเดโมดิ ก็ทำตัวแอปที่ใช้งานได้ตาม roadmap",
+      "decision": "The owner chose not to run the M4a demonstration and to build the working application per the roadmap instead. M4a is not scheduled as a gate and is NOT marked passed: no M4a receipt exists and none is claimed. The SDP exit-gate text for M4a stays as the definition of what such a match would certify, and the demo acceptance criteria confirmed on 2026-12-13 stay available if an M4a match is ever run. No requirement, acceptance criterion or threshold changes. Every M1 to M3 and later requirement still closes only on its own evidence class; native, live and acoustic evidence stay NOT_RUN until observed. Steps that waited for the demo no longer wait for it: the voice assistant measurement (step 3 of the Full MVP plan) and the pause on the Blink booster (kohbor-m4a-strict reading of 2026-11-30 is superseded for these waits).",
+      "not_decided": [
+        "Whether the online-service sequencing of DEC-MON-SEQUENCE-MVP-20261211 (only P1 fakes before M3 and M4a close; P2 onward after M4a) changes: this record does not change it, so Phase F P2 onward stays unstarted until the owner says",
+        "Which evidence replaces the demo's recorded live match for the native and live rows (ALERT-008, the mixer rows and others): the native session and the live checklist remain the only ways to observe them",
+        "Whether DEC-M4A-DEMO-SUBSET-20261201 is superseded in full or only for its gate role"
+      ],
+      "related": [
+        "DEC-M4A-DEMO-SUBSET-20261201",
+        "DEC-MON-SEQUENCE-MVP-20261211",
+        "DEC-NATIVE-EVIDENCE",
+        "DEC-MODELS"
+      ],
+      "safe_interim": "Roadmap work continues per milestone dependencies; items whose evidence needs the owner's eyes or ears stay NOT_RUN; Phase F stays as ordered on 2026-12-11.",
+      "closure_evidence": "Owner confirmation of the not_decided items, or a later decision that supersedes this record."
     }
   ]
 }
