@@ -104,9 +104,23 @@ class ApplySectionTests(unittest.TestCase):
         self.assertEqual([p["paired"] for p in apply["pairs"]], [True, True])
         self.assertEqual(apply["problems"], [])
 
-    def test_mixed_request_ids_sort_numbers_then_strings_then_none(self) -> None:
+    def test_mixed_request_ids_sort_numbers_then_strings(self) -> None:
         _, apply, *_ = rendered([start(None), start("zeta"), start(12), start("alpha"), start(3)])
-        self.assertEqual([p["request_id"] for p in apply["pairs"]], [3, 12, "alpha", "zeta", None])
+        self.assertEqual([p["request_id"] for p in apply["pairs"]], [3, 12, "alpha", "zeta"])
+
+    def test_invalid_request_ids_are_findings_and_never_pair(self) -> None:
+        bad_ids = [None, True, 1.5, [], {}]
+        rows = [start(value) for value in bad_ids] + [done(value) for value in bad_ids]
+        _, apply, *_ = rendered(rows)
+        self.assertEqual(len(apply["pairs"]), 0)
+        self.assertEqual(sum("request_id is missing or not a whole number or text" in p
+                             for p in apply["problems"]), 10)
+
+    def test_boolean_request_id_does_not_collide_with_integer_one(self) -> None:
+        _, apply, *_ = rendered([start(True), start(1), done(1)])
+        self.assertEqual([(p["request_id"], p["paired"]) for p in apply["pairs"]], [(1, True)])
+        self.assertTrue(any("request_id is missing or not a whole number or text" in p
+                            for p in apply["problems"]))
 
     def test_no_apply_lines_has_explicit_report(self) -> None:
         report, *_ = rendered([])
@@ -149,6 +163,24 @@ class OtherSectionsTests(unittest.TestCase):
         self.assertIn("3 renderer lines were dropped", "\n".join(ui["problems"]))
         self.assertTrue(any("rate limit" in p for p in ui["problems"]))
         self.assertIn("Host renderer rate-limit warnings: 1", report)
+
+    def test_non_text_ui_event_is_a_finding_without_crashing(self) -> None:
+        rows = [row("frontend", "ui", {"ui_event": ["unknown"]}, msg="safe"),
+                row("frontend", "ui", {"ui_event": None}, msg=["unknown"])]
+        _, _, ui, *_ = rendered(rows)
+        self.assertEqual(sum("ui event name is not text" in p for p in ui["problems"]), 2)
+
+    def test_non_text_mixer_event_is_ignored(self) -> None:
+        _, _, _, _, mixer = rendered([row(["odd"], "mixer")])
+        self.assertEqual(mixer["counts"], {})
+
+    def test_unusable_dropped_counts_add_findings_and_count_as_zero(self) -> None:
+        rows = [row("frontend", "ui", {"ui_event": "ui.log_dropped", "dropped": value})
+                for value in ("3", [3], True, 1.5, None)]
+        report, _, ui, *_ = rendered(rows)
+        self.assertEqual(sum("ui.log_dropped has no usable dropped count" in p
+                             for p in ui["problems"]), 5)
+        self.assertIn("lines the renderer dropped to stay under its cap: 0", report)
 
     def test_monitor_lines_and_absence_message(self) -> None:
         rows = [row("monitor_snapshot", "windowstyle", {"display_count": 2}),
@@ -200,10 +232,62 @@ class CliTests(unittest.TestCase):
                               row("boundary", "synthetic", ts=boundary), without_ts])
         result = self.run_cli("--file", str(path), "--since", boundary)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Lines read: 1; unreadable lines: 0", result.stdout)
+        self.assertIn("Lines read: 1; unreadable lines: 0; lines without a usable timestamp skipped by --since: 1", result.stdout)
         result = self.run_cli("--file", str(path))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Lines read: 3; unreadable lines: 0", result.stdout)
+
+    def test_since_compares_fractional_and_offset_instants(self) -> None:
+        path = self.root / "synthetic.log"
+        self.write_log(path, [row("fraction", "synthetic", ts="2026-12-13T09:30:00.123Z"),
+                              row("offset", "synthetic", ts="2026-12-13T16:30:00+07:00")])
+        result = self.run_cli("--file", str(path), "--since", "2026-12-13T09:30:00Z")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Lines read: 2; unreadable lines: 0", result.stdout)
+
+    def test_invalid_since_exits_before_reading_log(self) -> None:
+        result = self.run_cli("--file", str(self.root / "missing.log"), "--since", "not-a-time")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Invalid --since", result.stderr)
+        self.assertNotIn("No log file found", result.stderr)
+
+    def test_unusable_timestamps_are_skipped_and_counted(self) -> None:
+        path = self.root / "synthetic.log"
+        self.write_log(path, [row("number", "synthetic", ts=7), row("list", "synthetic", ts=["bad"]),
+                              row("bad-text", "synthetic", ts="not-a-time")])
+        result = self.run_cli("--file", str(path), "--since", "2026-12-13T00:00:00Z")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Lines read: 0; unreadable lines: 0; lines without a usable timestamp skipped by --since: 3",
+                      result.stdout)
+
+    def test_bom_first_line_is_read(self) -> None:
+        path = self.root / "synthetic.log"
+        path.write_text("\ufeff" + json.dumps(row("first", "synthetic")) + "\n", encoding="utf-8")
+        result = self.run_cli("--file", str(path))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Lines read: 1; unreadable lines: 0", result.stdout)
+
+    def test_missing_output_parent_exits_before_report_or_write(self) -> None:
+        path = self.root / "synthetic.log"
+        self.write_log(path, [row("safe", "synthetic")])
+        for option, output in (("--md", self.root / "missing" / "report.md"),
+                               ("--json", self.root / "missing" / "report.json")):
+            with self.subTest(option=option):
+                result = self.run_cli("--file", str(path), option, str(output))
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("parent folder", result.stderr)
+                self.assertFalse(output.exists())
+
+    def test_output_cannot_be_the_log_file(self) -> None:
+        path = self.root / "synthetic.log"
+        self.write_log(path, [row("safe", "synthetic")])
+        before = path.read_bytes()
+        result = self.run_cli("--file", str(path), "--json", str(path))
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("cannot be the log file", result.stderr)
+        self.assertEqual(path.read_bytes(), before)
 
     def test_file_option_reads_given_file(self) -> None:
         path = self.root / "chosen.log"
