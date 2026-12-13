@@ -2660,8 +2660,20 @@
             "The frozen commit itself and the date of the evidence match",
             "Whether the owner's wording of gate A8 on 2026-12-01 may be read as item 1 above: the lead recommended it and the owner accepted it, which is a looser reading than the full DEC-VISUALS closure"
           ]
-        }
-      ]
+        },
+          {
+            "amended_on": "2026-12-13",
+            "decided_by": "product_owner",
+            "owner_words": "(answer sheet pasted 2026-12-13) A1 ยืนยัน และเพิ่ม: ผมตรวจ commit 9 ตัวที่ฝังใน exe และ build ที่มี -dirty ใช้ไม่ได้ / A2 ห้ามตั้ง KOHBOR_LOG ในแมตช์ live (ตามร่าง) / B9 ยืนยัน: ส่วน \"ไม่ทับพื้นที่ป้องกัน\" ตัดสินด้วยสายตาและคำพูดคุณ / D5 ใบรับรอง = PASS สำหรับแถวที่เกิดและตรง log; แถวที่ไม่เกิดระบุ NOT_RUN พร้อมเหตุผล / all other rows: ยืนยันตามร่าง",
+            "channel": "owner answer sheet pasted into the chat on 2026-12-13, filled in on a web page the lead made from the draft criteria of 2026-12-01. Recorded by the lead; the readings are the lead's.",
+            "decision": "The draft acceptance criteria (gates A1 to A8, rows B1 to B12 including B10b, C, D1 to D5) are confirmed row by row as drafted, with these confirmed changes: A1 adds the lead's check of the 9-character embedded commit and the rule that a -dirty build cannot be used; A2 keeps the strict rule that KOHBOR_LOG is not set in the live match; A8 keeps the reading of 2026-12-13 (only the DEC-VISUALS parts the demo screens use); B9 'nothing over protected regions' is judged by the owner's eyes and words; D5: the live receipt is PASS for the rows that occurred and match the log, a row that did not occur is NOT_RUN with the reason recorded, and the verdict stays accepted under D3. The confirmed text is docs/governance/records/2026-12-13-m4a-demo-acceptance-criteria.md.",
+            "not_decided": [
+              "The state of the critical-media readiness (authorised clips, risk_alert SHA), a precondition of A8 that is not verified here",
+              "B7 when no own kill happens in the match",
+              "The live match date and the frozen commit (the owner tests once, when the features are complete)"
+            ]
+          }
+        ]
     },
     {
       "id": "DEC-DOCS-STRUCTURE-20261201",
