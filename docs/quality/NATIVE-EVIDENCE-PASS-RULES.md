@@ -1,6 +1,6 @@
 # Native Evidence Pass Rules
 
-Status: draft with partial owner approval. The owner asked for this document on 2026-12-13 and answered on the same day (record `docs/governance/records/2026-12-13-m4a-criteria-and-native-evidence.md`): the proposals in section 7 numbered P1, P2 and P6 to P12 are approved as drafted; P3 and P4 are open; for P5 the owner chose to add start and end log lines (a separate code task, not started). Values outside section 7 were taken from existing documents or code and are not changed by this status line.
+Status: draft with partial owner approval. The owner asked for this document on 2026-12-13 and answered on the same day (record `docs/governance/records/2026-12-13-m4a-criteria-and-native-evidence.md`): the proposals in section 7 numbered P1, P2 and P6 to P12 are approved as drafted; P3 and P4 are open; for P5 the owner chose to add start and end log lines (a separate code task, not started). Values outside section 7 were taken from existing documents or code and are not changed by this status line. Update after PR 207: the start and end log lines chosen for P5 are merged (see the note at the head of section 7); P5b, the question what counts as evidence of the 100 ms bound, is open.
 
 Written by an agent. Source: `F:\kohbor-coord\reports\2026-12-13-native-session-checklist.md`, SHA-256 prefix `46cf02e1a63d`. Applies to DEC-NATIVE-EVIDENCE sessions using the Lab exe. Language: English.
 
@@ -87,6 +87,9 @@ Until this table is filled, the checklist's second-monitor cases G2-03 through G
 ## 7. Proposed rules requiring owner decision
 
 Owner answer of 2026-12-13, by the order of the rows below (P1 to P12): P1 approved; P2 approved; P3 open (which loopback method); P4 open (tolerance for the dwell comparison); P5 the owner chose to add start and end log lines for the mixer apply bound (separate task, not started; until it exists the 100 ms bound stays INDETERMINATE); P6 to P12 approved as drafted. The table below keeps the original wording of each proposal and question.
+
+**Update after PR 207 (merge commit `14d44ae4`, 2026-12-13).** The start and end log lines chosen for P5 now exist in the code: `mixer/apply_start` (`request_id`, `slot`, `target`) and `mixer/apply_done` (`request_id`, `slot`, `target`, `outcome`, `reason`, `elapsed_ms`, `sessions`) around each slider or mute apply, with their fields permitted by MEDIA-009 as amended in PR 206. They appear only in an exe built after that merge. The rows below about the existing log having no start and end pair describe the log before PR 207. What the pair shows: `elapsed_ms` is the host's Core Audio call only (it excludes the click, the IPC hop, the wait for the mixer thread and what the owner hears); an `apply_start` without an `apply_done` is INDETERMINATE. **P5b, open (owner question):** does `elapsed_ms` of 100 or less count as evidence that a change was "applied within 100 ms" (UI-011), or must the bound cover another span? Until the owner decides, the lead reports the measured values and the 100 ms bound is not marked PASS; no threshold is changed and no pass logic is added. Checklist addendum: `coord:reports/2026-12-13-native-checklist-addendum-mixer-apply.md` (SHA-256 prefix `8c9fd121bf86`).
+
 
 | Proposed rule | Owner question |
 | --- | --- |
