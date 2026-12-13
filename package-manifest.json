@@ -28,8 +28,8 @@
     },
     {
       "path": "Cargo.lock",
-      "bytes": 136365,
-      "sha256": "25f331a66a62c7aafe1266e7d88e6f19d2e491257147dacea84fbb5a9d4fb29c"
+      "bytes": 136426,
+      "sha256": "e62196f2c664a61ce4a01ae5d6117e9059904e00682e266be1d7fd7e54efa166"
     },
     {
       "path": "Cargo.toml",
@@ -15638,8 +15638,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 531717,
-      "sha256": "3eb0f15bb1a357dbb8c454b57eb30da346d75947d33dfb595c0ef21b5f505f35"
+      "bytes": 532397,
+      "sha256": "dbb5a301e877b3c680608ff22b5102d76e415d9b628bb8804b399450741e90be"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -16523,18 +16523,48 @@
     },
     {
       "path": "crates/kohbor-recorder/Cargo.toml",
-      "bytes": 331,
-      "sha256": "b914ac80bc49d74426d0e63ecc30d7d30afc2872d9c4d2a8da6f48834b394f25"
+      "bytes": 423,
+      "sha256": "229be8ad5154bf56248fdad4492afe3de9d1c05e6cc7ce5a3212647bcb90f930"
     },
     {
       "path": "crates/kohbor-recorder/NOTES.md",
-      "bytes": 2064,
-      "sha256": "574c13191713765c6b3751947f0e7b71d1d377e7735f1f194aac4b9fd5612bf6"
+      "bytes": 8042,
+      "sha256": "301b4f0c238d82417a83c890f8add816cf0df43f7bcbb17a16ca1cb2c161d4b0"
     },
     {
       "path": "crates/kohbor-recorder/src/lib.rs",
-      "bytes": 6665,
-      "sha256": "0f90f2d13ee0ddcaf297afeae723c16381d5e603cab69bb335045b4925fa1a30"
+      "bytes": 6807,
+      "sha256": "85795799bf9a0c46e3c7d64216b81e6763362d9008787bf26e7f5fb6093b1c65"
+    },
+    {
+      "path": "crates/kohbor-recorder/src/obs_guard.rs",
+      "bytes": 23066,
+      "sha256": "f7797ad8959d7e6a2f571f28c8de5539434e4f0740730851ab8392f032b10567"
+    },
+    {
+      "path": "crates/kohbor-recorder/src/obs_health.rs",
+      "bytes": 11244,
+      "sha256": "be1b916f619fa2e4d313b7721c75a9c661678a7fd6581ec64e0cdfeb03fb9133"
+    },
+    {
+      "path": "crates/kohbor-recorder/src/obs_protocol.rs",
+      "bytes": 17034,
+      "sha256": "c1365d8348714971e24c884d3256257fc140a427f2b680c2d4d63d494d206790"
+    },
+    {
+      "path": "crates/kohbor-recorder/tests/obs_guard.rs",
+      "bytes": 39601,
+      "sha256": "bb4df7766af7cca937a50ec383f699452b05a7261aaa389262592ef7db39aa9c"
+    },
+    {
+      "path": "crates/kohbor-recorder/tests/obs_health.rs",
+      "bytes": 13557,
+      "sha256": "77ef1b43bc55e663bc04ea93eef1bb255c3ecd8b309fc7c72a8fee6ea4204b00"
+    },
+    {
+      "path": "crates/kohbor-recorder/tests/obs_protocol.rs",
+      "bytes": 10339,
+      "sha256": "e6e3c315931d99c2b81b4f0245dd98f5f5f207e506aceb964f274777cc0d989f"
     },
     {
       "path": "crates/kohbor-recorder/tests/planner.rs",
@@ -17788,8 +17818,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 95194,
-      "sha256": "27ca5ba2c4487b831bb0342808a859e31b3a1c5cdcc7eba3f6e75662f756c4a1"
+      "bytes": 95700,
+      "sha256": "a90846a25f6e917c93c195e9e61085cc541b8163641f8f9bd1e4406d70127295"
     },
     {
       "path": "docs/requirements/SRS.md",

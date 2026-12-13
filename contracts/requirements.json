@@ -6699,7 +6699,14 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-recorder/src/obs_guard.rs",
+          "crates/kohbor-recorder/src/obs_health.rs",
+          "crates/kohbor-recorder/src/obs_protocol.rs",
+          "crates/kohbor-recorder/tests/obs_guard.rs",
+          "crates/kohbor-recorder/tests/obs_health.rs",
+          "crates/kohbor-recorder/tests/obs_protocol.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-11",
@@ -6899,7 +6906,14 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-recorder/src/obs_guard.rs",
+          "crates/kohbor-recorder/src/obs_health.rs",
+          "crates/kohbor-recorder/src/obs_protocol.rs",
+          "crates/kohbor-recorder/tests/obs_guard.rs",
+          "crates/kohbor-recorder/tests/obs_health.rs",
+          "crates/kohbor-recorder/tests/obs_protocol.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-11",
