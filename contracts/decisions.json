@@ -237,6 +237,14 @@
           "owner_words": "Approve ผ่าน ยึด brand design board เป็นหลัก ออกแบบ design system ที่เหลือให้ครบทุกส่วน",
           "source": "coord:reports/frontend/owner-adoption-record-fable-ds-20261203.md",
           "scope": "Brand direction only. Does not close DEC-VISUALS: the unmeasured token values, pixel approval of the screens, native focus and safe-area evidence, the vector source of the logo lettering and mascot art rights remain open (closure_evidence)."
+        },
+        {
+          "topic": "Owner answers on the DEC-VISUALS parts that the M4a demo screens use (questions V1 to V6 of the page of 2026-12-13). V1, V2: measure the two needs_measurement token values (minimum_caption_px 12, minimum_interactive 44) on the owner's machine first; the lead prepares the measurement list, the owner reports. V3a to V3d and V3f (Overview, Live, post-game, overlay, orb and mixer panel): the owner wants to see them in the rehearsal first and will say; V3e (second-monitor deck) unanswered. V4: the native safe-area is measured with pass rules P11 and P12 in the native round on the Lab exe before the live build is frozen. V5: one rehearsal before the freeze (look, approve, measure), then freeze and play the real match. V6: the scoped amendment is recorded when V1 to V4 are complete.",
+          "acknowledged_by": "product_owner",
+          "acknowledged_on": "2026-12-13",
+          "channel": "owner answer sheet pasted into the chat on 2026-12-13, filled in on a web page the lead made (14 questions on critical-media readiness and DEC-VISUALS). Recorded by the lead; the readings are the lead's. CM2 and V3e were left unanswered.",
+          "source": "coord:reports/2026-12-13-owner-answers-critical-media-visuals.md (SHA-256 prefix 1e40e06df9ee); record docs/governance/records/2026-12-13-critical-media-and-visuals-answers.md",
+          "scope": "Order of work and method only. No screen is pixel-approved, no token value is measured or accepted, and no safe-area evidence exists yet, so DEC-VISUALS stays open and nothing in closure_evidence is satisfied. The V4 measurement is taken on the Lab exe; a native receipt binds only the exe it was taken on, so how it carries to the plain live build is for the owner to confirm. The scoped amendment waits for V1 to V4 (V6)."
         }
       ]
     },
@@ -369,6 +377,22 @@
             "Whether the owner's wording covers any cue other than health_danger, such as an objective tone: not stated"
           ],
           "evidence_note": "Rehearsal match 1, build c37c8a5 (unsigned, not the frozen candidate): log shows health_danger played 9 times with outcome admitted; critical readiness row showed ready after the pack store was repaired. Reconciliation file: coord:runs/m4a-rehearsal-c37c8a57-20261201/rehearsal-match-1/timeline.md"
+        },
+        {
+          "amended_on": "2026-12-13",
+          "decided_by": "product_owner",
+          "owner_words": "CM1: ใช่ ตามนี้ / CM2: (ยังไม่ตอบ) / CM3: ใช่ คุณเปิดแอปดูแถว Readiness แล้วบอกผม ถ้าไม่ ready = ไม่เริ่มแมตช์",
+          "channel": "owner answer sheet pasted into the chat on 2026-12-13, filled in on a web page the lead made (14 questions on critical-media readiness and DEC-VISUALS). Recorded by the lead; the readings are the lead's. CM2 and V3e were left unanswered.",
+          "decision": "For the M4a demo the only critical audio cue is health_danger (authorised); risk_alert and risk_revision are shown as not available and no audible missing-gank cue is claimed. In the frozen build the owner opens the app, reads the critical-media Readiness row and tells the lead; if it is not ready the evidence match does not start. This restates the existing authorisation and adds the precondition check; it authorises no new clip or SHA. Record: docs/governance/records/2026-12-13-critical-media-and-visuals-answers.md.",
+          "closes": [
+
+          ],
+          "not_decided": [
+            "CM2: whether the owner's 'ฟังแล้วใช้ได้' of 2026-12-02 also covers the objective tones of demo row B3 (unanswered; it stays scoped to health_danger)",
+            "risk_alert SHA-256 authorisation and a risk_revision effect",
+            "Origin and rights of the lab effects (still the owner's)",
+            "Whether the Readiness row actually shows ready in the frozen build (not checked; no frozen build exists)"
+          ]
         }
       ]
     },
@@ -2672,6 +2696,18 @@
               "B7 when no own kill happens in the match",
               "The live match date and the frozen commit (the owner tests once, when the features are complete)"
             ]
+          },
+          {
+            "amended_on": "2026-12-13",
+            "decided_by": "product_owner",
+            "owner_words": "V4: วัดด้วยขั้นตอน P11/P12 ในรอบ native (Lab exe) ก่อน freeze build live / V5: รอบซ้อมหนึ่งครั้งก่อน freeze: ดูหน้าจอ อนุมัติ วัด แล้วค่อย freeze และเล่นแมตช์จริง",
+            "channel": "owner answer sheet pasted into the chat on 2026-12-13, filled in on a web page the lead made (14 questions on critical-media readiness and DEC-VISUALS). Recorded by the lead; the readings are the lead's. CM2 and V3e were left unanswered.",
+            "decision": "Order of work before the evidence match: one rehearsal in which the owner looks at the demo screens, says what is approved and the measurements are taken; then the build is frozen; then the real match. Gate A8 is met for the overlay safe-area by measuring it with pass rules P11 and P12 in the native round (Lab exe) before the freeze, which also resolves the conflict with row B9: B9 keeps the eyes-only judgement in the live match and no protected-area measurement is taken there. Record: docs/governance/records/2026-12-13-critical-media-and-visuals-answers.md.",
+            "not_decided": [
+              "Whether a safe-area measurement taken on the Lab exe is accepted for the plain live build (a native receipt binds one exe SHA-256)",
+              "The V1 and V2 token measurements, the V3 pixel approvals (V3e unanswered) and the CM2 answer, all still open",
+              "The live match date and the frozen commit"
+            ]
           }
         ]
     },
@@ -3494,6 +3530,31 @@
         "DEC-MON-MEMORY-DATA-USE-20261211",
         "DEC-MON-DATA-EGRESS-20261211"
       ]
+    },
+    {
+      "id": "DEC-MIXER-APPLY-LOG-20261213",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "MEDIA-009 log field list and the measurability of the UI-011 100 ms bound from the app log",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-13",
+      "channel": "owner answer in chat on 2026-12-13 to the lead. Recorded by the lead; the amended requirement wording is an agent draft awaiting the owner's confirmation.",
+      "owner_words": "อนุญาตฟิลด์เพิ่ม ร่างแก้ MEDIA-009",
+      "decision": "The mixer may log two timing lines per slider or mute apply (apply_start and apply_done) with a per-process request counter, slot kind, target kind, outcome, a short reason code, elapsed milliseconds of the Core Audio call and the number of sessions changed. MEDIA-009 and AC-MEDIA-009 are amended to list the permitted log fields, including three existing fields (muted state, failure code, session count). No executable, process, window, device or session identifier and no path is logged, and the lines are written only on a user action. No pass or fail logic is added and the 100 ms bound of UI-011 is unchanged. The text is in docs/governance/records/2026-12-13-mixer-apply-log-fields.md.",
+      "not_decided": [
+        "The owner's confirmation of the drafted MEDIA-009 wording",
+        "What span the UI-011 100 ms bound covers (click to apply, or only the host call); elapsed_ms measures only the host Core Audio call",
+        "Merge of the T3 code (branch claude/mixer-apply-log-20261213, commit 324f5f04)"
+      ],
+      "related": [
+        "MEDIA-009",
+        "UI-011",
+        "DEC-EDGE-ORB",
+        "DEC-NATIVE-EVIDENCE"
+      ],
+      "safe_interim": "Until the code is merged the mixer logs only the existing lines and the 100 ms bound stays INDETERMINATE.",
+      "closure_evidence": "Owner confirmation of the MEDIA-009 wording; merged T3 code with its tests; native evidence of the 100 ms bound under the approved pass rule."
     }
   ]
 }
