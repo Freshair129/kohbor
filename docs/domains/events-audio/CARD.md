@@ -24,7 +24,8 @@ A map, not evidence. Decisions, requirements, contracts, code and tests outrank 
 ## 2. Owner decisions (ids only; text in contracts/decisions.json)
 
 - **Decided:** DEC-EVENT-AUDIO (decided 2026-11-30), DEC-HEALTH-DANGER, DEC-CRITICAL-MEDIA, DEC-PACK-AUDIO-OPTIONAL-VISUAL, DEC-BANNER-LAB-STYLE (consumer side only), DEC-EVENT-RUNE-SPAWN, DEC-MULTI-PACK, DEC-HERO-PACK-SNIPER-ULT, DEC-LAB-GATE (`crates/kohbor-lab`), DEC-RISK-DETAIL (host side: `apps/desktop/src-tauri/src/host.rs` plays the test cue).
-- **Open:** DEC-INTERFACES, DEC-PACK-CRYPTO, DEC-NATIVE-EVIDENCE, DEC-LAB-LOGIC (Lab tier-2 conditions).
+- **Decided:** DEC-NATIVE-EVIDENCE (decided 2026-12-13; defines separate evidence classes and hash-bound native/live receipts, without claiming results) (`contracts/decisions.json`).
+- **Open:** DEC-INTERFACES, DEC-PACK-CRYPTO, DEC-LAB-LOGIC (Lab tier-2 conditions).
 - **Deferred:** DEC-PACK-BANNER-ADDON.
 - Agent decisions in the S3-5 design (P1..P8) have no DEC id: see section 4.
 
@@ -32,11 +33,13 @@ A map, not evidence. Decisions, requirements, contracts, code and tests outrank 
 
 - Event intake, arbitration, host wiring and the `kohbor-lab` profile/replay sandbox map to `apps/desktop/src-tauri/src/intake.rs`, `apps/desktop/src-tauri/src/host.rs`, `crates/kohbor-events`, `crates/kohbor-lab` and [EVENT-AUDIO-SPEC](../../design/EVENT-AUDIO-SPEC.md).
 - Objective timing implementation and its patch-versioned table map to `crates/kohbor-events/src/objectives.rs`, `crates/kohbor-events/data/objective-timings.json` and `apps/desktop/src-tauri/src/objectives/` (ALERT-008).
+- Own-hero ultimate event detection maps to `crates/kohbor-events/src/ultimate.rs` (DEC-HERO-PACK-SNIPER-ULT).
 - Critical-media readiness and its authorized-media gate map to DEC-HEALTH-DANGER, DEC-CRITICAL-MEDIA and ALERT-007.
 - `first_blood` is an unresolved catalog/code conflict, see Q-EA-2 (DEC-EVENT-AUDIO; `contracts/event-catalog.json`; `apps/desktop/src-tauri/src/intake.rs`).
-- Special voice-pack events remain `proposed_unavailable` until live captures confirm their detectors (DEC-MULTI-PACK; `contracts/event-catalog.json`).
+- Catalog entries marked `proposed_unavailable` remain unavailable pending detector captures; catalog status alone is not live evidence (DEC-MULTI-PACK; `contracts/event-catalog.json`).
 - Device, acoustic and current-build owner/native acceptance remain pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE; QUALITY-001).
 - Command names and contract ownership remain open under DEC-INTERFACES.
+- Unverified: the full card's code and test claims were not rechecked; this pass checked decision states and selected changed source/spec sections (tools/validate_domains.py).
 
 ## 4. Open questions (no DEC id)
 
@@ -53,6 +56,8 @@ A map, not evidence. Decisions, requirements, contracts, code and tests outrank 
 - Contracts and fixtures: `contracts/event-catalog.json`, `contracts/audio-outcome.schema.json`, `fixtures/health-danger-golden.json` (replayed by `tools/validate_spec.py`).
 - Evidence: `docs/delivery/evidence/objective-timers-live/README.md` (owner-observed live run of the map-objective card on integ 9c96013; receipt PASS for its named scenario only).
 - Code: `crates/kohbor-events`, `crates/kohbor-audio`, `crates/kohbor-audio-native`, `apps/desktop/src-tauri/src/{audio,media}`.
+- Related Lab scoreboard clip code maps to `apps/desktop/src-tauri/src/lab_debug_clips/` and `apps/desktop/src-tauri/src/lab.rs` (`docs/design/KOHBOR-LAB.md`).
+- Related mixer apply logging maps to `apps/desktop/src-tauri/src/mixer/`; this module is outside this card's listed write areas (`apps/desktop/src-tauri/src/mixer/mod.rs`).
 
 ## 6. Traps and lessons
 

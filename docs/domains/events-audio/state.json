@@ -183,6 +183,16 @@
       "reviewed_sha256": "45ddea9f3a6be4799785cc15a9e8e79435492b13287b930bde8fb77409914e2a"
     },
     {
+      "path": "apps/desktop/src-tauri/src/lab_debug_clips",
+      "type": "code",
+      "role": "reference"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/mixer",
+      "type": "code",
+      "role": "reference"
+    },
+    {
       "path": "apps/desktop/src/lab",
       "type": "code",
       "role": "neighbour:ui-overlay"
@@ -204,9 +214,9 @@
     }
   ],
   "last_handoff": {
-    "task_id": "domain-cards-refresh-3",
-    "on": "2026-12-01",
-    "summary": "Re-verified against main 25120d82: DEC-EVENT-AUDIO decided, four DEC ids added, first_blood conflict recorded and left open; source and requirement records were not edited."
+    "task_id": "CARDS-REFRESH-C",
+    "on": "2026-12-14",
+    "summary": "Corrected native-evidence status and narrowed event availability wording; full card re-verification was not claimed."
   },
   "crates": [
     "kohbor-events",

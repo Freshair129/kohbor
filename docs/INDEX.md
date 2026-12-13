@@ -13,11 +13,11 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 | Document | Type | Status / approval | Governs or elaborates | Reader |
 | --- | --- | --- | --- | --- |
 | [PRD](product/PRD.md) | spec | draft 0.3.9, not approved | Problem, users, 19 product needs (PN-001..PN-017, PN-018, PN-019 provisional), outcomes, priorities and scope | Product, engineering, QA |
-| [SRS](requirements/SRS.md) | spec | draft 0.3.8, not approved | Context, constraints and all 128 atomic software requirements (count from `contracts/requirements.json`, 2026-12-01) | Engineering, QA |
+| [SRS](requirements/SRS.md) | spec | draft 0.3.8, not approved | Context, constraints and all 159 atomic software requirements (count from `contracts/requirements.json`, 2026-12-11) | Engineering, QA |
 | [RTM](requirements/RTM.csv) | registry (generated) | generated from the requirement registry | Need → requirement → design → test → evidence linkage | Engineering, QA, reviewers |
 | [Document Control](governance/DOCUMENT-CONTROL.md) | spec (process) | draft 0.3.8, not approved | Authority, baseline versions, review and change control (DEC-BASELINE) | All contributors |
 | [Decision Log](governance/DECISION-LOG.md) | record | draft 0.3.23, not approved as a document; each entry states its own approval | Delegated choices, owner decisions as recorded, unresolved dependencies | Product, engineering |
-| [Domain registry](domains/README.md) | registry | draft 0.1.1, not approved | Who owns which write areas, decisions and requirements; where each domain card is | Every agent, engineering lead |
+| [Domain registry](domains/README.md) | registry | draft 0.2.1, not approved | Who owns which write areas, decisions and requirements; where each domain card is | Every agent, engineering lead |
 | [README](../README.md) | notes | no front matter | Thai overview and reading order of the package | Everyone |
 | [GUIDE-TH](../GUIDE-TH.md) | notes | no front matter | Thai guide to the documents | Owner, Thai readers |
 | [AGENTS](../AGENTS.md) | spec (process) | owner-reserved | Instructions every agent follows; routing to this index and the domain cards | Every agent |

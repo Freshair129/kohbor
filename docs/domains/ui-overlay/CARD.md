@@ -13,30 +13,33 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 
 ## 1. Purpose and boundary
 
-- Owns: `apps/desktop/src/**`, docs/design/UX-SPEC.md, docs/design/VISUAL-DESIGN-PROPOSAL.md, `contracts/design-tokens.json`, `docs/design/visuals/**` (two DESIGN-NOTES.md files, HTML artboards, canvas files).
+- Owns: `apps/desktop/src/**`, docs/design/UX-SPEC.md, docs/design/VISUAL-DESIGN-PROPOSAL.md, `contracts/design-tokens.json`, `docs/design/visuals/**` (two DESIGN-NOTES.md files, HTML artboards, canvas files). Renderer modules include Analytics, `EnemyTimersOverlay.tsx`, `VoiceSettings.tsx`, `VoiceHud.tsx`, `AdviceSettings.tsx` and `voiceModel.ts` (`apps/desktop/src/**`).
 - Must not touch: host-core trust-boundary files (intake, secrets, containment, instance, atomic .rs, tauri.conf.json, capability files; docs/delivery/AGENT-WORKFLOW.md section 6). An overlay window needs edits to the last two, so it needs a `host-core` claim and an R2 read.
 - Interfaces: `host-core` (runtime-status, own-snapshot, settings-patch); `events-audio` and `packs` (AudioPanel, AudioHistory, EventBanner, PackPanel and their parsers sit in this write area, behaviour is theirs); `vision-risk` (map, markers); `account` (Share list screens are drawings only).
 
 ## 2. Owner decisions
 
-- Decided: DEC-SESSION-MONITOR, DEC-LIVE-SECOND-MONITOR, DEC-OVERVIEW, DEC-ANALYTICS-V2, DEC-LANE-EXPECTATION, DEC-UX-REVIEW-20261125, DEC-ANALYTICS-LAYOUT, DEC-AI-PROVIDERS, DEC-REPLAY-AUTO-PARSE, DEC-REPLAY-INTEGRATION, DEC-POSITIONING-20261125, DEC-EDGE-ORB, DEC-PICK-STATS, DEC-TOPBAR-CV, DEC-SHOW-APP-HOTKEY, DEC-ITEM-SUGGEST, DEC-DRAFT-BAR, DEC-OWN-HERO-CARD-DENSITY, DEC-SETTINGS-LAYOUT, DEC-BANNER-WARMUP, DEC-DESIGN-SYSTEM-20261203 (F-06 applied: `--brand-edge` retired, decoration edges use `--brand-hover`, state edges use `--text`); stat-icon presentation is recorded in [DECISION-LOG](../../governance/DECISION-LOG.md); adjacent: DEC-BANNER-LAB-STYLE (banner look, does not approve tokens), DEC-SHARE-LIST (design only).
-- Open: DEC-VISUALS (record still open; the proposal is docs/design/VISUAL-DESIGN-PROPOSAL.md), DEC-INTERFACES, DEC-NATIVE-EVIDENCE, DEC-SOCIAL.
+- Decided: DEC-SESSION-MONITOR, DEC-LIVE-SECOND-MONITOR, DEC-OVERVIEW, DEC-ANALYTICS-V2, DEC-ANALYTICS-PARITY-20261211, DEC-LANE-EXPECTATION, DEC-UX-REVIEW-20261125, DEC-ANALYTICS-LAYOUT, DEC-AI-PROVIDERS, DEC-REPLAY-AUTO-PARSE, DEC-REPLAY-INTEGRATION, DEC-POSITIONING-20261125, DEC-EDGE-ORB, DEC-PICK-STATS, DEC-TOPBAR-CV, DEC-SHOW-APP-HOTKEY, DEC-ITEM-SUGGEST, DEC-DRAFT-BAR, DEC-OWN-HERO-CARD-DENSITY, DEC-SETTINGS-LAYOUT, DEC-BANNER-WARMUP, DEC-DESIGN-SYSTEM-20261203 (F-06 applied: `--brand-edge` retired, decoration edges use `--brand-hover`, state edges use `--text`); stat-icon presentation is recorded in [DECISION-LOG](../../governance/DECISION-LOG.md); adjacent: DEC-BANNER-LAB-STYLE (banner look, does not approve tokens), DEC-SHARE-LIST (design only).
+- Decided: DEC-NATIVE-EVIDENCE defines native/live evidence classes and exact-executable receipt binding; no native/live result is claimed (DEC-NATIVE-EVIDENCE).
+- Decided: DEC-UI007-TAP-START-20261209 sets enemy timers to start by player tap in the in-game strip, which does not activate or focus Dota (DEC-UI007-TAP-START-20261209).
+- Open: DEC-VISUALS (record still open; the proposal is docs/design/VISUAL-DESIGN-PROPOSAL.md), DEC-INTERFACES, DEC-SOCIAL, DEC-PRO-PLAYER-CARD; its data source, image rights, privacy treatment and any computed rating remain undecided (DEC-PRO-PLAYER-CARD).
 
 ## 3. Now / Next / Blocked
 
 - Overview and Live/second-monitor layout map to [UX-SPEC](../../design/UX-SPEC.md) (UI-002, UI-016, UI-020; DEC-OVERVIEW; DEC-ANALYTICS-LAYOUT).
-- Analytics UI-021/UI-022 and replay entry points map to [ANALYTICS-HOST-API](../../design/ANALYTICS-HOST-API.md), [ANALYTICS-LAYOUT-IMPLEMENTATION](../../design/ANALYTICS-LAYOUT-IMPLEMENTATION.md) and [REPLAY-PIPELINE](../../design/REPLAY-PIPELINE.md); optional OpenDota benchmarks in the compare tab, off by default, live request not yet owner-checked ([HERO-BENCHMARKS](../../design/HERO-BENCHMARKS.md); DEC-POSITIONING-20261125 item 2).
+- Analytics UI-021/UI-022, UI-028–UI-036 and replay entry points map to [ANALYTICS-HOST-API](../../design/ANALYTICS-HOST-API.md), [ANALYTICS-LAYOUT-IMPLEMENTATION](../../design/ANALYTICS-LAYOUT-IMPLEMENTATION.md) and [REPLAY-PIPELINE](../../design/REPLAY-PIPELINE.md); renderer modules are under `apps/desktop/src/analytics/` (DEC-ANALYTICS-PARITY-20261211). Optional OpenDota benchmarks in the compare tab remain off by default, with the live request not yet owner-checked ([HERO-BENCHMARKS](../../design/HERO-BENCHMARKS.md); DEC-POSITIONING-20261125 item 2).
 - The expert lane-expectation table remains empty pending reviewed coach rows (DEC-LANE-EXPECTATION; [LANE-EXPECTATION](../../design/LANE-EXPECTATION.md)).
 - AI provider controls stay hidden in normal mode and gated to Developer mode (DEC-AI-PROVIDERS; DEC-UX-REVIEW-20261125; DEC-POSITIONING-20261125).
-- The Store has a Developer-mode preview only; commerce remains undecided (DEC-COMMERCE-INTENT; DEC-POSITIONING-20261125; [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md)).
+- The Store is a Developer-mode preview; DEC-COMMERCE-INTENT records intent only, and the store, wallet and payments service remain later and unbuilt ([SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md); DEC-COMMERCE-INTENT).
 - Overlay, layout editor and objective-alert modules map to `apps/desktop/src-tauri/src/overlay.rs`, `apps/desktop/src/layoutEditor/`, `apps/desktop/src/HudStage.tsx` and [S6-OVERLAY-SLICE](../../design/S6-OVERLAY-SLICE.md) (UI-001, UI-015; ALERT-008).
 - Current-build owner/native acceptance and Windows measurements remain pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE; QUALITY-003).
-- UI-014 and STATS-004 are listed in state.json; no item-suggestion code exists yet (DEC-ITEM-SUGGEST; UI-014; STATS-004). Open overlay content and banner-size questions remain Q-UI-1 and Q-UI-2 below (UI-001, UI-003).
+- Full re-verification at 4f72fc1e is incomplete: 106 changed write-area files and 13 changed artefacts since 25120d82 were not all re-read; the marker remains at 25120d82 (CARDS-REFRESH-B).
 
 ## 4. Open questions
 
 - Q-UI-1 (owner: product owner, raised 2026-11-13): does the overlay carry an HP/mana own-stat row? UX-SPEC says yes, the roadmap says no (docs/design/UX-SPEC.md line 206; docs/delivery/SPRINT-ROADMAP.md lines 153 and 159).
 - Q-UI-2 (owner: product owner, raised 2026-11-13; DECIDED as design direction 2026-12-03 in DEC-DESIGN-SYSTEM-20261203, choice F-04: clip master 1280x480, stage 640x240 at exactly half scale, 360x203 dropped; the code and docs/design/S6-OVERLAY-SLICE.md still describe 720x220 and the native safe-area re-measure under UX-SPEC section 8 is NOT done, so the item stays open until both are done): which banner size is binding: 360x203 clip, 720x220 stage, or 1280x480 WebM? (360x203: docs/design/visuals/s3-audio-ui/DESIGN-NOTES.md section 6 item 3; 720x220: docs/delivery/SPRINT-ROADMAP.md line 153; 1280x480: DEC-BANNER-LAB-STYLE)
+- UI-014 and STATS-004 are listed in state.json; no item-suggestion code exists yet (DEC-ITEM-SUGGEST; UI-014; STATS-004).
 
 ## 5. Artefacts
 

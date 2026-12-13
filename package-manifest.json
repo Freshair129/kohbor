@@ -16834,7 +16834,7 @@
     {
       "path": "docs/INDEX.md",
       "bytes": 43453,
-      "sha256": "5885bbaa626c10654ebf8a8f08582f391ca59e31a1020c1682d2971708be7de8"
+      "sha256": "8e03b0b3f18a8c8297662937730e44db3ffaf68bea39b616dc8cd99b2d0a7bec"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17478,53 +17478,53 @@
     },
     {
       "path": "docs/domains/README.md",
-      "bytes": 9012,
-      "sha256": "5730a6c102c607558f1c4aaebaa79cd5f8d70d9d1451beec330eb6e67234a039"
+      "bytes": 9295,
+      "sha256": "4a92438591f8836e52ba89b8d4035a94518cbb7d9f30a841fb9eb1a0059f0297"
     },
     {
       "path": "docs/domains/account/CARD.md",
-      "bytes": 5782,
-      "sha256": "f93ed863d9cd6409a77e08dd01e37a7a4ca543344113c65aa77e6aeb2c773da6"
+      "bytes": 6335,
+      "sha256": "cb689c4f6ee73d49d1e1b5bcd363ee0ddf183628920f59d1e71e43395e3e04c5"
     },
     {
       "path": "docs/domains/account/state.json",
-      "bytes": 4283,
-      "sha256": "51ed0ca8555870478007fa54d2ee19f2140595b7b0a53f8a4846538d865f6975"
+      "bytes": 4344,
+      "sha256": "7533af6f5697c15691560599db3284b195559350fadfd5b2cabb8ac255cf28d2"
     },
     {
       "path": "docs/domains/banner-lab/CARD.md",
-      "bytes": 8862,
-      "sha256": "df5709c49d42092dbfb9f1311f4bc8005afeacd56e23fad387aaced996cf54a4"
+      "bytes": 9333,
+      "sha256": "c0f0e7598ef3794fa69fee4cb10c56ca1d2ed848557022b8a9417db92be9aea0"
     },
     {
       "path": "docs/domains/banner-lab/state.json",
-      "bytes": 5629,
-      "sha256": "db8640b14083a90d30999bf45b346b279f17b26a22180e401ff4a3d05a27f451"
+      "bytes": 5968,
+      "sha256": "9666d907a663a346c15a51afd40fe958909439520d913542a9bbc3554f3a2331"
     },
     {
       "path": "docs/domains/commerce/CARD.md",
-      "bytes": 5520,
-      "sha256": "57526553773ce0d98fc0b5938b523581671dc6d75cf7de587d3ddf7570e7f1d3"
+      "bytes": 6671,
+      "sha256": "e8dfa439aef19ef650fa490fb85d6ab17e38071cc88c10fe45550cc942c2aa8a"
     },
     {
       "path": "docs/domains/commerce/state.json",
-      "bytes": 4230,
-      "sha256": "0290e76ef2409a44bd5026437a5c936105fde2ccb078d77ee85895ee6d173534"
+      "bytes": 4321,
+      "sha256": "4808e46efd7527c3c02acb247486efcd1eb71123657f003fd991dc94ce763ab3"
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
-      "bytes": 8755,
-      "sha256": "64eca6094c649e3e2c325a145ab23e8c76b2e6e9f85fed441464430ea47a144d"
+      "bytes": 9572,
+      "sha256": "55f3377ed697c9961804e349aca5a2aeb90e2e489a141bdc7a41df4d40f43f7f"
     },
     {
       "path": "docs/domains/events-audio/state.json",
-      "bytes": 6038,
-      "sha256": "4c638df1028c4cdb3f299d8b038f4588d48dbebb3b8229492899093d232151d6"
+      "bytes": 6207,
+      "sha256": "b244f5b8cd67ca9a9b33c06d7ed74d01cfbdc2ca865d7f725cb6f1b8efa24c0c"
     },
     {
       "path": "docs/domains/governance/CARD.md",
-      "bytes": 6003,
-      "sha256": "65f9ec69fe76f6621346e54a03aa4d24d06971c99c55a38b4b9dda51a9f570d3"
+      "bytes": 6203,
+      "sha256": "fba3f4fde4e23ac76eda00313756d29f47d12f7c551ab102a60ea7c18d887c6a"
     },
     {
       "path": "docs/domains/governance/CHARTER.json",
@@ -17533,58 +17533,58 @@
     },
     {
       "path": "docs/domains/governance/state.json",
-      "bytes": 7188,
-      "sha256": "e75245add167ad2a88f339d9beb8978ad62169c2685c86e74a0f9e7f1c23e69d"
+      "bytes": 7140,
+      "sha256": "f8fd7dfb3971c9f284b28f4e05851836506b6961e29abd028a65d82a4181d379"
     },
     {
       "path": "docs/domains/host-core/CARD.md",
-      "bytes": 6378,
-      "sha256": "2f3ead24a4ef01bd79b691ed8ab08ad80e1479ebe96d91af573131ec0158dae9"
+      "bytes": 7080,
+      "sha256": "afd793d726de253c56fc41cce375084a8f5fa2680e351450cfe0d0405f45e1d1"
     },
     {
       "path": "docs/domains/host-core/state.json",
-      "bytes": 8206,
-      "sha256": "d760f0bd5cab199d49e0fa61a6f86a0f177bb70a8c51d1634d046929aa94eac5"
+      "bytes": 8430,
+      "sha256": "d2d78a2a6e0664740f1c62877b2902d056ea853216c0d338816d4f16bbf51dce"
     },
     {
       "path": "docs/domains/online-services/CARD.md",
-      "bytes": 2762,
-      "sha256": "17b704475ed301b4a7cbb9dd17c6f3717dac7f738f32ec1b611c77dba3a3c2a2"
+      "bytes": 3427,
+      "sha256": "0acc73b4eac8d353aedfc843a41ebe3e350c87de2e2be4f0a40489d5febcfa1e"
     },
     {
       "path": "docs/domains/online-services/state.json",
-      "bytes": 1612,
-      "sha256": "3b2d1ae78b60348107406143e1d0ff62bddfa332c0bcdcc3405511f8ebc23fab"
+      "bytes": 1678,
+      "sha256": "e70340a4e88026356e5e875574af8c7b30772375302710e6fb781a0317b10f54"
     },
     {
       "path": "docs/domains/packs/CARD.md",
-      "bytes": 9208,
-      "sha256": "5960e04f224bebba0eb3d9829e6aabf153a14862d519287057bf9ff905183ba6"
+      "bytes": 10332,
+      "sha256": "533c91c49cba287acc64b322b97b5efe0c6dd5bbeba2cbdaf863637d8db34ed5"
     },
     {
       "path": "docs/domains/packs/state.json",
-      "bytes": 4906,
-      "sha256": "5901631c8c85b5c791e9d33001ceee6323e725722c57f24b2abd4d2b874c9663"
+      "bytes": 4986,
+      "sha256": "5de83b72b00f0f7e943188e945dcaa97cb3f4ee3094a1e17a9ca48b49ceaa5bc"
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 7112,
-      "sha256": "fa1b2b44da1079b75c54be79709cfd9a02c5ebedaf4a2cd4080259a0e48395d8"
+      "bytes": 8023,
+      "sha256": "877f11bef25aec0424f7c5f65d11c8ff6538b460add5f23786ca5bbc4fb1585c"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",
-      "bytes": 7959,
-      "sha256": "4d183ed8a3866ae786b678a23c757cb3a530423aa21951404bae32b05cb2aa2c"
+      "bytes": 8056,
+      "sha256": "7c923a9402b434eee584f9cfa49f052cd203446299a5a5590c7f1dd8fd903ec5"
     },
     {
       "path": "docs/domains/vision-risk/CARD.md",
-      "bytes": 7345,
-      "sha256": "db75708d353b3582a3f44849892d9a3015f49db20c62b050857a0c99d9d1dc00"
+      "bytes": 7752,
+      "sha256": "861db043d3630ab98c940fca9360c3e49b7a2ab71f0df4e59aa24787af1de86a"
     },
     {
       "path": "docs/domains/vision-risk/state.json",
-      "bytes": 5537,
-      "sha256": "f40e16acdc10db000407c44ecd03d1f74a53c5558e719d0f3b641ef768f77cda"
+      "bytes": 5575,
+      "sha256": "136435a25072f4b0d9651726826060aaf2b9dbcf20f275d4b026be881541fc7c"
     },
     {
       "path": "docs/examples/news.sample.json",

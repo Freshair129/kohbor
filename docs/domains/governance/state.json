@@ -262,9 +262,9 @@
     }
   ],
   "last_handoff": {
-    "task_id": "domain-cards-refresh-2",
-    "on": "2026-11-25",
-    "summary": "Refreshed domain maps from current source documents and assigned existing requirements and crates; source and requirement records were not edited."
+    "task_id": "CARDS-REFRESH-C",
+    "on": "2026-12-14",
+    "summary": "Checked the decision list and current governance instructions; full card re-verification was not claimed."
   },
   "crates": []
 }

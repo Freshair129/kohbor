@@ -27,9 +27,9 @@ Production lab for event banners (silent WebM with alpha plus a mixed WAV) and f
 
 - Decided: DEC-BANNER-LAB-STYLE, DEC-BANNER-WORKER, DEC-PACK-AUDIO-OPTIONAL-VISUAL, DEC-COMMERCE-INTENT, DEC-MULTI-PACK, DEC-POSITIONING-20261125
 - DEC-BANNER-LAB-STYLE does NOT approve: DEC-VISUALS tokens, any clip as critical media (DEC-CRITICAL-MEDIA), rights to a voice, shipping any banner. Pipeline in one line: a WebGL2 renderer in headless Edge piped to a pinned ffmpeg, rebuilt by one command (`lab:fable/build.mjs`; `--only` and `--skip-pack` exist), then `kohbor-pack-build`.
-- Decided: DEC-CRITICAL-MEDIA, DEC-EVENT-RUNE-SPAWN
+- Decided: DEC-CRITICAL-MEDIA, DEC-EVENT-RUNE-SPAWN, DEC-RISK-DETAIL
 - Open: DEC-VISUALS
-- Proposed: DEC-EVENT-AUDIO
+- Decided: DEC-EVENT-AUDIO (2026-11-30; spec and catalog accepted as proposed; `first_blood` stays unavailable pending capture) (`contracts/decisions.json`).
 - Deferred: DEC-PACK-BANNER-ADDON
 
 ## 3. Now / Next / Blocked
@@ -41,9 +41,10 @@ Production lab for event banners (silent WebM with alpha plus a mixed WAV) and f
 - Next: Owner listening and real-overlay acceptance remain open (`DEC-BANNER-LAB-STYLE`; `docs/delivery/SPRINT-ROADMAP.md`).
 - Next: Icon docked onto the plaque (owner preference, not built) needs a recorded amendment of the style decision first. DEC-BANNER-LAB-STYLE
 - Blocked: `rune_spawn` has no catalog entry and no detector; stays asset-only. DEC-EVENT-RUNE-SPAWN
-- Blocked: `risk_alert` is a catalog event whose detector status is only the lab's claim (UNVERIFIED here); stays asset-only. DEC-EVENT-AUDIO
-- Blocked: special voice-pack events stay unavailable until live captures confirm their detectors (`DEC-MULTI-PACK`; `contracts/event-catalog.json`).
+- Blocked: `risk_alert` has source detector/admission code, but current host inputs keep the evaluator silent and its critical clip remains not ready pending SHA-256 (`apps/desktop/src-tauri/src/risk_admission.rs`; `contracts/critical-media-authorized.json`; DEC-CRITICAL-MEDIA).
+- Blocked: catalog entries marked `proposed_unavailable` remain unavailable pending detector captures; catalog status alone is not live evidence (`DEC-MULTI-PACK`; `contracts/event-catalog.json`).
 - Blocked: rights review before public release remains with the owner's rights team (`DEC-POSITIONING-20261125`; `DEC-REPLAY-INTEGRATION`).
+- Unverified: every `lab:` workspace claim remains unchecked, and repository-side references were only partially rechecked (`state.json`).
 
 ## 4. Open questions (no DEC id yet)
 
