@@ -958,8 +958,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/window_style_probe.rs",
-      "bytes": 20544,
-      "sha256": "1cbff305124dddc24d8b212fe87cc89ae25fae0af26a92b62f4c64734adc2f62"
+      "bytes": 27352,
+      "sha256": "cb265363dbb3f195771a724fa9293130a63374f383c282d6ce72762759d6c4d3"
     },
     {
       "path": "apps/desktop/src-tauri/tauri.conf.json",
@@ -988,8 +988,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 29357,
-      "sha256": "d72f85dfeaea25f747de80915f6f349ed2cf939d5645894bf2a9140df86ec547"
+      "bytes": 34195,
+      "sha256": "7a52a4748ed8121a7cde6052308a334c3d6c9733cb3df72eb04f454a6bb8e14e"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -1038,8 +1038,8 @@
     },
     {
       "path": "apps/desktop/src/ObjectiveSettings.tsx",
-      "bytes": 7745,
-      "sha256": "f57d78cdae48e8c5e156fa211d288d9970daa0893a29e2c122b3373447a7f0f2"
+      "bytes": 7994,
+      "sha256": "26e6fe1489f434578fe069c4fa05773013ad3a4636f42bb1f6700bd733c7cd7f"
     },
     {
       "path": "apps/desktop/src/OverlayChip.tsx",
@@ -13363,8 +13363,8 @@
     },
     {
       "path": "apps/desktop/src/layoutEditor/LayoutEditor.tsx",
-      "bytes": 12893,
-      "sha256": "c58c5f4482071aaf69f7674bb7194393c51cd3f72a89b685d10247b0e1a53b87"
+      "bytes": 13522,
+      "sha256": "d4a9c777a27b263dc0be5daa96ee6445676ff92579785adb09cf83fd4fe94cb7"
     },
     {
       "path": "apps/desktop/src/layoutEditor/fullscreen.ts",
@@ -13378,8 +13378,8 @@
     },
     {
       "path": "apps/desktop/src/live/AgentOrb.tsx",
-      "bytes": 2057,
-      "sha256": "6bf77025a5b4956aaee7e0b6b01655673d1e671f143c81c7032707e5c77b9bbb"
+      "bytes": 2441,
+      "sha256": "8043dd8d68ab485897485100e29b4cbe4bbd411cfc914a020a000f10cf1c5917"
     },
     {
       "path": "apps/desktop/src/live/DangerMeter.tsx",
@@ -13413,8 +13413,8 @@
     },
     {
       "path": "apps/desktop/src/live/MapCountdowns.tsx",
-      "bytes": 5729,
-      "sha256": "d1bf8970d3d948a8205bb01ada7091c6bbe513b23bbe648f8127d19121baee36"
+      "bytes": 7128,
+      "sha256": "0b23734c6b0a0e1c57293f3b50a9208c80b10cba4eb3390c448beb287a2b6635"
     },
     {
       "path": "apps/desktop/src/live/MapRoshanStatus.tsx",
@@ -13433,8 +13433,8 @@
     },
     {
       "path": "apps/desktop/src/live/PinnedPanels.tsx",
-      "bytes": 8676,
-      "sha256": "af41a10c1f552631a62ae9fdbc40999a3f5844568b72aa86a3a8048d21ae957f"
+      "bytes": 10216,
+      "sha256": "da5b030ebc69111eeeb58fdf7176314440745cca9c1b4858ededfe960d6c5492"
     },
     {
       "path": "apps/desktop/src/live/PostGameSummary.tsx",
@@ -13468,8 +13468,8 @@
     },
     {
       "path": "apps/desktop/src/live/SecondMonitorDeck.tsx",
-      "bytes": 10232,
-      "sha256": "88b892cd2997137ec3821a0ecd20f4d5cf92709178550d5b65b7326065632724"
+      "bytes": 14875,
+      "sha256": "18bc4db09ec3016efb1e3e5e29f0f7eaa18b1982413b51411ef7b9ace397ccdd"
     },
     {
       "path": "apps/desktop/src/live/SecondMonitorToggle.tsx",
@@ -13783,8 +13783,8 @@
     },
     {
       "path": "apps/desktop/src/live/useSecondMonitorSide.ts",
-      "bytes": 956,
-      "sha256": "ec619c988d890f514774336773017fcc108ee94ae04d9a30f4e80d57a4d03613"
+      "bytes": 2048,
+      "sha256": "7b653ca267bca8c7fd4a27adc16143814e30f276b51188c335d5e66cc8c3870b"
     },
     {
       "path": "apps/desktop/src/live/useSightingMark.ts",
@@ -13803,8 +13803,8 @@
     },
     {
       "path": "apps/desktop/src/logs/frontend.ts",
-      "bytes": 2698,
-      "sha256": "33b174ea509b12c49a1f3fd7bd6a34df93f0c4b876032c70ad195e8ed2ec00f4"
+      "bytes": 17238,
+      "sha256": "1f392acfa1ebae80824a4d0baa5457de89210d9a70d8065b16f906dcaaf386dd"
     },
     {
       "path": "apps/desktop/src/logs/host.ts",
@@ -13898,8 +13898,8 @@
     },
     {
       "path": "apps/desktop/src/orb/OrbSettings.tsx",
-      "bytes": 14555,
-      "sha256": "7f553033b5bd762d28179c1706b64584cf5d1a14c6750d3d032f394553b20082"
+      "bytes": 20242,
+      "sha256": "dcb82765499d31dc553ffc410ee201bf19a4cd40a1be1c150e279f3dac37a5d5"
     },
     {
       "path": "apps/desktop/src/orb/OrbStage.tsx",
@@ -14323,8 +14323,8 @@
     },
     {
       "path": "apps/desktop/src/shared/Dialog.tsx",
-      "bytes": 3946,
-      "sha256": "ad6d5cc2e29e45c9cbd96e23564101617773968f1f156c2959605663e7e6feb3"
+      "bytes": 6361,
+      "sha256": "be871fd09ba14de6fc57ecf2ff9a5ab955bf5ba98510a89819e8514f6d85c7fa"
     },
     {
       "path": "apps/desktop/src/shared/dialog.css",
@@ -14753,8 +14753,8 @@
     },
     {
       "path": "apps/desktop/tests/deck-state.test.ts",
-      "bytes": 5727,
-      "sha256": "ab3260163c46fe066008fc15e8862dd43f1b06a60b44e3dc31eca9c1869e037b"
+      "bytes": 7645,
+      "sha256": "4272b4764004b3e0ca5d9f89494402fba89aa3f07e43aab86c4081784d58b508"
     },
     {
       "path": "apps/desktop/tests/derived-stats.test.ts",
@@ -14763,8 +14763,8 @@
     },
     {
       "path": "apps/desktop/tests/dialog.test.ts",
-      "bytes": 2725,
-      "sha256": "4cc7ed94717844abba79ca5d9c002ed4b74aa7c7b7f65ee0efefc953dbdd6fcb"
+      "bytes": 4403,
+      "sha256": "669418e00887c1526887a061a890717bd94815f459df2b3f9922d613808606e7"
     },
     {
       "path": "apps/desktop/tests/draft-bar.test.ts",
@@ -14953,8 +14953,8 @@
     },
     {
       "path": "apps/desktop/tests/layoutEditor.test.ts",
-      "bytes": 12750,
-      "sha256": "9a7c7eb6eef74617ff040315d71477c01137a81251d69975ed308ce81bd697aa"
+      "bytes": 14049,
+      "sha256": "a5905138bc63a90707da23be69424f877a2ad0eadfbe74364c568a98bafa1dd0"
     },
     {
       "path": "apps/desktop/tests/live-capture-config.test.ts",
@@ -15008,23 +15008,23 @@
     },
     {
       "path": "apps/desktop/tests/live-second-monitor-cards.test.ts",
-      "bytes": 9999,
-      "sha256": "d672feb5319de6e64725bec2a73ae2dbf62a5249c18012915e2ec0b452dd3fbd"
+      "bytes": 11498,
+      "sha256": "fabfda8d34b570b930705cc33f9ea22a6065d0a54630de821430ac5519d658bd"
     },
     {
       "path": "apps/desktop/tests/live-second-monitor-layout.test.ts",
-      "bytes": 24205,
-      "sha256": "8db5ea24cb8648ef694f2375e879ed27a3cc6c910a69ee2f0c1d27a20cde0f77"
+      "bytes": 26297,
+      "sha256": "333bda179fda393cdbfc438e5fb12c3c6ca1dd09f9a5e26cf23cf2b9160b988e"
     },
     {
       "path": "apps/desktop/tests/live-second-monitor-map.test.ts",
-      "bytes": 15712,
-      "sha256": "123d3572e4158c711356f75d608a7df46839654bb7790a51ce3ba136b586abe2"
+      "bytes": 18257,
+      "sha256": "0478cceb64088173337743cb52ac808fb822374a7cc27b85afef04f7e24b57a4"
     },
     {
       "path": "apps/desktop/tests/live-second-monitor.test.ts",
-      "bytes": 13404,
-      "sha256": "82069a8a5d8d3c68576b7ebf242e36dd0d786cbf1c8447bc312783c69a474223"
+      "bytes": 14746,
+      "sha256": "fee63b501b6513e2438e05e6353f5c40310de885c2de926fc783961712a65515"
     },
     {
       "path": "apps/desktop/tests/live.test.ts",
@@ -15033,8 +15033,8 @@
     },
     {
       "path": "apps/desktop/tests/logs.test.ts",
-      "bytes": 11566,
-      "sha256": "e06affba856a5c02cd9b762ea0baf5e6980616ef201c532ebadc6f2c874f1e57"
+      "bytes": 18859,
+      "sha256": "01e130401334faf34a2cebcf0a88369b18bbb790eff663ba6ec8e711557362a3"
     },
     {
       "path": "apps/desktop/tests/match-bundle.test.ts",
@@ -15103,8 +15103,8 @@
     },
     {
       "path": "apps/desktop/tests/orb-panel.test.ts",
-      "bytes": 5225,
-      "sha256": "f9172d0c59baddc1847266ff1adc5d4e25434806f6f48b78c1bc679eb2e901fd"
+      "bytes": 8189,
+      "sha256": "fb2c8638648a56df6a221c39a7c6bcdb5e073ac1944cdd9d28a454ef13d7b38c"
     },
     {
       "path": "apps/desktop/tests/overlayModel.test.ts",
@@ -15168,8 +15168,8 @@
     },
     {
       "path": "apps/desktop/tests/pinned-panels-model.test.ts",
-      "bytes": 23636,
-      "sha256": "e9e97967e5f3c84a22b358a5da8fbe6a5e8e31eddbc8c0e68efb39d57ecb70d0"
+      "bytes": 26334,
+      "sha256": "8d8269a010398b24c031e41124f6bab8a3c7f1f89c4b872760c3f1e9a9028848"
     },
     {
       "path": "apps/desktop/tests/playback.test.ts",

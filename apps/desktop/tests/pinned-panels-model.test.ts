@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { buildAgentOrbPayload, buildMapFieldPayload, createUiStateLogger, isUiLogHostSafe } from "../src/logs/frontend.ts";
 import { liveCopy } from "../src/live/copy.ts";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import {
@@ -18,6 +20,42 @@ import { countdownLabel, deriveRoshanPitRuleFromTransitions, deriveRoshanPitStat
 const sample = (sequence: number, atMs: number, gameSeconds: number | null, hp: number | null,
   gpm: number | null = null, xpm: number | null = null, lastHits: number | null = null): LiveMatchSample =>
   ({ sequence, atMs, gameSeconds, hp, gpm, xpm, lastHits });
+
+test("map field builder reports a short field enum and availability only", () => {
+  const payload = buildMapFieldPayload({ field: "rosh_respawn", display_state: "available", source_state: "fresh" });
+  assert.deepEqual(payload, { field: "rosh_respawn", display_state: "available", source_state: "fresh" });
+  const calls: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  const logger = createUiStateLogger((command, args) => { calls.push({ command, args }); return Promise.resolve(); }, () => 0);
+  logger("map_field_state_changed", payload); logger("map_field_state_changed", payload);
+  logger("map_field_state_changed", buildMapFieldPayload({ ...payload, display_state: "unknown", source_state: "unknown" }));
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0]?.args, { level: "info", module: "ui", msg: "map.field",
+    fields: { ...payload, ui_event: "map.field" } });
+  assert.ok(isUiLogHostSafe(calls[0]?.args));
+});
+
+test("agent orb builder records its derived motion state once per change", () => {
+  const motion = deriveAgentOrbMotion({ outputLevel: null, playbackActive: false, reducedMotion: false, visible: true });
+  const payload = buildAgentOrbPayload({
+    label_id: "audio_agent", motion: motion.motion, input_controls: false, listening: false, level_available: motion.level !== null,
+  });
+  assert.deepEqual(payload, { label_id: "audio_agent", motion: "idle", input_controls: false, listening: false, level_available: false });
+  const calls: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  const logger = createUiStateLogger((command, args) => { calls.push({ command, args }); return Promise.resolve(); }, () => 0);
+  logger("agent_orb_state_changed", payload); logger("agent_orb_state_changed", payload);
+  logger("agent_orb_state_changed", buildAgentOrbPayload({ ...payload, motion: "listening" }));
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0]?.args, { level: "info", module: "ui", msg: "agent.orb",
+    fields: { ...payload, ui_event: "agent.orb" } });
+  assert.ok(isUiLogHostSafe(calls[0]?.args));
+});
+
+test("agent orb and map field call sites remain attached", () => {
+  const agent = readFileSync(new URL("../src/live/AgentOrb.tsx", import.meta.url), "utf8");
+  const panels = readFileSync(new URL("../src/live/PinnedPanels.tsx", import.meta.url), "utf8");
+  assert.equal([...agent.matchAll(/logUiState\("agent_orb_state_changed"/g)].length, 1);
+  assert.equal([...panels.matchAll(/logUiState\("map_field_state_changed"/g)].length, 1);
+});
 
 test("own-hero damage log merges drops within 500 ms, omits heals, and keeps unknown values unknown", () => {
   const samples = [

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { buildSecondMonitorSettingPayload, createUiStateLogger, isUiLogHostSafe } from "../src/logs/frontend.ts";
 import {
   SECOND_MONITOR_STORAGE_KEY,
   createDraftRosterMemory,
@@ -39,6 +40,24 @@ const ROSTER = [
   "npc_dota_hero_silencer", "npc_dota_hero_axe", "npc_dota_hero_lion", "npc_dota_hero_juggernaut", "npc_dota_hero_earthshaker",
   "npc_dota_hero_sniper", "npc_dota_hero_pudge", "npc_dota_hero_phantom_assassin", "npc_dota_hero_crystal_maiden", null,
 ];
+
+test("second-monitor setting builder emits an initial state change once", () => {
+  const payload = buildSecondMonitorSettingPayload({ side: "right", persisted: true, source: "user" });
+  assert.deepEqual(payload, { side: "right", persisted: true, source: "user" });
+  const calls: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  const logger = createUiStateLogger((command, args) => { calls.push({ command, args }); return Promise.resolve(); }, () => 0);
+  logger("second_monitor_setting_changed", payload); logger("second_monitor_setting_changed", payload);
+  logger("second_monitor_setting_changed", buildSecondMonitorSettingPayload({ side: "left", persisted: true, source: "user" }));
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0]?.args, { level: "info", module: "ui", msg: "second_monitor.setting",
+    fields: { ...payload, ui_event: "second_monitor.setting" } });
+  assert.ok(isUiLogHostSafe(calls[0]?.args));
+});
+
+test("second-monitor setting call sites remain attached", () => {
+  const source = readFileSync(new URL("../src/live/useSecondMonitorSide.ts", import.meta.url), "utf8");
+  assert.equal([...source.matchAll(/logUiState\("second_monitor_setting_changed"/g)].length, 2);
+});
 
 test("the side setting defaults to off and survives a broken or unknown stored value", () => {
   assert.equal(readSecondMonitorSide(storage()), "off");

@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
-import { COUNTDOWN_OBJECTIVES, countdownLabels, deriveRoshanPitStatus, objectiveShortName, runeIconKey, ROSHAN_PIT_RULE, ROSHAN_PIT_SPOTS, RUNE_SPOT_PROVENANCE, spotLabels, type CountdownLabel, type CountdownObjective, type ObjectiveSchedule } from "./objectiveCountdownModel";
+import { useEffect, useRef, useState } from "react";
+import { COUNTDOWN_OBJECTIVES, SCHEDULE_STALE_MS, countdownLabels, deriveRoshanPitStatus, objectiveShortName, runeIconKey, ROSHAN_PIT_RULE, ROSHAN_PIT_SPOTS, RUNE_SPOT_PROVENANCE, spotLabels, type CountdownLabel, type CountdownObjective, type ObjectiveSchedule } from "./objectiveCountdownModel";
 import { useObjectiveReadModel } from "./useObjectiveReadModel";
 import { MapRoshanStatus } from "./MapRoshanStatus";
+import { buildMapObjectivePayload, logUiState } from "../logs/frontend";
 
 const runeIconFiles = import.meta.glob<string>("../assets/dota/6993/runes/*.png", {
   eager: true,
@@ -66,6 +67,7 @@ export function MapCountdowns({ schedule, receivedAtMs, locale, gameClockSeconds
   const clockSchedule = schedule && Number.isSafeInteger(gameClockSeconds) && gameClockSeconds !== null
     ? { ...schedule, observed_clock_seconds: gameClockSeconds } : schedule;
   const labels = countdownLabels(clockSchedule, receivedAtMs, now);
+  const previousLabelState = useRef<Map<CountdownObjective, string>>(new Map());
   const spots = spotLabels(labels);
   const roshanFresh = roshanRead !== null && roshanRead.model.availability === "fresh"
     && now >= roshanRead.receivedAtMs && now - roshanRead.receivedAtMs <= 5_000
@@ -74,6 +76,26 @@ export function MapCountdowns({ schedule, receivedAtMs, locale, gameClockSeconds
   const roshanStatus = roshanFresh
     ? deriveRoshanPitStatus(roshanRead.model.map.clock_time.value, roshanRead.model.map.daytime.value, ROSHAN_PIT_RULE)
     : null;
+  useEffect(() => {
+    const scheduleKnown = schedule !== null && schedule.rule_source === "ALERT-008" && schedule.patch_version !== null
+      && schedule.observed_clock_seconds !== null;
+    const sourceState = !scheduleKnown || receivedAtMs === null || now < receivedAtMs ? "unknown"
+      : now - receivedAtMs > SCHEDULE_STALE_MS ? "stale" : "fresh";
+    const nextState = new Map<CountdownObjective, string>();
+    for (const objective of COUNTDOWN_OBJECTIVES) {
+      const label = labels.find(candidate => candidate.objective === objective);
+      const labelState = label?.mode === "spawned" ? "ready" : label ? "countdown" : "hidden";
+      const within60 = label !== undefined && (label.mode === "spawned" || label.remaining <= 60);
+      const signature = `${labelState}|${within60}|${sourceState}`;
+      if (previousLabelState.current.get(objective) !== signature) {
+        logUiState("map_objective_label_state_changed", buildMapObjectivePayload({
+          objective, label_state: labelState, within_60s: within60, source_state: sourceState,
+        }));
+      }
+      nextState.set(objective, signature);
+    }
+    previousLabelState.current = nextState;
+  }, [labels, schedule, receivedAtMs, now]);
   return (
     <div className="sm-countdown-layer">
       {spots.length > 0 && <ul className="sm-countdowns" aria-label={locale === "th" ? "ตัวนับเวลารูน" : "Rune timers"}>

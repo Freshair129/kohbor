@@ -28,6 +28,9 @@ import {
   type Rect,
 } from "../src/live/secondMonitorLayout.ts";
 import * as heroCardModel from "../src/live/heroCardModel.ts";
+import {
+  buildSecondMonitorLayoutPayload, createUiStateLogger, isUiLogHostSafe, secondMonitorLayoutChangeKey,
+} from "../src/logs/frontend.ts";
 
 // At the minimum viewport the pinned Live box retains the global header/footer and one navigation rail.
 const liveBox = (w: number, h: number) => ({ width: w - 136, height: h - 132 });
@@ -41,6 +44,32 @@ function placed(side: "left" | "right", w: number, h: number): PlacedLayout {
   assert.equal(layout.mode, "stacked", `${w}x${h} ${side}: expected the pinned three-row layout`);
   return layout as PlacedLayout;
 }
+
+test("second-monitor layout builder reports stable geometry and ignores size-only changes", () => {
+  const layout = placed("right", 1920, 1080);
+  const payload = buildSecondMonitorLayoutPayload({
+    mode: "stacked", side: "right", map_edge: layout.mapEdge, width_px: 1920, height_px: 1080,
+    visible_panels: 4, omitted_panels: 1, min_text_px: 12, no_overlap: true, no_clip: true, reason: "none",
+  });
+  assert.deepEqual(payload, { mode: "stacked", side: "right", map_edge: "left", width_px: 1920, height_px: 1080,
+    visible_panels: 4, omitted_panels: 1, min_text_px: 12, no_overlap: true, no_clip: true, reason: "none" });
+  assert.equal(secondMonitorLayoutChangeKey(payload), secondMonitorLayoutChangeKey({ ...payload, width_px: 1921, height_px: 1081 }));
+  const calls: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  const logger = createUiStateLogger((command, args) => { calls.push({ command, args }); return Promise.resolve(); }, () => 0);
+  logger("second_monitor_layout_changed", payload); logger("second_monitor_layout_changed", payload);
+  logger("second_monitor_layout_changed", buildSecondMonitorLayoutPayload({ ...payload, min_text_px: 11 }));
+  assert.equal(calls.length, 2, "a stable result emits once and a changed result emits again");
+  assert.deepEqual(calls[0]?.args, { level: "info", module: "ui", msg: "second_monitor.layout",
+    fields: { ...payload, ui_event: "second_monitor.layout" } });
+  assert.ok(isUiLogHostSafe(calls[0]?.args));
+});
+
+test("second-monitor layout call sites remain attached in app and deck", () => {
+  const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const deck = readFileSync(new URL("../src/live/SecondMonitorDeck.tsx", import.meta.url), "utf8");
+  assert.equal([...app.matchAll(/logUiState\("second_monitor_layout_changed"/g)].length, 2);
+  assert.equal([...deck.matchAll(/logUiState\("second_monitor_layout_changed"/g)].length, 1);
+});
 const inside = (r: Rect, w: number, h: number) => r.x >= 0 && r.y >= 0 && r.x + r.w <= w && r.y + r.h <= h && r.w > 0 && r.h > 0;
 const overlap = (a: Rect, b: Rect) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0;
 

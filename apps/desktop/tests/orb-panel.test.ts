@@ -1,6 +1,7 @@
 // Server-rendered orb panel at one to four channels (owner request 2026-11-22: at most four rows). Checks the columns,
 // the panel width per count, the honest states and that every control stays out of the keyboard focus order.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -9,6 +10,9 @@ import react from "@vitejs/plugin-react";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseMixer, parseOrbState, type MixerView } from "../src/orb/orbModel.ts";
+import {
+  buildOrbKeyboardPayload, buildOrbSlotPayload, buildOrbSlotState, createUiStateLogger, isKeyboardActivation, isUiLogHostSafe,
+} from "../src/logs/frontend.ts";
 
 const desktopRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 let Panel: (props: Record<string, unknown>) => unknown;
@@ -38,6 +42,47 @@ const orb = parseOrbState({ visible: true, phase: "open", reason: null, dwell_ms
 
 const game = { id: "game", kind: "game", state: "present", exe: "dota2.exe", percent: 80, muted: false, range: null };
 const kohbor = { id: "kohbor", kind: "kohbor", state: "present", exe: null, percent: 60, muted: false, range: null };
+
+test("orb keyboard action uses detail zero classification and emits each successful change", () => {
+  assert.equal(isKeyboardActivation({ detail: 0 }), true);
+  assert.equal(isKeyboardActivation({ detail: 1 }), false);
+  assert.equal(isKeyboardActivation(undefined), false);
+  const payload = buildOrbKeyboardPayload({ control: "focus_level", input: "keyboard", result: "changed" });
+  assert.deepEqual(payload, { control: "focus_level", input: "keyboard", result: "changed" });
+  const calls: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  const logger = createUiStateLogger((command, args) => { calls.push({ command, args }); return Promise.resolve(); }, () => 0);
+  logger("orb_keyboard_control_changed", payload); logger("orb_keyboard_control_changed", payload);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0]?.args, { level: "info", module: "ui", msg: "orb.keyboard",
+    fields: { ...payload, ui_event: "orb.keyboard" } });
+  assert.ok(isUiLogHostSafe(calls[0]?.args));
+});
+
+test("orb slot editor builder keeps order generic and deduplicates stable state", () => {
+  const prefs = { slots: [{ kind: "app", exe: "app.exe" }] };
+  assert.equal(buildOrbSlotState(prefs, null, false), null, "slot state waits for the first mixer view");
+  assert.deepEqual(buildOrbSlotState(prefs, ["app.exe"], false), {
+    state: "ready", reason: "none", slot_count: 2, slot_order: "game/app", missing_count: 0,
+  });
+  const payload = buildOrbSlotPayload({
+    state: "ready", reason: "none", slot_count: 4, slot_order: "game/music/app/app", missing_count: 0,
+  });
+  assert.deepEqual(payload, { state: "ready", reason: "none", slot_count: 4, slot_order: "game/music/app/app", missing_count: 0 });
+  const calls: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  const logger = createUiStateLogger((command, args) => { calls.push({ command, args }); return Promise.resolve(); }, () => 0);
+  logger("orb_slot_editor_state_changed", payload); logger("orb_slot_editor_state_changed", payload);
+  logger("orb_slot_editor_state_changed", buildOrbSlotPayload({ ...payload, state: "missing", reason: "missing_app", missing_count: 1 }));
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0]?.args, { level: "info", module: "ui", msg: "orb.slots",
+    fields: { ...payload, ui_event: "orb.slots" } });
+  assert.ok(isUiLogHostSafe(calls[0]?.args));
+});
+
+test("orb keyboard and slot state call sites remain attached", () => {
+  const source = readFileSync(new URL("../src/orb/OrbSettings.tsx", import.meta.url), "utf8");
+  assert.equal([...source.matchAll(/logUiState\("orb_keyboard_control_changed"/g)].length, 2);
+  assert.equal([...source.matchAll(/logUiState\("orb_slot_editor_state_changed"/g)].length, 1);
+});
 const music = { id: "music", kind: "music", state: "present", exe: "spotify.exe", percent: 65, muted: false, range: null };
 const discord = { id: "app:discord.exe", kind: "app", state: "mixed", exe: "discord.exe", percent: null, muted: false, range: [30, 100] };
 
