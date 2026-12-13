@@ -16803,8 +16803,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 42484,
-      "sha256": "7ac98937d317b438da35bddee1d01408bb31f24f46a8f6e813eaefcc263f53ad"
+      "bytes": 42971,
+      "sha256": "c38e0bad7c074fb7c22ee992b345c072d5c8e124460cda7ee2b50e73a9733980"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17755,6 +17755,11 @@
       "path": "docs/product/USE-CASES.md",
       "bytes": 16195,
       "sha256": "b5cbff371b884ef10676a6dcd9cf422b0f0e7a4aa607adf9caa88c50e4342f0a"
+    },
+    {
+      "path": "docs/quality/NATIVE-EVIDENCE-PASS-RULES.md",
+      "bytes": 22186,
+      "sha256": "fc8878a7e2550c052b5d93e764df40dfcb8446cea7680d6446aeb190cc2e0b70"
     },
     {
       "path": "docs/quality/NFR.md",
