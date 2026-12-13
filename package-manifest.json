@@ -728,8 +728,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/mixer/mod.rs",
-      "bytes": 43847,
-      "sha256": "6d91efb21b642aa49e6d336d4a156e6b1fa510ea663a249b60f406f1487e2af6"
+      "bytes": 47038,
+      "sha256": "b098411dc293b01a55d4fda0b15a6bf2ce48baaef64c7688c69ca2fd40841c60"
     },
     {
       "path": "apps/desktop/src-tauri/src/mixer/native.rs",
@@ -743,8 +743,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/mixer/tests.rs",
-      "bytes": 26591,
-      "sha256": "3ef6f80fb33506fa19f3c4f5f36d2ddf301878ddf43ff845c7b6befcf5e43485"
+      "bytes": 41437,
+      "sha256": "81c17bc63b68b86d67379614653477b19f3948b3bb0a6db4df24e7e51ddc245e"
     },
     {
       "path": "apps/desktop/src-tauri/src/news.rs",

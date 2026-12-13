@@ -1,6 +1,9 @@
 use super::*;
-use std::cell::RefCell;
+use crate::logging::Fields;
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeSet;
 use std::rc::Rc;
+use std::time::Duration;
 
 /// exe, session id, level, muted, readable
 type FakeSession = (String, Option<String>, f32, bool, bool);
@@ -788,4 +791,416 @@ fn json_store_round_trips_and_rejects_invalid_data() {
     assert!(parse_originals(br#"{"schema_version":1,"entries":[{"device":"d","exe":"x","session":"","level":0.2,"muted":false}]}"#).is_err());
     assert!(parse_originals(br#"{"schema_version":2,"entries":[]}"#).is_err());
     let _ = std::fs::remove_dir_all(dir);
+}
+
+fn host_safe_text(text: &str) -> bool {
+    let mut token_run = 0;
+    let mut digit_run = 0;
+    for character in text.chars() {
+        if character.is_ascii_alphanumeric() || matches!(character, '_' | '-') {
+            token_run += 1;
+            if token_run >= 16 {
+                return false;
+            }
+        } else {
+            token_run = 0;
+        }
+        if character.is_ascii_digit() {
+            digit_run += 1;
+            if digit_run >= 9 {
+                return false;
+            }
+        } else {
+            digit_run = 0;
+        }
+    }
+    true
+}
+
+fn host_safe_field_name(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    host_safe_text(name)
+        && ![
+            "token", "auth", "key", "secret", "password", "steamid", "account", "name",
+        ]
+        .iter()
+        .any(|blocked| lower.contains(*blocked))
+}
+
+fn host_safe_value(value: &Value) -> bool {
+    match value {
+        Value::String(text) => host_safe_text(text),
+        Value::Number(number) => host_safe_text(&number.to_string()),
+        Value::Array(values) => values.iter().all(host_safe_value),
+        Value::Object(values) => values
+            .iter()
+            .all(|(name, value)| host_safe_field_name(name) && host_safe_value(value)),
+        Value::Null | Value::Bool(_) => true,
+    }
+}
+
+fn host_safe(fields: &Fields) -> bool {
+    fields
+        .iter()
+        .all(|(name, value)| host_safe_field_name(name) && host_safe_value(value))
+}
+
+fn assert_safe_log_identity(event: &str, message: &str) {
+    let line = Fields::from_iter([
+        ("module".to_owned(), json!("mixer")),
+        ("event".to_owned(), json!(event)),
+        ("message".to_owned(), json!(message)),
+    ]);
+    assert!(
+        host_safe(&line),
+        "unsafe event or message: {event} / {message}"
+    );
+}
+
+fn logged_request_id(fields: &Fields) -> u64 {
+    fields["request_id"]
+        .as_u64()
+        .expect("request_id is an unsigned integer")
+}
+
+fn assert_field_keys(fields: &Fields, expected: &[&str]) {
+    let actual = fields.keys().cloned().collect::<BTreeSet<_>>();
+    let expected = expected
+        .iter()
+        .map(|key| (*key).to_owned())
+        .collect::<BTreeSet<_>>();
+    assert_eq!(actual, expected);
+}
+
+#[test]
+fn apply_field_builders_emit_small_safe_values_for_all_results() {
+    let errors = [
+        (BackendError::Unavailable, "unavailable"),
+        (BackendError::DeviceChanged, "device_changed"),
+        (BackendError::Missing, "missing"),
+        (BackendError::SetFailed, "set_failed"),
+    ];
+    let results = std::iter::once(Ok(3))
+        .chain(errors.iter().map(|(error, _)| Err(*error)))
+        .collect::<Vec<Result<usize, BackendError>>>();
+
+    assert_safe_log_identity("apply_start", APPLY_START_MESSAGE);
+    assert_safe_log_identity("apply_done", APPLY_DONE_MESSAGE);
+    assert_eq!(APPLY_START_MESSAGE, "mixer apply requested");
+    assert_eq!(APPLY_DONE_MESSAGE, "mixer apply finished");
+    assert_eq!(apply_message("apply_start"), APPLY_START_MESSAGE);
+    assert_eq!(apply_message("apply_done"), APPLY_DONE_MESSAGE);
+    for result in results {
+        let start = apply_start_fields(42, "game", "volume");
+        let done = apply_done_fields(42, "game", "volume", &result, 12_345_678);
+
+        assert_field_keys(&start, &["request_id", "slot", "target"]);
+        assert_field_keys(
+            &done,
+            &[
+                "request_id",
+                "slot",
+                "target",
+                "outcome",
+                "reason",
+                "elapsed_ms",
+                "sessions",
+            ],
+        );
+        for fields in [&start, &done] {
+            assert!(fields.len() <= 16);
+            assert!(fields.contains_key("request_id"));
+            assert!(fields.contains_key("slot"));
+            assert!(fields.contains_key("target"));
+            assert!(host_safe(fields), "unsafe fields: {fields:?}");
+        }
+        assert_eq!(start["request_id"].as_u64(), Some(42));
+        assert_eq!(start["slot"], "game");
+        assert_eq!(start["target"], "volume");
+        assert_eq!(done["request_id"].as_u64(), Some(42));
+        assert_eq!(done["slot"], "game");
+        assert_eq!(done["target"], "volume");
+        assert_eq!(done["elapsed_ms"].as_u64(), Some(12_345_678));
+
+        match result {
+            Ok(sessions) => {
+                assert_eq!(done["outcome"], "ok");
+                assert_eq!(done["reason"], "none");
+                assert_eq!(done["sessions"].as_u64(), Some(sessions as u64));
+            }
+            Err(error) => {
+                let expected_reason = errors
+                    .iter()
+                    .find_map(|(candidate, reason)| (*candidate == error).then_some(*reason))
+                    .unwrap();
+                assert_eq!(done["outcome"], "failed");
+                assert_eq!(done["reason"], expected_reason);
+                assert_eq!(done["sessions"].as_u64(), Some(0));
+            }
+        }
+    }
+}
+
+#[test]
+fn run_logged_apply_pairs_success_and_preserves_result() {
+    let mut lines = Vec::new();
+    let mut sink = |event, fields| lines.push((event, fields));
+    let calls = Cell::new(0);
+    let result = run_logged_apply("game", "volume", &mut sink, || {
+        calls.set(calls.get() + 1);
+        Ok(7)
+    });
+    drop(sink);
+
+    assert_eq!(result, Ok(7));
+    assert_eq!(calls.get(), 1);
+    assert_eq!(
+        lines.iter().map(|(event, _)| *event).collect::<Vec<_>>(),
+        ["apply_start", "apply_done"]
+    );
+    assert_eq!(
+        logged_request_id(&lines[0].1),
+        logged_request_id(&lines[1].1)
+    );
+    assert_eq!(lines[1].1["outcome"], "ok");
+    assert_eq!(lines[1].1["reason"], "none");
+    assert_eq!(lines[1].1["sessions"].as_u64(), Some(7));
+}
+
+#[test]
+fn run_logged_apply_pairs_every_failure_and_returns_the_same_error() {
+    let errors = [
+        (BackendError::Unavailable, "unavailable"),
+        (BackendError::DeviceChanged, "device_changed"),
+        (BackendError::Missing, "missing"),
+        (BackendError::SetFailed, "set_failed"),
+    ];
+
+    for (error, expected_reason) in errors {
+        let mut lines = Vec::new();
+        let mut sink = |event, fields| lines.push((event, fields));
+        let calls = Cell::new(0);
+        let result = run_logged_apply("music", "mute", &mut sink, || {
+            calls.set(calls.get() + 1);
+            Err(error)
+        });
+        drop(sink);
+
+        assert_eq!(result, Err(error));
+        assert_eq!(calls.get(), 1);
+        assert_eq!(
+            lines.iter().map(|(event, _)| *event).collect::<Vec<_>>(),
+            ["apply_start", "apply_done"]
+        );
+        assert_eq!(
+            logged_request_id(&lines[0].1),
+            logged_request_id(&lines[1].1)
+        );
+        assert_eq!(lines[1].1["outcome"], "failed");
+        assert_eq!(lines[1].1["reason"], expected_reason);
+        assert_eq!(lines[1].1["sessions"].as_u64(), Some(0));
+    }
+}
+
+#[test]
+fn run_logged_apply_pairs_reentrant_calls_in_start_start_done_done_order() {
+    let lines = Rc::new(RefCell::new(Vec::new()));
+    let outer_lines = lines.clone();
+    let mut outer_sink = move |event, fields| outer_lines.borrow_mut().push((event, fields));
+    let result = run_logged_apply("game", "volume", &mut outer_sink, || {
+        let inner_lines = lines.clone();
+        let mut inner_sink = move |event, fields| inner_lines.borrow_mut().push((event, fields));
+        run_logged_apply("music", "mute", &mut inner_sink, || Ok(5))
+    });
+
+    assert_eq!(result, Ok(5));
+    let lines = lines.borrow();
+    assert_eq!(
+        lines.iter().map(|(event, _)| *event).collect::<Vec<_>>(),
+        ["apply_start", "apply_start", "apply_done", "apply_done"]
+    );
+    let start_ids = lines
+        .iter()
+        .filter(|(event, _)| *event == "apply_start")
+        .map(|(_, fields)| logged_request_id(fields))
+        .collect::<Vec<_>>();
+    let done_ids = lines
+        .iter()
+        .filter(|(event, _)| *event == "apply_done")
+        .map(|(_, fields)| logged_request_id(fields))
+        .collect::<Vec<_>>();
+    assert_eq!(start_ids.len(), 2);
+    assert_eq!(done_ids.len(), 2);
+    assert_ne!(start_ids[0], start_ids[1]);
+    assert!(start_ids[0] < start_ids[1]);
+    for id in &start_ids {
+        assert_eq!(done_ids.iter().filter(|done_id| *done_id == id).count(), 1);
+    }
+}
+
+#[test]
+fn successive_apply_request_ids_increase_without_assuming_an_initial_value() {
+    let first = next_apply_id();
+    let second = next_apply_id();
+    assert!(second > first);
+}
+
+#[test]
+fn run_logged_apply_records_elapsed_milliseconds_before_done_logging() {
+    let mut instant_lines = Vec::new();
+    let mut instant_sink = |event, fields| instant_lines.push((event, fields));
+    let _ = run_logged_apply("game", "volume", &mut instant_sink, || Ok(1));
+    drop(instant_sink);
+    let _instant_elapsed_ms: u64 = instant_lines[1].1["elapsed_ms"]
+        .as_u64()
+        .expect("elapsed_ms is an unsigned integer");
+
+    let mut delayed_lines = Vec::new();
+    let mut delayed_sink = |event, fields| delayed_lines.push((event, fields));
+    let _ = run_logged_apply("game", "volume", &mut delayed_sink, || {
+        std::thread::sleep(Duration::from_millis(15));
+        Ok(1)
+    });
+    drop(delayed_sink);
+    let delayed_elapsed_ms: u64 = delayed_lines[1].1["elapsed_ms"]
+        .as_u64()
+        .expect("elapsed_ms is an unsigned integer");
+    assert!((10..2_000).contains(&delayed_elapsed_ms));
+}
+
+#[test]
+fn run_logged_apply_excludes_start_sink_cost_from_elapsed_time() {
+    let mut lines = Vec::new();
+    let mut sink = |event, fields| {
+        if event == "apply_start" {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        lines.push((event, fields));
+    };
+    let _ = run_logged_apply("game", "volume", &mut sink, || Ok(1));
+    drop(sink);
+
+    let elapsed_ms = lines[1].1["elapsed_ms"]
+        .as_u64()
+        .expect("elapsed_ms is an unsigned integer");
+    assert!(
+        elapsed_ms < 30,
+        "start sink time was counted: {elapsed_ms}ms"
+    );
+}
+
+#[test]
+fn apply_target_kind_distinguishes_volume_and_mute_requests() {
+    assert_eq!(apply_target_kind(Some(25)), "volume");
+    assert_eq!(apply_target_kind(None), "mute");
+}
+
+#[test]
+fn change_logs_apply_pairs_before_success_and_failure_events() {
+    fn assert_apply_order(
+        entries: &[crate::logging::LogEntry],
+        outcome: &str,
+        reason: &str,
+        trailing: &[&str],
+    ) {
+        let mixer_entries = entries
+            .iter()
+            .filter(|entry| entry.module == "mixer")
+            .collect::<Vec<_>>();
+        let events = mixer_entries
+            .iter()
+            .map(|entry| entry.event.as_str())
+            .collect::<Vec<_>>();
+        let mut expected_events = vec!["apply_start", "apply_done"];
+        expected_events.extend_from_slice(trailing);
+        assert_eq!(events, expected_events);
+        assert_eq!(mixer_entries[1].fields["outcome"], outcome);
+        assert_eq!(mixer_entries[1].fields["reason"], reason);
+        assert!(mixer_entries[1].fields["elapsed_ms"].as_u64().is_some());
+        assert_eq!(
+            mixer_entries[0].fields["request_id"],
+            mixer_entries[1].fields["request_id"]
+        );
+        for entry in &mixer_entries[..2] {
+            assert!(!serde_json::to_string(entry).unwrap().contains("dota2.exe"));
+        }
+    }
+
+    let world = world();
+    let store = MemStore::default();
+    let mut success_mixer = mixer(&world, &store);
+    let success = crate::logging::collect_test_logs(|| {
+        success_mixer.set_level("game", 30).unwrap();
+    });
+    assert_apply_order(&success, "ok", "none", &["level_set", "mute_set"]);
+
+    let mut unmute_mixer = mixer(&world, &store);
+    let unmute = crate::logging::collect_test_logs(|| {
+        unmute_mixer.set_muted("game", false).unwrap();
+    });
+    assert_apply_order(&unmute, "ok", "none", &["mute_set"]);
+
+    world.borrow_mut().fail_set = true;
+    let mut failure_mixer = mixer(&world, &store);
+    let failure = crate::logging::collect_test_logs(|| {
+        failure_mixer.set_muted("game", true).unwrap_err();
+    });
+    assert_apply_order(&failure, "failed", "set_failed", &["set_failed"]);
+}
+
+#[test]
+fn change_wraps_one_backend_apply_and_emits_both_events_only_in_the_wrapper() {
+    fn compact(source: &str) -> String {
+        source
+            .chars()
+            .filter(|character| !character.is_whitespace())
+            .collect()
+    }
+
+    let source = include_str!("mod.rs");
+    let change_start = source.find("fn change(").expect("change function exists");
+    let change_end = source[change_start..]
+        .find("pub(crate) fn set_level(")
+        .map(|offset| change_start + offset)
+        .expect("set_level follows change");
+    let change = compact(&source[change_start..change_end]);
+
+    assert_eq!(change.matches("run_logged_apply(").count(), 1);
+    assert_eq!(change.matches("self.backend.apply(").count(), 1);
+    let wrapper_at = change.find("run_logged_apply(").unwrap();
+    let backend_apply_at = change.find("self.backend.apply(").unwrap();
+    assert!(backend_apply_at > wrapper_at);
+    let closure_start = change[..backend_apply_at]
+        .rfind("||")
+        .expect("backend apply is inside the wrapper closure");
+    assert!(closure_start > wrapper_at);
+    let closure_prefix = &change[closure_start..backend_apply_at];
+    assert!(closure_prefix == "||" || closure_prefix == "||{");
+
+    let production_end = source.find("#[cfg(test)]").unwrap_or(source.len());
+    let production = compact(&source[..production_end]);
+    let wrapper_start = production
+        .find("fnrun_logged_apply(")
+        .expect("logged wrapper exists");
+    let wrapper_end = production[wrapper_start..]
+        .find("pub(crate)traitSessionBackend")
+        .map(|offset| wrapper_start + offset)
+        .expect("session backend trait follows the wrapper");
+    let wrapper = &production[wrapper_start..wrapper_end];
+    let apply_message_start = production
+        .find("fnapply_message(")
+        .expect("apply message helper exists");
+    let apply_message_end = production[apply_message_start..]
+        .find("fnrun_logged_apply(")
+        .map(|offset| apply_message_start + offset)
+        .expect("logged wrapper follows apply message helper");
+    let apply_message_slice = &production[apply_message_start..apply_message_end];
+    for event in ["apply_start", "apply_done"] {
+        let literal = format!("\"{event}\"");
+        assert_eq!(wrapper.matches(&literal).count(), 1);
+        assert_eq!(
+            production.matches(&literal).count(),
+            wrapper.matches(&literal).count() + apply_message_slice.matches(&literal).count()
+        );
+    }
 }
