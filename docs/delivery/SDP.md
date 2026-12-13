@@ -24,7 +24,7 @@ Use small vertical slices with source, contract and evidence ownership. Do not d
 | M1 | Local startup, resource cap, GSI admission, honest read model | M0 core contracts | Cold offline/native startup; invalid/source/session tests |
 | M2 | Verified pack cache, native audio, deterministic events and alert path | M1, authorized media | Preemption, corrupt-package and latency engineering fixtures |
 | M3 | DXGI observation, risk, overlay and shared base live view | M1/M2, calibration/model/catalog contracts | Geometry/freshness/unknown tests; initial native vision and acoustic evidence |
-| M4a | First demonstration | M2/M3, authorized media and an evidence-recording method | One recorded live evidence match meeting demo acceptance; does not certify automated highlights or full MVP |
+| M4a | First demonstration | M2/M3, authorized media and an evidence-recording method | One recorded live evidence match meeting demo acceptance; does not certify automated highlights or full MVP. **Owner decision 2026-12-14 (DEC-M4A-NOT-REQUIRED-20261214): not scheduled as a gate and not passed; this text only defines what such a match would certify.** |
 | M4b | OBS local highlights | M2/M3, OBS prerequisites and recording contracts | Verified saved/trimmed local clips with actual coverage, failure/recovery and native OBS evidence |
 | M5 | Required local/manual strategic advice, local PTT/STT/answer, memory/history and bounded summary | Model feasibility, corpus consent, completion/retention rules | Advice/context tests, per-language benchmarks, privacy and resource evidence |
 | M6 | Optional cloud advice route and separately scoped peer/friends extensions | Frozen projections, separate consent, service designs | Negative/race/privacy tests; two-device/native evidence and operations |
@@ -33,7 +33,7 @@ Use small vertical slices with source, contract and evidence ownership. Do not d
 
 The registry field `target_milestone` (shown in SRS and RTM) names the earliest milestone that must deliver each requirement; it is planning metadata and does not change scope, priority or acceptance. Final release acceptance of every MVP requirement remains M8. CORE-003 is mapped to M6 because the optional account surface it constrains first exists there; its MVP scope is unchanged; the Decision Log records how the guard applies to builds without an account surface.
 
-M4a and M4b may proceed before M5 when their dependencies are ready. Passing M4a certifies only the limited demonstration: it does not imply M4b or full-MVP completion. M4b remains the local-highlights MVP target. Required local/manual advice does not depend on optional cloud or social services. Extension sequencing can vary when dependencies and scope stay explicit.
+M4a and M4b may proceed before M5 when their dependencies are ready. Since the owner decision of 2026-12-14 (DEC-M4A-NOT-REQUIRED-20261214) no later step waits for M4a, except what DEC-MON-SEQUENCE-MVP-20261211 orders for the online service, which that decision does not change. Passing M4a, if it is ever run, certifies only the limited demonstration: it does not imply M4b or full-MVP completion. M4b remains the local-highlights MVP target. Required local/manual advice does not depend on optional cloud or social services. Extension sequencing can vary when dependencies and scope stay explicit.
 
 ## Definition of ready
 

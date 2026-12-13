@@ -32,7 +32,7 @@ Model column: **Luna** = `gpt-6-luna`, effort `max` (general worker). **Terra** 
 | C. Vision and overlay | 4 | M3 | Calibrated capture admission and observation boundary | Luna spike, then Terra first | **partial** — AC-5 transform measurement PASS (median 0.613 px / maximum 1.141 px for the 1920x1080 `p1080-default-v3` 280 px crop) and owner in-game check on 2026-12-07. The active record has `map_build=null`, so it does not qualify UI-027 under the per-map-build rule; binding remains open and full native/live acceptance is NOT_RUN. The top-bar dead-mark consumer is wired in source; VISION-005 remains NOT_RUN (UI-027; VISION-005; DEC-MINIMAP-LAST-SEEN-20261206; `crates/kohbor-gsi/src/last_seen_calibration.json`) |
 | C. Vision and overlay | 5 | M3 | Risk heuristic and alert policy | Terra first, then Luna | **partial** — source/synthetic heuristic work: the count-based Danger Meter (`411476c`) and the unwired DEC-RISK-DETAIL admission package in `kohbor_risk::admission` (score, ETA, aggregation, gates, cooldowns, correction; 45 frozen fixtures; audible cue compile-time off) (`015129b3`). Corrected 2026-11-30: the earlier "ALERT-002/003 formulas unimplemented" claim was wrong |
 | C. Vision and overlay | 6 | M3 | Overlay window, banner stage, Session Monitor | Luna, Terra state tests | **partial** — source/synthetic UI work and one narrow live ALERT-008/UI-015 receipt; that receipt does not accept the rest of M3 (`a4ff0bc`, `8d9f8c3`, `owner-live-9c96013.receipt.json`) |
-| D. Demonstration | 7 | M4a | One recorded live evidence match | Owner, Luna fixes | **partial** — tags `v0.4.0-alpha.1`..`alpha.4` exist (alpha.4 at `2d450b8b`), but no M4a recorded-match acceptance receipt exists; a published installer is not that receipt (corrected 2026-11-30, verified with `git tag`) |
+| D. Demonstration | 7 | M4a | One recorded live evidence match | Owner, Luna fixes | **not scheduled (owner decision 2026-12-14, DEC-M4A-NOT-REQUIRED-20261214)**; earlier status: **partial** — tags `v0.4.0-alpha.1`..`alpha.4` exist (alpha.4 at `2d450b8b`), but no M4a recorded-match acceptance receipt exists; a published installer is not that receipt (corrected 2026-11-30, verified with `git tag`) |
 | D. Demonstration | 8 | M4b | Local OBS highlights | Terra first, then Luna | **not started** — RTM rows OBS-001..005 have no implementation or evidence references |
 | E. Later | 9+ | M5–M8 | Voice, memory and advice; optional cloud and peer; premium; release | Replanned after the model feasibility spike | **partial** — Analytics and replay work has advanced; M5/M6 remain partial, M7 has not started, and M8 release acceptance is incomplete (see milestone status below) |
 
@@ -161,7 +161,7 @@ Requirements: UI-001, UI-002, UI-003, UI-004, UI-005, UI-006, UI-008, QUALITY-00
 
 ## Sprint 7 — First demonstration (M4a)
 
-**Status (2026-11-25, corrected 2026-11-30): partial; M4a acceptance is unknown.** Alpha.1 was published at `e704af2`; tags `v0.4.0-alpha.2` (`82558706`), `v0.4.0-alpha.3` (`b6efe6bf`) and `v0.4.0-alpha.4` (`2d450b8b`) exist since. No report or receipt identifies the required recorded live evidence match. Do not treat a published installer as that receipt.
+**Owner decision 2026-12-14 (DEC-M4A-NOT-REQUIRED-20261214): this sprint is not scheduled and M4a is not marked passed; later steps no longer wait for it (the online-service order of DEC-MON-SEQUENCE-MVP-20261211 is unchanged).** **Status (2026-11-25, corrected 2026-11-30): partial; M4a acceptance is unknown.** Alpha.1 was published at `e704af2`; tags `v0.4.0-alpha.2` (`82558706`), `v0.4.0-alpha.3` (`b6efe6bf`) and `v0.4.0-alpha.4` (`2d450b8b`) exist since. No report or receipt identifies the required recorded live evidence match. Do not treat a published installer as that receipt.
 
 | Slice | Work | Model |
 | --- | --- | --- |
@@ -210,7 +210,7 @@ The routing rule does not change in later phases: tests, harnesses and reviews g
 | P4c Credits and agent | Wallet top-up, agent classes, memory with consent, connector mode | Legal answer on prepaid credits; LLM vendor contracts with no-training terms; evaluation gate passed; budgets | LLM spend | evaluation set; live matches |
 | P5 Scale | Second vendor, replicas and the rest as growth demands | Growth | | load tests |
 
-Milestone mapping: P1 is allowed beside M3 to M4a; P2 onward after M4a; the order of M5 to M8 against Phase F is the owner's.
+Milestone mapping: P1 is allowed beside M3 to M4a; P2 onward after M4a (still the order of DEC-MON-SEQUENCE-MVP-20261211: the owner decision of 2026-12-14 that the demo is not scheduled does not release P2, and the owner must say what "after M4a" now means); the order of M5 to M8 against Phase F is the owner's.
 
 ## Delivered outside the original sprints (2026-11-15 → 2026-11-25)
 
