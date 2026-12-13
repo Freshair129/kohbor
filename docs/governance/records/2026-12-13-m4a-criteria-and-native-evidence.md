@@ -59,3 +59,32 @@ After the native checklist listed 17 open questions, the owner answered in chat 
 - **Log lines:** the 23 checklist steps with no usable log line get log events added in the code, with no behaviour change, no personal data and at most 16 fields per event.
 
 Not decided: the values in the new pass-rules document; whether the ALERT-008 real-match run is part of the M4a evidence match or a separate match; the checklist questions O-04 and O-09 to O-17 (recording tool, profile backup, exe copy, the list of Lab flags that void a native result, optional steps, observer, date); the date of the native session. Nothing is claimed as PASS.
+
+## Owner answer on the ALERT-008 match
+
+After the live checklist asked whether the real match for ALERT-008 is the M4a evidence match or a separate one, the owner answered "แมตช์เดียวกับ M4a ตัวจริง" ("the same match as the real M4a one"). Recorded by the lead (an agent); the reading is the lead's. Machine record: a second amendment of `DEC-NATIVE-EVIDENCE` in `contracts/decisions.json`.
+
+- One real match, on the one plain build authorised for the M4a evidence match, gives the live evidence for ALERT-008 and for the M4a demo rows together. No separate ALERT-008 match is planned.
+- Items with no live class in `contracts/requirements.json` (UI-009, UI-011, UI-015 to UI-019, MEDIA-009) get native evidence only, from the native checklist run on the Lab executable. That is another executable hash and another receipt: one receipt never covers both.
+- The open question "row 3 of the M4a match or a separate match" is closed by this answer.
+
+Not decided: the frozen commit and the match date; whether a bot match can count as live (the owner has said only that a game used to feed events counts as native); line-by-line confirmation of the draft criteria A1 to A7 and B1 to B12. Nothing is claimed as PASS.
+
+## Owner answer sheet of 2026-12-13
+
+The owner filled in a web page of 29 open questions (made by the lead from the native checklist, the live checklist and the draft pass-rules document) and pasted the sheet into the chat. Recorded by the lead (an agent); the readings are the lead's. Machine record: a third amendment of `DEC-NATIVE-EVIDENCE` in `contracts/decisions.json`. Blank answers stay undecided.
+
+**Live match (the M4a evidence match).**
+- It must be a real match against other players. A bot match does not count as live; it still counts as native for the items that need a game-state feed.
+- The owner backs up the real profile first, records with OBS (already installed), and interrupts capture once (row B4) by Alt-Tab or by minimising Dota briefly. This is an owner action, not a synthetic trigger.
+- Click-through on the plain build is judged by the owner's words plus the absence of failure lines. No click count and no protected-area measurement in that match.
+- B6 (`enemy_missing`) and B8 (`health_danger`) must occur naturally. If they do not, they are NOT_RUN with the reason recorded.
+- The owner is the observer. The lead reads logs and hashes only.
+- **Timing:** the owner wrote that the test waits until the features are complete and is done once. No date and no commit are frozen now.
+- The owner asked to review the draft criteria A1 to A7, B1 to B12, C and D **row by row**. The lead is to prepare that review.
+
+**Pass rules (`docs/quality/NATIVE-EVIDENCE-PASS-RULES.md`, draft at local commit `f0912ce5`, not yet on `main`).** Approved as drafted: P1 (one real panel-control click to try an orb activation), P2 (a critical alert only if it occurs naturally), P6 to P9 (WS_EX_NOACTIVATE as a G1-01 criterion and the host-derived flag lists for the HUD, the timer strip and the orb), P10 (three target clicks in G1-04), P11 and P12 (local screenshot procedure and the positive-area overlap rule for protected areas). Open: P3 (loopback method for the acoustic deadline) and P4 (tolerance when comparing the dwell). For the 100 ms mixer apply bound (P5) the owner chose to **add start and end log lines**: a separate code task, not started. The document itself still says "values not approved"; it is updated when it is merged.
+
+**Native session (Lab executable).** No demo-triggered overlay run. The checker may read `gsi.config_sha256` from the settings file. The optional steps G5-05 and G6-13 are not run. Settings changes in G4 and G6 on the real profile are accepted, with a recorded before and after. The executable is copied into the evidence folder and the copy is run. An unmet Tormentor first spawn is NOT_RUN. The owner confirmed the list in section 4 of the native checklist: a native result is unusable if any of `KOHBOR_DEMO`, `KOHBOR_DATA_DIR`, `KOHBOR_TEST_TOKEN`, `KOHBOR_ACCOUNT_FAKE_TEST`, `KOHBOR_LAB`, `KOHBOR_LAB_PROFILE`, `KOHBOR_LAB_DEBUG_CLIPS` or `KOHBOR_CAPTURE=0` is set, if the dev harness `?mock=1` is used, or if the embedded commit ends in `-dirty`; `KOHBOR_HIDE_OVERLAYS_FROM_CAPTURE` and `KOHBOR_LOG` must be recorded. The checklist marks some entries as not verified; the confirmation covers the list, not those unverified facts.
+
+Not decided: P3 and P4; the optional native steps to keep (N15); the native session date (N16); the live match date and frozen commit (L2); the row-by-row confirmation of A1 to A7, B1 to B12, C and D. One conflict is left open: criteria A2 forbids setting `KOHBOR_LOG` while the native checklist only says to record it; the live checklist applies the stricter rule. Nothing is claimed as PASS.
