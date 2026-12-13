@@ -28,7 +28,7 @@ The machine-readable source is [AGENT-REGISTRY.json](AGENT-REGISTRY.json) (schem
 Refresh: `python tools/validate_agents.py --write-doc`. The check fails when this block differs from the JSON.
 
 <!-- GENERATED:agent-registry (python tools/validate_agents.py --write-doc) -->
-Registry content: 9 profiles, 9 roles (1 human, 8 agent), 15 task types, 16 routes, 5 domain policies. Stationed agents: 0.
+Registry content: 9 profiles, 9 roles (1 human, 8 agent), 15 task types, 16 routes, 4 domain policies. Stationed agents: 0.
 
 | Profile | Tool | Model (effort) | Level | Relayed | Source |
 | --- | --- | --- | --- | --- | --- |
@@ -97,7 +97,6 @@ Registry content: 9 profiles, 9 roles (1 human, 8 agent), 15 task types, 16 rout
 | `banner-lab` | normal | lab-build, lab-review, design-plan, consult, card-backfill, integrate | docs/domains/banner-lab/CARD.md section 1 |
 | `announcer-voice` | redirect | none | docs/domains/README.md; DEC-COMMERCE-INTENT |
 | `release-ops` | redirect | none | docs/domains/README.md; AGENTS.md |
-| `local-voice` | design-only | design-plan, consult, integrate | docs/domains/README.md (no card exists yet) |
 
 | Owner-reserved | Meaning |
 | --- | --- |

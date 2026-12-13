@@ -120,9 +120,7 @@
     {"domain": "announcer-voice", "agent_work": "redirect", "allowed_task_types": [], "source": "docs/domains/README.md; DEC-COMMERCE-INTENT",
      "notes": "Rights to a voice are owner-only: agents record statements as unverified and never decide"},
     {"domain": "release-ops", "agent_work": "redirect", "allowed_task_types": [], "source": "docs/domains/README.md; AGENTS.md",
-     "notes": "Signing and publishing are owner-only"},
-    {"domain": "local-voice", "agent_work": "design-only", "allowed_task_types": ["design-plan", "consult", "integrate"], "source": "docs/domains/README.md (no card exists yet)",
-     "notes": "Nothing is built; no card yet"}
+     "notes": "Signing and publishing are owner-only"}
   ],
   "owner_reserved": {
     "source": "AGENTS.md, Work policy",
