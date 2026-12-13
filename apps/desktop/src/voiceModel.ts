@@ -57,6 +57,8 @@ const KINDS = ["preparing", "missing_model", "device_missing", "permission_denie
 const STATUS_KEYS = ["state", "providers", "answer", "mic_consent", "ptt_registered", "last_outcome", "failure_stage", "failure_kind", "stt_model", "tts_model"];
 const PTT_KEYS = ["enabled", "binding", "registered", "error_code"];
 
+export const PTT_KEY_CHOICES = ["Ctrl+Alt+V", "Ctrl+Space"] as const;
+
 function exactRecord(value: unknown, keys: readonly string[]): Record<string, unknown> | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const row = value as Record<string, unknown>;
@@ -88,6 +90,12 @@ export function parsePttReply(value: unknown): PttReply | null {
   if (typeof row.binding !== "string" || row.binding.length === 0) return null;
   if (row.error_code !== null && typeof row.error_code !== "string") return null;
   return row as unknown as PttReply;
+}
+
+/** Keep the selector closed while preserving a binding the host already has stored. */
+export function pttKeyOptions(current: string | null): string[] {
+  const isChoice = current !== null && PTT_KEY_CHOICES.some((choice) => choice === current);
+  return current !== null && !isChoice ? [current, ...PTT_KEY_CHOICES] : [...PTT_KEY_CHOICES];
 }
 
 function numberOrNull(value: unknown): boolean {
@@ -175,6 +183,8 @@ export const VOICE_COPY = {
     withdrawHint: "ถอนความยินยอมได้ทุกเมื่อ ด้วยสวิตช์นี้",
     pttToggle: "เปิดปุ่มกดค้างเพื่อพูด",
     pttHelp: "ลงทะเบียนปุ่มกับ Windows เฉพาะเมื่อเปิดสวิตช์นี้",
+    pttKeyLabel: "ปุ่มกดค้างเพื่อพูด",
+    pttKeyHelp: "Windows ลงทะเบียนปุ่มนี้เฉพาะตอนเปิดสวิตช์ โปรแกรมอื่น เช่น โปรแกรมสลับภาษา อาจใช้ Ctrl+Space อยู่แล้ว สถานะด้านล่างบอกว่า Windows ยอมรับปุ่มนี้หรือไม่",
     pttCurrent: "ปุ่มปัจจุบัน",
     pttActive: "ลงทะเบียนแล้ว",
     pttInactive: "ยังไม่ได้ลงทะเบียน",
@@ -202,6 +212,7 @@ export const VOICE_COPY = {
       PTT_HOTKEY_THREAD_START_FAILED: "เริ่มตัวรับปุ่มไม่สำเร็จ",
       PTT_HOTKEY_REGISTER_FAILED: "โปรแกรมอื่นใช้ปุ่มนี้อยู่ หรือ Windows ไม่อนุญาต",
       PTT_HOTKEY_RESERVED: "ปุ่มนี้ถูกใช้โดย Kohbor หรือ Windows อยู่แล้ว",
+      PTT_HOTKEY_RESERVED_BY_OTHER: "ฮอตคีย์อีกปุ่มของ Kohbor (แสดงหน้าต่าง) ใช้ปุ่มนี้อยู่แล้ว",
       PTT_HOTKEY_NEEDS_MODIFIER: "ต้องมี Ctrl, Alt หรือ Win",
     },
   },
@@ -271,6 +282,8 @@ export const VOICE_COPY = {
     withdrawHint: "You can withdraw consent at any time with this switch.",
     pttToggle: "Turn on push-to-talk key",
     pttHelp: "The key is registered with Windows only while this switch is on.",
+    pttKeyLabel: "Push-to-talk key",
+    pttKeyHelp: "Windows registers this key only while the switch is on. Another program, such as an input-method switcher, may already hold Ctrl+Space; the status below shows whether Windows accepted it.",
     pttCurrent: "Current key",
     pttActive: "Registered",
     pttInactive: "Not registered",
@@ -298,6 +311,7 @@ export const VOICE_COPY = {
       PTT_HOTKEY_THREAD_START_FAILED: "The key listener could not be started.",
       PTT_HOTKEY_REGISTER_FAILED: "Another program holds this key, or Windows refused it.",
       PTT_HOTKEY_RESERVED: "Kohbor or Windows already uses this key.",
+      PTT_HOTKEY_RESERVED_BY_OTHER: "The other Kohbor hotkey (show window) already uses this key.",
       PTT_HOTKEY_NEEDS_MODIFIER: "Ctrl, Alt or Win is required.",
     },
   },

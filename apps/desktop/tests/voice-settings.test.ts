@@ -5,7 +5,7 @@ import { test } from "node:test";
 const model = await import("../src/voiceModel.ts");
 const {
   parseVoiceStatus, parsePttReply, voiceChip, describeVoiceError, createVoiceController, VOICE_COPY,
-  parseLastTurn, lastTurnView, outcomeLine,
+  parseLastTurn, lastTurnView, outcomeLine, PTT_KEY_CHOICES, pttKeyOptions,
 } = model;
 
 const base = {
@@ -135,6 +135,63 @@ test("PTT switch calls ptt_hotkey_set with the current binding and surfaces host
   if (res.kind === "ok") assert.equal(res.reply.error_code, "PTT_HOTKEY_REGISTER_FAILED:1409");
 });
 
+test("PTT key choices are closed and preserve an existing host binding", () => {
+  const choices = ["Ctrl+Alt+V", "Ctrl+Space"];
+  assert.deepEqual(PTT_KEY_CHOICES, choices);
+  assert.deepEqual(pttKeyOptions(null), choices);
+  assert.deepEqual(pttKeyOptions("Ctrl+Space"), choices);
+  assert.deepEqual(pttKeyOptions("Ctrl+Alt+V"), choices);
+  assert.deepEqual(pttKeyOptions("Ctrl+Alt+P"), ["Ctrl+Alt+P", ...choices]);
+  assert.equal(pttKeyOptions("Ctrl+Alt+P").filter((key) => key === "Ctrl+Alt+P").length, 1);
+});
+
+test("PTT key selection sends Ctrl+Space for enabled and disabled states", async () => {
+  const { invoke, calls } = fakeInvoke({
+    ptt_hotkey_set: (args: unknown) => ({ ...ptt, ...(args as { enabled: boolean; binding: string }) }),
+  });
+  const controller = createVoiceController(invoke);
+  assert.equal((await controller.setPtt(true, "Ctrl+Space")).kind, "ok");
+  assert.equal((await controller.setPtt(false, "Ctrl+Space")).kind, "ok");
+  assert.deepEqual(calls, [
+    { cmd: "ptt_hotkey_set", args: { enabled: true, binding: "Ctrl+Space" } },
+    { cmd: "ptt_hotkey_set", args: { enabled: false, binding: "Ctrl+Space" } },
+  ]);
+});
+
+test("PTT registration refusal keeps host state and uses locale-specific error copy", async () => {
+  const code = "PTT_HOTKEY_REGISTER_FAILED:1409";
+  const reply = { ...ptt, enabled: true, binding: "Ctrl+Space", registered: false, error_code: code };
+  const returned = await createVoiceController(fakeInvoke({ ptt_hotkey_set: reply }).invoke)
+    .setPtt(true, "Ctrl+Space");
+  assert.equal(returned.kind, "ok");
+  if (returned.kind === "ok") {
+    assert.equal(returned.reply.registered, false);
+    for (const locale of ["th", "en"] as const) {
+      assert.equal(describeVoiceError(returned.reply.error_code, locale), `${VOICE_COPY[locale].errors.PTT_HOTKEY_REGISTER_FAILED} (${code})`);
+    }
+  }
+
+  const refused = await createVoiceController(fakeInvoke({ ptt_hotkey_set: new Error(code) }).invoke)
+    .setPtt(true, "Ctrl+Space");
+  assert.equal(refused.kind, "error");
+  if (refused.kind === "error") {
+    for (const locale of ["th", "en"] as const) {
+      assert.notEqual(describeVoiceError(refused.reason, locale), VOICE_COPY[locale].errorGeneric);
+    }
+  }
+});
+
+test("PTT cross-reservation has specific Thai and English error copy", () => {
+  for (const locale of ["th", "en"] as const) {
+    const message = describeVoiceError("PTT_HOTKEY_RESERVED_BY_OTHER", locale);
+    assert.equal(message, VOICE_COPY[locale].errors.PTT_HOTKEY_RESERVED_BY_OTHER);
+    assert.notEqual(message, VOICE_COPY[locale].errorGeneric);
+    assert.ok(VOICE_COPY[locale].pttKeyLabel.length > 0);
+    assert.ok(VOICE_COPY[locale].pttKeyHelp.length > 0);
+    assert.ok(VOICE_COPY[locale].errors.PTT_HOTKEY_RESERVED_BY_OTHER.length > 0);
+  }
+});
+
 test("load reads status and ptt; a failing host leaves both unknown", async () => {
   const good = fakeInvoke({ voice_status: base, ptt_hotkey_get: ptt });
   assert.deepEqual(await createVoiceController(good.invoke).load(), { status: base, ptt });
@@ -158,6 +215,20 @@ test("component is mounted next to the hotkey settings and shows no speech or tr
   const source = readFileSync(new URL("../src/VoiceSettings.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(source, /transcript|dangerouslySetInnerHTML/i);
   assert.match(source, /aria-modal|<Dialog/);
+});
+
+test("settings uses a closed host-bound PTT select and reports registration only from host state", () => {
+  const source = readFileSync(new URL("../src/VoiceSettings.tsx", import.meta.url), "utf8");
+  assert.match(source, /<select\b[\s\S]*?pttKeyOptions\(ptt\?\.binding \?\? null\)/);
+  assert.match(source, /value=\{ptt\?\.binding \?\? ""\}/);
+  assert.match(source, /disabled=\{saving \|\| ptt === null\}/);
+  assert.match(source, /aria-label=\{copy\.pttKeyLabel\}/);
+  assert.doesNotMatch(source, /<input\b[^>]*type=["']text["']/i);
+  assert.match(source, /controller\.setPtt\(ptt\?\.enabled === true, binding\)/);
+  assert.match(source, /await reload\(\)/);
+  assert.match(source, /<kbd>\{ptt\.binding\}<\/kbd> · \{pttStatus\}/);
+  assert.match(source, /ptt\.registered \? copy\.pttActive : copy\.pttInactive/);
+  assert.equal((source.match(/copy\.pttActive/g) ?? []).length, 1);
 });
 
 const turn = {
