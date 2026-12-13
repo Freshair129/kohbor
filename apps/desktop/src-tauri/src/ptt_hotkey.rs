@@ -829,6 +829,94 @@ mod tests {
     }
 
     #[test]
+    fn ptt_accepts_ctrl_space_saves_it_and_can_switch_back_to_default() {
+        let dir = std::env::temp_dir().join(format!("ptt-space-prefs-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(FILE_NAME);
+        let prefs = PttPrefs {
+            enabled: true,
+            binding: Binding::PTT_DEFAULT,
+        };
+        let live = Arc::new(Mutex::new(Vec::new()));
+        let edges = Arc::new(Mutex::new(Vec::new()));
+        let service = Service::with(
+            Some(path.clone()),
+            prefs,
+            FakeRegistrar {
+                live: live.clone(),
+                edges,
+                ..FakeRegistrar::default()
+            },
+        );
+        let (s, _) = sink();
+        service.start(s.clone());
+
+        let reply = service.set(true, "Ctrl+Space", s.clone()).unwrap();
+        assert_eq!(reply.binding, "Ctrl+Space");
+        assert!(reply.registered);
+        assert_eq!(*lock(&live), vec![b("Ctrl+Space")]);
+        assert_eq!(
+            parse_prefs_or_default(&fs::read(&path).unwrap()).binding,
+            b("Ctrl+Space")
+        );
+
+        let reply = service.set(true, "Ctrl+Alt+V", s).unwrap();
+        assert_eq!(reply.binding, "Ctrl+Alt+V");
+        assert!(reply.registered);
+        assert_eq!(*lock(&live), vec![Binding::PTT_DEFAULT]);
+        assert_eq!(
+            parse_prefs_or_default(&fs::read(&path).unwrap()).binding,
+            Binding::PTT_DEFAULT
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn taken_ctrl_space_keeps_the_old_key_registered_and_persisted() {
+        let dir = std::env::temp_dir().join(format!("ptt-space-taken-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(FILE_NAME);
+        let previous = PttPrefs {
+            enabled: true,
+            binding: Binding::PTT_DEFAULT,
+        };
+        fs::write(&path, encode_prefs(&previous)).unwrap();
+        let live = Arc::new(Mutex::new(Vec::new()));
+        let edges = Arc::new(Mutex::new(Vec::new()));
+        let service = Service::with(
+            Some(path.clone()),
+            previous,
+            FakeRegistrar {
+                taken: vec![b("Ctrl+Space")],
+                live: live.clone(),
+                edges,
+            },
+        );
+        let (s, _) = sink();
+        assert!(service.start(s.clone()).registered);
+
+        assert_eq!(
+            service.set(true, "Ctrl+Space", s).unwrap_err(),
+            "PTT_HOTKEY_REGISTER_FAILED:1409"
+        );
+        let reply = service.reply();
+        assert_eq!(reply.binding, "Ctrl+Alt+V");
+        assert!(
+            reply.registered,
+            "only the previous Ctrl+Alt+V remains registered"
+        );
+        assert_eq!(
+            reply.error_code.as_deref(),
+            Some("PTT_HOTKEY_REGISTER_FAILED:1409")
+        );
+        assert_eq!(*lock(&live), vec![Binding::PTT_DEFAULT]);
+        assert_eq!(parse_prefs_or_default(&fs::read(&path).unwrap()), previous);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn failed_remap_keeps_the_old_key_working() {
         let f = fixture(&["Ctrl+Shift+F9"], true);
         let (s, _) = sink();
@@ -983,6 +1071,29 @@ mod tests {
     }
 
     #[test]
+    fn ctrl_space_is_cross_reserved_for_show_and_ptt_and_released_keys_are_free() {
+        let (show, ptt) = pair();
+        let (s, _) = sink();
+        let noop: Arc<dyn Fn() + Send + Sync> = Arc::new(|| {});
+
+        show.set(true, "Ctrl+Space", noop.clone()).unwrap();
+        assert_eq!(
+            ptt.set(true, "Ctrl+Space", s.clone()).unwrap_err(),
+            "PTT_HOTKEY_RESERVED_BY_OTHER"
+        );
+
+        show.set(true, "Ctrl+Shift+F10", noop.clone()).unwrap();
+        ptt.set(true, "Ctrl+Space", s.clone()).unwrap();
+        assert_eq!(
+            show.set(true, "Ctrl+Space", noop.clone()).unwrap_err(),
+            "SHOW_HOTKEY_RESERVED_BY_OTHER"
+        );
+
+        ptt.set(true, "Ctrl+Alt+V", s).unwrap();
+        show.set(true, "Ctrl+Space", noop).unwrap();
+    }
+
+    #[test]
     fn released_keys_become_free_for_the_other_owner() {
         let (show, ptt) = pair();
         let (s, _) = sink();
@@ -1047,6 +1158,11 @@ mod tests {
             chord_keys(Binding::PTT_DEFAULT),
             vec![VK_CONTROL, VK_MENU, V]
         );
+    }
+
+    #[test]
+    fn ctrl_space_chord_contains_control_then_vk_space() {
+        assert_eq!(chord_keys(b("Ctrl+Space")), vec![VK_CONTROL, 0x20]);
     }
 
     #[test]
@@ -1163,6 +1279,26 @@ mod tests {
             ),
             PttPrefs::default()
         );
+    }
+
+    #[test]
+    fn ptt_prefs_round_trip_ctrl_space_and_bad_space_labels_fall_back_to_default() {
+        let prefs = PttPrefs {
+            enabled: true,
+            binding: b("Ctrl+Space"),
+        };
+        let encoded = encode_prefs(&prefs);
+        assert!(String::from_utf8_lossy(&encoded).contains("\"binding\":\"Ctrl+Space\""));
+        assert_eq!(parse_prefs_or_default(&encoded), prefs);
+
+        for binding in ["Space", "Ctrl+Spacebar"] {
+            let bytes = format!(r#"{{"schema_version":1,"enabled":true,"binding":"{binding}"}}"#);
+            assert_eq!(
+                parse_prefs_or_default(bytes.as_bytes()),
+                PttPrefs::default(),
+                "{binding}"
+            );
+        }
     }
     // ---- link to the voice host ------------------------------------------------------------
 

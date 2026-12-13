@@ -22,6 +22,7 @@ const MODIFIER_MASK: u32 = MOD_ALT | MOD_CONTROL | MOD_SHIFT | MOD_WIN;
 
 const VK_F1: u32 = 0x70;
 const VK_F12: u32 = 0x7B;
+const VK_SPACE: u32 = 0x20;
 
 /// A modifier set plus one virtual key.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -107,7 +108,7 @@ impl Binding {
     }
 
     /// Parse `Ctrl+Alt+X` style text. Modifiers: Ctrl, Alt, Shift, Win (any order, case-insensitive).
-    /// Keys: A–Z, 0–9, F1–F12. At least one of Ctrl, Alt or Win is required.
+    /// Keys: A-Z, 0-9, F1-F12, Space. At least one of Ctrl, Alt or Win is required.
     pub(crate) fn parse(text: &str) -> Result<Binding, BindingError> {
         Self::parse_for(text, None, None)
     }
@@ -203,6 +204,9 @@ impl Binding {
 }
 
 fn key_code(token: &str) -> Option<u32> {
+    if token.eq_ignore_ascii_case("Space") {
+        return Some(VK_SPACE);
+    }
     let upper = token.to_ascii_uppercase();
     let bytes = upper.as_bytes();
     if bytes.len() == 1 && (bytes[0].is_ascii_uppercase() || bytes[0].is_ascii_digit()) {
@@ -213,7 +217,9 @@ fn key_code(token: &str) -> Option<u32> {
 }
 
 fn key_name(key: u32) -> String {
-    if (VK_F1..=VK_F12).contains(&key) {
+    if key == VK_SPACE {
+        "Space".to_owned()
+    } else if (VK_F1..=VK_F12).contains(&key) {
         format!("F{}", key - VK_F1 + 1)
     } else {
         char::from_u32(key).map(String::from).unwrap_or_default()
@@ -845,6 +851,60 @@ mod tests {
     }
 
     #[test]
+    fn space_key_is_case_and_order_insensitive_and_round_trips() {
+        let parsed = Binding::parse("Ctrl+Space");
+        assert!(parsed.is_ok(), "Space should be an accepted key token");
+        let binding = parsed.unwrap();
+        assert_eq!(binding.key(), 0x20);
+        assert_eq!(binding.label(), "Ctrl+Space");
+        assert_eq!(Binding::parse(&binding.label()), Ok(binding));
+        assert_eq!(Binding::parse("space+CTRL"), Ok(binding));
+        assert_eq!(
+            Binding::parse("Ctrl+Shift+Space").unwrap().label(),
+            "Ctrl+Shift+Space"
+        );
+        assert_eq!(Binding::parse("Alt+Space").unwrap().label(), "Alt+Space");
+        assert!(Binding::parse("Alt+Space")
+            .unwrap()
+            .may_conflict_with_dota());
+        assert_eq!(Binding::parse("Win+Space").unwrap().label(), "Win+Space");
+        assert!(!binding.may_conflict_with_dota());
+    }
+
+    #[test]
+    fn space_key_still_requires_a_modifier_and_rejects_extra_or_inexact_keys() {
+        for text in ["Space", "Shift+Space"] {
+            assert_eq!(
+                Binding::parse(text),
+                Err(BindingError::NeedsModifier),
+                "{text}"
+            );
+        }
+        for text in ["Ctrl+Space+X", "Ctrl+Space+Space"] {
+            assert_eq!(Binding::parse(text), Err(BindingError::TwoKeys), "{text}");
+        }
+        for text in ["Ctrl+Spacebar", "Ctrl+Spac"] {
+            assert_eq!(
+                Binding::parse(text),
+                Err(BindingError::UnsupportedKey),
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn space_is_not_reserved_but_still_obeys_peer_reservation() {
+        let parsed = Binding::parse("Ctrl+Space");
+        assert!(parsed.is_ok(), "Ctrl+Space is not a reserved key");
+        let binding = parsed.unwrap();
+        assert_eq!(Binding::parse_for("Ctrl+Space", None, None), Ok(binding));
+        assert_eq!(
+            Binding::parse_for("Ctrl+Space", Some(Binding::PTT_DEFAULT), Some(binding)),
+            Err(BindingError::ReservedByPeer)
+        );
+    }
+
+    #[test]
     fn parse_rejects_bad_text() {
         assert_eq!(Binding::parse(""), Err(BindingError::Empty));
         assert_eq!(Binding::parse("Ctrl+Alt"), Err(BindingError::NoKey));
@@ -942,6 +1002,25 @@ mod tests {
             parse_prefs_or_default(br#"{"schema_version":1,"show_hotkey_enabled":true,"show_hotkey":"Ctrl+Alt+X","x":1}"#),
             default
         );
+    }
+
+    #[test]
+    fn shell_prefs_round_trip_space_and_bad_space_labels_fall_back_to_default() {
+        let prefs = ShellPrefs {
+            show_hotkey_enabled: true,
+            show_hotkey: Binding::parse("Ctrl+Space").unwrap(),
+        };
+        let encoded = encode_prefs(&prefs);
+        assert!(String::from_utf8_lossy(&encoded).contains("\"show_hotkey\":\"Ctrl+Space\""));
+        assert_eq!(parse_prefs_or_default(&encoded), prefs);
+
+        let default = ShellPrefs::default();
+        for label in ["Space", "Ctrl+Spacebar"] {
+            let bytes = format!(
+                r#"{{"schema_version":1,"show_hotkey_enabled":true,"show_hotkey":"{label}"}}"#
+            );
+            assert_eq!(parse_prefs_or_default(bytes.as_bytes()), default, "{label}");
+        }
     }
 
     /// A fake registrar: keys in `taken` fail as if another program held them.

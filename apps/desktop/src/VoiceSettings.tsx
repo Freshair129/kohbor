@@ -3,11 +3,10 @@ import type { Locale } from "./copy";
 import { Dialog } from "./shared/Dialog";
 import { voiceInvoke } from "./runtime";
 import {
-  createVoiceController, describeVoiceError, lastTurnView, outcomeLine, voiceChip, VOICE_COPY,
+  createVoiceController, describeVoiceError, lastTurnView, outcomeLine, pttKeyOptions, voiceChip, VOICE_COPY,
   type LastTurn, type PttReply, type VoiceStatus,
 } from "./voiceModel";
 
-const DEFAULT_PTT = "Ctrl+Alt+V";
 /** How often the status is re-read while this section is mounted and the window is visible. */
 export const VOICE_POLL_MS = 500;
 
@@ -77,10 +76,20 @@ export function VoiceSettings({ locale }: { locale: Locale }) {
   }
 
   async function applyPtt(enabled: boolean) {
+    if (saving || ptt === null) return;
+    setSaving(true);
+    setError(null);
+    const result = await controller.setPtt(enabled, ptt.binding);
+    if (result.kind === "error") setError(`${copy.saveFailed} ${describeVoiceError(result.reason, locale)}`);
+    await reload();
+    setSaving(false);
+  }
+
+  async function applyPttKey(binding: string) {
     if (saving) return;
     setSaving(true);
     setError(null);
-    const result = await controller.setPtt(enabled, ptt?.binding ?? DEFAULT_PTT);
+    const result = await controller.setPtt(ptt?.enabled === true, binding);
     if (result.kind === "error") setError(`${copy.saveFailed} ${describeVoiceError(result.reason, locale)}`);
     await reload();
     setSaving(false);
@@ -129,6 +138,16 @@ export function VoiceSettings({ locale }: { locale: Locale }) {
         <input type="checkbox" checked={ptt?.enabled === true} disabled={saving || ptt === null}
           onChange={(event) => void applyPtt(event.currentTarget.checked)} />
         <span>{copy.pttToggle}<small>{copy.pttHelp}</small></span>
+      </label>
+      <label className="settings-field-row">
+        <span className="settings-field-label">{copy.pttKeyLabel}</span>
+        <select aria-label={copy.pttKeyLabel} value={ptt?.binding ?? ""} disabled={saving || ptt === null}
+          onChange={(event) => void applyPttKey(event.currentTarget.value)}>
+          {pttKeyOptions(ptt?.binding ?? null).map((binding) => (
+            <option key={binding} value={binding}>{binding}</option>
+          ))}
+        </select>
+        <small>{copy.pttKeyHelp}</small>
       </label>
       {ptt && (
         <p className="objective-settings-message" role="status">
