@@ -950,7 +950,6 @@ fn run_logged_apply_pairs_success_and_preserves_result() {
         calls.set(calls.get() + 1);
         Ok(7)
     });
-    drop(sink);
 
     assert_eq!(result, Ok(7));
     assert_eq!(calls.get(), 1);
@@ -984,7 +983,6 @@ fn run_logged_apply_pairs_every_failure_and_returns_the_same_error() {
             calls.set(calls.get() + 1);
             Err(error)
         });
-        drop(sink);
 
         assert_eq!(result, Err(error));
         assert_eq!(calls.get(), 1);
@@ -1050,7 +1048,6 @@ fn run_logged_apply_records_elapsed_milliseconds_before_done_logging() {
     let mut instant_lines = Vec::new();
     let mut instant_sink = |event, fields| instant_lines.push((event, fields));
     let _ = run_logged_apply("game", "volume", &mut instant_sink, || Ok(1));
-    drop(instant_sink);
     let _instant_elapsed_ms: u64 = instant_lines[1].1["elapsed_ms"]
         .as_u64()
         .expect("elapsed_ms is an unsigned integer");
@@ -1061,7 +1058,6 @@ fn run_logged_apply_records_elapsed_milliseconds_before_done_logging() {
         std::thread::sleep(Duration::from_millis(15));
         Ok(1)
     });
-    drop(delayed_sink);
     let delayed_elapsed_ms: u64 = delayed_lines[1].1["elapsed_ms"]
         .as_u64()
         .expect("elapsed_ms is an unsigned integer");
@@ -1078,7 +1074,6 @@ fn run_logged_apply_excludes_start_sink_cost_from_elapsed_time() {
         lines.push((event, fields));
     };
     let _ = run_logged_apply("game", "volume", &mut sink, || Ok(1));
-    drop(sink);
 
     let elapsed_ms = lines[1].1["elapsed_ms"]
         .as_u64()
