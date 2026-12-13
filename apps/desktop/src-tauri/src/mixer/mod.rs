@@ -7,7 +7,8 @@
 //! agree, one entry per session when they differ); they are restored on exit, on disable, on Reset and on the next
 //! start after an abnormal exit. Every change re-reads the sessions first, so a session that has not been read is
 //! never set and a changed default device is noticed before use. Logs carry channel, executable base name and level
-//! only.
+//! only. The apply_start and apply_done timing lines add request_id, target, outcome, reason, elapsed_ms and sessions,
+//! and carry no executable, process, device or session identifier.
 //!
 //! Mixer slots (owner request 2026-11-22): the panel shows at most four channels. Game (Dota 2) is fixed first; up
 //! to three slots follow, each the Kohbor announcer, the Music channel (a chosen app, or the first running default)
@@ -24,6 +25,8 @@ pub(crate) mod service;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Instant;
 
 pub(crate) const GAME_EXE: &str = "dota2.exe";
 /// Default music applications, in the owner-approved order: the first one with a session wins.
@@ -219,6 +222,91 @@ impl BackendError {
             Self::SetFailed => "MIXER_SET_FAILED",
         }
     }
+}
+
+fn next_apply_id() -> u64 {
+    APPLY_SEQ.fetch_add(1, Ordering::Relaxed) + 1
+}
+
+fn apply_reason_code(error: BackendError) -> &'static str {
+    match error {
+        BackendError::Unavailable => "unavailable",
+        BackendError::DeviceChanged => "device_changed",
+        BackendError::Missing => "missing",
+        BackendError::SetFailed => "set_failed",
+    }
+}
+
+fn apply_start_fields(
+    request_id: u64,
+    slot: &'static str,
+    target: &'static str,
+) -> crate::logging::Fields {
+    crate::logging::Fields::from_iter([
+        ("request_id".to_owned(), json!(request_id)),
+        ("slot".to_owned(), json!(slot)),
+        ("target".to_owned(), json!(target)),
+    ])
+}
+
+fn apply_done_fields(
+    request_id: u64,
+    slot: &'static str,
+    target: &'static str,
+    result: &Result<usize, BackendError>,
+    elapsed_ms: u64,
+) -> crate::logging::Fields {
+    let (outcome, reason, sessions) = match result {
+        Ok(sessions) => ("ok", "none", *sessions),
+        Err(error) => ("failed", apply_reason_code(*error), 0),
+    };
+    crate::logging::Fields::from_iter([
+        ("request_id".to_owned(), json!(request_id)),
+        ("slot".to_owned(), json!(slot)),
+        ("target".to_owned(), json!(target)),
+        ("outcome".to_owned(), json!(outcome)),
+        ("reason".to_owned(), json!(reason)),
+        ("elapsed_ms".to_owned(), json!(elapsed_ms)),
+        ("sessions".to_owned(), json!(sessions)),
+    ])
+}
+
+fn apply_target_kind(percent: Option<u8>) -> &'static str {
+    if percent.is_some() {
+        "volume"
+    } else {
+        "mute"
+    }
+}
+
+const APPLY_START_MESSAGE: &str = "mixer apply requested";
+const APPLY_DONE_MESSAGE: &str = "mixer apply finished";
+static APPLY_SEQ: AtomicU64 = AtomicU64::new(0);
+
+fn apply_message(event: &str) -> &'static str {
+    if event == "apply_done" {
+        APPLY_DONE_MESSAGE
+    } else {
+        APPLY_START_MESSAGE
+    }
+}
+
+fn run_logged_apply(
+    slot: &'static str,
+    target: &'static str,
+    sink: &mut dyn FnMut(&'static str, crate::logging::Fields),
+    apply: impl FnOnce() -> Result<usize, BackendError>,
+) -> Result<usize, BackendError> {
+    let request_id = next_apply_id();
+    sink("apply_start", apply_start_fields(request_id, slot, target));
+    let started = Instant::now();
+    let result = apply();
+    let elapsed_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
+    sink(
+        "apply_done",
+        apply_done_fields(request_id, slot, target, &result, elapsed_ms),
+    );
+    result
 }
 
 /// The session manager seen by the mixer: the Core Audio adapter in production, a fake in tests.
@@ -860,10 +948,15 @@ impl Mixer {
         if let Err(code) = self.ensure_originals(&read, &exe, target.kind) {
             return Err((code.clone(), self.snapshot_from(&read, Some(&code))));
         }
-        match self
-            .backend
-            .apply(&read.device, &exe, None, percent.map(level_of), muted)
-        {
+        // The logging macro cannot accept a dynamic field map; this equivalent emit call keeps the builders testable.
+        let mut sink = |event: &'static str, fields: crate::logging::Fields| {
+            let message = apply_message(event);
+            crate::logging::emit(crate::logging::Level::Info, "mixer", event, message, fields);
+        };
+        match run_logged_apply(target.kind, apply_target_kind(percent), &mut sink, || {
+            self.backend
+                .apply(&read.device, &exe, None, percent.map(level_of), muted)
+        }) {
             Ok(_) => {
                 if let Some(percent) = percent {
                     crate::log_info!(
