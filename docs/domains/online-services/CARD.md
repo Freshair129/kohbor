@@ -1,10 +1,10 @@
 ---
 domain: online-services
 tier: B
-card_version: 1
-verified_at_commit: 7d7375a0
-verified_on: 2026-12-12
-verified_by: "Claude lead session; read of listed documents, not human or owner approval"
+card_version: 2
+verified_at_commit: 4f72fc1e
+verified_on: 2026-12-14
+verified_by: "Claude Sonnet 5.5 coordinating session with Luna worker; source read of files changed since the previous marker, not human or owner approval"
 ---
 
 # Online services: Kohbor Online, counsel, agent and memory
@@ -25,10 +25,10 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 
 ## 3. Now / Next / Blocked
 
-- NOW: design only; deferred requirements are ONLINE-001 to ONLINE-005, COUNSEL-001 to COUNSEL-003 and AGENT-001 to AGENT-004 (M7, NOT_RUN).
-- NEXT: phase P1 fakes only, and only as the owner schedules them (DEC-MON-SEQUENCE-MVP-20261211; docs/delivery/SPRINT-ROADMAP.md).
-- BLOCKED: any upload or hosted table waits for the lawyer's review and the owner's numbers (DEC-PRIVACY-LEGAL; DEC-RETENTION).
-- BLOCKED: no vendor, host, region or spend is chosen (DEC-MON-LLM-VENDORS-20261211; DEC-MON-HOSTING-SEQUENCE-20261211).
+- NOW: design only; the online-service requirements and their status live in `contracts/requirements.json` (ONLINE-001 to ONLINE-005, COUNSEL-001 to COUNSEL-003, AGENT-001 to AGENT-004).
+- NEXT: before M3/M4a close, only P1 fake/no-spend work may start on capacity the MVP does not need; P2 onward waits for owner-recorded gates (DEC-MON-SEQUENCE-MVP-20261211).
+- BLOCKED (shipping): hosted sharing waits for privacy/legal and retention decisions; online egress has its own purpose-specific, revocable consent (DEC-PRIVACY-LEGAL; DEC-RETENTION; DEC-MON-DATA-EGRESS-20261211; docs/security/SECURITY-PRIVACY.md).
+- BLOCKED: no named LLM vendor/model, production host/provider, region or spend is selected; the recorded hosting choice is a managed direction before any paid launch (DEC-MON-LLM-VENDORS-20261211; DEC-MON-HOSTING-SEQUENCE-20261211).
 
 ## 4. Open questions
 
@@ -43,7 +43,8 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 ## 6. Traps and lessons
 
 - A server price or quota is the owner's number; never invent one (DEC-MON-MODEL-20261211).
-- Images, crops, replay files, names, chat and microphone audio are never uploaded (DEC-MON-DATA-EGRESS-20261211).
+- Online-service egress is off by default and per purpose; consent names the fields and recipient and can be revoked (DEC-MON-DATA-EGRESS-20261211; ../../security/SECURITY-PRIVACY.md).
+- Microphone audio stays on-device at first release; any future server transcription needs its own opt-in and a contracted no-retention/no-training vendor after legal review (DEC-MON-VOICE-AUDIO-20261211).
 
 ## 7. Who may write, how to claim, how to ask
 

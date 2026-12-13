@@ -27,6 +27,7 @@
     "DEC-CRITICAL-MEDIA",
     "DEC-EVENT-RUNE-SPAWN",
     "DEC-EVENT-AUDIO",
+    "DEC-RISK-DETAIL",
     "DEC-PACK-BANNER-ADDON",
     "DEC-MULTI-PACK",
     "DEC-POSITIONING-20261125"
@@ -168,6 +169,21 @@
       "reviewed_sha256": "914a8010a8b1c504ebe04f3869437cb21d7854644cb326d3bb0fbb7a56173c3a"
     },
     {
+      "path": "crates/kohbor-risk",
+      "type": "code",
+      "role": "neighbour:vision-risk"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/risk_admission.rs",
+      "type": "code",
+      "role": "neighbour:vision-risk"
+    },
+    {
+      "path": "contracts/critical-media-authorized.json",
+      "type": "spec",
+      "role": "reference"
+    },
+    {
       "path": "docs/design/MEDIA-PACK-SPEC.md",
       "type": "spec",
       "role": "neighbour:packs",
@@ -207,9 +223,9 @@
     }
   ],
   "last_handoff": {
-    "task_id": "domain-cards-refresh-2",
-    "on": "2026-11-25",
-    "summary": "Refreshed domain maps from current source documents and assigned existing requirements and crates; source and requirement records were not edited."
+    "task_id": "CARDS-REFRESH-C",
+    "on": "2026-12-14",
+    "summary": "Corrected event-decision status and risk alert source/readiness mapping; lab workspace remains unverified."
   },
   "interface_requirement_ids": [
     "MEDIA-004"

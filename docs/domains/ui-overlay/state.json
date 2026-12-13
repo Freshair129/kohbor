@@ -65,6 +65,7 @@
   "proposed_requirement_ids": [],
   "decision_ids": [
     "DEC-VISUALS",
+    "DEC-COMMERCE-INTENT",
     "DEC-SESSION-MONITOR",
     "DEC-BANNER-LAB-STYLE",
     "DEC-SHARE-LIST",
@@ -91,7 +92,9 @@
     "DEC-SETTINGS-LAYOUT",
     "DEC-BANNER-WARMUP",
     "DEC-PRO-PLAYER-CARD",
-    "DEC-ANALYTICS-PARITY-20261211"
+    "DEC-ANALYTICS-PARITY-20261211",
+    "DEC-DESIGN-SYSTEM-20261203",
+    "DEC-UI007-TAP-START-20261209"
   ],
   "task_id_prefixes": [],
   "artefacts": [

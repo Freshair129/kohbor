@@ -29,11 +29,14 @@
     "DATA-002",
     "DATA-003",
     "DATA-004",
+    "DATA-007",
     "QUALITY-002"
   ],
   "proposed_requirement_ids": [],
   "decision_ids": [
     "DEC-GSI-INTAKE",
+    "DEC-GSI-FIFTEEN-BLOCKS-20261205",
+    "DEC-GSI-DIFF-DUPLICATES-20261205",
     "DEC-INTERFACES",
     "DEC-NAME",
     "DEC-NATIVE-EVIDENCE",
@@ -45,7 +48,8 @@
     "DEC-LANE-EXPECTATION",
     "DEC-UX-REVIEW-20261125",
     "DEC-OWN-SNAPSHOT-OBSERVED-20261201",
-    "DEC-RESOURCE-BUDGET-DEFER-20261130"
+    "DEC-RESOURCE-BUDGET-DEFER-20261130",
+    "DEC-MINIMAP-LAST-SEEN-20261206"
   ],
   "task_id_prefixes": [
     "S0-"
@@ -230,7 +234,7 @@
     },
     {
       "id": "Q-HC-3",
-      "question": "Who owns commands.rs and the shared parts of lib.rs; neither is in a registry row.",
+      "question": "Who owns commands.rs and cross-domain changes to lib.rs; commands.rs has no write-area entry, while lib.rs is in host-core write_areas but also wires events-audio and packs.",
       "owner": "governance lead",
       "raised": "2026-11-13",
       "ref": "apps/desktop/src-tauri/src/lib.rs"

@@ -2,8 +2,8 @@
 title: "Domain Registry"
 doc_id: "DOMAIN-REGISTRY"
 status: draft
-version: "0.2.0"
-updated: "2026-12-12"
+version: "0.2.1"
+updated: "2026-12-14"
 authority: "Process only. The owner approved nine decisions of the domain-steward design on 2026-11-13 (see CHANGELOG 0.3.6); this registry text was written by an agent, is not reviewed by a human and defines no product requirement"
 owner_role: "Governance lead (integration owner)"
 approval_status: "not_approved"
@@ -23,7 +23,7 @@ Tier A and B have a card. Tier C is a registry row only; the "answers for" colum
 | --- | --- | --- | --- | --- | --- |
 | `events-audio` | A | [card](events-audio/CARD.md) | `crates/kohbor-events`, `crates/kohbor-audio`, `crates/kohbor-audio-native`, `crates/kohbor-lab`; host critical path in `apps/desktop/src-tauri/src/{audio,media,host.rs,commands.rs,clock.rs}` | Event detection, arbitration, native audio, critical warning path, event-logic Lab | none |
 | `packs` | A | [card](packs/CARD.md) | `crates/kohbor-pack`, `kohbor-pack-author`; media-manifest and install schemas | Verified package store, authoring tool, trust domains | none |
-| `account` | A | [card](account/CARD.md) | Account and sign-in design (no crate exists yet) | Account, identity, friend code; sharing is a row below | none |
+| `account` | A | [card](account/CARD.md) | Account and sign-in design; `crates/kohbor-account` (13 tracked files) | Account, identity, friend code; sharing is a row below | none |
 | `banner-lab` | A | [card](banner-lab/CARD.md) | `lab:` workspace outside the repository | Banner production lab; hands a clip folder to `kohbor-pack-build` | none |
 | `governance` | A | [card](governance/CARD.md) | `docs/governance/**`, `docs/INDEX.md`, `docs/domains/**`, `docs/delivery/{AGENT-WORKFLOW,SPRINT-ROADMAP}.md`, `contracts/{requirements,decisions,product-needs}.json`, generated RTM/SRS/manifest, `tools/*.py`, `AGENTS.md` | Integration owner of every other domain | none |
 | `commerce` | B | [card](commerce/CARD.md) | Design-only: `docs/design/STORE-PACK-DELIVERY.md`, `docs/design/BACKEND-STACK.md` | Store, wallet, payments, entitlement: designed, nothing built, hosted or priced | premium |
@@ -34,7 +34,7 @@ Tier A and B have a card. Tier C is a registry row only; the "answers for" colum
 | `sharing` | C | answers: `account` | Peer relay runtime (future) | Split from `account` when M6 work is planned | peer |
 | `banner-studio` | C | answers: `banner-lab` | Nothing built | Promote when the owner approves the first Studio increment | none |
 | `announcer-voice` | C | answers: `banner-lab` | `lab:` voice pipeline | Synthetic announcer voice. Rights belong to the owner's rights team: agents record statements, never decide | none |
-| `local-voice` | C | none | Nothing yet | Local push-to-talk conversation (VOICE-*, M5) | voice, mem, advice, QUALITY-006 |
+| `local-voice` | C | none | Nothing yet | Local push-to-talk and speech (VOICE-*, M5), memory (MEM-*), and advice (ADVICE-*): code exists in `crates/kohbor-voice`, `apps/desktop/src-tauri/src/{ptt_hotkey.rs,show_hotkey.rs,voice/}`, `tools/voice/`, `crates/kohbor-memory` and `crates/kohbor-advice`. No card or active claim assigns these write areas | voice, mem, advice, QUALITY-006 |
 | `release-ops` | C | answers: `governance` | `docs/operations/RUNBOOK.md`, updater (future) | Signing and publishing need owner authorization | update, obs, QUALITY-008 |
 
 Name collisions that already misled searches: **store** means the local package store (`Store::install` in `kohbor-pack`) and also the shop: use `pack store` and `commerce`. **voice** means the local conversation (VOICE-*) and also the synthetic announcer: use `local-voice` and `announcer-voice`.

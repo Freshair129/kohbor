@@ -25,11 +25,14 @@ A map, not evidence. Decisions: `contracts/decisions.json`. Requirements: `contr
 
 ## 2. Owner decisions (ids only; text in contracts/decisions.json)
 
-- **Decided:** DEC-PACK-AUDIO-OPTIONAL-VISUAL, DEC-VOICE-VARIANTS, DEC-CRITICAL-MEDIA, DEC-COMMERCE-INTENT, DEC-MULTI-PACK, DEC-HERO-PACK-SNIPER-ULT.
-- **Open or proposed:** DEC-PACK-CRYPTO, DEC-EVENT-AUDIO, DEC-INTERFACES, DEC-NATIVE-EVIDENCE.
-- **Deferred:** DEC-PACK-BANNER-ADDON, DEC-PREMIUM.
+- **Decided:** DEC-PACK-AUDIO-OPTIONAL-VISUAL, DEC-VOICE-VARIANTS, DEC-CRITICAL-MEDIA, DEC-COMMERCE-INTENT, DEC-MULTI-PACK, DEC-HERO-PACK-SNIPER-ULT, DEC-BUILTIN-PACKS-20261130 (bundled owner-installed packs appear in the library, not the Store; audio stays out of git).
+- **Decided:** DEC-EVENT-AUDIO (2026-11-30; spec and catalog accepted as proposed; `first_blood` stays unavailable pending capture) (`contracts/decisions.json`).
+- **Decided:** DEC-NATIVE-EVIDENCE (2026-12-13; defines separate evidence classes and hash-bound native/live receipts, without claiming results) (`contracts/decisions.json`).
+- **Open:** DEC-PACK-CRYPTO, DEC-INTERFACES, DEC-MON-ENTITLEMENT-AUTHORITY.
+- **Proposed:** DEC-PACK-FORMAT; `.kohborpack` remains a proposal (`contracts/decisions.json`).
+- **Deferred:** DEC-PACK-BANNER-ADDON.
+- **Superseded:** DEC-PREMIUM (by DEC-MON-MODEL-20261211) (`contracts/decisions.json`).
 - **Neighbour, decided:** DEC-BANNER-LAB-STYLE (banner format that a pack must be able to carry).
-- No record exists for the package-format decision of `docs/design/PACKAGE-FORMAT-REVIEW.md` (see section 4).
 
 ## 3. Now / Next / Blocked
 
@@ -37,14 +40,15 @@ A map, not evidence. Decisions: `contracts/decisions.json`. Requirements: `contr
 - Pack authoring and host inspection map to `crates/kohbor-pack-author`, `apps/desktop/src-tauri/src/media/` and [MEDIA-PACK-SPEC](../../design/MEDIA-PACK-SPEC.md) (S3-7).
 - Signature and publisher authority remain open under DEC-PACK-CRYPTO; package integrity does not establish publisher authority.
 - Cross-package banner add-ons remain unbuilt (DEC-PACK-BANNER-ADDON).
-- Installed packs can be removed from the library: `Store::uninstall` and the `media_uninstall` command, refused while the pack is active, in a loadout or during a match ([MEDIA-PACK-SPEC](../../design/MEDIA-PACK-SPEC.md) uninstall section; owner instruction 2026-11-25, no DEC id).
-- Special pack events remain unavailable until live captures confirm their detectors (DEC-MULTI-PACK; `contracts/event-catalog.json`).
+- Installed packs can be removed through `Store::uninstall` and `media_uninstall`; the store refuses active, committed or pending loadout/activation entries, and the host service refuses during an active match ([MEDIA-PACK-SPEC](../../design/MEDIA-PACK-SPEC.md) uninstall section; `crates/kohbor-pack/src/store.rs`; `apps/desktop/src-tauri/src/media/service.rs`).
+- Catalog entries marked `proposed_unavailable` remain unavailable pending detector captures; catalog status alone is not live evidence (DEC-MULTI-PACK; `contracts/event-catalog.json`).
 - Critical alerts still require authorized media (DEC-CRITICAL-MEDIA); current-build owner/native acceptance is pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE).
-- Store commerce, wallet, paid packs and encryption remain undecided (DEC-COMMERCE-INTENT; DEC-PREMIUM); rights review remains pending (DEC-POSITIONING-20261125; DEC-REPLAY-INTEGRATION).
+- Store commerce, wallet and paid-pack authority remain outside the local pack-store decision (DEC-COMMERCE-INTENT); DEC-PREMIUM is superseded by DEC-MON-MODEL-20261211, and paid-capability authority remains open under DEC-MON-ENTITLEMENT-AUTHORITY (`contracts/decisions.json`).
+- Unverified: this card's full source/test claims and all changes in the large validator-listed contract history were not rechecked (tools/validate_domains.py).
 
 ## 4. Open questions (no DEC id)
 
-- Record the package-format decision (review option A2) in `contracts/decisions.json` and the Decision Log, and confirm the extension spelling (proposal `.kohborpack`; it must not be `.gann`). Owner, raised 2026-11-12 in `docs/design/PACKAGE-FORMAT-REVIEW.md` sections 9 and 11. DEC-PACK-CRYPTO covers signing, not the extension. Task 1 of that section is not done: no decision record for the package-format choice exists yet.
+- `DEC-PACK-FORMAT` is recorded as proposed, not decided; `.kohborpack` is proposed while `kohbor-pack-build` currently writes `.zip` files. Owner, raised 2026-11-12 in `docs/design/PACKAGE-FORMAT-REVIEW.md` sections 9 and 11; extension and folder-import scope remain open (`contracts/decisions.json`; `crates/kohbor-pack-author/src/lib.rs`).
 - Is an in-app import of a clip folder (the review's option D) in scope, and for which milestone? Owner, raised 2026-11-12 (`docs/design/PACKAGE-FORMAT-REVIEW.md` section 11).
 
 ## 5. Artefacts
@@ -52,7 +56,8 @@ A map, not evidence. Decisions: `contracts/decisions.json`. Requirements: `contr
 Machine list with `reviewed_sha256`: `state.json`. The multi-pack loadout contract and implementation map to `contracts/loadout.schema.json`, `crates/kohbor-pack/src/catalog.rs`, and `crates/kohbor-pack/src/store.rs` (DEC-MULTI-PACK). Key paths:
 
 - Code: `crates/kohbor-pack/src` (`container.rs` strict ZIP reader, `store.rs` transactions, `descriptor.rs`, `media.rs`, `trust.rs`, `limits.rs`, `catalog.rs`), `crates/kohbor-pack-author/src` (`lib.rs`, `archive.rs`, `audio.rs`).
-- Tests: `crates/kohbor-pack/tests` (hostile, crash, install, activation, resolve, trust, audio_only, windows_fs), `crates/kohbor-pack-author/tests`.
+- Tests: `crates/kohbor-pack/tests` (hostile, descriptor/media, install/crash/activation, loadout/resolve/variants, trust/audio-only, units, Windows filesystem), plus store transaction/uninstall tests in `crates/kohbor-pack/src/store.rs` and `crates/kohbor-pack-author/tests`.
+- Built-in pack host integration maps to `apps/desktop/src-tauri/src/media/builtin.rs` and the built-in section of [MEDIA-PACK-SPEC](../../design/MEDIA-PACK-SPEC.md) (DEC-BUILTIN-PACKS-20261130).
 - Contracts: the three media schemas and `fixtures/media-*.json`.
 - Design for the host side of install: `docs/design/S3-5-HOST-CRITICAL-PATH.md` (owned by `events-audio`).
 - The Packs page's local event recap is defined in [EVENT-AUDIO-SPEC](../../design/EVENT-AUDIO-SPEC.md#local-match-recap), separately from Overview own-match history (MEM-006).

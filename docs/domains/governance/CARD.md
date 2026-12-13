@@ -34,6 +34,7 @@ A map, not evidence. Integration owner of every other domain: shared contracts, 
 - NEXT (no owner needed): I5 consultant prompt file under `tools/agent/` and five measured summons. docs/delivery/AGENT-WORKFLOW.md
 - BLOCKED: review and merge of this branch, every push, and any branch or worktree removal wait for the owner. AGENTS.md
 - BLOCKED: turning on `--fail-on-stale` at sprint exit is the lead's or owner's call (Q-GOV-2). tools/validate_domains.py
+- Unverified: the full card was not rechecked across the 255 commits to its write areas; this pass checked the listed decision IDs and the AGENTS/DOCUMENT-CONTROL changes (tools/validate_domains.py).
 
 ## 4. Open questions
 

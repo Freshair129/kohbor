@@ -22,6 +22,7 @@
   "proposed_requirement_ids": [],
   "decision_ids": [
     "DEC-PACK-CRYPTO",
+    "DEC-PACK-FORMAT",
     "DEC-PACK-AUDIO-OPTIONAL-VISUAL",
     "DEC-PACK-BANNER-ADDON",
     "DEC-EVENT-AUDIO",
@@ -30,7 +31,10 @@
     "DEC-NATIVE-EVIDENCE",
     "DEC-PREMIUM",
     "DEC-COMMERCE-INTENT",
+    "DEC-MON-MODEL-20261211",
+    "DEC-MON-ENTITLEMENT-AUTHORITY",
     "DEC-BANNER-LAB-STYLE",
+    "DEC-BUILTIN-PACKS-20261130",
     "DEC-VOICE-VARIANTS",
     "DEC-MULTI-PACK",
     "DEC-REPLAY-INTEGRATION",
@@ -155,9 +159,9 @@
     }
   ],
   "last_handoff": {
-    "task_id": "domain-cards-refresh-2",
-    "on": "2026-11-25",
-    "summary": "Refreshed domain maps from current source documents and assigned existing requirements and crates; source and requirement records were not edited."
+    "task_id": "CARDS-REFRESH-C",
+    "on": "2026-12-14",
+    "summary": "Corrected decision statuses and package-format/uninstall mappings; full card re-verification was not claimed."
   },
   "crates": [
     "kohbor-pack",

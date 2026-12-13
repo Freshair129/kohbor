@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "domain": "commerce",
   "tier": "B",
-  "verified_at_commit": "7d7375a0",
-  "verified_on": "2026-12-12",
-  "verified_by": "Claude lead session; read of listed source changes, not human or owner approval",
+  "verified_at_commit": "4f72fc1e",
+  "verified_on": "2026-12-14",
+  "verified_by": "Claude Sonnet 5.5 coordinating session with Luna worker; source read of files changed since the previous marker, not human or owner approval",
   "write_areas": [
     "docs/design/STORE-PACK-DELIVERY.md",
     "docs/design/BACKEND-STACK.md"
@@ -23,6 +23,7 @@
     "DEC-PREMIUM",
     "DEC-PRIVACY-LEGAL",
     "DEC-RETENTION",
+    "DEC-REPLAY-INTEGRATION",
     "DEC-SIGNIN-OPTIONAL",
     "DEC-STORE-CURRENCY-TAX",
     "DEC-STORE-HOSTING",
@@ -66,7 +67,7 @@
       "path": "docs/design/UX-SPEC.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "d69adc7491737f30bddf9e563ef341ff70c1f47816e03aef9b0ab0bb84a0726b"
+      "reviewed_sha256": "4687ad256b6525609027b6d628e1ae9e73fc00c1123cbba6f881f8730ff70007"
     },
     {
       "path": "docs/design/REMAINING-SYSTEM-DESIGN.md",
@@ -90,7 +91,7 @@
       "path": "contracts/decisions.json",
       "type": "registry",
       "role": "source-of-truth",
-      "reviewed_sha256": "7912fc3ae4e56bf4bf2caa1c11dd4aded5825fbcdde4cdf79616aa25fbcf511d"
+      "reviewed_sha256": "8e9d1adf97111b1ea2119d4de23f617ab2e42df303c576862cf2c9946b127eb7"
     },
     {
       "path": "docs/design/ALPHA-LAUNCH.md",
@@ -102,7 +103,7 @@
       "path": "docs/governance/DECISION-LOG.md",
       "type": "process",
       "role": "reference",
-      "reviewed_sha256": "4eb13a0ae802cf210b5a87eedb61d33bb58cd27545f9561aa0d33742b59835e1"
+      "reviewed_sha256": "ea0939b47f4ed2a6b2734cf57fe9304c0f2a738afd20804f4e708af5e6b47294"
     },
     {
       "path": "apps/desktop/src/store",
