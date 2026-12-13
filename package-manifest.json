@@ -743,8 +743,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/mixer/tests.rs",
-      "bytes": 41437,
-      "sha256": "81c17bc63b68b86d67379614653477b19f3948b3bb0a6db4df24e7e51ddc245e"
+      "bytes": 41337,
+      "sha256": "a9ea9ef873126404c46bbbf83bc0978472e50fa87e9136def0c1e14603e0d8d1"
     },
     {
       "path": "apps/desktop/src-tauri/src/news.rs",
