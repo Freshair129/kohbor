@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { liveCopy, type LiveLocale } from "./copy";
 import type { LiveMatchSample, HpPoint, TimelineScoreSample } from "./pinnedPanelsModel";
 import {
@@ -14,6 +14,16 @@ import { formatGameClock } from "./scoreboardModel";
 import { AgentOrb } from "./AgentOrb";
 import type { ObjectiveAvailability, ObjectiveMapFields, ObjectiveSchedule } from "./objectiveCountdownModel";
 import type { Rect } from "./secondMonitorLayout";
+import { buildMapFieldPayload, logUiState } from "../logs/frontend";
+
+const MAP_LOG_FIELDS = ["clock_time", "daytime", "nightstalker_night", "roshan_state", "roshan_respawn_seconds"] as const;
+const MAP_LOG_FIELD_NAMES: Record<(typeof MAP_LOG_FIELDS)[number], string> = {
+  clock_time: "clock_time",
+  daytime: "daytime",
+  nightstalker_night: "night_stalker",
+  roshan_state: "roshan_state",
+  roshan_respawn_seconds: "rosh_respawn",
+};
 
 type PanelCopy = ReturnType<typeof liveCopy>["pinnedPanels"];
 
@@ -146,6 +156,26 @@ export function PinnedPanels({ box, samples, scoreSamples, schedule, scheduleRec
 }) {
   const layout = pinnedPanelLayout(box);
   const copy = liveCopy(locale).pinnedPanels;
+  const previousMapState = useRef<Map<string, string>>(new Map());
+  const mapFieldStates = MAP_LOG_FIELDS.map(field => {
+    const observed = mapFields?.[field];
+    const displayState = observed?.value !== null && observed !== undefined ? "available" : "unknown";
+    const sourceState = observed?.availability ?? sourceAvailability;
+    return { field, displayState, sourceState, signature: `${displayState}:${sourceState}` };
+  });
+  const mapStateSignature = mapFieldStates.map(({ field, signature }) => `${field}:${signature}`).join("|");
+  useEffect(() => {
+    const previous = previousMapState.current;
+    for (const { field, displayState, sourceState, signature } of mapFieldStates) {
+      if (previous.get(field) === signature) continue;
+      logUiState("map_field_state_changed", buildMapFieldPayload({
+        field: MAP_LOG_FIELD_NAMES[field],
+        display_state: displayState,
+        source_state: sourceState,
+      }));
+    }
+    previousMapState.current = new Map(mapFieldStates.map(({ field, signature }) => [field, signature]));
+  }, [mapStateSignature]);
   const content: Record<PanelId, ReactNode> = {
     objectives: <ObjectivePanel schedule={schedule} receivedAtMs={scheduleReceivedAtMs} gameClockSeconds={gameClockSeconds}
       mapFields={mapFields} sourceAvailability={sourceAvailability} copy={copy} locale={locale} />,

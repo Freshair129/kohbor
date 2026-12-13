@@ -4,6 +4,7 @@ import { ObjectiveAlert } from "../ObjectiveAlert";
 import { layoutGet, layoutPatch, layoutReferenceImage, layoutReset } from "../runtime";
 import bundledReference from "../assets/editor/editor-reference-1080p.jpg";
 import { exitAnyFullscreen } from "./fullscreen";
+import { buildLayoutClampPayload, logUiState } from "../logs/frontend";
 import {
   clampObjectiveWidget,
   clampObjectiveWidgetWithReasons,
@@ -50,6 +51,7 @@ interface DragState {
   offsetX: number;
   offsetY: number;
   layout: WidgetLayout;
+  blockedBy: BlockingReason[];
 }
 
 export function LayoutEditor({ locale }: { locale: Locale }) {
@@ -123,7 +125,7 @@ export function LayoutEditor({ locale }: { locale: Locale }) {
     if (!keep && reasons.length > 0) blockedTimer.current = window.setTimeout(() => setBlockedBy([]), BLOCKED_HINT_MS);
   }
 
-  async function persist(next: WidgetLayout) {
+  async function persist(next: WidgetLayout, clampReasons: readonly BlockingReason[] = []) {
     setSaving(true);
     setMessage(null);
     try {
@@ -131,6 +133,11 @@ export function LayoutEditor({ locale }: { locale: Locale }) {
       const document = parseLayoutDocument(value, EDITOR_VIEWPORT);
       if (!document) throw new Error("LAYOUT_INVALID");
       setLayout(document.widgets.objective_card);
+      const reason = clampReasons[0];
+      if (reason) logUiState("layout_clamp_saved", buildLayoutClampPayload({
+        widget: "objective_card", reason, x_percent: document.widgets.objective_card.x_percent,
+        y_percent: document.widgets.objective_card.y_percent, scale: document.widgets.objective_card.scale,
+      }));
     } catch {
       setMessage(copy.layoutFailed);
     } finally {
@@ -162,6 +169,7 @@ export function LayoutEditor({ locale }: { locale: Locale }) {
       offsetX: event.clientX - (rect.left + rect.width * layout.x_percent / 100),
       offsetY: event.clientY - (rect.top + rect.height * layout.y_percent / 100),
       layout,
+      blockedBy: [],
     };
   }
 
@@ -172,16 +180,17 @@ export function LayoutEditor({ locale }: { locale: Locale }) {
     const requested = pointerToLayout(event.clientX, event.clientY, current.offsetX, current.offsetY, rect, current.layout.scale);
     const result = clampObjectiveWidgetWithReasons(requested, EDITOR_VIEWPORT);
     current.layout = result.layout;
+    current.blockedBy = result.blockedBy;
     setLayout(result.layout);
     showBlocked(result.blockedBy, true);
   }
 
-  function onPointerUp(event: PointerEvent<HTMLDivElement>) {
+  function onPointerUp(event: PointerEvent<HTMLDivElement>, allowClampLog = true) {
     const current = drag.current;
     if (!current || current.pointerId !== event.pointerId) return;
     drag.current = null;
     showBlocked(blockedBy);
-    void persist(current.layout);
+    void persist(current.layout, allowClampLog ? current.blockedBy : []);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -273,7 +282,7 @@ export function LayoutEditor({ locale }: { locale: Locale }) {
           aria-label={copy.layoutPreview}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
+          onPointerCancel={(event) => onPointerUp(event, false)}
         >
           {PROTECTED_OVERLAYS.map(({ reason, className }) => (
             <div key={reason}

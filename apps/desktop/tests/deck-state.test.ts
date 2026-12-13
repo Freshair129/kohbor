@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import { deriveDeckState, type DeckStateInput } from "../src/deck/deckState.ts";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
@@ -8,6 +9,7 @@ import type { CaptureStatus } from "../src/live/types.ts";
 import type { Phase } from "../src/copy.ts";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import type { RuntimeStatus } from "../src/types.ts";
+import { buildControlRoutePayload, centeredLayoutReadiness, createUiStateLogger, isUiLogHostSafe } from "../src/logs/frontend.ts";
 
 interface InputOptions {
   phase?: Phase;
@@ -44,6 +46,32 @@ function input(options: InputOptions = {}): DeckStateInput {
     hostLost,
   };
 }
+
+test("control route state builder emits a real route and visibility change", () => {
+  const payload = buildControlRoutePayload({ route: "live", visible: false });
+  assert.deepEqual(payload, { route: "live", visible: false });
+  const calls: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  const logger = createUiStateLogger((command, args) => { calls.push({ command, args }); return Promise.resolve(); }, () => 0);
+  logger("control_route_changed", payload); logger("control_route_changed", { ...payload });
+  logger("control_route_changed", buildControlRoutePayload({ route: "settings", visible: false }));
+  assert.equal(calls.length, 2, "repeats are dropped and a changed route is emitted");
+  assert.deepEqual(calls[0]?.args, { level: "info", module: "ui", msg: "control.route",
+    fields: { ...payload, ui_event: "control.route" } });
+  assert.ok(isUiLogHostSafe(calls[0]?.args));
+});
+
+test("centered deck readiness waits for layout or a full stable too-small window", () => {
+  assert.equal(centeredLayoutReadiness("measuring", 0), null);
+  assert.equal(centeredLayoutReadiness("too_small", 1), null);
+  assert.equal(centeredLayoutReadiness("too_small", 29), null);
+  assert.equal(centeredLayoutReadiness("too_small", 30), "too_small");
+  assert.equal(centeredLayoutReadiness("field", 1), "field");
+  const tooSmallDom = { dataset: { layout: "field" }, parentElement: { dataset: { layout: "too_small" } } };
+  assert.equal(centeredLayoutReadiness(tooSmallDom, 29), null);
+  assert.equal(centeredLayoutReadiness(tooSmallDom, 30), "too_small");
+  const source = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+  assert.equal([...source.matchAll(/logUiState\("control_route_changed"/g)].length, 1);
+});
 
 test("intentional idle capture is waiting during draft and before pregame capture starts", () => {
   for (const phase of ["none", "draft", "pregame", "live"] as const) {

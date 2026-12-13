@@ -3,7 +3,11 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { filterLogEntries, formatLogLine, copyLogLines, mergeLogEntries, shouldFollowLogs, parseLogTail, type LogEntry } from "../src/logs/model.ts";
 import { createLogTail } from "../src/logs/tail.ts";
-import { shapeFrontendError, createFrontendForwarder, installFrontendLogging } from "../src/logs/frontend.ts";
+import {
+  shapeFrontendError, createFrontendForwarder, installFrontendLogging, createUiStateLogger,
+  buildControlRoutePayload, buildDialogEscapePayload, buildMapFieldPayload,
+  buildObjectiveLeadTimePayload, isUiLogHostSafe, UI_EVENT_FIELDS, UI_EVENT_KINDS, UI_EVENT_LOG_NAMES,
+} from "../src/logs/frontend.ts";
 import { DEVELOPER_MODE_DEFAULT, DEVELOPER_MODE_KEY, readDeveloperMode, writeDeveloperMode } from "../src/shell/developerMode.ts";
 import { SHELL_NAV_ITEMS, nextShellDestination } from "../src/shell/state.ts";
 
@@ -138,6 +142,116 @@ test("frontend forwarding allows at most five attempts in a rolling second and s
   now = 999; await forward("error", "boom"); assert.equal(calls.length, 5);
   now = 1000; await forward("unhandledrejection", "promise"); assert.equal(calls.length, 6);
   assert.equal((calls[0] as unknown[])[0], "log_frontend");
+});
+
+test("objective lead-time action uses its real builder and emits each rejected save", () => {
+  const payload = buildObjectiveLeadTimePayload({ setting: "power_rune", reason: "duplicate", prefs_unchanged: true });
+  assert.deepEqual(payload, { setting: "power_rune", reason: "duplicate", prefs_unchanged: true });
+  const calls: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  const logger = createUiStateLogger((command, args) => { calls.push({ command, args }); return Promise.resolve(); }, () => 0);
+  logger("objective_lead_time_rejected", payload);
+  logger("objective_lead_time_rejected", payload);
+  assert.equal(calls.length, 2, "an action is emitted for every rejected save");
+  assert.deepEqual(calls[0], { command: "log_frontend", args: {
+    level: "info", module: "ui", msg: "objective.lead_time",
+    fields: { ...payload, ui_event: "objective.lead_time" },
+  } });
+  assert.ok(isUiLogHostSafe(calls[0]?.args));
+});
+
+test("host safety rejects redacted runs, sensitive keys, long strings and unsupported characters", () => {
+  const safe = { level: "info", module: "ui", msg: "map.field", fields: { field: "clock_time", ui_event: "map.field" } };
+  assert.equal(isUiLogHostSafe(safe), true);
+  for (const payload of [
+    { ...safe, msg: "abcdefghijklmnop" },
+    { ...safe, fields: { abcdefghijklmnop: "ok", ui_event: "map.field" } },
+    { ...safe, fields: { value: "abcdefghijklmnop", ui_event: "map.field" } },
+    { ...safe, msg: "123456789" },
+    { ...safe, fields: { value: "123456789", ui_event: "map.field" } },
+    { ...safe, fields: { player_name: "safe", ui_event: "map.field" } },
+    { ...safe, fields: { field: "a".repeat(41), ui_event: "map.field" } },
+    { ...safe, fields: { field: "map|field", ui_event: "map.field" } },
+  ]) assert.equal(isUiLogHostSafe(payload), false);
+  assert.equal(isUiLogHostSafe({ ...safe, fields: { score: Number.POSITIVE_INFINITY, ui_event: "map.field" } }), false);
+});
+
+test("logged UI names are unique and every field name fits the host key rules", () => {
+  const names = Object.values(UI_EVENT_LOG_NAMES);
+  assert.equal(new Set(names).size, names.length);
+  for (const name of names) assert.ok(isUiLogHostSafe({ msg: name, fields: { ui_event: name } }), name);
+  for (const [event, fields] of Object.entries(UI_EVENT_FIELDS)) {
+    assert.ok(fields.length + 1 <= 16, event);
+    for (const field of fields) assert.ok(isUiLogHostSafe({ msg: "event.safe", fields: { [field]: "ok" } }), `${event}.${field}`);
+  }
+});
+
+test("state dedupe is per event while action events are never deduplicated", () => {
+  const calls: Array<{ msg: string; fields: Record<string, unknown> }> = [];
+  const logger = createUiStateLogger((_command, args) => {
+    calls.push({ msg: String(args?.msg), fields: args?.fields as Record<string, unknown> });
+    return Promise.resolve();
+  }, () => 0);
+  const route = buildControlRoutePayload({ route: "live", visible: true });
+  const mapField = buildMapFieldPayload({ field: "clock_time", display_state: "available", source_state: "fresh" });
+  logger("control_route_changed", route);
+  logger("map_field_state_changed", mapField);
+  logger("control_route_changed", route);
+  assert.deepEqual(calls.map(call => call.msg), ["control.route", "map.field"]);
+  assert.equal(UI_EVENT_KINDS.control_route_changed, "state");
+  assert.equal(UI_EVENT_KINDS.dialog_escape_step, "action");
+
+  const action = buildDialogEscapePayload({ step: "inline_closed", surface_open: true, focus_restored: false, focus_visible: false });
+  logger("dialog_escape_step", action);
+  logger("dialog_escape_step", action);
+  assert.deepEqual(calls.slice(-2).map(call => call.msg), ["dialog.escape", "dialog.escape"]);
+});
+
+test("sustained UI overload preserves the real-event cap and rate-limits drop summaries", async () => {
+  const calls: Array<{ at: number; msg: string }> = [];
+  const start = Date.now();
+  const logger = createUiStateLogger(async (_command, args) => {
+    calls.push({ at: Date.now() - start, msg: String(args?.msg) });
+  }, () => Date.now());
+  for (let route = 0; route < 40; route++) logger("control_route_changed", buildControlRoutePayload({ route: `route_${route}`, visible: true }));
+  assert.equal(calls.length, 15, "a summary cannot consume one of the real event slots");
+  await new Promise(resolve => setTimeout(resolve, 1100));
+  const firstSecond = calls.filter(call => call.at < 1000);
+  const summaries = calls.filter(call => call.msg === "ui.log_dropped");
+  assert.ok(firstSecond.length <= 15, `${firstSecond.length} lines were emitted during the overload second`);
+  assert.ok(summaries.length <= 1, `${summaries.length} summaries were emitted for one overload burst`);
+  for (const summary of summaries) assert.ok(isUiLogHostSafe({ msg: summary.msg, fields: { dropped: 25, window_ms: 1000, ui_event: summary.msg } }));
+});
+
+test("every UI event call site uses a declared event key and each family retains its exact calls", () => {
+  const expected: Array<[string, Record<string, number>]> = [
+    ["../src/shared/Dialog.tsx", { dialog_escape_step: 2 }],
+    ["../src/App.tsx", { control_route_changed: 1, second_monitor_layout_changed: 2 }],
+    ["../src/live/useSecondMonitorSide.ts", { second_monitor_setting_changed: 2 }],
+    ["../src/live/SecondMonitorDeck.tsx", { second_monitor_layout_changed: 1, second_monitor_roster_state_changed: 1, draft_board_state_changed: 1 }],
+    ["../src/live/MapCountdowns.tsx", { map_objective_label_state_changed: 1 }],
+    ["../src/live/PinnedPanels.tsx", { map_field_state_changed: 1 }],
+    ["../src/live/AgentOrb.tsx", { agent_orb_state_changed: 1 }],
+    ["../src/orb/OrbSettings.tsx", { orb_keyboard_control_changed: 2, orb_slot_editor_state_changed: 1 }],
+    ["../src/ObjectiveSettings.tsx", { objective_lead_time_rejected: 1 }],
+    ["../src/layoutEditor/LayoutEditor.tsx", { layout_clamp_saved: 1 }],
+  ];
+  const allowed = new Set(Object.keys(UI_EVENT_FIELDS));
+  for (const [path, counts] of expected) {
+    const source = readFileSync(new URL(path, import.meta.url), "utf8");
+    const calls = [...source.matchAll(/logUiState\("([^"]+)"/g)].map(match => match[1]!);
+    assert.deepEqual(calls.filter(event => !allowed.has(event)), [], `${path} has an undeclared event key`);
+    assert.deepEqual(Object.fromEntries([...allowed].filter(event => calls.includes(event)).map(event => [event, calls.filter(call => call === event).length])), counts, `${path} call-site counts`);
+  }
+});
+
+test("UI logging swallows synchronous invoke failures and rejected thenables", async () => {
+  const route = buildControlRoutePayload({ route: "live", visible: true });
+  const syncFailure = createUiStateLogger(() => { throw new Error("host unavailable"); }, () => 0);
+  assert.doesNotThrow(() => syncFailure("control_route_changed", route));
+  const badThenable = { then() { throw new Error("thenable failed"); } } as unknown as Promise<unknown>;
+  const thenableFailure = createUiStateLogger(() => badThenable, () => 0);
+  assert.doesNotThrow(() => thenableFailure("control_route_changed", route));
+  await Promise.resolve();
 });
 
 test("frontend listeners install once and extract an Error message without its stack", async () => {

@@ -66,6 +66,7 @@ import { useResources } from "./live/useResources";
 import { usePreviewMetrics } from "./live/previewMetricsStore";
 import { footerStateLabel } from "./shell/statusFooterModel";
 import { previewRateTooltip } from "./live/previewDiagnostics";
+import { buildControlRoutePayload, buildSecondMonitorLayoutPayload, centeredLayoutReadiness, logUiState } from "./logs/frontend";
 
 const AnalyticsDetailsPanel = lazy(() => import("./replay/ReplayPanel").then((module) => ({ default: module.AnalyticsReplayDetailPanel })));
 
@@ -79,6 +80,16 @@ const defaultAccountPort = accountPortForEnvironment(isTauri(), invokeAccountCom
 
 function EmptyPage({ title, note }: { title: string; note: string }) {
   return <div className="shell-screen shell-empty-state" role="status"><h2>{title}</h2><p>{note}</p></div>;
+}
+
+function uiRectsOverlap(left: DOMRect, right: DOMRect): boolean {
+  return left.left < right.right && left.right > right.left && left.top < right.bottom && left.bottom > right.top;
+}
+
+function uiMinimumTextPx(root: HTMLElement): number | null {
+  const elements = [root, ...Array.from(root.querySelectorAll<HTMLElement>("*"))].filter(element => element.textContent?.trim());
+  const sizes = elements.map(element => Number.parseFloat(window.getComputedStyle(element).fontSize)).filter(Number.isFinite);
+  return sizes.length > 0 ? Math.round(Math.min(...sizes)) : null;
 }
 
 export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: { devScenarioSwitcher?: ReactNode; accountPort?: AccountPort } = {}) {
@@ -104,6 +115,17 @@ export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: {
   const steamName = useShowSteamName();
   const launch = useDotaLauncher(steamStatus);
   const [activePage, setActivePage] = useState<ShellPage>(DEFAULT_SHELL_DESTINATION);
+  const previousRoute = useRef(activePage);
+  useEffect(() => {
+    if (previousRoute.current !== activePage) {
+      try {
+        logUiState("control_route_changed", buildControlRoutePayload({
+          route: activePage, visible: document.visibilityState === "visible",
+        }));
+      } catch { /* Diagnostics cannot escape a route transition. */ }
+      previousRoute.current = activePage;
+    }
+  }, [activePage]);
   const [settingsEntryPoint, setSettingsEntryPoint] = useState<"hero-card" | "replay-ai" | "hotkeys" | null>(null);
   const [analyticsDetail, setAnalyticsDetail] = useState<AnalyticsReplayDetailsRoute | null>(null);
   const [analyticsRestore, setAnalyticsRestore] = useState<AnalyticsReturnContext | null>(null);
@@ -284,6 +306,71 @@ export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: {
   // "window too small" below the smallest supported size instead of a broken or scrolling layout.
   const inMatch = isMatchRunning(status?.session.phase ?? null, hostLost);
   const pinnedSide = pinnedSecondMonitorSide({ side: secondMonitor.side, onLivePage: activePage === "live", phase: status?.session.phase ?? null, hostLost });
+  const previousPinnedSide = useRef(pinnedSide);
+  useEffect(() => {
+    const previous = previousPinnedSide.current;
+    previousPinnedSide.current = pinnedSide;
+    if (previous === null || pinnedSide !== null || activePage !== "live") return;
+    let frame = 0;
+    let tooSmallFrames = 0;
+    let requestId: number | null = null;
+    let timeoutId: number | null = null;
+    let live = true;
+    const measure = () => {
+      if (!live || frame >= 30) return;
+      frame += 1;
+      try {
+        const root = document.querySelector<HTMLElement>(".deck-centered-host");
+        const layoutState = root?.parentElement?.dataset.layout === "too_small" ? "too_small" : root?.dataset.layout;
+        tooSmallFrames = layoutState === "too_small" ? tooSmallFrames + 1 : 0;
+        const readiness = centeredLayoutReadiness(root ?? layoutState, tooSmallFrames);
+        if (readiness === "field" && root) {
+          const bounds = root.getBoundingClientRect();
+          const regions = Array.from(root.querySelectorAll<HTMLElement>(".deck-field-region"));
+          const rects = regions.map(region => region.getBoundingClientRect());
+          const minTextPx = uiMinimumTextPx(root);
+          if (minTextPx !== null) {
+            const visiblePanels = rects.length;
+            const noOverlap = rects.length > 0 && rects.every((rect, index) => rects.slice(index + 1).every(other => !uiRectsOverlap(rect, other)));
+            const noClip = rects.length > 0 && rects.every(rect => rect.left >= bounds.left && rect.top >= bounds.top && rect.right <= bounds.right && rect.bottom <= bounds.bottom);
+            logUiState("second_monitor_layout_changed", buildSecondMonitorLayoutPayload({
+              mode: "centered", side: secondMonitor.side, map_edge: "center",
+              width_px: Math.round(bounds.width), height_px: Math.round(bounds.height),
+              visible_panels: visiblePanels, omitted_panels: Math.max(0, 3 - visiblePanels), min_text_px: minTextPx,
+              no_overlap: noOverlap, no_clip: noClip,
+              reason: secondMonitor.side === "off" ? "side_off" : hostLost ? "host_lost" : !inMatch ? "match_ended" : "none",
+            }));
+          }
+          return;
+        }
+        if (root && readiness === "too_small") {
+          const bounds = root.getBoundingClientRect();
+          const minTextPx = uiMinimumTextPx(root);
+          if (minTextPx !== null) {
+            const visiblePanels = root.querySelectorAll(".deck-field-region").length;
+            logUiState("second_monitor_layout_changed", buildSecondMonitorLayoutPayload({
+              mode: "too_small", side: secondMonitor.side, map_edge: "center",
+              width_px: Math.round(bounds.width), height_px: Math.round(bounds.height),
+              visible_panels: visiblePanels, omitted_panels: Math.max(0, 3 - visiblePanels), min_text_px: minTextPx,
+              no_overlap: false, no_clip: false, reason: "too_small",
+            }));
+          }
+          return;
+        }
+      } catch { /* DOM measurements are best-effort and cannot interfere with layout. */ }
+      if (frame < 30 && live) {
+        if (typeof window.requestAnimationFrame === "function") requestId = window.requestAnimationFrame(measure);
+        else timeoutId = window.setTimeout(measure, 16);
+      }
+    };
+    if (typeof window.requestAnimationFrame === "function") requestId = window.requestAnimationFrame(measure);
+    else timeoutId = window.setTimeout(measure, 16);
+    return () => {
+      live = false;
+      if (requestId !== null) window.cancelAnimationFrame(requestId);
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+    };
+  }, [activePage, hostLost, inMatch, pinnedSide, secondMonitor.side]);
 
   return (
     <div className="app glass-field" lang={displayLocale} data-theme="dark" data-glass={glass.level} data-rail={rail.state} data-page={activePage}

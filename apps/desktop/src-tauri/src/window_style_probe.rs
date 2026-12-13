@@ -64,6 +64,21 @@ const STYLE_FIELDS: [&str; 15] = [
     "dwm_caption_buttons_error",
 ];
 
+#[cfg(test)]
+const MONITOR_SNAPSHOT_FIELDS: [&str; 8] = [
+    "step",
+    "monitor_index",
+    "primary",
+    "x_px",
+    "y_px",
+    "width_px",
+    "height_px",
+    "scale_milli",
+];
+
+#[cfg(test)]
+const MONITOR_SNAPSHOT_FAILED_FIELDS: [&str; 2] = ["step", "reason"];
+
 fn decode_style(style: u32, ex_style: u32) -> DecodedStyle {
     DecodedStyle {
         style_flags: decode_flags(style, STYLE_FLAGS),
@@ -127,7 +142,7 @@ mod native {
         thread,
         time::Duration,
     };
-    use tauri::{AppHandle, Manager, WebviewWindow, Wry};
+    use tauri::{AppHandle, Manager, Monitor, WebviewWindow, Wry};
     use windows::Win32::{
         Foundation::{GetLastError, SetLastError, POINT, RECT, WIN32_ERROR},
         Graphics::{
@@ -143,6 +158,105 @@ mod native {
     };
 
     static REPORTED_FAILURES: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    struct MonitorSnapshot {
+        monitor_index: usize,
+        primary: bool,
+        x_px: i32,
+        y_px: i32,
+        width_px: u32,
+        height_px: u32,
+        scale_milli: u32,
+    }
+
+    fn same_monitor(left: &Monitor, right: &Monitor) -> bool {
+        left.name() == right.name()
+            && left.position() == right.position()
+            && left.size() == right.size()
+            && (left.scale_factor() * 1000.0).round() == (right.scale_factor() * 1000.0).round()
+    }
+
+    fn monitor_snapshots(app: &AppHandle<Wry>) -> Result<Vec<MonitorSnapshot>, &'static str> {
+        let mut monitors = app.available_monitors().map_err(|_| "api_error")?;
+        let primary = app.primary_monitor().map_err(|_| "api_error")?;
+        monitors.sort_by_key(|monitor| {
+            let position = monitor.position();
+            let size = monitor.size();
+            (
+                position.x,
+                position.y,
+                size.width,
+                size.height,
+                (monitor.scale_factor() * 1000.0).round() as u32,
+            )
+        });
+        let primary_index = primary.as_ref().and_then(|primary| {
+            monitors
+                .iter()
+                .position(|monitor| same_monitor(monitor, primary))
+        });
+        monitors
+            .into_iter()
+            .enumerate()
+            .map(|(monitor_index, monitor)| {
+                let scale = monitor.scale_factor() * 1000.0;
+                if !scale.is_finite() || scale <= 0.0 {
+                    return Err("bad_scale");
+                }
+                let position = monitor.position();
+                let size = monitor.size();
+                Ok(MonitorSnapshot {
+                    monitor_index,
+                    primary: primary_index == Some(monitor_index),
+                    x_px: position.x,
+                    y_px: position.y,
+                    width_px: size.width,
+                    height_px: size.height,
+                    scale_milli: scale.round() as u32,
+                })
+            })
+            .collect()
+    }
+
+    fn log_monitor_snapshots(
+        app: &AppHandle<Wry>,
+        step: &'static str,
+        previous: &mut Option<Vec<MonitorSnapshot>>,
+    ) {
+        let snapshots = match monitor_snapshots(app) {
+            Ok(snapshots) => snapshots,
+            Err(reason) => {
+                crate::log_info!(
+                    "windowstyle",
+                    "monitor_snapshot_failed",
+                    "monitor topology snapshot failed",
+                    step = step,
+                    reason = reason
+                );
+                return;
+            }
+        };
+        if snapshots.is_empty() || previous.as_ref() == Some(&snapshots) {
+            return;
+        }
+        for snapshot in &snapshots {
+            crate::log_info!(
+                "windowstyle",
+                "monitor_snapshot",
+                "monitor topology snapshot",
+                step = step,
+                monitor_index = snapshot.monitor_index,
+                primary = snapshot.primary,
+                x_px = snapshot.x_px,
+                y_px = snapshot.y_px,
+                width_px = snapshot.width_px,
+                height_px = snapshot.height_px,
+                scale_milli = snapshot.scale_milli
+            );
+        }
+        *previous = Some(snapshots);
+    }
 
     pub(super) fn log_window(window: &WebviewWindow<Wry>, step: &'static str) {
         if catch_unwind(AssertUnwindSafe(|| log_window_inner(window, step))).is_err() {
@@ -358,6 +472,7 @@ mod native {
         if let Err(error) = thread::Builder::new()
             .name("window-style-probe".into())
             .spawn(move || {
+                let mut previous_monitors = None;
                 let sweep = catch_unwind(AssertUnwindSafe(|| {
                     for (delay, step) in [
                         (Duration::ZERO, "startup_sweep_0s"),
@@ -367,6 +482,7 @@ mod native {
                         if !delay.is_zero() {
                             thread::sleep(delay);
                         }
+                        log_monitor_snapshots(&app, step, &mut previous_monitors);
                         let mut windows = app.webview_windows().into_values().collect::<Vec<_>>();
                         windows.sort_by_key(|window| window.label().to_owned());
                         for window in &windows {
@@ -424,7 +540,7 @@ pub(super) fn start_startup_sweep(app: tauri::AppHandle<tauri::Wry>) {
 mod tests {
     use super::{
         decode_style, non_client_insets, DecodedStyle, NonClientInsets, RectEdges, GEOMETRY_FIELDS,
-        STYLE_FIELDS,
+        MONITOR_SNAPSHOT_FAILED_FIELDS, MONITOR_SNAPSHOT_FIELDS, STYLE_FIELDS,
     };
     use std::collections::HashSet;
 
@@ -611,5 +727,75 @@ mod tests {
         let style_call_fields = logged_fields(source, "snapshot_style");
         assert_eq!(geometry_call_fields.as_slice(), GEOMETRY_FIELDS.as_slice());
         assert_eq!(style_call_fields.as_slice(), STYLE_FIELDS.as_slice());
+    }
+
+    #[test]
+    fn monitor_snapshot_fields_fit_the_logging_budget_and_have_no_redacted_names() {
+        assert!(MONITOR_SNAPSHOT_FIELDS.len() <= 16);
+        assert!(MONITOR_SNAPSHOT_FIELDS.contains(&"step"));
+        for field in MONITOR_SNAPSHOT_FIELDS {
+            let lower = field.to_ascii_lowercase();
+            assert!(
+                ["token", "auth", "key", "secret", "password", "steamid", "account", "name"]
+                    .iter()
+                    .all(|needle| !lower.contains(needle)),
+                "{field}"
+            );
+        }
+    }
+
+    #[test]
+    fn monitor_snapshot_log_call_uses_the_tested_field_names_in_order() {
+        let source = include_str!("window_style_probe.rs");
+        let event = source
+            .find("\"monitor_snapshot\",")
+            .expect("monitor snapshot log call");
+        let start = source[..event]
+            .rfind("crate::log_info!(")
+            .expect("log macro");
+        let rest = &source[event + "\"monitor_snapshot\",".len()..];
+        let end = rest.find("\n            );").expect("log call terminator");
+        let actual = rest[..end]
+            .lines()
+            .filter_map(|line| line.trim().split_once(" = ").map(|(field, _)| field))
+            .collect::<Vec<_>>();
+        assert!(start < event, "event belongs to a log call");
+        assert_eq!(actual.as_slice(), MONITOR_SNAPSHOT_FIELDS.as_slice());
+    }
+
+    #[test]
+    fn monitor_snapshot_failed_fields_fit_the_logging_budget_and_have_no_redacted_names() {
+        assert!(MONITOR_SNAPSHOT_FAILED_FIELDS.len() <= 16);
+        assert!(MONITOR_SNAPSHOT_FAILED_FIELDS.contains(&"step"));
+        for field in MONITOR_SNAPSHOT_FAILED_FIELDS {
+            let lower = field.to_ascii_lowercase();
+            assert!(
+                ["token", "auth", "key", "secret", "password", "steamid", "account", "name"]
+                    .iter()
+                    .all(|needle| !lower.contains(needle)),
+                "{field}"
+            );
+        }
+    }
+
+    #[test]
+    fn monitor_snapshot_failed_log_call_uses_the_tested_field_names_in_order() {
+        let source = include_str!("window_style_probe.rs");
+        let event = source
+            .find("\"monitor_snapshot_failed\",")
+            .expect("monitor snapshot failed log call");
+        let start = source[..event]
+            .rfind("crate::log_info!(")
+            .expect("log macro");
+        let rest = &source[event + "\"monitor_snapshot_failed\",".len()..];
+        let end = rest
+            .find("\n                );")
+            .expect("log call terminator");
+        let actual = rest[..end]
+            .lines()
+            .filter_map(|line| line.trim().split_once(" = ").map(|(field, _)| field))
+            .collect::<Vec<_>>();
+        assert!(start < event, "event belongs to a log call");
+        assert_eq!(actual.as_slice(), MONITOR_SNAPSHOT_FAILED_FIELDS.as_slice());
     }
 }

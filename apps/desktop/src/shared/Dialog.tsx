@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { dialogKeyAction, escapeStep, isBackdropClick, wrapFocusIndex } from "./dialogModel";
+import { buildDialogEscapePayload, logUiState, shouldLogEscapeTransition } from "../logs/frontend";
 import "./dialog.css";
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -26,6 +27,39 @@ export function Dialog({ title, closeLabel, onClose, children, className, inline
   closeRef.current = onClose;
   const inlineRef = useRef({ open: inlineOpen === true, collapse: onCollapseInline });
   inlineRef.current = { open: inlineOpen === true && onCollapseInline !== undefined, collapse: onCollapseInline };
+  const escapeLogStep = useRef<{ step: "inline_closed" | "dialog_closed"; timer: number } | null>(null);
+  const previousInlineOpen = useRef(inlineOpen === true);
+  const clearEscapeLog = () => {
+    const pending = escapeLogStep.current;
+    if (pending !== null) window.clearTimeout(pending.timer);
+    escapeLogStep.current = null;
+  };
+  const markEscapeLogStep = (step: "inline_closed" | "dialog_closed") => {
+    clearEscapeLog();
+    try {
+      const timer = window.setTimeout(() => {
+        if (escapeLogStep.current?.step === step) escapeLogStep.current = null;
+      }, 0);
+      escapeLogStep.current = { step, timer };
+    } catch { escapeLogStep.current = null; }
+  };
+
+  useLayoutEffect(() => {
+    const currentInlineOpen = inlineOpen === true;
+    const pendingStep = escapeLogStep.current?.step ?? null;
+    if (previousInlineOpen.current && !currentInlineOpen && pendingStep === "inline_closed"
+      && shouldLogEscapeTransition(pendingStep, true)) {
+      try {
+        const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        logUiState("dialog_escape_step", buildDialogEscapePayload({
+          step: "inline_closed", surface_open: true, focus_restored: false,
+          focus_visible: active?.matches(":focus-visible") ?? false,
+        }));
+      } catch { /* Focus inspection cannot interfere with the close transition. */ }
+      clearEscapeLog();
+    }
+    previousInlineOpen.current = currentInlineOpen;
+  }, [inlineOpen]);
 
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -36,8 +70,13 @@ export function Dialog({ title, closeLabel, onClose, children, className, inline
       if (action === "close") {
         event.preventDefault();
         event.stopPropagation();
-        if (escapeStep(inlineRef.current.open) === "collapse-inline") inlineRef.current.collapse?.();
-        else closeRef.current();
+        if (escapeStep(inlineRef.current.open) === "collapse-inline") {
+          markEscapeLogStep("inline_closed");
+          inlineRef.current.collapse?.();
+        } else {
+          markEscapeLogStep("dialog_closed");
+          closeRef.current();
+        }
         return;
       }
       const items = Array.from(panel.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
@@ -51,6 +90,18 @@ export function Dialog({ title, closeLabel, onClose, children, className, inline
     return () => {
       document.removeEventListener("keydown", onKey, true);
       if (opener?.isConnected) opener.focus();
+      const pendingStep = escapeLogStep.current?.step ?? null;
+      if (pendingStep === "dialog_closed" && shouldLogEscapeTransition(pendingStep, true)) {
+        try {
+          const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          logUiState("dialog_escape_step", buildDialogEscapePayload({
+            step: "dialog_closed", surface_open: false,
+            focus_restored: opener !== null && active === opener,
+            focus_visible: active?.matches(":focus-visible") ?? false,
+          }));
+        } catch { /* Focus inspection cannot interfere with the close transition. */ }
+      }
+      clearEscapeLog();
     };
   }, []);
 

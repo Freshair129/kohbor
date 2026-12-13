@@ -1,7 +1,7 @@
 // Deck Settings for the edge orb: the off switch, reveal dwell and Focus level, the mixer rows (Game fixed first, up
 // to three more: Kohbor, Music or any app with a sound session), plus a keyboard-reachable twin of every orb panel
 // control (UI-006 rule): a level slider with mute per channel, the music app, Focus mode and Reset.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { hostAvailable, mixerApi, orbApi, subscribeMixer } from "./orbApi";
 import {
   appLabel, channelLabel, controllable, DWELL_CHOICES_MS, FOCUS_CHOICES, focusTargets, hideReasonText, MAX_SLOTS, moveSlot,
@@ -9,6 +9,7 @@ import {
   type ChannelId, type ChannelReading, type MixerReply, type MixerView, type OrbLocale, type OrbPrefsView, type SlotSpec,
 } from "./orbModel";
 import "./orbSettings.css";
+import { buildOrbKeyboardPayload, buildOrbSlotState, isKeyboardActivation, logUiState } from "../logs/frontend";
 
 const REFRESH_MS = 2000;
 
@@ -59,7 +60,8 @@ const settingsCopy = {
 
 function ChannelRow({ reading, locale, onLevel, onMute }: {
   reading: ChannelReading; locale: OrbLocale;
-  onLevel: (id: ChannelId, percent: number) => void; onMute: (id: ChannelId, muted: boolean) => void;
+  onLevel: (id: ChannelId, percent: number, input: "pointer" | "keyboard") => void;
+  onMute: (id: ChannelId, muted: boolean, input: "pointer" | "keyboard") => void;
 }) {
   const enabled = controllable(reading);
   const [draft, setDraft] = useState<number | null>(null);
@@ -71,13 +73,14 @@ function ChannelRow({ reading, locale, onLevel, onMute }: {
         <span>{name}{reading.kind === "music" && reading.exe ? ` · ${sub}` : ""}</span>
         <input type="range" min={0} max={100} step={5} value={value} disabled={!enabled} aria-valuetext={valueText(reading, locale)}
           onChange={(event) => setDraft(Number(event.currentTarget.value))}
-          onPointerUp={() => { if (draft !== null) { onLevel(reading.id, draft); setDraft(null); } }}
-          onKeyUp={() => { if (draft !== null) { onLevel(reading.id, draft); setDraft(null); } }} />
+          onPointerUp={() => { if (draft !== null) { onLevel(reading.id, draft, "pointer"); setDraft(null); } }}
+          onKeyUp={() => { if (draft !== null) { onLevel(reading.id, draft, "keyboard"); setDraft(null); } }} />
         <output>{draft !== null ? `${draft}%` : valueText(reading, locale)}</output>
       </label>
       <label className="orb-settings-mute">
         <input type="checkbox" checked={reading.muted === true} disabled={!enabled || (reading.kind === "kohbor" && reading.muted === null)}
-          onChange={(event) => onMute(reading.id, event.currentTarget.checked)} />
+          onChange={(event) => onMute(reading.id, event.currentTarget.checked,
+            isKeyboardActivation(event.nativeEvent as MouseEvent) ? "keyboard" : "pointer")} />
         <span>{settingsCopy[locale].muted}</span>
       </label>
     </div>
@@ -85,9 +88,11 @@ function ChannelRow({ reading, locale, onLevel, onMute }: {
 }
 
 function SlotEditor({ slots, appChoices, locale, busy, onChange }: {
-  slots: SlotSpec[]; appChoices: string[]; locale: OrbLocale; busy: boolean; onChange: (slots: SlotSpec[]) => void;
+  slots: SlotSpec[]; appChoices: string[]; locale: OrbLocale; busy: boolean;
+  onChange: (slots: SlotSpec[], input: "pointer" | "keyboard") => void;
 }) {
   const text = settingsCopy[locale];
+  const keyboardInput = useRef(false);
   const rows = Array.from({ length: MAX_SLOTS }, (_, index) => index);
   return (
     <div className="orb-settings-slots">
@@ -103,19 +108,34 @@ function SlotEditor({ slots, appChoices, locale, busy, onChange }: {
             <li key={index}>
               <span className="orb-settings-slot-n">{index + 2}</span>
               <select aria-label={text.row(index + 2)} value={current} disabled={busy || !reachable}
-                onChange={(event) => onChange(setSlot(slots, index, event.currentTarget.value))}>
+                onKeyDown={() => { keyboardInput.current = true; }} onKeyUp={() => { keyboardInput.current = false; }}
+                onChange={(event) => { onChange(setSlot(slots, index, event.currentTarget.value), keyboardInput.current ? "keyboard" : "pointer"); keyboardInput.current = false; }}>
                 {slotChoices(slots, index, appChoices).map((key) => <option key={key} value={key}>{slotText(key, locale)}</option>)}
               </select>
               <button type="button" aria-label={text.up(index + 2)} disabled={busy || index === 0 || index >= slots.length}
-                onClick={() => onChange(moveSlot(slots, index, -1))}>↑</button>
+                onClick={(event) => onChange(moveSlot(slots, index, -1), isKeyboardActivation(event) ? "keyboard" : "pointer")}>↑</button>
               <button type="button" aria-label={text.down(index + 2)} disabled={busy || index >= slots.length - 1}
-                onClick={() => onChange(moveSlot(slots, index, 1))}>↓</button>
+                onClick={(event) => onChange(moveSlot(slots, index, 1), isKeyboardActivation(event) ? "keyboard" : "pointer")}>↓</button>
             </li>
           );
         })}
       </ol>
     </div>
   );
+}
+
+function sameSlots(left: readonly SlotSpec[], right: readonly SlotSpec[]): boolean {
+  return JSON.stringify(left) === JSON.stringify(right);
+}
+
+function mixerViewChanged(before: MixerView, after: MixerView): boolean {
+  if (before.focus.active !== after.focus.active || before.focus.percent !== after.focus.percent
+    || before.channels.length !== after.channels.length) return true;
+  return before.channels.some(channel => {
+    const next = after.channels.find(candidate => candidate.id === channel.id);
+    return !next || channel.state !== next.state || channel.percent !== next.percent || channel.muted !== next.muted
+      || JSON.stringify(channel.range) !== JSON.stringify(next.range);
+  });
 }
 
 export function OrbSettings({ locale }: { locale: OrbLocale }) {
@@ -125,12 +145,21 @@ export function OrbSettings({ locale }: { locale: OrbLocale }) {
   const [view, setView] = useState<MixerView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const keyboardInput = useRef(false);
+  const previousSlotState = useRef<string | null>(null);
   const available = hostAvailable();
 
   const loadPrefs = useCallback(() => orbApi.prefs().then((value) => setPrefs(parseOrbPrefs(value))).catch(() => setPrefs(null)), []);
   const apply = useCallback((reply: MixerReply) => { setView(reply.mixer); setError(reply.ok ? null : reply.code); }, []);
-  const run = useCallback((call: Promise<MixerReply>) => {
-    void call.then(apply).catch((reason: unknown) => setError(typeof reason === "string" ? reason : "MIXER_UNAVAILABLE"));
+  const run = useCallback((call: Promise<MixerReply>, keyboard?: { control: string; changed: (reply: MixerReply) => boolean }) => {
+    void call.then((reply) => {
+      apply(reply);
+      if (keyboard && reply.ok) {
+        try {
+          if (keyboard.changed(reply)) logUiState("orb_keyboard_control_changed", buildOrbKeyboardPayload({ control: keyboard.control, input: "keyboard", result: "changed" }));
+        } catch { /* Diagnostics cannot turn a successful mixer action into a failed one. */ }
+      }
+    }).catch((reason: unknown) => setError(typeof reason === "string" ? reason : "MIXER_UNAVAILABLE"));
   }, [apply]);
 
   useEffect(() => {
@@ -145,12 +174,33 @@ export function OrbSettings({ locale }: { locale: OrbLocale }) {
     return () => { live = false; window.clearInterval(timer); stop?.(); };
   }, [available, apply, loadPrefs]);
 
-  const patch = (change: Record<string, unknown>) => {
+  const patch = (change: Record<string, unknown>, keyboard = false) => {
+    const previous = prefs;
+    const key = Object.keys(change)[0] ?? "settings";
+    const control = key === "enabled" ? "enabled" : key === "dwell_ms" ? "dwell"
+      : key === "focus_percent" ? "focus_level" : key === "slots" ? "slots" : "settings";
     setBusy(true);
-    void orbApi.setPrefs(change).then((value) => { setPrefs(parseOrbPrefs(value)); setError(null); })
+    void orbApi.setPrefs(change).then((value) => {
+      const updated = parseOrbPrefs(value);
+      setPrefs(updated); setError(null);
+      if (!keyboard || !previous || !updated) return;
+      const changed = key === "enabled" ? previous.enabled !== updated.enabled
+        : key === "dwell_ms" ? previous.dwell_ms !== updated.dwell_ms
+          : key === "focus_percent" ? previous.focus_percent !== updated.focus_percent
+            : key === "slots" ? !sameSlots(previous.slots, updated.slots) : false;
+      if (changed) logUiState("orb_keyboard_control_changed", buildOrbKeyboardPayload({ control, input: "keyboard", result: "changed" }));
+    })
       .catch((reason: unknown) => setError(typeof reason === "string" ? reason : "ORB_PREFS_WRITE_FAILED"))
       .finally(() => { setBusy(false); void mixerApi.get().then(apply).catch(() => {}); });
   };
+
+  const slotState = buildOrbSlotState(prefs, view?.app_choices ?? null, Boolean(error));
+  const slotStateSignature = slotState === null ? null : JSON.stringify(slotState);
+  useEffect(() => {
+    if (!slotState || slotStateSignature === previousSlotState.current) return;
+    previousSlotState.current = slotStateSignature;
+    logUiState("orb_slot_editor_state_changed", slotState);
+  }, [slotStateSignature]);
 
   if (!available) return null;
   const status = prefs?.status;
@@ -166,20 +216,26 @@ export function OrbSettings({ locale }: { locale: OrbLocale }) {
     <section className="card orb-settings" aria-labelledby="orb-settings-heading">
       <h2 id="orb-settings-heading">{text.title}</h2>
       <label className="orb-settings-toggle">
-        <input type="checkbox" checked={prefs?.enabled === true} disabled={!prefs || busy} onChange={(event) => patch({ enabled: event.currentTarget.checked })} />
+        <input type="checkbox" checked={prefs?.enabled === true} disabled={!prefs || busy}
+          onChange={(event) => patch({ enabled: event.currentTarget.checked },
+            isKeyboardActivation(event.nativeEvent as MouseEvent))} />
         <span>{text.enable}</span>
       </label>
       <p className="orb-settings-note">{text.enableNote}</p>
       <div className="orb-settings-grid">
         <label>
           <span>{text.dwell}</span>
-          <select value={prefs?.dwell_ms ?? 1000} disabled={!prefs || busy} onChange={(event) => patch({ dwell_ms: Number(event.currentTarget.value) })}>
+          <select value={prefs?.dwell_ms ?? 1000} disabled={!prefs || busy}
+            onKeyDown={() => { keyboardInput.current = true; }} onKeyUp={() => { keyboardInput.current = false; }}
+            onChange={(event) => patch({ dwell_ms: Number(event.currentTarget.value) }, keyboardInput.current)}>
             {DWELL_CHOICES_MS.map((ms) => <option key={ms} value={ms}>{text.seconds(ms)}</option>)}
           </select>
         </label>
         <label>
           <span>{text.focusLevel}</span>
-          <select value={prefs?.focus_percent ?? 20} disabled={!prefs || busy} onChange={(event) => patch({ focus_percent: Number(event.currentTarget.value) })}>
+          <select value={prefs?.focus_percent ?? 20} disabled={!prefs || busy}
+            onKeyDown={() => { keyboardInput.current = true; }} onKeyUp={() => { keyboardInput.current = false; }}
+            onChange={(event) => patch({ focus_percent: Number(event.currentTarget.value) }, keyboardInput.current)}>
             {FOCUS_CHOICES.map((percent) => <option key={percent} value={percent}>{percent}%</option>)}
           </select>
         </label>
@@ -194,21 +250,47 @@ export function OrbSettings({ locale }: { locale: OrbLocale }) {
 
       {prefs && (
         <SlotEditor slots={prefs.slots} appChoices={view?.app_choices ?? []} locale={locale} busy={busy}
-          onChange={(slots) => patch({ slots })} />
+          onChange={(slots, input) => patch({ slots }, input === "keyboard")} />
       )}
 
       <h3>{text.mixer}</h3>
       {!view && <p className="orb-settings-note">{text.unavailable}</p>}
       {view?.channels.map((reading) => (
         <ChannelRow key={reading.id} reading={reading} locale={locale}
-          onLevel={(id, percent) => run(mixerApi.level(id, percent))} onMute={(id, muted) => run(mixerApi.mute(id, muted))} />
+          onLevel={(id, percent, input) => {
+            const before = reading;
+            const kind = reading.kind === "game" ? "game" : reading.kind === "music" ? "music" : "app";
+            const keyboard = input === "keyboard" && before !== undefined && before.percent !== percent
+              ? { control: `level_${kind}`, changed: (reply: MixerReply) => reply.mixer.channels.find(channel => channel.id === id)?.percent !== before.percent }
+              : undefined;
+            run(mixerApi.level(id, percent), keyboard);
+          }}
+          onMute={(id, muted, input) => {
+            const before = reading;
+            const kind = reading.kind === "game" ? "game" : reading.kind === "music" ? "music" : "app";
+            const keyboard = input === "keyboard" && before !== undefined && before.muted !== muted
+              ? { control: `mute_${kind}`, changed: (reply: MixerReply) => reply.mixer.channels.find(channel => channel.id === id)?.muted !== before.muted }
+              : undefined;
+            run(mixerApi.mute(id, muted), keyboard);
+          }} />
       ))}
       <div className="orb-settings-actions">
         {music && (
           <label>
             <span>{text.musicApp}</span>
             <select value={music.exe ?? ""} disabled={musicChoices.length === 0}
-              onChange={(event) => { if (event.currentTarget.value) run(mixerApi.app(event.currentTarget.value)); }}>
+              onKeyDown={() => { keyboardInput.current = true; }} onKeyUp={() => { keyboardInput.current = false; }}
+              onChange={(event) => {
+                const selected = event.currentTarget.value;
+                const before = music.exe;
+                if (selected) {
+                  const keyboard = keyboardInput.current && selected !== before
+                    ? { control: "music_app", changed: (reply: MixerReply) => reply.mixer.channels.find(channel => channel.kind === "music")?.exe !== before }
+                    : undefined;
+                  run(mixerApi.app(selected), keyboard);
+                }
+                keyboardInput.current = false;
+              }}>
               {!music.exe && <option value="">—</option>}
               {music.exe && !musicChoices.includes(music.exe) && <option value={music.exe}>{appLabel(music.exe)}</option>}
               {musicChoices.map((exe) => <option key={exe} value={exe}>{appLabel(exe)}</option>)}
@@ -216,10 +298,22 @@ export function OrbSettings({ locale }: { locale: OrbLocale }) {
           </label>
         )}
         <button type="button" disabled={!view || (focusTargets(view).length === 0 && !view.focus.active)} aria-pressed={view?.focus.active === true}
-          onClick={() => run(mixerApi.focus())}>
+          onClick={(event) => {
+            const before = view?.focus.active;
+            const keyboard = isKeyboardActivation(event) && before !== undefined
+              ? { control: "focus", changed: (reply: MixerReply) => reply.mixer.focus.active !== before }
+              : undefined;
+            run(mixerApi.focus(), keyboard);
+          }}>
           {view?.focus.active ? text.focusOff : text.focusOn} ({view?.focus.active ? labels.focusOn(singlePrior) : labels.focusOff(view?.focus.percent ?? 20)})
         </button>
-        <button type="button" disabled={!view} onClick={() => run(mixerApi.reset())}>{labels.reset}</button>
+        <button type="button" disabled={!view} onClick={(event) => {
+          const before = view;
+          const keyboard = isKeyboardActivation(event) && before !== null
+            ? { control: "reset", changed: (reply: MixerReply) => mixerViewChanged(before, reply.mixer) }
+            : undefined;
+          run(mixerApi.reset(), keyboard);
+        }}>{labels.reset}</button>
       </div>
       <p className="orb-settings-note">{labels.resetNote}</p>
       {view && view.restore_pending > 0 && <p className="orb-settings-note">{text.recovery(view.restore_pending)}</p>}

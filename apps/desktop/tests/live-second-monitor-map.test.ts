@@ -19,11 +19,49 @@ import { draftBoardCopy, draftBoardRows, formatWinRate } from "../src/live/draft
 import { createDraftRosterMemory, rememberDraftFrame } from "../src/live/secondMonitorModel.ts";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import type { DraftBarFrame } from "../src/deck/draftBarModel.ts";
+import {
+  buildDraftBoardPayload, buildMapObjectivePayload, createUiStateLogger, isUiLogHostSafe,
+} from "../src/logs/frontend.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 // ---- Rune countdowns (UI-018) ----
 const power = { objective: "power_rune" as const, occurrence_seconds: 480, lead_s: [30, 15] };
+
+test("map objective builder logs a label state transition without its countdown value", () => {
+  const payload = buildMapObjectivePayload({
+    objective: "power_rune", label_state: "countdown", within_60s: true, source_state: "fresh",
+  });
+  assert.deepEqual(payload, { objective: "power_rune", label_state: "countdown", within_60s: true, source_state: "fresh" });
+  const calls: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  const logger = createUiStateLogger((command, args) => { calls.push({ command, args }); return Promise.resolve(); }, () => 0);
+  logger("map_objective_label_state_changed", payload); logger("map_objective_label_state_changed", payload);
+  logger("map_objective_label_state_changed", buildMapObjectivePayload({ ...payload, label_state: "ready", within_60s: false }));
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0]?.args, { level: "info", module: "ui", msg: "map.objective",
+    fields: { ...payload, ui_event: "map.objective" } });
+  assert.ok(isUiLogHostSafe(calls[0]?.args));
+});
+
+test("map and draft event call sites remain attached", () => {
+  const source = readFileSync(new URL("../src/live/MapCountdowns.tsx", import.meta.url), "utf8");
+  const deck = readFileSync(new URL("../src/live/SecondMonitorDeck.tsx", import.meta.url), "utf8");
+  assert.equal([...source.matchAll(/logUiState\("map_objective_label_state_changed"/g)].length, 1);
+  assert.equal([...deck.matchAll(/logUiState\("draft_board_state_changed"/g)].length, 1);
+});
+
+test("draft board builder reports layout facts without draft content", () => {
+  const payload = buildDraftBoardPayload({ presentation: "grid", rows: 2, slots_per_row: 5, win_visible: true });
+  assert.deepEqual(payload, { presentation: "grid", rows: 2, slots_per_row: 5, win_visible: true });
+  const calls: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  const logger = createUiStateLogger((command, args) => { calls.push({ command, args }); return Promise.resolve(); }, () => 0);
+  logger("draft_board_state_changed", payload); logger("draft_board_state_changed", payload);
+  logger("draft_board_state_changed", buildDraftBoardPayload({ ...payload, rows: 1 }));
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0]?.args, { level: "info", module: "ui", msg: "draft.board",
+    fields: { ...payload, ui_event: "draft.board" } });
+  assert.ok(isUiLogHostSafe(calls[0]?.args));
+});
 
 test("rune labels are plain whole seconds with no unit and no padding", () => {
   const at = (clock: number) => countdownLabel({ ...power, last_occurrence_seconds: 480 }, clock, "7.42");

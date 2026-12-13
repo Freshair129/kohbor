@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { OBJECTIVE_COPY, type Locale } from "./copy";
 import { objectivePrefsGet, objectivePrefsPatch } from "./runtime";
 import {
@@ -10,6 +10,7 @@ import {
 } from "./objectivePrefs";
 import { RiskTestCueSetting } from "./settings/RiskTestCueSetting";
 import { SettingsPage, type SettingsPageProps } from "./settings/SettingsPage";
+import { buildObjectiveLeadTimePayload, logUiState } from "./logs/frontend";
 
 type LeadInputState = Record<ObjectiveId, [string, string]>;
 function leadInputState(prefs: ObjectivePrefs): LeadInputState {
@@ -84,10 +85,13 @@ function ObjectiveAlertSettings({ locale }: { locale: Locale }) {
     for (const id of OBJECTIVE_PREF_KEYS) {
       const result = validateLeadTimeInputs(leadInputs[id]);
       if (result.error) {
+        logUiState("objective_lead_time_rejected", buildObjectiveLeadTimePayload({
+          setting: id, reason: result.error, prefs_unchanged: true,
+        }));
         errors[id] = result.error === "whole_seconds" ? copy.leadTimeWholeError
           : result.error === "duplicate" ? copy.leadTimeDuplicateError : copy.leadTimeRangeError;
-      } else if (result.values.join(",") !== prefs.objectives[id].lead_s.join(",")) {
-        next[id] = { lead_s: result.values };
+      } else {
+        if (result.values.join(",") !== prefs.objectives[id].lead_s.join(",")) next[id] = { lead_s: result.values };
       }
     }
     setLeadErrors(errors);

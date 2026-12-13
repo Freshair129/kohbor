@@ -2,12 +2,37 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { dialogKeyAction, isBackdropClick, wrapFocusIndex } from "../src/shared/dialogModel.ts";
+import { buildDialogEscapePayload, createUiStateLogger, isUiLogHostSafe, shouldLogEscapeTransition } from "../src/logs/frontend.ts";
 
 test("Esc closes, Tab keys map to focus actions, other keys are ignored", () => {
   assert.equal(dialogKeyAction("Escape", false), "close");
   assert.equal(dialogKeyAction("Tab", false), "tab-forward");
   assert.equal(dialogKeyAction("Tab", true), "tab-backward");
   assert.equal(dialogKeyAction("a", false), null);
+});
+
+test("dialog escape call sites remain attached", () => {
+  const source = readFileSync(new URL("../src/shared/Dialog.tsx", import.meta.url), "utf8");
+  assert.equal([...source.matchAll(/logUiState\("dialog_escape_step"/g)].length, 2);
+});
+
+test("dialog Escape action emits the payload built for a completed inline close", () => {
+  const payload = buildDialogEscapePayload({ step: "inline_closed", surface_open: true, focus_restored: false, focus_visible: false });
+  assert.deepEqual(payload, { step: "inline_closed", surface_open: true, focus_restored: false, focus_visible: false });
+  const calls: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  const logger = createUiStateLogger((command, args) => { calls.push({ command, args }); return Promise.resolve(); }, () => 0);
+  logger("dialog_escape_step", payload); logger("dialog_escape_step", payload);
+  assert.equal(calls.length, 2, "a repeated user action is not deduplicated");
+  assert.deepEqual(calls[0]?.args, { level: "info", module: "ui", msg: "dialog.escape",
+    fields: { ...payload, ui_event: "dialog.escape" } });
+  assert.ok(isUiLogHostSafe(calls[0]?.args));
+});
+
+test("an Escape step with no following dialog state change is not eligible for a later close log", () => {
+  assert.equal(shouldLogEscapeTransition("inline_closed", false), false);
+  assert.equal(shouldLogEscapeTransition("dialog_closed", false), false);
+  assert.equal(shouldLogEscapeTransition("inline_closed", true), true);
+  assert.equal(shouldLogEscapeTransition(null, true), false);
 });
 
 test("focus wraps inside the dialog at both ends only", () => {

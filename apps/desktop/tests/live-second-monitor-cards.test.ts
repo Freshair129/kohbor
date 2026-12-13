@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { buildSecondMonitorRosterPayload, createUiStateLogger, isUiLogHostSafe } from "../src/logs/frontend.ts";
 import {
   allyHeroCards,
   enemyHeroCards,
@@ -37,6 +38,26 @@ const memory = rememberDraftFrame(createDraftRosterMemory(), 7, draftFrame(ROSTE
 function tile(slot: number, ultimate: boolean | null, status: AbilityTile["status"], cooldown: number | null = null): AbilityTile {
   return { slot, name: `a${slot}`, rawId: `a${slot}`, level: 1, pips: null, ultimate, status, cooldown, canCast: status === "ready" };
 }
+
+test("second-monitor roster builder exposes counts only and deduplicates an unchanged roster", () => {
+  const payload = buildSecondMonitorRosterPayload({
+    own_slots: 5, enemy_slots: 5, known_own_count: 1, known_enemies: 0, unknown_count: 9, you_badge_count: 1,
+  });
+  assert.deepEqual(payload, { own_slots: 5, enemy_slots: 5, known_own_count: 1, known_enemies: 0, unknown_count: 9, you_badge_count: 1 });
+  const calls: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  const logger = createUiStateLogger((command, args) => { calls.push({ command, args }); return Promise.resolve(); }, () => 0);
+  logger("second_monitor_roster_state_changed", payload); logger("second_monitor_roster_state_changed", payload);
+  logger("second_monitor_roster_state_changed", buildSecondMonitorRosterPayload({ ...payload, known_enemies: 1, unknown_count: 8 }));
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0]?.args, { level: "info", module: "ui", msg: "second_monitor.roster",
+    fields: { ...payload, ui_event: "second_monitor.roster" } });
+  assert.ok(isUiLogHostSafe(calls[0]?.args));
+});
+
+test("second-monitor roster call site remains attached", () => {
+  const source = readFileSync(new URL("../src/live/SecondMonitorDeck.tsx", import.meta.url), "utf8");
+  assert.equal([...source.matchAll(/logUiState\("second_monitor_roster_state_changed"/g)].length, 1);
+});
 
 function noVitals(card: HeroCard) {
   return card.hpPercent === null && card.manaPercent === null && card.vitalsSource === null;

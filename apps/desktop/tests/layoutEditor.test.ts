@@ -18,6 +18,7 @@ import {
   editorBackground,
 } from "../src/layoutEditor/model.ts";
 import { OBJECTIVE_COPY } from "../src/copy.ts";
+import { buildLayoutClampPayload, createUiStateLogger, isUiLogHostSafe } from "../src/logs/frontend.ts";
 
 const cases = JSON.parse(readFileSync(new URL("./fixtures/layout-clamp-cases.json", import.meta.url), "utf8")) as Array<{
   name: string;
@@ -25,6 +26,25 @@ const cases = JSON.parse(readFileSync(new URL("./fixtures/layout-clamp-cases.jso
   request: { x_percent: number; y_percent: number; scale: number };
   expected: { x_percent: number; y_percent: number; scale: number };
 }>;
+
+test("layout clamp builder rounds saved percentages and emits each successful save", () => {
+  const payload = buildLayoutClampPayload({
+    widget: "objective_card", reason: "minimap", x_percent: 55.555, y_percent: 23.125, scale: 1.235,
+  });
+  assert.deepEqual(payload, { widget: "objective_card", reason: "minimap", x_percent: 55.56, y_percent: 23.13, scale: 1.24 });
+  const calls: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  const logger = createUiStateLogger((command, args) => { calls.push({ command, args }); return Promise.resolve(); }, () => 0);
+  logger("layout_clamp_saved", payload); logger("layout_clamp_saved", payload);
+  assert.equal(calls.length, 2, "a successful save action is never deduplicated");
+  assert.deepEqual(calls[0]?.args, { level: "info", module: "ui", msg: "layout.clamp",
+    fields: { ...payload, ui_event: "layout.clamp" } });
+  assert.ok(isUiLogHostSafe(calls[0]?.args));
+});
+
+test("layout clamp saved call site remains attached", () => {
+  const source = readFileSync(new URL("../src/layoutEditor/LayoutEditor.tsx", import.meta.url), "utf8");
+  assert.equal([...source.matchAll(/logUiState\("layout_clamp_saved"/g)].length, 1);
+});
 
 test("layout editor clamp matches the shared Rust cases for each protected region and edge", () => {
   for (const item of cases) {

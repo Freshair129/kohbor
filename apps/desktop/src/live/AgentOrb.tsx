@@ -3,6 +3,7 @@ import { usePlayback } from "../runtime";
 import { liveCopy, type LiveLocale } from "./copy";
 import { deriveAgentOrbMotion } from "./pinnedPanelsModel";
 import { usePageVisibility } from "./usePageVisibility";
+import { buildAgentOrbPayload, logUiState } from "../logs/frontend";
 
 export function AgentOrb({ locale }: { locale: LiveLocale }) {
   const playback = usePlayback();
@@ -24,6 +25,13 @@ export function AgentOrb({ locale }: { locale: LiveLocale }) {
     reducedMotion,
     visible: visibility === "visible",
   });
+  const levelAvailable = motion.level !== null;
+  useEffect(() => {
+    logUiState("agent_orb_state_changed", buildAgentOrbPayload({
+      label_id: "audio_agent", motion: motion.motion, input_controls: false,
+      listening: false, level_available: levelAvailable,
+    }));
+  }, [motion.motion, levelAvailable]);
   const copy = liveCopy(locale).pinnedPanels;
   return (
     <section className="pp-panel pp-orb-panel" data-panel="orb" aria-label="เอเจนต์ (เสียง) — เร็ว ๆ นี้">
