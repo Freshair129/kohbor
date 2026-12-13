@@ -11,12 +11,15 @@ Usage:
   python read_native_log.py --since 2026-12-14T09:30:00Z   only lines at or after this UTC time
   python read_native_log.py --md OUT.md     also write the report as Markdown
   python read_native_log.py --json OUT.json also write the parsed result as JSON
+
+--since accepts ISO-8601 timestamps with fractional seconds and explicit UTC offsets.
 """
 import argparse
 import json
 import os
 import statistics
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 DEFAULT_DIR = Path(os.environ.get("APPDATA", "")) / "io.github.freshair129.kohbor" / "logs"
@@ -47,9 +50,23 @@ def newest_log(directory: Path):
     return logs[0] if logs else None
 
 
+def parse_timestamp(value):
+    """Return an ISO-8601 instant, treating timestamps without offsets as UTC."""
+    if not isinstance(value, str):
+        return None
+    normalized = value[:-1] + "+00:00" if value.endswith("Z") else value
+    try:
+        parsed = datetime.fromisoformat(normalized)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
 def load(path: Path, since):
-    rows, bad = [], 0
-    with path.open(encoding="utf-8", errors="replace") as handle:
+    rows, bad, no_timestamp = [], 0, 0
+    with path.open(encoding="utf-8-sig", errors="replace") as handle:
         for number, line in enumerate(handle, 1):
             line = line.strip()
             if not line:
@@ -62,11 +79,16 @@ def load(path: Path, since):
             if not isinstance(row, dict):
                 bad += 1
                 continue
-            if since and str(row.get("ts", "")) < since:
-                continue
+            if since is not None:
+                timestamp = parse_timestamp(row.get("ts"))
+                if timestamp is None:
+                    no_timestamp += 1
+                    continue
+                if timestamp < since:
+                    continue
             row["_line"] = number
             rows.append(row)
-    return rows, bad
+    return rows, bad, no_timestamp
 
 
 def fields_of(row):
@@ -78,7 +100,7 @@ def has_redaction(row):
     if REDACTED in str(row.get("msg", "")):
         return True
     for key, value in fields_of(row).items():
-        if REDACTED in key or (isinstance(value, str) and REDACTED in value):
+        if (isinstance(key, str) and REDACTED in key) or (isinstance(value, str) and REDACTED in value):
             return True
     return False
 
@@ -102,6 +124,9 @@ def apply_section(rows, out):
             problems.append(f"line {row['_line']} {row['event']}: fields outside the allowed list: {extra}")
         if missing:
             problems.append(f"line {row['_line']} {row['event']}: missing fields: {missing}")
+        if not (isinstance(request_id, int) and not isinstance(request_id, bool)) and not isinstance(request_id, str):
+            problems.append(f"line {row['_line']} {row['event']}: request_id is missing or not a whole number or text")
+            continue
         bucket = starts if row["event"] == "apply_start" else dones
         if request_id in bucket:
             problems.append(f"line {row['_line']} {row['event']}: duplicate request_id {request_id}")
@@ -155,11 +180,16 @@ def ui_section(rows, out):
     ui_rows = [r for r in rows if r.get("module") == "ui" and r.get("event") == "frontend"]
     by_name = {}
     redacted = []
+    problems = []
     for row in ui_rows:
         fields = fields_of(row)
-        name = fields.get("ui_event") or row.get("msg")
+        raw_name = fields.get("ui_event")
+        name = raw_name if raw_name is not None and not isinstance(raw_name, str) else (raw_name or row.get("msg"))
         if has_redaction(row):
             redacted.append(row["_line"])
+        if not isinstance(name, str):
+            problems.append(f"line {row['_line']}: ui event name is not text")
+            continue
         by_name.setdefault(name, []).append(row)
     out.append("| ui_event | steps | lines |")
     out.append("| --- | --- | --- |")
@@ -169,12 +199,17 @@ def ui_section(rows, out):
     if unknown:
         out.append(f"Other ui events seen: {unknown}")
     dropped = by_name.get("ui.log_dropped", [])
-    total_dropped = sum(int(fields_of(r).get("dropped", 0) or 0) for r in dropped)
+    total_dropped = 0
+    for row in dropped:
+        count = fields_of(row).get("dropped")
+        if isinstance(count, int) and not isinstance(count, bool):
+            total_dropped += count
+        else:
+            problems.append(f"line {row['_line']}: ui.log_dropped has no usable dropped count")
     out.append("")
     out.append(f"ui.log_dropped lines: {len(dropped)}, lines the renderer dropped to stay under its cap: {total_dropped}.")
     limited = [r for r in rows if r.get("module") == "logging" and r.get("event") == "frontend_rate_limited"]
     out.append(f"Host renderer rate-limit warnings: {len(limited)}.")
-    problems = []
     if redacted:
         problems.append(f"ui lines containing {REDACTED} (name or value was redacted by the host): lines {redacted[:20]}")
     if limited:
@@ -206,8 +241,9 @@ def mixer_section(rows, out):
     out.append("## Other mixer lines")
     counts = {}
     for row in rows:
-        if row.get("module") == "mixer" and row.get("event") not in ("apply_start", "apply_done"):
-            counts[row["event"]] = counts.get(row["event"], 0) + 1
+        event = row.get("event")
+        if row.get("module") == "mixer" and isinstance(event, str) and event not in ("apply_start", "apply_done"):
+            counts[event] = counts.get(event, 0) + 1
     if not counts:
         out.append("None.")
     for event, count in sorted(counts.items()):
@@ -223,12 +259,33 @@ def main():
     parser.add_argument("--md")
     parser.add_argument("--json")
     args = parser.parse_args()
+    since = None
+    if args.since is not None:
+        since = parse_timestamp(args.since)
+        if since is None:
+            print("Invalid --since value: expected an ISO-8601 timestamp.", file=sys.stderr)
+            return 2
+    for output in (args.md, args.json):
+        if output and not Path(output).parent.is_dir():
+            print(f"Output parent folder does not exist: {Path(output).parent}", file=sys.stderr)
+            return 2
     path = Path(args.file) if args.file else newest_log(Path(args.dir) if args.dir else DEFAULT_DIR)
     if not path or not path.is_file():
         print("No log file found. Use --file or --dir.", file=sys.stderr)
         return 2
-    rows, bad = load(path, args.since)
-    out = [f"# Native log report", "", f"File: {path}", f"Lines read: {len(rows)}; unreadable lines: {bad}"]
+    for output in (args.md, args.json):
+        if output:
+            output_path = Path(output)
+            same_file = (os.path.samefile(output_path, path) if output_path.exists()
+                         else output_path.resolve() == path.resolve())
+            if same_file:
+                print("An output path cannot be the log file.", file=sys.stderr)
+                return 2
+    rows, bad, no_timestamp = load(path, since)
+    header = f"Lines read: {len(rows)}; unreadable lines: {bad}"
+    if since is not None and no_timestamp:
+        header += f"; lines without a usable timestamp skipped by --since: {no_timestamp}"
+    out = [f"# Native log report", "", f"File: {path}", header]
     if rows:
         out.append(f"First: {rows[0].get('ts')}; last: {rows[-1].get('ts')}; build: {rows[0].get('v')} {rows[0].get('commit')}")
     out.append("")
