@@ -1,7 +1,12 @@
 //! Pure planning logic for local highlight clips (OBS-002, OBS-003).
+//! S8-2 adds injectable OBS protocol/session guards and recorder health logic.
 //!
 //! No clock, no I/O, no OBS connection. All times are `u64` milliseconds on one
 //! monotonic timeline that the caller supplies.
+
+pub mod obs_guard;
+pub mod obs_health;
+pub mod obs_protocol;
 
 /// Pre-roll target stated by OBS-003.
 pub const PRE_ROLL_MS: u64 = 30_000;
