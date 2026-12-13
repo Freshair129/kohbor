@@ -15518,8 +15518,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 355831,
-      "sha256": "32a29a2ea9655d31a4f08ebf7ebd79d62ed9b59229f7194961ffe1913b2baeb1"
+      "bytes": 364873,
+      "sha256": "983a956a8715ebc2c8cdbc5137e673190530395c39ab928d21499ef80abd298f"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16803,8 +16803,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 42717,
-      "sha256": "980bb5b4c9d052b207cb06fd5d2de63026433f0a724f45610f7021ee06585113"
+      "bytes": 42971,
+      "sha256": "c38e0bad7c074fb7c22ee992b345c072d5c8e124460cda7ee2b50e73a9733980"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17583,8 +17583,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 263798,
-      "sha256": "c272e21a7fd4ca1dbc074822b66af19058f5db04d7e1c48dbd1aaee6281f1161"
+      "bytes": 267602,
+      "sha256": "d645746cf2c506453f0d6774e7655c7336f24fbb269b7c0de3c82f376bef4abc"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17713,8 +17713,13 @@
     },
     {
       "path": "docs/governance/records/2026-12-13-m4a-criteria-and-native-evidence.md",
-      "bytes": 7258,
-      "sha256": "c0ac772cd341f9074f319fb97f7c8ef6c0890bfac5ceb062ec78518ff27552e8"
+      "bytes": 14066,
+      "sha256": "2ca62acc603b312345371fa4a0bdd252a4ba9ecc6922d00de8c05883cd33f813"
+    },
+    {
+      "path": "docs/governance/records/2026-12-13-m4a-demo-acceptance-criteria.md",
+      "bytes": 9688,
+      "sha256": "3bfc1bc434f9eaee23c750bd3665bbe02b2a7e9d6ae01ce4da484ace71a95b39"
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",
@@ -17750,6 +17755,11 @@
       "path": "docs/product/USE-CASES.md",
       "bytes": 16195,
       "sha256": "b5cbff371b884ef10676a6dcd9cf422b0f0e7a4aa607adf9caa88c50e4342f0a"
+    },
+    {
+      "path": "docs/quality/NATIVE-EVIDENCE-PASS-RULES.md",
+      "bytes": 22186,
+      "sha256": "fc8878a7e2550c052b5d93e764df40dfcb8446cea7680d6446aeb190cc2e0b70"
     },
     {
       "path": "docs/quality/NFR.md",

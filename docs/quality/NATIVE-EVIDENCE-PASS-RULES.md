@@ -1,6 +1,6 @@
 # Native Evidence Pass Rules
 
-Status: draft. The owner asked for this document on 2026-12-13. Values are not approved.
+Status: draft with partial owner approval. The owner asked for this document on 2026-12-13 and answered on the same day (record `docs/governance/records/2026-12-13-m4a-criteria-and-native-evidence.md`): the proposals in section 7 numbered P1, P2 and P6 to P12 are approved as drafted; P3 and P4 are open; for P5 the owner chose to add start and end log lines (a separate code task, not started). Values outside section 7 were taken from existing documents or code and are not changed by this status line.
 
 Written by an agent. Source: `F:\kohbor-coord\reports\2026-12-13-native-session-checklist.md`, SHA-256 prefix `46cf02e1a63d`. Applies to DEC-NATIVE-EVIDENCE sessions using the Lab exe. Language: English.
 
@@ -85,6 +85,8 @@ Until this table is filled, the checklist's second-monitor cases G2-03 through G
 | Intersection convention | Proposed: count any positive-area overlap between a widget's pixel rectangle and a protected-region pixel rectangle as an intersection; boundary-only contact has zero area. Apply the documented objective-card announcement exception only within its stated limit. This convention is explicit because the cited text supplies regions but no pixel-intersection arithmetic. | `apps/desktop/src-tauri/src/overlay.rs:104-109`; `contracts/requirements.json`, UI-015; checklist 2.2 O-12 | PROPOSED by an agent, owner approval needed |
 
 ## 7. Proposed rules requiring owner decision
+
+Owner answer of 2026-12-13, by the order of the rows below (P1 to P12): P1 approved; P2 approved; P3 open (which loopback method); P4 open (tolerance for the dwell comparison); P5 the owner chose to add start and end log lines for the mixer apply bound (separate task, not started; until it exists the 100 ms bound stays INDETERMINATE); P6 to P12 approved as drafted. The table below keeps the original wording of each proposal and question.
 
 | Proposed rule | Owner question |
 | --- | --- |
