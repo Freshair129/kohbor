@@ -922,6 +922,11 @@
       "sha256": "aed9b54df11f90e5cddf259f790688eb4787a463f5b2ad0459cae53375b9136d"
     },
     {
+      "path": "apps/desktop/src-tauri/src/voice/intent_answer.rs",
+      "bytes": 40646,
+      "sha256": "8e3c261158ff3939786c3e9fb11b7aaf248a2818cd4c84d9d5ecd60488141aef"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/voice/last_turn.rs",
       "bytes": 13338,
       "sha256": "dcf261126bf0d3edfd2195cfbc7244fd5ccf6912d72da85281047c8a5c5ae736"
