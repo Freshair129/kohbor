@@ -1,7 +1,7 @@
 // Evidence class: synthetic. Renderer policy model only; no Tauri, Windows or live-match evidence.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cellBadge, cellTitle, estimateMarker, estimateSuffix, clickAction, contextAction, estimatedUltimateLevel, formatTimer, levelNote, nextLevel, timerCell, ultBadge } from "../src/enemyTimersModel.mjs";
+import { cellBadge, cellTitle, estimateMarker, estimateSuffix, clickAction, contextAction, estimatedUltimateLevel, formatTimer, levelNote, nextLevel, timerCell, timerSourceNote, ultBadge } from "../src/enemyTimersModel.mjs";
 
 test("HG-style estimate defaults to level one without per-minute Kohbor observations", () => {
   assert.equal(estimatedUltimateLevel(600), 1);
@@ -90,4 +90,40 @@ test("an unknown enemy hero renders a flat column with a '?' marker and a Thai l
   const cell = timerCell({ cooldown: null, timer: null });
   assert.equal(clickAction(cell), "none");
   assert.equal(contextAction({ kind: "ult", cell }), "none");
+});
+
+test("reported timer titles label the user report as an estimate and unknown sources stay silent", () => {
+  const note = timerSourceNote("user_reported");
+  assert.ok(note.length > 0, "a user-reported timer needs a source note");
+  assert.match(note, /[\u0E00-\u0E7F]/u, "the source note is Thai");
+  assert.match(note, /รายงาน/u);
+  assert.match(note, /ประเมิน/u);
+  assert.doesNotMatch(note, /สังเกต|observed/i);
+
+  for (const source of ["tap", undefined, "observed", 7]) {
+    assert.equal(timerSourceNote(source), "", `unknown timer source ${String(source)} stays silent`);
+  }
+
+  const reportInput = {
+    kind: "bkb",
+    cell: running,
+    level: 1,
+    source: "default",
+    estimatedFromBuild: null,
+    timerSource: "user_reported",
+  };
+  const originalTitle = cellTitle({
+    kind: "bkb",
+    cell: running,
+    level: 1,
+    source: "default",
+    estimatedFromBuild: null,
+  });
+  assert.ok(cellTitle(reportInput).endsWith(note), "reported title ends with the source note");
+  assert.equal(
+    cellTitle({ ...reportInput, timerSource: "tap" }),
+    originalTitle,
+    "tap source does not change the existing title"
+  );
+  assert.equal(cellTitle({ ...reportInput, timerSource: undefined }), originalTitle);
 });

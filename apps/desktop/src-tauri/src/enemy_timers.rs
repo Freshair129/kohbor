@@ -159,12 +159,21 @@ fn should_log_fallback(
 
 /// Two timers per enemy (ult, BKB). There is no teleport timer.
 pub(crate) const MAX_TIMERS: usize = 10;
+pub(crate) const MAX_BACKDATE_S: i64 = 30;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum TimerKind {
     Ult,
     Bkb,
+}
+
+/// Where a timer start came from. Neither value is an observation of the game.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum TimerSource {
+    Tap,
+    UserReported,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -175,6 +184,7 @@ pub(crate) struct TimerView {
     pub(crate) remaining_s: u32,
     pub(crate) level: Option<u8>,
     pub(crate) state: &'static str,
+    pub(crate) source: TimerSource,
 }
 
 #[derive(Clone, Debug)]
@@ -182,6 +192,7 @@ struct Timer {
     duration_s: u32,
     started_game_s: i64,
     level: Option<u8>,
+    source: TimerSource,
 }
 
 /// Whole seconds from a JSON number. The generated tables write some values as floats ("80.0"), so an
@@ -332,6 +343,43 @@ impl EnemyTimerStore {
                 duration_s: duration,
                 started_game_s: now,
                 level,
+                source: TimerSource::Tap,
+            },
+        );
+        Ok(())
+    }
+
+    pub(crate) fn start_reported(
+        &mut self,
+        slot: u8,
+        kind: TimerKind,
+        duration_s: Option<u32>,
+        level: Option<u8>,
+        key_down_game_s: i64,
+    ) -> Result<(), &'static str> {
+        if slot >= 5 {
+            return Err("INVALID_ENEMY_SLOT");
+        }
+        let now = self.game_s.ok_or("GAME_CLOCK_UNAVAILABLE")?;
+        let duration = duration_s
+            .filter(|value| *value > 0)
+            .ok_or("COOLDOWN_UNKNOWN")?;
+        let key = (slot, kind);
+        // A running timer is never restarted by a report; the owner cancels it first.
+        if self.is_running(slot, kind) {
+            return Err("TIMER_RUNNING");
+        }
+        if !self.timers.contains_key(&key) && self.timers.len() >= MAX_TIMERS {
+            return Err("TIMER_CAP_REACHED");
+        }
+        let lower = now.saturating_sub(MAX_BACKDATE_S).max(0);
+        self.timers.insert(
+            key,
+            Timer {
+                duration_s: duration,
+                started_game_s: key_down_game_s.clamp(lower, now),
+                level,
+                source: TimerSource::UserReported,
             },
         );
         Ok(())
@@ -365,6 +413,7 @@ impl EnemyTimerStore {
                     } else {
                         "running"
                     },
+                    source: timer.source,
                 }
             })
             .collect()
@@ -487,6 +536,30 @@ fn reject_unknown_slot(enemies: &[EnemySlotView], slot: u8) -> Result<(), &'stat
     }
 }
 
+fn start_on_view(
+    store: &mut EnemyTimerStore,
+    view_reason: Option<&'static str>,
+    enemies: &[EnemySlotView],
+    slot: u8,
+    kind: TimerKind,
+    report: Option<i64>,
+) -> Result<(), String> {
+    let enemy = enemies
+        .get(slot as usize)
+        .ok_or_else(|| view_reason.unwrap_or("ROSTER_UNKNOWN").to_owned())?;
+    reject_unknown_slot(enemies, slot).map_err(str::to_owned)?;
+    let duration = match kind {
+        TimerKind::Ult => enemy.ult,
+        TimerKind::Bkb => enemy.bkb,
+    };
+    let level = (kind == TimerKind::Ult).then_some(enemy.level);
+    match report {
+        None => store.start(slot, kind, duration, level),
+        Some(key_down_game_s) => store.start_reported(slot, kind, duration, level, key_down_game_s),
+    }
+    .map_err(str::to_owned)
+}
+
 impl EnemyTimersHost {
     fn view(&self, app: &tauri::AppHandle<tauri::Wry>) -> EnemyTimersView {
         let runtime = &app.state::<crate::AppState>().runtime;
@@ -598,23 +671,29 @@ impl EnemyTimersHost {
         kind: TimerKind,
     ) -> Result<(), String> {
         let view = self.view(app);
-        let enemy = view
-            .enemies
-            .get(slot as usize)
-            .ok_or_else(|| view.reason.unwrap_or("ROSTER_UNKNOWN").to_owned())?;
-        reject_unknown_slot(&view.enemies, slot).map_err(str::to_owned)?;
-        let duration = match kind {
-            TimerKind::Ult => enemy.ult,
-            TimerKind::Bkb => enemy.bkb,
-        };
-        crate::intake::lock(&self.store)
-            .start(
-                slot,
-                kind,
-                duration,
-                (kind == TimerKind::Ult).then_some(enemy.level),
-            )
-            .map_err(str::to_owned)
+        let mut store = crate::intake::lock(&self.store);
+        start_on_view(&mut store, view.reason, &view.enemies, slot, kind, None)
+    }
+
+    /// Wired by slice S4 (voice); allowed dead until then.
+    #[allow(dead_code)]
+    pub(crate) fn start_reported(
+        &self,
+        app: &tauri::AppHandle<tauri::Wry>,
+        slot: u8,
+        kind: TimerKind,
+        key_down_game_s: i64,
+    ) -> Result<(), String> {
+        let view = self.view(app);
+        let mut store = crate::intake::lock(&self.store);
+        start_on_view(
+            &mut store,
+            view.reason,
+            &view.enemies,
+            slot,
+            kind,
+            Some(key_down_game_s),
+        )
     }
     fn reset(
         &self,
@@ -1115,5 +1194,555 @@ mod tests {
         assert!(should_log_partial(&mut last, 4, 0b01000));
         assert!(should_log_partial(&mut last, 5, 0));
         assert!(!should_log_partial(&mut last, 5, 0));
+    }
+
+    fn reported_slot(
+        slot: u8,
+        hero_id: Option<&str>,
+        ult: Option<u32>,
+        bkb: Option<u32>,
+        level: u8,
+    ) -> EnemySlotView {
+        EnemySlotView {
+            slot,
+            hero_id: hero_id.map(str::to_owned),
+            ult,
+            bkb,
+            ult_icon: None,
+            level,
+            level_source: LevelSource::Scoreboard,
+        }
+    }
+
+    fn assert_timer_view_has_source_and_no_observation(view: &TimerView, source: TimerSource) {
+        assert_eq!(
+            view.source, source,
+            "timer source must be retained in the view"
+        );
+        assert!(
+            matches!(view.state, "running" | "estimated_ready"),
+            "timer state must remain estimated: {}",
+            view.state
+        );
+        let serialized = serde_json::to_string(view).expect("timer view serializes");
+        assert!(
+            !serialized.contains("observed"),
+            "a timer view must never serialize as an observation: {serialized}"
+        );
+    }
+
+    /// Evidence class: synthetic store/game-clock trace for a key-down report.
+    #[test]
+    fn reported_start_uses_key_down_game_clock_and_counts_down_from_it() {
+        let mut store = ready();
+        assert_eq!(
+            store.start_reported(0, TimerKind::Ult, Some(95), Some(2), 100),
+            Ok(()),
+            "a valid reported cooldown should start"
+        );
+        let timer = store
+            .list()
+            .into_iter()
+            .next()
+            .expect("reported timer is listed");
+        assert_eq!(timer.source, TimerSource::UserReported);
+        assert_eq!(timer.state, "running");
+        assert_eq!(timer.remaining_s, 95);
+        store.tick(1, true, true, false, Some(120));
+        assert_eq!(store.list()[0].remaining_s, 75);
+    }
+
+    /// Evidence class: synthetic clamping of an admitted key-down game-clock second.
+    #[test]
+    fn reported_start_clamps_future_and_old_key_down_times() {
+        let mut store = ready();
+        let cases = [(0, 98, 93), (1, 140, 95), (2, 10, 65)];
+        for (slot, key_down, remaining) in cases {
+            assert_eq!(
+                store.start_reported(slot, TimerKind::Bkb, Some(95), None, key_down),
+                Ok(()),
+                "reported start should admit key-down time {key_down}"
+            );
+            let timer = store
+                .list()
+                .into_iter()
+                .find(|timer| timer.slot == slot)
+                .expect("reported timer for test slot");
+            assert_eq!(timer.remaining_s, remaining, "key-down time {key_down}");
+            assert_eq!(timer.source, TimerSource::UserReported);
+        }
+
+        let mut low_clock = EnemyTimerStore::default();
+        low_clock.tick(1, true, true, false, Some(10));
+        assert_eq!(
+            low_clock.start_reported(3, TimerKind::Ult, Some(95), Some(1), -2),
+            Ok(()),
+            "negative key-down time should clamp at game clock zero"
+        );
+        assert_eq!(low_clock.list()[0].remaining_s, 85);
+        assert_eq!(MAX_BACKDATE_S, 30);
+    }
+
+    /// Evidence class: synthetic guard ordering; invalid slots precede clock/cooldown checks.
+    #[test]
+    fn reported_start_rejects_invalid_slot_without_mutating_store() {
+        let mut store = EnemyTimerStore::default();
+        assert_eq!(
+            store.start_reported(5, TimerKind::Bkb, None, None, 100),
+            Err("INVALID_ENEMY_SLOT"),
+            "invalid enemy slot must be the first store guard, ahead of cooldown and clock checks"
+        );
+        assert_eq!(store.count(), 0);
+    }
+
+    /// Evidence class: synthetic guard ordering for an unavailable admitted clock.
+    #[test]
+    fn reported_start_requires_an_admitted_game_clock() {
+        let mut store = EnemyTimerStore::default();
+        assert_eq!(
+            store.start_reported(0, TimerKind::Bkb, None, None, 100),
+            Err("GAME_CLOCK_UNAVAILABLE"),
+            "clock availability must be checked before cooldown availability"
+        );
+        assert_eq!(store.count(), 0);
+    }
+
+    /// Evidence class: synthetic cooldown validation for both absent and zero values.
+    #[test]
+    fn reported_start_rejects_unknown_or_zero_cooldown_without_mutation() {
+        let mut store = ready();
+        for duration in [None, Some(0)] {
+            assert_eq!(
+                store.start_reported(0, TimerKind::Bkb, duration, None, 100),
+                Err("COOLDOWN_UNKNOWN"),
+                "reported cooldown {duration:?} must stay unknown"
+            );
+            assert_eq!(store.count(), 0);
+        }
+    }
+
+    /// Evidence class: synthetic same-key running guard shared by tap and reported starts.
+    #[test]
+    fn a_running_tap_timer_blocks_a_reported_start() {
+        let mut store = ready();
+        store
+            .start(0, TimerKind::Bkb, Some(95), None)
+            .expect("tap timer starts before report guard is checked");
+        assert_eq!(
+            store.start_reported(0, TimerKind::Bkb, Some(95), None, 100),
+            Err("TIMER_RUNNING"),
+            "reported start must not replace a running tap timer"
+        );
+        assert_eq!(store.count(), 1);
+    }
+
+    /// Evidence class: synthetic same-source running guard for repeated reports.
+    #[test]
+    fn a_second_reported_start_is_rejected_while_the_first_is_running() {
+        let mut store = ready();
+        assert_eq!(
+            store.start_reported(0, TimerKind::Ult, Some(95), Some(2), 100),
+            Ok(()),
+            "first reported timer starts"
+        );
+        assert_eq!(
+            store.start_reported(0, TimerKind::Ult, Some(95), Some(2), 100),
+            Err("TIMER_RUNNING"),
+            "a running reported timer must not restart"
+        );
+        assert_eq!(store.count(), 1);
+    }
+
+    /// Evidence class: synthetic same-key running guard shared by reported and tap starts.
+    #[test]
+    fn a_running_reported_timer_blocks_a_tap_start() {
+        let mut store = ready();
+        assert_eq!(
+            store.start_reported(0, TimerKind::Bkb, Some(95), None, 100),
+            Ok(()),
+            "reported timer should start before tap guard is checked"
+        );
+        assert_eq!(
+            store.start(0, TimerKind::Bkb, Some(95), None),
+            Err("TIMER_RUNNING"),
+            "tap start must not replace a running reported timer"
+        );
+        assert_eq!(store.count(), 1);
+    }
+
+    /// Evidence class: synthetic key-space bound. Five slots x two kinds has no eleventh valid key.
+    #[test]
+    fn valid_timer_keys_cannot_reach_the_timer_cap_guard() {
+        let mut store = ready();
+        for slot in 0..5 {
+            for kind in [TimerKind::Ult, TimerKind::Bkb] {
+                store
+                    .start(slot, kind, Some(95), None)
+                    .expect("each distinct valid key fits the timer store");
+            }
+        }
+        assert_eq!(store.count(), MAX_TIMERS);
+        for slot in 0..5 {
+            for kind in [TimerKind::Ult, TimerKind::Bkb] {
+                assert_eq!(
+                    store.start_reported(slot, kind, Some(95), None, 100),
+                    Err("TIMER_RUNNING"),
+                    "every valid key is already running, so TIMER_CAP_REACHED is unreachable"
+                );
+            }
+        }
+        assert_eq!(store.count(), MAX_TIMERS);
+    }
+
+    /// Evidence class: synthetic expiry/restart behavior for a user-reported timer.
+    #[test]
+    fn an_expired_reported_timer_can_restart_with_its_own_source() {
+        let mut store = ready();
+        assert_eq!(
+            store.start_reported(0, TimerKind::Ult, Some(10), Some(2), 100),
+            Ok(()),
+            "reported timer starts"
+        );
+        store.tick(1, true, true, false, Some(110));
+        let expired = store
+            .list()
+            .into_iter()
+            .next()
+            .expect("expired report remains listed");
+        assert_eq!(expired.state, "estimated_ready");
+        assert_eq!(expired.remaining_s, 0);
+        assert_eq!(expired.source, TimerSource::UserReported);
+        assert_eq!(
+            store.start_reported(0, TimerKind::Ult, Some(10), Some(2), 110),
+            Ok(()),
+            "an expired report may be restarted"
+        );
+        let restarted = store
+            .list()
+            .into_iter()
+            .next()
+            .expect("restarted report is listed");
+        assert_eq!(restarted.remaining_s, 10);
+        assert_eq!(restarted.source, TimerSource::UserReported);
+    }
+
+    /// Evidence class: synthetic reset semantics for reported timers and absent keys.
+    #[test]
+    fn reset_removes_a_reported_timer_and_remains_idempotent() {
+        let mut store = ready();
+        assert_eq!(
+            store.reset(0, TimerKind::Bkb),
+            Ok(()),
+            "absent reset is harmless"
+        );
+        assert_eq!(
+            store.reset(5, TimerKind::Bkb),
+            Err("INVALID_ENEMY_SLOT"),
+            "reset retains the existing invalid-slot guard"
+        );
+        assert_eq!(
+            store.start_reported(0, TimerKind::Bkb, Some(95), None, 100),
+            Ok(()),
+            "reported timer starts before reset"
+        );
+        assert_eq!(store.count(), 1);
+        assert_eq!(store.reset(0, TimerKind::Bkb), Ok(()));
+        assert_eq!(store.count(), 0);
+    }
+
+    /// Evidence class: synthetic pause/stale clock trace for a reported timer.
+    #[test]
+    fn reported_timer_freezes_during_pause_and_stale_updates() {
+        let mut store = ready();
+        assert_eq!(
+            store.start_reported(0, TimerKind::Bkb, Some(10), None, 100),
+            Ok(()),
+            "reported timer starts"
+        );
+        store.tick(1, true, true, true, Some(200));
+        assert_eq!(store.list()[0].remaining_s, 10);
+        store.tick(1, true, false, false, Some(200));
+        assert_eq!(store.list()[0].remaining_s, 10);
+        store.tick(1, true, true, false, Some(205));
+        assert_eq!(store.list()[0].remaining_s, 10);
+        store.tick(1, true, true, false, Some(206));
+        assert_eq!(store.list()[0].remaining_s, 9);
+    }
+
+    /// Evidence class: synthetic match epoch transition for a reported timer.
+    #[test]
+    fn a_new_epoch_clears_reported_timers() {
+        let mut store = ready();
+        assert_eq!(
+            store.start_reported(0, TimerKind::Ult, Some(95), Some(2), 100),
+            Ok(()),
+            "reported timer starts"
+        );
+        store.tick(2, true, true, false, Some(0));
+        assert!(
+            store.list().is_empty(),
+            "new game epoch clears reported timers"
+        );
+    }
+
+    /// Evidence class: synthetic source serialization and estimated-only timer state.
+    #[test]
+    fn timer_views_serialize_source_without_observed_state() {
+        let mut store = ready();
+        store
+            .start(0, TimerKind::Bkb, Some(10), None)
+            .expect("tap timer starts for source serialization");
+        assert_timer_view_has_source_and_no_observation(
+            store.list().first().expect("tap timer listed"),
+            TimerSource::Tap,
+        );
+        assert!(
+            serde_json::to_string(&store.list()[0])
+                .expect("tap timer view serializes")
+                .contains("\"source\":\"tap\""),
+            "tap timer source serializes as tap"
+        );
+
+        assert_eq!(
+            store.start_reported(1, TimerKind::Ult, Some(10), Some(2), 100),
+            Ok(()),
+            "reported timer starts for source serialization"
+        );
+        assert_timer_view_has_source_and_no_observation(
+            store
+                .list()
+                .iter()
+                .find(|timer| timer.slot == 1)
+                .expect("reported timer listed"),
+            TimerSource::UserReported,
+        );
+        assert!(
+            serde_json::to_string(&store.list()[1])
+                .expect("reported timer view serializes")
+                .contains("\"source\":\"user_reported\""),
+            "reported timer source serializes as user_reported"
+        );
+        store.tick(1, true, true, false, Some(110));
+        assert_timer_view_has_source_and_no_observation(
+            store
+                .list()
+                .iter()
+                .find(|timer| timer.slot == 1)
+                .expect("expired reported timer remains listed"),
+            TimerSource::UserReported,
+        );
+        assert_eq!(
+            store
+                .list()
+                .iter()
+                .find(|timer| timer.slot == 1)
+                .expect("expired reported timer remains listed")
+                .state,
+            "estimated_ready"
+        );
+    }
+
+    /// Evidence class: synthetic slot-view adapter for known heroes and cooldown data.
+    #[test]
+    fn start_on_view_uses_resolved_cooldown_and_ult_level_for_reports() {
+        let enemies = vec![reported_slot(
+            0,
+            Some("npc_dota_hero_axe"),
+            Some(60),
+            Some(95),
+            2,
+        )];
+        let mut store = ready();
+        assert_eq!(
+            start_on_view(&mut store, None, &enemies, 0, TimerKind::Ult, Some(100),),
+            Ok(()),
+            "reported ultimate starts on the resolved hero slot"
+        );
+        let ult = store
+            .list()
+            .into_iter()
+            .next()
+            .expect("reported ultimate is listed");
+        assert_eq!(ult.level, Some(2));
+        assert_eq!(ult.source, TimerSource::UserReported);
+
+        assert_eq!(
+            start_on_view(&mut store, None, &enemies, 0, TimerKind::Bkb, Some(100),),
+            Ok(()),
+            "reported BKB starts on the resolved hero slot"
+        );
+        let bkb = store
+            .list()
+            .into_iter()
+            .find(|timer| timer.kind == TimerKind::Bkb)
+            .expect("reported BKB is listed");
+        assert_eq!(bkb.level, None, "BKB has no ultimate level");
+        assert_eq!(bkb.source, TimerSource::UserReported);
+    }
+
+    /// Evidence class: synthetic slot/roster guards run before the reported-store stub.
+    #[test]
+    fn start_on_view_keeps_unknown_slot_and_roster_errors_before_store_access() {
+        let unknown = vec![reported_slot(0, None, Some(60), Some(95), 1)];
+        let mut store = ready();
+        assert_eq!(
+            start_on_view(&mut store, None, &unknown, 0, TimerKind::Ult, Some(100),),
+            Err("SLOT_HERO_UNKNOWN".to_owned()),
+            "unknown hero column is rejected before a reported start"
+        );
+        assert_eq!(store.count(), 0, "unknown hero leaves store unchanged");
+        assert_eq!(
+            start_on_view(
+                &mut store,
+                Some("LIVE_GSI_UNAVAILABLE"),
+                &[],
+                0,
+                TimerKind::Bkb,
+                Some(100),
+            ),
+            Err("LIVE_GSI_UNAVAILABLE".to_owned())
+        );
+        assert_eq!(
+            start_on_view(&mut store, None, &[], 0, TimerKind::Bkb, Some(100),),
+            Err("ROSTER_UNKNOWN".to_owned())
+        );
+
+        let known = vec![reported_slot(
+            0,
+            Some("npc_dota_hero_axe"),
+            Some(60),
+            Some(95),
+            2,
+        )];
+        assert_eq!(
+            start_on_view(&mut store, None, &known, 0, TimerKind::Ult, Some(100)),
+            Ok(()),
+            "a known hero report can proceed after roster guards"
+        );
+    }
+
+    /// Evidence class: synthetic cooldown guard and unchanged tap adapter behavior.
+    #[test]
+    fn start_on_view_keeps_unknown_cooldown_and_tap_errors() {
+        let unknown_cooldown = vec![reported_slot(
+            0,
+            Some("npc_dota_hero_axe"),
+            None,
+            Some(95),
+            2,
+        )];
+        let mut report_store = ready();
+        assert_eq!(
+            start_on_view(
+                &mut report_store,
+                None,
+                &unknown_cooldown,
+                0,
+                TimerKind::Ult,
+                Some(100),
+            ),
+            Err("COOLDOWN_UNKNOWN".to_owned()),
+            "unknown cooldown stays unknown for reports"
+        );
+        assert_eq!(report_store.count(), 0);
+
+        let known = vec![reported_slot(
+            0,
+            Some("npc_dota_hero_axe"),
+            Some(60),
+            Some(95),
+            2,
+        )];
+        let mut tap_store = ready();
+        assert_eq!(
+            start_on_view(&mut tap_store, None, &known, 0, TimerKind::Ult, None),
+            Ok(()),
+            "tap adapter continues to start through the existing store path"
+        );
+        assert_eq!(tap_store.list()[0].source, TimerSource::Tap);
+    }
+
+    /// Evidence class: synthetic equivalence of tap and reported slot errors for identical inputs.
+    #[test]
+    fn tap_and_reported_view_paths_share_slot_and_store_errors() {
+        let cases = vec![
+            (
+                Some("LIVE_GSI_UNAVAILABLE"),
+                Vec::new(),
+                0,
+                TimerKind::Bkb,
+                "LIVE_GSI_UNAVAILABLE",
+            ),
+            (None, Vec::new(), 0, TimerKind::Bkb, "ROSTER_UNKNOWN"),
+            (
+                None,
+                vec![reported_slot(0, None, Some(60), Some(95), 1)],
+                0,
+                TimerKind::Ult,
+                "SLOT_HERO_UNKNOWN",
+            ),
+            (
+                None,
+                vec![reported_slot(
+                    0,
+                    Some("npc_dota_hero_axe"),
+                    None,
+                    Some(95),
+                    2,
+                )],
+                0,
+                TimerKind::Ult,
+                "COOLDOWN_UNKNOWN",
+            ),
+        ];
+
+        for (reason, enemies, slot, kind, expected_error) in cases {
+            let mut tap_store = ready();
+            let mut reported_store = ready();
+            let tap = start_on_view(&mut tap_store, reason, &enemies, slot, kind, None);
+            let reported =
+                start_on_view(&mut reported_store, reason, &enemies, slot, kind, Some(100));
+            let expected = Err(expected_error.to_owned());
+            assert_eq!(tap, expected, "tap error remains {expected_error}");
+            assert_eq!(
+                reported, tap,
+                "reported path must keep the same error for {expected_error}"
+            );
+            assert_eq!(tap_store.count(), 0);
+            assert_eq!(reported_store.count(), 0);
+        }
+    }
+
+    /// Evidence class: source scan only; excludes the test module from the timer-module boundary scan.
+    #[test]
+    fn timer_store_has_no_risk_or_vision_dependency() {
+        let source = include_str!("enemy_timers.rs");
+        let production = source
+            .split("#[cfg(test)]")
+            .next()
+            .expect("timer module source has a test marker");
+        for forbidden in [
+            "risk_admission",
+            "kohbor_vision",
+            "kohbor_risk",
+            "kohbor_gsi",
+            "kohbor-risk",
+            "kohbor-vision",
+        ] {
+            assert!(
+                !production.contains(forbidden),
+                "timer production source must not reference {forbidden}"
+            );
+        }
+        let risk_admission = include_str!("risk_admission.rs");
+        assert!(
+            !risk_admission.contains("enemy_timers"),
+            "risk admission must not depend on the timer store"
+        );
+        let risk_test_cue = include_str!("risk_test_cue.rs");
+        assert!(
+            !risk_test_cue.contains("enemy_timers"),
+            "risk test cue must not depend on the timer store"
+        );
     }
 }

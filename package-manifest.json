@@ -518,8 +518,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/enemy_timers.rs",
-      "bytes": 43226,
-      "sha256": "a5a6b21e4660f66ee08a59c1a4a4183d5823542be6b37862ec4f6a7ac02f9a02"
+      "bytes": 65395,
+      "sha256": "df369e784c4be8011114eac3de39809ebd0530fc81d7f9f4893d9eb514b4c7bc"
     },
     {
       "path": "apps/desktop/src-tauri/src/game_data.rs",
@@ -1008,8 +1008,8 @@
     },
     {
       "path": "apps/desktop/src/EnemyTimersOverlay.tsx",
-      "bytes": 5187,
-      "sha256": "6a09a35262b450bf45f4ff321374ec4ddf430bb8c247659593f93750f1b219f4"
+      "bytes": 5249,
+      "sha256": "3378c99d06153c34b6a3493adbecc2b05a944f8aec2de15baa8499133079ed0b"
     },
     {
       "path": "apps/desktop/src/EventBanner.tsx",
@@ -13133,8 +13133,8 @@
     },
     {
       "path": "apps/desktop/src/enemyTimersModel.mjs",
-      "bytes": 5367,
-      "sha256": "6ff0d354b716d063f1320a1bf3ca759d53f21e072d6ade8a9cf8080c3406e8d0"
+      "bytes": 5677,
+      "sha256": "5632d412c3d1a837fd617a6acd59007f1ec54ad40dcdf23d1c233c42da0ff849"
     },
     {
       "path": "apps/desktop/src/eventLabels.ts",
@@ -14788,8 +14788,8 @@
     },
     {
       "path": "apps/desktop/tests/enemy-timers-model.test.mjs",
-      "bytes": 6136,
-      "sha256": "80f7c4fa47641b0a5041d23f8a5c9d2d0b9a729a3a7ef39fc4bb26085f62b5d5"
+      "bytes": 7420,
+      "sha256": "e82f55df1b6dde1ccdf834dc86de9d7d84ea4dc5edd8213114d3b1a3c8ed4667"
     },
     {
       "path": "apps/desktop/tests/eventBannerReporter.test.ts",
@@ -17263,13 +17263,13 @@
     },
     {
       "path": "docs/diagrams/INDEX.html",
-      "bytes": 12745526,
-      "sha256": "6e4e5115de72576b0205d60b0d9da150bc4666547b786ee141ca23a85b602cca"
+      "bytes": 12744685,
+      "sha256": "57924f5e2ddb925cbf7cc9ef37b7bd2dbff1baef6854e76956595c543f9d2e09"
     },
     {
       "path": "docs/diagrams/README.md",
-      "bytes": 7874,
-      "sha256": "b47803d7381c9830fdc61c75c41ea6c958ae440aee3da97f9706519f1e637a3d"
+      "bytes": 7807,
+      "sha256": "fbba99ba12a01bd32befdc2b8d7ae71fb4fe39063ea916c2ab728082e2f0edbc"
     },
     {
       "path": "docs/diagrams/catalog.json",

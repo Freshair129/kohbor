@@ -72,6 +72,11 @@ export function estimateSuffix(tableBuild) {
   return Number.isInteger(tableBuild) ? ` · ประเมินจากบิลด์ ${tableBuild}` : "";
 }
 
+/** Thai suffix for a player-reported timer; other sources add no note. */
+export function timerSourceNote(source) {
+  return source === "user_reported" ? " · รายงานโดยผู้เล่น (ประเมิน)" : "";
+}
+
 /** Strip-level marker for an estimated table: a "≈" glyph per cell plus its explanation, or null when exact/unknown. */
 export function estimateMarker({ estimated, tableBuild, installedBuild }) {
   if (estimated !== true || !Number.isInteger(tableBuild)) return null;
@@ -80,8 +85,9 @@ export function estimateMarker({ estimated, tableBuild, installedBuild }) {
 }
 
 /** Title (hover) and aria text for a cell: state, level caveat and the mouse gestures. */
-export function cellTitle({ kind, cell, level, source, estimatedFromBuild }) {
-  return cellTitleBase({ kind, cell, level, source }) + estimateSuffix(estimatedFromBuild);
+export function cellTitle({ kind, cell, level, source, estimatedFromBuild, timerSource }) {
+  const title = cellTitleBase({ kind, cell, level, source });
+  return title + estimateSuffix(estimatedFromBuild) + timerSourceNote(timerSource);
 }
 
 function cellTitleBase({ kind, cell, level, source }) {
