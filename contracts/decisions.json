@@ -3657,6 +3657,32 @@
       ],
       "safe_interim": "P2 onward stays unstarted; P1 fakes continue on spare capacity; no spend.",
       "closure_evidence": "The owner's written record that the MVP gates are met, with the M3 rows closed on their evidence classes."
+    },
+    {
+      "id": "DEC-VOICE-DATA-RIGHTS-20261215",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "The data sources and rights stance of the voice alias and carry tables, and the pause of S5 and S6.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-15",
+      "channel": "owner words in chat on 2026-12-15 to the lead (an agent); recorded by the lead.",
+      "owner_words": "เลือก กฎ A / รายชื่อ 15 ตัวผ่าน / ตัวเลือก 2 สำหรับสิทธิ์ข้อมูล / พัก S5 S6 ไว้ ยังไม่เปิดใช้",
+      "decision": "Four owner statements of 2026-12-15 on the voice work, recorded as one amendment of DEC-VOICE-INTENTS-20261214. (1) Carry rule A: a hero is tagged carry when the game's Role field lists Carry at Rolelevel 3 (15 heroes in build 7024); rules B (level 2 or higher, 46 heroes) and C (any level, 72 heroes) are not used. (2) The 15 carry names were reviewed by the owner and pass. The 115 other heroes are tagged not-carry as a consequence of rule A, not hero by hero. (3) Rights, option 2: the carry table holds only hero ids and a true or false value derived from a game data field; it carries no Valve text and is accepted for the repository. The hero alias table must contain no string copied from the game's localization files; it is rebuilt from the repository's own display names, a team-written hand list and a team-written Thai list, every alias stays unreviewed until the owner reviews it. This replaces item (7) of DEC-VOICE-INTENTS-20261214 (aliases from the game's Thai localization). (4) The per-build mana-cost table (S5) and the item and situation templates (S6) are paused: not started, not wired and not enabled until the owner reopens them. The decision of the five intents is otherwise unchanged. No requirement, acceptance criterion or threshold changes.",
+      "not_decided": [
+        "Any legal or licensing review of the repository's use of data derived from game files: option 2 is the owner's choice of risk, not a legal opinion, and no lawyer has reviewed it",
+        "Whether the team-written Thai aliases are independent enough: 93 of the 241 Thai strings equal strings of the earlier localization-derived table (mostly transliterations of the same hero names); the owner has not decided whether identical transliterations are acceptable",
+        "Review of the team-written alias list itself and of its 2 near pairs (lina/luna in English and Thai); every alias remains reviewed:false",
+        "Push, pull request or merge of any voice branch; the local alias branch holds the earlier localization-derived table in two commits and must not be pushed (a fresh branch from main is needed)",
+        "When S5 and S6 are reopened; the mana-cost table's licensing review stays open",
+        "Any native, live or acoustic result: NOT_RUN"
+      ],
+      "related": [
+        "DEC-VOICE-INTENTS-20261214",
+        "DEC-LOCAL-VOICE-DOMAIN-20261214"
+      ],
+      "safe_interim": "The alias and carry tables stay local and unpushed; until the carry table is loaded and reviewed, 'carry' asks back by hero name; S5 and S6 stay unstarted.",
+      "closure_evidence": "The owner's confirmation of the alias review and of the rights stance after any legal review, and his reopening of S5 and S6 when wanted."
     }
   ]
 }
