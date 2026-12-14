@@ -12,6 +12,7 @@
     "apps/desktop/src-tauri/src/ptt_hotkey.rs",
     "apps/desktop/src-tauri/src/voice",
     "tools/voice",
+    "tools/voice-aliases",
     "demo/voice",
     "fixtures/voice-live-reply.json",
     "fixtures/voice-status-reply.json"
