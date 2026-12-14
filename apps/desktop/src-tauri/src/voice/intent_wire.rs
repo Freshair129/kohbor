@@ -13,8 +13,11 @@
 //!   alias (`es`, `ss`, `void`) stays on every matching hero, so the reply asks which was meant.
 //! - The carry tag table is reviewed (15 carry heroes); "carry" resolves only when exactly one
 //!   known enemy is one.
-//! - Replies name a hero by the first Thai alias of the table, else its English display name,
-//!   else the hero id without its `npc_dota_hero_` prefix (`TableHeroNames`).
+//! - Replies name a hero by the table's `display_name` (`TableHeroNames`): the team's first Thai
+//!   spelling as written, else the English display name with its spaces, else the hero id without
+//!   its `npc_dota_hero_` prefix with underscores read as spaces. It is kept apart from the
+//!   normalized aliases (which have no spaces and are lower-case) so a text-to-speech voice reads
+//!   words, and it takes no part in matching. These names are unreviewed too.
 //!
 //! If an embedded table is malformed (a test fails on that), the host does not stop: it logs one
 //! closed message and degrades that table to the closed seam. `NoAliases` means a hero name is
@@ -178,9 +181,8 @@ impl RoleTags for NoCarryTags {
     }
 }
 
-/// Hero names for replies, taken from the alias table: the first Thai alias, else the English
-/// display name, else the id without its prefix. With an empty table every hero is named by its
-/// id without the prefix.
+/// Hero names for replies, taken from the alias table's `display_name` (see the module note).
+/// With an empty table every hero is named by its id without the prefix, underscores as spaces.
 pub(crate) struct TableHeroNames(StaticHeroAliases);
 
 impl TableHeroNames {
@@ -826,7 +828,7 @@ mod tests {
     #[test]
     fn a_corrupt_alias_table_degrades_to_no_aliases_and_keeps_the_carry_table() {
         let corrupt =
-            StaticHeroAliases::BUNDLED_JSON.replacen("kohbor.voice-hero-aliases/1", "x", 1);
+            StaticHeroAliases::BUNDLED_JSON.replacen("kohbor.voice-hero-aliases/2", "x", 1);
         let tables = load_tables(&corrupt, StaticCarryTags::BUNDLED_JSON);
         assert_eq!(
             tables.degraded(),
@@ -882,25 +884,34 @@ mod tests {
     }
 
     #[test]
-    fn hero_names_are_the_first_thai_alias_then_spoken_en_then_the_id_without_its_prefix() {
+    fn hero_names_are_the_first_thai_spelling_then_spoken_english_with_spaces_then_the_id() {
         let names = TableHeroNames::new(StaticHeroAliases::bundled());
         for hero in [PHANTOM, STORM, SNIPER, LINA] {
             let name = names.display_name(hero).expect("a name for every hero");
             assert!(is_thai(&name), "{hero}: {name}");
             assert_eq!(name, name_of(hero));
         }
+        // A hero with no Thai spelling is named in words, not as the joined matching alias.
+        assert_eq!(
+            names.display_name("npc_dota_hero_death_prophet"),
+            Some("Death Prophet".to_owned())
+        );
         assert_eq!(
             names.display_name("npc_dota_hero_base"),
             Some("base".to_owned())
         );
         assert_eq!(
+            names.display_name("npc_dota_hero_target_dummy"),
+            Some("target dummy".to_owned())
+        );
+        assert_eq!(
             names.display_name("npc_dota_hero_not_a_hero"),
-            Some("not_a_hero".to_owned())
+            Some("not a hero".to_owned())
         );
         let empty = TableHeroNames::new(StaticHeroAliases::default());
         assert_eq!(
             empty.display_name(PHANTOM),
-            Some("phantom_assassin".to_owned())
+            Some("phantom assassin".to_owned())
         );
     }
 
@@ -951,6 +962,23 @@ mod tests {
         );
         assert!(p.inner_texts.lock().unwrap().is_empty());
         let _ = &p.key_down;
+    }
+
+    #[test]
+    fn a_hero_without_a_thai_spelling_is_spoken_in_words_not_as_the_joined_alias() {
+        const DEATH_PROPHET: &str = "npc_dota_hero_death_prophet";
+        let mut p = production(vec![Some(PHANTOM), Some(DEATH_PROPHET)], bundled_tables());
+
+        let reply = ask(&mut p.provider, "death prophet ฝั่งนู้น BKB แล้ว");
+
+        let spoken = sentence(&reply);
+        assert!(spoken.contains("Death Prophet"), "{spoken}");
+        assert!(!spoken.contains("deathprophet"), "{spoken}");
+        assert_eq!(
+            p.f.calls.lock().unwrap().starts,
+            vec![(1, TimerKindReq::Bkb, 140)],
+            "matching still goes through the normalized alias"
+        );
     }
 
     #[test]

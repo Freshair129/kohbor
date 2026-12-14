@@ -918,13 +918,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/intent_answer.rs",
-      "bytes": 42183,
-      "sha256": "aed9b54df11f90e5cddf259f790688eb4787a463f5b2ad0459cae53375b9136d"
+      "bytes": 42412,
+      "sha256": "f191e0b54c5a8de13caea6155677cb3cc21c788965c9bb1696b899264719ba8e"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/intent_wire.rs",
-      "bytes": 39676,
-      "sha256": "4f1774561c64bd141a24eb27da80ca4d958174434964ac06f14de1b5ac7d10a0"
+      "bytes": 41031,
+      "sha256": "381829d97ccced47d6184a3cc8caef3c85e7737c7f8f82acf741d00316040b29"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/last_turn.rs",
@@ -16653,8 +16653,8 @@
     },
     {
       "path": "crates/kohbor-voice/data/hero-aliases.b7024.json",
-      "bytes": 58367,
-      "sha256": "4714f3e340561a2d19554445b4aab97f794bc8f7bcae9fcb452459a573f4bd92"
+      "bytes": 65388,
+      "sha256": "eb46805723f2a64178c819556f29e29f15180d3573e72377afbdb1de2c54fa24"
     },
     {
       "path": "crates/kohbor-voice/data/hero-carry-tags.b7024.json",
@@ -16668,13 +16668,13 @@
     },
     {
       "path": "crates/kohbor-voice/src/carry_tags.rs",
-      "bytes": 14263,
-      "sha256": "31f0caec47f3500df6b69b0b6c97891a8a60800ed80f76cf1d084c4ed53f756f"
+      "bytes": 13881,
+      "sha256": "870f0c4004fe89b755425244d051556439d983795cb1cb77a79234b27680529c"
     },
     {
       "path": "crates/kohbor-voice/src/hero_aliases.rs",
-      "bytes": 18170,
-      "sha256": "47c7a9b0fdb0f8e13e0726e7aeae0d0a2034c3e65e6b903352bbcc81fa31766d"
+      "bytes": 19736,
+      "sha256": "adb7f45fbc8e34c92da31a5a72c80feb01947241a129461661e5cf051d8878f8"
     },
     {
       "path": "crates/kohbor-voice/src/intent.rs",
@@ -16683,8 +16683,8 @@
     },
     {
       "path": "crates/kohbor-voice/src/lib.rs",
-      "bytes": 548,
-      "sha256": "888237fc64926eda6dca861f94ab5f2886d153fd67a64d3fa062136353a14d53"
+      "bytes": 529,
+      "sha256": "38e1709018437b1b7194f07118c9569c7846f7e45aef051ca9e1d4840cdaf352"
     },
     {
       "path": "crates/kohbor-voice/src/ollama.rs",
@@ -16733,13 +16733,13 @@
     },
     {
       "path": "crates/kohbor-voice/tests/hero_aliases_data.rs",
-      "bytes": 22267,
-      "sha256": "d6d8e996f2fa5a1815cd7f5489fee66953c90663200bb358777205122c5a8607"
+      "bytes": 23855,
+      "sha256": "6375e9f2cb3f08e7c9e9cfae9c5e5c94de231e72e0bf4299073ed130e978a7a5"
     },
     {
       "path": "crates/kohbor-voice/tests/hero_aliases_loader.rs",
-      "bytes": 20104,
-      "sha256": "0451c4a34ab75ea88fbbbb2d9b6622bb0977e8d6313f9a7b43589b7372e5531f"
+      "bytes": 27092,
+      "sha256": "482313c21044016f8db1691b0ef01c75523cf0f427344e5a52ed7fe295bd4a6c"
     },
     {
       "path": "crates/kohbor-voice/tests/intent.rs",
@@ -17308,13 +17308,13 @@
     },
     {
       "path": "docs/diagrams/INDEX.html",
-      "bytes": 12745526,
-      "sha256": "6e4e5115de72576b0205d60b0d9da150bc4666547b786ee141ca23a85b602cca"
+      "bytes": 12744685,
+      "sha256": "57924f5e2ddb925cbf7cc9ef37b7bd2dbff1baef6854e76956595c543f9d2e09"
     },
     {
       "path": "docs/diagrams/README.md",
-      "bytes": 7874,
-      "sha256": "b47803d7381c9830fdc61c75c41ea6c958ae440aee3da97f9706519f1e637a3d"
+      "bytes": 7807,
+      "sha256": "fbba99ba12a01bd32befdc2b8d7ae71fb4fe39063ea916c2ab728082e2f0edbc"
     },
     {
       "path": "docs/diagrams/catalog.json",
@@ -17603,8 +17603,8 @@
     },
     {
       "path": "docs/domains/local-voice/CARD.md",
-      "bytes": 7868,
-      "sha256": "5b86bb751e02cb1bfadf070643d2f2cb2164d004f3464bdedaab35dd76e5b33c"
+      "bytes": 7879,
+      "sha256": "a5db7c3b2c557ae932dfb71cb8487368b4d854718e152ba2c8cd1b1ff661b29c"
     },
     {
       "path": "docs/domains/local-voice/state.json",
@@ -19303,13 +19303,13 @@
     },
     {
       "path": "tools/voice-aliases/README.md",
-      "bytes": 5536,
-      "sha256": "7d089b7005e651db81d82aa17ea0df2581e656988f830632512dc0963391d59a"
+      "bytes": 6514,
+      "sha256": "14366f1f08f449d7378ba1b3c245e35b084183f853f451bfbf1008de977fc398"
     },
     {
       "path": "tools/voice-aliases/generate_aliases.py",
-      "bytes": 17523,
-      "sha256": "900a9cc1578bad5ad36f2870648c9252856c05adfb2df400964b09215da51035"
+      "bytes": 18652,
+      "sha256": "8a3b675bab75bc6e52a3a36655c9b66ae618d0f2112ff7e0b32c2d39991430b5"
     },
     {
       "path": "tools/voice-aliases/hand_aliases.json",
@@ -19318,8 +19318,8 @@
     },
     {
       "path": "tools/voice-aliases/test_generate_aliases.py",
-      "bytes": 29051,
-      "sha256": "24afa3651483cb80842a31e4df8ab57f51fab07ad5d036b40eca9e8e8b76401d"
+      "bytes": 32833,
+      "sha256": "77ed6c6b610856584bb2d90e00afd313075825a502a2626285f016ab89e1cb3f"
     },
     {
       "path": "tools/voice-aliases/thai_aliases.json",

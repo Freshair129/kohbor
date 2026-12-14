@@ -49,7 +49,10 @@ pub(crate) trait GameClock: Send {
 }
 
 pub(crate) trait HeroNames: Send {
-    /// Return a reviewed display name, or `None` so the caller can use the hero id as-is.
+    /// Return the name a spoken reply uses for a hero, or `None` so the caller can use the hero
+    /// id as-is. The production names come from the embedded alias table, which is unreviewed and
+    /// team-written, so a name is a best effort: nobody has reviewed its spelling or checked how a
+    /// voice reads it.
     fn display_name(&self, hero_id: &str) -> Option<String>;
 }
 

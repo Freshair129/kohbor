@@ -146,6 +146,84 @@ const EXCEPTIONS: Readonly<Record<string, string>> = {
         )
 
 
+def display_names(document: dict) -> dict[str, str]:
+    return {row["hero_id"]: row.get("display_name") for row in document["entries"]}
+
+
+class SpokenDisplayNameTests(unittest.TestCase):
+    """The name a reply speaks is kept apart from the normalized aliases used for matching."""
+
+    def build(self, hero_ids, team, hand=None, exceptions=None) -> dict:
+        return generator.build_document(
+            build=742,
+            hero_ids=hero_ids,
+            exceptions=EXCEPTIONS if exceptions is None else exceptions,
+            hand=HAND if hand is None else hand,
+            team=team,
+            generated_from=GENERATED_FROM,
+        )
+
+    def test_a_hero_with_a_team_thai_spelling_is_named_by_the_first_one_as_written(self) -> None:
+        raw = "แอ็กซ์ๆ ฯ"
+        document = self.build([AXE, EARTHSHAKER], {AXE: ["axe", raw, "แอกซ์"], EARTHSHAKER: ["shaker"]})
+        names = display_names(document)
+        self.assertEqual(names[AXE], "แอ็กซ์ๆ ฯ")
+        # The matching alias is still the normalized spelling; the spoken text is not.
+        self.assertNotEqual(generator.normalize(raw), raw)
+        self.assertIn(
+            generator.normalize(raw),
+            [row["text"] for row in aliases_by_hero(document)[AXE]],
+        )
+
+    def test_the_first_thai_spelling_follows_the_team_lists_order_not_the_sorted_aliases(self) -> None:
+        first = self.build([AXE], {AXE: ["ผ", "ก"]})
+        second = self.build([AXE], {AXE: ["ก", "ผ"]})
+        self.assertEqual(display_names(first)[AXE], "ผ")
+        self.assertEqual(display_names(second)[AXE], "ก")
+        # Reordering the list changes the spoken name and nothing used for matching.
+        self.assertEqual(aliases_by_hero(first), aliases_by_hero(second))
+
+    def test_a_hero_without_a_thai_spelling_is_named_by_its_spoken_english_name_with_spaces(self) -> None:
+        nevermore = "npc_dota_hero_nevermore"
+        death_prophet = "npc_dota_hero_death_prophet"
+        document = self.build(
+            [nevermore, death_prophet, AXE],
+            {nevermore: ["sf"], AXE: ["ax"]},
+        )
+        names = display_names(document)
+        self.assertEqual(names[nevermore], "Shadow Fiend")
+        self.assertEqual(names[death_prophet], "Death Prophet")
+        self.assertEqual(names[AXE], "Axe")
+        for hero_id in (nevermore, death_prophet):
+            self.assertIn(" ", names[hero_id])
+
+    def test_a_non_playable_id_is_named_by_its_id_without_the_prefix_and_with_spaces(self) -> None:
+        team = {BASE: ["ชื่อ"], TARGET_DUMMY: ["dummy"]}
+        document = self.build([BASE, TARGET_DUMMY, AXE], team)
+        names = display_names(document)
+        self.assertEqual((names[BASE], names[TARGET_DUMMY]), ("base", "target dummy"))
+        self.assertEqual(aliases_by_hero(document)[BASE], [])
+
+    def test_the_spoken_name_never_changes_the_matching_aliases(self) -> None:
+        with_names = fixture_document()
+        stripped = {
+            **with_names,
+            "entries": [
+                {key: value for key, value in row.items() if key != "display_name"}
+                for row in with_names["entries"]
+            ],
+        }
+        self.assertEqual(aliases_by_hero(with_names), aliases_by_hero(stripped))
+        for row in with_names["entries"]:
+            self.assertEqual(list(row), ["hero_id", "display_name", "aliases"])
+            self.assertEqual(row["display_name"], row["display_name"].strip())
+            self.assertTrue(row["display_name"])
+
+    def test_surrounding_and_repeated_white_space_in_a_team_spelling_is_tidied(self) -> None:
+        document = self.build([AXE], {AXE: ["  แอก ซ์\t"]})
+        self.assertEqual(display_names(document)[AXE], "แอก ซ์")
+
+
 class BuildDocumentTests(unittest.TestCase):
     def test_document_has_schema_provenance_and_one_sorted_entry_per_input_hero(self) -> None:
         document = fixture_document()
@@ -158,7 +236,7 @@ class BuildDocumentTests(unittest.TestCase):
                 [row.get("hero_id") for row in entries],
             ),
             (
-                "kohbor.voice-hero-aliases/1",
+                "kohbor.voice-hero-aliases/2",
                 742,
                 GENERATED_FROM,
                 sorted(HERO_IDS),

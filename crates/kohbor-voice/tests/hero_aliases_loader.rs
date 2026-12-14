@@ -32,9 +32,23 @@ fn cooldown_ids() -> BTreeSet<String> {
         .collect()
 }
 
-/// One hero with the given `(text, source)` aliases, written the way the generator writes it.
+/// One hero with the given `(text, source)` aliases, written the way the generator writes it. Its
+/// display name is the id without its prefix; use [`hero_block_named`] to choose one.
 fn hero_block(hero_id: &str, aliases: &[(&str, &str)], last: bool) -> String {
-    let mut out = format!("    {{\n      \"hero_id\": \"{hero_id}\",\n");
+    let name = hero_id.strip_prefix("npc_dota_hero_").unwrap_or(hero_id);
+    hero_block_named(hero_id, name, aliases, last)
+}
+
+/// Like [`hero_block`] with an explicit `display_name` (written as given, not escaped).
+fn hero_block_named(
+    hero_id: &str,
+    display_name: &str,
+    aliases: &[(&str, &str)],
+    last: bool,
+) -> String {
+    let mut out = format!(
+        "    {{\n      \"hero_id\": \"{hero_id}\",\n      \"display_name\": \"{display_name}\",\n"
+    );
     if aliases.is_empty() {
         out.push_str("      \"aliases\": []\n");
     } else {
@@ -53,7 +67,7 @@ fn hero_block(hero_id: &str, aliases: &[(&str, &str)], last: bool) -> String {
 
 fn document_with(heroes: &str) -> String {
     format!(
-        "{{\n  \"schema\": \"kohbor.voice-hero-aliases/1\",\n  \"build\": 7024,\n  \"generated_from\": {{\n    \"cooldown_table\": \"cooldowns\",\n    \"team_list\": \"thai_aliases.json\"\n  }},\n  \"entries\": [\n{heroes}  ]\n}}\n"
+        "{{\n  \"schema\": \"kohbor.voice-hero-aliases/2\",\n  \"build\": 7024,\n  \"generated_from\": {{\n    \"cooldown_table\": \"cooldowns\",\n    \"team_list\": \"thai_aliases.json\"\n  }},\n  \"entries\": [\n{heroes}  ]\n}}\n"
     )
 }
 
@@ -290,52 +304,141 @@ fn a_collision_is_kept_on_every_matching_hero_and_a_repeat_on_one_hero_is_not_do
 }
 
 #[test]
-fn the_display_name_is_the_first_thai_alias_then_spoken_en_then_the_id_without_its_prefix() {
+fn the_display_name_is_the_stored_spoken_text_as_written_not_the_normalized_alias() {
     let heroes = [
-        hero_block(
+        hero_block_named(
             "npc_dota_hero_axe",
-            &[
-                ("axe", "spoken_en"),
-                ("ax", "team"),
-                ("แอกซ์", "team"),
-                ("แอ็กซ์", "team"),
-            ],
+            "แอ็กซ์",
+            &[("axe", "spoken_en"), ("แอกซ์", "team")],
             false,
         ),
-        hero_block(
-            "npc_dota_hero_bane",
-            &[("Bane", "spoken_en"), ("bn", "team")],
+        hero_block_named(
+            "npc_dota_hero_death_prophet",
+            "Death Prophet",
+            &[("deathprophet", "spoken_en")],
             false,
         ),
-        hero_block("npc_dota_hero_base", &[], false),
-        hero_block("npc_dota_hero_viper", &[("bn", "team")], true),
+        hero_block_named("npc_dota_hero_target_dummy", "target dummy", &[], true),
     ]
     .concat();
     let table = StaticHeroAliases::from_json(&document_with(&heroes)).expect("valid document");
-    assert_eq!(table.display_name("npc_dota_hero_axe"), "แอกซ์");
-    assert_eq!(table.display_name("npc_dota_hero_bane"), "bane");
-    assert_eq!(table.display_name("npc_dota_hero_base"), "base");
+    assert_eq!(table.display_name("npc_dota_hero_axe"), "แอ็กซ์");
     assert_eq!(
-        table.display_name("npc_dota_hero_viper"),
-        "viper",
-        "no spoken_en and no Thai: the id without its prefix"
+        table.display_name("npc_dota_hero_death_prophet"),
+        "Death Prophet",
+        "a multi-word English name keeps its spaces and capitals so a voice reads it as words"
     );
     assert_eq!(
-        table.display_name("npc_dota_hero_not_in_the_table"),
-        "not_in_the_table"
+        table.display_name("npc_dota_hero_target_dummy"),
+        "target dummy"
     );
-    assert_eq!(table.display_name("something_else"), "something_else");
 }
 
 #[test]
-fn bundled_display_names_are_thai_for_heroes_with_a_thai_alias_and_never_empty() {
+fn an_unknown_id_is_named_by_its_id_without_the_prefix_and_with_spaces() {
+    let table = StaticHeroAliases::from_json(&small_document()).expect("valid document");
+    assert_eq!(
+        table.display_name("npc_dota_hero_not_in_the_table"),
+        "not in the table"
+    );
+    assert_eq!(table.display_name("npc_dota_hero_viper"), "viper");
+    assert_eq!(table.display_name("something_else"), "something_else");
+    let empty = StaticHeroAliases::default();
+    assert_eq!(
+        empty.display_name("npc_dota_hero_phantom_assassin"),
+        "phantom assassin"
+    );
+}
+
+#[test]
+fn a_display_name_never_becomes_an_alias_and_changing_it_changes_no_matching() {
+    let with = |name: &str| {
+        document_with(
+            &[
+                hero_block_named(
+                    "npc_dota_hero_axe",
+                    "แอ็กซ์",
+                    &[("axe", "spoken_en"), ("แอกซ์", "team")],
+                    false,
+                ),
+                hero_block_named("npc_dota_hero_death_prophet", name, &[("dp", "hand")], true),
+            ]
+            .concat(),
+        )
+    };
+    let one = StaticHeroAliases::from_json(&with("Death Prophet")).expect("valid");
+    let other = StaticHeroAliases::from_json(&with("Krobelus")).expect("valid");
+    assert_eq!(one.aliases(), other.aliases());
+    let texts: Vec<String> = one.aliases().into_iter().map(|(text, _)| text).collect();
+    assert_eq!(texts, ["axe", "แอกซ์", "dp"]);
+    assert!(
+        !texts.contains(&normalize("Death Prophet")) && !texts.contains(&normalize("แอ็กซ์")),
+        "the spoken name is not a matching key unless it is also a listed alias"
+    );
+}
+
+#[test]
+fn the_loader_requires_one_clean_display_name_per_entry() {
+    let good = small_document();
+    assert!(good.contains("      \"display_name\": \"axe\",\n"));
+    let blank = |value: &str| good.replacen("\"display_name\": \"axe\"", value, 1);
+    for bad in [
+        // Missing.
+        good.replacen("      \"display_name\": \"axe\",\n", "", 1),
+        // Duplicate.
+        good.replacen(
+            "      \"display_name\": \"axe\",\n",
+            "      \"display_name\": \"axe\",\n      \"display_name\": \"axe\",\n",
+            1,
+        ),
+        // Empty, blank, padded and control characters.
+        blank("\"display_name\": \"\""),
+        blank("\"display_name\": \"   \""),
+        blank("\"display_name\": \" axe\""),
+        blank("\"display_name\": \"axe \""),
+        blank("\"display_name\": \"a\\nxe\""),
+        blank("\"display_name\": \"a\\u0000xe\""),
+        blank("\"display_name\": \"a\\txe\""),
+        // Not a string.
+        blank("\"display_name\": 7"),
+        blank("\"display_name\": null"),
+    ] {
+        assert!(StaticHeroAliases::from_json(&bad).is_err(), "{bad}");
+    }
+    // A name line that lacks its comma is a malformed entry.
+    assert!(StaticHeroAliases::from_json(&good.replacen(
+        "\"display_name\": \"axe\",",
+        "\"display_name\": \"axe\"",
+        1
+    ))
+    .is_err());
+}
+
+#[test]
+fn the_bundled_display_names_follow_thai_then_spoken_english_then_the_id() {
     let table = StaticHeroAliases::try_bundled().expect("the embedded alias table must parse");
     let is_thai = |text: &str| {
         text.chars()
             .any(|ch| ('\u{0E00}'..='\u{0E7F}').contains(&ch))
     };
-    assert!(is_thai(&table.display_name(STORM_SPIRIT)));
+    // A hero with a Thai alias: the team's first Thai spelling, as written.
+    let storm = table.display_name(STORM_SPIRIT);
+    assert_eq!(storm, "สตอร์มสปิริต");
     assert!(is_thai(&table.display_name(PHANTOM_ASSASSIN)));
+    // No Thai alias, a multi-word English name: spaces and capitals, never joined.
+    assert_eq!(
+        table.display_name("npc_dota_hero_death_prophet"),
+        "Death Prophet"
+    );
+    assert_eq!(table.display_name("npc_dota_hero_bex"), "Bex & Bogg");
+    assert_eq!(table.display_name("npc_dota_hero_largo"), "Largo");
+    // Not a playable hero: the id without its prefix, underscores read as spaces.
+    assert_eq!(table.display_name("npc_dota_hero_base"), "base");
+    assert_eq!(
+        table.display_name("npc_dota_hero_target_dummy"),
+        "target dummy"
+    );
+
     let thai = table
         .hero_ids()
         .iter()
@@ -343,9 +446,78 @@ fn bundled_display_names_are_thai_for_heroes_with_a_thai_alias_and_never_empty()
         .count();
     assert_eq!(thai, 125);
     for id in table.hero_ids() {
-        assert!(!table.display_name(&id).is_empty(), "{id}");
+        let name = table.display_name(&id);
+        assert!(!name.is_empty(), "{id}");
+        assert_eq!(name, name.trim(), "{id}: padded display name");
+        assert!(!name.chars().any(char::is_control), "{id}: control char");
+        assert!(!name.contains('_'), "{id}: an underscore is read aloud");
+        let multi_word = id
+            .strip_prefix("npc_dota_hero_")
+            .is_some_and(|rest| rest.contains('_'));
+        if multi_word && !is_thai(&name) {
+            assert!(
+                name.contains(' '),
+                "{id}: a multi-word hero must not be named as one joined word: {name}"
+            );
+        }
     }
-    assert_eq!(table.display_name("npc_dota_hero_base"), "base");
+}
+
+#[test]
+fn every_bundled_display_name_is_the_first_thai_team_spelling_as_written() {
+    let table = StaticHeroAliases::try_bundled().expect("the embedded alias table must parse");
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools/voice-aliases/thai_aliases.json");
+    let contents = fs::read_to_string(&path)
+        .unwrap_or_else(|error| panic!("cannot read {}: {error}", path.display()));
+    let is_thai = |text: &str| {
+        text.chars()
+            .any(|ch| ('\u{0E00}'..='\u{0E7F}').contains(&ch))
+    };
+    let mut checked = 0;
+    for line in contents.lines() {
+        let line = line.trim();
+        let Some(rest) = line.strip_prefix("\"npc_dota_hero_") else {
+            continue;
+        };
+        let (id_tail, list) = rest.split_once("\": [").expect("hero key line");
+        let list = list.trim_end_matches(',').trim_end_matches(']');
+        let spellings: Vec<&str> = list
+            .split(',')
+            .map(|item| item.trim().trim_matches('"'))
+            .collect();
+        let first_thai = spellings
+            .iter()
+            .find(|text| is_thai(text))
+            .unwrap_or_else(|| panic!("{id_tail}: no Thai spelling in the team list"));
+        assert_eq!(
+            table.display_name(&format!("npc_dota_hero_{id_tail}")),
+            *first_thai,
+            "{id_tail}"
+        );
+        checked += 1;
+    }
+    assert_eq!(checked, 125, "every team-listed hero was compared");
+}
+
+#[test]
+fn the_bundled_matching_data_is_unchanged_by_display_names() {
+    // Before display names existed the table had 130 heroes and 399 distinct (alias, hero)
+    // pairs; adding a spoken name to each hero must not add, drop or change one.
+    let table = StaticHeroAliases::try_bundled().expect("the embedded alias table must parse");
+    assert_eq!(table.hero_count(), 130);
+    assert_eq!(table.alias_count(), 399);
+    let pairs = table.aliases();
+    assert_eq!(pairs.len(), 399);
+    for (text, _) in &pairs {
+        assert_eq!(&normalize(text), text, "alias {text:?} is not normalized");
+    }
+    assert!(pairs.contains(&("stormspirit".to_owned(), STORM_SPIRIT.to_owned())));
+    assert!(pairs.contains(&("สตอร์มสปิริต".to_owned(), STORM_SPIRIT.to_owned())));
+    assert!(pairs.contains(&(
+        "deathprophet".to_owned(),
+        "npc_dota_hero_death_prophet".to_owned()
+    )));
 }
 
 #[test]
@@ -359,11 +531,12 @@ fn an_empty_entries_list_is_a_valid_empty_table() {
 fn the_loader_rejects_a_wrong_missing_or_duplicate_schema() {
     let good = small_document();
     for bad in [
-        good.replace("kohbor.voice-hero-aliases/1", "kohbor.voice-hero-aliases/2"),
-        good.replace("  \"schema\": \"kohbor.voice-hero-aliases/1\",\n", ""),
+        good.replace("kohbor.voice-hero-aliases/2", "kohbor.voice-hero-aliases/1"),
+        good.replace("kohbor.voice-hero-aliases/2", "kohbor.voice-hero-aliases/3"),
+        good.replace("  \"schema\": \"kohbor.voice-hero-aliases/2\",\n", ""),
         good.replace(
             "  \"build\": 7024,\n",
-            "  \"schema\": \"kohbor.voice-hero-aliases/1\",\n  \"build\": 7024,\n",
+            "  \"schema\": \"kohbor.voice-hero-aliases/2\",\n  \"build\": 7024,\n",
         ),
     ] {
         assert!(StaticHeroAliases::from_json(&bad).is_err(), "{bad}");
@@ -520,7 +693,7 @@ fn a_corrupted_bundled_table_is_an_error_and_bundled_falls_back_to_an_empty_tabl
     assert!(StaticHeroAliases::from_json(json).is_ok());
     assert!(StaticHeroAliases::from_json(&json[..json.len() / 3]).is_err());
     assert!(
-        StaticHeroAliases::from_json(&json.replacen("kohbor.voice-hero-aliases/1", "x", 1))
+        StaticHeroAliases::from_json(&json.replacen("kohbor.voice-hero-aliases/2", "x", 1))
             .is_err()
     );
     assert!(StaticHeroAliases::from_json(&json.replacen(

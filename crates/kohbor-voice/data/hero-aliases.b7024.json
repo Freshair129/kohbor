@@ -1,5 +1,5 @@
 {
-  "schema": "kohbor.voice-hero-aliases/1",
+  "schema": "kohbor.voice-hero-aliases/2",
   "build": 7024,
   "generated_from": {
     "cooldown_table": "apps/desktop/src/assets/game-data/7.42/cooldowns-b7024.numbers.json",
@@ -10,6 +10,7 @@
   "entries": [
     {
       "hero_id": "npc_dota_hero_abaddon",
+      "display_name": "อบาดอน",
       "aliases": [
         {
           "text": "abaddon",
@@ -30,6 +31,7 @@
     },
     {
       "hero_id": "npc_dota_hero_abyssal_underlord",
+      "display_name": "อันเดอร์ลอร์ด",
       "aliases": [
         {
           "text": "underlord",
@@ -45,6 +47,7 @@
     },
     {
       "hero_id": "npc_dota_hero_alchemist",
+      "display_name": "อัลเคมิสต์",
       "aliases": [
         {
           "text": "alchemist",
@@ -60,6 +63,7 @@
     },
     {
       "hero_id": "npc_dota_hero_ancient_apparition",
+      "display_name": "แอนเชียนท์แอพพาริชั่น",
       "aliases": [
         {
           "text": "ancientapparition",
@@ -80,6 +84,7 @@
     },
     {
       "hero_id": "npc_dota_hero_antimage",
+      "display_name": "แอนตี้เมจ",
       "aliases": [
         {
           "text": "antimage",
@@ -105,6 +110,7 @@
     },
     {
       "hero_id": "npc_dota_hero_arc_warden",
+      "display_name": "อาร์ควอร์เดน",
       "aliases": [
         {
           "text": "arcwarden",
@@ -120,6 +126,7 @@
     },
     {
       "hero_id": "npc_dota_hero_axe",
+      "display_name": "แอ็กซ์",
       "aliases": [
         {
           "text": "axe",
@@ -140,6 +147,7 @@
     },
     {
       "hero_id": "npc_dota_hero_bane",
+      "display_name": "เบน",
       "aliases": [
         {
           "text": "bane",
@@ -155,10 +163,12 @@
     },
     {
       "hero_id": "npc_dota_hero_base",
+      "display_name": "base",
       "aliases": []
     },
     {
       "hero_id": "npc_dota_hero_batrider",
+      "display_name": "แบทไรเดอร์",
       "aliases": [
         {
           "text": "batrider",
@@ -179,6 +189,7 @@
     },
     {
       "hero_id": "npc_dota_hero_beastmaster",
+      "display_name": "บีสต์มาสเตอร์",
       "aliases": [
         {
           "text": "beastmaster",
@@ -199,6 +210,7 @@
     },
     {
       "hero_id": "npc_dota_hero_bex",
+      "display_name": "Bex & Bogg",
       "aliases": [
         {
           "text": "bexbogg",
@@ -209,6 +221,7 @@
     },
     {
       "hero_id": "npc_dota_hero_bloodseeker",
+      "display_name": "บลัดซีกเกอร์",
       "aliases": [
         {
           "text": "bloodseeker",
@@ -234,6 +247,7 @@
     },
     {
       "hero_id": "npc_dota_hero_bounty_hunter",
+      "display_name": "บาวน์ตี้ฮันเตอร์",
       "aliases": [
         {
           "text": "bountyhunter",
@@ -254,6 +268,7 @@
     },
     {
       "hero_id": "npc_dota_hero_brewmaster",
+      "display_name": "บรูว์มาสเตอร์",
       "aliases": [
         {
           "text": "brewmaster",
@@ -279,6 +294,7 @@
     },
     {
       "hero_id": "npc_dota_hero_bristleback",
+      "display_name": "บริสเซิลแบ็ค",
       "aliases": [
         {
           "text": "bristleback",
@@ -304,6 +320,7 @@
     },
     {
       "hero_id": "npc_dota_hero_broodmother",
+      "display_name": "บรู้ดมาเธอร์",
       "aliases": [
         {
           "text": "broodmother",
@@ -329,6 +346,7 @@
     },
     {
       "hero_id": "npc_dota_hero_centaur",
+      "display_name": "เซนทอร์",
       "aliases": [
         {
           "text": "centaurwarrunner",
@@ -354,6 +372,7 @@
     },
     {
       "hero_id": "npc_dota_hero_chaos_knight",
+      "display_name": "เคออสไนท์",
       "aliases": [
         {
           "text": "chaosknight",
@@ -379,6 +398,7 @@
     },
     {
       "hero_id": "npc_dota_hero_chen",
+      "display_name": "เชน",
       "aliases": [
         {
           "text": "chen",
@@ -394,6 +414,7 @@
     },
     {
       "hero_id": "npc_dota_hero_clinkz",
+      "display_name": "คลิงซ์",
       "aliases": [
         {
           "text": "clinkz",
@@ -409,6 +430,7 @@
     },
     {
       "hero_id": "npc_dota_hero_crystal_maiden",
+      "display_name": "คริสตัลเมเดน",
       "aliases": [
         {
           "text": "crystalmaiden",
@@ -429,6 +451,7 @@
     },
     {
       "hero_id": "npc_dota_hero_dark_seer",
+      "display_name": "ดาร์คซีเออร์",
       "aliases": [
         {
           "text": "darkseer",
@@ -449,6 +472,7 @@
     },
     {
       "hero_id": "npc_dota_hero_dark_willow",
+      "display_name": "ดาร์ควิลโลว์",
       "aliases": [
         {
           "text": "darkwillow",
@@ -474,6 +498,7 @@
     },
     {
       "hero_id": "npc_dota_hero_dawnbreaker",
+      "display_name": "ดอว์นเบรกเกอร์",
       "aliases": [
         {
           "text": "dawnbreaker",
@@ -494,6 +519,7 @@
     },
     {
       "hero_id": "npc_dota_hero_dazzle",
+      "display_name": "แดซเซิล",
       "aliases": [
         {
           "text": "dazzle",
@@ -509,6 +535,7 @@
     },
     {
       "hero_id": "npc_dota_hero_death_prophet",
+      "display_name": "Death Prophet",
       "aliases": [
         {
           "text": "deathprophet",
@@ -524,6 +551,7 @@
     },
     {
       "hero_id": "npc_dota_hero_disruptor",
+      "display_name": "ดิสรัปเตอร์",
       "aliases": [
         {
           "text": "disruptor",
@@ -544,6 +572,7 @@
     },
     {
       "hero_id": "npc_dota_hero_doom_bringer",
+      "display_name": "ดูม",
       "aliases": [
         {
           "text": "doom",
@@ -564,6 +593,7 @@
     },
     {
       "hero_id": "npc_dota_hero_dragon_knight",
+      "display_name": "ดราก้อนไนท์",
       "aliases": [
         {
           "text": "dragonknight",
@@ -589,6 +619,7 @@
     },
     {
       "hero_id": "npc_dota_hero_drow_ranger",
+      "display_name": "ดราวเรนเจอร์",
       "aliases": [
         {
           "text": "drowranger",
@@ -609,6 +640,7 @@
     },
     {
       "hero_id": "npc_dota_hero_earth_spirit",
+      "display_name": "เอิร์ธสปิริต",
       "aliases": [
         {
           "text": "earthspirit",
@@ -634,6 +666,7 @@
     },
     {
       "hero_id": "npc_dota_hero_earthshaker",
+      "display_name": "เอิร์ธเชคเกอร์",
       "aliases": [
         {
           "text": "earthshaker",
@@ -664,6 +697,7 @@
     },
     {
       "hero_id": "npc_dota_hero_elder_titan",
+      "display_name": "เอลเดอร์ไททัน",
       "aliases": [
         {
           "text": "eldertitan",
@@ -679,6 +713,7 @@
     },
     {
       "hero_id": "npc_dota_hero_ember_spirit",
+      "display_name": "เอมเบอร์สปิริต",
       "aliases": [
         {
           "text": "emberspirit",
@@ -704,6 +739,7 @@
     },
     {
       "hero_id": "npc_dota_hero_enchantress",
+      "display_name": "เอนแชนเทรส",
       "aliases": [
         {
           "text": "enchantress",
@@ -724,6 +760,7 @@
     },
     {
       "hero_id": "npc_dota_hero_enigma",
+      "display_name": "เอนิกม่า",
       "aliases": [
         {
           "text": "enigma",
@@ -744,6 +781,7 @@
     },
     {
       "hero_id": "npc_dota_hero_faceless_void",
+      "display_name": "เฟซเลสวอยด์",
       "aliases": [
         {
           "text": "facelessvoid",
@@ -769,6 +807,7 @@
     },
     {
       "hero_id": "npc_dota_hero_furion",
+      "display_name": "ฟูเรียน",
       "aliases": [
         {
           "text": "naturesprophet",
@@ -794,6 +833,7 @@
     },
     {
       "hero_id": "npc_dota_hero_grimstroke",
+      "display_name": "กริมสโตรก",
       "aliases": [
         {
           "text": "grimstroke",
@@ -814,6 +854,7 @@
     },
     {
       "hero_id": "npc_dota_hero_gyrocopter",
+      "display_name": "ไจโรคอปเตอร์",
       "aliases": [
         {
           "text": "gyrocopter",
@@ -839,6 +880,7 @@
     },
     {
       "hero_id": "npc_dota_hero_hoodwink",
+      "display_name": "ฮู้ดวิงค์",
       "aliases": [
         {
           "text": "hoodwink",
@@ -859,6 +901,7 @@
     },
     {
       "hero_id": "npc_dota_hero_huskar",
+      "display_name": "ฮัสคาร์",
       "aliases": [
         {
           "text": "huskar",
@@ -874,6 +917,7 @@
     },
     {
       "hero_id": "npc_dota_hero_invoker",
+      "display_name": "อินโวเกอร์",
       "aliases": [
         {
           "text": "invoker",
@@ -899,6 +943,7 @@
     },
     {
       "hero_id": "npc_dota_hero_jakiro",
+      "display_name": "จาคีโร่",
       "aliases": [
         {
           "text": "jakiro",
@@ -919,6 +964,7 @@
     },
     {
       "hero_id": "npc_dota_hero_juggernaut",
+      "display_name": "จักเกอร์นอต",
       "aliases": [
         {
           "text": "juggernaut",
@@ -944,6 +990,7 @@
     },
     {
       "hero_id": "npc_dota_hero_keeper_of_the_light",
+      "display_name": "คีปเปอร์ออฟเดอะไลท์",
       "aliases": [
         {
           "text": "keeperofthelight",
@@ -969,6 +1016,7 @@
     },
     {
       "hero_id": "npc_dota_hero_kez",
+      "display_name": "เคซ",
       "aliases": [
         {
           "text": "kez",
@@ -984,6 +1032,7 @@
     },
     {
       "hero_id": "npc_dota_hero_kunkka",
+      "display_name": "คุนก้า",
       "aliases": [
         {
           "text": "kunkka",
@@ -999,6 +1048,7 @@
     },
     {
       "hero_id": "npc_dota_hero_largo",
+      "display_name": "Largo",
       "aliases": [
         {
           "text": "largo",
@@ -1009,6 +1059,7 @@
     },
     {
       "hero_id": "npc_dota_hero_legion_commander",
+      "display_name": "ลีเจียนคอมมานเดอร์",
       "aliases": [
         {
           "text": "legioncommander",
@@ -1034,6 +1085,7 @@
     },
     {
       "hero_id": "npc_dota_hero_leshrac",
+      "display_name": "เลชแรค",
       "aliases": [
         {
           "text": "leshrac",
@@ -1054,6 +1106,7 @@
     },
     {
       "hero_id": "npc_dota_hero_lich",
+      "display_name": "ลิช",
       "aliases": [
         {
           "text": "lich",
@@ -1069,6 +1122,7 @@
     },
     {
       "hero_id": "npc_dota_hero_life_stealer",
+      "display_name": "ไลฟ์สตีลเลอร์",
       "aliases": [
         {
           "text": "lifestealer",
@@ -1094,6 +1148,7 @@
     },
     {
       "hero_id": "npc_dota_hero_lina",
+      "display_name": "ลีน่า",
       "aliases": [
         {
           "text": "lina",
@@ -1114,6 +1169,7 @@
     },
     {
       "hero_id": "npc_dota_hero_lion",
+      "display_name": "ไลออน",
       "aliases": [
         {
           "text": "lion",
@@ -1134,6 +1190,7 @@
     },
     {
       "hero_id": "npc_dota_hero_lone_druid",
+      "display_name": "โลนดรูอิด",
       "aliases": [
         {
           "text": "lonedruid",
@@ -1154,6 +1211,7 @@
     },
     {
       "hero_id": "npc_dota_hero_luna",
+      "display_name": "ลูน่า",
       "aliases": [
         {
           "text": "luna",
@@ -1169,6 +1227,7 @@
     },
     {
       "hero_id": "npc_dota_hero_lycan",
+      "display_name": "ไลแคน",
       "aliases": [
         {
           "text": "lycan",
@@ -1184,6 +1243,7 @@
     },
     {
       "hero_id": "npc_dota_hero_magnataur",
+      "display_name": "แมกนัส",
       "aliases": [
         {
           "text": "magnus",
@@ -1204,6 +1264,7 @@
     },
     {
       "hero_id": "npc_dota_hero_marci",
+      "display_name": "มาร์ซี่",
       "aliases": [
         {
           "text": "marci",
@@ -1219,6 +1280,7 @@
     },
     {
       "hero_id": "npc_dota_hero_mars",
+      "display_name": "มาร์ส",
       "aliases": [
         {
           "text": "mars",
@@ -1234,6 +1296,7 @@
     },
     {
       "hero_id": "npc_dota_hero_medusa",
+      "display_name": "เมดูซ่า",
       "aliases": [
         {
           "text": "medusa",
@@ -1254,6 +1317,7 @@
     },
     {
       "hero_id": "npc_dota_hero_meepo",
+      "display_name": "มีโป้",
       "aliases": [
         {
           "text": "meepo",
@@ -1274,6 +1338,7 @@
     },
     {
       "hero_id": "npc_dota_hero_mirana",
+      "display_name": "มิราน่า",
       "aliases": [
         {
           "text": "mirana",
@@ -1294,6 +1359,7 @@
     },
     {
       "hero_id": "npc_dota_hero_monkey_king",
+      "display_name": "มังกี้คิง",
       "aliases": [
         {
           "text": "monkeyking",
@@ -1319,6 +1385,7 @@
     },
     {
       "hero_id": "npc_dota_hero_morphling",
+      "display_name": "มอร์ฟลิง",
       "aliases": [
         {
           "text": "morphling",
@@ -1344,6 +1411,7 @@
     },
     {
       "hero_id": "npc_dota_hero_muerta",
+      "display_name": "มูเอร์ต้า",
       "aliases": [
         {
           "text": "muerta",
@@ -1364,6 +1432,7 @@
     },
     {
       "hero_id": "npc_dota_hero_naga_siren",
+      "display_name": "นาก้าไซเรน",
       "aliases": [
         {
           "text": "nagasiren",
@@ -1384,6 +1453,7 @@
     },
     {
       "hero_id": "npc_dota_hero_necrolyte",
+      "display_name": "เนโครฟอส",
       "aliases": [
         {
           "text": "necrophos",
@@ -1414,6 +1484,7 @@
     },
     {
       "hero_id": "npc_dota_hero_nevermore",
+      "display_name": "ชาโดว์ฟีนด์",
       "aliases": [
         {
           "text": "shadowfiend",
@@ -1439,6 +1510,7 @@
     },
     {
       "hero_id": "npc_dota_hero_night_stalker",
+      "display_name": "ไนท์สตอล์คเกอร์",
       "aliases": [
         {
           "text": "nightstalker",
@@ -1464,6 +1536,7 @@
     },
     {
       "hero_id": "npc_dota_hero_nyx_assassin",
+      "display_name": "นิกซ์แอสซาซิน",
       "aliases": [
         {
           "text": "nyxassassin",
@@ -1489,6 +1562,7 @@
     },
     {
       "hero_id": "npc_dota_hero_obsidian_destroyer",
+      "display_name": "เอาท์เวิร์ลดีสทรอยเออร์",
       "aliases": [
         {
           "text": "outworlddestroyer",
@@ -1509,6 +1583,7 @@
     },
     {
       "hero_id": "npc_dota_hero_ogre_magi",
+      "display_name": "โอเกอร์เมไจ",
       "aliases": [
         {
           "text": "ogremagi",
@@ -1534,6 +1609,7 @@
     },
     {
       "hero_id": "npc_dota_hero_omniknight",
+      "display_name": "ออมนิไนท์",
       "aliases": [
         {
           "text": "omniknight",
@@ -1559,6 +1635,7 @@
     },
     {
       "hero_id": "npc_dota_hero_oracle",
+      "display_name": "ออราเคิล",
       "aliases": [
         {
           "text": "oracle",
@@ -1579,6 +1656,7 @@
     },
     {
       "hero_id": "npc_dota_hero_pangolier",
+      "display_name": "แพงโกเลียร์",
       "aliases": [
         {
           "text": "pangolier",
@@ -1604,6 +1682,7 @@
     },
     {
       "hero_id": "npc_dota_hero_phantom_assassin",
+      "display_name": "แฟนทอมแอสซาซิน",
       "aliases": [
         {
           "text": "phantomassassin",
@@ -1624,6 +1703,7 @@
     },
     {
       "hero_id": "npc_dota_hero_phantom_lancer",
+      "display_name": "แฟนทอมแลนเซอร์",
       "aliases": [
         {
           "text": "phantomlancer",
@@ -1644,6 +1724,7 @@
     },
     {
       "hero_id": "npc_dota_hero_phoenix",
+      "display_name": "ฟีนิกซ์",
       "aliases": [
         {
           "text": "phoenix",
@@ -1664,6 +1745,7 @@
     },
     {
       "hero_id": "npc_dota_hero_primal_beast",
+      "display_name": "ไพรมอลบีสต์",
       "aliases": [
         {
           "text": "primalbeast",
@@ -1684,6 +1766,7 @@
     },
     {
       "hero_id": "npc_dota_hero_puck",
+      "display_name": "พัค",
       "aliases": [
         {
           "text": "puck",
@@ -1699,6 +1782,7 @@
     },
     {
       "hero_id": "npc_dota_hero_pudge",
+      "display_name": "พัดจ์",
       "aliases": [
         {
           "text": "pudge",
@@ -1714,6 +1798,7 @@
     },
     {
       "hero_id": "npc_dota_hero_pugna",
+      "display_name": "พักนา",
       "aliases": [
         {
           "text": "pugna",
@@ -1734,6 +1819,7 @@
     },
     {
       "hero_id": "npc_dota_hero_queenofpain",
+      "display_name": "ควีนออฟเพน",
       "aliases": [
         {
           "text": "queenofpain",
@@ -1754,6 +1840,7 @@
     },
     {
       "hero_id": "npc_dota_hero_rattletrap",
+      "display_name": "คล็อกเวิร์ก",
       "aliases": [
         {
           "text": "clockwerk",
@@ -1779,6 +1866,7 @@
     },
     {
       "hero_id": "npc_dota_hero_razor",
+      "display_name": "เรเซอร์",
       "aliases": [
         {
           "text": "razor",
@@ -1794,6 +1882,7 @@
     },
     {
       "hero_id": "npc_dota_hero_riki",
+      "display_name": "ริกิ",
       "aliases": [
         {
           "text": "riki",
@@ -1814,6 +1903,7 @@
     },
     {
       "hero_id": "npc_dota_hero_ringmaster",
+      "display_name": "ริงมาสเตอร์",
       "aliases": [
         {
           "text": "ringmaster",
@@ -1829,6 +1919,7 @@
     },
     {
       "hero_id": "npc_dota_hero_rubick",
+      "display_name": "รูบิค",
       "aliases": [
         {
           "text": "rubick",
@@ -1849,6 +1940,7 @@
     },
     {
       "hero_id": "npc_dota_hero_sand_king",
+      "display_name": "แซนด์คิง",
       "aliases": [
         {
           "text": "sandking",
@@ -1869,6 +1961,7 @@
     },
     {
       "hero_id": "npc_dota_hero_shadow_demon",
+      "display_name": "ชาโดว์ดีมอน",
       "aliases": [
         {
           "text": "shadowdemon",
@@ -1889,6 +1982,7 @@
     },
     {
       "hero_id": "npc_dota_hero_shadow_shaman",
+      "display_name": "ชาโดว์ชาแมน",
       "aliases": [
         {
           "text": "shadowshaman",
@@ -1914,6 +2008,7 @@
     },
     {
       "hero_id": "npc_dota_hero_shredder",
+      "display_name": "ทิมเบอร์ซอว์",
       "aliases": [
         {
           "text": "timbersaw",
@@ -1939,6 +2034,7 @@
     },
     {
       "hero_id": "npc_dota_hero_silencer",
+      "display_name": "ไซเลนเซอร์",
       "aliases": [
         {
           "text": "silencer",
@@ -1954,6 +2050,7 @@
     },
     {
       "hero_id": "npc_dota_hero_skeleton_king",
+      "display_name": "เรธคิง",
       "aliases": [
         {
           "text": "wraithking",
@@ -1979,6 +2076,7 @@
     },
     {
       "hero_id": "npc_dota_hero_skywrath_mage",
+      "display_name": "สกายเรธเมจ",
       "aliases": [
         {
           "text": "skywrathmage",
@@ -1999,6 +2097,7 @@
     },
     {
       "hero_id": "npc_dota_hero_slardar",
+      "display_name": "สลาร์ดาร์",
       "aliases": [
         {
           "text": "slardar",
@@ -2014,6 +2113,7 @@
     },
     {
       "hero_id": "npc_dota_hero_slark",
+      "display_name": "สลาร์ค",
       "aliases": [
         {
           "text": "slark",
@@ -2034,6 +2134,7 @@
     },
     {
       "hero_id": "npc_dota_hero_snapfire",
+      "display_name": "สแนปไฟร์",
       "aliases": [
         {
           "text": "snapfire",
@@ -2054,6 +2155,7 @@
     },
     {
       "hero_id": "npc_dota_hero_sniper",
+      "display_name": "สไนเปอร์",
       "aliases": [
         {
           "text": "sniper",
@@ -2069,6 +2171,7 @@
     },
     {
       "hero_id": "npc_dota_hero_spectre",
+      "display_name": "สเปคเตอร์",
       "aliases": [
         {
           "text": "spectre",
@@ -2089,6 +2192,7 @@
     },
     {
       "hero_id": "npc_dota_hero_spirit_breaker",
+      "display_name": "สปิริตเบรกเกอร์",
       "aliases": [
         {
           "text": "spiritbreaker",
@@ -2119,6 +2223,7 @@
     },
     {
       "hero_id": "npc_dota_hero_storm_spirit",
+      "display_name": "สตอร์มสปิริต",
       "aliases": [
         {
           "text": "stormspirit",
@@ -2149,6 +2254,7 @@
     },
     {
       "hero_id": "npc_dota_hero_sven",
+      "display_name": "สเวน",
       "aliases": [
         {
           "text": "sven",
@@ -2169,10 +2275,12 @@
     },
     {
       "hero_id": "npc_dota_hero_target_dummy",
+      "display_name": "target dummy",
       "aliases": []
     },
     {
       "hero_id": "npc_dota_hero_techies",
+      "display_name": "เทคกี้ส์",
       "aliases": [
         {
           "text": "techies",
@@ -2193,6 +2301,7 @@
     },
     {
       "hero_id": "npc_dota_hero_templar_assassin",
+      "display_name": "เทมพลาร์แอสซาซิน",
       "aliases": [
         {
           "text": "templarassassin",
@@ -2213,6 +2322,7 @@
     },
     {
       "hero_id": "npc_dota_hero_terrorblade",
+      "display_name": "เทอร์เรอร์เบลด",
       "aliases": [
         {
           "text": "terrorblade",
@@ -2238,6 +2348,7 @@
     },
     {
       "hero_id": "npc_dota_hero_tidehunter",
+      "display_name": "ไทด์ฮันเตอร์",
       "aliases": [
         {
           "text": "tidehunter",
@@ -2263,6 +2374,7 @@
     },
     {
       "hero_id": "npc_dota_hero_tinker",
+      "display_name": "ทิงเกอร์",
       "aliases": [
         {
           "text": "tinker",
@@ -2278,6 +2390,7 @@
     },
     {
       "hero_id": "npc_dota_hero_tiny",
+      "display_name": "ไทนี่",
       "aliases": [
         {
           "text": "tiny",
@@ -2298,6 +2411,7 @@
     },
     {
       "hero_id": "npc_dota_hero_treant",
+      "display_name": "ทรีเอนท์โพรเทคเตอร์",
       "aliases": [
         {
           "text": "treantprotector",
@@ -2323,6 +2437,7 @@
     },
     {
       "hero_id": "npc_dota_hero_troll_warlord",
+      "display_name": "โทรลวอร์ลอร์ด",
       "aliases": [
         {
           "text": "trollwarlord",
@@ -2348,6 +2463,7 @@
     },
     {
       "hero_id": "npc_dota_hero_tusk",
+      "display_name": "ทัสค์",
       "aliases": [
         {
           "text": "tusk",
@@ -2368,6 +2484,7 @@
     },
     {
       "hero_id": "npc_dota_hero_undying",
+      "display_name": "อันดายอิ้ง",
       "aliases": [
         {
           "text": "undying",
@@ -2388,6 +2505,7 @@
     },
     {
       "hero_id": "npc_dota_hero_ursa",
+      "display_name": "เออร์ซ่า",
       "aliases": [
         {
           "text": "ursa",
@@ -2403,6 +2521,7 @@
     },
     {
       "hero_id": "npc_dota_hero_vengefulspirit",
+      "display_name": "เวนจ์ฟูลสปิริต",
       "aliases": [
         {
           "text": "vengefulspirit",
@@ -2423,6 +2542,7 @@
     },
     {
       "hero_id": "npc_dota_hero_venomancer",
+      "display_name": "เวโนแมนเซอร์",
       "aliases": [
         {
           "text": "venomancer",
@@ -2443,6 +2563,7 @@
     },
     {
       "hero_id": "npc_dota_hero_viper",
+      "display_name": "ไวเปอร์",
       "aliases": [
         {
           "text": "viper",
@@ -2458,6 +2579,7 @@
     },
     {
       "hero_id": "npc_dota_hero_visage",
+      "display_name": "วิซาจ",
       "aliases": [
         {
           "text": "visage",
@@ -2478,6 +2600,7 @@
     },
     {
       "hero_id": "npc_dota_hero_void_spirit",
+      "display_name": "วอยด์สปิริต",
       "aliases": [
         {
           "text": "voidspirit",
@@ -2503,6 +2626,7 @@
     },
     {
       "hero_id": "npc_dota_hero_warlock",
+      "display_name": "วอร์ล็อค",
       "aliases": [
         {
           "text": "warlock",
@@ -2523,6 +2647,7 @@
     },
     {
       "hero_id": "npc_dota_hero_weaver",
+      "display_name": "วีฟเวอร์",
       "aliases": [
         {
           "text": "weaver",
@@ -2543,6 +2668,7 @@
     },
     {
       "hero_id": "npc_dota_hero_windrunner",
+      "display_name": "วินด์เรนเจอร์",
       "aliases": [
         {
           "text": "windranger",
@@ -2568,6 +2694,7 @@
     },
     {
       "hero_id": "npc_dota_hero_winter_wyvern",
+      "display_name": "วินเทอร์ไวเวิร์น",
       "aliases": [
         {
           "text": "winterwyvern",
@@ -2588,6 +2715,7 @@
     },
     {
       "hero_id": "npc_dota_hero_wisp",
+      "display_name": "ไอโอ",
       "aliases": [
         {
           "text": "io",
@@ -2608,6 +2736,7 @@
     },
     {
       "hero_id": "npc_dota_hero_witch_doctor",
+      "display_name": "วิทช์ด็อกเตอร์",
       "aliases": [
         {
           "text": "witchdoctor",
@@ -2633,6 +2762,7 @@
     },
     {
       "hero_id": "npc_dota_hero_zuus",
+      "display_name": "ซุส",
       "aliases": [
         {
           "text": "zeus",
