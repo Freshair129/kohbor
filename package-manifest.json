@@ -15523,8 +15523,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 382337,
-      "sha256": "0ac371a3ad75d9dd46abfb252149bfc6d70647f0ff07728d1126717ce886dda8"
+      "bytes": 385771,
+      "sha256": "e2e52f0b55939549e0c05bf14e38d80202c57fb42ed5a3e025dac26c818a71f7"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16647,9 +16647,24 @@
       "sha256": "fd24601b4d18aad68da172ea0277b19f5dfd7b2be92f3ff7f8a586ceeec3f1da"
     },
     {
+      "path": "crates/kohbor-voice/data/hero-aliases.b7024.json",
+      "bytes": 58367,
+      "sha256": "4714f3e340561a2d19554445b4aab97f794bc8f7bcae9fcb452459a573f4bd92"
+    },
+    {
+      "path": "crates/kohbor-voice/data/hero-carry-tags.b7024.json",
+      "bytes": 37126,
+      "sha256": "184aa31aca0f93557abc293c956c32b62d0ed97d03ed63869ff2b2a367899c52"
+    },
+    {
       "path": "crates/kohbor-voice/src/answer.rs",
       "bytes": 3699,
       "sha256": "39440bdf02e7ddea7ec7a4d223b3bba6fac4508eb031f2f790a9d4eb1a3093f3"
+    },
+    {
+      "path": "crates/kohbor-voice/src/carry_tags.rs",
+      "bytes": 13496,
+      "sha256": "d150ee3a6c0751d4ef7a87ddad5c473023783172f462cc83173b65ba3f038cb6"
     },
     {
       "path": "crates/kohbor-voice/src/intent.rs",
@@ -16658,8 +16673,8 @@
     },
     {
       "path": "crates/kohbor-voice/src/lib.rs",
-      "bytes": 487,
-      "sha256": "22ff6d9392e52a6e889491d617a77f4c03ed1b9841e442fb1d2c8bfae95d85f3"
+      "bytes": 507,
+      "sha256": "744007fd3624a12aea9eaac461390cfc5642e1e771d7ed2e4bc02a1540c1ed84"
     },
     {
       "path": "crates/kohbor-voice/src/ollama.rs",
@@ -16700,6 +16715,16 @@
       "path": "crates/kohbor-voice/src/turn.rs",
       "bytes": 6929,
       "sha256": "e171ed0ab1e90dba93455055cb560cbb1048689774a8138653fcd62d074f5d37"
+    },
+    {
+      "path": "crates/kohbor-voice/tests/carry_tags.rs",
+      "bytes": 11803,
+      "sha256": "f0b5814b7caa62476855d30e87ef0e92a429422c94cd1c3de0a78352f63a1d98"
+    },
+    {
+      "path": "crates/kohbor-voice/tests/hero_aliases_data.rs",
+      "bytes": 22267,
+      "sha256": "d6d8e996f2fa5a1815cd7f5489fee66953c90663200bb358777205122c5a8607"
     },
     {
       "path": "crates/kohbor-voice/tests/intent.rs",
@@ -16848,8 +16873,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 43453,
-      "sha256": "e20fc64485991de8709f5d9a502ec205f2767f12fe93b4e6f2709efa08f00223"
+      "bytes": 44099,
+      "sha256": "40fa4bd4b76637e7376cd18686e07b15719744b7f31809e40862fbee67806b28"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17563,13 +17588,13 @@
     },
     {
       "path": "docs/domains/local-voice/CARD.md",
-      "bytes": 7501,
-      "sha256": "531d8fd5660a31ccfb52169eb508bd303ea24f732c82be9569951336187ad9cd"
+      "bytes": 7525,
+      "sha256": "5516884de968c85f916630df0bef3d8eb91595ff873b1d3106f4f714fd0c34c2"
     },
     {
       "path": "docs/domains/local-voice/state.json",
-      "bytes": 6656,
-      "sha256": "b28d6a7fcfef0256320922519fb9d930973e727845d23febc144cef212a920e8"
+      "bytes": 6683,
+      "sha256": "0ff5db865074568bc33bc4da7aaab02ed75d33df28f508b6cdf4214489c1c84e"
     },
     {
       "path": "docs/domains/online-services/CARD.md",
@@ -17638,8 +17663,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 276843,
-      "sha256": "d9a229d5f0ca3099f5d8dc03f8b05e06dfd57fe1cae1b54cb7181d112ee081b7"
+      "bytes": 278231,
+      "sha256": "1bbaac3112d0eb42a527e6672eec665852c8aac27a9a81c5385fa2d4aeb67e4a"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -19260,6 +19285,51 @@
       "path": "tools/validate_spec.py",
       "bytes": 17352,
       "sha256": "3f2fe6ad06f080b8063614e0d37f9ee1471c1c2b99fd1e18ceceae3f560764c6"
+    },
+    {
+      "path": "tools/voice-aliases/README.md",
+      "bytes": 5536,
+      "sha256": "7d089b7005e651db81d82aa17ea0df2581e656988f830632512dc0963391d59a"
+    },
+    {
+      "path": "tools/voice-aliases/generate_aliases.py",
+      "bytes": 17523,
+      "sha256": "900a9cc1578bad5ad36f2870648c9252856c05adfb2df400964b09215da51035"
+    },
+    {
+      "path": "tools/voice-aliases/hand_aliases.json",
+      "bytes": 1147,
+      "sha256": "d32a3266bf1632d0862c8222ca2e6ab0eefa788d3a091afacfa1deedc3b3cbb6"
+    },
+    {
+      "path": "tools/voice-aliases/test_generate_aliases.py",
+      "bytes": 29051,
+      "sha256": "24afa3651483cb80842a31e4df8ab57f51fab07ad5d036b40eca9e8e8b76401d"
+    },
+    {
+      "path": "tools/voice-aliases/thai_aliases.json",
+      "bytes": 10717,
+      "sha256": "cef0653b27e1d1f1828d9e88fa957d8c7ec4a1f5d8e01e8cc28b4358351b7a0b"
+    },
+    {
+      "path": "tools/voice-role-tags/README.md",
+      "bytes": 5310,
+      "sha256": "566b2be220d7a73f2900b7ad3d91d6858362530a759a03bc7eb9c84945f0e54c"
+    },
+    {
+      "path": "tools/voice-role-tags/generate_carry_tags.py",
+      "bytes": 23285,
+      "sha256": "e9524f374fa9c4c7db2aa24202b2790e79a4b75bcbff1a8ffbc35bade8493c80"
+    },
+    {
+      "path": "tools/voice-role-tags/owner-review.b7024.json",
+      "bytes": 643,
+      "sha256": "b827fe44cdb1cc249b172f27b43b5b95e51fb629cca9707e21abe55de94d69f6"
+    },
+    {
+      "path": "tools/voice-role-tags/test_generate_carry_tags.py",
+      "bytes": 31500,
+      "sha256": "10b9bcd877a6abb3bdbe5e22efbf6b686b26931331228f55e4541b2e2bfa1cc0"
     },
     {
       "path": "tools/voice/faster_whisper_sidecar.py",

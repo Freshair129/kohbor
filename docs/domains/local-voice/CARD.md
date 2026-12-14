@@ -13,7 +13,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 
 ## 1. Purpose and boundary
 
-- Owns: `crates/kohbor-voice`, `crates/kohbor-memory`, `crates/kohbor-advice`, `apps/desktop/src-tauri/src/ptt_hotkey.rs`, `apps/desktop/src-tauri/src/voice/`, `tools/voice/`, `demo/voice/`, `fixtures/voice-live-reply.json`, `fixtures/voice-status-reply.json` (state.json).
+- Owns: `crates/kohbor-voice`, `crates/kohbor-memory`, `crates/kohbor-advice`, `apps/desktop/src-tauri/src/ptt_hotkey.rs`, `apps/desktop/src-tauri/src/voice/`, `tools/voice/`, `tools/voice-aliases/`, `demo/voice/`, `fixtures/voice-live-reply.json`, `fixtures/voice-status-reply.json` (state.json).
 - Purpose: the owner holds a key, speaks, and gets a command result or advice the screen does not show; local first, mic only on a consented press (VOICE-001, VOICE-002, DEC-MON-VOICE-AUDIO-20261211).
 - Must not touch without that domain's claim: `host-core` wiring (`lib.rs`, `settings.rs`, `intake.rs`), `events-audio` (`host.rs`, `audio/lanes.rs`, `commands.rs` voice commands, `kohbor-audio-native` mic capture), `ui-overlay` renderer files (`VoiceSettings.tsx`, `VoiceHud.tsx`, `AdviceSettings.tsx`, `voiceModel.ts`) (VOICE-006, QUALITY-007).
 - Interfaces: voice speech goes to the Voice lane through `host.voice_output()` at Normal priority; a critical cue preempts advice (DEC-EVENT-AUDIO, `docs/design/SDD.md`).
