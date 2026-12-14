@@ -81,6 +81,7 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 | [Position Danger Signal](design/POSITION-DANGER-SIGNAL.md) | proposal | draft 0.1.0, agent proposal, not owner approved | An outnumbered-near-the-own-hero signal from the GSI minimap block, with the 2026-12-01 capture results and limits | Engineering, QA, product owner |
 | [In-game top bar](design/TOPBAR-SPEC.md) | design | draft 0.1.0; owner-approved scope, design not reviewed | Per-slot life state, hero identity, ally ultimate dot and respawn number read from the in-game top bar, measured geometry, roster fields, data contract and planned tests (DEC-TOPBAR-CV; VISION-005) | Engineering, QA, Privacy |
 | [Minimap Hero ID Spike](../tools/spikes/minimap-hero-id/README.md) | evidence (spike) | no front matter | Read-only installed-game hero-id feasibility notes and verification limits | Engineering, vision, QA |
+| [Carry role tag generator](../tools/voice-role-tags/README.md) | runbook | no front matter | Builds the per-build static carry tag table for the voice 'carry' target from the owner's extracted hero scripts; draft rule is the owner's to confirm and every entry stays reviewed: false until then (DEC-VOICE-INTENTS-20261214) | Engineering |
 
 ## 6. Draft
 

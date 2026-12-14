@@ -1,0 +1,1320 @@
+{
+  "schema": "kohbor.voice-carry-tags/1",
+  "build": 7024,
+  "min_level": 3,
+  "rule_counts": {
+    "level_3": 15,
+    "level_ge_2": 46,
+    "any_level": 72
+  },
+  "rule": "carry = the hero's Role list contains Carry at Rolelevels >= 3 (Valve's own levels, not tuned)",
+  "generated_from": {
+    "cooldown_table": "cooldowns-b7024.numbers.json",
+    "hero_scripts": "owner's extracted dataset, outside the repository",
+    "files": [
+      {
+        "file": "npc_dota_hero_abaddon.txt",
+        "sha256": "031aabc695d0cc7e06e2e31ed4c4c186657554a27c0cbf51ed5ac1609be716b1"
+      },
+      {
+        "file": "npc_dota_hero_abyssal_underlord.txt",
+        "sha256": "7fd5280c9b15901ac39fb246389e03647b9c48ce7c89eea8d0e129c8fe2af6c4"
+      },
+      {
+        "file": "npc_dota_hero_alchemist.txt",
+        "sha256": "aa946872bd09c1d59c1b59553803ccfff9ac9064f41797117b27ce1a99b7eae9"
+      },
+      {
+        "file": "npc_dota_hero_ancient_apparition.txt",
+        "sha256": "17b9c0853eaed2f03431175120eb7d8e0448039372330f2f9a54ad9158a6642e"
+      },
+      {
+        "file": "npc_dota_hero_antimage.txt",
+        "sha256": "f81ce00bc6b626686035af0d1edf8a91659d002ec962898b349402082a2a0e7f"
+      },
+      {
+        "file": "npc_dota_hero_arc_warden.txt",
+        "sha256": "8b4eb1ac44713e1d0a12229ad015e6b663d7d9cd698176973251a771e37d9281"
+      },
+      {
+        "file": "npc_dota_hero_axe.txt",
+        "sha256": "ce40e3f4cfdd18223d6f78dfd3614c24e8e94708c9fa0213ba3e0a0db58d4e46"
+      },
+      {
+        "file": "npc_dota_hero_bane.txt",
+        "sha256": "2115e9414a11782e0babd8a5963588d214b6d0fdd99eac64937ba122a1bd1c38"
+      },
+      {
+        "file": "npc_dota_hero_base.txt",
+        "sha256": "1a8640f0685567dfeb4b3018df6d191e5792d6ab9db9aaaf232644acde407614"
+      },
+      {
+        "file": "npc_dota_hero_batrider.txt",
+        "sha256": "bf4634d0b7ed08c99204d0e214dd2473329cac022b6ec0a797037cbfa909d88b"
+      },
+      {
+        "file": "npc_dota_hero_beastmaster.txt",
+        "sha256": "748489a11c245cca20ee3c7f13c97474dd8d87e1b1c629ee0f5db6677f7dafd1"
+      },
+      {
+        "file": "npc_dota_hero_bex.txt",
+        "sha256": "25179b0078a06606db892876ee9b35cd77d15f05676d3a6e62dee107ef013812"
+      },
+      {
+        "file": "npc_dota_hero_bloodseeker.txt",
+        "sha256": "bb7a5216df0f1b1f638c05bc88a4f77b55b37407515041fe749d1ee1ba8c79e8"
+      },
+      {
+        "file": "npc_dota_hero_bounty_hunter.txt",
+        "sha256": "2058a45cd807bf4f60db9809cfa8c911eb7a6bd8e49b3c89be082e32d57081ba"
+      },
+      {
+        "file": "npc_dota_hero_brewmaster.txt",
+        "sha256": "9c50a7f68b27fa9a0b8802caf57cbb9432c852e2f67ff5ee91ecbe2670c3ff01"
+      },
+      {
+        "file": "npc_dota_hero_bristleback.txt",
+        "sha256": "89112170c74d63ddc3398747ce557ffa7fb37961b6f8317efdcb321ba01aa226"
+      },
+      {
+        "file": "npc_dota_hero_broodmother.txt",
+        "sha256": "80cabb7ff94548a97140627b572d80822cabfffaad35746ee0acb0a79e479cdd"
+      },
+      {
+        "file": "npc_dota_hero_centaur.txt",
+        "sha256": "a9d2118a2b07c23ab55eed26cbb2bcbe49863f9b9db70fba4698b33b1e288bd9"
+      },
+      {
+        "file": "npc_dota_hero_chaos_knight.txt",
+        "sha256": "799ab604968bdb1efdfe05a9d2ea83776997c87413445e117cac8144d28b5d2a"
+      },
+      {
+        "file": "npc_dota_hero_chen.txt",
+        "sha256": "7a8f14af5b55a8a0a515edf721499871652a08ea3edb1ab604d2a16193b20c39"
+      },
+      {
+        "file": "npc_dota_hero_clinkz.txt",
+        "sha256": "02e2ce82448ef2f33e645748bfdabc605216f91582cfc64f5ffb6b0c766fccc5"
+      },
+      {
+        "file": "npc_dota_hero_crystal_maiden.txt",
+        "sha256": "ff05c7519c37dc2951582b96b1fa6638270e3aff0b29d6b3b3db20cbd6aa617b"
+      },
+      {
+        "file": "npc_dota_hero_dark_seer.txt",
+        "sha256": "ecf4952f58010bef343af1a04e85b36fa87fde7dded489af8dd61ecbdaf3a020"
+      },
+      {
+        "file": "npc_dota_hero_dark_willow.txt",
+        "sha256": "d4701805592c7c6fd695bf9df4cdc771923af12b63301337191aa6cde913080d"
+      },
+      {
+        "file": "npc_dota_hero_dawnbreaker.txt",
+        "sha256": "222fef8bd9ff51451c69db919feb07f06acd1d163f13e83c425a8ee868cf4e53"
+      },
+      {
+        "file": "npc_dota_hero_dazzle.txt",
+        "sha256": "6672d0ce4c8be575f9367ede08f1636902806f43501426b13a54069dc38d1b37"
+      },
+      {
+        "file": "npc_dota_hero_death_prophet.txt",
+        "sha256": "f1cd2828242a8e8e7dd1111d599175c35ce3d689d2ec4ddb8324ace19e36e6bc"
+      },
+      {
+        "file": "npc_dota_hero_disruptor.txt",
+        "sha256": "0277a532f1c3c4b9acdbc0b3dcdc88bc8fa69b50bb15148b3fec70befccbb784"
+      },
+      {
+        "file": "npc_dota_hero_doom_bringer.txt",
+        "sha256": "4da192cb32be9fdb92f47c47bc1dcf534336348aa0428f1a9126523d9b1ff614"
+      },
+      {
+        "file": "npc_dota_hero_dragon_knight.txt",
+        "sha256": "c0ee1253a4d86c0d1e1ad591ae8a56c656ac809364860eb88e457def62d3b986"
+      },
+      {
+        "file": "npc_dota_hero_drow_ranger.txt",
+        "sha256": "00d72692b9aae473b5925b82835ebaa12a77d171b49b13c609b3e1cc0a2f1fa8"
+      },
+      {
+        "file": "npc_dota_hero_earth_spirit.txt",
+        "sha256": "ec46ebee196a3c4aefc86195599ae7f0c9ec02973d39d23fa1979efad85219dc"
+      },
+      {
+        "file": "npc_dota_hero_earthshaker.txt",
+        "sha256": "f923ef4c789a4ba01389ac97b2142ddf344249f27475686d9efd891c28973ad4"
+      },
+      {
+        "file": "npc_dota_hero_elder_titan.txt",
+        "sha256": "e5f102e343d16b9638997fbb1f932c8a7bb2a0445de703f4fc07bb2f1c35d02d"
+      },
+      {
+        "file": "npc_dota_hero_ember_spirit.txt",
+        "sha256": "e9967dbf131e28641a345fddd888aaf7d6901f4efce527a36a8cd065a25161e3"
+      },
+      {
+        "file": "npc_dota_hero_enchantress.txt",
+        "sha256": "1ac99f049c6bcad995346a8276c5fff8c60069c03ba1023ea4f4dc7f14b70853"
+      },
+      {
+        "file": "npc_dota_hero_enigma.txt",
+        "sha256": "d076a79f88ae6831d8937162e5182030f89ba492d8fa6790c6a937515286936c"
+      },
+      {
+        "file": "npc_dota_hero_faceless_void.txt",
+        "sha256": "9bd6a7cd9b5edc4279f26f96e76df739133b5ac50630771afd085590e310324c"
+      },
+      {
+        "file": "npc_dota_hero_furion.txt",
+        "sha256": "beaa67dd5726862a638ae97f7f54dd01995d9049f7663fa3b2f764e48a59928c"
+      },
+      {
+        "file": "npc_dota_hero_grimstroke.txt",
+        "sha256": "06df2dcecada7c824b30ae6117544a286fe7f8098fcf56ffa693c02c2b619ff4"
+      },
+      {
+        "file": "npc_dota_hero_gyrocopter.txt",
+        "sha256": "566effeed2ad47e899db0778e1b35a14cd4a55de1a398be1e2e35bb746e3de93"
+      },
+      {
+        "file": "npc_dota_hero_hoodwink.txt",
+        "sha256": "afc4911e8301c40a5d81eb068af40b33a4a255868e68136a482df6bb26b6ff2b"
+      },
+      {
+        "file": "npc_dota_hero_huskar.txt",
+        "sha256": "ff0334674755911aef1b80e0040726edc6b7f1638d44b0a218877427bfb7def6"
+      },
+      {
+        "file": "npc_dota_hero_invoker.txt",
+        "sha256": "04e155b5b5c8aaaf58e5455794a29558a2fbd3535c8e7c5b2eecf5ef7e0ab88d"
+      },
+      {
+        "file": "npc_dota_hero_jakiro.txt",
+        "sha256": "9c4b0274392a2a47d292b7ad2649c93aa2de53fa0b5faf31de5972aefb6a6d52"
+      },
+      {
+        "file": "npc_dota_hero_juggernaut.txt",
+        "sha256": "b05de021e9e64bd4d9bc1fbbe1bfbb532fd46efe93ea9dee48a859da79e46f32"
+      },
+      {
+        "file": "npc_dota_hero_keeper_of_the_light.txt",
+        "sha256": "01bf28fb40a73f0be3b45e1fde522da0369aa66e06ab0641ba4f62a14e21f326"
+      },
+      {
+        "file": "npc_dota_hero_kez.txt",
+        "sha256": "344d1083246026ec9b98d5c5f2cc8f35f60c06fad5df42e1475916fd4ea1be31"
+      },
+      {
+        "file": "npc_dota_hero_kunkka.txt",
+        "sha256": "fba9319b8b184f7e461bfaa8e958d436949223f3eb140bcd0989c716324c7220"
+      },
+      {
+        "file": "npc_dota_hero_largo.txt",
+        "sha256": "b8621aa957f322aca195d0efa36c0c606e8572525094e134896ade024ce14181"
+      },
+      {
+        "file": "npc_dota_hero_legion_commander.txt",
+        "sha256": "ad2fd57c81778b60164c6fd2af776ff10ce4563e7d349e515f4fc1a7c61cba32"
+      },
+      {
+        "file": "npc_dota_hero_leshrac.txt",
+        "sha256": "4fc287ccdee97e81ae48da735d040974f0f7e625b8893e2d373f9bccd90f3062"
+      },
+      {
+        "file": "npc_dota_hero_lich.txt",
+        "sha256": "d6afa474404c614fc5d3303485d76d572e0c9977a36a2b1ed103fde64363bd16"
+      },
+      {
+        "file": "npc_dota_hero_life_stealer.txt",
+        "sha256": "a06880f6500aa2dc35cfdd85cd19c3a3692147383c87d83b9b92272dbc14025d"
+      },
+      {
+        "file": "npc_dota_hero_lina.txt",
+        "sha256": "5e81cf0c1c7bcfc6aba89340800b646332011e5822e19cbbacbb108129e4742e"
+      },
+      {
+        "file": "npc_dota_hero_lion.txt",
+        "sha256": "fa79079058140b9d3e86417100b0902d5e6598de75070d6f562fa8a6a92afb7f"
+      },
+      {
+        "file": "npc_dota_hero_lone_druid.txt",
+        "sha256": "74c3fddbfbe1207f12148907f356fafe0091e59105ce7d27930a7f1b7afecd33"
+      },
+      {
+        "file": "npc_dota_hero_luna.txt",
+        "sha256": "23fe02ff4f2cd2c2d8ffd806c5cf8afe7b2a1feae3d7fe772b57f834d7ac87f7"
+      },
+      {
+        "file": "npc_dota_hero_lycan.txt",
+        "sha256": "3895ddd6dfcc706ca017b21f9857993d4a16c904b3bb95f106bfadde472fccb2"
+      },
+      {
+        "file": "npc_dota_hero_magnataur.txt",
+        "sha256": "bceeabd50fcd2dc8209fafa86aa0a2ab42026cc99114917968f9aaebc1fd5039"
+      },
+      {
+        "file": "npc_dota_hero_marci.txt",
+        "sha256": "d7a31707a14ab588c8c78bfca967e3bbce9b4414dcde33a190f1fb63d12f1704"
+      },
+      {
+        "file": "npc_dota_hero_mars.txt",
+        "sha256": "bea8a69376c271e08ad147a1ea777a01223449cb8f9cd540bacd4725b3e241d8"
+      },
+      {
+        "file": "npc_dota_hero_medusa.txt",
+        "sha256": "cb8b326222bfdf7d4e999688e8fd0a2c90bc199a97be95b873be8fa209f93ccd"
+      },
+      {
+        "file": "npc_dota_hero_meepo.txt",
+        "sha256": "0d47b271f217927281f6ac438ff389b6888411f243fbf0b29df86d298ff66b3a"
+      },
+      {
+        "file": "npc_dota_hero_mirana.txt",
+        "sha256": "265d09fccec8a67b9a64c322f21868eb34aefbe03d6a60457f94fa62114beb99"
+      },
+      {
+        "file": "npc_dota_hero_monkey_king.txt",
+        "sha256": "a51f96c3d5804b7d42105e6e67f896124a449110ec80965cc11b65637be1cd51"
+      },
+      {
+        "file": "npc_dota_hero_morphling.txt",
+        "sha256": "fb8bd8e99eec6b0385d91c66af6da452a4ffc2db806b1b139555aac398d8494c"
+      },
+      {
+        "file": "npc_dota_hero_muerta.txt",
+        "sha256": "e3e5bfa2dbdd09b19f7497823ad05fd9dc15656410cf8ec77e00a5594648ba63"
+      },
+      {
+        "file": "npc_dota_hero_naga_siren.txt",
+        "sha256": "df4f074062c9ee031bbebd1f2b95e67da05cbc82e70343a045a0a29ddac35a1d"
+      },
+      {
+        "file": "npc_dota_hero_necrolyte.txt",
+        "sha256": "3a9095a443ab7f1f454069c7690f9a94c3c164ba4d78dd63a3b783b88810d5d0"
+      },
+      {
+        "file": "npc_dota_hero_nevermore.txt",
+        "sha256": "5174ed34207974d098c2c938ca2eac0a939b0ca6260b0bd2c99f16e55c40c5d1"
+      },
+      {
+        "file": "npc_dota_hero_night_stalker.txt",
+        "sha256": "dfea5f3c4087e1a472cd6bd8d470d40b0b0e01c84d03dac48b08c48fd757ff23"
+      },
+      {
+        "file": "npc_dota_hero_nyx_assassin.txt",
+        "sha256": "197a5307e36793d767a4bffd451e2517bec90b112c9a8f2f6893dac5ac87ae75"
+      },
+      {
+        "file": "npc_dota_hero_obsidian_destroyer.txt",
+        "sha256": "601fa554338eb34b9aab218943e1abc9745bdc5ce8f29da1c849031fcd9e7818"
+      },
+      {
+        "file": "npc_dota_hero_ogre_magi.txt",
+        "sha256": "9ad41cf2967858b77024f3b29b682723b0c80e1a773a0ed2e12736b843c9685b"
+      },
+      {
+        "file": "npc_dota_hero_omniknight.txt",
+        "sha256": "cca9a09fbe281f187ddcb55ee0c45748dc9631daaa1302f3ce2f70db482fa378"
+      },
+      {
+        "file": "npc_dota_hero_oracle.txt",
+        "sha256": "1b69315eee0711f8815d06c181a6700dbd87a4430e5422e8f592fa0a73814f2e"
+      },
+      {
+        "file": "npc_dota_hero_pangolier.txt",
+        "sha256": "c719ce102ac00eac5157426a6f0d7eb85b965f6ca999fa6145af28c5fc8ed434"
+      },
+      {
+        "file": "npc_dota_hero_phantom_assassin.txt",
+        "sha256": "6e9bee6043969eb9efa129f58c85a01866d845c9b4915b5fbc6e536967d1d34c"
+      },
+      {
+        "file": "npc_dota_hero_phantom_lancer.txt",
+        "sha256": "0f5967419d0ca3569ecb9155b234e5f40d7e1631c224246490a47a125539395d"
+      },
+      {
+        "file": "npc_dota_hero_phoenix.txt",
+        "sha256": "c74a993b09ae0edb87d567a67f98ad1fea7c896cbae816cb5a11f16fee949965"
+      },
+      {
+        "file": "npc_dota_hero_primal_beast.txt",
+        "sha256": "a3d16574030da0f2f29e2910e644625d222df3703b861709c06c9d410f346c81"
+      },
+      {
+        "file": "npc_dota_hero_puck.txt",
+        "sha256": "7423c2bb04925613b7b278bdfbadfc7a451445d56d08e6c57874ecff931ace18"
+      },
+      {
+        "file": "npc_dota_hero_pudge.txt",
+        "sha256": "38a278985dd642f421cb7d77405b5e93abced03e025a3184842c874fe29cfa9e"
+      },
+      {
+        "file": "npc_dota_hero_pugna.txt",
+        "sha256": "2089cc615d96daff89b786c27087712899e55ec7c91e9ec30bfb2dd7273b6502"
+      },
+      {
+        "file": "npc_dota_hero_queenofpain.txt",
+        "sha256": "1881db80c277b972abd61503c2f42d8c00dc0fce45aa729f536f617c72420aee"
+      },
+      {
+        "file": "npc_dota_hero_rattletrap.txt",
+        "sha256": "8702cf74162a163312eac92a3d4ac6104ab1828bd72cc759fc024ce3447dfb91"
+      },
+      {
+        "file": "npc_dota_hero_razor.txt",
+        "sha256": "b3191341e7353892f78795fde2195e75ba31f932ac2c2a844eea41474736a850"
+      },
+      {
+        "file": "npc_dota_hero_riki.txt",
+        "sha256": "ee01f6b02c58bbda1ac8006f5b4863673ec3f9712e1d15977030c47b5d0bb782"
+      },
+      {
+        "file": "npc_dota_hero_ringmaster.txt",
+        "sha256": "6c0d9a3d91169bb47a5da66af8378cd01bd2e20cec87da6b4443c8c6efaa4798"
+      },
+      {
+        "file": "npc_dota_hero_rubick.txt",
+        "sha256": "e6b8bd385396c83ed5cd4b7c9516c6d38548a71e781efa7728019414b831a700"
+      },
+      {
+        "file": "npc_dota_hero_sand_king.txt",
+        "sha256": "44afa6fc53528bcc5fa15b56bd97de7e94ef9b9fd6c39e7f000f0fe35e24bc0a"
+      },
+      {
+        "file": "npc_dota_hero_shadow_demon.txt",
+        "sha256": "8c07bcc6afb41de9c87cd8ef3600a2a426519e2b96c88602f0c6e237d08f7725"
+      },
+      {
+        "file": "npc_dota_hero_shadow_shaman.txt",
+        "sha256": "33bcbbc33bc2419c04ed10601a641949b4d389a92abfa0f1c7d48699d871b802"
+      },
+      {
+        "file": "npc_dota_hero_shredder.txt",
+        "sha256": "6fbecfd58d347f97dedf5343d0a829afae5f6bc090b181fe79272cfb936ec3ce"
+      },
+      {
+        "file": "npc_dota_hero_silencer.txt",
+        "sha256": "c1ea6c9f3c42945172602f6532c73ab4e2336730e99184d6c9828d8162a9d227"
+      },
+      {
+        "file": "npc_dota_hero_skeleton_king.txt",
+        "sha256": "e2dffbe4b871f5bbd46eaebb927d37a22d0e137e78d9570987093401f7978b4f"
+      },
+      {
+        "file": "npc_dota_hero_skywrath_mage.txt",
+        "sha256": "42767c029fb8d1a7c6621d1ac6318469c4ebca249612d3fc4d088e8651294622"
+      },
+      {
+        "file": "npc_dota_hero_slardar.txt",
+        "sha256": "869851b686bef980557850d6da83e0e5409879720cf088e7bf6a8ac8e44d1685"
+      },
+      {
+        "file": "npc_dota_hero_slark.txt",
+        "sha256": "8812bdf6d3a65aa4a08c9aa558e410fb305ed9e47a246fd0933db3d526432320"
+      },
+      {
+        "file": "npc_dota_hero_snapfire.txt",
+        "sha256": "32d00d48a3c14aeec6d7fac77f11654b1a254664f2be37e71881ded85204daa5"
+      },
+      {
+        "file": "npc_dota_hero_sniper.txt",
+        "sha256": "f1b047fb8e5db8363a4b2dea0b83709b73ee61d08467a4900b40fa0b5898438b"
+      },
+      {
+        "file": "npc_dota_hero_spectre.txt",
+        "sha256": "bbb7d643e565ea09dc773e4a6e76ed403d33d2f2815e556efea3d7906857ce80"
+      },
+      {
+        "file": "npc_dota_hero_spirit_breaker.txt",
+        "sha256": "8076d0b31ff57f78c1fbc694b92d975eff716b254bfa20590fe77983159bc9c9"
+      },
+      {
+        "file": "npc_dota_hero_storm_spirit.txt",
+        "sha256": "2e92c8d3e5fb95182b2158c28eb6e0ab3855ecb9c0b4a48a6a745b4d19d61107"
+      },
+      {
+        "file": "npc_dota_hero_sven.txt",
+        "sha256": "8dc67c84161b242d0e4d0492beb1083547901bc029d617c714e4eee4d793df4e"
+      },
+      {
+        "file": "npc_dota_hero_target_dummy.txt",
+        "sha256": "ce72c0ce6575970d6d4cbedf3c74da6ffe09d83291a55ed311c462e5e7cef2c2"
+      },
+      {
+        "file": "npc_dota_hero_techies.txt",
+        "sha256": "500ff345ad6e7e9aa137c48196481cdcef5045595463ca1cd34437153de603f7"
+      },
+      {
+        "file": "npc_dota_hero_templar_assassin.txt",
+        "sha256": "dd07041e41e836c127ba5602dc239e149aa749b3e8b874fe7c93433b8edc1256"
+      },
+      {
+        "file": "npc_dota_hero_terrorblade.txt",
+        "sha256": "f039fe686805286c95d891a799942d1ac18f27428c50fd0628c60e61bf438431"
+      },
+      {
+        "file": "npc_dota_hero_tidehunter.txt",
+        "sha256": "77a5727362e0531c94bd4001eb85817353c340befea5afeb3cd78c40ac473dd3"
+      },
+      {
+        "file": "npc_dota_hero_tinker.txt",
+        "sha256": "14a0944332ad00c7864b20a4fff981cefed6274fd826dd092b1d6e0a04706917"
+      },
+      {
+        "file": "npc_dota_hero_tiny.txt",
+        "sha256": "2397771e2da0fdf543e3011464167bc691ddfcc6de512a71650d366a17acfceb"
+      },
+      {
+        "file": "npc_dota_hero_treant.txt",
+        "sha256": "9b9151240338bd51a64068e0fc67022ba8e69ea3cd833a27b1f548eca6ccbe38"
+      },
+      {
+        "file": "npc_dota_hero_troll_warlord.txt",
+        "sha256": "bf7bae3059da55140cf6b40fa8d92efcb1afa1cb14d69a4c62977ed9318ddd16"
+      },
+      {
+        "file": "npc_dota_hero_tusk.txt",
+        "sha256": "700b48a83d0febda95665b6bb1f46e9aae75bf8d7ae2dd61e8467fb30dd2ced0"
+      },
+      {
+        "file": "npc_dota_hero_undying.txt",
+        "sha256": "aec8c644e5b8622b806c8228aa585c74b931f32538ab622991e8e7e8c89ff45b"
+      },
+      {
+        "file": "npc_dota_hero_ursa.txt",
+        "sha256": "32bf215a783a7cce7379a283335475c9ae9989796493300e6da4778637c383d0"
+      },
+      {
+        "file": "npc_dota_hero_vengefulspirit.txt",
+        "sha256": "28bdbd594f28b7d9f133e307a8571c45a594e06cccf93f84574373b291e10f11"
+      },
+      {
+        "file": "npc_dota_hero_venomancer.txt",
+        "sha256": "5c3db9f45750c39212051874541e0eb583a89bbb9569b8d00a8076a49386df54"
+      },
+      {
+        "file": "npc_dota_hero_viper.txt",
+        "sha256": "37e68f7f069ad3768858728a7d4077784d4acd8bb239260c1e8581b7f16819c2"
+      },
+      {
+        "file": "npc_dota_hero_visage.txt",
+        "sha256": "732b909450c910a19c7581c1d18e643c3a81caa3c18e70908b3a5bd44f672e0f"
+      },
+      {
+        "file": "npc_dota_hero_void_spirit.txt",
+        "sha256": "a003d453e705d2fbdf9fecd249e7ad20d719466d2d0a9c536739767b93264009"
+      },
+      {
+        "file": "npc_dota_hero_warlock.txt",
+        "sha256": "d5271715739d6ce586cac956ca63c5ce8b62103efd29bd85b879673a39c5e392"
+      },
+      {
+        "file": "npc_dota_hero_weaver.txt",
+        "sha256": "88a8f55b414cc2964ce3726faf75aeefca5b0f6d585c0681cfcd31641be6f6f8"
+      },
+      {
+        "file": "npc_dota_hero_windrunner.txt",
+        "sha256": "ec09e9fcfc434dc512710e0aba9db97352a77d123d8301324fc6dfd9dd2ab3cd"
+      },
+      {
+        "file": "npc_dota_hero_winter_wyvern.txt",
+        "sha256": "fe3a68b4b0c44c88aa7f01946f90699e29a130eafb52cd5ddb64ac524399cd2a"
+      },
+      {
+        "file": "npc_dota_hero_wisp.txt",
+        "sha256": "9766c9f193c9f335aef84ab467c1638fe92423322b410020c95e6bff3794d5c1"
+      },
+      {
+        "file": "npc_dota_hero_witch_doctor.txt",
+        "sha256": "fa694cef969750b2caa3ebfde252514175e5ddadaa14c1f2a60b6bf02bf18a6b"
+      },
+      {
+        "file": "npc_dota_hero_zuus.txt",
+        "sha256": "68ee98937cd48941b431e32ec616662628d81443b2541d2be6fa3f2413ab5a4c"
+      }
+    ],
+    "note": "UNREVIEWED by the owner; Valve-derived tag only; rights review is the owner's"
+  },
+  "entries": [
+    {
+      "hero_id": "npc_dota_hero_abaddon",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_abyssal_underlord",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_alchemist",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_ancient_apparition",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_antimage",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_arc_warden",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_axe",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_bane",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_base",
+      "carry": false,
+      "source": "no_role_field",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_batrider",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_beastmaster",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_bex",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_bloodseeker",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_bounty_hunter",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_brewmaster",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_bristleback",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_broodmother",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_centaur",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_chaos_knight",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_chen",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_clinkz",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_crystal_maiden",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_dark_seer",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_dark_willow",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_dawnbreaker",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_dazzle",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_death_prophet",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_disruptor",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_doom_bringer",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_dragon_knight",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_drow_ranger",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_earth_spirit",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_earthshaker",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_elder_titan",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_ember_spirit",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_enchantress",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_enigma",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_faceless_void",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_furion",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_grimstroke",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_gyrocopter",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_hoodwink",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_huskar",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_invoker",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_jakiro",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_juggernaut",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_keeper_of_the_light",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_kez",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_kunkka",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_largo",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_legion_commander",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_leshrac",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_lich",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_life_stealer",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_lina",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_lion",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_lone_druid",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_luna",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_lycan",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_magnataur",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_marci",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_mars",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_medusa",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_meepo",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_mirana",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_monkey_king",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_morphling",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_muerta",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_naga_siren",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_necrolyte",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_nevermore",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_night_stalker",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_nyx_assassin",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_obsidian_destroyer",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_ogre_magi",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_omniknight",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_oracle",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_pangolier",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_phantom_assassin",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_phantom_lancer",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_phoenix",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_primal_beast",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_puck",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_pudge",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_pugna",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_queenofpain",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_rattletrap",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_razor",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_riki",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_ringmaster",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_rubick",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_sand_king",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_shadow_demon",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_shadow_shaman",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_shredder",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_silencer",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_skeleton_king",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_skywrath_mage",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_slardar",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_slark",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_snapfire",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_sniper",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_spectre",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_spirit_breaker",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_storm_spirit",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_sven",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_target_dummy",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_techies",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_templar_assassin",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_terrorblade",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_tidehunter",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_tinker",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_tiny",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_treant",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_troll_warlord",
+      "carry": true,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_tusk",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_undying",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_ursa",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_vengefulspirit",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_venomancer",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_viper",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_visage",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_void_spirit",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_warlock",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_weaver",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_windrunner",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_winter_wyvern",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_wisp",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_witch_doctor",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    },
+    {
+      "hero_id": "npc_dota_hero_zuus",
+      "carry": false,
+      "source": "valve_role",
+      "reviewed": false
+    }
+  ]
+}
