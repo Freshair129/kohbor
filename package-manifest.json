@@ -16642,9 +16642,19 @@
       "sha256": "fd24601b4d18aad68da172ea0277b19f5dfd7b2be92f3ff7f8a586ceeec3f1da"
     },
     {
+      "path": "crates/kohbor-voice/data/hero-carry-tags.b7024.json",
+      "bytes": 37126,
+      "sha256": "184aa31aca0f93557abc293c956c32b62d0ed97d03ed63869ff2b2a367899c52"
+    },
+    {
       "path": "crates/kohbor-voice/src/answer.rs",
       "bytes": 3699,
       "sha256": "39440bdf02e7ddea7ec7a4d223b3bba6fac4508eb031f2f790a9d4eb1a3093f3"
+    },
+    {
+      "path": "crates/kohbor-voice/src/carry_tags.rs",
+      "bytes": 13496,
+      "sha256": "d150ee3a6c0751d4ef7a87ddad5c473023783172f462cc83173b65ba3f038cb6"
     },
     {
       "path": "crates/kohbor-voice/src/intent.rs",
@@ -16653,8 +16663,8 @@
     },
     {
       "path": "crates/kohbor-voice/src/lib.rs",
-      "bytes": 487,
-      "sha256": "22ff6d9392e52a6e889491d617a77f4c03ed1b9841e442fb1d2c8bfae95d85f3"
+      "bytes": 507,
+      "sha256": "744007fd3624a12aea9eaac461390cfc5642e1e771d7ed2e4bc02a1540c1ed84"
     },
     {
       "path": "crates/kohbor-voice/src/ollama.rs",
@@ -16695,6 +16705,11 @@
       "path": "crates/kohbor-voice/src/turn.rs",
       "bytes": 6929,
       "sha256": "e171ed0ab1e90dba93455055cb560cbb1048689774a8138653fcd62d074f5d37"
+    },
+    {
+      "path": "crates/kohbor-voice/tests/carry_tags.rs",
+      "bytes": 11803,
+      "sha256": "f0b5814b7caa62476855d30e87ef0e92a429422c94cd1c3de0a78352f63a1d98"
     },
     {
       "path": "crates/kohbor-voice/tests/intent.rs",
@@ -16843,8 +16858,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 43453,
-      "sha256": "e20fc64485991de8709f5d9a502ec205f2767f12fe93b4e6f2709efa08f00223"
+      "bytes": 43793,
+      "sha256": "95566bcf1414a67d2b425d2a2453cd5efc4cdc09fd9eb4b1595d3b82f637baef"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -19255,6 +19270,26 @@
       "path": "tools/validate_spec.py",
       "bytes": 17352,
       "sha256": "3f2fe6ad06f080b8063614e0d37f9ee1471c1c2b99fd1e18ceceae3f560764c6"
+    },
+    {
+      "path": "tools/voice-role-tags/README.md",
+      "bytes": 5310,
+      "sha256": "566b2be220d7a73f2900b7ad3d91d6858362530a759a03bc7eb9c84945f0e54c"
+    },
+    {
+      "path": "tools/voice-role-tags/generate_carry_tags.py",
+      "bytes": 23285,
+      "sha256": "e9524f374fa9c4c7db2aa24202b2790e79a4b75bcbff1a8ffbc35bade8493c80"
+    },
+    {
+      "path": "tools/voice-role-tags/owner-review.b7024.json",
+      "bytes": 643,
+      "sha256": "b827fe44cdb1cc249b172f27b43b5b95e51fb629cca9707e21abe55de94d69f6"
+    },
+    {
+      "path": "tools/voice-role-tags/test_generate_carry_tags.py",
+      "bytes": 31500,
+      "sha256": "10b9bcd877a6abb3bdbe5e22efbf6b686b26931331228f55e4541b2e2bfa1cc0"
     },
     {
       "path": "tools/voice/faster_whisper_sidecar.py",
