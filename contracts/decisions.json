@@ -3605,6 +3605,34 @@
       ],
       "safe_interim": "Voice work is claimed under `local-voice`; paths that no domain owns are listed in the claim's write area explicitly.",
       "closure_evidence": "Owner confirmation of the card questions Q-LV-1 to Q-LV-4, or a later decision that supersedes this record."
+    },
+    {
+      "id": "DEC-VOICE-INTENTS-20261214",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "The first scope of voice commands and advice the screen does not show: a closed set of five Thai intents, their resolution rules and their data sources.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-14",
+      "channel": "owner words in chat on 2026-12-14 to the lead (an agent), accepting every recommended default of the plan F:\\kohbor-coord\\reports\\2026-12-14-voice-commands-advice-plan.md; recorded by the lead.",
+      "owner_words": "ตามที่แนะนำทั้งหมด",
+      "decision": "Voice scope is Thai only and about ten basic sentences, a feasibility spike and never acceptance. Intents: start the enemy BKB timer; start a named enemy hero's ult timer; item advice (ออกอะไรดี); situation analysis (วิเคราะห์สถานการณ์); enough mana for the combo (มานาพอคอมโบไหม). Rules accepted: (1) a state-changing intent executes, reads back what it did, and 'ไม่ใช่' or 'ยกเลิก' cancels it; (2) 'carry' resolves only when exactly one known enemy hero carries the static carry role tag, otherwise the agent asks back by hero name and never guesses; (3) intents 3 and 4 are deterministic local templates and the existing loopback Ollama answer path is authorized as the fallback; (4) observed enemy hero ids do not enter the voice context in v1; (5) a per-build ability mana-cost table of numbers only is to be committed, the owner reviewing licensing; (6) combo means the sum of the mana cost at current level of every learned non-passive basic ability plus the ultimate when learned and ready, item mana modifiers ignored and said so, and an unknown cost is answered as unknown; (7) hero aliases are generated from the game's Thai localization plus common spoken English names and the owner reviews the list once; (8) a spoken timer starts at the game clock at key-down, is shown as estimated and is cancellable. A spoken report is labelled user-reported and is never an input to identification thresholds, risk admission or vision. The agent presses nothing in the game: starting a timer means starting Kohbor's own timer. No requirement, acceptance criterion or threshold changes.",
+      "not_decided": [
+        "Whether the Tier 2 wording 'no LLM in v1' (2026-11-20 record) and DEC-MON-LIVE-ADVICE-20261211 (standard live advice produced by the server) are amended; this record only authorizes the local template and the existing Ollama fallback for this spike",
+        "Licensing review of the ability mana-cost table and of the hero alias list before they are committed",
+        "Ownership of enemy_timers.rs and voice/host.rs changes (claims in ui-overlay or events-audio are needed)",
+        "Any real-microphone, native or acoustic result: those stay NOT_RUN until the owner tries the real feature"
+      ],
+      "related": [
+        "DEC-LOCAL-VOICE-DOMAIN-20261214",
+        "DEC-MON-LIVE-ADVICE-20261211",
+        "DEC-MON-LOCAL-LLM-20261211",
+        "DEC-MON-VOICE-AUDIO-20261211",
+        "DEC-MODELS",
+        "DEC-M4A-NOT-REQUIRED-20261214"
+      ],
+      "safe_interim": "Only the pure intent module is written first (no host, timer, renderer or pipeline change); every intent keeps ask-back or not-understood instead of a guess.",
+      "closure_evidence": "The owner's own try-out of the real feature, and his confirmation of the licensing and alias reviews."
     }
   ]
 }

@@ -23,7 +23,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 ## 2. Owner decisions
 
 - Decided: DEC-MON-VOICE-AUDIO-20261211, DEC-MON-MEMORY-DATA-USE-20261211, DEC-MON-LOCAL-LLM-20261211, DEC-MON-LIVE-ADVICE-20261211, DEC-MON-OFFLINE-LINE-20261211, DEC-MON-DATA-EGRESS-20261211.
-- Decided: DEC-EVENT-AUDIO (audio priority), DEC-NATIVE-EVIDENCE (evidence classes), DEC-M4A-NOT-REQUIRED-20261214 (the demo is not a gate), DEC-LOCAL-VOICE-DOMAIN-20261214.
+- Decided: DEC-EVENT-AUDIO (audio priority), DEC-NATIVE-EVIDENCE (evidence classes), DEC-M4A-NOT-REQUIRED-20261214 (the demo is not a gate), DEC-LOCAL-VOICE-DOMAIN-20261214, DEC-VOICE-INTENTS-20261214 (five Thai intents, resolution rules).
 - Open: DEC-MODELS (no model chosen), DEC-VOICE-BUFFER (PCM handoff and zeroization), DEC-VOICE-CLOUD (cloud path of VOICE-005), DEC-SESSION (MEM-004), DEC-RETENTION (MEM-005).
 - Text lives in `contracts/decisions.json`. The 2026-12-06 owner answer accepting the OpenThai STT sidecar is recorded only in `docs/governance/DECISION-LOG.md` and has no decision id (Q-LV-1).
 
@@ -32,7 +32,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - Now: the voice stack is on main with synthetic tests only: turn machine, sidecars, Ollama answer, PTT (Ctrl+Alt+V default, Ctrl+Space selectable, PR 214), HUD, manual advice (`crates/kohbor-voice/tests`, `apps/desktop/tests/voice-settings.test.ts`).
 - Now: no native, real-microphone or acoustic evidence exists; native registration of Ctrl+Space is unverified (VOICE-002, DEC-NATIVE-EVIDENCE).
 - Next: owner tries the real feature with push-to-talk on a Thai-only set of about ten basic sentences; a feasibility spike, never acceptance (QUALITY-006, `docs/governance/records/2026-11-20-voice-assistant-owner-decisions.md`).
-- Next: voice commands and advice for what the screen lacks (BKB used, ultimate used, what to buy, analyse, mana for combo) are not started (VOICE-003, ADVICE-001).
+- Next: the five intents of DEC-VOICE-INTENTS-20261214 (BKB used, ultimate used, what to buy, analyse, mana for combo) are planned; slice S1, the pure intent module in `crates/kohbor-voice`, is first (VOICE-003, ADVICE-001).
 - Blocked: model choice and answer quality by DEC-MODELS; STT buffer rule by DEC-VOICE-BUFFER; cloud advice by DEC-VOICE-CLOUD (QUALITY-006, ADVICE-002).
 - Blocked: `kohbor-memory` and `kohbor-advice` are not wired to the host; RTM `implementation_refs` are empty for VOICE-002, MEM-001, MEM-004, MEM-005, ADVICE-001, ADVICE-003 (MEM-001, ADVICE-003).
 - Not verified: 20 files in `crates/kohbor-voice`, the `voice/` host files and `tools/voice` were mapped, not re-read; the live Ollama test (`crates/kohbor-voice/tests/ollama_live.rs`) has no recorded run (VOICE-004).
