@@ -4,6 +4,7 @@
 
 pub mod answer;
 pub mod carry_tags;
+pub mod hero_aliases;
 pub mod intent;
 pub mod ollama;
 pub mod pcm;
