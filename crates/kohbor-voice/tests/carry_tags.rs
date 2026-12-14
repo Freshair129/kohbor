@@ -13,6 +13,25 @@ const ANTIMAGE: &str = "npc_dota_hero_antimage";
 const AXE: &str = "npc_dota_hero_axe";
 const BANE: &str = "npc_dota_hero_bane";
 
+/// The carry heroes the owner reviewed on 2026-12-15 (rule A, build 7024).
+const OWNER_CARRY: [&str; 15] = [
+    "npc_dota_hero_antimage",
+    "npc_dota_hero_arc_warden",
+    "npc_dota_hero_chaos_knight",
+    "npc_dota_hero_gyrocopter",
+    "npc_dota_hero_kez",
+    "npc_dota_hero_medusa",
+    "npc_dota_hero_morphling",
+    "npc_dota_hero_muerta",
+    "npc_dota_hero_naga_siren",
+    "npc_dota_hero_phantom_assassin",
+    "npc_dota_hero_sniper",
+    "npc_dota_hero_spectre",
+    "npc_dota_hero_terrorblade",
+    "npc_dota_hero_tiny",
+    "npc_dota_hero_troll_warlord",
+];
+
 const FIXTURE: &str = r#"{
   "schema": "kohbor.voice-carry-tags/1",
   "build": 7024,
@@ -135,21 +154,108 @@ fn bundled_table_matches_the_per_build_cooldown_hero_set() {
 }
 
 #[test]
-fn bundled_entries_have_all_four_keys_and_are_unreviewed() {
+fn bundled_entries_have_all_four_keys_and_are_all_reviewed_with_fifteen_carry() {
     let source = include_str!("../data/hero-carry-tags.b7024.json");
     let entries = source.matches("\"hero_id\": \"npc_dota_hero_").count();
     for key in ["\"hero_id\":", "\"carry\":", "\"source\":", "\"reviewed\":"] {
         assert_eq!(source.matches(key).count(), entries, "entry key {key}");
     }
-    assert_eq!(source.matches("\"reviewed\": false").count(), entries);
+    assert_eq!(source.matches("\"reviewed\": true").count(), entries);
+    assert_eq!(source.matches("\"reviewed\": false").count(), 0);
+    assert_eq!(source.matches("\"carry\": true").count(), 15);
+
+    let tags = StaticCarryTags::bundled();
+    assert_eq!(tags.len(), entries);
+    assert_eq!(tags.reviewed_count(), entries);
 }
 
 #[test]
-fn bundled_unreviewed_tags_never_resolve_a_carry_and_ask_back() {
+fn bundled_carry_set_is_exactly_the_owner_reviewed_fifteen() {
     let tags = StaticCarryTags::bundled();
+    let resolved = cooldown_ids()
+        .into_iter()
+        .filter(|id| tags.has_role(id, Role::Carry))
+        .collect::<BTreeSet<_>>();
+    let expected = OWNER_CARRY
+        .iter()
+        .map(|id| (*id).to_owned())
+        .collect::<BTreeSet<_>>();
+    assert_eq!(resolved, expected);
+}
+
+#[test]
+fn bundled_header_says_reviewed_and_keeps_the_rights_review_open() {
+    let source = include_str!("../data/hero-carry-tags.b7024.json");
+    let note = source
+        .lines()
+        .map(str::trim)
+        .find_map(|line| line.strip_prefix("\"note\": "))
+        .expect("header carries a note");
+    assert!(!note.contains("UNREVIEWED"), "{note}");
+    assert!(note.contains("2026-12-15"), "{note}");
+    assert!(note.contains("rights review"), "{note}");
+    assert!(note.contains("owner"), "{note}");
+    assert!(note.contains("open"), "{note}");
+}
+
+#[test]
+fn bundled_reviewed_tags_resolve_exactly_one_known_carry_and_ask_otherwise() {
+    let tags = StaticCarryTags::bundled();
+    let non_carry = cooldown_ids()
+        .into_iter()
+        .filter(|id| !OWNER_CARRY.contains(&id.as_str()))
+        .take(4)
+        .collect::<Vec<_>>();
+
+    let mut one = non_carry.clone();
+    one.push("npc_dota_hero_sniper".to_owned());
+    assert_eq!(
+        parse_with(&tags, &one),
+        Outcome::Intent(Intent::StartEnemyItemTimer {
+            item: TimerItem::Bkb,
+            hero_id: "npc_dota_hero_sniper".to_owned(),
+            via: TargetVia::RoleCarry,
+            source: ReportSource::UserReported,
+        })
+    );
+
+    let mut two = non_carry.clone();
+    two.push("npc_dota_hero_sniper".to_owned());
+    two.push("npc_dota_hero_medusa".to_owned());
+    assert_eq!(
+        parse_with(&tags, &two),
+        Outcome::AskBack {
+            reason: AskBackReason::AmbiguousCarry,
+            candidates: vec![
+                "npc_dota_hero_medusa".to_owned(),
+                "npc_dota_hero_sniper".to_owned(),
+            ],
+        }
+    );
+
+    assert_eq!(
+        parse_with(&tags, &non_carry),
+        Outcome::AskBack {
+            reason: AskBackReason::NoCarryKnown,
+            candidates: Vec::new(),
+        }
+    );
+}
+
+#[test]
+fn unreviewed_tags_never_resolve_a_carry_and_ask_back() {
+    // The bundled data with every review flag cleared stands in for an unreviewed table.
+    let unreviewed = include_str!("../data/hero-carry-tags.b7024.json")
+        .replace("\"reviewed\": true", "\"reviewed\": false");
+    let tags = StaticCarryTags::from_json(&unreviewed).expect("unreviewed table should parse");
+    assert_eq!(tags.reviewed_count(), 0);
     let ids = cooldown_ids();
     assert!(ids.iter().all(|id| !tags.has_role(id, Role::Carry)));
-    let known = ids.into_iter().take(5).collect::<Vec<_>>();
+    let known = OWNER_CARRY
+        .iter()
+        .take(1)
+        .map(|id| (*id).to_owned())
+        .collect::<Vec<_>>();
     assert_eq!(
         parse_with(&tags, &known),
         Outcome::AskBack {

@@ -345,7 +345,7 @@ class RenderingTests(unittest.TestCase):
         self.assertIn(f"{ANTIMAGE} (level 2)", sheet)
 
 
-class CliTests(unittest.TestCase):
+class CliHelpers:
     def write_inputs(self, workspace: WorkspaceFixture, hero_ids: list[str]) -> tuple[Path, Path]:
         heroes_dir = workspace.mkdir("heroes")
         table = workspace.write_text(
@@ -371,6 +371,8 @@ class CliTests(unittest.TestCase):
             args.extend(["--min-level", min_level])
         return args
 
+
+class CliTests(CliHelpers, unittest.TestCase):
     def test_min_level_cli_accepts_two_and_rejects_out_of_range_or_non_integer(self) -> None:
         with WorkspaceFixture() as workspace:
             table, heroes = self.write_inputs(workspace, [ABADDON])
@@ -473,6 +475,211 @@ class CliTests(unittest.TestCase):
             hero_files = {path.name for path in opened if path.parent == heroes}
             self.assertEqual(hero_files, {f"{hero_id}.txt" for hero_id in hero_ids})
             self.assertNotIn("unlisted.txt", hero_files)
+
+
+def owner_review(carry_ids: list[str], *, build: int = 7024) -> dict[str, object]:
+    return {
+        "schema": "kohbor.voice-carry-owner-review/1",
+        "build": build,
+        "reviewed_on": "2026-12-15",
+        "reviewer": "owner",
+        "rule": "A",
+        "min_level": 3,
+        "carry_hero_ids": sorted(carry_ids),
+    }
+
+
+def build_reviewed(min_level: int, review: dict | None, hero_ids: list[str] | None = None):
+    scripts = role_data()
+    ids = hero_ids if hero_ids is not None else list(scripts)
+    return generator.build_document_with_warnings(
+        build=7024,
+        hero_ids=ids,
+        scripts={hero_id: scripts[hero_id] for hero_id in ids},
+        min_level=min_level,
+        generated_from=provenance(ids),
+        owner_review=review,
+    )
+
+
+class OwnerReviewTests(unittest.TestCase):
+    def reviewed_ids(self, document: dict) -> set[str]:
+        return {entry["hero_id"] for entry in document["entries"] if entry["reviewed"]}
+
+    def test_matching_review_marks_every_entry_reviewed_without_warnings(self) -> None:
+        document, warnings = build_reviewed(3, owner_review([AXE, MEDUSA]))
+        self.assertEqual(warnings, [])
+        self.assertTrue(all(entry["reviewed"] is True for entry in document["entries"]))
+        self.assertEqual(
+            {entry["hero_id"] for entry in document["entries"] if entry["carry"]}, {AXE, MEDUSA}
+        )
+        note = document["generated_from"]["note"]
+        self.assertNotIn("UNREVIEWED", note)
+        self.assertIn("2026-12-15", note)
+        self.assertIn("rights review", note)
+        self.assertIn("owner", note)
+        self.assertIn("open", note)
+
+    def test_no_review_input_keeps_everything_unreviewed(self) -> None:
+        document, warnings = build_reviewed(3, None)
+        self.assertEqual(warnings, [])
+        self.assertEqual(self.reviewed_ids(document), set())
+        self.assertIn("UNREVIEWED", document["generated_from"]["note"])
+
+    def test_build_document_accepts_the_review_and_returns_the_same_document(self) -> None:
+        scripts = role_data()
+        ids = list(scripts)
+        plain = generator.build_document(
+            build=7024, hero_ids=ids, scripts=scripts, min_level=3,
+            generated_from=provenance(ids), owner_review=owner_review([AXE, MEDUSA]),
+        )
+        document, _ = build_reviewed(3, owner_review([AXE, MEDUSA]))
+        self.assertEqual(plain, document)
+
+    def test_a_hero_added_to_the_carry_set_stays_unreviewed_and_warns(self) -> None:
+        # min_level 2 adds ANTIMAGE to the carry set the owner reviewed.
+        document, warnings = build_reviewed(2, owner_review([AXE, MEDUSA]))
+        entries = {entry["hero_id"]: entry for entry in document["entries"]}
+        self.assertTrue(entries[ANTIMAGE]["carry"])
+        self.assertFalse(entries[ANTIMAGE]["reviewed"])
+        self.assertTrue(entries[AXE]["reviewed"] and entries[MEDUSA]["reviewed"])
+        self.assertFalse(
+            any(entry["reviewed"] for entry in document["entries"] if not entry["carry"]),
+            "carry:false entries are reviewed only when the carry set matches exactly",
+        )
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("warning", warnings[0].lower())
+        self.assertIn(ANTIMAGE, warnings[0])
+        self.assertIn("does not match", document["generated_from"]["note"])
+
+    def test_a_hero_dropped_from_the_carry_set_stays_unreviewed_and_warns(self) -> None:
+        # The owner also listed BANE, which this generation does not tag carry.
+        document, warnings = build_reviewed(3, owner_review([AXE, BANE, MEDUSA]))
+        entries = {entry["hero_id"]: entry for entry in document["entries"]}
+        self.assertFalse(entries[BANE]["carry"])
+        self.assertFalse(entries[BANE]["reviewed"])
+        self.assertTrue(entries[AXE]["reviewed"] and entries[MEDUSA]["reviewed"])
+        self.assertFalse(
+            any(entry["reviewed"] for entry in document["entries"] if not entry["carry"])
+        )
+        self.assertEqual(len(warnings), 1)
+        self.assertIn(BANE, warnings[0])
+
+    def test_a_changed_carry_set_drops_the_flags_it_cannot_vouch_for(self) -> None:
+        document, warnings = build_reviewed(1, owner_review([AXE, MEDUSA]))
+        self.assertEqual(self.reviewed_ids(document), {AXE, MEDUSA})
+        carry = {entry["hero_id"] for entry in document["entries"] if entry["carry"]}
+        self.assertEqual(carry, {ABADDON, ANTIMAGE, AXE, BANE, MEDUSA})
+        self.assertTrue(warnings)
+        for hero_id in (ABADDON, ANTIMAGE, BANE):
+            self.assertIn(hero_id, warnings[0])
+
+    def test_review_for_a_different_build_applies_to_nothing(self) -> None:
+        document, warnings = build_reviewed(3, owner_review([AXE, MEDUSA], build=7025))
+        self.assertEqual(self.reviewed_ids(document), set())
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("build", warnings[0])
+
+    def test_review_input_is_validated(self) -> None:
+        good = owner_review([AXE, MEDUSA])
+        self.assertEqual(generator.parse_owner_review(good)["carry_hero_ids"], [AXE, MEDUSA])
+        bad_cases = {
+            "wrong schema": {**good, "schema": "kohbor.voice-carry-owner-review/2"},
+            "bad date": {**good, "reviewed_on": "15/12/2026"},
+            "bad build": {**good, "build": "7024"},
+            "unknown rule": {**good, "rule": "Z"},
+            "rule and level disagree": {**good, "min_level": 2},
+            "unsorted ids": {**good, "carry_hero_ids": [MEDUSA, AXE]},
+            "duplicate ids": {**good, "carry_hero_ids": [AXE, AXE]},
+            "invalid id": {**good, "carry_hero_ids": ["../axe"]},
+            "empty list": {**good, "carry_hero_ids": []},
+            "extra key": {**good, "notes": "free text"},
+            "not an object": [AXE],
+        }
+        for label, value in bad_cases.items():
+            with self.subTest(label=label), self.assertRaises(ValueError):
+                generator.parse_owner_review(value)
+
+    def test_the_checked_in_review_matches_the_bundled_table(self) -> None:
+        review = generator.parse_owner_review(
+            json.loads((SCRIPT_DIR / "owner-review.b7024.json").read_text(encoding="utf-8"))
+        )
+        self.assertEqual(review["build"], 7024)
+        self.assertEqual(review["reviewed_on"], "2026-12-15")
+        self.assertEqual(review["rule"], "A")
+        self.assertEqual(len(review["carry_hero_ids"]), 15)
+
+        data_path = SCRIPT_DIR.parents[1] / "crates" / "kohbor-voice" / "data" / "hero-carry-tags.b7024.json"
+        data = json.loads(data_path.read_text(encoding="utf-8"))
+        self.assertEqual(
+            [entry["hero_id"] for entry in data["entries"] if entry["carry"]],
+            review["carry_hero_ids"],
+        )
+        self.assertTrue(all(entry["reviewed"] is True for entry in data["entries"]))
+        note = data["generated_from"]["note"]
+        self.assertNotIn("UNREVIEWED", note)
+        self.assertIn("rights review", note)
+        self.assertIn("owner", note)
+
+
+class OwnerReviewCliTests(CliHelpers, unittest.TestCase):
+    def test_cli_with_review_is_reviewed_deterministic_and_prints_no_warning(self) -> None:
+        hero_ids = [ABADDON, AXE]
+        with WorkspaceFixture() as first, WorkspaceFixture() as second:
+            outputs = []
+            for workspace in (first, second):
+                table, heroes = self.write_inputs(workspace, hero_ids)
+                review = workspace.write_text(
+                    "review.json", json.dumps(owner_review(hero_ids))
+                )
+                out, sheet = workspace.reserve("tags.json"), workspace.reserve("review.md")
+                captured = io.StringIO()
+                with contextlib.redirect_stdout(captured), contextlib.redirect_stderr(captured):
+                    code = generator.main(
+                        self.arguments(table, heroes, out, sheet) + ["--owner-review", str(review)]
+                    )
+                self.assertEqual(code, 0)
+                self.assertEqual(captured.getvalue(), "")
+                outputs.append(out.read_bytes())
+            self.assertEqual(outputs[0], outputs[1])
+            document = json.loads(outputs[0].decode("utf-8"))
+            self.assertTrue(all(entry["reviewed"] for entry in document["entries"]))
+            self.assertNotIn(str(first.root), outputs[0].decode("utf-8"))
+
+    def test_cli_with_a_mismatching_review_warns_on_stderr_and_still_succeeds(self) -> None:
+        hero_ids = [ABADDON, AXE]
+        with WorkspaceFixture() as workspace:
+            table, heroes = self.write_inputs(workspace, hero_ids)
+            review = workspace.write_text("review.json", json.dumps(owner_review([ABADDON])))
+            out, sheet = workspace.reserve("tags.json"), workspace.reserve("review.md")
+            captured = io.StringIO()
+            with contextlib.redirect_stderr(captured):
+                code = generator.main(
+                    self.arguments(table, heroes, out, sheet) + ["--owner-review", str(review)]
+                )
+            self.assertEqual(code, 0)
+            self.assertIn("warning", captured.getvalue().lower())
+            self.assertIn(AXE, captured.getvalue())
+            self.assertNotIn(str(workspace.root), captured.getvalue())
+            entries = {
+                entry["hero_id"]: entry
+                for entry in json.loads(out.read_text(encoding="utf-8"))["entries"]
+            }
+            self.assertFalse(entries[AXE]["reviewed"])
+
+    def test_cli_with_an_unreadable_review_fails_without_leaking_the_path(self) -> None:
+        with WorkspaceFixture() as workspace:
+            table, heroes = self.write_inputs(workspace, [ABADDON])
+            out, sheet = workspace.reserve("tags.json"), workspace.reserve("review.md")
+            captured = io.StringIO()
+            with contextlib.redirect_stdout(captured), contextlib.redirect_stderr(captured):
+                code = generator.main(
+                    self.arguments(table, heroes, out, sheet)
+                    + ["--owner-review", str(workspace.root / "missing.json")]
+                )
+            self.assertEqual(code, 2)
+            self.assertNotIn(str(workspace.root), captured.getvalue())
+            self.assertFalse(out.exists())
 
 
 class SourceBoundaryTests(unittest.TestCase):

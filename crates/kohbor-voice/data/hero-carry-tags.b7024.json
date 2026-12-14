@@ -533,788 +533,788 @@
         "sha256": "68ee98937cd48941b431e32ec616662628d81443b2541d2be6fa3f2413ab5a4c"
       }
     ],
-    "note": "UNREVIEWED by the owner; Valve-derived tag only; rights review is the owner's"
+    "note": "Carry tags reviewed by the owner on 2026-12-15 (rule A, 15 carry heroes); Valve-derived tag only; the rights review of Valve-derived data is the owner's and still open"
   },
   "entries": [
     {
       "hero_id": "npc_dota_hero_abaddon",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_abyssal_underlord",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_alchemist",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_ancient_apparition",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_antimage",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_arc_warden",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_axe",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_bane",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_base",
       "carry": false,
       "source": "no_role_field",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_batrider",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_beastmaster",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_bex",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_bloodseeker",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_bounty_hunter",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_brewmaster",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_bristleback",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_broodmother",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_centaur",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_chaos_knight",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_chen",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_clinkz",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_crystal_maiden",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_dark_seer",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_dark_willow",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_dawnbreaker",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_dazzle",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_death_prophet",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_disruptor",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_doom_bringer",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_dragon_knight",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_drow_ranger",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_earth_spirit",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_earthshaker",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_elder_titan",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_ember_spirit",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_enchantress",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_enigma",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_faceless_void",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_furion",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_grimstroke",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_gyrocopter",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_hoodwink",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_huskar",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_invoker",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_jakiro",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_juggernaut",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_keeper_of_the_light",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_kez",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_kunkka",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_largo",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_legion_commander",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_leshrac",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_lich",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_life_stealer",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_lina",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_lion",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_lone_druid",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_luna",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_lycan",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_magnataur",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_marci",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_mars",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_medusa",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_meepo",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_mirana",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_monkey_king",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_morphling",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_muerta",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_naga_siren",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_necrolyte",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_nevermore",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_night_stalker",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_nyx_assassin",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_obsidian_destroyer",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_ogre_magi",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_omniknight",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_oracle",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_pangolier",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_phantom_assassin",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_phantom_lancer",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_phoenix",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_primal_beast",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_puck",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_pudge",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_pugna",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_queenofpain",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_rattletrap",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_razor",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_riki",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_ringmaster",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_rubick",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_sand_king",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_shadow_demon",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_shadow_shaman",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_shredder",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_silencer",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_skeleton_king",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_skywrath_mage",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_slardar",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_slark",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_snapfire",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_sniper",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_spectre",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_spirit_breaker",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_storm_spirit",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_sven",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_target_dummy",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_techies",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_templar_assassin",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_terrorblade",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_tidehunter",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_tinker",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_tiny",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_treant",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_troll_warlord",
       "carry": true,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_tusk",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_undying",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_ursa",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_vengefulspirit",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_venomancer",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_viper",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_visage",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_void_spirit",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_warlock",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_weaver",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_windrunner",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_winter_wyvern",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_wisp",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_witch_doctor",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "hero_id": "npc_dota_hero_zuus",
       "carry": false,
       "source": "valve_role",
-      "reviewed": false
+      "reviewed": true
     }
   ]
 }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import re
@@ -18,6 +19,20 @@ RULE_TEMPLATE = (
 COOLDOWN_TABLE_NAME = "cooldowns-b7024.numbers.json"
 HERO_SCRIPT_NOTE = "owner's extracted dataset, outside the repository"
 REVIEW_NOTE = "UNREVIEWED by the owner; Valve-derived tag only; rights review is the owner's"
+REVIEWED_NOTE = (
+    "Carry tags reviewed by the owner on {date} (rule {rule}, {count} carry heroes); "
+    "Valve-derived tag only; the rights review of Valve-derived data is the owner's and still open"
+)
+MISMATCH_NOTE = (
+    "Owner tag review of {date} does not match this table, so only the heroes it names "
+    "are reviewed; Valve-derived tag only; the rights review of Valve-derived data "
+    "is the owner's and still open"
+)
+REVIEW_SCHEMA = "kohbor.voice-carry-owner-review/1"
+_REVIEW_KEYS = {
+    "schema", "build", "reviewed_on", "reviewer", "rule", "min_level", "carry_hero_ids"
+}
+_RULE_LEVEL = {"A": 3, "B": 2, "C": 1}
 POSITION_EVIDENCE = (
     "The only committed position evidence is "
     "`apps/desktop/src-tauri/src/hero_stats/position-overrides.json`, which adds "
@@ -95,8 +110,48 @@ def _safe_filename(value: object) -> str:
     return Path(PureWindowsPath(text).name).name
 
 
+def parse_owner_review(value: object) -> dict:
+    """Validate the checked-in owner review input and return a normalized copy."""
+    if not isinstance(value, dict) or set(value) != _REVIEW_KEYS:
+        raise ValueError("owner review must be an object with the expected keys")
+    if value["schema"] != REVIEW_SCHEMA:
+        raise ValueError("owner review has the wrong schema")
+    if type(value["build"]) is not int:
+        raise ValueError("owner review build must be an integer")
+    reviewed_on = value["reviewed_on"]
+    if not isinstance(reviewed_on, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", reviewed_on):
+        raise ValueError("owner review date must be YYYY-MM-DD")
+    try:
+        datetime.date.fromisoformat(reviewed_on)
+    except ValueError as exc:
+        raise ValueError("owner review date must be YYYY-MM-DD") from exc
+    if value["reviewer"] != "owner":
+        raise ValueError("owner review must be recorded by the owner")
+    rule = value["rule"]
+    if rule not in _RULE_LEVEL or value["min_level"] != _RULE_LEVEL[rule]:
+        raise ValueError("owner review rule and min_level disagree")
+    ids = value["carry_hero_ids"]
+    if (
+        not isinstance(ids, list)
+        or not ids
+        or any(not isinstance(item, str) or not _HERO_ID.fullmatch(item) for item in ids)
+    ):
+        raise ValueError("owner review hero ids are invalid")
+    if ids != sorted(set(ids)):
+        raise ValueError("owner review hero ids must be sorted and unique")
+    return {
+        "schema": REVIEW_SCHEMA,
+        "build": value["build"],
+        "reviewed_on": reviewed_on,
+        "reviewer": "owner",
+        "rule": rule,
+        "min_level": value["min_level"],
+        "carry_hero_ids": list(ids),
+    }
+
+
 def _normalized_provenance(
-    hero_ids: list[str], generated_from: dict[str, object]
+    hero_ids: list[str], generated_from: dict[str, object], note: str = REVIEW_NOTE
 ) -> dict[str, object]:
     if not isinstance(generated_from, dict):
         raise ValueError("generated_from must be an object")
@@ -128,7 +183,7 @@ def _normalized_provenance(
         "cooldown_table": cooldown_table,
         "hero_scripts": HERO_SCRIPT_NOTE,
         "files": [{"file": name, "sha256": hashes[name]} for name in expected_files],
-        "note": REVIEW_NOTE,
+        "note": note,
     }
 
 
@@ -139,8 +194,71 @@ def build_document(
     scripts: dict[str, dict | None],
     min_level: int,
     generated_from: dict,
+    owner_review: dict | None = None,
 ) -> dict:
     """Build the sorted document; rule_counts always describe all three rules."""
+    document, _ = build_document_with_warnings(
+        build=build,
+        hero_ids=hero_ids,
+        scripts=scripts,
+        min_level=min_level,
+        generated_from=generated_from,
+        owner_review=owner_review,
+    )
+    return document
+
+
+def _review_flags(
+    carry_ids: set[str], review: dict | None, build: int, min_level: int
+) -> tuple[set[str], bool, list[str]]:
+    """Return (hero ids reviewed as carry, carry:false entries reviewed, warnings)."""
+    if review is None:
+        return set(), False, []
+    if review["build"] != build:
+        return (
+            set(),
+            False,
+            [
+                f"warning: owner review is for build {review['build']}, not build {build}; "
+                "no entry is marked reviewed"
+            ],
+        )
+    reviewed = set(review["carry_hero_ids"])
+    added = sorted(carry_ids - reviewed)
+    dropped = sorted(reviewed - carry_ids)
+    if not added and not dropped:
+        return reviewed, True, []
+    parts = []
+    if added:
+        parts.append("tagged carry but not in the owner review: " + ", ".join(added))
+    if dropped:
+        parts.append("named by the owner but not tagged carry: " + ", ".join(dropped))
+    if min_level != review["min_level"]:
+        parts.append(
+            f"min_level is {min_level}, the owner reviewed rule {review['rule']} "
+            f"(level {review['min_level']})"
+        )
+    return (
+        reviewed & carry_ids,
+        False,
+        [
+            "warning: the generated carry set differs from the owner review of "
+            f"{review['reviewed_on']}; " + "; ".join(parts)
+            + "; those entries and every carry:false entry stay reviewed:false"
+        ],
+    )
+
+
+def build_document_with_warnings(
+    *,
+    build: int,
+    hero_ids: list[str],
+    scripts: dict[str, dict | None],
+    min_level: int,
+    generated_from: dict,
+    owner_review: dict | None = None,
+) -> tuple[dict, list[str]]:
+    """Like build_document, also returning any owner-review warnings."""
     min_level = _min_level(min_level)
     if type(build) is not int:
         raise ValueError("build must be an integer")
@@ -152,6 +270,7 @@ def build_document(
         raise ValueError("hero ids are duplicated")
     if not isinstance(scripts, dict):
         raise ValueError("scripts must be an object")
+    review = None if owner_review is None else parse_owner_review(owner_review)
 
     missing = sorted(set(hero_ids) - set(scripts))
     if missing:
@@ -178,15 +297,34 @@ def build_document(
             }
         )
 
-    return {
+    carry_ids = {entry["hero_id"] for entry in entries if entry["carry"]}
+    reviewed_carry, reviewed_not_carry, warnings = _review_flags(
+        carry_ids, review, build, min_level
+    )
+    for entry in entries:
+        entry["reviewed"] = (
+            entry["hero_id"] in reviewed_carry if entry["carry"] else reviewed_not_carry
+        )
+
+    note = REVIEW_NOTE
+    if review is not None and review["build"] == build:
+        if reviewed_not_carry:
+            note = REVIEWED_NOTE.format(
+                date=review["reviewed_on"], rule=review["rule"], count=len(carry_ids)
+            )
+        else:
+            note = MISMATCH_NOTE.format(date=review["reviewed_on"])
+
+    document = {
         "schema": SCHEMA,
         "build": build,
         "min_level": min_level,
         "rule_counts": counts,
         "rule": RULE_TEMPLATE.format(min_level=min_level),
-        "generated_from": _normalized_provenance(hero_ids, generated_from),
+        "generated_from": _normalized_provenance(hero_ids, generated_from, note),
         "entries": entries,
     }
+    return document, warnings
 
 
 def render_json(document: dict) -> str:
@@ -321,6 +459,7 @@ def _parse_arguments(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--min-level", default="3")
     parser.add_argument("--out-json", required=True)
     parser.add_argument("--review-sheet", required=True)
+    parser.add_argument("--owner-review")
     return parser.parse_args(argv)
 
 
@@ -398,6 +537,14 @@ def main(argv: list[str] | None = None) -> int:
         except OSError as exc:
             raise ValueError("could not check outputs") from exc
 
+        owner_review = None
+        if args.owner_review is not None:
+            try:
+                review_bytes = Path(args.owner_review).read_bytes()
+                owner_review = parse_owner_review(json.loads(review_bytes.decode("utf-8-sig")))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise ValueError("could not read owner review") from exc
+
         hero_ids = _read_hero_ids(Path(args.cooldown_table), build)
         heroes_dir = Path(args.heroes_dir)
         scripts: dict[str, dict | None] = {}
@@ -421,7 +568,7 @@ def main(argv: list[str] | None = None) -> int:
                 }
             )
 
-        document = build_document(
+        document, warnings = build_document_with_warnings(
             build=build,
             hero_ids=hero_ids,
             scripts=scripts,
@@ -430,6 +577,7 @@ def main(argv: list[str] | None = None) -> int:
                 "cooldown_table": Path(args.cooldown_table).name,
                 "files": file_hashes,
             },
+            owner_review=owner_review,
         )
         _write_new_outputs(
             [
@@ -437,6 +585,8 @@ def main(argv: list[str] | None = None) -> int:
                 (sheet_path, render_review_sheet(document, details)),
             ]
         )
+        for warning in warnings:
+            print(warning, file=sys.stderr)
         return 0
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
