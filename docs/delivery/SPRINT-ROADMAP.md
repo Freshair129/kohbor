@@ -196,9 +196,9 @@ Requirements: OBS-001, OBS-002, OBS-003, OBS-004, OBS-005.
 
 The routing rule does not change in later phases: tests, harnesses and reviews go to Terra; everything else goes to Luna.
 
-## Phase F — Online service (deferred; after M3 and M4a)
+## Phase F — Online service (deferred; P2 onward per DEC-P2-UNLOCK-20261214)
 
-*(Deferred: applies when the online service is released.)* Owner order 2026-12-11 (DEC-MON-SEQUENCE-MVP): only P1 fakes may happen before M3 and M4a close; nothing else of the online service starts before then. Order of sale: packs, then the subscription, then credits and the agent (DEC-MON-HOSTING-SEQUENCE). No row is scheduled, dated or priced; every number is the owner's.
+*(Deferred: applies when the online service is released.)* Owner order 2026-12-11 (DEC-MON-SEQUENCE-MVP): only P1 fakes may happen before M3 and M4a close; nothing else of the online service starts before then. Since 2026-12-14 the unlock for P2 onward is DEC-P2-UNLOCK-20261214 (every M3 row closed on its evidence class and the owner's written record that the MVP gates are met); M4a is no longer a condition. Order of sale: packs, then the subscription, then credits and the agent (DEC-MON-HOSTING-SEQUENCE). No row is scheduled, dated or priced; every number is the owner's.
 
 | Phase | Work | Needs | Spend | Evidence class |
 | --- | --- | --- | --- | --- |
@@ -210,7 +210,7 @@ The routing rule does not change in later phases: tests, harnesses and reviews g
 | P4c Credits and agent | Wallet top-up, agent classes, memory with consent, connector mode | Legal answer on prepaid credits; LLM vendor contracts with no-training terms; evaluation gate passed; budgets | LLM spend | evaluation set; live matches |
 | P5 Scale | Second vendor, replicas and the rest as growth demands | Growth | | load tests |
 
-Milestone mapping: P1 is allowed beside M3 to M4a; P2 onward after M4a (still the order of DEC-MON-SEQUENCE-MVP-20261211: the owner decision of 2026-12-14 that the demo is not scheduled does not release P2, and the owner must say what "after M4a" now means); the order of M5 to M8 against Phase F is the owner's.
+Milestone mapping: P1 is allowed beside M3 to M4a; P2 onward when every M3 row is closed on its evidence class and the owner records that the MVP gates are met (DEC-P2-UNLOCK-20261214; M4a is no longer a condition); the order of M5 to M8 against Phase F is the owner's.
 
 ## Delivered outside the original sprints (2026-11-15 → 2026-11-25)
 

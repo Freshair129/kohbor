@@ -3633,6 +3633,30 @@
       ],
       "safe_interim": "Only the pure intent module is written first (no host, timer, renderer or pipeline change); every intent keeps ask-back or not-understood instead of a guess.",
       "closure_evidence": "The owner's own try-out of the real feature, and his confirmation of the licensing and alias reviews."
+    },
+    {
+      "id": "DEC-P2-UNLOCK-20261214",
+      "status": "decided",
+      "milestone": "Phase F",
+      "blocks": "When Phase F P2 (staging, invite-only, no sales) and later phases may start now that the M4a demonstration is not a gate.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-14",
+      "channel": "owner answer in chat on 2026-12-14 to the lead (an agent), who had put options A, B and C; recorded by the lead.",
+      "owner_words": "ตัวเลือก A",
+      "decision": "The unlock condition of DEC-MON-SEQUENCE-MVP-20261211 changes from 'M3 and M4a close' to two conditions that must both hold: every M3 requirement row closed on its own evidence class (native, live and acoustic rows observed, not only source or synthetic), and the owner's written record that the MVP gates the owner set are met. M4a is no longer a condition. An agent never records the owner's 'gates met'. P1 stays allowed beside M3. No requirement, acceptance criterion or threshold changes; the THB 0 alpha spend ceiling stands; the order of sale is unchanged.",
+      "not_decided": [
+        "Which evidence replaces the demo's recorded live match for the native and live rows",
+        "Whether DEC-M4A-DEMO-SUBSET-20261201 is superseded in full",
+        "The order of M5 to M8 against Phase F"
+      ],
+      "related": [
+        "DEC-MON-SEQUENCE-MVP-20261211",
+        "DEC-M4A-NOT-REQUIRED-20261214",
+        "DEC-M4A-DEMO-SUBSET-20261201"
+      ],
+      "safe_interim": "P2 onward stays unstarted; P1 fakes continue on spare capacity; no spend.",
+      "closure_evidence": "The owner's written record that the MVP gates are met, with the M3 rows closed on their evidence classes."
     }
   ]
 }
