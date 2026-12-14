@@ -53,7 +53,8 @@
     "DEC-SESSION",
     "DEC-RETENTION",
     "DEC-SHOW-APP-HOTKEY",
-    "DEC-CRITICAL-MEDIA"
+    "DEC-CRITICAL-MEDIA",
+    "DEC-VOICE-INTENTS-20261214"
   ],
   "task_id_prefixes": [],
   "artefacts": [
@@ -121,7 +122,7 @@
       "path": "contracts/decisions.json",
       "type": "registry",
       "role": "source-of-truth",
-      "reviewed_sha256": "51f6cac11477b038578d26505e4e5d13f518ce655d879a6ca03e1969f92a01b8"
+      "reviewed_sha256": "6f1598c1a570bd17b3f87a7658d167d118b0abee6246144c0bc1f4d17ad672dd"
     },
     {
       "path": "docs/diagrams/source/DGM-009-voice-lifecycle.mmd",

@@ -15518,8 +15518,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 376985,
-      "sha256": "51f6cac11477b038578d26505e4e5d13f518ce655d879a6ca03e1969f92a01b8"
+      "bytes": 380584,
+      "sha256": "6f1598c1a570bd17b3f87a7658d167d118b0abee6246144c0bc1f4d17ad672dd"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17489,7 +17489,7 @@
     {
       "path": "docs/domains/account/state.json",
       "bytes": 4344,
-      "sha256": "3078a1fa4406c00acb746dcc2ac996c34fc9f0dd9a3f82ed6ed1b4ec2468d139"
+      "sha256": "26e468cb2815c25970690303ae0f787cefd4c21f30a09784ded8dbab6df918c2"
     },
     {
       "path": "docs/domains/banner-lab/CARD.md",
@@ -17509,7 +17509,7 @@
     {
       "path": "docs/domains/commerce/state.json",
       "bytes": 4321,
-      "sha256": "397c870d95a6b28a97286227d302c0c71230ee5bf0fd9632aa7aed2de6104e22"
+      "sha256": "71d601d1584e4cf05f0553af3e1f8d2a00186963845a82d4a9ee4efd9ff25677"
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
@@ -17548,13 +17548,13 @@
     },
     {
       "path": "docs/domains/local-voice/CARD.md",
-      "bytes": 7375,
-      "sha256": "47a9c83f54d2723032c0fa883d08a453f97bc654549f203ae8b1900f150370fe"
+      "bytes": 7501,
+      "sha256": "531d8fd5660a31ccfb52169eb508bd303ea24f732c82be9569951336187ad9cd"
     },
     {
       "path": "docs/domains/local-voice/state.json",
-      "bytes": 6622,
-      "sha256": "1d337d27b5cfe45a98db924cddf00a5114af7e0fb639c55ce5a7a5b6310de6c6"
+      "bytes": 6656,
+      "sha256": "b28d6a7fcfef0256320922519fb9d930973e727845d23febc144cef212a920e8"
     },
     {
       "path": "docs/domains/online-services/CARD.md",
@@ -17623,8 +17623,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 273612,
-      "sha256": "4b17288adc01f1509683cf20712c1de16a93a1c4c51c8e22309ae3b7cf34e795"
+      "bytes": 275423,
+      "sha256": "5a46718f8a00704a9f0c9547f5b1ca12af7b4caa7a41a2f9ae0f0bb8490a8593"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
