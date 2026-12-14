@@ -16647,9 +16647,14 @@
       "sha256": "39440bdf02e7ddea7ec7a4d223b3bba6fac4508eb031f2f790a9d4eb1a3093f3"
     },
     {
+      "path": "crates/kohbor-voice/src/intent.rs",
+      "bytes": 14356,
+      "sha256": "768197a74a3f19740f11f202fbddeb147e364483dd96171fdae0b7088de7ec7c"
+    },
+    {
       "path": "crates/kohbor-voice/src/lib.rs",
-      "bytes": 471,
-      "sha256": "5fba153ce0040072afa178e346c0d2b410c3b38fad7107321cd00c7cd018e1d2"
+      "bytes": 487,
+      "sha256": "22ff6d9392e52a6e889491d617a77f4c03ed1b9841e442fb1d2c8bfae95d85f3"
     },
     {
       "path": "crates/kohbor-voice/src/ollama.rs",
@@ -16690,6 +16695,11 @@
       "path": "crates/kohbor-voice/src/turn.rs",
       "bytes": 6929,
       "sha256": "e171ed0ab1e90dba93455055cb560cbb1048689774a8138653fcd62d074f5d37"
+    },
+    {
+      "path": "crates/kohbor-voice/tests/intent.rs",
+      "bytes": 25733,
+      "sha256": "f383a9afb03981abf3171b7c418adc070e997b92bf55bb2e27946f087ab3de30"
     },
     {
       "path": "crates/kohbor-voice/tests/ollama.rs",
