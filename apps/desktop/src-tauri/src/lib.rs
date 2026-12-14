@@ -1521,6 +1521,10 @@ pub fn run() {
                 ptt_hotkey.gate(),
                 Some(host.voice_output()),
                 Some(voice::live_context::intake_reader(runtime.shared.clone())),
+                Some(enemy_timers::voice_bridge(
+                    app.handle().clone(),
+                    runtime.clone(),
+                )),
             ));
             // Consent already on at app start: load the speech and voice models now (silent STT
             // requests, one discarded TTS word, no microphone, no audio output) so the first press

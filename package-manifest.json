@@ -518,8 +518,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/enemy_timers.rs",
-      "bytes": 65395,
-      "sha256": "df369e784c4be8011114eac3de39809ebd0530fc81d7f9f4893d9eb514b4c7bc"
+      "bytes": 71974,
+      "sha256": "68fc1d90ba70423b1d95d5bbbe2284317d2b7917bd1b26888531bed911fe3e6e"
     },
     {
       "path": "apps/desktop/src-tauri/src/game_data.rs",
@@ -663,8 +663,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 96732,
-      "sha256": "ca1a5bb37be316dc09c9fdadd6eacce117e2160874f609a5b4f9e3921dc4d5e8"
+      "bytes": 96880,
+      "sha256": "b84126e3857cecb215a9a1517c2e4ae45c79a8b77343287f66b85261c76fdba2"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -913,13 +913,18 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/host.rs",
-      "bytes": 92221,
-      "sha256": "dd212f05c4e3f8b2a2aa0ce7290d40e7f3affabb5155743a5ec6958808693f96"
+      "bytes": 96021,
+      "sha256": "3c4df71b61ee1974cab2a091f238bd786a2fafcadfbf495f867c086000329533"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/intent_answer.rs",
-      "bytes": 40646,
-      "sha256": "8e3c261158ff3939786c3e9fb11b7aaf248a2818cd4c84d9d5ecd60488141aef"
+      "bytes": 42183,
+      "sha256": "aed9b54df11f90e5cddf259f790688eb4787a463f5b2ad0459cae53375b9136d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/voice/intent_wire.rs",
+      "bytes": 23516,
+      "sha256": "864f280cae3c8ab5d84a65e560e779a14f96c4ebdc6270922130e5f16fdb9707"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/last_turn.rs",
@@ -948,8 +953,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",
-      "bytes": 2637,
-      "sha256": "e1577f4fa4770025de5895ac0875c020c036359f768c3612ee7485095d8eac9f"
+      "bytes": 2665,
+      "sha256": "70c7740aedc492b23d6cf47bb8a4552f95e8851570a2bffe94cc555eacdc1cca"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/sink.rs",

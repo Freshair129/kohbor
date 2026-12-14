@@ -536,14 +536,13 @@ fn reject_unknown_slot(enemies: &[EnemySlotView], slot: u8) -> Result<(), &'stat
     }
 }
 
-fn start_on_view(
-    store: &mut EnemyTimerStore,
+/// The cooldown and ultimate level a start on this column would use.
+fn resolve_start(
     view_reason: Option<&'static str>,
     enemies: &[EnemySlotView],
     slot: u8,
     kind: TimerKind,
-    report: Option<i64>,
-) -> Result<(), String> {
+) -> Result<(Option<u32>, Option<u8>), String> {
     let enemy = enemies
         .get(slot as usize)
         .ok_or_else(|| view_reason.unwrap_or("ROSTER_UNKNOWN").to_owned())?;
@@ -553,11 +552,54 @@ fn start_on_view(
         TimerKind::Bkb => enemy.bkb,
     };
     let level = (kind == TimerKind::Ult).then_some(enemy.level);
+    Ok((duration, level))
+}
+
+fn start_on_view(
+    store: &mut EnemyTimerStore,
+    view_reason: Option<&'static str>,
+    enemies: &[EnemySlotView],
+    slot: u8,
+    kind: TimerKind,
+    report: Option<i64>,
+) -> Result<(), String> {
+    let (duration, level) = resolve_start(view_reason, enemies, slot, kind)?;
     match report {
         None => store.start(slot, kind, duration, level),
         Some(key_down_game_s) => store.start_reported(slot, kind, duration, level, key_down_game_s),
     }
     .map_err(str::to_owned)
+}
+
+/// A spoken report: start the timer from the key-down second and return the duration it started
+/// (the number the voice read-back says). The report is `TimerSource::UserReported`: an estimate
+/// the user asked for, never an observation.
+fn start_reported_on_view(
+    store: &mut EnemyTimerStore,
+    view_reason: Option<&'static str>,
+    enemies: &[EnemySlotView],
+    slot: u8,
+    kind: TimerKind,
+    key_down_game_s: i64,
+) -> Result<u32, String> {
+    let (duration, level) = resolve_start(view_reason, enemies, slot, kind)?;
+    store
+        .start_reported(slot, kind, duration, level, key_down_game_s)
+        .map_err(str::to_owned)?;
+    duration
+        .filter(|value| *value > 0)
+        .ok_or_else(|| "COOLDOWN_UNKNOWN".to_owned())
+}
+
+/// Reset one timer on a column whose hero is known.
+fn reset_on_view(
+    store: &mut EnemyTimerStore,
+    enemies: &[EnemySlotView],
+    slot: u8,
+    kind: TimerKind,
+) -> Result<(), String> {
+    reject_unknown_slot(enemies, slot).map_err(str::to_owned)?;
+    store.reset(slot, kind).map_err(str::to_owned)
 }
 
 impl EnemyTimersHost {
@@ -675,36 +717,34 @@ impl EnemyTimersHost {
         start_on_view(&mut store, view.reason, &view.enemies, slot, kind, None)
     }
 
-    /// Wired by slice S4 (voice); allowed dead until then.
-    #[allow(dead_code)]
+    /// A spoken report (voice): start from the key-down second and return the duration started.
     pub(crate) fn start_reported(
         &self,
         app: &tauri::AppHandle<tauri::Wry>,
         slot: u8,
         kind: TimerKind,
         key_down_game_s: i64,
-    ) -> Result<(), String> {
+    ) -> Result<u32, String> {
         let view = self.view(app);
         let mut store = crate::intake::lock(&self.store);
-        start_on_view(
+        start_reported_on_view(
             &mut store,
             view.reason,
             &view.enemies,
             slot,
             kind,
-            Some(key_down_game_s),
+            key_down_game_s,
         )
     }
-    fn reset(
+    pub(crate) fn reset(
         &self,
         app: &tauri::AppHandle<tauri::Wry>,
         slot: u8,
         kind: TimerKind,
     ) -> Result<(), String> {
-        reject_unknown_slot(&self.view(app).enemies, slot).map_err(str::to_owned)?;
-        crate::intake::lock(&self.store)
-            .reset(slot, kind)
-            .map_err(str::to_owned)
+        let view = self.view(app);
+        let mut store = crate::intake::lock(&self.store);
+        reset_on_view(&mut store, &view.enemies, slot, kind)
     }
     fn set_level(
         &self,
@@ -716,6 +756,35 @@ impl EnemyTimersHost {
         crate::intake::lock(&self.store)
             .set_ult_level(slot, level)
             .map_err(str::to_owned)
+    }
+}
+
+/// What the spoken commands read and change: the strip's roster, the reported start and reset
+/// on this host, and the admitted game clock. Built once at setup; the timer state itself is
+/// looked up on each call because it is managed after the voice host starts.
+pub(crate) fn voice_bridge(
+    app: tauri::AppHandle<tauri::Wry>,
+    runtime: std::sync::Arc<crate::intake::Runtime>,
+) -> crate::voice::intent_wire::TimerBridge {
+    use crate::voice::intent_wire::{timer_kind, TimerBridge};
+    let start_app = app.clone();
+    TimerBridge {
+        roster: std::sync::Arc::new(crate::capture_host::enemy_roster_snapshot),
+        start: std::sync::Arc::new(move |slot, kind, key_down_game_s| {
+            let state = start_app
+                .try_state::<crate::AppState>()
+                .ok_or_else(|| "TIMER_STATE_UNAVAILABLE".to_owned())?;
+            state
+                .enemy_timers
+                .start_reported(&start_app, slot, timer_kind(kind), key_down_game_s)
+        }),
+        reset: std::sync::Arc::new(move |slot, kind| {
+            let state = app
+                .try_state::<crate::AppState>()
+                .ok_or_else(|| "TIMER_STATE_UNAVAILABLE".to_owned())?;
+            state.enemy_timers.reset(&app, slot, timer_kind(kind))
+        }),
+        game_s: std::sync::Arc::new(move || runtime.enemy_timer_clock().game_s),
     }
 }
 
@@ -1743,6 +1812,105 @@ mod tests {
         assert!(
             !risk_test_cue.contains("enemy_timers"),
             "risk test cue must not depend on the timer store"
+        );
+    }
+
+    /// Evidence class: synthetic. The voice read-back says the duration the store started.
+    #[test]
+    fn start_reported_on_view_returns_the_duration_it_started() {
+        let enemies = vec![reported_slot(
+            0,
+            Some("npc_dota_hero_axe"),
+            Some(60),
+            Some(95),
+            2,
+        )];
+        let mut store = ready();
+        assert_eq!(
+            start_reported_on_view(&mut store, None, &enemies, 0, TimerKind::Ult, 100),
+            Ok(60),
+            "an ultimate reports the resolved ultimate cooldown"
+        );
+        assert_eq!(
+            start_reported_on_view(&mut store, None, &enemies, 0, TimerKind::Bkb, 100),
+            Ok(95),
+            "a BKB reports the resolved BKB cooldown"
+        );
+        assert_eq!(store.count(), 2);
+        assert!(store
+            .list()
+            .iter()
+            .all(|timer| timer.source == TimerSource::UserReported));
+    }
+
+    /// Evidence class: synthetic. A refused report returns the same error text as before and
+    /// changes nothing, so the voice layer can map it.
+    #[test]
+    fn start_reported_on_view_refuses_without_changing_the_store() {
+        let enemies = vec![
+            reported_slot(0, Some("npc_dota_hero_axe"), Some(60), None, 1),
+            reported_slot(1, None, Some(60), Some(95), 1),
+        ];
+        let mut store = ready();
+        assert_eq!(
+            start_reported_on_view(&mut store, None, &enemies, 1, TimerKind::Ult, 100),
+            Err("SLOT_HERO_UNKNOWN".to_owned())
+        );
+        assert_eq!(
+            start_reported_on_view(&mut store, None, &enemies, 0, TimerKind::Bkb, 100),
+            Err("COOLDOWN_UNKNOWN".to_owned()),
+            "no BKB cooldown is known for this hero: no number is invented"
+        );
+        assert_eq!(
+            start_reported_on_view(
+                &mut store,
+                Some("SCOREBOARD_OPEN"),
+                &[],
+                0,
+                TimerKind::Ult,
+                100
+            ),
+            Err("SCOREBOARD_OPEN".to_owned()),
+            "a hidden strip reports its own reason"
+        );
+        assert_eq!(store.count(), 0);
+        assert_eq!(
+            start_reported_on_view(&mut store, None, &enemies, 0, TimerKind::Ult, 100),
+            Ok(60)
+        );
+        assert_eq!(
+            start_reported_on_view(&mut store, None, &enemies, 0, TimerKind::Ult, 100),
+            Err("TIMER_RUNNING".to_owned()),
+            "a running timer is not restarted by a second report"
+        );
+        assert_eq!(store.count(), 1);
+    }
+
+    /// Evidence class: synthetic. Voice cancel resets only a column whose hero is known.
+    #[test]
+    fn reset_on_view_removes_one_timer_and_rejects_an_unknown_column() {
+        let enemies = vec![
+            reported_slot(0, Some("npc_dota_hero_axe"), Some(60), Some(95), 1),
+            reported_slot(1, None, Some(60), Some(95), 1),
+        ];
+        let mut store = ready();
+        start_reported_on_view(&mut store, None, &enemies, 0, TimerKind::Ult, 100).unwrap();
+        start_reported_on_view(&mut store, None, &enemies, 0, TimerKind::Bkb, 100).unwrap();
+        assert_eq!(
+            reset_on_view(&mut store, &enemies, 1, TimerKind::Ult),
+            Err("SLOT_HERO_UNKNOWN".to_owned())
+        );
+        assert_eq!(store.count(), 2, "an unknown column resets nothing");
+        assert_eq!(
+            reset_on_view(&mut store, &enemies, 0, TimerKind::Ult),
+            Ok(())
+        );
+        let left = store.list();
+        assert_eq!(left.len(), 1);
+        assert_eq!(left[0].kind, TimerKind::Bkb, "only the named kind is reset");
+        assert_eq!(
+            reset_on_view(&mut store, &enemies, 7, TimerKind::Bkb),
+            Err("INVALID_ENEMY_SLOT".to_owned())
         );
     }
 }

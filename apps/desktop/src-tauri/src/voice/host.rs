@@ -343,6 +343,8 @@ pub(crate) struct VoiceHost {
     game_reader: Option<super::live_context::SnapshotReader>,
     /// Last game-data reading and when, so a 4 Hz poll does not rebuild the snapshot each time.
     game_cache: Mutex<Option<(Instant, GameData)>>,
+    /// Stamps the game second on every press edge for the spoken timer commands.
+    key_down: Option<Arc<super::intent_wire::KeyDownClock>>,
 }
 
 /// The game snapshot is re-read at most this often by `voice_live`.
@@ -370,10 +372,11 @@ impl VoiceHost {
         gate: Arc<TurnGate>,
         output: Option<Arc<dyn ClauseTx>>,
         live: Option<super::live_context::SnapshotReader>,
+        intent: Option<super::intent_wire::TimerBridge>,
     ) -> Self {
         let reader = live.clone();
         let host = match super::config::load(&dir) {
-            Ok(config) => Self::start_launched(dir, gate, config, output, live),
+            Ok(config) => Self::start_launched(dir, gate, config, output, live, intent),
             Err(_) => Self::start_default(dir, gate),
         };
         host.with_game_reader(reader)
@@ -387,6 +390,7 @@ impl VoiceHost {
         config: super::config::VoiceSidecarConfig,
         output: Option<Arc<dyn ClauseTx>>,
         live: Option<super::live_context::SnapshotReader>,
+        intent: Option<super::intent_wire::TimerBridge>,
     ) -> Self {
         use super::answer::{AnswerGate, ContextSource, GatedAnswer, NoLiveState, TcpModelProbe};
         use super::live_context::LiveStateSource;
@@ -457,7 +461,15 @@ impl VoiceHost {
             args: spec.args.iter().map(std::ffi::OsString::from).collect(),
         };
         let tts_live = live_trace.clone();
-        Self::start_with_parts(deps, last_turn, live_trace, move |observer| {
+        // The spoken timer commands (S4b): the clock stamps the game second at every press edge;
+        // without a bridge (tests) the answer chain is exactly what it was.
+        let key_down = intent.as_ref().map(|bridge| {
+            Arc::new(super::intent_wire::KeyDownClock::new(Arc::clone(
+                &bridge.game_s,
+            )))
+        });
+        let chain_key_down = key_down.clone();
+        let host = Self::start_with_parts(deps, last_turn, live_trace, move |observer| {
             let gated = gated;
             let clock = Instant::now();
             let tts_clock = Instant::now();
@@ -480,7 +492,19 @@ impl VoiceHost {
                     };
                     let inner: Box<dyn AnswerProvider + Send> = ollama_provider(&config, source)
                         .unwrap_or_else(|| Box::new(UnavailableAnswer));
-                    TapAnswer::new(GatedAnswer::new(pipeline_gate, inner), tap.clone())
+                    let gated: Box<dyn AnswerProvider + Send> =
+                        Box::new(GatedAnswer::new(pipeline_gate, inner));
+                    // The five Thai intents run before the local model; everything else is
+                    // handed on untouched.
+                    let chain = match (intent.as_ref(), chain_key_down) {
+                        (Some(bridge), Some(key_down)) => super::intent_wire::BoxedAnswer(
+                            Box::new(super::intent_wire::production_intent_answer(
+                                gated, bridge, key_down, origin,
+                            )),
+                        ),
+                        _ => super::intent_wire::BoxedAnswer(gated),
+                    };
+                    TapAnswer::new(chain, tap.clone())
                 },
                 tts: TapTts::new(
                     SidecarTts::new(
@@ -510,7 +534,11 @@ impl VoiceHost {
         })
         .with_answer_gate(answer_gate)
         .with_advice(advice)
-        .with_mic_level(level)
+        .with_mic_level(level);
+        match key_down {
+            Some(clock) => host.with_key_down(clock),
+            None => host,
+        }
     }
 
     /// As `start_default` with an injected device opener (tests pass fakes; production passes
@@ -670,7 +698,15 @@ impl VoiceHost {
             mic_level: MicLevel::default(),
             game_reader: None,
             game_cache: Mutex::new(None),
+            key_down: None,
         }
+    }
+
+    /// Stamp the game second on every press edge into this clock, before the press is queued, so
+    /// the spoken timer commands start from the moment the key went down.
+    pub(crate) fn with_key_down(mut self, clock: Arc<super::intent_wire::KeyDownClock>) -> Self {
+        self.key_down = Some(clock);
+        self
     }
 
     /// Share the level the capture wrapper publishes to (set by the builders that open the mic).
@@ -816,6 +852,9 @@ impl VoiceHost {
         if matches!(edge, PttEdge::Press { .. }) {
             if let Some(output) = &self.output {
                 output.cancel();
+            }
+            if let Some(key_down) = &self.key_down {
+                key_down.record_press();
             }
         }
         let guard = lock(&self.worker);
@@ -2111,6 +2150,51 @@ mod tests {
     }
 
     #[test]
+    fn a_press_stamps_the_game_second_and_a_release_does_not() {
+        use crate::voice::intent_wire::KeyDownClock;
+        let reading = Arc::new(Mutex::new(Some(77_i64)));
+        let read = reading.clone();
+        let key_down = Arc::new(KeyDownClock::new(Arc::new(move || *read.lock().unwrap())));
+        let clock = Arc::new(AtomicU64::new(0));
+        let host = ready_host(
+            clock.clone(),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        )
+        .with_key_down(key_down.clone());
+        assert_eq!(key_down.key_down_game_s(), None);
+        host.on_ptt_edge(press()).unwrap();
+        assert_eq!(key_down.key_down_game_s(), Some(77), "stamped at key-down");
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        *reading.lock().unwrap() = Some(80);
+        clock.store(1_000, Ordering::SeqCst);
+        host.on_ptt_edge(release()).unwrap();
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::Completed));
+        assert_eq!(
+            key_down.key_down_game_s(),
+            Some(77),
+            "a release never moves the stamp"
+        );
+        host.stop_for_exit(Duration::from_secs(5));
+    }
+
+    #[test]
+    fn a_host_without_a_key_down_clock_presses_as_before() {
+        let clock = Arc::new(AtomicU64::new(0));
+        let host = ready_host(
+            clock.clone(),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        clock.store(1_000, Ordering::SeqCst);
+        host.on_ptt_edge(release()).unwrap();
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::Completed));
+        host.stop_for_exit(Duration::from_secs(5));
+    }
+
+    #[test]
     fn a_short_press_is_flagged_in_the_last_turn() {
         let clock = Arc::new(AtomicU64::new(0));
         let host = tapped_host(LastTurnCell::new(true), clock.clone());
@@ -2137,6 +2221,7 @@ mod tests {
             dir.clone(),
             Arc::new(TurnGate::default()),
             launcher_config(),
+            None,
             None,
             None,
         );

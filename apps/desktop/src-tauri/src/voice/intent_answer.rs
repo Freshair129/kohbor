@@ -4,14 +4,12 @@ use kohbor_voice::intent::{
 };
 use kohbor_voice::stt::Transcript;
 
-#[allow(dead_code)] // wired in S4b
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum TimerKindReq {
     Ult,
     Bkb,
 }
 
-#[allow(dead_code)] // wired in S4b
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum StartError {
     GameClockUnavailable,
@@ -19,15 +17,16 @@ pub(crate) enum StartError {
     TimerRunning,
     TimerCapReached,
     InvalidEnemySlot,
+    /// The strip cannot take a report right now for a reason that is not one of the above
+    /// (scoreboard open, roster unknown, ...); the sentence blames none of them.
+    Unavailable,
 }
 
-#[allow(dead_code)] // wired in S4b
 pub(crate) trait EnemyRoster: Send {
     /// Read one slot-to-hero snapshot; unknown slots are absent from the returned vector.
     fn known_enemies(&self) -> Vec<(u8, String)>;
 }
 
-#[allow(dead_code)] // wired in S4b
 pub(crate) trait TimerStarter: Send {
     /// Start the report at key-down game time and return the duration actually used.
     fn start_reported(
@@ -38,12 +37,10 @@ pub(crate) trait TimerStarter: Send {
     ) -> Result<u32, StartError>;
 }
 
-#[allow(dead_code)] // wired in S4b
 pub(crate) trait TimerResetter: Send {
     fn reset(&self, slot: u8, kind: TimerKindReq) -> Result<(), StartError>;
 }
 
-#[allow(dead_code)] // wired in S4b
 pub(crate) trait GameClock: Send {
     /// The game-clock second at which the PTT key went down; the pipeline does not pass it to
     /// AnswerProvider, so S4b must record it at key-down and expose it here. `None` means unknown;
@@ -51,22 +48,18 @@ pub(crate) trait GameClock: Send {
     fn key_down_game_s(&self) -> Option<i64>;
 }
 
-#[allow(dead_code)] // wired in S4b
 pub(crate) trait HeroNames: Send {
     /// Return a reviewed display name, or `None` so the caller can use the hero id as-is.
     fn display_name(&self, hero_id: &str) -> Option<String>;
 }
 
-#[allow(dead_code)] // wired in S4b
 pub(crate) trait WallClock: Send {
     /// Return monotonic milliseconds for the undo window.
     fn now_ms(&self) -> u64;
 }
 
-#[allow(dead_code)] // wired in S4b
 pub(crate) const UNDO_WINDOW_MS: u64 = 8_000;
 
-#[allow(dead_code)] // wired in S4b
 pub(crate) struct IntentAnswerParts {
     pub(crate) inner: Box<dyn AnswerProvider + Send>,
     pub(crate) aliases: Box<dyn AliasTable + Send>,
@@ -79,7 +72,6 @@ pub(crate) struct IntentAnswerParts {
     pub(crate) wall: Box<dyn WallClock + Send>,
 }
 
-#[allow(dead_code)] // wired in S4b
 #[derive(Clone, Copy)]
 pub(crate) struct LastAction {
     slot: u8,
@@ -87,13 +79,11 @@ pub(crate) struct LastAction {
     at_ms: u64,
 }
 
-#[allow(dead_code)] // wired in S4b
 pub(crate) struct IntentAnswer {
     parts: IntentAnswerParts,
     last_action: Option<LastAction>,
 }
 
-#[allow(dead_code)] // wired in S4b
 impl IntentAnswer {
     pub(crate) fn new(parts: IntentAnswerParts) -> Self {
         Self {
@@ -214,7 +204,12 @@ impl IntentAnswer {
             return answer_sentence("ไม่มีอะไรให้ยกเลิก".to_owned());
         };
 
-        if self.parts.wall.now_ms().saturating_sub(last_action.at_ms) > UNDO_WINDOW_MS {
+        // A clock that went backwards cannot say the action is recent: outside the window.
+        let age_ms = match self.parts.wall.now_ms().checked_sub(last_action.at_ms) {
+            Some(age_ms) => age_ms,
+            None => return answer_sentence("ไม่มีอะไรให้ยกเลิก".to_owned()),
+        };
+        if age_ms > UNDO_WINDOW_MS {
             return answer_sentence("ไม่มีอะไรให้ยกเลิก".to_owned());
         }
 
@@ -253,6 +248,7 @@ fn start_error_sentence(error: StartError, kind: TimerKindReq, name: &str) -> St
         }
         StartError::TimerCapReached => "จับเวลาเต็มแล้ว".to_owned(),
         StartError::InvalidEnemySlot => "หาช่องของศัตรูไม่เจอ".to_owned(),
+        StartError::Unavailable => "ตอนนี้จับเวลาไม่ได้".to_owned(),
     }
 }
 
@@ -1098,5 +1094,37 @@ mod tests {
             !risk_test_cue.contains(concat!("intent_", "answer")),
             "risk test cue must not depend on the voice intent answer"
         );
+    }
+
+    #[test]
+    fn cancel_with_a_wall_clock_that_went_backwards_is_outside_the_window() {
+        let mut harness = Harness::new(&[(3, PHANTOM)]);
+        harness.wall.set(10_000);
+        let _ = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        harness.wall.set(9_000);
+
+        let reply = harness.answer("ยกเลิก");
+
+        assert_thai_answer(&reply, "ไม่มีอะไรให้ยกเลิก");
+        assert!(
+            harness.resetter_calls().is_empty(),
+            "a clock that moved backwards must not count as inside the undo window"
+        );
+        let again = harness.answer("ยกเลิก");
+        assert_thai_answer(&again, "ไม่มีอะไรให้ยกเลิก");
+        assert!(harness.resetter_calls().is_empty());
+    }
+
+    #[test]
+    fn an_unavailable_timer_says_so_and_leaves_nothing_to_cancel() {
+        let mut harness = Harness::new(&[(3, PHANTOM)]);
+        harness.push_start_result(Err(StartError::Unavailable));
+
+        let reply = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+
+        assert_thai_answer(&reply, "ตอนนี้จับเวลาไม่ได้");
+        let cancel = harness.answer("ยกเลิก");
+        assert_thai_answer(&cancel, "ไม่มีอะไรให้ยกเลิก");
+        assert!(harness.resetter_calls().is_empty());
     }
 }
