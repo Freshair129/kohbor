@@ -14,6 +14,12 @@
 //! The text of every alias goes through [`normalize`], the same function the intent module
 //! applies to what the player said, so an exact match is a match of normalized text.
 //!
+//! Each hero also carries a `display_name`: the text a spoken reply uses for it. It is kept apart
+//! from the aliases on purpose. An alias is normalized (lower-case, no spaces) so that matching is
+//! forgiving, but a normalized name such as `stormspirit` is read badly by a text-to-speech voice.
+//! The display name is written as the team spelled it (Thai) or as the repository's own English
+//! name with its spaces, and is never normalized or matched; changing it changes no match.
+//!
 //! A collision (one normalized alias on two heroes) is kept on every matching hero. The intent
 //! module then sees more than one candidate and asks the player which hero was meant; the loader
 //! never picks one.
@@ -21,8 +27,8 @@
 //! The JSON is embedded with `include_str!`; nothing is read from disk at run time. The parser
 //! is a strict line reader (no external crates, as for [`crate::carry_tags`]): it rejects a wrong
 //! schema, a missing or malformed build, unknown keys, duplicate keys, an unknown source, hero
-//! ids that are not sorted or repeat, an alias that normalizes to nothing, broken commas and any
-//! text after the document.
+//! ids that are not sorted or repeat, a missing, empty, padded or control-character display name,
+//! an alias that normalizes to nothing, broken commas and any text after the document.
 
 use crate::carry_tags::{
     parse_json_bool, parse_json_string, split_key_value_optional, split_trailing_comma,
@@ -30,7 +36,7 @@ use crate::carry_tags::{
 use crate::intent::{normalize, AliasTable, HeroId};
 use std::collections::BTreeSet;
 
-const SCHEMA: &str = "kohbor.voice-hero-aliases/1";
+const SCHEMA: &str = "kohbor.voice-hero-aliases/2";
 const HERO_PREFIX: &str = "npc_dota_hero_";
 const GENERATED_FROM_KEYS: &[&str] = &["cooldown_table", "hero_name_ts", "hand_list", "team_list"];
 
@@ -45,12 +51,13 @@ enum AliasSource {
 struct Alias {
     /// Already normalized.
     text: String,
-    source: AliasSource,
 }
 
 #[derive(Clone, Debug)]
 struct HeroEntry {
     hero_id: String,
+    /// How a spoken reply names the hero. Read as written, never normalized and never matched.
+    display_name: String,
     aliases: Vec<Alias>,
 }
 
@@ -234,27 +241,22 @@ impl StaticHeroAliases {
             .count()
     }
 
-    /// How a reply names a hero: its first Thai alias, else its `spoken_en` alias, else the id
-    /// without the `npc_dota_hero_` prefix. Always non-empty for a non-empty id. The text is the
-    /// normalized alias, and the table is unreviewed (see the module note).
+    /// How a spoken reply names a hero: the entry's `display_name`, as written. The generator
+    /// chooses it (the team's first Thai spelling, else the English display name with its
+    /// spaces, else the id for a hero that is not playable), so a voice reads words instead of
+    /// the joined, lower-case matching alias. For an id the table does not hold, the id without
+    /// its `npc_dota_hero_` prefix with underscores read as spaces; an id with no prefix is
+    /// returned unchanged. The name is only spoken: matching uses the normalized aliases alone.
+    /// The table is unreviewed and team-written (see the module note).
     pub fn display_name(&self, hero_id: &str) -> String {
         if let Ok(index) = self
             .entries
             .binary_search_by(|entry| entry.hero_id.as_str().cmp(hero_id))
         {
-            let aliases = &self.entries[index].aliases;
-            if let Some(alias) = aliases.iter().find(|alias| is_thai(&alias.text)) {
-                return alias.text.clone();
-            }
-            if let Some(alias) = aliases
-                .iter()
-                .find(|alias| alias.source == AliasSource::SpokenEn)
-            {
-                return alias.text.clone();
-            }
+            return self.entries[index].display_name.clone();
         }
         match hero_id.strip_prefix(HERO_PREFIX) {
-            Some(rest) if !rest.is_empty() => rest.to_owned(),
+            Some(rest) if !rest.is_empty() => rest.replace('_', " "),
             _ => hero_id.to_owned(),
         }
     }
@@ -339,6 +341,7 @@ fn parse_entries(cursor: &mut Cursor<'_>) -> Result<Vec<HeroEntry>, String> {
 /// comma.
 fn parse_entry(cursor: &mut Cursor<'_>) -> Result<(HeroEntry, bool), String> {
     let mut hero_id: Option<String> = None;
+    let mut display_name: Option<String> = None;
     let mut aliases: Option<Vec<Alias>> = None;
     let mut previous_comma: Option<bool> = None;
     loop {
@@ -348,8 +351,17 @@ fn parse_entry(cursor: &mut Cursor<'_>) -> Result<(HeroEntry, bool), String> {
                 return Err("invalid entry ending".to_owned());
             }
             let hero_id = hero_id.ok_or_else(|| "entry is missing hero_id".to_owned())?;
+            let display_name =
+                display_name.ok_or_else(|| "entry is missing display_name".to_owned())?;
             let aliases = aliases.ok_or_else(|| "entry is missing aliases".to_owned())?;
-            return Ok((HeroEntry { hero_id, aliases }, line == "},"));
+            return Ok((
+                HeroEntry {
+                    hero_id,
+                    display_name,
+                    aliases,
+                },
+                line == "},",
+            ));
         }
         if previous_comma == Some(false) {
             return Err("entry fields are missing a comma".to_owned());
@@ -367,6 +379,17 @@ fn parse_entry(cursor: &mut Cursor<'_>) -> Result<(HeroEntry, bool), String> {
                     return Err("invalid hero id".to_owned());
                 }
                 hero_id = Some(id);
+                previous_comma = Some(comma);
+            }
+            "display_name" => {
+                if display_name.is_some() {
+                    return Err("duplicate display_name key".to_owned());
+                }
+                let name = parse_json_string(raw)?;
+                if name.is_empty() || name.trim() != name || name.chars().any(char::is_control) {
+                    return Err("invalid display_name".to_owned());
+                }
+                display_name = Some(name);
                 previous_comma = Some(comma);
             }
             "aliases" => {
@@ -431,10 +454,11 @@ fn parse_alias(cursor: &mut Cursor<'_>) -> Result<(Alias, bool), String> {
                 return Err("invalid alias ending".to_owned());
             }
             let text = text.ok_or_else(|| "alias is missing text".to_owned())?;
-            let source = source.ok_or_else(|| "alias is missing source".to_owned())?;
+            // The source is checked (only the three allowed kinds load) but kept nowhere.
+            source.ok_or_else(|| "alias is missing source".to_owned())?;
             // `reviewed` is required but never gates the alias (see the module note).
             reviewed.ok_or_else(|| "alias is missing reviewed".to_owned())?;
-            return Ok((Alias { text, source }, line == "},"));
+            return Ok((Alias { text }, line == "},"));
         }
         if previous_comma == Some(false) {
             return Err("alias fields are missing a comma".to_owned());

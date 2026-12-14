@@ -25,6 +25,7 @@ const COOLDOWN_TABLE_RELATIVE_PATH: &str =
 #[derive(Debug)]
 struct Hero {
     hero_id: String,
+    display_name: String,
     aliases: Vec<Alias>,
 }
 
@@ -126,6 +127,20 @@ fn extract_heroes(input: &str) -> Result<Vec<Hero>, String> {
             ));
         }
         previous_id = Some(hero_id.clone());
+        index += 1;
+
+        let name_line = line_at(&lines, index, "display_name")?;
+        let display_name =
+            quoted_field(name_line, "      \"display_name\": \"", "\",", index + 1)?.to_owned();
+        if display_name.trim() != display_name
+            || display_name.is_empty()
+            || display_name.chars().any(char::is_control)
+        {
+            return Err(format!(
+                "line {}: invalid display name {display_name:?}",
+                index + 1
+            ));
+        }
         index += 1;
 
         let aliases_line = line_at(&lines, index, "aliases array")?;
@@ -240,7 +255,11 @@ fn extract_heroes(input: &str) -> Result<Vec<Hero>, String> {
                 ));
             }
         }
-        heroes.push(Hero { hero_id, aliases });
+        heroes.push(Hero {
+            hero_id,
+            display_name,
+            aliases,
+        });
     }
 }
 
@@ -266,10 +285,11 @@ fn inline_alias_fields(text: &str, source: &str) -> String {
 fn inline_two_hero_document(first_id: &str, second_id: &str, first_alias_fields: &str) -> String {
     format!(
         r#"{{
-  "schema": "kohbor.voice-hero-aliases/1",
+  "schema": "kohbor.voice-hero-aliases/2",
   "entries": [
     {{
       "hero_id": "{first_id}",
+      "display_name": "first hero",
       "aliases": [
         {{
 {first_alias_fields}
@@ -278,6 +298,7 @@ fn inline_two_hero_document(first_id: &str, second_id: &str, first_alias_fields:
     }},
     {{
       "hero_id": "{second_id}",
+      "display_name": "second hero",
       "aliases": []
     }}
   ]
@@ -345,7 +366,7 @@ fn generated_data_has_the_expected_shape_and_header() {
         "hero aliases header is missing build 7024"
     );
     assert!(
-        HERO_ALIASES_JSON.contains("kohbor.voice-hero-aliases/1"),
+        HERO_ALIASES_JSON.contains("kohbor.voice-hero-aliases/2"),
         "hero aliases header has an unexpected or missing schema"
     );
     assert!(
@@ -447,6 +468,31 @@ fn no_alias_comes_from_the_game_localization_and_team_aliases_cover_most_heroes(
         }
     }
     assert_eq!(with_thai, 125, "heroes with a team-written Thai alias");
+}
+
+#[test]
+fn every_entry_has_a_spoken_display_name_and_the_extractor_requires_one() {
+    let heroes = extract_heroes(HERO_ALIASES_JSON).expect("strict hero alias extraction failed");
+    for hero in &heroes {
+        assert!(!hero.display_name.is_empty(), "{}", hero.hero_id);
+        assert!(
+            !hero.display_name.contains('_'),
+            "{}: {}",
+            hero.hero_id,
+            hero.display_name
+        );
+    }
+    let valid = inline_two_hero_document(
+        "npc_dota_hero_abaddon",
+        "npc_dota_hero_zuus",
+        &inline_alias_fields("alias", "team"),
+    );
+    let parsed = extract_heroes(&valid).expect("valid document");
+    assert_eq!(parsed[0].display_name, "first hero");
+    assert!(
+        extract_heroes(&valid.replace("      \"display_name\": \"first hero\",\n", "")).is_err()
+    );
+    assert!(extract_heroes(&valid.replace("first hero", " first hero")).is_err());
 }
 
 #[test]

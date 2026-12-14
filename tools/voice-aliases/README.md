@@ -16,7 +16,11 @@ The generator is offline: it makes no network requests, opens no images and read
 
 The JSON table is written to `crates/kohbor-voice/data/hero-aliases.b7024.json`. The Markdown review sheet is written outside the repository in the coordination folder (`F:\kohbor-coord\reports\2026-12-15-voice-hero-alias-review.md`). The generator refuses to overwrite existing outputs, and two runs on the same inputs give byte-identical files. Unit tests use synthetic fixtures only.
 
-The document has a root `schema` (`kohbor.voice-hero-aliases/1`), `build`, `generated_from` provenance (the cooldown table, `heroName.ts`, the hand list and the team list, all repository paths), and sorted `entries`. Each entry has a `hero_id` and an `aliases` array. Each alias has exactly `text`, `source`, and `reviewed`. Text normalization mirrors Rust `normalize`: canonical ordering of the Thai subset, with no tone-before-vowel repair; `reviewed: false` everywhere until the owner reviews the table.
+The document has a root `schema` (`kohbor.voice-hero-aliases/2`), `build`, `generated_from` provenance (the cooldown table, `heroName.ts`, the hand list and the team list, all repository paths), and sorted `entries`. Each entry has a `hero_id`, a `display_name` and an `aliases` array. Each alias has exactly `text`, `source`, and `reviewed`. Text normalization mirrors Rust `normalize`: canonical ordering of the Thai subset, with no tone-before-vowel repair; `reviewed: false` everywhere until the owner reviews the table.
+
+## Spoken display name
+
+`display_name` is the text a spoken reply uses for the hero. It is separate from the aliases because aliases are normalized (lower-case, no spaces, Thai marks reordered) for forgiving matching, and a normalized name such as `stormspirit` is read badly by a text-to-speech voice. The generator chooses it in this order: the first Thai spelling in the team list for that hero, as written (only white space is tidied); else the English display name with its spaces from `heroName.ts` (for example `Death Prophet`); else, for the two ids that are not playable (`base`, `target_dummy`), the id without `npc_dota_hero_` with underscores read as spaces. It is never matched: the Rust loader keeps it apart from the aliases, and changing it changes no match. It is unreviewed, like the aliases, and nobody has checked how a voice reads it. The loader requires one clean `display_name` per entry (not empty, no padding, no control characters).
 
 Alias source meanings, in ranking order (when two sources give the same text, the earlier one keeps it):
 

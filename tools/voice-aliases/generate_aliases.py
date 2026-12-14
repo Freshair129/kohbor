@@ -10,8 +10,9 @@ from pathlib import Path
 
 
 SOURCES = ("spoken_en", "hand", "team")
-SCHEMA = "kohbor.voice-hero-aliases/1"
+SCHEMA = "kohbor.voice-hero-aliases/2"
 HERO_PREFIX = "npc_dota_hero_"
+NON_PLAYABLE = ("npc_dota_hero_base", "npc_dota_hero_target_dummy")
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -95,6 +96,25 @@ def _has_thai_char(text: str) -> bool:
     return any(_is_kept_thai(char) for char in text)
 
 
+def spoken_display_name(hero_id: str, exceptions: dict[str, str], team: dict[str, list[str]]) -> str:
+    """The name a spoken reply uses for a hero. It is only spoken, never matched.
+
+    Order: the team's first Thai spelling as written (white space tidied, no normalization);
+    else the English display name with its spaces; else, for a hero that is not playable, the id
+    without its prefix with underscores read as spaces. The input is the repository's own
+    ``heroName.ts`` and the team list; nothing comes from the game's text.
+    """
+    if hero_id in NON_PLAYABLE:
+        internal = hero_id[len(HERO_PREFIX) :] if hero_id.startswith(HERO_PREFIX) else hero_id
+        return " ".join(part for part in internal.split("_") if part)
+    for raw in team.get(hero_id, []):
+        if _has_thai_char(raw):
+            tidy = " ".join(raw.split())
+            if tidy:
+                return tidy
+    return display_name(hero_id, exceptions)
+
+
 def validate_team_list(value: object) -> dict[str, list[str]]:
     """Check the team-written list: hero id -> non-empty list of spoken spellings."""
     if not isinstance(value, dict):
@@ -121,7 +141,7 @@ def build_document(
     for hero_id in sorted(set(hero_ids)):
         candidates: list[tuple[str, str]] = []
 
-        if hero_id not in {"npc_dota_hero_base", "npc_dota_hero_target_dummy"}:
+        if hero_id not in NON_PLAYABLE:
             candidates.append((normalize(display_name(hero_id, exceptions)), "spoken_en"))
             for raw, named_heroes in hand.items():
                 if hero_id in named_heroes:
@@ -137,7 +157,13 @@ def build_document(
             {"text": text, "source": source, "reviewed": False}
             for text, source in sorted(selected.items(), key=lambda row: (source_order[row[1]], row[0]))
         ]
-        entries.append({"hero_id": hero_id, "aliases": aliases})
+        entries.append(
+            {
+                "hero_id": hero_id,
+                "display_name": spoken_display_name(hero_id, exceptions, team),
+                "aliases": aliases,
+            }
+        )
 
     return {
         "schema": SCHEMA,
