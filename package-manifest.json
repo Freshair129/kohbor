@@ -103,8 +103,8 @@
     },
     {
       "path": "apps/desktop/package.json",
-      "bytes": 684,
-      "sha256": "291ba33f1599db1b3caf0543d1f1ca6d1a3d288b5d66080e6323ee1c909f49dd"
+      "bytes": 731,
+      "sha256": "c2b0ed860351101655bcc35e2d11622f39d5a3c6cbd0a2981c009aa0a9ecb511"
     },
     {
       "path": "apps/desktop/pnpm-lock.yaml",
@@ -15273,8 +15273,8 @@
     },
     {
       "path": "apps/desktop/tests/ui-006-keyboard.test.ts",
-      "bytes": 5016,
-      "sha256": "c22183890873d523e34c16fe6ccd5e4eb1c88b847a5b984356633054cb98957a"
+      "bytes": 5033,
+      "sha256": "99713f63bfccbdc6c2ffa9f7fb7cef5272917fa42dbfd1d0b43f06e59fbf8f7f"
     },
     {
       "path": "apps/desktop/tests/ui-008-map-frame.test.ts",
@@ -17263,13 +17263,13 @@
     },
     {
       "path": "docs/diagrams/INDEX.html",
-      "bytes": 12744685,
-      "sha256": "57924f5e2ddb925cbf7cc9ef37b7bd2dbff1baef6854e76956595c543f9d2e09"
+      "bytes": 12745526,
+      "sha256": "6e4e5115de72576b0205d60b0d9da150bc4666547b786ee141ca23a85b602cca"
     },
     {
       "path": "docs/diagrams/README.md",
-      "bytes": 7807,
-      "sha256": "fbba99ba12a01bd32befdc2b8d7ae71fb4fe39063ea916c2ab728082e2f0edbc"
+      "bytes": 7874,
+      "sha256": "b47803d7381c9830fdc61c75c41ea6c958ae440aee3da97f9706519f1e637a3d"
     },
     {
       "path": "docs/diagrams/catalog.json",
