@@ -769,3 +769,224 @@ fn intent_module_source_has_no_io_clock_logging_or_forbidden_crate_access() {
         );
     }
 }
+
+// ===== Thai mark-order regression tests (stage 1: tests only) =====
+
+#[test]
+fn normalize_preserves_correct_thai_mark_order() {
+    // Visible forms: ขี้, เลี้ยง, ที่, กั้น, ก็, กุ่.
+    let cases = [
+        ("\u{0E02}\u{0E35}\u{0E49}", "\u{0E02}\u{0E35}\u{0E49}"),
+        (
+            "เ\u{0E25}\u{0E35}\u{0E49}\u{0E22}\u{0E07}",
+            "เ\u{0E25}\u{0E35}\u{0E49}\u{0E22}\u{0E07}",
+        ),
+        ("\u{0E17}\u{0E35}\u{0E48}", "\u{0E17}\u{0E35}\u{0E48}"),
+        (
+            "\u{0E01}\u{0E31}\u{0E49}\u{0E19}",
+            "\u{0E01}\u{0E31}\u{0E49}\u{0E19}",
+        ),
+        ("\u{0E01}\u{0E47}", "\u{0E01}\u{0E47}"),
+        ("\u{0E01}\u{0E38}\u{0E48}", "\u{0E01}\u{0E38}\u{0E48}"),
+    ];
+
+    for (input, expected) in cases {
+        let actual = normalize(input);
+        assert_eq!(
+            actual, expected,
+            "correct Thai spelling changed: before={input:?}, after={actual:?}"
+        );
+    }
+}
+
+#[test]
+fn normalize_leaves_tone_before_above_vowel_unchanged_and_does_not_repair() {
+    // These sequences are deliberately left unchanged; we do not repair their order.
+    let inputs = [
+        "\u{0E02}\u{0E49}\u{0E35}",
+        "\u{0E15}\u{0E49}\u{0E35}",
+        "\u{0E01}\u{0E49}\u{0E31}\u{0E19}",
+        "\u{0E19}\u{0E49}\u{0E4D}",
+    ];
+
+    for input in inputs {
+        assert_eq!(normalize(input), input);
+    }
+}
+
+#[test]
+fn normalize_leaves_valid_tone_before_sara_am_untouched_and_keeps_the_fold() {
+    // Visible forms: น้ํา (น้ำ), ก่ํา, นํา -> นำ.
+    for input in ["\u{0E19}\u{0E49}\u{0E33}", "\u{0E01}\u{0E48}\u{0E33}"] {
+        let actual = normalize(input);
+        assert_eq!(
+            actual, input,
+            "valid tone before sara am changed: before={input:?}, after={actual:?}"
+        );
+    }
+    assert_eq!(
+        normalize("\u{0E19}\u{0E4D}\u{0E32}"),
+        "\u{0E19}\u{0E33}",
+        "decomposed sara am should still fold"
+    );
+}
+
+#[test]
+fn normalize_canonically_orders_nonzero_class_runs_without_crossing_starters() {
+    // Visible forms: กุ่ -> กุ่, กุ่ -> กุ่, กฺุ่ -> กฺุ่,
+    // กฺุ่ -> กฺุ่, ก์ุ -> ก์ุ, ก่์ิ -> ก่์ิ.
+    let cases = [
+        ("\u{0E01}\u{0E38}\u{0E48}", "\u{0E01}\u{0E38}\u{0E48}"),
+        ("\u{0E01}\u{0E48}\u{0E38}", "\u{0E01}\u{0E38}\u{0E48}"),
+        (
+            "\u{0E01}\u{0E3A}\u{0E38}\u{0E48}",
+            "\u{0E01}\u{0E3A}\u{0E38}\u{0E48}",
+        ),
+        (
+            "\u{0E01}\u{0E48}\u{0E38}\u{0E3A}",
+            "\u{0E01}\u{0E3A}\u{0E38}\u{0E48}",
+        ),
+        ("\u{0E01}\u{0E39}\u{0E49}", "\u{0E01}\u{0E39}\u{0E49}"),
+        ("\u{0E01}\u{0E4C}\u{0E38}", "\u{0E01}\u{0E4C}\u{0E38}"),
+        (
+            "\u{0E01}\u{0E48}\u{0E4C}\u{0E34}",
+            "\u{0E01}\u{0E48}\u{0E4C}\u{0E34}",
+        ),
+    ];
+
+    for (input, expected) in cases {
+        let actual = normalize(input);
+        assert_eq!(
+            actual, expected,
+            "canonical ordering mismatch: before={input:?}, after={actual:?}"
+        );
+    }
+}
+
+#[test]
+fn normalize_is_idempotent_for_thai_order_ascii_digits_and_unrepaired_input() {
+    // Visible examples include ขี้/ข้ี, กั้น/ก้ัน, น้ำ, กุ่/กุ่, and mixed text.
+    let inputs = [
+        "\u{0E02}\u{0E35}\u{0E49}",
+        "\u{0E02}\u{0E49}\u{0E35}",
+        "เ\u{0E25}\u{0E35}\u{0E49}\u{0E22}\u{0E07}",
+        "\u{0E17}\u{0E35}\u{0E48}",
+        "\u{0E01}\u{0E31}\u{0E49}\u{0E19}",
+        "\u{0E01}\u{0E49}\u{0E31}\u{0E19}",
+        "\u{0E01}\u{0E47}",
+        "\u{0E01}\u{0E38}\u{0E48}",
+        "\u{0E01}\u{0E48}\u{0E38}",
+        "\u{0E01}\u{0E3A}\u{0E38}\u{0E48}",
+        "\u{0E01}\u{0E48}\u{0E38}\u{0E3A}",
+        "\u{0E01}\u{0E4C}\u{0E38}",
+        "\u{0E19}\u{0E49}\u{0E33}",
+        "\u{0E19}\u{0E4D}\u{0E32}",
+        "ASCII Z 123",
+        "\u{0E02}\u{0E49}\u{0E35} ASCII ๑๒๓",
+        "\u{0E1A}\u{0E32}\u{0E27}\u{0E15}\u{0E49}\u{0E35}",
+        "",
+    ];
+
+    for input in inputs {
+        let once = normalize(input);
+        assert_eq!(
+            normalize(&once),
+            once,
+            "normalization was not idempotent: input={input:?}, once={once:?}"
+        );
+    }
+}
+
+#[test]
+fn normalize_preserves_real_spoken_phrases_and_removes_inserted_spacing() {
+    // Visible phrases: มานาพอคอมโบไหม, วิเคราะห์สถานการณ์, ออกอะไรดี.
+    let cases = [
+        (
+            "\u{0E21}\u{0E32}\u{0E19}\u{0E32}\u{0E1E}\u{0E2D}\u{0E04}\u{0E2D}\u{0E21}\u{0E42}\u{0E1A}\u{0E44}\u{0E2B}\u{0E21}",
+            "\u{0E21}\u{0E32}\u{0E19}\u{0E32}\u{0E1E}\u{0E2D}\u{0E04}\u{0E2D}\u{0E21}\u{0E42}\u{0E1A}\u{0E44}\u{0E2B}\u{0E21}",
+            "\u{0E21}\u{0E32}\u{0E19}\u{0E32} \u{0E1E}\u{0E2D}\u{0E04}\u{0E2D}\u{0E21}\u{0E42}\u{0E1A}\u{0E44}\u{0E2B}\u{0E21}?",
+        ),
+        (
+            "\u{0E27}\u{0E34}\u{0E40}\u{0E04}\u{0E23}\u{0E32}\u{0E30}\u{0E2B}\u{0E4C}\u{0E2A}\u{0E16}\u{0E32}\u{0E19}\u{0E01}\u{0E32}\u{0E23}\u{0E13}\u{0E4C}",
+            "\u{0E27}\u{0E34}\u{0E40}\u{0E04}\u{0E23}\u{0E32}\u{0E30}\u{0E2B}\u{0E4C}\u{0E2A}\u{0E16}\u{0E32}\u{0E19}\u{0E01}\u{0E32}\u{0E23}\u{0E13}\u{0E4C}",
+            "\u{0E27}\u{0E34}\u{0E40}\u{0E04}\u{0E23}\u{0E32}\u{0E30}\u{0E2B}\u{0E4C} \u{0E2A}\u{0E16}\u{0E32}\u{0E19}\u{0E01}\u{0E32}\u{0E23}\u{0E13}\u{0E4C}?",
+        ),
+        (
+            "\u{0E2D}\u{0E01}\u{0E2D}\u{0E30}\u{0E44}\u{0E23}\u{0E14}\u{0E35}",
+            "\u{0E2D}\u{0E01}\u{0E2D}\u{0E30}\u{0E44}\u{0E23}\u{0E14}\u{0E35}",
+            "\u{0E2D}\u{0E01} \u{0E2D}\u{0E30}\u{0E44}\u{0E23} \u{0E14}\u{0E35}?",
+        ),
+    ];
+
+    for (expected, correct_input, spaced_input) in cases {
+        let correct_actual = normalize(correct_input);
+        assert_eq!(
+            correct_actual, expected,
+            "spoken phrase changed: before={correct_input:?}, after={correct_actual:?}"
+        );
+        let spaced_actual = normalize(spaced_input);
+        assert_eq!(
+            spaced_actual, expected,
+            "spaced spoken phrase changed: before={spaced_input:?}, after={spaced_actual:?}"
+        );
+    }
+}
+
+#[test]
+fn normalize_keeps_everyday_correct_spellings_as_fixed_points() {
+    // Visible words: ใช้, นี้, ที่, ปี, สี่, เสี้ยน, กรุณา, ผู้ตี, ชั่วโมง.
+    let words = [
+        "ใ\u{0E0A}\u{0E49}",
+        "\u{0E19}\u{0E35}\u{0E49}",
+        "\u{0E17}\u{0E35}\u{0E48}",
+        "\u{0E1B}\u{0E35}",
+        "\u{0E2A}\u{0E35}\u{0E48}",
+        "เ\u{0E2A}\u{0E35}\u{0E49}\u{0E22}\u{0E19}",
+        "\u{0E01}\u{0E23}\u{0E38}\u{0E13}\u{0E32}",
+        "\u{0E1C}\u{0E39}\u{0E49}\u{0E15}\u{0E35}",
+        "\u{0E0A}\u{0E31}\u{0E48}\u{0E27}\u{0E42}\u{0E21}\u{0E07}",
+    ];
+
+    for word in words {
+        let actual = normalize(word);
+        assert_eq!(
+            actual, word,
+            "everyday correct spelling changed: before={word:?}, after={actual:?}"
+        );
+    }
+}
+
+#[test]
+fn intent_matches_each_hero_alias_spelling_only_in_the_same_spelling() {
+    // The two spellings do NOT meet: each stored spelling matches itself only.
+    let misordered_alias = "\u{0E1A}\u{0E32}\u{0E27}\u{0E15}\u{0E49}\u{0E35}";
+    let correct_alias = "\u{0E1A}\u{0E32}\u{0E27}\u{0E15}\u{0E35}\u{0E49}";
+    let hero_id = "npc_dota_hero_fake_thai_alias";
+    let expected = ult_timer(hero_id, TargetVia::Name);
+    let correct_command = format!(
+        "{correct_alias} \u{0E1D}\u{0E31}\u{0E48}\u{0E07}\u{0E19}\u{0E39}\u{0E49}\u{0E19} \u{0E2D}\u{0E31}\u{0E25}\u{0E15}\u{0E34}\u{0E41}\u{0E25}\u{0E49}\u{0E27}"
+    );
+    let misordered_command = format!(
+        "{misordered_alias} \u{0E1D}\u{0E31}\u{0E48}\u{0E07}\u{0E19}\u{0E39}\u{0E49}\u{0E19} \u{0E2D}\u{0E31}\u{0E25}\u{0E15}\u{0E34}\u{0E41}\u{0E25}\u{0E49}\u{0E27}"
+    );
+
+    for (stored_alias, matching_command, other_command) in [
+        (
+            correct_alias,
+            correct_command.as_str(),
+            misordered_command.as_str(),
+        ),
+        (
+            misordered_alias,
+            misordered_command.as_str(),
+            correct_command.as_str(),
+        ),
+    ] {
+        let aliases = FakeAliases {
+            entries: vec![(normalize(stored_alias), hero_id.to_owned())],
+        };
+        let fixture = Fixture::with_aliases(&[hero_id], aliases);
+        assert_eq!(parse(&fixture, matching_command), expected);
+        assert_eq!(parse(&fixture, other_command), Outcome::NotUnderstood);
+    }
+}

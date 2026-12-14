@@ -128,9 +128,11 @@ pub fn normalize(text: &str) -> String {
         }
     }
 
-    // The standard library has no NFC support, and this crate cannot take a dependency;
-    // this only folds the agreed Thai subset.
-    // The mark classes below are the task's ordering and are not checked against Unicode data.
+    // std has no NFC support and this crate may not take a dependency. This implements
+    // canonical ordering for the Thai subset only. The Unicode ccc values are 9 (U+0E3A),
+    // 103 (U+0E38/U+0E39), and 107 (U+0E48..=U+0E4B), checked with unicodedata on
+    // 2026-12-14. Every other Thai mark has ccc 0 and is never moved. A tone placed before
+    // an above-vowel remains in its input order.
     let mut ordered = Vec::with_capacity(folded.len());
     let mut index = 0;
     while index < folded.len() {
@@ -144,7 +146,7 @@ pub fn normalize(text: &str) -> String {
         while index < folded.len() && is_thai_combining_mark(folded[index]) {
             index += 1;
         }
-        for class in 0..4 {
+        for class in [9_u8, 103, 107] {
             ordered.extend(
                 folded[start..index]
                     .iter()
@@ -192,15 +194,15 @@ fn is_kept_thai(ch: char) -> bool {
 }
 
 fn is_thai_combining_mark(ch: char) -> bool {
-    matches!(ch as u32, 0x0E31 | 0x0E34..=0x0E3A | 0x0E47..=0x0E4E)
+    thai_combining_class(ch) != 0
 }
 
-fn thai_combining_class(ch: char) -> usize {
+fn thai_combining_class(ch: char) -> u8 {
     match ch as u32 {
-        0x0E3A => 0,
-        0x0E38..=0x0E39 => 1,
-        0x0E48..=0x0E4B => 2,
-        _ => 3,
+        0x0E3A => 9,
+        0x0E38..=0x0E39 => 103,
+        0x0E48..=0x0E4B => 107,
+        _ => 0,
     }
 }
 
