@@ -15518,8 +15518,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 380584,
-      "sha256": "6f1598c1a570bd17b3f87a7658d167d118b0abee6246144c0bc1f4d17ad672dd"
+      "bytes": 382337,
+      "sha256": "0ac371a3ad75d9dd46abfb252149bfc6d70647f0ff07728d1126717ce886dda8"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16913,8 +16913,8 @@
     },
     {
       "path": "docs/delivery/SPRINT-ROADMAP.md",
-      "bytes": 39371,
-      "sha256": "113724ebc4f0011811f160ce7c10b251005b938678c5a0c98b15d9315fcac142"
+      "bytes": 39549,
+      "sha256": "3e203fe3ec258f18691dd4589416aaa4154b8db2955259e7e6da8b24ba3b0c12"
     },
     {
       "path": "docs/delivery/evidence/m1-live-2026-11-11-draft.png",
@@ -17263,13 +17263,13 @@
     },
     {
       "path": "docs/diagrams/INDEX.html",
-      "bytes": 12744685,
-      "sha256": "57924f5e2ddb925cbf7cc9ef37b7bd2dbff1baef6854e76956595c543f9d2e09"
+      "bytes": 12745526,
+      "sha256": "6e4e5115de72576b0205d60b0d9da150bc4666547b786ee141ca23a85b602cca"
     },
     {
       "path": "docs/diagrams/README.md",
-      "bytes": 7807,
-      "sha256": "fbba99ba12a01bd32befdc2b8d7ae71fb4fe39063ea916c2ab728082e2f0edbc"
+      "bytes": 7874,
+      "sha256": "b47803d7381c9830fdc61c75c41ea6c958ae440aee3da97f9706519f1e637a3d"
     },
     {
       "path": "docs/diagrams/catalog.json",
@@ -17633,8 +17633,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 275423,
-      "sha256": "5a46718f8a00704a9f0c9547f5b1ca12af7b4caa7a41a2f9ae0f0bb8490a8593"
+      "bytes": 276843,
+      "sha256": "d9a229d5f0ca3099f5d8dc03f8b05e06dfd57fe1cae1b54cb7181d112ee081b7"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
