@@ -211,9 +211,18 @@ impl StaticCarryTags {
         Ok(tags)
     }
 
+    /// The embedded per-build table, exactly as shipped.
+    pub const BUNDLED_JSON: &'static str = include_str!("../data/hero-carry-tags.b7024.json");
+
+    /// Parse the embedded table. A test fails when it is malformed; the host degrades to no
+    /// carry tags instead of stopping.
+    pub fn try_bundled() -> Result<Self, String> {
+        Self::from_json(Self::BUNDLED_JSON)
+    }
+
     /// Load the bundled table, falling back to an empty table if it is invalid.
     pub fn bundled() -> Self {
-        Self::from_json(include_str!("../data/hero-carry-tags.b7024.json")).unwrap_or_default()
+        Self::try_bundled().unwrap_or_default()
     }
 
     pub fn len(&self) -> usize {
@@ -244,20 +253,20 @@ fn split_key_value(line: &str) -> Result<(&str, &str), String> {
     split_key_value_optional(line).ok_or_else(|| "invalid key/value line".to_owned())
 }
 
-fn split_key_value_optional(line: &str) -> Option<(&str, &str)> {
+pub(crate) fn split_key_value_optional(line: &str) -> Option<(&str, &str)> {
     let (raw_key, value) = line.split_once(": ")?;
     let key = raw_key.strip_prefix('"')?.strip_suffix('"')?;
     Some((key, value))
 }
 
-fn split_trailing_comma(value: &str) -> (bool, &str) {
+pub(crate) fn split_trailing_comma(value: &str) -> (bool, &str) {
     match value.strip_suffix(',') {
         Some(raw_value) => (true, raw_value),
         None => (false, value),
     }
 }
 
-fn parse_json_bool(value: &str) -> Result<bool, String> {
+pub(crate) fn parse_json_bool(value: &str) -> Result<bool, String> {
     match value {
         "true" => Ok(true),
         "false" => Ok(false),
@@ -265,7 +274,7 @@ fn parse_json_bool(value: &str) -> Result<bool, String> {
     }
 }
 
-fn parse_json_string(value: &str) -> Result<String, String> {
+pub(crate) fn parse_json_string(value: &str) -> Result<String, String> {
     let mut chars = value.chars().peekable();
     if chars.next() != Some('"') {
         return Err("invalid string".to_owned());

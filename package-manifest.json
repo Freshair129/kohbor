@@ -923,8 +923,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/intent_wire.rs",
-      "bytes": 23516,
-      "sha256": "864f280cae3c8ab5d84a65e560e779a14f96c4ebdc6270922130e5f16fdb9707"
+      "bytes": 39676,
+      "sha256": "4f1774561c64bd141a24eb27da80ca4d958174434964ac06f14de1b5ac7d10a0"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/last_turn.rs",
@@ -16668,8 +16668,13 @@
     },
     {
       "path": "crates/kohbor-voice/src/carry_tags.rs",
-      "bytes": 13496,
-      "sha256": "d150ee3a6c0751d4ef7a87ddad5c473023783172f462cc83173b65ba3f038cb6"
+      "bytes": 14263,
+      "sha256": "31f0caec47f3500df6b69b0b6c97891a8a60800ed80f76cf1d084c4ed53f756f"
+    },
+    {
+      "path": "crates/kohbor-voice/src/hero_aliases.rs",
+      "bytes": 18170,
+      "sha256": "47c7a9b0fdb0f8e13e0726e7aeae0d0a2034c3e65e6b903352bbcc81fa31766d"
     },
     {
       "path": "crates/kohbor-voice/src/intent.rs",
@@ -16678,8 +16683,8 @@
     },
     {
       "path": "crates/kohbor-voice/src/lib.rs",
-      "bytes": 507,
-      "sha256": "744007fd3624a12aea9eaac461390cfc5642e1e771d7ed2e4bc02a1540c1ed84"
+      "bytes": 548,
+      "sha256": "888237fc64926eda6dca861f94ab5f2886d153fd67a64d3fa062136353a14d53"
     },
     {
       "path": "crates/kohbor-voice/src/ollama.rs",
@@ -16730,6 +16735,11 @@
       "path": "crates/kohbor-voice/tests/hero_aliases_data.rs",
       "bytes": 22267,
       "sha256": "d6d8e996f2fa5a1815cd7f5489fee66953c90663200bb358777205122c5a8607"
+    },
+    {
+      "path": "crates/kohbor-voice/tests/hero_aliases_loader.rs",
+      "bytes": 20104,
+      "sha256": "0451c4a34ab75ea88fbbbb2d9b6622bb0977e8d6313f9a7b43589b7372e5531f"
     },
     {
       "path": "crates/kohbor-voice/tests/intent.rs",
@@ -17593,8 +17603,8 @@
     },
     {
       "path": "docs/domains/local-voice/CARD.md",
-      "bytes": 7525,
-      "sha256": "5516884de968c85f916630df0bef3d8eb91595ff873b1d3106f4f714fd0c34c2"
+      "bytes": 7868,
+      "sha256": "5b86bb751e02cb1bfadf070643d2f2cb2164d004f3464bdedaab35dd76e5b33c"
     },
     {
       "path": "docs/domains/local-voice/state.json",
