@@ -6,7 +6,7 @@ import { cellBadge, cellTitle, clickAction, contextAction, estimateMarker, nextL
 export type EnemyTimerAbility = "ult" | "bkb";
 export type EnemyLevelSource = "manual" | "scoreboard" | "default";
 export type EnemyTimerRow = { slot: number; heroId: string | null; ult_icon?: string | null; ult: number | null; bkb: number | null; level: number; level_source?: EnemyLevelSource };
-export type RunningTimer = { slot: number; kind: EnemyTimerAbility; remaining_s: number; state: "running" | "estimated_ready" };
+export type RunningTimer = { slot: number; kind: EnemyTimerAbility; remaining_s: number; state: "running" | "estimated_ready"; source?: "tap" | "user_reported" };
 
 function TimerGlyph({ kind }: { kind: EnemyTimerAbility }) {
   const paths: Record<EnemyTimerAbility, string> = {
@@ -53,7 +53,7 @@ export function EnemyTimersOverlay({ rows, timers, estimate, onStart, onSetLevel
         const cooldown = row[kind];
         const timer = timers.find((item) => item.slot === row.slot && item.kind === kind) ?? null;
         const cell = timerCell({ cooldown, timer });
-        const info = { kind, cell, level: row.level, source: row.level_source, estimatedFromBuild: marker ? estimate?.tableBuild : null };
+        const info = { kind, cell, level: row.level, source: row.level_source, estimatedFromBuild: marker ? estimate?.tableBuild : null, timerSource: timer?.source };
         const title = cellTitle(info);
         // Left click starts only an idle or expired timer. A running timer ignores it; right click cancels it.
         return <button className={`enemy-timer-icon is-${cell.state}`} key={kind} type="button" disabled={!cell.enabled}
