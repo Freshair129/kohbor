@@ -91,7 +91,7 @@
       "path": "contracts/decisions.json",
       "type": "registry",
       "role": "source-of-truth",
-      "reviewed_sha256": "8e9d1adf97111b1ea2119d4de23f617ab2e42df303c576862cf2c9946b127eb7"
+      "reviewed_sha256": "51f6cac11477b038578d26505e4e5d13f518ce655d879a6ca03e1969f92a01b8"
     },
     {
       "path": "docs/design/ALPHA-LAUNCH.md",
@@ -103,7 +103,7 @@
       "path": "docs/governance/DECISION-LOG.md",
       "type": "process",
       "role": "reference",
-      "reviewed_sha256": "ea0939b47f4ed2a6b2734cf57fe9304c0f2a738afd20804f4e708af5e6b47294"
+      "reviewed_sha256": "4b17288adc01f1509683cf20712c1de16a93a1c4c51c8e22309ae3b7cf34e795"
     },
     {
       "path": "apps/desktop/src/store",

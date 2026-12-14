@@ -15518,8 +15518,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 374812,
-      "sha256": "8e9d1adf97111b1ea2119d4de23f617ab2e42df303c576862cf2c9946b127eb7"
+      "bytes": 376985,
+      "sha256": "51f6cac11477b038578d26505e4e5d13f518ce655d879a6ca03e1969f92a01b8"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16834,7 +16834,7 @@
     {
       "path": "docs/INDEX.md",
       "bytes": 43453,
-      "sha256": "8e03b0b3f18a8c8297662937730e44db3ffaf68bea39b616dc8cd99b2d0a7bec"
+      "sha256": "e20fc64485991de8709f5d9a502ec205f2767f12fe93b4e6f2709efa08f00223"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17478,8 +17478,8 @@
     },
     {
       "path": "docs/domains/README.md",
-      "bytes": 9295,
-      "sha256": "4a92438591f8836e52ba89b8d4035a94518cbb7d9f30a841fb9eb1a0059f0297"
+      "bytes": 9421,
+      "sha256": "2e7f87e68fe42a45c0b280deef02a075fe65f31772b64122b01d6ac38944bce9"
     },
     {
       "path": "docs/domains/account/CARD.md",
@@ -17489,7 +17489,7 @@
     {
       "path": "docs/domains/account/state.json",
       "bytes": 4344,
-      "sha256": "7533af6f5697c15691560599db3284b195559350fadfd5b2cabb8ac255cf28d2"
+      "sha256": "3078a1fa4406c00acb746dcc2ac996c34fc9f0dd9a3f82ed6ed1b4ec2468d139"
     },
     {
       "path": "docs/domains/banner-lab/CARD.md",
@@ -17509,7 +17509,7 @@
     {
       "path": "docs/domains/commerce/state.json",
       "bytes": 4321,
-      "sha256": "4808e46efd7527c3c02acb247486efcd1eb71123657f003fd991dc94ce763ab3"
+      "sha256": "397c870d95a6b28a97286227d302c0c71230ee5bf0fd9632aa7aed2de6104e22"
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
@@ -17545,6 +17545,16 @@
       "path": "docs/domains/host-core/state.json",
       "bytes": 8430,
       "sha256": "d2d78a2a6e0664740f1c62877b2902d056ea853216c0d338816d4f16bbf51dce"
+    },
+    {
+      "path": "docs/domains/local-voice/CARD.md",
+      "bytes": 7375,
+      "sha256": "47a9c83f54d2723032c0fa883d08a453f97bc654549f203ae8b1900f150370fe"
+    },
+    {
+      "path": "docs/domains/local-voice/state.json",
+      "bytes": 6622,
+      "sha256": "1d337d27b5cfe45a98db924cddf00a5114af7e0fb639c55ce5a7a5b6310de6c6"
     },
     {
       "path": "docs/domains/online-services/CARD.md",
@@ -17598,13 +17608,13 @@
     },
     {
       "path": "docs/governance/AGENT-REGISTRY.json",
-      "bytes": 17367,
-      "sha256": "da447ba93d0f37b38f626dcb8364dcef360e336e34520a5ecd4e6a59bdb8ae31"
+      "bytes": 17140,
+      "sha256": "ac6623bf38b9ad8b316f0e0e96aca3aed88d4fc8995334b28679f623c3471f88"
     },
     {
       "path": "docs/governance/AGENT-REGISTRY.md",
-      "bytes": 13670,
-      "sha256": "1ecba65214906ea002d53023d2ffcbb93d5443bc6c90ca803152c4b626061385"
+      "bytes": 13558,
+      "sha256": "3a2b8f1676f2c009c9e4254591a8b8f53c4b9b9cabf1d8002de9e68a0ab9abf8"
     },
     {
       "path": "docs/governance/CHANGELOG.md",
@@ -17613,8 +17623,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 272497,
-      "sha256": "ea0939b47f4ed2a6b2734cf57fe9304c0f2a738afd20804f4e708af5e6b47294"
+      "bytes": 273612,
+      "sha256": "4b17288adc01f1509683cf20712c1de16a93a1c4c51c8e22309ae3b7cf34e795"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",

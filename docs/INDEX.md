@@ -17,7 +17,7 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 | [RTM](requirements/RTM.csv) | registry (generated) | generated from the requirement registry | Need → requirement → design → test → evidence linkage | Engineering, QA, reviewers |
 | [Document Control](governance/DOCUMENT-CONTROL.md) | spec (process) | draft 0.3.8, not approved | Authority, baseline versions, review and change control (DEC-BASELINE) | All contributors |
 | [Decision Log](governance/DECISION-LOG.md) | record | draft 0.3.23, not approved as a document; each entry states its own approval | Delegated choices, owner decisions as recorded, unresolved dependencies | Product, engineering |
-| [Domain registry](domains/README.md) | registry | draft 0.2.1, not approved | Who owns which write areas, decisions and requirements; where each domain card is | Every agent, engineering lead |
+| [Domain registry](domains/README.md) | registry | draft 0.2.2, not approved | Who owns which write areas, decisions and requirements; where each domain card is | Every agent, engineering lead |
 | [README](../README.md) | notes | no front matter | Thai overview and reading order of the package | Everyone |
 | [GUIDE-TH](../GUIDE-TH.md) | notes | no front matter | Thai guide to the documents | Owner, Thai readers |
 | [AGENTS](../AGENTS.md) | spec (process) | owner-reserved | Instructions every agent follows; routing to this index and the domain cards | Every agent |

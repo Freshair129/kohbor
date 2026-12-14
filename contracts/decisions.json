@@ -3578,6 +3578,33 @@
       ],
       "safe_interim": "Roadmap work continues per milestone dependencies; items whose evidence needs the owner's eyes or ears stay NOT_RUN; Phase F stays as ordered on 2026-12-11.",
       "closure_evidence": "Owner confirmation of the not_decided items, or a later decision that supersedes this record."
+    },
+    {
+      "id": "DEC-LOCAL-VOICE-DOMAIN-20261214",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "Whether the local voice, memory and advice code is a domain of its own with a card and normal agent routing, or stays under host-core.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-14",
+      "channel": "owner words in chat on 2026-12-14 to the lead (an agent), choosing option (a) offered by the lead; recorded by the lead.",
+      "owner_words": "ทำแบบ ก สร้างโดเมน local-voice เลย",
+      "decision": "The owner chose to create the `local-voice` domain as Tier B with a card and state.json. It owns crates/kohbor-voice, crates/kohbor-memory, crates/kohbor-advice, apps/desktop/src-tauri/src/ptt_hotkey.rs, apps/desktop/src-tauri/src/voice/, tools/voice/, demo/voice/ and the two voice reply fixtures. The agent policy for `local-voice` changes from design-only to the default routes (the policy entry is removed from AGENT-REGISTRY.json). The renderer files stay with `ui-overlay` as an interface. No requirement, decision text, threshold or code changes.",
+      "not_decided": [
+        "Who owns show_hotkey.rs and hotkeys.rs, which push-to-talk shares with the show-app hotkey (card question Q-LV-2)",
+        "Whether MEM-006, MEM-007 and MEM-008 stay interface requirements of this domain or their default module routing changes (Q-LV-3)",
+        "Which domain owns the renderer voice and advice tests (Q-LV-4)",
+        "The rights status of the rwang announcer kit in demo/voice (owner's rights team only), the OpenThai licence review, and any model choice (DEC-MODELS)"
+      ],
+      "related": [
+        "DEC-MODELS",
+        "DEC-VOICE-BUFFER",
+        "DEC-VOICE-CLOUD",
+        "DEC-SHOW-APP-HOTKEY",
+        "DEC-M4A-NOT-REQUIRED-20261214"
+      ],
+      "safe_interim": "Voice work is claimed under `local-voice`; paths that no domain owns are listed in the claim's write area explicitly.",
+      "closure_evidence": "Owner confirmation of the card questions Q-LV-1 to Q-LV-4, or a later decision that supersedes this record."
     }
   ]
 }
