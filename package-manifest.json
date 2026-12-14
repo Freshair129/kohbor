@@ -943,8 +943,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",
-      "bytes": 2607,
-      "sha256": "eabf7f8b7f6f019873dc2f2a76ab48a2cc7757959ac3b5683f10676a083af42b"
+      "bytes": 2637,
+      "sha256": "e1577f4fa4770025de5895ac0875c020c036359f768c3612ee7485095d8eac9f"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/sink.rs",
