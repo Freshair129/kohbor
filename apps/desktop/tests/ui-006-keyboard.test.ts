@@ -31,8 +31,8 @@ test("without inline detail one Escape closes the surface", () => {
 });
 
 test("the shared dialog applies the ordered Escape and still restores focus to its opener", () => {
-  assert.match(dialog, /escapeStep\(inlineRef\.current\.open\) === "collapse-inline"\) inlineRef\.current\.collapse\?\.\(\)/);
-  assert.match(dialog, /else closeRef\.current\(\)/);
+  assert.match(dialog, /escapeStep\(inlineRef\.current\.open\) === "collapse-inline"\) \{[^}]*inlineRef\.current\.collapse\?\.\(\)/);
+  assert.match(dialog, /\} else \{[^}]*closeRef\.current\(\)/);
   assert.match(dialog, /open: inlineOpen === true && onCollapseInline !== undefined/, "no collapse callback means no inline layer");
   assert.match(dialog, /opener\?\.isConnected\) opener\.focus\(\)/);
   assert.match(dialog, /inlineOpen=\{inlineOpen\} onCollapseInline=\{onCollapseInline\}/);
