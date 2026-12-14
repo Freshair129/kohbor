@@ -1,0 +1,25 @@
+{
+  "schema": "kohbor.voice-carry-owner-review/1",
+  "build": 7024,
+  "reviewed_on": "2026-12-15",
+  "reviewer": "owner",
+  "rule": "A",
+  "min_level": 3,
+  "carry_hero_ids": [
+    "npc_dota_hero_antimage",
+    "npc_dota_hero_arc_warden",
+    "npc_dota_hero_chaos_knight",
+    "npc_dota_hero_gyrocopter",
+    "npc_dota_hero_kez",
+    "npc_dota_hero_medusa",
+    "npc_dota_hero_morphling",
+    "npc_dota_hero_muerta",
+    "npc_dota_hero_naga_siren",
+    "npc_dota_hero_phantom_assassin",
+    "npc_dota_hero_sniper",
+    "npc_dota_hero_spectre",
+    "npc_dota_hero_terrorblade",
+    "npc_dota_hero_tiny",
+    "npc_dota_hero_troll_warlord"
+  ]
+}

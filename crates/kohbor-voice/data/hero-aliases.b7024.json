@@ -1,0 +1,2655 @@
+{
+  "schema": "kohbor.voice-hero-aliases/1",
+  "build": 7024,
+  "generated_from": {
+    "cooldown_table": "apps/desktop/src/assets/game-data/7.42/cooldowns-b7024.numbers.json",
+    "hero_name_ts": "apps/desktop/src/deck/heroName.ts (UNVERIFIED against the current patch)",
+    "hand_list": "tools/voice-aliases/hand_aliases.json",
+    "team_list": "tools/voice-aliases/thai_aliases.json"
+  },
+  "entries": [
+    {
+      "hero_id": "npc_dota_hero_abaddon",
+      "aliases": [
+        {
+          "text": "abaddon",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "aba",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "อบาดอน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_abyssal_underlord",
+      "aliases": [
+        {
+          "text": "underlord",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "อันเดอร์ลอร์ด",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_alchemist",
+      "aliases": [
+        {
+          "text": "alchemist",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "อัลเคมิสต์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_ancient_apparition",
+      "aliases": [
+        {
+          "text": "ancientapparition",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "aa",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "แอนเชียนท์แอพพาริชั่น",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_antimage",
+      "aliases": [
+        {
+          "text": "antimage",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "am",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "แอนติเมจ",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "แอนตี้เมจ",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_arc_warden",
+      "aliases": [
+        {
+          "text": "arcwarden",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "อาร์ควอร์เดน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_axe",
+      "aliases": [
+        {
+          "text": "axe",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "แอกซ์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "แอ็กซ์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_bane",
+      "aliases": [
+        {
+          "text": "bane",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "เบน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_base",
+      "aliases": []
+    },
+    {
+      "hero_id": "npc_dota_hero_batrider",
+      "aliases": [
+        {
+          "text": "batrider",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "bat",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "แบทไรเดอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_beastmaster",
+      "aliases": [
+        {
+          "text": "beastmaster",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "beast",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "บีสต์มาสเตอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_bex",
+      "aliases": [
+        {
+          "text": "bexbogg",
+          "source": "spoken_en",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_bloodseeker",
+      "aliases": [
+        {
+          "text": "bloodseeker",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "bs",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "บลัดซีกเกอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "บลัดซีคเกอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_bounty_hunter",
+      "aliases": [
+        {
+          "text": "bountyhunter",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "bh",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "บาวน์ตี้ฮันเตอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_brewmaster",
+      "aliases": [
+        {
+          "text": "brewmaster",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "brew",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "บรูมาสเตอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "บรูว์มาสเตอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_bristleback",
+      "aliases": [
+        {
+          "text": "bristleback",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "bb",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "บริสเซิลแบ็ก",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "บริสเซิลแบ็ค",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_broodmother",
+      "aliases": [
+        {
+          "text": "broodmother",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "brood",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "บรูดมาเธอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "บรู้ดมาเธอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_centaur",
+      "aliases": [
+        {
+          "text": "centaurwarrunner",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "cent",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เซนทอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เซนทอร์วอร์รันเนอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_chaos_knight",
+      "aliases": [
+        {
+          "text": "chaosknight",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ck",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เคออสไนต์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เคออสไนท์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_chen",
+      "aliases": [
+        {
+          "text": "chen",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "เชน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_clinkz",
+      "aliases": [
+        {
+          "text": "clinkz",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "คลิงซ์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_crystal_maiden",
+      "aliases": [
+        {
+          "text": "crystalmaiden",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "cm",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "คริสตัลเมเดน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_dark_seer",
+      "aliases": [
+        {
+          "text": "darkseer",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ดาร์กซีเออร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ดาร์คซีเออร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_dark_willow",
+      "aliases": [
+        {
+          "text": "darkwillow",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "dw",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ดาร์กวิลโลว์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ดาร์ควิลโลว์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_dawnbreaker",
+      "aliases": [
+        {
+          "text": "dawnbreaker",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ดอว์นเบรกเกอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ดอว์นเบรคเกอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_dazzle",
+      "aliases": [
+        {
+          "text": "dazzle",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "แดซเซิล",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_death_prophet",
+      "aliases": [
+        {
+          "text": "deathprophet",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "dp",
+          "source": "hand",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_disruptor",
+      "aliases": [
+        {
+          "text": "disruptor",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ดิสรัปเตอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ดิสรัพเตอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_doom_bringer",
+      "aliases": [
+        {
+          "text": "doom",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ดูม",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ดูมบริงเกอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_dragon_knight",
+      "aliases": [
+        {
+          "text": "dragonknight",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "dk",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "ดราก้อนไนต์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ดราก้อนไนท์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_drow_ranger",
+      "aliases": [
+        {
+          "text": "drowranger",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "drow",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ดราวเรนเจอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_earth_spirit",
+      "aliases": [
+        {
+          "text": "earthspirit",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "es",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "เอิร์ธสปิริต",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เอิร์ธสปิริท",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_earthshaker",
+      "aliases": [
+        {
+          "text": "earthshaker",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "es",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "shaker",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เอิร์ธเชกเกอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เอิร์ธเชคเกอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_elder_titan",
+      "aliases": [
+        {
+          "text": "eldertitan",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "เอลเดอร์ไททัน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_ember_spirit",
+      "aliases": [
+        {
+          "text": "emberspirit",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ember",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "เอมเบอร์สปิริต",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เอ็มเบอร์สปิริต",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_enchantress",
+      "aliases": [
+        {
+          "text": "enchantress",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ench",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เอนแชนเทรส",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_enigma",
+      "aliases": [
+        {
+          "text": "enigma",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "เอนิกมา",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เอนิกม่า",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_faceless_void",
+      "aliases": [
+        {
+          "text": "facelessvoid",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "fv",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "void",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เฟซเลสวอยด์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_furion",
+      "aliases": [
+        {
+          "text": "naturesprophet",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "np",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "furion",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ฟูเรียน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_grimstroke",
+      "aliases": [
+        {
+          "text": "grimstroke",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "กริมสโตรก",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "กริมสโตรค",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_gyrocopter",
+      "aliases": [
+        {
+          "text": "gyrocopter",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "gyro",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ไจโร",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ไจโรคอปเตอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_hoodwink",
+      "aliases": [
+        {
+          "text": "hoodwink",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ฮูดวิงค์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ฮู้ดวิงค์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_huskar",
+      "aliases": [
+        {
+          "text": "huskar",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ฮัสคาร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_invoker",
+      "aliases": [
+        {
+          "text": "invoker",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "invo",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "อินโวคเกอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "อินโวเกอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_jakiro",
+      "aliases": [
+        {
+          "text": "jakiro",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "จาคิโร่",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "จาคีโร่",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_juggernaut",
+      "aliases": [
+        {
+          "text": "juggernaut",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "jugg",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "จักเกอร์นอต",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "จักเกอร์นอท",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_keeper_of_the_light",
+      "aliases": [
+        {
+          "text": "keeperofthelight",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "kotl",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "คีปเปอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "คีปเปอร์ออฟเดอะไลท์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_kez",
+      "aliases": [
+        {
+          "text": "kez",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "เคซ",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_kunkka",
+      "aliases": [
+        {
+          "text": "kunkka",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "คุนก้า",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_largo",
+      "aliases": [
+        {
+          "text": "largo",
+          "source": "spoken_en",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_legion_commander",
+      "aliases": [
+        {
+          "text": "legioncommander",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "lc",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "ลีเจียนคอมมานเดอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ลีเจียนคอมแมนเดอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_leshrac",
+      "aliases": [
+        {
+          "text": "leshrac",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "เลชแรค",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เลชแร็ค",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_lich",
+      "aliases": [
+        {
+          "text": "lich",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ลิช",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_life_stealer",
+      "aliases": [
+        {
+          "text": "lifestealer",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "naix",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ไลฟ์สติลเลอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ไลฟ์สตีลเลอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_lina",
+      "aliases": [
+        {
+          "text": "lina",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ลีน่า",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ไลน่า",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_lion",
+      "aliases": [
+        {
+          "text": "lion",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ไลออน",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ไลอ้อน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_lone_druid",
+      "aliases": [
+        {
+          "text": "lonedruid",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ld",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "โลนดรูอิด",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_luna",
+      "aliases": [
+        {
+          "text": "luna",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ลูน่า",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_lycan",
+      "aliases": [
+        {
+          "text": "lycan",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ไลแคน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_magnataur",
+      "aliases": [
+        {
+          "text": "magnus",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "แมกนัส",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "แม็กนัส",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_marci",
+      "aliases": [
+        {
+          "text": "marci",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "มาร์ซี่",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_mars",
+      "aliases": [
+        {
+          "text": "mars",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "มาร์ส",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_medusa",
+      "aliases": [
+        {
+          "text": "medusa",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "เมดูซา",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เมดูซ่า",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_meepo",
+      "aliases": [
+        {
+          "text": "meepo",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "มีโป",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "มีโป้",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_mirana",
+      "aliases": [
+        {
+          "text": "mirana",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "มิราน่า",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "มีราน่า",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_monkey_king",
+      "aliases": [
+        {
+          "text": "monkeyking",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "mk",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "มังกีคิง",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "มังกี้คิง",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_morphling",
+      "aliases": [
+        {
+          "text": "morphling",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "morph",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "มอร์ฟลิง",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "มอร์ฟลิ่ง",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_muerta",
+      "aliases": [
+        {
+          "text": "muerta",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "มูเอร์ตา",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "มูเอร์ต้า",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_naga_siren",
+      "aliases": [
+        {
+          "text": "nagasiren",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "นากาไซเรน",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "นาก้าไซเรน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_necrolyte",
+      "aliases": [
+        {
+          "text": "necrophos",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "nec",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "necro",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เนโครฟอส",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เนโครไลท์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_nevermore",
+      "aliases": [
+        {
+          "text": "shadowfiend",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "sf",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "ชาโดว์ฟิน",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ชาโดว์ฟีนด์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_night_stalker",
+      "aliases": [
+        {
+          "text": "nightstalker",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ns",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ไนท์สตอล์กเกอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ไนท์สตอล์คเกอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_nyx_assassin",
+      "aliases": [
+        {
+          "text": "nyxassassin",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "nyx",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "นิกซ์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "นิกซ์แอสซาซิน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_obsidian_destroyer",
+      "aliases": [
+        {
+          "text": "outworlddestroyer",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "od",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เอาท์เวิร์ลดีสทรอยเออร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_ogre_magi",
+      "aliases": [
+        {
+          "text": "ogremagi",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ogre",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "โอเกอร์เมจิ",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "โอเกอร์เมไจ",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_omniknight",
+      "aliases": [
+        {
+          "text": "omniknight",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "omni",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ออมนิไนต์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ออมนิไนท์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_oracle",
+      "aliases": [
+        {
+          "text": "oracle",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ออราเคิล",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "โอราเคิล",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_pangolier",
+      "aliases": [
+        {
+          "text": "pangolier",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "pango",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "แพงโกลิเยร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "แพงโกเลียร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_phantom_assassin",
+      "aliases": [
+        {
+          "text": "phantomassassin",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "pa",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "แฟนทอมแอสซาซิน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_phantom_lancer",
+      "aliases": [
+        {
+          "text": "phantomlancer",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "pl",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "แฟนทอมแลนเซอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_phoenix",
+      "aliases": [
+        {
+          "text": "phoenix",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ฟีนิกซ์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ฟีนิกส์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_primal_beast",
+      "aliases": [
+        {
+          "text": "primalbeast",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ไพรมอลบีสต์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ไพรมัลบีสต์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_puck",
+      "aliases": [
+        {
+          "text": "puck",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "พัค",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_pudge",
+      "aliases": [
+        {
+          "text": "pudge",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "พัดจ์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_pugna",
+      "aliases": [
+        {
+          "text": "pugna",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "พักนา",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "พัคนา",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_queenofpain",
+      "aliases": [
+        {
+          "text": "queenofpain",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "qop",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "ควีนออฟเพน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_rattletrap",
+      "aliases": [
+        {
+          "text": "clockwerk",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "clock",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "คล็อกเวิร์ก",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "คล็อกเวิร์ค",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_razor",
+      "aliases": [
+        {
+          "text": "razor",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "เรเซอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_riki",
+      "aliases": [
+        {
+          "text": "riki",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ริกิ",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ริกี้",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_ringmaster",
+      "aliases": [
+        {
+          "text": "ringmaster",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ริงมาสเตอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_rubick",
+      "aliases": [
+        {
+          "text": "rubick",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "รูบิก",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "รูบิค",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_sand_king",
+      "aliases": [
+        {
+          "text": "sandking",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "sk",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "แซนด์คิง",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_shadow_demon",
+      "aliases": [
+        {
+          "text": "shadowdemon",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ชาโดว์ดีมอน",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ชาโดว์เดมอน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_shadow_shaman",
+      "aliases": [
+        {
+          "text": "shadowshaman",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ss",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "ชาโดว์ชามาน",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ชาโดว์ชาแมน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_shredder",
+      "aliases": [
+        {
+          "text": "timbersaw",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "timber",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ทิมเบอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ทิมเบอร์ซอว์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_silencer",
+      "aliases": [
+        {
+          "text": "silencer",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ไซเลนเซอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_skeleton_king",
+      "aliases": [
+        {
+          "text": "wraithking",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "wk",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "wraith",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เรธคิง",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_skywrath_mage",
+      "aliases": [
+        {
+          "text": "skywrathmage",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "sky",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "สกายเรธเมจ",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_slardar",
+      "aliases": [
+        {
+          "text": "slardar",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "สลาร์ดาร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_slark",
+      "aliases": [
+        {
+          "text": "slark",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "สลาร์ก",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "สลาร์ค",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_snapfire",
+      "aliases": [
+        {
+          "text": "snapfire",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "สแนปไฟร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "สแน็ปไฟร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_sniper",
+      "aliases": [
+        {
+          "text": "sniper",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "สไนเปอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_spectre",
+      "aliases": [
+        {
+          "text": "spectre",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "สเปคเตอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "สเป็คเตอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_spirit_breaker",
+      "aliases": [
+        {
+          "text": "spiritbreaker",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "bara",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "sb",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "สปิริตเบรกเกอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "สปิริตเบรคเกอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_storm_spirit",
+      "aliases": [
+        {
+          "text": "stormspirit",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ss",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "storm",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "สตอร์มสปิริต",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "สตอร์มสปิริท",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_sven",
+      "aliases": [
+        {
+          "text": "sven",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "สเวน",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "สเว่น",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_target_dummy",
+      "aliases": []
+    },
+    {
+      "hero_id": "npc_dota_hero_techies",
+      "aliases": [
+        {
+          "text": "techies",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "เทคกี้",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เทคกี้ส์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_templar_assassin",
+      "aliases": [
+        {
+          "text": "templarassassin",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ta",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "เทมพลาร์แอสซาซิน",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_terrorblade",
+      "aliases": [
+        {
+          "text": "terrorblade",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "tb",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "เทอร์เรอร์เบลด",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เทอเรอร์เบลด",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_tidehunter",
+      "aliases": [
+        {
+          "text": "tidehunter",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "tide",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ไทด์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ไทด์ฮันเตอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_tinker",
+      "aliases": [
+        {
+          "text": "tinker",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ทิงเกอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_tiny",
+      "aliases": [
+        {
+          "text": "tiny",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ไทนี",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ไทนี่",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_treant",
+      "aliases": [
+        {
+          "text": "treantprotector",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "treant",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ทรีเอนท์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ทรีเอนท์โพรเทคเตอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_troll_warlord",
+      "aliases": [
+        {
+          "text": "trollwarlord",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "troll",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "โทรลล์วอร์ลอร์ด",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "โทรลวอร์ลอร์ด",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_tusk",
+      "aliases": [
+        {
+          "text": "tusk",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ทัสก์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ทัสค์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_undying",
+      "aliases": [
+        {
+          "text": "undying",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "อันดายอิ้ง",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "อันไดอิ้ง",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_ursa",
+      "aliases": [
+        {
+          "text": "ursa",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "เออร์ซ่า",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_vengefulspirit",
+      "aliases": [
+        {
+          "text": "vengefulspirit",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "venge",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เวนจ์ฟูลสปิริต",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_venomancer",
+      "aliases": [
+        {
+          "text": "venomancer",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "veno",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "เวโนแมนเซอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_viper",
+      "aliases": [
+        {
+          "text": "viper",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ไวเปอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_visage",
+      "aliases": [
+        {
+          "text": "visage",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "วิซาจ",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "วิสซาจ",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_void_spirit",
+      "aliases": [
+        {
+          "text": "voidspirit",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "void",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "วอยด์สปิริต",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "วอยด์สปิริท",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_warlock",
+      "aliases": [
+        {
+          "text": "warlock",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "วอร์ล็อก",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "วอร์ล็อค",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_weaver",
+      "aliases": [
+        {
+          "text": "weaver",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "วีฟเวอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "วีเวอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_windrunner",
+      "aliases": [
+        {
+          "text": "windranger",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "wr",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "วินด์รันเนอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "วินด์เรนเจอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_winter_wyvern",
+      "aliases": [
+        {
+          "text": "winterwyvern",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ww",
+          "source": "hand",
+          "reviewed": false
+        },
+        {
+          "text": "วินเทอร์ไวเวิร์น",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_wisp",
+      "aliases": [
+        {
+          "text": "io",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "วิสป์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ไอโอ",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_witch_doctor",
+      "aliases": [
+        {
+          "text": "witchdoctor",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "wd",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "วิตช์ด็อกเตอร์",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "วิทช์ด็อกเตอร์",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "hero_id": "npc_dota_hero_zuus",
+      "aliases": [
+        {
+          "text": "zeus",
+          "source": "spoken_en",
+          "reviewed": false
+        },
+        {
+          "text": "ซุส",
+          "source": "team",
+          "reviewed": false
+        },
+        {
+          "text": "ซูส",
+          "source": "team",
+          "reviewed": false
+        }
+      ]
+    }
+  ]
+}

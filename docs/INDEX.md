@@ -81,6 +81,7 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 | [Position Danger Signal](design/POSITION-DANGER-SIGNAL.md) | proposal | draft 0.1.0, agent proposal, not owner approved | An outnumbered-near-the-own-hero signal from the GSI minimap block, with the 2026-12-01 capture results and limits | Engineering, QA, product owner |
 | [In-game top bar](design/TOPBAR-SPEC.md) | design | draft 0.1.0; owner-approved scope, design not reviewed | Per-slot life state, hero identity, ally ultimate dot and respawn number read from the in-game top bar, measured geometry, roster fields, data contract and planned tests (DEC-TOPBAR-CV; VISION-005) | Engineering, QA, Privacy |
 | [Minimap Hero ID Spike](../tools/spikes/minimap-hero-id/README.md) | evidence (spike) | no front matter | Read-only installed-game hero-id feasibility notes and verification limits | Engineering, vision, QA |
+| [Carry role tag generator](../tools/voice-role-tags/README.md) | runbook | no front matter | Builds the per-build static carry tag table for the voice 'carry' target from the owner's extracted hero scripts; draft rule is the owner's to confirm and every entry stays reviewed: false until then (DEC-VOICE-INTENTS-20261214) | Engineering |
 
 ## 6. Draft
 
@@ -114,6 +115,7 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 | [Command Deck current gap](design/visuals/command-deck/CURRENT-GAP.md) | notes | draft 0.1.0, agent draft, not approved (no DEC-VISUALS decision) | What the app builds today against each Command Deck board, weaknesses of the current UI with evidence, a proposed adoption order and what it does not decide | UX, engineering, product owner |
 | [Audio and event-media UI notes](design/visuals/s3-audio-ui/DESIGN-NOTES.md) | notes | draft 0.1.0, not approved | Reasons behind the Sprint 3 overlay banner and audio panel artboards (proposal; DEC-VISUALS open) | UX, engineering |
 | [kohbor-voice notes](../crates/kohbor-voice/NOTES.md) | notes | worker open questions, not approved | Open questions of the pure voice crate (turn state, PCM buffer, STT port; VOICE-003/004/005/007, DEC-VOICE-BUFFER) | Engineering |
+| [Hero alias generator](../tools/voice-aliases/README.md) | runbook | no front matter | Builds the hero alias table for the voice intent matcher from the per-build hero list and the game's own text; every alias stays reviewed: false until the owner reviews it (DEC-VOICE-INTENTS-20261214) | Engineering |
 | [kohbor-memory notes](../crates/kohbor-memory/NOTES.md) | notes | worker open questions, not approved | Open questions of the pure memory store (MEM-002/003) | Engineering |
 | [kohbor-recorder notes](../crates/kohbor-recorder/NOTES.md) | notes | worker open questions, not approved | Open questions of the pure clip planner (OBS-002/003, S8-1; OBS work paused by the owner 2026-12-04) | Engineering |
 | [kohbor-advice notes](../crates/kohbor-advice/NOTES.md) | notes | worker open questions, not approved | Open questions of the pure closed cloud projection (ADVICE-003) | Engineering |
