@@ -20,7 +20,7 @@ The [PRD](../product/PRD.md) defines needs, outcomes, scope and priorities; this
 
 ### 1.2 Scope and document status
 
-The full MVP covers local telemetry, admitted visible-screen observations, deterministic warnings, event media, control window and passive overlay, manual advice, local voice conversation, local history/memory, bounded summaries and explicit local highlights recording. Guest team-status sharing, private social coordination, the edge quick panel (UI-009), the hero pick card with consented public statistics (UI-010, STATS-001–003), and the deck draft strip (UI-012) are extensions. Premium authority and advanced services remain deferred unless explicitly scheduled.
+The full MVP covers local telemetry, admitted visible-screen observations, deterministic warnings, event media, control window and passive overlay, manual advice, local voice conversation, local history/memory, bounded summaries and explicit local highlights recording. Team-status sharing between signed-in players, private social coordination, the edge quick panel (UI-009), the hero pick card with consented public statistics (UI-010, STATS-001–003), and the deck draft strip (UI-012) are extensions. Premium authority and advanced services remain deferred unless explicitly scheduled.
 
 The first demonstration is a limited delivery milestone, not completion of the full MVP. Action-damage analysis remains subject to its recorded scope/data decision. Game injection, hidden enemy data, automatic gameplay actions, cloud voice/memory processing and inherited product compatibility are outside this baseline.
 
@@ -71,7 +71,7 @@ Local gameplay is independent of account, cloud, premium and relay availability.
 
 | User class | Principal need |
 |---|---|
-| Guest player | Start and use local functions offline |
+| Signed-in player, offline | Start and use local functions offline within the offline validity period (CORE-001) |
 | Active player | Receive timely, non-disruptive evidence-based information |
 | Voice/advice user | Obtain local answers with explicit capability/failure states |
 | Returning player | Inspect local history and control retained memory |
@@ -161,15 +161,15 @@ This controlled section and the structured registry represent the same requireme
 
 **Product needs:** PN-001, PN-021 · **Primary design:** CMP-STARTUP · **Design components:** CMP-STARTUP
 
-A user shall sign in before first use, and the first launch on an installation shall need the network. After that the local core shall start without network or paid entitlement from the stored session. The local core shall never depend on a paid entitlement. This takes effect when the online service is released; until then the alpha keeps optional sign-in (CR-ONLINE-ACCOUNT-AND-SERVER-DATA, Q1).
+A user shall sign in before use, and the first launch on an installation shall need the network. After that the local core shall start without network or paid entitlement from the stored session for as long as the offline validity period lasts: 30 days from the last successful online refresh of the session. When the validity has run out, when the clock was set back, or when the server reports the session revoked, the application shows a sign-in-needed state. While the application is in that state, the whole control UI except the sign-in screen and every player-facing output (overlay, orb, HUD, draft strip, timers, announcer, voice, alerts) stop; intake, the tray, Quit and the updater never stop, and local data on disk is kept. The gate never locks during a match (Draft to PostGame): the lock waits for the end of PostGame, the sign-in browser is not opened during a match and sign-out is refused during a match. Any Google account may sign in (no tester allow-list) and the gate logic does not depend on the provider. The local core shall never depend on a paid entitlement. The gate ships as the build flag `required-signin`, off by default in the code on main; it is turned on for the next alpha build (alpha.6) only after its native-gate slices pass and the owner has run a native test, and until a shipped build has it on the alpha keeps optional sign-in (DEC-REQUIRED-SIGNIN-GATE-20261216).
 
-**Failure behavior:** Do not lock gameplay functionality behind an entitlement check or behind a network call after the first sign-in. Account work runs on its own worker and is never awaited by intake, overlay or alert paths. First launch with no network shows an honest sign-in-needs-the-network state and starts nothing it cannot honestly run.
+**Failure behavior:** Do not lock gameplay functionality behind an entitlement check or behind a network call after the first sign-in; the only locks are expired validity and revocation, and neither takes effect during a match. Within validity no dialog appears when the network is down. Account work runs on its own worker and is never awaited by intake, overlay or alert paths. First launch with no network shows an honest sign-in-needs-the-network state and starts nothing it cannot honestly run. A hidden or bypassed gate that leaves an output running while the application is gated also fails.
 
-**AC-CORE-001:** Given an installation that has signed in once and now has no network, and a cold installation that has never signed in and has no network; when the player starts the application; then the signed-in installation starts and its local setup, permitted intake, overlay and available local functions are usable with account services shown unavailable and without any prompt; the never-signed-in installation shows that sign-in needs the network; account work runs on its own worker and intake, overlay and alert paths never await it.
+**AC-CORE-001:** Given an installation that has signed in once and now has no network and is within its 30-day offline validity, an installation whose validity has run out or whose clock was set back or whose session the server revoked, a cold installation that has never signed in (with and without network), and a match that is active when validity runs out or when sign-in is needed; when the player starts the application, or the validity or the session ends while it runs; then the installation within validity starts and its local setup, permitted intake, overlay and available local functions are usable with account services shown unavailable and without any prompt; after expired validity, a clock set back or revocation, and for a never-signed-in installation, the control window shows only the matching sign-in screen and every player-facing output stops while intake, the tray, Quit and the updater keep running and local data is kept; the never-signed-in installation without network shows that sign-in needs the network; during an active match nothing locks, no browser is opened for sign-in, sign-out is refused and the lock follows the end of PostGame; account work runs on its own worker and intake, overlay and alert paths never await it.
 
 **Verification:** synthetic, native, live; procedures TP-01, UAT-01; status NOT_RUN.
 
-**Open dependencies:** DEC-ALPHA-AUTH-DEVIATION, DEC-PRIVACY-LEGAL.
+**Open dependencies:** DEC-ALPHA-AUTH-DEVIATION, DEC-PRIVACY-LEGAL, DEC-MON-AGE-20261211, DEC-SIGNIN-FALLBACK.
 
 **Elaboration:** [PRD.md](../product/PRD.md), [SAD.md](../design/SAD.md)
 
@@ -2708,11 +2708,11 @@ Friend codes are random, non-sequential, checksummed, rotatable, and use a Kohbo
 
 **Product needs:** PN-001, PN-010 · **Primary design:** CMP-SOCIAL · **Design components:** CMP-SOCIAL
 
-Sessions are Kohbor-issued, short-lived, rotating, device-bound and stored under OS user-scoped protection; sign-out and switch erase all cached account data, stop uploads at once and return the app to the sign-in screen
+Sessions are Kohbor-issued, short-lived, rotating, device-bound and stored under OS user-scoped protection; sign-out and switch erase all cached account data, stop uploads at once and return the app to the sign-in screen. Sign-out is refused while a match is active, and the sign-in screen follows the gate rules of CORE-001 (DEC-REQUIRED-SIGNIN-GATE-20261216).
 
-**Failure behavior:** A session that is not Kohbor-issued, short-lived, rotating, device-bound and OS user-protected fails; cached account data remaining after sign-out or switch, or an upload after sign-out, also fails.
+**Failure behavior:** A session that is not Kohbor-issued, short-lived, rotating, device-bound and OS user-protected fails; cached account data remaining after sign-out or switch, or an upload after sign-out, also fails; a sign-out that is accepted during a match also fails.
 
-**AC-ACCOUNT-005:** Given a user has a Kohbor account session and cached account data; when the session is renewed, then the user signs out or switches accounts; then the session is short-lived, rotating, device-bound and stored under OS user-scoped protection, all cached account data is erased, uploads stop at once and the app shows the sign-in screen.
+**AC-ACCOUNT-005:** Given a user has a Kohbor account session and cached account data; when the session is renewed, then the user signs out or switches accounts, once with no match active and once during a match; then the session is short-lived, rotating, device-bound and stored under OS user-scoped protection; with no match active all cached account data is erased, uploads stop at once and the app shows the sign-in screen; during a match the sign-out is refused with the reason shown and nothing is erased.
 
 **Verification:** synthetic, native; procedures TP-01, TP-10, UAT-10; status NOT_RUN.
 
@@ -2730,11 +2730,11 @@ Sessions are Kohbor-issued, short-lived, rotating, device-bound and stored under
 
 **Product needs:** PN-001, PN-010 · **Primary design:** CMP-SOCIAL · **Design components:** CMP-SOCIAL
 
-With no network or no account service, startup and every local function of a signed-in installation are unaffected; the account surface reports offline or unavailable without prompting
+With no network or no account service, startup and every local function of a signed-in installation within its offline validity period (30 days from the last successful online refresh) are unaffected; the account surface reports offline or unavailable without prompting. When the validity has run out, CORE-001 applies.
 
-**Failure behavior:** Network or account-service unavailability must not interrupt startup or any local function, or prompt the user.
+**Failure behavior:** Within the offline validity period, network or account-service unavailability must not interrupt startup or any local function, or prompt the user.
 
-**AC-ACCOUNT-006:** Given the device has no network or the account service is unavailable and the installation has signed in before; when the application starts and the user uses local functions; then startup and every local function are unaffected and the account surface reports offline or unavailable without prompting.
+**AC-ACCOUNT-006:** Given the device has no network or the account service is unavailable and the installation has signed in before and is within its 30-day offline validity; when the application starts and the user uses local functions; then startup and every local function are unaffected and the account surface reports offline or unavailable without prompting.
 
 **Verification:** synthetic, native; procedures TP-01, UAT-01; status NOT_RUN.
 
