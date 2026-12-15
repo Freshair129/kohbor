@@ -27,7 +27,7 @@ Record PASS, FAIL, SKIP or INDETERMINATE. Missing prerequisites, untested config
 | Game presentation | Borderless fullscreen, default HUD, minimap bottom-left |
 | Reference hardware tier | Six physical cores / twelve logical processors, 16 GB RAM, compatible desktop-capture GPU, display at least 60 Hz |
 | Voice languages | Thai and English, including separately reported code-switch cases |
-| Account/connectivity | Guest, signed in, cold offline, network loss, sign-out/revocation/account switch |
+| Account/connectivity | Never signed in (online and offline), signed in, offline within and past the validity period, network loss, sign-out/revocation/account switch |
 
 Record CPU/GPU SKU, memory, driver, OS, audio device/backend, display settings, game patch, model/labels hashes and build identity.
 

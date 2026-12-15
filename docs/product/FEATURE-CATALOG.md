@@ -36,7 +36,7 @@ approval_status: "not_approved"
 | Multi-provider router / tone presets | Later | Never on alert path |
 | Broadcast co-host / dynamic soundtrack | Later | Distinct privacy and media requirements |
 | Store/wallet/payments/security recovery | Later service | Separate design/operational authorization |
-| Account required before use (no guest) | Deferred | DEC-MON-ACCOUNT-REQUIRED; applies when the online service is released |
+| Account required before use (no guest) | Deferred | DEC-MON-ACCOUNT-REQUIRED; ships as the build flag `required-signin`, off by default, on for the next alpha build after its slices pass and the owner's native test (DEC-REQUIRED-SIGNIN-GATE-20261216) |
 | Store: announcer packs | Deferred | Free to browse and own; sale needs DEC-STORE-* and rights; packs first |
 | Subscription: full Analytics | Deferred | Subscriber; last-match card and Playback stay free (DEC-MON-SUB-SCOPE) |
 | Credit wallet | Deferred | Credits pay only for the agent; sold after the legal answer on prepaid credits (DEC-MON-CREDIT-POLICY) |

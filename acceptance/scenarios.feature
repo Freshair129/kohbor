@@ -4,10 +4,10 @@ Feature: Brand-neutral desktop companion target behavior
 
   @CORE-001 @mvp
   Scenario: AC-CORE-001 Sign-in before use, account-independent local operation after
-    Given an installation that has signed in once and now has no network, and a cold installation that has never signed in and has no network
-    When the player starts the application
-    Then the signed-in installation starts and its local setup, permitted intake, overlay and available local functions are usable with account services shown unavailable and without any prompt; the never-signed-in installation shows that sign-in needs the network; account work runs on its own worker and intake, overlay and alert paths never await it
-    And failure behavior is: Do not lock gameplay functionality behind an entitlement check or behind a network call after the first sign-in. Account work runs on its own worker and is never awaited by intake, overlay or alert paths. First launch with no network shows an honest sign-in-needs-the-network state and starts nothing it cannot honestly run.
+    Given an installation that has signed in once and now has no network and is within its 30-day offline validity, an installation whose validity has run out or whose clock was set back or whose session the server revoked, a cold installation that has never signed in (with and without network), and a match that is active when validity runs out or when sign-in is needed
+    When the player starts the application, or the validity or the session ends while it runs
+    Then the installation within validity starts and its local setup, permitted intake, overlay and available local functions are usable with account services shown unavailable and without any prompt; after expired validity, a clock set back or revocation, and for a never-signed-in installation, the control window shows only the matching sign-in screen and every player-facing output stops while intake, the tray, Quit and the updater keep running and local data is kept; the never-signed-in installation without network shows that sign-in needs the network; during an active match nothing locks, no browser is opened for sign-in, sign-out is refused and the lock follows the end of PostGame; account work runs on its own worker and intake, overlay and alert paths never await it
+    And failure behavior is: Do not lock gameplay functionality behind an entitlement check or behind a network call after the first sign-in; the only locks are expired validity and revocation, and neither takes effect during a match. Within validity no dialog appears when the network is down. Account work runs on its own worker and is never awaited by intake, overlay or alert paths. First launch with no network shows an honest sign-in-needs-the-network state and starts nothing it cannot honestly run. A hidden or bypassed gate that leaves an output running while the application is gated also fails.
 
   @CORE-002 @mvp
   Scenario: AC-CORE-002 Resource containment before UI
@@ -600,16 +600,16 @@ Feature: Brand-neutral desktop companion target behavior
   @ACCOUNT-005 @extension
   Scenario: AC-ACCOUNT-005 Protected Kohbor sessions and cache clearing
     Given a user has a Kohbor account session and cached account data
-    When the session is renewed, then the user signs out or switches accounts
-    Then the session is short-lived, rotating, device-bound and stored under OS user-scoped protection, all cached account data is erased, uploads stop at once and the app shows the sign-in screen
-    And failure behavior is: A session that is not Kohbor-issued, short-lived, rotating, device-bound and OS user-protected fails; cached account data remaining after sign-out or switch, or an upload after sign-out, also fails.
+    When the session is renewed, then the user signs out or switches accounts, once with no match active and once during a match
+    Then the session is short-lived, rotating, device-bound and stored under OS user-scoped protection; with no match active all cached account data is erased, uploads stop at once and the app shows the sign-in screen; during a match the sign-out is refused with the reason shown and nothing is erased
+    And failure behavior is: A session that is not Kohbor-issued, short-lived, rotating, device-bound and OS user-protected fails; cached account data remaining after sign-out or switch, or an upload after sign-out, also fails; a sign-out that is accepted during a match also fails.
 
   @ACCOUNT-006 @extension
   Scenario: AC-ACCOUNT-006 Offline account independence
-    Given the device has no network or the account service is unavailable and the installation has signed in before
+    Given the device has no network or the account service is unavailable and the installation has signed in before and is within its 30-day offline validity
     When the application starts and the user uses local functions
     Then startup and every local function are unaffected and the account surface reports offline or unavailable without prompting
-    And failure behavior is: Network or account-service unavailability must not interrupt startup or any local function, or prompt the user.
+    And failure behavior is: Within the offline validity period, network or account-service unavailability must not interrupt startup or any local function, or prompt the user.
 
   @ACCOUNT-007 @extension
   Scenario: AC-ACCOUNT-007 Product-scoped token authority
