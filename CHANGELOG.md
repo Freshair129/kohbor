@@ -13,6 +13,10 @@ has passed a native acceptance test; the RTM records that.
 
 ## [Unreleased]
 
+## [0.4.0-alpha.5] — 2026-12-16
+
+Built from `main` at commit bfc5fb55, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 or 0.4.0-alpha.4 update in the app. This is a Lab build: Lab and developer tools are visible.
+
 ### Added
 - Built-in announcer packs: VRZO, Nakom (น้าค่อม) and Sniper meme ship with the app and appear in the pack library
   marked "ติดมากับแอป" (Built in). They are installed on first start through the normal pack install checks, never
@@ -27,6 +31,21 @@ has passed a native acceptance test; the RTM records that.
   enemy makes no sound. It is based on the enemy count only; it is not the gank detector and it shows no ETA.
   It plays only in a live match with fresh data, honours mute, never cuts an announcer clip and is never played
   in a replay or demo. Turn it off in Settings > Alerts & objectives. Log line: `risk_test_cue_played`.
+- Analytics: a ten-tab match page, a parity baseline against public match sites, per-hero Builds and Lanes tabs, and a
+  Performance tab (UI-037). Performance compares this match with your earlier matches on the same hero and the same
+  patch. It needs at least 3 such matches and says "not enough data" below that; it shows this match, mean, median and
+  count for net worth, last hits, kills, deaths, assists and hero damage, and never shows other players, a score, a grade
+  or a win probability. Everything is computed on your PC from matches you already have.
+- Live: last-seen enemy marks on the minimap, cleared for enemies the top bar shows dead (UI-027); Live cards gain
+  per-hero net worth, level, experience lines, a heroes-killed matrix and support purchases (UI-023).
+- Enemy ultimate timers started from the scoreboard reader or from a report (Preview, Lab build).
+- Overlays can be hidden from screen capture (A4).
+- Game data moved to patch 7.42: rune spots, Roshan pit rule and the stats pack.
+- Voice assistant groundwork (Preview, Lab build only, off until you consent to the microphone): push-to-talk, Thai
+  intents, local speech recognition and answers when you set up the local components yourself. The app does not ship
+  the speech or answer models.
+- Required sign-in (account gate) exists in the code behind a build flag that is OFF in this release; nothing changes
+  for you.
 
 ### Changed
 - The audible cue switch of the gank evaluator (`AUDIBLE_MISSING_GANK_APPROVED`) is on, at the owner's request, for
@@ -63,6 +82,14 @@ has passed a native acceptance test; the RTM records that.
   first and its limit is unchanged, and the app keeps its CPU cap, low thread priorities and capture rate limits so it
   stays off the game's resources.
 
+### Fixed
+- Analytics: tower labels use the Dota tier names T1 to T4, building labels read in time order, and the teamfight row
+  layout was fixed.
+- The overlay now shows even when the window frame refresh fails.
+- The river bounty timer shows only for the 0:00 spawn.
+- Replay folders missing from the index are adopted, and one conflict no longer blocks the watcher.
+- GSI setup offers to replace a conflicting config while the listener is bound; the app now requests all 15 GSI blocks.
+
 ### Known limits
 - River times come from two 7.42 replays and stay marked "ต้องตรวจ" on the side lanes until the speed rule is confirmed.
 - Checked in a browser build at 1366×768 and 1920×1080 only; the native check on a real install is pending.
@@ -70,6 +97,11 @@ has passed a native acceptance test; the RTM records that.
   playing and is skipped after 0.25 s of waiting. Not yet measured in a live match; for the lowest delay set GSI
   throttle 0.1 and buffer 0 (the app does not change your GSI file).
 - Built-in packs are bundled only in builds made with the pack files present; a build without them skips this step.
+- All of the above was checked with synthetic tests and browser previews; the native check on a real install and in a
+  live match is pending.
+- The built-in packs have no clip for the low-health alert (`health_low`); the "retreat" line works only as the critical
+  danger alert and depends on the approved-critical-sound rule.
+- Voice features need local components that are not part of the installer.
 
 ## [0.4.0-alpha.4] — 2026-11-29
 
@@ -159,27 +191,28 @@ First closed super-user alpha (commit e704af2). Lab build.
 
 ## Feature availability
 
-| Feature | 0.4.0-alpha.1 | 0.4.0-alpha.3 | 0.4.0-alpha.4 |
-|---|---|---|---|
-| Announcer voices and packs | Ready | Ready (up to 4 packs) | Ready |
-| Draft hero suggestions | Ready | Ready | Ready |
-| Rune and low-HP alerts | Ready | Ready | Ready |
-| Risk meter | Ready | Ready | Ready |
-| Google sign-in (optional) | Ready | Ready | Ready |
-| Overview | Ready | Ready (best hero, lane nemesis) | Ready |
-| Live no-scroll layout and post-game summary | — | Ready | Ready (post-game breakdown) |
-| Second-monitor mode | — | Ready | Ready |
-| Replay library and parsing | — | Preview (Lab) | Preview (Lab) |
-| Analytics page | — | Preview | Preview (replay jungle section) |
-| Hero benchmarks (OpenDota, opt-in) | — | Preview | Preview |
-| AI assistant (own key, opt-in) | — | Preview | Preview |
-| Sectioned Settings and layout editor | — | Ready | Ready |
-| Replay fetch via OpenDota (opt-in) | — | — | Preview |
-| Game Data: Jungle and Lane | — | — | Ready |
-| In-app signed updates | Ready (old key) | Ready (new key) | Ready |
-| Store | — | Preview (Developer mode) | Preview (Developer mode) |
+| Feature | 0.4.0-alpha.1 | 0.4.0-alpha.3 | 0.4.0-alpha.4 | 0.4.0-alpha.5 |
+|---|---|---|---|---|
+| Announcer voices and packs | Ready | Ready (up to 4 packs) | Ready | Ready |
+| Draft hero suggestions | Ready | Ready | Ready | Ready |
+| Rune and low-HP alerts | Ready | Ready | Ready | Ready |
+| Risk meter | Ready | Ready | Ready | Ready |
+| Google sign-in (optional) | Ready | Ready | Ready | Ready |
+| Overview | Ready | Ready (best hero, lane nemesis) | Ready | Ready |
+| Live no-scroll layout and post-game summary | — | Ready | Ready (post-game breakdown) | Ready (post-game breakdown) |
+| Second-monitor mode | — | Ready | Ready | Ready |
+| Replay library and parsing | — | Preview (Lab) | Preview (Lab) | Preview (Lab) |
+| Analytics page | — | Preview | Preview (replay jungle section) | Preview (ten tabs, Performance tab) |
+| Hero benchmarks (OpenDota, opt-in) | — | Preview | Preview | Preview |
+| AI assistant (own key, opt-in) | — | Preview | Preview | Preview |
+| Sectioned Settings and layout editor | — | Ready | Ready | Ready |
+| Replay fetch via OpenDota (opt-in) | — | — | Preview | Preview |
+| Game Data: Jungle and Lane | — | — | Ready | Ready |
+| In-app signed updates | Ready (old key) | Ready (new key) | Ready | Ready |
+| Store | — | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) |
 
-[Unreleased]: https://github.com/Freshair129/kohbor/compare/v0.4.0-alpha.4...main
+[Unreleased]: https://github.com/Freshair129/kohbor/compare/v0.4.0-alpha.5...main
+[0.4.0-alpha.5]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.5
 [0.4.0-alpha.4]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.4
 [0.4.0-alpha.3]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.3
 [0.4.0-alpha.2]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.2
