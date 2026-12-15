@@ -3702,6 +3702,44 @@
         "DEC-SIGNIN-FALLBACK"
       ],
       "closure_evidence": "coord:reports/2026-12-15-audit-decision-pack.md (agent analysis; recommendations A1-A8)"
+    },
+    {
+      "id": "DEC-LIVE-IDLE-BOARD-20261216",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "The Live page layout when no match is in progress (UI-002), the collapse of the post-game summary, and the idle-state wording of AC-UI-002. The header chip change is a separate task.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-16",
+      "channel": "owner in chat with the lead session 2026-12-16 after reading coord:design/live-idle-20261216/LIVE-IDLE-DESIGN.md section 7; relayed by the lead to the drafting session and recorded by an agent (docs/governance/records/2026-12-16-cr-live-idle-board.md). The owner's exact words were not relayed.",
+      "owner_words": "accepted all 8 recommended defaults of the design (exact Thai words not relayed to the recording agent)",
+      "decision": "The owner accepted the 8 recommendations of the Live idle design. (1) UI-002 is amended: the ten shared hero cards, the minimap pane, the scoreboard and the kill-momentum bar show only in the draft, pregame, live and post-game phases; in none/menu, loading, unknown and host-lost, and after the post-game summary is closed, Live shows an Idle Board. (2) The full post-game summary stays through post_game; when the phase returns to none it collapses into a last-match card whose 'ดูสรุปเต็ม' button reopens it until a new draft starts; no timer. (3) The header status chips are not changed here; hiding chips that read '—' while Dota is closed is a separate task. (4) The Idle Board keeps the 'วันนี้' tile and drops 'เมื่อวาน' and best hero of the week, which belong to Overview (UI-020). (5) One announcer-pack line appears only when no pack is selected or its media is not ready. (6) The GSI install button is the primary action when the GSI file is not installed. (7) No prepare-before-play feature (hero pool, draft hints) is added. (8) 'เริ่ม Dota 2' stays in the header and is repeated as the primary action of the board while Dota is not running. The board shows one headline (host lost, Steam missing, GSI not installed, Dota closed or launching, GSI restart needed, GSI stale or problem, loading, ready) with at most one primary action; GSI waiting while Dota is closed is not a problem. Every value uses an existing source; unknown stays an em dash. Applied on branch docs/cr-live-idle-board-20261216: UI-002 and AC-UI-002, UX-SPEC, USE-CASES JRN-008, TEST-PLAN TP-05, UAT-PLAN UAT-05, SRS, RTM and scenarios regenerated. The wording awaits the owner's read.",
+      "reason": "The owner reported that Live shows ten empty 'ไม่ทราบฮีโร่' cards and a stale post-game summary when not in a match. UI-002 required exactly that, so the requirement had to change before any code.",
+      "alternatives_considered": [
+        "Keep the ten cards in every phase (the baseline; rejected by the owner).",
+        "Collapse the summary by hand only, or after a time limit (the design's alternatives for item 2; the owner took the phase-based default).",
+        "Add a prepare-before-play panel with hero pool and draft hints (rejected: no admitted data source and a new feature)."
+      ],
+      "affected_need_ids": [
+        "PN-005"
+      ],
+      "affected_requirement_ids": [
+        "UI-002"
+      ],
+      "related": [
+        "DEC-SESSION-MONITOR",
+        "DEC-POSTGAME-BREAKDOWN",
+        "DEC-REPLAY-AUTOFETCH",
+        "DEC-UX-REVIEW-20261125",
+        "DEC-LIVE-SECOND-MONITOR"
+      ],
+      "safe_interim": "Until the owner has read the wording and the Idle Board is built, the Live page keeps its current behaviour; the amended text is the target, not an implementation claim.",
+      "closure_evidence": "The owner's read of the UI-002 / AC-UI-002 wording, then synthetic, native and live evidence for the Idle Board (all NOT_RUN today).",
+      "open_questions": [
+        "Whether the loading phase belongs to the Idle Board (this CR puts it there).",
+        "Whether the 24 h stale cue (date and dashed border) on the last-match card is accepted; it is a display convention, not a threshold.",
+        "When the header chip change is scheduled."
+      ]
     }
   ]
 }
