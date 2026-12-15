@@ -1055,7 +1055,7 @@
       "milestone": "M6",
       "blocks": "A second sign-in provider for players without Google",
       "owner_role": "product owner",
-      "safe_interim": "Players without Google stay guests.",
+      "safe_interim": "Players without Google stay guests. (Superseded 2026-12-16: there is no guest mode, so this interim is impossible once the gate is on. Until a second provider is decided, Google is the only provider during the alpha and any Google account may sign in: DEC-AUDIT-PACK-A-20261215 D8 and DEC-REQUIRED-SIGNIN-GATE-20261216.)",
       "closure_evidence": "Owner decides whether and which provider (Steam OpenID is the reviewer's candidate; it also becomes the primary sign-in if Google production access cannot be obtained).",
       "proposed_on": "2026-11-12",
       "proposal_ref": "docs/design/ACCOUNT-IDENTITY-REVIEW.md",
@@ -3145,7 +3145,7 @@
       "owner_words": "บังคับให้ต้องมีไอดี ไม่เอาแบบguest เราจะเก็บเป็นuser profile เพื่อวิเคราะห์ (scope chosen by the owner when asked: \"ต้องล็อกอินก่อนใช้แอป\")",
       "decision": "There is no guest mode. Every user has a Kohbor account and signs in before using the app. The first launch on an installation needs the network to sign in; afterwards the app starts offline on the stored session and the offline features (local cues from the own admitted state, installed packs) work as already decided, while server-produced capabilities need the network. Kohbor keeps a user profile per account to analyse that player's play. This reverses the owner's earlier rejection of mandatory sign-in for the whole app (DEC-SIGNIN-OPTIONAL).",
       "reason": "Owner wants every player on the platform with a profile for personalised analytics and a harder-to-copy product.",
-      "not_decided": "How long a stored session lets the app start offline before it must be verified online again; what the profile holds and its retention (the rule 26 allow-list, ACCOUNT-002 'no email, profile or provider token' and the alpha's recorded deviations need a successor); the lawful basis and PDPA review for a mandatory account and profile (consent cannot be made a condition of use, so the Kohbor Online opt-in of DEC-MON-DATA-EGRESS-20261211 still decides what is uploaded); minimum age (D-11); sign-in provider options beyond Google; migration of existing alpha testers; the onboarding screens. No requirement text changes yet: CORE-001, PRD rule 1 and ACCOUNT-002 stay as written until their change requests are approved. No build is authorised.",
+      "not_decided": "How long a stored session lets the app start offline before it must be verified online again; what the profile holds and its retention (the rule 26 allow-list, ACCOUNT-002 'no email, profile or provider token' and the alpha's recorded deviations need a successor); the lawful basis and PDPA review for a mandatory account and profile (consent cannot be made a condition of use, so the Kohbor Online opt-in of DEC-MON-DATA-EGRESS-20261211 still decides what is uploaded); minimum age (D-11); sign-in provider options beyond Google; migration of existing alpha testers; the onboarding screens. No requirement text changes yet: CORE-001, PRD rule 1 and ACCOUNT-002 stay as written until their change requests are approved. No build is authorised. Amended 2026-12-16 by DEC-REQUIRED-SIGNIN-GATE-20261216: the offline validity is 30 days from the last successful online refresh (DEC-AUDIT-PACK-A-20261215 D11); CORE-001, PRD rule 1, ACCOUNT-005, ACCOUNT-006 and SECURITY-PRIVACY rule 14 now say so in text, and the trigger is the build flag required-signin (off by default, on for alpha.6 after its slices pass and the owner runs a native test) in place of the online-service release; still not decided: the lawful basis, minimum age, terms, providers beyond Google, the migration policy for alpha testers and the onboarding screens.",
       "open_conflicts": [
         "CORE-001 ('local core starts without account') and PRD rule 1.",
         "ACCOUNT-002 and rule 26 (stores no profile).",
@@ -3702,6 +3702,30 @@
         "DEC-SIGNIN-FALLBACK"
       ],
       "closure_evidence": "coord:reports/2026-12-15-audit-decision-pack.md (agent analysis; recommendations A1-A8)"
+    },
+    {
+      "id": "DEC-REQUIRED-SIGNIN-GATE-20261216",
+      "status": "decided",
+      "milestone": "M1",
+      "blocks": "The text of CORE-001, PRD rule 1, ACCOUNT-005, ACCOUNT-006, SECURITY-PRIVACY rule 14 and ACCOUNT-REGISTRATION-UX for the required sign-in gate, and the release trigger of the gate build flag. The CR text itself still awaits the owner's read.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-16",
+      "channel": "owner in chat on 2026-12-16, relayed to this session by the lead session and recorded by an agent",
+      "owner_words": "Relayed in English by the lead session (the original Thai was not available to the recording agent): the app should require login; whoever downloads it must have a signed-in account to use it, like Highground. Six answers followed to the open questions O1 to O5 of coord:reports/2026-12-15-required-signin-build-plan.md and to D11 of the audit pack.",
+      "decision": "1. Sign-in becomes required before use (plan O1 and O2). The gate ships as the Cargo feature required-signin, off by default in code on main, and is turned on for the next alpha build (alpha.6) only after plan slices S3 to S5 pass and the owner has run a native test. 2. Any Google account may sign in. There is no allow-list of approved testers; one was not requested and would be a new feature. Google only for the alpha (D8 as already fixed in DEC-AUDIT-PACK-A-20261215). 3. Gate scope (O3): while gated, the whole UI and every player-facing output (overlay, orb, HUD, draft strip, timers, announcer, voice, alerts) stop; intake, the tray, Quit and the updater never stop; local data on disk is kept. 4. Live match (O4): the gate never locks during a match (Draft to PostGame); the lock is deferred to the end of PostGame; the sign-in browser is never opened during a match; sign-out is refused during a match. 5. Provider (O5): Supabase Auth now, the gate logic is provider-neutral. 6. Offline validity is 30 days from the last successful online refresh (D11 of DEC-AUDIT-PACK-A-20261215).",
+      "reason": "The owner wants every user of a downloaded build to have an account, as the reference product does, without locking a player out of a match or breaking the local core.",
+      "not_decided": "The lawyer items D1 (lawful basis), D9 (minimum age) and D10 (terms and privacy notice) and Parts B and C of the audit pack; the terms, age-band and consent screens (plan slice S7); a second sign-in provider before the public opening; the migration policy for installed alpha testers (the plan's proposal is not recorded as decided); the milestone alignment of ACCOUNT-005 and ACCOUNT-006 with CORE-001; the plan's other proposed numbers (three-day near-expiry notice, 24-hour clock tolerance); the Thai screen wording, which has had no native-speaker review. No threshold changes. No build, release, signing, push or merge is authorised by this record; code for S3 to S5 is a separate owner authorisation.",
+      "related": [
+        "DEC-MON-ACCOUNT-REQUIRED-20261211",
+        "DEC-AUDIT-PACK-A-20261215",
+        "DEC-SIGNIN-FALLBACK",
+        "DEC-MON-AGE-20261211",
+        "DEC-MON-DATA-EGRESS-20261211",
+        "DEC-ALPHA-AUTH-DEVIATION",
+        "DEC-PRIVACY-LEGAL"
+      ],
+      "closure_evidence": "docs/governance/records/2026-12-16-cr-required-signin-gate.md (agent record of the owner's relayed statements); coord:reports/2026-12-15-required-signin-build-plan.md (agent plan)"
     },
     {
       "id": "DEC-LIVE-IDLE-BOARD-20261216",

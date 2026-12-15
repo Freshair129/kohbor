@@ -19,7 +19,7 @@ These player tasks validate [PRD needs](../product/PRD.md) against the [SRS](../
 
 ### UAT-01 — Start independently
 
-**PN-001; JRN-001; CORE-001, CORE-003, CORE-004, CORE-005.** Prepare a fresh installed test profile with network off and unrelated game configuration backed up. Launch signed out, inspect setup, reconnect and optionally sign out again. Observe available local controls, honest unavailable services and preserved unrelated configuration. **Evidence:** startup receipt, configuration comparison and status capture.
+**PN-001; JRN-001; CORE-001, CORE-003, CORE-004, CORE-005.** Prepare a fresh installed test profile with network off and unrelated game configuration backed up. Launch never signed in with the network off (the sign-in-needs-the-network screen must show and nothing may start), reconnect and sign in, then relaunch offline within the 30-day validity and inspect setup; sign out again only outside a match. Observe available local controls, honest unavailable services and preserved unrelated configuration. **Evidence:** startup receipt, configuration comparison and status capture.
 
 ### UAT-02 — Recognize unavailable information
 

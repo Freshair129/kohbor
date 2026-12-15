@@ -10,7 +10,9 @@ authority: "Frontend design output for the product owner; PROPOSED, changes no b
 
 # Account registration UX: first sign-in and account creation
 
-> **Superseded wording (2026-12-12, CR-UX-ONLINE-STATES, owner "อนุมัติตามแนะนำทั้งชุด"):** where this document says guest, signed-out use or optional sign-in, read DEC-MON-ACCOUNT-REQUIRED-20261211: there is no guest mode and every user signs in before using the app, effective when the online service is released (the alpha keeps optional sign-in until then). The text below is kept as history and is not edited.
+> **Superseded wording (2026-12-12, CR-UX-ONLINE-STATES, owner "อนุมัติตามแนะนำทั้งชุด"):** where this document says guest, signed-out use or optional sign-in, read DEC-MON-ACCOUNT-REQUIRED-20261211: there is no guest mode and every user signs in before using the app, effective when the online service is released (the alpha keeps optional sign-in until then). The text below is kept as history and is not edited, except the dated reading of 2026-12-16 below and section 6.11.
+>
+> **Required sign-in reading (2026-12-16, DEC-REQUIRED-SIGNIN-GATE-20261216, owner statements relayed by the lead; CR text awaits the owner's read):** the trigger is the build flag `required-signin`, off by default and turned on for the next alpha build (alpha.6) after its slices pass and the owner has run a native test. When the flag is on: **A1** is the sign-in screen that stops the app until the user signs in ("account is optional" no longer applies; see G1); **A1b** (service not open) is read as "sign-in needs the network or the service is down" and shows G3 instead of letting the user continue; **A1c** (match live) keeps its rule and its screen is G7: signed out, nothing is started, the browser is not opened until the match ends; the website headline of 6.10 ("an account is optional") stops being true and must be replaced when the flag ships. Any Google account may sign in, so `signin.alpha` and `err.google.alpha` ("only invited accounts") are not used.
 
 Author role: frontend designer (an agent). This is a design proposal, not human approval, not a legal review and not product code.
 Artboard: [`visuals/command-deck/register.html`](visuals/command-deck/register.html) (static; open it over HTTP or from disk).
@@ -328,6 +330,36 @@ The page shows no identifier, token, name or friend code, sets no cookie and loa
 
 Full sentences for each item are in the artboard. The headline is a proposal, not an approved tagline. The page makes no claim about the Share list beyond
 "you choose": the Share list model itself is still an open owner decision (DESIGN-NOTES §11 item 1).
+
+### 6.11 Required sign-in gate screens (G1 to G10)
+
+Added 2026-12-16 under DEC-REQUIRED-SIGNIN-GATE-20261216. Source: `coord:reports/2026-12-15-required-signin-build-plan.md` section 2, which is an agent proposal. **The Thai below was machine-drafted and has not been read by a native Thai speaker or by the owner.** Validity is 30 days from the last successful online refresh (DEC-AUDIT-PACK-A-20261215); every screen is shown in the control window only and none opens a dialog over a match. Existing keys are reused where one fits (6.2 hand-off, 6.5 offline, 6.8 revoked).
+
+| Id | When | Key | Thai | English (gloss) |
+| --- | --- | --- | --- | --- |
+| G1 | First launch, online, no stored session | gate.first.title | เข้าสู่ระบบก่อนเริ่มใช้งาน | Sign in before you start |
+| | | gate.first.body | เกาะเบาะใช้บัญชีเกาะเบาะ เข้าสู่ระบบด้วย Google ในเบราว์เซอร์ของคุณ เราไม่เคยขอรหัสผ่านในแอปนี้ | Kohbor uses a Kohbor account. Sign in with Google in your browser. We never ask for a password in this app. |
+| | | gate.first.action | เข้าสู่ระบบด้วย Google | Sign in with Google |
+| G2 | Browser hand-off | (reuse A2, A3 and 6.2) | - | - |
+| G3 | First launch, no network or service down | gate.net.title | ต้องต่อเน็ตเพื่อเข้าสู่ระบบครั้งแรก | You need the internet for the first sign-in |
+| | | gate.net.body | ต่ออินเทอร์เน็ตแล้วลองอีกครั้ง หลังจากนั้นเปิดแอปได้แม้ไม่มีเน็ต | Connect to the internet and try again. After that the app opens without it. |
+| | | gate.net.action | ลองเชื่อมต่ออีกครั้ง | Try to connect again |
+| G4a | Signed in, offline, within validity | (reuse A6 and 6.5; no dialog) | - | - |
+| G4b | Offline, near the end of validity | gate.near | ต้องต่อเน็ตเพื่อตรวจสอบบัญชีภายใน {n} วัน | You need to go online to check your account within {n} days |
+| G5 | Validity ran out (or clock set back) | gate.expired.title | ต้องต่อเน็ตเพื่อตรวจสอบบัญชี | You need to go online to check your account |
+| | | gate.expired.body | ไม่ได้ตรวจสอบบัญชีนานเกิน {V} วันแล้ว ต่อเน็ตสักครั้งแล้วใช้งานต่อได้ ข้อมูลในเครื่องของคุณยังอยู่ครบ | Your account has not been checked for more than {V} days. Go online once and carry on. Your data on this PC is all still here. |
+| | | gate.expired.action | ลองเชื่อมต่ออีกครั้ง | Try to connect again |
+| G6 | Server rejected the session | revoked.head (6.8) | เครื่องนี้ออกจากระบบแล้ว | This PC was signed out |
+| | | gate.revoked.body | มีการออกจากระบบจากอุปกรณ์อื่น หรือการเข้าสู่ระบบหมดอายุ ข้อมูลบัญชีในเครื่องถูกลบแล้ว ประวัติการเล่นในเครื่องยังอยู่ เข้าสู่ระบบอีกครั้งเมื่อพร้อม | You were signed out from another device, or the sign-in expired. Account data on this PC was erased. Your play history here is still kept. Sign in again when you are ready. |
+| G7 | Signed out while a match is live | gate.live.title | รอจบแมตช์ก่อนเข้าสู่ระบบ | Wait for the match to end before signing in |
+| | | gate.live.body | เราไม่เปิดเบราว์เซอร์ระหว่างเล่น เพื่อไม่ให้เกมสะดุด เข้าสู่ระบบได้เมื่อแมตช์จบ | We do not open a browser while you play, so your game is not interrupted. You can sign in when the match ends. (The button is disabled and says why.) |
+| G8 | Sign-out pressed during a match | gate.signout.live | ออกจากระบบได้เมื่อแมตช์จบ | You can sign out when the match ends |
+| G9 | Not defined in the plan | - | - | Reserved. The plan lists G1 to G10 but gives wording for G1, G3, G4b, G5, G6, G7, G8 and G10 only; nothing is invented here. |
+| G10 | One-time notice for an installed alpha tester (migration policy not decided) | gate.migrate.title | เวอร์ชันนี้ต้องเข้าสู่ระบบก่อนใช้งาน | This version needs a sign-in before use |
+| | | gate.migrate.body.signedin | คุณเข้าสู่ระบบอยู่แล้ว ไม่ต้องทำอะไร | You are already signed in. Nothing to do. |
+| | | gate.migrate.body.guest | เวอร์ชันนี้ต้องเข้าสู่ระบบด้วย Google ก่อนใช้งาน ข้อมูลในเครื่องของคุณยังอยู่ | This version needs a Google sign-in before use. Your data on this PC is still here. |
+
+Terms, age band and Kohbor Online opt-in screens are not designed here: their text is the lawyer's (D1, D9, D10). The website entry (6.10) must say that an account is needed once the flag ships; no replacement wording is proposed here.
 
 ## 7. Accessibility
 
