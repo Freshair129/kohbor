@@ -193,6 +193,7 @@ Promoted owner records are copies of coordination-ledger files that hold owner w
 | [Owner confirmation 2026-12-13: M4a demo acceptance criteria, row by row (DEC-M4A-DEMO-SUBSET-20261201)](governance/records/2026-12-13-m4a-demo-acceptance-criteria.md) | `coord:reports/2026-12-01-m4a-demo-acceptance-criteria-draft.md` | b2f6ed879bb1 |
 | [Owner answers 2026-12-13: critical-media readiness and DEC-VISUALS for the M4a demo](governance/records/2026-12-13-critical-media-and-visuals-answers.md) | `coord:reports/2026-12-13-owner-answers-critical-media-visuals.md` | 1e40e06df9ee |
 | [Owner decision 2026-12-13: mixer apply timing log fields (DEC-MIXER-APPLY-LOG-20261213, MEDIA-009)](governance/records/2026-12-13-mixer-apply-log-fields.md) | `coord:reports/2026-12-13-owner-answer-mixer-log-fields.md` | 529fddee2f82 |
+| [CR draft 2026-12-15: Analytics Performance tab (UI-037), owner-approved 2026-12-15](governance/records/2026-12-15-cr-analytics-performance-tab.md) | the owner's request relayed by the lead, 2026-12-15 (no coord source file) | - |
 | [Packs page redesign decisions](governance/records/2026-11-20-packs-page-redesign-decisions.md) | `coord:design/packs-page-redesign-20261120/DECISIONS.md` | 7c7e459a1322 |
 | [Packs browse decisions](governance/records/2026-11-20-packs-browse-decisions.md) | `coord:design/packs-browse-20261120/DECISIONS.md` | 6010d65ffbae |
 | [GoVibe reference owner decisions](governance/records/2026-11-20-govibe-ref-owner-decisions.md) | `coord:design/govibe-ref/OWNER-DECISIONS.md` | a2e815911d7f |

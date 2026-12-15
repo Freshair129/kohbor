@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 130398,
-      "sha256": "e0ffb1cda36a789806822100219702c9f68087f6d2c08c82cc0aa65d4d67bf07"
+      "bytes": 131708,
+      "sha256": "5bdf7548d8d8be745d7743dbfa42bcba33710435a43c0e96667dee0b3ba1cba4"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -15533,8 +15533,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 385771,
-      "sha256": "e2e52f0b55939549e0c05bf14e38d80202c57fb42ed5a3e025dac26c818a71f7"
+      "bytes": 389930,
+      "sha256": "b50aae14c6c52125b1f27ca0d848de57a6962711e33b25d8c12d3f116617e65c"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -15638,8 +15638,8 @@
     },
     {
       "path": "contracts/product-needs.json",
-      "bytes": 15231,
-      "sha256": "4c02e8262fa96c1ea4a2ef7ff7ae04f1d2a6c707ac3e2b6eeb52c0730c38beb6"
+      "bytes": 15249,
+      "sha256": "e6d9489dc1547e1984978859e6cd482d06bb90a7f863b745f1e2c73e2034ee43"
     },
     {
       "path": "contracts/replay-bundle.schema.json",
@@ -15653,8 +15653,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 532397,
-      "sha256": "dbb5a301e877b3c680608ff22b5102d76e415d9b628bb8804b399450741e90be"
+      "bytes": 536405,
+      "sha256": "a4bcd74170568b906082376819fa7a75bae0b1def15211d3f39c328ee42be159"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -16893,8 +16893,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 44099,
-      "sha256": "40fa4bd4b76637e7376cd18686e07b15719744b7f31809e40862fbee67806b28"
+      "bytes": 44332,
+      "sha256": "79af5efef45e95af6077591f7fa9bebec2c77b4b09040907c3235591602f44fe"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17168,8 +17168,8 @@
     },
     {
       "path": "docs/design/SDD.md",
-      "bytes": 40469,
-      "sha256": "31a73fe152a30c7a22ddf119609fc1af72b5b8853ab7301e5d920b0588d30970"
+      "bytes": 40479,
+      "sha256": "0a196eaf950355065f74bbc45c31a4bcc9fe7dc334a0f4128e7409bc8135c7a6"
     },
     {
       "path": "docs/design/SHARING-MODEL-REVIEW.md",
@@ -17193,8 +17193,8 @@
     },
     {
       "path": "docs/design/UX-SPEC.md",
-      "bytes": 76085,
-      "sha256": "4687ad256b6525609027b6d628e1ae9e73fc00c1123cbba6f881f8730ff70007"
+      "bytes": 76413,
+      "sha256": "bf2937a432619ce6f0b489734f550b3f96c4e7ad217f77affaa56aae6e5ff72a"
     },
     {
       "path": "docs/design/VISUAL-DESIGN-PROPOSAL.md",
@@ -17678,13 +17678,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 46515,
-      "sha256": "ca07b08ebfe2defbd6a146efa098943e47cd82f74abec372c3a47859456e0af3"
+      "bytes": 46874,
+      "sha256": "fb01001d6d77a75ec6dbba4810c4582d3cca3963644ded24abca56010779e671"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 278231,
-      "sha256": "1bbaac3112d0eb42a527e6672eec665852c8aac27a9a81c5385fa2d4aeb67e4a"
+      "bytes": 281355,
+      "sha256": "345c3d5b4149e5fa77ab68d75da5d425d48549b359dc64eb4c7062dc9a333ebf"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17832,6 +17832,11 @@
       "sha256": "1abff6782d37f1005fc44f03a91b814044fdffbaebd3340009b122530e83d9d5"
     },
     {
+      "path": "docs/governance/records/2026-12-15-cr-analytics-performance-tab.md",
+      "bytes": 3912,
+      "sha256": "43a5609b371d75c8748c48b74cfc8ed629fa04fb4de324833541e1e487bca8a3"
+    },
+    {
       "path": "docs/operations/GSI-REPLAY.md",
       "bytes": 6880,
       "sha256": "08873371cea87fe4309a118ac04abd7700ab59166bab7e20ccf7e4a78f424ff8"
@@ -17858,8 +17863,8 @@
     },
     {
       "path": "docs/product/PRD.md",
-      "bytes": 20824,
-      "sha256": "c99fa99c7b678544674b08b7a84769719d25848305607a91927cecb895d54ada"
+      "bytes": 20832,
+      "sha256": "a3a1ce55e44dd6b6498fa6e1f88c1cc5cbc3dcca30b074504449e1bb9a23138a"
     },
     {
       "path": "docs/product/USE-CASES.md",
@@ -17888,13 +17893,13 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 95700,
-      "sha256": "a90846a25f6e917c93c195e9e61085cc541b8163641f8f9bd1e4406d70127295"
+      "bytes": 96036,
+      "sha256": "f2de71009dce5e1acdd52f81520b9b85030cd229003324063732134098ce83ae"
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 372718,
-      "sha256": "e134655646eb2b324e5651947e03b0d0010b3688fbed8fbb76e0ea9ae67151b4"
+      "bytes": 375920,
+      "sha256": "ec4b05b65b7b1843b8c49a9535207ac1b251651ed784ebd2decac7871feb01d7"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
