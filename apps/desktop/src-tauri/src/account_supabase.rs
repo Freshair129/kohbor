@@ -3,6 +3,7 @@
 //! Browser authorization and HTTP responses stay inside the native process. The renderer receives
 //! only a status, display name, avatar URL, and the live-match hand-off guard.
 
+use crate::account_gate::{self, GateInput, GateRecord, GateStore, Probe};
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -13,7 +14,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::{Duration, Instant, SystemTime};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const SUPABASE_HOST: &str = "wmmvawvfnwdfzxvumlfc.supabase.co";
 const SUPABASE_AUTH_ROOT: &str = "https://wmmvawvfnwdfzxvumlfc.supabase.co/auth/v1";
@@ -47,6 +48,28 @@ pub(crate) struct AccountUiStatus {
     display_name: Option<String>,
     avatar_url: Option<String>,
     live_match_blocks_handoff: bool,
+    /// Required-sign-in gate view. Present only in a build with the `required-signin` flag; the
+    /// field is absent from the serialized status otherwise, so the shipped shape is unchanged.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    gate: Option<GateUi>,
+}
+
+/// What the renderer may know about the gate (slice S2). No token, no time of last verification.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct GateUi {
+    /// `open`, `open_offline`, `sign_in_required`, `verify_required` or `session_revoked`.
+    state: &'static str,
+    /// Outputs may run (an open state, or a lock deferred by a live match).
+    open: bool,
+    /// A lock is waiting for the live match to end.
+    lock_pending: bool,
+    /// Whole days left of offline validity, only in `open_offline`.
+    days_left: Option<u64>,
+    /// The next step needs the network.
+    network_needed: bool,
+    /// The one native live-match definition (Draft, Pregame, Live, PostGame), for the UI to reuse.
+    match_active: bool,
 }
 
 impl AccountUiStatus {
@@ -61,7 +84,13 @@ impl AccountUiStatus {
             display_name,
             avatar_url,
             live_match_blocks_handoff,
+            gate: None,
         }
+    }
+
+    fn with_gate(mut self, gate: Option<GateUi>) -> Self {
+        self.gate = gate;
+        self
     }
 }
 
@@ -79,6 +108,32 @@ struct AuthInner {
     cancel_epoch: AtomicU64,
     refresh_thread_started: AtomicBool,
     shutting_down: AtomicBool,
+    /// Required-sign-in gate (slices S1-S2). Inert unless `gate_enabled`.
+    gate_enabled: bool,
+    gate_store: GateStore,
+    gate: Mutex<GateMem>,
+    /// Lock-free view of "outputs may run" for the output paths (read by a later slice). True when
+    /// the gate is disabled, so nothing is ever gated in a default build.
+    gate_open: Arc<AtomicBool>,
+}
+
+/// In-memory gate state. Lock order: `session` before `gate`; `gate` is never held while taking
+/// `session`, and no network call is made under either lock.
+struct GateMem {
+    loaded: bool,
+    record: GateRecord,
+    probe: Probe,
+    persisted_high_water: u64,
+}
+
+/// How far the clock high-water mark may advance in memory before it is written again.
+const HIGH_WATER_PERSIST_STEP_SECS: u64 = 300;
+
+fn unix_now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs())
+        .unwrap_or(0)
 }
 
 #[derive(Default)]
@@ -238,8 +293,27 @@ impl SupabaseAuth {
         app_data_dir: PathBuf,
         match_active: Arc<dyn Fn() -> bool + Send + Sync>,
     ) -> Self {
+        Self::with_gate_enabled(app_data_dir, match_active, account_gate::gate_enabled())
+    }
+
+    /// The gate flag is a compile-time constant in production (`new`); tests pass it so the flag-on
+    /// behaviour is covered by the default test run.
+    fn with_gate_enabled(
+        app_data_dir: PathBuf,
+        match_active: Arc<dyn Fn() -> bool + Send + Sync>,
+        gate_enabled: bool,
+    ) -> Self {
         Self {
             inner: Arc::new(AuthInner {
+                gate_enabled,
+                gate_store: GateStore::new(&app_data_dir),
+                gate: Mutex::new(GateMem {
+                    loaded: false,
+                    record: GateRecord::default(),
+                    probe: Probe::NotAttempted,
+                    persisted_high_water: 0,
+                }),
+                gate_open: Arc::new(AtomicBool::new(!gate_enabled)),
                 refresh_path: app_data_dir.join(REFRESH_TOKEN_FILE),
                 match_active,
                 operation: Mutex::new(()),
@@ -272,6 +346,7 @@ impl SupabaseAuth {
                 }
                 let auth = Self { inner };
                 let _ = auth.status();
+                auth.gate_tick();
                 for _ in 0..REFRESH_POLL.as_secs() {
                     if auth.inner.shutting_down.load(Ordering::Acquire) {
                         return;
@@ -562,7 +637,9 @@ impl SupabaseAuth {
             }
             return self.snapshot(Some("signed_out"));
         }
-        self.snapshot_from_session(&session, Some("signed_in"))
+        drop(session);
+        self.note_probe(Probe::Verified);
+        self.snapshot(Some("signed_in"))
     }
 
     pub(crate) fn sign_out(&self) -> Result<(), &'static str> {
@@ -572,6 +649,11 @@ impl SupabaseAuth {
             "Account sign-out started",
             Map::new(),
         );
+        // Required sign-in: signing out during a live match would lock the outputs mid-match, so it
+        // is refused until the match is over. Not applied when the gate is disabled.
+        if self.inner.gate_enabled && (self.inner.match_active)() {
+            return Err("ACCOUNT_SIGN_OUT_BLOCKED_LIVE_MATCH");
+        }
         self.cancel_sign_in();
         let Ok(_operation) = self.inner.operation.try_lock() else {
             return Err("ACCOUNT_SIGN_OUT_FAILED");
@@ -600,6 +682,7 @@ impl SupabaseAuth {
                 ..AuthSession::default()
             };
         }
+        self.gate_forget();
         remove_result
     }
 
@@ -683,8 +766,15 @@ impl SupabaseAuth {
             refresh_token: &refresh_token,
         })
         .map_err(|_| AuthFailure::InvalidResponse)?;
-        let response = post_json("/auth/v1/token?grant_type=refresh_token", &body, None)?;
+        let response = match post_json("/auth/v1/token?grant_type=refresh_token", &body, None) {
+            Ok(response) => response,
+            Err(failure) => {
+                self.note_probe(Probe::Unreachable);
+                return Err(failure);
+            }
+        };
         if response.status == 400 || response.status == 401 {
+            self.note_probe(Probe::Rejected);
             self.remove_refresh_token()?;
             if let Ok(mut session) = self.inner.session.lock() {
                 *session = AuthSession {
@@ -695,9 +785,16 @@ impl SupabaseAuth {
             return Err(AuthFailure::RefreshRejected);
         }
         if !(200..300).contains(&response.status) {
+            self.note_probe(Probe::Unreachable);
             return Err(AuthFailure::Transport);
         }
-        let tokens = parse_token_response(&response.body)?;
+        let tokens = match parse_token_response(&response.body) {
+            Ok(tokens) => tokens,
+            Err(failure) => {
+                self.note_probe(Probe::Unreachable);
+                return Err(failure);
+            }
+        };
         let rotated_session = tokens.into_session();
         let rotated_refresh = rotated_session
             .refresh_token
@@ -710,6 +807,7 @@ impl SupabaseAuth {
         };
         *session = rotated_session;
         drop(session);
+        self.note_probe(Probe::Verified);
         self.persist_rotated_refresh_token(&rotated_refresh)?;
         Ok(())
     }
@@ -787,6 +885,112 @@ impl SupabaseAuth {
             session.avatar_url.clone(),
             (self.inner.match_active)(),
         )
+        .with_gate(self.gate_ui(session.refresh_token.is_some()))
+    }
+
+    /// The lock-free "outputs may run" flag. Always true when the gate is disabled.
+    #[allow(dead_code)] // Consumed by the output-enforcement slice (S4), not wired yet.
+    pub(crate) fn gate_open_flag(&self) -> Arc<AtomicBool> {
+        self.inner.gate_open.clone()
+    }
+
+    fn gate_mem(&self) -> std::sync::MutexGuard<'_, GateMem> {
+        let mut mem = match self.inner.gate.lock() {
+            Ok(mem) => mem,
+            Err(poisoned) => poisoned.into_inner(),
+        };
+        if !mem.loaded {
+            mem.record = self.inner.gate_store.load();
+            mem.persisted_high_water = mem.record.high_water_at;
+            mem.loaded = true;
+        }
+        mem
+    }
+
+    /// Evaluate the gate for the status view and publish `gate_open`. `None` when disabled.
+    fn gate_ui(&self, has_token: bool) -> Option<GateUi> {
+        if !self.inner.gate_enabled {
+            return None;
+        }
+        let match_active = (self.inner.match_active)();
+        let now = unix_now();
+        let mut mem = self.gate_mem();
+        let outcome = account_gate::evaluate_gate(&GateInput {
+            has_token,
+            last_verified_at: mem.record.last_verified_at,
+            high_water_at: mem.record.high_water_at,
+            now,
+            probe: mem.probe,
+            match_active,
+            validity_secs: account_gate::OFFLINE_VALIDITY_SECS,
+        });
+        mem.record.observe(now);
+        drop(mem);
+        self.inner.gate_open.store(outcome.open, Ordering::Release);
+        Some(GateUi {
+            state: outcome.state.as_str(),
+            open: outcome.open,
+            lock_pending: outcome.lock_pending,
+            days_left: outcome.days_left,
+            network_needed: outcome.network_needed,
+            match_active,
+        })
+    }
+
+    /// Record what the last online check said. A successful check also stamps the validity record
+    /// (written only on success, never on a failed or offline attempt).
+    fn note_probe(&self, probe: Probe) {
+        if !self.inner.gate_enabled {
+            return;
+        }
+        let now = unix_now();
+        let mut mem = self.gate_mem();
+        mem.probe = probe;
+        if probe == Probe::Verified {
+            mem.record.verified(now);
+            let record = mem.record;
+            mem.persisted_high_water = record.high_water_at;
+            drop(mem);
+            if !self.inner.gate_store.save(record) {
+                crate::log_warn!(
+                    "account",
+                    "gate_record_not_saved",
+                    "Account validity record could not be saved"
+                );
+            }
+        }
+    }
+
+    /// Periodic call from the refresh loop: keeps the clock high-water mark moving so a wound-back
+    /// system clock cannot extend validity across a restart. No-op when disabled.
+    fn gate_tick(&self) {
+        if !self.inner.gate_enabled {
+            return;
+        }
+        let now = unix_now();
+        let mut mem = self.gate_mem();
+        mem.record.observe(now);
+        if mem.record.high_water_at >= mem.persisted_high_water + HIGH_WATER_PERSIST_STEP_SECS
+            && mem.record.last_verified_at.is_some()
+        {
+            let record = mem.record;
+            mem.persisted_high_water = record.high_water_at;
+            drop(mem);
+            let _ = self.inner.gate_store.save(record);
+        }
+    }
+
+    /// Sign-out: forget the validity record, in memory and on disk.
+    fn gate_forget(&self) {
+        if !self.inner.gate_enabled {
+            return;
+        }
+        let mut mem = self.gate_mem();
+        mem.record = GateRecord::default();
+        mem.persisted_high_water = 0;
+        mem.probe = Probe::NotAttempted;
+        drop(mem);
+        self.inner.gate_store.remove();
     }
 }
 
@@ -1374,6 +1578,7 @@ mod tests {
         new_pkce_verifier, parse_callback, pkce_challenge, utf16_nul_terminated, AuthFailure,
         AuthSession, CallbackDecision, CallbackFailure, CallbackGate, SecretString, SupabaseAuth,
     };
+    use crate::account_gate::{self, GateRecord, Probe};
 
     #[test]
     fn pkce_verifier_has_rfc_length_and_unreserved_charset() {
@@ -1551,6 +1756,195 @@ mod tests {
             callback_failure_category(AuthFailure::Transport, Some(CallbackFailure::Malformed)),
             "other"
         );
+    }
+
+    // ---- Required-sign-in gate wiring (S2). Synthetic: no network, no real account. ----
+
+    fn gate_test_dir(name: &str) -> std::path::PathBuf {
+        let dir =
+            std::env::temp_dir().join(format!("kohbor-gate-wire-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        dir
+    }
+
+    fn gate_auth(
+        name: &str,
+        enabled: bool,
+    ) -> (SupabaseAuth, std::sync::Arc<std::sync::atomic::AtomicBool>) {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::sync::Arc;
+        let live = Arc::new(AtomicBool::new(false));
+        let probe = live.clone();
+        let auth = SupabaseAuth::with_gate_enabled(
+            gate_test_dir(name),
+            Arc::new(move || probe.load(Ordering::Acquire)),
+            enabled,
+        );
+        (auth, live)
+    }
+
+    fn set_stored_session(auth: &SupabaseAuth, verified_days_ago: u64) {
+        let mut session = auth.inner.session.lock().expect("session");
+        session.loaded = true;
+        session.refresh_token = Some(SecretString::new("synthetic".to_owned()));
+        drop(session);
+        let mut mem = auth.inner.gate.lock().expect("gate");
+        mem.loaded = true;
+        let mut record = GateRecord::default();
+        record.verified(super::unix_now() - verified_days_ago * 86_400);
+        mem.record = record;
+    }
+
+    #[test]
+    fn with_the_flag_off_the_status_has_no_gate_field_and_the_gate_flag_stays_open() {
+        use std::sync::atomic::Ordering;
+        let (auth, _live) = gate_auth("off", false);
+        let status = auth.status();
+        let json = serde_json::to_value(&status).expect("serialize");
+        assert!(json.get("gate").is_none(), "{json}");
+        assert_eq!(status.state, "signed_out");
+        assert!(auth.gate_open_flag().load(Ordering::Acquire));
+        // No gate file is read or written while the flag is off.
+        auth.note_probe(Probe::Verified);
+        auth.gate_tick();
+        let dir = std::env::temp_dir().join(format!("kohbor-gate-wire-{}-off", std::process::id()));
+        assert!(!dir.join(account_gate::GATE_RECORD_FILE).exists());
+    }
+
+    #[test]
+    fn with_the_flag_on_a_fresh_install_is_locked_until_sign_in() {
+        use std::sync::atomic::Ordering;
+        let (auth, _live) = gate_auth("fresh", true);
+        let status = auth.status();
+        let gate = status.gate.as_ref().expect("gate present");
+        assert_eq!(gate.state, "sign_in_required");
+        assert!(!gate.open && !gate.lock_pending && gate.network_needed);
+        assert!(!auth.gate_open_flag().load(Ordering::Acquire));
+        let json = serde_json::to_value(&status).expect("serialize");
+        assert_eq!(json["gate"]["state"], "sign_in_required");
+        assert!(json["gate"].get("lastVerifiedAt").is_none());
+    }
+
+    #[test]
+    fn a_stored_session_inside_the_period_is_open_offline_and_outside_it_is_locked() {
+        use std::sync::atomic::Ordering;
+        let (auth, _live) = gate_auth("period", true);
+        set_stored_session(&auth, 10);
+        auth.note_probe(Probe::Unreachable);
+        let gate = auth.gate_ui(true).expect("gate");
+        assert_eq!(gate.state, "open_offline");
+        assert_eq!(gate.days_left, Some(20));
+        assert!(auth.gate_open_flag().load(Ordering::Acquire));
+
+        set_stored_session(&auth, 31);
+        let gate = auth.gate_ui(true).expect("gate");
+        assert_eq!(gate.state, "verify_required");
+        assert!(!gate.open);
+        assert!(!auth.gate_open_flag().load(Ordering::Acquire));
+    }
+
+    #[test]
+    fn a_live_match_defers_the_lock_and_blocks_sign_out_but_not_the_open_state() {
+        use std::sync::atomic::Ordering;
+        let (auth, live) = gate_auth("match", true);
+        set_stored_session(&auth, 40);
+        auth.note_probe(Probe::Unreachable);
+        live.store(true, Ordering::Release);
+        let gate = auth.gate_ui(true).expect("gate");
+        assert_eq!(gate.state, "verify_required");
+        assert!(gate.open && gate.lock_pending && gate.match_active);
+        assert!(auth.gate_open_flag().load(Ordering::Acquire));
+        assert_eq!(
+            auth.sign_out(),
+            Err("ACCOUNT_SIGN_OUT_BLOCKED_LIVE_MATCH"),
+            "sign-out is refused during a match when the gate is on"
+        );
+        live.store(false, Ordering::Release);
+        let gate = auth.gate_ui(true).expect("gate");
+        assert!(!gate.open && !gate.lock_pending);
+        assert!(!auth.gate_open_flag().load(Ordering::Acquire));
+    }
+
+    #[test]
+    fn a_rejected_refresh_locks_the_gate_as_revoked() {
+        let (auth, _live) = gate_auth("revoked", true);
+        set_stored_session(&auth, 1);
+        auth.note_probe(Probe::Rejected);
+        let gate = auth.gate_ui(true).expect("gate");
+        assert_eq!(gate.state, "session_revoked");
+        assert!(!gate.open);
+    }
+
+    #[test]
+    fn an_online_verification_stamps_the_record_only_on_success() {
+        let (auth, _live) = gate_auth("stamp", true);
+        set_stored_session(&auth, 29);
+        let before = auth
+            .inner
+            .gate
+            .lock()
+            .expect("gate")
+            .record
+            .last_verified_at;
+        auth.note_probe(Probe::Unreachable);
+        auth.note_probe(Probe::Rejected);
+        assert_eq!(
+            auth.inner
+                .gate
+                .lock()
+                .expect("gate")
+                .record
+                .last_verified_at,
+            before,
+            "a failed or offline attempt never moves the last-verified time"
+        );
+        auth.note_probe(Probe::Verified);
+        let after = auth
+            .inner
+            .gate
+            .lock()
+            .expect("gate")
+            .record
+            .last_verified_at;
+        assert!(after > before);
+        let gate = auth.gate_ui(true).expect("gate");
+        assert_eq!(gate.state, "open");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn the_verification_survives_a_restart_and_sign_out_forgets_it() {
+        let (auth, _live) = gate_auth("restart", true);
+        set_stored_session(&auth, 3);
+        auth.note_probe(Probe::Verified);
+        let dir =
+            std::env::temp_dir().join(format!("kohbor-gate-wire-{}-restart", std::process::id()));
+        // A new process-like instance on the same directory reads the saved record.
+        let again =
+            SupabaseAuth::with_gate_enabled(dir.clone(), std::sync::Arc::new(|| false), true);
+        let mem = again.gate_mem();
+        assert!(mem.record.last_verified_at.is_some());
+        drop(mem);
+        auth.gate_forget();
+        assert!(!dir.join(account_gate::GATE_RECORD_FILE).exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn reading_the_gate_flag_never_waits_on_a_busy_or_hung_account_operation() {
+        use std::sync::atomic::Ordering;
+        let (auth, _live) = gate_auth("hung", true);
+        // A hung sign-in or refresh holds the operation lock for as long as it likes.
+        let _operation = auth.inner.operation.lock().expect("operation");
+        let flag = auth.gate_open_flag();
+        let reader = std::thread::spawn(move || flag.load(Ordering::Acquire));
+        let value = reader.join().expect("an atomic read cannot block or panic");
+        assert!(
+            !value,
+            "gate on and nobody signed in: closed, read without waiting"
+        );
+        // The status call also returns while the operation lock is held (existing contract).
+        assert!(auth.status().gate.is_some());
     }
 
     #[test]
