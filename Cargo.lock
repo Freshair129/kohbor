@@ -1941,18 +1941,18 @@ dependencies = [
 
 [[package]]
 name = "kohbor-account"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 
 [[package]]
 name = "kohbor-advice"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "kohbor-audio"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 
 [[package]]
 name = "kohbor-audio-native"
@@ -1964,11 +1964,11 @@ dependencies = [
 
 [[package]]
 name = "kohbor-capture"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 
 [[package]]
 name = "kohbor-capture-native"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 dependencies = [
  "kohbor-capture",
  "windows 0.61.3",
@@ -1976,7 +1976,7 @@ dependencies = [
 
 [[package]]
 name = "kohbor-desktop"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -2011,7 +2011,7 @@ dependencies = [
 
 [[package]]
 name = "kohbor-events"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 dependencies = [
  "base64 0.22.1",
  "kohbor-gsi",
@@ -2020,14 +2020,14 @@ dependencies = [
 
 [[package]]
 name = "kohbor-game-assets"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 dependencies = [
  "flate2",
 ]
 
 [[package]]
 name = "kohbor-gsi"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 dependencies = [
  "hmac",
  "jsonschema",
@@ -2038,7 +2038,7 @@ dependencies = [
 
 [[package]]
 name = "kohbor-gsi-capture"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.2.17",
@@ -2051,7 +2051,7 @@ dependencies = [
 
 [[package]]
 name = "kohbor-lab"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 dependencies = [
  "kohbor-events",
  "kohbor-gsi",
@@ -2061,7 +2061,7 @@ dependencies = [
 
 [[package]]
 name = "kohbor-memory"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 dependencies = [
  "serde",
  "serde_json",
@@ -2069,11 +2069,11 @@ dependencies = [
 
 [[package]]
 name = "kohbor-minimap-cv"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 
 [[package]]
 name = "kohbor-pack"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 dependencies = [
  "flate2",
  "kohbor-gsi",
@@ -2083,7 +2083,7 @@ dependencies = [
 
 [[package]]
 name = "kohbor-pack-author"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 dependencies = [
  "flate2",
  "kohbor-gsi",
@@ -2094,7 +2094,7 @@ dependencies = [
 
 [[package]]
 name = "kohbor-recorder"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 dependencies = [
  "base64 0.22.1",
  "serde_json",
@@ -2103,21 +2103,21 @@ dependencies = [
 
 [[package]]
 name = "kohbor-risk"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 dependencies = [
  "kohbor-capture",
 ]
 
 [[package]]
 name = "kohbor-vision"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 dependencies = [
  "kohbor-capture",
 ]
 
 [[package]]
 name = "kohbor-voice"
-version = "0.4.0-alpha.4"
+version = "0.4.0-alpha.5"
 
 [[package]]
 name = "libappindicator"
