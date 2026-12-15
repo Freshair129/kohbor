@@ -954,6 +954,13 @@ Feature: Brand-neutral desktop companion target behavior
     Then each build function returns the expected model or a stated reason for every input; a module with an absent field or a too small sample draws nothing and says why; a module missing its legend or table function is refused; and the draw function reads no data
     And failure behavior is: A module with a missing field or too small a sample shows its reason and draws nothing. A module without a legend or a table function is not registered. Unknown stays unknown and is never drawn as zero.
 
+  @UI-037 @mvp
+  Scenario: AC-UI-037 Analytics match page: Performance tab
+    Given a ready match with the own hero identified, with 0, 2, 3 and 5 earlier ready matches of the same hero; earlier matches of other heroes and of a newer date; earlier matches of a mixed patch; a match whose own hero is unknown; and digests missing one of the compared values in turn
+    When the user opens the Performance tab with the digit key 9 or the mouse
+    Then with 0 or 2 earlier matches the tab shows the not-enough-matches state with the count and draws no comparison; with 3 or more it shows this match, the mean, the median and the count for each value, equal to the digest values; other heroes and newer matches are not counted; a missing value is left out and counted as unknown, never zero; mixed or unknown patches are refused with their names; an unknown own hero shows its reason; no data of other players appears; and no network request is made
+    And failure behavior is: With fewer than 3 earlier same-hero matches, with an unknown own hero or with an unknown patch, the tab says so with the recorded reason and the count, and shows no mean, median or chart. A mixed or unknown patch scope is refused with the patch names as in UI-028. An earlier match without a ready digest is counted as left out with its reason.
+
   @UI-014 @extension
   Scenario: AC-UI-014 Display-only item popularity
     Given each STATS-004 state, own items present and absent, a repick, and 1920x1080 with and without strategy time

@@ -1774,6 +1774,28 @@ Every visual in Analytics shall be one module that declares its id, its Thai and
 
 **Implementation freedom:** Reuse the current replay library, match viewer and digest; keep view-model and visual-build logic as pure functions testable without launching the app, preserve unknown values and their reasons, and add no store of positions or other data.
 
+#### UI-037 — Analytics match page: Performance tab
+
+**Scope:** mvp · **Priority:** P1 · **Target milestone:** M5 · **Basis:** owner_instruction / DEC-ANALYTICS-PARITY-20261211; CR-ANALYTICS-PERFORMANCE-TAB (owner requested 2026-12-15, NOT approved until the owner signs)
+
+**Product needs:** PN-008 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL, CMP-MEMORY
+
+The Performance tab shall compare this match with the owner's own earlier matches of the same hero, computed on this PC from local replay digests, using the values the Overview and Scoreboard already show for the own hero at the end of the match (net worth, last hits, K/D/A and hero damage dealt), and showing for each the value of this match, the mean and the median of the earlier matches, and the number of earlier matches used. Only matches that are older than this match, of the same hero and of the same patch scope as UI-028 are counted; the minimum is 3 earlier matches (N_perf_min = 3, owner decision). Below 3 the tab shows that there are not enough earlier matches, how many were found and why any were left out, and draws no comparison. A value missing in the digest of this match or of an earlier match is left out of that mean and median and counted as unknown, never as zero. The tab uses no data about other players, no outside dataset and no network request, and shows no score, rank, grade or win probability.
+
+**Failure behavior:** With fewer than 3 earlier same-hero matches, with an unknown own hero or with an unknown patch, the tab says so with the recorded reason and the count, and shows no mean, median or chart. A mixed or unknown patch scope is refused with the patch names as in UI-028. An earlier match without a ready digest is counted as left out with its reason.
+
+**AC-UI-037:** Given a ready match with the own hero identified, with 0, 2, 3 and 5 earlier ready matches of the same hero; earlier matches of other heroes and of a newer date; earlier matches of a mixed patch; a match whose own hero is unknown; and digests missing one of the compared values in turn; when the user opens the Performance tab with the digit key 9 or the mouse; then with 0 or 2 earlier matches the tab shows the not-enough-matches state with the count and draws no comparison; with 3 or more it shows this match, the mean, the median and the count for each value, equal to the digest values; other heroes and newer matches are not counted; a missing value is left out and counted as unknown, never zero; mixed or unknown patches are refused with their names; an unknown own hero shows its reason; no data of other players appears; and no network request is made.
+
+**Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
+
+**Open dependencies:** DEC-NATIVE-EVIDENCE.
+
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Contracts:** [replay-bundle.schema.json](../../contracts/replay-bundle.schema.json)
+
+**Implementation freedom:** Reuse the local match history and replay digests; keep the comparison a pure function testable without launching the app; follow the visual module contract of UI-036; store nothing new.
+
 #### UI-014 — Display-only item popularity
 
 **Scope:** extension · **Priority:** extension · **Target milestone:** M6 · **Basis:** owner_decision / DEC-ITEM-SUGGEST
