@@ -1,3 +1,4 @@
+import { gateCopy, signOutBlockedByMatch } from "./gate";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
 import {
   accountSnapshotFromLegacy,
@@ -285,7 +286,8 @@ export function AccountPage({ account, locale, back, port: suppliedPort, liveMat
         <h2>{locale === "th" ? "เข้าสู่ระบบด้วย Google แล้ว" : "Signed in with Google"}</h2>
         {snapshot.displayName !== null && <dl className="account-kv"><dt>{t("name.label")}</dt><dd>{snapshot.displayName}</dd></dl>}
         <p>{t("signin.receives")}</p>
-        <button type="button" data-action="sign-out-here" disabled={actionDisabled(false)} onClick={() => void run(() => port.signOutHere())}>{t("acct.signout")}</button>
+        <button type="button" data-action="sign-out-here" disabled={actionDisabled(false) || signOutBlockedByMatch(snapshot)} aria-describedby={signOutBlockedByMatch(snapshot) ? "signout-match-reason" : undefined} onClick={() => void run(() => port.signOutHere())}>{t("acct.signout")}</button>
+        {signOutBlockedByMatch(snapshot) && <p id="signout-match-reason" className="account-disabled-reason">{gateCopy(locale, "g8.reason")}</p>}
       </div>}
 
       {model.screenId === "A7" && !authOnly && <div className="account-page-grid">

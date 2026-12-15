@@ -1,3 +1,5 @@
+import type { GateSnapshot } from "./gate";
+
 export type AccountUiState =
   | "signed_out"
   | "browser_handoff"
@@ -41,6 +43,8 @@ export type AccountSnapshot = {
   freshSignInDeadline: number | null;
   codeReplacementsRemaining: number | null;
   requestFailed: boolean;
+  /** Required-sign-in gate view. Absent unless the native status carries one (flag-on builds only). */
+  gate?: GateSnapshot;
 };
 
 export type AccountActionResult =

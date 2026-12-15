@@ -1071,6 +1071,8 @@ const MESSAGES = {
       signedOut: "ยังไม่ล็อกอิน",
       unused: "ไม่ได้ใช้",
       accountDetail: "ไม่บังคับ — ฟังก์ชันในเครื่องใช้ได้โดยไม่ต้องล็อกอิน",
+      // Shown only when the required-sign-in gate is present (flag-on build). UNREVIEWED Thai.
+      accountDetailRequired: "ต้องเข้าสู่ระบบก่อนใช้งาน — ข้อมูลในเครื่องยังอยู่เมื่อออกจากระบบ",
       ready: "พร้อม",
       notReady: "ยังไม่พร้อม",
     },
@@ -1399,6 +1401,7 @@ const MESSAGES = {
       signedOut: "Signed out",
       unused: "Not used",
       accountDetail: "Optional — local functions work without signing in",
+      accountDetailRequired: "Sign-in is required — your data on this PC stays when you sign out",
       ready: "Ready",
       notReady: "Not ready",
     },

@@ -5,12 +5,15 @@ import {
   type AccountSnapshot,
   type AccountView,
 } from "./accountView";
+import { gateFromNative, signOutBlockedByMatch } from "./gate";
 
 export type NativeAccountStatus = {
   state: "signed_out" | "browser_handoff" | "signing_in" | "signed_in" | "service_unavailable";
   displayName: string | null;
   avatarUrl: string | null;
   liveMatchBlocksHandoff: boolean;
+  /** Present only in a build with the required-sign-in flag. */
+  gate?: unknown;
 };
 
 export type AccountCommandInvoker = <T>(command: string, args?: Record<string, unknown>) => Promise<T>;
@@ -47,7 +50,7 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
 
     const state = snapshot.state;
     const signedIn = state === "signed_in_online";
-    const canSignIn = (state === "signed_out" || state === "service_unavailable")
+    const canSignIn = (state === "signed_out" || state === "service_unavailable" || (state === "session_revoked" && snapshot.gate !== undefined))
       && snapshot.serviceOpen && !snapshot.liveMatch;
     const view: AccountView = {
       state: signedIn ? "online" : state === "signed_in_offline" ? "offline"
@@ -55,7 +58,7 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
       displayName: snapshot.displayName,
       avatar: avatarUrl,
       canSignIn,
-      canSignOut: signedIn,
+      canSignOut: signedIn && !signOutBlockedByMatch(snapshot),
       friendsAvailable: false,
     };
     this.cachedView = view;
@@ -83,13 +86,15 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
 
   setLiveMatch(liveMatch: boolean): void {
     this.liveMatchOverride = liveMatch;
+    if (this.snapshot.gate) return;
     if (this.snapshot.liveMatch === liveMatch) return;
     this.update({ ...this.snapshot, liveMatch });
   }
 
   override async signIn(): Promise<void> {
     const state = this.snapshot.state;
-    if (this.snapshot.liveMatch || (state !== "signed_out" && state !== "service_unavailable")) return;
+    const revokedWithGate = state === "session_revoked" && this.snapshot.gate !== undefined;
+    if (this.snapshot.liveMatch || (state !== "signed_out" && state !== "service_unavailable" && !revokedWithGate)) return;
     const revision = ++this.operationRevision;
     this.avatarUrl = null;
     this.update({
@@ -134,7 +139,14 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
       await this.invokeCommand<void>("account_sign_out");
       if (revision === this.operationRevision) {
         this.avatarUrl = null;
-        this.update({ ...initialSnapshot, liveMatch: this.snapshot.liveMatch });
+        const gate = this.snapshot.gate;
+        // With the gate on, signing out closes it at once; the next native status confirms.
+        this.update({
+          ...initialSnapshot,
+          liveMatch: this.snapshot.liveMatch,
+          ...(gate ? { gate: { ...gate, state: "sign_in_required" as const, open: false, lockPending: false, daysLeft: null, networkNeeded: true } } : {}),
+        });
+        if (gate) void this.refreshStatus();
       }
     } catch {
       if (revision === this.operationRevision) this.markUnavailable();
@@ -151,17 +163,22 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
   }
 
   private applyStatus(status: NativeAccountStatus): void {
-    const state: AccountSnapshot["state"] = status.state === "signed_in" ? "signed_in_online"
+    const gate = gateFromNative(status.gate);
+    let state: AccountSnapshot["state"] = status.state === "signed_in" ? "signed_in_online"
       : status.state === "signing_in" ? "signing_in" : status.state;
+    if (gate?.state === "open_offline") state = "signed_in_offline";
+    else if (gate?.state === "session_revoked" && state !== "browser_handoff" && state !== "signing_in") state = "session_revoked";
     this.avatarUrl = status.avatarUrl;
     this.update({
       ...initialSnapshot,
       state,
       serviceOpen: true,
-      liveMatch: this.liveMatchOverride ?? status.liveMatchBlocksHandoff,
+      // One native match definition when the gate is present; the shell's own phase push otherwise.
+      liveMatch: gate ? gate.matchActive : (this.liveMatchOverride ?? status.liveMatchBlocksHandoff),
       displayName: status.displayName,
       handoffDeadline: state === "browser_handoff" ? Date.now() + 5 * 60_000 : null,
       requestFailed: state === "service_unavailable",
+      ...(gate ? { gate } : {}),
     });
   }
 
