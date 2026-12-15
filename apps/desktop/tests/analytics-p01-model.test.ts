@@ -33,12 +33,13 @@ test("sections and tabs follow the confirmed order and open only what phases 0 t
   assert.deepEqual(ANALYTICS_SECTIONS.map(s => s.id), ["home", "matches", "profile", "heroes", "visual-lab"]);
   assert.deepEqual(ANALYTICS_SECTIONS.filter(s => s.built).map(s => s.id), ["matches", "profile"]);
   assert.deepEqual(MATCH_TABS.map(t => t.id), ["overview", "scoreboard", "builds", "lanes", "log", "graphs", "maps", "focus", "performance", "playback"]);
-  assert.deepEqual(MATCH_TABS.filter(t => !t.built).map(t => t.id), ["focus", "performance"]);
+  assert.deepEqual(MATCH_TABS.filter(t => !t.built).map(t => t.id), ["focus"]);
   assert.deepEqual(MATCH_TABS.map(t => t.digit), ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]);
   assert.deepEqual(PROFILE_VIEWS.filter(v => v.built).map(v => v.id), ["maps"]);
   assert.equal(isTabOpen("playback"), true);
   assert.equal(isTabOpen("builds"), true);
   assert.equal(isTabOpen("lanes"), true);
+  assert.equal(isTabOpen("performance"), true);
   assert.equal(isTabOpen("focus"), false);
 });
 

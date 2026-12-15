@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "receipt_id": "ui-037-synthetic-20261216-9bcb5fcd",
+  "spec_version": "0.3.6",
+  "requirement_ids": [
+    "UI-037"
+  ],
+  "scenario_id": "AC-UI-037",
+  "evidence_class": "synthetic",
+  "status": "PASS",
+  "source_revision": "9bcb5fcd526864019e81168761553f538e99a933bb321fe197dd1b43a1edda9c",
+  "artifact_sha256": "16b28d723386b8c8a87aa6c1c980d4872730d03892cdb13554eb373391d32df5",
+  "executed_at_utc": "2026-12-15T17:29:16Z",
+  "operator": "Claude Sonnet 5.5 session (analytics-next); automated synthetic tests only, no owner acceptance claimed",
+  "environment": {
+    "os_build": null,
+    "hardware": null,
+    "game_patch": null,
+    "profile": "Windows, Node test runner, Vite SSR render, invented digests built by apps/desktop/tests/fixtures/performanceFixture.mjs"
+  },
+  "commands": [
+    "node --test --test-isolation=none --test-reporter=tap apps/desktop/tests/analytics-performance-model.test.ts apps/desktop/tests/analytics-performance-render.test.ts apps/desktop/tests/analytics-p01-model.test.ts apps/desktop/tests/analytics-p01-render.test.ts apps/desktop/tests/analytics-polish-render.test.ts apps/desktop/tests/analytics-builds-lanes-model.test.ts",
+    "corepack pnpm --dir apps/desktop run typecheck",
+    "corepack pnpm --dir apps/desktop run test"
+  ],
+  "raw_evidence_paths": [
+    "apps/desktop/tests/evidence/UI-037-node-tests.txt"
+  ],
+  "observed_result": "Synthetic AC-UI-037 checks passed: 94 of 94 tests in the six Analytics test files, 1359 of 1359 in the full desktop Node suite, and tsc --noEmit exited 0. Counts of 0, 2, 3 and 5 earlier same-hero matches, other heroes, newer matches, a different patch, an unknown patch, an unknown own hero, an unknown date, a missing value in turn for each of the six compared values, and the not-ready and no-digest cases were exercised on invented digests.",
+  "limitations": [
+    "source_revision is SHA-256 over the 13-path snapshot (sorted UTF-8 paths, NUL, 8-byte big-endian content length, file bytes, NUL) of the changed source and test files listed in the commit; the receipt, the raw log and package-manifest.json are excluded.",
+    "Only invented digests were used. No real replay, no real library, no Dota process and no running desktop app was touched, so nothing here shows the numbers match what a player sees; the native class stays NOT_RUN and new_build_status stays NOT_RUN for that reason.",
+    "The tab loads each earlier digest through the existing analytics_knowledge_get command. That command rebuilds the digest and refreshes the local knowledge cache and lane-history record of that match exactly as opening the match does; it was not exercised here, and its cost with many earlier matches was not measured.",
+    "The JSON schema engine of validate_spec was not run (jsonschema is not installed); validate_spec reported errors: []."
+  ]
+}
