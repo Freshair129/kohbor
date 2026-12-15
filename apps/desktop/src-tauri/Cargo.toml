@@ -9,6 +9,9 @@ publish.workspace = true
 
 [features]
 demo = ["dep:kohbor-account"]
+# Required sign-in gate (DEC-MON-ACCOUNT-REQUIRED-20261211), slices S1-S2 only. OFF by default; the
+# shipped optional-sign-in behaviour is unchanged unless this feature is enabled. Not a release flag.
+required-signin = []
 # In-app update check, download and install (UPDATE-001..004, docs/design/UPDATER.md).
 updater = ["dep:tauri-plugin-updater"]
 # Dev-only Kohbor Lab override reader (docs/design/KOHBOR-LAB.md). Not a default feature.
