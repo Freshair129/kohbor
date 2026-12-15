@@ -1177,7 +1177,9 @@ mod native {
                     );
                     s.last_diag = Some(phase_kind);
                 }
-                let visibility = match (s.machine.visible(), s.shown) {
+                // Required sign-in (S4): while the output gate is closed the orb never shows. One atomic read.
+                let wants_visible = s.machine.visible() && crate::output_gate::outputs_open();
+                let visibility = match (wants_visible, s.shown) {
                     (true, false) => Visibility::Show,
                     (false, true) => Visibility::Hide,
                     _ => Visibility::Keep,

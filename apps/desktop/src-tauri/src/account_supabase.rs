@@ -889,7 +889,6 @@ impl SupabaseAuth {
     }
 
     /// The lock-free "outputs may run" flag. Always true when the gate is disabled.
-    #[allow(dead_code)] // Consumed by the output-enforcement slice (S4), not wired yet.
     pub(crate) fn gate_open_flag(&self) -> Arc<AtomicBool> {
         self.inner.gate_open.clone()
     }
