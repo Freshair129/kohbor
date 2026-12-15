@@ -38,7 +38,7 @@ export const MATCH_TABS = Object.freeze([
   { id: "graphs", th: "กราฟ", en: "Graphs", built: true, digit: "6" },
   { id: "maps", th: "แผนที่", en: "Maps", built: true, digit: "7" },
   { id: "focus", th: "โฟกัส", en: "Focus", built: false, digit: "8" },
-  { id: "performance", th: "ประสิทธิภาพ", en: "Performance", built: false, digit: "9" },
+  { id: "performance", th: "ประสิทธิภาพ", en: "Performance", built: true, digit: "9" },
   { id: "playback", th: "เล่นย้อนหลัง", en: "Playback", built: true, digit: "0" },
 ]);
 

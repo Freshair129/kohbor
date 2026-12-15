@@ -9580,8 +9580,20 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "evidence_refs": [],
-        "implementation_refs": [],
+        "evidence_refs": [
+          "apps/desktop/tests/evidence/UI-037-synthetic.receipt.json"
+        ],
+        "implementation_refs": [
+          "apps/desktop/src/analytics/performanceModel.mjs",
+          "apps/desktop/src/analytics/performanceModel.d.mts",
+          "apps/desktop/src/analytics/PerformanceTab.tsx",
+          "apps/desktop/src/analytics/MatchPage.tsx",
+          "apps/desktop/src/analytics/matchPageModel.mjs",
+          "apps/desktop/src/analytics/AnalyticsPage.tsx",
+          "apps/desktop/tests/analytics-performance-model.test.ts",
+          "apps/desktop/tests/analytics-performance-render.test.ts",
+          "apps/desktop/tests/fixtures/performanceFixture.mjs"
+        ],
         "procedure_ids": [
           "TP-05",
           "UAT-05"

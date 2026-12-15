@@ -118,8 +118,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/Cargo.toml",
-      "bytes": 3448,
-      "sha256": "4e26472610c5deb6a577ad47930599eee1ae227893f38639a68e82b4679545cf"
+      "bytes": 3366,
+      "sha256": "18e12da830a31871193405b21fb450ab830920f54b69d040c89bc56d2328f7f6"
     },
     {
       "path": "apps/desktop/src-tauri/app-icon.png",
@@ -668,8 +668,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 99372,
-      "sha256": "42df52b7f204e7bd00e594a26fdc3760c6e19762bd4475788b53c5b46bf17ddc"
+      "bytes": 96898,
+      "sha256": "e7415608035e9af79d1207c6d34ca2feeca5c28875cba9ff98968f05b3b9ac58"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -1203,8 +1203,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/AnalyticsPage.tsx",
-      "bytes": 115797,
-      "sha256": "fe13a6a17c8f781624bea9ed932aaa9639244c04ce2ad96cad5beae52c769569"
+      "bytes": 116431,
+      "sha256": "b8188531bc55bf2b5e4cd2612461b3df32ac6ea2fa22ec8d14b8d08f9ca38318"
     },
     {
       "path": "apps/desktop/src/analytics/AnalyticsSettings.tsx",
@@ -1223,8 +1223,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/MatchPage.tsx",
-      "bytes": 5945,
-      "sha256": "87386725bf58563ccf07463cabc9e8559618e00df74ef1cdc80bfcae564879c0"
+      "bytes": 6362,
+      "sha256": "0d3c99ac971e92222ff8614b8238a5ffaec3e03ed40ec2ab6ce7b83f29ef9777"
     },
     {
       "path": "apps/desktop/src/analytics/MatchTabs.tsx",
@@ -1235,6 +1235,11 @@
       "path": "apps/desktop/src/analytics/ModuleFigure.tsx",
       "bytes": 6242,
       "sha256": "e495f9eb834c909e144963bf54abf41c246916adff638dfb0ac05633ae185c1e"
+    },
+    {
+      "path": "apps/desktop/src/analytics/PerformanceTab.tsx",
+      "bytes": 6863,
+      "sha256": "a4cc913992639f2ee00dd5204c000830d6deed57b7872d59123465b3d02213fe"
     },
     {
       "path": "apps/desktop/src/analytics/ProviderControls.css",
@@ -1393,8 +1398,18 @@
     },
     {
       "path": "apps/desktop/src/analytics/matchPageModel.mjs",
-      "bytes": 20588,
-      "sha256": "4639ede3768a2c1d038aa8f055146345232841bb67ab0f0d7ad72a4721edfc1a"
+      "bytes": 20587,
+      "sha256": "60645561c67c3992b448c8c88b8963dee12c41038df616efd90e18ea57da4a3d"
+    },
+    {
+      "path": "apps/desktop/src/analytics/performanceModel.d.mts",
+      "bytes": 1764,
+      "sha256": "6123fe7d4e8ba0ba43472b2da9796fe8a86d9fb49232424dc5d81d2a2d336d4b"
+    },
+    {
+      "path": "apps/desktop/src/analytics/performanceModel.mjs",
+      "bytes": 9065,
+      "sha256": "76319d32cf42c0fef0c62e79e9ceacf7f59a0a57a3b98078a0b9b28096646a64"
     },
     {
       "path": "apps/desktop/src/analytics/provider-model.d.mts",
@@ -14628,8 +14643,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-builds-lanes-model.test.ts",
-      "bytes": 17568,
-      "sha256": "fa568cfa4b986e31892a477c97f8acd932af8da230f9044e6da3ca8ff5c247f4"
+      "bytes": 17576,
+      "sha256": "523b1e86d719e3998512c1ef2df4412b9cd7b63cba8ce8bfdf4722170eba8d09"
     },
     {
       "path": "apps/desktop/tests/analytics-builds-lanes-render.test.ts",
@@ -14658,18 +14673,28 @@
     },
     {
       "path": "apps/desktop/tests/analytics-p01-model.test.ts",
-      "bytes": 19244,
-      "sha256": "c0fecf9b23d340991fb340fbb797fb7d110f1bede488a093f9b4c9d67cf4ab96"
+      "bytes": 19277,
+      "sha256": "0e24243201a85fde64dc75aea2c752b32a653395fdb5613a5b29b63e6381ffe4"
     },
     {
       "path": "apps/desktop/tests/analytics-p01-render.test.ts",
       "bytes": 6857,
-      "sha256": "df81bad2ba57947e2e7bd2d5827aff72fea9d6ff317f2539046df98612715d85"
+      "sha256": "19277548c8ced46ff35089a6c1458827b9901df46a67fd3de22727d4b7112bf7"
+    },
+    {
+      "path": "apps/desktop/tests/analytics-performance-model.test.ts",
+      "bytes": 10549,
+      "sha256": "56728c8d7e178589013f9e9b6f7afd8e305b7ff96a35a619738f17c0334c0647"
+    },
+    {
+      "path": "apps/desktop/tests/analytics-performance-render.test.ts",
+      "bytes": 6131,
+      "sha256": "deb088624e11f14683defb99ebce16947e3f05b512c31607c482f10f1b907625"
     },
     {
       "path": "apps/desktop/tests/analytics-polish-render.test.ts",
       "bytes": 4368,
-      "sha256": "2887ff9f6f68721b414e62bca3e7ee8ae1a648d77ea8812881ed61b9753e7d1f"
+      "sha256": "8c8aa2ece7162fd899ec6fc65d33e863fa613554aa4436eb8ec727ff406a7467"
     },
     {
       "path": "apps/desktop/tests/analytics-providers.test.ts",
@@ -14842,6 +14867,16 @@
       "sha256": "fd089f25ad576e2831ac9a7fadc0186c5f9d1da94209a333e86c0f96e1f813a4"
     },
     {
+      "path": "apps/desktop/tests/evidence/UI-037-node-tests.txt",
+      "bytes": 22652,
+      "sha256": "16b28d723386b8c8a87aa6c1c980d4872730d03892cdb13554eb373391d32df5"
+    },
+    {
+      "path": "apps/desktop/tests/evidence/UI-037-synthetic.receipt.json",
+      "bytes": 2870,
+      "sha256": "626ce874687f93f8b2e2c19d4c281e28d0cb8844c8feca58c30112575d2fe6a9"
+    },
+    {
       "path": "apps/desktop/tests/fixtures/analyticsBundleFixture.mjs",
       "bytes": 5978,
       "sha256": "6bbced0f0166ac7b4d26bdc33d95ac94f3296e8c32b9359560646cec86124b1e"
@@ -14850,6 +14885,11 @@
       "path": "apps/desktop/tests/fixtures/layout-clamp-cases.json",
       "bytes": 2721,
       "sha256": "03bceceb10df4099c66f317b359ae875db2e956a03d679f98c04338cd49fde7b"
+    },
+    {
+      "path": "apps/desktop/tests/fixtures/performanceFixture.mjs",
+      "bytes": 2118,
+      "sha256": "7ae9bf0caa88a6b37c18746845f5573d7b4a737ef8d2c14b11202b301a47c322"
     },
     {
       "path": "apps/desktop/tests/fixtures/risk-state-payloads.json",
@@ -15653,8 +15693,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 536405,
-      "sha256": "a4bcd74170568b906082376819fa7a75bae0b1def15211d3f39c328ee42be159"
+      "bytes": 537047,
+      "sha256": "0dd71b2853d57efeece668d198f5cc6d33842bd695aff1a3d13aff7f2a8d2327"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17893,8 +17933,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 96036,
-      "sha256": "f2de71009dce5e1acdd52f81520b9b85030cd229003324063732134098ce83ae"
+      "bytes": 96530,
+      "sha256": "a3ccf04a8c59177794c226e58dabb42c7ae823befce480c38581d405f19639ae"
     },
     {
       "path": "docs/requirements/SRS.md",

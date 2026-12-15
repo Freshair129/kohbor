@@ -42,6 +42,7 @@ import {
 } from "./knowledge";
 import { providerErrorKind, shouldOfferSaveAsNote } from "./provider-model.mjs";
 import { MatchPage } from "./MatchPage";
+import type { PerformanceSource } from "./PerformanceTab";
 import { SectionBar } from "./AnalyticsFrame";
 import { PROFILE_VIEWS, matchPageKeyAction, neighbourMatchId, type MatchTabId, type SectionId } from "./matchPageModel.mjs";
 import type { SummaryBlockId } from "./knowledge";
@@ -413,6 +414,13 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
   }, []);
   const selected = library?.matches.find(entry => entry.match_id === selectedId) ?? null;
   const selectedBundleKey = analyticsBundleSelectionKey(selected);
+  // UI-037: the Performance tab reads only this PC's library rows and, for earlier same-hero same-patch matches, their local digests.
+  const performanceSource = useMemo<PerformanceSource | null>(() => (selected && library ? {
+    matchId: selected.match_id,
+    dateUtc: selected.match_date_utc,
+    library: library.matches,
+    loadDigest: async (matchId: string) => (await invoke<{ digest?: unknown } | null>("analytics_knowledge_get", { matchId }))?.digest ?? null,
+  } : null), [selected?.match_id, selected?.match_date_utc, library]);
 
   useEffect(() => {
     const node = pageRef.current;
@@ -1332,7 +1340,7 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
         {section === "matches" && selected?.status.state === "failed" && <p className="analytics-error" role="status">{t(locale, "แยกรีเพลย์ไม่สำเร็จ ตรวจสอบไฟล์แล้วลองอีกครั้งได้", "Replay parsing failed. Check the file and try again.")}</p>}
         {section === "matches" && bundle && <MatchPage locale={locale} bundle={bundle} digest={knowledge?.digest ?? null} loading={!knowledge && !!selectedId}
           tab={matchTab} onTab={chooseMatchTab} ownHeroId={ownHero ?? selected?.own_hero ?? knowledge?.own_hero_id ?? null} time={currentTime} onSeek={seek}
-          onOpenInPlayback={openInPlayback} calibration={summaryMapCalibration as never} dateText={selected ? thaiDate(selected, locale) : null}
+          onOpenInPlayback={openInPlayback} calibration={summaryMapCalibration as never} dateText={selected ? thaiDate(selected, locale) : null} performance={performanceSource}
           parseNote={returnToProfile ? <button type="button" className="a01-back" onClick={() => { setReturnToProfile(false); setSection("profile"); }}>‹ {t(locale, "กลับไปแผนที่โปรไฟล์", "Back to the Profile map")}</button> : null}
           playback={<>
             <div className="analytics-viewer-frame">
