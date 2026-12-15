@@ -1781,8 +1781,6 @@ pub fn run() {
                 fetcher
             };
             app.manage(analytics);
-            // Required sign-in (S4): outputs read this one atomic; it is always true without the flag.
-            output_gate::install(account_auth.gate_open_flag());
             app.manage(account_auth.clone());
             account_auth.start_refresh_loop();
             let match_history = intake::lock(&runtime.shared).match_history();
