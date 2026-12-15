@@ -118,8 +118,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/Cargo.toml",
-      "bytes": 3143,
-      "sha256": "e6e056b84c057efafa3528b0d194e7c734704dff81fba960881a0038262d1e59"
+      "bytes": 3448,
+      "sha256": "4e26472610c5deb6a577ad47930599eee1ae227893f38639a68e82b4679545cf"
     },
     {
       "path": "apps/desktop/src-tauri/app-icon.png",
@@ -287,14 +287,19 @@
       "sha256": "57003e617471c7fe701db314029c40c19f92bffce92faeb5c5c592438a595042"
     },
     {
+      "path": "apps/desktop/src-tauri/src/account_gate.rs",
+      "bytes": 19806,
+      "sha256": "b2a9834cec87bae8a3dbbaefc867a7459e732d7bb4d53ecb5d6f8245dc84f88e"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/account_host.rs",
       "bytes": 98066,
       "sha256": "fe637f5eedf5741df56cd2e476b5c0e923acd2f084457d0099cd4ffd198ee100"
     },
     {
       "path": "apps/desktop/src-tauri/src/account_supabase.rs",
-      "bytes": 54469,
-      "sha256": "f60089605fed12a4b9a4c4562e98a1340dc85e1afa483fba4082151dd43d2c1f"
+      "bytes": 69848,
+      "sha256": "5b6e54c1f652e16237be640de983e105675df9ddc57d55d9aff29e1d51999c09"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/coach_review.rs",
@@ -663,8 +668,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 96880,
-      "sha256": "b84126e3857cecb215a9a1517c2e4ae45c79a8b77343287f66b85261c76fdba2"
+      "bytes": 99372,
+      "sha256": "42df52b7f204e7bd00e594a26fdc3760c6e19762bd4475788b53c5b46bf17ddc"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
