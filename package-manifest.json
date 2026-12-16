@@ -15683,8 +15683,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 400731,
-      "sha256": "31b801e59f30fdb6deddbc19a5d8f953204d58f078d0143d52ff60ce402d1865"
+      "bytes": 400411,
+      "sha256": "583a0b280bec0cbd88224425b0e4083296ccf7657e18781f304f8396c2c75aad"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17833,8 +17833,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 289390,
-      "sha256": "0a87dae075dcdf44adc01266c168e799871d105f59d1367ee3496283eb8897ce"
+      "bytes": 289712,
+      "sha256": "bad9361c85ee2d3659cca289f2c3fd2f7743c2d14244bd0ec62a1dbbd4c0e615"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17998,8 +17998,8 @@
     },
     {
       "path": "docs/governance/records/2026-12-16-cr-live-idle-board.md",
-      "bytes": 5875,
-      "sha256": "5620c2f00749247ca5822d327c8f90c99614ab82e6a5ea99d549290edbc7f81a"
+      "bytes": 6169,
+      "sha256": "b1dbcdf21228d2f0c0b0501afd6afa597ee5021b219584cd270e2b4f7fd2f970"
     },
     {
       "path": "docs/governance/records/2026-12-16-cr-required-signin-gate.md",
