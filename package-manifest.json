@@ -15723,8 +15723,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 402786,
-      "sha256": "a34ea456f981c23cd7d16f304a25603397cf9a13caad3446e465cc17cb277467"
+      "bytes": 402466,
+      "sha256": "a0c77bc8b369512949194186a5a00d8a69b4613d77882633c67e8b30e9465135"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17873,8 +17873,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 289970,
-      "sha256": "2dfe0ab4ff8ffcd11a521f499915c2586ed8054c06547c2c430c98108926fdda"
+      "bytes": 290292,
+      "sha256": "2074d06067819a96d688b315bcbb23efeabad1b96afa25e0cc2604edc4851922"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -18033,8 +18033,8 @@
     },
     {
       "path": "docs/governance/records/2026-12-16-cr-live-idle-board.md",
-      "bytes": 5875,
-      "sha256": "5620c2f00749247ca5822d327c8f90c99614ab82e6a5ea99d549290edbc7f81a"
+      "bytes": 6169,
+      "sha256": "b1dbcdf21228d2f0c0b0501afd6afa597ee5021b219584cd270e2b4f7fd2f970"
     },
     {
       "path": "docs/governance/records/2026-12-16-cr-live-responsive.md",

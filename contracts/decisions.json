@@ -3757,13 +3757,8 @@
         "DEC-UX-REVIEW-20261125",
         "DEC-LIVE-SECOND-MONITOR"
       ],
-      "safe_interim": "Until the owner has read the wording and the Idle Board is built, the Live page keeps its current behaviour; the amended text is the target, not an implementation claim.",
-      "closure_evidence": "The owner's read of the UI-002 / AC-UI-002 wording, then synthetic, native and live evidence for the Idle Board (all NOT_RUN today).",
-      "open_questions": [
-        "Whether the loading phase belongs to the Idle Board (this CR puts it there).",
-        "Whether the 24 h stale cue (date and dashed border) on the last-match card is accepted; it is a display convention, not a threshold.",
-        "When the header chip change is scheduled."
-      ]
+      "safe_interim": "Until the Idle Board is built and verified, the Live page keeps its current behaviour; the amended text is the target, not an implementation claim.",
+      "closure_evidence": "Synthetic, native and live evidence for the Idle Board (all NOT_RUN today). The owner has read and confirmed the UI-002 / AC-UI-002 wording (2026-12-16)."
     },
     {
       "id": "DEC-LIVE-RESPONSIVE-20261216",
