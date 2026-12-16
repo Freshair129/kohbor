@@ -48,13 +48,18 @@ test("C7 ready: Dota running, GSI receiving, nothing else to do", () => {
   assert.equal(v.action, null);
 });
 
-test("C6 loading game: Dota running and the minimap says loading", () => {
-  for (const state of ["loading", "first_frame"]) {
-    const v = view({ steam: steam({ minimap_state: state }) });
-    assert.equal(v.headline.kind, "game_loading");
-    assert.equal(v.headline.title, "กำลังโหลดเกม");
-    assert.equal(v.action, null);
-  }
+test("C6 loading game: only when the minimap has its first frame coming", () => {
+  const v = view({ steam: steam({ minimap_state: "first_frame" }) });
+  assert.equal(v.headline.kind, "game_loading");
+  assert.equal(v.headline.title, "กำลังโหลดเกม");
+  assert.equal(v.action, null);
+});
+
+test("C6 fix: Dota running at the menu (minimap loading, no match phase) is ready, not loading", () => {
+  const v = view({ steam: steam({ minimap_state: "loading" }) });
+  assert.equal(v.headline.kind, "ready");
+  assert.equal(v.headline.title, "พร้อมแล้ว — รอเริ่มแมตช์");
+  assert.equal(v.action, null);
 });
 
 test("C5 GSI stale or problem while Dota runs: go to the status page", () => {
