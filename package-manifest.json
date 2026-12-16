@@ -13672,6 +13672,11 @@
       "sha256": "c3d1331b2d32a100c06d2ff7c7cdda2d15f160047af67ca3020be4d5e12b2d95"
     },
     {
+      "path": "apps/desktop/src/live/liveFieldLayout.ts",
+      "bytes": 8780,
+      "sha256": "4678c6318000a8b92aed0a1cbc42547cdfadb4cf8d6404d5f1023e0352e13e94"
+    },
+    {
       "path": "apps/desktop/src/live/mapFrameModel.ts",
       "bytes": 5082,
       "sha256": "9c1f1c91d373d3ff25b5fc8ce4787c319d75d28a6c3a2b55e099f687a061aeba"
@@ -15115,6 +15120,11 @@
       "path": "apps/desktop/tests/live-centre-layout.test.ts",
       "bytes": 3849,
       "sha256": "76e31d6277e1621040a05c8594c3faa9493be013f06c31e3859e6aca5e8f7481"
+    },
+    {
+      "path": "apps/desktop/tests/live-field-layout.test.ts",
+      "bytes": 6681,
+      "sha256": "75c311640fe1a50b2019add11ce114686c47135f1c1699995d4c0a7138be8946"
     },
     {
       "path": "apps/desktop/tests/live-hero-card.test.ts",
