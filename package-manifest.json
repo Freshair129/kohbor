@@ -13473,8 +13473,13 @@
     },
     {
       "path": "apps/desktop/src/live/HeroCard.tsx",
-      "bytes": 39373,
-      "sha256": "dd76077de48743ed2026c9d9e952b615f4b959dcb90fe446699249c6cfc651da"
+      "bytes": 42027,
+      "sha256": "ac95be22e3f3b177d33e6c90b80aa7222615237ebadb94a796c898ad3cd2fa6e"
+    },
+    {
+      "path": "apps/desktop/src/live/HeroCardPopover.tsx",
+      "bytes": 2391,
+      "sha256": "a28db6e39256489c6df13c7a93b7d5f593b5c780339ee5112d557351afb12b89"
     },
     {
       "path": "apps/desktop/src/live/IdleBoard.tsx",
@@ -13628,8 +13633,8 @@
     },
     {
       "path": "apps/desktop/src/live/heroCard.css",
-      "bytes": 41165,
-      "sha256": "1cf5dc55467c30939b5bdd7558456ec6e888c05ac9a8a9d203c991a6af8c7927"
+      "bytes": 50026,
+      "sha256": "707ee9734442372eddb9c6e254da78e3e0a9710d315ff447b7c6e88d858e9f86"
     },
     {
       "path": "apps/desktop/src/live/heroCardModel.ts",
@@ -15175,6 +15180,11 @@
       "path": "apps/desktop/tests/live-recovery.test.ts",
       "bytes": 5492,
       "sha256": "c83f803860193369222141d95e02f32d18b2dacf5a51345431e2e3521660b4fa"
+    },
+    {
+      "path": "apps/desktop/tests/live-reduced-card.test.ts",
+      "bytes": 16562,
+      "sha256": "7e38a50a26af4eaecd08aa724aaad86f378cabcfe887ff1bc7e4d69cbe2732c3"
     },
     {
       "path": "apps/desktop/tests/live-scoreboard.test.ts",
