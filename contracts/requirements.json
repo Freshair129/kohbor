@@ -2581,7 +2581,17 @@
           "apps/desktop/tests/live-postgame-summary.test.ts",
           "apps/desktop/tests/match-summary-model.test.mjs",
           "apps/desktop/src/replay/matchViewer.mjs",
-          "apps/desktop/tests/match-portrait-crop.test.mjs"
+          "apps/desktop/tests/match-portrait-crop.test.mjs",
+          "apps/desktop/src/live/liveFieldLayout.ts",
+          "apps/desktop/src/live/HeroCardPopover.tsx",
+          "apps/desktop/src/live/heroCard.css",
+          "apps/desktop/src/shell/StatusLine.tsx",
+          "apps/desktop/src/shell/header.css",
+          "apps/desktop/tests/live-field-layout.test.ts",
+          "apps/desktop/tests/live-field-wiring.test.ts",
+          "apps/desktop/tests/live-reduced-card.test.ts",
+          "apps/desktop/tests/live-header-one-row.test.ts",
+          "apps/desktop/tests/fit/live-fit.mjs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -3479,7 +3489,12 @@
           "apps/desktop/src/App.tsx",
           "apps/desktop/tests/live-second-monitor.test.ts",
           "apps/desktop/src/live/secondMonitorCards.ts",
-          "apps/desktop/tests/live-second-monitor-cards.test.ts"
+          "apps/desktop/tests/live-second-monitor-cards.test.ts",
+          "apps/desktop/src/live/liveFieldLayout.ts",
+          "apps/desktop/src/live/HeroCard.tsx",
+          "apps/desktop/src/live/HeroCardPopover.tsx",
+          "apps/desktop/src/live/heroCard.css",
+          "apps/desktop/tests/live-reduced-card.test.ts"
         ],
         "evidence_refs": [],
         "procedure_ids": [
