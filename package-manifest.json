@@ -14982,6 +14982,16 @@
       "sha256": "f3195e71b302299227266cf6bf12c268fae9b94bb836a85bc3de2d55be231b8e"
     },
     {
+      "path": "apps/desktop/tests/fit/README.md",
+      "bytes": 960,
+      "sha256": "b27c64d7d98c614285a7bcedd8d71f7fb1fe8e79f06f503d6c022760859c7315"
+    },
+    {
+      "path": "apps/desktop/tests/fit/live-fit.mjs",
+      "bytes": 16614,
+      "sha256": "c874171c3f70e9f6ed51bca230574b4da7b211c218592f7b78e456bc0c717251"
+    },
+    {
       "path": "apps/desktop/tests/fixtures/analyticsBundleFixture.mjs",
       "bytes": 5978,
       "sha256": "6bbced0f0166ac7b4d26bdc33d95ac94f3296e8c32b9359560646cec86124b1e"
