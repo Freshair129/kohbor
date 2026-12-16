@@ -15803,8 +15803,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 559189,
-      "sha256": "983c66dbd7e9ae21792bd4edb840859a6c0abec3c84ead2ab7a40e2b386fc451"
+      "bytes": 559188,
+      "sha256": "ff26967743f1920bc24af6a47fded203f5bc5a7bc39f9810aa3c877b0fbbabd5"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17043,8 +17043,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 45231,
-      "sha256": "190250fa0019d608f61b923f30320a49e66b23fd8fac5f2e9f413428307ae1f6"
+      "bytes": 45470,
+      "sha256": "0398c99628984628feab3f7543cec91d8060de9529d1f0abde9895cbce30303e"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17990,6 +17990,11 @@
       "path": "docs/governance/records/2026-12-16-cr-analytics-focus-builds-lanes.md",
       "bytes": 4041,
       "sha256": "5c1149b94c2407a70388c7576a5404ed8d60994f2caf02cabac478040eefc67a"
+    },
+    {
+      "path": "docs/governance/records/2026-12-16-cr-header-chips-dota-closed.md",
+      "bytes": 6735,
+      "sha256": "e25a70b42409826870910c664b0e3485d5586dd92f3ccf36fa2a4a2a2e3b40c7"
     },
     {
       "path": "docs/governance/records/2026-12-16-cr-live-idle-board.md",
