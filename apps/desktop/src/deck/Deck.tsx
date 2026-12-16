@@ -19,10 +19,12 @@ import { CENTER_ROOMY_CARD_MIN_H, centeredLiveLayout, ownFieldCardMode } from ".
 import type { SecondMonitorSide } from "../live/secondMonitorModel";
 import { overviewClient } from "../overview/overviewClient";
 import { parseMatchHistory, type MatchHistory } from "../overview/overviewModel";
-import { pregameDashboardModel } from "../live/pregameDashboardModel";
 import { frozenRosterSlots, postGameSummaryModel, type PostGameBenchmarkInput, type PostGameReplayInput, type PostGameReplayStateInput, type ReplayWatcherView } from "../live/postGameSummaryModel";
 import { loadMatchRecap, type MatchRecapSnapshot } from "../packs/recapModel";
-import { PregameDashboard } from "../live/PregameDashboard";
+import { IdleBoardContainer } from "../live/IdleBoardContainer";
+import { liveFieldKind } from "../live/idleBoardModel";
+import type { ShellDestination } from "../shell/state";
+import type { useDotaLauncher } from "../steam/hooks";
 import { PostGameSummary } from "../live/PostGameSummary";
 import { ScoreboardHeader } from "../live/ScoreboardHeader";
 import "./deck.css";
@@ -53,21 +55,27 @@ type CachedBenchmarksReply = {
   benchmarks: PostGameBenchmarkInput["cached"] | null;
 };
 
-function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, matchEnded, state, own, loadout, stale, draftBar, roster, ownTeam, ownSlot, allyCards, enemyCards, onOpenReplay, onOpenReplaySettings }: {
+function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, matchEnded, state, own, loadout, stale, draftBar, roster, ownTeam, ownSlot, allyCards, enemyCards, onOpenReplay, onOpenReplaySettings, launch, setup, onNavigate }: {
   locale: Locale; status: RuntimeStatus | null; snapshot: OwnSnapshot | null; hostLost: boolean; steamStatus: SteamStatus | null;
   matchEnded: boolean;
   state: DeckStateView; own: ReturnType<typeof deriveOwnHeroViewModel>; loadout: ReturnType<typeof deriveLoadoutViewModel>;
   stale: boolean; draftBar: ReturnType<typeof useDraftBar>; roster: ReturnType<typeof useRosterMemory>; ownTeam: "radiant" | "dire" | null;
   ownSlot: number | null; allyCards: HeroCard[]; enemyCards: HeroCard[]; onOpenReplay: (matchKey?: string) => void;
   onOpenReplaySettings?: () => void;
+  launch?: ReturnType<typeof useDotaLauncher>;
+  setup?: (replace: boolean) => Promise<string | null>;
+  onNavigate?: (destination: ShellDestination) => void;
 }) {
   const text = deckCopy(locale);
   const cardsText = cardCopy(locale === "en" ? "en" : "th");
   const [history, setHistory] = useState<MatchHistory | null>(null);
+  const [historyState, setHistoryState] = useState<"loading" | "ok" | "failed">("loading");
   const [recap, setRecap] = useState<MatchRecapSnapshot | null>(null);
   const [postGameReplay, setPostGameReplay] = useState<PostGameReplayInput | null>(null);
   const [watcher, setWatcher] = useState<ReplayWatcherView>({ state: "unknown", folder: "unknown", lastScanAtMs: null });
   const [postGame, setPostGame] = useState<{ epoch: number | null; dismissed: boolean } | null>(null);
+  // The full summary is shown in phase none only after a deliberate "ดูสรุปเต็ม" click on the Idle Board (no timer, no auto-reopen).
+  const [idleOpen, setIdleOpen] = useState(false);
   const [lastLiveSnapshot, setLastLiveSnapshot] = useState<{ epoch: number; snapshot: OwnSnapshot } | null>(null);
   const [frozenRosterMemory, setFrozenRosterMemory] = useState<{ epoch: number; slots: (string | null)[] } | null>(null);
   const [postGameBenchmarks, setPostGameBenchmarks] = useState<PostGameBenchmarkInput | null>(null);
@@ -80,10 +88,13 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
   useEffect(() => {
     let active = true;
     void overviewClient.matchHistory(0).then(raw => {
-      if (active) setHistory(parseMatchHistory(raw));
-    }).catch(() => { if (active) setHistory(null); });
+      if (active) { setHistory(parseMatchHistory(raw)); setHistoryState("ok"); }
+    }).catch(() => { if (active) { setHistory(null); setHistoryState("failed"); } });
     return () => { active = false; };
   }, [phase, sessionEpoch]);
+  useEffect(() => {
+    if (phase !== "none") setIdleOpen(false);
+  }, [phase]);
   useEffect(() => {
     if (phase === "draft" || phase === "pregame") {
       setLastLiveSnapshot(null);
@@ -147,8 +158,8 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
         setPostGameReplay(reply);
         setWatcher(reply.watcher ?? { state: "unknown", folder: "unknown", lastScanAtMs: null });
         const ended = reply.lastFinishedMatch;
-        const canReopen = phase === "none"
-          || (ended != null && statusEpoch === ended.epoch && (phase === "post_game" || matchEnded));
+        // Phase none no longer reopens the summary by itself: the host record only feeds the Idle Board's last-match card.
+        const canReopen = ended != null && statusEpoch === ended.epoch && (phase === "post_game" || matchEnded);
         if (ended && canReopen) {
           setPostGame(previous => previous?.epoch === ended.epoch ? previous : { epoch: ended.epoch, dismissed: false });
         }
@@ -156,7 +167,7 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
         setPostGameReplay(null);
         setWatcher({ state: "unknown", folder: "unknown", lastScanAtMs: null });
       }
-      if (historyResult.status === "fulfilled") setHistory(parseMatchHistory(historyResult.value));
+      if (historyResult.status === "fulfilled") { setHistory(parseMatchHistory(historyResult.value)); setHistoryState("ok"); }
     };
     refreshReplayRef.current = () => { void refresh(); };
     void refresh();
@@ -186,12 +197,10 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
   const endedPhaseMatches = postGame !== null && postGame.epoch !== null && (
     (phase === "post_game" && statusEpoch === postGame.epoch)
       || (phase === "live" && matchEnded && statusEpoch === postGame.epoch)
-      || (phase === "none" && replayEpochMatches)
+      || (phase === "none" && replayEpochMatches && idleOpen)
   );
   const showPostGame = postGame !== null && !postGame.dismissed && endedPhaseMatches;
-  const showReopenPostGame = postGame !== null && postGame.dismissed && replayEpochMatches && phase === "none";
   const activeReplay = showPostGame && replayEpochMatches ? postGameReplay : null;
-  const dashboard = pregameDashboardModel(history, new Date(), locale === "en" ? "en" : "th");
   const recapMatch = postGame?.epoch === null || postGame?.epoch === undefined
     ? null
     : recap?.matches.find(match => match.match_id === `local_match_${postGame.epoch}`) ?? null;
@@ -286,6 +295,23 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
     </main>
   );
 
+  if (liveFieldKind({ phase, hostLost, showPostGame }) === "idle") return (
+    <main className="deck-root deck-field-root" lang={locale} data-state={state.state} data-layout="idle">
+      <div className="deck-centered-host" ref={field.ref} data-layout="idle">
+        <IdleBoardContainer locale={locale === "en" ? "en" : "th"} status={status} hostLost={hostLost} steamStatus={steamStatus} launch={launch} setup={setup}
+          historyState={historyState} history={history} hostRecord={postGameReplay?.lastFinishedMatch ?? null}
+          replay={postGameReplay ? { ready: postGameReplay.ready, matchKey: postGameReplay.matchKey } : null}
+          onOpenSummary={() => {
+            const ended = postGameReplay?.lastFinishedMatch;
+            if (!ended) return;
+            setPostGame({ epoch: ended.epoch, dismissed: false });
+            setIdleOpen(true);
+          }}
+          onOpenInsights={onOpenReplay} onNavigate={onNavigate} />
+      </div>
+    </main>
+  );
+
   return (
     <main className="deck-root deck-field-root" lang={locale} data-state={state.state} data-draft={draft || undefined} data-draft-column="true">
       <div className="deck-centered-host" ref={field.ref} data-layout="field">
@@ -304,16 +330,10 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
               <DraftDeckPanel visible />
             </div>
           </> : showPostGame ? <PostGameSummary summary={summary} locale={locale === "en" ? "en" : "th"}
-            onClose={() => { setFrozenRosterMemory(null); setPostGameBenchmarks(null); setPostGame(value => value ? { ...value, dismissed: true } : null); }} onOpenReplay={onOpenReplay}
+            onClose={() => { setIdleOpen(false); setFrozenRosterMemory(null); setPostGameBenchmarks(null); setPostGame(value => value ? { ...value, dismissed: true } : null); }} onOpenReplay={onOpenReplay}
             onOpenReplaySettings={onOpenReplaySettings}
             onPickReplay={() => { void pickReplay(); }} pickPending={pickPending} pickFailed={pickFailed} />
-            : showReopenPostGame ? <button type="button" className="live-postgame-reopen"
-              onClick={() => setPostGame(value => value ? { ...value, dismissed: false } : null)}>
-              {locale === "en" ? "Last match" : "แมตช์ล่าสุด"}
-            </button>
-            : phase === "none" && !hostLost ? <PregameDashboard model={dashboard} locale={locale === "en" ? "en" : "th"}
-              mapState={steamStatus?.minimap_state ?? "unsupported"} />
-              : <MinimapPanel locale={locale} layout="field" steamStatus={steamStatus} snapshot={snapshot} gamePhase={phase} />}
+            : <MinimapPanel locale={locale} layout="field" steamStatus={steamStatus} snapshot={snapshot} gamePhase={phase} />}
         </section>
         <section className="deck-field-region deck-field-team" style={position(regions!.dire)} data-region="dire" data-testid="center-team-dire">
           {showPostGame ? <PostGameFinalCards cards={summary.frozenCards.filter(card => card.team === "dire")} locale={locale} label={cardsText.dire} />
@@ -336,6 +356,9 @@ export function Deck({
   secondMonitor,
   onOpenReplay = () => {},
   onOpenReplaySettings,
+  launch,
+  setup,
+  onNavigate,
 }: {
   locale: Locale;
   status: RuntimeStatus | null;
@@ -347,6 +370,10 @@ export function Deck({
   matchEnded?: boolean;
   onOpenReplay?: (matchKey?: string) => void;
   onOpenReplaySettings?: () => void;
+  /** Shared Dota launcher, GSI install command and shell navigation for the Idle Board (all optional: absent means the action does nothing). */
+  launch?: ReturnType<typeof useDotaLauncher>;
+  setup?: (replace: boolean) => Promise<string | null>;
+  onNavigate?: (destination: ShellDestination) => void;
   /** Second-monitor mode (UI-016). Present only while a match runs and a monitor side is set. */
   secondMonitor?: { side: Exclude<SecondMonitorSide, "off"> };
 }) {
@@ -374,5 +401,6 @@ export function Deck({
   );
   return <CenteredLiveField locale={locale} status={status} snapshot={snapshot} hostLost={hostLost} steamStatus={steamStatus} matchEnded={matchEnded}
     state={state} own={own} loadout={loadout} stale={stale} draftBar={draftBar} roster={roster} ownTeam={cardTeam}
-    ownSlot={ownSlot} allyCards={allyCards} enemyCards={enemyCards} onOpenReplay={onOpenReplay} onOpenReplaySettings={onOpenReplaySettings} />;
+    ownSlot={ownSlot} allyCards={allyCards} enemyCards={enemyCards} onOpenReplay={onOpenReplay} onOpenReplaySettings={onOpenReplaySettings}
+    launch={launch} setup={setup} onNavigate={onNavigate} />;
 }

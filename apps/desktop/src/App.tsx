@@ -425,7 +425,8 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
             <div className="shell-screen shell-live-page">
               <Deck locale={displayLocale} status={status} snapshot={snapshot} state={deckState} hostLost={hostLost} steamStatus={steamStatus}
                 inMatch={inMatch} matchEnded={matchEnded} secondMonitor={pinnedSide ? { side: pinnedSide } : undefined}
-                onOpenReplay={openPostGameReplay} onOpenReplaySettings={openReplaySettings} />
+                onOpenReplay={openPostGameReplay} onOpenReplaySettings={openReplaySettings}
+                launch={launch} setup={setup} onNavigate={navigate} />
             </div>
           )}
 
