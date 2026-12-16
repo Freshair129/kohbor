@@ -66,7 +66,7 @@ test("booster status parses strictly and the switch follows availability", () =>
   assert.equal(boosterToggleAllowed({ ...unavailable!, enabled: true }), true, "turning off is always allowed");
   assert.equal(parseBoosterStatus({ ...status, gain_db: 40 }), null);
   assert.equal(parseBoosterStatus({ ...status, sounds: ["other"] }), null);
-  assert.equal(parseBoosterStatus({ ...status, reason: "C:\path" }), null);
+  assert.equal(parseBoosterStatus({ ...status, reason: "C:path" }), null);
   assert.equal(boosterToggleAllowed(null), false);
 });
 

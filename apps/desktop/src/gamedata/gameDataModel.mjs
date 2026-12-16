@@ -80,8 +80,8 @@ export function mergeGameData(snapshot, rules, dataset = null) {
     const base = numbers ? datasetUnit(numbers, text, id) : null;
     const live = liveUnitForId(snapshotUnits, id);
     const fallback = fallbackBountyForId(fallbackUnits, id);
-    const status = { ...(base?.field_status ?? {}) };
-    const merged = { ...(base ?? {}) };
+    const status = { ...base?.field_status };
+    const merged = { ...base };
     if (live) {
       for (const key of LIVE_FIELDS) {
         if (finite(live[key])) { merged[key] = live[key]; status[key] = { status: "known", reason: null, source: "installed_game", alt: [] }; }

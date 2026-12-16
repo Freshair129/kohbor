@@ -215,5 +215,5 @@ test("the last-match tab uses the stored history and connects the host read and 
   assert.match(packsPageSource, /name === "recap"[\s\S]+<MatchHistory/);
   assert.match(packsPageSource, /loadMatchRecap\(matchRecapCommand\)/);
   assert.match(packsPageSource, /await clearMatchRecap\(matchRecapCommand\)/);
-  assert.doesNotMatch(packsPageSource, /<MatchRecap/);
+  assert.doesNotMatch(packsPageSource, /<MatchRecap\b/);
 });

@@ -23,7 +23,7 @@ test("narrow footer drops lower-priority metrics first and does not define GPU m
   const css = readFileSync(new URL("../src/shell/statusFooter.css", import.meta.url), "utf8");
   const component = readFileSync(new URL("../src/shell/StatusFooter.tsx", import.meta.url), "utf8");
   const ids = ["cpu", "ram", "capture", "received", "painted"];
-  for (const id of ids) assert.match(component, new RegExp(`id: \\\"${id}\\\"`));
+  for (const id of ids) assert.match(component, new RegExp(`id: \\"${id}\\"`));
   assert.ok(css.indexOf('data-priority="painted"') < css.indexOf('data-priority="received"'));
   assert.match(component, /aria-label=\{labels\.region\}/);
   assert.match(component, /metric\.display/);

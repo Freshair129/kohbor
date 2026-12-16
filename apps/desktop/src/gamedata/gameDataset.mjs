@@ -160,5 +160,5 @@ export function datasetLanePaths(numbers) {
 export function rulesWithDatasetLanePaths(rules, numbers) {
   const paths = datasetLanePaths(numbers);
   if (!paths || !rules?.lane) return rules;
-  return { ...rules, lane: { ...rules.lane, paths: { ...(rules.lane.paths ?? {}), ...paths } } };
+  return { ...rules, lane: { ...rules.lane, paths: { ...rules.lane.paths, ...paths } } };
 }
