@@ -41,6 +41,7 @@ const NAME_MAX = 32;
 
 function cleanName(value: string | null | undefined): string | null {
   if (typeof value !== "string") return null;
+  // oxlint-disable-next-line eslint/no-control-regex -- intentionally strips control characters
   const trimmed = value.replace(/[\u0000-\u001f\u007f]/g, "").trim();
   return trimmed.length > 0 ? trimmed.slice(0, NAME_MAX) : null;
 }

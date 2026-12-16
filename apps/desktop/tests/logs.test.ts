@@ -123,7 +123,7 @@ test("shell navigation keeps Logs and Settings in the second rail group", () => 
 });
 
 test("frontend payload carries a fixed message, a source basename and a hash, never the error text", () => {
-  const shaped = shapeFrontendError("error", "failed for player Alice123 at C:\Users\private\file.ts:2", "file:///C:/Users/private/app.js?key=secret");
+  const shaped = shapeFrontendError("error", "failed for player Alice123 at C:Usersprivatefile.ts:2", "file:///C:/Users/private/app.js?key=secret");
   assert.equal(shaped.msg, "Renderer error");
   assert.equal(shaped.fields.source, "app.js");
   assert.match(shaped.fields.code ?? "", /^[0-9a-f]{8}$/);
@@ -248,6 +248,7 @@ test("UI logging swallows synchronous invoke failures and rejected thenables", a
   const route = buildControlRoutePayload({ route: "live", visible: true });
   const syncFailure = createUiStateLogger(() => { throw new Error("host unavailable"); }, () => 0);
   assert.doesNotThrow(() => syncFailure("control_route_changed", route));
+  // oxlint-disable-next-line unicorn/no-thenable -- the test needs a deliberately broken thenable
   const badThenable = { then() { throw new Error("thenable failed"); } } as unknown as Promise<unknown>;
   const thenableFailure = createUiStateLogger(() => badThenable, () => 0);
   assert.doesNotThrow(() => thenableFailure("control_route_changed", route));

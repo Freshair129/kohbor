@@ -1,0 +1,46 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "react",
+    "unicorn",
+    "oxc"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "browser": true,
+    "es2022": true
+  },
+  "ignorePatterns": [
+    "dist",
+    "src-tauri",
+    "node_modules"
+  ],
+  "rules": {
+    "react/set-state-in-effect": "off",
+    "react/refs": "off",
+    "react/purity": "off",
+    "react/immutability": "off",
+    "react-hooks/exhaustive-deps": "off",
+    "eslint/no-unused-vars": "off",
+    "eslint/no-unused-expressions": [
+      "error",
+      {
+        "allowShortCircuit": true,
+        "allowTernary": true
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/analytics/analyticsMarkdown.ts"
+      ],
+      "rules": {
+        "eslint/no-control-regex": "off"
+      }
+    }
+  ]
+}

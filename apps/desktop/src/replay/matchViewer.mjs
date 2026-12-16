@@ -1559,7 +1559,7 @@ export function mountMatchView(root, bundle, { locale, markup, style, icon, stat
     D.statdb = D.statdb || {};
     D.statdb.buffs = patchData.buffs;
     D.statdb.heroes = D.statdb.heroes || {};
-    D.statdb.rules = { ...(D.statdb.rules || {}), ...patchData.rules };
+    D.statdb.rules = { ...D.statdb.rules, ...patchData.rules };
     D.byId = {}; for (const h of D.heroes){ D.byId[h.id] = h; h.short = shortOf(h.name);
       const speed = baseAttackSpeed(patchData, h.id);
       if (D.statdb.heroes[h.id] && speed !== null) D.statdb.heroes[h.id].bas = speed;

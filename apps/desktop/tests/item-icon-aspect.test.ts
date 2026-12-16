@@ -23,7 +23,7 @@ function rules(css: string): Rule[] {
 }
 const px = (value: string | undefined) => { const hit = value?.match(/^(\d+(?:\.\d+)?)px$/); return hit ? Number(hit[1]) : null; };
 /** A selector styles a main item tile when its last compound is .lhc-ic.is-it (or .rc .ic.it for replay). */
-const itemTile = (selector: string) => /\.lhc-ic\.is-it$/.test(selector) || /\.rc\s+\.ic\.it$/.test(selector);
+const itemTile = (selector: string) => selector.endsWith('.lhc-ic.is-it') || /\.rc\s+\.ic\.it$/.test(selector);
 const itemImg = (selector: string) => /\.lhc-ic\.is-it\s*>\s*img$/.test(selector) || /\.rc\s+\.ic\.it\s*>\s*img$/.test(selector);
 
 /** Effective declarations per item-tile selector, later rules winning, like the cascade for equal specificity. */

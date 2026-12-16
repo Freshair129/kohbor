@@ -53,6 +53,7 @@ test("world-space radii use the same registered 7.42 scale as projected points",
 test("7.42 pack provenance and PNG hash describe the detailed 1024px image", () => {
   const bytes = new Uint8Array(readFileSync(new URL("../src/assets/replay-packs/7.42/map.png", import.meta.url)));
   const provenance = JSON.parse(readFileSync(new URL("../src/assets/replay-packs/7.42/provenance.json", import.meta.url), "utf8"));
+  // oxlint-disable-next-line unicorn/no-useless-spread -- bytes may be a Buffer or Uint8Array; the spread makes it a plain array for deepEqual
   assert.deepEqual([...bytes.slice(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
   assert.equal(hash(bytes), provenance.map_asset.image_sha256);
   assert.equal(hash(bytes), "447028ade5f1075f65e7dbc9fd1a4979fe948973c01f8c5cf2b403bbf3a38769");

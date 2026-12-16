@@ -110,7 +110,7 @@ test("event log is chronological, has no invented times and filters by kind and 
   digest.objectives.runes = [{ type: "Bounty", t: 240, by: "npc_dota_hero_axe" }];
   const log = buildEventLog(digest);
   assert.equal(log.withoutTime, 1);
-  assert.deepEqual(log.events.map(e => e.time), [...log.events.map(e => e.time)].sort((a, b) => a - b));
+  assert.deepEqual(log.events.map(e => e.time), log.events.map(e => e.time).sort((a, b) => a - b));
   assert.deepEqual([...new Set(log.events.map(e => e.kind))].sort(), ["building", "kill", "roshan", "rune"]);
   assert.equal(filterEventLog(log.events, { kinds: ["roshan"] }).length, 1);
   const byHero = filterEventLog(log.events, { kinds: ["kill"], heroIds: ["npc_dota_hero_axe"] });
