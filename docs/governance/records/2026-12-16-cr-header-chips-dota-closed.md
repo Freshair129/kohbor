@@ -45,7 +45,7 @@ Relayed by the lead session (the session that started this drafting session) in 
 
 Consequences for the rule: the hide condition is `dota_running === false` with the host answering (this includes `launch_pending`); `null` or host-lost shows all chips.
 
-## 5. Patch text for the integration owner (not applied)
+## 5. Patch text for the integration owner (applied 2026-12-17 by the lead session on branch docs/header-chips-apply-pr246; wording awaits the owner's read)
 
 Apply with `tools/render_requirements.py` afterwards (SRS, RTM, scenarios are generated; no hand edit), then `python tools/update_manifest.py --apply` and `--check`.
 

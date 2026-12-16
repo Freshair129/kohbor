@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 139162,
-      "sha256": "4452ea2b5bd904efdb39e614dce08787752ea7470071a69550bb51d19d224743"
+      "bytes": 139564,
+      "sha256": "70b19ab30d926e5bffc5da547ff3dcd57e81ca9c2f044a12a22680adc97e3601"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -15683,8 +15683,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 399427,
-      "sha256": "a5acb1eef133de9f24d0e33861a65256542dc27686ce86cfd42f1626cb7368df"
+      "bytes": 400901,
+      "sha256": "049fe6c81bd0a288fed022ab96b8b20cd47a7acc4be4fcf80430e9dfacefe1fd"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -15803,8 +15803,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 559188,
-      "sha256": "ff26967743f1920bc24af6a47fded203f5bc5a7bc39f9810aa3c877b0fbbabd5"
+      "bytes": 559971,
+      "sha256": "f9e15e292d0626c927574b9b08b67d8e07522edd9a78f9642104db3fcbefc2a5"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17828,13 +17828,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 48484,
-      "sha256": "bdc794c595b4f1526ac273edddbecebdadc813a1c867a37f450c085db44e3c62"
+      "bytes": 48764,
+      "sha256": "1b3ca99203fde79cc5b6535c22ea6ebb7630e2c9e962f964de869bad578d97cd"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 288419,
-      "sha256": "32fceed81180825af03d8bf3e2cbff03fb2a41f9be0a3fb330159dd53c18c982"
+      "bytes": 289248,
+      "sha256": "3db039261c5efea41a8f8e79dc270dffbd96d56e1ed0ed2728bd229114bd72c1"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17993,8 +17993,8 @@
     },
     {
       "path": "docs/governance/records/2026-12-16-cr-header-chips-dota-closed.md",
-      "bytes": 9026,
-      "sha256": "8c0e51d4a3479f741974e3fcff439555d9bdee03b7dfe3baf76b9737ce539ac8"
+      "bytes": 9036,
+      "sha256": "35d4cff0cfd4abc438ae53aa8f432b4a6bddab85c5918a5c76f0ab24497c5f49"
     },
     {
       "path": "docs/governance/records/2026-12-16-cr-live-idle-board.md",
@@ -18068,8 +18068,8 @@
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 394210,
-      "sha256": "5fa540fc0e952d85505077e8864f60402e4d08b99d49b05870df7477e6baa797"
+      "bytes": 394993,
+      "sha256": "c136a9417de0dec67c76fa277918115d41594c538170859f3357294718f17d25"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
