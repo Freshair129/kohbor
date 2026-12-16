@@ -246,6 +246,9 @@ impl DeviceOpenInfo {
 }
 
 #[link(name = "kernel32")]
+// SAFETY: These declarations match Win32's system ABI and widths (HANDLE as a pointer,
+// BOOL/priority as i32, DWORD as u32); wrappers use the current-thread pseudo-handle
+// and pass no borrowed buffers.
 unsafe extern "system" {
     fn GetCurrentThread() -> *mut std::ffi::c_void;
     fn GetThreadPriority(thread: *mut std::ffi::c_void) -> i32;
@@ -254,6 +257,9 @@ unsafe extern "system" {
 }
 
 #[link(name = "avrt")]
+// SAFETY: These declarations match Avrt's system ABI and widths (HANDLE as a pointer,
+// BOOL as i32, DWORD as u32). Callers pass NUL-terminated UTF-16 data, a live output,
+// and the registration handle returned by this API.
 unsafe extern "system" {
     fn AvSetMmThreadCharacteristicsW(
         task_name: *const u16,
@@ -322,8 +328,12 @@ impl ThreadSchedulingApi for Win32ThreadSchedulingApi {
     fn av_set_mm_thread_characteristics(&mut self) -> Result<(Self::Handle, u32), u32> {
         let mut task_index = 0;
         let handle =
+            // SAFETY: PRO_AUDIO_TASK is fixed NUL-terminated UTF-16 data that lives
+            // through this call; task_index is a live writable local.
             unsafe { AvSetMmThreadCharacteristicsW(PRO_AUDIO_TASK.as_ptr(), &mut task_index) };
         if handle.is_null() {
+            // SAFETY: GetLastError takes no pointers and reads this thread's error
+            // slot immediately after the failed registration call.
             Err(unsafe { GetLastError() })
         } else {
             Ok((handle, task_index))
@@ -332,8 +342,12 @@ impl ThreadSchedulingApi for Win32ThreadSchedulingApi {
 
     fn set_time_critical_priority(&mut self) -> Result<(), u32> {
         let changed =
+            // SAFETY: GetCurrentThread supplies this thread's valid pseudo-handle;
+            // the scalar priority call does not transfer or close it.
             unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL) };
         if changed == 0 {
+            // SAFETY: GetLastError takes no pointers and reads this thread's error
+            // slot immediately after SetThreadPriority failed.
             Err(unsafe { GetLastError() })
         } else {
             Ok(())
@@ -350,6 +364,8 @@ struct MmcssRegistration(Option<*mut std::ffi::c_void>);
 impl Drop for MmcssRegistration {
     fn drop(&mut self) {
         if let Some(handle) = self.0 {
+            // SAFETY: the handle came from successful registration in render_thread;
+            // this local guard is dropped on that same thread.
             let _ = unsafe { AvRevertMmThreadCharacteristics(handle) };
         }
     }
@@ -408,6 +424,8 @@ impl WakeLatenessTracker {
 }
 
 fn current_thread_priority() -> Option<i32> {
+    // SAFETY: GetCurrentThread returns a valid pseudo-handle for this thread; it is
+    // used immediately and never closed.
     let priority = unsafe { GetThreadPriority(GetCurrentThread()) };
     (priority != THREAD_PRIORITY_ERROR_RETURN).then_some(priority)
 }
