@@ -15683,8 +15683,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 399108,
-      "sha256": "35d016a00794450949d4564dcacbc7758b3c7ceda0d6f8d1511ac29951b03cd4"
+      "bytes": 399107,
+      "sha256": "2479b1d35b7c10a40fd2da20dc528923a3fa5423d777f5760d468c74f40d89a4"
     },
     {
       "path": "contracts/design-tokens.json",
