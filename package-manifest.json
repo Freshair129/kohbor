@@ -13678,8 +13678,8 @@
     },
     {
       "path": "apps/desktop/src/live/liveFieldLayout.ts",
-      "bytes": 8780,
-      "sha256": "4678c6318000a8b92aed0a1cbc42547cdfadb4cf8d6404d5f1023e0352e13e94"
+      "bytes": 8969,
+      "sha256": "4f8df45a12d6bf3ea11e2ac42913412948c55d80c8ff0794dbe011f0e3eb7e85"
     },
     {
       "path": "apps/desktop/src/live/mapFrameModel.ts",
@@ -13713,8 +13713,8 @@
     },
     {
       "path": "apps/desktop/src/live/mockMode.ts",
-      "bytes": 253,
-      "sha256": "57ee7f8602b0b2ed7cd33bea224efaba0a5e61dc0434846131d604ae4def90ec"
+      "bytes": 588,
+      "sha256": "796a9c3aa2a14c7b14b21a88a5b264d84a02c506f12f366601049a9da920816c"
     },
     {
       "path": "apps/desktop/src/live/objectiveCountdownModel.ts",
@@ -13968,8 +13968,8 @@
     },
     {
       "path": "apps/desktop/src/mock/harness.tsx",
-      "bytes": 49880,
-      "sha256": "84b0fa092a1e2d4dd1157a5271b7da0e16dee8da87750d301ef81dc69dd1efac"
+      "bytes": 50650,
+      "sha256": "48ab0a24676df5c4dbdee5901aa4b9f19e91a7afbe4de4f6c94b2d25f5aba61c"
     },
     {
       "path": "apps/desktop/src/mock/hudState.ts",
@@ -14493,8 +14493,8 @@
     },
     {
       "path": "apps/desktop/src/shell/StatusLine.tsx",
-      "bytes": 1160,
-      "sha256": "5d882633a8f7cccd487326ba39761fbf833df53b244848ebac0c27601da655a9"
+      "bytes": 2442,
+      "sha256": "ff53b28bd88af406563a539a3d52ab984bc440cd99b80ca83e73ff50b65fe6c1"
     },
     {
       "path": "apps/desktop/src/shell/UpdateControl.tsx",
@@ -14548,8 +14548,8 @@
     },
     {
       "path": "apps/desktop/src/shell/header.css",
-      "bytes": 3819,
-      "sha256": "b061ca8886a6c13eba5bdfdc27734971f31428ff5f3bac3e055410ccfa88bc6f"
+      "bytes": 10537,
+      "sha256": "b80bfd1c7111eee15af3b212f939f4314560bdf757b4262282bcddfd4e5774c6"
     },
     {
       "path": "apps/desktop/src/shell/railPreference.ts",
@@ -14658,8 +14658,8 @@
     },
     {
       "path": "apps/desktop/src/styles.css",
-      "bytes": 78187,
-      "sha256": "ff9530950cb580fe4e8c01de967d4ae9da6d131f7ec08b1453a2261efa99696d"
+      "bytes": 78292,
+      "sha256": "282f811056e0d14d7edaceecca6de22cb9f86427b698d9084af11538562c64b8"
     },
     {
       "path": "apps/desktop/src/types.ts",
@@ -15128,13 +15128,18 @@
     },
     {
       "path": "apps/desktop/tests/live-field-layout.test.ts",
-      "bytes": 6681,
-      "sha256": "75c311640fe1a50b2019add11ce114686c47135f1c1699995d4c0a7138be8946"
+      "bytes": 7874,
+      "sha256": "26bd2238a55bae0af2423e77f211a8370950a7f17ee286d451cbc726d1b2e0a4"
     },
     {
       "path": "apps/desktop/tests/live-field-wiring.test.ts",
       "bytes": 9570,
       "sha256": "770ca25238f945076eea7161b38e8861e1a669abcb8b092d4e9ec0dabf14aba8"
+    },
+    {
+      "path": "apps/desktop/tests/live-header-one-row.test.ts",
+      "bytes": 3990,
+      "sha256": "839197112c085bfcc04251f036f7875cf5a8146de568558e70499dc727d8aac9"
     },
     {
       "path": "apps/desktop/tests/live-hero-card.test.ts",

@@ -29,6 +29,213 @@
   .shell-page-head-tools > .shell-status-line { grid-column: 1 / -1; }
 }
 
+/* Live keeps the shell title and all its tools on one row. Container widths
+   follow the space left by the active rails instead of the outer window. */
+.app[data-page="live"] .shell-page-header {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  height: 56px;
+  min-height: 56px;
+  padding: 0;
+  container-type: inline-size;
+  container-name: live-shell-header;
+}
+.app[data-page="live"] .shell-page-heading {
+  flex: 0 1 auto;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+.app[data-page="live"] .shell-page-title { min-width: 0; }
+.app[data-page="live"] .shell-page-heading h1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app[data-page="live"] .shell-page-head-tools {
+  display: grid;
+  flex: 1 1 0%;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "status start monitor mute";
+  gap: 2px;
+  min-width: 0;
+  overflow: visible;
+  container-type: inline-size;
+  container-name: live-shell-tools;
+}
+.app[data-page="live"] .shell-page-head-tools > .shell-status-line {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  min-width: 0;
+}
+.app[data-page="live"] .shell-status-setup { flex: none; white-space: nowrap; }
+.app[data-page="live"] .shell-page-head-tools > .shell-live-start-control,
+.app[data-page="live"] .shell-page-head-tools > .sm-toggle,
+.app[data-page="live"] .shell-page-head-tools > .shell-mute-control {
+  flex: none;
+}
+.app[data-page="live"] .shell-page-head-tools .shell-status-item .chip {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.app[data-page="live"] .shell-status-chip-text { white-space: nowrap; }
+
+/* At 12px Command Deck text, 680px leaves room for the widest fixed labels
+   and realistic status values in both locales with the title and controls. */
+@container live-shell-tools (max-width: 680px) {
+  .app[data-page="live"] .shell-status-chip-separator,
+  .app[data-page="live"] .shell-status-chip-detail { display: none; }
+}
+@container live-shell-tools (max-width: 640px) {
+  .app[data-page="live"] .shell-status-item--capture .shell-status-chip-label { display: none; }
+}
+@container live-shell-tools (max-width: 600px) {
+  .app[data-page="live"] .shell-status-item--age .shell-status-chip-label { display: none; }
+}
+@container live-shell-tools (max-width: 560px) {
+  .app[data-page="live"] .shell-status-item--phase .shell-status-chip-label { display: none; }
+}
+@container live-shell-tools (max-width: 520px) {
+  .app[data-page="live"] .shell-status-item--gsi .shell-status-chip-label { display: none; }
+}
+@container live-shell-tools (max-width: 440px) {
+  .app[data-page="live"] .shell-status-chip-label,
+  .app[data-page="live"] .shell-status-chip-separator,
+  .app[data-page="live"] .shell-status-chip-detail { display: none; }
+  .app[data-page="live"] .shell-status-item .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    min-width: 12px;
+    height: 12px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    gap: 0;
+  }
+  .app[data-page="live"] .shell-status-items { gap: 0; }
+  .app[data-page="live"] .shell-status-item .chip-glyph {
+    width: 12px;
+    height: 12px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--muted);
+    font-size: 0;
+  }
+  .app[data-page="live"] .shell-status-item .chip-fresh .chip-glyph { background: var(--accent); }
+  .app[data-page="live"] .shell-status-item .chip-stale .chip-glyph { background: var(--stale); }
+  .app[data-page="live"] .shell-status-item .chip-warn .chip-glyph { background: var(--warning); }
+  .app[data-page="live"] .shell-status-item .chip-glyph::before { content: none; }
+}
+@container live-shell-tools (max-width: 400px) {
+  .app[data-page="live"] .shell-page-head-tools { gap: 0; }
+  .app[data-page="live"] .shell-page-head-tools > .shell-status-line { gap: 0; }
+  .app[data-page="live"] .sm-toggle-compact { padding: 0; border: 0; border-radius: 0; background: transparent; }
+  .app[data-page="live"] .shell-page-head-tools > .sm-toggle-compact > button {
+    width: 32px;
+    min-width: 32px;
+    padding-inline: 4px;
+  }
+  .app[data-page="live"] .shell-mute-control { gap: 0; }
+  .app[data-page="live"] .shell-status-setup {
+    position: relative;
+    width: 16px;
+    min-width: 16px;
+    max-width: 16px;
+    min-height: 32px;
+    padding: 0;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 1;
+  }
+  .app[data-page="live"] .shell-status-setup::before { content: "G"; }
+  .app[data-page="live"] .shell-status-setup-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .app[data-page="live"] .shell-live-start-control .steam-start-bar > button {
+    position: relative;
+    width: 20px;
+    min-width: 20px;
+    max-width: 20px;
+    min-height: 32px;
+    padding: 0;
+    overflow: hidden;
+    text-indent: -100vw;
+  }
+  .app[data-page="live"] .shell-mute-control > button {
+    position: relative;
+    width: 16px;
+    min-width: 16px;
+    max-width: 16px;
+    min-height: 32px;
+    padding: 0;
+    overflow: hidden;
+    text-indent: -100vw;
+  }
+  .app[data-page="live"] .shell-live-start-control .steam-start-bar > button::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 9px solid currentColor;
+    content: "";
+    transform: translate(-40%, -50%);
+  }
+  .app[data-page="live"] .shell-mute-control > button::before {
+    position: absolute;
+    top: 50%;
+    left: 1px;
+    width: 6px;
+    height: 10px;
+    background: currentColor;
+    clip-path: polygon(0 30%, 40% 30%, 100% 0, 100% 100%, 40% 70%, 0 70%);
+    content: "";
+    transform: translateY(-50%);
+  }
+  .app[data-page="live"] .shell-mute-control > button::after {
+    position: absolute;
+    top: 50%;
+    left: 9px;
+    width: 4px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-radius: 0 50% 50% 0;
+    content: "";
+    transform: translateY(-50%);
+  }
+  .app[data-page="live"] .shell-mute-control > button:first-child:not([role="switch"])::after,
+  .app[data-page="live"] .shell-mute-control > button[role="switch"][aria-checked="true"]::after {
+    display: grid;
+    place-items: center;
+    left: 9px;
+    width: 6px;
+    height: 10px;
+    border: 0;
+    content: "×";
+    font-size: 12px;
+    line-height: 1;
+  }
+}
+@container live-shell-header (max-width: 440px) {
+  .app[data-page="live"] .shell-page-eyebrow { display: none; }
+  .app[data-page="live"] .shell-page-heading h1 { min-width: 16px; font-size: 12px; }
+}
+
 /* Analytics owns one compact shell-header row for its replay controls. */
 .shell-page-header[data-analytics-layout="true"] {
   position: relative;
