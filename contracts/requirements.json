@@ -9790,8 +9790,20 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "evidence_refs": [],
-        "implementation_refs": [],
+        "evidence_refs": [
+          "apps/desktop/tests/evidence/UI-040-synthetic.receipt.json"
+        ],
+        "implementation_refs": [
+          "apps/desktop/src/analytics/focusModel.mjs",
+          "apps/desktop/src/analytics/focusModel.d.mts",
+          "apps/desktop/src/analytics/FocusTab.tsx",
+          "apps/desktop/src/analytics/MatchPage.tsx",
+          "apps/desktop/src/analytics/matchPageModel.mjs",
+          "apps/desktop/src/analytics/AnalyticsPage.tsx",
+          "apps/desktop/src/replay/MatchViewPanel.tsx",
+          "apps/desktop/tests/analytics-focus-model.test.ts",
+          "apps/desktop/tests/analytics-focus-render.test.ts"
+        ],
         "procedure_ids": [
           "TP-05",
           "UAT-05"

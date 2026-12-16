@@ -23,7 +23,7 @@ test("Analytics selects docked, drawer and enlarge modes from measured page size
 });
 
 test("Analytics exposes exactly the four approved short tabs", () => {
-  assert.deepEqual(analytics.ANALYTICS_TABS.map(([, label]) => label), ["สรุป", "เทียบ", "AI", "โน้ต"]);
+  assert.deepEqual(analytics.ANALYTICS_TABS.map(([, label]) => label), ["สรุป", "AI", "โน้ต"]);
 });
 
 test("old provider consent opens once and current consent does not re-prompt", () => {

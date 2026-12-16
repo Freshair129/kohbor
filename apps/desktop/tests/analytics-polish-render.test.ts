@@ -55,16 +55,12 @@ test("a team with no selected hero defaults to the whole team and says so in the
   assert.match(out, /data-mark="diamond"/);
 });
 
-test("disabled match tabs stay visibly disabled without inline clutter but keep the not-open reason for assistive tech", () => {
+test("all ten match tabs are open, so none is disabled and none carries a not-open reason (Focus opened with UI-040)", () => {
   const out = html(el(frame.MatchTabBar, { locale: "en", tab: "overview", onTab() {} }));
   assert.doesNotMatch(out, /<small/);
-  const disabled = [...out.matchAll(/<button[^>]*aria-disabled="true"[^>]*>/g)].map(m => m[0]);
-  assert.equal(disabled.length, 1);
-  for (const button of disabled) {
-    assert.match(button, /data-not-open="true"/);
-    assert.match(button, /title="[^"]*not open yet[^"]*"/i);
-    assert.match(button, /aria-label="[^"]*not open yet[^"]*"/i);
-  }
+  assert.equal([...out.matchAll(/<button[^>]*aria-disabled="true"[^>]*>/g)].length, 0);
+  assert.doesNotMatch(out, /data-not-open="true"/);
+  assert.doesNotMatch(out, /not open yet/i);
 });
 
 test("hero chips are grouped per team with a ring for the ally side and a diamond for the enemy side", () => {

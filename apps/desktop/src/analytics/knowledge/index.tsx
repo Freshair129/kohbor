@@ -713,6 +713,6 @@ export function AiReportTab({ reports = [], selectedReportId, onSelectReport, on
 }
 
 /** Three host-mounted left-panel tabs; the Notes tab remains owned by the host page. */
-export function KnowledgeTabs({ activeTab, onSelectTab }: { activeTab: "summary" | "compare" | "ai" | "notes"; onSelectTab: (tab: "summary" | "compare" | "ai" | "notes") => void }) {
+export function KnowledgeTabs({ activeTab, onSelectTab }: { activeTab: "summary" | "ai" | "notes"; onSelectTab: (tab: "summary" | "ai" | "notes") => void }) {
   return <nav className="a2k-tabs" role="tablist">{ANALYTICS_TABS.map(([id, title]) => <button key={id} type="button" role="tab" aria-selected={activeTab === id} className={activeTab === id ? "is-active" : ""} onClick={() => onSelectTab(id)}>{title}</button>)}</nav>;
 }

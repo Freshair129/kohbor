@@ -7,7 +7,6 @@ import { BUNDLED, replayIconsForPatch } from "./bundledIcons";
 import { countFound, gameModeName, iconResolver, neededIconKeys, type MatchBundle } from "./matchBundle";
 import { chooseMapCalibration, replayPackForPatch, type ReplayPatchData } from "./replayPack.mjs";
 import { matchViewerCopy } from "./matchViewerCopy.mjs";
-import { ReplayJungleSection } from "./ReplayJungleSection";
 import { mountMatchView } from "./matchViewer.mjs";
 import markup from "./matchViewer.html?raw";
 import style from "./matchViewer.css?raw";
@@ -29,7 +28,7 @@ interface LoadedMatch {
 
 const clock = (seconds: number) => String(Math.floor(seconds / 60)) + ":" + String(Math.round(seconds % 60)).padStart(2, "0");
 
-export function MatchViewPanel({ locale, initialBundle = null, initialMatchId = null, initialTime = null, ownHeroId = null, hashLinked = false }: {
+export function MatchViewPanel({ locale, initialBundle = null, initialMatchId = null, initialTime = null, ownHeroId = null }: {
   locale: Locale;
   initialBundle?: MatchBundle | null;
   initialMatchId?: string | null;
@@ -156,7 +155,6 @@ export function MatchViewPanel({ locale, initialBundle = null, initialMatchId = 
         <p role="status">{text.iconCount(loaded.foundIcons, loaded.neededIcons, BUNDLED.build)}</p>
         <div ref={viewerTarget} />
       </section>}
-      {loaded && <ReplayJungleSection locale={locale} bundle={loaded.bundle} ownHeroId={ownHeroId} hashLinked={hashLinked} />}
       <style>{libraryStyle}</style>
     </section>
   );

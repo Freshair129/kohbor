@@ -3,6 +3,7 @@ import type { Locale } from "../copy";
 import type { MatchBundle } from "../replay/matchBundle";
 import { MatchHeaderBand, MatchScrubber, MatchTabBar, PerspectiveBar, StateNote, type HeaderHero, type ScrubberTick } from "./AnalyticsFrame";
 import { BuildsTab, LanesTab } from "./BuildsLanesTabs";
+import { FocusTab } from "./FocusTab";
 import { GraphsTab, LogTab, MapsTab, OverviewTab, ScoreboardTab, type TabContext } from "./MatchTabs";
 import { PerformanceTab, type PerformanceSource } from "./PerformanceTab";
 import type { KnowledgeDigest } from "./knowledge";
@@ -15,7 +16,7 @@ const t = (locale: Locale, th: string, en: string) => (locale === "th" ? th : en
  * UI-029 match page: header band, tab bar, one perspective and one hero selection shared by every tab, and one scrubber.
  * Playback is the existing replay workspace and is passed in as `playback`; it owns its own timeline.
  */
-export function MatchPage({ locale, bundle, digest, loading, tab, onTab, ownHeroId, time, onSeek, onOpenInPlayback, calibration, dateText, playback, parseNote, performance = null }: {
+export function MatchPage({ locale, bundle, digest, loading, tab, onTab, ownHeroId, time, onSeek, onOpenInPlayback, calibration, dateText, playback, parseNote, performance = null, jungleHashLinked = false }: {
   locale: Locale;
   bundle: MatchBundle;
   digest: KnowledgeDigest | null;
@@ -32,6 +33,8 @@ export function MatchPage({ locale, bundle, digest, loading, tab, onTab, ownHero
   parseNote?: ReactNode;
   /** UI-037: the local library and a digest reader for the Performance tab. Absent = the tab has no earlier matches to read. */
   performance?: PerformanceSource | null;
+  /** UI-040: the own-hero jungle section of the Focus tab needs to know the replay is linked to the user's own match. */
+  jungleHashLinked?: boolean;
 }) {
   const roster = useMemo<HeaderHero[]>(() => (digest?.heroes ?? []).filter(hero => typeof hero?.id === "string").map(hero => ({ id: hero.id, hero: hero.hero, side: hero.side, slot: hero.slot })), [digest]);
   const ownKnown = !!ownHeroId && roster.some(hero => hero.id === ownHeroId);
@@ -77,6 +80,7 @@ export function MatchPage({ locale, bundle, digest, loading, tab, onTab, ownHero
                 : tab === "maps" ? <MapsTab ctx={ctx} />
                   : tab === "builds" ? <BuildsTab ctx={ctx} />
                     : tab === "lanes" ? <LanesTab ctx={ctx} />
+                      : tab === "focus" ? <FocusTab ctx={ctx} jungleHashLinked={jungleHashLinked} />
                       : tab === "performance" ? <PerformanceTab ctx={ctx} source={performance} patch={summary.header.patch ?? bundle.patch ?? null} />
                       : <StateNote reason={t(locale, "ยังไม่เปิด / not open yet", "not open yet / ยังไม่เปิด")} />}
     </div>

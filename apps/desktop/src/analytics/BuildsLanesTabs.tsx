@@ -14,8 +14,8 @@ import {
 import { TIME_BRUSHED_HEATMAP, runModule } from "./visualModules.mjs";
 
 const t = (locale: Locale, th: string, en: string) => (locale === "th" ? th : en);
-const icons = iconResolver(BUNDLED.icons);
-const heroPortrait = (id: string) => icons("hero", id.replace("npc_dota_hero_", ""));
+export const icons = iconResolver(BUNDLED.icons);
+export const heroPortrait = (id: string) => icons("hero", id.replace("npc_dota_hero_", ""));
 
 /** Ally = ring, enemy = diamond. With the own side unknown the shapes follow the Graphs convention: Radiant ring, Dire diamond. */
 const shapeFor = (side: Side | null, ownSide: Side | null): "ring" | "diamond" | "square" => {
@@ -23,13 +23,13 @@ const shapeFor = (side: Side | null, ownSide: Side | null): "ring" | "diamond" |
   if (ownSide) return side === ownSide ? "ring" : "diamond";
   return side === "radiant" ? "ring" : "diamond";
 };
-const ownSideOf = (ctx: TabContext): Side | null => {
+export const ownSideOf = (ctx: TabContext): Side | null => {
   const side = (ctx.digest?.heroes ?? []).find(hero => hero.id === ctx.ownHeroId)?.side;
   return side === "radiant" || side === "dire" ? side : null;
 };
 const selectionOf = (ctx: TabContext): string[] | null => (ctx.selectedHeroIds.length === 0 || ctx.selectedHeroIds.length >= 10 ? null : [...ctx.selectedHeroIds]);
 
-function SideMark({ side, ownSide }: { side: Side | null; ownSide: Side | null }) {
+export function SideMark({ side, ownSide }: { side: Side | null; ownSide: Side | null }) {
   const shape = shapeFor(side, ownSide);
   return <span aria-hidden="true" className="a01-chip-shape" data-shape={shape} />;
 }
@@ -44,17 +44,17 @@ function HeroCell({ heroId, hero, side, ownSide, ctx }: { heroId: string; hero: 
   </span></th>;
 }
 
-function DataTable({ data }: { data: TableData }) {
+export function DataTable({ data }: { data: TableData }) {
   return <div className="a01-table-wrap"><table>
     <thead><tr>{data.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
     <tbody>{data.rows.map((row, index) => <tr key={index}>{row.map((cell, cellIndex) => <td key={cellIndex} className={cell === UNKNOWN_MARK ? "a01-unknown" : undefined}>{typeof cell === "number" ? cell.toLocaleString() : String(cell)}</td>)}</tr>)}</tbody>
   </table></div>;
 }
 
-interface LegendItem { id: string; shape?: "ring" | "diamond" | "square"; th: string; en: string }
+export interface LegendItem { id: string; shape?: "ring" | "diamond" | "square"; th: string; en: string }
 
 /** One figure card: title, source badge, a table toggle, the figure or its table, and a legend. */
-function Frame({ locale, id, title, sub, table, legend, children, pill }: {
+export function Frame({ locale, id, title, sub, table, legend, children, pill }: {
   locale: Locale; id: string; title: string; sub?: ReactNode; table: TableData; legend: readonly LegendItem[]; children: ReactNode; pill?: ReactNode;
 }) {
   const [asTable, setAsTable] = useState(false);
@@ -70,19 +70,19 @@ function Frame({ locale, id, title, sub, table, legend, children, pill }: {
 }
 
 /** A figure whose data the replay lacks: its reason in place of a picture, never an empty chart. */
-function Missing({ locale, id, title, reason, hint }: { locale: Locale; id: string; title: string; reason: string; hint?: string }) {
+export function Missing({ locale, id, title, reason, hint }: { locale: Locale; id: string; title: string; reason: string; hint?: string }) {
   return <section className="a01-module" data-module={id} data-state="missing_field">
     <header><h3>{title}</h3><SourceBadge locale={locale} /></header>
     <StateNote reason={reason} hint={hint ?? t(locale, "ข้อมูลส่วนนี้ไม่อยู่ในรีเพลย์ ลองแมตช์อื่นหรือแยกรีเพลย์ใหม่", "This data is not in the replay: try another match or re-parse it")} />
   </section>;
 }
 
-const SIDE_LEGEND: readonly LegendItem[] = [
+export const SIDE_LEGEND: readonly LegendItem[] = [
   { id: "ring", shape: "ring", th: "ฝั่งเดียวกับฉัน (ถ้ายังไม่ทราบฮีโร่ของฉัน = Radiant)", en: "My side (Radiant while my hero is unknown)" },
   { id: "diamond", shape: "diamond", th: "ฝั่งศัตรู", en: "Enemy side" },
 ];
 
-function ViewSwitch<Id extends string>({ locale, label, value, options, onChange }: {
+export function ViewSwitch<Id extends string>({ locale, label, value, options, onChange }: {
   locale: Locale; label: string; value: Id; options: ReadonlyArray<{ id: Id; th: string; en: string }>; onChange: (id: Id) => void;
 }) {
   return <div className="a01-seg" role="group" aria-label={label}>
@@ -94,7 +94,7 @@ function ViewSwitch<Id extends string>({ locale, label, value, options, onChange
 // Builds
 // ---------------------------------------------------------------------------------------------------------------
 
-const BUILD_OPTIONS: ReadonlyArray<{ id: BuildsView; th: string; en: string }> = [
+export const BUILD_OPTIONS: ReadonlyArray<{ id: BuildsView; th: string; en: string }> = [
   { id: "summary", th: "สรุป", en: "Summary" }, { id: "timeline", th: "ไทม์ไลน์", en: "Timeline" }, { id: "abilities", th: "สกิล", en: "Abilities" },
 ];
 
@@ -119,7 +119,7 @@ function ItemGroup({ items, locale }: { items: readonly HeldItem[]; locale: Loca
   </li>)}</ul>;
 }
 
-function BuildsSummary({ ctx, heroIds, ownSide }: { ctx: TabContext; heroIds: string[] | null; ownSide: Side | null }) {
+export function BuildsSummary({ ctx, heroIds, ownSide }: { ctx: TabContext; heroIds: string[] | null; ownSide: Side | null }) {
   const { locale } = ctx;
   const model = useMemo(() => buildItemSummary(ctx.bundle.match, ctx.digest, ctx.time, heroIds), [ctx.bundle.match, ctx.digest, ctx.time, heroIds]);
   const title = t(locale, "ไอเท็ม ณ เวลานี้", "Items at this time");
@@ -148,7 +148,7 @@ function BuildsSummary({ ctx, heroIds, ownSide }: { ctx: TabContext; heroIds: st
   </Frame>;
 }
 
-function BuildsTimeline({ ctx, heroIds, ownSide }: { ctx: TabContext; heroIds: string[] | null; ownSide: Side | null }) {
+export function BuildsTimeline({ ctx, heroIds, ownSide }: { ctx: TabContext; heroIds: string[] | null; ownSide: Side | null }) {
   const { locale } = ctx;
   const model = useMemo(() => buildPurchaseTimeline(ctx.bundle.match, ctx.digest, heroIds, ctx.bundle.durationS), [ctx.bundle.match, ctx.digest, heroIds, ctx.bundle.durationS]);
   const title = t(locale, "ไทม์ไลน์การซื้อ", "Purchase timeline");
@@ -175,7 +175,7 @@ function BuildsTimeline({ ctx, heroIds, ownSide }: { ctx: TabContext; heroIds: s
   </Frame>;
 }
 
-function BuildsAbilities({ ctx, heroIds, ownSide }: { ctx: TabContext; heroIds: string[] | null; ownSide: Side | null }) {
+export function BuildsAbilities({ ctx, heroIds, ownSide }: { ctx: TabContext; heroIds: string[] | null; ownSide: Side | null }) {
   const { locale } = ctx;
   const model = useMemo(() => buildAbilitySummary(ctx.bundle.match, ctx.digest, ctx.time, heroIds), [ctx.bundle.match, ctx.digest, ctx.time, heroIds]);
   const title = t(locale, "สกิล", "Abilities");

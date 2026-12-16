@@ -37,7 +37,7 @@ import {
 } from "./analyticsModel";
 import { ProviderControls, type ProviderPreferences } from "./ProviderControls";
 import {
-  AiReportTab, HeroComparisonTab, KnowledgeTabs, MatchSummaryTab,
+  AiReportTab, KnowledgeTabs,
   type KnowledgeDigest, type SavedReport,
 } from "./knowledge";
 import { providerErrorKind, shouldOfferSaveAsNote } from "./provider-model.mjs";
@@ -45,7 +45,6 @@ import { MatchPage } from "./MatchPage";
 import type { PerformanceSource } from "./PerformanceTab";
 import { SectionBar } from "./AnalyticsFrame";
 import { PROFILE_VIEWS, matchPageKeyAction, neighbourMatchId, type MatchTabId, type SectionId } from "./matchPageModel.mjs";
-import type { SummaryBlockId } from "./knowledge";
 import "./analytics.css";
 
 type Note = { id: string; title: string; ai: boolean };
@@ -125,7 +124,6 @@ function appendAssistantDelta(turns: ChatTurn[], delta: string): ChatTurn[] {
 
 const t = (locale: Locale, thai: string, english: string) => locale === "th" ? thai : english;
 const SYSTEM_NOTE_ID = "สรุปแมตช์.md";
-const LEFT_SUMMARY_BLOCKS: ReadonlySet<SummaryBlockId> = new Set(["opponents"]);
 const CONSENT_TEXT_VERSION = 3;
 const libraryClient = {
   list: () => invoke<ReplayLibraryList>("replay_library_list"),
@@ -225,7 +223,7 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
   const [notes, setNotes] = useState<Note[]>([]);
   const [openNote, setOpenNote] = useState(SYSTEM_NOTE_ID);
   const [knowledge, setKnowledge] = useState<KnowledgeSnapshot | null>(null);
-  const [knowledgeTab, setKnowledgeTab] = useState<"summary" | "compare" | "ai" | "notes">("summary");
+  const [knowledgeTab, setKnowledgeTab] = useState<"summary" | "ai" | "notes">("summary");
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
   const [loadedReport, setLoadedReport] = useState<ReportDetail | null>(null);
   const [showRawSource, setShowRawSource] = useState(false);
@@ -262,7 +260,6 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
   const localeRef = useRef(locale);
   localeRef.current = locale;
   const [hero, setHero] = useState<string | null>(null);
-  const [compareHero, setCompareHero] = useState<string | null>(null);
   const [ownHero, setOwnHero] = useState<string | null>(null);
   const [ownHeroChoice, setOwnHeroChoice] = useState("");
   const [keyStatus, setKeyStatus] = useState<KeyStatus>({ provider: "anthropic", set: false, last4: null, requires_key: true });
@@ -1292,14 +1289,10 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
         <section className="analytics-knowledge-slot" aria-label={t(locale, "แท็บความรู้และโน้ตแมตช์", "Match knowledge and notes tabs")} data-knowledge-tabs-slot>
           <KnowledgeTabs activeTab={knowledgeTab} onSelectTab={setKnowledgeTab} />
           <div className="analytics-knowledge-panel" data-analytics-quotable="summary">
-            {knowledgeTab === "summary" && <MatchSummaryTab digest={knowledge?.digest ?? null} loading={!knowledge && !!selectedId} onSeek={seek}
-              mapCalibration={summaryMapCalibration} ownHeroId={ownHero ?? (ownHeroChoice || null)} matchData={bundle?.match ?? null} show={LEFT_SUMMARY_BLOCKS} />}
             {knowledgeTab === "summary" && <div className="a01-summary-moved" role="note">
-              <span>{t(locale, "ส่วนสรุปย้ายไปแท็บของหน้าแมตช์แล้ว: ภาพรวม ตารางคะแนน กราฟ บันทึก แผนที่", "The summary moved to the match page tabs: Overview, Scoreboard, Graphs, Log, Maps")}</span>
+              <span>{t(locale, "ส่วนสรุปย้ายไปแท็บของหน้าแมตช์แล้ว: ภาพรวม ตารางคะแนน กราฟ บันทึก แผนที่ โฟกัส (คู่ปรับและเทียบฮีโร่)", "The summary moved to the match page tabs: Overview, Scoreboard, Graphs, Log, Maps, Focus (opponents and hero comparison)")}</span>
               {bundle && <button type="button" onClick={() => { setSection("matches"); chooseMatchTab("overview"); }}>{t(locale, "เปิดภาพรวม", "Open Overview")}</button>}
             </div>}
-            {knowledgeTab === "compare" && <HeroComparisonTab digest={knowledge?.digest ?? null} selectedHeroId={hero ?? ownHero ?? knowledge?.own_hero_id ?? null}
-              opponentHeroId={compareHero} onSelectHero={setHero} onSelectOpponentHero={setCompareHero} />}
             {knowledgeTab === "ai" && <AiReportTab reports={reportRows} selectedReportId={selectedReportId ?? reportRows[0]?.id ?? null}
               onSelectReport={id => { setSelectedReportId(id); setLoadedReport(null); }}
               onGenerateReport={() => void generateReport(false)} onRegenerateReport={() => void generateReport(true)}
@@ -1340,7 +1333,7 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
         {section === "matches" && selected?.status.state === "failed" && <p className="analytics-error" role="status">{t(locale, "แยกรีเพลย์ไม่สำเร็จ ตรวจสอบไฟล์แล้วลองอีกครั้งได้", "Replay parsing failed. Check the file and try again.")}</p>}
         {section === "matches" && bundle && <MatchPage locale={locale} bundle={bundle} digest={knowledge?.digest ?? null} loading={!knowledge && !!selectedId}
           tab={matchTab} onTab={chooseMatchTab} ownHeroId={ownHero ?? selected?.own_hero ?? knowledge?.own_hero_id ?? null} time={currentTime} onSeek={seek}
-          onOpenInPlayback={openInPlayback} calibration={summaryMapCalibration as never} dateText={selected ? thaiDate(selected, locale) : null} performance={performanceSource}
+          onOpenInPlayback={openInPlayback} calibration={summaryMapCalibration as never} dateText={selected ? thaiDate(selected, locale) : null} performance={performanceSource} jungleHashLinked={selected?.status.state === "ready" && Boolean(selected.bundle_hash)}
           parseNote={returnToProfile ? <button type="button" className="a01-back" onClick={() => { setReturnToProfile(false); setSection("profile"); }}>‹ {t(locale, "กลับไปแผนที่โปรไฟล์", "Back to the Profile map")}</button> : null}
           playback={<>
             <div className="analytics-viewer-frame">

@@ -77,7 +77,6 @@ export function analyticsLayout(
 
 export const ANALYTICS_TABS = [
   ["summary", "สรุป"],
-  ["compare", "เทียบ"],
   ["ai", "AI"],
   ["notes", "โน้ต"],
 ] as const;
