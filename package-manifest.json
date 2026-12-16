@@ -13033,8 +13033,8 @@
     },
     {
       "path": "apps/desktop/src/deck/Deck.tsx",
-      "bytes": 23638,
-      "sha256": "b4a2182a1f45540857d121637b1caae1f494155ecbfb177ed9a59c95e8efa208"
+      "bytes": 28479,
+      "sha256": "e0610c335840321076eb548881549672e8096d85ab749d759136fca7d216ffac"
     },
     {
       "path": "apps/desktop/src/deck/DraftBarStrip.tsx",
@@ -13633,8 +13633,8 @@
     },
     {
       "path": "apps/desktop/src/live/heroCard.css",
-      "bytes": 50026,
-      "sha256": "707ee9734442372eddb9c6e254da78e3e0a9710d315ff447b7c6e88d858e9f86"
+      "bytes": 50142,
+      "sha256": "25658b568838fa11538098cf15bcd7b8107aa6de3619602234e9fc3743368b3f"
     },
     {
       "path": "apps/desktop/src/live/heroCardModel.ts",
@@ -15132,6 +15132,11 @@
       "sha256": "75c311640fe1a50b2019add11ce114686c47135f1c1699995d4c0a7138be8946"
     },
     {
+      "path": "apps/desktop/tests/live-field-wiring.test.ts",
+      "bytes": 9570,
+      "sha256": "770ca25238f945076eea7161b38e8861e1a669abcb8b092d4e9ec0dabf14aba8"
+    },
+    {
       "path": "apps/desktop/tests/live-hero-card.test.ts",
       "bytes": 30145,
       "sha256": "4b95d9d99891cfb5aa7cf180130e33f24d8ed7b32327641ef8f6d3977a44cb85"
@@ -15198,8 +15203,8 @@
     },
     {
       "path": "apps/desktop/tests/live-second-monitor-layout.test.ts",
-      "bytes": 26297,
-      "sha256": "333bda179fda393cdbfc438e5fb12c3c6ca1dd09f9a5e26cf23cf2b9160b988e"
+      "bytes": 27028,
+      "sha256": "d01755e2c9e6553a11fbf385af9ee8d67c77755294a21a23ce327463acbbb3c4"
     },
     {
       "path": "apps/desktop/tests/live-second-monitor-map.test.ts",

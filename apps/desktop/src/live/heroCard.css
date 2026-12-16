@@ -171,7 +171,8 @@
 
 /* In-match field cards keep every replay section visible in a fixed fifth of the map-column height. */
 .lhc-list-field { grid-template-rows: repeat(5, minmax(0, 1fr)); align-content: stretch; gap: 4px; overflow: hidden; }
-.lhc-list-field-row { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+.lhc-list-field-column { grid-template-rows: repeat(5, minmax(0, var(--field-card-h, 1fr))); }
+.lhc-list-field-row { grid-template-columns: repeat(5, minmax(0, var(--field-card-w, 1fr))); grid-template-rows: minmax(0, 1fr); }
 .lhc-field-card {
   --ab: 16px;
   height: 100%;
