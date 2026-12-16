@@ -219,7 +219,9 @@ function headlineKind(input: IdleBoardInput): IdleHeadlineKind {
   if (gsi === "stale") return "gsi_stale";
   if (gsi === "problem") return "gsi_problem";
   if (gsi === "starting") return "checking";
-  if (steam.minimap_state === "loading" || steam.minimap_state === "first_frame") return "game_loading";
+  // minimap_state "loading" only means Dota is running with no match phase (main menu, lobby, after a match): that is the ready state.
+  // Only "first_frame" (a match is starting) is a game loading, and the field layout normally takes over before it shows here.
+  if (steam.minimap_state === "first_frame") return "game_loading";
   return "ready";
 }
 
