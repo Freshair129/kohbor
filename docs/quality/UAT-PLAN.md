@@ -35,7 +35,7 @@ These player tasks validate [PRD needs](../product/PRD.md) against the [SRS](../
 
 ### UAT-05 — Use the control window and overlay
 
-**PN-005; JRN-008/JRN-011; UI-001–006, CORE-002, QUALITY-002–003.** Prepare the target display/game configuration. Navigate with keyboard, select a hero, expand details, press Escape, reposition/mute the overlay and return to play. Observe visible focus, stable map, truthful compact cards and passive click-through without focus theft. **Evidence:** native interaction recording plus linked resource/FPS receipts.
+**PN-005; JRN-008/JRN-011; UI-001–006, CORE-002, QUALITY-002–003.** Prepare the target display/game configuration. Navigate with keyboard, select a hero, expand details, press Escape, reposition/mute the overlay and return to play. Observe visible focus, stable map, truthful compact cards and passive click-through without focus theft. With no match running, observe the UI-002 Idle Board: one headline, at most one next action, the last-match card (reopen the full summary from it) and today's results, with no empty hero cards (NOT_RUN until built). **Evidence:** native interaction recording plus linked resource/FPS receipts.
 
 When scheduled, validate PN-013/UI-009 under UAT-05 with the native focus and critical cue receipts from TP-05 and TP-13. Use the panel's quick controls, verify Dota remains foreground for all 200 clicks, then use the Settings off switch and keyboard equivalents. For PN-014/UI-010, pick and repick in hero selection, continue into strategy and showcase, and confirm display-only operation and draft UI clearance on both measured layouts. Check that v1 covers the own hero and v2 requires Draft Bar 5b. Keep other players' names out of the overlay.
 

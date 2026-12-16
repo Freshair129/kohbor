@@ -166,7 +166,7 @@ Cover main and alternate paths with fixtures. Windows, Dota 2, audio, OBS and re
 
 **Main flow:**
 
-1. Open Live → Live. See ten hero slots in the shared replay-card structure (own hero highlighted in its team row) and the central map with their honest availability (UI-002, UI-017).
+1. Open Live → Live. During a match (draft to post-game) see ten hero slots in the shared replay-card structure (own hero highlighted in its team row) and the central map with their honest availability (UI-002, UI-017). When no match is in progress see the Idle Board instead: one headline with at most one next action, the last match and today's results (UI-002).
 2. Unknown values show as em dashes or dashed slots, never question-mark tiles; a value binds to a card only when its session, slot and identity match.
 3. There is no inspector or side panel: UI-004 and UI-005 were retired on 2026-11-30, superseded by DEC-SESSION-MONITOR (decided by Fable 5.2 at the owner's request; accepted by the owner). Whether Pro gains any per-hero detail surface is the owner's open scope question.
 4. Use Escape to close an open inline detail, then its parent panel or dialog (UI-006).
