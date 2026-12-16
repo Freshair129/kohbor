@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { copy, mediaReason, reason, seconds, type Locale } from "./copy";
 import type { RuntimeStatus } from "./types";
+import { readinessAccountDetail } from "./account/gate";
 
 /**
  * Honest-state encodings (contracts/design-tokens.json): each tone differs by
@@ -35,7 +36,7 @@ function megabytes(bytes: number | null): string {
   return bytes === null ? "—" : String(Math.round(bytes / 1e6));
 }
 
-export function Readiness({ status, locale }: { status: RuntimeStatus; locale: Locale }) {
+export function Readiness({ status, locale, accountRequired = false }: { status: RuntimeStatus; locale: Locale; accountRequired?: boolean }) {
   const text = copy(locale).readiness;
   const phases = copy(locale).phases;
   const i = status.intake;
@@ -159,7 +160,7 @@ export function Readiness({ status, locale }: { status: RuntimeStatus; locale: L
         <Row name={text.criticalMediaName} chip={mediaChip} detail={mediaReason(media.reason, locale)} />
         <Row name={text.mapVisibilityName} chip={captureChip} detail={reason(capture.reason, locale)} />
         <Row name={text.resourceName} chip={resourceChip} detail={resourceDetail} />
-        <Row name={text.accountName} chip={accountChip} detail={text.accountDetail} />
+        <Row name={text.accountName} chip={accountChip} detail={readinessAccountDetail(text, accountRequired)} />
       </div>
     </section>
   );

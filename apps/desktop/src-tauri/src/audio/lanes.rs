@@ -177,6 +177,9 @@ pub struct EngineShared {
     pub voice_preempt: AtomicU8,
     /// Set once at startup. A critical offer calls it after the tick is queued (ADVICE-001).
     advice_preempt: std::sync::OnceLock<crate::voice::manual_advice::AdviceHandle>,
+    /// Required-sign-in output gate (S4). Unset in production: the process-wide gate is read instead.
+    /// Tests set a private flag so they never share state.
+    output_gate: std::sync::OnceLock<Arc<AtomicBool>>,
 }
 
 impl EngineShared {
@@ -196,6 +199,21 @@ impl EngineShared {
             voice_cancel: AtomicU64::new(0),
             voice_preempt: AtomicU8::new(0),
             advice_preempt: std::sync::OnceLock::new(),
+            output_gate: std::sync::OnceLock::new(),
+        }
+    }
+
+    /// Use `flag` as the output gate for this engine instead of the process-wide one. Set once.
+    #[cfg(test)]
+    pub(crate) fn set_output_gate(&self, flag: Arc<AtomicBool>) {
+        let _ = self.output_gate.set(flag);
+    }
+
+    /// True when outputs may run. One atomic load; never waits on account code.
+    pub(crate) fn output_open(&self) -> bool {
+        match self.output_gate.get() {
+            Some(flag) => flag.load(Ordering::Acquire),
+            None => crate::output_gate::outputs_open(),
         }
     }
 

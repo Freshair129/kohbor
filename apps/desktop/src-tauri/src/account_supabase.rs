@@ -327,6 +327,10 @@ impl SupabaseAuth {
     }
 
     pub(crate) fn start_refresh_loop(&self) {
+        // Required sign-in (S4): publish the lock-free flag that every output path reads. Production
+        // only (tests never start the loop), so tests never share the process-wide flag. The flag is
+        // always true when the gate is disabled.
+        crate::output_gate::install(self.inner.gate_open.clone());
         if self
             .inner
             .refresh_thread_started
@@ -889,7 +893,7 @@ impl SupabaseAuth {
     }
 
     /// The lock-free "outputs may run" flag. Always true when the gate is disabled.
-    #[allow(dead_code)] // Consumed by the output-enforcement slice (S4), not wired yet.
+    #[cfg(test)]
     pub(crate) fn gate_open_flag(&self) -> Arc<AtomicBool> {
         self.inner.gate_open.clone()
     }

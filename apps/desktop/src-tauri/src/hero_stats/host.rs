@@ -1344,7 +1344,8 @@ fn log_window_change(last: &mut Option<WindowLog>, current: Option<WindowLog>) {
 }
 
 fn apply_window_state(window: &tauri::WebviewWindow<tauri::Wry>, view: &DraftColumnView) -> bool {
-    let visible = view.overlay.visible;
+    // Required sign-in (S4): a closed output gate keeps the draft column hidden. One atomic read.
+    let visible = view.overlay.visible && crate::output_gate::outputs_open();
     if !visible {
         let _ = window.hide();
         return false;

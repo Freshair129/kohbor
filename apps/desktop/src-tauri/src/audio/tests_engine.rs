@@ -3309,3 +3309,121 @@ fn the_voice_queue_is_bounded() {
     }
     assert_eq!(submits(&log), super::engine::MAX_VOICE_QUEUE);
 }
+
+// ---- Required sign-in, slice S4: a closed output gate silences every audio path. ----
+
+fn gate_flag(h: &Harness, open: bool) -> Arc<std::sync::atomic::AtomicBool> {
+    let flag = Arc::new(std::sync::atomic::AtomicBool::new(open));
+    h.shared.set_output_gate(flag.clone());
+    flag
+}
+
+#[test]
+fn a_closed_output_gate_silences_announcer_clips_and_reopening_resumes_without_a_restart() {
+    let (mut h, log) = setup();
+    let flag = gate_flag(&h, false);
+    offer(&h, 1, &[(EventId::HeroKill, None)]);
+    h.engine.step(10);
+    assert!(
+        has_outcome(&h.drain(), "muted"),
+        "gated clip is recorded as not played"
+    );
+    assert_eq!(submits(&log), 0, "nothing reaches the sink while gated");
+    flag.store(true, Ordering::Release);
+    offer(&h, 2, &[(EventId::HeroKill, None)]);
+    h.engine.step(20);
+    h.drain();
+    assert_eq!(submits(&log), 1, "audio resumes the moment the gate opens");
+}
+
+#[test]
+fn a_closed_output_gate_silences_objective_booster_and_risk_cues_and_voice() {
+    let (mut h, log) = setup();
+    let _flag = gate_flag(&h, false);
+    let pcm = || Arc::from(vec![0_i16; 12_000].into_boxed_slice());
+    let (reply, objective) = mpsc::sync_channel(1);
+    assert!(h
+        .tx
+        .control(Control::ObjectiveTone { pcm: pcm(), reply })
+        .is_ok());
+    let (reply, booster) = mpsc::sync_channel(1);
+    assert!(h
+        .tx
+        .control(Control::BoosterCue { pcm: pcm(), reply })
+        .is_ok());
+    let (reply, risk) = mpsc::sync_channel(1);
+    assert!(h
+        .tx
+        .control(Control::RiskTestCue { pcm: pcm(), reply })
+        .is_ok());
+    assert!(h
+        .tx
+        .control(Control::VoiceClause {
+            generation: 1,
+            pcm: voice_pcm(12_000)
+        })
+        .is_ok());
+    h.engine.step(1);
+    h.engine.step(5);
+    h.drain();
+    assert_eq!(objective.try_recv(), Ok(ObjectiveToneOutcome::Muted));
+    assert_eq!(booster.try_recv(), Ok(ObjectiveToneOutcome::Muted));
+    assert_eq!(risk.try_recv(), Ok(ObjectiveToneOutcome::Muted));
+    assert_eq!(submits(&log), 0, "no cue and no speech while gated");
+}
+
+#[test]
+fn closing_the_gate_cuts_a_playing_clip_and_never_touches_the_users_mute() {
+    let (mut h, _log) = setup();
+    let flag = gate_flag(&h, true);
+    assert!(h
+        .tx
+        .control(Control::SwapTable {
+            table: table(8, &[(EventId::HeroKill, None, 480_000, 0, None)]),
+        })
+        .is_ok());
+    h.engine.step(0);
+    h.drain();
+    offer(&h, 1, &[(EventId::HeroKill, None)]);
+    h.engine.step(10);
+    h.drain();
+    flag.store(false, Ordering::Release);
+    h.engine.step(20);
+    assert!(
+        has_end(&h.drain(), "cancelled_muted"),
+        "the live clip is cut when the gate closes"
+    );
+    assert!(
+        !h.shared.muted.load(Ordering::Relaxed),
+        "the gate is not the user's mute and must not show as muted"
+    );
+}
+
+#[test]
+fn the_users_mute_survives_a_gate_that_closes_and_reopens() {
+    let (mut h, log) = setup();
+    let (ack, acked) = mpsc::sync_channel(1);
+    assert!(h.tx.control(Control::SetMuted { muted: true, ack }).is_ok());
+    h.engine.step(0);
+    assert_eq!(acked.try_recv(), Ok(true));
+    let flag = gate_flag(&h, false);
+    h.engine.step(5);
+    flag.store(true, Ordering::Release);
+    h.engine.step(10);
+    offer(&h, 1, &[(EventId::HeroKill, None)]);
+    h.engine.step(20);
+    assert!(
+        has_outcome(&h.drain(), "muted"),
+        "still muted by the user after the gate reopened"
+    );
+    assert_eq!(submits(&log), 0);
+}
+
+#[test]
+fn without_an_installed_gate_audio_is_open() {
+    let (mut h, log) = setup();
+    offer(&h, 1, &[(EventId::HeroKill, None)]);
+    h.engine.step(10);
+    h.drain();
+    assert_eq!(submits(&log), 1);
+}

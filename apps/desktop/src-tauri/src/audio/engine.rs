@@ -132,6 +132,9 @@ pub struct Engine {
     audition_session: bool,
     audition_match_reported: bool,
     muted: bool,
+    /// Required-sign-in output gate is closed (S4): the same silence as a mute, but never the user's
+    /// own mute state. Synced once per step from one atomic.
+    gate_closed: bool,
     last_issued_id: u64,
     live: Vec<LivePlayback>,
     pending_clips: Vec<PendingClip>,
@@ -186,6 +189,7 @@ impl Engine {
             audition_session: false,
             audition_match_reported: false,
             muted: false,
+            gate_closed: false,
             last_issued_id: 0,
             live: Vec::with_capacity(2),
             pending_clips: Vec::with_capacity(2),
@@ -226,8 +230,24 @@ impl Engine {
         self.wait_duration(now_ms)
     }
 
+    /// Mirror the required-sign-in output gate into the owner's mute. One atomic read per step;
+    /// closing cuts live playback exactly like a mute, opening restores the user's own mute state.
+    fn sync_output_gate(&mut self, now_ms: u64) {
+        let closed = !self.shared.output_open();
+        if closed != self.gate_closed {
+            self.gate_closed = closed;
+            self.owner.set_muted(now_ms, self.silenced());
+            self.drain_notices();
+        }
+    }
+
+    fn silenced(&self) -> bool {
+        self.muted || self.gate_closed
+    }
+
     fn step_body(&mut self, now_ms: u64) {
         if !self.shutdown {
+            self.sync_output_gate(now_ms);
             let match_active = self.shared.audition_match_active();
             if match_active {
                 self.stop_audition(now_ms, false);
@@ -331,7 +351,7 @@ impl Engine {
             }
             Control::SetMuted { muted, ack } => {
                 self.muted = muted;
-                self.owner.set_muted(now_ms, muted);
+                self.owner.set_muted(now_ms, self.silenced());
                 self.drain_notices();
                 let _ = ack.try_send(muted);
             }
@@ -389,7 +409,7 @@ impl Engine {
     ) {
         if self.is_degraded() || !self.owner.device_available() {
             let _ = reply.try_send(ObjectiveToneOutcome::Off);
-        } else if self.muted {
+        } else if self.silenced() {
             let _ = reply.try_send(ObjectiveToneOutcome::Muted);
         } else if self.pending_objective_tone.is_some() {
             let _ = reply.try_send(ObjectiveToneOutcome::Suppressed);
@@ -421,7 +441,7 @@ impl Engine {
     }
 
     fn accept_voice_clause(&mut self, generation: u64, pcm: Pcm, now_ms: u64) {
-        if self.muted || self.is_degraded() || !self.owner.device_available() {
+        if self.silenced() || self.is_degraded() || !self.owner.device_available() {
             return;
         }
         if generation < self.voice.generation {
@@ -442,7 +462,7 @@ impl Engine {
         if self.voice.queue.is_empty() {
             return;
         }
-        if self.muted || self.is_degraded() || !self.owner.device_available() {
+        if self.silenced() || self.is_degraded() || !self.owner.device_available() {
             self.voice.queue.clear();
             self.voice.wait_since = None;
             return;
@@ -504,7 +524,7 @@ impl Engine {
             let _ = pending.reply.try_send(ObjectiveToneOutcome::Off);
             return;
         }
-        if self.muted {
+        if self.silenced() {
             let Some(pending) = self.pending_objective_tone.take() else {
                 return;
             };
@@ -1473,7 +1493,7 @@ impl Engine {
             let _ = self.try_output(EngineOut::ReleaseSink(sink));
         }
 
-        self.owner.set_muted(now_ms, self.muted);
+        self.owner.set_muted(now_ms, self.silenced());
         self.owner.set_session(now_ms, self.session_epoch);
         self.owner.set_revision(now_ms, self.table.fence);
         self.owner.set_device_available(now_ms, false);
@@ -1492,9 +1512,7 @@ impl Engine {
 
     fn publish_shared(&self, now_ms: u64) {
         self.shared.heartbeat_ms.store(now_ms, Ordering::Relaxed);
-        self.shared
-            .muted
-            .store(self.owner.is_muted(), Ordering::Relaxed);
+        self.shared.muted.store(self.muted, Ordering::Relaxed);
         self.shared
             .device_available
             .store(self.owner.device_available(), Ordering::Relaxed);

@@ -647,7 +647,9 @@ fn run_state_thread(
         let payload = preview_state(&snapshot, crate::lab::hud_preview_active());
         #[cfg(not(any(feature = "lab", debug_assertions)))]
         let payload = build_hud_state(&snapshot);
-        let visible = payload["visible"].as_bool().unwrap_or(false);
+        // Required sign-in (S4): a closed output gate hides the HUD like "no content". One atomic read.
+        let visible =
+            payload["visible"].as_bool().unwrap_or(false) && crate::output_gate::outputs_open();
         let now = Instant::now();
 
         let stale_limit_hidden = stale_limit_exceeded(&snapshot);

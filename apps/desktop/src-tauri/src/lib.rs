@@ -36,6 +36,7 @@ mod news;
 mod objectives;
 mod opendota;
 mod orb;
+mod output_gate;
 mod overview_insights;
 mod portraits;
 mod post_game_replay;
@@ -917,6 +918,65 @@ fn apply_timers_hit_region(_window: &tauri::WebviewWindow<tauri::Wry>) -> bool {
     true
 }
 
+/// Required sign-in (S4). Only with the `required-signin` flag: watch the shared output gate and, when
+/// it closes, hide every player-facing output window at once; when it opens, bring the always-mapped
+/// overlay back (the other surfaces show themselves on their next normal update). Reads one atomic
+/// every 250 ms and never calls account code. Tray, Quit, intake and the updater are not touched.
+fn start_output_gate_watcher(app: tauri::AppHandle<tauri::Wry>) {
+    if !account_gate::gate_enabled() {
+        return;
+    }
+    if let Err(error) = std::thread::Builder::new()
+        .name("output-gate".into())
+        .spawn(move || {
+            let mut last_open = true;
+            loop {
+                if app.state::<AppState>().host.shutdown_started() {
+                    break;
+                }
+                let now_open = output_gate::outputs_open();
+                match output_gate::edge(last_open, now_open) {
+                    output_gate::Edge::Closed => {
+                        for label in output_gate::OUTPUT_WINDOW_LABELS {
+                            if let Some(window) = app.get_webview_window(label) {
+                                hide_without_activation(&window);
+                            }
+                        }
+                        crate::log_info!(
+                            "account",
+                            "outputs_hidden",
+                            "outputs hidden by the sign-in gate"
+                        );
+                    }
+                    output_gate::Edge::Opened => {
+                        if let Some(window) =
+                            app.get_webview_window(overlay::overlay_window_spec().label)
+                        {
+                            if place_overlay_window(&window) {
+                                let _ = show_without_activation(&window);
+                            }
+                        }
+                        crate::log_info!(
+                            "account",
+                            "outputs_resumed",
+                            "outputs resumed by the sign-in gate"
+                        );
+                    }
+                    output_gate::Edge::Unchanged => {}
+                }
+                last_open = now_open;
+                std::thread::sleep(std::time::Duration::from_millis(250));
+            }
+        })
+    {
+        crate::log_warn!(
+            "account",
+            "output_gate_watcher_unavailable",
+            format!("{error}")
+        );
+    }
+}
+
 fn start_enemy_timers_window_worker(app: tauri::AppHandle<tauri::Wry>) {
     let worker_app = app.clone();
     if let Err(error) = std::thread::Builder::new()
@@ -948,6 +1008,11 @@ fn start_enemy_timers_window_worker(app: tauri::AppHandle<tauri::Wry>) {
                         "visibility_reason",
                         format!("{}", reason.unwrap_or("SHOWN"))
                     );
+                }
+                // Required sign-in (S4): the timer strip stays hidden while the output gate is closed.
+                if !output_gate::outputs_open() {
+                    hide_without_activation(&window);
+                    continue;
                 }
                 if !visible {
                     hide_without_activation(&window);
@@ -1018,6 +1083,8 @@ fn register_overlay_events(
         let Some(visible) = values.get("visible").and_then(Value::as_bool) else {
             return;
         };
+        // Required sign-in (S4): a closed output gate keeps overlay content hidden. One atomic read.
+        let visible = visible && crate::output_gate::outputs_open();
         let Some(window) = visible_window.as_ref() else {
             if visible {
                 crate::log_info!(
@@ -1763,6 +1830,7 @@ pub fn run() {
                 news,
             });
             start_enemy_timers_window_worker(app.handle().clone());
+            start_output_gate_watcher(app.handle().clone());
             app.state::<AppState>()
                 .replay_auto_fetch
                 .start(Arc::new(move || {

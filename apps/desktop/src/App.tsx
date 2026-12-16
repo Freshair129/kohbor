@@ -37,7 +37,9 @@ import { LogsTab } from "./logs/LogsTab";
 import { AccountPage } from "./account/AccountPages";
 import { type AccountPort } from "./account/accountView";
 import { accountPortForEnvironment } from "./account/tauriAccountPort";
-import { useAccount } from "./account/useAccount";
+import { useAccount, useAccountSnapshot } from "./account/useAccount";
+import { GateHost } from "./account/GateHost";
+import { useGateLocale } from "./account/useGateLocale";
 import { VolumeToast } from "./VolumeToast";
 import { OrbSettings } from "./orb/OrbSettings";
 import { DraftSettings } from "./draft/DraftSettings";
@@ -92,7 +94,26 @@ function uiMinimumTextPx(root: HTMLElement): number | null {
   return sizes.length > 0 ? Math.round(Math.min(...sizes)) : null;
 }
 
-export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: { devScenarioSwitcher?: ReactNode; accountPort?: AccountPort } = {}) {
+type AppProps = { devScenarioSwitcher?: ReactNode; accountPort?: AccountPort };
+
+/**
+ * Control-window root. The required-sign-in gate (slice S3) wraps the shell: with no gate on the
+ * account snapshot (flag off) `GateHost` renders the shell exactly as before.
+ */
+export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: AppProps = {}) {
+  useEffect(() => {
+    void accountPort.refreshStatus?.();
+  }, [accountPort]);
+  const gatePresent = useAccountSnapshot(accountPort).gate !== undefined;
+  const gateLocale = useGateLocale(gatePresent);
+  return (
+    <GateHost port={accountPort} locale={gateLocale}>
+      <AppShell devScenarioSwitcher={devScenarioSwitcher} accountPort={accountPort} />
+    </GateHost>
+  );
+}
+
+function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: AppProps) {
   const { status, snapshot, hostLost, setup } = useRuntime();
   const { settings, loading, saving, notice, changeLocale } = useSettings();
   const glass = useGlassPreference();
@@ -107,9 +128,7 @@ export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: {
   const update = useUpdateStatus();
   const developerMode = useDeveloperMode();
   const account = useAccount(accountPort);
-  useEffect(() => {
-    void accountPort.refreshStatus?.();
-  }, [accountPort]);
+  const accountRequired = useAccountSnapshot(accountPort).gate !== undefined;
   const steamStatus = useSteamStatus();
   const matchEnded = useMatchEnded(status, steamStatus);
   const steamName = useShowSteamName();
@@ -508,7 +527,7 @@ export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: {
               {setupNeeded && <div className="shell-status-setup"><GsiSetupCard status={hostLost ? null : status} locale={displayLocale} setup={setup} /></div>}
               <div className="shell-status-grid">
                 <div className="shell-readiness">
-                  {status ? <Readiness status={status} locale={displayLocale} /> : (
+                  {status ? <Readiness status={status} locale={displayLocale} accountRequired={accountRequired} /> : (
                     <p className={hostLost ? "banner banner-warn" : "muted"} role={hostLost ? "alert" : "status"}>
                       {hostLost ? `${text.hostLost} — ${text.hostOutdated}` : text.loading}
                     </p>
