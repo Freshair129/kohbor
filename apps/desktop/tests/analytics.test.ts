@@ -97,8 +97,14 @@ test("history recap is a bounded local summary of visible chat turns", async () 
 
 test("Analytics mounts knowledge/report commands and transcript restart behind explicit actions", () => {
   const page = readFileSync(new URL("../src/analytics/AnalyticsPage.tsx", import.meta.url), "utf8");
-  for (const component of ["KnowledgeTabs", "MatchSummaryTab", "HeroComparisonTab", "AiReportTab"]) {
+  for (const component of ["KnowledgeTabs", "AiReportTab"]) {
     assert.ok(page.includes(`<${component}`), `${component} should be mounted`);
+  }
+  // UI-040: the opponents section and the hero comparison moved to the Focus tab and left the left pane.
+  const focusTab = readFileSync(new URL("../src/analytics/FocusTab.tsx", import.meta.url), "utf8");
+  for (const component of ["MatchSummaryTab", "HeroComparisonTab"]) {
+    assert.ok(focusTab.includes(`<${component}`), `${component} should be mounted in Focus`);
+    assert.ok(!page.includes(`<${component}`), `${component} should no longer be mounted in the left pane`);
   }
   assert.doesNotMatch(page, /<MatchupStrip/, "D2 removes the lane strip from the replay stage");
   assert.match(page, /<MatchViewerSurface/, "the square map viewer remains the centre stage");

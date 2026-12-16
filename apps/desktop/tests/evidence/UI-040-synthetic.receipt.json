@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "receipt_id": "ui-040-synthetic-20261216-3372b220",
+  "spec_version": "0.3.6",
+  "requirement_ids": [
+    "UI-040"
+  ],
+  "scenario_id": "AC-UI-040",
+  "evidence_class": "synthetic",
+  "status": "PASS",
+  "source_revision": "3372b2208906eb756239dad7366c7e2db5ab52381d301e8aee345fb375e96e92",
+  "artifact_sha256": "702cc2bd966e60d343ebd68480fb42dabfa6c9a7f2061c668dae0dd644aba788",
+  "executed_at_utc": "2026-12-16T05:12:50Z",
+  "operator": "Claude Sonnet 5.5 session (analytics-focus-build); automated synthetic tests only, no owner acceptance claimed",
+  "environment": {
+    "os_build": null,
+    "hardware": null,
+    "game_patch": null,
+    "profile": "Windows, Node test runner, Vite SSR render, invented bundles and digests built by apps/desktop/tests/fixtures/analyticsBundleFixture.mjs and the two Focus test files"
+  },
+  "commands": [
+    "node --test --test-reporter=tap apps/desktop/tests/analytics-focus-model.test.ts apps/desktop/tests/analytics-focus-render.test.ts apps/desktop/tests/analytics-p01-model.test.ts apps/desktop/tests/analytics-p01-render.test.ts apps/desktop/tests/analytics-polish-render.test.ts apps/desktop/tests/analytics-builds-lanes-model.test.ts apps/desktop/tests/analytics-builds-lanes-render.test.ts apps/desktop/tests/analytics-performance-model.test.ts apps/desktop/tests/analytics-w4-renderer.test.ts apps/desktop/tests/analytics.test.ts",
+    "node node_modules/typescript/bin/tsc --noEmit (in apps/desktop)",
+    "node --test \"tests/*.test.ts\" \"tests/*.test.mjs\" (in apps/desktop)"
+  ],
+  "raw_evidence_paths": [
+    "apps/desktop/tests/evidence/UI-040-node-tests.txt"
+  ],
+  "observed_result": "Synthetic AC-UI-040 checks passed: 143 of 143 tests in the ten Analytics test files of the raw log, 1621 of 1622 (1 skipped, 0 failed) in the full desktop Node suite, and tsc --noEmit exited 0. Exercised on invented data: the hero choice (one selected, several selected, none selected, own hero unknown, hero not in the match), the four phases on the 10:00 and 25:00 boundaries with an unreached phase dropped and a match that starts at the horn, an old digest with no last-hit/deny/kill/death series (dash with reason, never zero), a digest that gives its own gap reason, no digest, no series, a hero with no purchase rows, deaths of one hero in time order with damage, heal and gold-lost rows, an unnamed killer, a missing gold_lost, a malformed row left out and counted, a replay with no death list, and the moved opponents, hero-comparison and jungle (schema 3.3) sections.",
+  "limitations": [
+    "source_revision is SHA-256 over the 21-path snapshot (sorted UTF-8 paths, NUL, 8-byte big-endian content length, file bytes, NUL) of the changed source and test files under apps/desktop/src and apps/desktop/tests; the receipt, the raw log, contracts, generated documents and package-manifest.json are excluded. The work was not committed when the snapshot was taken.",
+    "Only invented bundles and digests were used. No real replay, no real library, no Dota process and no running desktop app was touched; the native class stays NOT_RUN and new_build_status stays NOT_RUN. Nothing here shows the layout, the map figures or the keyboard flow look right in the Lab build.",
+    "The meaning of the death damage rows [time, source, inflictor, type, amount] and heal rows [time, source, inflictor, amount] across bundle schema versions was taken from how the replay viewer reads them; the parser was not read and no real bundle was checked.",
+    "The opponents section moved unchanged and still reads match.heroes[].name for display names; the synthetic fixture marks that field as one that can carry a player name in real bundles. Not changed here (the move is 'unchanged'); needs an owner or domain decision.",
+    "The own-hero jungle section now shows in Focus only; its hashLinked flag is taken from the library row (state ready and a bundle hash) the way the replay details route did. Both were checked by source reading and SSR only.",
+    "The JSON schema engine of validate_spec was not run (jsonschema is not installed)."
+  ]
+}

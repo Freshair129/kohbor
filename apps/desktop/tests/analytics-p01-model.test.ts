@@ -29,18 +29,18 @@ function digestWithSeries({ dropHero = null, gapMinute = null, extra = {} } = {}
   return digest;
 }
 
-test("sections and tabs follow the confirmed order and open only what phases 0 to 2 build", () => {
+test("sections and tabs follow the confirmed order; every match tab is built (Focus opened with UI-040)", () => {
   assert.deepEqual(ANALYTICS_SECTIONS.map(s => s.id), ["home", "matches", "profile", "heroes", "visual-lab"]);
   assert.deepEqual(ANALYTICS_SECTIONS.filter(s => s.built).map(s => s.id), ["matches", "profile"]);
   assert.deepEqual(MATCH_TABS.map(t => t.id), ["overview", "scoreboard", "builds", "lanes", "log", "graphs", "maps", "focus", "performance", "playback"]);
-  assert.deepEqual(MATCH_TABS.filter(t => !t.built).map(t => t.id), ["focus"]);
+  assert.deepEqual(MATCH_TABS.filter(t => !t.built).map(t => t.id), []);
   assert.deepEqual(MATCH_TABS.map(t => t.digit), ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]);
   assert.deepEqual(PROFILE_VIEWS.filter(v => v.built).map(v => v.id), ["maps"]);
   assert.equal(isTabOpen("playback"), true);
   assert.equal(isTabOpen("builds"), true);
   assert.equal(isTabOpen("lanes"), true);
   assert.equal(isTabOpen("performance"), true);
-  assert.equal(isTabOpen("focus"), false);
+  assert.equal(isTabOpen("focus"), true);
 });
 
 test("digits pick tabs only outside text fields; Alt+arrows move between matches; viewer keys are left alone", () => {
@@ -48,7 +48,7 @@ test("digits pick tabs only outside text fields; Alt+arrows move between matches
   assert.deepEqual(key("1"), { type: "tab", id: "overview" });
   assert.deepEqual(key("0"), { type: "tab", id: "playback" });
   assert.deepEqual(key("3"), { type: "tab", id: "builds" });
-  assert.deepEqual(key("8"), { type: "disabled-tab", id: "focus" });
+  assert.deepEqual(key("8"), { type: "tab", id: "focus" });
   assert.equal(matchPageKeyAction({ key: "2", target: { tagName: "TEXTAREA" } }), null);
   assert.equal(matchPageKeyAction({ key: "2", target: { tagName: "INPUT", type: "text" } }), null);
   assert.equal(matchPageKeyAction({ key: "2", target: { tagName: "DIV", isContentEditable: true } }), null);

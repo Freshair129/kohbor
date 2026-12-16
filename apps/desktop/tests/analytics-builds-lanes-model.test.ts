@@ -14,8 +14,8 @@ const LICH = "npc_dota_hero_lich";
 const ZEUS = "npc_dota_hero_zeus";
 const hero = (model: any, id: string) => model.heroes.find((item: any) => item.heroId === id);
 
-test("both tabs are open and only Focus stays closed (Performance opened with UI-037)", () => {
-  assert.deepEqual(MATCH_TABS.filter(tab => !tab.built).map(tab => tab.id), ["focus"]);
+test("both tabs are open and every tab of the match page is built (Focus opened with UI-040)", () => {
+  assert.deepEqual(MATCH_TABS.filter(tab => !tab.built).map(tab => tab.id), []);
   assert.equal(isTabOpen("builds"), true);
   assert.equal(isTabOpen("lanes"), true);
 });

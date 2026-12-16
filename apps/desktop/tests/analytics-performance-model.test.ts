@@ -12,7 +12,7 @@ const metric = (model: any, id: string) => model.metrics.find((item: any) => ite
 test("N_perf_min is the owner's number 3 and the tab is open on key 9", () => {
   assert.equal(N_PERF_MIN, 3);
   assert.equal(isTabOpen("performance"), true);
-  assert.deepEqual(MATCH_TABS.filter(tab => !tab.built).map(tab => tab.id), ["focus"]);
+  assert.deepEqual(MATCH_TABS.filter(tab => !tab.built).map(tab => tab.id), []);
   assert.deepEqual(matchPageKeyAction({ key: "9", target: null }), { type: "tab", id: "performance" });
 });
 

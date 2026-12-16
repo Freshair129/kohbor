@@ -41,7 +41,7 @@ export function moduleData(ctx: TabContext): ModuleData {
 export function filtersFor(ctx: TabContext, heroIds: readonly string[] | null, range: [number, number] | null = ctx.range): Partial<ModuleFilters> {
   return { patch: ctx.bundle.patch, heroIds: heroIds ? [...heroIds] : null, range };
 }
-const figure = (ctx: TabContext, def: ModuleDefinition, heroIds: readonly string[] | null, aspect: "map" | "strip" = "map", caption?: string, mark?: "ring" | "diamond") => (
+export const figure = (ctx: TabContext, def: ModuleDefinition, heroIds: readonly string[] | null, aspect: "map" | "strip" = "map", caption?: string, mark?: "ring" | "diamond") => (
   <ModuleFigure key={`${def.id}-${caption ?? ""}`} locale={ctx.locale} def={def} aspect={aspect} caption={caption} mark={mark}
     mapUrl={aspect === "map" ? replayMapUrlForPatch(ctx.bundle.patch) : null}
     result={runModule(def, moduleData(ctx), filtersFor(ctx, heroIds))} />
