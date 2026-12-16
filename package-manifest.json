@@ -15683,8 +15683,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 400901,
-      "sha256": "049fe6c81bd0a288fed022ab96b8b20cd47a7acc4be4fcf80430e9dfacefe1fd"
+      "bytes": 400731,
+      "sha256": "31b801e59f30fdb6deddbc19a5d8f953204d58f078d0143d52ff60ce402d1865"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17828,13 +17828,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 48764,
-      "sha256": "1b3ca99203fde79cc5b6535c22ea6ebb7630e2c9e962f964de869bad578d97cd"
+      "bytes": 48830,
+      "sha256": "95b09fa990ec7573bb0834979745c5fddbeb0dd22ad48b08c376ff14cf27ff8e"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 289248,
-      "sha256": "3db039261c5efea41a8f8e79dc270dffbd96d56e1ed0ed2728bd229114bd72c1"
+      "bytes": 289390,
+      "sha256": "0a87dae075dcdf44adc01266c168e799871d105f59d1367ee3496283eb8897ce"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17993,8 +17993,8 @@
     },
     {
       "path": "docs/governance/records/2026-12-16-cr-header-chips-dota-closed.md",
-      "bytes": 9036,
-      "sha256": "35d4cff0cfd4abc438ae53aa8f432b4a6bddab85c5918a5c76f0ab24497c5f49"
+      "bytes": 9170,
+      "sha256": "dc94985b93d8dacfb278af0a94b732b6e2fd177c28a5f939ec111a02dfdaf07c"
     },
     {
       "path": "docs/governance/records/2026-12-16-cr-live-idle-board.md",

@@ -3773,9 +3773,9 @@
       "owner_role": "product owner",
       "decided_by": "product_owner",
       "decided_on": "2026-12-17",
-      "channel": "owner in chat 2026-12-17, relayed by the lead session to the drafting session and recorded by an agent (docs/governance/records/2026-12-16-cr-header-chips-dota-closed.md). The owner's exact words were not relayed.",
-      "owner_words": "accepted the recommended answers to the five questions (exact words not relayed to the recording agent); answer 4 (launch_pending) is the drafting agent's recommended default, not a separate owner word",
-      "decision": "UI-002 is amended. While Dota 2 is known not to be running (dota_running false) and the host answers, the shell header shows only the GSI chip, the Lab minimap-recording chip when active and the GSI setup button; the phase, data-age, capture and deck chips are hidden and return as soon as Dota 2 runs. Unknown Dota state or host loss shows all chips. Scope: every page except Overview, which keeps its UI-020 behaviour. Recommended default, not an owner word: during launch_pending the chips stay hidden until dota_running is true. No new data source. Applied by an agent from the patch text of the CR record; the wording awaits the owner's read."
+      "channel": "owner in chat with the lead session 2026-12-17, given in reply to a question about the five recommended answers of the CR record, relayed by the lead and recorded by an agent (docs/governance/records/2026-12-16-cr-header-chips-dota-closed.md)",
+      "owner_words": "ตอบตามที่แนะนำ",
+      "decision": "UI-002 is amended. While Dota 2 is known not to be running (dota_running false) and the host answers, the shell header shows only the GSI chip, the Lab minimap-recording chip when active and the GSI setup button; the phase, data-age, capture and deck chips are hidden and return as soon as Dota 2 runs. Unknown Dota state or host loss shows all chips. Scope: every page except Overview, which keeps its UI-020 behaviour. During launch_pending the chips stay hidden until dota_running is true. No new data source. Applied by an agent from the patch text of the CR record; the wording awaits the owner's read."
     }
   ]
 }

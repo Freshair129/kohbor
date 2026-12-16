@@ -33,7 +33,7 @@ Chips reappear as soon as `dota_running` is no longer `false`. Details stay in t
 
 ## 4. Owner answers (2026-12-17)
 
-Relayed by the lead session (the session that started this drafting session) in a cross-session message; the owner's exact words were not passed on, so none are quoted. The lead stated the owner "accept[ed] all as recommended":
+Owner's exact words, relayed by the lead session (the session that started this drafting session) in a cross-session message: on 2026-12-17, in reply to a question about the five recommended answers of this record, the owner told the lead session in chat "ตอบตามที่แนะนำ" (answer as recommended). The five answers below are the CR's own recommended answers, in the same order:
 
 | # | Question | Answer as relayed |
 | --- | --- | --- |
@@ -68,8 +68,8 @@ with
   "owner_role": "product owner",
   "decided_by": "product_owner",
   "decided_on": "2026-12-17",
-  "channel": "owner in chat with the lead session 2026-12-17, relayed by the lead to the drafting session and recorded by an agent (docs/governance/records/2026-12-16-cr-header-chips-dota-closed.md). The owner's exact words were not relayed.",
-  "owner_words": "accepted all 5 recommended answers (exact words not relayed to the recording agent)",
+  "channel": "owner in chat with the lead session 2026-12-17, given in reply to a question about the five recommended answers, relayed by the lead and recorded by an agent (docs/governance/records/2026-12-16-cr-header-chips-dota-closed.md)",
+  "owner_words": "ตอบตามที่แนะนำ",
   "decision": "UI-002 is amended. While Dota 2 is known not to be running (dota_running false, including a pending launch) and the host answers, the shell header shows only the GSI chip, the Lab minimap-recording chip when active and the GSI setup button; the phase, data-age, capture and deck chips are hidden and return as soon as Dota 2 runs. Unknown Dota state or host loss shows all chips. Scope: every page except Overview, which keeps its UI-020 behaviour. No new data source. Wording awaits the owner's read."
 }
 ```
