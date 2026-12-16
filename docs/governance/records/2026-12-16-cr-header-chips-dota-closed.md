@@ -1,6 +1,6 @@
 # CR draft: Header status chips while Dota 2 is closed (UI-002), 2026-12-16
 
-Status: **DRAFT for the owner's read. No requirement, decision, UX-SPEC, code or test is changed by this record.** Drafted by an agent (governance-change route) on branch `docs/cr-header-chips-dota-closed-20261216`. Nothing is pushed, merged or approved. The proposed wording below is text for the integration owner to apply after the owner decides; it is not applied.
+Status: **Owner answered all 5 questions on 2026-12-17 (section 4). Wording still awaits the owner's read. No requirement, decision, UX-SPEC, code or test is changed by this record; the contracts patch in section 5 is handed to the integration owner, not applied.** Drafted by an agent (governance-change route) on branch `docs/cr-header-chips-dota-closed-20261216`. Nothing is pushed, merged or approved. The wording in section 5 is text for the integration owner to apply; `contracts/**` is outside this agent's write area (AGENTS.md).
 
 Origin: item 3 of the Idle Board design (`coord:design/live-idle-20261216/LIVE-IDLE-DESIGN.md`, section 3 row "Header status chips" and open question 3). The Idle Board CR (`2026-12-16-cr-live-idle-board.md`, section 4 and open question 4) left it out as a separate task; the owner confirmed in chat on 2026-12-16 (relayed by the lead; exact words not passed on) that this task may be opened. **The owner has not answered open question 3 of the design.** The design's "default" is a recommendation only, so every choice below is open.
 
@@ -31,21 +31,52 @@ Define **Dota closed** as `SteamStatus.dota_running === false` and the host answ
 
 Chips reappear as soon as `dota_running` is no longer `false`. Details stay in tooltips; no new text beyond the existing labels.
 
-## 4. Open questions for the owner (recommendation first)
+## 4. Owner answers (2026-12-17)
 
-1. **Accept a UI-002 change** that lets the header hide the phase, data-age, capture and deck chips while Dota 2 is closed? Recommended: yes.
-2. **Does the GSI chip stay while closed?** Recommended: yes, with the setup button (the design's default). Alternative: hide every chip while closed and show only the setup button when needed.
-3. **Scope**: all pages except Overview (recommended, the chips are unrelated to Packs and other pages), or Live only?
-4. **While `launch_pending`** (Dota starting): keep chips hidden until `dota_running` is true (recommended, avoids a flash of "—" chips), or show them at once?
-5. **Lab recording chip** stays visible while closed: confirm.
+Relayed by the lead session (the session that started this drafting session) in a cross-session message; the owner's exact words were not passed on, so none are quoted. The lead stated the owner "accept[ed] all as recommended":
 
-## 5. Proposed text (not applied)
+| # | Question | Answer as relayed |
+| --- | --- | --- |
+| 1 | Amend UI-002 so phase, data-age, capture and deck chips hide while Dota 2 is closed | Yes |
+| 2 | GSI chip while closed | Stays, with the setup button |
+| 3 | Scope | All pages except Overview (Overview keeps its existing UI-020 hiding) |
+| 4 | While `launch_pending` | Chips stay hidden until `dota_running` is true |
+| 5 | Lab recording chip while closed | Stays visible |
 
-UI-002 statement, replace "keep the status chips and put their details in tooltips" with: "keep the status chips and put their details in tooltips; while Dota 2 is known not to be running and the host answers, show only the GSI chip, the Lab recording chip when active and the GSI setup button, and show the other chips again as soon as Dota 2 is running or its state is unknown".
+Consequences for the rule: the hide condition is `dota_running === false` with the host answering (this includes `launch_pending`); `null` or host-lost shows all chips.
 
-AC-UI-002 header clause: add "shell-header chips other than GSI, Lab recording and the setup button are hidden while Dota 2 is not running and the host answers, and return without overlap when it runs; with unknown Dota state or host loss all chips show".
+## 5. Patch text for the integration owner (not applied)
 
-Also for the integration owner to check and align: the UI-016 sentence "the global status chips may wrap" (unaffected in meaning), UX-SPEC shell/Live text (I found no sentence in section 4 that lists the chips by name; the governance lead should confirm), `docs/design/visuals/command-deck/CURRENT-GAP.md` W4 (informational), TP-05/UAT-05 header steps (stay NOT_RUN), a new decision entry `DEC-HEADER-CHIPS-DOTA-CLOSED-20261216` in `contracts/decisions.json` and `docs/governance/DECISION-LOG.md`, and regeneration of SRS/RTM by `tools/render_requirements.py`.
+Apply with `tools/render_requirements.py` afterwards (SRS, RTM, scenarios are generated; no hand edit), then `python tools/update_manifest.py --apply` and `--check`.
+
+**`contracts/requirements.json`, UI-002 `statement`** (one occurrence), replace
+`keep the status chips and put their details in tooltips, with no long status sentence.`
+with
+`keep the status chips and put their details in tooltips, with no long status sentence; on every page that shows them, while Dota 2 is known not to be running (including while a launch is pending) and the host answers, show only the GSI chip, the Lab minimap-recording chip when active and the GSI setup button, and show the phase, data-age, capture and deck chips again as soon as Dota 2 is running; when Dota 2's state is unknown or the host is lost, show all chips.`
+
+**UI-002 acceptance (`AC-UI-002` text)**: after `status chips provide detail in tooltips and no long status sentence or strip is repeated above the map` add
+`; the phase, data-age, capture and deck chips are hidden on every page except Overview while Dota 2 is known not to be running (including a pending launch) and the host answers, the GSI chip, the Lab recording chip when active and the setup button remain, all chips show when Dota 2's state is unknown or the host is lost, and the chips return without overlap at 1280, 1440 and 1920 px once Dota 2 runs`.
+
+**`contracts/decisions.json`**, new entry after `DEC-LIVE-IDLE-BOARD-20261216` (same shape; also add the same text to `docs/governance/DECISION-LOG.md`):
+
+```json
+{
+  "id": "DEC-HEADER-CHIPS-DOTA-CLOSED-20261216",
+  "status": "decided",
+  "milestone": "M3",
+  "blocks": "The shell header status chips while Dota 2 is closed (UI-002) and the matching wording of AC-UI-002.",
+  "owner_role": "product owner",
+  "decided_by": "product_owner",
+  "decided_on": "2026-12-17",
+  "channel": "owner in chat with the lead session 2026-12-17, relayed by the lead to the drafting session and recorded by an agent (docs/governance/records/2026-12-16-cr-header-chips-dota-closed.md). The owner's exact words were not relayed.",
+  "owner_words": "accepted all 5 recommended answers (exact words not relayed to the recording agent)",
+  "decision": "UI-002 is amended. While Dota 2 is known not to be running (dota_running false, including a pending launch) and the host answers, the shell header shows only the GSI chip, the Lab minimap-recording chip when active and the GSI setup button; the phase, data-age, capture and deck chips are hidden and return as soon as Dota 2 runs. Unknown Dota state or host loss shows all chips. Scope: every page except Overview, which keeps its UI-020 behaviour. No new data source. Wording awaits the owner's read."
+}
+```
+
+Check the field names against the neighbouring entry before inserting (this agent did not validate the JSON against the decisions schema, because it did not write the file).
+
+Also for the integration owner: UX-SPEC (no sentence naming the chips was found in section 4; confirm), `CURRENT-GAP.md` W4 (informational), TP-05/UAT-05 header steps (stay NOT_RUN).
 
 ## 6. Impact, evidence, rollback
 
