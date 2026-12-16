@@ -72,6 +72,24 @@ test("liveFieldLayout: draft centre keeps today's shape at the half-screen box",
   assert.deepEqual(liveFieldLayout({ width: 864, height: 419, centre: "draft" }), { mode: "too_small" });
 });
 
+test("liveFieldLayout: the floor is a 200 px map beside ten 40 px portraits", () => {
+  // Measured Live box of a 480x400 window with the one-row header.
+  const l = liveFieldLayout({ width: 316, height: 292, centre: "map" });
+  if (l.mode !== "field") throw new Error("expected field layout");
+  assert.deepEqual([l.arrangement, l.mapSize, l.card, l.fit.form], ["side", 208, { w: 40, h: 55 }, "portrait"]);
+});
+
+test("liveFieldLayout: draft puts the richest cards first and caps the centre's claim at 44 %", () => {
+  // Measured Live box of a 960x1032 window: full cards, not wider-centre row cards.
+  const narrow = liveFieldLayout({ width: 796, height: 924, centre: "draft" });
+  if (narrow.mode !== "field") throw new Error("expected field layout");
+  assert.deepEqual([narrow.centre.w, narrow.card, narrow.fit.form], [332, { w: 224, h: 181 }, "full"]);
+  // Measured Live box of a 1920x1040 window: the spare width goes to the cards.
+  const wide = liveFieldLayout({ width: 1756, height: 932, centre: "draft" });
+  if (wide.mode !== "field") throw new Error("expected field layout");
+  assert.deepEqual([wide.centre.w, wide.card, wide.fit.form], [780, { w: 480, h: 183 }, "full"]);
+});
+
 const inside = (r: Rect, width: number, height: number) => r.x >= 0 && r.y >= 0 && r.x + r.w <= width && r.y + r.h <= height && r.w > 0 && r.h > 0;
 const overlaps = (a: Rect, b: Rect) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0;
 

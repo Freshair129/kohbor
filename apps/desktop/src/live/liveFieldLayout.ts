@@ -22,7 +22,7 @@ export const MAP_COMFORT = 320, MAP_FLOOR = 200, STACKED_CARD_MAX_H = 200;
 export const DRAFT_CENTRE_MIN = { w: 280, h: 420 } as const;
 export const POPOVER_SIZE = { w: 320, h: 170 } as const;
 
-const SIDE_PROBES = [48, 64, 96, 150, 200, 224, 260, 300, 340, 400, 480] as const;
+const SIDE_PROBES = [40, 48, 64, 96, 150, 200, 224, 260, 300, 340, 400, 480] as const;
 const COLUMN_PROBES = [40, 52, 76, 100, 114, 156] as const;
 const ROW_PROBES = [40, 60, 80, 98, 114, 156] as const;
 
@@ -130,7 +130,9 @@ export function liveFieldLayout(input: {
           fit,
           mapSize,
         },
-        score: [centreW >= Math.floor(0.44 * width) ? 1 : 0, fit.rank, centreW],
+        // Cards first, as in the layout this replaces: the draft centre takes what the richest
+        // cards leave, counts only up to 44 % of the box, and ties go to the wider cards.
+        score: [fit.rank, Math.min(centreW, Math.floor(0.44 * width)), sideW],
       });
     }
     return bestCandidate(candidates);
