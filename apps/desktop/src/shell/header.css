@@ -66,6 +66,9 @@
   container-name: live-shell-tools;
 }
 .app[data-page="live"] .shell-page-head-tools > .shell-status-line {
+  /* The narrow-window rule above spans every column; on Live the line keeps its own column
+     so it never lies under the second-monitor switch or the mute control. */
+  grid-column: status;
   flex: 1 1 auto;
   flex-wrap: nowrap;
   justify-content: flex-start;

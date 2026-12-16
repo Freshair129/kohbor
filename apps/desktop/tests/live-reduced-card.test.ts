@@ -291,3 +291,28 @@ test("reduced-form styles hide every excluded section and keep the 12 px text fl
   assert.match(css, /\.lhc-popover\s*\{[^}]*background:\s*var\(--surface\)/s);
 });
 
+test("portrait and tile media fill their portrait box while the portrait form stays inside the card", () => {
+  const css = readFileSync(new URL("../src/live/heroCard.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /\.lhc-field-card\[data-card-form="portrait"\]\s*\{[^}]*box-sizing:\s*border-box/s);
+  assert.match(css, /\.lhc-field-card\[data-card-form="portrait"\]\s*\{[^}]*overflow:\s*hidden/s);
+  assert.match(css, /\.lhc-field-card\[data-card-form="portrait"\]\s+\.lhc-pt\s*\{[^}]*inset:\s*0[^}]*width:\s*100%[^}]*height:\s*100%/s);
+  assert.match(css, /\.lhc-field-card:is\(\[data-card-form="portrait"\],\s*\[data-card-form="tile"\]\)\s+\.lhc-pt\s*>\s*\.lhc-portrait\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0[^}]*width:\s*100%[^}]*height:\s*100%/s);
+  assert.match(css, /\.lhc-field-card:is\(\[data-card-form="portrait"\],\s*\[data-card-form="tile"\]\)\s+\.lhc-pt\s*>\s*\.lhc-portrait\s+img\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0[^}]*width:\s*100%[^}]*height:\s*100%[^}]*object-fit:\s*cover[^}]*object-position:\s*center top/s);
+  assert.doesNotMatch(css, /\.lhc-field-card:is\(\[data-card-form="portrait"\],\s*\[data-card-form="tile"\]\)[^{}]*\.lhc-portrait\s+img\s*\{[^}]*aspect-ratio:/s);
+  assert.match(css, /\.lhc-field-card:is\(\[data-card-form="portrait"\],\s*\[data-card-form="tile"\]\)\s+\.lhc-pt\s*>\s*\.lhc-portrait\s*>\s*\.hero-portrait\s*\{[^}]*width:\s*100%[^}]*height:\s*100%[^}]*aspect-ratio:\s*auto/s);
+  assert.match(css, /\.lhc-field-card\[data-card-form="portrait"\]\s+\.lhc-lv\s*\{[^}]*right:\s*0[^}]*bottom:\s*0/s);
+});
+
+test("row form caps the portrait and leaves spare card height empty", () => {
+  const css = readFileSync(new URL("../src/live/heroCard.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /\.lhc-field-card\[data-card-form="row"\]\s*\{[^}]*align-content:\s*start/s);
+  assert.match(css, /\.lhc-field-card\[data-card-form="row"\]\s+\.lhc-pt\s*\{[^}]*max-width:\s*44px[^}]*max-height:\s*44px/s);
+  assert.doesNotMatch(css, /\.lhc-field-card\[data-card-form="row"\]\s*\{[^}]*align-content:\s*stretch/s);
+  assert.match(css, /\.lhc-field-card\[data-card-form="tile"\]\s+\.lhc-pt\s*\{[^}]*width:\s*100%[^}]*height:\s*auto[^}]*max-width:\s*100%[^}]*max-height:\s*100%[^}]*aspect-ratio:\s*1/s);
+});
+
+test("only centered full own cards override compact height-to-content sizing", () => {
+  const css = readFileSync(new URL("../src/live/heroCard.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /\.deck-field-team\s*>\s*\.lhc-list-field\s*>\s*\.lhc-field-card\.lhc-field-own\.is-own-compact:not\(\[data-card-form\]\)\s*\{[^}]*height:\s*100%[^}]*align-self:\s*stretch/s);
+});
+

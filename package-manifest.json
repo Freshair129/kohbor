@@ -13633,8 +13633,8 @@
     },
     {
       "path": "apps/desktop/src/live/heroCard.css",
-      "bytes": 50142,
-      "sha256": "25658b568838fa11538098cf15bcd7b8107aa6de3619602234e9fc3743368b3f"
+      "bytes": 51573,
+      "sha256": "b5e1703e718138a9800965a878f5e93d153fbb3d735b177869da63cc2f18e4e7"
     },
     {
       "path": "apps/desktop/src/live/heroCardModel.ts",
@@ -14548,8 +14548,8 @@
     },
     {
       "path": "apps/desktop/src/shell/header.css",
-      "bytes": 10537,
-      "sha256": "b80bfd1c7111eee15af3b212f939f4314560bdf757b4262282bcddfd4e5774c6"
+      "bytes": 10730,
+      "sha256": "6644927c12edeaafad610f44bd7b630f308a6cf67174e0054d1ae0b2f46350f4"
     },
     {
       "path": "apps/desktop/src/shell/railPreference.ts",
@@ -14983,13 +14983,13 @@
     },
     {
       "path": "apps/desktop/tests/fit/README.md",
-      "bytes": 960,
-      "sha256": "b27c64d7d98c614285a7bcedd8d71f7fb1fe8e79f06f503d6c022760859c7315"
+      "bytes": 1035,
+      "sha256": "f8a4206a975d598884d8531275bb610cc7c365f9a4e23135f3bbefcb2308230d"
     },
     {
       "path": "apps/desktop/tests/fit/live-fit.mjs",
-      "bytes": 16614,
-      "sha256": "c874171c3f70e9f6ed51bca230574b4da7b211c218592f7b78e456bc0c717251"
+      "bytes": 20893,
+      "sha256": "0fdb4d44ca6f56c983dbdd2f24e42909f005b7e1d470b8d4a5ecfcd4b69cef0d"
     },
     {
       "path": "apps/desktop/tests/fixtures/analyticsBundleFixture.mjs",
@@ -15203,8 +15203,8 @@
     },
     {
       "path": "apps/desktop/tests/live-reduced-card.test.ts",
-      "bytes": 16562,
-      "sha256": "7e38a50a26af4eaecd08aa724aaad86f378cabcfe887ff1bc7e4d69cbe2732c3"
+      "bytes": 19294,
+      "sha256": "82b5896163ff5b9068f630b2a56361af45b01c39463138d177cf89adb95d6e25"
     },
     {
       "path": "apps/desktop/tests/live-scoreboard.test.ts",
@@ -15843,8 +15843,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 561435,
-      "sha256": "d59afe1e82e31a434259611cec5b4b7dddac62f92ec687f7e960e69ff209538f"
+      "bytes": 562236,
+      "sha256": "e42019c533a800ae059df24fab35d4a27b1a47216ceb4971e367f6ae7807265f"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -18103,8 +18103,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 98723,
-      "sha256": "68cf5f6c0c6411a40f386c551bfa413e5861139c9c0ae927b6af2e530eccba4f"
+      "bytes": 99329,
+      "sha256": "f94157bc03b42210cddd9f7c46b52752639c4d229c879bf1790e6db0108fc5ea"
     },
     {
       "path": "docs/requirements/SRS.md",
