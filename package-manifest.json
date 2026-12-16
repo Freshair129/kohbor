@@ -13628,8 +13628,8 @@
     },
     {
       "path": "apps/desktop/src/live/idleBoardModel.ts",
-      "bytes": 20135,
-      "sha256": "8b89659410028618bb2a568d71e7df10a52ae05690df7e70c48acb00a50ee2af"
+      "bytes": 20362,
+      "sha256": "387c45e6adab274aceedfd962e92ded34e3ffb6f27e21209a9633232d6d95f93"
     },
     {
       "path": "apps/desktop/src/live/index.ts",
@@ -15088,8 +15088,8 @@
     },
     {
       "path": "apps/desktop/tests/live-idle-board-model.test.ts",
-      "bytes": 19046,
-      "sha256": "b9bd4f16a5fe020e33129f4d22f2b1a4b01b66dd27901c98c7680ef224179fee"
+      "bytes": 19353,
+      "sha256": "7a848d1fdbe91f5b5c1759f13af7bdd32632fc6f0cad5d40fe9b65b155ff1c28"
     },
     {
       "path": "apps/desktop/tests/live-idle-board-render.test.ts",
