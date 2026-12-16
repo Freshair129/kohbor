@@ -164,7 +164,7 @@ test("countdown chips use bundled rune icons, stay pointer-inert, and keep names
   assert.doesNotMatch(view, /sm-countdown-legend|sm-countdown-name/);
   assert.match(read("../src/live/secondMonitor.css"), /\.sm-countdown-icon[^}]*filter:\s*grayscale\(1\)/);
   assert.match(read("../src/live/secondMonitor.css"), /\.sm-countdown-spot\s*\{[^}]*width:\s*20px[^}]*height:\s*20px/);
-  assert.match(read("../src/live/secondMonitor.css"), /text-shadow|\-webkit-text-stroke/);
+  assert.match(read("../src/live/secondMonitor.css"), /text-shadow|-webkit-text-stroke/);
   assert.match(view, /data-position-patch-differs/);
   assert.match(read("../src/live/secondMonitor.css"), /\.sm-countdown-spot\[data-position-patch-differs="true"\] \.sm-countdown-entry\s*\{[^}]*outline:\s*1px dashed/);
   // The number is drawn on the icon: no anchor ring and no offset placement.

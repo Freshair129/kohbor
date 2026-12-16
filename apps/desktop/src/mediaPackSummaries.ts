@@ -65,6 +65,7 @@ function safeSummaryCount(value: unknown, minimum = 0, maximum = Number.MAX_SAFE
 
 function safeSummaryText(value: unknown, maximum: number): value is string {
   return typeof value === "string" && [...value].length <= maximum
+    // oxlint-disable-next-line eslint/no-control-regex -- intentionally rejects control characters
     && !/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/u.test(value);
 }
 

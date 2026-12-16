@@ -282,7 +282,7 @@ function shortHash(text: string): string {
 export function shapeFrontendError(kind: ErrorKind, message: unknown, source?: unknown): FrontendErrorPayload {
   const fallback = kind === "error" ? "Renderer error" : "Unhandled promise rejection";
   const original = typeof message === "string" ? message.slice(0, 2000) : "";
-  const filename = typeof source === "string" ? source.split(/[?#]/, 1)[0]?.split(/[\/]/).at(-1)?.slice(0, 120) : null;
+  const filename = typeof source === "string" ? source.split(/[?#]/, 1)[0]?.split(/[/]/).at(-1)?.slice(0, 120) : null;
   const fields: { source?: string; code?: string } = {};
   if (filename) fields.source = filename;
   if (original) fields.code = shortHash(original);
