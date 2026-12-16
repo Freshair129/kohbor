@@ -3,441 +3,708 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>เกาะเบาะ Kohbor</title>
-<meta name="description" content="เกาะเบาะ (Kohbor) เพื่อนคู่ใจบนเดสก์ท็อปสำหรับ Dota 2 บน Windows ช่วยดูแผนที่ เตือนเมื่อมีเหตุ และบอกตรง ๆ เมื่อไม่รู้ ช่วง alpha ลงทะเบียนเข้าคิวทดสอบได้">
+<title>เกาะเบาะ Kohbor · เพื่อนดูแมตช์ Dota 2 บน Windows</title>
+<meta name="description" content="เกาะเบาะ (Kohbor) แอปบน Windows ที่ดู Dota 2 ไปพร้อมกับคุณ นับเวลารูน เตือนเมื่อเลือดต่ำ พากย์จังหวะสำคัญ และสรุปแมตช์หลังจบ ช่วง alpha ลงทะเบียนเข้าคิวทดสอบได้">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#141414">
+<meta property="og:type" content="website">
+<meta property="og:title" content="เกาะเบาะ Kohbor · ไม่ได้จับเมาส์ แต่ขอลุ้นด้วย">
+<meta property="og:description" content="แอปบน Windows ที่ดู Dota 2 ไปพร้อมกับคุณ เหมือนเพื่อนที่ยืนเกาะเบาะอยู่ข้างหลัง">
+<meta property="og:image" content="assets/scene/chair.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
+<script src="js/site.js" defer></script>
 </head>
-<body>
-<a class="skip" href="#see"><span class="th">ข้ามไปที่เนื้อหา</span><span class="en">Skip to content</span></a>
+<body class="room-c"
+  data-title-th="เกาะเบาะ Kohbor · เพื่อนดูแมตช์ Dota 2 บน Windows"
+  data-title-en="Kohbor · the friend behind your chair for Dota 2 on Windows"
+  data-desc-th="เกาะเบาะ (Kohbor) แอปบน Windows ที่ดู Dota 2 ไปพร้อมกับคุณ นับเวลารูน เตือนเมื่อเลือดต่ำ พากย์จังหวะสำคัญ และสรุปแมตช์หลังจบ ช่วง alpha ลงทะเบียนเข้าคิวทดสอบได้"
+  data-desc-en="Kohbor is a Windows app that watches Dota 2 with you: rune timers, low-health alerts, announcer calls and a post-game summary. Join the alpha test queue.">
+<a class="skip" href="#main"><span class="th">ข้ามไปที่เนื้อหา</span><span class="en">Skip to content</span></a>
 
-<div id="loader" role="status">
-  <img src="assets/mark.svg" alt="" width="68" height="68">
-  <p><span class="th">กำลังเตรียมฉาก</span><span class="en">Setting the stage</span></p>
-</div>
-
-<canvas id="stage" aria-hidden="true"></canvas>
-
-<!-- Labels that follow things in the 3D scene. Decorative duplicates of what the page text says. -->
-<div id="labels" aria-hidden="true">
-  <b class="lb lb-own" data-m="own"><span class="th">คุณ</span><span class="en">You</span></b>
-  <b class="lb lb-ally" data-m="A1">A1</b>
-  <b class="lb lb-ally" data-m="A2">A2</b>
-  <b class="lb lb-enemy" data-m="E1">E1</b>
-  <b class="lb lb-enemy" data-m="E2">E2</b>
-  <b class="lb lb-enemy" data-m="E3">E3<i class="mono" id="e3lb"></i></b>
-  <b class="lb lb-enemy" data-m="E4">E4</b>
-  <div id="plate"><img src="assets/mark.svg" alt="" width="34" height="34"><span id="plateText"></span></div>
-</div>
-
-<header class="top" id="top" data-room="c">
-  <a class="top-brand" href="#start" aria-label="เกาะเบาะ Kohbor">
-    <img class="top-icon" src="assets/brand/icon-bowl-red.svg" alt="Kohbor เกาะเบาะ" width="44" height="44">
+<header class="top">
+  <a class="top-brand" href="#top" aria-label="เกาะเบาะ Kohbor">
+    <img src="assets/brand/icon-bowl-red.svg" alt="" width="40" height="40">
+    <span class="th">เกาะเบาะ</span><span class="en">Kohbor</span>
   </a>
-  <nav class="top-nav" aria-label="บท / Chapters">
-    <a href="#see"><span class="th">เห็น</span><span class="en">See</span></a>
-    <a href="#honest"><span class="th">ไม่รู้</span><span class="en">Unknown</span></a>
-    <a href="#hear"><span class="th">ฟัง</span><span class="en">Hear</span></a>
-    <a href="#ask"><span class="th">ถาม</span><span class="en">Ask</span></a>
-    <a href="#features"><span class="th">ในแอป</span><span class="en">In the app</span></a>
-    <a href="#yours"><span class="th">ของคุณ</span><span class="en">Yours</span></a>
-    <a href="#bar"><span class="th">เกณฑ์</span><span class="en">The bar</span></a>  </nav>
-  <a class="top-cta" href="register.html"><span class="th">ลงทะเบียนทดสอบ</span><span class="en">Join the alpha</span></a>
-  <div class="top-lang" role="group" aria-label="ภาษา / Language">
+  <nav class="top-nav" aria-label="ส่วนของหน้า / Sections">
+    <a href="#match"><span class="th">หนึ่งแมตช์</span><span class="en">One match</span></a>
+    <a href="#features"><span class="th">ทำอะไรได้</span><span class="en">What it does</span></a>
+    <a href="#privacy"><span class="th">ความเป็นส่วนตัว</span><span class="en">Privacy</span></a>
+    <a href="#join"><span class="th">วิธีเข้าร่วม</span><span class="en">How to join</span></a>
+    <a href="#questions"><span class="th">คำถาม</span><span class="en">Questions</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="ภาษา / Language">
     <button type="button" data-set-lang="th" aria-pressed="true">ไทย</button>
     <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
   </div>
-  <i class="top-prog" aria-hidden="true"></i>
+  <a class="btn btn-red top-cta" href="register.html"><span class="th">ลงทะเบียนเข้าคิว</span><span class="en">Join the queue</span></a>
 </header>
 
-<main>
+<main id="main">
 
-<!-- ───────────── Hero sector: first thing seen (illustration + headline) ───────────── -->
-<section id="start" class="room-c" data-room="c">
-  <figure class="start-fig">
-    <img src="assets/scene/chair.png" width="1536" height="864" decoding="async" fetchpriority="high"
-         alt="ภาพวาด เพื่อนยืนเกาะพนักเก้าอี้ชี้จอให้คนที่นั่งเล่นเกมในร้านเน็ต / Illustration: a friend leaning on a chair back, pointing at the screen of a player in an internet cafe">
-    <div class="start-in">
+<!-- ───────────── Hero ───────────── -->
+<section id="top" class="hero room-c">
+  <div class="wrap hero-in">
+    <div class="hero-head">
       <h1 class="hero-h">
-        <span class="ln"><span><span class="th">ไม่ได้จับเมาส์</span><span class="en">Not on the mouse.</span></span></span>
-        <span class="ln"><span><span class="th">แต่ขอลุ้นด้วย</span><span class="en">Still in every fight.</span></span></span>
-    </h1>
-      <div class="start-foot">
-        <a class="btn btn-hero-cta" href="register.html">
-        <span class="th">ดาวน์โหลด · ลงทะเบียนเข้าคิว alpha</span><span class="en">Download · join the alpha queue</span>
-      </a>
-        <p class="start-note"><span class="th">ภาพประกอบ ไม่ใช่ภาพจากเกม</span><span class="en">Illustration, not game footage.</span></p>
-      </div>
+        <span class="th"><span class="ln">ไม่ได้จับเมาส์</span><span class="ln">แต่ขอลุ้นด้วย</span></span>
+        <span class="en"><span class="ln">Not on the mouse.</span><span class="ln">Still in every fight.</span></span>
+      </h1>
     </div>
-  </figure>
-</section>
 
-<!-- ───────────── Start ───────────── -->
-<section id="hero" class="room-c" data-room="c">
-  <div class="flow hero-in">
-    <div class="hero-foot">
+    <figure class="hero-art">
+      <div class="hero-frame">
+        <picture>
+          <source type="image/webp" srcset="assets/scene/chair-960.webp 960w, assets/scene/chair.webp 1536w" sizes="(max-width: 960px) 94vw, 52vw">
+          <img src="assets/scene/chair.png" width="1536" height="864" decoding="async" fetchpriority="high"
+               alt="ภาพวาด เพื่อนยืนเกาะพนักเก้าอี้ ชี้จอให้คนที่นั่งเล่นเกมในร้านเน็ต / Illustration: a friend leaning on a chair back, pointing at the screen of a player in an internet cafe">
+        </picture>
+      </div>
+      <p class="bubble hero-bubble" id="heroBubble">
+        <span class="say is-on"><span class="th">Power rune จะเกิดแล้ว ไปรอเลย!</span><span class="en">Power rune is about to spawn. Go!</span></span>
+        <span class="say"><span class="th">เลือดต่ำแล้ว ถอยก่อน!</span><span class="en">Your health is low. Back off!</span></span>
+        <span class="say"><span class="th">ดับเบิลคิล!</span><span class="en">Double kill!</span></span>
+        <span class="say"><span class="th">Roshan กำลังจะย้ายหลุมนะ</span><span class="en">Roshan is about to change pits.</span></span>
+      </p>
+      <figcaption class="hero-cap"><span class="th">ภาพประกอบ ไม่ใช่ภาพจากเกม</span><span class="en">Illustration, not game footage.</span></figcaption>
+    </figure>
+
+    <div class="hero-body">
       <p class="hero-p">
-        <span class="th">เหมือนเพื่อนที่ยืนเกาะเบาะดูคุณเล่นอยู่ข้างหลัง เกาะเบาะคอยดูแผนที่ให้ ร้องเตือนเมื่อมีเหตุ และบอกตรง ๆ เมื่อไม่รู้ แอปเดสก์ท็อปสำหรับ Dota 2 บน Windows</span>
-        <span class="en">Like the friend hanging on the back of your chair while you play. Kohbor watches the map for you, calls it out when it matters, and says so plainly when it does not know. A desktop app for Dota 2 on Windows.</span>
+        <span class="th">เกาะเบาะคือแอปบน Windows ที่ดู Dota 2 ไปพร้อมกับคุณ เหมือนเพื่อนที่ยืนเกาะเบาะอยู่ข้างหลัง คอยนับเวลารูน ร้องเตือนเมื่อเลือดต่ำ พากย์จังหวะสำคัญด้วยเสียงที่คุณเลือก แล้วสรุปแมตช์ให้เมื่อจบเกม</span>
+        <span class="en">Kohbor is a Windows app that watches Dota 2 with you, like the friend hanging on the back of your chair. It times the runes, shouts when your health is low, calls the big moments in the voice you picked, and sums the match up when it ends.</span>
       </p>
-    </div>
-    <p class="hero-hint" aria-hidden="true">
-      <span class="th">ขยับเมาส์เหนือแผนที่ ลากเพื่อหมุน</span><span class="en">Move over the map. Drag to turn it.</span>
-    </p>
-  </div>
-</section>
-
-<!-- ───────────── Why ───────────── -->
-<section id="why" class="room-c tall" data-room="c" style="--len:280">
-  <div class="pin">
-    <div class="why-in">
-      <p class="manifesto words">
-        <span class="th">สมาธิในแมตช์มีจำกัด คุณไม่ควรต้องสลับหน้าจอไปมา หรือทนฟังเสียงบรรยายที่ไม่ได้ขอ ข้อมูลเก่า คำปลอบใจผิด ๆ และการแชร์ที่ไม่ได้ยินยอม ทำให้ตัวช่วยกลายเป็นภาระ เกาะเบาะจึงตั้งใจทำสามอย่าง ให้คุณเห็นมากขึ้น กดน้อยลง และคุมข้อมูล เสียง และการอัดวิดีโอของตัวเองได้</span>
-        <span class="en">Attention in a match is limited. You should not have to keep switching panels, or sit through narration you never asked for. Stale data, false reassurance and sharing without consent turn a helper into a burden. So Kohbor sets out to do three things: help you see more, press less, and stay in control of your own data, audio and recordings.</span>
-      </p>
-      <p class="aside-note">
-        <span class="th">เรายังไม่มีหลักฐานว่าเกาะเบาะช่วยให้ชนะมากขึ้น และจะไม่อ้างแบบนั้นจนกว่าจะวัดได้จริง</span>
-        <span class="en">We have no evidence yet that Kohbor raises your win rate, and we will not claim it until it has been measured.</span>
-      </p>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────── See ───────────── -->
-<section id="see" class="room-c tall" data-room="c" style="--len:440">
-  <div class="pin">
-    <div class="chap chap-see">
-      <div class="chap-text">
-        <h2 class="verb"><span class="th">เห็น</span><span class="en">See</span></h2>
-        <p class="lead"><span class="th">อ่านสนามได้ในแวบเดียว</span><span class="en">Read the field at a glance.</span></p>
-        <p class="body">
-          <span class="th">แผนที่มาก่อน ศัตรูที่หายไปมาเป็นอันดับสอง เพื่อนร่วมทีมเป็นวงกลม ศัตรูเป็นข้าวหลามตัด รูปทรงเดียวกันทั้งบนการ์ดและบนแผนที่ สายตาจับคู่ได้เองโดยไม่ต้องอ่าน</span>
-          <span class="en">The map comes first, missing enemies second. Allies are rings and enemies are diamonds, the same shape on the card and on the map, so your eye pairs them without reading.</span>
-        </p>
-        <p class="body body-2">
-          <span class="th">เกาะเบาะใช้เฉพาะสิ่งที่คุณเองก็เห็นอยู่แล้ว คือข้อมูลตัวคุณจาก Game State Integration ของเกม กับมินิแมปบนจอของคุณ</span>
-          <span class="en">Kohbor uses only what you can already see: your own player data from the game's Game State Integration, and the minimap on your screen.</span>
-        </p>
-        <ul class="legend" aria-label="สัญลักษณ์บนแผนที่ / Map symbols">
-          <li><i class="g g-own"></i><span class="th">ตัวคุณ</span><span class="en">You</span></li>
-          <li><i class="g g-ally"></i><span class="th">เพื่อนร่วมทีม</span><span class="en">Ally</span></li>
-          <li><i class="g g-enemy"></i><span class="th">ศัตรูที่เห็นอยู่</span><span class="en">Enemy, seen</span></li>
-          <li><i class="g g-miss"></i><span class="th">หายจากแผนที่</span><span class="en">Missing</span></li>
-        </ul>
+      <div class="hero-actions">
+        <a class="btn btn-red" href="register.html"><span class="th">ลงทะเบียนเข้าคิว alpha</span><span class="en">Join the alpha queue</span></a>
+        <a class="link" href="#match"><span class="th">ดูว่าเพื่อนคนนี้พูดอะไรบ้าง</span><span class="en">See what this friend says</span></a>
       </div>
-
-      <div class="map-slot" data-slot></div>
-
-      <aside class="deck" aria-label="ตัวอย่างคอลัมน์ศัตรู / Enemy column, sample">
-        <p class="deck-head">
-          <span class="deck-count"><b class="mono" id="missCount">0</b><span class="th">จาก 5 หายจากแผนที่</span><span class="en">of 5 missing</span></span>
-          <span class="tag-sample"><span class="th">ข้อมูลตัวอย่าง</span><span class="en">Sample data</span></span>
-        </p>
-        <ol class="deck-list">
-          <li class="ec is-seen" data-e="E1"><span class="tok"><b>E1</b></span><span class="ec-state"><span class="th">◆ เห็นอยู่</span><span class="en">◆ Seen now</span></span><span class="ec-age mono">0.4<small><span class="th">วิ</span><span class="en">s</span></small></span></li>
-          <li class="ec is-seen" data-e="E2"><span class="tok"><b>E2</b></span><span class="ec-state"><span class="th">◆ เห็นอยู่</span><span class="en">◆ Seen now</span></span><span class="ec-age mono">1.1<small><span class="th">วิ</span><span class="en">s</span></small></span></li>
-          <li class="ec is-seen" data-e="E3" id="e3card"><span class="tok"><b>E3</b></span><span class="ec-state" id="e3state"><span class="th">◆ เห็นอยู่</span><span class="en">◆ Seen now</span></span><span class="ec-age mono"><span id="e3age">0.2</span><small><span class="th">วิ</span><span class="en">s</span></small></span></li>
-          <li class="ec is-seen" data-e="E4"><span class="tok"><b>E4</b></span><span class="ec-state"><span class="th">◆ เห็น ระบุตัวไม่ได้</span><span class="en">◆ Seen, unverified</span></span><span class="ec-age mono">2.6<small><span class="th">วิ</span><span class="en">s</span></small></span></li>
-          <li class="ec is-off" data-e="E5"><span class="tok"><b>E5</b></span><span class="ec-state"><span class="th">ยังไม่เคยเห็น</span><span class="en">Never seen</span></span><span class="ec-age mono">—</span></li>
-        </ol>
-        <p class="deck-note" id="seeNote">
-          <span class="th">เลื่อนต่อ แล้ว E3 จะหายจากแผนที่ ตัวเลขเดินตามการเลื่อนของคุณ</span>
-          <span class="en">Keep scrolling and E3 will go missing. The number follows your scroll.</span>
-        </p>
-      </aside>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────── Unknown ───────────── -->
-<section id="honest" class="room-b tall" data-room="b" style="--len:340">
-  <div class="pin">
-    <div class="chap chap-honest">
-      <div class="chap-text">
-        <h2 class="claim"><span class="th">ไม่รู้ ก็บอกว่าไม่รู้</span><span class="en">When it does not know, it says so.</span></h2>
-        <p class="body">
-          <span class="th">ไม่มีสีเขียวที่แปลว่าปลอดภัย ไม่มีคำว่า “พร้อม” ที่มาจากการเดา ค่าที่ไม่รู้แสดงเป็นขีด ไม่ใช่เลขศูนย์</span>
-          <span class="en">No green that means safe. No “ready” that comes from a guess. An unknown value is shown as a dash, never as zero.</span>
-        </p>
-        <div class="seg-wrap">
-          <p class="seg-label" id="segLabel"><span class="th">ลองเปลี่ยนสถานะของภาพแผนที่</span><span class="en">Change the state of the map picture</span></p>
-          <div class="seg" role="group" aria-labelledby="segLabel" id="stateSeg">
-            <button type="button" data-state="live" aria-pressed="true"><span class="th">ภาพสด</span><span class="en">Live</span></button>
-            <button type="button" data-state="stale" aria-pressed="false"><span class="th">ภาพเก่า</span><span class="en">Stale</span></button>
-            <button type="button" data-state="lost" aria-pressed="false"><span class="th">จับภาพไม่ได้</span><span class="en">Capture lost</span></button>
-            <button type="button" data-state="none" aria-pressed="false"><span class="th">รอเข้าเกม</span><span class="en">No game</span></button>
-          </div>
-        </div>
-        <div class="state-read" aria-live="polite">
-          <p class="state-line" id="stateLine"></p>
-          <p class="state-desc" id="stateDesc"></p>
-          <p class="state-warn" id="stateWarn">
-            <span class="th">ไม่มีข้อมูลการมองเห็น — ไม่ใช่ “ปลอดภัย”</span>
-            <span class="en">No visibility data — not “safe”</span>
-          </p>
-        </div>
-      </div>
-      <div class="map-slot" data-slot></div>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────── Hear ───────────── -->
-<section id="hear" class="room-c tall" data-room="c" style="--len:320">
-  <div class="pin">
-    <div class="chap chap-hear">
-      <div class="chap-text">
-        <h2 class="verb"><span class="th">ฟัง</span><span class="en">Hear</span></h2>
-        <p class="lead"><span class="th">เสียงมาเมื่อมีเหตุ ไม่ได้มาตลอดเวลา</span><span class="en">Sound arrives when there is a reason, not all the time.</span></p>
-        <p class="body">
-          <span class="th">เหตุการณ์ในแมตช์ถูกประกาศด้วยแพ็กเสียงที่คุณเลือกและผ่านการตรวจสอบแล้ว เสียงเตือนสำคัญแทรกเสียงอื่นได้เสมอ</span>
-          <span class="en">Match events are announced with the verified pack you chose. A critical alert always cuts through everything else.</span>
-        </p>
-        <p class="body body-2">
-          <span class="th">ประวัติเหตุการณ์มีสองบรรทัดเสมอ บรรทัดแรกคือสิ่งที่ตรวจพบ บรรทัดที่สองคือสิ่งที่คุณได้ยินจริง</span>
-          <span class="en">Every event keeps two lines. The first is what was detected. The second is what you actually heard.</span>
-        </p>
-      </div>
-
-      <div class="map-slot" data-slot></div>
-
-      <div class="hear-side">
-        <div class="mixer" role="group" aria-labelledby="mixLabel">
-          <p class="mixer-head">
-            <span id="mixLabel"><span class="th">มิกเซอร์สามช่อง</span><span class="en">Three-channel mixer</span></span>
-            <span class="tag"><span class="th">ตัวอย่างบนหน้าเว็บ ไม่ได้ปรับเสียงเครื่องคุณ</span><span class="en">A demo on this page. Your volume is not changed.</span></span>
-          </p>
-          <div class="mixer-ch">
-            <label class="ch"><input type="range" min="0" max="100" value="55" data-ch="0"><output class="mono">55</output><span class="ch-name"><span class="th">เกม</span><span class="en">Game</span></span></label>
-            <label class="ch ch-accent"><input type="range" min="0" max="100" value="80" data-ch="1"><output class="mono">80</output><span class="ch-name"><span class="th">ผู้ประกาศ</span><span class="en">Announcer</span></span></label>
-            <label class="ch"><input type="range" min="0" max="100" value="30" data-ch="2"><output class="mono">30</output><span class="ch-name"><span class="th">เพลง</span><span class="en">Music</span></span></label>
-          </div>
-        </div>
-        <ol class="events" aria-label="ตัวอย่างประวัติเหตุการณ์ / Event history, sample">
-          <li class="ev"><span class="ev-t mono">12:04</span><span class="ev-what"><span class="th">ฆ่าสองครั้งติด</span><span class="en">Double kill</span></span><span class="ev-out"><i class="oc oc-heard"></i><span class="th">ได้ยิน</span><span class="en">Heard</span></span></li>
-          <li class="ev"><span class="ev-t mono">12:31</span><span class="ev-what"><span class="th">เลือดต่ำกว่า 20%</span><span class="en">Health under 20%</span></span><span class="ev-out"><i class="oc oc-cut"></i><span class="th">เริ่มเล่นแล้วถูกตัด เพราะเสียงเตือนสำคัญดังขึ้น</span><span class="en">Started, then cut by a critical alert</span></span></li>
-          <li class="ev"><span class="ev-t mono">13:02</span><span class="ev-what"><span class="th">เลเวล 6</span><span class="en">Level 6</span></span><span class="ev-out"><i class="oc oc-none"></i><span class="th">ไม่ได้ยิน เพราะแพ็กนี้ไม่มีเสียงของเหตุการณ์นี้</span><span class="en">Not heard: this pack has no sound for it</span></span></li>
-        </ol>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────── Ask ───────────── -->
-<section id="ask" class="room-c tall" data-room="c" style="--len:260">
-  <div class="pin">
-    <div class="chap chap-ask">
-      <div class="chap-text">
-        <h2 class="verb"><span class="th">ถาม</span><span class="en">Ask</span></h2>
-        <p class="lead"><span class="th">กดค้างไว้ แล้วพูดได้เลย</span><span class="en">Hold a key and speak.</span></p>
-        <p class="body">
-          <span class="th">ถามเป็นภาษาไทยหรืออังกฤษก็ได้ เสียงของคุณ ข้อความที่ถอดได้ และการตีความ อยู่ในเครื่องคุณทั้งหมด ถ้ามีเสียงเตือนสำคัญ เกาะเบาะจะหยุดพูดให้ก่อน</span>
-          <span class="en">Ask in Thai or in English. Your voice, the transcript and its interpretation all stay on your machine. If a critical alert fires, Kohbor stops talking and lets it through.</span>
-        </p>
-        <div class="hold-wrap">
-          <button type="button" class="btn btn-hold" id="holdBtn" aria-pressed="false">
-            <i class="hold-dot" aria-hidden="true"></i>
-            <span class="hold-idle"><span class="th">กดค้างเพื่อลอง</span><span class="en">Hold to try</span></span>
-            <span class="hold-on"><span class="th">กำลังฟัง</span><span class="en">Listening</span></span>
-          </button>
-          <p class="hold-note"><span class="th">เป็นตัวอย่างเท่านั้น หน้านี้ไม่เปิดไมโครโฟนของคุณ</span><span class="en">A demo only. This page never opens your microphone.</span></p>
-        </div>
-      </div>
-      <div class="map-slot" data-slot></div>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────── In the app ───────────── -->
-<section id="features" class="room-b" data-room="b">
-  <div class="flow feat-in">
-    <div class="feat-head">
-      <h2 class="claim"><span class="th">ในแอปมีอะไรบ้าง</span><span class="en">What is in the app</span></h2>
-      <p class="lead"><span class="th">เรียงตามช่วงของแมตช์ ก่อนเริ่ม ระหว่างเล่น และหลังจบ</span><span class="en">In the order of a match: before it starts, while you play, and after it ends.</span></p>
-    </div>
-    <ol class="phases">
-      <li class="phase">
-        <p class="phase-tag"><b class="mono">01</b><span class="th">ก่อนเริ่ม</span><span class="en">Before</span></p>
-        <ul class="feats">
-          <li class="feat">
-            <h3><span class="th">ดราฟต์</span><span class="en">Draft</span></h3>
-            <p><span class="th">กระดานดราฟต์แสดงว่าแต่ละฝั่งเลือกและแบนอะไรไปแล้ว พร้อมคอลัมน์ข้างจอที่ช่วยเสนอฮีโร่ระหว่างที่คุณกำลังเลือก</span><span class="en">A draft board shows what each side has picked and banned, with a side column that suggests heroes while you choose.</span></p>
-          </li>
-        </ul>
-      </li>
-      <li class="phase">
-        <p class="phase-tag"><b class="mono">02</b><span class="th">ระหว่างเล่น</span><span class="en">During</span></p>
-        <ul class="feats">
-          <li class="feat">
-            <h3><span class="th">สด</span><span class="en">Live</span></h3>
-            <p><span class="th">อ่านมินิแมปบนจอของคุณ บอกว่าศัตรูคนไหนหายจากแผนที่และหายไปนานเท่าไร มีมาตรวัดความเสี่ยง ทรัพยากรของคุณ และนับถอยหลังเป้าหมายสำคัญบนแผนที่</span><span class="en">Reads the minimap on your screen and tells you which enemies are missing and for how long, with a risk meter, your resources and countdowns for key map objectives.</span></p>
-          </li>
-          <li class="feat">
-            <h3><span class="th">จอที่สอง</span><span class="en">Second monitor</span></h3>
-            <p><span class="th">ย้ายข้อมูลสดไปไว้บนจออีกจอ ดูได้ตลอดโดยไม่ต้องสลับหน้าต่างออกจากเกม</span><span class="en">Move the live view to another screen and keep an eye on it without leaving the game window.</span></p>
-          </li>
-          <li class="feat">
-            <h3><span class="th">แพ็กเสียง</span><span class="en">Sound packs</span></h3>
-            <p><span class="th">เลือกเสียงผู้ประกาศที่ชอบ และเลือกเสียงแยกได้ทีละเหตุการณ์ ทุกแพ็กผ่านการตรวจสอบก่อนติดตั้ง</span><span class="en">Pick the announcer you like and choose the sound for each event. Every pack is verified before it installs.</span></p>
-          </li>
-          <li class="feat">
-            <h3><span class="th">ออร์บข้างจอ</span><span class="en">Edge orb</span></h3>
-            <p><span class="th">ปุ่มกลมเล็ก ๆ ที่ขอบจอ กดแล้วปรับเสียงเกม ผู้ประกาศ และเพลงได้ทันที โดยไม่ต้องออกจากเกม</span><span class="en">A small orb at the edge of the screen. Click it to set game, announcer and music volume without leaving the game.</span></p>
-          </li>
-        </ul>
-      </li>
-      <li class="phase">
-        <p class="phase-tag"><b class="mono">03</b><span class="th">หลังจบ</span><span class="en">After</span></p>
-        <ul class="feats">
-          <li class="feat">
-            <h3><span class="th">รีเพลย์</span><span class="en">Replay</span></h3>
-            <p><span class="th">เปิดแมตช์ที่เล่นจบแล้วขึ้นมาดูย้อนหลังในแอป ไล่ดูทีละช่วงของเกมได้</span><span class="en">Open a finished match in the app and step back through it, moment by moment.</span></p>
-          </li>
-          <li class="feat">
-            <h3><span class="th">วิเคราะห์แมตช์</span><span class="en">Match analysis</span></h3>
-            <p><span class="th">ช่วยชี้จังหวะที่คุณตายและสิ่งที่เกิดขึ้นก่อนหน้านั้น ประมวลผลในเครื่องของคุณ ไม่ได้ส่งข้อมูลขึ้นเซิร์ฟเวอร์</span><span class="en">Points out the moments you died and what led up to them. It runs on your machine; nothing is sent to a server.</span></p>
-          </li>
-          <li class="feat">
-            <h3><span class="th">ประวัติและสรุปแมตช์</span><span class="en">History and recap</span></h3>
-            <p><span class="th">ดูรายการแมตช์ที่ผ่านมา และสรุปเหตุการณ์สำคัญของแต่ละแมตช์</span><span class="en">See your past matches and a recap of the key events in each one.</span></p>
-          </li>
-        </ul>
-      </li>
-    </ol>
-    <p class="feat-note"><span class="th">เกาะเบาะยังอยู่ในรุ่นทดสอบ บางอย่างยังปรับปรุงอยู่</span><span class="en">Kohbor is still in testing, and some of this is still being refined.</span></p>
-  </div>
-</section>
-
-<!-- ───────────── Yours ───────────── -->
-<section id="yours" class="room-r tall" data-room="r" style="--len:520">
-  <div class="pin">
-    <div class="no-in">
-      <h2 class="sr"><span class="th">สิ่งที่เกาะเบาะไม่ทำ</span><span class="en">What Kohbor does not do</span></h2>
-      <div class="no-row" id="noRow">
-        <b class="no-word" aria-hidden="true"><span class="th">ไม่</span><span class="en">No</span></b>
-        <div class="no-window">
-          <ul class="no-list" id="noList">
-            <li><span class="th">อ่านหน่วยความจำเกม</span><span class="en">reading game memory</span></li>
-            <li><span class="th">ฉีดโค้ดเข้าเกม</span><span class="en">code injection</span></li>
-            <li><span class="th">เล่นแทนคุณ</span><span class="en">playing for you</span></li>
-            <li><span class="th">ดูศัตรูที่คุณมองไม่เห็น</span><span class="en">enemies you cannot see</span></li>
-            <li><span class="th">ส่งเสียงไมค์ขึ้นคลาวด์</span><span class="en">microphone in the cloud</span></li>
-            <li><span class="th">เก็บสถิติการใช้งานเอง</span><span class="en">analytics by default</span></li>
-            <li><span class="th">อัดวิดีโอโดยคุณไม่ได้สั่ง</span><span class="en">recording on its own</span></li>
-            <li><span class="th">ถือว่าล็อกอินคือยินยอม</span><span class="en">sign-in as consent</span></li>
-          </ul>
-        </div>
-      </div>
-      <p class="no-close" id="noClose">
-        <span class="th">ใช้ได้เลยโดยไม่ต้องมีบัญชี และไม่ต้องต่อเน็ต</span>
-        <span class="en">It works without an account, and without a network.</span>
-      </p>
-      <p class="no-count mono" aria-hidden="true"><span id="noIdx">1</span> / 8</p>
+      <ul class="hero-facts">
+        <li><span class="th">ใช้กับ</span><span class="en">For</span> <b><span class="th">Dota 2 บน Windows 64 บิต</span><span class="en">Dota 2 on 64-bit Windows</span></b></li>
+        <li><span class="th">รุ่นล่าสุด</span><span class="en">Latest</span> <b class="mono">0.4.0-alpha.5</b> <span class="th">16 ธ.ค. 2026</span><span class="en">16 Dec 2026</span></li>
+        <li><span class="th">ตอนนี้เป็น</span><span class="en">Now in</span> <b><span class="th">alpha แบบปิด เข้าตามคิว</span><span class="en">closed alpha, by queue</span></b></li>
+      </ul>
     </div>
   </div>
 </section>
 
 <!-- ───────────── Film ───────────── -->
-<section id="film" class="room-c tall" data-room="c" style="--len:280">
-  <div class="pin">
-    <div class="film-frame" id="filmFrame">
-      <video id="filmVideo" muted loop playsinline preload="metadata" poster="assets/film/poster.jpg"
-             aria-label="ภาพเคลื่อนไหวจำลองของเกาะเบาะ ไม่มีเสียง / A simulated Kohbor sequence, silent">
-        <source src="assets/film/kohbor-film.mp4" type="video/mp4">
-        <source src="assets/film/kohbor-film.webm" type="video/webm">
-      </video>
-      <canvas id="filmLive" hidden></canvas>
-    </div>
-    <div class="film-ui">
-      <button type="button" class="btn" id="filmToggle" aria-pressed="false">
-        <span class="film-pause"><span class="th">หยุด</span><span class="en">Pause</span></span>
-        <span class="film-play"><span class="th">เล่น</span><span class="en">Play</span></span>
-      </button>
-      <span class="film-time mono" id="filmTime">00.0 / 20.0</span>
-      <p class="film-cap">
-        <span class="th">ภาพเคลื่อนไหวจำลอง 20 วินาที เรนเดอร์จากฉากสามมิติเดียวกับหน้านี้ ไม่ใช่ภาพจากเกม</span>
-        <span class="en">A simulated 20-second sequence, rendered from the same 3D scene as this page. It is not game footage.</span>
-      </p>
-    </div>
-  </div>
-</section>
+<!-- The rendered film is not in git (assets/film/*.mp4, *.webm). Without the files the still picture stays and the controls go. -->
+<section id="film" class="room-c film" aria-labelledby="filmH">
+  <div class="wrap">
+    <h2 class="h-sec" id="filmH"><span class="th">เห็น ฟัง ถาม ในยี่สิบวินาที</span><span class="en">See, hear, ask. In twenty seconds.</span></h2>
+    <p class="lead">
+      <span class="th">หนังสั้นที่เล่าว่า<span class="nb">เกาะเบาะ</span>ตั้งใจจะเป็นเพื่อนแบบไหน บางตอนอยู่ในรุ่นนี้แล้ว บางตอนยังมาไม่ถึง สถานะของแต่ละตอนอยู่ใต้หนัง</span>
+      <span class="en">A short film of the friend Kohbor means to be. Some parts are in this release and some are not here yet. The status of each part is under the film.</span>
+    </p>
 
-<!-- ───────────── The bar ───────────── -->
-<section id="bar" class="room-b" data-room="b">
-  <div class="flow bar-in">
-    <h2 class="claim"><span class="th">เกณฑ์ที่ต้องผ่านก่อนปล่อย</span><span class="en">The bar it must clear before release</span></h2>
-    <ol class="gates">
-      <li class="gate">
-        <b class="gate-num mono">≤ 250<small>ms</small></b>
-        <p class="gate-what"><span class="th">เสียงเตือนสำคัญ ค่ากลางไม่เกิน 250 มิลลิวินาที และทุกครั้งที่วัดไม่เกิน 300</span><span class="en">Critical alert: median within 250 ms, and every measured sample within 300.</span></p>
-        <p class="gate-res"><span class="th">ผลวัดจริง</span><span class="en">Measured</span> <b class="mono">—</b> <span class="chip chip-pending"><span class="th">ยังไม่ได้วัด</span><span class="en">Not run yet</span></span></p>
+    <figure class="film-fig">
+      <div class="film-frame" id="filmFrame">
+        <video id="filmVideo" muted loop playsinline controls preload="none" width="1600" height="900" poster="assets/film/film-still.jpg"
+               aria-label="หนังจำลอง 20 วินาทีของเกาะเบาะ ไม่มีเสียง / A simulated 20-second Kohbor film, silent">
+          <source src="assets/film/kohbor-film.mp4" type="video/mp4">
+          <source src="assets/film/kohbor-film.webm" type="video/webm">
+        </video>
+      </div>
+      <figcaption class="film-bar">
+        <button type="button" class="btn film-toggle" id="filmToggle" hidden>
+          <span class="film-play"><span class="th">เล่นหนัง</span><span class="en">Play the film</span></span>
+          <span class="film-pause"><span class="th">หยุดหนัง</span><span class="en">Pause the film</span></span>
+        </button>
+        <span class="film-time mono" id="filmTime" aria-hidden="true" hidden>00.0 / 20.0</span>
+        <span class="film-cap">
+          <span class="th">ภาพจำลอง ไม่มีเสียง ไม่ใช่ภาพจากเกม</span>
+          <span class="en">Simulated and silent. It is not game footage.</span>
+        </span>
+      </figcaption>
+    </figure>
+
+    <ol class="film-parts" id="filmParts">
+      <li class="film-part">
+        <button type="button" class="film-at mono" data-film-at="7.4" hidden>00:07</button>
+        <h3><span class="th">เห็น</span><span class="en">See</span><span class="chip chip-preview"><span class="th">ทดลอง</span><span class="en">Preview</span></span></h3>
+        <p><span class="th">อ่านมินิแมปจากจอของคุณ แล้วทำเครื่องหมายจุดที่เห็นศัตรูล่าสุด เมื่อไม่มีข้อมูลก็บอกว่าไม่รู้ ไม่บอกว่าปลอดภัย</span><span class="en">Reads the minimap from your screen and marks where each enemy was last seen. With no data it says so, and never calls it safe.</span></p>
       </li>
-      <li class="gate">
-        <b class="gate-num mono">≤ 10<small>%</small></b>
-        <p class="gate-what"><span class="th">ซีพียูของแอปทั้งกลุ่ม ในทุกช่วงหนึ่งวินาที</span><span class="en">CPU for the whole app group, in every one-second sample.</span></p>
-        <p class="gate-res"><span class="th">ผลวัดจริง</span><span class="en">Measured</span> <b class="mono">—</b> <span class="chip chip-pending"><span class="th">ยังไม่ได้วัด</span><span class="en">Not run yet</span></span></p>
+      <li class="film-part">
+        <button type="button" class="film-at mono" data-film-at="15" hidden>00:15</button>
+        <h3><span class="th">ฟัง</span><span class="en">Hear</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></h3>
+        <p><span class="th">เสียงเตือนรูนและเลือดต่ำ กับเสียงพากย์จังหวะสำคัญ ดังขึ้นเมื่อมีเหตุเท่านั้น</span><span class="en">Rune and low-health alerts, and the calls for big moments. Sound comes only when there is a reason.</span></p>
       </li>
-      <li class="gate">
-        <b class="gate-num mono">≤ 3<small>%</small></b>
-        <p class="gate-what"><span class="th">เฟรมเรตของเกมที่ลดลง เมื่อเทียบแบบจับคู่</span><span class="en">Game frame rate lost, in matched-pair runs.</span></p>
-        <p class="gate-res"><span class="th">ผลวัดจริง</span><span class="en">Measured</span> <b class="mono">—</b> <span class="chip chip-pending"><span class="th">ยังไม่ได้วัด</span><span class="en">Not run yet</span></span></p>
+      <li class="film-part">
+        <button type="button" class="film-at mono" data-film-at="17.1" hidden>00:17</button>
+        <h3><span class="th">ถาม</span><span class="en">Ask</span><span class="chip chip-coming"><span class="th">กำลังมา</span><span class="en">Coming</span></span></h3>
+        <p><span class="th">กดปุ่มค้างแล้วถามด้วยเสียง ยังไม่อยู่ในรุ่นนี้ และยังไม่มีกำหนดวัน</span><span class="en">Hold a key and ask out loud. Not in this release, and no date yet.</span></p>
       </li>
     </ol>
-    <div class="bar-notes">
-      <p>
-        <span class="th">ตัวเลขข้างบนคือเกณฑ์ ไม่ใช่ผลลัพธ์ และเราจะไม่ลดเกณฑ์หลังเห็นผล</span>
-        <span class="en">The numbers above are thresholds, not results. We do not lower a threshold after seeing a failure.</span>
-      </p>
-      <p>
-        <span class="th">เป้าทดสอบชุดแรกคือ Windows x64 จอ 1920×1080 อัตราส่วน 16:9 ที่ DPI 100% โหมดเต็มจอไร้ขอบ มินิแมปมุมล่างซ้ายตามค่าเริ่มต้น ในแมตช์ 5v5 All Pick ทั้งหมดนี้คือเป้าที่จะทดสอบ ยังไม่ใช่การรับรองว่ารองรับ</span>
-        <span class="en">The first test targets are Windows x64, a 1920×1080 16:9 display at 100% DPI, borderless fullscreen, the default bottom-left minimap, in 5v5 All Pick matches. These are targets to be tested, not a compatibility certification.</span>
+    <p class="film-more"><a class="link" href="#features"><span class="th">ดูสถานะของทุกฟีเจอร์</span><span class="en">See the status of every feature</span></a></p>
+  </div>
+</section>
+
+<!-- ───────────── One match ───────────── -->
+<section id="match" class="room-b band">
+  <div class="wrap">
+    <h2 class="h-sec"><span class="th">หนึ่งแมตช์ เพื่อนข้างหลังพูดอะไรบ้าง</span><span class="en">One match. What the friend behind you says.</span></h2>
+    <p class="lead">
+      <span class="th">เจ็ดจังหวะตั้งแต่ดราฟต์จนจบเกม แต่ละจังหวะคือสิ่งที่อยู่ในรุ่น 0.4.0-alpha.5 แล้วจริง ๆ</span>
+      <span class="en">Seven moments from the draft to the end. Each one is something that is already in 0.4.0-alpha.5.</span>
+    </p>
+
+    <div class="clock" id="clock">
+      <div class="clock-rail" id="clockRail" role="tablist" aria-label="จังหวะในแมตช์ / Moments in the match"></div>
+      <div class="stops">
+
+        <article class="stop" id="stop-draft">
+          <div>
+            <h3 class="stop-when"><span class="th">ดราฟต์</span><span class="en">Draft</span></h3>
+            <div class="stop-say"><img src="assets/brand/icon-bowl-red.svg" alt="" width="52" height="52">
+              <p class="bubble"><span class="th">มีรายชื่อฮีโร่แนะนำให้ดูก่อนกดเลือกนะ</span><span class="en">Here are some hero ideas before you lock in.</span></p></div>
+            <dl class="stop-how">
+              <dt><span class="th">มาถึงคุณทาง</span><span class="en">Reaches you as</span></dt>
+              <dd><span class="th">คอลัมน์ข้างจอระหว่างดราฟต์ อ่านอย่างเดียว ไม่กดเลือกแทนคุณ</span><span class="en">A side column during the draft. Read-only: it never picks for you.</span></dd>
+              <dt><span class="th">ฟีเจอร์</span><span class="en">Feature</span></dt>
+              <dd><span class="th">แนะนำฮีโร่ตอนดราฟต์</span><span class="en">Draft hero suggestions</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></dd>
+            </dl>
+          </div>
+          <div class="glance" aria-hidden="true">
+            <p class="glance-label"><span class="th">ฮีโร่แนะนำ</span><span class="en">Suggested heroes</span></p>
+            <div class="g-rows">
+              <div class="g-row"><i></i><b></b><span>1</span></div>
+              <div class="g-row"><i></i><b></b><span>2</span></div>
+              <div class="g-row"><i></i><b></b><span>3</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="stop" id="stop-rune">
+          <div>
+            <h3 class="stop-when"><span class="th">เลนนิ่ง <span class="mono">05:30</span></span><span class="en">Laning <span class="mono">05:30</span></span></h3>
+            <div class="stop-say"><img src="assets/brand/icon-bowl-red.svg" alt="" width="52" height="52">
+              <p class="bubble"><span class="th">Power rune จะเกิดใน 30 วินาที</span><span class="en">Power rune spawns in 30 seconds.</span></p></div>
+            <dl class="stop-how">
+              <dt><span class="th">มาถึงคุณทาง</span><span class="en">Reaches you as</span></dt>
+              <dd><span class="th">การ์ดเล็กบนจอเกมพร้อมเสียงโทนเบา ๆ คิดจากนาฬิกาในเกม ตั้งเวลาเตือนล่วงหน้าเองได้</span><span class="en">A small card over the game with a soft tone, worked out from the game clock. You set how early it warns.</span></dd>
+              <dt><span class="th">ฟีเจอร์</span><span class="en">Feature</span></dt>
+              <dd><span class="th">เตือนรูน</span><span class="en">Rune alerts</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></dd>
+            </dl>
+          </div>
+          <div class="glance" aria-hidden="true">
+            <p class="glance-label"><span class="th">รูนพลังเกิดใน</span><span class="en">Power rune in</span></p>
+            <p class="glance-big">0:30</p>
+            <p class="glance-note"><span class="th">นาฬิกาเกม 05:30</span><span class="en">Game clock 05:30</span></p>
+          </div>
+        </article>
+
+        <article class="stop" id="stop-hp">
+          <div>
+            <h3 class="stop-when"><span class="th">เลนนิ่ง <span class="mono">08:12</span></span><span class="en">Laning <span class="mono">08:12</span></span></h3>
+            <div class="stop-say"><img src="assets/brand/icon-bowl-red.svg" alt="" width="52" height="52">
+              <p class="bubble"><span class="th">เลือดต่ำแล้ว ถอยก่อน!</span><span class="en">Your health is low. Back off!</span></p></div>
+            <dl class="stop-how">
+              <dt><span class="th">มาถึงคุณทาง</span><span class="en">Reaches you as</span></dt>
+              <dd><span class="th">เสียงเตือนเมื่อเลือดของฮีโร่คุณต่ำ</span><span class="en">An alert sound when your own hero's health is low.</span></dd>
+              <dt><span class="th">ฟีเจอร์</span><span class="en">Feature</span></dt>
+              <dd><span class="th">เตือนเลือดต่ำ</span><span class="en">Low-health alert</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></dd>
+            </dl>
+          </div>
+          <div class="glance" aria-hidden="true">
+            <p class="glance-label"><span class="th">เลือดของคุณ</span><span class="en">Your health</span></p>
+            <p class="glance-big">18%</p>
+            <div class="g-bar"><b></b></div>
+          </div>
+        </article>
+
+        <article class="stop" id="stop-kill">
+          <div>
+            <h3 class="stop-when"><span class="th">เลนนิ่ง <span class="mono">09:30</span></span><span class="en">Laning <span class="mono">09:30</span></span></h3>
+            <div class="stop-say"><img src="assets/brand/icon-bowl-red.svg" alt="" width="52" height="52">
+              <p class="bubble"><span class="th">ดับเบิลคิล!</span><span class="en">Double kill!</span></p></div>
+            <dl class="stop-how">
+              <dt><span class="th">มาถึงคุณทาง</span><span class="en">Reaches you as</span></dt>
+              <dd><span class="th">เสียงผู้ประกาศจากแพ็กที่คุณเลือก พร้อมแบนเนอร์บนจอเกม</span><span class="en">The announcer from the pack you picked, with a banner over the game.</span></dd>
+              <dt><span class="th">ฟีเจอร์</span><span class="en">Feature</span></dt>
+              <dd><span class="th">เสียงพากย์และโอเวอร์เลย์</span><span class="en">Announcer packs and overlay</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></dd>
+            </dl>
+          </div>
+          <div class="glance" aria-hidden="true">
+            <p class="glance-label"><span class="th">แบนเนอร์บนจอเกม</span><span class="en">Banner over the game</span></p>
+            <p class="g-banner"><span class="th">ดับเบิลคิล!</span><span class="en">Double kill!</span></p>
+          </div>
+        </article>
+
+        <article class="stop" id="stop-rosh">
+          <div>
+            <h3 class="stop-when"><span class="th">กลางเกม <span class="mono">19:30</span></span><span class="en">Mid-game <span class="mono">19:30</span></span></h3>
+            <div class="stop-say"><img src="assets/brand/icon-bowl-red.svg" alt="" width="52" height="52">
+              <p class="bubble"><span class="th">อีก 30 วินาที Roshan จะย้ายหลุม</span><span class="en">Roshan changes pits in 30 seconds.</span></p></div>
+            <dl class="stop-how">
+              <dt><span class="th">มาถึงคุณทาง</span><span class="en">Reaches you as</span></dt>
+              <dd><span class="th">ตัวนับถอยหลังบนจอที่สอง ตามกลางวันกลางคืนในเกม</span><span class="en">A countdown on your second monitor, following the in-game day and night.</span></dd>
+              <dt><span class="th">ฟีเจอร์</span><span class="en">Feature</span></dt>
+              <dd><span class="th">โหมดจอที่สอง</span><span class="en">Second-monitor mode</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></dd>
+            </dl>
+          </div>
+          <div class="glance" aria-hidden="true">
+            <p class="glance-label"><span class="th">Roshan ย้ายหลุมใน</span><span class="en">Roshan changes pits in</span></p>
+            <p class="glance-big">0:30</p>
+            <p class="glance-note"><span class="th">นาฬิกาเกม 19:30</span><span class="en">Game clock 19:30</span></p>
+          </div>
+        </article>
+
+        <article class="stop" id="stop-risk">
+          <div>
+            <h3 class="stop-when"><span class="th">กลางเกม <span class="mono">24:10</span></span><span class="en">Mid-game <span class="mono">24:10</span></span></h3>
+            <div class="stop-say"><img src="assets/brand/icon-bowl-red.svg" alt="" width="52" height="52">
+              <p class="bubble"><span class="th">ความเสี่ยงขึ้นเป็นระดับ “เสี่ยง” แล้ว</span><span class="en">Risk just went up to “Risky”.</span></p></div>
+            <dl class="stop-how">
+              <dt><span class="th">มาถึงคุณทาง</span><span class="en">Reaches you as</span></dt>
+              <dd><span class="th">มาตรวัดสี่ระดับบนหน้าสด เป็นการประเมิน ไม่ใช่คำรับรองว่าปลอดภัย</span><span class="en">A four-level meter on the Live page. An estimate, never a promise that you are safe.</span></dd>
+              <dt><span class="th">ฟีเจอร์</span><span class="en">Feature</span></dt>
+              <dd><span class="th">มาตรวัดความเสี่ยง</span><span class="en">Risk meter</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></dd>
+            </dl>
+          </div>
+          <div class="glance" aria-hidden="true">
+            <p class="glance-label"><span class="th">ระดับความเสี่ยง</span><span class="en">Risk level</span></p>
+            <div class="g-meter"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+            <div class="g-meter-labels">
+              <span><span class="th">ไม่พบสัญญาณ</span><span class="en">No signal</span></span>
+              <span><span class="th">ระวัง</span><span class="en">Careful</span></span>
+              <b><span class="th">เสี่ยง</span><span class="en">Risky</span></b>
+              <span><span class="th">อันตราย</span><span class="en">Danger</span></span>
+            </div>
+          </div>
+        </article>
+
+        <article class="stop" id="stop-end">
+          <div>
+            <h3 class="stop-when"><span class="th">จบเกม</span><span class="en">Game over</span></h3>
+            <div class="stop-say"><img src="assets/brand/icon-bowl-red.svg" alt="" width="52" height="52">
+              <p class="bubble"><span class="th">จบแล้ว มาดูสรุปแมตช์กัน</span><span class="en">That's it. Let's look at the summary.</span></p></div>
+            <dl class="stop-how">
+              <dt><span class="th">มาถึงคุณทาง</span><span class="en">Reaches you as</span></dt>
+              <dd><span class="th">หน้าสรุปหลังเกม พร้อมการ์ดที่ตรึงค่าไว้ ณ ตอนจบ และ Match ID</span><span class="en">A post-game page with cards frozen at the final moment, and the match ID.</span></dd>
+              <dt><span class="th">ฟีเจอร์</span><span class="en">Feature</span></dt>
+              <dd><span class="th">สรุปหลังเกม</span><span class="en">Post-game breakdown</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></dd>
+            </dl>
+          </div>
+          <div class="glance" aria-hidden="true">
+            <p class="glance-label"><span class="th">สรุปของคุณ</span><span class="en">Your summary</span></p>
+            <div class="g-stats">
+              <div><b>7</b><span><span class="th">ฆ่า</span><span class="en">Kills</span></span></div>
+              <div><b>3</b><span><span class="th">ตาย</span><span class="en">Deaths</span></span></div>
+              <div><b>12</b><span><span class="th">ช่วย</span><span class="en">Assists</span></span></div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+      <p class="clock-foot">
+        <span class="tag-sample"><span class="th">ตัวอย่างจำลอง</span><span class="en">Simulated sample</span></span>
+        <span class="small"><span class="th">เวลา ตัวเลข และคำพูดเป็นตัวอย่าง ไม่ใช่ข้อมูลจากแมตช์จริง คำที่ได้ยินจริงขึ้นกับแพ็กเสียงที่คุณเลือก</span><span class="en">Times, numbers and lines are examples, not data from a real match. What you actually hear depends on the pack you choose.</span></span>
       </p>
     </div>
   </div>
 </section>
 
-<!-- ───────────── End ───────────── -->
-<section id="end" class="room-c" data-room="c">
-  <div class="flow end-in">
-    <p class="end-h"><span class="th">ไม่ได้จับเมาส์<br>แต่ขอลุ้นด้วย</span><span class="en">Not on the mouse.<br>Still in every fight.</span></p>
-    <div class="end-cta">
-      <a class="btn btn-dl" href="register.html" aria-describedby="dlNote">
-        <span class="th">ดาวน์โหลดสำหรับ Windows</span><span class="en">Download for Windows</span>
-        <i class="btn-state"><span class="th">alpha · ลงทะเบียนเข้าคิว</span><span class="en">alpha · join the queue</span></i>
-      </a>
-      <p id="dlNote" class="end-note">
-        <span class="th">ช่วง alpha เปิดให้ทดสอบตามคิว ลงทะเบียนด้วย Google แล้วเราจะส่งลิงก์ดาวน์โหลดไปทางอีเมลเมื่อถึงคิว</span>
-        <span class="en">During the alpha, testers get in by queue. Sign up with Google and we will email you a download link when your turn comes.</span>
-      </p>
-      <p class="end-note"><a href="changelog.html"><span class="th">มีอะไรใหม่ในแต่ละเวอร์ชัน</span><span class="en">What's new in each version</span></a></p>
+<!-- ───────────── What it does ───────────── -->
+<section id="features" class="room-c band">
+  <div class="wrap">
+    <h2 class="h-sec"><span class="th">ตลอดหนึ่งแมตช์ <span class="nb">เกาะเบาะ</span>ช่วยอะไรบ้าง</span><span class="en">Everything Kohbor does, in match order</span></h2>
+    <p class="lead">
+      <span class="th">ทุกอย่างติดป้ายบอกตรง ๆ ว่าในรุ่น 0.4.0-alpha.5 ใช้ได้แล้วหรือยัง</span>
+      <span class="en">Each item carries a plain label: is it usable in 0.4.0-alpha.5 or not.</span>
+    </p>
+    <ul class="legend">
+      <li><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span><span class="th">อยู่ในรุ่นนี้ และเปิดให้ทุกคน</span><span class="en">In this release, on for everyone</span></li>
+      <li><span class="chip chip-preview"><span class="th">ทดลอง</span><span class="en">Preview</span></span><span class="th">อยู่ในรุ่นนี้ แต่ต้องเปิดเอง หรืออยู่ในส่วน Lab</span><span class="en">In this release, but opt-in or in the Lab area</span></li>
+      <li><span class="chip chip-coming"><span class="th">กำลังมา</span><span class="en">Coming</span></span><span class="th">ยังไม่พร้อมใช้ในรุ่นนี้</span><span class="en">Not usable in this release yet</span></li>
+    </ul>
+
+    <div class="phases">
+
+      <section class="phase">
+        <div class="phase-head">
+          <h3><span class="th">ก่อนเข้าเกม</span><span class="en">Before you queue</span></h3>
+          <p><span class="th">วางแผนฟาร์มและเลนนอกเกม โดยไม่ต้องเปิดแมตช์</span><span class="en">Plan your farm and lane outside a match.</span></p>
+        </div>
+        <div class="feats">
+          <div class="feat">
+            <h4><span class="th">ข้อมูลเกม: ป่า</span><span class="en">Game Data: Jungle</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></h4>
+            <p><span class="th">แผนที่แคมป์ ทองรวมของแต่ละโซน ตัวเลื่อนเวลา และตัวสร้างเส้นทางฟาร์ม ใช้ชุดข้อมูลที่มากับแอป จึงเปิดดูได้โดยไม่ต้องมีเกมในเครื่อง</span><span class="en">A camp map, gold totals per zone, a time control and a farming-route builder. It reads the dataset shipped with the app, so it works without the game installed.</span></p>
+          </div>
+          <div class="feat">
+            <h4><span class="th">ข้อมูลเกม: เลน</span><span class="en">Game Data: Lane</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></h4>
+            <p><span class="th">การ์ดเวฟครีปเรียงในแถวเดียว ทองและ XP ต่อเวฟ และเวลาที่เวฟเดินถึงแม่น้ำ</span><span class="en">Creep-wave cards in one row, gold and XP per wave, and when each wave reaches the river.</span></p>
+          </div>
+          <div class="feat">
+            <h4><span class="th">ภาพรวม</span><span class="en">Overview</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></h4>
+            <p><span class="th">แมตช์ล่าสุดของคุณ ฮีโร่ที่เล่นได้ดีที่สุด และคู่ปรับในเลน</span><span class="en">Your recent matches, your best hero and your lane nemesis.</span></p>
+          </div>
+        </div>
+        <p class="phase-limit"><span class="th">ข้อจำกัดที่รู้แล้ว: ค่าที่แหล่งข้อมูลขัดกันจะติดป้าย “ต้องตรวจ” ให้เห็น และหน้าข้อมูลเกมยังรอการตรวจบนเครื่องที่ติดตั้งจริง</span><span class="en">Known limit: values where sources disagree are marked “to check”, and Game Data still awaits a check on a real install.</span></p>
+      </section>
+
+      <section class="phase">
+        <div class="phase-head">
+          <h3><span class="th">ดราฟต์</span><span class="en">Draft</span></h3>
+          <p><span class="th">มีตัวช่วยคิดก่อนกดเลือก</span><span class="en">Help thinking before you lock in.</span></p>
+        </div>
+        <div class="feats">
+          <div class="feat">
+            <h4><span class="th">แนะนำฮีโร่ตอนดราฟต์</span><span class="en">Draft hero suggestions</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></h4>
+            <p><span class="th">รายชื่อฮีโร่แนะนำแบบอ่านอย่างเดียว ใช้สถิติสาธารณะ จึงขอความยินยอมแยกต่างหากก่อนใช้ครั้งแรก</span><span class="en">A read-only list of suggested heroes. It uses public statistics, so it asks for separate consent before first use.</span></p>
+          </div>
+          <div class="feat">
+            <h4><span class="th">แดชบอร์ดก่อนเกม</span><span class="en">Pre-game dashboard</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></h4>
+            <p><span class="th">ระหว่างรอแมตช์เริ่ม หน้าสดจะเป็นแดชบอร์ดก่อนเกม ไม่มีรายชื่อปลอม และไม่เดาฮีโร่ให้ล่วงหน้า</span><span class="en">While you wait for the match, the Live page is a pre-game dashboard. No made-up roster and no guessed heroes.</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="phase">
+        <div class="phase-head">
+          <h3><span class="th">ระหว่างเล่น</span><span class="en">In the match</span></h3>
+          <p><span class="th">ตาอยู่ที่เกม หูฟังเกาะเบาะ</span><span class="en">Eyes on the game, ears on Kohbor.</span></p>
+        </div>
+        <div class="feats">
+          <div class="feat">
+            <h4><span class="th">เตือนรูนและเลือดต่ำ</span><span class="en">Rune and low-health alerts</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></h4>
+            <p><span class="th">เตือนล่วงหน้าก่อนรูนเกิด โดยคิดจากนาฬิกาในเกม และร้องเตือนเมื่อเลือดของคุณต่ำ</span><span class="en">A warning before runes spawn, worked out from the game clock, and a shout when your health is low.</span></p>
+          </div>
+          <div class="feat">
+            <h4><span class="th">เสียงพากย์และแพ็กเสียง</span><span class="en">Announcer voices and packs</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></h4>
+            <p><span class="th">เหตุการณ์ในแมตช์ถูกพากย์ด้วยแพ็กที่คุณเลือก ใช้พร้อมกันได้สูงสุด 4 แพ็ก และมีแพ็กติดมากับแอปให้ใช้ได้ทันที</span><span class="en">Match events are called by the pack you choose. Use up to four packs at once; some come built in.</span></p>
+          </div>
+          <div class="feat">
+            <h4><span class="th">โอเวอร์เลย์บนจอเกม</span><span class="en">In-game overlay</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></h4>
+            <p><span class="th">แบนเนอร์เหตุการณ์ซ้อนอยู่บนจอเกม คลิกทะลุได้จึงไม่แย่งเมาส์ จัดตำแหน่งเองได้ และซ่อนจากโปรแกรมอัดจอได้</span><span class="en">Event banners sit over the game. Clicks pass through, you place them yourself, and they can be hidden from screen capture.</span></p>
+          </div>
+          <div class="feat">
+            <h4><span class="th">หน้าสด</span><span class="en">Live page</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></h4>
+            <p><span class="th">ทั้งแมตช์อยู่ในหน้าเดียวไม่ต้องเลื่อน การ์ดฮีโร่ 10 ใบ แถบสกอร์ และการ์ดของคุณเอง</span><span class="en">The whole match on one page with no scrolling: ten hero cards, a score bar and your own card.</span></p>
+          </div>
+          <div class="feat">
+            <h4><span class="th">โหมดจอที่สอง</span><span class="en">Second-monitor mode</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></h4>
+            <p><span class="th">ตรึงหน้าสดไว้บนอีกจอ มีจุดรูนและ Roshan พร้อมนับถอยหลังการย้ายหลุมตามกลางวันกลางคืน</span><span class="en">Pin the Live page to another screen, with rune and Roshan markers and the day/night pit countdown.</span></p>
+          </div>
+          <div class="feat">
+            <h4><span class="th">มาตรวัดความเสี่ยง</span><span class="en">Risk meter</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></h4>
+            <p><span class="th">สี่ระดับ ตั้งแต่ไม่พบสัญญาณจนถึงอันตราย เป็นการประเมินจากสิ่งที่เห็นได้ ไม่ใช่คำรับรองว่าปลอดภัย</span><span class="en">Four levels, from no signal to danger. An estimate from what can be seen, never a promise that you are safe.</span></p>
+          </div>
+          <div class="feat">
+            <h4><span class="th">มินิแมปสดและศัตรูที่เห็น</span><span class="en">Live minimap and enemies seen</span><span class="chip chip-preview"><span class="th">ทดลอง</span><span class="en">Preview</span></span></h4>
+            <p><span class="th">อ่านมินิแมปจากจอของคุณเอง นับศัตรูที่เห็นอยู่ ทำเครื่องหมายจุดที่เห็นล่าสุด และเตือนเมื่อศัตรูหายพร้อมกันเป็นกลุ่ม ทำงานเฉพาะจอ 1920×1080 ที่ปรับขนาด 100%</span><span class="en">Reads the minimap from your own screen, counts the enemies in view, marks where each was last seen and warns when several vanish together. Works only on a 1920×1080 display at 100% scaling.</span></p>
+          </div>
+          <div class="feat">
+            <h4><span class="th">วงกลมขอบจอ</span><span class="en">Edge orb</span><span class="chip chip-preview"><span class="th">ทดลอง</span><span class="en">Preview</span></span></h4>
+            <p><span class="th">มิกเซอร์เสียงที่ขอบจอ ปรับเสียงเกม เสียงพากย์ และเพลงได้โดยไม่ออกจากเกม ปิดไว้เป็นค่าเริ่มต้น</span><span class="en">A sound mixer at the edge of the screen: set game, announcer and music volume without leaving the game. Off by default.</span></p>
+          </div>
+        </div>
+        <p class="phase-limit"><span class="th">ข้อจำกัดที่รู้แล้ว: เกมส่งข้อมูลให้เฉพาะฮีโร่ของคุณเอง ค่าของคนอื่นที่เกาะเบาะไม่รู้จะแสดงเป็น “—” ไม่ใช่ค่าที่เดาขึ้น</span><span class="en">Known limit: the game sends data for your own hero only. Anything Kohbor does not know about other players is shown as “—”, never as a guess.</span></p>
+      </section>
+
+      <section class="phase">
+        <div class="phase-head">
+          <h3><span class="th">หลังจบเกม</span><span class="en">After the game</span></h3>
+          <p><span class="th">ดูย้อนว่าเกิดอะไรขึ้น ในเครื่องของคุณเอง</span><span class="en">Look back at what happened, on your own PC.</span></p>
+        </div>
+        <div class="feats">
+          <div class="feat">
+            <h4><span class="th">สรุปหลังเกม</span><span class="en">Post-game breakdown</span><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span></h4>
+            <p><span class="th">สรุปแมตช์แบบละเอียดทันทีที่จบ พร้อมการ์ดที่ตรึงค่าไว้ ณ ตอนจบ และ Match ID</span><span class="en">A detailed summary the moment the match ends, with cards frozen at the final values and the match ID.</span></p>
+          </div>
+          <div class="feat">
+            <h4><span class="th">หน้าวิเคราะห์</span><span class="en">Analytics</span><span class="chip chip-preview"><span class="th">ทดลอง</span><span class="en">Preview</span></span></h4>
+            <p><span class="th">หน้าแมตช์สิบแท็บ และแท็บ Performance ที่เทียบแมตช์นี้กับแมตช์ก่อน ๆ ของคุณบนฮีโร่และแพตช์เดียวกัน คำนวณในเครื่องจากแมตช์ที่คุณมีอยู่แล้ว</span><span class="en">A ten-tab match page, and a Performance tab that compares this match with your earlier ones on the same hero and patch. Computed on your PC from matches you already have.</span></p>
+          </div>
+          <div class="feat">
+            <h4><span class="th">คลังรีเพลย์</span><span class="en">Replay library</span><span class="chip chip-preview"><span class="th">ทดลอง</span><span class="en">Preview</span></span></h4>
+            <p><span class="th">ติดตามโฟลเดอร์รีเพลย์และวิเคราะห์ด้วยเอนจินในตัว อยู่ในส่วน Lab และต้องมีไฟล์รีเพลย์อยู่ในเครื่อง</span><span class="en">Watches your replay folder and parses replays with the built-in engine. In the Lab area; needs replay files on your PC.</span></p>
+          </div>
+          <div class="feat">
+            <h4><span class="th">ผู้ช่วย AI</span><span class="en">AI assistant</span><span class="chip chip-preview"><span class="th">ทดลอง</span><span class="en">Preview</span></span></h4>
+            <p><span class="th">ปิดไว้เป็นค่าเริ่มต้น ใช้ API key ของคุณเอง และตอบหลังจบแมตช์เท่านั้น</span><span class="en">Off by default. It uses your own API key and answers only after a match has ended.</span></p>
+          </div>
+          <div class="feat">
+            <h4><span class="th">ดึงรีเพลย์และค่าเปรียบเทียบจาก OpenDota</span><span class="en">Replay fetch and benchmarks from OpenDota</span><span class="chip chip-preview"><span class="th">ทดลอง</span><span class="en">Preview</span></span></h4>
+            <p><span class="th">ปิดไว้เป็นค่าเริ่มต้น แต่ละอย่างขอความยินยอมแยกกัน</span><span class="en">Off by default. Each one asks for its own consent.</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="phase">
+        <div class="phase-head">
+          <h3><span class="th">ถัดไป</span><span class="en">Next</span></h3>
+          <p><span class="th">สิ่งที่ตั้งใจทำ แต่ยังไม่พร้อมใช้</span><span class="en">Planned, but not usable yet.</span></p>
+        </div>
+        <div class="feats">
+          <div class="feat">
+            <h4><span class="th">ถามด้วยเสียง</span><span class="en">Voice questions</span><span class="chip chip-coming"><span class="th">กำลังมา</span><span class="en">Coming</span></span></h4>
+            <p><span class="th">กดปุ่มค้างแล้วถามเป็นภาษาไทย โดยประมวลผลเสียงในเครื่องของคุณ ตอนนี้มีเพียงโครงพื้นฐานในส่วน Lab ซึ่งยังต้องติดตั้งส่วนประกอบเอง ยังไม่มีกำหนดวันพร้อมใช้</span><span class="en">Hold a key and ask in Thai, with speech processed on your own PC. Today only the groundwork exists in the Lab area and needs components you set up yourself. No date yet.</span></p>
+          </div>
+        </div>
+      </section>
+
     </div>
-    <footer class="foot">
-      <p class="foot-brand"><img src="assets/mark.svg" alt="" width="28" height="28"> เกาะเบาะ <span>Kohbor</span></p>
-      <p>
-        <span class="th">Dota 2 เป็นเครื่องหมายการค้าของ Valve Corporation เกาะเบาะเป็นโปรแกรมของบุคคลที่สาม ไม่ได้รับการรับรองจากและไม่มีส่วนเกี่ยวข้องกับ Valve</span>
-        <span class="en">Dota 2 is a trademark of Valve Corporation. Kohbor is a third-party program, not endorsed by or affiliated with Valve.</span>
+    <p class="after-list"><a class="link" href="changelog.html#features"><span class="th">ดูตารางฟีเจอร์ของทุกเวอร์ชัน</span><span class="en">See the feature table for every version</span></a></p>
+  </div>
+</section>
+
+<!-- ───────────── Privacy: the refusals ───────────── -->
+<section id="privacy" class="room-r band">
+  <div class="wrap no-in">
+    <b class="no-word" aria-hidden="true"><span class="th">ไม่</span><span class="en">No</span></b>
+    <div>
+      <h2 class="h-sec"><span class="th">สิ่งที่<span class="nb">เกาะเบาะ</span>ไม่ทำ</span><span class="en">What Kohbor does not do</span></h2>
+      <ul class="no-list">
+        <li><span class="th">อ่านหน่วยความจำเกม</span><span class="en">Read game memory</span></li>
+        <li><span class="th">ฉีดโค้ดเข้าเกม</span><span class="en">Inject code into the game</span></li>
+        <li><span class="th">เล่นแทนคุณ</span><span class="en">Play for you</span></li>
+        <li><span class="th">แสดงศัตรูที่คุณมองไม่เห็น</span><span class="en">Show enemies you cannot see</span></li>
+        <li><span class="th">ส่งเสียงไมค์ขึ้นคลาวด์</span><span class="en">Send your microphone to the cloud</span></li>
+        <li><span class="th">เก็บสถิติการใช้งานเอง</span><span class="en">Collect usage analytics on its own</span></li>
+        <li><span class="th">อัดวิดีโอโดยคุณไม่ได้สั่ง</span><span class="en">Record video you did not ask for</span></li>
+        <li><span class="th">ถือว่าล็อกอินคือยินยอม</span><span class="en">Treat sign-in as consent</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Privacy: where data goes ───────────── -->
+<section class="room-b band" aria-labelledby="dataH">
+  <div class="wrap">
+    <h2 class="h-sec" id="dataH"><span class="th">ข้อมูลของคุณอยู่กับคุณ</span><span class="en">Your data stays with you</span></h2>
+    <p class="lead">
+      <span class="th">เกาะเบาะทำงานในเครื่องเป็นหลัก สิ่งที่ออกอินเทอร์เน็ตมีเฉพาะที่คุณเปิดเอง และแต่ละอย่างบอกก่อนว่าจะส่งอะไรไปที่ไหน</span>
+      <span class="en">Kohbor works on your PC first. Only what you switch on goes online, and each one tells you first what it sends and where.</span>
+    </p>
+    <div class="promises">
+      <div class="promise">
+        <h3><span class="th">ทำงานในเครื่อง</span><span class="en">It runs locally</span></h3>
+        <p><span class="th">ในรุ่นนี้ใช้ได้โดยไม่ต้องล็อกอิน การล็อกอิน Google ในแอปเป็นทางเลือก และถูกปิดไว้ระหว่างดราฟต์กับระหว่างแมตช์</span><span class="en">In this release it works without signing in. Google sign-in in the app is optional, and it is blocked during a draft or a match.</span></p>
+      </div>
+      <div class="promise">
+        <h3><span class="th">ใช้เฉพาะสิ่งที่คุณเห็นอยู่แล้ว</span><span class="en">Only what you can already see</span></h3>
+        <p><span class="th">ข้อมูลฮีโร่ของคุณเองที่เกมส่งให้ผ่าน Game State Integration กับมินิแมปบนจอของคุณ ไม่มีอะไรมากกว่านั้น</span><span class="en">Your own hero's data, which the game sends through Game State Integration, and the minimap on your screen. Nothing more.</span></p>
+      </div>
+      <div class="promise">
+        <h3><span class="th">ไม่รู้ ก็บอกว่าไม่รู้</span><span class="en">When it does not know, it says so</span></h3>
+        <p><span class="th">ค่าที่ไม่รู้แสดงเป็นขีด ไม่ใช่เลขศูนย์ ข้อมูลเก่าถูกบอกว่าเก่า และไม่มีสีเขียวที่แปลว่าปลอดภัย</span><span class="en">An unknown value is a dash, never a zero. Old data is marked old. No green ever means safe.</span></p>
+        <div class="tiles" aria-hidden="true">
+          <div class="tile"><b>532</b><span><span class="th">รู้ค่า</span><span class="en">Known</span></span></div>
+          <div class="tile tile-stale"><b>532</b><span><span class="th">ข้อมูลเก่า</span><span class="en">Stale</span></span></div>
+          <div class="tile tile-unknown"><b>—</b><span><span class="th">ไม่รู้</span><span class="en">Unknown</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="online">
+      <h3><span class="th">สิ่งที่ออกอินเทอร์เน็ต เมื่อคุณเปิดเอง</span><span class="en">What goes online, once you switch it on</span></h3>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="ฟีเจอร์ที่ใช้อินเทอร์เน็ต / Features that use the internet">
+        <table>
+          <thead><tr>
+            <th scope="col"><span class="th">ฟีเจอร์</span><span class="en">Feature</span></th>
+            <th scope="col"><span class="th">ค่าเริ่มต้น</span><span class="en">Default</span></th>
+            <th scope="col"><span class="th">ส่งอะไร ไปที่ไหน</span><span class="en">What is sent, and where</span></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="th">ล็อกอิน Google ในแอป</span><span class="en">Google sign-in in the app</span></th>
+              <td><span class="th">ไม่ล็อกอิน</span><span class="en">Signed out</span></td>
+              <td><span class="th">อีเมล ชื่อ และรูปโปรไฟล์ เก็บที่ Supabase ซึ่งเป็นผู้ให้บริการระบบบัญชีของเรา</span><span class="en">Email, name and profile picture, held by Supabase, our account provider.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="th">แนะนำฮีโร่ตอนดราฟต์</span><span class="en">Draft hero suggestions</span></th>
+              <td><span class="th">ปิด จนกว่าจะยินยอม</span><span class="en">Off until you consent</span></td>
+              <td><span class="th">ดึงตารางสถิติฮีโร่สาธารณะมากรองในเครื่อง</span><span class="en">Downloads a public table of hero statistics and filters it on your PC.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="th">ดึงรีเพลย์ผ่าน OpenDota</span><span class="en">Replay fetch via OpenDota</span></th>
+              <td><span class="th">ปิด</span><span class="en">Off</span></td>
+              <td><span class="th">รหัสแมตช์และ IP ของคุณไปที่ OpenDota ไม่ส่งรหัสบัญชีหรือชื่อผู้เล่น ไฟล์รีเพลย์ดาวน์โหลดจากเซิร์ฟเวอร์ของ Valve OpenDota และ Valve ไม่ได้ดำเนินการโดยเกาะเบาะ</span><span class="en">The match ID and your IP address go to OpenDota; no account ID or player name. The replay file comes from Valve's servers. OpenDota and Valve are not operated by Kohbor.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="th">ผู้ช่วย AI</span><span class="en">AI assistant</span></th>
+              <td><span class="th">ปิด</span><span class="en">Off</span></td>
+              <td><span class="th">สรุปแมตช์ที่คำนวณในเครื่องและคำถามของคุณ ไปยังผู้ให้บริการ AI ที่คุณเลือกและจ่ายเอง ไม่ส่งชื่อผู้เล่นหรือรหัสบัญชี Steam</span><span class="en">A match summary computed on your PC and your question, to the AI provider you choose and pay yourself. No player names or Steam account IDs.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="th">ตรวจหาอัปเดต</span><span class="en">Update check</span></th>
+              <td><span class="th">เมื่อคุณกดตรวจ</span><span class="en">When you ask</span></td>
+              <td><span class="th">ติดต่อเซิร์ฟเวอร์อัปเดตเพื่อดูว่ามีรุ่นใหม่หรือไม่ ตัวอัปเดตมีลายเซ็นกำกับ</span><span class="en">Contacts the update server to see whether a newer version exists. Updates are signed.</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="online-note">
+        <span class="th">เว็บไซต์นี้ไม่มีคุกกี้ติดตามและไม่มีระบบวัดสถิติ ถ้าคุณลงทะเบียนเข้าคิว เราเก็บอีเมล ชื่อ รูปโปรไฟล์ Google และเวลาที่ลงทะเบียน เพื่อเรียงคิวและส่งลิงก์เท่านั้น ขอลบได้โดยตอบกลับอีเมลจากเรา</span>
+        <span class="en">This website has no tracking cookies and no analytics. If you join the queue we keep your Google email, name, profile picture and sign-up time, only to order the queue and send the link. Ask us to delete them by replying to our email.</span>
       </p>
-      <p>
-        <span class="th">ภาพทั้งหมดในหน้านี้เป็นภาพจำลองและข้อมูลตัวอย่าง ไม่มีภาพหรือเสียงจากเกม หน้านี้เป็นต้นแบบงานออกแบบ ยังไม่ใช่เว็บไซต์ทางการ</span>
-        <span class="en">Everything on this page is simulated and uses sample data. It contains no game imagery or audio. This page is a design prototype, not an official website.</span>
-      </p>
-      <p class="foot-tools">
-        <button type="button" id="motionToggle" class="btn btn-quiet" aria-pressed="false">
-          <span class="th">ลดการเคลื่อนไหว</span><span class="en">Reduce motion</span>
-        </button>
-      </p>
-    </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── How to join ───────────── -->
+<section id="join" class="room-c band">
+  <div class="wrap">
+    <h2 class="h-sec"><span class="th">วิธีเข้าร่วม alpha</span><span class="en">How to join the alpha</span></h2>
+    <p class="lead">
+      <span class="th">เราเปิดให้ทดสอบทีละกลุ่ม จึงมีคิว สี่ขั้นตอนจากตรงนี้ถึงแมตช์แรกกับเกาะเบาะ</span>
+      <span class="en">We let testers in a group at a time, so there is a queue. Four steps from here to your first match with Kohbor.</span>
+    </p>
+    <div class="join-in">
+      <ol class="steps">
+        <li>
+          <h3><span class="th">ลงทะเบียนด้วย Google</span><span class="en">Sign up with Google</span></h3>
+          <p><span class="th">กดยินยอมให้เราเก็บอีเมล ชื่อ และรูปโปรไฟล์เพื่อเข้าคิว แล้วลงชื่อเข้าใช้ ไม่ต้องตั้งรหัสผ่านใหม่</span><span class="en">Agree to us keeping your email, name and picture for the queue, then sign in. No new password to make up.</span></p>
+        </li>
+        <li>
+          <h3><span class="th">รับบัตรคิว</span><span class="en">Get your queue ticket</span></h3>
+          <p><span class="th">หน้าลงทะเบียนบอกลำดับคิวของคุณทันที กลับมาลงชื่อเข้าใช้อีกครั้งเมื่อไรก็ได้เพื่อดูว่าถึงคิวหรือยัง</span><span class="en">The sign-up page shows your place straight away. Sign in again any time to see whether your turn has come.</span></p>
+        </li>
+        <li>
+          <h3><span class="th">รับลิงก์ดาวน์โหลดทางอีเมล</span><span class="en">Get the download link by email</span></h3>
+          <p><span class="th">เมื่อถึงคิว เราส่งลิงก์ดาวน์โหลดส่วนตัวไปที่อีเมลนั้น ถ้าไม่เห็น ลองดูในโฟลเดอร์สแปม และกรุณาอย่าส่งต่อลิงก์</span><span class="en">When your turn comes we email you a personal download link. If you cannot see it, check your spam folder. Please do not pass the link on.</span></p>
+        </li>
+        <li>
+          <h3><span class="th">ติดตั้ง แล้วเชื่อมกับ Dota 2</span><span class="en">Install, then connect to Dota 2</span></h3>
+          <p><span class="th">เปิดแอปครั้งแรก เกาะเบาะจะขอวางไฟล์ตั้งค่าหนึ่งไฟล์ในโฟลเดอร์ของ Dota 2 จากนั้นปิดแล้วเปิดเกมใหม่หนึ่งครั้ง</span><span class="en">On first start Kohbor asks to place one settings file in your Dota 2 folder. Then close the game and open it once more.</span></p>
+        </li>
+      </ol>
+
+      <div class="join-side">
+        <div class="ticket ticket-tilt" aria-hidden="true">
+          <p class="ticket-head"><span><img src="assets/brand/icon-bowl-red.svg" alt="" width="26" height="26"><span class="th">บัตรคิว alpha</span><span class="en">Alpha queue ticket</span></span><small><span class="th">ตัวอย่าง</span><span class="en">Sample</span></small></p>
+          <p class="ticket-num"><span><span class="th">คิวที่</span><span class="en">No.</span></span><b>?</b></p>
+          <div class="ticket-tear"></div>
+          <dl class="ticket-rows">
+            <dt><span class="th">ส่งลิงก์ไปที่</span><span class="en">Link goes to</span></dt><dd><span class="th">อีเมล Google ของคุณ</span><span class="en">your Google email</span></dd>
+            <dt><span class="th">สถานะ</span><span class="en">Status</span></dt><dd><span class="stamp"><span class="th">รอคิว</span><span class="en">In the queue</span></span></dd>
+          </dl>
+        </div>
+        <div class="join-cta">
+          <a class="btn btn-red btn-block" href="register.html"><span class="th">ลงทะเบียนเข้าคิว alpha</span><span class="en">Join the alpha queue</span></a>
+          <p class="small">
+            <span class="th">ลงทะเบียนไว้แล้ว? <a class="link" href="register.html">ดูลำดับคิวของคุณ</a> ได้รับอีเมลเชิญแล้ว? เปิดลิงก์ในอีเมลฉบับนั้นเพื่อดาวน์โหลด</span>
+            <span class="en">Already signed up? <a class="link" href="register.html">See your place in the queue</a>. Already invited? Open the link in that email to download.</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="note note-warn">
+        <h3><span class="th">Windows อาจขึ้นเตือน SmartScreen</span><span class="en">Windows may show a SmartScreen warning</span></h3>
+        <p><span class="th">ตัวติดตั้งยังไม่มีลายเซ็น Authenticode ให้ดาวน์โหลดจากลิงก์ในอีเมลของเราเท่านั้น แล้วเลือก “ข้อมูลเพิ่มเติม” ตามด้วย “เรียกใช้ต่อไป”</span><span class="en">The installer is not Authenticode-signed yet. Download only from the link in our email, then choose “More info” and “Run anyway”.</span></p>
+      </div>
+      <div class="note">
+        <h3><span class="th">สิ่งที่ต้องมี</span><span class="en">What you need</span></h3>
+        <ul>
+          <li><span class="th">Windows 64 บิต</span><span class="en">64-bit Windows</span></li>
+          <li><span class="th">Dota 2 ที่ติดตั้งอยู่ในเครื่อง สำหรับฟีเจอร์ระหว่างแมตช์</span><span class="en">Dota 2 installed, for the in-match features</span></li>
+          <li><span class="th">บัญชี Google สำหรับเข้าคิว</span><span class="en">A Google account, for the queue</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── What's new and questions ───────────── -->
+<section id="questions" class="room-b band">
+  <div class="wrap two">
+    <div id="news">
+      <h2 class="h-sec"><span class="th">มีอะไรใหม่</span><span class="en">What's new</span></h2>
+      <p class="news-ver"><b>0.4.0-alpha.5</b><span><span class="th">ปล่อยเมื่อ 16 ธ.ค. 2026</span><span class="en">Released 16 Dec 2026</span></span></p>
+      <ul class="news-list">
+        <li><span class="th">แพ็กเสียงผู้ประกาศติดมากับแอป ใช้ได้ตั้งแต่เปิดครั้งแรก</span><span class="en">Announcer packs built into the app, usable from the first start</span></li>
+        <li><span class="th">หน้าวิเคราะห์แมตช์สิบแท็บ พร้อมแท็บ Performance</span><span class="en">A ten-tab match analytics page, with a Performance tab</span></li>
+        <li><span class="th">ข้อมูลเกมออกแบบใหม่ ใช้ได้โดยไม่ต้องมีเกมในเครื่อง และอัปเดตเป็นแพตช์ 7.42</span><span class="en">Game Data redesigned, works without the game installed, updated to patch 7.42</span></li>
+        <li><span class="th">จุดที่เห็นศัตรูล่าสุดบนมินิแมป และการ์ดหน้าสดที่ละเอียดขึ้น</span><span class="en">Last-seen enemy marks on the minimap and richer Live cards</span></li>
+        <li><span class="th">ซ่อนโอเวอร์เลย์จากโปรแกรมอัดจอได้</span><span class="en">Overlays can be hidden from screen capture</span></li>
+      </ul>
+      <p class="news-more"><a class="link" href="changelog.html"><span class="th">ดูทุกเวอร์ชัน</span><span class="en">See every version</span></a></p>
+    </div>
+
+    <div>
+      <h2 class="h-sec"><span class="th">คำถามที่มักสงสัย</span><span class="en">Common questions</span></h2>
+      <div class="faq">
+        <details>
+          <summary><span class="th">ลงทะเบียนแล้ว เมื่อไรจะได้ลิงก์ดาวน์โหลด</span><span class="en">I signed up. When do I get the download link?</span></summary>
+          <p><span class="th">เราส่งลิงก์ตามลำดับคิว ทีละกลุ่ม จึงยังบอกวันที่แน่นอนไม่ได้ เปิดหน้าลงทะเบียนแล้วลงชื่อเข้าใช้ด้วยบัญชี Google เดิมเมื่อไรก็ได้ เพื่อดูลำดับคิวล่าสุดและดูว่าได้รับเชิญแล้วหรือยัง</span><span class="en">Links go out in queue order, a group at a time, so we cannot give an exact date. Open the sign-up page and sign in with the same Google account any time to see your current place and whether you have been invited.</span></p>
+        </details>
+        <details>
+          <summary><span class="th">Windows ขึ้นเตือน SmartScreen ตอนติดตั้ง ผิดปกติไหม</span><span class="en">Windows shows a SmartScreen warning during install. Is that normal?</span></summary>
+          <p><span class="th">ในช่วง alpha ถือว่าปกติ เพราะตัวติดตั้งยังไม่มีลายเซ็น Authenticode ให้ดาวน์โหลดจากลิงก์ในอีเมลของเราเท่านั้น แล้วเลือก “ข้อมูลเพิ่มเติม” ตามด้วย “เรียกใช้ต่อไป” ถ้าได้ไฟล์มาจากที่อื่น อย่าติดตั้ง</span><span class="en">During the alpha, yes: the installer is not Authenticode-signed yet. Download only from the link in our email, then choose “More info” and “Run anyway”. If the file came from anywhere else, do not install it.</span></p>
+        </details>
+        <details>
+          <summary><span class="th">ต้องมี Dota 2 ในเครื่องไหม</span><span class="en">Do I need Dota 2 installed?</span></summary>
+          <p><span class="th">ต้องมีสำหรับทุกอย่างที่ทำงานระหว่างแมตช์ ส่วนหน้าข้อมูลเกมใช้ชุดข้อมูลที่มากับแอป จึงเปิดดูได้แม้ไม่มีเกม</span><span class="en">Yes for everything that works during a match. The Game Data pages read the dataset shipped with the app, so they open even without the game.</span></p>
+        </details>
+        <details>
+          <summary><span class="th">เกาะเบาะอ่านอะไรจากเกมบ้าง</span><span class="en">What does Kohbor read from the game?</span></summary>
+          <p><span class="th">สองอย่าง คือข้อมูลฮีโร่ของคุณเองที่เกมส่งออกมาผ่าน Game State Integration และภาพมินิแมปบนจอของคุณ เกาะเบาะไม่อ่านหน่วยความจำของเกม ไม่ฉีดโค้ด และไม่กดอะไรแทนคุณ</span><span class="en">Two things: your own hero's data, which the game sends out through Game State Integration, and the picture of the minimap on your screen. Kohbor does not read game memory, inject code or press anything for you.</span></p>
+        </details>
+        <details>
+          <summary><span class="th">ต้องมีบัญชี หรือต้องต่อเน็ตตลอดไหม</span><span class="en">Do I need an account, or to stay online?</span></summary>
+          <p><span class="th">ในรุ่นนี้ใช้ได้โดยไม่ต้องล็อกอินในแอป บัญชี Google ใช้เพื่อเข้าคิวรับลิงก์ดาวน์โหลดเท่านั้น อินเทอร์เน็ตใช้ตอนดาวน์โหลด ตอนอัปเดต และกับฟีเจอร์ที่คุณเปิดเองตามตารางด้านบน</span><span class="en">In this release the app works without signing in. The Google account is only for the queue and the download link. The internet is used to download, to update, and for the features you switch on, as listed in the table above.</span></p>
+        </details>
+        <details>
+          <summary><span class="th">จอแบบไหนถึงใช้ได้ครบ</span><span class="en">Which displays get everything?</span></summary>
+          <p><span class="th">การอ่านมินิแมปสดทำงานเฉพาะจอ 1920×1080 ที่ปรับขนาด 100% ฟีเจอร์อื่นไม่ขึ้นกับการอ่านจอ โหมดจอที่สองออกแบบให้ทุกแผงพอดีจอ 1920×1080</span><span class="en">Live minimap reading works only on a 1920×1080 display at 100% scaling. The other features do not depend on reading the screen. Second-monitor mode is laid out to fit a 1920×1080 screen.</span></p>
+        </details>
+        <details>
+          <summary><span class="th">จะทำให้เกมเฟรมตกไหม</span><span class="en">Will it cost me frames?</span></summary>
+          <p><span class="th">เกณฑ์ที่เราตั้งไว้คือเฟรมเรตของเกมลดลงไม่เกิน 3% เมื่อเทียบแบบจับคู่ ตัวเลขนี้คือเกณฑ์ ยังไม่ใช่ผลวัด เรายังวัดไม่ครบ และจะไม่ลดเกณฑ์หลังเห็นผล แอปจำกัดการใช้ซีพียูของตัวเองและให้เกมมาก่อนเสมอ</span><span class="en">Our bar is no more than 3% of the game's frame rate lost in matched-pair runs. That number is a threshold, not a result: it has not been fully measured yet, and we will not lower it after seeing a result. The app caps its own CPU use and always lets the game go first.</span></p>
+        </details>
+        <details>
+          <summary><span class="th">ช่วยให้ชนะมากขึ้นไหม</span><span class="en">Will it make me win more?</span></summary>
+          <p><span class="th">เรายังไม่มีหลักฐานว่าเกาะเบาะช่วยให้ชนะมากขึ้น และจะไม่อ้างแบบนั้นจนกว่าจะวัดได้จริง</span><span class="en">We have no evidence yet that Kohbor raises your win rate, and we will not claim it until it has been measured.</span></p>
+        </details>
+        <details>
+          <summary><span class="th">อัปเดตรุ่นใหม่อย่างไร</span><span class="en">How do I update?</span></summary>
+          <p><span class="th">เปิดหน้า About ในแอปแล้วกดตรวจหาอัปเดต ตัวอัปเดตมีลายเซ็นกำกับ ติดตั้งตอนที่ไม่ได้อยู่ในดราฟต์หรือแมตช์</span><span class="en">Open About in the app and check for updates. Updates are signed. Install when you are not in a draft or a match.</span></p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Close ───────────── -->
+<section class="room-c band close">
+  <div class="wrap close-in">
+    <h2 class="close-h"><span class="th">อยากได้เพื่อน<span class="nb">เกาะเบาะ</span>สักคนไหม</span><span class="en">Want a friend on the back of your chair?</span></h2>
+    <a class="btn btn-red" href="register.html"><span class="th">ลงทะเบียนเข้าคิว alpha</span><span class="en">Join the alpha queue</span></a>
+    <p class="small"><span class="th">ลงทะเบียนด้วย Google แล้วเราจะส่งลิงก์ดาวน์โหลดทางอีเมลเมื่อถึงคิวของคุณ</span><span class="en">Sign up with Google and we will email you a download link when your turn comes.</span></p>
   </div>
 </section>
 
 </main>
 
-<noscript><p class="noscript">หน้านี้ใช้ JavaScript สำหรับฉากสามมิติ เนื้อหาทั้งหมดยังอ่านได้ตามปกติ</p></noscript>
-<script type="module" src="js/main.js"></script>
+<footer class="room-c foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="foot-brand"><img src="assets/brand/icon-bowl-red.svg" alt="" width="30" height="30"> เกาะเบาะ Kohbor</p>
+      <p class="foot-links">
+        <a href="register.html"><span class="th">ลงทะเบียน</span><span class="en">Sign up</span></a>
+        <a href="changelog.html"><span class="th">มีอะไรใหม่</span><span class="en">What's new</span></a>
+        <a href="#privacy"><span class="th">ความเป็นส่วนตัว</span><span class="en">Privacy</span></a>
+      </p>
+    </div>
+    <div>
+      <p>
+        <span class="th">Dota 2 เป็นเครื่องหมายการค้าของ Valve Corporation เกาะเบาะเป็นโปรแกรมของบุคคลที่สาม ไม่ได้รับการรับรองจากและไม่มีส่วนเกี่ยวข้องกับ Valve</span>
+        <span class="en">Dota 2 is a trademark of Valve Corporation. Kohbor is a third-party program, not endorsed by or affiliated with Valve.</span>
+      </p>
+      <p>
+        <span class="th">ภาพในหน้านี้เป็นภาพประกอบและตัวอย่างจำลอง ไม่มีภาพหรือเสียงจากเกม เว็บไซต์นี้ไม่มีคุกกี้ติดตามและไม่มีระบบวัดสถิติ</span>
+        <span class="en">The pictures on this page are illustrations and simulated samples; it contains no game imagery or audio. This website has no tracking cookies and no analytics.</span>
+      </p>
+    </div>
+  </div>
+</footer>
+
 </body>
 </html>
