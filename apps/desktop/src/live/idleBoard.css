@@ -1,0 +1,41 @@
+/* Live Idle Board (UI-002 amended, DEC-LIVE-IDLE-BOARD-20261216). Command Deck tokens only; nothing here scrolls. */
+.idle-board { display: grid; place-items: center; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; padding: 16px; color: var(--text); }
+.idle-stage { display: grid; gap: 16px; width: 100%; max-width: 1120px; min-width: 0; }
+.idle-headline { display: flex; align-items: center; gap: 16px; min-width: 0; min-height: 168px; padding: 24px; border: 1px solid var(--line); border-radius: var(--r-card, 10px); background: var(--surface); animation: idle-fade 150ms ease-out; }
+.idle-bar { align-self: stretch; flex: 0 0 8px; border-radius: 4px; background: var(--line); }
+.idle-headline[data-tone="accent"] .idle-bar { background: var(--accent); }
+.idle-headline[data-tone="warning"] .idle-bar { background: var(--warning); }
+.idle-headline[data-tone="stale"] .idle-bar { background: var(--stale, var(--text-2)); }
+.idle-headline-text { display: grid; flex: 1 1 0; gap: 8px; min-width: 0; }
+.idle-headline-text h2 { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.idle-headline-text p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.idle-headline-text .idle-notice { color: var(--warning); }
+.idle-headline-action { display: grid; flex: 0 0 auto; justify-items: end; gap: 6px; max-width: 280px; }
+.idle-primary { min-width: 44px; min-height: 44px; padding: 10px 20px; border: 1px solid var(--accent); border-radius: var(--r-control, 6px); background: transparent; color: var(--accent); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.idle-primary:hover:not(:disabled) { background: var(--accent-surface, transparent); }
+.idle-primary:disabled { border-color: var(--line); color: var(--text-2); cursor: default; }
+.idle-primary:focus-visible, .idle-secondary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.idle-reason { color: var(--text-2); font-size: 12px; text-align: right; }
+.idle-dim-label { margin: 0; color: var(--text-2); font-size: 12px; }
+.idle-cards { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; min-width: 0; }
+.idle-card { display: grid; align-content: start; gap: 12px; min-width: 0; min-height: 0; padding: 16px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-card, 10px); background: var(--surface); }
+.idle-card h3 { margin: 0; color: var(--text-2); font-size: 14px; font-weight: 600; }
+.idle-card-stale { border-style: dashed; }
+.idle-last-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; min-width: 0; font-size: 14px; }
+.idle-hero { font-size: 20px; }
+.idle-result[data-result="win"] { color: var(--accent); }
+.idle-result[data-result="unknown"], .idle-age { color: var(--text-2); }
+.idle-last-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.idle-secondary { min-height: 36px; padding: 6px 14px; border: 1px solid var(--line); border-radius: var(--r-control, 6px); background: var(--ground); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+.idle-muted, .idle-hint { margin: 0; color: var(--text-2); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.idle-muted { font-size: 14px; }
+.idle-today-value { margin: 0; font-size: 20px; font-variant-numeric: tabular-nums; }
+.idle-pack { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--warning); border-radius: var(--r-card, 10px); background: var(--warning-surface, var(--surface)); font-size: 14px; }
+.idle-board[data-dimmed="true"] .idle-card, .idle-board[data-dimmed="true"] .idle-pack { opacity: 0.6; }
+@keyframes idle-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .idle-headline { animation: none; } }
+@media (max-width: 900px) {
+  .idle-cards { grid-template-columns: minmax(0, 1fr); }
+  .idle-headline { flex-wrap: wrap; }
+  .idle-headline-action { justify-items: start; }
+}

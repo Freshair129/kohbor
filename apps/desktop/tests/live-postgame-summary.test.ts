@@ -207,7 +207,10 @@ test("post-game panel explains Dota download, manual picking, and a reachable la
   assert.match(panel, /onPickReplay/);
   assert.match(panel, /stepOpen/);
   assert.match(deck, /postGameReplay\?\.lastFinishedMatch\?\.epoch === postGame\.epoch/);
-  assert.match(deck, /"Last match" : "แมตช์ล่าสุด"/);
+  // CR 2026-12-16 (DEC-LIVE-IDLE-BOARD-20261216): the reopen action is the Idle Board last-match card button, not a pill in the field.
+  assert.match(deck, /onOpenSummary=\{\(\) => \{[\s\S]*?setPostGame\(\{ epoch: ended\.epoch, dismissed: false \}\);[\s\S]*?setIdleOpen\(true\)/);
+  assert.doesNotMatch(deck, /live-postgame-reopen/);
+  assert.match(readFileSync(new URL("../src/live/idleBoardModel.ts", import.meta.url), "utf8"), /openSummary: "ดูสรุปเต็ม"/);
   assert.match(runtime, /HIDDEN_STATUS_POLL_MS/);
   assert.match(runtime, /runtime_get_status/);
   const copy = readFileSync(new URL("../src/live/copy.ts", import.meta.url), "utf8");
