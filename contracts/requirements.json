@@ -9084,7 +9084,14 @@
           "docs/quality/UAT-PLAN.md"
         ],
         "evidence_refs": [],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/analytics/MatchPage.tsx",
+          "apps/desktop/src/analytics/matchPageModel.mjs",
+          "apps/desktop/src/analytics/matchPageModel.d.mts",
+          "apps/desktop/tests/analytics-p01-model.test.ts",
+          "apps/desktop/tests/analytics-p01-render.test.ts",
+          "apps/desktop/tests/analytics-performance-render.test.ts"
+        ],
         "procedure_ids": [
           "TP-05",
           "UAT-05"
@@ -9148,7 +9155,13 @@
           "docs/quality/UAT-PLAN.md"
         ],
         "evidence_refs": [],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/analytics/MatchTabs.tsx",
+          "apps/desktop/src/analytics/matchPageModel.mjs",
+          "apps/desktop/src/analytics/matchPageModel.d.mts",
+          "apps/desktop/tests/analytics-p01-model.test.ts",
+          "apps/desktop/tests/analytics-builds-lanes-render.test.ts"
+        ],
         "procedure_ids": [
           "TP-05",
           "UAT-05"
@@ -9208,7 +9221,13 @@
           "docs/quality/UAT-PLAN.md"
         ],
         "evidence_refs": [],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/analytics/MatchTabs.tsx",
+          "apps/desktop/src/analytics/matchPageModel.mjs",
+          "apps/desktop/src/analytics/matchPageModel.d.mts",
+          "apps/desktop/tests/analytics-p01-model.test.ts",
+          "apps/desktop/tests/analytics-p01-render.test.ts"
+        ],
         "procedure_ids": [
           "TP-05",
           "UAT-05"
@@ -9268,7 +9287,13 @@
           "docs/quality/UAT-PLAN.md"
         ],
         "evidence_refs": [],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/analytics/MatchTabs.tsx",
+          "apps/desktop/src/analytics/matchPageModel.mjs",
+          "apps/desktop/src/analytics/matchPageModel.d.mts",
+          "apps/desktop/tests/analytics-p01-model.test.ts",
+          "apps/desktop/tests/analytics-p01-render.test.ts"
+        ],
         "procedure_ids": [
           "TP-05",
           "UAT-05"
@@ -9328,7 +9353,15 @@
           "docs/quality/UAT-PLAN.md"
         ],
         "evidence_refs": [],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/analytics/MatchTabs.tsx",
+          "apps/desktop/src/analytics/matchPageModel.mjs",
+          "apps/desktop/src/analytics/matchPageModel.d.mts",
+          "apps/desktop/src/analytics/analyticsChart.ts",
+          "apps/desktop/tests/analytics-p01-model.test.ts",
+          "apps/desktop/tests/analytics-p01-render.test.ts",
+          "apps/desktop/tests/analytics-w4-renderer.test.ts"
+        ],
         "procedure_ids": [
           "TP-05",
           "UAT-05"
