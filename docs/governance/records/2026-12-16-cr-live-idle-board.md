@@ -44,7 +44,7 @@ Requirements: UI-002 amended; no new row, no new threshold. Verification: `new_b
 
 ## 6. Open questions for the owner
 
-1. Read the amended UI-002 / AC-UI-002 wording and confirm it says what you accepted.
+1. **Answered 2026-12-16 (owner, chat): the amended UI-002 / AC-UI-002 wording is correct.** Question was: read the wording and confirm it says what you accepted.
 2. **Answered 2026-12-16 (owner, chat): yes, `loading` shows the Idle Board.** Question was: is a phase of `loading` shown as the Idle Board? (The design lists none, unknown, unsupported and host-lost; the old text also named loading; this CR puts `loading` on the Idle Board because ten cards would be empty then.)
 3. **Answered 2026-12-16 (owner, chat): accepted.** The "after about one day show the date and a dashed border" cue on the last-match card is a display convention, not a threshold.
-4. Header chips while Dota is closed: open as a separate task when you want it.
+4. **Answered 2026-12-16 (owner, chat): the header chip task may be opened.** It is a separate task, outside this CR. Header chips while Dota is closed.
