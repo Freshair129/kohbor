@@ -3807,6 +3807,36 @@
       "channel": "owner in chat with the lead session 2026-12-17, given in reply to a question about the five recommended answers of the CR record, relayed by the lead and recorded by an agent (docs/governance/records/2026-12-16-cr-header-chips-dota-closed.md)",
       "owner_words": "ตอบตามที่แนะนำ",
       "decision": "UI-002 is amended. While Dota 2 is known not to be running (dota_running false) and the host answers, the shell header shows only the GSI chip, the Lab minimap-recording chip when active and the GSI setup button; the phase, data-age, capture and deck chips are hidden and return as soon as Dota 2 runs. Unknown Dota state or host loss shows all chips. Scope: every page except Overview, which keeps its UI-020 behaviour. During launch_pending the chips stay hidden until dota_running is true. No new data source. Applied by an agent from the patch text of the CR record; the wording awaits the owner's read."
+    },
+    {
+      "id": "DEC-VOICE-INGAME-INTERACTION-20261216",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "The in-match interaction design of the local voice assistant: earcons, the edge orb microphone ring, name-first readback wording, the bare-hero-name answer to an ask-back, and the form of undo. It does not unblock any build by itself.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-16",
+      "channel": "owner words in chat to the lead (an agent); recorded by an agent. The owner was answering the five questions of section 8 of the agent-written interaction spec coord:design/voice-ingame-interaction-20261216/SPEC.md; the lead session recorded the answers in coord:design/voice-ingame-interaction-20261216/OWNER-DECISIONS.md, and a second agent transcribed them here.",
+      "owner_words": "รับทั้งหมด",
+      "decision": "The owner answered the five questions of section 8 of the in-match voice interaction spec with \"รับทั้งหมด\" (accept all, recorded by the lead as 'as recommended'). The five accepted items, as OWNER-DECISIONS.md lists them: (1) Four earcons (open, got-it, no, blocked): yes. The set and the rules of SPEC 3.1 and 2.2 are accepted (earcons are never queued and are dropped when the lane is held); original sounds only; the character of the sounds is still the owner's taste and is not chosen. (2) The edge orb shows the microphone and working state in a match: yes, in principle; UI-009 as written does not allow it (see not_decided). (3) Name-first short readback: yes. The wording of SPEC 3.2 is accepted and 'ประมาณ' stays. (4) A bare hero name within 8 s completes an asked-back command: yes. SPEC 2.4 is accepted: one ask-back per command, the first key-down second is kept, and the pending command is cleared silently by time or by any other command. (5) Undo without speech: no new gesture. Undo stays the cancel word within 8 s plus the existing reset on the timer row; there is no double-tap and VOICE-003 is untouched. Items 3 and 4 stay inside rules 1 and 2 of DEC-VOICE-INTENTS-20261214 ('reads back what it did', 'asks back by hero name'); whether this record also stands as a note on that decision is governance's call, so it only cross-references it. This record changes no requirement text, acceptance criterion or threshold, edits no design document and authorises no build, commit, push, pull request, merge or real-microphone try-out.",
+      "not_decided": [
+        "The earcon sounds themselves: their character and who makes them are the owner's taste; only original sounds are accepted and none is chosen",
+        "Whether and when the remaining parts are built (earcon playback and its drop rule, the orb ring, the draining 'new' mark on a voice-started timer row, 'try it' in voice settings, the once-per-match spoken-reason counter, the match-start warm-up); the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is recorded by the lead as still standing, and any later go-ahead for a build step is a separate owner statement that this record does not extend",
+        "The three paused advice intents (ออกอะไรดี, วิเคราะห์สถานการณ์, มานาพอคอมโบไหม): they stay paused under DEC-VOICE-DATA-RIGHTS-20261215 and their in-match reply rules are not designed",
+        "The missing interface-sound class in docs/design/EVENT-AUDIO-SPEC.md: it has no class for sounds that carry no event, so the earcon lane, its priority below the announcer and the drop rule have no home; EVENT-AUDIO-SPEC is not edited here",
+        "The conflict between the accepted orb ring and UI-009 as written: UI-009 allows the orb to reveal only after the pointer rests in its hot zone for the reveal dwell, and says it shall never appear outside a match, without Dota foreground or in exclusive fullscreen; a ring that appears because the talk key is held is a second reveal cause. UI-009 is not edited here. The lead's note adds two limits that follow in any case (the ring cannot be the microphone indicator in exclusive fullscreen or when Dota is not foreground, and it must not cover PROTECTED_REGIONS); these are the lead's reading, not the owner's words. The options are in docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md"
+      ],
+      "related": [
+        "DEC-VOICE-INTENTS-20261214",
+        "DEC-VOICE-DATA-RIGHTS-20261215",
+        "DEC-LOCAL-VOICE-DOMAIN-20261214",
+        "DEC-MON-VOICE-AUDIO-20261211",
+        "DEC-EVENT-AUDIO",
+        "DEC-EDGE-ORB"
+      ],
+      "proposal_ref": "docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md",
+      "safe_interim": "Nothing in this record is built by itself. UI-009 and docs/design/EVENT-AUDIO-SPEC.md stand as written: no orb ring and no new reveal cause is built, no earcon is added or played, and no interface-sound class is assumed. Items 3 and 4 stay answer-layer wording and state inside the rules of DEC-VOICE-INTENTS-20261214, with synthetic tests only; behaviour in a real match stays NOT_RUN.",
+      "closure_evidence": "The owner's decision on the change request proposal (orb ring against UI-009, and the interface-sound class); the owner's choice of the earcon sounds; the owner's own try-out of the real feature with real speech (native, live and acoustic evidence are NOT_RUN today)."
     }
   ]
 }
