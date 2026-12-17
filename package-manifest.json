@@ -15683,8 +15683,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 399107,
-      "sha256": "2479b1d35b7c10a40fd2da20dc528923a3fa5423d777f5760d468c74f40d89a4"
+      "bytes": 404628,
+      "sha256": "dd105239483e6896ab5a0513eee3aa8b2c84352634d62e6449cd763ebef1685c"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17043,8 +17043,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 45231,
-      "sha256": "190250fa0019d608f61b923f30320a49e66b23fd8fac5f2e9f413428307ae1f6"
+      "bytes": 45720,
+      "sha256": "11a98f6ef9e0eed34156f84c8e43ad3e0a4a91a2ef15511f34a285052503a5ab"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17833,8 +17833,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 288741,
-      "sha256": "0a59ca2eea0d16f36d60a0d03fbc39810b942211894d34ac064cb540028f3798"
+      "bytes": 291570,
+      "sha256": "632c32407ca382678a6f873ea2b7c09c72b38a96a8128b9780b719a8d9b25fad"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17865,6 +17865,11 @@
       "path": "docs/governance/THIRD-PARTY-DATA.md",
       "bytes": 17600,
       "sha256": "faba3e59a95edc0fb893eb11035c922144f53b05d304978b9e070494061add22"
+    },
+    {
+      "path": "docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md",
+      "bytes": 9385,
+      "sha256": "355f9711d639e6b0fe076af92a26ea8c2538356660c0758e4ef2af5531c0200c"
     },
     {
       "path": "docs/governance/proposals/DESIGN-SYSTEM-DECISIONS-PROPOSAL.md",
