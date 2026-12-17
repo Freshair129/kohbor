@@ -1146,7 +1146,7 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
             onOpenReplay?.(enterAnalyticsReplayDetails(bundle, {
               matchId: selectedId, timeS: currentTime,
               documentId: knowledgeTab === "ai" ? "ai-report" : openNote,
-            }, selected?.bundle_identity?.own_hero ?? null, selected?.status.state === "ready" && Boolean(selected.bundle_hash)));
+            }, selected?.bundle_identity?.own_hero ?? null));
           }}>{copy(locale).analyticsPlayer.details} ›</button>
         </div>
         <div className="analytics-player-track" onPointerLeave={() => setHoverTime(null)}>

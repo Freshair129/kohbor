@@ -34,7 +34,6 @@ export function MatchViewPanel({ locale, initialBundle = null, initialMatchId = 
   initialMatchId?: string | null;
   initialTime?: number | null;
   ownHeroId?: string | null;
-  hashLinked?: boolean;
 }) {
   const text = matchViewerCopy[locale];
   const [loaded, setLoaded] = useState<LoadedMatch | null>(null);
