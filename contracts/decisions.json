@@ -3761,6 +3761,42 @@
       "closure_evidence": "Synthetic, native and live evidence for the Idle Board (all NOT_RUN today). The owner has read and confirmed the UI-002 / AC-UI-002 wording (2026-12-16)."
     },
     {
+      "id": "DEC-LIVE-RESPONSIVE-20261216",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Responsive centred Live arrangements and reduced-card behavior in UI-002 and UI-017.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-16",
+      "channel": "Owner in chat with the lead session on 2026-12-16; design approval and wording confirmation recorded by an agent in docs/governance/records/2026-12-16-cr-live-responsive.md.",
+      "owner_words": "\"ใช้การ์ดย่อ\"; \"อนุมัติแบบ\"; \"ยืนยัน เริ่มได้\"",
+      "decision": "The product owner approved the design in coord:design/live-responsive-20261216/ and confirmed this wording in chat on 2026-12-16. (1) When ten full cards do not fit, UI-002 shows reduced cards and keeps all ten heroes on the page. (2) The centred field uses one of arrangements A, B or C from the measured box; among arrangements that fit, it prefers a comfortably sized minimap, then the card that shows the most sections, then the largest minimap. The reduced card is the same card with sections removed from the end of this order as its cell shrinks, follows the same source rules, and keeps unknown values unknown. Activating a reduced card opens the full card as a popover without moving any region; Escape or a click outside closes it. Post-game keeps arrangement A and the full final cards. UI-017 uses the UI-002 reduced card in the centred layout when ten full cards do not fit. The design also keeps both teams below the map in stacked arrangements, a one-row header, a 12 px text floor and no scrolling. UX-SPEC records the pixel values as design conventions, not acceptance thresholds; the build fit check sets the final cell floors for each section and those floors are recorded in UX-SPEC afterwards. UI-016 pinned mode is unchanged.",
+      "reason": "The owner reported a Live page that showed only the window-too-small state at about 960×1032. UI-002 fixed one arrangement and full cards, so the responsive behavior requires a requirement change before implementation.",
+      "alternatives_considered": [
+        "Show only our team (rejected).",
+        "Use scrolling (rejected)."
+      ],
+      "affected_need_ids": [
+        "PN-005"
+      ],
+      "affected_requirement_ids": [
+        "UI-002",
+        "UI-017"
+      ],
+      "related": [
+        "DEC-SESSION-MONITOR",
+        "DEC-LIVE-SECOND-MONITOR",
+        "DEC-LIVE-IDLE-BOARD-20261216"
+      ],
+      "proposal_ref": "coord:design/live-responsive-20261216/ (design and mock outside the repository).",
+      "safe_interim": "The amended requirements are the target for a later build; the design mock does not show application behavior.",
+      "closure_evidence": "The owner approved the design with \"อนุมัติแบบ\" and confirmed this wording with \"ยืนยัน เริ่มได้\" in chat on 2026-12-16. The mock is a drawing with synthetic data; no implementation or acceptance is verified.",
+      "open_questions": [
+        "The application window minimum: whether to lower the current 1280×720 minimum, and to what value.",
+        "Whether UI-016 pinned second-monitor mode should support reduced cards; this remains a separate owner follow-up."
+      ]
+    },
+    {
       "id": "DEC-HEADER-CHIPS-DOTA-CLOSED-20261216",
       "status": "decided",
       "milestone": "M3",

@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 139564,
-      "sha256": "70b19ab30d926e5bffc5da547ff3dcd57e81ca9c2f044a12a22680adc97e3601"
+      "bytes": 140268,
+      "sha256": "37d37640b80a72bb38a9f16c756c4fc4448d18d8ce4c1f10b460d39301c4a7b1"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -15683,8 +15683,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 400411,
-      "sha256": "583a0b280bec0cbd88224425b0e4083296ccf7657e18781f304f8396c2c75aad"
+      "bytes": 403770,
+      "sha256": "4fa02d018c51a99c8f48502141152d08cb8d4f4a7329920b174cc92d62f45c3b"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -15803,8 +15803,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 561684,
-      "sha256": "f242bdb46855fd9943efa0d15477770daa6fcb82a226322518bccac7a2df68c9"
+      "bytes": 563931,
+      "sha256": "0b22d7c542707f9e50e54c7bf117849c8422f97a593d16bd83e379052470a619"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17043,8 +17043,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 45470,
-      "sha256": "0398c99628984628feab3f7543cec91d8060de9529d1f0abde9895cbce30303e"
+      "bytes": 45700,
+      "sha256": "33a0ca8048c84a7fb4cfc1a64c899c92f0a719bc7693aaab8f07cba0b8bcbcdd"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17343,8 +17343,8 @@
     },
     {
       "path": "docs/design/UX-SPEC.md",
-      "bytes": 81674,
-      "sha256": "1f37583a323dbc058be1b9144ebcfe014fc1e4182ea8bec28daaae8bec1e3e10"
+      "bytes": 82416,
+      "sha256": "7e57960de1592cb854759cbb06043de9b8ce7663be58f121532e8113ade562bd"
     },
     {
       "path": "docs/design/VISUAL-DESIGN-PROPOSAL.md",
@@ -17828,13 +17828,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 48830,
-      "sha256": "95b09fa990ec7573bb0834979745c5fddbeb0dd22ad48b08c376ff14cf27ff8e"
+      "bytes": 49286,
+      "sha256": "b1e1db578f7bf9618528db30fbdad9064aaa6aa01ab3532f1c86075f5a21757e"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 289712,
-      "sha256": "bad9361c85ee2d3659cca289f2c3fd2f7743c2d14244bd0ec62a1dbbd4c0e615"
+      "bytes": 291263,
+      "sha256": "f46f5036f850daf79a7009c13f0f3dfedfeaaadf6f9261890f0893c9e6ff3ae8"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -18002,6 +18002,11 @@
       "sha256": "b1dbcdf21228d2f0c0b0501afd6afa597ee5021b219584cd270e2b4f7fd2f970"
     },
     {
+      "path": "docs/governance/records/2026-12-16-cr-live-responsive.md",
+      "bytes": 5429,
+      "sha256": "5a5f4ad5cef487efe2c472aaae3080b2a663a014def8b0f8ee24ef91f6c125be"
+    },
+    {
       "path": "docs/governance/records/2026-12-16-cr-required-signin-gate.md",
       "bytes": 7047,
       "sha256": "15e4797a150a900beeec04085901e3e66e169e382175eaeaccd712d8026acbb4"
@@ -18068,8 +18073,8 @@
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 394993,
-      "sha256": "c136a9417de0dec67c76fa277918115d41594c538170859f3357294718f17d25"
+      "bytes": 397240,
+      "sha256": "b6291e7272b3b79461c4d6a92d7b357264e66b29fda1034d7415ac0496e624d8"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
