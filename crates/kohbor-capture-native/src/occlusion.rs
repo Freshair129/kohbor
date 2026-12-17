@@ -105,7 +105,8 @@ pub(crate) mod platform {
         let (handle, expected_owner) = crate::dxgi::identified_game_window()?;
         let game = HWND(handle as *mut core::ffi::c_void);
         let mut owner = 0;
-        // SAFETY: the API validates the cached handle; owner is caller-owned.
+        // SAFETY: game is the cached HWND from identified_game_window; owner is a
+        // live writable out-param, and a zero-return handle is rejected.
         let thread = unsafe { GetWindowThreadProcessId(game, Some(&mut owner)) };
         if thread == 0 || owner != expected_owner {
             return None;
@@ -117,9 +118,10 @@ pub(crate) mod platform {
             found_game: false,
             failed: false,
         };
-        // SAFETY: EnumWindows is synchronous; the callback never retains the
-        // stack-owned Scan. False deliberately stops at the game or a query error.
         let _ =
+            // SAFETY: EnumWindows calls the callback synchronously, so scan stays live
+            // and exclusively borrowed; the callback never retains its pointer.
+            // False deliberately stops at the game or a query error.
             unsafe { EnumWindows(Some(enum_window), LPARAM((&mut scan as *mut Scan) as isize)) };
         if scan.failed || !scan.found_game {
             return None;
@@ -127,8 +129,11 @@ pub(crate) mod platform {
         crop_occluded_by_windows_with(crop, &scan.windows, include_click_through)
     }
 
+    // SAFETY: EnumWindows supplies the live HWND and LPARAM from crop_occluded_with
+    // only during synchronous enumeration.
     unsafe extern "system" fn enum_window(hwnd: HWND, lparam: LPARAM) -> BOOL {
-        // SAFETY: lparam is the live Scan pointer supplied by crop_occluded.
+        // SAFETY: crop_occluded_with passes scan's exclusive live address through
+        // LPARAM; EnumWindows invokes this callback synchronously and does not retain it.
         let scan = unsafe { &mut *(lparam.0 as *mut Scan) };
         let is_game = hwnd == scan.game;
         match inspect_window(hwnd, scan.crop, is_game) {
@@ -148,14 +153,16 @@ pub(crate) mod platform {
     }
 
     fn inspect_window(hwnd: HWND, crop: Rect, is_game: bool) -> Result<Option<WindowLayer>, ()> {
-        // SAFETY: hwnd came from the synchronous EnumWindows callback.
+        // SAFETY: hwnd is the current window supplied by EnumWindows; this query takes no pointers.
         let visible = unsafe { IsWindowVisible(hwnd).as_bool() };
+        // SAFETY: hwnd is the current window supplied by EnumWindows; this query takes no pointers.
         let iconic = unsafe { IsIconic(hwnd).as_bool() };
         if !visible || iconic {
             return if is_game { Err(()) } else { Ok(None) };
         }
         let mut bounds = RECT::default();
-        // SAFETY: bounds is caller-owned writable storage.
+        // SAFETY: hwnd came from the current EnumWindows callback; bounds is
+        // initialized local writable RECT storage for this call.
         unsafe { GetWindowRect(hwnd, &mut bounds) }.map_err(|_| ())?;
         let rect = Rect {
             x: bounds.left,
@@ -169,7 +176,8 @@ pub(crate) mod platform {
             return Ok(None);
         }
         let mut cloaked = 0_u32;
-        // SAFETY: DWMWA_CLOAKED writes one DWORD into correctly sized storage.
+        // SAFETY: hwnd is the current EnumWindows HWND; cloaked is a live u32 output,
+        // and DWMWA_CLOAKED writes one DWORD of the supplied size.
         unsafe {
             DwmGetWindowAttribute(
                 hwnd,
@@ -186,8 +194,14 @@ pub(crate) mod platform {
         let mut click_through = false;
         if !is_game && cloaked == 0 {
             // Zero is also a valid style, so distinguish it from an API failure.
+            // SAFETY: SetLastError takes only a scalar and updates this thread's
+            // error slot; no pointer or ownership is involved.
             unsafe { SetLastError(ERROR_SUCCESS) };
+            // SAFETY: hwnd is the current EnumWindows HWND; this call uses scalar
+            // arguments and returns a scalar window-style value.
             let style = unsafe { GetWindowLongPtrW(hwnd, GWL_EXSTYLE) };
+            // SAFETY: GetLastError takes no pointers and reads this thread's error
+            // slot immediately after GetWindowLongPtrW returned zero.
             if style == 0 && unsafe { GetLastError() } != ERROR_SUCCESS {
                 return Err(());
             }
@@ -196,7 +210,9 @@ pub(crate) mod platform {
             if layered {
                 let mut alpha = 255;
                 let mut flags = LAYERED_WINDOW_ATTRIBUTES_FLAGS::default();
-                // SAFETY: alpha/flags are caller-owned; no pixel or window text is read.
+                // SAFETY: hwnd is the current EnumWindows HWND; alpha and flags are
+                // live writable outputs, and None omits the color-key output.
+                // No pixel or window text is read.
                 unsafe {
                     GetLayeredWindowAttributes(hwnd, None, Some(&mut alpha), Some(&mut flags))
                 }

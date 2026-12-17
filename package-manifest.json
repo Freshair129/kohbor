@@ -108,8 +108,8 @@
     },
     {
       "path": "apps/desktop/package.json",
-      "bytes": 803,
-      "sha256": "1ff7e4b78a068c6e2b10a1923261486bf3dbeca0c13b6f6917a4002fb20f9022"
+      "bytes": 845,
+      "sha256": "289b53fd8159f6b6a160e43284324e2800862de33bb222a69e07411ced265ed2"
     },
     {
       "path": "apps/desktop/pnpm-lock.yaml",
@@ -15897,6 +15897,11 @@
       "sha256": "b9d0f23b32e4ed3d7406600b6db88908cf6e1f36127d0ca51006304f39e5d569"
     },
     {
+      "path": "crates/kohbor-account/tests/pkce_vectors.rs",
+      "bytes": 2111,
+      "sha256": "a2a0c4a0d597b434c78a028e06830c642dad5611fb2f45d3fa53a2f4db1771fa"
+    },
+    {
       "path": "crates/kohbor-account/tests/s1t_contract.rs",
       "bytes": 749,
       "sha256": "95b28c0bc230a427b953aa18265282b35d50d2df8702224684b58fc57c533bb0"
@@ -15978,8 +15983,8 @@
     },
     {
       "path": "crates/kohbor-audio-native/src/wasapi_backend.rs",
-      "bytes": 42563,
-      "sha256": "16701df70c976619dd4be873bcf73b39458e5a40b8752e0bc40a0f869c849809"
+      "bytes": 43885,
+      "sha256": "a505a0d0a38d544ba7e48e572323a323b01e6e6717c8988523809c9151ab1b65"
     },
     {
       "path": "crates/kohbor-audio/Cargo.toml",
@@ -15988,8 +15993,8 @@
     },
     {
       "path": "crates/kohbor-audio/src/lib.rs",
-      "bytes": 1024,
-      "sha256": "e9d6be89637465a856e0eea0221fef080fb0db1c30b59af37f12396d9fa81df4"
+      "bytes": 1002,
+      "sha256": "f27ae4249966e3c34473a63108bfe8c055718ca77ab6c518a3d92f665c77cf53"
     },
     {
       "path": "crates/kohbor-audio/src/owner.rs",
@@ -16088,8 +16093,8 @@
     },
     {
       "path": "crates/kohbor-capture-native/src/occlusion.rs",
-      "bytes": 14842,
-      "sha256": "704dd45f37bb335c2c9a642d7f52932f5e6f2291165495500a72a4f2a712f6b3"
+      "bytes": 16087,
+      "sha256": "4f5662f0a087fe1e6b5e331c39ce565ac374c87f4663f341823919ad987528f1"
     },
     {
       "path": "crates/kohbor-capture-native/src/region.rs",
@@ -16238,8 +16243,8 @@
     },
     {
       "path": "crates/kohbor-game-assets/src/bin/kohbor-asset-probe.rs",
-      "bytes": 18199,
-      "sha256": "b780d3c1984a5e748b9fc639b0e4d1427bd75221d1eb3d7f3d71d22f09633cc3"
+      "bytes": 18389,
+      "sha256": "6527452af0c3713d052c116b445fe54981567a45af51efd51d8955d459f4a708"
     },
     {
       "path": "crates/kohbor-game-assets/src/game_stats.rs",
@@ -16623,8 +16628,8 @@
     },
     {
       "path": "crates/kohbor-pack/src/lib.rs",
-      "bytes": 1297,
-      "sha256": "874a3bf7a2f762333090b7fbcb53bbeabf7999de6c50824386cb546a30f67dbf"
+      "bytes": 1255,
+      "sha256": "cb10bc83affb79763ca9a235b420c83d5406c052683dad213e8f26e27031356d"
     },
     {
       "path": "crates/kohbor-pack/src/limits.rs",

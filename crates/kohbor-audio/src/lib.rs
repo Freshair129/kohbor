@@ -9,8 +9,6 @@
 //! Time is the `at_ms` argument (monotonic milliseconds supplied by the caller).
 //! The real output device is behind the [`Sink`] trait implemented elsewhere.
 
-#![allow(dead_code)]
-
 pub mod owner;
 pub mod pcm;
 pub mod readiness;
