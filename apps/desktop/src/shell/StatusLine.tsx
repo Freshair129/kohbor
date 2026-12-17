@@ -1,8 +1,22 @@
-import { Chip } from "../Readiness";
 import type { ShellDestination, statusLineModel } from "./state";
 import "./header.css";
 
 type StatusLineModel = ReturnType<typeof statusLineModel>;
+
+function statusChipText(item: StatusLineModel["items"][number]) {
+  const separator = item.id === "gsi" || item.id === "capture"
+    ? " · "
+    : item.id === "phase" || item.id === "age"
+      ? ": "
+      : "";
+  const separatorAt = separator ? item.label.indexOf(separator) : -1;
+  if (separatorAt < 0) return { label: item.label, separator: "", detail: "" };
+  return {
+    label: item.label.slice(0, separatorAt),
+    separator,
+    detail: item.label.slice(separatorAt + separator.length),
+  };
+}
 
 export function StatusLine({ model, label, hostLostMessage, onNavigate }: {
   model: StatusLineModel;
@@ -16,14 +30,27 @@ export function StatusLine({ model, label, hostLostMessage, onNavigate }: {
   return (
     <div className="shell-status-line" aria-label={label} title={tooltip}>
       <ul className="shell-status-items" aria-label={label}>
-        {model.items.map((item) => (
-          <li key={item.id} className={`shell-status-item shell-status-item--${item.id}`} title={item.detail}>
-            <Chip tone={item.tone} label={item.label} />
-          </li>
-        ))}
+        {model.items.map((item) => {
+          const text = statusChipText(item);
+          const fullText = item.detail ? `${item.label} · ${item.detail}` : item.label;
+          return (
+            <li key={item.id} className={`shell-status-item shell-status-item--${item.id}`} data-status-id={item.id}
+              title={fullText} aria-label={fullText}>
+              <span className={`chip chip-${item.tone}`}>
+                <span className="chip-glyph" aria-hidden="true" />
+                <span className="shell-status-chip-text">
+                  <span className="shell-status-chip-label">{text.label}</span>
+                  {text.separator && <span className="shell-status-chip-separator">{text.separator}</span>}
+                  {text.detail && <span className="shell-status-chip-detail">{text.detail}</span>}
+                </span>
+              </span>
+            </li>
+          );
+        })}
       </ul>
-      {model.setupAction && <button type="button" className="shell-status-setup" onClick={() => onNavigate(model.setupAction!.destination)}>
-        {model.setupAction.label}
+      {model.setupAction && <button type="button" className="shell-status-setup" title={model.setupAction.label}
+        aria-label={model.setupAction.label} onClick={() => onNavigate(model.setupAction!.destination)}>
+        <span className="shell-status-setup-label">{model.setupAction.label}</span>
       </button>}
     </div>
   );

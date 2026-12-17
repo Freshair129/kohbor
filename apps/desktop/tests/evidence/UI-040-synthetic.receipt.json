@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "receipt_id": "ui-040-synthetic-20261216-d51b83c2",
+  "receipt_id": "ui-040-synthetic-20261217-3d53d2bc",
   "spec_version": "0.3.6",
   "requirement_ids": [
     "UI-040"
@@ -8,9 +8,9 @@
   "scenario_id": "AC-UI-040",
   "evidence_class": "synthetic",
   "status": "PASS",
-  "source_revision": "d51b83c24cc52d95a9686ef3ee3d4b81acf3d93685ee8022c195913ce7fca451",
-  "artifact_sha256": "c3405291d1ada4ce0436cb6a6d95b1d5b023358a092b5f41f2000215f432bceb",
-  "executed_at_utc": "2026-12-16T05:12:50Z",
+  "source_revision": "3d53d2bc3edee46600e90dd24e48e94a9f4db510531965df6b9b774afb94eaff",
+  "artifact_sha256": "d12c4ba4ac690eb26f6c4896d71ef21645e3203026923d99d986dd230c361d00",
+  "executed_at_utc": "2026-12-16T20:03:46Z",
   "operator": "Claude Sonnet 5.5 session (analytics-focus-build); automated synthetic tests only, no owner acceptance claimed",
   "environment": {
     "os_build": null,
@@ -28,11 +28,11 @@
   ],
   "observed_result": "Synthetic AC-UI-040 checks passed: 143 of 143 tests in the ten Analytics test files of the raw log, 1621 of 1622 (1 skipped, 0 failed) in the full desktop Node suite, and tsc --noEmit exited 0. Exercised on invented data: the hero choice (one selected, several selected, none selected, own hero unknown, hero not in the match), the four phases on the 10:00 and 25:00 boundaries with an unreached phase dropped and a match that starts at the horn, an old digest with no last-hit/deny/kill/death series (dash with reason, never zero), a digest that gives its own gap reason, no digest, no series, a hero with no purchase rows, deaths of one hero in time order with damage, heal and gold-lost rows, an unnamed killer, a missing gold_lost, a malformed row left out and counted, a replay with no death list, and the moved opponents, hero-comparison and jungle (schema 3.3) sections.",
   "limitations": [
-    "source_revision is SHA-256 over the 21-path snapshot (sorted UTF-8 paths, NUL, 8-byte big-endian content length, file bytes, NUL) of the changed source and test files under apps/desktop/src and apps/desktop/tests; the receipt, the raw log, contracts, generated documents and package-manifest.json are excluded. The snapshot was taken on the working tree after origin/main (merge of PR 242) was merged into the Focus branch; the 21 paths are the files the Focus commit 1e76825f changed, in their post-merge content. The raw log and the full-suite numbers were re-run on that merged tree.",
+    "source_revision is SHA-256 over the 21-path snapshot (sorted UTF-8 paths, NUL, 8-byte big-endian content length, file bytes, NUL) of the changed source and test files under apps/desktop/src and apps/desktop/tests; the receipt, the raw log, contracts, generated documents and package-manifest.json are excluded. The snapshot was taken on the working tree of branch chore/analytics-focus-cleanup-20261217 (based on main d70d2259, after PR 243 merged) with the unused hashLinked field removed from the replay details route; the 21 paths are the files the Focus commit 1e76825f changed, in their content on that tree. The raw log and the full-suite numbers were re-run on that merged tree.",
     "Only invented bundles and digests were used. No real replay, no real library, no Dota process and no running desktop app was touched; the native class stays NOT_RUN and new_build_status stays NOT_RUN. Nothing here shows the layout, the map figures or the keyboard flow look right in the Lab build.",
     "The meaning of the death damage rows [time, source, inflictor, type, amount] and heal rows [time, source, inflictor, amount] across bundle schema versions was taken from how the replay viewer reads them; the parser was not read and no real bundle was checked.",
     "The opponents section moved unchanged and still reads match.heroes[].name for display names; the synthetic fixture marks that field as one that can carry a player name in real bundles. Not changed here (the move is 'unchanged'); needs an owner or domain decision.",
-    "The own-hero jungle section now shows in Focus only; its hashLinked flag is taken from the library row (state ready and a bundle hash) the way the replay details route did. Both were checked by source reading and SSR only.",
+    "The own-hero jungle section now shows in Focus only; its hashLinked flag is taken from the library row (state ready and a bundle hash) the way the replay details route did; that route and MatchViewPanel no longer carry a hashLinked field, which nothing read. Both were checked by source reading and SSR only.",
     "The JSON schema engine of validate_spec was not run (jsonschema is not installed)."
   ]
 }
