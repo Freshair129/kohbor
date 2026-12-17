@@ -6,7 +6,7 @@ use std::{
 
 use kohbor_voice::intent::{
     normalize, parse_intent, AliasTable, AskBackReason, HeroId, Intent, IntentContext, Outcome,
-    ReportSource, Role, RoleTags, TargetVia, TimerItem,
+    PendingCommand, ReportSource, Role, RoleTags, TargetVia, TimerItem,
 };
 
 const HERO_ALIASES_JSON: &str = include_str!("../data/hero-aliases.b7024.json");
@@ -729,6 +729,7 @@ fn real_alias_data_resolves_s1_intents_and_ambiguity() {
         Outcome::AskBack {
             reason: AskBackReason::AmbiguousHero,
             candidates: expected_es_owners.into_iter().collect(),
+            command: PendingCommand::UltTimer,
         },
         "ambiguous es alias should ask back with the sorted data-derived hero ids"
     );
