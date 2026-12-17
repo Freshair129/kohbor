@@ -12,10 +12,12 @@ import { DraftDeckPanel } from "../draft/DraftDeckPanel";
 import { deriveLoadoutViewModel } from "./loadoutModel";
 import type { SteamStatus } from "../steam/model";
 import { SecondMonitorDeck, orderBySlot } from "../live/SecondMonitorDeck";
-import { OwnHeroCard, CompactHeroCards, PostGameFinalCards } from "../live/HeroCard";
+import { OwnHeroCard, CompactHeroCardItem, CompactHeroCards, PostGameFinalCards } from "../live/HeroCard";
+import { HeroCardPopover } from "../live/HeroCardPopover";
 import { allyHeroCards, cardCopy, enemyHeroCards, ownDraftSlot, ownHeroCard, type HeroCard } from "../live/secondMonitorCards";
 import { useRosterMemory } from "../live/rosterMemory";
-import { CENTER_ROOMY_CARD_MIN_H, centeredLiveLayout, ownFieldCardMode } from "../live/secondMonitorLayout";
+import { CENTER_ROOMY_CARD_MIN_H, centeredLiveLayout, ownFieldCardMode, type Rect } from "../live/secondMonitorLayout";
+import { cardFit, liveFieldLayout, popoverRect, POPOVER_SIZE } from "../live/liveFieldLayout";
 import type { SecondMonitorSide } from "../live/secondMonitorModel";
 import { overviewClient } from "../overview/overviewClient";
 import { parseMatchHistory, type MatchHistory } from "../overview/overviewModel";
@@ -82,6 +84,8 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
   const [pickPending, setPickPending] = useState(false);
   const [pickFailed, setPickFailed] = useState(false);
   const refreshReplayRef = useRef<() => void>(() => {});
+  const [popover, setPopover] = useState<{ key: string; anchor: Rect } | null>(null);
+  const popoverLayoutSignature = useRef<string | null>(null);
   const phase = hostLost ? null : status?.session.phase ?? null;
   const statusEpoch = hostLost ? null : status?.session.session_epoch ?? null;
   const sessionEpoch = phase === "none" ? null : statusEpoch;
@@ -184,7 +188,6 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
     return () => { active = false; unlisten?.(); };
   }, [hostLost, postGame?.dismissed, postGame?.epoch]);
   const field = useFieldBox<HTMLDivElement>();
-  const layout = field.box ? centeredLiveLayout(field.box) : null;
   const slot = ownDraftSlot(roster, sessionEpoch, ownTeam, own.heroId) ?? ownSlot;
   const ownModel = ownHeroCard({ heroId: own.heroId, hpPercent: own.hpPercent, manaPercent: own.manaPercent,
     tiles: loadout.abilities.stale ? null : loadout.abilities.tiles, slot });
@@ -200,6 +203,46 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
       || (phase === "none" && replayEpochMatches && idleOpen)
   );
   const showPostGame = postGame !== null && !postGame.dismissed && endedPhaseMatches;
+  const idle = liveFieldKind({ phase, hostLost, showPostGame }) === "idle";
+  const postGameField = phase === "post_game" || showPostGame;
+  const responsiveLayout = !idle && !postGameField && field.box
+    ? liveFieldLayout({ ...field.box, centre: draft ? "draft" : "map" })
+    : null;
+  const centeredLayout = !idle && postGameField && field.box ? centeredLiveLayout(field.box) : null;
+  const layout = idle ? null : postGameField ? centeredLayout : responsiveLayout;
+  const layoutSignature = idle ? `idle:${phase ?? "unknown"}`
+    : layout ? `${phase ?? "unknown"}:${postGameField}:${JSON.stringify(layout)}`
+      : `unmeasured:${phase ?? "unknown"}:${postGameField}`;
+  const liveLayout = responsiveLayout?.mode === "field" ? responsiveLayout : null;
+  const activeCardKeys = new Set([...radiantCards, ...direCards].map(card => card.key));
+  const activeCardKeySignature = [...activeCardKeys].sort().join("|");
+  useEffect(() => {
+    if (!popover) return;
+    if (popoverLayoutSignature.current !== layoutSignature || !activeCardKeys.has(popover.key)) {
+      popoverLayoutSignature.current = null;
+      setPopover(null);
+    }
+  }, [activeCardKeySignature, layoutSignature, popover?.key]);
+  const popoverToShow = popover && popoverLayoutSignature.current === layoutSignature
+    && activeCardKeys.has(popover.key) && liveLayout?.fit.form !== "full" ? popover : null;
+  const openFieldCard = (card: { key: string }, anchor: HTMLElement) => {
+    if (!liveLayout || liveLayout.fit.form === "full" || !field.box) return;
+    const host = field.ref.current;
+    if (!host) return;
+    const hostRect = host.getBoundingClientRect();
+    const cardRect = anchor.getBoundingClientRect();
+    anchor.focus();
+    popoverLayoutSignature.current = layoutSignature;
+    setPopover({
+      key: card.key,
+      anchor: {
+        x: cardRect.left - hostRect.left,
+        y: cardRect.top - hostRect.top,
+        w: cardRect.width,
+        h: cardRect.height,
+      },
+    });
+  };
   const activeReplay = showPostGame && replayEpochMatches ? postGameReplay : null;
   const recapMatch = postGame?.epoch === null || postGame?.epoch === undefined
     ? null
@@ -281,21 +324,40 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
   const wideStats = sideWidth >= 260;
   const roomyField = layout?.mode === "field" && sideWidth >= 320 && layout.card.h >= CENTER_ROOMY_CARD_MIN_H;
   const ownFieldMode = layout?.mode === "field" ? ownFieldCardMode(layout.card) : undefined;
-  const regions = layout?.mode === "field" ? layout : null;
-  const position = (rect: { x: number; y: number; w: number; h: number }): CSSProperties =>
-    ({ position: "absolute", left: rect.x, top: rect.y, width: rect.w, height: rect.h });
+  const regions = layout?.mode === "field" ? {
+    radiant: layout.radiant,
+    centre: "centre" in layout ? layout.centre : layout.map,
+    dire: layout.dire,
+  } : null;
+  const position = (rect: { x: number; y: number; w: number; h: number }, card?: { w: number; h: number }): CSSProperties =>
+    ({ position: "absolute", left: rect.x, top: rect.y, width: rect.w, height: rect.h,
+      ...(card ? { "--field-card-w": `${card.w}px`, "--field-card-h": `${card.h}px` } : {}) } as CSSProperties);
+  const fullCardProps = postGameField || responsiveLayout?.mode === "field" && responsiveLayout.fit.form === "full"
+    ? { wideStats, roomyField }
+    : {};
+  const fullOwnCardProps = postGameField || responsiveLayout?.mode === "field" && responsiveLayout.fit.form === "full"
+    ? { wideStats, ownFieldMode }
+    : {};
+  const popoverFit = cardFit(POPOVER_SIZE);
+  const popoverCard = popoverToShow
+    ? [...radiantCards, ...direCards].find(card => card.key === popoverToShow.key) ?? null
+    : null;
+  const popoverNode = popoverToShow && popoverCard && field.box && popoverFit ? (
+    <HeroCardPopover rect={popoverRect(popoverToShow.anchor, field.box)}
+      label={popoverCard.heroName ?? (locale === "en" ? "Full hero card" : "การ์ดฮีโร่แบบเต็ม")}
+      onClose={() => { popoverLayoutSignature.current = null; setPopover(null); }}>
+      {popoverCard.side === "own"
+        ? <OwnHeroCard locale={locale} own={own} loadout={loadout} slot={popoverCard.slot}
+          stale={stale || hostLost} ageMs={hostLost ? null : own.ageMs} hasLatestResult={false}
+          headingId="center-own-popover-heading" headingLabel={{ title: text.ownHero, latestResult: text.latestResult }}
+          fieldCard wideStats={POPOVER_SIZE.w >= 260}
+          ownFieldMode={ownFieldCardMode(POPOVER_SIZE)} youLabel={cardsText.you} fit={popoverFit} />
+        : <CompactHeroCardItem card={popoverCard} locale={locale} fieldCard fit={popoverFit}
+          wideStats={POPOVER_SIZE.w >= 260} roomyField={POPOVER_SIZE.w >= 320 && POPOVER_SIZE.h >= CENTER_ROOMY_CARD_MIN_H} />}
+    </HeroCardPopover>
+  ) : null;
 
-  if (!layout || layout.mode === "too_small") return (
-    <main className="deck-root deck-field-root" data-layout="too_small" lang={locale}>
-      {/* The measured host stays mounted so the first measurement (and every resize) can leave this state. */}
-      <div className="deck-centered-host deck-field-too-small" ref={field.ref} role="status">
-        <h2>{locale === "en" ? "Window too small" : "หน้าต่างเล็กเกินไป"}</h2>
-        <p>{locale === "en" ? "Enlarge the window to show all ten cards and the minimap." : "ขยายหน้าต่างเพื่อแสดงการ์ดทั้งสิบใบและแผนที่ครบถ้วน"}</p>
-      </div>
-    </main>
-  );
-
-  if (liveFieldKind({ phase, hostLost, showPostGame }) === "idle") return (
+  if (idle) return (
     <main className="deck-root deck-field-root" lang={locale} data-state={state.state} data-layout="idle">
       <div className="deck-centered-host" ref={field.ref} data-layout="idle">
         <IdleBoardContainer locale={locale === "en" ? "en" : "th"} status={status} hostLost={hostLost} steamStatus={steamStatus} launch={launch} setup={setup}
@@ -312,17 +374,32 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
     </main>
   );
 
+  if (!layout || layout.mode === "too_small") return (
+    <main className="deck-root deck-field-root" data-layout="too_small" lang={locale}>
+      {/* The measured host stays mounted so the first measurement (and every resize) can leave this state. */}
+      <div className="deck-centered-host deck-field-too-small" ref={field.ref} role="status">
+        <h2>{locale === "en" ? "Window too small" : "หน้าต่างเล็กเกินไป"}</h2>
+        <p>{locale === "en" ? "Enlarge the window to show all ten cards and the minimap." : "ขยายหน้าต่างเพื่อแสดงการ์ดทั้งสิบใบและแผนที่ครบถ้วน"}</p>
+      </div>
+    </main>
+  );
+
   return (
     <main className="deck-root deck-field-root" lang={locale} data-state={state.state} data-draft={draft || undefined} data-draft-column="true">
-      <div className="deck-centered-host" ref={field.ref} data-layout="field">
-        <section className="deck-field-region deck-field-team" style={position(regions!.radiant)} data-region="radiant" data-testid="center-team-radiant">
+      <div className="deck-centered-host" ref={field.ref} data-layout="field" data-arrangement={responsiveLayout?.mode === "field" ? responsiveLayout.arrangement : undefined}>
+        <section className="deck-field-region deck-field-team" style={position(regions!.radiant, responsiveLayout?.mode === "field" ? responsiveLayout.card : undefined)} data-region="radiant" data-testid="center-team-radiant">
           {showPostGame ? <PostGameFinalCards cards={summary.frozenCards.filter(card => card.team === "radiant")} locale={locale} label={cardsText.radiant} />
-            : <CompactHeroCards cards={radiantCards} locale={locale} label={cardsText.radiant} fieldCard wideStats={wideStats} roomyField={roomyField}
+            : <CompactHeroCards cards={radiantCards} locale={locale} label={cardsText.radiant} fieldCard
+            {...(responsiveLayout?.mode === "field" ? { fieldDirection: responsiveLayout.cardDirection, fit: responsiveLayout.fit, onOpenCard: openFieldCard } : {})}
+            {...fullCardProps}
             renderOwn={card => <OwnHeroCard key={card.key} locale={locale} own={own} loadout={loadout} slot={card.slot}
               stale={stale || hostLost} ageMs={hostLost ? null : own.ageMs} hasLatestResult={false} headingId="center-own-heading"
-              headingLabel={{ title: text.ownHero, latestResult: text.latestResult }} fieldCard wideStats={wideStats} ownFieldMode={ownFieldMode} youLabel={cardsText.you} />} />}
+              headingLabel={{ title: text.ownHero, latestResult: text.latestResult }} fieldCard {...fullOwnCardProps} youLabel={cardsText.you}
+              fit={liveLayout && !postGameField ? liveLayout.fit : undefined}
+              onOpen={liveLayout && !postGameField ? anchor => openFieldCard(card, anchor) : undefined} />}
+            />}
         </section>
-        <section className="deck-field-region deck-field-map" style={position(regions!.map)} data-region="map" data-testid="center-map-region">
+        <section className="deck-field-region deck-field-map" style={position(regions!.centre)} data-region={postGameField ? "map" : "centre"} data-testid="center-map-region">
           {draft ? <>
             <div className="deck-field-draft-scoreboard"><ScoreboardHeader snapshot={snapshot} phase={phase} locale={locale === "en" ? "en" : "th"} /></div>
             <div className="deck-field-draft-row" data-testid="center-draft-region">
@@ -335,10 +412,13 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
             onPickReplay={() => { void pickReplay(); }} pickPending={pickPending} pickFailed={pickFailed} />
             : <MinimapPanel locale={locale} layout="field" steamStatus={steamStatus} snapshot={snapshot} gamePhase={phase} />}
         </section>
-        <section className="deck-field-region deck-field-team" style={position(regions!.dire)} data-region="dire" data-testid="center-team-dire">
+        <section className="deck-field-region deck-field-team" style={position(regions!.dire, responsiveLayout?.mode === "field" ? responsiveLayout.card : undefined)} data-region="dire" data-testid="center-team-dire">
           {showPostGame ? <PostGameFinalCards cards={summary.frozenCards.filter(card => card.team === "dire")} locale={locale} label={cardsText.dire} />
-            : <CompactHeroCards cards={direCards} locale={locale} label={cardsText.dire} fieldCard wideStats={wideStats} roomyField={roomyField} />}
+            : <CompactHeroCards cards={direCards} locale={locale} label={cardsText.dire} fieldCard
+              {...(responsiveLayout?.mode === "field" ? { fieldDirection: responsiveLayout.cardDirection, fit: responsiveLayout.fit, onOpenCard: openFieldCard } : {})}
+              {...fullCardProps} />}
         </section>
+        {popoverNode}
       </div>
     </main>
   );

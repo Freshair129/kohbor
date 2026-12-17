@@ -232,7 +232,7 @@ const centerLiveBox = (w: number, h: number) => ({ width: w - 208, height: h - 1
 const centerInside = (r: Rect, w: number, h: number) => r.x >= 0 && r.y >= 0 && r.x + r.w <= w && r.y + r.h <= h && r.w > 0 && r.h > 0;
 const centerOverlap = (a: Rect, b: Rect) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0;
 
-test("centred mode places Radiant, minimap, and Dire without overflow at each supported viewport", () => {
+test("post-game centred mode places Radiant, minimap, and Dire without overflow at each supported viewport", () => {
   assert.equal(CENTER_ROOMY_CARD_MIN_H, 170);
   for (const [name, w, h] of CENTER_WINDOWS) {
     const { width, height } = centerLiveBox(w, h);
@@ -268,15 +268,19 @@ test("centred mode places Radiant, minimap, and Dire without overflow at each su
   }
 });
 
-test("centred field renders ten slot-ordered replay cards with same-height team columns and no duplicate status strip", () => {
+test("centred responsive field wires selected arrangements and retains post-game geometry", () => {
   const deck = readFileSync(new URL("../src/deck/Deck.tsx", import.meta.url), "utf8");
   const cardCss = readFileSync(new URL("../src/live/heroCard.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const liveCss = readFileSync(new URL("../src/live/secondMonitor.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   assert.match(deck, /orderBySlot\(\[ownModel, \.\.\.allyCards\]\)/);
   assert.match(deck, /<section className="deck-field-region deck-field-team"[^>]*data-region="radiant"/);
   assert.match(deck, /<section className="deck-field-region deck-field-team"[^>]*data-region="dire"/);
-  assert.match(deck, /<section className="deck-field-region deck-field-map"[^>]*data-region="map"/);
+  assert.match(deck, /<section className="deck-field-region deck-field-map"[^>]*data-region=\{postGameField \? "map" : "centre"\}/);
   assert.doesNotMatch(deck, /gsi-phase-strip|deck-field-phase/);
+  assert.match(deck, /liveFieldLayout\(\{ \.\.\.field\.box, centre: draft \? "draft" : "map" \}\)/);
+  assert.match(deck, /postGameField[\s\S]*?centeredLiveLayout\(field\.box\)/);
+  assert.match(deck, /data-arrangement=\{responsiveLayout\?\.mode === "field" \? responsiveLayout\.arrangement : undefined\}/);
+  assert.match(deck, /fieldDirection: responsiveLayout\.cardDirection, fit: responsiveLayout\.fit/);
   assert.match(deck, /draft \? <>[\s\S]*?<div className="deck-field-draft-row"/);
   assert.match(deck, /<DraftBarStrip frame=\{draftBar\}/);
   assert.match(deck, /<DraftDeckPanel visible \/>/);
@@ -289,8 +293,10 @@ test("centred field renders ten slot-ordered replay cards with same-height team 
   assert.match(deck, /sideWidth >= 320/);
   const cardSource = readFileSync(new URL("../src/live/HeroCard.tsx", import.meta.url), "utf8");
   assert.match(cardSource, /lhc-list-field-\$\{fieldDirection\}/);
-  assert.match(cardCss, /\.lhc-list-field-row\s*\{[^}]*grid-template-columns:\s*repeat\(5,/);
+  assert.match(cardCss, /\.lhc-list-field-row\s*\{[^}]*grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*var\(--field-card-w,\s*1fr\)\)\)/);
   assert.match(cardCss, /\.lhc-list-field\s*\{[^}]*grid-template-rows:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(cardCss, /\.lhc-list-field-column\s*\{[^}]*grid-template-rows:\s*repeat\(5,\s*minmax\(0,\s*var\(--field-card-h,\s*1fr\)\)\)/);
+  assert.match(deck, /"--field-card-w": `\$\{card\.w\}px`, "--field-card-h": `\$\{card\.h\}px`/);
   assert.match(liveCss, /\.deck-field-map\s*\{[^}]*display:\s*flex/);
   assert.match(liveCss, /\.deck-field-region\s*\{[^}]*overflow:\s*hidden/);
   assert.match(liveCss, /\.app\[data-page="live"\] \.shell-live-page > \.deck-field-root/);
@@ -299,7 +305,7 @@ test("centred field renders ten slot-ordered replay cards with same-height team 
   assert.doesNotMatch(liveCss, /overflow(?:-[xy])?:\s*(?:auto|scroll)/);
 });
 
-test("own compact stat grid uses 2x4 at both target viewports and falls back below its measured threshold", () => {
+test("post-game own compact stat grid uses 2x4 at both target viewports and falls back below its measured threshold", () => {
   const targetCards: { name: string; card: { w: number; h: number } }[] = [];
   for (const [name, width, height] of [["pinned 1920x1080", 1920, 1080], ["pinned 1440x900", 1440, 900]] as const) {
     targetCards.push({ name, card: placed("right", width, height).card });
@@ -364,7 +370,7 @@ function minOwnFieldCardHeight(mode: ReturnType<typeof ownFieldCardMode>, statHe
   return 18 + 14 + 22 + 22 + statHeight + 2;
 }
 
-test("undersized centred boxes use a clear state rather than scrolling or clipping cards", () => {
+test("undersized post-game centred boxes use a clear state rather than scrolling or clipping cards", () => {
   assert.deepEqual(centeredLiveLayout({ width: 700, height: 500 }), { mode: "too_small" });
   assert.deepEqual(centeredLiveLayout({ width: 950, height: 700 }), { mode: "too_small" }, "narrow cards need enough room for every 12 px stat row");
   assert.equal(centeredLiveLayout({ width: 950, height: 796 }).mode, "field", "narrow stat rows fit at their measured floor");

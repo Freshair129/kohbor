@@ -313,6 +313,10 @@ Read each figure with its catalog notes and linked SRS requirements. Short label
 
 ## UX review amendments (2026-11-25, DEC-UX-REVIEW-20261125)
 
+### 4.0.2 Responsive Live design conventions (UI-002, UI-017)
+
+**Design conventions, not acceptance thresholds.** A comfortable minimap is 320 px; the floor is a 200 px minimap with ten 40 px portrait cards. Full cards keep their measured floors: 260×114 with wide stats and 224×156 otherwise. The minimap toolbar stays 54 px. The reduced card uses the section order defined in UI-002. On the Live page, the shell header stays on one row: chip details drop first, then chip labels so a chip becomes a dot with its tooltip, then the labels of the Start and mute controls. No chip disappears, and the second-monitor switch stays reachable. The build fit check sets the final cell floors of each section; record those floors here afterwards.
+
 ### Post-game Live panel (UI-002)
 
 The host retains the last finished match record (epoch, install-keyed match hash, observed end values and ended time) across the phase returning to none and application restart. Live associates the panel with that exact record, keeps its epoch visible in none/menu, and provides a reopen action until the next draft (the 'ดูสรุปเต็ม' button of the Idle Board's last-match card). A hidden window can surface or reach the panel after match end. The panel has three steps: recap; download the replay in Dota while showing watcher and parse state, plus manual `.dem` selection; and analysis only after a validated bundle matches the same recorded match. Kohbor explains the Dota step and never clicks in the game. If watcher status is unavailable, show unknown. Do not infer win/loss from kills; unknown says "— ไม่ทราบ". Format the score as "Radiant 33 : 23 Dire" using admitted scores and localize recap event rows.
