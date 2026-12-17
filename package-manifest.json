@@ -528,8 +528,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/enemy_timers.rs",
-      "bytes": 71974,
-      "sha256": "68fc1d90ba70423b1d95d5bbbe2284317d2b7917bd1b26888531bed911fe3e6e"
+      "bytes": 73920,
+      "sha256": "e7722f9383ccd67e12d678a8157bd634060864c1b4fd2de8c71c54cbc530129a"
     },
     {
       "path": "apps/desktop/src-tauri/src/game_data.rs",
@@ -933,13 +933,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/intent_answer.rs",
-      "bytes": 42412,
-      "sha256": "f191e0b54c5a8de13caea6155677cb3cc21c788965c9bb1696b899264719ba8e"
+      "bytes": 68100,
+      "sha256": "698ac9cb63833e455e8db52fca9a9324342a0710d853e9b56dbb1af7b80461dd"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/intent_wire.rs",
-      "bytes": 41031,
-      "sha256": "381829d97ccced47d6184a3cc8caef3c85e7737c7f8f82acf741d00316040b29"
+      "bytes": 43217,
+      "sha256": "84a694efa3707bd6ac47434d454f1470618d26c4af259606e8c78c04fe08b731"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/last_turn.rs",
@@ -15803,8 +15803,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 559189,
-      "sha256": "983c66dbd7e9ae21792bd4edb840859a6c0abec3c84ead2ab7a40e2b386fc451"
+      "bytes": 559188,
+      "sha256": "ff26967743f1920bc24af6a47fded203f5bc5a7bc39f9810aa3c877b0fbbabd5"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -16803,8 +16803,8 @@
     },
     {
       "path": "crates/kohbor-voice/NOTES.md",
-      "bytes": 30877,
-      "sha256": "fd24601b4d18aad68da172ea0277b19f5dfd7b2be92f3ff7f8a586ceeec3f1da"
+      "bytes": 32124,
+      "sha256": "085f50bd85dc8ee5e262ef173dc838c73c22e9916321f09ac3a9672180df90bc"
     },
     {
       "path": "crates/kohbor-voice/data/hero-aliases.b7024.json",
@@ -16833,8 +16833,8 @@
     },
     {
       "path": "crates/kohbor-voice/src/intent.rs",
-      "bytes": 14507,
-      "sha256": "0cd3ae7ac04390cfe6fff5932e16888815764ee268bc555c61d7d18892b7d11e"
+      "bytes": 16659,
+      "sha256": "decc6cc813758773e0f112f09a4d660d93476a92dcaa74ce5f7f93fccdc0c747"
     },
     {
       "path": "crates/kohbor-voice/src/lib.rs",
@@ -16883,13 +16883,13 @@
     },
     {
       "path": "crates/kohbor-voice/tests/carry_tags.rs",
-      "bytes": 11803,
-      "sha256": "f0b5814b7caa62476855d30e87ef0e92a429422c94cd1c3de0a78352f63a1d98"
+      "bytes": 12203,
+      "sha256": "cd73218ebd2b0cc41c95ddb0004e9d21cf8177907ffb2569b3984c9c27b6a835"
     },
     {
       "path": "crates/kohbor-voice/tests/hero_aliases_data.rs",
-      "bytes": 23855,
-      "sha256": "6375e9f2cb3f08e7c9e9cfae9c5e5c94de231e72e0bf4299073ed130e978a7a5"
+      "bytes": 23918,
+      "sha256": "9e0a226146e357353a6bb175b1c7052c1dba09ced9ece9111821258c8478b36a"
     },
     {
       "path": "crates/kohbor-voice/tests/hero_aliases_loader.rs",
@@ -16898,8 +16898,8 @@
     },
     {
       "path": "crates/kohbor-voice/tests/intent.rs",
-      "bytes": 34332,
-      "sha256": "7bf8d9b9ae3e1cc5014e3a8afc8d2c72b52ec9b24d97567affce96c0f56aa7d4"
+      "bytes": 38321,
+      "sha256": "ee55d44f1e10f47cfef47513e4de49f07ffe7ec55f3bddf0b7e2ae4943f677f3"
     },
     {
       "path": "crates/kohbor-voice/tests/ollama.rs",
@@ -17758,13 +17758,13 @@
     },
     {
       "path": "docs/domains/local-voice/CARD.md",
-      "bytes": 7879,
-      "sha256": "a5db7c3b2c557ae932dfb71cb8487368b4d854718e152ba2c8cd1b1ff661b29c"
+      "bytes": 8866,
+      "sha256": "ed721eff63e61e180df0ebfa1da8607f8896dcd856e26c32229711292d712fdb"
     },
     {
       "path": "docs/domains/local-voice/state.json",
-      "bytes": 6683,
-      "sha256": "0ff5db865074568bc33bc4da7aaab02ed75d33df28f508b6cdf4214489c1c84e"
+      "bytes": 7181,
+      "sha256": "253f13034926f39d82f54c94df3809a83a96412f61163bdf209bb6cee8793a77"
     },
     {
       "path": "docs/domains/online-services/CARD.md",

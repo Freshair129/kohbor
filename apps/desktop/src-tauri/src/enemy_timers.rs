@@ -768,6 +768,7 @@ pub(crate) fn voice_bridge(
 ) -> crate::voice::intent_wire::TimerBridge {
     use crate::voice::intent_wire::{timer_kind, TimerBridge};
     let start_app = app.clone();
+    let remaining_app = app.clone();
     TimerBridge {
         roster: std::sync::Arc::new(crate::capture_host::enemy_roster_snapshot),
         start: std::sync::Arc::new(move |slot, kind, key_down_game_s| {
@@ -785,7 +786,21 @@ pub(crate) fn voice_bridge(
             state.enemy_timers.reset(&app, slot, timer_kind(kind))
         }),
         game_s: std::sync::Arc::new(move || runtime.enemy_timer_clock().game_s),
+        remaining: std::sync::Arc::new(move |slot, kind| {
+            let state = remaining_app.try_state::<crate::AppState>()?;
+            let view = state.enemy_timers.view(&remaining_app);
+            running_remaining_s(&view.timers, slot, timer_kind(kind))
+        }),
     }
+}
+
+/// Seconds left on the running timer of this slot and kind in a strip view. `None` when there is
+/// no such timer or it has already run out: a spoken reply then names no number.
+fn running_remaining_s(timers: &[TimerView], slot: u8, kind: TimerKind) -> Option<u32> {
+    timers
+        .iter()
+        .find(|timer| timer.slot == slot && timer.kind == kind && timer.state == "running")
+        .map(|timer| timer.remaining_s)
 }
 
 fn timers_window_only(webview: &tauri::Webview) -> Result<(), String> {
@@ -1298,6 +1313,35 @@ mod tests {
             !serialized.contains("observed"),
             "a timer view must never serialize as an observation: {serialized}"
         );
+    }
+
+    /// Evidence class: synthetic timer rows; the spoken "already tracking" reply reads this.
+    #[test]
+    fn remaining_seconds_are_reported_only_for_a_running_timer_of_that_slot_and_kind() {
+        let row = |slot, kind, remaining_s, state| TimerView {
+            slot,
+            kind,
+            duration_s: 95,
+            remaining_s,
+            level: None,
+            state,
+            source: TimerSource::UserReported,
+        };
+        let timers = vec![
+            row(1, TimerKind::Bkb, 42, "running"),
+            row(1, TimerKind::Ult, 0, "estimated_ready"),
+            row(3, TimerKind::Ult, 17, "running"),
+        ];
+        assert_eq!(running_remaining_s(&timers, 1, TimerKind::Bkb), Some(42));
+        assert_eq!(running_remaining_s(&timers, 3, TimerKind::Ult), Some(17));
+        assert_eq!(
+            running_remaining_s(&timers, 1, TimerKind::Ult),
+            None,
+            "a timer that already ran out names no number"
+        );
+        assert_eq!(running_remaining_s(&timers, 3, TimerKind::Bkb), None);
+        assert_eq!(running_remaining_s(&timers, 2, TimerKind::Bkb), None);
+        assert_eq!(running_remaining_s(&[], 1, TimerKind::Bkb), None);
     }
 
     /// Evidence class: synthetic store/game-clock trace for a key-down report.
