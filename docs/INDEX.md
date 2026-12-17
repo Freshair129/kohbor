@@ -123,6 +123,7 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 | [Website prototype](../apps/website/README.md) | design | no front matter; agent design, not owner reviewed | Scroll-driven marketing page prototype with a 3D stage and a rendered film; how to run and deploy it, design decisions, copy sources, what was checked, open owner decisions (a public website is not in the PRD scope) | Product owner, UX |
 | [Website hero images](../apps/website/assets/heroes/README.md) | notes | no front matter | The six hero portraits on the website hologram, copied from the bundled game-build 6989 icons (provenance in that folder) | Website |
 | [Website map image](../apps/website/assets/map/README.md) | notes | no front matter | The 256×256 field image the website stage reads, traced from the bundled build-6989 map overview | Website |
+| [Live page fit check](../apps/desktop/tests/fit/README.md) | runbook | no front matter | How to run the browser fit check of the Live page over the window sizes of DEC-LIVE-RESPONSIVE-20261216 (`live-fit.mjs`, dev mock with fixture heroes); synthetic evidence only, says nothing about the native window or a live match (UI-002, UI-017) | Engineering, QA |
 
 ## 9. Account, backend and commerce
 
