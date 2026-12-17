@@ -1233,8 +1233,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/AnalyticsPage.tsx",
-      "bytes": 115802,
-      "sha256": "265e8f309d9324b8a0d32de3fdac5e7bfddbfc2b600755b7c960d42da1998570"
+      "bytes": 115733,
+      "sha256": "2c0b1a59b8b5c214c4331f490ab3fdeb609b43ec5af1f8b1890747560306c135"
     },
     {
       "path": "apps/desktop/src/analytics/AnalyticsSettings.tsx",
@@ -1313,8 +1313,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/analyticsModel.ts",
-      "bytes": 9597,
-      "sha256": "dd18c52064281a62f7f06e0186ca0d28ecadb3337055db0d41f51ff88f5fdeef"
+      "bytes": 9542,
+      "sha256": "71848bcf82b6bf2490d3e86f66c7b7f344f62ca628f33e1f9de5229626e09804"
     },
     {
       "path": "apps/desktop/src/analytics/analyticsP01.css",
@@ -14248,8 +14248,8 @@
     },
     {
       "path": "apps/desktop/src/replay/MatchViewPanel.tsx",
-      "bytes": 21968,
-      "sha256": "c36b40ad1e07750a323193462fe04e14bbfa8658341ead92515af92d5132cc38"
+      "bytes": 21944,
+      "sha256": "ea3c1b9fc017381e0bf23d2dfaf78e46762816c74531721fb77cc4f0a338d3eb"
     },
     {
       "path": "apps/desktop/src/replay/ReplayHeatmapPanel.tsx",
@@ -14263,8 +14263,8 @@
     },
     {
       "path": "apps/desktop/src/replay/ReplayPanel.tsx",
-      "bytes": 909,
-      "sha256": "9a2ed4febb7ae062fc0d191d8f35a419043e2eea8884692dbe3318be9ab2af83"
+      "bytes": 878,
+      "sha256": "8e5cd63834dc4b17b47e6d36e61ccd6233e557a24c24e6cd47428ad1babdc720"
     },
     {
       "path": "apps/desktop/src/replay/admission.ts",
@@ -14963,13 +14963,13 @@
     },
     {
       "path": "apps/desktop/tests/evidence/UI-040-node-tests.txt",
-      "bytes": 36579,
-      "sha256": "c3405291d1ada4ce0436cb6a6d95b1d5b023358a092b5f41f2000215f432bceb"
+      "bytes": 36566,
+      "sha256": "d12c4ba4ac690eb26f6c4896d71ef21645e3203026923d99d986dd230c361d00"
     },
     {
       "path": "apps/desktop/tests/evidence/UI-040-synthetic.receipt.json",
-      "bytes": 4339,
-      "sha256": "f3195e71b302299227266cf6bf12c268fae9b94bb836a85bc3de2d55be231b8e"
+      "bytes": 4524,
+      "sha256": "0c5cad564512f78943c6d155f94cded0ede356406ec1724202db4dce4742f03f"
     },
     {
       "path": "apps/desktop/tests/fixtures/analyticsBundleFixture.mjs",
@@ -15803,8 +15803,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 559971,
-      "sha256": "f9e15e292d0626c927574b9b08b67d8e07522edd9a78f9642104db3fcbefc2a5"
+      "bytes": 561684,
+      "sha256": "f242bdb46855fd9943efa0d15477770daa6fcb82a226322518bccac7a2df68c9"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -18063,8 +18063,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 98723,
-      "sha256": "68cf5f6c0c6411a40f386c551bfa413e5861139c9c0ae927b6af2e530eccba4f"
+      "bytes": 100027,
+      "sha256": "2372559e00152bf14280efc8a3bf0008eba6fc1a7adeba794fe22d26940fc615"
     },
     {
       "path": "docs/requirements/SRS.md",
