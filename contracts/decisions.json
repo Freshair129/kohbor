@@ -3759,6 +3759,18 @@
       ],
       "safe_interim": "Until the Idle Board is built and verified, the Live page keeps its current behaviour; the amended text is the target, not an implementation claim.",
       "closure_evidence": "Synthetic, native and live evidence for the Idle Board (all NOT_RUN today). The owner has read and confirmed the UI-002 / AC-UI-002 wording (2026-12-16)."
+    },
+    {
+      "id": "DEC-HEADER-CHIPS-DOTA-CLOSED-20261216",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "The shell header status chips while Dota 2 is closed (UI-002) and the matching wording of AC-UI-002.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-17",
+      "channel": "owner in chat with the lead session 2026-12-17, given in reply to a question about the five recommended answers of the CR record, relayed by the lead and recorded by an agent (docs/governance/records/2026-12-16-cr-header-chips-dota-closed.md)",
+      "owner_words": "ตอบตามที่แนะนำ",
+      "decision": "UI-002 is amended. While Dota 2 is known not to be running (dota_running false) and the host answers, the shell header shows only the GSI chip, the Lab minimap-recording chip when active and the GSI setup button; the phase, data-age, capture and deck chips are hidden and return as soon as Dota 2 runs. Unknown Dota state or host loss shows all chips. Scope: every page except Overview, which keeps its UI-020 behaviour. During launch_pending the chips stay hidden until dota_running is true. No new data source. Applied by an agent from the patch text of the CR record; the wording awaits the owner's read."
     }
   ]
 }

@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 139162,
-      "sha256": "4452ea2b5bd904efdb39e614dce08787752ea7470071a69550bb51d19d224743"
+      "bytes": 139564,
+      "sha256": "70b19ab30d926e5bffc5da547ff3dcd57e81ca9c2f044a12a22680adc97e3601"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -15683,8 +15683,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 399107,
-      "sha256": "2479b1d35b7c10a40fd2da20dc528923a3fa5423d777f5760d468c74f40d89a4"
+      "bytes": 400411,
+      "sha256": "583a0b280bec0cbd88224425b0e4083296ccf7657e18781f304f8396c2c75aad"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -15803,8 +15803,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 572207,
-      "sha256": "087aa055454cab0152d12febb0f95a1a1685cacc9a2887131efe9f807f578806"
+      "bytes": 561684,
+      "sha256": "f242bdb46855fd9943efa0d15477770daa6fcb82a226322518bccac7a2df68c9"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17043,8 +17043,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 45231,
-      "sha256": "190250fa0019d608f61b923f30320a49e66b23fd8fac5f2e9f413428307ae1f6"
+      "bytes": 45470,
+      "sha256": "0398c99628984628feab3f7543cec91d8060de9529d1f0abde9895cbce30303e"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17828,13 +17828,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 48484,
-      "sha256": "bdc794c595b4f1526ac273edddbecebdadc813a1c867a37f450c085db44e3c62"
+      "bytes": 48830,
+      "sha256": "95b09fa990ec7573bb0834979745c5fddbeb0dd22ad48b08c376ff14cf27ff8e"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 288741,
-      "sha256": "0a59ca2eea0d16f36d60a0d03fbc39810b942211894d34ac064cb540028f3798"
+      "bytes": 289712,
+      "sha256": "bad9361c85ee2d3659cca289f2c3fd2f7743c2d14244bd0ec62a1dbbd4c0e615"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -17992,6 +17992,11 @@
       "sha256": "5c1149b94c2407a70388c7576a5404ed8d60994f2caf02cabac478040eefc67a"
     },
     {
+      "path": "docs/governance/records/2026-12-16-cr-header-chips-dota-closed.md",
+      "bytes": 9170,
+      "sha256": "dc94985b93d8dacfb278af0a94b732b6e2fd177c28a5f939ec111a02dfdaf07c"
+    },
+    {
       "path": "docs/governance/records/2026-12-16-cr-live-idle-board.md",
       "bytes": 6169,
       "sha256": "b1dbcdf21228d2f0c0b0501afd6afa597ee5021b219584cd270e2b4f7fd2f970"
@@ -18063,8 +18068,8 @@
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 394210,
-      "sha256": "5fa540fc0e952d85505077e8864f60402e4d08b99d49b05870df7477e6baa797"
+      "bytes": 394993,
+      "sha256": "c136a9417de0dec67c76fa277918115d41594c538170859f3357294718f17d25"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
