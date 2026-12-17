@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 139866,
-      "sha256": "d161d5eee0efc7dfa41c1a77314bc8da290c0966f78c4e28a496c9e7391bfd7d"
+      "bytes": 140268,
+      "sha256": "37d37640b80a72bb38a9f16c756c4fc4448d18d8ce4c1f10b460d39301c4a7b1"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -1233,8 +1233,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/AnalyticsPage.tsx",
-      "bytes": 115802,
-      "sha256": "265e8f309d9324b8a0d32de3fdac5e7bfddbfc2b600755b7c960d42da1998570"
+      "bytes": 115733,
+      "sha256": "2c0b1a59b8b5c214c4331f490ab3fdeb609b43ec5af1f8b1890747560306c135"
     },
     {
       "path": "apps/desktop/src/analytics/AnalyticsSettings.tsx",
@@ -1313,8 +1313,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/analyticsModel.ts",
-      "bytes": 9597,
-      "sha256": "dd18c52064281a62f7f06e0186ca0d28ecadb3337055db0d41f51ff88f5fdeef"
+      "bytes": 9542,
+      "sha256": "71848bcf82b6bf2490d3e86f66c7b7f344f62ca628f33e1f9de5229626e09804"
     },
     {
       "path": "apps/desktop/src/analytics/analyticsP01.css",
@@ -14258,8 +14258,8 @@
     },
     {
       "path": "apps/desktop/src/replay/MatchViewPanel.tsx",
-      "bytes": 21968,
-      "sha256": "c36b40ad1e07750a323193462fe04e14bbfa8658341ead92515af92d5132cc38"
+      "bytes": 21944,
+      "sha256": "ea3c1b9fc017381e0bf23d2dfaf78e46762816c74531721fb77cc4f0a338d3eb"
     },
     {
       "path": "apps/desktop/src/replay/ReplayHeatmapPanel.tsx",
@@ -14273,8 +14273,8 @@
     },
     {
       "path": "apps/desktop/src/replay/ReplayPanel.tsx",
-      "bytes": 909,
-      "sha256": "9a2ed4febb7ae062fc0d191d8f35a419043e2eea8884692dbe3318be9ab2af83"
+      "bytes": 878,
+      "sha256": "8e5cd63834dc4b17b47e6d36e61ccd6233e557a24c24e6cd47428ad1babdc720"
     },
     {
       "path": "apps/desktop/src/replay/admission.ts",
@@ -14973,13 +14973,13 @@
     },
     {
       "path": "apps/desktop/tests/evidence/UI-040-node-tests.txt",
-      "bytes": 36579,
-      "sha256": "c3405291d1ada4ce0436cb6a6d95b1d5b023358a092b5f41f2000215f432bceb"
+      "bytes": 36566,
+      "sha256": "d12c4ba4ac690eb26f6c4896d71ef21645e3203026923d99d986dd230c361d00"
     },
     {
       "path": "apps/desktop/tests/evidence/UI-040-synthetic.receipt.json",
-      "bytes": 4339,
-      "sha256": "f3195e71b302299227266cf6bf12c268fae9b94bb836a85bc3de2d55be231b8e"
+      "bytes": 4524,
+      "sha256": "0c5cad564512f78943c6d155f94cded0ede356406ec1724202db4dce4742f03f"
     },
     {
       "path": "apps/desktop/tests/fit/README.md",
@@ -15723,8 +15723,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 402466,
-      "sha256": "a0c77bc8b369512949194186a5a00d8a69b4613d77882633c67e8b30e9465135"
+      "bytes": 403770,
+      "sha256": "4fa02d018c51a99c8f48502141152d08cb8d4f4a7329920b174cc92d62f45c3b"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -15843,8 +15843,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 562236,
-      "sha256": "e42019c533a800ae059df24fab35d4a27b1a47216ceb4971e367f6ae7807265f"
+      "bytes": 564732,
+      "sha256": "f58444172eca51742a9267acb21d4dda7e759e4f3ca159d59b75353ebdb52e74"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17083,8 +17083,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 45819,
-      "sha256": "812e1cdcdbead42fd8575b27f707cb6228127b358872b95089166243bc95b461"
+      "bytes": 46058,
+      "sha256": "4c7404097cff96a14b652ce89e6ba0396a4ab180204eb36aab008f4ea8aa9ab9"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17868,13 +17868,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 48940,
-      "sha256": "6b3228efaa19328123c0bc084ad03d607d263a4181447ebc438b22d7d23ed06e"
+      "bytes": 49286,
+      "sha256": "b1e1db578f7bf9618528db30fbdad9064aaa6aa01ab3532f1c86075f5a21757e"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 290292,
-      "sha256": "2074d06067819a96d688b315bcbb23efeabad1b96afa25e0cc2604edc4851922"
+      "bytes": 291263,
+      "sha256": "f46f5036f850daf79a7009c13f0f3dfedfeaaadf6f9261890f0893c9e6ff3ae8"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -18032,6 +18032,11 @@
       "sha256": "5c1149b94c2407a70388c7576a5404ed8d60994f2caf02cabac478040eefc67a"
     },
     {
+      "path": "docs/governance/records/2026-12-16-cr-header-chips-dota-closed.md",
+      "bytes": 9170,
+      "sha256": "dc94985b93d8dacfb278af0a94b732b6e2fd177c28a5f939ec111a02dfdaf07c"
+    },
+    {
       "path": "docs/governance/records/2026-12-16-cr-live-idle-board.md",
       "bytes": 6169,
       "sha256": "b1dbcdf21228d2f0c0b0501afd6afa597ee5021b219584cd270e2b4f7fd2f970"
@@ -18103,13 +18108,13 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 99329,
-      "sha256": "f94157bc03b42210cddd9f7c46b52752639c4d229c879bf1790e6db0108fc5ea"
+      "bytes": 100633,
+      "sha256": "99020163ecbde4746feb221fb7aa1b8a9cef7e73030241915d85994aa6b8bfae"
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 396457,
-      "sha256": "b52755a264197d07e81664a4149c885228423272d892e5f9f21e8c6e0bfce7ea"
+      "bytes": 397240,
+      "sha256": "b6291e7272b3b79461c4d6a92d7b357264e66b29fda1034d7415ac0496e624d8"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
