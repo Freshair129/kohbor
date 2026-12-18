@@ -1,0 +1,35 @@
+RED RUN 2026-12-06: tools/voice/test_openthai_edge_sidecar.py written before the implementation, run against a stub openthai_edge_sidecar.py (only MAX_BYTES=0, RATE=0; no serve_streams/Engine/parse_header/main).
+cmd: python -I -B -m unittest discover -s tools/voice -p test_openthai_edge_sidecar.py -v   (system Python 3.14, no numpy: numpy tests and the model-backed test SKIP, skip is not a pass)
+
+test_ctc_head_needs_the_ctc_graph (test_openthai_edge_sidecar.EngineSeam.test_ctc_head_needs_the_ctc_graph) ... ERROR
+test_failed_warm_up_never_becomes_ready (test_openthai_edge_sidecar.EngineSeam.test_failed_warm_up_never_becomes_ready) ... skipped 'numpy not installed, SKIPPED'
+test_import_error_is_unavailable_other_error_is_device_error (test_openthai_edge_sidecar.EngineSeam.test_import_error_is_unavailable_other_error_is_device_error) ... ERROR
+test_missing_files_means_missing_model_and_loader_untouched (test_openthai_edge_sidecar.EngineSeam.test_missing_files_means_missing_model_and_loader_untouched) ... ERROR
+test_ready_only_after_a_successful_warm_up_decode (test_openthai_edge_sidecar.EngineSeam.test_ready_only_after_a_successful_warm_up_decode) ... skipped 'numpy not installed: warm-up audio needs it, SKIPPED'
+test_transcribe_converts_pcm_and_skips_very_short_input (test_openthai_edge_sidecar.EngineSeam.test_transcribe_converts_pcm_and_skips_very_short_input) ... skipped 'numpy not installed, SKIPPED'
+test_good_and_bad_headers (test_openthai_edge_sidecar.Header.test_good_and_bad_headers) ... ERROR
+test_limits_match_the_host (test_openthai_edge_sidecar.Header.test_limits_match_the_host) ... FAIL
+test_audio_buffer_is_zeroed_after_the_turn (test_openthai_edge_sidecar.Protocol.test_audio_buffer_is_zeroed_after_the_turn) ... ERROR
+test_bad_header_replies_unavailable_and_stops (test_openthai_edge_sidecar.Protocol.test_bad_header_replies_unavailable_and_stops) ... ERROR
+test_decode_failure_is_unavailable_and_loop_continues (test_openthai_edge_sidecar.Protocol.test_decode_failure_is_unavailable_and_loop_continues) ... ERROR
+test_eof_inside_payload_is_a_clean_exit_with_no_reply (test_openthai_edge_sidecar.Protocol.test_eof_inside_payload_is_a_clean_exit_with_no_reply) ... ERROR
+test_every_other_state_is_passed_without_decoding (test_openthai_edge_sidecar.Protocol.test_every_other_state_is_passed_without_decoding) ... ERROR
+test_max_size_accepted (test_openthai_edge_sidecar.Protocol.test_max_size_accepted) ... ERROR
+test_ready_reply_is_one_ascii_json_line (test_openthai_edge_sidecar.Protocol.test_ready_reply_is_one_ascii_json_line) ... ERROR
+test_reply_never_contains_the_audio (test_openthai_edge_sidecar.Protocol.test_reply_never_contains_the_audio) ... ERROR
+test_two_turns_stay_in_sync_and_eof_exits_cleanly (test_openthai_edge_sidecar.Protocol.test_two_turns_stay_in_sync_and_eof_exits_cleanly) ... ERROR
+test_synthetic_thai_clip_two_turns_and_silence (test_openthai_edge_sidecar.RealModel.test_synthetic_thai_clip_two_turns_and_silence) ... skipped 'OpenThai Edge model folder / synthetic WAV / numpy+onnxruntime+sentencepiece absent: model test SKIPPED'
+test_bad_header_exit_code_2_and_oversize_refused (test_openthai_edge_sidecar.Subprocess.test_bad_header_exit_code_2_and_oversize_refused) ... ERROR
+test_clean_exit_when_stdin_closes_without_a_request (test_openthai_edge_sidecar.Subprocess.test_clean_exit_when_stdin_closes_without_a_request) ... ok
+test_empty_dir_is_missing_model (test_openthai_edge_sidecar.Subprocess.test_empty_dir_is_missing_model) ... ERROR
+test_max_size_accepted_by_the_real_process (test_openthai_edge_sidecar.Subprocess.test_max_size_accepted_by_the_real_process) ... ERROR
+test_missing_model_state_and_silent_stderr (test_openthai_edge_sidecar.Subprocess.test_missing_model_state_and_silent_stderr) ... ERROR
+Ran 23 tests in 0.242s
+FAILED (failures=1, errors=17, skipped=4)
+
+NOTE: the run is not fully red by design of a stub: test_clean_exit_when_stdin_closes_without_a_request passes vacuously against the stub (a process that does nothing also exits 0). 17 errors + 1 failure + 1 vacuous pass + 4 skips of 23.
+
+GREEN RUN 2026-12-06 after the implementation (tools/voice/openthai_edge_sidecar.py):
+ - system Python 3.14 (no numpy): python -I -B -m unittest discover -s tools/voice -p "test_*.py": Ran 31 (both sidecar suites), OK, skipped=6 (numpy/model/GPU tests skip visibly).
+ - demo venv (numpy 2.5.5, onnxruntime 1.32.0, sentencepiece 0.2.3): test_openthai_edge_sidecar.py: Ran 23, OK, 0 skipped; model-backed test on F:\kohbor-demo\smoke\synthetic-q1.wav: text 'ตอนนี้ฉันมีทองเท่าไหร่', CER 0.00 (synthetic).
+ - one test bug fixed between the first green attempt and green: test_transcribe_converts_pcm... kept a reference to the engine's float buffer, which the engine zeroes afterwards; the test now copies it. No implementation change.
