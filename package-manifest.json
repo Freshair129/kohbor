@@ -488,8 +488,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 482807,
-      "sha256": "fc41e312e029114cc32fe9a0813e4860f7510588c8dc1f8b1e3ae159ae78c78f"
+      "bytes": 468169,
+      "sha256": "6cd738cd26a38ac570cac83941d82181e5e5fd6def0b7eee010a5eff91e74d75"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/config.rs",
+      "bytes": 15428,
+      "sha256": "eea785246797e120ad692a491d2ab4011c64151d8c120d6817144aa4ebd3982f"
     },
     {
       "path": "apps/desktop/src-tauri/src/clock.rs",
@@ -992,6 +997,11 @@
       "sha256": "5eb090db370e49e2fe5a86e49641239e58620fc55741c89521933935c13524d3"
     },
     {
+      "path": "apps/desktop/src-tauri/tests/command_acl.rs",
+      "bytes": 27717,
+      "sha256": "ea67d771905a8cb6f7c6d3d7abbe4bd9d118c9b985a1c0224c0df58a0944adc2"
+    },
+    {
       "path": "apps/desktop/src-tauri/tests/command_registration.rs",
       "bytes": 16087,
       "sha256": "0773e97c57091a57300d21a3ffcf1eb6146116216ac416457d6d266a26f6f4de"
@@ -1018,8 +1028,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 35746,
-      "sha256": "331670db9d788c23c82f1263b2caf53f7d25f5821efa0e50d6de4bfaa76a6317"
+      "bytes": 35151,
+      "sha256": "64d05696f65a7dd6e98ebef32ca4e5d88eac974219521e44449aa26589ee4d6d"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -14563,8 +14573,8 @@
     },
     {
       "path": "apps/desktop/src/shell/state.ts",
-      "bytes": 6722,
-      "sha256": "6e79a18faee5700db5e17e702e2a6b399b371cd9284f4cdd9bf211d8ee1d9832"
+      "bytes": 6560,
+      "sha256": "8a788f175903841b7df112cd83aa6be8f14a2840cba4ca51451a801547beaecb"
     },
     {
       "path": "apps/desktop/src/shell/statusFooter.css",
@@ -14860,6 +14870,11 @@
       "path": "apps/desktop/tests/capture-occluded.test.ts",
       "bytes": 6173,
       "sha256": "18bf6ae09987d852c77509cba4f7be57555c71eb3c5a3b597bc8a8f96df28659"
+    },
+    {
+      "path": "apps/desktop/tests/contract_mirror.test.ts",
+      "bytes": 13153,
+      "sha256": "98a3fdf07aa412ebb537e67e58e3b315d08e9b5b5babad2c1cdc49f742429dcb"
     },
     {
       "path": "apps/desktop/tests/cooldown-model.test.ts",
@@ -15463,8 +15478,8 @@
     },
     {
       "path": "apps/desktop/tests/shell-state.test.ts",
-      "bytes": 7471,
-      "sha256": "e6822cc3ff7dda1599cfd11e536cb210559a5f6ff5fdbb25cfe0d018adab59e0"
+      "bytes": 7337,
+      "sha256": "ea2a9cc4ab59f2816e37e1a992ab5ff033b848c66b5515b26ccea3f89e2b6a15"
     },
     {
       "path": "apps/desktop/tests/show-hotkey.test.ts",
