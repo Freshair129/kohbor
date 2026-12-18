@@ -3837,6 +3837,55 @@
       "proposal_ref": "docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md",
       "safe_interim": "Nothing in this record is built by itself. UI-009 and docs/design/EVENT-AUDIO-SPEC.md stand as written: no orb ring and no new reveal cause is built, no earcon is added or played, and no interface-sound class is assumed. Items 3 and 4 stay answer-layer wording and state inside the rules of DEC-VOICE-INTENTS-20261214, with synthetic tests only; behaviour in a real match stays NOT_RUN.",
       "closure_evidence": "The owner's decision on the change request proposal (orb ring against UI-009, and the interface-sound class); the owner's choice of the earcon sounds; the owner's own try-out of the real feature with real speech (native, live and acoustic evidence are NOT_RUN today)."
+    },
+    {
+      "id": "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "The route for two changes that the in-match voice interaction design needs: a passive voice indicator (the orb microphone ring) against UI-009, and a sixth audio class for interface sounds in docs/design/EVENT-AUDIO-SPEC.md section 4. It permits an agent to draft the text of both. It does not unblock any build and edits no requirement, acceptance criterion, threshold or design document.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-18",
+      "channel": "owner words in chat to the lead (an agent); recorded by an agent. The owner was answering the change request proposal docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md, which asks three questions in its section 4 and marks one option as recommended for Point A and one for Point B.",
+      "owner_words": "ตามที่แนะนำ",
+      "decision": "The owner replied \"ตามที่แนะนำ\" (\"as recommended\") to the three questions of section 4 of the change request proposal. The lead session (an agent) reads this as follows; the owner's words are only \"ตามที่แนะนำ\", and the three readings below are the lead's reading, not the owner's words. (1) Point A, the orb microphone ring against UI-009: option A2. A new requirement states the passive voice indicator, and UI-009 gains only a one-line exception pointer to it; the dwell rule of UI-009 stays as it is for everything interactive. (2) Point B, the missing class for sounds that carry no event: option B1. A sixth class \"interface sound\" is added to section 4 of EVENT-AUDIO-SPEC. (3) Question 3: yes. An agent may draft the requirement text and the design text as a normal change request record under docs/governance/records/, and that draft comes back to the owner for reading before any code and before any edit of contracts/requirements.json, UI-009 or EVENT-AUDIO-SPEC. The options not chosen under this reading are A1, A3, A4, B2, B3 and B4. The owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged by this record. This record changes no requirement text, acceptance criterion or threshold, edits no design document and authorises no build, commit, push, pull request, merge or real-microphone try-out.",
+      "reason": "DEC-VOICE-INGAME-INTERACTION-20261216 accepted four earcons and the orb microphone ring in principle. Neither can be built against UI-009 (reveal only after pointer dwell; never in exclusive fullscreen or without Dota foreground) and EVENT-AUDIO-SPEC section 4 (five classes, none for a sound that carries no event) as they are written. The proposal listed the options and recommended A2 and B1; the owner answered \"as recommended\".",
+      "alternatives_considered": [
+        "A1 (amend UI-009 itself with a second reveal cause): not selected under the lead's reading.",
+        "A3 (draw the ring only on what the tucked orb already shows, no requirement change): not selected; it stays the fallback named in the proposal.",
+        "A4 (decline the ring in a match): not selected.",
+        "B2 (treat earcons as members of C5 voice): not selected.",
+        "B3 (play earcons outside the native audio engine): not selected.",
+        "B4 (decline earcons): not selected."
+      ],
+      "affected_need_ids": [
+        "PN-006",
+        "PN-013"
+      ],
+      "affected_requirement_ids": [
+        "UI-009"
+      ],
+      "not_decided": [
+        "The earcon sounds themselves: their character and who makes them are the owner's taste; only original sounds are accepted (DEC-VOICE-INGAME-INTERACTION-20261216) and none is chosen",
+        "Whether and when any part is built (the ring, the earcons, the interface-sound class in code); the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged, and any later go-ahead for a build step is a separate owner statement that this record does not extend",
+        "The three paused advice intents (ออกอะไรดี, วิเคราะห์สถานการณ์, มานาพอคอมโบไหม): they stay paused under DEC-VOICE-DATA-RIGHTS-20261215 and their in-match reply rules are not designed",
+        "The draft text is not approved: the id and need mapping of the new requirement, its statement and acceptance text, the UI-009 pointer wording, the sixth class row and column of EVENT-AUDIO-SPEC section 4, the mute statement and the outcome reasons are agent draft in docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md; the owner reads it first, and contracts/requirements.json, UI-009, EVENT-AUDIO-SPEC, the SRS, the RTM and the code are not edited until the owner says so",
+        "Whether the two words \"ตามที่แนะนำ\" also confirmed the proposal's remarks that B1 is sequenced after the owner has chosen the sounds and that the limits listed for the ring (no ring in exclusive fullscreen or without Dota in the foreground, never over PROTECTED_REGIONS, locked by a qualified critical alert, closed state names only in logs) apply; the draft records them as the lead's reading and marks them open",
+        "The open verification points of section 6 of the proposal: what the tucked orb shows today, whether global mute silences the Voice lane today, and whether the Kohbor mixer channel can carry a sound with no event; all native, live and acoustic evidence is NOT_RUN"
+      ],
+      "related": [
+        "DEC-VOICE-INGAME-INTERACTION-20261216",
+        "DEC-EDGE-ORB",
+        "DEC-EVENT-AUDIO",
+        "DEC-VOICE-INTENTS-20261214",
+        "DEC-VOICE-DATA-RIGHTS-20261215",
+        "DEC-MON-VOICE-AUDIO-20261211",
+        "DEC-LOCAL-VOICE-DOMAIN-20261214"
+      ],
+      "proposal_ref": "docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md",
+      "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
+      "safe_interim": "Nothing in this record is built by itself. UI-009 and docs/design/EVENT-AUDIO-SPEC.md stand as written: no orb ring and no new reveal cause is built, no earcon is added or played, and no interface-sound class is assumed. The draft change request is text for the owner to read; it is not a requirement.",
+      "closure_evidence": "The owner has read the draft change request and says whether to apply it (or changes it); the requirement text, UI-009 pointer and EVENT-AUDIO-SPEC class are then applied through the change-control rules of DOCUMENT-CONTROL section 4; the owner's choice of the earcon sounds; the owner's own try-out of the real feature with real speech (native, live and acoustic evidence are NOT_RUN today)."
     }
   ]
 }

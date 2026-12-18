@@ -1013,8 +1013,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 35099,
-      "sha256": "e0608fe0d12272342d7c4ed84ef80f1f04b5f3e3c3e0ca7f8d40fc22d0d8a01e"
+      "bytes": 35151,
+      "sha256": "64d05696f65a7dd6e98ebef32ca4e5d88eac974219521e44449aa26589ee4d6d"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -14558,8 +14558,8 @@
     },
     {
       "path": "apps/desktop/src/shell/state.ts",
-      "bytes": 5971,
-      "sha256": "a4fa63963e6373c9c4044d09f188608f171d62483442d8f48a83ebab6e9e02f4"
+      "bytes": 6560,
+      "sha256": "8a788f175903841b7df112cd83aa6be8f14a2840cba4ca51451a801547beaecb"
     },
     {
       "path": "apps/desktop/src/shell/statusFooter.css",
@@ -15458,8 +15458,8 @@
     },
     {
       "path": "apps/desktop/tests/shell-state.test.ts",
-      "bytes": 4968,
-      "sha256": "e77ee659b438397367548a15eab8e48e8e3c779153e36911aec6607062b91291"
+      "bytes": 7337,
+      "sha256": "ea2a9cc4ab59f2816e37e1a992ab5ff033b848c66b5515b26ccea3f89e2b6a15"
     },
     {
       "path": "apps/desktop/tests/show-hotkey.test.ts",
@@ -15723,8 +15723,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 409291,
-      "sha256": "8c3b05c89b77cb4fef219de5fe7f37149eb6762ac13ffcbc11d05fe7e3f9e6a3"
+      "bytes": 416195,
+      "sha256": "a236249909f05674821d2378d5ff9c2a1568340af9822026aa195f1545bb476d"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17088,8 +17088,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 46547,
-      "sha256": "f6579402702d181b4e6bcf9a3448c18c5436da2d0f232a316a4b89c95d167d5a"
+      "bytes": 46999,
+      "sha256": "65b70de99d93ca9f79450a87b4186258524fd06c7aa0e78980840e7b91599032"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17878,8 +17878,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 294092,
-      "sha256": "9dc4943603c920916ac3a52a9eeac1f80067fe4897fa3975fd3ab198def6b209"
+      "bytes": 296289,
+      "sha256": "bde0deb61ea139da9d01b38814cc70aa70c57767246806d4ec46576576c22029"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -18060,6 +18060,11 @@
       "path": "docs/governance/records/2026-12-16-cr-required-signin-gate.md",
       "bytes": 7047,
       "sha256": "15e4797a150a900beeec04085901e3e66e169e382175eaeaccd712d8026acbb4"
+    },
+    {
+      "path": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
+      "bytes": 20869,
+      "sha256": "8c155376f34968406ffe80020a30c7137ab878af70f9626b3a4b0b1a17a0b374"
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",
