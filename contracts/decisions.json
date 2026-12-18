@@ -3886,6 +3886,46 @@
       "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
       "safe_interim": "Nothing in this record is built by itself. UI-009 and docs/design/EVENT-AUDIO-SPEC.md stand as written: no orb ring and no new reveal cause is built, no earcon is added or played, and no interface-sound class is assumed. The draft change request is text for the owner to read; it is not a requirement.",
       "closure_evidence": "The owner has read the draft change request and says whether to apply it (or changes it); the requirement text, UI-009 pointer and EVENT-AUDIO-SPEC class are then applied through the change-control rules of DOCUMENT-CONTROL section 4; the owner's choice of the earcon sounds; the owner's own try-out of the real feature with real speech (native, live and acoustic evidence are NOT_RUN today)."
+    },
+    {
+      "id": "DEC-VOICE-ORB-O6-O11-20261218",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "Two open points (O-6 and O-11) of the draft change request docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md. It edits no requirement, acceptance criterion, threshold or design document and authorises no build.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-18",
+      "channel": "owner words in chat to the lead (an agent), then two multiple-choice answers given in the chat question dialog; recorded by an agent.",
+      "owner_words": "ตอบ O-6 O-11 ตามที่แนะนำ",
+      "decision": "The owner wrote \"ตอบ O-6 O-11 ตามที่แนะนำ\". The proposal had no recommendation for O-11, so the lead (an agent) stated its own recommendation and asked the owner to confirm both points in the chat question dialog. The owner's answers, as shown in the dialog: O-6: \"ใช่ ตามที่เขียน (Recommended)\" (yes, as written); O-11: \"ขยาย VOICE-006 (Recommended)\" (extend VOICE-006). The lead's reading: (1) O-6: the earlier \"ตามที่แนะนำ\" (DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218) covered the four limits of the ring as written in the draft: no click and no keyboard focus; the outermost 8 px click-through in every state; no transcript, answer text or other content; never over PROTECTED_REGIONS. (2) O-11: the rules of the sixth audio class (interface sound: lowest priority, never queued, dropped with an outcome reason when any other class is active) go into the existing requirement VOICE-006 (Priority preemption) as an extension of its text and acceptance sentence, not into a new requirement and not into MEDIA-005. The sentence itself is still agent draft for the owner to read.",
+      "reason": "The draft change request listed O-6 and O-11 as open. O-6 asked whether the earlier answer confirmed the ring limits as written; O-11 asked where the rules of the sixth class live so that a test can fail.",
+      "alternatives_considered": [
+        "O-11 new requirement with its own id (VOICE or MEDIA family): not selected.",
+        "O-11 extend MEDIA-005 (One audio owner): not selected; it concerns the paired visual and audio lifecycle.",
+        "O-6 not yet confirmed: not selected."
+      ],
+      "affected_need_ids": [
+        "PN-006",
+        "PN-013"
+      ],
+      "affected_requirement_ids": [
+        "VOICE-006",
+        "UI-009"
+      ],
+      "not_decided": [
+        "The text of the VOICE-006 extension and its acceptance sentence: not drafted yet; the owner reads it before any edit of contracts/requirements.json",
+        "The remaining open points of the draft (O-1 to O-5, O-7 to O-10, O-12 to O-18), in particular O-5 (ring width follows the microphone level against VOICE-005) and O-18 (sequencing of B1 after the choice of sounds)",
+        "Whether and when any part is built; the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged",
+        "The earcon sounds themselves (the owner's taste); all native, live and acoustic evidence stays NOT_RUN"
+      ],
+      "related": [
+        "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218",
+        "DEC-VOICE-INGAME-INTERACTION-20261216",
+        "DEC-EVENT-AUDIO"
+      ],
+      "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
+      "safe_interim": "UI-009, VOICE-006, MEDIA-005 and docs/design/EVENT-AUDIO-SPEC.md stand as written; nothing is built from this record.",
+      "closure_evidence": "The owner reads the VOICE-006 extension text and says whether to apply it; it is then applied through the change-control rules of DOCUMENT-CONTROL section 4."
     }
   ]
 }
