@@ -218,6 +218,7 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
     deck: { label: displayLocale === "th" ? deckState.labelTh : deckState.labelEn, tone: deckTone[deckState.state], reason: deckReason },
     setupAvailable: setupNeeded,
     hostLost,
+    dotaRunning: steamStatus?.dota_running ?? null,
   });
 
   useEffect(() => {

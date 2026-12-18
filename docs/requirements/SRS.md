@@ -1576,7 +1576,7 @@ While admitted fresh GSI reports GAME_IN_PROGRESS and the visible setting 'แ�
 
 **Product needs:** PN-008 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL, CMP-MEMORY
 
-The Analytics destination shall keep the `insights` route and show one section bar in this order: Home, Matches, Profile, Heroes and Visual Lab, with the privacy badge (“Local only” until the online service is released; then “Stored on this PC” or “Synced to your account” by what is true for the account and view), in the one-row shell header of UI-021. In this phase Matches (the match list and the match page of UI-029) and the Maps view of Profile (UI-035) are built; every other section and sub-view is shown disabled with “ยังไม่เปิด / not open yet” and never opens an empty page or offers a control that does nothing. Until Home is built, Analytics opens on Matches. A view that aggregates more than one match shall show a scope chip that names the matches, the patch and the hero filter it includes, counts the matches a filter left out and opens the filter sheet when pressed; a view never mixes patches without saying so. Every visual shall show the source of its data: replay file, observed live or outside dataset; only the replay file is used in this phase. Empty and parse states (no replay yet, parsing, parse failed, field not in this replay version) name their reason and offer one action. Opening the cross-match map never hides or replaces the per-match page, and choosing a match in any view always opens that match. Rendering a view from a local replay bundle or local history makes no network request. *(Deferred: applies when the online service is released.)* Which views are free and which need a subscription is in UX-SPEC “Analytics entitlement mapping”.
+The Analytics destination shall keep the `insights` route and show one section bar in this order: Home, Matches, Profile, Heroes and Visual Lab, with the privacy badge (“Local only” until the online service is released; then “Stored on this PC” or “Synced to your account” by what is true for the account and view), in the one-row shell header of UI-021. In this phase Matches (the match list and the match page of UI-029) and the Matches, Heroes, Records, Activity and Maps views of Profile (UI-041 to UI-044 and UI-035) are built; every other section and sub-view (Home, Heroes, Visual Lab and the Profile views Overview, Trends and Breakdown) is shown disabled with “ยังไม่เปิด / not open yet” and never opens an empty page or offers a control that does nothing. Until Home is built, Analytics opens on Matches. A view that aggregates more than one match shall show a scope chip that names the matches, the patch and the hero filter it includes, counts the matches a filter left out and opens the filter sheet when pressed; a view never mixes patches without saying so. Every visual shall show the source of its data: replay file, observed live or outside dataset; only the replay file is used in this phase. Empty and parse states (no replay yet, parsing, parse failed, field not in this replay version) name their reason and offer one action. Opening the cross-match map never hides or replaces the per-match page, and choosing a match in any view always opens that match. Rendering a view from a local replay bundle or local history makes no network request. *(Deferred: applies when the online service is released.)* Which views are free and which need a subscription is in UX-SPEC “Analytics entitlement mapping”.
 
 **Failure behavior:** A section or sub-view that is not built is disabled, never empty. A filter that leaves no match shows the scope chip with zero matches and the reason. Mixed or unknown patches are refused by naming the patches they found. A visual that cannot name its source is not shown. Unknown values stay unknown and render “—”. A match with local history but no replay shows the views that need only history and marks the rest as needing the replay.
 
@@ -1861,6 +1861,94 @@ The Focus tab shall show one hero of the match, from the local replay bundle and
 **Contracts:** [replay-bundle.schema.json](../../contracts/replay-bundle.schema.json)
 
 **Implementation freedom:** Reuse the local bundle and the replay digest the host already serves, and the models of the Builds, Graphs and visual modules; keep the recap and the death list pure functions testable without launching the app; store nothing new.
+
+#### UI-041 — Analytics Profile: Matches view
+
+**Scope:** mvp · **Priority:** P1 · **Target milestone:** M5 · **Basis:** owner_decision / DEC-ANALYTICS-PARITY-20261211 (amended 2026-12-18, CR-ANALYTICS-PROFILE-VIEWS-1 approved by the owner: “อนุมัติตามแนะนำ”)
+
+**Product needs:** PN-008 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL, CMP-MEMORY
+
+The Matches view of the Profile section shall list the owner's matches with the same rows, filters and open, parse and remove actions as the Matches section (UI-021, UI-028), reusing the same library component, scoped to the owner's matches and shown under the scope chip of UI-028. Choosing a row opens that match page. Each view shows the scope chip of UI-028 (matches, patch, hero filter, matches left out) and refuses mixed or unknown patches by naming them; it uses only the local replay library rows and the ready replay digests the host already serves, so it makes no network request and shows no data about other players, no outside dataset, no score, grade, rank or win probability; a missing value is “—”, never zero; every number is shown with the number of matches behind it and no minimum number of matches is set; every block has a legend and a table view; choosing a match opens that match page, and going back returns to the view with its scope unchanged.
+
+**Failure behavior:** A row with an unknown own hero, result or duration shows “—” with the reason. The view lists no match twice. With no match the view shows its empty state with one action. A match without a ready digest is counted as left out with its reason.
+
+**AC-UI-041:** Given zero, one and many library rows; rows of two patches; a row with an unknown own hero, one with an unknown result, one with an unknown duration and one with no ready digest; when the user opens Profile › Matches, changes the hero or patch filter, chooses a row and goes back; then the list shows the same rows and actions as the Matches section under the scope chip; mixed or unknown patches are refused with their names; unknown values are “—” with their reason; no match is listed twice; choosing a row opens that match and going back keeps the scope; and no network request is made.
+
+**Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
+
+**Open dependencies:** DEC-NATIVE-EVIDENCE.
+
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Contracts:** [replay-bundle.schema.json](../../contracts/replay-bundle.schema.json)
+
+**Implementation freedom:** Reuse the replay library, the replay digest the host already serves and the metric code of the Performance tab (UI-037); keep each view a pure model function testable without launching the app with hand-built libraries and digests; store nothing new.
+
+#### UI-042 — Analytics Profile: Heroes view
+
+**Scope:** mvp · **Priority:** P1 · **Target milestone:** M5 · **Basis:** owner_decision / DEC-ANALYTICS-PARITY-20261211 (amended 2026-12-18, CR-ANALYTICS-PROFILE-VIEWS-1 approved by the owner: “อนุมัติตามแนะนำ”)
+
+**Product needs:** PN-008 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL, CMP-MEMORY
+
+The Heroes view of the Profile section shall show one row per hero the owner played, from the ready replay digests of the chosen scope: the number of matches, the number of wins and losses where the result is known and the number of matches whose result is unknown, the mean of kills, deaths and assists, and the mean net worth and last hits at the end of the match, each with the number of matches behind it. Win rate is shown only as wins out of known results, never as a rate over matches whose result is unknown. Choosing a hero row lists that hero's matches in the scope. The metrics are net worth, last hits, kills, deaths and assists only. The result of a match comes from the same resolver as the Matches list (UI-021). Each view shows the scope chip of UI-028 (matches, patch, hero filter, matches left out) and refuses mixed or unknown patches by naming them; it uses only the local replay library rows and the ready replay digests the host already serves, so it makes no network request and shows no data about other players, no outside dataset, no score, grade, rank or win probability; a missing value is “—”, never zero; every number is shown with the number of matches behind it and no minimum number of matches is set; every block has a legend and a table view; choosing a match opens that match page, and going back returns to the view with its scope unchanged.
+
+**Failure behavior:** A value missing in a digest is left out of that mean and counted as unknown, never as zero. A hero with one match shows “1 match” and no spread. A match whose own hero is unknown is counted as left out with that reason. A match without a ready digest is counted as left out with its reason.
+
+**AC-UI-042:** Given zero, one and many ready matches; matches of two patches; a hero with one match and one with several; matches with an unknown own hero, a missing digest, an unknown result, and a digest missing one metric; when the user opens Profile › Heroes, changes the hero or patch filter, and chooses a hero row and a match; then each hero row shows its match count, known wins and losses, unknown-result count and means equal to the digest values exactly; a missing value is “—” and counted as unknown, never zero; unknown-result matches are never inside a win rate; mixed or unknown patches are refused with their names; choosing a hero lists its matches and choosing a match opens it with the scope kept on return; and no network request is made.
+
+**Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
+
+**Open dependencies:** DEC-NATIVE-EVIDENCE.
+
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Contracts:** [replay-bundle.schema.json](../../contracts/replay-bundle.schema.json)
+
+**Implementation freedom:** Reuse the replay library, the replay digest the host already serves and the metric code of the Performance tab (UI-037); keep each view a pure model function testable without launching the app with hand-built libraries and digests; store nothing new.
+
+#### UI-043 — Analytics Profile: Records view
+
+**Scope:** mvp · **Priority:** P1 · **Target milestone:** M5 · **Basis:** owner_decision / DEC-ANALYTICS-PARITY-20261211 (amended 2026-12-18, CR-ANALYTICS-PROFILE-VIEWS-1 approved by the owner: “อนุมัติตามแนะนำ”)
+
+**Product needs:** PN-008 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL, CMP-MEMORY
+
+The Records view of the Profile section shall show, for each of net worth, last hits, kills, deaths, assists and hero damage dealt at the end of the match, the best and the worst value across the owner's ready matches in the chosen scope, each with the hero, the date, the number of matches compared and a link that opens that match. Tied values show the newest match and say how many tie. Each view shows the scope chip of UI-028 (matches, patch, hero filter, matches left out) and refuses mixed or unknown patches by naming them; it uses only the local replay library rows and the ready replay digests the host already serves, so it makes no network request and shows no data about other players, no outside dataset, no score, grade, rank or win probability; a missing value is “—”, never zero; every number is shown with the number of matches behind it and no minimum number of matches is set; every block has a legend and a table view; choosing a match opens that match page, and going back returns to the view with its scope unchanged.
+
+**Failure behavior:** With no ready digest the view says so and shows no record. A metric missing from a digest is left out of that metric and counted as unknown, never as zero. A match counts only when the owner's own hero is known. A match without a ready digest is counted as left out with its reason.
+
+**AC-UI-043:** Given zero, one and many ready matches; ties in a metric; matches of two patches; a digest missing one metric; a match with an unknown own hero and one with no ready digest; when the user opens Profile › Records, changes the hero or patch filter, chooses a record link and goes back; then each metric shows its best and worst value equal to the digest values with hero, date and the number of matches compared; ties show the newest match and the tie count; a missing value is “—” and counted as unknown, never zero; mixed or unknown patches are refused with their names; choosing a link opens that match and going back keeps the scope; and no network request is made.
+
+**Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
+
+**Open dependencies:** DEC-NATIVE-EVIDENCE.
+
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Contracts:** [replay-bundle.schema.json](../../contracts/replay-bundle.schema.json)
+
+**Implementation freedom:** Reuse the replay library, the replay digest the host already serves and the metric code of the Performance tab (UI-037); keep each view a pure model function testable without launching the app with hand-built libraries and digests; store nothing new.
+
+#### UI-044 — Analytics Profile: Activity view
+
+**Scope:** mvp · **Priority:** P1 · **Target milestone:** M5 · **Basis:** owner_decision / DEC-ANALYTICS-PARITY-20261211 (amended 2026-12-18, CR-ANALYTICS-PROFILE-VIEWS-1 approved by the owner: “อนุมัติตามแนะนำ”)
+
+**Product needs:** PN-008 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL, CMP-MEMORY
+
+The Activity view of the Profile section shall show a calendar heat grid of the owner's matches per day, using the match date of each library row in the PC's local time zone (the view says so), with the count behind each cell, the total of matches, the total of days played and the number of matches left out because their date is unknown. Choosing a day lists that day's matches. The grid is readable by position and number as well as by colour. Each view shows the scope chip of UI-028 (matches, patch, hero filter, matches left out) and refuses mixed or unknown patches by naming them; it uses only the local replay library rows and the ready replay digests the host already serves, so it makes no network request and shows no data about other players, no outside dataset, no score, grade, rank or win probability; a missing value is “—”, never zero; every number is shown with the number of matches behind it and no minimum number of matches is set; every block has a legend and a table view; choosing a match opens that match page, and going back returns to the view with its scope unchanged.
+
+**Failure behavior:** A match without a date is counted as left out and never placed on a day. With no match the view shows its empty state with one action. A match without a ready digest is counted as left out with its reason.
+
+**AC-UI-044:** Given zero, one and many library rows; several matches on one day; matches before and after local midnight; a row with no date; rows of two patches; when the user opens Profile › Activity, changes the patch filter, chooses a day and a match and goes back; then each cell shows its count; the totals of matches and days and the left-out count are correct; a match without a date is never placed on a day; the time zone is stated; choosing a day lists its matches and choosing a match opens it with the scope kept on return; mixed or unknown patches are refused with their names; and no network request is made.
+
+**Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
+
+**Open dependencies:** DEC-NATIVE-EVIDENCE.
+
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Contracts:** [replay-bundle.schema.json](../../contracts/replay-bundle.schema.json)
+
+**Implementation freedom:** Reuse the replay library, the replay digest the host already serves and the metric code of the Performance tab (UI-037); keep each view a pure model function testable without launching the app with hand-built libraries and digests; store nothing new.
 
 #### UI-014 — Display-only item popularity
 

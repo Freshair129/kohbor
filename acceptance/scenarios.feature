@@ -982,6 +982,34 @@ Feature: Brand-neutral desktop companion target behavior
     Then the tab shows the single selected hero, else the own hero, else asks for a pick; the build, recap, deaths and map blocks show values equal to the bundle and digest values; a phase the match did not reach is absent; each missing field shows its stated reason while the other blocks render; choosing a death moves the scrubber and Open in Playback seeks five seconds earlier; the map follows the range brush; the “คู่ปรับ” section, the hero comparison and the own-hero jungle section appear here and not in Playback; every block offers its table view; no other match is read; and no network request is made
     And failure behavior is: A block whose fields this replay version does not carry shows “ไม่มีในรีเพลย์รุ่นนี้ / not in this replay version” with its reason, and the other blocks still render. A missing value is “—”, never zero. A death without a named killer shows the killer as unknown. No phase value is interpolated between samples. A digest written before the per-minute series extension shows “—” with the reason for last hits, denies, kills and deaths. A match with history but no replay marks the tab as needing the replay.
 
+  @UI-041 @mvp
+  Scenario: AC-UI-041 Analytics Profile: Matches view
+    Given zero, one and many library rows; rows of two patches; a row with an unknown own hero, one with an unknown result, one with an unknown duration and one with no ready digest
+    When the user opens Profile › Matches, changes the hero or patch filter, chooses a row and goes back
+    Then the list shows the same rows and actions as the Matches section under the scope chip; mixed or unknown patches are refused with their names; unknown values are “—” with their reason; no match is listed twice; choosing a row opens that match and going back keeps the scope; and no network request is made
+    And failure behavior is: A row with an unknown own hero, result or duration shows “—” with the reason. The view lists no match twice. With no match the view shows its empty state with one action. A match without a ready digest is counted as left out with its reason.
+
+  @UI-042 @mvp
+  Scenario: AC-UI-042 Analytics Profile: Heroes view
+    Given zero, one and many ready matches; matches of two patches; a hero with one match and one with several; matches with an unknown own hero, a missing digest, an unknown result, and a digest missing one metric
+    When the user opens Profile › Heroes, changes the hero or patch filter, and chooses a hero row and a match
+    Then each hero row shows its match count, known wins and losses, unknown-result count and means equal to the digest values exactly; a missing value is “—” and counted as unknown, never zero; unknown-result matches are never inside a win rate; mixed or unknown patches are refused with their names; choosing a hero lists its matches and choosing a match opens it with the scope kept on return; and no network request is made
+    And failure behavior is: A value missing in a digest is left out of that mean and counted as unknown, never as zero. A hero with one match shows “1 match” and no spread. A match whose own hero is unknown is counted as left out with that reason. A match without a ready digest is counted as left out with its reason.
+
+  @UI-043 @mvp
+  Scenario: AC-UI-043 Analytics Profile: Records view
+    Given zero, one and many ready matches; ties in a metric; matches of two patches; a digest missing one metric; a match with an unknown own hero and one with no ready digest
+    When the user opens Profile › Records, changes the hero or patch filter, chooses a record link and goes back
+    Then each metric shows its best and worst value equal to the digest values with hero, date and the number of matches compared; ties show the newest match and the tie count; a missing value is “—” and counted as unknown, never zero; mixed or unknown patches are refused with their names; choosing a link opens that match and going back keeps the scope; and no network request is made
+    And failure behavior is: With no ready digest the view says so and shows no record. A metric missing from a digest is left out of that metric and counted as unknown, never as zero. A match counts only when the owner's own hero is known. A match without a ready digest is counted as left out with its reason.
+
+  @UI-044 @mvp
+  Scenario: AC-UI-044 Analytics Profile: Activity view
+    Given zero, one and many library rows; several matches on one day; matches before and after local midnight; a row with no date; rows of two patches
+    When the user opens Profile › Activity, changes the patch filter, chooses a day and a match and goes back
+    Then each cell shows its count; the totals of matches and days and the left-out count are correct; a match without a date is never placed on a day; the time zone is stated; choosing a day lists its matches and choosing a match opens it with the scope kept on return; mixed or unknown patches are refused with their names; and no network request is made
+    And failure behavior is: A match without a date is counted as left out and never placed on a day. With no match the view shows its empty state with one action. A match without a ready digest is counted as left out with its reason.
+
   @UI-014 @extension
   Scenario: AC-UI-014 Display-only item popularity
     Given each STATS-004 state, own items present and absent, a repick, and 1920x1080 with and without strategy time

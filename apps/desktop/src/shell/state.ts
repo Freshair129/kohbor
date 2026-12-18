@@ -58,6 +58,8 @@ export type StatusLineModelInput = {
   deck: { label: string; tone: HeaderTone; reason: string };
   setupAvailable: boolean;
   hostLost: boolean;
+  /** SteamStatus.dota_running: false = known closed (includes a pending launch), null = unknown. */
+  dotaRunning: boolean | null;
 };
 
 export type StatusLineItem = {
@@ -67,9 +69,13 @@ export type StatusLineItem = {
   detail?: string;
 };
 
+// UI-002 / DEC-HEADER-CHIPS-DOTA-CLOSED-20261216: while Dota 2 is known closed and the host answers, only
+// the GSI chip and the Lab recording chip stay. Unknown (null) and host-lost keep every chip.
+const DOTA_CLOSED_CHIP_IDS: ReadonlySet<StatusLineItem["id"]> = new Set(["gsi", "recording"]);
+
 export function statusLineModel(input: StatusLineModelInput) {
   const { labels } = input;
-  const items: StatusLineItem[] = [
+  const all: StatusLineItem[] = [
     { id: "gsi", label: `${labels.gsi} · ${input.gsi.label}`, tone: input.gsi.tone },
     { id: "phase", label: `${labels.gamePhase}: ${input.phase.label}`, tone: input.phase.tone },
     { id: "age", label: `${labels.gameAge}: ${input.gameAge}`, tone: "unknown" },
@@ -79,6 +85,8 @@ export function statusLineModel(input: StatusLineModelInput) {
       : []),
     { id: "deck", label: input.deck.label, tone: input.deck.tone, detail: input.deck.reason },
   ];
+  const dotaClosed = input.dotaRunning === false && !input.hostLost;
+  const items = dotaClosed ? all.filter((item) => DOTA_CLOSED_CHIP_IDS.has(item.id)) : all;
   return {
     items,
     setupAction: input.setupAvailable ? { label: labels.gsiSetup, destination: "status" as const } : null,
