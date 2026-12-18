@@ -8,7 +8,7 @@ use tauri::Manager;
 
 /// Every build that has a bundled cooldown table, sorted ascending. Must list exactly the builds that
 /// `CooldownTable::for_build` accepts (a unit test enforces it).
-const KNOWN_TABLE_BUILDS: [u32; 5] = [7014, 7016, 7021, 7022, 7024];
+const KNOWN_TABLE_BUILDS: [u32; 6] = [7014, 7016, 7021, 7022, 7024, 7041];
 
 const COOLDOWN_TABLE_7014: &str =
     include_str!("../../src/assets/game-data/7.42/cooldowns-b7014.numbers.json");
@@ -20,6 +20,8 @@ const COOLDOWN_TABLE_7022: &str =
     include_str!("../../src/assets/game-data/7.42/cooldowns-b7022.numbers.json");
 const COOLDOWN_TABLE_7024: &str =
     include_str!("../../src/assets/game-data/7.42/cooldowns-b7024.numbers.json");
+const COOLDOWN_TABLE_7041: &str =
+    include_str!("../../src/assets/game-data/7.42/cooldowns-b7041.numbers.json");
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Cooldowns {
@@ -42,6 +44,7 @@ impl CooldownTable {
             7021 => Self::parse(COOLDOWN_TABLE_7021, build),
             7022 => Self::parse(COOLDOWN_TABLE_7022, build),
             7024 => Self::parse(COOLDOWN_TABLE_7024, build),
+            7041 => Self::parse(COOLDOWN_TABLE_7041, build),
             _ => None,
         }
     }
@@ -1137,6 +1140,18 @@ mod tests {
         assert!(CooldownTable::parse(COOLDOWN_TABLE_7024, 7022).is_none());
     }
 
+    /// Evidence class: bundled source table for exact build 7041 (tools/gamedata run
+    /// 9c5affec-c384-4baa-b055-e11214b1f9da). Extracted from the installed 7041; the table diff against
+    /// 7024 reports no changed ultimate, BKB or TP value, so the app-visible rows equal 7024.
+    #[test]
+    fn b7041_table_is_keyed_by_build_and_matches_7024_values() {
+        let table = CooldownTable::for_build(7041).expect("committed 7041 table");
+        assert_eq!(table.build, 7041);
+        let old = CooldownTable::for_build(7024).expect("7024 table");
+        assert_eq!(table.heroes, old.heroes);
+        assert!(CooldownTable::parse(COOLDOWN_TABLE_7041, 7024).is_none());
+    }
+
     /// Evidence class: source-level consistency of the known-build list with `for_build`.
     #[test]
     fn known_table_builds_are_sorted_and_all_resolve_exactly() {
@@ -1164,8 +1179,9 @@ mod tests {
         let pick = |build| CooldownTable::resolve(build).map(|r| (r.table_build, r.exact));
         assert_eq!(pick(7016), Some((7016, true)));
         assert_eq!(pick(7023), Some((7022, false)), "between 7022 and 7024");
-        assert_eq!(pick(9999), Some((7024, false)));
+        assert_eq!(pick(9999), Some((7041, false)));
         assert_eq!(pick(7025), Some((7024, false)));
+        assert_eq!(pick(7041), Some((7041, true)));
         assert_eq!(pick(7020), Some((7016, false)), "between 7016 and 7021");
         assert_eq!(pick(7015), Some((7014, false)));
         assert_eq!(pick(7013), None, "older than every table");
