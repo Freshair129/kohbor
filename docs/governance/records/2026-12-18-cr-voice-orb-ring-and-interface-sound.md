@@ -117,9 +117,44 @@ Rules added under the matrix (proposed text):
 
 - **OPEN O-9:** whether a voice answer (C5) that starts while a C6 sound plays preempts it (drafted) or waits for the sound's end (at most 120 ms by the spec's target).
 - **OPEN O-10:** a C6 request while the previous turn's spoken answer is still playing (C5 active): drafted as dropped `channel_busy`. A new key press supersedes the old turn (VOICE-003); the order in which the old answer is cancelled and the new open sound is requested decides whether the sound plays. The SPEC does not settle it.
-- **O-11 (answered 2026-12-18, DEC-VOICE-ORB-O6-O11-20261218):** requirement home. The owner chose to extend VOICE-006 (Priority preemption), not a new requirement and not MEDIA-005. **The extension text is not drafted yet**; the owner reads it before any edit of `contracts/requirements.json`.
+- **O-11 (answered 2026-12-18, DEC-VOICE-ORB-O6-O11-20261218):** requirement home. The owner chose to extend VOICE-006 (Priority preemption), not a new requirement and not MEDIA-005. The extension text is drafted in section 5.1 (agent draft, 2026-12-18); the owner reads it before any edit of `contracts/requirements.json`.
 - **OPEN O-12:** whether the Kohbor mixer channel can carry a sound that has no event (not verified; proposal section 6).
 - **OPEN O-13:** whether global mute silences the voice lane today (not verified; the SPEC says so for C6 only by this draft).
+
+### 5.1 Part (c2): VOICE-006 extension for the C6 rules (draft, added 2026-12-18)
+
+Owner choice (O-11, DEC-VOICE-ORB-O6-O11-20261218): the rules of the sixth class live in VOICE-006 (Priority preemption). The text below is **agent draft**. `contracts/requirements.json` is not edited. Today's row, for comparison: statement "Voice answers shall use Normal priority, preemptible by announcer and critical audio; critical preemption shall not wait on Voice locks."; failure behaviour "No stale answer or visual tail may resume later. Ordinary announcer preemption also fences the superseded voice answer."; acceptance AC-VOICE-006 (given a Voice turn is listening/decoding/answering/speaking; when a qualified critical alert is admitted; then the turn is cancelled and the urgent cue meets its acoustic deadline).
+
+**Statement (proposed text; the new sentence is appended, the existing sentence is unchanged):**
+
+> Voice answers shall use Normal priority, preemptible by announcer and critical audio; critical preemption shall not wait on Voice locks. A voice turn sound (an interface sound, class C6 of EVENT-AUDIO-SPEC section 4) is a short non-verbal sound that carries no event and no content; it has the lowest priority, is never queued, is dropped with an outcome reason when any other audio class is active, and never delays, preempts or fades another class.
+
+The sentence makes **no earcon mandatory**: it limits any interface sound that Kohbor plays. Whether and when the four sounds are built stays with the owner (O-2, O-18).
+
+**Failure behaviour (proposed text; the new sentence is appended):**
+
+> No stale answer or visual tail may resume later. Ordinary announcer preemption also fences the superseded voice answer. An interface sound that cannot be admitted is dropped and is never played late.
+
+**Acceptance (proposed text).** The requirement carries one acceptance object. Draft choice, **OPEN O-19**: (a) append a second sentence to `then` of AC-VOICE-006, or (b) allow a second scenario AC-VOICE-006b if `tools/render_requirements.py` and the registry schema accept two scenarios for one requirement (not checked here). The draft shows (a):
+
+> then the turn is cancelled and the urgent cue meets its acoustic deadline; and an interface sound that is playing or requested at that moment is cut or dropped at once, so that it never delays the urgent cue, never plays after it and records its outcome reason.
+
+Further checks that the apply step would add to TP-06 and UAT-06 wording (none is run; all stay NOT_RUN): a C6 request while any of C1 to C5 is active is dropped with `channel_busy` or `critical_active`; a C6 sound in progress ends `preempted` when C1 to C5 is admitted; with the global mute a C6 request records `muted`; the C6 sound stays on the Kohbor mixer channel.
+
+**Row fields at apply (proposed):**
+
+| Field | Draft |
+| --- | --- |
+| `basis` / `decision_basis` | `inherited_target` / `DEC-BASELINE` become `owner_decision` / `DEC-BASELINE; DEC-VOICE-INGAME-INTERACTION-20261216; DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218; DEC-VOICE-ORB-O6-O11-20261218` (governance decides how an inherited row that gains owner text is labelled; **OPEN O-20**) |
+| `scope` / `priority` / `target_milestone` | unchanged: mvp / P0 / M5 (the rule only constrains a sound that exists) |
+| `product_need_ids` | unchanged: PN-006 |
+| `design_component_ids` | unchanged: CMP-VOICE, CMP-MEDIA, CMP-ALERT (CMP-MEDIA already holds the audio owner) |
+| `contract_refs` | unchanged; `contracts/audio-outcome.schema.json` changes only if O-8 chooses outcome records for C6 |
+| `spec_refs` | unchanged; `docs/design/EVENT-AUDIO-SPEC.md` is already listed |
+| `verification.required_evidence` | **OPEN O-21:** keep synthetic, native, live, or add acoustic for the interface-sound drop and cut rules (this ties to O-4); none is claimed |
+| `verification.new_build_status`, `evidence_refs` | NOT_RUN, empty (a requirement text edit does not make any evidence pass) |
+
+Regeneration after the owner approves this text: `python tools/render_requirements.py` (SRS atomic section VOICE-006, `docs/requirements/RTM.csv`, `acceptance/scenarios.feature`), then `--check`, `python tools/update_manifest.py --apply`, `python tools/validate_spec.py`, `python tools/gate.py --quick`. TP-06 and UAT-06 wording in `docs/quality/TEST-PLAN.md` and `UAT-PLAN.md` changes by hand.
 
 ## 6. Part (d): generated files to regenerate, and code that a later task will touch
 
@@ -137,7 +172,7 @@ If B1 is applied:
 
 - `docs/design/EVENT-AUDIO-SPEC.md` (sections 4 and 5, front matter version and `updated`, change history).
 - `contracts/audio-outcome.schema.json` only if O-8 chooses outcome records (enum value, schema version 1.2.0, fixtures and the contract test).
-- The requirement home of O-11 (a registry row or an extended acceptance sentence), with the same regeneration as above.
+- The requirement home of O-11: the VOICE-006 row (statement, failure behaviour, acceptance), see section 5.1, with the same regeneration as above.
 
 Code and tests that a later task will touch (a read of file names only; the implementer confirms by reading them; none is a claim about current behaviour):
 
@@ -162,7 +197,7 @@ Build order and claims stay as in `coord:design/voice-ingame-interaction-2026121
 | O-8 | Outcome records for C6 (audio-outcome minor version) or log only | owner / integration owner |
 | O-9 | C5 against an active C6 sound: preempt or wait | owner |
 | O-10 | C6 request while the previous answer is still spoken | owner |
-| O-11 | Requirement home for the C6 rules (none drafted) | **answered 2026-12-18: extend VOICE-006; text not drafted yet** (DEC-VOICE-ORB-O6-O11-20261218) |
+| O-11 | Requirement home for the C6 rules (none drafted) | **answered 2026-12-18: extend VOICE-006; text drafted in section 5.1, not approved** (DEC-VOICE-ORB-O6-O11-20261218) |
 | O-12 | Can the Kohbor mixer channel carry a sound with no event | implementer, then owner |
 | O-13 | Does global mute silence the voice lane today | implementer |
 | O-14 | Is a closed field needed in runtime-status for the voice state | implementer, then owner |
@@ -170,6 +205,9 @@ Build order and claims stay as in `coord:design/voice-ingame-interaction-2026121
 | O-16 | How long a critical-alert lock keeps the indicator hidden (UI-009 does not state it for the orb either) | owner |
 | O-17 | The trigger of the "thin dim arc" (every time models are cold, or only after a refused press); the SPEC table and its edge cases read differently | owner |
 | O-18 | Whether B1 is sequenced after the owner has chosen the sounds, as the proposal recommends | owner |
+| O-19 | VOICE-006 acceptance: second sentence in AC-VOICE-006, or a second scenario (renderer and schema not checked) | owner / integration owner |
+| O-20 | Label of VOICE-006 after the edit: `inherited_target` / `DEC-BASELINE` or `owner_decision` with the decision ids | governance |
+| O-21 | Required evidence classes of VOICE-006 after the edit (acoustic for the drop and cut rules, ties to O-4) | owner / integration owner |
 
 ## 8. Not in this record, and not verified
 
