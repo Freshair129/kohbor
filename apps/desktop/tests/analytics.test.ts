@@ -136,8 +136,9 @@ test("host registers same-match transcript and recap-gated history reset command
   assert.ok(commands.includes("chat_transcript(&match_id)"));
   assert.ok(commands.includes("fn analytics_chat_start_from_summary"));
   assert.ok(commands.includes("start_new_chat_from_summary"));
-  assert.equal((lib.match(/commands::analytics_chat_transcript/g) ?? []).length, 2);
-  assert.equal((lib.match(/commands::analytics_chat_start_from_summary/g) ?? []).length, 2);
+  // Both build shapes (dev and release) share one command list, so each command is named once.
+  assert.equal((lib.match(/commands::analytics_chat_transcript/g) ?? []).length, 1);
+  assert.equal((lib.match(/commands::analytics_chat_start_from_summary/g) ?? []).length, 1);
 });
 
 test("missing replay facts remain unknown and never become zero", () => {
