@@ -1013,8 +1013,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 35746,
-      "sha256": "331670db9d788c23c82f1263b2caf53f7d25f5821efa0e50d6de4bfaa76a6317"
+      "bytes": 35151,
+      "sha256": "64d05696f65a7dd6e98ebef32ca4e5d88eac974219521e44449aa26589ee4d6d"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -14558,8 +14558,8 @@
     },
     {
       "path": "apps/desktop/src/shell/state.ts",
-      "bytes": 6722,
-      "sha256": "6e79a18faee5700db5e17e702e2a6b399b371cd9284f4cdd9bf211d8ee1d9832"
+      "bytes": 6560,
+      "sha256": "8a788f175903841b7df112cd83aa6be8f14a2840cba4ca51451a801547beaecb"
     },
     {
       "path": "apps/desktop/src/shell/statusFooter.css",
@@ -15458,8 +15458,8 @@
     },
     {
       "path": "apps/desktop/tests/shell-state.test.ts",
-      "bytes": 7471,
-      "sha256": "e6822cc3ff7dda1599cfd11e536cb210559a5f6ff5fdbb25cfe0d018adab59e0"
+      "bytes": 7337,
+      "sha256": "ea2a9cc4ab59f2816e37e1a992ab5ff033b848c66b5515b26ccea3f89e2b6a15"
     },
     {
       "path": "apps/desktop/tests/show-hotkey.test.ts",
@@ -15723,8 +15723,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 416995,
-      "sha256": "7691df37890d87d3bace3c4b12f54e3682101d35f6998b1dfc116db4acc536b4"
+      "bytes": 420850,
+      "sha256": "fbba53b59622f7561474baee9a0c9626b9401b7f944533a5a94d3a97bc753541"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17878,8 +17878,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 298339,
-      "sha256": "5ff80ae71cd02ad1209960ce273cffaa7b221fbb94e068b5684a503ce64b48e0"
+      "bytes": 300043,
+      "sha256": "e0aa3320a0470d3549e0e134053da7a280cf5b5dba97d450b6ab6fa86d7768b1"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -18068,8 +18068,8 @@
     },
     {
       "path": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
-      "bytes": 20869,
-      "sha256": "8c155376f34968406ffe80020a30c7137ab878af70f9626b3a4b0b1a17a0b374"
+      "bytes": 21081,
+      "sha256": "4a1c6590ff9560f2d7d55d4430731ebafbbab00bc9f7a84625eacf4d2bd6ab6a"
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",

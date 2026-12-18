@@ -117,7 +117,7 @@ Rules added under the matrix (proposed text):
 
 - **OPEN O-9:** whether a voice answer (C5) that starts while a C6 sound plays preempts it (drafted) or waits for the sound's end (at most 120 ms by the spec's target).
 - **OPEN O-10:** a C6 request while the previous turn's spoken answer is still playing (C5 active): drafted as dropped `channel_busy`. A new key press supersedes the old turn (VOICE-003); the order in which the old answer is cancelled and the new open sound is requested decides whether the sound plays. The SPEC does not settle it.
-- **OPEN O-11:** requirement home. The proposal says that rules for C6 need a requirement so that a test can fail, either a new one or an extension of MEDIA-005 / VOICE-006. **No text is drafted for it here**, and the owner has not chosen.
+- **O-11 (answered 2026-12-18, DEC-VOICE-ORB-O6-O11-20261218):** requirement home. The owner chose to extend VOICE-006 (Priority preemption), not a new requirement and not MEDIA-005. **The extension text is not drafted yet**; the owner reads it before any edit of `contracts/requirements.json`.
 - **OPEN O-12:** whether the Kohbor mixer channel can carry a sound that has no event (not verified; proposal section 6).
 - **OPEN O-13:** whether global mute silences the voice lane today (not verified; the SPEC says so for C6 only by this draft).
 
@@ -157,12 +157,12 @@ Build order and claims stay as in `coord:design/voice-ingame-interaction-2026121
 | O-3 | PN mapping (PN-013, PN-006) | governance |
 | O-4 | Required evidence classes and procedure ids | owner / integration owner |
 | O-5 | Ring width follows the microphone level: allowed under VOICE-005 "state and timing only"? | owner |
-| O-6 | Whether "ตามที่แนะนำ" confirmed the four listed limits as written | owner |
+| O-6 | Whether "ตามที่แนะนำ" confirmed the four listed limits as written | **answered 2026-12-18: yes, as written** (DEC-VOICE-ORB-O6-O11-20261218) |
 | O-7 | Cross-reference in AC-UI-009 | owner |
 | O-8 | Outcome records for C6 (audio-outcome minor version) or log only | owner / integration owner |
 | O-9 | C5 against an active C6 sound: preempt or wait | owner |
 | O-10 | C6 request while the previous answer is still spoken | owner |
-| O-11 | Requirement home for the C6 rules (none drafted) | owner |
+| O-11 | Requirement home for the C6 rules (none drafted) | **answered 2026-12-18: extend VOICE-006; text not drafted yet** (DEC-VOICE-ORB-O6-O11-20261218) |
 | O-12 | Can the Kohbor mixer channel carry a sound with no event | implementer, then owner |
 | O-13 | Does global mute silence the voice lane today | implementer |
 | O-14 | Is a closed field needed in runtime-status for the voice state | implementer, then owner |
