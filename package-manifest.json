@@ -673,8 +673,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 99923,
-      "sha256": "9aab96d9650f9605880cbfd0373c6125a0f2b92de87bed8c0e283227456a8056"
+      "bytes": 94281,
+      "sha256": "eb9ecf85c94c56370b9ca49c3d1a885355d7d411d3ac0d60ed8a8cde02e3bfe9"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -990,6 +990,11 @@
       "path": "apps/desktop/src-tauri/tauri.conf.json",
       "bytes": 1851,
       "sha256": "5eb090db370e49e2fe5a86e49641239e58620fc55741c89521933935c13524d3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/tests/command_registration.rs",
+      "bytes": 16087,
+      "sha256": "0773e97c57091a57300d21a3ffcf1eb6146116216ac416457d6d266a26f6f4de"
     },
     {
       "path": "apps/desktop/src-tauri/tests/evidence_receipts.rs",
@@ -14808,8 +14813,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics.test.ts",
-      "bytes": 8963,
-      "sha256": "b60833cae00da53483668616e18a70d55d420892d46a766827b2391e45b2eef1"
+      "bytes": 9059,
+      "sha256": "0f86ac68693da365c8e557ba5256d021139012ea161d9a7194116ed70e61290b"
     },
     {
       "path": "apps/desktop/tests/app-version.test.ts",
