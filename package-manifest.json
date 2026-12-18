@@ -528,8 +528,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/enemy_timers.rs",
-      "bytes": 73920,
-      "sha256": "e7722f9383ccd67e12d678a8157bd634060864c1b4fd2de8c71c54cbc530129a"
+      "bytes": 74840,
+      "sha256": "b3340b47b7a46680c8a41e1ed6ab8e9d49918571380d13f1d4139774435f0f6e"
     },
     {
       "path": "apps/desktop/src-tauri/src/game_data.rs",
@@ -12990,6 +12990,11 @@
       "path": "apps/desktop/src/assets/game-data/7.42/cooldowns-b7024.numbers.json",
       "bytes": 961522,
       "sha256": "1dbf947e81670a68c5cdc4e0a0db4c51fe18af6a0bc601ac310e4ba34f4b470e"
+    },
+    {
+      "path": "apps/desktop/src/assets/game-data/7.42/cooldowns-b7041.numbers.json",
+      "bytes": 961522,
+      "sha256": "bec2cf878d5ef85ba7fd3479def605a6783a60491466c55a9d72f0354c6ccaeb"
     },
     {
       "path": "apps/desktop/src/assets/game-data/7.42/gamedata-b6997.numbers.json",
