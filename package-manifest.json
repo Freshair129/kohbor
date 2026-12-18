@@ -488,8 +488,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 482807,
-      "sha256": "fc41e312e029114cc32fe9a0813e4860f7510588c8dc1f8b1e3ae159ae78c78f"
+      "bytes": 468169,
+      "sha256": "6cd738cd26a38ac570cac83941d82181e5e5fd6def0b7eee010a5eff91e74d75"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/config.rs",
+      "bytes": 15428,
+      "sha256": "eea785246797e120ad692a491d2ab4011c64151d8c120d6817144aa4ebd3982f"
     },
     {
       "path": "apps/desktop/src-tauri/src/clock.rs",
@@ -990,6 +995,11 @@
       "path": "apps/desktop/src-tauri/tauri.conf.json",
       "bytes": 1851,
       "sha256": "5eb090db370e49e2fe5a86e49641239e58620fc55741c89521933935c13524d3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/tests/command_acl.rs",
+      "bytes": 27717,
+      "sha256": "ea67d771905a8cb6f7c6d3d7abbe4bd9d118c9b985a1c0224c0df58a0944adc2"
     },
     {
       "path": "apps/desktop/src-tauri/tests/command_registration.rs",
@@ -14905,6 +14915,11 @@
       "path": "apps/desktop/tests/capture-occluded.test.ts",
       "bytes": 6173,
       "sha256": "18bf6ae09987d852c77509cba4f7be57555c71eb3c5a3b597bc8a8f96df28659"
+    },
+    {
+      "path": "apps/desktop/tests/contract_mirror.test.ts",
+      "bytes": 13153,
+      "sha256": "98a3fdf07aa412ebb537e67e58e3b315d08e9b5b5babad2c1cdc49f742429dcb"
     },
     {
       "path": "apps/desktop/tests/cooldown-model.test.ts",
