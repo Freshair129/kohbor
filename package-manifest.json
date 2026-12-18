@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 144372,
-      "sha256": "ab37a520649d6ffc8ee744a32405623fc02f076b5d1ba6aa24471486665acfa7"
+      "bytes": 144622,
+      "sha256": "d059d1d8321eccc60d03e823902861bbd43176bfb949ad2cd6e71f6f4ec06113"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -15903,8 +15903,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 580487,
-      "sha256": "8a3c2b8a994e6c27afe5c5cd4f943e8a4509eb226e8ba6e2a7218d2c4afa12c9"
+      "bytes": 580737,
+      "sha256": "32d472400b18193afc1569c639146d58df1d12d7f45ea137bc927bce8c41c24c"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17933,8 +17933,8 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 49791,
-      "sha256": "4ea224cdd48ac0bc01a0f776ae2eb1968c247f06f160ead48643490ff38bf666"
+      "bytes": 50357,
+      "sha256": "6b64e04397663eb273f719272b1672285523a6a0f4bf00181a1acdb46d508205"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
@@ -18193,8 +18193,8 @@
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 409771,
-      "sha256": "4e5586ca1ba2c255361e7994efbb4918d5d4c260b57a1bfb87e675e59907461d"
+      "bytes": 410021,
+      "sha256": "e12668374e6fdc299ede48179bd23634eeba7752cb2743500783ff86c9f7d779"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
