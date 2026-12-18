@@ -1013,8 +1013,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 35151,
-      "sha256": "64d05696f65a7dd6e98ebef32ca4e5d88eac974219521e44449aa26589ee4d6d"
+      "bytes": 35746,
+      "sha256": "331670db9d788c23c82f1263b2caf53f7d25f5821efa0e50d6de4bfaa76a6317"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -14558,8 +14558,8 @@
     },
     {
       "path": "apps/desktop/src/shell/state.ts",
-      "bytes": 6560,
-      "sha256": "8a788f175903841b7df112cd83aa6be8f14a2840cba4ca51451a801547beaecb"
+      "bytes": 6722,
+      "sha256": "6e79a18faee5700db5e17e702e2a6b399b371cd9284f4cdd9bf211d8ee1d9832"
     },
     {
       "path": "apps/desktop/src/shell/statusFooter.css",
@@ -15458,8 +15458,8 @@
     },
     {
       "path": "apps/desktop/tests/shell-state.test.ts",
-      "bytes": 7337,
-      "sha256": "ea2a9cc4ab59f2816e37e1a992ab5ff033b848c66b5515b26ccea3f89e2b6a15"
+      "bytes": 7471,
+      "sha256": "e6822cc3ff7dda1599cfd11e536cb210559a5f6ff5fdbb25cfe0d018adab59e0"
     },
     {
       "path": "apps/desktop/tests/show-hotkey.test.ts",
