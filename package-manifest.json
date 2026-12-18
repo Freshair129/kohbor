@@ -15723,8 +15723,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 410091,
-      "sha256": "3f8e95ac371c116c0ad511fc1d96aebe86f39b0c0577b56f04c5abe53c5c5ca1"
+      "bytes": 416995,
+      "sha256": "7691df37890d87d3bace3c4b12f54e3682101d35f6998b1dfc116db4acc536b4"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17088,8 +17088,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 46864,
-      "sha256": "5c2833fb41c5f95a78f9669b0181713c4ea8e70bea0460f70647e40e41e5fd8c"
+      "bytes": 47316,
+      "sha256": "a80c46be3c55155191650e33d7482800ee5a0792a9a0d9aaec3fde9b6916e572"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17878,8 +17878,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 296142,
-      "sha256": "3f171abbb46bba7497ff15af647eaccb5bf877c3ff60b55f51f56815408d62b6"
+      "bytes": 298339,
+      "sha256": "5ff80ae71cd02ad1209960ce273cffaa7b221fbb94e068b5684a503ce64b48e0"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -18065,6 +18065,11 @@
       "path": "docs/governance/records/2026-12-18-cr-analytics-profile-views.md",
       "bytes": 3721,
       "sha256": "db788981cdc1a294415b206947c52404c68c52369785d8ed1e0ac5aabf16edae"
+    },
+    {
+      "path": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
+      "bytes": 20869,
+      "sha256": "8c155376f34968406ffe80020a30c7137ab878af70f9626b3a4b0b1a17a0b374"
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",
