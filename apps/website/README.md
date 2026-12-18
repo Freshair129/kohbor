@@ -1,100 +1,217 @@
-# Kohbor / เกาะเบาะ — website design prototype
+# Kohbor / เกาะเบาะ — website
 
-Status: design exploration on the owner's request (2026-11-21). Design and copy are not reviewed or approved.
-Deployed to Vercel on the owner's instruction the same day; see "Deployment" below.
-Built first in the coordination ledger (`F:\kohbor-coord\design\website-20261121\`, claim `ui-overlay__website-design`), then moved
-here, to `apps/website/`, on the owner's instruction "commit push pr" (2026-11-21; the owner chose this location). Being in the
-repository does not put a public website in the product scope; see the open decisions at the end.
+Three public pages and one private page, plain HTML, CSS and JavaScript with no build step.
+
+Status (2026-12-16): the landing page, the sign-up page and the download page were redesigned on the owner's request
+"design a production-ready landing page that shows the features and has a complete sign-up and download system".
+The work is on branch `website/landing-production-20261216`, in a pull request to `main` opened on the owner's word "เปิด PR"
+(2026-12-17). Merging and the production deploy remain the owner's separate decisions.
+On the owner's word "ปล่อย preview" (2026-12-16) the uncommitted working tree was deployed as a Vercel **preview**:
+`https://kohbor-site-prototype-ftvfgppb4-pornpons-projects.vercel.app` (behind Vercel login). On "ปล่อย preview ใหม่"
+(2026-12-17), after the film section was added, a second preview was made the same way; it is the current one:
+`https://kohbor-site-prototype-h5zeeqbim-pornpons-projects.vercel.app`. Production was not touched:
+`https://kohbor-site-prototype.vercel.app` still shows the earlier page.
+
+## The pages
+
+| Page | Who reaches it | What it does |
+| --- | --- | --- |
+| `index.html` | Everyone | Landing page: what Kohbor is, one match in seven moments, every feature with an honest status label, what it refuses to do, what goes online, how to join, what's new, questions |
+| `register.html` | From every "join the queue" button | Consent, then Google sign-in through Supabase Auth, then a queue ticket (place in the queue, or "invited") |
+| `get.html#<key>` | Only from the emailed invitation link | Asks the download function for a short-lived installer link and starts the download. No page links here (owner decision in `docs/design/ALPHA-LAUNCH.md`) |
+| `changelog.html` | From "What's new" links | Release notes and the feature-by-version table. Updated every release |
+| `admin.html` | Owner only, not linked | Queue management. Not changed by this work |
+
+The flow a tester follows: landing page → sign up with Google → queue ticket → invitation email with a personal link → download
+page → install → connect to Dota 2. Signing in again with the same account shows the current place; it never adds a second entry
+(`join_alpha_waitlist` ignores a repeat).
+
+No backend, database, Supabase setting or redirect allow-list entry was changed. The pages call the same two functions as before
+(`alpha-waitlist`, `alpha-download`) with the same requests.
 
 ## Run it
 
 ```
-node serve.mjs
+node serve.mjs 4173
 ```
 
-Then open `http://127.0.0.1:4173/`. The server binds to 127.0.0.1 only and has no dependencies.
-Opening `index.html` from disk does not work (ES modules and video ranges need HTTP).
+Then open `http://127.0.0.1:4173/`. The server binds to 127.0.0.1, has no dependencies, and sends the same response headers as
+`vercel.json` so the content security policy is exercised locally.
 
-The film videos (`assets/film/kohbor-film.mp4` and `.webm`, about 21 MB) are not in git; the owner chose on 2026-11-21 to keep
-them out. Only `assets/film/poster.jpg` is committed. Without the videos the film chapter falls back to drawing the film live on a
-canvas. To render the videos (after a fresh clone, or after changing `js/film.js` or `js/stage.js`), open
-`http://127.0.0.1:4173/studio.html` and press **Render and save** (or add `?auto=1`). It encodes frame by frame with WebCodecs
-(a Chromium browser is needed) and writes `assets/film/`.
+The live sign-up and download functions accept requests only from the Vercel site, so they cannot be reached from localhost.
+To try those flows locally, start the server with a stand-in for the service:
 
-## Deployment (Vercel)
+```
+node serve.mjs 4173 --mock
+```
 
-The owner instructed "Deploy to vercel" on 2026-11-21. Project `kohbor-site-prototype` in the owner's Vercel scope, linked from this
-folder (`.vercel/`). The command run was a preview deploy (`vercel deploy --yes`), but Vercel assigns a project's **first** deployment
-to production, so the page is **public** at `https://kohbor-site-prototype.vercel.app`. That outcome was not the stated plan (preview);
-the owner was told, and decided the same day to keep it public ("เปิดไว้", 2026-11-21). That decision covers this prototype URL
-only: it is not an approval of the design or copy, and it does not set a domain or an official website.
+In mock mode `js/register.js` and `js/get.js` are served with the Supabase address replaced by `/__mock` on the same server.
+Nothing leaves the machine and no real account is used. Choose the answer the stand-in gives by opening:
 
-- Deployed: the page, `css/`, `js/`, `assets/`, `vendor/three.module.min.js`. Not deployed (`.vercelignore`): this README, `serve.mjs`,
-  `studio.html`, the two muxers, `.env*`.
-- `vercel.json` sends `X-Robots-Tag: noindex, nofollow` on every response; the page also carries a robots meta tag.
-- Checked after deploy: every page file returns 200, the excluded files return 404, video byte ranges return 206, and the page renders
-  with the stage and the film playing in the built-in browser pane.
-- The live deployment was made from the ledger folder, which still holds the Vercel link (`.vercel/`) and the rendered videos.
-  The link is not in git. To deploy from `apps/website/`: render the videos first (see "Run it"), then `vercel link` to the
-  project `kohbor-site-prototype`. A deploy without the videos would replace the film with the live canvas fallback.
-- To update: `vercel deploy` creates a preview URL; `vercel deploy --prod` replaces the public page. Both are the owner's call.
-- `vercel link` can write a `.env.local` holding a token; `.gitignore` here ignores `.env*`. The one it wrote in the ledger folder
-  was deleted at once.
+```
+http://127.0.0.1:4173/__mock/set?waitlist=queued|invited|down|signin&download=ok|invalid|not_ready|down&auth=ok|cancel
+```
+
+`download=ok` hands back a one-line text file, not an installer. The download page needs a key in the address to show the
+download button, for example `get.html#` followed by 32 to 64 letters or digits; without one it shows the "no invitation yet" state.
 
 ## What is here
 
 | Path | Role |
 | --- | --- |
-| `index.html`, `css/site.css` | The page: ten chapters, Thai first with an English switch |
-| `js/stage.js` | The 3D stage (three.js, one point field, markers, map frame, orb). Deterministic: a frame is a function of its params |
-| `js/main.js` | Scroll score: one blended scene key per frame, per-chapter values, interactions |
-| `js/film.js`, `studio.html` | The 20 s film: the same stage driven by time; the studio encodes it to MP4 (H.264) and WebM (VP9) |
-| `assets/film/` | Poster (in git) and the rendered film (1600 x 900, 30 fps, silent; not in git, rendered by `studio.html`) |
-| `assets/mark.svg` | Copy of the app mark `apps/desktop/src/assets/brand/kohbor-rail-mark.svg` |
-| `vendor/` | three.js 0.170.0 (MIT), mp4-muxer 5.2.1 and webm-muxer 5.1.3 (MIT; studio only), from npm. The only network request is Google Fonts for IBM Plex |
+| `css/site.css` | One stylesheet for `index.html`, `register.html`, `get.html` |
+| `js/site.js` | Landing page: language switch, the match clock (a tab list), the rotating speech bubble, the film player, current section in the header |
+| `assets/film/kohbor-film.mp4`, `.webm` | The 20-second film rendered on 2026-11-21 (11.2 MB and 9.5 MB). **Not in git** (`.gitignore`, owner decision 2026-11-21). The copy is kept in `F:\kohbor-coord\design\website-20261121\assets\film\`; put both files here before a deploy, or the page shows the still with no controls |
+| `assets/film/film-still.jpg` | The still of that same render (from the same ledger folder). It is the picture shown before the film plays and when the film file is missing |
+| `js/register.js`, `js/get.js` | Sign-up and download logic. Same requests as before; the visible states are new |
+| `js/changelog.js` | Language switch of `changelog.html`, moved out of the page so inline scripts can be forbidden |
+| `css/register.css`, `js/admin.js` | Still used by `changelog.html` and `admin.html`. Not changed |
+| `assets/scene/chair.png` | The hero illustration the owner approved (2026-12-04). `chair.webp` and `chair-960.webp` are smaller copies of it for delivery; the PNG stays as the fallback and the share image |
+| `assets/brand/icon-bowl-red.svg` | The approved icon |
+| `vercel.json`, `.vercelignore` | Response headers, and what is left out of a deploy |
+| `serve.mjs` | Local server and the mock mode. Not deployed |
+| `studio.html`, `vendor/`, `js/main.js`, `js/stage.js`, `js/film.js`, `assets/film/poster.jpg`, `assets/heroes/`, `assets/map/`, `assets/mark.svg` | The earlier scroll-film page and the tools that render the film. No page loads them any more. They are left in the repository and excluded from deploys; deleting them is the owner's decision |
 
-## Design decisions (mine, for the owner to accept or change)
+## Design decisions (the author's, for the owner to accept or change)
 
-1. **The page obeys the product's own rules.** No invented number, testimonial or download. What does not exist yet is drawn dashed
-   and says so (the download button is disabled with "not open"; the three acceptance thresholds show "Measured: — not run yet").
-2. **Three rooms, each a flat field of a brand colour**: Charcoal (in the match), Bone (what is known or promised), Barber Red
-   (what Kohbor refuses to do). Barber Red is a fill only, with Bone as its only ink, as the tokens require. The ink of the 3D
-   scene flips exactly on the line where two rooms meet.
-3. **Line style is meaning**, as in the app: solid = seen/real, dashed = missing/not yet real, hatched = stale, double ring = you.
-4. **One continuous shot.** One point field becomes an island, a flat map, three mixer bands, a voice sphere and a calm sea.
-   Owner change 2026-11-23: the island became a MOBA-style battlefield (two corner bases on high ground, three lanes, a diagonal river, jungle between the lanes). It is drawn procedurally in `js/stage.js`; no game image, map file or asset is used. The rendered film in `assets/film/` predates this change and must be re-rendered with `studio.html`.
-5. **A landing page, not the app.** A thin top header (brand, chapter links, language) that takes the ink of the room under it,
-   and a 2 px scroll line. The first draft framed the page with the app's two side rails and a frame-rate badge; the owner
-   rejected that on 2026-11-21 ("a landing page is not an application"), so the app shell is not borrowed anywhere on the page.
-6. Headline: "ไม่ได้จับเมาส์ แต่ขอลุ้นด้วย" (owner's V05 mood board, 2026-11-23; replaced the earlier proposal "คุณขับ เราเกาะเบาะ"). The English line "Not on the mouse. Still in every fight." is my translation. The board sets mood and tone only (the friend hanging on the back of your chair at a game shop: warm, community); its logo and palette are not used.
-7. Type and colour are the Command Deck tokens only (IBM Plex Sans Thai, IBM Plex Mono for numerals). No new token was added.
+1. **The friend speaks.** The hero is the approved chair illustration with the approved headline; the friend's lines appear in a
+   speech bubble. The same bubble carries the section "one match, what the friend behind you says": seven moments from draft to
+   game over, each with what is said, how it reaches the player, and which feature it is.
+2. **Every feature carries its status.** Solid chip = in this release and on for everyone; dashed = in this release but off by
+   default or in Lab; dotted = not in this release. The labels come from the feature table in `CHANGELOG.md` for the version shown.
+3. **Nothing is invented.** Sample numbers are marked as samples. The queue ticket on the landing page shows "?" because the page
+   does not know the visitor's place. No testimonial, user count, rating or price appears.
+4. **A landing page, not the app** (owner, 2026-11-21): no side rails, no status readouts. Only the Command Deck tokens are used:
+   IBM Plex Sans Thai, IBM Plex Mono for numerals, charcoal, bone and barber red.
+5. **The 3D stage and all game art are gone from the landing page; the film stays** (owner, 2026-12-17: "use the earlier video,
+   do not just drop it"). The earlier page drew Valve hero portraits and a traced map while its footer said it used no game
+   imagery. The new page plays the film as a rendered file in its own section under the hero. The file used is the 2026-11-21
+   render, the one the public page already serves: its map is a drawn contour shape and it shows no hero art, so the footer stays
+   true. The current `js/film.js` would render a different film (traced map, hero icons, the newer headline); it was not
+   re-rendered. `assets/film/poster.jpg` belongs to that later render and is not used.
+   - The film says "see, hear, ask". The page marks voice questions as Coming and the live minimap as Preview, so the three parts
+     are listed under the film with the same status chips as the feature list. Each part has a time button that jumps to it.
+   - The film opens with the earlier headline "คุณขับ เราเกาะเบาะ / You drive. We ride along.", not the hero's
+     "ไม่ได้จับเมาส์ แต่ขอลุ้นด้วย". It is the film as it was made; changing it means rendering a new one.
+   - About 10 MB: nothing is fetched until the film is half in view (or play is pressed). It plays muted and loops while in view
+     and stops when it is not. With reduced motion or the browser's data saver it waits for the play button. On screens up to
+     640 px wide it shows the middle 4:3 of the frame, edge to edge (the film was composed to keep everything inside that part).
+     Without JavaScript the browser's own controls show.
+6. **The download link is not on the site**, as decided in `ALPHA-LAUNCH.md`. The landing page explains that the link arrives by
+   email; `get.html` without a valid key explains what to do instead of showing a dead button.
+7. **Readable without JavaScript.** The landing page shows all seven moments and all content. The sign-up and download pages
+   need JavaScript and say so.
 
-## Where the copy comes from
+## Response headers
 
-Every product statement paraphrases the baseline, nothing is added: PRD sections 1, 4 (non-goals), 5 (rules 1, 4, 5), 6, 7, 8;
-Command Deck design notes sections 1 and 3 (shapes, state wording); FEATURE-CATALOG (event tunables, silent when unmapped).
-The line about win rate restates PRD section 1 ("no demonstrated win-rate effect").
+`vercel.json` keeps `X-Robots-Tag: noindex, nofollow`, `nosniff` and `Referrer-Policy: no-referrer`, and adds `X-Frame-Options: DENY`,
+a `Permissions-Policy`, and a content security policy: scripts only from this site, styles from this site and Google Fonts, fonts
+from Google Fonts, images and video from this site, connections only to the Supabase project, no frames, no form posts. The policy applies to
+every page including `admin.html`. If a page is given an inline `<script>` in future, it will not run; put it in a file.
+
+## Every release
+
+Update in the same change as `CHANGELOG.md` and `changelog.html`:
+
+- `index.html`: the version and date in the hero facts; the version in the leads of "One match" and "What it does"; the
+  "What's new" block (version, date, five bullets); the status chips of any feature whose label changed.
+- Check the "known limit" notes under each phase against the release's known issues.
 
 ## Checked, and not checked
 
-Checked in the built-in browser pane (Chromium) on this machine, 2026-11-21:
-- Every chapter renders; state switcher, mixer, hold-to-ask, language switch, motion switch and film playback work.
-- No horizontal page scroll and no clipped chapter content at 375 x 812, 1280 x 720, 1366 x 768, 1440 x 900 and 1920 x 1080 (DOM measurement).
-- 60 fps on the hero at 1440 x 900 while the pane was in view (first draft, before the header change). Later checks ran with the window in the background, so their frame rates mean nothing.
-- After the header change the same five sizes were measured again: no clipped content, nothing under the header, no horizontal scroll.
-- In `apps/website/` without the film videos (as after a clone): the first run showed that the live-film fallback never started,
-  because the source error fired before the script attached its listener. `js/main.js` now also checks the video state at load.
-  After that fix the live canvas film plays and the video element is hidden.
+Checked on 2026-12-16 in the built-in browser pane (Chromium) against `node serve.mjs 4173 --mock`, with the `vercel.json` headers on:
 
-Not checked: Firefox, Safari, a real phone, touch dragging, a screen reader, colour-vision simulation, low-end GPUs, the WebGL-unavailable
-path (coded, not exercised), and reduced motion with the OS setting (only the page switch was tried).
-Thai wording has not been read by anyone but the author. The film files total about 21 MB and are not optimised for delivery.
+- `node --check` passes for `serve.mjs`, `js/site.js`, `js/register.js`, `js/get.js`, `js/changelog.js`.
+- Landing page: every section renders in Thai and English at 375 x 812, 768 x 1024, 1366 x 768 and 1920 x 1080; no horizontal page
+  scroll at any of the four (document width equals viewport width). Fonts and both hero image sizes load.
+- Match clock: seven tabs, one visible panel, arrow keys and End move the selection and the focus.
+- No content-security-policy violation in the console on `index.html`, `register.html`, `get.html`, `changelog.html`, `admin.html`.
+- Sign-up, through the stand-in service: consent enables the button; queued shows ticket number 12 and the address is cleaned;
+  invited shows the invited ticket; cancelled sign-in, service down and expired sign-in each show their own message and leave the
+  form usable. The one-time verifier is removed from storage after use.
+- Download, through the stand-in service: no key and a malformed key show the "no invitation yet" state; a valid-looking key shows
+  the button; invalid link, no file yet and service down each show their own message; the success path shows "starting", the
+  fallback link, and re-enables the button after four seconds. The success path was exercised with a substituted answer so that
+  no file was downloaded; the stand-in endpoint itself was checked separately and returns the stand-in file address.
+- `changelog.html` language switch works from the external script; `changelog.html#features` lands on the feature table.
 
-## Owner decisions this needs before it could go anywhere
+Checked on 2026-12-17, the film section, same local setup (server restarted so the changed policy applies):
 
-- Whether a public website is in scope at all (PRD non-goals exclude unapproved public services), and the domain (none is implied here).
-- The tagline, and the Thai and English copy.
-- Trademark wording for the Dota 2 notice (rights and legal questions stay with the owner).
+- `node --check js/site.js` passes; `vercel.json` parses; the page's policy carries `media-src 'self'`.
+- At the top of the page only the still is fetched; the film file is requested when the frame is half in view, then plays.
+- Play and pause button, and its label, follow the state; a time button jumps to its part and plays; the part being shown is
+  marked; scrolling away pauses and scrolling back resumes; after pressing pause it stays paused when scrolled back.
+- Seven frames looked at (3.0, 6.2, 9.6, 13.0, 15.8, 17.9, 19.7 s): captions readable, no hero art, no traced map.
+- 375 x 812: the 4:3 crop is edge to edge, the caption and all map labels are inside it, no horizontal page scroll. Also no
+  horizontal scroll at 768, 1366 and 1920; at 1920 the frame lines up with the hero text.
+- English: heading, button and the three parts switch; no Thai left visible in the section.
+- Film file missing (sources pointed at files that do not exist): the still stays, the button, the time and the time buttons
+  go, the three parts and their chips stay.
+- No console message other than the two deliberate 404s of the missing-file check.
+- Not checked for the film: the reduced-motion and data-saver paths (read in the code only), the browser's own controls with
+  JavaScript off, Safari and Firefox playback, a real phone, and the film playing in a browser on a deployed address.
 
-Decided by the owner on 2026-11-21: keep the prototype URL public ("เปิดไว้"); move the prototype into the repository at
-`apps/website/`; keep the rendered film videos out of git.
+Checked on the second Vercel preview, 2026-12-17 (`…-h5zeeqbim-…`, requests through `vercel curl`, not a browser):
+
+- `vercel inspect` reports target `preview`, status Ready. Production still serves the earlier page.
+- The five pages, `css/site.css`, `js/site.js`, `assets/film/film-still.jpg`, `kohbor-film.mp4` (11,229,944 bytes) and
+  `kohbor-film.webm` (9,515,787 bytes) return 200. So the films are uploaded although git ignores them.
+- `assets/film/poster.jpg`, `js/film.js`, `js/stage.js`, `studio.html`, `README.md`, `serve.mjs`, `assets/map/field.png` and
+  `.vercel/project.json` return 404.
+- The page's policy carries `media-src 'self'`; the other security headers are unchanged.
+- A byte-range request for the first 1024 bytes of the mp4 answers with `Content-Range: bytes 0-1023/11229944` (seeking works).
+- The pre-flight request of `alpha-waitlist` and `alpha-download` answers 204 with this preview as the allowed origin.
+
+Checked on the Vercel preview, 2026-12-16 (requests through `vercel curl`, not a browser):
+
+- `vercel inspect` reports target `preview`. Production still serves the earlier page (it loads `js/main.js`).
+- The five pages, the stylesheet, the four scripts and the images return 200; `README.md`, `serve.mjs`, `studio.html`,
+  `js/main.js`, `vendor/`, `assets/map/` and `.vercel/` return 404.
+- Every response carries the security headers from `vercel.json`, with the Supabase address in `connect-src`; assets carry
+  `Cache-Control: public, max-age=86400`.
+- The live functions accept the preview address: the pre-flight request of `alpha-waitlist` and `alpha-download` answers 204 with
+  the preview as the allowed origin; `alpha-download` answers 403 `invalid` to a malformed key (rejected before any database
+  call); `alpha-waitlist` answers 401 without a sign-in.
+
+Reported by the owner, 2026-12-17 (the owner's own test, not the author's): asked whether the film and the sign-up passed on the
+second preview, the owner answered "ผ่านแล้ว" (passed). The author did not see that test and has no record of which browser or
+device was used. The answer covers the film and signing up; it was not asked about the emailed download link or `admin.html`.
+
+Not checked:
+
+- **The rest of the real flow.** Downloading a real installer with a real invitation link needs an emailed link. The preview was
+  not opened in a browser by the author (it sits behind Vercel login), so the console on the real address is unchecked.
+- `admin.html` after sign-in under the new policy (only the signed-out page was loaded).
+- Firefox, Safari, a real phone, touch, a screen reader, colour-vision simulation, the OS reduced-motion setting, print.
+- The Thai and English wording has been read only by the author. The privacy and trademark wording is not a legal review.
+- Page weight and loading speed were not measured.
+
+## Deployment
+
+Project `kohbor-site-prototype` in the owner's Vercel scope. `vercel deploy` makes a preview address; `vercel deploy --prod` replaces
+the public page. Both are the owner's call. For this work only a preview was made, by copying the project link (`.vercel/project.json`, not in
+git) from the ledger folder `F:\kohbor-coord\design\website-20261121\` into this folder and running
+`vercel deploy --yes --target=preview`. Before a deploy, the two film files must be in `assets/film/` (see "What is here"); they
+are not in git, so a deploy made from a clean checkout has no film. A preview address under the project is accepted by the two functions. Google sign-in
+returns only to addresses on the Supabase redirect allow-list, which is kept narrow on purpose
+(`https://kohbor-site-prototype-*-pornpons-projects.vercel.app/**` as recorded on 2026-11-22; not re-read for this work).
+
+## Owner decisions this needs
+
+- Accept or change the design, and every line of Thai and English copy.
+- Dropping the 3D stage and the game art from the landing page; and whether to delete those files from the repository.
+- The film: its place under the hero, the heading and the three status lines under it; and whether to keep the 2026-11-21
+  render (earlier headline) or render a new one.
+- Whether the site stays `noindex` on the prototype address, or moves to a public domain (none is implied here).
+- Whether to say anything about price. The page says nothing, because no decision is recorded.
+- Trademark and privacy wording (rights and legal questions stay with the owner).
+- Commit, pull request, preview deploy and production deploy.
+
+## History
+
+- 2026-11-21: first design prototype (a scroll film on a 3D stage), moved into `apps/website/` and deployed to the prototype
+  address on the owner's instruction; the owner kept the address public and rejected borrowing the app shell.
+- 2026-11-23: headline "ไม่ได้จับเมาส์ แต่ขอลุ้นด้วย" from the owner's mood board.
+- Late November: sign-up queue, admin page, emailed invitation links and the download page (`docs/design/ALPHA-LAUNCH.md`).
+- 2026-12-04: the chair illustration and the icon approved by the owner and put on the page.
+- 2026-12-16: this redesign.

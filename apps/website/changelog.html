@@ -153,7 +153,7 @@
     </ul>
   </section>
 
-  <h2 class="cl-section"><span class="th">ฟีเจอร์ในแต่ละเวอร์ชัน</span><span class="en">Features by version</span></h2>
+  <h2 class="cl-section" id="features"><span class="th">ฟีเจอร์ในแต่ละเวอร์ชัน</span><span class="en">Features by version</span></h2>
   <div class="cl-tablewrap">
     <table>
       <thead><tr><th><span class="th">ฟีเจอร์</span><span class="en">Feature</span></th><th>alpha.1</th><th>alpha.3</th><th>alpha.4</th><th>alpha.5</th></tr></thead>
@@ -187,18 +187,6 @@
   <span class="th">Dota 2 เป็นเครื่องหมายการค้าของ Valve Corporation เกาะเบาะเป็นโปรแกรมของบุคคลที่สาม ไม่ได้รับการรับรองจากและไม่มีส่วนเกี่ยวข้องกับ Valve</span>
   <span class="en">Dota 2 is a trademark of Valve Corporation. Kohbor is a third-party program, not endorsed by or affiliated with Valve.</span>
 </footer>
-<script>
-(function () {
-  var root = document.documentElement, lang = 'th';
-  try { if (window.localStorage.getItem('kohbor.lang') === 'en') lang = 'en'; } catch (e) {}
-  function setLang(l) {
-    lang = l; root.dataset.lang = l; root.lang = l;
-    try { window.localStorage.setItem('kohbor.lang', l); } catch (e) {}
-    Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === l)); });
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.addEventListener('click', function () { setLang(b.dataset.setLang); }); });
-  setLang(lang);
-})();
-</script>
+<script src="js/changelog.js"></script>
 </body>
 </html>
