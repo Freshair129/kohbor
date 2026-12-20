@@ -22,10 +22,10 @@ use crate::ptt_hotkey::{EdgeSink, PttEdge, TurnGate};
 use kohbor_voice::answer::UnavailableAnswer;
 use kohbor_voice::pcm::{CaptureDevice, OpenPoll};
 use kohbor_voice::pipeline::{
-    FailureKind, FailureStage, PipelineConfig, PipelineParts, VoicePipeline,
+    FailureKind, FailureStage, PipelineConfig, PipelineParts, PreemptHandle, VoicePipeline,
 };
 use kohbor_voice::stt::{SttConfig, UnavailableStt};
-use kohbor_voice::tts::{ClauseSink, PcmClause, TtsConfig, UnavailableTts};
+use kohbor_voice::tts::{AudioPriority, ClauseSink, PcmClause, TtsConfig, UnavailableTts};
 use kohbor_voice::turn::Generation;
 use kohbor_voice::Millis;
 use serde::Serialize;
@@ -325,6 +325,7 @@ fn ollama_provider(
 
 pub(crate) struct VoiceHost {
     worker: Mutex<Option<VoiceWorker>>,
+    critical_preempt: Option<PreemptHandle>,
     view: Arc<Mutex<View>>,
     providers: ProvidersCell,
     /// What the providers read as when the host was built; consent being granted again restores it.
@@ -682,12 +683,14 @@ impl VoiceHost {
             build,
         )
         .ok();
+        let critical_preempt = worker.as_ref().map(VoiceWorker::preempt_handle);
         if worker.is_none() {
             lock(&view).state = StatusState::Stopped;
         }
         let restore = providers.get();
         Self {
             worker: Mutex::new(worker),
+            critical_preempt,
             view,
             restore,
             last_turn,
@@ -701,6 +704,15 @@ impl VoiceHost {
             game_cache: Mutex::new(None),
             key_down: None,
         }
+    }
+
+    /// Return a callback for the audio critical path. The callback must not acquire the host lock.
+    pub(crate) fn critical_preempt_hook(&self) -> Option<crate::audio::lanes::TurnPreempt> {
+        self.critical_preempt.clone().map(|handle| {
+            std::sync::Arc::new(move || {
+                handle.preempt(AudioPriority::Critical);
+            }) as crate::audio::lanes::TurnPreempt
+        })
     }
 
     /// Stamp the game second on every press edge into this clock, before the press is queued, so
@@ -1616,6 +1628,143 @@ mod tests {
                 "tts_model"
             ]
         );
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn r7_started_host_hook_cancels_a_listening_turn_and_closes_the_mic() {
+        let (clock, closes, gate) = (
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        let host = ready_host(clock, closes.clone(), gate.clone());
+        let hook = host
+            .critical_preempt_hook()
+            .expect("started worker has hook");
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        hook();
+        let status = wait_on(&host, |s| s.last_outcome == Some(Outcome::Cancelled));
+        assert_eq!(status.state, StatusState::Idle);
+        assert_eq!(closes.load(Ordering::SeqCst), 1);
+        assert!(gate.is_idle());
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn r8_critical_hook_returns_while_the_host_worker_mutex_is_held() {
+        let (clock, closes, gate) = (
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        let host = Arc::new(ready_host(clock, closes, gate));
+        let hook = host
+            .critical_preempt_hook()
+            .expect("started worker has hook");
+        let _held = host.worker.lock().unwrap();
+        let (done_tx, done_rx) = channel();
+        let thread = std::thread::spawn(move || {
+            hook();
+            let _ = done_tx.send(());
+        });
+        assert_eq!(done_rx.recv_timeout(Duration::from_millis(250)), Ok(()));
+        drop(_held);
+        thread.join().unwrap();
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn r11_host_critical_cancel_emits_idle_through_apply_event_ring_path() {
+        let (clock, closes, gate) = (
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        let host = ready_host(clock, closes, gate);
+        let emissions = Arc::new(Mutex::new(Vec::new()));
+        let seen = emissions.clone();
+        host.set_ring_sink(Box::new(move |signal| {
+            seen.lock().unwrap().push(signal);
+        }));
+        let hook = host
+            .critical_preempt_hook()
+            .expect("started worker has hook");
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        hook();
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::Cancelled));
+        let emissions = emissions.lock().unwrap();
+        assert!(emissions.iter().any(|signal| matches!(signal, Some(s) if s.state == super::super::ring::RingState::Listening)));
+        assert_eq!(
+            emissions.last(),
+            Some(&None),
+            "cancel emits idle and clears ring"
+        );
+        drop(emissions);
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn r12_real_engine_tx_cancels_host_only_for_critical_offer() {
+        use crate::audio::lanes::{lanes, EngineShared, Offer, TickMsg};
+        use kohbor_events::{Event, EventId};
+        let (clock, closes, gate) = (
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        let host = ready_host(clock.clone(), closes, gate);
+        let hook = host
+            .critical_preempt_hook()
+            .expect("started worker has hook");
+        let shared = Arc::new(EngineShared::new());
+        let (tx, _rx) = lanes(std::thread::current(), shared);
+        tx.set_turn_preempt(hook);
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+
+        let now = Instant::now();
+        let tick = |sequence, id| TickMsg {
+            arrival: now,
+            detected: now,
+            at_ms: sequence,
+            session_epoch: 1,
+            game_clock_seconds: None,
+            own_hero: None,
+            generation: 1,
+            sequence,
+            events: vec![Event {
+                id,
+                tier: None,
+                at_ms: sequence,
+                payload: None,
+            }],
+        };
+        // An ordinary offer must not cancel: the worker handles commands in order, so the turn
+        // reaching Completed after a release proves the hook never fired for it.
+        assert_eq!(tx.offer_tick(tick(1, EventId::HeroKill)), Offer::Sent);
+        clock.store(1_000, Ordering::SeqCst);
+        host.on_ptt_edge(release()).unwrap();
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::Completed));
+        // A second turn is cancelled by a critical offer.
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        assert_eq!(tx.offer_tick(tick(2, EventId::HealthDanger)), Offer::Sent);
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::Cancelled));
         assert_eq!(
             host.stop_for_exit(Duration::from_secs(5)),
             StopOutcome::Stopped

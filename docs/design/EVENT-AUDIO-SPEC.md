@@ -2,7 +2,7 @@
 title: "Event and Audio Specification (M2)"
 doc_id: "EVENT-AUDIO-SPEC"
 status: draft
-version: "0.3.12"
+version: "0.3.13"
 updated: "2026-12-20"
 authority: "DEC-BASELINE; elaborates MEDIA-001..008, ALERT-001, ALERT-007, VOICE-006, QUALITY-001, QUALITY-007 under DEC-EVENT-AUDIO and DEC-HEALTH-DANGER"
 owner_role: "Integration owner (catalog, arbitration, formats); product owner (health danger, mute)"
@@ -208,7 +208,7 @@ Each row is the class of a new request (incoming); each column is the class alre
 
 **C6 interface sound** (VOICE-006). It has the lowest priority. It is never queued: a C6 request that finds any other class active, including another C6, is dropped at once with the outcome reason shown in its row. A C6 request has no time to live and no replacement. A C6 request made while the previous turn's spoken answer (C5) is still playing is dropped as `channel_busy`. A C6 sound never delays, preempts or fades another class; when C1 to C5 is admitted while a C6 sound plays, the C6 sound is cut at once without the C4 fade and ends `preempted`. A C6 sound carries no event, no variant, no media package and no content, and never enters the match recap. It plays on the Kohbor channel of the orb mixer (UI-011, MEDIA-009), so that channel's level and mute apply to it and Focus mode never lowers it. A C6 request has no audio outcome record: each of its reasons (`admitted`, `preempted`, `channel_busy`, `critical_active`, `muted`) is only a closed reason name in a log line, and `contracts/audio-outcome.schema.json` is unchanged for C6 (DEC-VOICE-ORB-O5-O8-20261220). The sounds themselves are the product owner's choice and are not specified here.
 
-**Preemption** cancels both the audio and its paired visual tail under the same playback generation (MEDIA-005). It records `preempted` for the old playback and fences any late completion. C1 admission never takes a Voice, renderer, disk or network lock (ALERT-001).
+**Preemption** cancels both the audio and its paired visual tail under the same playback generation (MEDIA-005). It records `preempted` for the old playback and fences any late completion. C1 admission never takes a Voice, renderer, disk or network lock (ALERT-001). A qualified critical alert also cancels an active Voice turn that has no clip playing yet (VOICE-006, DEC-VOICE-006-TURN-CANCEL-20261220): the cancel is made when the critical offer enters the critical lane, through the turn's own lock-free cancellation, not through the audio owner, and it takes no Voice lock.
 
 If both queues wait, C2 starts before C4. C4 keeps its original enqueue time and TTL while C2 plays. Equal C4 ranks keep the newer request. The owner checks TTL at the time it processes the queue, even if the previous audio ended earlier. C1 admission never starts a queued request. Mute, session or revision changes, device loss and stop clear waiting requests with the applicable outcome without submitting them.
 
@@ -344,6 +344,7 @@ The Windows transport framing (named pipe, 16 KiB frames, handshake) stays with 
 
 ## Change history
 
+- **2026-12-20 (owner decision DEC-VOICE-006-TURN-CANCEL-20261220):** a qualified critical alert cancels an active Voice turn in every phase and closes the microphone; sentence added to the Preemption paragraph of section 4 and to VOICE-006. Announcer behaviour is unchanged. Synthetic tests only; native, live and acoustic evidence NOT_RUN.
 - **2026-12-20 (owner decision DEC-VOICE-ORB-O5-O8-20261220):** open point O-8 closed: a C6 interface sound has no audio outcome record; its outcome reason is only a closed name in a log line, and `contracts/audio-outcome.schema.json` gets no `interface` value and no minor version for it. The rule is in the C6 paragraph of section 4 and in VOICE-006. This supersedes the 2026-12-19 remark below that the owner or the integration owner still had to choose. Nothing is built or measured.
 - **2026-12-19 (owner decisions DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218, DEC-VOICE-ORB-O6-O11-20261218 and DEC-VOICE-ORB-APPLY-20261219):** sixth class C6 "interface sound" added to section 4 (class table, matrix row and column, rule paragraph, mute and mixer-channel statements) and to the section 5 meanings of `channel_busy` and `critical_active`. The rules are required by VOICE-006. Recording C6 outcomes in `contracts/audio-outcome.schema.json` (an `audio_class` value `interface`, `event_type` null) is **not** done here: it is a compatible minor addition that the owner or the integration owner still has to choose, so a C6 request is a log line only until then. Whether the mixer channel can carry a sound with no event and whether the global mute silences the voice lane today are not verified. Nothing is built or measured; the earcon sounds are not chosen.
 - **2026-11-30 (owner decision DEC-BUILTIN-PACKS-20261130):** Blink booster cue specified (own Blink Dagger family from GSI, game sound, idle-sink cue with a 250 ms wait). Agent-written; not a requirement change.
