@@ -77,7 +77,8 @@
         "UI-011",
         "MEDIA-009",
         "UI-010",
-        "UI-012"
+        "UI-012",
+        "UI-045"
       ],
       "decision_ids": [
         "DEC-INTERFACES",
@@ -385,7 +386,8 @@
         "VOICE-006",
         "VOICE-007",
         "QUALITY-006",
-        "QUALITY-007"
+        "QUALITY-007",
+        "UI-045"
       ],
       "decision_ids": [
         "DEC-INTERFACES",
@@ -664,7 +666,8 @@
         "UI-021",
         "UI-028",
         "UI-029",
-        "UI-035"
+        "UI-035",
+        "UI-045"
       ],
       "decision_ids": [
         "DEC-NAME",

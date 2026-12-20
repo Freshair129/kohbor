@@ -3926,6 +3926,49 @@
       "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
       "safe_interim": "UI-009, VOICE-006, MEDIA-005 and docs/design/EVENT-AUDIO-SPEC.md stand as written; nothing is built from this record.",
       "closure_evidence": "The owner reads the VOICE-006 extension text and says whether to apply it; it is then applied through the change-control rules of DOCUMENT-CONTROL section 4."
+    },
+    {
+      "id": "DEC-VOICE-ORB-APPLY-20261219",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "The apply step of the draft change request docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md: requirement text, design text and traceability only. It authorises no build, no sound and no real-microphone try-out.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-19",
+      "channel": "owner words in chat to the lead (an agent), after the draft was merged to main (pull requests 256, 258); recorded by an agent.",
+      "owner_words": "แก้ requirement จริงตามร่างได้เลย",
+      "decision": "The owner wrote \"แก้ requirement จริงตามร่างได้เลย\" (\"apply the requirement text as drafted\"). The lead (an agent) reads this as: apply the proposed texts of the draft as written. (1) A new requirement for the passive voice indicator (the orb ring) with the drafted statement, failure behaviour and acceptance, extension scope and priority, milestone M5, PN-013 and PN-006; it gets the id UI-045, because the provisional UI-041 of the draft was taken by the Analytics Profile views (UI-041 to UI-044, 2026-12-18). (2) One exception sentence in UI-009 pointing to UI-045. (3) The VOICE-006 extension of section 5.1 of the draft (statement, failure behaviour, acceptance sentence appended; evidence classes unchanged). (4) EVENT-AUDIO-SPEC section 4 gains the sixth class C6 with the drafted matrix row and column, rule paragraph, mute and mixer-channel statements, version 0.3.11. Open points are resolved as the draft's own defaults, which are the lead's reading, not the owner's words: O-2 extension scope with milestone M5; O-3 the PN mapping as drafted; O-4 required evidence synthetic, native, acoustic for UI-045 (as UI-009) and unchanged for VOICE-006 (O-21); O-7 no cross-reference added to AC-UI-009; O-9 a voice answer preempts a C6 sound; O-10 a C6 request during a spoken answer is dropped as channel_busy; O-15 the orb off switch hides the ring; O-19 a second sentence in AC-VOICE-006; O-20 VOICE-006 becomes owner_decision with the decision ids listed. O-5 (ring width follows the microphone level) is left out of the statement: the draft marked it open and VOICE-005 allows state and timing only. O-8 (an outcome record for C6 in audio-outcome.schema.json) is not applied: C6 is a log line until the owner or the integration owner chooses. O-1 is decided by this record as UI-045.",
+      "reason": "The owner read the draft and asked for the requirement text to be applied as drafted.",
+      "alternatives_considered": [
+        "Leave the draft unapplied: not selected.",
+        "Reuse the provisional id UI-041: impossible, taken by the Analytics Profile views."
+      ],
+      "affected_need_ids": [
+        "PN-006",
+        "PN-013"
+      ],
+      "affected_requirement_ids": [
+        "UI-045",
+        "UI-009",
+        "VOICE-006"
+      ],
+      "not_decided": [
+        "Whether and when any part is built (the ring, the interface sounds, the C6 class in code, the outcome record); the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged",
+        "The earcon sounds themselves (the owner's taste; who makes them)",
+        "O-5 ring width following the microphone level; O-8 outcome record for C6; O-11 follow-ups only if the owner wants the evidence classes of VOICE-006 changed (O-21); O-12 to O-14 and O-16 to O-18 implementer or owner points that need code or native reading",
+        "The three paused advice intents stay paused under DEC-VOICE-DATA-RIGHTS-20261215",
+        "All native, live and acoustic evidence stays NOT_RUN"
+      ],
+      "related": [
+        "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218",
+        "DEC-VOICE-ORB-O6-O11-20261218",
+        "DEC-VOICE-INGAME-INTERACTION-20261216",
+        "DEC-EDGE-ORB",
+        "DEC-EVENT-AUDIO"
+      ],
+      "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
+      "safe_interim": "The text is in the baseline; nothing is built. Code that plays an interface sound or draws the ring needs its own owner go-ahead.",
+      "closure_evidence": "The owner's own try-out of the real feature with real speech after the build (native, live and acoustic evidence are NOT_RUN today); the owner's choice of the earcon sounds."
     }
   ]
 }
