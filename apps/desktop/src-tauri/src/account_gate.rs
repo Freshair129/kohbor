@@ -260,7 +260,16 @@ impl GateStore {
     }
 
     pub(crate) fn remove(&self) {
-        let _ = std::fs::remove_file(&self.path);
+        if let Err(error) = std::fs::remove_file(&self.path) {
+            if error.kind() != std::io::ErrorKind::NotFound {
+                crate::log_warn!(
+                    "account",
+                    "gate_record_remove_failed",
+                    "account validity record could not be removed",
+                    code = "ACCOUNT_GATE_RECORD_REMOVE_FAILED"
+                );
+            }
+        }
     }
 }
 

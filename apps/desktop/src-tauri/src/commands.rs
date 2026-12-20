@@ -347,7 +347,14 @@ pub(crate) fn replay_library_retention_save(
         .patch_preferences(&json!({ "keep_newest": keep_newest, "max_bytes": max_bytes }))
         .map_err(str::to_owned)?;
     if let Err(error) = library.set_limits_previewed(limits, expected_evictions) {
-        let _ = analytics.store().write_preferences(&old);
+        if analytics.store().write_preferences(&old).is_err() {
+            crate::log_warn!(
+                "replay",
+                "retention_prefs_rollback_failed",
+                "replay retention preferences rollback failed",
+                code = "ANALYTICS_PREFS_ROLLBACK_FAILED"
+            );
+        }
         return Err(error.to_owned());
     }
     Ok(next)
@@ -584,7 +591,14 @@ pub(crate) fn analytics_settings_patch(
             max_matches: next.keep_newest,
             max_bytes: next.max_bytes,
         }) {
-            let _ = analytics.store().write_preferences(&old);
+            if analytics.store().write_preferences(&old).is_err() {
+                crate::log_warn!(
+                    "replay",
+                    "retention_prefs_rollback_failed",
+                    "replay retention preferences rollback failed",
+                    code = "ANALYTICS_PREFS_ROLLBACK_FAILED"
+                );
+            }
             return Err(error.to_owned());
         }
     }

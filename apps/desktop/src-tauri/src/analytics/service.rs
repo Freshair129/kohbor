@@ -1782,23 +1782,34 @@ impl AnalyticsService {
         usage: &Usage,
         status: &str,
     ) {
-        let _ = self.store.add_ledger(LedgerRow {
-            time_unix_ms: now_ms(),
-            provider: prepared.provider_id.clone(),
-            endpoint_class: if prepared.endpoint.is_loopback() {
-                "loopback".into()
-            } else {
-                "cloud".into()
-            },
-            model: prepared.model.clone(),
-            bytes_sent: sent,
-            bytes_received: received,
-            input_tokens: usage.input_tokens,
-            cache_read_tokens: usage.cache_read_input_tokens,
-            cache_creation_tokens: usage.cache_creation_input_tokens,
-            output_tokens: usage.output_tokens,
-            status: status.to_owned(),
-        });
+        if self
+            .store
+            .add_ledger(LedgerRow {
+                time_unix_ms: now_ms(),
+                provider: prepared.provider_id.clone(),
+                endpoint_class: if prepared.endpoint.is_loopback() {
+                    "loopback".into()
+                } else {
+                    "cloud".into()
+                },
+                model: prepared.model.clone(),
+                bytes_sent: sent,
+                bytes_received: received,
+                input_tokens: usage.input_tokens,
+                cache_read_tokens: usage.cache_read_input_tokens,
+                cache_creation_tokens: usage.cache_creation_input_tokens,
+                output_tokens: usage.output_tokens,
+                status: status.to_owned(),
+            })
+            .is_err()
+        {
+            crate::log_warn!(
+                "analytics",
+                "ai_ledger_write_failed",
+                "AI analytics ledger write failed",
+                code = "ANALYTICS_AI_LEDGER_WRITE_FAILED"
+            );
+        }
     }
 
     fn complete_error(
