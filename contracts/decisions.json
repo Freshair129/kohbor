@@ -3002,6 +3002,34 @@
       "closure_evidence": "Owner decision relayed in the implementation task of 2026-12-11; design coord:reports/2026-12-11-lab-debug-clip-design.md. Synthetic tests only; native and live evidence NOT_RUN."
     },
     {
+      "id": "DEC-LAB-UI-EVIDENCE",
+      "status": "proposed",
+      "milestone": "M3",
+      "blocks": "Lab-only automatic UI evidence sets (LAB-003): storing unredacted whole-monitor images of the Dota 2 monitor and the Kohbor monitor, and the control window's rendered view, outside a match as well as in it, behind a saved in-app Lab switch. No code beyond the throwaway spike may be written until the owner decides.",
+      "owner_role": "product owner",
+      "safe_interim": "Nothing is built. The SPIKE-0 branch is local, throwaway and never merged. DEC-LAB-DEBUG-CLIPS keeps covering only scoreboard crops; no whole-screen image is stored by any build.",
+      "proposed_on": "2026-12-20",
+      "proposal_ref": "coord:design/lab-ui-evidence-20261220/DESIGN.md (sections 2.4, 10.2, 10.6)",
+      "proposal": "(1) Scope: the whole monitor that holds the visible Dota 2 window, the whole monitor that holds the Kohbor control window (one image when they are the same), and the control window's own rendered view may be stored locally, unredacted; they can contain other players' names and avatars, chat, the owner's own name and any other program visible on those monitors; no other monitor and no other Kohbor window is captured. (2) When: in any phase, including outside a match, only while the saved Lab switch is on, and never from a timer. (3) Switch: a saved in-app Lab switch, off by default, inside the existing Lab gate, with a visible header chip while on. (4) Manual capture: a Lab button; a hotkey only after the owner chooses one. (5) Storage: local app data lab/ui-evidence/, never uploaded, never committed, owner-deletable; total cap 1,000,000,000 bytes; at the cap saving stops and nothing is deleted automatically. (6) Redaction: none; images stay local. (7) Player names in Kohbor's own window after PCARD-001 item 5c ships: until the owner chooses otherwise, Kohbor-side images are not taken while names are displayed and the set says so. (8) Use: diagnostic only; an evidence set is never acceptance evidence and never a PASS. Not decided here: any upload or sharing flow (needs a consent specification), redaction, release builds or other users, Dota frames in exclusive fullscreen, changes to DEC-LAB-GATE.",
+      "related": [
+        "DEC-LAB-GATE",
+        "DEC-LAB-DEBUG-CLIPS",
+        "DEC-PRIVACY-CONSENT-20261209"
+      ],
+      "affected_requirement_ids": [
+        "LAB-003"
+      ],
+      "closure_evidence": "Owner decision in chat, recorded by an agent with its date and words; then SECURITY-PRIVACY.md gains a second row and paragraph beside the debug-clip ones, TEST-PLAN TP-19 is reviewed, and DECISION-LOG records the decision. Until then LAB-003 stays open on this decision.",
+      "evidence": [
+        {
+          "date": "2026-12-20",
+          "kind": "SPIKE-0 on the owner machine (approved), two runs, throwaway build d8783b42",
+          "summary": "Feasibility only, not acceptance evidence. Two monitors, both 1920x1080 at 96 DPI. WebView2 preview of the control window succeeded in 150 of 150 rounds (p95 113 ms, UI-thread time p95 0.1 ms). GDI copy of both monitors succeeded in 150 rounds with no black or single-colour frame (p95 37 ms; the Dota frame viewed was real game content). Not tested: window covered, minimized or hidden to tray; Dota in exclusive fullscreen; a 125 percent monitor. The second duplication test was inconclusive because the capture host was idle.",
+          "ref": "coord:runs/lab-ui-evidence-spike-20261220/REPORT.md"
+        }
+      ]
+    },
+    {
       "id": "DEC-PRIVACY-CONSENT-20261209",
       "status": "decided",
       "milestone": "M3",
