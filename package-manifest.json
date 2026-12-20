@@ -17218,8 +17218,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 48435,
-      "sha256": "86a05afed1c106129bd2e8a4da88f26b445f5269a11c6a19f0adeaeec3858cbe"
+      "bytes": 48992,
+      "sha256": "865510142accda11ca751eb4592c08a7a05cada1221b7a8dd13431fe16724426"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -18045,6 +18045,11 @@
       "path": "docs/governance/proposals/CR-GAMEDATA-DELIVERY-PROPOSAL.md",
       "bytes": 11732,
       "sha256": "70c7d10c164b6037cd3284f6d64386fcd05e69ec82cb103a778b589362cc4f08"
+    },
+    {
+      "path": "docs/governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md",
+      "bytes": 25132,
+      "sha256": "431945c4d9b3f810a3cf8113ad1df0f3170404046ed22b159506399263c70034"
     },
     {
       "path": "docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md",
