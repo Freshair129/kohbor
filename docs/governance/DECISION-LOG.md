@@ -1335,3 +1335,11 @@ Source: owner words in chat to the lead session, 2026-12-20: "ตอบ O-12 O-1
 **Source reading (not owner decisions):** O-13: the global mute silences the voice lane (the engine ignores a voice clause when silenced and clears the queue; no outcome record, which agrees with O-8). O-12: a voice clause carries PCM only and plays through the same engine and output gain as announcer audio, so an event-less sound can sit under the Kohbor level and mute and Focus mode does not reach it; but the C6 admission rules need their own engine path, and the slider-to-master-volume link was read, not run.
 
 **Not decided here:** whether and when any part is built (the 2026-12-15 instruction, no voice try-out yet, is unchanged); the earcon sounds; the implementer points O-16 to O-18. No code, build, sound or spend is authorised, and all native, live and acoustic evidence stays NOT_RUN.
+
+## 2026-12-20 — Owner decision DEC-VOICE-ORB-O16-O18-20261220 (open points O-16 to O-18 of the orb ring and interface-sound change request)
+
+Source: owner word "ต่อ" in chat to the lead session, 2026-12-20, then three multiple-choice answers in the chat question dialog, recorded by an agent. The draft had no recommendation for these points, so the lead stated one for each. Machine record: `contracts/decisions.json`.
+
+**Decided (owner, dialog answers):** O-16: "จน alert จบ (Recommended)". O-17: "เฉพาะตอนกดพูด (Recommended)". O-18: "ใช่ หลังเลือกเสียง (Recommended)". **The lead's reading:** (1) O-16: the critical-alert lock hides the ring until the alert presentation ends; it returns only with the next voice turn. (2) O-17: the thin dim arc for cold or loading models is shown only in a turn the player started; never outside a turn. (3) O-18: the sixth audio class C6 is built after the owner has chosen the sounds. UI-045 gains two sentences and two acceptance clauses (O-16, O-17).
+
+**Not decided here:** whether and when any part is built (the 2026-12-15 instruction, no voice try-out yet, is unchanged); the earcon sounds. No code, build, sound or spend is authorised, and all native, live and acoustic evidence stays NOT_RUN.

@@ -4048,6 +4048,45 @@
       "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
       "safe_interim": "UI-045, VOICE-006 and EVENT-AUDIO-SPEC stand as written; nothing is built from this record.",
       "closure_evidence": "Closed by this record; the findings are source reading and are re-checked by the implementer against the code at build time."
+    },
+    {
+      "id": "DEC-VOICE-ORB-O16-O18-20261220",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "Open points O-16, O-17 and O-18 of the applied change request docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md: the alert lock of the UI-045 ring, the trigger of the cold arc, and the build order of the C6 class. It authorises no build, no sound and no real-microphone try-out.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-20",
+      "channel": "owner word \"ต่อ\" in chat to the lead (an agent), then three multiple-choice answers given in the chat question dialog; recorded by an agent.",
+      "owner_words": "ต่อ",
+      "decision": "The owner wrote \"ต่อ\" (\"continue\") after O-12 to O-14 were closed; the lead (an agent) read it as: go on with the remaining open points O-16 to O-18. The draft had no recommendation for them, so the lead stated one for each and the owner chose the recommended option in the dialog: O-16 \"จน alert จบ (Recommended)\"; O-17 \"เฉพาะตอนกดพูด (Recommended)\"; O-18 \"ใช่ หลังเลือกเสียง (Recommended)\". The lead's reading: (1) O-16: the critical-alert lock hides the UI-045 ring until the alert presentation ends, and the ring returns only with the next voice turn (VOICE-006 has already cancelled the turn). (2) O-17: the thin dim arc for cold or loading models is shown only in a turn the player started with the push-to-talk key; it is never shown outside a turn. (3) O-18: the sixth audio class C6 is built only after the owner has chosen the sounds (open, got-it, no, blocked), in the order of OWNER-DECISIONS; the instruction of 2026-12-15 (no voice try-out yet) is unchanged. UI-045 gains two sentences and two acceptance clauses for O-16 and O-17; O-18 changes no requirement text.",
+      "reason": "The owner accepted the lead's recommendations; each keeps the ring a passive, per-turn indicator and keeps the build order the proposal recommended.",
+      "alternatives_considered": [
+        "O-16 a fixed number of seconds after the alert: not selected.",
+        "O-17 the thin dim arc whenever the models are cold, with no turn: not selected.",
+        "O-18 build C6 first with placeholder sounds: not selected."
+      ],
+      "affected_need_ids": [
+        "PN-006",
+        "PN-013"
+      ],
+      "affected_requirement_ids": [
+        "UI-045"
+      ],
+      "not_decided": [
+        "Whether and when any part is built; the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged",
+        "The earcon sounds themselves (the owner's taste; who makes them); all native, live and acoustic evidence stays NOT_RUN",
+        "Nothing of the draft's open points remains open except what the owner has not been asked; the build itself needs its own go-ahead"
+      ],
+      "related": [
+        "DEC-VOICE-ORB-O12-O14-20261220",
+        "DEC-VOICE-ORB-O5-O8-20261220",
+        "DEC-VOICE-ORB-APPLY-20261219",
+        "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218"
+      ],
+      "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
+      "safe_interim": "UI-045 stands with the two added sentences; nothing is built from this record.",
+      "closure_evidence": "Closed by the requirement text of UI-045 applied with this record."
     }
   ]
 }

@@ -202,9 +202,9 @@ Build order and claims stay as in `coord:design/voice-ingame-interaction-2026121
 | O-13 | Does global mute silence the voice lane today | **source reading 2026-12-20:** yes, the global mute silences the voice lane; not run (DEC-VOICE-ORB-O12-O14-20261220) |
 | O-14 | Is a closed field needed in runtime-status for the voice state | **answered 2026-12-20: in-app event to the orb, no runtime-status field** (DEC-VOICE-ORB-O12-O14-20261220) |
 | O-15 | Whether the ring requires the orb to be enabled in Settings, or has its own switch (drafted: the orb off switch hides it) | owner |
-| O-16 | How long a critical-alert lock keeps the indicator hidden (UI-009 does not state it for the orb either) | owner |
-| O-17 | The trigger of the "thin dim arc" (every time models are cold, or only after a refused press); the SPEC table and its edge cases read differently | owner |
-| O-18 | Whether B1 is sequenced after the owner has chosen the sounds, as the proposal recommends | owner |
+| O-16 | How long a critical-alert lock keeps the indicator hidden (UI-009 does not state it for the orb either) | **answered 2026-12-20: until the alert presentation ends; the ring returns with the next turn** (DEC-VOICE-ORB-O16-O18-20261220) |
+| O-17 | The trigger of the "thin dim arc" (every time models are cold, or only after a refused press); the SPEC table and its edge cases read differently | **answered 2026-12-20: only in a turn the player started** (DEC-VOICE-ORB-O16-O18-20261220) |
+| O-18 | Whether B1 is sequenced after the owner has chosen the sounds, as the proposal recommends | **answered 2026-12-20: yes, B1 after the owner has chosen the sounds** (DEC-VOICE-ORB-O16-O18-20261220) |
 | O-19 | VOICE-006 acceptance: second sentence in AC-VOICE-006, or a second scenario (renderer and schema not checked) | owner / integration owner |
 | O-20 | Label of VOICE-006 after the edit: `inherited_target` / `DEC-BASELINE` or `owner_decision` with the decision ids | governance |
 | O-21 | Required evidence classes of VOICE-006 after the edit (acoustic for the drop and cut rules, ties to O-4) | owner / integration owner |
