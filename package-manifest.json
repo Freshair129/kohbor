@@ -17173,8 +17173,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 47630,
-      "sha256": "32de1c981684b94a31e9396c3d072a53d5f389b7be46289f51a55310c4fc3ece"
+      "bytes": 47997,
+      "sha256": "546cc722f03541f48f6ce05e30952f3fb0a627bf3af7530790d52b10fa6cc9a7"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17593,13 +17593,13 @@
     },
     {
       "path": "docs/diagrams/INDEX.html",
-      "bytes": 12744730,
-      "sha256": "3c7e02287556d23350a1962b1610f4d633a599ade8abddcaea1388f2ba9ab034"
+      "bytes": 12745571,
+      "sha256": "bdaeaeda097bd7fe27f7f33b80b4b034c024a1bac4c717539d1607179661a17c"
     },
     {
       "path": "docs/diagrams/README.md",
-      "bytes": 7807,
-      "sha256": "fbba99ba12a01bd32befdc2b8d7ae71fb4fe39063ea916c2ab728082e2f0edbc"
+      "bytes": 7874,
+      "sha256": "b47803d7381c9830fdc61c75c41ea6c958ae440aee3da97f9706519f1e637a3d"
     },
     {
       "path": "docs/diagrams/catalog.json",
@@ -18160,6 +18160,11 @@
       "path": "docs/governance/records/2026-12-20-cr-analytics-profile-views-2.md",
       "bytes": 4618,
       "sha256": "c481ffb03d1045cdfaaf97fd6b8631a89db9986dbfcb25e00f2412b8b0da6193"
+    },
+    {
+      "path": "docs/governance/records/2026-12-20-slice-plan-voice-orb-ring-and-interface-sound.md",
+      "bytes": 9692,
+      "sha256": "15d27a7a2e0276bb12376bb60e123feaa0ffcad30a36bb9a644b565cc869c00c"
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",
