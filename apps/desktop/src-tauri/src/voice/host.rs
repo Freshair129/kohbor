@@ -13,6 +13,7 @@
 
 use super::last_turn::{LastTurn, LastTurnCell, TapAnswer, TapStt, TapTts};
 use super::live::{game_data_from_snapshot, GameData, LiveTrace, MicLevel, VoiceLiveReply};
+use super::ring::RingSink;
 use super::sink::{ClauseTx, EngineClauseSink};
 use super::worker::{
     spawn, CancelKind, SendError, StopOutcome, VoiceEvent, VoiceWorker, WorkerConfig, WorkerDeps,
@@ -810,6 +811,10 @@ impl VoiceHost {
             failure_stage,
             failure_kind,
         }
+    }
+
+    pub(crate) fn set_ring_sink(&self, sink: RingSink) {
+        self.live.set_ring_sink(sink);
     }
 
     fn game_data(&self) -> GameData {
