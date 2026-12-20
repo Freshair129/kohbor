@@ -1,8 +1,18 @@
-# Only the page itself is deployed. Internal notes and the local film studio stay on this machine.
+# Only the pages and what they load are deployed. Internal notes and local tools stay on this machine.
 README.md
 serve.mjs
-studio.html
-vendor/mp4-muxer.mjs
-vendor/webm-muxer.mjs
 .env*
 .gitignore
+
+# The earlier scroll-film page (3D stage, studio). No page loads these any more.
+# They stay in the repository until the owner decides whether to delete them.
+# assets/film is deployed: the landing page plays the rendered film (owner 2026-12-17).
+# poster.jpg is the later render with the traced game map; the page uses film-still.jpg instead.
+assets/film/poster.jpg
+studio.html
+vendor
+js/main.js
+js/stage.js
+js/film.js
+assets/heroes
+assets/map
