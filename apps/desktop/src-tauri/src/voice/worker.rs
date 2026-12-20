@@ -1296,6 +1296,76 @@ mod tests {
     }
 
     #[test]
+    fn r7_critical_preempt_during_blocked_stt_is_nonblocking_and_drops_the_late_result() {
+        let mut r = rig(Opt {
+            block_stt: true,
+            ..Opt::default()
+        });
+        r.at(0);
+        r.worker.press().unwrap();
+        r.wait_for(VoiceEvent::Listening);
+        r.at(1_000);
+        r.worker.release().unwrap();
+        r.stt_entered.recv_timeout(GUARD).unwrap();
+
+        let (done_tx, done_rx) = channel();
+        let handle = r.worker.preempt_handle();
+        let cancel = std::thread::spawn(move || {
+            let result = handle.preempt(AudioPriority::Critical);
+            let _ = done_tx.send(result);
+        });
+        assert!(done_rx.recv_timeout(Duration::from_millis(250)).unwrap());
+        r.stt_gate.as_ref().unwrap().send(()).unwrap();
+        r.wait_for(VoiceEvent::Cancelled(CancelKind::CriticalPreempt));
+        assert!(!r.seen.contains(&VoiceEvent::Answering));
+        assert_eq!(r.closes.load(Ordering::SeqCst), 1);
+        cancel.join().unwrap();
+        assert_eq!(
+            r.worker.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn r9_inactive_critical_preempt_does_not_cancel_the_next_turn() {
+        let mut r = rig(Opt::default());
+        assert!(r.worker.preempt(AudioPriority::Critical));
+        r.at(0);
+        r.worker.press().unwrap();
+        r.wait_for(VoiceEvent::Listening);
+        r.at(1_000);
+        r.worker.release().unwrap();
+        r.wait_for(VoiceEvent::Completed);
+        assert_eq!(r.clauses.load(Ordering::SeqCst), 2);
+        assert_eq!(
+            r.worker.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn r10_a_turn_after_critical_cancellation_completes_without_a_stale_fence() {
+        let mut r = rig(Opt::default());
+        r.at(0);
+        r.worker.press().unwrap();
+        r.wait_for(VoiceEvent::Listening);
+        assert!(r.worker.preempt(AudioPriority::Critical));
+        r.wait_for(VoiceEvent::Cancelled(CancelKind::CriticalPreempt));
+
+        r.at(2_000);
+        r.worker.press().unwrap();
+        r.wait_for(VoiceEvent::Listening);
+        r.at(3_000);
+        r.worker.release().unwrap();
+        r.wait_for(VoiceEvent::Completed);
+        assert_eq!(r.clauses.load(Ordering::SeqCst), 2);
+        assert_eq!(
+            r.worker.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
     fn stop_for_exit_closes_the_mic_emits_stopped_and_refuses_later_edges() {
         let mut r = rig(Opt::default());
         r.at(0);

@@ -414,8 +414,16 @@ where
                     self.drop_work_late(at);
                     self.account(old, End::Cancelled(EndReason::Superseded), at);
                 }
-                self.preempt_reason.store(REASON_NONE, Ordering::SeqCst);
+                // Admit first, then clear a stale reason. The other order lets a critical preempt
+                // that lands between the two stores be overwritten by the admit, so the new turn
+                // would run on although the alert was raised (VOICE-006). If the fence is already
+                // cancelled here, a preempt landed after the admit: keep its reason and its cancel.
+                // A preempt between the check and the store still cancels the turn (the fence stays
+                // cancelled); only its reason name can read as user cancel in that single instant.
                 self.fence.admit(generation);
+                if self.fence.is_current(generation) {
+                    self.preempt_reason.store(REASON_NONE, Ordering::SeqCst);
+                }
                 self.turn_started = at;
                 let device = (self.open_device)();
                 self.work = Work::Capture(PcmCapture::new(device, at));

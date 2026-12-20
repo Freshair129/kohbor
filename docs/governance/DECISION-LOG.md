@@ -1378,3 +1378,11 @@ Source: owner instruction in chat to the lead session, 2026-12-20: "ตอบข
 **Question 3, answered later the same day (owner words "เปิด+แจ้งผู้ใช้"):** the route's Settings switch is on by default with disclosure, like the news feed; the first view of the affected page and the Settings page disclose it, a persisted switch turns it off, after which nothing is requested; the request carries only the build number.
 
 **Not decided here:** the exact place and wording of the disclosure (for the change request); key custody in practice and the Supabase plan and cost; the rights position of hosting game text or images; requirement ids and need mapping (none assigned); whether and when anything is built. No code, upload, key, route or spend is authorised, and every native and live result stays NOT_RUN.
+
+## 2026-12-20 — Owner decision DEC-VOICE-006-TURN-CANCEL-20261220 (a critical alert cancels an active Voice turn in every phase)
+
+Source: owner words in chat to the lead session, relayed to the side session that built the fix, 2026-12-20: "ตอบ O-1 ตามที่แนะนำ" and "ตอบ O-2 ถึง O-5 ตามที่แนะนำ"; then the owner's direct reply "all of it" when asked whether to apply the statement and this record, push, open a pull request and merge. Recorded by an agent. Machine record: `contracts/decisions.json`.
+
+**Decided (owner), as the lead reads it:** VOICE-006 states that a qualified critical alert cancels an active Voice turn at once in every phase and closes the microphone. O-1: cancelled when the critical offer enters the critical lane (the lock-free hook in `EngineTx::offer_tick`), even if the alert is later muted, in cooldown or not allowed. O-2: an announcer clip does not cancel a turn that has no clip playing (unchanged). O-3: a running speech-to-text sidecar call cannot be interrupted; its result is dropped. O-4: a turn pressed after the critical sound started is not cancelled. O-5: during Preparing the cancel takes effect after the bounded sidecar opener returns. The acceptance AC-VOICE-006, the SDD and DGM-009 already said it; the statement and EVENT-AUDIO-SPEC (0.3.13) now agree.
+
+**Not decided here:** native, live and acoustic evidence (NOT_RUN; the 2026-12-15 instruction, no microphone and no real voice try-out, is unchanged); an abortable speech-to-text call or microphone opener; refusing push-to-talk while a critical cue is audible.
