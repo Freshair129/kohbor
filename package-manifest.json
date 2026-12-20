@@ -488,13 +488,18 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 468169,
-      "sha256": "6cd738cd26a38ac570cac83941d82181e5e5fd6def0b7eee010a5eff91e74d75"
+      "bytes": 213344,
+      "sha256": "3f3783b6a75f1aa99809f505eb2191468d2d377a172b02553e5ba2f5f25e3ff5"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/config.rs",
       "bytes": 15428,
       "sha256": "eea785246797e120ad692a491d2ab4011c64151d8c120d6817144aa4ebd3982f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/tests.rs",
+      "bytes": 229145,
+      "sha256": "9793c9f04a1d160ba43cd80a0afdda9ddae3135f03a5a9af31527cbb1fb93523"
     },
     {
       "path": "apps/desktop/src-tauri/src/clock.rs",
@@ -1008,8 +1013,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tests/error_code_catalog.rs",
-      "bytes": 40251,
-      "sha256": "2968fbd968717086ebd6b113db99e14834507f640b51c737074f167db9321eea"
+      "bytes": 40190,
+      "sha256": "605497158e21404f7c6b893f57790420e448bcfd34b9d9785e0c3c1d810d6184"
     },
     {
       "path": "apps/desktop/src-tauri/tests/evidence_receipts.rs",
@@ -17598,13 +17603,13 @@
     },
     {
       "path": "docs/diagrams/INDEX.html",
-      "bytes": 12745571,
-      "sha256": "bdaeaeda097bd7fe27f7f33b80b4b034c024a1bac4c717539d1607179661a17c"
+      "bytes": 12744730,
+      "sha256": "3c7e02287556d23350a1962b1610f4d633a599ade8abddcaea1388f2ba9ab034"
     },
     {
       "path": "docs/diagrams/README.md",
-      "bytes": 7874,
-      "sha256": "b47803d7381c9830fdc61c75c41ea6c958ae440aee3da97f9706519f1e637a3d"
+      "bytes": 7807,
+      "sha256": "fbba99ba12a01bd32befdc2b8d7ae71fb4fe39063ea916c2ab728082e2f0edbc"
     },
     {
       "path": "docs/diagrams/catalog.json",
