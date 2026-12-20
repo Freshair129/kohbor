@@ -12,6 +12,7 @@ pub(crate) mod launcher;
 pub(crate) mod live;
 pub(crate) mod live_context;
 pub(crate) mod manual_advice;
+pub(crate) mod ring;
 pub(crate) mod sink;
 pub(crate) mod worker;
 

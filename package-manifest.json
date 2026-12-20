@@ -683,8 +683,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 94281,
-      "sha256": "eb9ecf85c94c56370b9ca49c3d1a885355d7d411d3ac0d60ed8a8cde02e3bfe9"
+      "bytes": 94850,
+      "sha256": "5c0b8ef6b510ae31b05b9edf32ca040ecacee8f7bbf9f4788fba69b588359495"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -938,8 +938,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/host.rs",
-      "bytes": 96021,
-      "sha256": "3c4df71b61ee1974cab2a091f238bd786a2fafcadfbf495f867c086000329533"
+      "bytes": 96151,
+      "sha256": "60471db733e0999698b4b026ce5df2ace5c00e3ee2719141330eb85d73cfeee4"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/intent_answer.rs",
@@ -963,8 +963,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/live.rs",
-      "bytes": 23032,
-      "sha256": "18e0dd155660df4a8653e8fbd0ec3898882ba3e651bfefd5f3c55c7acdf08672"
+      "bytes": 24483,
+      "sha256": "969f3b9259097492a7afac44e2a60d21feed308257ea6b1de17aa46c8d849097"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/live_context.rs",
@@ -978,8 +978,18 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",
-      "bytes": 2665,
-      "sha256": "70c7740aedc492b23d6cf47bb8a4552f95e8851570a2bffe94cc555eacdc1cca"
+      "bytes": 2686,
+      "sha256": "f1e230a6a6b45a2ece53c1fd1f4ac29e948d128c38dd1f0f4c858097bf6d0565"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/voice/ring.rs",
+      "bytes": 6664,
+      "sha256": "7fd63cad36a5aeff0904e2d3d98f89948d74bdb3aeec1a3d97661375e860c5a7"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/voice/ring_tests.rs",
+      "bytes": 14282,
+      "sha256": "51430e8023280561c203226889ad079cdedd9bb1151d0717844ad86b7219e3ae"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/sink.rs",
@@ -14078,8 +14088,13 @@
     },
     {
       "path": "apps/desktop/src/orb/OrbStage.tsx",
-      "bytes": 16299,
-      "sha256": "f6355ce6df39c2353398bfc73661ca0e09230a6d51826522fdbf8a9679ff046e"
+      "bytes": 17740,
+      "sha256": "84103a6d054312e3797f424d9d5e8093c6f8eb27dce59fca047c435a40227e50"
+    },
+    {
+      "path": "apps/desktop/src/orb/VoiceRingMark.tsx",
+      "bytes": 1867,
+      "sha256": "54020e81c5c25cf9d23fcc7c720515ce04526b5ed50aa0de2fce7c5130975ea2"
     },
     {
       "path": "apps/desktop/src/orb/orb.css",
@@ -14088,8 +14103,8 @@
     },
     {
       "path": "apps/desktop/src/orb/orbApi.ts",
-      "bytes": 2018,
-      "sha256": "7bafb4c72d941c3e46d7fc50e4c0a99b8c98e6732468d0af4a28050b08a35f55"
+      "bytes": 2379,
+      "sha256": "3023b3fe7d1482a70254c3e2362753ce6df9bb69736a3c397afdefceeea4f13a"
     },
     {
       "path": "apps/desktop/src/orb/orbModel.ts",
@@ -14097,9 +14112,19 @@
       "sha256": "56f591d94b9bd34afa21ea1caae8bcfa334ec9e4e3c53c3be1b7a21f9758fae6"
     },
     {
+      "path": "apps/desktop/src/orb/orbRing.ts",
+      "bytes": 3596,
+      "sha256": "2ee22a9d7fbb76c7d40e9b9d1a20169ec657a50f7f1cf576e2617c0bf74d3975"
+    },
+    {
       "path": "apps/desktop/src/orb/orbSettings.css",
       "bytes": 2049,
       "sha256": "4428d0828fc2a5282840d6b764bec59339dbf3527a547f0a85a9a3aff8790001"
+    },
+    {
+      "path": "apps/desktop/src/orb/voiceRingMark.css",
+      "bytes": 965,
+      "sha256": "943dd7870fa2b9545de3436ad4692b5fda7340d3a614a7e1d2c82aa721fea4a9"
     },
     {
       "path": "apps/desktop/src/overlayModel.ts",
@@ -15437,6 +15462,16 @@
       "sha256": "fb2c8638648a56df6a221c39a7c6bcdb5e073ac1944cdd9d28a454ef13d7b38c"
     },
     {
+      "path": "apps/desktop/tests/orb-ring-render.test.ts",
+      "bytes": 4980,
+      "sha256": "d90af77d311fcb2ce408ef3aca410896af709163d90ff7c3ded560e6c5c52267"
+    },
+    {
+      "path": "apps/desktop/tests/orb-ring.test.ts",
+      "bytes": 8172,
+      "sha256": "549ff54104a9850b2d91384158aa926ab85bd376c3e0d48de0ed2da8a19bb458"
+    },
+    {
       "path": "apps/desktop/tests/overlayModel.test.ts",
       "bytes": 14998,
       "sha256": "e65a15d50691748d4318013e6616a419981926d375f32c3f4a3c66e26a7228a1"
@@ -15998,8 +16033,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 607022,
-      "sha256": "99e3c62eb87c21ea02d150ac6eed50573403e21669bbb2665117e834f4f9ac0f"
+      "bytes": 607644,
+      "sha256": "78ef84bd6585e211234a52f7fdcc2801936e6280a174e32696b3662949d52e00"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17243,8 +17278,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 48554,
-      "sha256": "96d3af2e6142ae8434b5338ea9e2dc29aaa1256c051245c8e03b6e9ad319a299"
+      "bytes": 48992,
+      "sha256": "865510142accda11ca751eb4592c08a7a05cada1221b7a8dd13431fe16724426"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -17663,13 +17698,13 @@
     },
     {
       "path": "docs/diagrams/INDEX.html",
-      "bytes": 12744730,
-      "sha256": "3c7e02287556d23350a1962b1610f4d633a599ade8abddcaea1388f2ba9ab034"
+      "bytes": 12745571,
+      "sha256": "bdaeaeda097bd7fe27f7f33b80b4b034c024a1bac4c717539d1607179661a17c"
     },
     {
       "path": "docs/diagrams/README.md",
-      "bytes": 7807,
-      "sha256": "fbba99ba12a01bd32befdc2b8d7ae71fb4fe39063ea916c2ab728082e2f0edbc"
+      "bytes": 7874,
+      "sha256": "b47803d7381c9830fdc61c75c41ea6c958ae440aee3da97f9706519f1e637a3d"
     },
     {
       "path": "docs/diagrams/catalog.json",
@@ -17958,8 +17993,8 @@
     },
     {
       "path": "docs/domains/local-voice/CARD.md",
-      "bytes": 8920,
-      "sha256": "f3d224c272dcdf1d678584f3dc4f8539eff4e480fbd4b2319c8032ff3cc5e8c3"
+      "bytes": 9198,
+      "sha256": "9a0c65676a7def004991da72c1e189f79114c0a245205925ecaa8651c9df663d"
     },
     {
       "path": "docs/domains/local-voice/state.json",
@@ -17988,8 +18023,8 @@
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 8023,
-      "sha256": "877f11bef25aec0424f7c5f65d11c8ff6538b460add5f23786ca5bbc4fb1585c"
+      "bytes": 8244,
+      "sha256": "33749c29f5d20894bc9d01687c167ddaec61ddaacb7c5c7ec172d93f1e31ba23"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",
@@ -18065,6 +18100,11 @@
       "path": "docs/governance/THIRD-PARTY-DATA.md",
       "bytes": 17600,
       "sha256": "faba3e59a95edc0fb893eb11035c922144f53b05d304978b9e070494061add22"
+    },
+    {
+      "path": "docs/governance/proposals/CR-GAMEDATA-DELIVERY-PROPOSAL.md",
+      "bytes": 11732,
+      "sha256": "70c7d10c164b6037cd3284f6d64386fcd05e69ec82cb103a778b589362cc4f08"
     },
     {
       "path": "docs/governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md",
@@ -18298,8 +18338,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 108165,
-      "sha256": "6591f390809d96a8c835defd893b825eb2d797889de5a14346e6515fb76f07b2"
+      "bytes": 108622,
+      "sha256": "505666a50f92234939e8e3abd16d49cc5fe15ccda37880cd594ff127370dd70a"
     },
     {
       "path": "docs/requirements/SRS.md",
