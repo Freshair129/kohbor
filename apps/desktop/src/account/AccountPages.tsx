@@ -70,7 +70,7 @@ export function AccountPage({ account, locale, back, port: suppliedPort, liveMat
     dialog: dialogOverride === undefined ? snapshot.dialog : dialogOverride,
   }), [snapshot, dialogOverride]);
   const model = buildAccountViewModel(modelSnapshot, locale, now);
-  const t = (key: keyof typeof ACCOUNT_COPY.en) => accountCopy(locale, key);
+  const t = (key: keyof typeof ACCOUNT_COPY.en) => accountCopy(locale, key, {}, model.signInRequired);
   const hasPort = suppliedPort !== undefined;
   const showDialog = dialogScreens.includes(model.screenId);
   const graphemeCount = countGraphemeClusters(draftName, locale);

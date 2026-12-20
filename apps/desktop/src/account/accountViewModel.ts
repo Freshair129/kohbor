@@ -254,6 +254,26 @@ export const ACCOUNT_COPY = {
   },
 } as const satisfies Record<AccountLocale, Record<string, string>>;
 
+/**
+ * Wording for the four optional sign-in lines, used only when the native status carries a required-sign-in gate
+ * (flag-on builds). Flag-off builds keep the shipped wording above. UNREVIEWED: Thai wording is pending owner review;
+ * the English text is a translation.
+ */
+export const ACCOUNT_REQUIRED_COPY = {
+  th: {
+    "guest.title": "บัญชี",
+    "guest.body": "ต้องเข้าสู่ระบบก่อนใช้งานเกาะเบาะ ข้อมูลในเครื่องนี้ยังอยู่เมื่อออกจากระบบ บัญชียังใช้กับเพื่อนและรายชื่อแชร์ด้วย",
+    "signin.promise": "ต้องเข้าสู่ระบบด้วย Google ก่อนจึงจะใช้งานต่อได้",
+    "guest.no_google": "ต้องใช้บัญชี Google ในการเข้าสู่ระบบ ข้อมูลในเครื่องนี้จะไม่ถูกลบ",
+  },
+  en: {
+    "guest.title": "Account",
+    "guest.body": "Sign-in is required to use Kohbor. Your data on this PC stays when you sign out. The account also covers friends and the Share list.",
+    "signin.promise": "You need to sign in with Google to keep using Kohbor.",
+    "guest.no_google": "A Google account is required to sign in. Your data on this PC is not deleted.",
+  },
+} as const satisfies Record<AccountLocale, Partial<Record<keyof typeof ACCOUNT_COPY.en, string>>>;
+
 export const ACCOUNT_SCREEN_IDS: readonly AccountScreenId[] = [
   "A1", "A1b", "A1c", "A2", "A3", "A4", "A4e", "A5", "A5b", "A6", "A7", "A7b", "A7c", "A8", "A8b",
   "E1", "E2", "E3", "E5", "E6", "X1", "X2",
@@ -286,6 +306,8 @@ export const ACCOUNT_SCREEN_COPY_KEYS: Readonly<Record<AccountScreenId, readonly
 
 type AccountViewState = AccountSnapshot["state"];
 export type AccountViewModel = {
+  /** True when the native status carries a required-sign-in gate; the optional sign-in wording is replaced. */
+  signInRequired: boolean;
   locale: AccountLocale;
   screenId: AccountScreenId;
   invitedOnly: boolean;
@@ -331,8 +353,9 @@ export function countGraphemeClusters(value: string, locale = "th"): number {
   return [...new Intl.Segmenter(locale, { granularity: "grapheme" }).segment(value)].length;
 }
 
-export function accountCopy(locale: AccountLocale, key: keyof typeof ACCOUNT_COPY.en, values: Record<string, string | number> = {}): string {
-  const template = ACCOUNT_COPY[locale][key] as string;
+export function accountCopy(locale: AccountLocale, key: keyof typeof ACCOUNT_COPY.en, values: Record<string, string | number> = {}, signInRequired = false): string {
+  const required = signInRequired ? (ACCOUNT_REQUIRED_COPY[locale] as Partial<Record<string, string>>)[key] : undefined;
+  const template = required ?? (ACCOUNT_COPY[locale][key] as string);
   return template.replace(/\{([^}]+)\}/g, (match, name: string) => String(values[name] ?? match));
 }
 
@@ -350,7 +373,7 @@ export function accountControlStatus(snapshot: AccountSnapshot, locale: AccountL
               : snapshot.state === "service_unavailable" ? "err.service.head"
                 : snapshot.state === "session_revoked" ? "revoked.head"
                   : snapshot.state === "paused_new_device" ? "newdevice.head" : "delete.title";
-  return accountCopy(locale, key);
+  return accountCopy(locale, key, {}, snapshot.gate !== undefined);
 }
 
 export function resolveAccountScreen(snapshot: AccountSnapshot, now = Date.now()): AccountScreenId {
@@ -388,8 +411,9 @@ export function resolveAccountScreen(snapshot: AccountSnapshot, now = Date.now()
 export function buildAccountViewModel(snapshot: AccountSnapshot, locale: AccountLocale, now = Date.now()): AccountViewModel {
   const screenId = resolveAccountScreen(snapshot, now);
   const copyKeys = ACCOUNT_SCREEN_COPY_KEYS[screenId];
-  const copy = Object.fromEntries(copyKeys.map((key) => [key, accountCopy(locale, key)]));
-  const title = accountCopy(locale, titles[screenId]);
+  const signInRequired = snapshot.gate !== undefined;
+  const copy = Object.fromEntries(copyKeys.map((key) => [key, accountCopy(locale, key, {}, signInRequired)]));
+  const title = accountCopy(locale, titles[screenId], {}, signInRequired);
   const graphemeCount = snapshot.displayName === null ? 0 : countGraphemeClusters(snapshot.displayName, locale);
   const signInUnavailable = !snapshot.serviceOpen || snapshot.liveMatch;
   const signInReason = snapshot.liveMatch ? accountCopy(locale, "signin.in_match")
@@ -412,6 +436,7 @@ export function buildAccountViewModel(snapshot: AccountSnapshot, locale: Account
   return {
     locale,
     screenId,
+    signInRequired,
     invitedOnly: snapshot.invitedOnly,
     handoffPurpose: snapshot.handoffPurpose,
     title,
