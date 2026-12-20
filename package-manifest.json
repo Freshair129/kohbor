@@ -15853,8 +15853,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 441718,
-      "sha256": "ca00098d7e75dcac095039577023b87413abf1617f426b0f179bf5c633c97685"
+      "bytes": 442612,
+      "sha256": "cbbbc7c39b898b1968d1f2dc56fbc5c5c82ade6b61dd33239a067c434d7e579e"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -15973,8 +15973,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 612815,
-      "sha256": "75320e88b3a040b5e2da7b1cd8a80704aa5a29b8fdef63641e74e07ff9bdc111"
+      "bytes": 612755,
+      "sha256": "0b7fab092e8043af5398d0698fa1746fd7e8a64cb7883b2644d038d103cfeaae"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17413,8 +17413,8 @@
     },
     {
       "path": "docs/design/KOHBOR-LAB.md",
-      "bytes": 47246,
-      "sha256": "b3ea23100fcff66eead3c633cce5744cd223c763307a32982d351162f2428a18"
+      "bytes": 48356,
+      "sha256": "86a80750ff2a3075b0805aba5ecd7ccbb313a0ac4db06d7415898e3bf3a6a317"
     },
     {
       "path": "docs/design/LANE-EXPECTATION.md",
@@ -18003,13 +18003,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 53998,
-      "sha256": "5927c8966181eeb04e50cbc225cf3eec75ed56f3e4ef68b6a2854a371551a402"
+      "bytes": 54479,
+      "sha256": "78bf20c0cafab7ca9f777c769bb1060f8df7ee683ad2fce0b17ee56ffd077b16"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 308022,
-      "sha256": "72d47246ebfec761c837f21d266d6a8b21d46151f81faaea4a1783c5971b13f0"
+      "bytes": 310961,
+      "sha256": "90a0168d4324f99b748dafd95a50c13532ea546f9e83180318097c0a13433f5a"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -18268,18 +18268,18 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 108476,
-      "sha256": "5b8079882ae68b34f4aa4344992d0793079f457612fc6d91219f84ed70a13dd2"
+      "bytes": 108457,
+      "sha256": "1e9875d4e15092b3fc206341aabd4b1dd3936811afdcc81c395f1ae67ded6e97"
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 432110,
-      "sha256": "e565cb3b7a58af83534ddd715e5c8bc314d1898dcdeb7033bb4c6c46517e0844"
+      "bytes": 432042,
+      "sha256": "10a8b22c025199562af8cdfdc042885d65760a962058ef7a4569c3eb46ad3009"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
-      "bytes": 34417,
-      "sha256": "85e50e40e7cd8581826e33182d4aac24409eeafccdb3173933447054b07d6df2"
+      "bytes": 36816,
+      "sha256": "f8e895dbcdc5bc7cde1e4164a4b8b2d8579e3585915146a7a9cbd2da3e424d4b"
     },
     {
       "path": "fixtures/audio-outcome-admitted-valid.json",

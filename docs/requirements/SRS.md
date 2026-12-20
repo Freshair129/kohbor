@@ -3774,7 +3774,7 @@ Only in a build with the Lab feature, and only when both KOHBOR_LAB=1 and KOHBOR
 
 #### LAB-003 — Lab-only automatic UI evidence sets
 
-**Scope:** extension · **Priority:** P1 · **Target milestone:** M3 · **Basis:** owner_instruction / Owner instruction in chat 2026-12-20 (automatic debug screenshots on UI events; two-monitor and one-monitor cases designed separately; run id, evidence id and data model). The privacy extension DEC-LAB-UI-EVIDENCE is proposed and not decided; nothing is built until the owner decides it.
+**Scope:** extension · **Priority:** P1 · **Target milestone:** M3 · **Basis:** owner_instruction / Owner instruction in chat 2026-12-20 (automatic debug screenshots on UI events; two-monitor and one-monitor cases designed separately; run id, evidence id and data model) and owner decision DEC-LAB-UI-EVIDENCE of 2026-12-20, recorded by an agent in DECISION-LOG.md
 
 **Product needs:** PN-002 · **Primary design:** CMP-RECORDER · **Design components:** CMP-RECORDER
 
@@ -3785,8 +3785,6 @@ Only in a build with the Lab feature, only while the Lab gate (KOHBOR_LAB=1) is 
 **AC-LAB-003:** Given the switch off and on, synthetic monitor topologies (two monitors with the windows split, one shared monitor, several monitors with both windows on one, no Dota window, Kohbor hidden), fake capture sources that succeed, fail, time out and return single-colour frames, an injected clock, small caps, simulated crash points, and valid, stale, invalid and contradicting renderer reports; when triggers occur; then only with the build feature, the Lab gate and the switch all on are sets written, each with exactly the image roles of its topology, every missing image listed with a reason and no file, ids matching the grammar and surviving renaming through the fields and hashes inside the files, spacing, rate and cap limits skipping or stopping without deleting anything, the index verifying up to every simulated crash point, host facts and renderer reports kept separate, no trigger driven by a timer, and the release build not containing the feature.
 
 **Verification:** synthetic, native; procedures TP-19; status NOT_RUN.
-
-**Open dependencies:** DEC-LAB-UI-EVIDENCE.
 
 **Elaboration:** [KOHBOR-LAB.md](../design/KOHBOR-LAB.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 
