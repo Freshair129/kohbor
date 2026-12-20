@@ -20,6 +20,7 @@ export const ORB_KEYBOARD_CONTROL_CHANGED_FIELDS = ["control", "input", "result"
 export const ORB_SLOT_EDITOR_STATE_CHANGED_FIELDS = ["state", "reason", "slot_count", "slot_order", "missing_count"] as const;
 export const OBJECTIVE_LEAD_TIME_REJECTED_FIELDS = ["setting", "reason", "prefs_unchanged"] as const;
 export const LAYOUT_CLAMP_SAVED_FIELDS = ["widget", "reason", "x_percent", "y_percent", "scale"] as const;
+export const COMMAND_FAILED_FIELDS = ["surface", "action"] as const;
 
 export const UI_EVENT_FIELDS = {
   dialog_escape_step: DIALOG_ESCAPE_STEP_FIELDS,
@@ -35,6 +36,7 @@ export const UI_EVENT_FIELDS = {
   orb_slot_editor_state_changed: ORB_SLOT_EDITOR_STATE_CHANGED_FIELDS,
   objective_lead_time_rejected: OBJECTIVE_LEAD_TIME_REJECTED_FIELDS,
   layout_clamp_saved: LAYOUT_CLAMP_SAVED_FIELDS,
+  command_failed: COMMAND_FAILED_FIELDS,
 } as const;
 export type UiEventName = keyof typeof UI_EVENT_FIELDS;
 export type UiEventFields<K extends UiEventName> = Record<(typeof UI_EVENT_FIELDS)[K][number], UiScalar>;
@@ -54,6 +56,7 @@ export const UI_EVENT_LOG_NAMES = {
   orb_slot_editor_state_changed: "orb.slots",
   objective_lead_time_rejected: "objective.lead_time",
   layout_clamp_saved: "layout.clamp",
+  command_failed: "command.failed",
 } as const satisfies Record<UiEventName, string>;
 
 export const UI_EVENT_KINDS = {
@@ -70,6 +73,7 @@ export const UI_EVENT_KINDS = {
   orb_slot_editor_state_changed: "state",
   objective_lead_time_rejected: "action",
   layout_clamp_saved: "action",
+  command_failed: "action",
 } as const satisfies Record<UiEventName, "state" | "action">;
 
 function copyUiEventFields<K extends UiEventName>(fields: UiEventFields<K>): UiEventFields<K> {
@@ -89,6 +93,7 @@ export const buildAgentOrbPayload = (fields: UiEventFields<"agent_orb_state_chan
 export const buildOrbKeyboardPayload = (fields: UiEventFields<"orb_keyboard_control_changed">) => copyUiEventFields(fields);
 export const buildOrbSlotPayload = (fields: UiEventFields<"orb_slot_editor_state_changed">) => copyUiEventFields(fields);
 export const buildObjectiveLeadTimePayload = (fields: UiEventFields<"objective_lead_time_rejected">) => copyUiEventFields(fields);
+export const buildCommandFailedPayload = (fields: UiEventFields<"command_failed">) => copyUiEventFields(fields);
 export type LayoutClampPayloadInput = Omit<UiEventFields<"layout_clamp_saved">, "x_percent" | "y_percent" | "scale">
   & { x_percent: number; y_percent: number; scale: number };
 export const buildLayoutClampPayload = (fields: LayoutClampPayloadInput) => ({

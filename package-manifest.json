@@ -303,8 +303,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/account_supabase.rs",
-      "bytes": 71641,
-      "sha256": "8ccf69264d9be6020c03e57fdb7776e59dd4e555b9952a64f6966724e38921ec"
+      "bytes": 72426,
+      "sha256": "217a5f3d035a8b82c4ee17d4b3330f6c4aa76312518cd6d644f4cd672e888e11"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/coach_review.rs",
@@ -548,8 +548,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/benchmarks.rs",
-      "bytes": 38994,
-      "sha256": "7a2cc56084303bf19d6f9d9d50033f2bd0189bfbd045412314cb932f2028a325"
+      "bytes": 39476,
+      "sha256": "a85e39ec38b3935f2204cfd54a4cabf73971187d9a5160dd139f0a520de67a2b"
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/budget.rs",
@@ -578,8 +578,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/host.rs",
-      "bytes": 88693,
-      "sha256": "3a0bbb551e6c9649d53c3354aeffd8df3feb5f720be77f62fbd184b3e0fb47e0"
+      "bytes": 89021,
+      "sha256": "b21d1f1394fa8a7f255c9412f70e0aa3bf4520b45674c18bcd97b3f8e922e66e"
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/layout.rs",
@@ -648,8 +648,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/intake.rs",
-      "bytes": 175203,
-      "sha256": "61679f8f3db6ab3d6521c963e8ab748d011c10b953b3bf85729a97257608e26f"
+      "bytes": 175441,
+      "sha256": "5734c4070c71c8172f16fbf1999e72b372befe7f6ce1f8a7e1abed426466ea34"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab.rs",
@@ -738,8 +738,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/minimap_recorder/mod.rs",
-      "bytes": 67269,
-      "sha256": "f88d2a7e3868ee53a0a80e24599f616ef7ee9074f53125357b91b218d06a6c9c"
+      "bytes": 67511,
+      "sha256": "1879968700579857d0ed984fdace80bd290fc9d8a01874fdc6925509b4b28077"
     },
     {
       "path": "apps/desktop/src-tauri/src/mixer/mod.rs",
@@ -788,8 +788,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/opendota.rs",
-      "bytes": 57094,
-      "sha256": "a65700d8980532102761161a4cadcbc8d2d885118771377a9097d225931baaaa"
+      "bytes": 58920,
+      "sha256": "c3d100b94b17a4980b45ff6197b2ccb5846b5baee3bba33e5e911f98b24c22df"
     },
     {
       "path": "apps/desktop/src-tauri/src/orb/host.rs",
@@ -838,8 +838,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/replay_autofetch.rs",
-      "bytes": 88638,
-      "sha256": "b41da784042fa841fa5addfb128077367e59392e754cd7c2837935c82e07e691"
+      "bytes": 89868,
+      "sha256": "8f90895bf969e62c765775872d9333840c8ad741f39699ea550bbebe6d13faa7"
     },
     {
       "path": "apps/desktop/src-tauri/src/replay_library/engine.rs",
@@ -848,8 +848,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/replay_library/mod.rs",
-      "bytes": 184031,
-      "sha256": "d35c44467770fc5e58c7f0e70fcaa0b3374931f5c2c0247dd79367403565974f"
+      "bytes": 188499,
+      "sha256": "c5eb0cd7a2cea38715b5c53e1cbe2962bf544699dbb0d606b865fb84bbd0c73e"
     },
     {
       "path": "apps/desktop/src-tauri/src/risk_admission.rs",
@@ -13898,8 +13898,8 @@
     },
     {
       "path": "apps/desktop/src/live/useLastSeen.ts",
-      "bytes": 3622,
-      "sha256": "3a9d00e12cb8e31df5080ad750653cf54de1141e9fced4e7637a946c60ee5ec9"
+      "bytes": 3736,
+      "sha256": "4d66a51416867d1c1df4d00073852ab07496e01dd15aafcd20e8a865bf77db8a"
     },
     {
       "path": "apps/desktop/src/live/useLiveMatchSamples.ts",
@@ -13958,8 +13958,8 @@
     },
     {
       "path": "apps/desktop/src/logs/frontend.ts",
-      "bytes": 17237,
-      "sha256": "628a4b74383168ac7391a9ce96afff81d8bbe0e098e8f9a3bf115131d8a3dd7e"
+      "bytes": 17524,
+      "sha256": "ad66c338c2ad7152c92fab808bd028faf0ac27a131eda92565c5fcc84bd97ef5"
     },
     {
       "path": "apps/desktop/src/logs/host.ts",
@@ -13988,8 +13988,8 @@
     },
     {
       "path": "apps/desktop/src/main.tsx",
-      "bytes": 11301,
-      "sha256": "d8f87a79efe48ba71fb8a756973c6f8b1b8bf9dc0ea147fd07a92979285aaa82"
+      "bytes": 11548,
+      "sha256": "af5ec057f84ea6461ae792ca6570fd6ad763f276cf72f769ac538a0b0ea989b8"
     },
     {
       "path": "apps/desktop/src/mediaPackSummaries.ts",
@@ -14143,8 +14143,8 @@
     },
     {
       "path": "apps/desktop/src/packs/BoosterCard.tsx",
-      "bytes": 3545,
-      "sha256": "0299237f7945088907b369d33bb24ffc34ab2d5e694f5b718df3d17f8bb9b1c0"
+      "bytes": 3668,
+      "sha256": "ebc6a0ccd8ba8e660e1b4040f77422c260dcdb10e50f5d8ebc721cd0800417a7"
     },
     {
       "path": "apps/desktop/src/packs/CoverageMatrix.css",
@@ -14198,8 +14198,8 @@
     },
     {
       "path": "apps/desktop/src/packs/PackLibrary.tsx",
-      "bytes": 23614,
-      "sha256": "2c5c79ee0f5cfc9bfdf4d5207aaabbe12463fd4961ee297dad25f08923be8e71"
+      "bytes": 23734,
+      "sha256": "ac17949fb7aad721148145e336457c8c828a50f0adb056e4b8b6faef0fa0e661"
     },
     {
       "path": "apps/desktop/src/packs/PacksPage.tsx",
@@ -14503,8 +14503,8 @@
     },
     {
       "path": "apps/desktop/src/shell/AccountFlyout.tsx",
-      "bytes": 5271,
-      "sha256": "b586003c4af6689f79fa318a8b455c5eeea8e373e61227b969f7376edfc752be"
+      "bytes": 5467,
+      "sha256": "18f978a76127b9bbe8423db1b385f8a1493cbf4c89631462f033f83d74dcf348"
     },
     {
       "path": "apps/desktop/src/shell/GameSelector.tsx",
@@ -14633,8 +14633,8 @@
     },
     {
       "path": "apps/desktop/src/shell/updateStatusStore.ts",
-      "bytes": 6670,
-      "sha256": "6fc29c488969ee3bcfd01a4f6a900fda4eecd1e499ebb17d22320037f4cb86db"
+      "bytes": 6879,
+      "sha256": "76c712cb8a00870cfcbb5f52a9745a8819784deaa4cf4b1af0e0e442c705d6ea"
     },
     {
       "path": "apps/desktop/src/shell/useAppVersion.ts",
@@ -15555,6 +15555,11 @@
       "path": "apps/desktop/tests/store-skeleton.test.ts",
       "bytes": 9080,
       "sha256": "accb912c3a9ede23c7089cc781b29886d4d6fa92c4b6023155988c47cac872f1"
+    },
+    {
+      "path": "apps/desktop/tests/swallowed-failures.test.ts",
+      "bytes": 3858,
+      "sha256": "2c33ec36a0c47faf6b026deb431c2c6302b5d8b83c54e754f4f72fe1d05e69e9"
     },
     {
       "path": "apps/desktop/tests/ui-003-live-mock-guard.test.mjs",

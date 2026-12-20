@@ -995,7 +995,14 @@ impl RecordingStore {
         if total.saturating_add(updated.len() as u64) > total_cap_bytes {
             return;
         }
-        let _ = crate::atomic::write(&path, &updated);
+        if crate::atomic::write(&path, &updated).is_err() {
+            crate::log_warn!(
+                "lab",
+                "manifest_write_failed",
+                "minimap recording manifest write failed",
+                code = "LAB_MINIMAP_MANIFEST_WRITE_FAILED"
+            );
+        }
     }
 
     fn update_dropped_frames(

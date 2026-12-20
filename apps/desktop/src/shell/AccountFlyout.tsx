@@ -3,6 +3,7 @@ import { reduceAccountMenu, type AccountMenuState } from "../account/menuModel";
 import type { AccountPort, AccountView } from "../account/accountView";
 import type { AppVersionView } from "./appVersionModel";
 import { accountFlyoutItems, type AccountFlyoutAction } from "./accountFlyoutModel";
+import { logUiState } from "../logs/frontend";
 
 export type AccountFlyoutDestination = "account" | "settings";
 
@@ -65,9 +66,9 @@ export function AccountFlyout({ account, port, version, steamName, showSteamName
     if (action === "account" || action === "settings") navigate(action);
     if (action === "signIn") {
       navigate("account");
-      void port.signIn().catch(() => {});
+      void port.signIn().catch(() => { logUiState("command_failed", { surface: "account", action: "sign_in" }); });
     }
-    if (action === "signOut") void port.signOut().catch(() => {});
+    if (action === "signOut") void port.signOut().catch(() => { logUiState("command_failed", { surface: "account", action: "sign_out" }); });
     trigger.current?.focus();
   };
 

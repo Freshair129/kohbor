@@ -599,7 +599,14 @@ impl SupabaseAuth {
             .is_err()
         {
             if self.cancelled_since(cancel_epoch) {
-                let _ = self.remove_refresh_token();
+                if self.remove_refresh_token().is_err() {
+                    crate::log_warn!(
+                        "account",
+                        "refresh_token_remove_failed",
+                        "account refresh token removal failed",
+                        code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+                    );
+                }
                 revoke_local_session(&tokens.access_token);
                 return self.snapshot(Some("signed_out"));
             }
@@ -881,14 +888,28 @@ impl SupabaseAuth {
 
     fn persist_rotated_refresh_token(&self, refresh_token: &str) -> Result<(), AuthFailure> {
         // The refresh response invalidated the previous token; don't leave it as a restart fallback.
-        let _ = self.remove_refresh_token();
+        if self.remove_refresh_token().is_err() {
+            crate::log_warn!(
+                "account",
+                "refresh_token_remove_failed",
+                "account refresh token removal failed",
+                code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+            );
+        }
         if self.persist_refresh_token(refresh_token).is_ok()
             || self.persist_refresh_token(refresh_token).is_ok()
         {
             return Ok(());
         }
         // Keep the rotated token in memory and remove any stale or partial on-disk value.
-        let _ = self.remove_refresh_token();
+        if self.remove_refresh_token().is_err() {
+            crate::log_warn!(
+                "account",
+                "refresh_token_remove_failed",
+                "account refresh token removal failed",
+                code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+            );
+        }
         Err(AuthFailure::Storage)
     }
 
