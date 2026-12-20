@@ -17278,8 +17278,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 48992,
-      "sha256": "865510142accda11ca751eb4592c08a7a05cada1221b7a8dd13431fe16724426"
+      "bytes": 49494,
+      "sha256": "65fcfeb853b5cd473f80840a1b361a543ce2d6e85752afa8e97bb5857797fb2a"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -18275,6 +18275,11 @@
       "path": "docs/governance/records/2026-12-20-cr-analytics-profile-views-2.md",
       "bytes": 4618,
       "sha256": "c481ffb03d1045cdfaaf97fd6b8631a89db9986dbfcb25e00f2412b8b0da6193"
+    },
+    {
+      "path": "docs/governance/records/2026-12-20-cr-gamedata-delivery.md",
+      "bytes": 11140,
+      "sha256": "ba6781087ac23cbae4c3b864733462405a44c57ef86adc29f95a9294006748d8"
     },
     {
       "path": "docs/governance/records/2026-12-20-slice-plan-voice-orb-ring-and-interface-sound.md",
