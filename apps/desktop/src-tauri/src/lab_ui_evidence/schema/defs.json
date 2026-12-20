@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kohbor-lab-ui-evidence/1/defs",
+  "$defs": {
+    "run_id": { "type": "string", "pattern": "^[0-9]{8}T[0-9]{6}Z-uie-([0-9a-f]{9}|nosha)(-dirty)?-[0-9a-hjkmnp-tv-z]{5}$" },
+    "evidence_id": { "type": "string", "pattern": "^[0-9]{8}T[0-9]{6}Z-uie-([0-9a-f]{9}|nosha)(-dirty)?-[0-9a-hjkmnp-tv-z]{5}\\.e[0-9]{4,6}$" },
+    "artifact_id": { "type": "string", "pattern": "^[0-9]{8}T[0-9]{6}Z-uie-([0-9a-f]{9}|nosha)(-dirty)?-[0-9a-hjkmnp-tv-z]{5}\\.e[0-9]{4,6}\\.(dota-monitor|kohbor-monitor|shared-monitor|kohbor-view)$" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "utc": { "type": "string", "format": "date-time" },
+    "rect": {
+      "type": "object", "additionalProperties": false,
+      "required": ["x", "y", "width", "height"],
+      "properties": {
+        "x": { "type": "integer" }, "y": { "type": "integer" },
+        "width": { "type": "integer", "minimum": 1 }, "height": { "type": "integer", "minimum": 1 }
+      },
+      "description": "physical pixels in virtual-screen coordinates"
+    },
+    "size": {
+      "type": "object", "additionalProperties": false, "required": ["width", "height"],
+      "properties": { "width": { "type": "integer", "minimum": 0 }, "height": { "type": "integer", "minimum": 0 } }
+    },
+    "role": { "enum": ["dota_monitor", "kohbor_monitor", "shared_monitor", "kohbor_view"] },
+    "reason": { "enum": [
+      "dota_not_running", "dota_no_visible_window", "dota_exclusive_fullscreen",
+      "kohbor_minimized", "kohbor_hidden", "monitor_query_failed", "window_query_failed",
+      "screen_copy_failed", "frame_all_black", "frame_single_colour", "encoder_dimension_limit",
+      "encode_failed", "view_capture_failed", "view_capture_timeout", "view_capture_unsupported",
+      "topology_changed_during_capture", "renderer_report_never", "renderer_report_stale",
+      "names_displayed_no_decision", "budget_exhausted_images_dropped" ] },
+    "monitor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["monitor_index", "primary", "rect", "scale_factor", "roles"],
+      "properties": {
+        "monitor_index": { "type": "integer", "minimum": 0, "description": "position in the list sorted by (x, y, width, height, scale); valid inside this record only" },
+        "primary": { "type": ["boolean", "null"] },
+        "rect": { "$ref": "#/$defs/rect" },
+        "scale_factor": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "roles": { "type": "array", "uniqueItems": true, "items": { "enum": ["dota", "kohbor_control"] } },
+        "note": { "type": "string" }
+      }
+    },
+    "topology": {
+      "type": "object", "additionalProperties": false,
+      "required": ["class", "monitor_count", "monitors", "topology_seq", "changed_since_run_start"],
+      "properties": {
+        "class": { "enum": ["two_monitor_split", "single_monitor_shared", "multi_monitor_same", "kohbor_only", "dota_only", "neither", "unknown"] },
+        "monitor_count": { "type": ["integer", "null"], "minimum": 0 },
+        "monitors": { "type": "array", "items": { "$ref": "#/$defs/monitor" } },
+        "topology_seq": { "type": "integer", "minimum": 1, "description": "increments in a run each time the topology signature changes" },
+        "changed_since_run_start": { "type": "boolean" }
+      }
+    }
+  }
+}

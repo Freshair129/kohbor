@@ -1,0 +1,36 @@
+{
+  "$id": "kohbor-lab-ui-evidence/1/index-line",
+  "type": "object",
+  "required": ["v", "n", "type", "run_id", "at_utc", "mono_ms", "prev_sha256"],
+  "properties": {
+    "v": { "const": 1 },
+    "n": { "type": "integer", "minimum": 1, "description": "line number, starting at 1, no gaps" },
+    "type": { "enum": ["run_started", "set_saved", "set_failed", "capture_paused", "capture_resumed", "topology_changed",
+                       "flap_suppressed", "run_budget_reached", "cap_reached", "partial_removed", "run_closed"] },
+    "run_id": { "$ref": "defs#/$defs/run_id" },
+    "at_utc": { "$ref": "defs#/$defs/utc" },
+    "mono_ms": { "type": "integer", "minimum": 0 },
+    "prev_sha256": { "$ref": "defs#/$defs/sha256", "description": "line 1: SHA-256 of the bytes of run.json; line n>1: SHA-256 of the exact bytes of line n-1 without its line feed" }
+  },
+  "oneOf": [
+    { "properties": { "type": { "const": "run_started" }, "run_json_sha256": { "$ref": "defs#/$defs/sha256" } }, "required": ["run_json_sha256"] },
+    { "properties": { "type": { "const": "set_saved" },
+        "evidence_id": { "$ref": "defs#/$defs/evidence_id" }, "seq": { "type": "integer" }, "folder": { "type": "string" },
+        "set_sha256": { "$ref": "defs#/$defs/sha256", "description": "of the bytes of set.json" },
+        "trigger": { "type": "string" }, "topology_class": { "type": "string" },
+        "host_phase": { "type": ["string", "null"] }, "idle_headline": { "type": ["string", "null"] },
+        "layout": { "type": ["string", "null"], "description": "compact label such as field:columns:row, for listing only" },
+        "artifacts": { "type": "integer" }, "unavailable": { "type": "integer" }, "bytes": { "type": "integer" },
+        "skipped_since_last": { "type": "object", "additionalProperties": { "type": "integer" }, "description": "skip reason -> count since the previous set_saved line" } },
+      "required": ["evidence_id", "seq", "folder", "set_sha256", "trigger", "topology_class", "host_phase", "artifacts", "unavailable", "bytes", "skipped_since_last"] },
+    { "properties": { "type": { "const": "set_failed" }, "seq": { "type": "integer" }, "code": { "type": "string" } }, "required": ["seq", "code"] },
+    { "properties": { "type": { "enum": ["capture_paused", "capture_resumed"] }, "by": { "enum": ["owner", "cap", "error"] } }, "required": ["by"] },
+    { "properties": { "type": { "const": "topology_changed" }, "topology_seq": { "type": "integer" }, "class": { "type": "string" } }, "required": ["topology_seq", "class"] },
+    { "properties": { "type": { "const": "flap_suppressed" }, "pair": { "type": "string" }, "count": { "type": "integer" }, "suppress_ms": { "type": "integer" } }, "required": ["pair", "count", "suppress_ms"] },
+    { "properties": { "type": { "const": "run_budget_reached" }, "which": { "enum": ["auto_sets", "manual_sets", "bytes"] } }, "required": ["which"] },
+    { "properties": { "type": { "const": "cap_reached" }, "total_bytes": { "type": "integer" }, "cap_bytes": { "type": "integer" } }, "required": ["total_bytes", "cap_bytes"] },
+    { "properties": { "type": { "const": "partial_removed" }, "of_run_id": { "$ref": "defs#/$defs/run_id" }, "folder": { "type": "string" } }, "required": ["of_run_id", "folder"] },
+    { "properties": { "type": { "const": "run_closed" }, "sets": { "type": "integer" }, "bytes": { "type": "integer" },
+        "skipped_total": { "type": "object", "additionalProperties": { "type": "integer" } } }, "required": ["sets", "bytes", "skipped_total"] }
+  ]
+}

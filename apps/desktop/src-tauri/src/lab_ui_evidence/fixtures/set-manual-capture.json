@@ -1,0 +1,170 @@
+{
+  "$comment": "ILLUSTRATIVE EXAMPLE for DESIGN.md section E. Every value is invented to show the shape. Case: the owner presses 'capture now' during a live match on two monitors with the pinned second-monitor layout; the renderer's last report is older than the freshness limit, so the renderer block is marked stale and the agreement is not comparable; the two monitor frames were taken further apart than the skew limit and are flagged.",
+  "schema": "kohbor-lab-ui-evidence-set/1",
+  "schema_version": 1,
+  "evidence_id": "20261220T061958Z-uie-7c1a92fc6-k3f9q.e0031",
+  "run_id": "20261220T061958Z-uie-7c1a92fc6-k3f9q",
+  "seq": 31,
+  "folder": "e0031_071502Z_manual",
+  "triggers": [
+    {
+      "kind": "manual",
+      "source": "manual",
+      "fired_mono_ms": 3303640,
+      "detail": { "control": "hotkey" }
+    }
+  ],
+  "captured_at_utc": "2026-12-20T07:15:02.008Z",
+  "captured_unix_ms": 1797750902008,
+  "mono_ms": 3303655,
+  "settle_ms": 0,
+  "topology": {
+    "class": "two_monitor_split",
+    "monitor_count": 2,
+    "monitors": [
+      { "monitor_index": 0, "primary": true, "rect": { "x": 0, "y": 0, "width": 1920, "height": 1080 }, "scale_factor": 1.0, "roles": ["dota"] },
+      { "monitor_index": 1, "primary": false, "rect": { "x": 1920, "y": 0, "width": 1920, "height": 1080 }, "scale_factor": 1.0, "roles": ["kohbor_control"] }
+    ],
+    "topology_seq": 1,
+    "changed_since_run_start": false
+  },
+  "artifacts": [
+    {
+      "artifact_id": "20261220T061958Z-uie-7c1a92fc6-k3f9q.e0031.dota-monitor",
+      "role": "dota_monitor",
+      "file": "e0031.dota-monitor.png",
+      "format": "png",
+      "byte_size": 3980112,
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc0001",
+      "pixel_width": 1920,
+      "pixel_height": 1080,
+      "method": "gdi_bitblt",
+      "monitor_index": 0,
+      "monitor_rect": { "x": 0, "y": 0, "width": 1920, "height": 1080 },
+      "source_rect": { "x": 0, "y": 0, "width": 1920, "height": 1080 },
+      "scale_factor": 1.0,
+      "contains": ["dota"],
+      "captured_mono_ms": 3303655,
+      "t_rel_ms": 0,
+      "pixel_check": { "all_black": false, "single_colour": false }
+    },
+    {
+      "artifact_id": "20261220T061958Z-uie-7c1a92fc6-k3f9q.e0031.kohbor-monitor",
+      "role": "kohbor_monitor",
+      "file": "e0031.kohbor-monitor.png",
+      "format": "png",
+      "byte_size": 1544870,
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc0002",
+      "pixel_width": 1920,
+      "pixel_height": 1080,
+      "method": "gdi_bitblt",
+      "monitor_index": 1,
+      "monitor_rect": { "x": 1920, "y": 0, "width": 1920, "height": 1080 },
+      "source_rect": { "x": 1920, "y": 0, "width": 1920, "height": 1080 },
+      "scale_factor": 1.0,
+      "contains": ["kohbor_control"],
+      "captured_mono_ms": 3303791,
+      "t_rel_ms": 136,
+      "pixel_check": { "all_black": false, "single_colour": false }
+    },
+    {
+      "artifact_id": "20261220T061958Z-uie-7c1a92fc6-k3f9q.e0031.kohbor-view",
+      "role": "kohbor_view",
+      "file": "e0031.kohbor-view.png",
+      "format": "png",
+      "byte_size": 902331,
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc0003",
+      "pixel_width": 1904,
+      "pixel_height": 1001,
+      "method": "webview2_capture_preview",
+      "monitor_index": 1,
+      "monitor_rect": { "x": 1920, "y": 0, "width": 1920, "height": 1080 },
+      "source_rect": null,
+      "scale_factor": 1.0,
+      "contains": ["kohbor_control"],
+      "captured_mono_ms": 3303960,
+      "t_rel_ms": 305,
+      "pixel_check": { "all_black": false, "single_colour": false }
+    }
+  ],
+  "unavailable": [
+    {
+      "target": "state.renderer",
+      "reason": "renderer_report_stale",
+      "detail": "last renderer report was 14210 ms old (limit 7500 ms); its values are kept and marked stale, they are not presented as current"
+    }
+  ],
+  "timing": {
+    "t0_mono_ms": 3303655,
+    "monitor_skew_ms": 136,
+    "view_lag_ms": 305,
+    "skew_limit_ms": 100,
+    "skew_exceeded": true
+  },
+  "state": {
+    "host": {
+      "phase": "live",
+      "phase_since": "observed_change",
+      "phase_age_ms": 1512300,
+      "session_epoch": 1797748800,
+      "draft_screen": null,
+      "game_clock_s": 1437,
+      "gsi": { "intake_state": "receiving", "last_admitted_age_ms": 95, "ownership": "verified" },
+      "steam": { "steam_running": true, "dota_running": true, "launch_pending": false },
+      "capture": { "phase": "live", "paused": false, "phase_reason": null }
+    },
+    "renderer": {
+      "report_state": "stale",
+      "source": "renderer_reported",
+      "report_seq": 412,
+      "report_age_ms": 14210,
+      "page": "live",
+      "field_kind": "field",
+      "idle_headline": null,
+      "layout_mode": "pinned",
+      "arrangement": null,
+      "card_form": "row",
+      "card_sections": null,
+      "too_small": false,
+      "second_monitor_setting": "right",
+      "pinned_side": "right",
+      "popover": { "open": false, "slot": null },
+      "measured_box": { "width": 1888, "height": 910 },
+      "viewport": { "inner_width": 1904, "inner_height": 1001, "device_pixel_ratio": 1.0 },
+      "phase_seen": "live",
+      "host_lost": false,
+      "locale": "th"
+    },
+    "agreement": { "phase": "not_comparable", "geometry": "not_comparable", "detail": "renderer report stale" },
+    "kohbor_window": {
+      "state": "visible",
+      "outer_rect": { "x": 1912, "y": 0, "width": 1936, "height": 1048 },
+      "inner_size": { "width": 1904, "height": 1001 },
+      "scale_factor": 1.0,
+      "monitor_index": 1,
+      "foreground": false,
+      "maximized": true
+    },
+    "dota": {
+      "process_state": "running",
+      "window_state": "visible",
+      "rect": { "x": 0, "y": 0, "width": 1920, "height": 1080 },
+      "monitor_index": 0,
+      "fullscreen_hint": "borderless_fullscreen",
+      "foreground": true,
+      "occluded": false
+    },
+    "overlays": { "visible_to_capture": true }
+  },
+  "budget": {
+    "run_auto_sets": 27,
+    "run_manual_sets": 4,
+    "run_bytes": 121880455,
+    "total_bytes_after": 315147422,
+    "total_cap_bytes": 1000000000
+  },
+  "redaction": "none: frames are unredacted",
+  "privacy": "whole-monitor frames: can show other players' names and avatars, chat, and any other window on the captured monitors; local only, never uploaded; delete the folder to remove it",
+  "evidence": "diagnostic only, not acceptance evidence for any class",
+  "evidence_role": "diagnostic_attachment"
+}
