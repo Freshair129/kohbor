@@ -15037,6 +15037,11 @@
       "sha256": "5e7d6db7af3900b92d2c4e4769d4036ee58fd868049fa2ea3e5600932390a634"
     },
     {
+      "path": "apps/desktop/tests/evidence/UI-041-044-synthetic.receipt.json",
+      "bytes": 4903,
+      "sha256": "67e523babfef3caa150e545acacca46113835c54f6e6204d1989bcddb0122a3c"
+    },
+    {
       "path": "apps/desktop/tests/fit/README.md",
       "bytes": 1035,
       "sha256": "f8a4206a975d598884d8531275bb610cc7c365f9a4e23135f3bbefcb2308230d"
@@ -15903,8 +15908,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 580737,
-      "sha256": "32d472400b18193afc1569c639146d58df1d12d7f45ea137bc927bce8c41c24c"
+      "bytes": 584190,
+      "sha256": "a70cd723c88eed7f581c60b5becfe510768d052b1c2c3622ece8b36768739a0f"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -18188,8 +18193,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 101977,
-      "sha256": "4e9999832bc5ba2b8fda48348ff8c8129dd6300ed24df3b214d2a18ccd730633"
+      "bytes": 104656,
+      "sha256": "f97fd35d256c7c204d1f5bdc0269c69d5f181cd95a1a640a17cbdc76c089c44a"
     },
     {
       "path": "docs/requirements/SRS.md",
