@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 146394,
-      "sha256": "b0c6d9c614cff20d7d009dc369ce996d45f2d0ac22988dff1e94e2696c9f9516"
+      "bytes": 146475,
+      "sha256": "b458ae3b710c84251fbedab6fbfe8945e931859e6f1f150fdacb70ab986eb25c"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -15803,8 +15803,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 425342,
-      "sha256": "c31b8fe473d83bc565e16dd9e68fb61c4058d193e68115d3e68efb8768176bc9"
+      "bytes": 433541,
+      "sha256": "c1d294160fcb453af1a7e2fd4df5b5fe020486655458b256e2f5ed093dae0fcb"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -15923,8 +15923,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 590055,
-      "sha256": "9d2902870b2f225e895e7c4fb7f45ef8994e14fa811132659bb4d536b4f280ed"
+      "bytes": 590417,
+      "sha256": "192ab18240fc977c350173267462b8060cb3463ad00c06e19f7637106fa05147"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17343,8 +17343,8 @@
     },
     {
       "path": "docs/design/EVENT-AUDIO-SPEC.md",
-      "bytes": 44901,
-      "sha256": "328d7bff8b650ff1293fe0e3397d4081d98d3f21958610aa78b92a94333c3b02"
+      "bytes": 45659,
+      "sha256": "e9ea60bf3482c81ed2a6ed4933a37397f217df2d2e70c903f52c85a4c2a82916"
     },
     {
       "path": "docs/design/GSI-INTAKE-SPEC.md",
@@ -17953,13 +17953,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 51230,
-      "sha256": "9bacf491ab86d9be1ccfac7545f6e3cfd84a542ff474eb791f44089b1285dba7"
+      "bytes": 52369,
+      "sha256": "89c45ad666f2e8954487f4ee30d9d931a4e67597a5f8cd45359c9d020d77934b"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 301343,
-      "sha256": "ec8342ea2c3afa38c6623a9a532f36c55a8a2dbc1f2f0f811393ac95e2aa5c05"
+      "bytes": 304399,
+      "sha256": "de746be507ecb2962bd5191007a6c344fd6c914f87c235d61bc11522d3bebe52"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -18148,8 +18148,8 @@
     },
     {
       "path": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
-      "bytes": 26398,
-      "sha256": "661262ce409893257b51e5555072d3b22ef0bb2d13abaf4dc32a07e5b180c91b"
+      "bytes": 27155,
+      "sha256": "4e0501bb8fb2fd711b96d154c13a5ac2f5f45d483b677a5160aa7ed97aa275f6"
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",
@@ -18213,8 +18213,8 @@
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 414924,
-      "sha256": "a0b788db1b3af0a4f08abd8dd46b7402f1dc7cb01e72ada8cb1127753ccc50e7"
+      "bytes": 415286,
+      "sha256": "530e5fe11c1d61ac339f34c6065082dcc853b35e0f9aed336b22556122b83061"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",

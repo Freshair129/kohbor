@@ -1316,3 +1316,22 @@ Source: owner words in chat to the lead session, 2026-12-19: "แก้ requirem
 **Decided (owner), as the lead reads it:** apply the drafted text as written. New requirement UI-045 (passive voice indicator on the edge orb; the draft's provisional UI-041 was taken by the Analytics Profile views); one exception sentence in UI-009; the VOICE-006 extension for the interface-sound class C6; EVENT-AUDIO-SPEC section 4 gains C6 (version 0.3.11). Open points took the draft's own defaults (listed in the machine record); the ring-width-follows-microphone sentence (O-5) is left out and no outcome record for C6 is added (O-8).
 
 **Not decided here:** whether and when any part is built (the 2026-12-15 instruction, no voice try-out yet, is unchanged); the earcon sounds; O-5 and O-8; the implementer points O-12 to O-14. No code, build, sound or spend is authorised, and all native, live and acoustic evidence stays NOT_RUN.
+
+## 2026-12-20 — Owner decision DEC-VOICE-ORB-O5-O8-20261220 (open points O-5 and O-8 of the orb ring and interface-sound change request)
+
+Source: owner words in chat to the lead session, 2026-12-20: "ตอบ O-5 O-8 ตามที่แนะนำ", then two multiple-choice answers in the chat question dialog, recorded by an agent. The draft had no recommendation for these two points, so the lead stated one for each and asked the owner to confirm. Machine record: `contracts/decisions.json`. Record: `governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md`.
+
+**Decided (owner, dialog answers):** O-5: "ไม่ ใช้ความกว้างคงที่ (Recommended)". O-8: "log อย่างเดียว (Recommended)". **The lead's reading:** (1) O-5: the ring of UI-045 has one fixed width in every state and never follows the microphone level or any audio measurement; VOICE-005 is not changed. (2) O-8: a C6 interface sound has no audio outcome record; its outcome reason is only a closed name in a log line, and `contracts/audio-outcome.schema.json` is unchanged. UI-045, VOICE-006 and EVENT-AUDIO-SPEC (0.3.12) carry the wording.
+
+**Not decided here:** whether and when any part is built (the 2026-12-15 instruction, no voice try-out yet, is unchanged); the earcon sounds; the implementer points O-12 to O-14 and O-16 to O-18. No code, build, sound or spend is authorised, and all native, live and acoustic evidence stays NOT_RUN.
+
+
+## 2026-12-20 — Owner decision DEC-VOICE-ORB-O12-O14-20261220 (open points O-12 to O-14 of the orb ring and interface-sound change request)
+
+Source: owner words in chat to the lead session, 2026-12-20: "ตอบ O-12 O-13 O-14 ตามที่แนะนำ", then one multiple-choice answer (O-14) in the chat question dialog, recorded by an agent. O-12 and O-13 ask what the code does, so the lead read the source (nothing was run) instead of asking. Machine record: `contracts/decisions.json`.
+
+**Decided (owner, dialog answer):** O-14: "event ภายใน orb ไม่แตะ schema (Recommended)". **The lead's reading:** the closed voice state reaches the orb window through an in-app event; `contracts/runtime-status.schema.json` gets no voice field.
+
+**Source reading (not owner decisions):** O-13: the global mute silences the voice lane (the engine ignores a voice clause when silenced and clears the queue; no outcome record, which agrees with O-8). O-12: a voice clause carries PCM only and plays through the same engine and output gain as announcer audio, so an event-less sound can sit under the Kohbor level and mute and Focus mode does not reach it; but the C6 admission rules need their own engine path, and the slider-to-master-volume link was read, not run.
+
+**Not decided here:** whether and when any part is built (the 2026-12-15 instruction, no voice try-out yet, is unchanged); the earcon sounds; the implementer points O-16 to O-18. No code, build, sound or spend is authorised, and all native, live and acoustic evidence stays NOT_RUN.

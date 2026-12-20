@@ -3969,6 +3969,85 @@
       "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
       "safe_interim": "The text is in the baseline; nothing is built. Code that plays an interface sound or draws the ring needs its own owner go-ahead.",
       "closure_evidence": "The owner's own try-out of the real feature with real speech after the build (native, live and acoustic evidence are NOT_RUN today); the owner's choice of the earcon sounds."
+    },
+    {
+      "id": "DEC-VOICE-ORB-O5-O8-20261220",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "Two open points (O-5 and O-8) of the applied change request docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md: the ring width in UI-045 and the outcome record of the C6 interface sound. It authorises no build, no sound and no real-microphone try-out.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-20",
+      "channel": "owner words in chat to the lead (an agent), then two multiple-choice answers given in the chat question dialog; recorded by an agent.",
+      "owner_words": "ตอบ O-5 O-8 ตามที่แนะนำ",
+      "decision": "The owner wrote \"ตอบ O-5 O-8 ตามที่แนะนำ\" (\"answer O-5 and O-8 as recommended\"). The draft carried no recommendation for these two points, so the lead (an agent) stated one for each and asked; the owner chose the recommended option in the question dialog: O-5 \"ไม่ ใช้ความกว้างคงที่ (Recommended)\" and O-8 \"log อย่างเดียว (Recommended)\". The lead's reading: (1) O-5: the ring of UI-045 has one fixed width in every state; it never follows the microphone level or any audio measurement, so VOICE-005 (state and timing only) is untouched and no change of VOICE-005 is needed. UI-045 gains one sentence and one clause of its acceptance; the earlier open sentence stays out. (2) O-8: a C6 interface sound has no audio outcome record; its outcome reason (admitted, preempted, channel_busy, critical_active, muted) is only a closed reason name in a log line, as the Blink booster logs. contracts/audio-outcome.schema.json stays unchanged (no minor version, no new audio_class value). VOICE-006 and EVENT-AUDIO-SPEC (0.3.12) state this.",
+      "reason": "The owner accepted the lead's recommendations; both choices keep the contracts and VOICE-005 unchanged.",
+      "alternatives_considered": [
+        "O-5 ring width follows the microphone level: not selected (needs a change of VOICE-005 and its own change request).",
+        "O-8 outcome record for C6 with audio_class interface in audio-outcome 1.2.0: not selected."
+      ],
+      "affected_need_ids": [
+        "PN-006",
+        "PN-013"
+      ],
+      "affected_requirement_ids": [
+        "UI-045",
+        "VOICE-006"
+      ],
+      "not_decided": [
+        "Whether and when any part is built; the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged",
+        "The earcon sounds themselves (the owner's taste); all native, live and acoustic evidence stays NOT_RUN",
+        "The implementer points O-12 to O-14 and O-16 to O-18; the evidence classes of VOICE-006 (O-21) stay as applied",
+        "A later outcome record for C6 or a width that follows the microphone level would each need a new owner decision and change request"
+      ],
+      "related": [
+        "DEC-VOICE-ORB-APPLY-20261219",
+        "DEC-VOICE-ORB-O6-O11-20261218",
+        "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218",
+        "DEC-VOICE-INGAME-INTERACTION-20261216"
+      ],
+      "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
+      "safe_interim": "UI-045 and VOICE-006 stand with the fixed ring width and the log-only C6 outcome; nothing is built from this record.",
+      "closure_evidence": "Closed by the requirement text of UI-045 and VOICE-006 and EVENT-AUDIO-SPEC 0.3.12 applied with this record."
+    },
+    {
+      "id": "DEC-VOICE-ORB-O12-O14-20261220",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "Open points O-12, O-13 and O-14 of the applied change request docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md: what the source shows about the Kohbor mixer channel and the global mute, and how the orb ring gets the voice state. It edits no requirement and authorises no build, no sound and no real-microphone try-out.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-20",
+      "channel": "owner words in chat to the lead (an agent), then one multiple-choice answer given in the chat question dialog (O-14); the O-12 and O-13 findings are the lead's source reading, not owner decisions; recorded by an agent.",
+      "owner_words": "ตอบ O-12 O-13 O-14 ตามที่แนะนำ",
+      "decision": "The owner wrote \"ตอบ O-12 O-13 O-14 ตามที่แนะนำ\" (\"answer O-12, O-13 and O-14 as recommended\"). O-12 and O-13 are questions about the code, not owner choices, so the lead (an agent) read the source (main at 00396174; nothing was run) and recorded what it shows. O-14 is a design choice: the lead stated a recommendation and the owner chose \"event ภายใน orb ไม่แตะ schema (Recommended)\". The lead's reading: (1) O-14: the closed voice state reaches the orb window through an in-app event of the desktop app that carries only the closed state names of UI-045; contracts/runtime-status.schema.json gets no voice field (it has none today) and no minor version; if a later tool outside the app needs to read the state, a field is a separate contract change. (2) O-13, source reading: the audio engine treats the global mute as silencing the voice lane (audio/engine.rs: silenced() is muted or gate closed; a VoiceClause is ignored when silenced and the voice queue is cleared); a voice clip dropped under mute leaves no outcome record, which agrees with O-8 (a C6 reason is a log line). (3) O-12, source reading: a VoiceClause (audio/lanes.rs) carries PCM only, no event, and plays through the same engine and sink as announcer audio, whose output gain is one process-wide master volume read by the render callback (kohbor-audio-native), so an event-less sound can reach the output under the Kohbor level and mute; mixer/mod.rs describes the Kohbor slot as the existing announcer path and builds the Windows application channels without it, so Focus mode, which lowers application sessions, does not reach it. Not shown by the source: the C6 rules themselves (never queued, dropped when any class is active, cut without fade and ended preempted) are not what the voice-clause path does (it queues, waits up to a limit behind a game clip and is superseded by generation), so C6 needs its own admission path in the engine; and whether the Kohbor slider is the same control as the master volume was read, not run.",
+      "reason": "The owner accepted the lead's recommendation for O-14; O-12 and O-13 are answered by reading the source, so the implementer starts from facts.",
+      "alternatives_considered": [
+        "O-14 a closed voice-state field in runtime-status.schema.json (minor version, fixtures, contract test): not selected."
+      ],
+      "affected_need_ids": [
+        "PN-006",
+        "PN-013"
+      ],
+      "affected_requirement_ids": [
+        "UI-045",
+        "VOICE-006"
+      ],
+      "not_decided": [
+        "Whether and when any part is built; the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged",
+        "The earcon sounds themselves (the owner's taste); all native, live and acoustic evidence stays NOT_RUN: nothing was run for O-12 to O-14",
+        "The remaining implementer points O-16 to O-18",
+        "A voice-state field in runtime-status or another tool reading the voice state would need a new owner decision and change request"
+      ],
+      "related": [
+        "DEC-VOICE-ORB-O5-O8-20261220",
+        "DEC-VOICE-ORB-APPLY-20261219",
+        "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218",
+        "DEC-VOICE-INGAME-INTERACTION-20261216"
+      ],
+      "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
+      "safe_interim": "UI-045, VOICE-006 and EVENT-AUDIO-SPEC stand as written; nothing is built from this record.",
+      "closure_evidence": "Closed by this record; the findings are source reading and are re-checked by the implementer against the code at build time."
     }
   ]
 }
