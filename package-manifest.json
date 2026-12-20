@@ -773,8 +773,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/objectives/diagnostics.rs",
-      "bytes": 5679,
-      "sha256": "4442c4ac90224b27c885c8a73e7c6585b180007ae02b103da335c68361bd8179"
+      "bytes": 7150,
+      "sha256": "42f49b137d036ebfcf7cc993e3eb27b9a31795f329319525541e5c6e6e7bdae9"
     },
     {
       "path": "apps/desktop/src-tauri/src/objectives/mod.rs",
@@ -1043,8 +1043,8 @@
     },
     {
       "path": "apps/desktop/src/AdviceSettings.tsx",
-      "bytes": 2402,
-      "sha256": "c0003c6bcbe48941fab0ea5da2c9bbda834e5ee0b689c60e4e95660c7f859ed8"
+      "bytes": 2525,
+      "sha256": "82fbce261fb56ebc9ec9a313283e99f95c459fc78ff9e5952ac3b24dd7b98b3c"
     },
     {
       "path": "apps/desktop/src/App.tsx",
@@ -1258,8 +1258,8 @@
     },
     {
       "path": "apps/desktop/src/adviceModel.ts",
-      "bytes": 8185,
-      "sha256": "620ce1b302cfe68bf8b2da853cd07aa37af10bea48764d79273bab391fea7de4"
+      "bytes": 8256,
+      "sha256": "08485d518072f18f97b5a1e8b8e59b05e82659ac3ebf0f7644a799c0b3a6dfce"
     },
     {
       "path": "apps/desktop/src/analytics/AnalyticsFrame.tsx",
@@ -13083,8 +13083,8 @@
     },
     {
       "path": "apps/desktop/src/audioPrefs.ts",
-      "bytes": 13710,
-      "sha256": "6cc556f4d71239a1396f94787d99992c040e9668652c917bdc6716e4b8a44641"
+      "bytes": 14386,
+      "sha256": "d3b6d01db0556381d222cae276b8e6b1dda568e3521e3b71e9c74d1f2d1ca6f3"
     },
     {
       "path": "apps/desktop/src/bannerWarmup.ts",
@@ -14468,8 +14468,8 @@
     },
     {
       "path": "apps/desktop/src/runtime.ts",
-      "bytes": 20567,
-      "sha256": "46d13503bff05f041a8e1d571c3cf7ae2e4f0c09ba4d56e36b1e262d8bdc92bf"
+      "bytes": 20702,
+      "sha256": "4cd52d6e10f644a85f70520091b73a22db872ebf77077000e2468fdc75eb4849"
     },
     {
       "path": "apps/desktop/src/settings.ts",
@@ -15633,8 +15633,8 @@
     },
     {
       "path": "apps/desktop/tests/swallowed-failures.test.ts",
-      "bytes": 3858,
-      "sha256": "2c33ec36a0c47faf6b026deb431c2c6302b5d8b83c54e754f4f72fe1d05e69e9"
+      "bytes": 6389,
+      "sha256": "fcc8ad6c9a22c56cd63c0dd52af7c75cb8a41c5886f82109144b7bea3f933d4d"
     },
     {
       "path": "apps/desktop/tests/ui-003-live-mock-guard.test.mjs",
@@ -16058,8 +16058,8 @@
     },
     {
       "path": "crates/kohbor-account/src/lib.rs",
-      "bytes": 33333,
-      "sha256": "79e30002dca5b8763fdbc2f2acbe14f84b0ee369d2a7ab2dc7042fd0dc5aa2c6"
+      "bytes": 33827,
+      "sha256": "f2588a7ced36c2f65f4df7a170552e1227add55bb95eb740336167092d243d7a"
     },
     {
       "path": "crates/kohbor-account/tests/core003_isolation/mod.rs",
@@ -16108,8 +16108,8 @@
     },
     {
       "path": "crates/kohbor-account/tests/support/fakes.rs",
-      "bytes": 14973,
-      "sha256": "21417a618c0f689dd581706dc090dc0bf74fb54918d6eea452dfd92cc7e1c234"
+      "bytes": 15056,
+      "sha256": "cb2965e57c97033ff6f847123de035d47ff2302687f8db167a96b3f6938661b4"
     },
     {
       "path": "crates/kohbor-account/tests/support/mod.rs",
@@ -16118,8 +16118,8 @@
     },
     {
       "path": "crates/kohbor-account/tests/wipe_failure/mod.rs",
-      "bytes": 6458,
-      "sha256": "31367707fe054a986bfdec4adde8f13e1a14bfb8450321d95da1e1ea74edd88c"
+      "bytes": 7407,
+      "sha256": "a91dd6cc8521e11ed98457c7be29cc730ffcc6b40fec0f31e9dfe85f8aff1cb3"
     },
     {
       "path": "crates/kohbor-advice/Cargo.toml",
@@ -16473,8 +16473,8 @@
     },
     {
       "path": "crates/kohbor-gsi-capture/src/main.rs",
-      "bytes": 19055,
-      "sha256": "eb2656dd48d5dcf4e5ea93b253b9eed5f233fee41c75b05c36319840f01693ff"
+      "bytes": 19406,
+      "sha256": "66ea5cd796b99650f8baf031d00e2a779174e9ad10ece09cf18962dcf1be646d"
     },
     {
       "path": "crates/kohbor-gsi/Cargo.toml",
@@ -16688,8 +16688,8 @@
     },
     {
       "path": "crates/kohbor-memory/src/atomic.rs",
-      "bytes": 874,
-      "sha256": "33d6a708329a69e0496a20e13613f6854c2c6d8e54b916112509a24e2e676bf0"
+      "bytes": 964,
+      "sha256": "83227cba727288726823d87044a3e9a138c8cf2434ab4ac0f75967bb8a2d17d9"
     },
     {
       "path": "crates/kohbor-memory/src/clear.rs",
@@ -16768,8 +16768,8 @@
     },
     {
       "path": "crates/kohbor-pack-author/src/lib.rs",
-      "bytes": 71006,
-      "sha256": "d2eaf5a6ed0708dd761664d36a68cf70326e8488fa57c6895fc4e1c85d3f3a9f"
+      "bytes": 71138,
+      "sha256": "90fe6b2d3e33c727932d36a2127dd14561a10eebf205b4b56d712fbc0d6be246"
     },
     {
       "path": "crates/kohbor-pack-author/src/main.rs",
@@ -17078,8 +17078,8 @@
     },
     {
       "path": "crates/kohbor-voice/src/ollama.rs",
-      "bytes": 35577,
-      "sha256": "96562eea53d1b1189d58f77dcfa0f81036938940c484128e3e8a34c3cc7a291f"
+      "bytes": 36648,
+      "sha256": "b4d7f985a36bb45bdce99ac284c4b341851c0e96c7710113f95ca572d16372e1"
     },
     {
       "path": "crates/kohbor-voice/src/pcm.rs",

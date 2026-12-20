@@ -123,6 +123,10 @@ impl FakeBroker {
         self.fail_revoke = true;
     }
 
+    pub fn clear_fail_revoke(&mut self) {
+        self.fail_revoke = false;
+    }
+
     pub fn set_fail_delete(&mut self) {
         self.fail_delete = true;
     }

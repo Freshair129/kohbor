@@ -6,6 +6,8 @@ import {
   createUiStateLogger,
   isUiLogHostSafe,
 } from "../src/logs/frontend.ts";
+import { createAdviceController } from "../src/adviceModel.ts";
+import { AUDIO_FAILURE_ACTIONS, createAudioPrefsClient } from "../src/audioPrefs.ts";
 
 const siteFiles = [
   { file: "shell/AccountFlyout.tsx", pairs: [["account", "sign_in"], ["account", "sign_out"]] },
@@ -14,6 +16,8 @@ const siteFiles = [
   { file: "live/useLastSeen.ts", pairs: [["last_seen", "clear"]] },
   { file: "packs/BoosterCard.tsx", pairs: [["packs", "booster_test"]] },
   { file: "packs/PackLibrary.tsx", pairs: [["packs", "audition"]] },
+  { file: "adviceModel.ts", pairs: [], callbackActions: ["cancel"] },
+  { file: "audioPrefs.ts", pairs: [], callbackActions: AUDIO_FAILURE_ACTIONS },
 ] as const;
 
 const sourceOf = (file: string) => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
@@ -45,6 +49,56 @@ test("every approved surface and action pair is host safe", () => {
   }
 });
 
+test("injected failure callbacks keep every pure-module catch attached", () => {
+  for (const { file, callbackActions = [] } of siteFiles) {
+    if (callbackActions.length === 0) continue;
+    const source = sourceOf(file);
+    const pattern = file === "adviceModel.ts"
+      ? /onFailure\?\.\("([^"]+)"\)/g
+      : /(?:ports|this\.client)\.reportFailure\?\.\("([^"]+)"\)/g;
+    const actual = [...source.matchAll(pattern)].map((match) => match[1]);
+    assert.equal(actual.length, callbackActions.length, `${file} callback count`);
+    assert.deepEqual(actual, callbackActions, `${file} failure actions`);
+  }
+});
+
+test("injected failure reporters preserve best-effort advice cancel and prefs unknown state", async () => {
+  const adviceCalls: string[] = [];
+  await createAdviceController(async () => { throw new Error("x"); }, (action) => adviceCalls.push(action)).cancel();
+  assert.deepEqual(adviceCalls, ["cancel"]);
+  await createAdviceController(async () => { throw new Error("x"); }).cancel();
+
+  const audioCalls: string[] = [];
+  const client = createAudioPrefsClient({
+    invoke: async () => { throw new Error("x"); },
+    listen: async () => () => {},
+    reportFailure: (action) => audioCalls.push(action),
+  });
+  assert.equal(await client.get(), null);
+  assert.deepEqual(audioCalls, ["prefs_invoke"]);
+});
+
+test("injected failure action values are host safe", () => {
+  for (const [surface, action] of [
+    ...AUDIO_FAILURE_ACTIONS.map((action) => ["audio", action] as const),
+    ["advice", "cancel"] as const,
+  ]) {
+    const payload = buildCommandFailedPayload({ surface, action });
+    assert.ok(isUiLogHostSafe({ level: "info", module: "ui", msg: "command.failed",
+      fields: { ...payload, ui_event: "command.failed" } }), `${surface}/${action}`);
+  }
+});
+
+test("pure modules stay logger-free and impure callers wire their approved surfaces", () => {
+  const advice = sourceOf("adviceModel.ts");
+  const audio = sourceOf("audioPrefs.ts");
+  assert.doesNotMatch(advice, /import .*?["'](?:\.\/logs|[^"']*logs\/frontend)["']/);
+  assert.doesNotMatch(audio, /import .*?["'](?:\.\/logs|[^"']*logs\/frontend)["']/);
+
+  assert.match(sourceOf("AdviceSettings.tsx"), /logUiState\("command_failed",\s*\{\s*surface:\s*"advice",\s*action\s*\}\)/);
+  assert.match(sourceOf("runtime.ts"), /logUiState\("command_failed",\s*\{\s*surface:\s*"audio",\s*action\s*\}\)/);
+});
+
 test("command_failed remains attached to each listed swallow site with literal fields", () => {
   for (const { file, pairs } of siteFiles) {
     const source = sourceOf(file);
@@ -62,9 +116,6 @@ test("command_failed remains attached to each listed swallow site with literal f
 test("protected catch sites do not gain command_failed logging", () => {
   for (const file of [
     "orb/OrbStage.tsx",
-    // Pure modules that node tests import directly (no Tauri/log imports allowed): left untouched on purpose.
-    "audioPrefs.ts",
-    "adviceModel.ts",
     "orb/OrbSettings.tsx",
     "analytics/AnalyticsPage.tsx",
     "account/useGateLocale.ts",

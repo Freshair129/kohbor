@@ -2,11 +2,13 @@ import { useMemo, useRef, useState } from "react";
 import type { Locale } from "./copy";
 import { voiceInvoke } from "./runtime";
 import { ADVICE_COPY, ADVICE_MAX_CHARS, adviceView, createAdviceController, type AdviceState } from "./adviceModel";
+import { logUiState } from "./logs/frontend";
 
 /** Settings section: ask for manual advice (ADVICE-001). Text only; the answer is never stored or logged. */
 export function AdviceSettings({ locale }: { locale: Locale }) {
   const copy = ADVICE_COPY[locale];
-  const controller = useMemo(() => createAdviceController(voiceInvoke), []);
+  const controller = useMemo(() => createAdviceController(voiceInvoke, (action) =>
+    logUiState("command_failed", { surface: "advice", action })), []);
   const [question, setQuestion] = useState("");
   const [state, setState] = useState<AdviceState>(null);
   const [busy, setBusy] = useState(false);

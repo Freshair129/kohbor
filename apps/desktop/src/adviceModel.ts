@@ -124,7 +124,7 @@ export function adviceView(state: AdviceState, locale: Locale): AdviceView {
 
 export type Invoke = (command: string, args?: Record<string, unknown>) => Promise<unknown>;
 
-export function createAdviceController(invoke: Invoke) {
+export function createAdviceController(invoke: Invoke, onFailure?: (action: "cancel") => void) {
   return {
     /** A blank question is sent as null (the host asks its fixed default question). Over the bound: not sent. */
     async request(question: string): Promise<Exclude<AdviceState, null>> {
@@ -141,6 +141,7 @@ export function createAdviceController(invoke: Invoke) {
       try {
         await invoke("advice_cancel");
       } catch {
+        onFailure?.("cancel");
         // Cancel is best effort; the pending request settles by itself.
       }
     },
