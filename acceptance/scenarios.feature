@@ -1094,6 +1094,13 @@ Feature: Brand-neutral desktop companion target behavior
     Then only with both switches set are the last crops and post frames written as numbered PNGs with a clip.json whose trigger fields equal the path-free saved log line, limits skip without blocking, the cap stops saving without deleting clips, and a failed write leaves no clip folder
     And failure behavior is: With either switch unset nothing is created; a busy worker or full queue skips the clip without waiting and counts it; a cap or write failure stops clips for the session with one warning; an unfinished clip folder is never reported as saved; unknown values are recorded as -1.
 
+  @LAB-003 @extension
+  Scenario: AC-LAB-003 Lab-only automatic UI evidence sets
+    Given the switch off and on, synthetic monitor topologies (two monitors with the windows split, one shared monitor, several monitors with both windows on one, no Dota window, Kohbor hidden), fake capture sources that succeed, fail, time out and return single-colour frames, an injected clock, small caps, simulated crash points, and valid, stale, invalid and contradicting renderer reports
+    When triggers occur
+    Then only with the build feature, the Lab gate and the switch all on are sets written, each with exactly the image roles of its topology, every missing image listed with a reason and no file, ids matching the grammar and surviving renaming through the fields and hashes inside the files, spacing, rate and cap limits skipping or stopping without deleting anything, the index verifying up to every simulated crash point, host facts and renderer reports kept separate, no trigger driven by a timer, and the release build not containing the feature
+    And failure behavior is: With the build feature, the Lab gate or the saved switch off, nothing is created and nothing runs. An image that cannot be captured, or that is a single colour, is not written and is listed with its reason; the rest of the set is saved, and no empty, black or placeholder file stands in for it. A busy worker, a spacing rule or a limit skips the trigger without waiting and counts it. A write failure or a full disk removes the unfinished set, stops saving for the run and reports it once. A crash never invalidates sets saved earlier. A renderer report that is invalid is rejected; one that is stale or contradicts the host is stored as such and never presented as a host fact. Unknown values are null with the reason, never a default that looks like a measurement.
+
   @ONLINE-001 @deferred
   Scenario: AC-ONLINE-001 Kohbor Online opt-in
     Given a signed-in account that has not accepted Kohbor Online

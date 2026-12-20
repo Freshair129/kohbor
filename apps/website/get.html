@@ -10,32 +10,110 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/register.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/get.js" defer></script>
 </head>
-<body>
-<header class="rg-top">
-  <a class="rg-brand" href="./"><img src="assets/mark.svg" alt="" width="26" height="26"><span class="th">เกาะเบาะ</span><span class="en">Kohbor</span></a>
-  <div class="rg-lang" role="group" aria-label="ภาษา / Language">
+<body class="room-c page"
+  data-title-th="ดาวน์โหลด · เกาะเบาะ Kohbor"
+  data-title-en="Download · Kohbor">
+<a class="skip" href="#main"><span class="th">ข้ามไปที่เนื้อหา</span><span class="en">Skip to content</span></a>
+
+<header class="top">
+  <a class="top-brand" href="./" aria-label="เกาะเบาะ Kohbor">
+    <img src="assets/brand/icon-bowl-red.svg" alt="" width="40" height="40">
+    <span class="th">เกาะเบาะ</span><span class="en">Kohbor</span>
+  </a>
+  <nav class="top-nav" aria-label="ลิงก์ / Links">
+    <a href="./#features"><span class="th">ทำอะไรได้</span><span class="en">What it does</span></a>
+    <a href="changelog.html"><span class="th">มีอะไรใหม่</span><span class="en">What's new</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="ภาษา / Language">
     <button type="button" data-set-lang="th" aria-pressed="true">ไทย</button>
     <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
   </div>
 </header>
-<main class="rg-main">
-  <h1><span class="th">ดาวน์โหลดเกาะเบาะสำหรับ Windows</span><span class="en">Download Kohbor for Windows</span></h1>
-  <p class="rg-lead">
-    <span class="th">ลิงก์นี้สำหรับผู้ทดสอบ alpha ที่ได้รับเชิญ กรุณาอย่าส่งต่อ</span>
-    <span class="en">This link is for invited alpha testers. Please do not pass it on.</span>
-  </p>
-  <section class="rg-card">
-    <button type="button" class="rg-btn" id="dlGo"><span class="th">ดาวน์โหลด</span><span class="en">Download</span></button>
-    <p id="dlMsg" class="rg-msg" role="status" aria-live="polite"></p>
-  </section>
+
+<main id="main">
+  <div class="wrap page-in">
+    <div>
+      <h1 class="page-h"><span class="th">ดาวน์โหลดเกาะเบาะสำหรับ Windows</span><span class="en">Download Kohbor for Windows</span></h1>
+
+      <div id="dlReady">
+        <p class="lead">
+          <span class="th">ลิงก์นี้เป็นของคุณ ในฐานะผู้ทดสอบ alpha ที่ได้รับเชิญ กรุณาอย่าส่งต่อ</span>
+          <span class="en">This link is yours, as an invited alpha tester. Please do not pass it on.</span>
+        </p>
+        <section class="card next" aria-labelledby="dlCardH">
+          <h2 id="dlCardH"><span class="th">ตัวติดตั้งรุ่นล่าสุด สำหรับ Windows 64 บิต</span><span class="en">The latest installer, for 64-bit Windows</span></h2>
+          <p class="small">
+            <span class="th">ลิงก์เดิมนี้ใช้ดาวน์โหลดรุ่นใหม่ได้เสมอ ส่วนแอปที่ติดตั้งแล้วอัปเดตได้ในตัว <a class="link" href="changelog.html">ดูว่ารุ่นล่าสุดมีอะไรใหม่</a></span>
+            <span class="en">This same link always gives you the newest version, and an installed app updates itself. <a class="link" href="changelog.html">See what is new in the latest version</a>.</span>
+          </p>
+          <p class="next">
+            <button type="button" class="btn btn-red btn-block" id="dlGo">
+              <i class="spin" id="dlSpin" hidden aria-hidden="true"></i>
+              <span class="th">ดาวน์โหลดตัวติดตั้ง</span><span class="en">Download the installer</span>
+            </button>
+          </p>
+          <p id="dlMsg" class="msg" role="status" aria-live="polite"></p>
+          <noscript><p class="msg"><span class="th">หน้านี้ต้องเปิด JavaScript ในเบราว์เซอร์ก่อนจึงจะใช้ได้</span><span class="en">This page needs JavaScript switched on in your browser.</span></p></noscript>
+          <p class="again" id="dlAgain" hidden>
+            <span class="th">ถ้าการดาวน์โหลดไม่เริ่มเอง <a class="link" id="dlLinkTh" href="#">กดที่นี่</a> ลิงก์ไฟล์นี้มีอายุสั้น ถ้าหมดอายุให้กดปุ่มดาวน์โหลดอีกครั้ง</span>
+            <span class="en">If the download does not start by itself, <a class="link" id="dlLinkEn" href="#">use this link</a>. The file link is short-lived; if it has expired, press the download button again.</span>
+          </p>
+        </section>
+      </div>
+
+      <div id="dlNoLink" hidden>
+        <p class="lead">
+          <span class="th">หน้านี้ต้องเปิดจากลิงก์ในอีเมลเชิญ ลิงก์ที่คุณเปิดมาไม่ครบ ลองกดลิงก์จากอีเมลอีกครั้ง หรือคัดลอกลิงก์ทั้งบรรทัดมาวางในเบราว์เซอร์</span>
+          <span class="en">This page has to be opened from the link in your invitation email. The link you opened is incomplete. Follow the link in the email again, or copy the whole line into your browser.</span>
+        </p>
+        <section class="card next" aria-labelledby="dlNoH">
+          <h2 id="dlNoH"><span class="th">ยังไม่มีอีเมลเชิญ?</span><span class="en">No invitation email yet?</span></h2>
+          <p class="small">
+            <span class="th">ช่วง alpha เราเปิดให้ทดสอบตามคิว ลงทะเบียนด้วย Google แล้วเราจะส่งลิงก์ดาวน์โหลดให้เมื่อถึงคิว ถ้าลงทะเบียนไว้แล้ว ใช้ปุ่มเดียวกันนี้ดูลำดับคิวได้</span>
+            <span class="en">During the alpha, testers get in by queue. Sign up with Google and we will send your download link when your turn comes. If you already signed up, the same button shows your place.</span>
+          </p>
+          <p class="next"><a class="btn btn-red btn-block" href="register.html"><span class="th">ลงทะเบียน หรือดูลำดับคิว</span><span class="en">Sign up, or see your place</span></a></p>
+        </section>
+      </div>
+    </div>
+
+    <aside class="side-stack" aria-labelledby="dlNextH">
+      <div class="next">
+        <h2 id="dlNextH"><span class="th">หลังดาวน์โหลดเสร็จ</span><span class="en">After the download</span></h2>
+        <ol class="steps">
+          <li>
+            <h3><span class="th">เปิดไฟล์ติดตั้ง</span><span class="en">Open the installer</span></h3>
+            <p><span class="th">ถ้า Windows ขึ้นเตือน SmartScreen ให้เลือก “ข้อมูลเพิ่มเติม” แล้วกด “เรียกใช้ต่อไป” ตัวติดตั้งยังไม่มีลายเซ็น Authenticode จึงขึ้นเตือนได้</span><span class="en">If Windows shows a SmartScreen warning, choose “More info”, then “Run anyway”. The installer is not Authenticode-signed yet, which is why the warning can appear.</span></p>
+          </li>
+          <li>
+            <h3><span class="th">เปิดเกาะเบาะ แล้วเชื่อมกับ Dota 2</span><span class="en">Open Kohbor and connect it to Dota 2</span></h3>
+            <p><span class="th">แอปจะขอวางไฟล์ตั้งค่าหนึ่งไฟล์ในโฟลเดอร์ของ Dota 2 ไฟล์นี้ไม่ส่งข้อมูลออกอินเทอร์เน็ต</span><span class="en">The app asks to place one settings file in your Dota 2 folder. That file sends nothing over the internet.</span></p>
+          </li>
+          <li>
+            <h3><span class="th">ปิดแล้วเปิด Dota 2 ใหม่หนึ่งครั้ง</span><span class="en">Close Dota 2 and open it once more</span></h3>
+            <p><span class="th">เกมจะเริ่มส่งข้อมูลแมตช์ของคุณให้เกาะเบาะในเครื่องนี้ จากนั้นเข้าเกมได้เลย</span><span class="en">The game then starts sending your match data to Kohbor on this PC. After that, just play.</span></p>
+          </li>
+        </ol>
+      </div>
+      <div class="note">
+        <h3><span class="th">ดาวน์โหลดจากลิงก์ของเราเท่านั้น</span><span class="en">Download only from our link</span></h3>
+        <p><span class="th">ถ้าได้ไฟล์ติดตั้งมาจากที่อื่น อย่าติดตั้ง ลิงก์ที่ถูกต้องมาจากอีเมลเชิญของเกาะเบาะเท่านั้น</span><span class="en">If an installer came from anywhere else, do not install it. The right link only ever comes in Kohbor's invitation email.</span></p>
+      </div>
+    </aside>
+  </div>
 </main>
-<footer class="rg-foot">
-  <span class="th">Dota 2 เป็นเครื่องหมายการค้าของ Valve Corporation เกาะเบาะเป็นโปรแกรมของบุคคลที่สาม ไม่ได้รับการรับรองจากและไม่มีส่วนเกี่ยวข้องกับ Valve</span>
-  <span class="en">Dota 2 is a trademark of Valve Corporation. Kohbor is a third-party program, not endorsed by or affiliated with Valve.</span>
+
+<footer class="room-c foot">
+  <div class="wrap">
+    <p>
+      <span class="th">Dota 2 เป็นเครื่องหมายการค้าของ Valve Corporation เกาะเบาะเป็นโปรแกรมของบุคคลที่สาม ไม่ได้รับการรับรองจากและไม่มีส่วนเกี่ยวข้องกับ Valve</span>
+      <span class="en">Dota 2 is a trademark of Valve Corporation. Kohbor is a third-party program, not endorsed by or affiliated with Valve.</span>
+    </p>
+  </div>
 </footer>
-<script src="js/get.js" defer></script>
 </body>
 </html>

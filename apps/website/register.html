@@ -3,61 +3,137 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ลงทะเบียนทดสอบ · เกาะเบาะ Kohbor</title>
+<title>ลงทะเบียนเข้าคิว alpha · เกาะเบาะ Kohbor</title>
+<meta name="description" content="ลงทะเบียนเข้าคิวทดสอบเกาะเบาะ (Kohbor) ด้วยบัญชี Google แล้วรับลิงก์ดาวน์โหลดทางอีเมลเมื่อถึงคิว">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#141414">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/register.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/register.js" defer></script>
 </head>
-<body>
-<header class="rg-top">
-  <a class="rg-brand" href="./"><img src="assets/mark.svg" alt="" width="26" height="26"><span class="th">เกาะเบาะ</span><span class="en">Kohbor</span></a>
-  <div class="rg-lang" role="group" aria-label="ภาษา / Language">
+<body class="room-c page"
+  data-title-th="ลงทะเบียนเข้าคิว alpha · เกาะเบาะ Kohbor"
+  data-title-en="Join the alpha queue · Kohbor">
+<a class="skip" href="#main"><span class="th">ข้ามไปที่เนื้อหา</span><span class="en">Skip to content</span></a>
+
+<header class="top">
+  <a class="top-brand" href="./" aria-label="เกาะเบาะ Kohbor">
+    <img src="assets/brand/icon-bowl-red.svg" alt="" width="40" height="40">
+    <span class="th">เกาะเบาะ</span><span class="en">Kohbor</span>
+  </a>
+  <nav class="top-nav" aria-label="ลิงก์ / Links">
+    <a href="./#features"><span class="th">ทำอะไรได้</span><span class="en">What it does</span></a>
+    <a href="./#privacy"><span class="th">ความเป็นส่วนตัว</span><span class="en">Privacy</span></a>
+    <a href="changelog.html"><span class="th">มีอะไรใหม่</span><span class="en">What's new</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="ภาษา / Language">
     <button type="button" data-set-lang="th" aria-pressed="true">ไทย</button>
     <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
   </div>
 </header>
 
-<main class="rg-main">
-  <h1><span class="th">ลงทะเบียนเข้าคิวทดสอบ</span><span class="en">Join the test queue</span></h1>
-  <p class="rg-lead">
-    <span class="th">ช่วง alpha เราเปิดให้ทดสอบทีละกลุ่ม ลงทะเบียนด้วย Google แล้วเราจะส่งลิงก์ดาวน์โหลดไปที่อีเมลของคุณเมื่อถึงคิว</span>
-    <span class="en">During the alpha we let testers in a group at a time. Sign up with Google and we will email you a download link when your turn comes.</span>
-  </p>
+<main id="main">
+  <div class="wrap page-in">
+    <div>
+      <h1 class="page-h"><span class="th">ลงทะเบียนเข้าคิว alpha</span><span class="en">Join the alpha queue</span></h1>
+      <p class="lead">
+        <span class="th">ช่วง alpha เราเปิดให้ทดสอบทีละกลุ่ม ลงทะเบียนด้วย Google แล้วเราจะส่งลิงก์ดาวน์โหลดไปที่อีเมลของคุณเมื่อถึงคิว</span>
+        <span class="en">During the alpha we let testers in a group at a time. Sign up with Google and we will email you a download link when your turn comes.</span>
+      </p>
 
-  <section id="rgStart" class="rg-card">
-    <h2><span class="th">ข้อมูลที่เราเก็บ</span><span class="en">What we keep</span></h2>
-    <ul class="rg-list">
-      <li><span class="th">อีเมล ชื่อ และรูปโปรไฟล์จากบัญชี Google ของคุณ (เก็บที่ Supabase ผู้ให้บริการระบบบัญชีของเรา)</span><span class="en">The email, name and profile picture of your Google account (held by Supabase, our account provider)</span></li>
-      <li><span class="th">เวลาที่คุณลงทะเบียน เพื่อเรียงคิว</span><span class="en">When you signed up, to order the queue</span></li>
-    </ul>
-    <p class="rg-small">
-      <span class="th">ใช้เพื่อติดต่อคุณเรื่องการทดสอบเท่านั้น ไม่ขายหรือส่งต่อ ขอลบข้อมูลได้ทุกเมื่อโดยตอบกลับอีเมลที่ได้รับจากเรา เว็บนี้ไม่มีคุกกี้ติดตามหรือระบบวัดสถิติ</span>
-      <span class="en">Used only to contact you about testing. Never sold or passed on. Ask us to delete it at any time by replying to our email. This site has no tracking cookies or analytics.</span>
-    </p>
-    <label class="rg-check"><input type="checkbox" id="rgAgree">
-      <span><span class="th">ฉันยินยอมให้เก็บข้อมูลข้างต้นเพื่อเข้าคิวทดสอบ</span><span class="en">I agree to this data being kept for the test queue</span></span>
-    </label>
-    <button type="button" class="rg-btn" id="rgGoogle" disabled>
-      <span class="th">ลงทะเบียนด้วย Google</span><span class="en">Sign up with Google</span>
-    </button>
-  </section>
+      <section id="rgStart" class="card next" aria-labelledby="rgKeep">
+        <h2 id="rgKeep"><span class="th">ข้อมูลที่เราเก็บ</span><span class="en">What we keep</span></h2>
+        <ul class="card-list">
+          <li><span class="th">อีเมล ชื่อ และรูปโปรไฟล์จากบัญชี Google ของคุณ (เก็บที่ Supabase ผู้ให้บริการระบบบัญชีของเรา)</span><span class="en">The email, name and profile picture of your Google account (held by Supabase, our account provider)</span></li>
+          <li><span class="th">เวลาที่คุณลงทะเบียน เพื่อเรียงคิว</span><span class="en">When you signed up, to order the queue</span></li>
+        </ul>
+        <p class="small">
+          <span class="th">ใช้เพื่อติดต่อคุณเรื่องการทดสอบเท่านั้น ไม่ขายหรือส่งต่อ ขอลบข้อมูลได้ทุกเมื่อโดยตอบกลับอีเมลที่ได้รับจากเรา เว็บนี้ไม่มีคุกกี้ติดตามหรือระบบวัดสถิติ</span>
+          <span class="en">Used only to contact you about testing. Never sold or passed on. Ask us to delete it at any time by replying to our email. This site has no tracking cookies or analytics.</span>
+        </p>
+        <label class="check"><input type="checkbox" id="rgAgree">
+          <span><span class="th">ฉันยินยอมให้เก็บข้อมูลข้างต้นเพื่อเข้าคิวทดสอบ</span><span class="en">I agree to this data being kept for the test queue</span></span>
+        </label>
+        <button type="button" class="btn btn-bone btn-block" id="rgGoogle" disabled>
+          <i class="spin" id="rgSpin" hidden aria-hidden="true"></i>
+          <span class="th">ลงทะเบียนด้วย Google</span><span class="en">Sign up with Google</span>
+        </button>
+        <p class="again">
+          <span class="th">ลงทะเบียนไว้แล้ว? ลงชื่อเข้าใช้ด้วยบัญชี Google เดิมที่ปุ่มเดียวกันนี้ เพื่อดูลำดับคิวล่าสุด คุณจะไม่ถูกเพิ่มซ้ำและไม่เสียคิว</span>
+          <span class="en">Already signed up? Sign in with the same Google account on this same button to see your current place. You are not added twice and you keep your place.</span>
+        </p>
+      </section>
 
-  <section id="rgDone" class="rg-card rg-done" hidden>
-    <h2><span class="th">ลงทะเบียนแล้ว</span><span class="en">You are signed up</span></h2>
-    <p id="rgDoneText"></p>
-  </section>
+      <section id="rgDone" hidden aria-labelledby="rgDoneH">
+        <div class="ticket">
+          <p class="ticket-head"><span><img src="assets/brand/icon-bowl-red.svg" alt="" width="26" height="26"><span class="th">บัตรคิว alpha</span><span class="en">Alpha queue ticket</span></span><small>เกาะเบาะ Kohbor</small></p>
+          <p class="ticket-num" id="rgNumRow"><span><span class="th">คิวที่</span><span class="en">No.</span></span><b id="rgNum">—</b></p>
+          <div class="ticket-tear"></div>
+          <dl class="ticket-rows">
+            <dt><span class="th">ส่งลิงก์ไปที่</span><span class="en">Link goes to</span></dt><dd id="rgEmail">—</dd>
+            <dt><span class="th">สถานะ</span><span class="en">Status</span></dt>
+            <dd>
+              <span class="stamp" id="rgStampWait"><span class="th">รอคิว</span><span class="en">In the queue</span></span>
+              <span class="stamp stamp-ok" id="rgStampOk" hidden><span class="th">ได้รับเชิญแล้ว</span><span class="en">Invited</span></span>
+            </dd>
+          </dl>
+        </div>
+        <div class="next">
+          <h2 id="rgDoneH" tabindex="-1">
+            <span id="rgHeadWait"><span class="th">ลงทะเบียนแล้ว คุณอยู่ในคิว</span><span class="en">You are signed up and in the queue</span></span>
+            <span id="rgHeadOk" hidden><span class="th">ถึงคิวของคุณแล้ว</span><span class="en">Your turn has come</span></span>
+          </h2>
+          <p class="again" id="rgTextWait">
+            <span class="th">เราจะส่งลิงก์ดาวน์โหลดส่วนตัวไปที่อีเมลข้างบนเมื่อถึงคิว ไม่ต้องเปิดหน้านี้ค้างไว้ กลับมาลงชื่อเข้าใช้อีกครั้งเมื่อไรก็ได้เพื่อดูลำดับคิวล่าสุด</span>
+            <span class="en">We will send your personal download link to the email above when your turn comes. You do not need to keep this page open. Sign in again any time to see your current place.</span>
+          </p>
+          <p class="again" id="rgTextOk" hidden>
+            <span class="th">ลิงก์ดาวน์โหลดส่วนตัวถูกส่งไปที่อีเมลข้างบนแล้ว เปิดอีเมลฉบับนั้นแล้วกดลิงก์เพื่อดาวน์โหลด ถ้าไม่เห็น ลองดูในโฟลเดอร์สแปม หรือค้นหาคำว่า Kohbor ในกล่องจดหมาย กรุณาอย่าส่งต่อลิงก์</span>
+            <span class="en">Your personal download link has been sent to the email above. Open that email and follow the link to download. If you cannot see it, check your spam folder or search your mailbox for Kohbor. Please do not pass the link on.</span>
+          </p>
+        </div>
+      </section>
 
-  <p id="rgMsg" class="rg-msg" role="status" aria-live="polite"></p>
+      <p id="rgMsg" class="msg" role="status" aria-live="polite"></p>
+      <noscript><p class="msg"><span class="th">หน้านี้ต้องเปิด JavaScript ในเบราว์เซอร์ก่อนจึงจะใช้ได้</span><span class="en">This page needs JavaScript switched on in your browser.</span></p></noscript>
+    </div>
+
+    <aside class="side-stack" aria-labelledby="rgNextH">
+      <div class="next">
+        <h2 id="rgNextH"><span class="th">ต่อจากนี้จะเกิดอะไรขึ้น</span><span class="en">What happens next</span></h2>
+        <ol class="steps">
+          <li>
+            <h3><span class="th">รับบัตรคิว</span><span class="en">Get your queue ticket</span></h3>
+            <p><span class="th">หลังลงชื่อเข้าใช้ หน้านี้จะบอกลำดับคิวของคุณทันที</span><span class="en">After you sign in, this page shows your place straight away.</span></p>
+          </li>
+          <li>
+            <h3><span class="th">รับลิงก์ดาวน์โหลดทางอีเมล</span><span class="en">Get the download link by email</span></h3>
+            <p><span class="th">เมื่อถึงคิว เราส่งลิงก์ส่วนตัวไปที่อีเมล Google ของคุณ</span><span class="en">When your turn comes we send a personal link to your Google email.</span></p>
+          </li>
+          <li>
+            <h3><span class="th">ติดตั้ง แล้วเชื่อมกับ Dota 2</span><span class="en">Install, then connect to Dota 2</span></h3>
+            <p><span class="th">เปิดแอปครั้งแรก เกาะเบาะจะขอวางไฟล์ตั้งค่าหนึ่งไฟล์ในโฟลเดอร์ของ Dota 2 จากนั้นปิดแล้วเปิดเกมใหม่หนึ่งครั้ง</span><span class="en">On first start Kohbor asks to place one settings file in your Dota 2 folder. Then close the game and open it once more.</span></p>
+          </li>
+        </ol>
+      </div>
+      <div class="note note-warn">
+        <h3><span class="th">Windows อาจขึ้นเตือน SmartScreen</span><span class="en">Windows may show a SmartScreen warning</span></h3>
+        <p><span class="th">ตัวติดตั้งยังไม่มีลายเซ็น Authenticode ให้ดาวน์โหลดจากลิงก์ในอีเมลของเราเท่านั้น แล้วเลือก “ข้อมูลเพิ่มเติม” ตามด้วย “เรียกใช้ต่อไป”</span><span class="en">The installer is not Authenticode-signed yet. Download only from the link in our email, then choose “More info” and “Run anyway”.</span></p>
+      </div>
+    </aside>
+  </div>
 </main>
 
-<footer class="rg-foot">
-  <span class="th">Dota 2 เป็นเครื่องหมายการค้าของ Valve Corporation เกาะเบาะเป็นโปรแกรมของบุคคลที่สาม ไม่ได้รับการรับรองจากและไม่มีส่วนเกี่ยวข้องกับ Valve</span>
-  <span class="en">Dota 2 is a trademark of Valve Corporation. Kohbor is a third-party program, not endorsed by or affiliated with Valve.</span>
+<footer class="room-c foot">
+  <div class="wrap">
+    <p>
+      <span class="th">Dota 2 เป็นเครื่องหมายการค้าของ Valve Corporation เกาะเบาะเป็นโปรแกรมของบุคคลที่สาม ไม่ได้รับการรับรองจากและไม่มีส่วนเกี่ยวข้องกับ Valve</span>
+      <span class="en">Dota 2 is a trademark of Valve Corporation. Kohbor is a third-party program, not endorsed by or affiliated with Valve.</span>
+    </p>
+  </div>
 </footer>
-<script src="js/register.js" defer></script>
 </body>
 </html>

@@ -255,6 +255,7 @@ pub struct Client {
     friends: Vec<String>,
     last_fresh_signin_ms: Option<u64>,
     recovery_unresolved: bool,
+    remote_teardown_failed: bool,
 }
 
 impl Default for Client {
@@ -274,6 +275,7 @@ impl Client {
             friends: Vec::new(),
             last_fresh_signin_ms: None,
             recovery_unresolved: false,
+            remote_teardown_failed: false,
         }
     }
 
@@ -283,6 +285,11 @@ impl Client {
 
     pub fn generation(&self) -> u64 {
         self.generation
+    }
+
+    /// True when the last sign-out could not finish remote teardown; local wiping is unaffected.
+    pub fn remote_teardown_failed(&self) -> bool {
+        self.remote_teardown_failed
     }
 
     pub fn friends(&self) -> &[String] {
@@ -632,6 +639,7 @@ impl Client {
         S: SecretStore,
         O: ClientObserver,
     {
+        self.remote_teardown_failed = false;
         let current_session = self.session.clone();
         self.generation = self.generation.saturating_add(1);
         self.clear_account_material();
@@ -697,9 +705,16 @@ impl Client {
         self.recovery_unresolved = false;
 
         for pairing_id in &session.pairing_ids {
-            let _ = broker.leave_pairing(&session.account_id, pairing_id);
+            if broker
+                .leave_pairing(&session.account_id, pairing_id)
+                .is_err()
+            {
+                self.remote_teardown_failed = true;
+            }
         }
-        let _ = broker.revoke_session(&session.account_id);
+        if broker.revoke_session(&session.account_id).is_err() {
+            self.remote_teardown_failed = true;
+        }
 
         if !retry_authorized_wipe(store, &session.account_id) {
             self.state = AccountState::SignedOut;

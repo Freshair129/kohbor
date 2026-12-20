@@ -10,6 +10,10 @@ export interface AudioVolumeEvent {
   source: "ui" | "hotkey";
 }
 
+export type AudioFailureAction = "prefs_invoke" | "prefs_read" | "volume_listen" | "hotkeys_set" | "volume_set";
+export const AUDIO_FAILURE_ACTIONS: readonly AudioFailureAction[] =
+  ["prefs_invoke", "prefs_read", "volume_listen", "hotkeys_set", "volume_set"];
+
 const PREFS_KEYS = ["master_volume_percent", "hotkeys_enabled", "hotkeys_registered", "muted"] as const;
 const VOLUME_EVENT_KEYS = ["percent", "source"] as const;
 
@@ -49,6 +53,7 @@ export function parseAudioVolumeEvent(value: unknown): AudioVolumeEvent | null {
 }
 
 export interface AudioPrefsClient {
+  reportFailure?: (action: AudioFailureAction) => void;
   get(): Promise<AudioPrefs | null>;
   setVolume(percent: number): Promise<AudioPrefs | null>;
   setHotkeys(enabled: boolean): Promise<AudioPrefs | null>;
@@ -58,6 +63,7 @@ export interface AudioPrefsClient {
 export interface AudioPrefsPorts {
   invoke(command: string, args?: Record<string, unknown>): Promise<unknown>;
   listen(event: string, onPayload: (payload: unknown) => void): Promise<() => void>;
+  reportFailure?: (action: AudioFailureAction) => void;
 }
 
 /** Typed renderer boundary. Host payloads are parsed before the shared state can see them. */
@@ -66,11 +72,13 @@ export function createAudioPrefsClient(ports: AudioPrefsPorts): AudioPrefsClient
     try {
       return parseAudioPrefs(await ports.invoke(command, args));
     } catch {
+      ports.reportFailure?.("prefs_invoke");
       return null;
     }
   };
 
   return {
+    reportFailure: ports.reportFailure,
     get: () => invokePrefs("audio_prefs_get"),
     setVolume: (percent) => isValidVolumePercent(percent)
       ? invokePrefs("audio_set_volume", { percent })
@@ -246,7 +254,10 @@ export class AudioPrefsStore {
     const eventSequenceAtRead = this.eventSequence;
     void this.client.get().then((reply) => {
       this.publish({ prefs: this.withLatestVolumeEvent(parseAudioPrefs(reply), eventSequenceAtRead), loading: false });
-    }).catch(() => this.publish({ prefs: null, loading: false }));
+    }).catch(() => {
+      this.client.reportFailure?.("prefs_read");
+      this.publish({ prefs: null, loading: false });
+    });
 
     void this.client.subscribeVolume((reply) => {
       const event = parseAudioVolumeEvent(reply);
@@ -258,6 +269,7 @@ export class AudioPrefsStore {
         volumeEvent: { event, sequence: this.eventSequence },
       });
     }).catch(() => {
+      this.client.reportFailure?.("volume_listen");
       // A missing event listener leaves the last confirmed preferences unchanged.
     });
   }
@@ -281,6 +293,7 @@ export class AudioPrefsStore {
         if (!prefs) throw new Error("invalid audio hotkeys reply");
         this.publish({ prefs: this.withLatestVolumeEvent(prefs, eventSequenceAtRequest) });
       } catch {
+        this.client.reportFailure?.("hotkeys_set");
         this.showError("hotkeys_failed");
       } finally {
         this.publish({ hotkeysPending: false });
@@ -299,6 +312,7 @@ export class AudioPrefsStore {
       });
       if (request.version === this.volumeEditVersion) this.clearError();
     } catch {
+      this.client.reportFailure?.("volume_set");
       if (request.version === this.volumeEditVersion) {
         this.publish({ draftPercent: null });
         this.showError("volume_failed");

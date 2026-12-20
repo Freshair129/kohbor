@@ -56,18 +56,41 @@ pub(crate) fn start_writer(
     logs_dir: PathBuf,
     enabled: Arc<AtomicBool>,
 ) {
-    let _ = thread::Builder::new()
+    let spawned = thread::Builder::new()
         .name("objective-map-diagnostic".into())
         .spawn(move || {
+            let mut write_failing = false;
             while let Ok(entry) = receiver.recv() {
                 if !enabled.load(Ordering::Acquire) {
                     continue;
                 }
                 if let Some(line) = entry.to_line() {
-                    let _ = append_bounded(&logs_dir, &line);
+                    let ok = append_bounded(&logs_dir, &line).is_ok();
+                    if note_write(&mut write_failing, ok) {
+                        crate::log_warn!(
+                            "objectives",
+                            "diagnostic_write_failed",
+                            "objective diagnostic write failed",
+                            code = "OBJECTIVES_DIAGNOSTIC_WRITE_FAILED"
+                        );
+                    }
                 }
             }
         });
+    if spawned.is_err() {
+        crate::log_warn!(
+            "objectives",
+            "diagnostic_writer_spawn_failed",
+            "objective diagnostic writer spawn failed",
+            code = "OBJECTIVES_DIAGNOSTIC_WRITER_SPAWN_FAILED"
+        );
+    }
+}
+
+fn note_write(failing: &mut bool, ok: bool) -> bool {
+    let should_log = !ok && !*failing;
+    *failing = !ok;
+    should_log
 }
 
 fn append_bounded(logs_dir: &Path, line: &[u8]) -> std::io::Result<()> {
@@ -96,7 +119,7 @@ fn append_bounded(logs_dir: &Path, line: &[u8]) -> std::io::Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{MapDiagnostic, MAX_DIAGNOSTIC_FILE_BYTES};
+    use super::{note_write, MapDiagnostic, MAX_DIAGNOSTIC_FILE_BYTES};
     use serde_json::{json, Map, Value};
     use std::fs;
     use std::path::PathBuf;
@@ -159,6 +182,26 @@ mod tests {
         let bytes = fs::read(&path).unwrap();
         assert_eq!(bytes, b"{}\n");
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn append_bounded_returns_directory_creation_failure() {
+        let blocker = temp_dir();
+        fs::write(&blocker, b"file").unwrap();
+        let logs_dir = blocker.join("logs");
+
+        assert!(super::append_bounded(&logs_dir, b"{}").is_err());
+
+        fs::remove_file(blocker).unwrap();
+    }
+
+    #[test]
+    fn write_failure_warning_resets_after_success() {
+        let mut failing = false;
+        assert!(note_write(&mut failing, false));
+        assert!(!note_write(&mut failing, false));
+        assert!(!note_write(&mut failing, true));
+        assert!(note_write(&mut failing, false));
     }
 
     #[test]
