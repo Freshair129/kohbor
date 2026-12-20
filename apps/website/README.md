@@ -11,6 +11,12 @@ On the owner's word "ปล่อย preview" (2026-12-16) the uncommitted worki
 (2026-12-17), after the film section was added, a second preview was made the same way:
 `https://kohbor-site-prototype-h5zeeqbim-pornpons-projects.vercel.app`.
 
+**The previews no longer exist.** Both addresses above were deleted from Vercel on 2026-12-20 on the owner's word
+("ลบ preview ftvfgppb4 กับ h5zeeqbim ด้วย"), so the links are dead; the checks recorded below under "Checked on the Vercel
+preview" describe deployments that are gone. A third preview, `kohbor-site-prototype-ffvibmpvo`, was made on 2026-12-20 from
+a checkout of `main` on the owner's word "deploy" (same files as production) and deleted the same day on the owner's word.
+The branch and its worktree were also deleted on 2026-12-20 on the owner's word, after the merge.
+
 **In production since 2026-12-20.** On the owner's word "ก็จัดการเลย" (2026-12-20, in reply to the note that production must be
 deployed from the folder holding the film files) the branch was brought up to date with `main`, deployed to production with
 the film, and the pull request merged. `https://kohbor-site-prototype.vercel.app` now serves this page
@@ -211,7 +217,9 @@ Not checked:
 Project `kohbor-site-prototype` in the owner's Vercel scope. `vercel deploy` makes a preview address; `vercel deploy --prod` replaces
 the public page. Both are the owner's call. The previews were made by copying the project link (`.vercel/project.json`, not in
 git) from the ledger folder `F:\kohbor-coord\design\website-20261121\` into this folder and running
-`vercel deploy --yes --target=preview`; production on 2026-12-20 by `vercel deploy --prod --yes` from the same folder. Before a deploy, the two film files must be in `assets/film/` (see "What is here"); they
+`vercel deploy --yes --target=preview`; production on 2026-12-20 by `vercel deploy --prod --yes` from the same folder. That
+folder was the branch's worktree, which is gone; deploy from `apps/website` in a checkout of `main` instead, after copying the
+project link and the film files from the ledger folder (done this way for the third preview). Before a deploy, the two film files must be in `assets/film/` (see "What is here"); they
 are not in git, so a deploy made from a clean checkout has no film. A preview address under the project is accepted by the two functions. Google sign-in
 returns only to addresses on the Supabase redirect allow-list, which is kept narrow on purpose
 (`https://kohbor-site-prototype-*-pornpons-projects.vercel.app/**` as recorded on 2026-11-22; not re-read for this work).
