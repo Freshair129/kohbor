@@ -518,7 +518,7 @@ impl ReplayLibrary {
             return;
         }
         let library = self.clone();
-        let _ = thread::Builder::new()
+        let spawned = thread::Builder::new()
             .name("replay-folder-watch".to_owned())
             .spawn(move || loop {
                 match crate::intake::locate_game() {
@@ -536,6 +536,14 @@ impl ReplayLibrary {
                 }
                 thread::sleep(WATCH_INTERVAL);
             });
+        if spawned.is_err() {
+            crate::log_warn!(
+                "replay",
+                "background_worker_spawn_failed",
+                "replay background worker spawn failed",
+                code = "REPLAY_WORKER_SPAWN_FAILED"
+            );
+        }
     }
 
     fn start_worker(&self, receiver: Receiver<ParseRequest>) {
@@ -735,7 +743,14 @@ impl ReplayLibrary {
                                 .map(|bytes| bytes.len() as u64)
                                 .unwrap_or(0);
                         cancelled.push(entry.match_id.clone());
-                        let _ = write_meta(&self.inner.root.join(&entry.match_id), entry);
+                        if write_meta(&self.inner.root.join(&entry.match_id), entry).is_err() {
+                            crate::log_warn!(
+                                "replay",
+                                "meta_write_failed",
+                                "replay metadata write failed",
+                                code = "REPLAY_META_WRITE_FAILED"
+                            );
+                        }
                     }
                 }
                 if !cancelled.is_empty() {
@@ -797,13 +812,19 @@ impl ReplayLibrary {
         if write_evicted_metadata(&self.inner.root, &next, &evicted).is_err() {
             restore_bundle_evictions(&self.inner.root, &staged);
             for id in &evicted {
-                if let Some(old) = state
+                if state
                     .index
                     .entries
                     .iter()
                     .find(|entry| &entry.match_id == id)
+                    .is_some_and(|old| write_meta(&self.inner.root.join(id), old).is_err())
                 {
-                    let _ = write_meta(&self.inner.root.join(id), old);
+                    crate::log_warn!(
+                        "replay",
+                        "meta_rollback_failed",
+                        "replay metadata rollback failed",
+                        code = "REPLAY_META_ROLLBACK_FAILED"
+                    );
                 }
             }
             return Err("storage_unavailable");
@@ -811,13 +832,19 @@ impl ReplayLibrary {
         if write_index(&self.inner.root, &next).is_err() {
             restore_bundle_evictions(&self.inner.root, &staged);
             for id in &evicted {
-                if let Some(old) = state
+                if state
                     .index
                     .entries
                     .iter()
                     .find(|entry| &entry.match_id == id)
+                    .is_some_and(|old| write_meta(&self.inner.root.join(id), old).is_err())
                 {
-                    let _ = write_meta(&self.inner.root.join(id), old);
+                    crate::log_warn!(
+                        "replay",
+                        "meta_rollback_failed",
+                        "replay metadata rollback failed",
+                        code = "REPLAY_META_ROLLBACK_FAILED"
+                    );
                 }
             }
             return Err("storage_unavailable");
@@ -847,55 +874,78 @@ impl ReplayLibrary {
         if write_evicted_metadata(&self.inner.root, &next, &evicted).is_err() {
             restore_bundle_evictions(&self.inner.root, &staged);
             for id in &evicted {
-                if let Some(old) = state
+                if state
                     .index
                     .entries
                     .iter()
                     .find(|entry| &entry.match_id == id)
+                    .is_some_and(|old| write_meta(&self.inner.root.join(id), old).is_err())
                 {
-                    let _ = write_meta(&self.inner.root.join(id), old);
+                    crate::log_warn!(
+                        "replay",
+                        "meta_rollback_failed",
+                        "replay metadata rollback failed",
+                        code = "REPLAY_META_ROLLBACK_FAILED"
+                    );
                 }
             }
             return Err("storage_unavailable");
         }
-        if let Some(updated) = next
+        if next
             .entries
             .iter()
             .find(|entry| entry.match_id == match_id)
             .cloned()
+            .is_some_and(|updated| write_meta(&self.inner.root.join(match_id), &updated).is_err())
         {
-            if write_meta(&self.inner.root.join(match_id), &updated).is_err() {
-                restore_bundle_evictions(&self.inner.root, &staged);
-                if let Some(old) = state
-                    .index
-                    .entries
-                    .iter()
-                    .find(|entry| entry.match_id == match_id)
-                {
-                    let _ = write_meta(&self.inner.root.join(match_id), old);
-                }
-                return Err("storage_unavailable");
-            }
-        }
-        if write_index(&self.inner.root, &next).is_err() {
             restore_bundle_evictions(&self.inner.root, &staged);
-            for id in &evicted {
-                if let Some(old) = state
-                    .index
-                    .entries
-                    .iter()
-                    .find(|entry| &entry.match_id == id)
-                {
-                    let _ = write_meta(&self.inner.root.join(id), old);
-                }
-            }
-            if let Some(old) = state
+            if state
                 .index
                 .entries
                 .iter()
                 .find(|entry| entry.match_id == match_id)
+                .is_some_and(|old| write_meta(&self.inner.root.join(match_id), old).is_err())
             {
-                let _ = write_meta(&self.inner.root.join(match_id), old);
+                crate::log_warn!(
+                    "replay",
+                    "meta_rollback_failed",
+                    "replay metadata rollback failed",
+                    code = "REPLAY_META_ROLLBACK_FAILED"
+                );
+            }
+            return Err("storage_unavailable");
+        }
+        if write_index(&self.inner.root, &next).is_err() {
+            restore_bundle_evictions(&self.inner.root, &staged);
+            for id in &evicted {
+                if state
+                    .index
+                    .entries
+                    .iter()
+                    .find(|entry| &entry.match_id == id)
+                    .is_some_and(|old| write_meta(&self.inner.root.join(id), old).is_err())
+                {
+                    crate::log_warn!(
+                        "replay",
+                        "meta_rollback_failed",
+                        "replay metadata rollback failed",
+                        code = "REPLAY_META_ROLLBACK_FAILED"
+                    );
+                }
+            }
+            if state
+                .index
+                .entries
+                .iter()
+                .find(|entry| entry.match_id == match_id)
+                .is_some_and(|old| write_meta(&self.inner.root.join(match_id), old).is_err())
+            {
+                crate::log_warn!(
+                    "replay",
+                    "meta_rollback_failed",
+                    "replay metadata rollback failed",
+                    code = "REPLAY_META_ROLLBACK_FAILED"
+                );
             }
             return Err("storage_unavailable");
         }
@@ -1083,7 +1133,16 @@ impl ReplayLibrary {
                 reason: "cancelled".to_owned(),
             },
         );
-        let _ = fs::remove_file(&source_path);
+        if fs::remove_file(&source_path)
+            .is_err_and(|error| error.kind() != std::io::ErrorKind::NotFound)
+        {
+            crate::log_warn!(
+                "replay",
+                "queued_dem_remove_failed",
+                "queued replay file removal failed",
+                code = "REPLAY_QUEUED_DEM_REMOVE_FAILED"
+            );
+        }
         self.emit_state_changed();
         true
     }
@@ -1742,13 +1801,19 @@ impl ReplayLibrary {
         if write_evicted_metadata(&self.inner.root, &next, &evicted).is_err() {
             restore_bundle_evictions(&self.inner.root, &staged);
             for id in &evicted {
-                if let Some(old) = state
+                if state
                     .index
                     .entries
                     .iter()
                     .find(|entry| &entry.match_id == id)
+                    .is_some_and(|old| write_meta(&self.inner.root.join(id), old).is_err())
                 {
-                    let _ = write_meta(&self.inner.root.join(id), old);
+                    crate::log_warn!(
+                        "replay",
+                        "meta_rollback_failed",
+                        "replay metadata rollback failed",
+                        code = "REPLAY_META_ROLLBACK_FAILED"
+                    );
                 }
             }
             let _ = fs::remove_dir_all(&stage);
@@ -1757,13 +1822,19 @@ impl ReplayLibrary {
         if fs::rename(&stage, &target).is_err() {
             restore_bundle_evictions(&self.inner.root, &staged);
             for id in &evicted {
-                if let Some(old) = state
+                if state
                     .index
                     .entries
                     .iter()
                     .find(|entry| &entry.match_id == id)
+                    .is_some_and(|old| write_meta(&self.inner.root.join(id), old).is_err())
                 {
-                    let _ = write_meta(&self.inner.root.join(id), old);
+                    crate::log_warn!(
+                        "replay",
+                        "meta_rollback_failed",
+                        "replay metadata rollback failed",
+                        code = "REPLAY_META_ROLLBACK_FAILED"
+                    );
                 }
             }
             let _ = fs::remove_dir_all(stage);
@@ -1773,13 +1844,19 @@ impl ReplayLibrary {
             let _ = fs::remove_dir_all(&target);
             restore_bundle_evictions(&self.inner.root, &staged);
             for id in &evicted {
-                if let Some(old) = state
+                if state
                     .index
                     .entries
                     .iter()
                     .find(|entry| &entry.match_id == id)
+                    .is_some_and(|old| write_meta(&self.inner.root.join(id), old).is_err())
                 {
-                    let _ = write_meta(&self.inner.root.join(id), old);
+                    crate::log_warn!(
+                        "replay",
+                        "meta_rollback_failed",
+                        "replay metadata rollback failed",
+                        code = "REPLAY_META_ROLLBACK_FAILED"
+                    );
                 }
             }
             return Err("storage_unavailable");
@@ -2046,13 +2123,19 @@ impl ReplayLibrary {
             restore_bundle_evictions(&self.inner.root, &staged);
             restore_tombstones(&tombstones);
             for id in &evicted {
-                if let Some(old) = state
+                if state
                     .index
                     .entries
                     .iter()
                     .find(|candidate| &candidate.match_id == id)
+                    .is_some_and(|old| write_meta(&self.inner.root.join(id), old).is_err())
                 {
-                    let _ = write_meta(&self.inner.root.join(id), old);
+                    crate::log_warn!(
+                        "replay",
+                        "meta_rollback_failed",
+                        "replay metadata rollback failed",
+                        code = "REPLAY_META_ROLLBACK_FAILED"
+                    );
                 }
             }
             return Err(engine::EngineFailure::StorageConflict);
@@ -2067,13 +2150,19 @@ impl ReplayLibrary {
             restore_bundle_evictions(&self.inner.root, &staged);
             restore_tombstones(&tombstones);
             for id in &evicted {
-                if let Some(old) = state
+                if state
                     .index
                     .entries
                     .iter()
                     .find(|candidate| &candidate.match_id == id)
+                    .is_some_and(|old| write_meta(&self.inner.root.join(id), old).is_err())
                 {
-                    let _ = write_meta(&self.inner.root.join(id), old);
+                    crate::log_warn!(
+                        "replay",
+                        "meta_rollback_failed",
+                        "replay metadata rollback failed",
+                        code = "REPLAY_META_ROLLBACK_FAILED"
+                    );
                 }
             }
             return Err(engine::EngineFailure::StorageConflict);
@@ -2899,11 +2988,23 @@ fn stage_bundle_evictions(
 fn restore_bundle_evictions(root: &Path, staged: &[StagedBundleEviction]) {
     for item in staged.iter().rev() {
         let destination = root.join(&item.match_id);
-        let _ = fs::create_dir_all(&destination);
+        if fs::create_dir_all(&destination).is_err() {
+            crate::log_warn!(
+                "replay",
+                "bundle_eviction_restore_failed",
+                "replay bundle eviction restore failed",
+                code = "REPLAY_EVICTION_RESTORE_FAILED"
+            );
+        }
         for name in ["manifest.json", "match.json", "world.json"] {
             let from = item.directory.join(name);
-            if from.exists() {
-                let _ = fs::rename(from, destination.join(name));
+            if from.exists() && fs::rename(from, destination.join(name)).is_err() {
+                crate::log_warn!(
+                    "replay",
+                    "bundle_eviction_restore_failed",
+                    "replay bundle eviction restore failed",
+                    code = "REPLAY_EVICTION_RESTORE_FAILED"
+                );
             }
         }
         let _ = fs::remove_dir(&item.directory);
@@ -3098,8 +3199,13 @@ fn move_path_to_tombstone(path: &Path, root: &Path) -> Option<(PathBuf, PathBuf)
 
 fn restore_tombstones(tombstones: &[(PathBuf, PathBuf)]) {
     for (original, tombstone) in tombstones.iter().rev() {
-        if tombstone.exists() {
-            let _ = fs::rename(tombstone, original);
+        if tombstone.exists() && fs::rename(tombstone, original).is_err() {
+            crate::log_warn!(
+                "replay",
+                "tombstone_restore_failed",
+                "replay tombstone restore failed",
+                code = "REPLAY_TOMBSTONE_RESTORE_FAILED"
+            );
         }
     }
 }

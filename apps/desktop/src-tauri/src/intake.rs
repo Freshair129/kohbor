@@ -689,7 +689,14 @@ impl Shared {
     }
 
     pub fn new(data_dir: PathBuf) -> Self {
-        let _ = fs::create_dir_all(&data_dir);
+        if fs::create_dir_all(&data_dir).is_err() {
+            crate::log_warn!(
+                "gsi",
+                "data_dir_create_failed",
+                "game state data directory creation failed",
+                code = "GSI_DATA_DIR_CREATE_FAILED"
+            );
+        }
         let topbar_reader_enabled = crate::settings::topbar_reader_enabled(&data_dir);
         let rt_path = runtime_path(&data_dir);
         let rt = read_json(&rt_path);

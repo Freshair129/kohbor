@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState } from "react";
+import { logUiState } from "../logs/frontend";
 import {
   LAST_SEEN_POLL_MS, LAST_SEEN_PREF_EVENT, LAST_SEEN_PREF_KEY, parseLastSeenReadModel, readLastSeenEnabled, writeLastSeenEnabled,
   type ReceivedLastSeen,
@@ -40,7 +41,7 @@ export function useLastSeen(enabled: boolean, active: boolean): ReceivedLastSeen
     if (!enabled) {
       setReceived(null);
       // One call tells the host to clear; nothing is polled while the setting is off.
-      void invoke("last_seen_read_model", { enabled: false }).catch(() => undefined);
+      void invoke("last_seen_read_model", { enabled: false }).catch(() => { logUiState("command_failed", { surface: "last_seen", action: "clear" }); });
       return;
     }
     if (!active) { setReceived(null); return; }

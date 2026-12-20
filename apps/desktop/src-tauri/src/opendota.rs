@@ -269,8 +269,16 @@ impl OpenDotaService {
             .as_deref()
             .and_then(|bytes| serde_json::from_slice::<Preferences>(bytes).ok());
         let prefs = parsed_prefs.filter(Preferences::valid).unwrap_or_else(|| {
-            if prefs_bytes.is_some() {
-                let _ = fs::remove_file(&prefs_path);
+            if prefs_bytes.is_some()
+                && fs::remove_file(&prefs_path)
+                    .is_err_and(|error| error.kind() != std::io::ErrorKind::NotFound)
+            {
+                crate::log_warn!(
+                    "opendota",
+                    "prefs_reset_failed",
+                    "OpenDota preferences removal failed",
+                    code = "OPENDOTA_PREFS_RESET_FAILED"
+                );
             }
             Preferences::default()
         });
@@ -287,7 +295,16 @@ impl OpenDotaService {
                 .map(|cache| (cache.entries, Some(cache.fetched_at)))
                 .unwrap_or_default()
         } else {
-            let _ = fs::remove_file(&cache_path);
+            if fs::remove_file(&cache_path)
+                .is_err_and(|error| error.kind() != std::io::ErrorKind::NotFound)
+            {
+                crate::log_warn!(
+                    "opendota",
+                    "cache_remove_failed",
+                    "OpenDota cache removal failed",
+                    code = "OPENDOTA_CACHE_REMOVE_FAILED"
+                );
+            }
             (Vec::new(), None)
         };
         let state = if !enabled {
@@ -306,7 +323,14 @@ impl OpenDotaService {
         let now_ms = unix_millis();
         let ledger_path = dir.join(LEDGER_FILE);
         let ledger = StoredLedger::load(&ledger_path, now_ms);
-        let _ = save_json(&ledger_path, &ledger);
+        if save_json(&ledger_path, &ledger).is_err() {
+            crate::log_warn!(
+                "opendota",
+                "quota_ledger_save_failed",
+                "OpenDota quota ledger save failed",
+                code = "OPENDOTA_LEDGER_SAVE_FAILED"
+            );
+        }
         Self {
             dir: dir.to_path_buf(),
             install_key,
@@ -403,7 +427,14 @@ impl OpenDotaService {
             inner.replay_busy = false;
             inner.replay_cancellation = None;
             inner.ledger.requests_ms.retain(|at| *at != reserved_at);
-            let _ = save_json(&self.dir.join(LEDGER_FILE), &inner.ledger);
+            if save_json(&self.dir.join(LEDGER_FILE), &inner.ledger).is_err() {
+                crate::log_warn!(
+                    "opendota",
+                    "quota_ledger_save_failed",
+                    "OpenDota quota ledger save failed",
+                    code = "OPENDOTA_LEDGER_SAVE_FAILED"
+                );
+            }
             return Err(ReplayApiFailure::Cancelled);
         }
         let result = if request_replay {
@@ -437,7 +468,14 @@ impl OpenDotaService {
             Err(error) => {
                 if !error.reached_network() {
                     inner.ledger.requests_ms.retain(|at| *at != reserved_at);
-                    let _ = save_json(&self.dir.join(LEDGER_FILE), &inner.ledger);
+                    if save_json(&self.dir.join(LEDGER_FILE), &inner.ledger).is_err() {
+                        crate::log_warn!(
+                            "opendota",
+                            "quota_ledger_save_failed",
+                            "OpenDota quota ledger save failed",
+                            code = "OPENDOTA_LEDGER_SAVE_FAILED"
+                        );
+                    }
                 }
                 Err(match error {
                     TransportError::Cancelled | TransportError::CancelledBeforeSend => {
@@ -629,7 +667,14 @@ impl OpenDotaService {
             Err(error) => {
                 if !error.reached_network() {
                     inner.ledger.requests_ms.retain(|at| *at != reserved_at);
-                    let _ = save_json(&self.dir.join(LEDGER_FILE), &inner.ledger);
+                    if save_json(&self.dir.join(LEDGER_FILE), &inner.ledger).is_err() {
+                        crate::log_warn!(
+                            "opendota",
+                            "quota_ledger_save_failed",
+                            "OpenDota quota ledger save failed",
+                            code = "OPENDOTA_LEDGER_SAVE_FAILED"
+                        );
+                    }
                     inner.state = State::Unavailable;
                 } else {
                     inner.state = State::Offline;
