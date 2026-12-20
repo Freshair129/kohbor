@@ -2,8 +2,8 @@
 title: "Kohbor Lab: dev-stage event-logic studio (design)"
 doc_id: "KOHBOR-LAB"
 status: draft
-version: "0.1.3"
-updated: "2026-12-11"
+version: "0.1.4"
+updated: "2026-12-20"
 authority: "Agent design proposal for owner review; LAB-001 follows the owner instruction recorded 2026-11-24; LAB-002 follows the owner decision in chat 2026-12-11. Changes no unrelated requirement, contract or threshold."
 approval_status: "agent_decision_not_owner_approved"
 ---
@@ -364,3 +364,10 @@ While the scoreboard gate holds (in a match), each scoreboard sample (about 3 Hz
 Limits: one clip in flight; automatic clips at least 10 s apart (flat rejects 30 s); 20 clips per session; per kind 6 false-open suspects, 6 unconfirmed reads, 4 abstained-row states, 4 flat rejects; 1,000,000,000 bytes in total, checked before writing. At the total cap saving stops for the session with one `lab_debug_clip_cap_reached` warning; no clip is deleted automatically. Skips are counted, with one `lab_debug_clip_skipped` line per reason per session; a write failure logs `lab_debug_clip_failed` and stops clips for the session.
 
 Each saved clip logs one `lab_debug_clip_saved` line with `id` (= `clip_id`), `folder` (e.g. `clip_0007`, no path), `trigger`, `trigger_event`, `emitted`, `opening`, `game_clock_s` (equal to the trigger line and to `clip.json` `trigger.*`; -1 = unknown), `frames`, `post_frames_missing` and `bytes`. Frames are unredacted and can show other players' names and avatars and any window over the scoreboard area; see [SECURITY-PRIVACY](../security/SECURITY-PRIVACY.md). Clips are diagnostic only, never acceptance evidence. Not built: a whole-frame context (phase B), a manual save command, a Lab page control.
+
+### 11.6 Lab UI evidence sets (LAB-003, owner decision 2026-12-20)
+
+Owner decision in chat 2026-12-20 (DEC-LAB-UI-EVIDENCE in the [Decision Log](../governance/DECISION-LOG.md)); design `coord:design/lab-ui-evidence-20261220/DESIGN.md` (an agent proposal) and feasibility report `coord:runs/lab-ui-evidence-spike-20261220/REPORT.md`. Nothing is built yet.
+
+When the build has the `lab` feature, the Lab gate is on and the saved Lab switch is on, a UI or phase event (or the Lab capture button) saves one evidence set under `lab/ui-evidence/`: the monitor that shows Dota 2, the monitor that shows Kohbor (one image when shared) and the control window's rendered view, plus one record and an entry in an append-only hash-chained index. Two monitors give two monitor images; one monitor gives one shared image; an image that cannot be taken is listed with a reason and has no file. There is no timer trigger. Limits, ids, the data model and the owner's manual test flow are in the design. Sets are unredacted, local only, diagnostic only; debug clips (LAB-002) and the minimap recorder (LAB-001) are unchanged.
+

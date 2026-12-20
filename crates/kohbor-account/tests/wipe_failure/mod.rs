@@ -208,3 +208,33 @@ fn reopened_client_blocks_b_while_failed_deletion_cleanup_persists() {
     f.broker.set_available(true);
     f.blocked_switch();
 }
+
+#[test]
+fn signout_reports_remote_revoke_failure_and_clears_it_after_clean_signouts() {
+    let mut f = Fixture::new();
+    assert_eq!(f.signin(false), CallbackOutcome::Accepted);
+    assert_eq!(
+        f.client
+            .sign_out(&mut f.broker, &mut f.store, &mut f.observer),
+        OperationOutcome::Accepted
+    );
+    assert!(!f.client.remote_teardown_failed());
+
+    assert_eq!(f.signin(false), CallbackOutcome::Accepted);
+    f.broker.set_fail_revoke();
+    assert_eq!(
+        f.client
+            .sign_out(&mut f.broker, &mut f.store, &mut f.observer),
+        OperationOutcome::Accepted
+    );
+    assert!(f.client.remote_teardown_failed());
+
+    f.broker.clear_fail_revoke();
+    assert_eq!(f.signin(false), CallbackOutcome::Accepted);
+    assert_eq!(
+        f.client
+            .sign_out(&mut f.broker, &mut f.store, &mut f.observer),
+        OperationOutcome::Accepted
+    );
+    assert!(!f.client.remote_teardown_failed());
+}
