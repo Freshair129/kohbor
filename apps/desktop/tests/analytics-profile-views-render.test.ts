@@ -3,7 +3,8 @@ import test, { after, before } from "node:test";
 import { readFileSync } from "node:fs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { createTestViteServer } from "./support/viteTestServer.ts";
 import { buildProfileActivity, buildProfileHeroes, buildProfileRecords } from "../src/analytics/profileViewsModel.mjs";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import { AXE, LION, P_D, P_E, ZONE, digestFor, prow } from "./fixtures/profileViewsFixture.mjs";
@@ -17,7 +18,7 @@ const el = React.createElement;
 const html = (node: React.ReactNode) => renderToStaticMarkup(node as never);
 
 before(async () => {
-  server = await createServer({ root: new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, logLevel: "silent", optimizeDeps: { noDiscovery: true } });
+  server = await createTestViteServer();
   views = await server.ssrLoadModule("/src/analytics/ProfileViews.tsx");
   list = await server.ssrLoadModule("/src/analytics/MatchLibraryList.tsx");
   section = await server.ssrLoadModule("/src/analytics/ProfileSection.tsx");

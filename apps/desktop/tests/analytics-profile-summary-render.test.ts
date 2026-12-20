@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test, { after, before } from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { createTestViteServer } from "./support/viteTestServer.ts";
 import { buildProfileBreakdown, buildProfileOverview, buildProfileTrends } from "../src/analytics/profileSummaryModel.mjs";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import { AXE, LION, P_D, P_E, ZONE, digestWith, prow } from "./fixtures/profileViewsFixture.mjs";
@@ -19,7 +20,7 @@ const byId = (rows: any[]) => new Map(rows.map(row => [row.matchId, row]));
 const digestsOf = (rows: any[], make: (row: any, i: number) => any = () => ({})) => Object.fromEntries(rows.map((row, i) => [row.matchId, digestWith(row, make(row, i))]));
 
 before(async () => {
-  server = await createServer({ root: new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, logLevel: "silent", optimizeDeps: { noDiscovery: true } });
+  server = await createTestViteServer();
   views = await server.ssrLoadModule("/src/analytics/ProfileSummaryViews.tsx");
   section = await server.ssrLoadModule("/src/analytics/ProfileSection.tsx");
 });

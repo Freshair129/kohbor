@@ -12,7 +12,7 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings src tests",
-    "test": "node --test \"tests/*.test.ts\" \"tests/*.test.mjs\"",
+    "test": "node --test --test-concurrency=3 \"tests/*.test.ts\" \"tests/*.test.mjs\"",
     "test:unit": "node --test \"tests/*.test.ts\" \"tests/*.test.mjs\"",
     "tauri": "tauri"
   },

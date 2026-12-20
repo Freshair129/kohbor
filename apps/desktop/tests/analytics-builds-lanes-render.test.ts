@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test, { after, before } from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { createTestViteServer } from "./support/viteTestServer.ts";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import { CALIBRATION, OWN, syntheticBundle, syntheticLaneDigest } from "./fixtures/analyticsBundleFixture.mjs";
 
@@ -13,7 +14,7 @@ let views: any;
 const el = React.createElement;
 
 before(async () => {
-  server = await createServer({ root: new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, logLevel: "silent", optimizeDeps: { noDiscovery: true } });
+  server = await createTestViteServer();
   tabs = await server.ssrLoadModule("/src/analytics/BuildsLanesTabs.tsx");
   views = await server.ssrLoadModule("/src/analytics/MatchTabs.tsx");
 });
