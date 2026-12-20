@@ -278,13 +278,8 @@ const UNCATALOGUED: &[UncataloguedCode] = &[
         reason: "Pre-existing host literal; catalog amendment is outside this guard.",
     },
     UncataloguedCode {
-        code: "LAB_DEBUG_CLIP_ENCODE_FAILED",
-        sources: &["src/lab_debug_clips/tests.rs"],
-        reason: "Pre-existing host literal; catalog amendment is outside this guard.",
-    },
-    UncataloguedCode {
         code: "LAB_DEBUG_CLIP_PATH_INVALID",
-        sources: &["src/lab_debug_clips/mod.rs", "src/lab_debug_clips/tests.rs"],
+        sources: &["src/lab_debug_clips/mod.rs"],
         reason: "Pre-existing host literal; catalog amendment is outside this guard.",
     },
     UncataloguedCode {
@@ -369,7 +364,7 @@ const UNCATALOGUED: &[UncataloguedCode] = &[
     },
     UncataloguedCode {
         code: "MIXER_RECOVERY_WRITE_FAILED",
-        sources: &["src/mixer/mod.rs", "src/mixer/tests.rs"],
+        sources: &["src/mixer/mod.rs"],
         reason: "Pre-existing host literal; catalog amendment is outside this guard.",
     },
     UncataloguedCode {
@@ -669,6 +664,8 @@ fn collect_rust_files(directory: &Path, files: &mut Vec<PathBuf>) {
             collect_rust_files(&path, files);
         } else if file_type.is_file()
             && path.extension().and_then(|extension| extension.to_str()) == Some("rs")
+            // A module file named tests.rs is test-only code (`#[cfg(test)] mod tests;`), so its codes are not host output.
+            && path.file_name().and_then(|name| name.to_str()) != Some("tests.rs")
         {
             files.push(path);
         }
