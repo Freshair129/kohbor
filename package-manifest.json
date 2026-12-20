@@ -383,8 +383,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/service.rs",
-      "bytes": 102730,
-      "sha256": "0c85ce41746e3d7735b116e1a33dc6443668b15d53b0fb12647f8d97e974a781"
+      "bytes": 105155,
+      "sha256": "44ca3722ac07fc3cc6b0ba50f1e4b068e9e7766e07a392438bb21b1037dd4197"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/store.rs",
