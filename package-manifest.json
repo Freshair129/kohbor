@@ -15052,6 +15052,11 @@
       "sha256": "5e7d6db7af3900b92d2c4e4769d4036ee58fd868049fa2ea3e5600932390a634"
     },
     {
+      "path": "apps/desktop/tests/evidence/UI-041-044-synthetic.receipt.json",
+      "bytes": 4903,
+      "sha256": "67e523babfef3caa150e545acacca46113835c54f6e6204d1989bcddb0122a3c"
+    },
+    {
       "path": "apps/desktop/tests/fit/README.md",
       "bytes": 1035,
       "sha256": "f8a4206a975d598884d8531275bb610cc7c365f9a4e23135f3bbefcb2308230d"
@@ -15918,8 +15923,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 586964,
-      "sha256": "7bfe489b43de4603a71fb5ea65d57961ae5bd67265537721fb1091f047855db9"
+      "bytes": 590417,
+      "sha256": "192ab18240fc977c350173267462b8060cb3463ad00c06e19f7637106fa05147"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17583,13 +17588,13 @@
     },
     {
       "path": "docs/diagrams/INDEX.html",
-      "bytes": 12745571,
-      "sha256": "bdaeaeda097bd7fe27f7f33b80b4b034c024a1bac4c717539d1607179661a17c"
+      "bytes": 12744730,
+      "sha256": "3c7e02287556d23350a1962b1610f4d633a599ade8abddcaea1388f2ba9ab034"
     },
     {
       "path": "docs/diagrams/README.md",
-      "bytes": 7874,
-      "sha256": "b47803d7381c9830fdc61c75c41ea6c958ae440aee3da97f9706519f1e637a3d"
+      "bytes": 7807,
+      "sha256": "fbba99ba12a01bd32befdc2b8d7ae71fb4fe39063ea916c2ab728082e2f0edbc"
     },
     {
       "path": "docs/diagrams/catalog.json",
@@ -18203,8 +18208,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 102633,
-      "sha256": "b5f95e3ec6abae334651900fb0ffbde1c7922ebdcd462a0be78f748766fda177"
+      "bytes": 105312,
+      "sha256": "31b1d33c82e8be5b6215bb27ed4a21c2c789348f6b3bc532d2ed6ed9a894e82b"
     },
     {
       "path": "docs/requirements/SRS.md",

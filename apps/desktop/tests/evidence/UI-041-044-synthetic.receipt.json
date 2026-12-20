@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "receipt_id": "ui-041-044-synthetic-20261219-656a3f8b",
+  "spec_version": "0.3.6",
+  "requirement_ids": [
+    "UI-041",
+    "UI-042",
+    "UI-043",
+    "UI-044"
+  ],
+  "scenario_id": "AC-UI-041, AC-UI-042, AC-UI-043, AC-UI-044",
+  "evidence_class": "synthetic",
+  "status": "PASS",
+  "source_revision": "656a3f8b8ac848a51d3569e3402e601f6d443af7a95e355edad49578f9a4d7d4",
+  "artifact_sha256": "5e7d6db7af3900b92d2c4e4769d4036ee58fd868049fa2ea3e5600932390a634",
+  "executed_at_utc": "2026-12-18T17:50:00Z",
+  "operator": "Claude Sonnet 5.5 session (analytics-focus-build); automated synthetic tests only, no owner acceptance claimed",
+  "environment": {
+    "os_build": null,
+    "hardware": null,
+    "game_patch": null,
+    "profile": "Windows, Node test runner, Vite SSR render, invented library rows and digests built by apps/desktop/tests/fixtures/profileViewsFixture.mjs and the three Profile views test files"
+  },
+  "commands": [
+    "node --test --test-reporter=tap apps/desktop/tests/analytics-profile-views-model.test.ts apps/desktop/tests/analytics-profile-views-render.test.ts apps/desktop/tests/analytics-profile-views-rows.test.ts apps/desktop/tests/analytics-focus-model.test.ts apps/desktop/tests/analytics-focus-render.test.ts apps/desktop/tests/analytics-p01-model.test.ts apps/desktop/tests/analytics-p01-render.test.ts apps/desktop/tests/analytics-polish-render.test.ts apps/desktop/tests/analytics-builds-lanes-model.test.ts apps/desktop/tests/analytics-builds-lanes-render.test.ts apps/desktop/tests/analytics-performance-model.test.ts apps/desktop/tests/analytics-performance-render.test.ts apps/desktop/tests/analytics-w4-renderer.test.ts apps/desktop/tests/analytics.test.ts apps/desktop/tests/replay-match-list.test.ts",
+    "node node_modules/typescript/bin/tsc --noEmit (in apps/desktop)",
+    "oxlint --deny-warnings src tests (in apps/desktop)",
+    "node --test \"tests/*.test.ts\" \"tests/*.test.mjs\" (in apps/desktop)"
+  ],
+  "raw_evidence_paths": [
+    "apps/desktop/tests/evidence/UI-041-044-node-tests.txt"
+  ],
+  "observed_result": "Synthetic AC-UI-041..044 checks passed: 208 of 208 tests in the fifteen Analytics test files of the raw log (52 model tests, 11 render tests and 3 row-adapter tests are new), 1709 of 1710 (1 skipped, 0 failed) in the full desktop Node suite, tsc --noEmit exit 0 and oxlint --deny-warnings exit 0. Exercised on invented data: empty, one and many library rows; duplicates; two patches; mixed and unknown patch refusal naming the patches; unknown hero, result, duration and no digest shown as a dash with a reason; means equal the digest values and carry the match count; win rate only over known results; a metric missing from a digest counted as unknown, never zero; best, worst, ties and the lower-is-better note for deaths; Activity per-day counts at local midnight, Monday-first grid, 53-week cap, matches without a date counted apart; the Profile bar with Overview, Trends and Breakdown still disabled; no network call in the new source files.",
+  "limitations": [
+    "source_revision is SHA-256 over the 16-path snapshot (sorted UTF-8 paths, NUL, 8-byte big-endian content length, file bytes, NUL) of the source and test files under apps/desktop/src and apps/desktop/tests that commit 9bb45b99 (PR 259, squash 3aa74c95) changed against 0cf70bc0, excluding the receipt, the raw log, contracts, generated documents and package-manifest.json. Their content was identical on main 41bbba37 when this receipt was written.",
+    "Only invented library rows and digests were used. No real replay, no real library and no Dota process were touched; the native class stays NOT_RUN and new_build_status stays NOT_RUN. A Lab build (main 3aa74c95, lane main-lab-3aa74c95) exists for the owner to try; nothing here shows the layout, the figures or the keyboard flow look right in it.",
+    "The full-suite figures (1709 of 1710) and the tsc and oxlint results were observed in the session on the same file contents but are not part of the raw log; the raw log holds the 208 Analytics tests only.",
+    "A static HTML render of the Heroes, Records and Activity views with the real CSS was looked at once in a browser to fix two layout defects; it is not a native observation and is not stored as evidence.",
+    "Model compute time was measured on synthetic data only (about 3 ms for 100 matches). The cost of reading many digests through the host was not measured. No performance threshold exists and none was tuned.",
+    "The five interpretations listed in the PR 259 description (single patch for Heroes and Records, lower is better for deaths, own-hero fallback, an unreadable digest left out and counted, local time zone with a 53-week window) are the agent's reading of the approved CR and await the owner.",
+    "The JSON schema engine of validate_spec was not run (jsonschema is not installed)."
+  ]
+}
