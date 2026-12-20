@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ANALYTICS_MATCH_LIST_COPY, type Locale } from "../copy";
+import { gameModeName } from "../replay/matchBundle";
 import type { ReplayLibraryEntry } from "../replay/replayLibraryClient";
 import { groupReplayMatches, type ReplayDateFilter, type ReplayResultFilter } from "../replay/replayLibraryModel";
 import { StateNote } from "./AnalyticsFrame";
@@ -7,6 +8,8 @@ import { MatchLibraryList, displayHeroName, type MatchLibraryActions, type Match
 import { PROFILE_VIEWS, type ProfileViewId } from "./matchPageModel.mjs";
 import { profileRows } from "./profileRows";
 import { ProfileActivityView, ProfileHeroesView, ProfileRecordsView, ScopeLine } from "./ProfileViews";
+import { ProfileBreakdownView, ProfileOverviewView, ProfileTrendsView } from "./ProfileSummaryViews";
+import { breakdownDigestCandidates, buildProfileBreakdown, buildProfileOverview, buildProfileTrends, trendsDigestCandidates } from "./profileSummaryModel.mjs";
 import { buildProfileActivity, buildProfileHeroes, buildProfileMatches, buildProfileRecords, profileDigestCandidates } from "./profileViewsModel.mjs";
 
 const t = (locale: Locale, th: string, en: string) => (locale === "th" ? th : en);
@@ -68,7 +71,7 @@ export interface ProfileSectionProps {
   onOpenMatch: (matchId: string, view: ProfileViewId) => void;
 }
 
-/** Profile section: the view bar and the Matches, Heroes, Maps, Records and Activity views (UI-035, UI-041 to UI-044). */
+/** Profile section: the view bar and the Overview, Matches, Heroes, Maps, Trends, Records, Activity and Breakdown views (UI-035, UI-041 to UI-044, UI-046 to UI-048). */
 export function ProfileSection({ locale, entries, loadDigest, mapsPanel, actions, onOpenMatch }: ProfileSectionProps) {
   const [view, setView] = useState<ProfileViewId>("maps");
   const [patch, setPatch] = useState<string | null>(null);
@@ -77,6 +80,7 @@ export function ProfileSection({ locale, entries, loadDigest, mapsPanel, actions
   const [resultFilter, setResultFilter] = useState<ReplayResultFilter>("all");
   const [specificDay, setSpecificDay] = useState("");
   const [openHero, setOpenHero] = useState<string | null>(null);
+  const [trendMetric, setTrendMetric] = useState("netWorth");
   const [now, setNow] = useState(() => Date.now());
   const rows = useMemo(() => profileRows(entries), [entries]);
   const rowsById = useMemo(() => new Map(rows.map(row => [row.matchId, row])), [rows]);
@@ -87,8 +91,13 @@ export function ProfileSection({ locale, entries, loadDigest, mapsPanel, actions
   const activePatch = patch !== null && patches.includes(patch) ? patch : null;
   const activeHero = heroId !== null && heroes.includes(heroId) ? heroId : null;
   const { digests, request } = useDigestCache(loadDigest, entries);
-  const needsDigests = view === "heroes" || view === "records";
-  const wanted = useMemo(() => (needsDigests ? profileDigestCandidates({ rows, patch: activePatch, heroId: activeHero }) : []), [needsDigests, rows, activePatch, activeHero]);
+  // Overview and Matches read library rows only. Heroes, Records and Trends read the digests of one patch; Breakdown reads those of every ready match in the scope.
+  const wanted = useMemo(() => {
+    if (view === "heroes" || view === "records") return profileDigestCandidates({ rows, patch: activePatch, heroId: activeHero });
+    if (view === "trends") return trendsDigestCandidates({ rows, patch: activePatch, heroId: activeHero });
+    if (view === "breakdown") return breakdownDigestCandidates({ rows, patch: activePatch, heroId: activeHero });
+    return [];
+  }, [view, rows, activePatch, activeHero]);
   const wantedKey = wanted.join("|");
   useEffect(() => { if (wanted.length > 0) request(wanted); }, [wantedKey, request]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (view === "matches") setNow(Date.now()); }, [view]);
@@ -118,7 +127,16 @@ export function ProfileSection({ locale, entries, loadDigest, mapsPanel, actions
   </div>;
 
   let body: ReactNode = null;
-  if (view === "matches") {
+  if (view === "overview") {
+    const model = buildProfileOverview({ rows, patch: activePatch, heroId: activeHero });
+    body = <><ScopeLine locale={locale} chip={model.chip} /><ProfileOverviewView locale={locale} model={model} onChooseHero={setHeroId} onOpenMatch={open} onOpenMaps={() => setView("maps")} /></>;
+  } else if (view === "trends") {
+    const model = buildProfileTrends({ rows, digests, patch: activePatch, heroId: activeHero });
+    body = <><ScopeLine locale={locale} chip={model.chip} /><ProfileTrendsView locale={locale} model={model} metric={trendMetric} onMetric={setTrendMetric} onOpenMatch={open} /></>;
+  } else if (view === "breakdown") {
+    const model = buildProfileBreakdown({ rows, digests, patch: activePatch, heroId: activeHero });
+    body = <><ScopeLine locale={locale} chip={model.chip} /><ProfileBreakdownView locale={locale} model={model} rowsById={rowsById} zone={zone} modeName={mode => (typeof mode === "number" ? gameModeName(mode) : mode)} onOpenMatch={open} /></>;
+  } else if (view === "matches") {
     const model = buildProfileMatches({ rows, patch: activePatch, heroId: activeHero });
     const scoped = model.matchIds.flatMap(id => { const entry = entryById.get(id); return entry ? [entry] : []; });
     const groups = groupReplayMatches(scoped, { dateFilter, resultFilter, specificDay, now, unknownDay: ANALYTICS_MATCH_LIST_COPY.unknownDay });
