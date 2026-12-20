@@ -4,13 +4,19 @@ Three public pages and one private page, plain HTML, CSS and JavaScript with no 
 
 Status (2026-12-16): the landing page, the sign-up page and the download page were redesigned on the owner's request
 "design a production-ready landing page that shows the features and has a complete sign-up and download system".
-The work is on branch `website/landing-production-20261216`, in a pull request to `main` opened on the owner's word "เปิด PR"
-(2026-12-17). Merging and the production deploy remain the owner's separate decisions.
+The work was done on branch `website/landing-production-20261216`, in pull request Freshair129/kohbor#250 to `main`, opened on
+the owner's word "เปิด PR" (2026-12-17).
 On the owner's word "ปล่อย preview" (2026-12-16) the uncommitted working tree was deployed as a Vercel **preview**:
 `https://kohbor-site-prototype-ftvfgppb4-pornpons-projects.vercel.app` (behind Vercel login). On "ปล่อย preview ใหม่"
-(2026-12-17), after the film section was added, a second preview was made the same way; it is the current one:
-`https://kohbor-site-prototype-h5zeeqbim-pornpons-projects.vercel.app`. Production was not touched:
-`https://kohbor-site-prototype.vercel.app` still shows the earlier page.
+(2026-12-17), after the film section was added, a second preview was made the same way:
+`https://kohbor-site-prototype-h5zeeqbim-pornpons-projects.vercel.app`.
+
+**In production since 2026-12-20.** On the owner's word "ก็จัดการเลย" (2026-12-20, in reply to the note that production must be
+deployed from the folder holding the film files) the branch was brought up to date with `main`, deployed to production with
+the film, and the pull request merged. `https://kohbor-site-prototype.vercel.app` now serves this page
+(deployment `kohbor-site-prototype-jqarg5ej4`). The page it replaced is deployment `kohbor-site-prototype-82l1a2ucw`
+(2026-12-16), which Vercel keeps: promoting it again is the way back. The owner's go-ahead covers the merge and the deploy; it
+is not recorded here as approval of the design or of each line of copy.
 
 ## The pages
 
@@ -177,10 +183,24 @@ Reported by the owner, 2026-12-17 (the owner's own test, not the author's): aske
 second preview, the owner answered "ผ่านแล้ว" (passed). The author did not see that test and has no record of which browser or
 device was used. The answer covers the film and signing up; it was not asked about the emailed download link or `admin.html`.
 
+Checked on production, 2026-12-20, right after the deploy (`https://kohbor-site-prototype.vercel.app`):
+
+- By direct requests: the five pages, both stylesheets, the five scripts, the hero images, the icon, the film still and both
+  film files return 200. `assets/film/poster.jpg`, `js/main.js`, `js/film.js`, `js/stage.js`, `studio.html`, `vendor/`,
+  `README.md`, `serve.mjs`, `assets/map/`, `assets/heroes/` and `.vercel/` return 404. The security headers are present with
+  `media-src 'self'`. A byte-range request on the mp4 answers 206.
+- The live functions accept the production address: both pre-flight requests answer 204 with it as the allowed origin;
+  `alpha-download` answers 403 `invalid` to a malformed key.
+- In the built-in browser pane (Chromium, 1024 px wide, not signed in): the landing page loads its fonts and hero image, shows
+  seven match tabs, fetches no film at the top and plays the film when it is scrolled to; `register.html` shows the consent box;
+  `get.html` without a key shows the "open the link from your email" state; `changelog.html#features` lands on the table;
+  `admin.html` shows its signed-out page. No console message on any of the five.
+
 Not checked:
 
-- **The rest of the real flow.** Downloading a real installer with a real invitation link needs an emailed link. The preview was
-  not opened in a browser by the author (it sits behind Vercel login), so the console on the real address is unchecked.
+- **The rest of the real flow.** Downloading a real installer with a real invitation link needs an emailed link. Signing in on
+  the production address was not done by the author (it needs the owner's account); the previews were not opened in a browser
+  by the author (they sit behind Vercel login).
 - `admin.html` after sign-in under the new policy (only the signed-out page was loaded).
 - Firefox, Safari, a real phone, touch, a screen reader, colour-vision simulation, the OS reduced-motion setting, print.
 - The Thai and English wording has been read only by the author. The privacy and trademark wording is not a legal review.
@@ -189,9 +209,9 @@ Not checked:
 ## Deployment
 
 Project `kohbor-site-prototype` in the owner's Vercel scope. `vercel deploy` makes a preview address; `vercel deploy --prod` replaces
-the public page. Both are the owner's call. For this work only a preview was made, by copying the project link (`.vercel/project.json`, not in
+the public page. Both are the owner's call. The previews were made by copying the project link (`.vercel/project.json`, not in
 git) from the ledger folder `F:\kohbor-coord\design\website-20261121\` into this folder and running
-`vercel deploy --yes --target=preview`. Before a deploy, the two film files must be in `assets/film/` (see "What is here"); they
+`vercel deploy --yes --target=preview`; production on 2026-12-20 by `vercel deploy --prod --yes` from the same folder. Before a deploy, the two film files must be in `assets/film/` (see "What is here"); they
 are not in git, so a deploy made from a clean checkout has no film. A preview address under the project is accepted by the two functions. Google sign-in
 returns only to addresses on the Supabase redirect allow-list, which is kept narrow on purpose
 (`https://kohbor-site-prototype-*-pornpons-projects.vercel.app/**` as recorded on 2026-11-22; not re-read for this work).
@@ -205,7 +225,7 @@ returns only to addresses on the Supabase redirect allow-list, which is kept nar
 - Whether the site stays `noindex` on the prototype address, or moves to a public domain (none is implied here).
 - Whether to say anything about price. The page says nothing, because no decision is recorded.
 - Trademark and privacy wording (rights and legal questions stay with the owner).
-- Commit, pull request, preview deploy and production deploy.
+- Any later production deploy (each one is the owner's call).
 
 ## History
 
@@ -215,3 +235,5 @@ returns only to addresses on the Supabase redirect allow-list, which is kept nar
 - Late November: sign-up queue, admin page, emailed invitation links and the download page (`docs/design/ALPHA-LAUNCH.md`).
 - 2026-12-04: the chair illustration and the icon approved by the owner and put on the page.
 - 2026-12-16: this redesign.
+- 2026-12-17: the 20-second film kept and given its own section; pull request opened.
+- 2026-12-20: deployed to production and merged, on the owner's word.
