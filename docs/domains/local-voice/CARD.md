@@ -44,7 +44,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - Q-LV-2: who owns `show_hotkey.rs` and `hotkeys.rs`? PTT imports the shared key parser and `BindingError` from `show_hotkey.rs`, which is the show-app hotkey; neither file is in any write area. Owner: owner, raised 2026-12-14 (DEC-SHOW-APP-HOTKEY).
 - Q-LV-3: MEM-006, MEM-007, MEM-008 route here by the default-module rule, but their code is Overview and replay code in host-core and ui-overlay; ui-overlay lists MEM-006 as an interface. Keep the routing or reassign? Owner: governance lead, raised 2026-12-14 (MEM-006).
 - Q-LV-4: `apps/desktop/tests/voice*.test.ts` and `advice.test.ts` are in no write area. Owner: governance lead, raised 2026-12-14 (VOICE-002).
-- Q-LV-5: the owner's chat answers of 2026-12-16 on the in-match interaction design (`coord:design/voice-ingame-interaction-20261216/OWNER-DECISIONS.md`: name-first readback, bare hero name within 8 s, earcons, orb ring) have no decision id. Record them as a decision before the slice is merged? The orb ring also needs a record against UI-009. Owner: governance lead, raised 2026-12-17 (DEC-VOICE-INTENTS-20261214).
+- Q-LV-5 (answered 2026-12-19, kept for traceability): the in-match interaction answers of 2026-12-16 are recorded as DEC-VOICE-INGAME-INTERACTION-20261216; the orb ring is requirement UI-045 and the interface-sound rules are in VOICE-006 and EVENT-AUDIO-SPEC section 4 (DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218, DEC-VOICE-ORB-O6-O11-20261218, DEC-VOICE-ORB-APPLY-20261219). Text only: the ring, the earcons and the C6 class are not built, and no evidence exists.
 
 ## 5. Artefacts
 

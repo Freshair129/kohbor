@@ -117,6 +117,7 @@
         "VOICE-005",
         "VOICE-006",
         "VOICE-007",
+        "UI-045",
         "QUALITY-006",
         "QUALITY-007"
       ]
@@ -264,6 +265,7 @@
       "outcome": "A guarded mouse-only orb lets the player use quick controls while critical alerts keep priority. Each control has a keyboard-accessible equivalent in the control window.",
       "requirement_ids": [
         "UI-009",
+        "UI-045",
         "UI-011",
         "MEDIA-009"
       ]

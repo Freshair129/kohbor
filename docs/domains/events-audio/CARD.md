@@ -70,7 +70,7 @@ A map, not evidence. Decisions, requirements, contracts, code and tests outrank 
 - The WASAPI sink never reopens after device loss, keeps the old endpoint after a default-device change, blocks in `start()` and joins in `Drop`; open and drop it only on the device supervisor thread. `kohbor-audio-native` compiles on Windows only. S3-5 F5 and section 8.
 - Review by reading found a blocker the step-boundary tests could not see (a device may outlive the deadline), which produced the single-slot Sink contract: keep a read-only review before the lead's diff read on every R2 slice. AGENT-WORKFLOW section 7.4; SPRINT-ROADMAP backlog S3-2..S3-3.
 - After any dependency edit read `git diff Cargo.lock`: an offline edit once downgraded 11 unrelated packages. One writer per crate: two workers in one crate break each other's build. AGENT-WORKFLOW section 7.4.
-- Mute silences C1 to C5 and reports AUDIO_MUTED; a separate keep-safety-audible option would be a new feature and is not proposed. Acoustic acceptance runs unmuted. EVENT-AUDIO-SPEC section 4.
+- Mute silences C1 to C6 (C6 is the interface sound class added 2026-12-19, VOICE-006) and reports AUDIO_MUTED; a separate keep-safety-audible option would be a new feature and is not proposed. Acoustic acceptance runs unmuted. EVENT-AUDIO-SPEC section 4.
 
 ## 7. Who may write, how to claim, how to ask
 
