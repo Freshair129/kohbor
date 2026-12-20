@@ -419,8 +419,8 @@ Feature: Brand-neutral desktop companion target behavior
   Scenario: AC-VOICE-006 Priority preemption
     Given a Voice turn is listening/decoding/answering/speaking
     When a qualified critical alert is admitted
-    Then the turn is cancelled and the urgent cue meets its acoustic deadline
-    And failure behavior is: No stale answer or visual tail may resume later. Ordinary announcer preemption also fences the superseded voice answer.
+    Then the turn is cancelled and the urgent cue meets its acoustic deadline; and an interface sound that is playing or requested at that moment is cut or dropped at once, so that it never delays the urgent cue, never plays after it and records its outcome reason
+    And failure behavior is: No stale answer or visual tail may resume later. Ordinary announcer preemption also fences the superseded voice answer. An interface sound that cannot be admitted is dropped and is never played late.
 
   @VOICE-007 @mvp
   Scenario: AC-VOICE-007 Honest preparation and failure
@@ -1009,6 +1009,13 @@ Feature: Brand-neutral desktop companion target behavior
     When the user opens Profile › Activity, changes the patch filter, chooses a day and a match and goes back
     Then each cell shows its count; the totals of matches and days and the left-out count are correct; a match without a date is never placed on a day; the time zone is stated; choosing a day lists its matches and choosing a match opens it with the scope kept on return; mixed or unknown patches are refused with their names; and no network request is made
     And failure behavior is: A match without a date is counted as left out and never placed on a day. With no match the view shows its empty state with one action. A match without a ready digest is counted as left out with its reason.
+
+  @UI-045 @extension
+  Scenario: AC-UI-045 Passive voice indicator on the edge orb
+    Given a supported Windows borderless live or bot match with Dota foreground, the orb enabled, local voice opted in, and a fake voice host that can produce each closed voice state
+    When the tester holds, releases, fails and cancels turns, resizes and moves the game window, switches to exclusive fullscreen and away from Dota, disables the orb in Settings, turns reduced motion on, and admits a qualified critical alert during a turn
+    Then the ring shows listening, working, speaking, failed and cold states with the shape and motion defined above; no ring pixel intersects PROTECTED_REGIONS; the ring takes no click or focus and the outer 8 px pass clicks through; nothing is shown outside a match, without Dota foreground, in exclusive fullscreen or with the orb disabled; the critical cue meets its acoustic deadline while the indicator locks in the same admission; reduced motion shows a static arc; logs and status carry closed state names only and no speech, text or audio content; unknown voice state shows no ring
+    And failure behavior is: Unknown or unavailable voice state shows no ring; it is never shown as ready or listening. If the orb window cannot guarantee click-through or safe placement, the indicator is hidden. If the host cannot tell that Dota is in the foreground, the indicator is hidden. The indicator never opens, closes or reports the microphone by itself (VOICE-001 is unchanged).
 
   @UI-014 @extension
   Scenario: AC-UI-014 Display-only item popularity

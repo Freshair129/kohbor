@@ -197,7 +197,7 @@
       "id": "Q-LV-5",
       "owner": "governance lead",
       "raised": "2026-12-17",
-      "text": "The owner's chat answers of 2026-12-16 on the in-match interaction design (coord:design/voice-ingame-interaction-20261216/OWNER-DECISIONS.md) have no decision id. Record them as a decision before the readback slice is merged? The orb ring also needs a record against UI-009."
+      "text": "ANSWERED 2026-12-19 (kept for traceability): the in-match interaction answers are DEC-VOICE-INGAME-INTERACTION-20261216; the orb ring is UI-045 and the interface-sound rules are in VOICE-006 and EVENT-AUDIO-SPEC section 4 (DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218, DEC-VOICE-ORB-O6-O11-20261218, DEC-VOICE-ORB-APPLY-20261219). Text only; nothing is built."
     }
   ],
   "last_handoff": {

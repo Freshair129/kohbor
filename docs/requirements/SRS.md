@@ -1111,11 +1111,11 @@ The session monitor shall make admitted threats noticeable in peripheral vision:
 
 #### UI-009 — Edge quick panel
 
-**Scope:** extension · **Priority:** extension · **Target milestone:** M3 · **Basis:** owner_decision / DEC-EDGE-ORB
+**Scope:** extension · **Priority:** extension · **Target milestone:** M3 · **Basis:** owner_decision / DEC-EDGE-ORB; DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218 (UI-045 exception pointer)
 
 **Product needs:** PN-013 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL, CMP-ALERT
 
-The optional edge orb shall reveal only after the pointer rests in its hot zone for the reveal dwell (default 1 s, adjustable), showing a continuous 80% to 100% scale cue during the dwell, and shall accept clicks only once revealed. Only the revealed circle and open panel may accept mouse clicks. The outermost 8 px shall remain click-through in every state. The orb shall never take keyboard focus, cover PROTECTED_REGIONS or appear outside a match, without Dota foreground, or in exclusive fullscreen. Its three-channel mixer and Focus mode are specified by UI-011. Each orb or panel click shall be checked for foreground activation; on activation the panel closes and the orb fails closed for the rest of the match. Keep honest status, a Settings off switch and a UI-006 keyboard-reachable twin for each control.
+The optional edge orb shall reveal only after the pointer rests in its hot zone for the reveal dwell (default 1 s, adjustable), showing a continuous 80% to 100% scale cue during the dwell, and shall accept clicks only once revealed. The one exception is the passive voice indicator of UI-045, which takes no input and keeps every other limit of this requirement. Only the revealed circle and open panel may accept mouse clicks. The outermost 8 px shall remain click-through in every state. The orb shall never take keyboard focus, cover PROTECTED_REGIONS or appear outside a match, without Dota foreground, or in exclusive fullscreen. Its three-channel mixer and Focus mode are specified by UI-011. Each orb or panel click shall be checked for foreground activation; on activation the panel closes and the orb fails closed for the rest of the match. Keep honest status, a Settings off switch and a UI-006 keyboard-reachable twin for each control.
 
 **Failure behavior:** A qualified critical alert closes the panel and locks the orb in the same admission without delaying the critical cue. Unknown status is never shown as ready. Log activation, close the panel and restore click-through immediately. Hide the orb if click-through cannot be guaranteed.
 
@@ -1950,6 +1950,30 @@ The Activity view of the Profile section shall show a calendar heat grid of the 
 
 **Implementation freedom:** Reuse the replay library, the replay digest the host already serves and the metric code of the Performance tab (UI-037); keep each view a pure model function testable without launching the app with hand-built libraries and digests; store nothing new.
 
+#### UI-045 — Passive voice indicator on the edge orb
+
+**Scope:** extension · **Priority:** extension · **Target milestone:** M5 · **Basis:** owner_decision / DEC-VOICE-INGAME-INTERACTION-20261216; DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218; DEC-VOICE-ORB-O6-O11-20261218; DEC-VOICE-ORB-APPLY-20261219; DEC-EDGE-ORB
+
+**Product needs:** PN-013, PN-006 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL, CMP-ALERT, CMP-VOICE
+
+While a voice turn is active, the optional edge orb window shall show a passive voice indicator, a ring around the orb disc, without the pointer dwell that reveals the orb. The indicator uses shape and motion, never colour alone: a solid ring while the push-to-talk key is held and the microphone is open; a rotating arc after release while the turn is decoding or answering; a still arc while the answer is spoken; one flash in the warning style when the turn fails; and a thin dim arc while the local voice models are cold or loading. With reduced motion the arc is static. The indicator takes no click and no keyboard focus, adds no hit region, and leaves the outermost 8 px click-through in every state. It shall never show transcript, answer text or any other content. It shall not appear outside a match, without Dota foreground, in exclusive fullscreen, or when the orb is disabled in Settings; it shall never cover PROTECTED_REGIONS. A qualified critical alert locks the indicator in the same admission without delaying the critical cue. The indicator adds nothing to logs, status or events beyond the closed voice state names (VOICE-005). The indicator does not replace the microphone state shown in the control window and the open sound.
+
+**Failure behavior:** Unknown or unavailable voice state shows no ring; it is never shown as ready or listening. If the orb window cannot guarantee click-through or safe placement, the indicator is hidden. If the host cannot tell that Dota is in the foreground, the indicator is hidden. The indicator never opens, closes or reports the microphone by itself (VOICE-001 is unchanged).
+
+**AC-UI-045:** Given a supported Windows borderless live or bot match with Dota foreground, the orb enabled, local voice opted in, and a fake voice host that can produce each closed voice state; when the tester holds, releases, fails and cancels turns, resizes and moves the game window, switches to exclusive fullscreen and away from Dota, disables the orb in Settings, turns reduced motion on, and admits a qualified critical alert during a turn; then the ring shows listening, working, speaking, failed and cold states with the shape and motion defined above; no ring pixel intersects PROTECTED_REGIONS; the ring takes no click or focus and the outer 8 px pass clicks through; nothing is shown outside a match, without Dota foreground, in exclusive fullscreen or with the orb disabled; the critical cue meets its acoustic deadline while the indicator locks in the same admission; reduced motion shows a static arc; logs and status carry closed state names only and no speech, text or audio content; unknown voice state shows no ring.
+
+**Verification:** synthetic, native, acoustic; procedures TP-05, TP-06, UAT-05, UAT-06; status NOT_RUN.
+
+**Open dependencies:** DEC-INTERFACES, DEC-NATIVE-EVIDENCE.
+
+**Elaboration:** [UX-SPEC.md](../design/UX-SPEC.md), [NFR.md](../quality/NFR.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Contracts:** [runtime-status.schema.json](../../contracts/runtime-status.schema.json), [user-settings.schema.json](../../contracts/user-settings.schema.json)
+
+**Diagram views:** [DGM-002](../diagrams/source/DGM-002-containers.mmd), [DGM-009](../diagrams/source/DGM-009-voice-lifecycle.mmd), [DGM-017](../diagrams/source/DGM-017-user-flow.mmd)
+
+**Implementation freedom:** Choose window internals and drawing within the specified input and critical alert boundaries; do not alter the stated behavior, permissions or evidence thresholds.
+
 #### UI-014 — Display-only item popularity
 
 **Scope:** extension · **Priority:** extension · **Target milestone:** M6 · **Basis:** owner_decision / DEC-ITEM-SUGGEST
@@ -2232,15 +2256,15 @@ STT, transcript, free-form question, interpretation and answer shall run either 
 
 #### VOICE-006 — Priority preemption
 
-**Scope:** mvp · **Priority:** P0 · **Target milestone:** M5 · **Basis:** inherited_target / DEC-BASELINE
+**Scope:** mvp · **Priority:** P0 · **Target milestone:** M5 · **Basis:** owner_decision / DEC-BASELINE; DEC-VOICE-INGAME-INTERACTION-20261216; DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218; DEC-VOICE-ORB-O6-O11-20261218; DEC-VOICE-ORB-APPLY-20261219
 
 **Product needs:** PN-006 · **Primary design:** CMP-VOICE · **Design components:** CMP-VOICE, CMP-MEDIA, CMP-ALERT
 
-Voice answers shall use Normal priority, preemptible by announcer and critical audio; critical preemption shall not wait on Voice locks.
+Voice answers shall use Normal priority, preemptible by announcer and critical audio; critical preemption shall not wait on Voice locks. A voice turn sound (an interface sound, class C6 of EVENT-AUDIO-SPEC section 4) is a short non-verbal sound that carries no event and no content; it has the lowest priority, is never queued, is dropped with an outcome reason when any other audio class is active, and never delays, preempts or fades another class.
 
-**Failure behavior:** No stale answer or visual tail may resume later. Ordinary announcer preemption also fences the superseded voice answer.
+**Failure behavior:** No stale answer or visual tail may resume later. Ordinary announcer preemption also fences the superseded voice answer. An interface sound that cannot be admitted is dropped and is never played late.
 
-**AC-VOICE-006:** Given a Voice turn is listening/decoding/answering/speaking; when a qualified critical alert is admitted; then the turn is cancelled and the urgent cue meets its acoustic deadline.
+**AC-VOICE-006:** Given a Voice turn is listening/decoding/answering/speaking; when a qualified critical alert is admitted; then the turn is cancelled and the urgent cue meets its acoustic deadline; and an interface sound that is playing or requested at that moment is cut or dropped at once, so that it never delays the urgent cue, never plays after it and records its outcome reason.
 
 **Verification:** synthetic, native, live; procedures TP-06, UAT-06; status NOT_RUN.
 
