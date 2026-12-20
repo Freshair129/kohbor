@@ -23,6 +23,7 @@ pub(crate) fn write(target: &Path, bytes: &[u8]) -> std::io::Result<()> {
         fs::rename(&tmp, target)
     })();
     if result.is_err() {
+        // Cleanup is best effort so the original I/O error remains the reported failure.
         let _ = fs::remove_file(&tmp);
     }
     result

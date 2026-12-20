@@ -1730,14 +1730,16 @@ fn write_new_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let result = file.write_all(bytes).and_then(|()| file.flush());
     if let Err(error) = result {
         drop(file);
-        let _ = fs::remove_file(path);
+        remove_if_exists(path);
         return Err(error);
     }
     Ok(())
 }
 
 fn remove_if_exists(path: &Path) {
-    let _ = fs::remove_file(path);
+    if fs::remove_file(path).is_err_and(|error| error.kind() != std::io::ErrorKind::NotFound) {
+        eprintln!("warning: could not remove file {}", path.display());
+    }
 }
 
 fn create_staging_dir(out_dir: &Path, package_id: &str, revision: u64) -> Result<PathBuf, String> {
