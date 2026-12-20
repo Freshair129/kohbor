@@ -9910,8 +9910,24 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "evidence_refs": [],
-        "implementation_refs": [],
+        "evidence_refs": [
+          "apps/desktop/tests/evidence/UI-041-044-synthetic.receipt.json"
+        ],
+        "implementation_refs": [
+          "apps/desktop/src/analytics/profileViewsModel.mjs",
+          "apps/desktop/src/analytics/profileViewsModel.d.mts",
+          "apps/desktop/src/analytics/profileRows.ts",
+          "apps/desktop/src/analytics/ProfileSection.tsx",
+          "apps/desktop/src/analytics/matchPageModel.mjs",
+          "apps/desktop/src/analytics/AnalyticsPage.tsx",
+          "apps/desktop/src/analytics/analyticsP01.css",
+          "apps/desktop/src/analytics/MatchLibraryList.tsx",
+          "apps/desktop/tests/analytics-profile-views-rows.test.ts",
+          "apps/desktop/tests/analytics-p01-model.test.ts",
+          "apps/desktop/tests/analytics-profile-views-model.test.ts",
+          "apps/desktop/tests/analytics-profile-views-render.test.ts",
+          "apps/desktop/tests/fixtures/profileViewsFixture.mjs"
+        ],
         "procedure_ids": [
           "TP-05",
           "UAT-05"
@@ -9970,8 +9986,24 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "evidence_refs": [],
-        "implementation_refs": [],
+        "evidence_refs": [
+          "apps/desktop/tests/evidence/UI-041-044-synthetic.receipt.json"
+        ],
+        "implementation_refs": [
+          "apps/desktop/src/analytics/profileViewsModel.mjs",
+          "apps/desktop/src/analytics/profileViewsModel.d.mts",
+          "apps/desktop/src/analytics/profileRows.ts",
+          "apps/desktop/src/analytics/ProfileSection.tsx",
+          "apps/desktop/src/analytics/matchPageModel.mjs",
+          "apps/desktop/src/analytics/AnalyticsPage.tsx",
+          "apps/desktop/src/analytics/analyticsP01.css",
+          "apps/desktop/src/analytics/ProfileViews.tsx",
+          "apps/desktop/src/analytics/performanceModel.mjs",
+          "apps/desktop/src/analytics/performanceModel.d.mts",
+          "apps/desktop/tests/analytics-profile-views-model.test.ts",
+          "apps/desktop/tests/analytics-profile-views-render.test.ts",
+          "apps/desktop/tests/fixtures/profileViewsFixture.mjs"
+        ],
         "procedure_ids": [
           "TP-05",
           "UAT-05"
@@ -10030,8 +10062,24 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "evidence_refs": [],
-        "implementation_refs": [],
+        "evidence_refs": [
+          "apps/desktop/tests/evidence/UI-041-044-synthetic.receipt.json"
+        ],
+        "implementation_refs": [
+          "apps/desktop/src/analytics/profileViewsModel.mjs",
+          "apps/desktop/src/analytics/profileViewsModel.d.mts",
+          "apps/desktop/src/analytics/profileRows.ts",
+          "apps/desktop/src/analytics/ProfileSection.tsx",
+          "apps/desktop/src/analytics/matchPageModel.mjs",
+          "apps/desktop/src/analytics/AnalyticsPage.tsx",
+          "apps/desktop/src/analytics/analyticsP01.css",
+          "apps/desktop/src/analytics/ProfileViews.tsx",
+          "apps/desktop/src/analytics/performanceModel.mjs",
+          "apps/desktop/src/analytics/performanceModel.d.mts",
+          "apps/desktop/tests/analytics-profile-views-model.test.ts",
+          "apps/desktop/tests/analytics-profile-views-render.test.ts",
+          "apps/desktop/tests/fixtures/profileViewsFixture.mjs"
+        ],
         "procedure_ids": [
           "TP-05",
           "UAT-05"
@@ -10090,8 +10138,22 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "evidence_refs": [],
-        "implementation_refs": [],
+        "evidence_refs": [
+          "apps/desktop/tests/evidence/UI-041-044-synthetic.receipt.json"
+        ],
+        "implementation_refs": [
+          "apps/desktop/src/analytics/profileViewsModel.mjs",
+          "apps/desktop/src/analytics/profileViewsModel.d.mts",
+          "apps/desktop/src/analytics/profileRows.ts",
+          "apps/desktop/src/analytics/ProfileSection.tsx",
+          "apps/desktop/src/analytics/matchPageModel.mjs",
+          "apps/desktop/src/analytics/AnalyticsPage.tsx",
+          "apps/desktop/src/analytics/analyticsP01.css",
+          "apps/desktop/src/analytics/ProfileViews.tsx",
+          "apps/desktop/tests/analytics-profile-views-model.test.ts",
+          "apps/desktop/tests/analytics-profile-views-render.test.ts",
+          "apps/desktop/tests/fixtures/profileViewsFixture.mjs"
+        ],
         "procedure_ids": [
           "TP-05",
           "UAT-05"
