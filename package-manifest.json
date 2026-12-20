@@ -15798,8 +15798,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 428944,
-      "sha256": "d2e1c8549bede326f89a3c4f5d561eb8cb8163ac92fe3cb7afd839718fa5383d"
+      "bytes": 433541,
+      "sha256": "c1d294160fcb453af1a7e2fd4df5b5fe020486655458b256e2f5ed093dae0fcb"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17948,13 +17948,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 51752,
-      "sha256": "731c18ebfccbd0b78ea4bf43aae2835f6223e97e55842f6449c876f69729120f"
+      "bytes": 52369,
+      "sha256": "89c45ad666f2e8954487f4ee30d9d931a4e67597a5f8cd45359c9d020d77934b"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 302825,
-      "sha256": "093c028e7625b2f35fac6805a5aa8b1340d4b16037ef0797a8db3925825a5a3f"
+      "bytes": 304399,
+      "sha256": "de746be507ecb2962bd5191007a6c344fd6c914f87c235d61bc11522d3bebe52"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -18143,8 +18143,8 @@
     },
     {
       "path": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
-      "bytes": 26616,
-      "sha256": "da76e1e7ed1cfadbd6c83bf802af7332cb6d7a86eb0c1998ed519ac540de91b0"
+      "bytes": 27155,
+      "sha256": "4e0501bb8fb2fd711b96d154c13a5ac2f5f45d483b677a5160aa7ed97aa275f6"
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",

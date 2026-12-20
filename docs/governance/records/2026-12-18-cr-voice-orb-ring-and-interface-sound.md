@@ -118,8 +118,8 @@ Rules added under the matrix (proposed text):
 - **OPEN O-9:** whether a voice answer (C5) that starts while a C6 sound plays preempts it (drafted) or waits for the sound's end (at most 120 ms by the spec's target).
 - **OPEN O-10:** a C6 request while the previous turn's spoken answer is still playing (C5 active): drafted as dropped `channel_busy`. A new key press supersedes the old turn (VOICE-003); the order in which the old answer is cancelled and the new open sound is requested decides whether the sound plays. The SPEC does not settle it.
 - **O-11 (answered 2026-12-18, DEC-VOICE-ORB-O6-O11-20261218):** requirement home. The owner chose to extend VOICE-006 (Priority preemption), not a new requirement and not MEDIA-005. The extension text is drafted in section 5.1 (agent draft, 2026-12-18); the owner reads it before any edit of `contracts/requirements.json`.
-- **OPEN O-12:** whether the Kohbor mixer channel can carry a sound that has no event (not verified; proposal section 6).
-- **OPEN O-13:** whether global mute silences the voice lane today (not verified; the SPEC says so for C6 only by this draft).
+- **O-12 (source reading 2026-12-20, DEC-VOICE-ORB-O12-O14-20261220):** whether the Kohbor mixer channel can carry a sound that has no event (not verified; proposal section 6).
+- **O-13 (source reading 2026-12-20, DEC-VOICE-ORB-O12-O14-20261220):** whether global mute silences the voice lane today (not verified; the SPEC says so for C6 only by this draft).
 
 ### 5.1 Part (c2): VOICE-006 extension for the C6 rules (draft, added 2026-12-18)
 
@@ -179,7 +179,7 @@ Code and tests that a later task will touch (a read of file names only; the impl
 - `crates/kohbor-audio/src/owner.rs`: `AudioClass` (new variant), `AudioClass::as_str`, the priority matrix in the request method and its doc comment, the mute branch; tests `crates/kohbor-audio/tests/owner_matrix.rs`, `owner_state.rs`, and `contract.rs` if the outcome schema changes.
 - `apps/desktop/src-tauri/src/audio/outcome.rs`, `recap.rs` (exclude C6 from the recap), `engine.rs`, and their tests (`tests_outcome.rs`).
 - The earcon trigger points and the drop rule on the voice side (`apps/desktop/src-tauri/src/voice/`); anything in `host.rs`, `audio/lanes.rs` or `commands.rs` needs the `events-audio` claim (local-voice card section 1).
-- The ring: `apps/desktop/src/orb/OrbStage.tsx`, `apps/desktop/src/orb/orbModel.ts`, `apps/desktop/src-tauri/src/orb/mod.rs`, `orb/host.rs`, `apps/desktop/tests/orb-model.test.ts`; the closed voice state comes from the existing `voice_live` (`apps/desktop/src-tauri/src/voice/live.rs`, `apps/desktop/src/voiceHudModel.ts`) and `contracts/runtime-status.schema.json` may need a closed field (**OPEN O-14**, not read in full).
+- The ring: `apps/desktop/src/orb/OrbStage.tsx`, `apps/desktop/src/orb/orbModel.ts`, `apps/desktop/src-tauri/src/orb/mod.rs`, `orb/host.rs`, `apps/desktop/tests/orb-model.test.ts`; the closed voice state comes from the existing `voice_live` (`apps/desktop/src-tauri/src/voice/live.rs`, `apps/desktop/src/voiceHudModel.ts`) and `contracts/runtime-status.schema.json` may need a closed field (O-14 answered 2026-12-20, DEC-VOICE-ORB-O12-O14-20261220: an in-app event to the orb, no runtime-status field).
 
 Build order and claims stay as in `coord:design/voice-ingame-interaction-20261216/OWNER-DECISIONS.md`: earcons after the EVENT-AUDIO-SPEC text and the owner's choice of sounds; the ring after the UI-009 record. The owner's 2026-12-15 instruction (no voice try-out until the other pending features are done) is unchanged.
 
@@ -198,9 +198,9 @@ Build order and claims stay as in `coord:design/voice-ingame-interaction-2026121
 | O-9 | C5 against an active C6 sound: preempt or wait | owner |
 | O-10 | C6 request while the previous answer is still spoken | owner |
 | O-11 | Requirement home for the C6 rules (none drafted) | **answered 2026-12-18: extend VOICE-006; text drafted in section 5.1, not approved** (DEC-VOICE-ORB-O6-O11-20261218) |
-| O-12 | Can the Kohbor mixer channel carry a sound with no event | implementer, then owner |
-| O-13 | Does global mute silence the voice lane today | implementer |
-| O-14 | Is a closed field needed in runtime-status for the voice state | implementer, then owner |
+| O-12 | Can the Kohbor mixer channel carry a sound with no event | **source reading 2026-12-20:** an event-less sound can reach the output under the Kohbor level and mute; C6 needs its own engine admission path; not run (DEC-VOICE-ORB-O12-O14-20261220) |
+| O-13 | Does global mute silence the voice lane today | **source reading 2026-12-20:** yes, the global mute silences the voice lane; not run (DEC-VOICE-ORB-O12-O14-20261220) |
+| O-14 | Is a closed field needed in runtime-status for the voice state | **answered 2026-12-20: in-app event to the orb, no runtime-status field** (DEC-VOICE-ORB-O12-O14-20261220) |
 | O-15 | Whether the ring requires the orb to be enabled in Settings, or has its own switch (drafted: the orb off switch hides it) | owner |
 | O-16 | How long a critical-alert lock keeps the indicator hidden (UI-009 does not state it for the orb either) | owner |
 | O-17 | The trigger of the "thin dim arc" (every time models are cold, or only after a refused press); the SPEC table and its edge cases read differently | owner |
