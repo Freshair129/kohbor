@@ -10,12 +10,12 @@ import {
   type ProfileActivityView as ActivityModel, type ProfileAggregateBase, type ProfileHeroesView as HeroesModel, type ProfileRecordsView as RecordsModel, type ProfileRow, type ScopeChip,
 } from "./profileViewsModel.mjs";
 
-const t = (locale: Locale, th: string, en: string) => (locale === "th" ? th : en);
-const number = (value: number) => value.toLocaleString("en-US", { maximumFractionDigits: 1 });
-const percent = (value: number) => `${Math.round(value * 100)}%`;
-const heroIcon = (heroId: string) => BUNDLED.icons.get(`hero:${heroId.replace(/^npc_dota_hero_/, "").toLowerCase()}`) ?? null;
-const dateText = (ms: number | null, locale: Locale) => (ms === null ? UNKNOWN_MARK : formatReplayMatchDate(ms, locale, true));
-const resultText = (locale: Locale, result: "win" | "loss" | null) => (result === "win" ? t(locale, "ชนะ", "Win") : result === "loss" ? t(locale, "แพ้", "Loss") : t(locale, "— ไม่ทราบ", "— unknown"));
+export const t = (locale: Locale, th: string, en: string) => (locale === "th" ? th : en);
+export const number = (value: number) => value.toLocaleString("en-US", { maximumFractionDigits: 1 });
+export const percent = (value: number) => `${Math.round(value * 100)}%`;
+export const heroIcon = (heroId: string) => BUNDLED.icons.get(`hero:${heroId.replace(/^npc_dota_hero_/, "").toLowerCase()}`) ?? null;
+export const dateText = (ms: number | null, locale: Locale) => (ms === null ? UNKNOWN_MARK : formatReplayMatchDate(ms, locale, true));
+export const resultText = (locale: Locale, result: "win" | "loss" | null) => (result === "win" ? t(locale, "ชนะ", "Win") : result === "loss" ? t(locale, "แพ้", "Loss") : t(locale, "— ไม่ทราบ", "— unknown"));
 
 /** The UI-028 scope chip: which matches, which patch, which hero filter, and how many the filter left out. */
 export function ScopeLine({ locale, chip }: { locale: Locale; chip: ScopeChip }) {
@@ -25,7 +25,7 @@ export function ScopeLine({ locale, chip }: { locale: Locale; chip: ScopeChip })
   </p>;
 }
 
-function LeftOut({ locale, model }: { locale: Locale; model: Pick<ProfileAggregateBase, "leftOut"> }) {
+export function LeftOut({ locale, model }: { locale: Locale; model: Pick<ProfileAggregateBase, "leftOut"> }) {
   if (model.leftOut.length === 0) return null;
   return <details className="a01-leftout" data-count={model.leftOut.length}>
     <summary>{t(locale, `ไม่นับ ${model.leftOut.length} แมตช์`, `${model.leftOut.length} matches left out`)}</summary>
@@ -33,12 +33,12 @@ function LeftOut({ locale, model }: { locale: Locale; model: Pick<ProfileAggrega
   </details>;
 }
 
-function Module({ locale, id, title, state, children }: { locale: Locale; id: string; title: string; state: string; children: ReactNode }) {
+export function Module({ locale, id, title, state, children }: { locale: Locale; id: string; title: string; state: string; children: ReactNode }) {
   return <section className="a01-module" data-module={id} data-state={state}><header><h3>{title}</h3><SourceBadge locale={locale} /></header>{children}</section>;
 }
 
 /** Why an aggregate view shows no figure yet: refused scope, still reading, or nothing to read. One reason, no number. */
-function NotReady({ locale, model, id, title }: { locale: Locale; model: ProfileAggregateBase; id: string; title: string }) {
+export function NotReady({ locale, model, id, title }: { locale: Locale; model: ProfileAggregateBase; id: string; title: string }) {
   const why = locale === "th" ? model.reasonTh : model.reasonEn;
   const hint = model.state === "mixed_patch" ? t(locale, "เลือกแพตช์จากช่องแพตช์ด้านบน", "Choose a patch in the patch box above")
     : model.state === "loading" ? t(locale, `อ่านแล้ว ${model.progress.read} จาก ${model.progress.total} แมตช์`, `${model.progress.read} of ${model.progress.total} matches read`) : undefined;
@@ -48,7 +48,7 @@ function NotReady({ locale, model, id, title }: { locale: Locale; model: Profile
   </Module>;
 }
 
-const MATCH_LABEL = (locale: Locale, count: number) => (count === 1 ? t(locale, "1 แมตช์", "1 match") : t(locale, `${count} แมตช์`, `${count} matches`));
+export const MATCH_LABEL = (locale: Locale, count: number) => (count === 1 ? t(locale, "1 แมตช์", "1 match") : t(locale, `${count} แมตช์`, `${count} matches`));
 
 /** A mean with the number of matches behind it, and the number that did not carry the value (unknown, never zero). */
 function MeanCell({ locale, stat, matches }: { locale: Locale; stat: { mean: number | null; n: number; unknown: number }; matches: number }) {

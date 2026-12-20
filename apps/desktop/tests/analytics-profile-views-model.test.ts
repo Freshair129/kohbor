@@ -12,9 +12,9 @@ const digestsOf = (rows: any[], values: (row: any, i: number) => any = () => ({}
 const hero = (model: any, id: string) => model.heroes.find((item: any) => item.heroId === id);
 const record = (model: any, id: string) => model.records.find((item: any) => item.id === id);
 
-test("the four views are open on the Profile bar; Overview, Trends and Breakdown stay closed (UI-028)", () => {
-  assert.deepEqual(PROFILE_VIEWS.filter(v => v.built).map(v => v.id), ["matches", "heroes", "maps", "records", "activity"]);
-  assert.deepEqual(PROFILE_VIEWS.filter(v => !v.built).map(v => v.id), ["overview", "trends", "breakdown"]);
+test("every view of the Profile bar is open (UI-028 as amended 2026-12-20)", () => {
+  assert.deepEqual(PROFILE_VIEWS.filter(v => v.built).map(v => v.id), ["overview", "matches", "heroes", "maps", "trends", "records", "activity", "breakdown"]);
+  assert.deepEqual(PROFILE_VIEWS.filter(v => !v.built).map(v => v.id), []);
 });
 
 test("Heroes and Records use only the metrics of the Performance tab; GPM and XPM are not added", () => {
