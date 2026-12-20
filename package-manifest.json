@@ -1308,8 +1308,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/ProfileSection.tsx",
-      "bytes": 12755,
-      "sha256": "82f1424446a75e0e615eff731b736d1a5b3b3cbad33b87146b5ca2560d2ef450"
+      "bytes": 12578,
+      "sha256": "5d7778741291b37c136ec70cdfdedd77604565df9f1d8e5abd0e4318f6ae3c34"
     },
     {
       "path": "apps/desktop/src/analytics/ProfileSummaryViews.tsx",
@@ -1318,8 +1318,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/ProfileViews.tsx",
-      "bytes": 18425,
-      "sha256": "1eb9bee18f7bf6c1c498e917e623d51a4c742e47bc3f60ceec1609a86b1c7722"
+      "bytes": 18229,
+      "sha256": "c3e94018b680bfa54a928b95eea8d6e12145aeec5f3b54085f66f1b3e54bc353"
     },
     {
       "path": "apps/desktop/src/analytics/ProviderControls.css",
@@ -1488,8 +1488,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/matchPageModel.mjs",
-      "bytes": 21022,
-      "sha256": "9afa1df8a84f682482123fe8d1a7a1383436e05761b1258caa01c3804ebefb04"
+      "bytes": 20641,
+      "sha256": "9a078266ec66a107e0a4b3f2db5268b80e9e4ca0da0a89ad6ff80342fc6d8cd7"
     },
     {
       "path": "apps/desktop/src/analytics/performanceModel.d.mts",
@@ -14863,8 +14863,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-profile-summary-model.test.ts",
-      "bytes": 22184,
-      "sha256": "a9a8c1dd2d3186440c749c330ab6f3c0418b8c265b41588a17867f390499fb5a"
+      "bytes": 21818,
+      "sha256": "0f2970b8edf27aa5aab7410dce262dcbbd7f25bdd0a80a64298fdfdf98effa6e"
     },
     {
       "path": "apps/desktop/tests/analytics-profile-summary-render.test.ts",
@@ -14873,13 +14873,13 @@
     },
     {
       "path": "apps/desktop/tests/analytics-profile-views-model.test.ts",
-      "bytes": 20817,
-      "sha256": "9e29e4b00b3db8952792bbb12459709da47819d34f9dee019aee94ae1d5904c1"
+      "bytes": 20459,
+      "sha256": "39b955e826e04f4de49c276d7037976f658b427f4c7df86aba319982a9c03363"
     },
     {
       "path": "apps/desktop/tests/analytics-profile-views-render.test.ts",
-      "bytes": 10654,
-      "sha256": "967a6d1d42ea71934212d4d3e6a38676233a4239f2018738b98cb9f6cce276a5"
+      "bytes": 10500,
+      "sha256": "70bee40db4c040c096178a18728c008e63dfbf5a82ab6dc59a36d093c4b4445c"
     },
     {
       "path": "apps/desktop/tests/analytics-profile-views-rows.test.ts",
@@ -17218,8 +17218,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 47997,
-      "sha256": "546cc722f03541f48f6ce05e30952f3fb0a627bf3af7530790d52b10fa6cc9a7"
+      "bytes": 48435,
+      "sha256": "86a05afed1c106129bd2e8a4da88f26b445f5269a11c6a19f0adeaeec3858cbe"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -18040,6 +18040,11 @@
       "path": "docs/governance/THIRD-PARTY-DATA.md",
       "bytes": 17600,
       "sha256": "faba3e59a95edc0fb893eb11035c922144f53b05d304978b9e070494061add22"
+    },
+    {
+      "path": "docs/governance/proposals/CR-GAMEDATA-DELIVERY-PROPOSAL.md",
+      "bytes": 11732,
+      "sha256": "70c7d10c164b6037cd3284f6d64386fcd05e69ec82cb103a778b589362cc4f08"
     },
     {
       "path": "docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md",
