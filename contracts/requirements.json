@@ -11062,6 +11062,7 @@
           "apps/desktop/src-tauri/src/lab_ui_evidence/index.rs",
           "apps/desktop/src-tauri/src/lab_ui_evidence/budget.rs",
           "apps/desktop/src-tauri/src/lab_ui_evidence/ledger.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/topology.rs",
           "apps/desktop/src-tauri/src/lab_ui_evidence/tests.rs",
           "apps/desktop/src-tauri/src/lab.rs"
         ],
