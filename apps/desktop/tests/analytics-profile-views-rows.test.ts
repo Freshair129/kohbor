@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import test, { after, before } from "node:test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { createTestViteServer } from "./support/viteTestServer.ts";
 
 let server: ViteDevServer;
 let profileRowFromEntry: (entry: any) => any;
 let profileRows: (entries: any) => any[];
 before(async () => {
-  server = await createServer({ root: new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, logLevel: "silent", optimizeDeps: { noDiscovery: true } });
+  server = await createTestViteServer();
   ({ profileRowFromEntry, profileRows } = await server.ssrLoadModule("/src/analytics/profileRows.ts") as any);
 });
 after(async () => { await server?.close(); });
