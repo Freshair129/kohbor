@@ -1,0 +1,164 @@
+{
+  "$comment": "ILLUSTRATIVE EXAMPLE for DESIGN.md section E. Every value is invented to show the shape (hashes are patterns, sizes and timings are not measurements). Case: two monitors, Dota in the main menu on monitor 0, Kohbor control window on monitor 1 showing the Idle Board headline 'ready'.",
+  "schema": "kohbor-lab-ui-evidence-set/1",
+  "schema_version": 1,
+  "evidence_id": "20261220T061958Z-uie-7c1a92fc6-k3f9q.e0007",
+  "run_id": "20261220T061958Z-uie-7c1a92fc6-k3f9q",
+  "seq": 7,
+  "folder": "e0007_062411Z_idle-headline-changed",
+  "triggers": [
+    {
+      "kind": "idle_headline_changed",
+      "source": "renderer",
+      "fired_mono_ms": 251480,
+      "detail": { "from": "launching", "to": "ready" }
+    }
+  ],
+  "captured_at_utc": "2026-12-20T06:24:11.412Z",
+  "captured_unix_ms": 1797747851412,
+  "mono_ms": 253012,
+  "settle_ms": 1500,
+  "topology": {
+    "class": "two_monitor_split",
+    "monitor_count": 2,
+    "monitors": [
+      { "monitor_index": 0, "primary": true, "rect": { "x": 0, "y": 0, "width": 1920, "height": 1080 }, "scale_factor": 1.0, "roles": ["dota"] },
+      { "monitor_index": 1, "primary": false, "rect": { "x": 1920, "y": 0, "width": 1920, "height": 1080 }, "scale_factor": 1.0, "roles": ["kohbor_control"] }
+    ],
+    "topology_seq": 1,
+    "changed_since_run_start": false
+  },
+  "artifacts": [
+    {
+      "artifact_id": "20261220T061958Z-uie-7c1a92fc6-k3f9q.e0007.dota-monitor",
+      "role": "dota_monitor",
+      "file": "e0007.dota-monitor.png",
+      "format": "png",
+      "byte_size": 2413977,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0001",
+      "pixel_width": 1920,
+      "pixel_height": 1080,
+      "method": "gdi_bitblt",
+      "monitor_index": 0,
+      "monitor_rect": { "x": 0, "y": 0, "width": 1920, "height": 1080 },
+      "source_rect": { "x": 0, "y": 0, "width": 1920, "height": 1080 },
+      "scale_factor": 1.0,
+      "contains": ["dota"],
+      "captured_mono_ms": 253012,
+      "t_rel_ms": 0,
+      "pixel_check": { "all_black": false, "single_colour": false }
+    },
+    {
+      "artifact_id": "20261220T061958Z-uie-7c1a92fc6-k3f9q.e0007.kohbor-monitor",
+      "role": "kohbor_monitor",
+      "file": "e0007.kohbor-monitor.png",
+      "format": "png",
+      "byte_size": 612044,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0002",
+      "pixel_width": 1920,
+      "pixel_height": 1080,
+      "method": "gdi_bitblt",
+      "monitor_index": 1,
+      "monitor_rect": { "x": 1920, "y": 0, "width": 1920, "height": 1080 },
+      "source_rect": { "x": 1920, "y": 0, "width": 1920, "height": 1080 },
+      "scale_factor": 1.0,
+      "contains": ["kohbor_control"],
+      "captured_mono_ms": 253031,
+      "t_rel_ms": 19,
+      "pixel_check": { "all_black": false, "single_colour": false }
+    },
+    {
+      "artifact_id": "20261220T061958Z-uie-7c1a92fc6-k3f9q.e0007.kohbor-view",
+      "role": "kohbor_view",
+      "file": "e0007.kohbor-view.png",
+      "format": "png",
+      "byte_size": 388120,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0003",
+      "pixel_width": 1904,
+      "pixel_height": 1001,
+      "method": "webview2_capture_preview",
+      "monitor_index": 1,
+      "monitor_rect": { "x": 1920, "y": 0, "width": 1920, "height": 1080 },
+      "source_rect": null,
+      "scale_factor": 1.0,
+      "contains": ["kohbor_control"],
+      "captured_mono_ms": 253149,
+      "t_rel_ms": 137,
+      "pixel_check": { "all_black": false, "single_colour": false }
+    }
+  ],
+  "unavailable": [],
+  "timing": {
+    "t0_mono_ms": 253012,
+    "monitor_skew_ms": 19,
+    "view_lag_ms": 137,
+    "skew_limit_ms": 100,
+    "skew_exceeded": false
+  },
+  "state": {
+    "host": {
+      "phase": "none",
+      "phase_since": "run_start",
+      "phase_age_ms": null,
+      "session_epoch": null,
+      "draft_screen": null,
+      "game_clock_s": null,
+      "gsi": { "intake_state": "receiving", "last_admitted_age_ms": 420, "ownership": "verified" },
+      "steam": { "steam_running": true, "dota_running": true, "launch_pending": false },
+      "capture": { "phase": "idle", "paused": false, "phase_reason": null }
+    },
+    "renderer": {
+      "report_state": "fresh",
+      "source": "renderer_reported",
+      "report_seq": 31,
+      "report_age_ms": 1532,
+      "page": "live",
+      "field_kind": "idle",
+      "idle_headline": "ready",
+      "layout_mode": "idle",
+      "arrangement": null,
+      "card_form": null,
+      "card_sections": null,
+      "too_small": false,
+      "second_monitor_setting": "right",
+      "pinned_side": null,
+      "popover": { "open": false, "slot": null },
+      "measured_box": null,
+      "viewport": { "inner_width": 1904, "inner_height": 1001, "device_pixel_ratio": 1.0 },
+      "phase_seen": "none",
+      "host_lost": false,
+      "locale": "th"
+    },
+    "agreement": { "phase": "agree", "geometry": "agree", "detail": null },
+    "kohbor_window": {
+      "state": "visible",
+      "outer_rect": { "x": 1912, "y": 0, "width": 1936, "height": 1048 },
+      "inner_size": { "width": 1904, "height": 1001 },
+      "scale_factor": 1.0,
+      "monitor_index": 1,
+      "foreground": false,
+      "maximized": true
+    },
+    "dota": {
+      "process_state": "running",
+      "window_state": "visible",
+      "rect": { "x": 0, "y": 0, "width": 1920, "height": 1080 },
+      "monitor_index": 0,
+      "fullscreen_hint": "borderless_fullscreen",
+      "foreground": true,
+      "occluded": false
+    },
+    "overlays": { "visible_to_capture": true }
+  },
+  "budget": {
+    "run_auto_sets": 6,
+    "run_manual_sets": 1,
+    "run_bytes": 18233410,
+    "total_bytes_after": 211500377,
+    "total_cap_bytes": 1000000000
+  },
+  "redaction": "none: frames are unredacted",
+  "privacy": "whole-monitor frames: can show other players' names and avatars, chat, and any other window on the captured monitors; local only, never uploaded; delete the folder to remove it",
+  "evidence": "diagnostic only, not acceptance evidence for any class",
+  "evidence_role": "diagnostic_attachment"
+}

@@ -11055,7 +11055,16 @@
         "procedure_refs": [
           "docs/quality/TEST-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src-tauri/src/lab_ui_evidence/mod.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/ids.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/model.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/index.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/budget.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/ledger.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/tests.rs",
+          "apps/desktop/src-tauri/src/lab.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-19"

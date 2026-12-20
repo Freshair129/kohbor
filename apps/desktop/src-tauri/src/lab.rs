@@ -14,6 +14,11 @@ pub(crate) mod minimap_recorder;
 #[path = "lab_debug_clips/mod.rs"]
 pub(crate) mod debug_clips;
 
+// LAB-003: UI evidence sets (pure core, W2; not wired yet).
+#[cfg(feature = "lab")]
+#[path = "lab_ui_evidence/mod.rs"]
+pub(crate) mod ui_evidence;
+
 #[cfg(any(feature = "lab", debug_assertions))]
 pub mod dev {
     use super::*;

@@ -1,0 +1,18 @@
+{
+  "$id": "kohbor-lab-ui-evidence/1/ledger",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "total_cap_bytes", "total_bytes", "counted_by", "counted_at_utc", "stopped", "runs"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "total_cap_bytes": { "type": "integer", "minimum": 1 },
+    "total_bytes": { "type": "integer", "minimum": 0, "description": "bytes of the whole ui-evidence folder" },
+    "counted_by": { "enum": ["folder_scan", "running_total"], "description": "running_total is corrected by a folder scan at run start and after every 20 sets" },
+    "counted_at_utc": { "$ref": "defs#/$defs/utc" },
+    "stopped": { "type": ["object", "null"], "additionalProperties": false, "required": ["reason", "at_utc", "run_id"],
+                 "properties": { "reason": { "enum": ["cap_reached", "write_failed", "disk_full"] }, "at_utc": { "$ref": "defs#/$defs/utc" }, "run_id": { "$ref": "defs#/$defs/run_id" } },
+                 "description": "null = saving is allowed. A stop is re-evaluated at every run start from a fresh folder scan, so deleting evidence re-enables saving" },
+    "runs": { "type": "array", "items": { "type": "object", "additionalProperties": false,
+              "required": ["run_id", "sets", "bytes", "closed"],
+              "properties": { "run_id": { "$ref": "defs#/$defs/run_id" }, "sets": { "type": "integer" }, "bytes": { "type": "integer" }, "closed": { "type": ["boolean", "null"] } } } }
+  }
+}

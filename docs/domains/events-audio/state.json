@@ -188,6 +188,11 @@
       "role": "reference"
     },
     {
+      "path": "apps/desktop/src-tauri/src/lab_ui_evidence",
+      "type": "code",
+      "role": "reference"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/mixer",
       "type": "code",
       "role": "reference"
