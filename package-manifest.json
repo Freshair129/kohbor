@@ -16118,8 +16118,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 614728,
-      "sha256": "854ddf0f69d7dd5411131213d5ccb10d445690916584ed8bfee9ea088cf785bb"
+      "bytes": 614815,
+      "sha256": "3d8edeb5753d5064dcc96c295085f68ed6cabb465ca54e3bde61b5f92bc63460"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -18428,8 +18428,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 109490,
-      "sha256": "358f0bdb55feb5f8d11459a80d565392c9b8005a494ea650853858188952532e"
+      "bytes": 109551,
+      "sha256": "377744520ece4195942d39aac4ab0890dd6636858d50f5977ba35cd037f69573"
     },
     {
       "path": "docs/requirements/SRS.md",
@@ -19492,6 +19492,11 @@
       "sha256": "8f16e6b04dca98ff3fe514168c5e39556baf39cba6ed34aa30471f6fec34a084"
     },
     {
+      "path": "tools/lab_ui_evidence.py",
+      "bytes": 61797,
+      "sha256": "c9fff64e1e227b518c18d09b6ceac7b977c6b938895b15323b10a2c65c87aac6"
+    },
+    {
       "path": "tools/last_seen_ac5_from_recording.py",
       "bytes": 22677,
       "sha256": "ddafbdf600ecf58a6a74086d64fed206e53dc5c63571342c8fca9e623f2f36a3"
@@ -19740,6 +19745,11 @@
       "path": "tools/tests/test_janitor.py",
       "bytes": 21938,
       "sha256": "51333ff8e5167589c7157997a2ccfe14787aee46c8f4e417784946da41808c67"
+    },
+    {
+      "path": "tools/tests/test_lab_ui_evidence.py",
+      "bytes": 28256,
+      "sha256": "4ee184db60f1a975d93cdd49f23976f56b02e7c39e8fb1df4e6d690b68a2a304"
     },
     {
       "path": "tools/tests/test_last_seen_transform_error.py",
