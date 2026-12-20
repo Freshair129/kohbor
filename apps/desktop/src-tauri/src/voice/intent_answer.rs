@@ -1,6 +1,7 @@
 use kohbor_voice::answer::{AnswerProvider, AnswerReply};
 use kohbor_voice::intent::{
-    parse_intent, AliasTable, AskBackReason, Intent, IntentContext, Outcome, RoleTags, TimerItem,
+    parse_intent, resolve_hero_name, AliasTable, AskBackReason, HeroNameOutcome, Intent,
+    IntentContext, Outcome, PendingCommand, RoleTags, TimerItem,
 };
 use kohbor_voice::stt::Transcript;
 
@@ -63,6 +64,15 @@ pub(crate) trait WallClock: Send {
 
 pub(crate) const UNDO_WINDOW_MS: u64 = 8_000;
 
+pub(crate) const UNDO_HINT_STARTS: u32 = 3;
+pub(crate) const ASK_BACK_WINDOW_MS: u64 = 8_000;
+
+pub(crate) trait TimerRemaining: Send {
+    /// Seconds left on the running timer of this slot and kind.
+    /// `None` when it is not running or not known.
+    fn remaining_s(&self, slot: u8, kind: TimerKindReq) -> Option<u32>;
+}
+
 pub(crate) struct IntentAnswerParts {
     pub(crate) inner: Box<dyn AnswerProvider + Send>,
     pub(crate) aliases: Box<dyn AliasTable + Send>,
@@ -73,6 +83,7 @@ pub(crate) struct IntentAnswerParts {
     pub(crate) game_clock: Box<dyn GameClock + Send>,
     pub(crate) names: Box<dyn HeroNames + Send>,
     pub(crate) wall: Box<dyn WallClock + Send>,
+    pub(crate) remaining: Box<dyn TimerRemaining + Send>,
 }
 
 #[derive(Clone, Copy)]
@@ -82,9 +93,26 @@ pub(crate) struct LastAction {
     at_ms: u64,
 }
 
+#[derive(Clone, Copy)]
+struct PendingAskBack {
+    kind: TimerKindReq,
+    key_down_game_s: Option<i64>,
+    at_ms: u64,
+}
+
+enum TurnRoute {
+    Parsed(Outcome),
+    PendingName {
+        pending: PendingAskBack,
+        resolution: HeroNameOutcome,
+    },
+}
+
 pub(crate) struct IntentAnswer {
     parts: IntentAnswerParts,
     last_action: Option<LastAction>,
+    pending_ask_back: Option<PendingAskBack>,
+    successful_starts: u32,
 }
 
 impl IntentAnswer {
@@ -92,6 +120,8 @@ impl IntentAnswer {
         Self {
             parts,
             last_action: None,
+            pending_ask_back: None,
+            successful_starts: 0,
         }
     }
 }
@@ -103,45 +133,80 @@ impl AnswerProvider for IntentAnswer {
             return answer_sentence("ไม่ได้ยิน".to_owned());
         }
 
+        let pending_ask_back = self.pending_ask_back.take();
         let mut enemies = self.parts.roster.known_enemies();
         enemies.sort_by_key(|(slot, _)| *slot);
         let known_enemies = enemies
             .iter()
             .map(|(_, hero_id)| hero_id.clone())
             .collect::<Vec<_>>();
-        let outcome = parse_intent(
-            text,
-            &IntentContext {
+        let route = {
+            let context = IntentContext {
                 aliases: self.parts.aliases.as_ref(),
                 role_tags: self.parts.role_tags.as_ref(),
                 known_enemies: &known_enemies,
-            },
-        );
+            };
+            match parse_intent(text, &context) {
+                Outcome::NotUnderstood => match pending_ask_back {
+                    Some(pending) => {
+                        let now_ms = self.parts.wall.now_ms();
+                        match now_ms.checked_sub(pending.at_ms) {
+                            Some(age_ms) if age_ms <= ASK_BACK_WINDOW_MS => {
+                                TurnRoute::PendingName {
+                                    pending,
+                                    resolution: resolve_hero_name(text, &context),
+                                }
+                            }
+                            _ => TurnRoute::Parsed(Outcome::NotUnderstood),
+                        }
+                    }
+                    None => TurnRoute::Parsed(Outcome::NotUnderstood),
+                },
+                outcome => TurnRoute::Parsed(outcome),
+            }
+        };
 
+        match route {
+            TurnRoute::PendingName {
+                pending,
+                resolution,
+            } => self.answer_pending_name(pending, resolution, &enemies, question, abort),
+            TurnRoute::Parsed(outcome) => self.answer_outcome(outcome, &enemies, question, abort),
+        }
+    }
+}
+
+impl IntentAnswer {
+    fn answer_outcome(
+        &mut self,
+        outcome: Outcome,
+        enemies: &[(u8, String)],
+        question: &Transcript,
+        abort: &dyn Fn() -> bool,
+    ) -> AnswerReply {
         match outcome {
             Outcome::Intent(Intent::StartEnemyItemTimer { item, hero_id, .. }) => {
                 let kind = match item {
                     TimerItem::Bkb => TimerKindReq::Bkb,
                 };
-                self.start_timer(&enemies, &hero_id, kind)
+                self.start_timer(enemies, &hero_id, kind)
             }
             Outcome::Intent(Intent::StartEnemyUltTimer { hero_id, .. }) => {
-                self.start_timer(&enemies, &hero_id, TimerKindReq::Ult)
+                self.start_timer(enemies, &hero_id, TimerKindReq::Ult)
             }
             Outcome::Intent(Intent::Cancel) => self.cancel_last_action(),
-            Outcome::AskBack { reason, candidates } => match reason {
-                AskBackReason::AmbiguousHero | AskBackReason::AmbiguousCarry => {
-                    let names = candidates
-                        .iter()
-                        .map(|hero_id| self.display_name(hero_id))
-                        .collect::<Vec<_>>()
-                        .join(" หรือ ");
-                    answer_sentence(format!("ไม่แน่ใจว่าหมายถึงตัวไหน {names} พูดชื่ออีกครั้ง"))
-                }
-                AskBackReason::NoCarryKnown => {
-                    answer_sentence("ยังไม่รู้ว่าใครเป็นแครี่ พูดชื่อฮีโร่แทน".to_owned())
-                }
-            },
+            Outcome::AskBack {
+                reason,
+                candidates,
+                command,
+            } => {
+                self.pending_ask_back = Some(PendingAskBack {
+                    kind: timer_kind_for_command(command),
+                    key_down_game_s: self.parts.game_clock.key_down_game_s(),
+                    at_ms: self.parts.wall.now_ms(),
+                });
+                self.ask_back_sentence(reason, &candidates)
+            }
             Outcome::NotAnEnemy { hero_id } => {
                 answer_sentence(format!("ไม่เห็น {} ฝั่งศัตรู", self.display_name(&hero_id)))
             }
@@ -151,9 +216,41 @@ impl AnswerProvider for IntentAnswer {
             | Outcome::NotUnderstood => self.parts.inner.answer(question, abort),
         }
     }
-}
 
-impl IntentAnswer {
+    fn answer_pending_name(
+        &mut self,
+        pending: PendingAskBack,
+        resolution: HeroNameOutcome,
+        enemies: &[(u8, String)],
+        question: &Transcript,
+        abort: &dyn Fn() -> bool,
+    ) -> AnswerReply {
+        match resolution {
+            HeroNameOutcome::Enemy(hero_id) => {
+                self.start_timer_at(enemies, &hero_id, pending.kind, pending.key_down_game_s)
+            }
+            HeroNameOutcome::NotAnEnemy(hero_id) => {
+                answer_sentence(format!("ไม่เห็น {} ฝั่งศัตรู", self.display_name(&hero_id)))
+            }
+            HeroNameOutcome::Ambiguous(_) => answer_sentence("ลองพูดชื่อเต็ม".to_owned()),
+            HeroNameOutcome::NotAHeroName => self.parts.inner.answer(question, abort),
+        }
+    }
+
+    fn ask_back_sentence(&self, reason: AskBackReason, candidates: &[String]) -> AnswerReply {
+        match reason {
+            AskBackReason::AmbiguousHero | AskBackReason::AmbiguousCarry => {
+                let names = candidates
+                    .iter()
+                    .map(|hero_id| self.display_name(hero_id))
+                    .collect::<Vec<_>>()
+                    .join(" หรือ ");
+                answer_sentence(names)
+            }
+            AskBackReason::NoCarryKnown => answer_sentence("แครี่ตัวไหน พูดชื่อ".to_owned()),
+        }
+    }
+
     fn display_name(&self, hero_id: &str) -> String {
         self.parts
             .names
@@ -167,6 +264,17 @@ impl IntentAnswer {
         hero_id: &str,
         kind: TimerKindReq,
     ) -> AnswerReply {
+        let key_down_game_s = self.parts.game_clock.key_down_game_s();
+        self.start_timer_at(enemies, hero_id, kind, key_down_game_s)
+    }
+
+    fn start_timer_at(
+        &mut self,
+        enemies: &[(u8, String)],
+        hero_id: &str,
+        kind: TimerKindReq,
+        key_down_game_s: Option<i64>,
+    ) -> AnswerReply {
         let Some(slot) = enemies
             .iter()
             .find_map(|(slot, candidate)| (candidate == hero_id).then_some(*slot))
@@ -175,7 +283,7 @@ impl IntentAnswer {
         };
 
         let name = self.display_name(hero_id);
-        let Some(key_down_game_s) = self.parts.game_clock.key_down_game_s() else {
+        let Some(key_down_game_s) = key_down_game_s else {
             return answer_sentence("ยังไม่รู้เวลาในเกม จับเวลาไม่ได้".to_owned());
         };
 
@@ -190,14 +298,22 @@ impl IntentAnswer {
                     kind,
                     at_ms: self.parts.wall.now_ms(),
                 });
+                self.successful_starts = self.successful_starts.saturating_add(1);
                 let sentence = match kind {
-                    TimerKindReq::Bkb => {
-                        format!("เริ่มจับเวลา BKB ของ {name} ประมาณ {duration_s} วินาที")
-                    }
-                    TimerKindReq::Ult => format!("เริ่มจับเวลาอัลติของ {name} ประมาณ {duration_s} วินาที"),
+                    TimerKindReq::Bkb => format!("{name} BKB ประมาณ {duration_s} วิ"),
+                    TimerKindReq::Ult => format!("{name} อัลติ ประมาณ {duration_s} วิ"),
                 };
-                answer_sentence(sentence)
+                let mut clauses = vec![sentence];
+                if self.successful_starts <= UNDO_HINT_STARTS {
+                    clauses.push("พูด ยกเลิก ถ้าผิด".to_owned());
+                }
+                answer_clauses(clauses)
             }
+            Err(StartError::TimerRunning) => answer_sentence(running_timer_sentence(
+                kind,
+                &name,
+                self.parts.remaining.remaining_s(slot, kind),
+            )),
             Err(error) => answer_sentence(start_error_sentence(error, kind, &name)),
         }
     }
@@ -229,10 +345,32 @@ impl IntentAnswer {
 }
 
 fn answer_sentence(sentence: String) -> AnswerReply {
+    answer_clauses(vec![sentence])
+}
+
+fn answer_clauses(clauses: Vec<String>) -> AnswerReply {
     AnswerReply::Answer(kohbor_voice::answer::AnswerText::new(
         "th".to_owned(),
-        vec![sentence],
+        clauses,
     ))
+}
+
+fn timer_kind_for_command(command: PendingCommand) -> TimerKindReq {
+    match command {
+        PendingCommand::ItemTimer(TimerItem::Bkb) => TimerKindReq::Bkb,
+        PendingCommand::UltTimer => TimerKindReq::Ult,
+    }
+}
+
+fn running_timer_sentence(kind: TimerKindReq, name: &str, remaining_s: Option<u32>) -> String {
+    let timer = match kind {
+        TimerKindReq::Bkb => "BKB",
+        TimerKindReq::Ult => "อัลติ",
+    };
+    match remaining_s.filter(|seconds| *seconds > 0) {
+        Some(seconds) => format!("{name} {timer} จับอยู่แล้ว เหลือ {seconds} วิ"),
+        None => format!("{name} {timer} จับอยู่แล้ว"),
+    }
 }
 
 fn start_error_sentence(error: StartError, kind: TimerKindReq, name: &str) -> String {
@@ -242,12 +380,11 @@ fn start_error_sentence(error: StartError, kind: TimerKindReq, name: &str) -> St
             format!("ยังไม่รู้คูลดาวน์ของ {name} จับเวลาไม่ได้")
         }
         StartError::TimerRunning => {
-            // Thai text takes no space before ของ; the Latin BKB keeps one.
             let timer = match kind {
-                TimerKindReq::Bkb => "BKB ",
+                TimerKindReq::Bkb => "BKB",
                 TimerKindReq::Ult => "อัลติ",
             };
-            format!("{timer}ของ {name} กำลังจับเวลาอยู่แล้ว")
+            format!("{name} {timer} จับอยู่แล้ว")
         }
         StartError::TimerCapReached => "จับเวลาเต็มแล้ว".to_owned(),
         StartError::InvalidEnemySlot => "หาช่องของศัตรูไม่เจอ".to_owned(),
@@ -259,7 +396,7 @@ fn start_error_sentence(error: StartError, kind: TimerKindReq, name: &str) -> St
 mod tests {
     use super::{
         EnemyRoster, GameClock, HeroNames, IntentAnswer, IntentAnswerParts, StartError,
-        TimerKindReq, TimerResetter, TimerStarter, WallClock, UNDO_WINDOW_MS,
+        TimerKindReq, TimerRemaining, TimerResetter, TimerStarter, WallClock, UNDO_WINDOW_MS,
     };
     use kohbor_voice::answer::{AnswerProvider, AnswerReply, AnswerState, AnswerText};
     use kohbor_voice::intent::{normalize, AliasTable, HeroId, Role, RoleTags};
@@ -309,6 +446,8 @@ mod tests {
                 ("sniper", SNIPER),
                 ("twinblade", FAKE_A),
                 ("twinblade", FAKE_B),
+                ("fakenamea", FAKE_A),
+                ("fakenameb", FAKE_B),
             ]
             .into_iter()
             .map(|(alias, hero_id)| (normalize(alias), hero_id.to_owned()))
@@ -391,6 +530,18 @@ mod tests {
 
     struct FakeResetter {
         shared: Arc<Mutex<ResetterState>>,
+    }
+
+    struct FakeRemaining {
+        calls: Arc<Mutex<Vec<(u8, TimerKindReq)>>>,
+        values: Arc<Mutex<VecDeque<Option<u32>>>>,
+    }
+
+    impl TimerRemaining for FakeRemaining {
+        fn remaining_s(&self, slot: u8, kind: TimerKindReq) -> Option<u32> {
+            self.calls.lock().unwrap().push((slot, kind));
+            self.values.lock().unwrap().pop_front().flatten()
+        }
     }
 
     #[derive(Clone, Debug, PartialEq, Eq)]
@@ -478,6 +629,8 @@ mod tests {
         role_checks: Arc<Mutex<Vec<(String, Role)>>>,
         clock: FakeClock,
         wall: FakeWall,
+        remaining_calls: Arc<Mutex<Vec<(u8, TimerKindReq)>>>,
+        remaining_values: Arc<Mutex<VecDeque<Option<u32>>>>,
     }
 
     impl Harness {
@@ -486,6 +639,8 @@ mod tests {
             let roster_reads = Arc::new(Mutex::new(0));
             let starter = Arc::new(Mutex::new(StarterState::default()));
             let resetter = Arc::new(Mutex::new(ResetterState::default()));
+            let remaining_calls = Arc::new(Mutex::new(Vec::new()));
+            let remaining_values = Arc::new(Mutex::new(VecDeque::new()));
             let carry_ids = Arc::new(Mutex::new(vec![PHANTOM.to_owned()]));
             let role_checks = Arc::new(Mutex::new(Vec::new()));
             let clock = FakeClock {
@@ -543,6 +698,10 @@ mod tests {
                     now_ms: wall.now_ms.clone(),
                     reads: wall.reads.clone(),
                 }),
+                remaining: Box::new(FakeRemaining {
+                    calls: remaining_calls.clone(),
+                    values: remaining_values.clone(),
+                }),
             });
             Self {
                 provider,
@@ -554,6 +713,8 @@ mod tests {
                 role_checks,
                 clock,
                 wall,
+                remaining_calls,
+                remaining_values,
             }
         }
 
@@ -620,6 +781,16 @@ mod tests {
         );
     }
 
+    fn assert_started_timer_reply(reply: &AnswerReply, readback: &str) {
+        assert_eq!(
+            reply_view(reply),
+            ReplyView::Answer(
+                "th".to_owned(),
+                vec![readback.to_owned(), "พูด ยกเลิก ถ้าผิด".to_owned()]
+            )
+        );
+    }
+
     fn start_call(slot: u8, kind: TimerKindReq, game_s: i64) -> StarterCall {
         StarterCall {
             slot,
@@ -651,7 +822,7 @@ mod tests {
 
         let reply = harness.answer("Storm Spirit ฝั่งนู้น อัลติแล้ว");
 
-        assert_thai_answer(&reply, "เริ่มจับเวลาอัลติของ Storm Spirit ประมาณ 117 วินาที");
+        assert_started_timer_reply(&reply, "Storm Spirit อัลติ ประมาณ 117 วิ");
         assert_eq!(
             harness.starter_calls(),
             vec![start_call(4, TimerKindReq::Ult, 123)]
@@ -668,7 +839,7 @@ mod tests {
 
         let reply = harness.answer("PA ฝั่งนู้น BKB แล้ว");
 
-        assert_thai_answer(&reply, "เริ่มจับเวลา BKB ของ Phantom Assassin ประมาณ 93 วินาที");
+        assert_started_timer_reply(&reply, "Phantom Assassin BKB ประมาณ 93 วิ");
         assert_eq!(
             harness.starter_calls(),
             vec![start_call(1, TimerKindReq::Bkb, 123)]
@@ -718,12 +889,12 @@ mod tests {
             (
                 "Storm Spirit ฝั่งนู้น อัลติแล้ว",
                 StartError::TimerRunning,
-                "อัลติของ Storm Spirit กำลังจับเวลาอยู่แล้ว",
+                "Storm Spirit อัลติ จับอยู่แล้ว",
             ),
             (
                 "PA ฝั่งนู้น BKB แล้ว",
                 StartError::TimerRunning,
-                "BKB ของ Phantom Assassin กำลังจับเวลาอยู่แล้ว",
+                "Phantom Assassin BKB จับอยู่แล้ว",
             ),
             (
                 "Storm Spirit ฝั่งนู้น อัลติแล้ว",
@@ -756,7 +927,7 @@ mod tests {
 
         let reply = harness.answer("carry ฝั่งนู้น BKB แล้ว");
 
-        assert_thai_answer(&reply, "เริ่มจับเวลา BKB ของ Phantom Assassin ประมาณ 95 วินาที");
+        assert_started_timer_reply(&reply, "Phantom Assassin BKB ประมาณ 95 วิ");
         assert_eq!(
             harness.starter_calls(),
             vec![start_call(2, TimerKindReq::Bkb, 123)]
@@ -779,10 +950,7 @@ mod tests {
 
         let reply = harness.answer("Twinblada ฝั่งนู้น อัลติแล้ว");
 
-        assert_thai_answer(
-            &reply,
-            "ไม่แน่ใจว่าหมายถึงตัวไหน Twin A หรือ npc_dota_hero_fake_b พูดชื่ออีกครั้ง",
-        );
+        assert_thai_answer(&reply, "Twin A หรือ npc_dota_hero_fake_b");
         assert!(harness.starter_calls().is_empty());
         assert!(harness.resetter_calls().is_empty());
         assert!(harness.inner_texts().is_empty());
@@ -795,10 +963,7 @@ mod tests {
 
         let reply = harness.answer("carry ฝั่งนู้น BKB แล้ว");
 
-        assert_thai_answer(
-            &reply,
-            "ไม่แน่ใจว่าหมายถึงตัวไหน Phantom Assassin หรือ Storm Spirit พูดชื่ออีกครั้ง",
-        );
+        assert_thai_answer(&reply, "Phantom Assassin หรือ Storm Spirit");
         assert!(harness.starter_calls().is_empty());
         assert!(harness.resetter_calls().is_empty());
         assert!(harness.inner_texts().is_empty());
@@ -811,7 +976,7 @@ mod tests {
 
         let reply = harness.answer("carry ฝั่งนู้น BKB แล้ว");
 
-        assert_thai_answer(&reply, "ยังไม่รู้ว่าใครเป็นแครี่ พูดชื่อฮีโร่แทน");
+        assert_thai_answer(&reply, "แครี่ตัวไหน พูดชื่อ");
         assert!(harness.starter_calls().is_empty());
         assert!(harness.resetter_calls().is_empty());
         assert!(harness.inner_texts().is_empty());
@@ -822,7 +987,8 @@ mod tests {
         let mut harness = Harness::new(&[(3, PHANTOM)]);
         harness.wall.set(0);
         harness.push_start_result(Ok(95));
-        let _ = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        let started = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        assert_started_timer_reply(&started, "Phantom Assassin BKB ประมาณ 95 วิ");
         harness.wall.set(UNDO_WINDOW_MS - 1);
 
         let reply = harness.answer("ยกเลิก");
@@ -838,7 +1004,8 @@ mod tests {
     fn cancel_at_exactly_the_undo_window_boundary_is_allowed() {
         let mut harness = Harness::new(&[(3, PHANTOM)]);
         harness.wall.set(0);
-        let _ = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        let started = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        assert_started_timer_reply(&started, "Phantom Assassin BKB ประมาณ 95 วิ");
         harness.wall.set(UNDO_WINDOW_MS);
 
         let reply = harness.answer("ไม่ใช่");
@@ -854,7 +1021,8 @@ mod tests {
     fn cancel_after_the_undo_window_does_not_reset_a_stale_timer() {
         let mut harness = Harness::new(&[(3, PHANTOM)]);
         harness.wall.set(0);
-        let _ = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        let started = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        assert_started_timer_reply(&started, "Phantom Assassin BKB ประมาณ 95 วิ");
         harness.wall.set(UNDO_WINDOW_MS + 1);
 
         let reply = harness.answer("ยกเลิก");
@@ -892,7 +1060,8 @@ mod tests {
     #[test]
     fn reset_failure_is_reported_and_still_clears_the_undo_action() {
         let mut harness = Harness::new(&[(3, PHANTOM)]);
-        let _ = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        let started = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        assert_started_timer_reply(&started, "Phantom Assassin BKB ประมาณ 95 วิ");
         harness.push_reset_result(Err(StartError::InvalidEnemySlot));
 
         let failed_reset = harness.answer("ยกเลิก");
@@ -909,7 +1078,8 @@ mod tests {
     #[test]
     fn a_second_cancel_after_success_does_not_reset_again() {
         let mut harness = Harness::new(&[(3, PHANTOM)]);
-        let _ = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        let started = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        assert_started_timer_reply(&started, "Phantom Assassin BKB ประมาณ 95 วิ");
 
         let first = harness.answer("ยกเลิก");
         let second = harness.answer("ยกเลิก");
@@ -926,9 +1096,11 @@ mod tests {
     fn a_new_successful_start_replaces_the_previous_undo_action() {
         let mut harness = Harness::new(&[(0, STORM), (4, PHANTOM)]);
         harness.wall.set(100);
-        let _ = harness.answer("Storm Spirit ฝั่งนู้น อัลติแล้ว");
+        let started_ult = harness.answer("Storm Spirit ฝั่งนู้น อัลติแล้ว");
+        assert_started_timer_reply(&started_ult, "Storm Spirit อัลติ ประมาณ 95 วิ");
         harness.wall.set(200);
-        let _ = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        let started_bkb = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        assert_started_timer_reply(&started_bkb, "Phantom Assassin BKB ประมาณ 95 วิ");
         harness.wall.set(200 + UNDO_WINDOW_MS);
 
         let reply = harness.answer("ยกเลิก");
@@ -944,11 +1116,12 @@ mod tests {
     fn a_failed_start_leaves_the_previous_undo_action_unchanged() {
         let mut harness = Harness::new(&[(0, STORM), (4, PHANTOM)]);
         harness.wall.set(100);
-        let _ = harness.answer("Storm Spirit ฝั่งนู้น อัลติแล้ว");
+        let started = harness.answer("Storm Spirit ฝั่งนู้น อัลติแล้ว");
+        assert_started_timer_reply(&started, "Storm Spirit อัลติ ประมาณ 95 วิ");
         harness.wall.set(200);
         harness.push_start_result(Err(StartError::TimerRunning));
         let failed = harness.answer("PA ฝั่งนู้น BKB แล้ว");
-        assert_thai_answer(&failed, "BKB ของ Phantom Assassin กำลังจับเวลาอยู่แล้ว");
+        assert_thai_answer(&failed, "Phantom Assassin BKB จับอยู่แล้ว");
         harness.wall.set(100 + UNDO_WINDOW_MS);
 
         let reply = harness.answer("ยกเลิก");
@@ -978,7 +1151,7 @@ mod tests {
 
         let reply = harness.answer("Storm Spirit ฝั่งนู้น อัลติแล้ว");
 
-        assert_thai_answer(&reply, "เริ่มจับเวลาอัลติของ Storm Spirit ประมาณ 117 วินาที");
+        assert_started_timer_reply(&reply, "Storm Spirit อัลติ ประมาณ 117 วิ");
         assert_eq!(
             harness.starter_calls(),
             vec![start_call(0, TimerKindReq::Ult, 123)]
@@ -1048,14 +1221,12 @@ mod tests {
                 "th".to_owned(),
                 vec!["คำตอบเหมือนกัน".to_owned()],
             )));
-            let replies = [
-                harness.answer("Storm Spirit ฝั่งนู้น อัลติแล้ว"),
-                harness.answer("ออกอะไรดี"),
-                harness.answer("ยกเลิก"),
-            ]
-            .iter()
-            .map(reply_view)
-            .collect();
+            let started = harness.answer("Storm Spirit ฝั่งนู้น อัลติแล้ว");
+            assert_started_timer_reply(&started, "Storm Spirit อัลติ ประมาณ 95 วิ");
+            let replies = [started, harness.answer("ออกอะไรดี"), harness.answer("ยกเลิก")]
+                .iter()
+                .map(reply_view)
+                .collect();
             (replies, harness.starter_calls(), harness.resetter_calls())
         }
 
@@ -1103,7 +1274,8 @@ mod tests {
     fn cancel_with_a_wall_clock_that_went_backwards_is_outside_the_window() {
         let mut harness = Harness::new(&[(3, PHANTOM)]);
         harness.wall.set(10_000);
-        let _ = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        let started = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        assert_started_timer_reply(&started, "Phantom Assassin BKB ประมาณ 95 วิ");
         harness.wall.set(9_000);
 
         let reply = harness.answer("ยกเลิก");
@@ -1129,5 +1301,448 @@ mod tests {
         let cancel = harness.answer("ยกเลิก");
         assert_thai_answer(&cancel, "ไม่มีอะไรให้ยกเลิก");
         assert!(harness.resetter_calls().is_empty());
+    }
+
+    #[test]
+    fn successful_bkb_and_ult_readbacks_use_the_contract_wording() {
+        for (text, expected) in [
+            ("PA ฝั่งนู้น BKB แล้ว", "Phantom Assassin BKB ประมาณ 95 วิ"),
+            ("Storm Spirit ฝั่งนู้น อัลติแล้ว", "Storm Spirit อัลติ ประมาณ 95 วิ"),
+        ] {
+            let mut harness = Harness::new(&[(3, PHANTOM), (4, STORM)]);
+            let reply = harness.answer(text);
+            assert_started_timer_reply(&reply, expected);
+        }
+    }
+
+    #[test]
+    fn ambiguous_hero_and_carry_replies_are_only_the_candidate_names() {
+        let mut hero = Harness::new(&[(1, FAKE_A), (2, FAKE_B)]);
+        assert_thai_answer(
+            &hero.answer("Twinblade ฝั่งนู้น BKB แล้ว"),
+            "Twin A หรือ npc_dota_hero_fake_b",
+        );
+        let mut carry = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT)]);
+        carry.set_carries(&[PHANTOM, JUGGERNAUT]);
+        assert_thai_answer(
+            &carry.answer("carry ฝั่งนู้น BKB แล้ว"),
+            "Juggernaut หรือ Phantom Assassin",
+        );
+        let mut three = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT), (3, SNIPER)]);
+        three.set_carries(&[PHANTOM, JUGGERNAUT, SNIPER]);
+        assert_thai_answer(
+            &three.answer("carry ฝั่งนู้น BKB แล้ว"),
+            "Juggernaut หรือ Phantom Assassin หรือ Sniper",
+        );
+    }
+
+    #[test]
+    fn undo_hint_is_attached_to_first_three_successful_starts_only() {
+        let mut harness = Harness::new(&[(3, PHANTOM)]);
+        for _ in 0..3 {
+            let reply = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+            assert_started_timer_reply(&reply, "Phantom Assassin BKB ประมาณ 95 วิ");
+        }
+        let fourth = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        assert_thai_answer(&fourth, "Phantom Assassin BKB ประมาณ 95 วิ");
+    }
+
+    #[test]
+    fn refused_start_does_not_consume_undo_hint_and_ask_back_completion_does() {
+        let mut refused = Harness::new(&[(3, PHANTOM)]);
+        refused.push_start_result(Err(StartError::Unavailable));
+        let _ = refused.answer("PA ฝั่งนู้น BKB แล้ว");
+        let successful_retry = refused.answer("PA ฝั่งนู้น BKB แล้ว");
+        assert_started_timer_reply(&successful_retry, "Phantom Assassin BKB ประมาณ 95 วิ");
+
+        let mut ask_back = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT)]);
+        ask_back.set_carries(&[PHANTOM, JUGGERNAUT]);
+        let _ = ask_back.answer("carry ฝั่งนู้น BKB แล้ว");
+        assert!(
+            ask_back.starter_calls().is_empty(),
+            "ask-back must not start a timer"
+        );
+        let completed = ask_back.answer("PA");
+        assert_started_timer_reply(&completed, "Phantom Assassin BKB ประมาณ 95 วิ");
+    }
+
+    #[test]
+    fn refused_timer_reads_remaining_once_and_includes_known_seconds() {
+        let mut harness = Harness::new(&[(3, PHANTOM)]);
+        harness.push_start_result(Err(StartError::TimerRunning));
+        harness.remaining_values.lock().unwrap().push_back(Some(42));
+        let reply = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        assert_thai_answer(&reply, "Phantom Assassin BKB จับอยู่แล้ว เหลือ 42 วิ");
+        assert_eq!(
+            *harness.remaining_calls.lock().unwrap(),
+            vec![(3, TimerKindReq::Bkb)]
+        );
+    }
+
+    #[test]
+    fn ult_timer_running_uses_remaining_seconds_for_the_ult_kind() {
+        let mut harness = Harness::new(&[(4, STORM)]);
+        harness.push_start_result(Err(StartError::TimerRunning));
+        harness.remaining_values.lock().unwrap().push_back(Some(42));
+        let reply = harness.answer("Storm Spirit ฝั่งนู้น อัลติแล้ว");
+        assert_thai_answer(&reply, "Storm Spirit อัลติ จับอยู่แล้ว เหลือ 42 วิ");
+        assert_eq!(
+            *harness.remaining_calls.lock().unwrap(),
+            vec![(4, TimerKindReq::Ult)]
+        );
+    }
+
+    #[test]
+    fn unknown_or_zero_remaining_omits_the_number() {
+        for value in [None, Some(0)] {
+            let mut harness = Harness::new(&[(3, PHANTOM)]);
+            harness.push_start_result(Err(StartError::TimerRunning));
+            harness.remaining_values.lock().unwrap().push_back(value);
+            let reply = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+            assert_thai_answer(&reply, "Phantom Assassin BKB จับอยู่แล้ว");
+            assert_eq!(
+                *harness.remaining_calls.lock().unwrap(),
+                vec![(3, TimerKindReq::Bkb)]
+            );
+        }
+    }
+
+    #[test]
+    fn refusal_other_than_running_does_not_read_remaining() {
+        for error in [
+            StartError::GameClockUnavailable,
+            StartError::CooldownUnknown,
+            StartError::TimerCapReached,
+            StartError::InvalidEnemySlot,
+            StartError::Unavailable,
+        ] {
+            let mut harness = Harness::new(&[(3, PHANTOM)]);
+            harness.push_start_result(Err(error));
+            let _ = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+            assert!(
+                harness.remaining_calls.lock().unwrap().is_empty(),
+                "{error:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn successful_start_does_not_read_remaining() {
+        let mut harness = Harness::new(&[(3, PHANTOM)]);
+        let reply = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        assert_started_timer_reply(&reply, "Phantom Assassin BKB ประมาณ 95 วิ");
+        assert!(harness.remaining_calls.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn bare_hero_completes_pending_ask_back_using_the_first_press_second() {
+        let mut harness = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT)]);
+        harness.set_carries(&[PHANTOM, JUGGERNAUT]);
+        let _ = harness.answer("carry ฝั่งนู้น BKB แล้ว");
+        assert!(
+            harness.starter_calls().is_empty(),
+            "the ask-back turn must not start a timer"
+        );
+        harness.clock.set(Some(999));
+        let reply = harness.answer("PA");
+        assert_started_timer_reply(&reply, "Phantom Assassin BKB ประมาณ 95 วิ");
+        assert_eq!(
+            harness.starter_calls(),
+            vec![start_call(1, TimerKindReq::Bkb, 123)]
+        );
+    }
+
+    #[test]
+    fn bare_hero_without_pending_ask_back_goes_to_inner_provider() {
+        let mut harness = Harness::new(&[(1, PHANTOM)]);
+        let _ = harness.answer("PA");
+        assert_eq!(harness.inner_texts(), vec!["PA"]);
+    }
+
+    #[test]
+    fn ask_back_completion_covers_hero_carry_and_no_carry_for_both_timer_kinds() {
+        for (first, roster, second, kind, readback, slot) in [
+            (
+                "Twinblade ฝั่งนู้น BKB แล้ว",
+                vec![(1, FAKE_A), (2, FAKE_B)],
+                "FakeNameA",
+                TimerKindReq::Bkb,
+                "Twin A BKB ประมาณ 95 วิ",
+                1,
+            ),
+            (
+                "Twinblade ฝั่งนู้น อัลติแล้ว",
+                vec![(1, FAKE_A), (2, FAKE_B)],
+                "FakeNameA",
+                TimerKindReq::Ult,
+                "Twin A อัลติ ประมาณ 95 วิ",
+                1,
+            ),
+            (
+                "carry ฝั่งนู้น BKB แล้ว",
+                vec![(1, PHANTOM), (2, JUGGERNAUT)],
+                "PA",
+                TimerKindReq::Bkb,
+                "Phantom Assassin BKB ประมาณ 95 วิ",
+                1,
+            ),
+            (
+                "carry ฝั่งนู้น อัลติแล้ว",
+                vec![(1, PHANTOM), (2, JUGGERNAUT)],
+                "PA",
+                TimerKindReq::Ult,
+                "Phantom Assassin อัลติ ประมาณ 95 วิ",
+                1,
+            ),
+            (
+                "carry ฝั่งนู้น BKB แล้ว",
+                vec![(1, STORM)],
+                "Storm Spirit",
+                TimerKindReq::Bkb,
+                "Storm Spirit BKB ประมาณ 95 วิ",
+                1,
+            ),
+            (
+                "carry ฝั่งนู้น อัลติแล้ว",
+                vec![(1, STORM)],
+                "Storm Spirit",
+                TimerKindReq::Ult,
+                "Storm Spirit อัลติ ประมาณ 95 วิ",
+                1,
+            ),
+        ] {
+            let mut harness = Harness::new(&roster);
+            if first.starts_with("carry") && roster.len() > 1 {
+                harness.set_carries(&[PHANTOM, JUGGERNAUT]);
+            }
+            let _ = harness.answer(first);
+            assert!(
+                harness.starter_calls().is_empty(),
+                "ask-back must not start: {first}"
+            );
+            let reply = harness.answer(second);
+            assert_started_timer_reply(&reply, readback);
+            assert_eq!(harness.starter_calls().len(), 1, "{first} -> {second}");
+            assert_eq!(harness.starter_calls()[0].kind, kind, "{first} -> {second}");
+            assert_eq!(harness.starter_calls()[0].slot, slot, "{first} -> {second}");
+        }
+    }
+
+    #[test]
+    fn pending_ask_back_with_unknown_first_key_down_does_not_start() {
+        let mut harness = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT)]);
+        harness.set_carries(&[PHANTOM, JUGGERNAUT]);
+        harness.clock.set(None);
+        let _ = harness.answer("carry ฝั่งนู้น BKB แล้ว");
+        assert!(
+            harness.starter_calls().is_empty(),
+            "ask-back must not start a timer"
+        );
+        let reply = harness.answer("PA");
+        assert_thai_answer(&reply, "ยังไม่รู้เวลาในเกม จับเวลาไม่ได้");
+        assert!(harness.starter_calls().is_empty());
+    }
+
+    #[test]
+    fn pending_ask_back_window_includes_8000_ms_and_excludes_8001_ms() {
+        for (age, should_start) in [(8_000, true), (8_001, false)] {
+            let mut harness = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT)]);
+            harness.set_carries(&[PHANTOM, JUGGERNAUT]);
+            harness.wall.set(10);
+            let _ = harness.answer("carry ฝั่งนู้น BKB แล้ว");
+            assert!(
+                harness.starter_calls().is_empty(),
+                "ask-back must not start a timer"
+            );
+            harness.wall.set(10 + age);
+            let reply = harness.answer("PA");
+            assert_eq!(
+                harness.starter_calls().len(),
+                if should_start { 1 } else { 0 },
+                "age {age}"
+            );
+            assert_eq!(
+                harness.inner_texts().len(),
+                if should_start { 0 } else { 1 },
+                "age {age}"
+            );
+            if should_start {
+                assert_started_timer_reply(&reply, "Phantom Assassin BKB ประมาณ 95 วิ");
+            }
+        }
+    }
+
+    #[test]
+    fn empty_turn_keeps_pending_command_and_non_name_clears_it() {
+        let mut harness = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT)]);
+        harness.set_carries(&[PHANTOM, JUGGERNAUT]);
+        let _ = harness.answer("carry ฝั่งนู้น BKB แล้ว");
+        assert!(
+            harness.starter_calls().is_empty(),
+            "ask-back must not start a timer"
+        );
+        let _ = harness.answer("   ");
+        let completed = harness.answer("PA");
+        assert_started_timer_reply(&completed, "Phantom Assassin BKB ประมาณ 95 วิ");
+        assert_eq!(harness.starter_calls().len(), 1);
+
+        let mut cleared = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT)]);
+        cleared.set_carries(&[PHANTOM, JUGGERNAUT]);
+        let _ = cleared.answer("carry ฝั่งนู้น BKB แล้ว");
+        assert!(
+            cleared.starter_calls().is_empty(),
+            "ask-back must not start a timer"
+        );
+        let _ = cleared.answer("hello");
+        let _ = cleared.answer("PA");
+        assert_eq!(cleared.starter_calls().len(), 0);
+        assert_eq!(cleared.inner_texts(), vec!["hello", "PA"]);
+    }
+
+    #[test]
+    fn empty_turn_does_not_restart_the_original_pending_window() {
+        let mut harness = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT)]);
+        harness.set_carries(&[PHANTOM, JUGGERNAUT]);
+        harness.wall.set(10);
+        let _ = harness.answer("carry ฝั่งนู้น BKB แล้ว");
+        assert!(
+            harness.starter_calls().is_empty(),
+            "ask-back must not start a timer"
+        );
+        let _ = harness.answer("");
+        harness.wall.set(8_011);
+        let _ = harness.answer("PA");
+        assert!(harness.starter_calls().is_empty());
+        assert_eq!(harness.inner_texts(), vec!["PA"]);
+    }
+
+    #[test]
+    fn a_second_ambiguity_ends_with_name_full_prompt_and_clears_pending() {
+        let mut harness = Harness::new(&[(1, FAKE_A), (2, FAKE_B)]);
+        let _ = harness.answer("Twinblade ฝั่งนู้น BKB แล้ว");
+        assert!(
+            harness.starter_calls().is_empty(),
+            "ask-back must not start a timer"
+        );
+        assert_thai_answer(&harness.answer("Twinblade"), "ลองพูดชื่อเต็ม");
+        let _ = harness.answer("PA");
+        assert_eq!(harness.starter_calls().len(), 0);
+        assert_eq!(harness.inner_texts(), vec!["PA"]);
+    }
+
+    #[test]
+    fn not_enemy_answer_and_cancel_clear_pending_ask_back() {
+        let mut not_enemy = Harness::new(&[(1, STORM), (2, JUGGERNAUT)]);
+        not_enemy.set_carries(&[STORM, JUGGERNAUT]);
+        let ask_back = not_enemy.answer("carry ฝั่งนู้น BKB แล้ว");
+        assert!(
+            not_enemy.starter_calls().is_empty(),
+            "ambiguous carry must not start a timer"
+        );
+        assert_thai_answer(&ask_back, "Juggernaut หรือ Storm Spirit");
+        assert_thai_answer(&not_enemy.answer("PA"), "ไม่เห็น Phantom Assassin ฝั่งศัตรู");
+        let _ = not_enemy.answer("Storm Spirit");
+        assert_eq!(not_enemy.starter_calls().len(), 0);
+
+        let mut cancel = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT)]);
+        cancel.set_carries(&[PHANTOM, JUGGERNAUT]);
+        let _ = cancel.answer("carry ฝั่งนู้น BKB แล้ว");
+        assert!(
+            cancel.starter_calls().is_empty(),
+            "ambiguous carry must not start a timer"
+        );
+        assert_thai_answer(&cancel.answer("ยกเลิก"), "ไม่มีอะไรให้ยกเลิก");
+        let _ = cancel.answer("PA");
+        assert_eq!(cancel.starter_calls().len(), 0);
+    }
+
+    #[test]
+    fn full_sentence_inside_pending_window_uses_current_key_down_second() {
+        let mut harness = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT)]);
+        harness.set_carries(&[PHANTOM, JUGGERNAUT]);
+        let _ = harness.answer("carry ฝั่งนู้น BKB แล้ว");
+        assert!(
+            harness.starter_calls().is_empty(),
+            "ask-back must not start a timer"
+        );
+        harness.clock.set(Some(456));
+        let reply = harness.answer("PA ฝั่งนู้น อัลติแล้ว");
+        assert_started_timer_reply(&reply, "Phantom Assassin อัลติ ประมาณ 95 วิ");
+        assert_eq!(
+            harness.starter_calls(),
+            vec![start_call(1, TimerKindReq::Ult, 456)]
+        );
+    }
+
+    #[test]
+    fn ask_back_preserves_an_earlier_undo_action_but_completed_name_becomes_last_action() {
+        let mut harness = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT)]);
+        harness.set_carries(&[PHANTOM, JUGGERNAUT]);
+        let initial = harness.answer("PA ฝั่งนู้น BKB แล้ว");
+        assert_started_timer_reply(&initial, "Phantom Assassin BKB ประมาณ 95 วิ");
+        let _ = harness.answer("carry ฝั่งนู้น อัลติแล้ว");
+        assert_eq!(
+            harness.starter_calls().len(),
+            1,
+            "ask-back leaves the earlier action untouched"
+        );
+        assert_thai_answer(&harness.answer("ยกเลิก"), "ยกเลิกแล้ว");
+        assert_eq!(
+            harness.resetter_calls(),
+            vec![reset_call(1, TimerKindReq::Bkb)]
+        );
+
+        let mut completed = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT)]);
+        completed.set_carries(&[PHANTOM, JUGGERNAUT]);
+        let _ = completed.answer("carry ฝั่งนู้น BKB แล้ว");
+        assert!(
+            completed.starter_calls().is_empty(),
+            "ask-back must not start a timer"
+        );
+        let completed_start = completed.answer("PA");
+        assert_started_timer_reply(&completed_start, "Phantom Assassin BKB ประมาณ 95 วิ");
+        let _ = completed.answer("ยกเลิก");
+        assert_eq!(
+            completed.resetter_calls(),
+            vec![reset_call(1, TimerKindReq::Bkb)]
+        );
+    }
+
+    #[test]
+    fn backwards_wall_clock_expires_pending_ask_back() {
+        let mut harness = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT)]);
+        harness.set_carries(&[PHANTOM, JUGGERNAUT]);
+        harness.wall.set(500);
+        let _ = harness.answer("carry ฝั่งนู้น BKB แล้ว");
+        assert!(
+            harness.starter_calls().is_empty(),
+            "ask-back must not start a timer"
+        );
+        harness.wall.set(499);
+        let _ = harness.answer("PA");
+        assert!(harness.starter_calls().is_empty());
+        assert_eq!(harness.inner_texts(), vec!["PA"]);
+    }
+
+    #[test]
+    fn each_non_empty_turn_reads_one_roster_snapshot_and_empty_turn_reads_none() {
+        let mut harness = Harness::new(&[(1, PHANTOM), (2, JUGGERNAUT)]);
+        let _ = harness.answer("   ");
+        assert_eq!(harness.roster_reads(), 0);
+        let reply = harness.answer("carry ฝั่งนู้น BKB แล้ว");
+        assert_started_timer_reply(&reply, "Phantom Assassin BKB ประมาณ 95 วิ");
+        assert_eq!(harness.roster_reads(), 1);
+        let _ = harness.answer("hello");
+        assert_eq!(harness.roster_reads(), 2);
+    }
+
+    #[test]
+    fn identical_inputs_and_fake_dependencies_produce_identical_replies() {
+        let mut left = Harness::new(&[(3, PHANTOM)]);
+        let mut right = Harness::new(&[(3, PHANTOM)]);
+        assert_eq!(
+            reply_view(&left.answer("PA ฝั่งนู้น BKB แล้ว")),
+            reply_view(&right.answer("PA ฝั่งนู้น BKB แล้ว"))
+        );
     }
 }

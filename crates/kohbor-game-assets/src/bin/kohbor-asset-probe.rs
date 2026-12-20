@@ -353,6 +353,9 @@ fn peak_working_set_bytes() -> Option<usize> {
     };
     let counters_size = counters.cb;
     let result =
+        // SAFETY: GetCurrentProcess returns a valid non-owning pseudo-handle;
+        // counters is initialized writable storage with its exact size and lives
+        // through the call.
         unsafe { get_process_memory_info(get_current_process(), &mut counters, counters_size) };
     if result == 0 {
         None

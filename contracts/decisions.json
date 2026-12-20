@@ -2924,7 +2924,7 @@
       "decided_on": "2026-12-11",
       "channel": "owner in chat with the analytics-domain session and in the app's question dialog of the governance session, 2026-12-11; recorded by agents (docs/governance/records/2026-12-11-analytics-parity-owner-approval.md, 2026-12-11-analytics-parity-owner-answers.md and 2026-12-11-analytics-parity-owner-confirmation.md)",
       "owner_words": "แมตช์+โปรไฟล์ของฉัน / 10 แท็บแบบ STRATZ / เขียนspec 8 แท็บไว้ด้วย / อนุมัติ แทนของเดิม / ใช่ทุกแท็บ / ที่เหลือ 3 เรื่องเอาตามที่แนะนำ / Alt+← / Alt+→ (แนะนำ) / แผงพับได้ทุกแท็บ (แนะนำ) / คงใน Playback ก่อน (แนะนำ) / เทียบประวัติตัวเอง (แนะนำ) / ยืนยันข้อกำหนดตามที่แนะนำ",
-      "decision": "The product owner approved the Analytics design in place of the current Analytics layout (owner words “อนุมัติ แทนของเดิม”, asked about UI-021 to UI-024) and answered the four inputs the approval left open. The owner approved the design, not requirement wording.\n1. Scope. Analytics covers the owner's own matches and profile (“แมตช์+โปรไฟล์ของฉัน”). As a design floor it offers at least the views STRATZ and Dotabuff give for those, and it leads with visual data such as the heatmap. World pages (hero meta, leaderboards, leagues, other players' profiles) are out. The Dotabuff side was not checked on its real pages; no requirement claims parity with Dotabuff.\n2. Information architecture. Five sections under the `insights` route: Home, Matches, Profile, Heroes and Visual Lab. The match page has ten tabs in STRATZ's order: Overview, Scoreboard, Builds, Lanes, Log, Graphs, Maps, Focus, Performance and Playback (“10 แท็บแบบ STRATZ”). An 8-tab variant stays on record in the design's Appendix A and is not chosen (“เขียนspec 8 แท็บไว้ด้วย”).\n3. What it replaces. The design replaces the Analytics workspace layout of UI-021 and DEC-ANALYTICS-LAYOUT D1 and D2 in part: the existing three-region replay workspace becomes the Playback tab, and the header now also carries the section bar. DEC-ANALYTICS-LAYOUT D3 to D8, DEC-ANALYTICS-V2, DEC-LANE-EXPECTATION and DEC-MATCH-SUMMARY stand. The summary content of DEC-MATCH-SUMMARY moves to the Overview, Scoreboard, Graphs, Log and Focus tabs with its rules unchanged.\n4. Match switching keys (F1). Alt+Left and Alt+Right open the previous and next match and keep the tab. `[` and `]` keep changing playback speed.\n5. Assistant and left panel (F2). The UI-022 assistant is a right pane, and the notes and reports panel a left pane, each collapsible and available on every match tab. Their rules, consent and Ctrl+J are unchanged.\n6. Jungle section (F3). The UI-024 jungle section stays in the Playback tab, where it is today, and moves to Maps › Farm and Focus when those open. The owner first accepted the draft's Maps › Farm and Focus (“ที่เหลือ 3 เรื่องเอาตามที่แนะนำ”) and then, shown that Farm needs parser work and Focus is closed in phases 0 and 1, chose to keep it in Playback first.\n7. Performance tab. This match against the owner's own earlier matches on the same hero or role, computed locally, with no data about other players. It is built after phase 1; until then the tab is shown disabled.\n8. Phases. This decision's requirements cover phases 0 and 1: the section frame, the match page with Overview, Scoreboard, Log, Graphs, Maps and Playback, Profile › Maps and the visual module contract. Tabs not yet built (Builds, Lanes, Focus, Performance) and sections not yet built (Home, Heroes, Visual Lab, and Profile views other than Maps) are shown disabled with “ยังไม่เปิด / not open yet” and never open an empty page. Later phases need their own change request.\nLater on 2026-12-11 the owner confirmed the requirement wording, which is an agent draft (“ยืนยันข้อกำหนดตามที่แนะนำ”): UI-028 to UI-036 with priority P1 and milestone M5, the transition rule, the viewer's seek steps of 1 s and 10 s, and search by match ID, “top 3 moments” and the `/` key left out; each was the governance session's own recommendation.\nNot decided here: any threshold or pass line, outside data for comparison numbers, performance scores or win probability, chat and peers, the minimum samples of the habit sentences, retention and the Dotabuff check.\nAmended 2026-12-12 by DEC-MON-SUB-SCOPE, DEC-MON-ACCOUNT-REQUIRED, DEC-MON-DATA-EGRESS and DEC-MON-OFFLINE-LINE (change request CR-ANALYTICS-ONLINE-GATING, owner “อนุมัติตามแนะนำ”): (1) Item 2's privacy wording, “Local and private by default. No upload, no account needed”, is replaced by: private by default, yours to keep; the account is required, nothing leaves the PC unless the account accepted the Kohbor Online analytics consent, opening a view from a local bundle makes no network request, and a local match never expires. (2) The section-bar badge has two states, “Stored on this PC” and “Synced to your account”; today's “Local only” stays until the online service is released. (3) Free for a signed-in account: the match list, the last-match card and Playback; subscriber: match tabs 1 to 9, Home, Profile, Heroes, Visual Lab and Performance. Views are class L (rendered on this PC from local bundles, soft client gate, honest that it can be patched) or class S (computed or held by the server from uploaded digests: history beyond local bundles and cross-device); a subscriber who declines the consent keeps every L view. Peers and other players' names stay local only and are never uploaded. The mapping is in UX-SPEC “Analytics entitlement mapping”. Numbers (free quota, fair-use limits, offline validity of the entitlement) stay the owner's and open. Amended 2026-12-15 (change request CR-ANALYTICS-PERFORMANCE-TAB; the owner asked “2 เปิด CR Performance N=3 แมตช์” and then answered “ทั้งหมด” to the three terms): phase 2 is opened for the Performance tab only (UI-037); the Performance tab compares this match with the owner's own older matches of the same hero within the same patch scope, local only, with a minimum of 3 such matches (N_perf_min = 3, owner number), below which it shows an honest not-enough-matches state and no comparison; it shows own-history numbers only, with no score, grade, rank or win probability. UI-029 is amended so that Performance is built. Builds, Lanes, Focus, Home, Heroes, Visual Lab and the other Profile views are not opened by this amendment. Nothing is built. Amended 2026-12-16 (change request CR-ANALYTICS-FOCUS-BUILDS-LANES; the owner answered “ตามแนะนำ (J-1)” to three terms): (1) Builds and Lanes are recorded as open as built on main since PR #187, with their content written as UI-038 and UI-039, and UI-029, UI-030 and UI-023 are amended to match; (2) phase 2 is opened for the Focus tab (UI-040): one hero, with build, recap by phase, deaths and map, local only, no score, grade, rank or win probability; “คู่ปรับ” and the hero comparison move to it as UI-023 already says; (3) the jungle section of UI-024 moves from Playback to Focus for the own hero when Focus opens (J-1), and to Maps › Farm when that layer opens. Home, Heroes, Visual Lab, the other Profile views, the Maps layers Runes, Farm and Fights, outside data, scores and win probability are not opened by this amendment. Nothing is built.",
+      "decision": "The product owner approved the Analytics design in place of the current Analytics layout (owner words “อนุมัติ แทนของเดิม”, asked about UI-021 to UI-024) and answered the four inputs the approval left open. The owner approved the design, not requirement wording.\n1. Scope. Analytics covers the owner's own matches and profile (“แมตช์+โปรไฟล์ของฉัน”). As a design floor it offers at least the views STRATZ and Dotabuff give for those, and it leads with visual data such as the heatmap. World pages (hero meta, leaderboards, leagues, other players' profiles) are out. The Dotabuff side was not checked on its real pages; no requirement claims parity with Dotabuff.\n2. Information architecture. Five sections under the `insights` route: Home, Matches, Profile, Heroes and Visual Lab. The match page has ten tabs in STRATZ's order: Overview, Scoreboard, Builds, Lanes, Log, Graphs, Maps, Focus, Performance and Playback (“10 แท็บแบบ STRATZ”). An 8-tab variant stays on record in the design's Appendix A and is not chosen (“เขียนspec 8 แท็บไว้ด้วย”).\n3. What it replaces. The design replaces the Analytics workspace layout of UI-021 and DEC-ANALYTICS-LAYOUT D1 and D2 in part: the existing three-region replay workspace becomes the Playback tab, and the header now also carries the section bar. DEC-ANALYTICS-LAYOUT D3 to D8, DEC-ANALYTICS-V2, DEC-LANE-EXPECTATION and DEC-MATCH-SUMMARY stand. The summary content of DEC-MATCH-SUMMARY moves to the Overview, Scoreboard, Graphs, Log and Focus tabs with its rules unchanged.\n4. Match switching keys (F1). Alt+Left and Alt+Right open the previous and next match and keep the tab. `[` and `]` keep changing playback speed.\n5. Assistant and left panel (F2). The UI-022 assistant is a right pane, and the notes and reports panel a left pane, each collapsible and available on every match tab. Their rules, consent and Ctrl+J are unchanged.\n6. Jungle section (F3). The UI-024 jungle section stays in the Playback tab, where it is today, and moves to Maps › Farm and Focus when those open. The owner first accepted the draft's Maps › Farm and Focus (“ที่เหลือ 3 เรื่องเอาตามที่แนะนำ”) and then, shown that Farm needs parser work and Focus is closed in phases 0 and 1, chose to keep it in Playback first.\n7. Performance tab. This match against the owner's own earlier matches on the same hero or role, computed locally, with no data about other players. It is built after phase 1; until then the tab is shown disabled.\n8. Phases. This decision's requirements cover phases 0 and 1: the section frame, the match page with Overview, Scoreboard, Log, Graphs, Maps and Playback, Profile › Maps and the visual module contract. Tabs not yet built (Builds, Lanes, Focus, Performance) and sections not yet built (Home, Heroes, Visual Lab, and Profile views other than Maps) are shown disabled with “ยังไม่เปิด / not open yet” and never open an empty page. Later phases need their own change request.\nLater on 2026-12-11 the owner confirmed the requirement wording, which is an agent draft (“ยืนยันข้อกำหนดตามที่แนะนำ”): UI-028 to UI-036 with priority P1 and milestone M5, the transition rule, the viewer's seek steps of 1 s and 10 s, and search by match ID, “top 3 moments” and the `/` key left out; each was the governance session's own recommendation.\nNot decided here: any threshold or pass line, outside data for comparison numbers, performance scores or win probability, chat and peers, the minimum samples of the habit sentences, retention and the Dotabuff check.\nAmended 2026-12-12 by DEC-MON-SUB-SCOPE, DEC-MON-ACCOUNT-REQUIRED, DEC-MON-DATA-EGRESS and DEC-MON-OFFLINE-LINE (change request CR-ANALYTICS-ONLINE-GATING, owner “อนุมัติตามแนะนำ”): (1) Item 2's privacy wording, “Local and private by default. No upload, no account needed”, is replaced by: private by default, yours to keep; the account is required, nothing leaves the PC unless the account accepted the Kohbor Online analytics consent, opening a view from a local bundle makes no network request, and a local match never expires. (2) The section-bar badge has two states, “Stored on this PC” and “Synced to your account”; today's “Local only” stays until the online service is released. (3) Free for a signed-in account: the match list, the last-match card and Playback; subscriber: match tabs 1 to 9, Home, Profile, Heroes, Visual Lab and Performance. Views are class L (rendered on this PC from local bundles, soft client gate, honest that it can be patched) or class S (computed or held by the server from uploaded digests: history beyond local bundles and cross-device); a subscriber who declines the consent keeps every L view. Peers and other players' names stay local only and are never uploaded. The mapping is in UX-SPEC “Analytics entitlement mapping”. Numbers (free quota, fair-use limits, offline validity of the entitlement) stay the owner's and open. Amended 2026-12-15 (change request CR-ANALYTICS-PERFORMANCE-TAB; the owner asked “2 เปิด CR Performance N=3 แมตช์” and then answered “ทั้งหมด” to the three terms): phase 2 is opened for the Performance tab only (UI-037); the Performance tab compares this match with the owner's own older matches of the same hero within the same patch scope, local only, with a minimum of 3 such matches (N_perf_min = 3, owner number), below which it shows an honest not-enough-matches state and no comparison; it shows own-history numbers only, with no score, grade, rank or win probability. UI-029 is amended so that Performance is built. Builds, Lanes, Focus, Home, Heroes, Visual Lab and the other Profile views are not opened by this amendment. Nothing is built. Amended 2026-12-16 (change request CR-ANALYTICS-FOCUS-BUILDS-LANES; the owner answered “ตามแนะนำ (J-1)” to three terms): (1) Builds and Lanes are recorded as open as built on main since PR #187, with their content written as UI-038 and UI-039, and UI-029, UI-030 and UI-023 are amended to match; (2) phase 2 is opened for the Focus tab (UI-040): one hero, with build, recap by phase, deaths and map, local only, no score, grade, rank or win probability; “คู่ปรับ” and the hero comparison move to it as UI-023 already says; (3) the jungle section of UI-024 moves from Playback to Focus for the own hero when Focus opens (J-1), and to Maps › Farm when that layer opens. Home, Heroes, Visual Lab, the other Profile views, the Maps layers Runes, Farm and Fights, outside data, scores and win probability are not opened by this amendment. Nothing is built. Amended 2026-12-18 (change request CR-ANALYTICS-PROFILE-VIEWS-1; the owner answered “อนุมัติตามแนะนำ” to three terms): phase 2 is opened for four Profile views, Matches, Heroes, Records and Activity (UI-041 to UI-044), local only, from the owner's own replay library rows and ready digests; every figure is shown with the number of matches behind it and no minimum number of matches is set; Heroes and Records use net worth, last hits, kills, deaths, assists and, for Records, hero damage; wins are counted only over known results. UI-028 is amended so that these views are built. Home, Heroes, Visual Lab and the Profile views Overview, Trends and Breakdown, outside data, scores, win probability, peers and chat are not opened by this amendment. Nothing is built. Amended 2026-12-20 (change request CR-ANALYTICS-PROFILE-VIEWS-2; the owner answered “ตามเสนอทั้งหมด” to nine proposed values): phase 2 is opened for three more Profile views, Overview, Trends and Breakdown (UI-046 to UI-048, provisional ids), local only, from the owner's own replay library rows and ready digests. Overview shows the totals, the three heroes with most matches (a tie goes to the newest match) and the ten newest matches as win, loss or unknown; Trends shows one of the six values as a line over the matches of one patch in date order with a moving average of the last five matches from the fifth match on; Breakdown splits results by side, game mode, duration (under 30, 30 to under 45, 45 minutes or more) and weekday, with role and lane shown as not available. These are display choices, not thresholds on a result; no minimum number of matches is set and every figure carries its match count. UI-028 is amended so that these views are built. Home, Heroes, Visual Lab, the signature map inside Overview, outside data, scores, win probability, peers and chat are not opened by this amendment. Nothing is built.",
       "reason": "The owner asked for Analytics with at least what STRATZ and Dotabuff offer for the owner's own matches and profile, leading with visual data and easy to use. The approved design places every existing Analytics feature on a ten-tab match page; the requirements must say so, or the layout of UI-021 and the design contradict each other.",
       "alternatives_considered": [
         "An 8-tab match page (kept on record in the design's Appendix A, not chosen).",
@@ -3759,6 +3759,334 @@
       ],
       "safe_interim": "Until the Idle Board is built and verified, the Live page keeps its current behaviour; the amended text is the target, not an implementation claim.",
       "closure_evidence": "Synthetic, native and live evidence for the Idle Board (all NOT_RUN today). The owner has read and confirmed the UI-002 / AC-UI-002 wording (2026-12-16)."
+    },
+    {
+      "id": "DEC-LIVE-RESPONSIVE-20261216",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Responsive centred Live arrangements and reduced-card behavior in UI-002 and UI-017.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-16",
+      "channel": "Owner in chat with the lead session on 2026-12-16; design approval and wording confirmation recorded by an agent in docs/governance/records/2026-12-16-cr-live-responsive.md.",
+      "owner_words": "\"ใช้การ์ดย่อ\"; \"อนุมัติแบบ\"; \"ยืนยัน เริ่มได้\"",
+      "decision": "The product owner approved the design in coord:design/live-responsive-20261216/ and confirmed this wording in chat on 2026-12-16. (1) When ten full cards do not fit, UI-002 shows reduced cards and keeps all ten heroes on the page. (2) The centred field uses one of arrangements A, B or C from the measured box; among arrangements that fit, it prefers a comfortably sized minimap, then the card that shows the most sections, then the largest minimap. The reduced card is the same card with sections removed from the end of this order as its cell shrinks, follows the same source rules, and keeps unknown values unknown. Activating a reduced card opens the full card as a popover without moving any region; Escape or a click outside closes it. Post-game keeps arrangement A and the full final cards. UI-017 uses the UI-002 reduced card in the centred layout when ten full cards do not fit. The design also keeps both teams below the map in stacked arrangements, a one-row header, a 12 px text floor and no scrolling. UX-SPEC records the pixel values as design conventions, not acceptance thresholds; the build fit check sets the final cell floors for each section and those floors are recorded in UX-SPEC afterwards. UI-016 pinned mode is unchanged.",
+      "reason": "The owner reported a Live page that showed only the window-too-small state at about 960×1032. UI-002 fixed one arrangement and full cards, so the responsive behavior requires a requirement change before implementation.",
+      "alternatives_considered": [
+        "Show only our team (rejected).",
+        "Use scrolling (rejected)."
+      ],
+      "affected_need_ids": [
+        "PN-005"
+      ],
+      "affected_requirement_ids": [
+        "UI-002",
+        "UI-017"
+      ],
+      "related": [
+        "DEC-SESSION-MONITOR",
+        "DEC-LIVE-SECOND-MONITOR",
+        "DEC-LIVE-IDLE-BOARD-20261216"
+      ],
+      "proposal_ref": "coord:design/live-responsive-20261216/ (design and mock outside the repository).",
+      "safe_interim": "The amended requirements are the target for a later build; the design mock does not show application behavior.",
+      "closure_evidence": "The owner approved the design with \"อนุมัติแบบ\" and confirmed this wording with \"ยืนยัน เริ่มได้\" in chat on 2026-12-16. The mock is a drawing with synthetic data; no implementation or acceptance is verified.",
+      "open_questions": [
+        "The application window minimum: whether to lower the current 1280×720 minimum, and to what value.",
+        "Whether UI-016 pinned second-monitor mode should support reduced cards; this remains a separate owner follow-up."
+      ]
+    },
+    {
+      "id": "DEC-HEADER-CHIPS-DOTA-CLOSED-20261216",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "The shell header status chips while Dota 2 is closed (UI-002) and the matching wording of AC-UI-002.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-17",
+      "channel": "owner in chat with the lead session 2026-12-17, given in reply to a question about the five recommended answers of the CR record, relayed by the lead and recorded by an agent (docs/governance/records/2026-12-16-cr-header-chips-dota-closed.md)",
+      "owner_words": "ตอบตามที่แนะนำ",
+      "decision": "UI-002 is amended. While Dota 2 is known not to be running (dota_running false) and the host answers, the shell header shows only the GSI chip, the Lab minimap-recording chip when active and the GSI setup button; the phase, data-age, capture and deck chips are hidden and return as soon as Dota 2 runs. Unknown Dota state or host loss shows all chips. Scope: every page except Overview, which keeps its UI-020 behaviour. During launch_pending the chips stay hidden until dota_running is true. No new data source. Applied by an agent from the patch text of the CR record; the wording awaits the owner's read."
+    },
+    {
+      "id": "DEC-VOICE-INGAME-INTERACTION-20261216",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "The in-match interaction design of the local voice assistant: earcons, the edge orb microphone ring, name-first readback wording, the bare-hero-name answer to an ask-back, and the form of undo. It does not unblock any build by itself.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-16",
+      "channel": "owner words in chat to the lead (an agent); recorded by an agent. The owner was answering the five questions of section 8 of the agent-written interaction spec coord:design/voice-ingame-interaction-20261216/SPEC.md; the lead session recorded the answers in coord:design/voice-ingame-interaction-20261216/OWNER-DECISIONS.md, and a second agent transcribed them here.",
+      "owner_words": "รับทั้งหมด",
+      "decision": "The owner answered the five questions of section 8 of the in-match voice interaction spec with \"รับทั้งหมด\" (accept all, recorded by the lead as 'as recommended'). The five accepted items, as OWNER-DECISIONS.md lists them: (1) Four earcons (open, got-it, no, blocked): yes. The set and the rules of SPEC 3.1 and 2.2 are accepted (earcons are never queued and are dropped when the lane is held); original sounds only; the character of the sounds is still the owner's taste and is not chosen. (2) The edge orb shows the microphone and working state in a match: yes, in principle; UI-009 as written does not allow it (see not_decided). (3) Name-first short readback: yes. The wording of SPEC 3.2 is accepted and 'ประมาณ' stays. (4) A bare hero name within 8 s completes an asked-back command: yes. SPEC 2.4 is accepted: one ask-back per command, the first key-down second is kept, and the pending command is cleared silently by time or by any other command. (5) Undo without speech: no new gesture. Undo stays the cancel word within 8 s plus the existing reset on the timer row; there is no double-tap and VOICE-003 is untouched. Items 3 and 4 stay inside rules 1 and 2 of DEC-VOICE-INTENTS-20261214 ('reads back what it did', 'asks back by hero name'); whether this record also stands as a note on that decision is governance's call, so it only cross-references it. This record changes no requirement text, acceptance criterion or threshold, edits no design document and authorises no build, commit, push, pull request, merge or real-microphone try-out.",
+      "not_decided": [
+        "The earcon sounds themselves: their character and who makes them are the owner's taste; only original sounds are accepted and none is chosen",
+        "Whether and when the remaining parts are built (earcon playback and its drop rule, the orb ring, the draining 'new' mark on a voice-started timer row, 'try it' in voice settings, the once-per-match spoken-reason counter, the match-start warm-up); the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is recorded by the lead as still standing, and any later go-ahead for a build step is a separate owner statement that this record does not extend",
+        "The three paused advice intents (ออกอะไรดี, วิเคราะห์สถานการณ์, มานาพอคอมโบไหม): they stay paused under DEC-VOICE-DATA-RIGHTS-20261215 and their in-match reply rules are not designed",
+        "The missing interface-sound class in docs/design/EVENT-AUDIO-SPEC.md: it has no class for sounds that carry no event, so the earcon lane, its priority below the announcer and the drop rule have no home; EVENT-AUDIO-SPEC is not edited here",
+        "The conflict between the accepted orb ring and UI-009 as written: UI-009 allows the orb to reveal only after the pointer rests in its hot zone for the reveal dwell, and says it shall never appear outside a match, without Dota foreground or in exclusive fullscreen; a ring that appears because the talk key is held is a second reveal cause. UI-009 is not edited here. The lead's note adds two limits that follow in any case (the ring cannot be the microphone indicator in exclusive fullscreen or when Dota is not foreground, and it must not cover PROTECTED_REGIONS); these are the lead's reading, not the owner's words. The options are in docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md"
+      ],
+      "related": [
+        "DEC-VOICE-INTENTS-20261214",
+        "DEC-VOICE-DATA-RIGHTS-20261215",
+        "DEC-LOCAL-VOICE-DOMAIN-20261214",
+        "DEC-MON-VOICE-AUDIO-20261211",
+        "DEC-EVENT-AUDIO",
+        "DEC-EDGE-ORB"
+      ],
+      "proposal_ref": "docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md",
+      "safe_interim": "Nothing in this record is built by itself. UI-009 and docs/design/EVENT-AUDIO-SPEC.md stand as written: no orb ring and no new reveal cause is built, no earcon is added or played, and no interface-sound class is assumed. Items 3 and 4 stay answer-layer wording and state inside the rules of DEC-VOICE-INTENTS-20261214, with synthetic tests only; behaviour in a real match stays NOT_RUN.",
+      "closure_evidence": "The owner's decision on the change request proposal (orb ring against UI-009, and the interface-sound class); the owner's choice of the earcon sounds; the owner's own try-out of the real feature with real speech (native, live and acoustic evidence are NOT_RUN today)."
+    },
+    {
+      "id": "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "The route for two changes that the in-match voice interaction design needs: a passive voice indicator (the orb microphone ring) against UI-009, and a sixth audio class for interface sounds in docs/design/EVENT-AUDIO-SPEC.md section 4. It permits an agent to draft the text of both. It does not unblock any build and edits no requirement, acceptance criterion, threshold or design document.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-18",
+      "channel": "owner words in chat to the lead (an agent); recorded by an agent. The owner was answering the change request proposal docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md, which asks three questions in its section 4 and marks one option as recommended for Point A and one for Point B.",
+      "owner_words": "ตามที่แนะนำ",
+      "decision": "The owner replied \"ตามที่แนะนำ\" (\"as recommended\") to the three questions of section 4 of the change request proposal. The lead session (an agent) reads this as follows; the owner's words are only \"ตามที่แนะนำ\", and the three readings below are the lead's reading, not the owner's words. (1) Point A, the orb microphone ring against UI-009: option A2. A new requirement states the passive voice indicator, and UI-009 gains only a one-line exception pointer to it; the dwell rule of UI-009 stays as it is for everything interactive. (2) Point B, the missing class for sounds that carry no event: option B1. A sixth class \"interface sound\" is added to section 4 of EVENT-AUDIO-SPEC. (3) Question 3: yes. An agent may draft the requirement text and the design text as a normal change request record under docs/governance/records/, and that draft comes back to the owner for reading before any code and before any edit of contracts/requirements.json, UI-009 or EVENT-AUDIO-SPEC. The options not chosen under this reading are A1, A3, A4, B2, B3 and B4. The owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged by this record. This record changes no requirement text, acceptance criterion or threshold, edits no design document and authorises no build, commit, push, pull request, merge or real-microphone try-out.",
+      "reason": "DEC-VOICE-INGAME-INTERACTION-20261216 accepted four earcons and the orb microphone ring in principle. Neither can be built against UI-009 (reveal only after pointer dwell; never in exclusive fullscreen or without Dota foreground) and EVENT-AUDIO-SPEC section 4 (five classes, none for a sound that carries no event) as they are written. The proposal listed the options and recommended A2 and B1; the owner answered \"as recommended\".",
+      "alternatives_considered": [
+        "A1 (amend UI-009 itself with a second reveal cause): not selected under the lead's reading.",
+        "A3 (draw the ring only on what the tucked orb already shows, no requirement change): not selected; it stays the fallback named in the proposal.",
+        "A4 (decline the ring in a match): not selected.",
+        "B2 (treat earcons as members of C5 voice): not selected.",
+        "B3 (play earcons outside the native audio engine): not selected.",
+        "B4 (decline earcons): not selected."
+      ],
+      "affected_need_ids": [
+        "PN-006",
+        "PN-013"
+      ],
+      "affected_requirement_ids": [
+        "UI-009"
+      ],
+      "not_decided": [
+        "The earcon sounds themselves: their character and who makes them are the owner's taste; only original sounds are accepted (DEC-VOICE-INGAME-INTERACTION-20261216) and none is chosen",
+        "Whether and when any part is built (the ring, the earcons, the interface-sound class in code); the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged, and any later go-ahead for a build step is a separate owner statement that this record does not extend",
+        "The three paused advice intents (ออกอะไรดี, วิเคราะห์สถานการณ์, มานาพอคอมโบไหม): they stay paused under DEC-VOICE-DATA-RIGHTS-20261215 and their in-match reply rules are not designed",
+        "The draft text is not approved: the id and need mapping of the new requirement, its statement and acceptance text, the UI-009 pointer wording, the sixth class row and column of EVENT-AUDIO-SPEC section 4, the mute statement and the outcome reasons are agent draft in docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md; the owner reads it first, and contracts/requirements.json, UI-009, EVENT-AUDIO-SPEC, the SRS, the RTM and the code are not edited until the owner says so",
+        "Whether the two words \"ตามที่แนะนำ\" also confirmed the proposal's remarks that B1 is sequenced after the owner has chosen the sounds and that the limits listed for the ring (no ring in exclusive fullscreen or without Dota in the foreground, never over PROTECTED_REGIONS, locked by a qualified critical alert, closed state names only in logs) apply; the draft records them as the lead's reading and marks them open",
+        "The open verification points of section 6 of the proposal: what the tucked orb shows today, whether global mute silences the Voice lane today, and whether the Kohbor mixer channel can carry a sound with no event; all native, live and acoustic evidence is NOT_RUN"
+      ],
+      "related": [
+        "DEC-VOICE-INGAME-INTERACTION-20261216",
+        "DEC-EDGE-ORB",
+        "DEC-EVENT-AUDIO",
+        "DEC-VOICE-INTENTS-20261214",
+        "DEC-VOICE-DATA-RIGHTS-20261215",
+        "DEC-MON-VOICE-AUDIO-20261211",
+        "DEC-LOCAL-VOICE-DOMAIN-20261214"
+      ],
+      "proposal_ref": "docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md",
+      "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
+      "safe_interim": "Nothing in this record is built by itself. UI-009 and docs/design/EVENT-AUDIO-SPEC.md stand as written: no orb ring and no new reveal cause is built, no earcon is added or played, and no interface-sound class is assumed. The draft change request is text for the owner to read; it is not a requirement.",
+      "closure_evidence": "The owner has read the draft change request and says whether to apply it (or changes it); the requirement text, UI-009 pointer and EVENT-AUDIO-SPEC class are then applied through the change-control rules of DOCUMENT-CONTROL section 4; the owner's choice of the earcon sounds; the owner's own try-out of the real feature with real speech (native, live and acoustic evidence are NOT_RUN today)."
+    },
+    {
+      "id": "DEC-VOICE-ORB-O6-O11-20261218",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "Two open points (O-6 and O-11) of the draft change request docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md. It edits no requirement, acceptance criterion, threshold or design document and authorises no build.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-18",
+      "channel": "owner words in chat to the lead (an agent), then two multiple-choice answers given in the chat question dialog; recorded by an agent.",
+      "owner_words": "ตอบ O-6 O-11 ตามที่แนะนำ",
+      "decision": "The owner wrote \"ตอบ O-6 O-11 ตามที่แนะนำ\". The proposal had no recommendation for O-11, so the lead (an agent) stated its own recommendation and asked the owner to confirm both points in the chat question dialog. The owner's answers, as shown in the dialog: O-6: \"ใช่ ตามที่เขียน (Recommended)\" (yes, as written); O-11: \"ขยาย VOICE-006 (Recommended)\" (extend VOICE-006). The lead's reading: (1) O-6: the earlier \"ตามที่แนะนำ\" (DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218) covered the four limits of the ring as written in the draft: no click and no keyboard focus; the outermost 8 px click-through in every state; no transcript, answer text or other content; never over PROTECTED_REGIONS. (2) O-11: the rules of the sixth audio class (interface sound: lowest priority, never queued, dropped with an outcome reason when any other class is active) go into the existing requirement VOICE-006 (Priority preemption) as an extension of its text and acceptance sentence, not into a new requirement and not into MEDIA-005. The sentence itself is still agent draft for the owner to read.",
+      "reason": "The draft change request listed O-6 and O-11 as open. O-6 asked whether the earlier answer confirmed the ring limits as written; O-11 asked where the rules of the sixth class live so that a test can fail.",
+      "alternatives_considered": [
+        "O-11 new requirement with its own id (VOICE or MEDIA family): not selected.",
+        "O-11 extend MEDIA-005 (One audio owner): not selected; it concerns the paired visual and audio lifecycle.",
+        "O-6 not yet confirmed: not selected."
+      ],
+      "affected_need_ids": [
+        "PN-006",
+        "PN-013"
+      ],
+      "affected_requirement_ids": [
+        "VOICE-006",
+        "UI-009"
+      ],
+      "not_decided": [
+        "The text of the VOICE-006 extension and its acceptance sentence: not drafted yet; the owner reads it before any edit of contracts/requirements.json",
+        "The remaining open points of the draft (O-1 to O-5, O-7 to O-10, O-12 to O-18), in particular O-5 (ring width follows the microphone level against VOICE-005) and O-18 (sequencing of B1 after the choice of sounds)",
+        "Whether and when any part is built; the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged",
+        "The earcon sounds themselves (the owner's taste); all native, live and acoustic evidence stays NOT_RUN"
+      ],
+      "related": [
+        "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218",
+        "DEC-VOICE-INGAME-INTERACTION-20261216",
+        "DEC-EVENT-AUDIO"
+      ],
+      "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
+      "safe_interim": "UI-009, VOICE-006, MEDIA-005 and docs/design/EVENT-AUDIO-SPEC.md stand as written; nothing is built from this record.",
+      "closure_evidence": "The owner reads the VOICE-006 extension text and says whether to apply it; it is then applied through the change-control rules of DOCUMENT-CONTROL section 4."
+    },
+    {
+      "id": "DEC-VOICE-ORB-APPLY-20261219",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "The apply step of the draft change request docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md: requirement text, design text and traceability only. It authorises no build, no sound and no real-microphone try-out.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-19",
+      "channel": "owner words in chat to the lead (an agent), after the draft was merged to main (pull requests 256, 258); recorded by an agent.",
+      "owner_words": "แก้ requirement จริงตามร่างได้เลย",
+      "decision": "The owner wrote \"แก้ requirement จริงตามร่างได้เลย\" (\"apply the requirement text as drafted\"). The lead (an agent) reads this as: apply the proposed texts of the draft as written. (1) A new requirement for the passive voice indicator (the orb ring) with the drafted statement, failure behaviour and acceptance, extension scope and priority, milestone M5, PN-013 and PN-006; it gets the id UI-045, because the provisional UI-041 of the draft was taken by the Analytics Profile views (UI-041 to UI-044, 2026-12-18). (2) One exception sentence in UI-009 pointing to UI-045. (3) The VOICE-006 extension of section 5.1 of the draft (statement, failure behaviour, acceptance sentence appended; evidence classes unchanged). (4) EVENT-AUDIO-SPEC section 4 gains the sixth class C6 with the drafted matrix row and column, rule paragraph, mute and mixer-channel statements, version 0.3.11. Open points are resolved as the draft's own defaults, which are the lead's reading, not the owner's words: O-2 extension scope with milestone M5; O-3 the PN mapping as drafted; O-4 required evidence synthetic, native, acoustic for UI-045 (as UI-009) and unchanged for VOICE-006 (O-21); O-7 no cross-reference added to AC-UI-009; O-9 a voice answer preempts a C6 sound; O-10 a C6 request during a spoken answer is dropped as channel_busy; O-15 the orb off switch hides the ring; O-19 a second sentence in AC-VOICE-006; O-20 VOICE-006 becomes owner_decision with the decision ids listed. O-5 (ring width follows the microphone level) is left out of the statement: the draft marked it open and VOICE-005 allows state and timing only. O-8 (an outcome record for C6 in audio-outcome.schema.json) is not applied: C6 is a log line until the owner or the integration owner chooses. O-1 is decided by this record as UI-045.",
+      "reason": "The owner read the draft and asked for the requirement text to be applied as drafted.",
+      "alternatives_considered": [
+        "Leave the draft unapplied: not selected.",
+        "Reuse the provisional id UI-041: impossible, taken by the Analytics Profile views."
+      ],
+      "affected_need_ids": [
+        "PN-006",
+        "PN-013"
+      ],
+      "affected_requirement_ids": [
+        "UI-045",
+        "UI-009",
+        "VOICE-006"
+      ],
+      "not_decided": [
+        "Whether and when any part is built (the ring, the interface sounds, the C6 class in code, the outcome record); the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged",
+        "The earcon sounds themselves (the owner's taste; who makes them)",
+        "O-5 ring width following the microphone level; O-8 outcome record for C6; O-11 follow-ups only if the owner wants the evidence classes of VOICE-006 changed (O-21); O-12 to O-14 and O-16 to O-18 implementer or owner points that need code or native reading",
+        "The three paused advice intents stay paused under DEC-VOICE-DATA-RIGHTS-20261215",
+        "All native, live and acoustic evidence stays NOT_RUN"
+      ],
+      "related": [
+        "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218",
+        "DEC-VOICE-ORB-O6-O11-20261218",
+        "DEC-VOICE-INGAME-INTERACTION-20261216",
+        "DEC-EDGE-ORB",
+        "DEC-EVENT-AUDIO"
+      ],
+      "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
+      "safe_interim": "The text is in the baseline; nothing is built. Code that plays an interface sound or draws the ring needs its own owner go-ahead.",
+      "closure_evidence": "The owner's own try-out of the real feature with real speech after the build (native, live and acoustic evidence are NOT_RUN today); the owner's choice of the earcon sounds."
+    },
+    {
+      "id": "DEC-VOICE-ORB-O5-O8-20261220",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "Two open points (O-5 and O-8) of the applied change request docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md: the ring width in UI-045 and the outcome record of the C6 interface sound. It authorises no build, no sound and no real-microphone try-out.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-20",
+      "channel": "owner words in chat to the lead (an agent), then two multiple-choice answers given in the chat question dialog; recorded by an agent.",
+      "owner_words": "ตอบ O-5 O-8 ตามที่แนะนำ",
+      "decision": "The owner wrote \"ตอบ O-5 O-8 ตามที่แนะนำ\" (\"answer O-5 and O-8 as recommended\"). The draft carried no recommendation for these two points, so the lead (an agent) stated one for each and asked; the owner chose the recommended option in the question dialog: O-5 \"ไม่ ใช้ความกว้างคงที่ (Recommended)\" and O-8 \"log อย่างเดียว (Recommended)\". The lead's reading: (1) O-5: the ring of UI-045 has one fixed width in every state; it never follows the microphone level or any audio measurement, so VOICE-005 (state and timing only) is untouched and no change of VOICE-005 is needed. UI-045 gains one sentence and one clause of its acceptance; the earlier open sentence stays out. (2) O-8: a C6 interface sound has no audio outcome record; its outcome reason (admitted, preempted, channel_busy, critical_active, muted) is only a closed reason name in a log line, as the Blink booster logs. contracts/audio-outcome.schema.json stays unchanged (no minor version, no new audio_class value). VOICE-006 and EVENT-AUDIO-SPEC (0.3.12) state this.",
+      "reason": "The owner accepted the lead's recommendations; both choices keep the contracts and VOICE-005 unchanged.",
+      "alternatives_considered": [
+        "O-5 ring width follows the microphone level: not selected (needs a change of VOICE-005 and its own change request).",
+        "O-8 outcome record for C6 with audio_class interface in audio-outcome 1.2.0: not selected."
+      ],
+      "affected_need_ids": [
+        "PN-006",
+        "PN-013"
+      ],
+      "affected_requirement_ids": [
+        "UI-045",
+        "VOICE-006"
+      ],
+      "not_decided": [
+        "Whether and when any part is built; the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged",
+        "The earcon sounds themselves (the owner's taste); all native, live and acoustic evidence stays NOT_RUN",
+        "The implementer points O-12 to O-14 and O-16 to O-18; the evidence classes of VOICE-006 (O-21) stay as applied",
+        "A later outcome record for C6 or a width that follows the microphone level would each need a new owner decision and change request"
+      ],
+      "related": [
+        "DEC-VOICE-ORB-APPLY-20261219",
+        "DEC-VOICE-ORB-O6-O11-20261218",
+        "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218",
+        "DEC-VOICE-INGAME-INTERACTION-20261216"
+      ],
+      "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
+      "safe_interim": "UI-045 and VOICE-006 stand with the fixed ring width and the log-only C6 outcome; nothing is built from this record.",
+      "closure_evidence": "Closed by the requirement text of UI-045 and VOICE-006 and EVENT-AUDIO-SPEC 0.3.12 applied with this record."
+    },
+    {
+      "id": "DEC-VOICE-ORB-O12-O14-20261220",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "Open points O-12, O-13 and O-14 of the applied change request docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md: what the source shows about the Kohbor mixer channel and the global mute, and how the orb ring gets the voice state. It edits no requirement and authorises no build, no sound and no real-microphone try-out.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-20",
+      "channel": "owner words in chat to the lead (an agent), then one multiple-choice answer given in the chat question dialog (O-14); the O-12 and O-13 findings are the lead's source reading, not owner decisions; recorded by an agent.",
+      "owner_words": "ตอบ O-12 O-13 O-14 ตามที่แนะนำ",
+      "decision": "The owner wrote \"ตอบ O-12 O-13 O-14 ตามที่แนะนำ\" (\"answer O-12, O-13 and O-14 as recommended\"). O-12 and O-13 are questions about the code, not owner choices, so the lead (an agent) read the source (main at 00396174; nothing was run) and recorded what it shows. O-14 is a design choice: the lead stated a recommendation and the owner chose \"event ภายใน orb ไม่แตะ schema (Recommended)\". The lead's reading: (1) O-14: the closed voice state reaches the orb window through an in-app event of the desktop app that carries only the closed state names of UI-045; contracts/runtime-status.schema.json gets no voice field (it has none today) and no minor version; if a later tool outside the app needs to read the state, a field is a separate contract change. (2) O-13, source reading: the audio engine treats the global mute as silencing the voice lane (audio/engine.rs: silenced() is muted or gate closed; a VoiceClause is ignored when silenced and the voice queue is cleared); a voice clip dropped under mute leaves no outcome record, which agrees with O-8 (a C6 reason is a log line). (3) O-12, source reading: a VoiceClause (audio/lanes.rs) carries PCM only, no event, and plays through the same engine and sink as announcer audio, whose output gain is one process-wide master volume read by the render callback (kohbor-audio-native), so an event-less sound can reach the output under the Kohbor level and mute; mixer/mod.rs describes the Kohbor slot as the existing announcer path and builds the Windows application channels without it, so Focus mode, which lowers application sessions, does not reach it. Not shown by the source: the C6 rules themselves (never queued, dropped when any class is active, cut without fade and ended preempted) are not what the voice-clause path does (it queues, waits up to a limit behind a game clip and is superseded by generation), so C6 needs its own admission path in the engine; and whether the Kohbor slider is the same control as the master volume was read, not run.",
+      "reason": "The owner accepted the lead's recommendation for O-14; O-12 and O-13 are answered by reading the source, so the implementer starts from facts.",
+      "alternatives_considered": [
+        "O-14 a closed voice-state field in runtime-status.schema.json (minor version, fixtures, contract test): not selected."
+      ],
+      "affected_need_ids": [
+        "PN-006",
+        "PN-013"
+      ],
+      "affected_requirement_ids": [
+        "UI-045",
+        "VOICE-006"
+      ],
+      "not_decided": [
+        "Whether and when any part is built; the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged",
+        "The earcon sounds themselves (the owner's taste); all native, live and acoustic evidence stays NOT_RUN: nothing was run for O-12 to O-14",
+        "The remaining implementer points O-16 to O-18",
+        "A voice-state field in runtime-status or another tool reading the voice state would need a new owner decision and change request"
+      ],
+      "related": [
+        "DEC-VOICE-ORB-O5-O8-20261220",
+        "DEC-VOICE-ORB-APPLY-20261219",
+        "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218",
+        "DEC-VOICE-INGAME-INTERACTION-20261216"
+      ],
+      "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
+      "safe_interim": "UI-045, VOICE-006 and EVENT-AUDIO-SPEC stand as written; nothing is built from this record.",
+      "closure_evidence": "Closed by this record; the findings are source reading and are re-checked by the implementer against the code at build time."
+    },
+    {
+      "id": "DEC-VOICE-ORB-O16-O18-20261220",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "Open points O-16, O-17 and O-18 of the applied change request docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md: the alert lock of the UI-045 ring, the trigger of the cold arc, and the build order of the C6 class. It authorises no build, no sound and no real-microphone try-out.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-20",
+      "channel": "owner word \"ต่อ\" in chat to the lead (an agent), then three multiple-choice answers given in the chat question dialog; recorded by an agent.",
+      "owner_words": "ต่อ",
+      "decision": "The owner wrote \"ต่อ\" (\"continue\") after O-12 to O-14 were closed; the lead (an agent) read it as: go on with the remaining open points O-16 to O-18. The draft had no recommendation for them, so the lead stated one for each and the owner chose the recommended option in the dialog: O-16 \"จน alert จบ (Recommended)\"; O-17 \"เฉพาะตอนกดพูด (Recommended)\"; O-18 \"ใช่ หลังเลือกเสียง (Recommended)\". The lead's reading: (1) O-16: the critical-alert lock hides the UI-045 ring until the alert presentation ends, and the ring returns only with the next voice turn (VOICE-006 has already cancelled the turn). (2) O-17: the thin dim arc for cold or loading models is shown only in a turn the player started with the push-to-talk key; it is never shown outside a turn. (3) O-18: the sixth audio class C6 is built only after the owner has chosen the sounds (open, got-it, no, blocked), in the order of OWNER-DECISIONS; the instruction of 2026-12-15 (no voice try-out yet) is unchanged. UI-045 gains two sentences and two acceptance clauses for O-16 and O-17; O-18 changes no requirement text.",
+      "reason": "The owner accepted the lead's recommendations; each keeps the ring a passive, per-turn indicator and keeps the build order the proposal recommended.",
+      "alternatives_considered": [
+        "O-16 a fixed number of seconds after the alert: not selected.",
+        "O-17 the thin dim arc whenever the models are cold, with no turn: not selected.",
+        "O-18 build C6 first with placeholder sounds: not selected."
+      ],
+      "affected_need_ids": [
+        "PN-006",
+        "PN-013"
+      ],
+      "affected_requirement_ids": [
+        "UI-045"
+      ],
+      "not_decided": [
+        "Whether and when any part is built; the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged",
+        "The earcon sounds themselves (the owner's taste; who makes them); all native, live and acoustic evidence stays NOT_RUN",
+        "Nothing of the draft's open points remains open except what the owner has not been asked; the build itself needs its own go-ahead"
+      ],
+      "related": [
+        "DEC-VOICE-ORB-O12-O14-20261220",
+        "DEC-VOICE-ORB-O5-O8-20261220",
+        "DEC-VOICE-ORB-APPLY-20261219",
+        "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218"
+      ],
+      "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
+      "safe_interim": "UI-045 stands with the two added sentences; nothing is built from this record.",
+      "closure_evidence": "Closed by the requirement text of UI-045 applied with this record."
     }
   ]
 }

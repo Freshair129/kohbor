@@ -689,7 +689,14 @@ impl Shared {
     }
 
     pub fn new(data_dir: PathBuf) -> Self {
-        let _ = fs::create_dir_all(&data_dir);
+        if fs::create_dir_all(&data_dir).is_err() {
+            crate::log_warn!(
+                "gsi",
+                "data_dir_create_failed",
+                "game state data directory creation failed",
+                code = "GSI_DATA_DIR_CREATE_FAILED"
+            );
+        }
         let topbar_reader_enabled = crate::settings::topbar_reader_enabled(&data_dir);
         let rt_path = runtime_path(&data_dir);
         let rt = read_json(&rt_path);
@@ -943,7 +950,14 @@ impl Shared {
         let v = json!({"schema_version": "1.0.0", "source_generation": self.generation,
                        "sessions": self.sessions.persisted(),
                        "last_finished_match": self.last_finished_match});
-        let _ = write_json_atomic(&runtime_path(&self.data_dir), &v);
+        if write_json_atomic(&runtime_path(&self.data_dir), &v).is_err() {
+            crate::log_warn!(
+                "gsi",
+                "runtime_persist_failed",
+                "GSI runtime state persistence failed",
+                code = "GSI_RUNTIME_PERSIST_FAILED"
+            );
+        }
     }
 
     fn next_generation(&mut self) {

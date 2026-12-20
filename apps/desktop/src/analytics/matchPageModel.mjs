@@ -8,7 +8,7 @@ export const NOT_OPEN_EN = "not open yet";
 export const NOT_IN_REPLAY_TH = "ไม่มีในรีเพลย์รุ่นนี้";
 export const NOT_IN_REPLAY_EN = "not in this replay version";
 
-/** UI-028: section bar order. Profile opens only its Maps view in this phase. */
+/** UI-028: section bar order. Profile opens its Matches, Heroes, Maps, Records and Activity views in this phase (UI-041 to UI-044, UI-035). */
 export const ANALYTICS_SECTIONS = Object.freeze([
   { id: "home", th: "หน้าแรก", en: "Home", built: false },
   { id: "matches", th: "แมตช์", en: "Matches", built: true },
@@ -18,14 +18,14 @@ export const ANALYTICS_SECTIONS = Object.freeze([
 ]);
 
 export const PROFILE_VIEWS = Object.freeze([
-  { id: "overview", th: "ภาพรวม", en: "Overview", built: false },
-  { id: "matches", th: "แมตช์", en: "Matches", built: false },
-  { id: "heroes", th: "ฮีโร่", en: "Heroes", built: false },
+  { id: "overview", th: "ภาพรวม", en: "Overview", built: true },
+  { id: "matches", th: "แมตช์", en: "Matches", built: true },
+  { id: "heroes", th: "ฮีโร่", en: "Heroes", built: true },
   { id: "maps", th: "แผนที่", en: "Maps", built: true },
-  { id: "trends", th: "แนวโน้ม", en: "Trends", built: false },
-  { id: "records", th: "สถิติสูงสุด", en: "Records", built: false },
-  { id: "activity", th: "กิจกรรม", en: "Activity", built: false },
-  { id: "breakdown", th: "แยกรายละเอียด", en: "Breakdown", built: false },
+  { id: "trends", th: "แนวโน้ม", en: "Trends", built: true },
+  { id: "records", th: "สถิติสูงสุด", en: "Records", built: true },
+  { id: "activity", th: "กิจกรรม", en: "Activity", built: true },
+  { id: "breakdown", th: "แยกรายละเอียด", en: "Breakdown", built: true },
 ]);
 
 /** UI-029: the ten tabs in STRATZ order. `digit` is the key that picks the tab (0 is the tenth). */

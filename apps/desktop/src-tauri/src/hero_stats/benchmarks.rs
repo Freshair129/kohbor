@@ -331,7 +331,14 @@ impl LedgerStore {
 
     fn load(&self, now_ms: u64) -> RequestLedger {
         let ledger = RequestLedger::load(&self.path, now_ms);
-        let _ = self.save(&ledger);
+        if self.save(&ledger).is_err() {
+            crate::log_warn!(
+                "draft",
+                "ledger_save_failed",
+                "hero stats ledger save failed",
+                code = "HERO_STATS_LEDGER_SAVE_FAILED"
+            );
+        }
         ledger
     }
 
@@ -404,7 +411,14 @@ impl BenchmarksHost {
         let cache = if enabled {
             cache_store.load()
         } else {
-            let _ = cache_store.delete();
+            if cache_store.delete().is_err() {
+                crate::log_warn!(
+                    "draft",
+                    "cache_delete_failed",
+                    "draft statistics benchmark cache delete failed",
+                    code = "HERO_STATS_CACHE_DELETE_FAILED"
+                );
+            }
             BenchmarksCache::default()
         };
         let now_ms = unix_millis();
@@ -668,7 +682,14 @@ impl BenchmarksHost {
         let mut inner = lock(&self.inner);
         if !reached_network {
             inner.ledger.unrecord(at_ms);
-            let _ = self.ledger_store.save(&inner.ledger);
+            if self.ledger_store.save(&inner.ledger).is_err() {
+                crate::log_warn!(
+                    "draft",
+                    "ledger_save_failed",
+                    "hero stats ledger save failed",
+                    code = "HERO_STATS_LEDGER_SAVE_FAILED"
+                );
+            }
         }
         match result {
             Ok(response) => Ok(response),

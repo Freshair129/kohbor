@@ -13,13 +13,12 @@ import {
 } from "../shared/heroCardDisplay.mjs";
 import { HeroCardDisplayControls } from "../settings/HeroCardDisplaySettings";
 import { readDeveloperMode } from "../shell/developerMode";
-import type { ReplayLibraryEntry, ReplayLibraryList, ReplayStatus } from "../replay/replayLibraryClient";
+import type { ReplayLibraryEntry, ReplayLibraryList } from "../replay/replayLibraryClient";
 import {
-  formatReplayMatchDate, formatReplayMatchTime, groupReplayMatches, replayEntryHero, replayEntryResult, replayEntryTimeMs,
+  groupReplayMatches, replayEntryHero,
   type ReplayDateFilter, type ReplayResultFilter,
 } from "../replay/replayLibraryModel";
 import { MatchViewerSurface, analyticsPlayerShadowCss } from "../replay/MatchViewPanel";
-import { BUNDLED } from "../replay/bundledIcons";
 import { ReplayHeatmapPanel } from "../replay/ReplayHeatmapPanel";
 import { admitLibraryBundle, type MatchBundle } from "../replay/matchBundle";
 import { chooseMapCalibration, replayPackForPatch } from "../replay/replayPack.mjs";
@@ -42,9 +41,11 @@ import {
 } from "./knowledge";
 import { providerErrorKind, shouldOfferSaveAsNote } from "./provider-model.mjs";
 import { MatchPage } from "./MatchPage";
+import { MatchLibraryList, statusText, thaiDate, type MatchLibraryActions } from "./MatchLibraryList";
 import type { PerformanceSource } from "./PerformanceTab";
 import { SectionBar } from "./AnalyticsFrame";
-import { PROFILE_VIEWS, matchPageKeyAction, neighbourMatchId, type MatchTabId, type SectionId } from "./matchPageModel.mjs";
+import { PROFILE_VIEWS, matchPageKeyAction, neighbourMatchId, type MatchTabId, type ProfileViewId, type SectionId } from "./matchPageModel.mjs";
+import { ProfileSection } from "./ProfileSection";
 import "./analytics.css";
 
 type Note = { id: string; title: string; ai: boolean };
@@ -153,15 +154,6 @@ function heroRows(bundle: MatchBundle | null): Record<string, unknown>[] {
 function deathRows(bundle: MatchBundle | null): Record<string, unknown>[] {
   return bundle && Array.isArray(bundle.match.deaths) ? bundle.match.deaths as Record<string, unknown>[] : [];
 }
-function thaiDate(entry: ReplayLibraryEntry | null, locale: Locale): string {
-  const timestamp = entry ? replayEntryTimeMs(entry) : null;
-  return timestamp === null ? UNKNOWN_VALUE : formatReplayMatchDate(timestamp, locale, true);
-}
-function displayHeroName(value: string | null | undefined): string {
-  if (!value) return UNKNOWN_VALUE;
-  return value.replace(/^npc_dota_hero_/, "").split("_").filter(Boolean)
-    .map(part => part[0]!.toLocaleUpperCase() + part.slice(1)).join(" ") || UNKNOWN_VALUE;
-}
 function localTemplate(bundle: MatchBundle | null, question: string, ownHero: string | null, selected: ReplayLibraryEntry | null, locale: Locale): string {
   if (!bundle) return t(locale, "— ไม่ทราบ", "— unknown");
   const heroes = heroRows(bundle).flatMap(hero => typeof hero.id === "string" && typeof hero.name === "string" && typeof hero.team === "number"
@@ -170,15 +162,6 @@ function localTemplate(bundle: MatchBundle | null, question: string, ownHero: st
     ? [{ t: death.t, hero: death.hero, killer: death.killer }] : []);
   return answerAnalyticsTemplate({ question, locale, durationS: bundle.durationS, heroes, deaths, ownHero,
     localResult: selected?.local_history?.result ?? null });
-}
-
-function statusText(status: ReplayStatus, locale: Locale) {
-  const labels: Record<ReplayStatus["state"], [string, string]> = {
-    available: ["ยังไม่แยก", "Not parsed"], queued: ["รอคิว", "Queued"], parsing: ["กำลังแยก", "Parsing"],
-    ready: ["พร้อมดู", "Ready to view"], needs_pack: ["ยังไม่มีข้อมูลประกอบ", "Required data unavailable"], failed: ["แยกไม่สำเร็จ", "Parsing failed"],
-    evicted: ["นำข้อมูลรีเพลย์ออกแล้ว", "Replay data removed"],
-  };
-  const label = labels[status.state]; return locale === "th" ? label[0] : label[1];
 }
 
 function moveMenuFocus(event: ReactKeyboardEvent<HTMLDivElement>) {
@@ -213,7 +196,7 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
   const [matchTab, setMatchTab] = useState<MatchTabId>("overview");
   const [playbackStart, setPlaybackStart] = useState(0);
   const [profileMounted, setProfileMounted] = useState(false);
-  const [returnToProfile, setReturnToProfile] = useState(false);
+  const [returnToProfile, setReturnToProfile] = useState<ProfileViewId | null>(null);
   const summaryMapCalibration = useMemo(() => {
     if (!bundle) return null;
     const lookup = replayPackForPatch(bundle.patch);
@@ -412,6 +395,8 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
   const selected = library?.matches.find(entry => entry.match_id === selectedId) ?? null;
   const selectedBundleKey = analyticsBundleSelectionKey(selected);
   // UI-037: the Performance tab reads only this PC's library rows and, for earlier same-hero same-patch matches, their local digests.
+  // UI-042, UI-043: the Heroes and Records views read the same local digests, one match at a time, only for the matches they count.
+  const loadProfileDigest = useCallback(async (matchId: string) => (await invoke<{ digest?: unknown } | null>("analytics_knowledge_get", { matchId }))?.digest ?? null, []);
   const performanceSource = useMemo<PerformanceSource | null>(() => (selected && library ? {
     matchId: selected.match_id,
     dateUtc: selected.match_date_utc,
@@ -599,6 +584,14 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
     try { await libraryClient.pin(entry.match_id, !entry.pinned); void refresh(); }
     catch { setError(t(locale, "บันทึกสถานะปักหมุดไม่ได้", "Could not update pin")); }
   }
+  const libraryActions: Omit<MatchLibraryActions, "onOpen"> = {
+    onParse: entry => void parseSelectedEntry(entry),
+    onReparse: entry => void libraryClient.reparse(entry.match_id).then(() => refresh(), () => setError(ANALYTICS_MATCH_LIST_COPY.reparseFailed)),
+    onPin: entry => void togglePin(entry),
+    onRemove: entry => {
+      if (window.confirm(ANALYTICS_MATCH_LIST_COPY.removeConfirm)) void libraryClient.remove(entry.match_id).then(() => refresh(), () => setError(ANALYTICS_MATCH_LIST_COPY.removeFailed));
+    },
+  };
   async function loadOrphans() {
     setOrphansLoading(true); setOrphansError(false);
     try { setOrphans(orphanRows(await invoke<unknown>(ANALYTICS_ORPHANS_COMMAND))); }
@@ -767,10 +760,10 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
     setPlaybackStart(target);
     setMatchTab("playback");
   }, [bundle]);
-  const openMatchFromMap = useCallback((matchId: string) => {
+  const openMatchFromProfile = useCallback((matchId: string, view: ProfileViewId) => {
     const entry = rowsRef.current.find(row => row.match_id === matchId);
     if (!entry) return;
-    setReturnToProfile(true);
+    setReturnToProfile(view);
     setSection("matches");
     setSelectedId(entry.match_id); setShowList(false); setError(null);
   }, []);
@@ -1146,7 +1139,7 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
             onOpenReplay?.(enterAnalyticsReplayDetails(bundle, {
               matchId: selectedId, timeS: currentTime,
               documentId: knowledgeTab === "ai" ? "ai-report" : openNote,
-            }, selected?.bundle_identity?.own_hero ?? null, selected?.status.state === "ready" && Boolean(selected.bundle_hash)));
+            }, selected?.bundle_identity?.own_hero ?? null));
           }}>{copy(locale).analyticsPlayer.details} ›</button>
         </div>
         <div className="analytics-player-track" onPointerLeave={() => setHoverTime(null)}>
@@ -1322,19 +1315,16 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
       </aside> : <button className="analytics-expand analytics-summary-rail" aria-label={t(locale, "เปิดสรุป", "Open summary")} onClick={() => setLeftCollapsed(false)}>▤</button>}
       <main className="analytics-column analytics-centre">
         {profileMounted && <section className="a01-profile" hidden={section !== "profile"} aria-label={t(locale, "โปรไฟล์", "Profile")}>
-          <div className="a01-profile-views" role="tablist" aria-label={t(locale, "มุมมองโปรไฟล์", "Profile views")}>
-            {PROFILE_VIEWS.map(view => <button key={view.id} type="button" role="tab" aria-selected={view.id === "maps"} aria-disabled={!view.built} data-not-open={!view.built}
-              title={view.built ? undefined : t(locale, "ยังไม่เปิด / not open yet", "not open yet / ยังไม่เปิด")}
-              aria-label={view.built ? t(locale, view.th, view.en) : `${t(locale, view.th, view.en)} — ${t(locale, "ยังไม่เปิด / not open yet", "not open yet / ยังไม่เปิด")}`}>{t(locale, view.th, view.en)}</button>)}
-          </div>
-          <ReplayHeatmapPanel locale={locale} entries={rows} openBundle={matchId => libraryClient.open(matchId)} onOpenMatch={openMatchFromMap} />
+          <ProfileSection locale={locale} entries={rows} loadDigest={loadProfileDigest} onOpenMatch={openMatchFromProfile}
+            actions={{ ...libraryActions, onPick: () => void pickDem() }}
+            mapsPanel={<ReplayHeatmapPanel locale={locale} entries={rows} openBundle={matchId => libraryClient.open(matchId)} onOpenMatch={matchId => openMatchFromProfile(matchId, "maps")} />} />
         </section>}
         {section === "matches" && !bundle && <div className="analytics-empty" role="status">{state === "empty" ? t(locale, "ยังไม่มีรีเพลย์ในคลัง", "No replays in the library") : selected?.status.state === "parsing" || selected?.status.state === "queued" ? t(locale, statusText(selected.status, "th"), statusText(selected.status, "en")) : t(locale, "เลือกรีเพลย์ที่พร้อมดู", "Select a replay that is ready to view")}</div>}
         {section === "matches" && selected?.status.state === "failed" && <p className="analytics-error" role="status">{t(locale, "แยกรีเพลย์ไม่สำเร็จ ตรวจสอบไฟล์แล้วลองอีกครั้งได้", "Replay parsing failed. Check the file and try again.")}</p>}
         {section === "matches" && bundle && <MatchPage locale={locale} bundle={bundle} digest={knowledge?.digest ?? null} loading={!knowledge && !!selectedId}
           tab={matchTab} onTab={chooseMatchTab} ownHeroId={ownHero ?? selected?.own_hero ?? knowledge?.own_hero_id ?? null} time={currentTime} onSeek={seek}
           onOpenInPlayback={openInPlayback} calibration={summaryMapCalibration as never} dateText={selected ? thaiDate(selected, locale) : null} performance={performanceSource} jungleHashLinked={selected?.status.state === "ready" && Boolean(selected.bundle_hash)}
-          parseNote={returnToProfile ? <button type="button" className="a01-back" onClick={() => { setReturnToProfile(false); setSection("profile"); }}>‹ {t(locale, "กลับไปแผนที่โปรไฟล์", "Back to the Profile map")}</button> : null}
+          parseNote={returnToProfile ? <button type="button" className="a01-back" onClick={() => { setReturnToProfile(null); setSection("profile"); }}>‹ {t(locale, `กลับไปโปรไฟล์: ${PROFILE_VIEWS.find(item => item.id === returnToProfile)?.th ?? ""}`, `Back to the Profile: ${PROFILE_VIEWS.find(item => item.id === returnToProfile)?.en ?? ""}`)}</button> : null}
           playback={<>
             <div className="analytics-viewer-frame">
               <MatchViewerSurface locale={locale} bundle={bundle} onHeroSelect={setHero} statLabelMode="icon" heroCardDisplay={heroCardDisplay}
@@ -1456,69 +1446,8 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
           <button type="button" onClick={() => void pickDem()}>{ANALYTICS_MATCH_LIST_COPY.addDem}</button>
           <button type="button" aria-label={ANALYTICS_MATCH_LIST_COPY.close} onClick={() => setShowList(false)}>×</button>
         </div></header>
-        <div className="analytics-match-list-filters">
-          <div className="analytics-library-filters" role="group" aria-label={ANALYTICS_MATCH_LIST_COPY.filterByDay}>
-            {(["all", "today", "7days", "30days"] as const).map(value => <button key={value} type="button" aria-pressed={dateFilter === value}
-              onClick={() => setDateFilter(value)}>{value === "all" ? ANALYTICS_MATCH_LIST_COPY.dateFilters.all
-                : value === "today" ? ANALYTICS_MATCH_LIST_COPY.dateFilters.today
-                  : value === "7days" ? ANALYTICS_MATCH_LIST_COPY.dateFilters.sevenDays : ANALYTICS_MATCH_LIST_COPY.dateFilters.thirtyDays}</button>)}
-            <label className="analytics-match-date-filter">{ANALYTICS_MATCH_LIST_COPY.dateFilters.specific}
-              <input type="date" aria-label={ANALYTICS_MATCH_LIST_COPY.datePicker} value={specificDay}
-                onChange={event => { const value = event.currentTarget.value; setSpecificDay(value); setDateFilter(value ? "specific" : "all"); }} />
-            </label>
-          </div>
-          <div className="analytics-library-filters" role="group" aria-label={ANALYTICS_MATCH_LIST_COPY.filterByResult}>
-            {(["win", "loss", "all"] as const).map(value => <button key={value} type="button" aria-pressed={resultFilter === value}
-              onClick={() => setResultFilter(value)}>{ANALYTICS_MATCH_LIST_COPY.resultFilters[value]}</button>)}
-          </div>
-          <p className="analytics-match-list-count" role="status">{ANALYTICS_MATCH_LIST_COPY.count(matchCount)}</p>
-        </div>
-        <div className="analytics-match-list" role="list" aria-label={ANALYTICS_MATCH_LIST_COPY.title}>
-          <div className="analytics-match-list-columns" aria-hidden="true">
-            <span>{ANALYTICS_MATCH_LIST_COPY.columns.time}</span><span />
-            <span>{ANALYTICS_MATCH_LIST_COPY.columns.hero}</span>
-            <span>{ANALYTICS_MATCH_LIST_COPY.columns.result}</span>
-            <span>{ANALYTICS_MATCH_LIST_COPY.columns.duration}</span>
-            <span>{ANALYTICS_MATCH_LIST_COPY.columns.status}</span>
-            <span>{ANALYTICS_MATCH_LIST_COPY.columns.actions}</span>
-          </div>
-          {matchGroups.length === 0 && <p className="analytics-data-message">{ANALYTICS_MATCH_LIST_COPY.noMatches}</p>}
-          {matchGroups.map(group => <section className="analytics-match-day" key={group.dateKey ?? "unknown-day"}>
-            <h3>{group.label}</h3>
-            {group.entries.map(entry => {
-              const heroId = replayEntryHero(entry);
-              const heroIcon = heroId ? BUNDLED.icons.get(`hero:${heroId.replace(/^npc_dota_hero_/, "").toLowerCase()}`) : null;
-              const matchResult = replayEntryResult(entry);
-              const timestamp = replayEntryTimeMs(entry);
-              const action = analyticsReplayAction(entry.status);
-              const heroName = heroId ? displayHeroName(heroId) : ANALYTICS_MATCH_LIST_COPY.unknownHero;
-              return <article className="analytics-match-row" key={entry.match_id} role="listitem" data-selected={entry.match_id === selectedId}>
-                <button type="button" className="analytics-match-row-open" aria-label={`${ANALYTICS_MATCH_LIST_COPY.open} · ${thaiDate(entry, locale)} · ${heroName}`}
-                  onClick={() => void selectEntry(entry)}>
-                  <time>{timestamp === null ? ANALYTICS_MATCH_LIST_COPY.unknownTime : formatReplayMatchTime(timestamp, locale)}</time>
-                  <span className="analytics-match-row-hero-icon" aria-hidden="true">{heroIcon ? <img src={heroIcon} alt="" /> : "?"}</span>
-                  <strong>{heroName}</strong>
-                  <span className="analytics-match-row-result" data-result={matchResult ?? "unknown"}>{matchResult ? ANALYTICS_MATCH_LIST_COPY.result[matchResult] : ANALYTICS_MATCH_LIST_COPY.result.unknown}</span>
-                  <span>{entry.duration_s === null ? ANALYTICS_MATCH_LIST_COPY.unknownDuration : clock(entry.duration_s)}</span>
-                  <span className="analytics-match-row-status">{statusText(entry.status, locale)}</span>
-                </button>
-                <div className="analytics-match-row-actions">
-                  {action === "reparse" ? <button type="button" disabled={entry.source_exists !== true}
-                    title={entry.source_exists === true ? ANALYTICS_MATCH_LIST_COPY.reparseTitle(entry.bundle_schema ?? "ไม่ทราบ") : ANALYTICS_MATCH_LIST_COPY.sourceMissing}
-                    onClick={() => void libraryClient.reparse(entry.match_id).then(() => refresh(), () => setError(ANALYTICS_MATCH_LIST_COPY.reparseFailed))}>
-                    {ANALYTICS_MATCH_LIST_COPY.reparse}</button>
-                    : action && <button type="button" onClick={() => void parseSelectedEntry(entry)}>
-                      {action === "retry" ? ANALYTICS_MATCH_LIST_COPY.retry : ANALYTICS_MATCH_LIST_COPY.parse}</button>}
-                  <button type="button" onClick={() => void togglePin(entry)}>{entry.pinned ? t(locale, "เลิกปักหมุด", "Unpin") : t(locale, "เก็บไว้", "Keep")}</button>
-                  <button type="button" onClick={() => {
-                    if (window.confirm(ANALYTICS_MATCH_LIST_COPY.removeConfirm)) void libraryClient.remove(entry.match_id)
-                      .then(() => refresh(), () => setError(ANALYTICS_MATCH_LIST_COPY.removeFailed));
-                  }}>{ANALYTICS_MATCH_LIST_COPY.remove}</button>
-                </div>
-              </article>;
-            })}
-          </section>)}
-        </div>
+        <MatchLibraryList locale={locale} groups={matchGroups} count={matchCount} selectedId={selectedId} actions={{ ...libraryActions, onOpen: entry => void selectEntry(entry) }}
+          filters={{ dateFilter, resultFilter, specificDay, onDateFilter: setDateFilter, onResultFilter: setResultFilter, onSpecificDay: setSpecificDay }} />
       </section>
     </div>}
     </div>

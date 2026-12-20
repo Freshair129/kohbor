@@ -2,8 +2,8 @@
 title: "Event and Audio Specification (M2)"
 doc_id: "EVENT-AUDIO-SPEC"
 status: draft
-version: "0.3.10"
-updated: "2026-11-30"
+version: "0.3.12"
+updated: "2026-12-20"
 authority: "DEC-BASELINE; elaborates MEDIA-001..008, ALERT-001, ALERT-007, VOICE-006, QUALITY-001, QUALITY-007 under DEC-EVENT-AUDIO and DEC-HEALTH-DANGER"
 owner_role: "Integration owner (catalog, arbitration, formats); product owner (health danger, mute)"
 approval_status: "agent_decided_owner_accepted_2026-11-30"
@@ -180,7 +180,7 @@ When `health_danger` and `health_low` fire in the same tick, the critical channe
 
 ## 4. Audio priority and preemption (MP-02, MEDIA-005, VOICE-006, QUALITY-007)
 
-Native audio owns one output path with five classes, highest first:
+Native audio owns one output path with six classes, highest first:
 
 | Class | Members | Source of ordering |
 | --- | --- | --- |
@@ -189,20 +189,24 @@ Native audio owns one output path with five classes, highest first:
 | C3 notice | `enemy_missing` | ALERT-006: dropped while critical audio is active |
 | C4 ordinary | Voiced ordinary events (§2) | MP-02 |
 | C5 voice | Voice answers and advice speech (Normal) | VOICE-006: preemptible by the announcer and by critical audio |
+| C6 interface sound | Short non-verbal sounds that carry no event and no content (the voice turn sounds: open, got-it, no, blocked) | VOICE-006: lowest priority; never queued |
 
 Each row is the class of a new request (incoming); each column is the class already playing (active):
 
-| Incoming \ active | idle | C1 | C2 | C3 | C4 | C5 |
-| --- | --- | --- | --- | --- | --- | --- |
-| C1 | play | preempt if a different episode; otherwise drop `cooldown` | preempt | preempt | preempt | preempt |
-| C2 | play | queue (latest only, TTL 3,000 ms) then play; drop `critical_active` on expiry | preempt (newer revision) | preempt | preempt | preempt |
-| C3 | play | drop `critical_active` | drop `critical_active` | drop `channel_busy` | preempt | preempt |
-| C4 | play | queue (one slot, higher rank wins, TTL 3,000 ms) then play; drop `critical_active` on expiry or replacement | queue (one slot, higher rank wins, TTL 3,000 ms) then play; drop `critical_active` on expiry or replacement | drop `channel_busy` | strictly higher rank: preempt with fade†; equal or lower rank: drop `channel_busy` | preempt |
-| C5 | play | wait* | wait* | wait* | wait* | supersede (VOICE-003) |
+| Incoming \ active | idle | C1 | C2 | C3 | C4 | C5 | C6 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| C1 | play | preempt if a different episode; otherwise drop `cooldown` | preempt | preempt | preempt | preempt | preempt |
+| C2 | play | queue (latest only, TTL 3,000 ms) then play; drop `critical_active` on expiry | preempt (newer revision) | preempt | preempt | preempt | preempt |
+| C3 | play | drop `critical_active` | drop `critical_active` | drop `channel_busy` | preempt | preempt | preempt |
+| C4 | play | queue (one slot, higher rank wins, TTL 3,000 ms) then play; drop `critical_active` on expiry or replacement | queue (one slot, higher rank wins, TTL 3,000 ms) then play; drop `critical_active` on expiry or replacement | drop `channel_busy` | strictly higher rank: preempt with fade†; equal or lower rank: drop `channel_busy` | preempt | preempt |
+| C5 | play | wait* | wait* | wait* | wait* | supersede (VOICE-003) | preempt |
+| C6 | play | drop `critical_active` | drop `critical_active` | drop `channel_busy` | drop `channel_busy` | drop `channel_busy` | drop `channel_busy` |
 
 † **Fade (owner decision 2026-11-23).** When the active output is an ordinary (C4) clip and a request preempts it (a strictly higher-rank C4, or C1, C2 or C3), the new clip starts at once and the old clip fades out under it: a linear gain ramp from 1 to 0 over 100 ms (4,800 mono samples at 48 kHz, or what remains of the clip), summed with i16 saturation. This is the only mix the sink performs; it never delays the new clip, so a critical cue keeps its deadline. The faded clip ends `preempted` (never `finished`). Each fade preemption writes one `audio/clip_preempted {from_event, to_event, fade_ms}` info line; drops still write `audio/clip_dropped`. Every other preemption is a hard cut as before.
 
-\* **Wait** means the voice answer starts after the active output ends. The voice turn's own deadline and cancellation still apply. A voice answer never preempts event audio.
+\* **Wait** means the voice answer starts after the active output ends. The voice turn's own deadline and cancellation still apply. A voice answer never preempts event audio. A voice answer (C5) that starts while a C6 sound plays preempts that sound.
+
+**C6 interface sound** (VOICE-006). It has the lowest priority. It is never queued: a C6 request that finds any other class active, including another C6, is dropped at once with the outcome reason shown in its row. A C6 request has no time to live and no replacement. A C6 request made while the previous turn's spoken answer (C5) is still playing is dropped as `channel_busy`. A C6 sound never delays, preempts or fades another class; when C1 to C5 is admitted while a C6 sound plays, the C6 sound is cut at once without the C4 fade and ends `preempted`. A C6 sound carries no event, no variant, no media package and no content, and never enters the match recap. It plays on the Kohbor channel of the orb mixer (UI-011, MEDIA-009), so that channel's level and mute apply to it and Focus mode never lowers it. A C6 request has no audio outcome record: each of its reasons (`admitted`, `preempted`, `channel_busy`, `critical_active`, `muted`) is only a closed reason name in a log line, and `contracts/audio-outcome.schema.json` is unchanged for C6 (DEC-VOICE-ORB-O5-O8-20261220). The sounds themselves are the product owner's choice and are not specified here.
 
 **Preemption** cancels both the audio and its paired visual tail under the same playback generation (MEDIA-005). It records `preempted` for the old playback and fences any late completion. C1 admission never takes a Voice, renderer, disk or network lock (ALERT-001).
 
@@ -212,7 +216,7 @@ If both queues wait, C2 starts before C4. C4 keeps its original enqueue time and
 
 **Local variant diagnostics.** `audio/clip_played` records `variant_id`, `clip_id` when present, `selection` (null for a single or legacy binding), and `has_visual` for the selected clip. `audio/clip_queued` and `audio/clip_dropped` record variant provenance when selection had already identified a variant. `audio/clip_variant_invalid` records the event, bound tier, variant ID, optional clip ID and reason once per skipped variant per session when the binding is requested. These fields contain no media paths or clip contents.
 
-**Mute (acknowledged by the product owner on 2026-11-11).** The global mute, a single mute action, silences C1 through C5. Each silenced request records `muted`. While mute is on, `runtime-status.media` reports critical readiness as `unavailable` with reason `AUDIO_MUTED`, so the UI cannot show safety audio as ready. Acoustic acceptance runs unmuted. A separate "keep safety alerts audible while muted" option would be a new product feature and is not proposed here.
+**Mute (acknowledged by the product owner on 2026-11-11).** The global mute, a single mute action, silences C1 through C6. Each silenced request records `muted`. While mute is on, `runtime-status.media` reports critical readiness as `unavailable` with reason `AUDIO_MUTED`, so the UI cannot show safety audio as ready. Acoustic acceptance runs unmuted. A separate "keep safety alerts audible while muted" option would be a new product feature and is not proposed here.
 
 ## 5. Outcome reasons (MP-02)
 
@@ -229,8 +233,8 @@ Detection is recorded as an event ([event.schema.json](../../contracts/event.sch
 | `detector_unavailable` | The event is registered but its detector is not available in this runtime |
 | `stale_session` | The session or source generation changed before admission |
 | `superseded_revision` | The active package revision changed before admission |
-| `critical_active` | Dropped by C1/C2 policy, or because a queued C2/C4 request expired or was replaced |
-| `channel_busy` | Dropped per the priority matrix |
+| `critical_active` | Dropped by C1/C2 policy, including a C6 interface sound that finds C1 or C2 active, or because a queued C2/C4 request expired or was replaced |
+| `channel_busy` | Dropped per the priority matrix, including a C6 interface sound that finds any class of C3 to C6 active |
 | `lower_rank_same_tick` | Lost ordinary same-tick arbitration |
 | `cooldown` | An episode or global cooldown is active |
 | `muted` | Global mute is on |
@@ -340,6 +344,8 @@ The Windows transport framing (named pipe, 16 KiB frames, handshake) stays with 
 
 ## Change history
 
+- **2026-12-20 (owner decision DEC-VOICE-ORB-O5-O8-20261220):** open point O-8 closed: a C6 interface sound has no audio outcome record; its outcome reason is only a closed name in a log line, and `contracts/audio-outcome.schema.json` gets no `interface` value and no minor version for it. The rule is in the C6 paragraph of section 4 and in VOICE-006. This supersedes the 2026-12-19 remark below that the owner or the integration owner still had to choose. Nothing is built or measured.
+- **2026-12-19 (owner decisions DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218, DEC-VOICE-ORB-O6-O11-20261218 and DEC-VOICE-ORB-APPLY-20261219):** sixth class C6 "interface sound" added to section 4 (class table, matrix row and column, rule paragraph, mute and mixer-channel statements) and to the section 5 meanings of `channel_busy` and `critical_active`. The rules are required by VOICE-006. Recording C6 outcomes in `contracts/audio-outcome.schema.json` (an `audio_class` value `interface`, `event_type` null) is **not** done here: it is a compatible minor addition that the owner or the integration owner still has to choose, so a C6 request is a log line only until then. Whether the mixer channel can carry a sound with no event and whether the global mute silences the voice lane today are not verified. Nothing is built or measured; the earcon sounds are not chosen.
 - **2026-11-30 (owner decision DEC-BUILTIN-PACKS-20261130):** Blink booster cue specified (own Blink Dagger family from GSI, game sound, idle-sink cue with a 250 ms wait). Agent-written; not a requirement change.
 - **2026-11-20 (P5, owner approved audio-outcome 1.1.0):** local last-five-match recap, local epoch-derived match keys, game-clock provenance and final playback status. The integration lead relayed the contract approval.
 - **2026-11-19 (owner decision, “Queue and log”):** C4 requests during C1/C2 use one rank-prioritized queue slot with a 3,000 ms TTL; expiry or replacement records `critical_active`. Event drop and queue logging are specified without adding an outcome reason.

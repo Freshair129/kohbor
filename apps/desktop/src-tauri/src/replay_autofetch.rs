@@ -491,7 +491,7 @@ impl ReplayAutoFetch {
 
     pub(crate) fn start(&self, session_match_id: Arc<dyn Fn() -> Option<String> + Send + Sync>) {
         let fetcher = self.clone();
-        let _ = thread::Builder::new()
+        let spawned = thread::Builder::new()
             .name("replay-autofetch".to_owned())
             .spawn(move || {
                 while !fetcher.inner.stopping.load(Ordering::Acquire) {
@@ -523,6 +523,14 @@ impl ReplayAutoFetch {
                     thread::sleep(FETCH_POLL_INTERVAL);
                 }
             });
+        if spawned.is_err() {
+            crate::log_warn!(
+                "replay",
+                "autofetch_worker_spawn_failed",
+                "replay autofetch worker spawn failed",
+                code = "REPLAY_AUTOFETCH_SPAWN_FAILED"
+            );
+        }
     }
 
     pub(crate) fn set_enabled(&self, enabled: bool) {
@@ -1393,8 +1401,16 @@ fn cleanup_interrupted_staging(staging: &Path) {
     };
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.is_file() {
-            let _ = fs::remove_file(path);
+        if path.is_file()
+            && fs::remove_file(path)
+                .is_err_and(|error| error.kind() != std::io::ErrorKind::NotFound)
+        {
+            crate::log_warn!(
+                "replay",
+                "staged_file_remove_failed",
+                "staged replay file removal failed",
+                code = "REPLAY_STAGED_REMOVE_FAILED"
+            );
         }
     }
 }
@@ -1410,7 +1426,16 @@ fn decode_staged_zstd(
     let mut magic = [0_u8; 4];
     source.read_exact(&mut magic).map_err(|_| "invalid_magic")?;
     if magic != [0x28, 0xb5, 0x2f, 0xfd] {
-        let _ = fs::remove_file(compressed);
+        if fs::remove_file(compressed)
+            .is_err_and(|error| error.kind() != std::io::ErrorKind::NotFound)
+        {
+            crate::log_warn!(
+                "replay",
+                "staged_file_remove_failed",
+                "staged replay file removal failed",
+                code = "REPLAY_STAGED_REMOVE_FAILED"
+            );
+        }
         let _ = fs::remove_file(dem);
         return Err("invalid_magic");
     }
@@ -1426,7 +1451,15 @@ fn decode_staged_zstd(
     let mut buffer = [0_u8; 64 * 1024];
     loop {
         if cancelled() {
-            let _ = fs::remove_file(dem);
+            if fs::remove_file(dem).is_err_and(|error| error.kind() != std::io::ErrorKind::NotFound)
+            {
+                crate::log_warn!(
+                    "replay",
+                    "staged_file_remove_failed",
+                    "staged replay file removal failed",
+                    code = "REPLAY_STAGED_REMOVE_FAILED"
+                );
+            }
             return Err("cancelled");
         }
         let read = decoder.read(&mut buffer).map_err(|_| "decode_failed")?;

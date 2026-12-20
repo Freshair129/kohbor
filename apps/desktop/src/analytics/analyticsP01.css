@@ -393,3 +393,61 @@
 .a01-focus-death[data-chosen="true"] { outline: 2px solid currentColor; outline-offset: -2px; }
 .a01-focus-death-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .a01-focus-death-rows { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+/* profile > Matches, Heroes, Records, Activity (UI-041 to UI-044). Shade values are tentative; colours are the owner's taste (DEC-VISUALS). */
+.a01-profile > .a01-profile-maps { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.a01-profile-maps[hidden] { display: none; }
+.a01-profile-maps > .a01-heat { flex: 1 1 auto; }
+.a01-profile > .a01-profile-body { flex: 1 1 auto; display: grid; align-content: start; gap: var(--a01-gap); min-height: 0; overflow: auto; }
+.a01-profile-body > * { min-width: 0; }
+.a01-profile-scope { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 12px; color: var(--text-2); }
+.a01-profile-scope label { display: inline-flex; align-items: center; gap: 6px; }
+.a01-profile-scope select { min-height: var(--a01-h); padding: 0 8px; border: 1px solid var(--line); border-radius: var(--a01-r); background: var(--ground); color: var(--text); }
+.a01-scope { margin: 0; font-size: 12px; color: var(--text-2); }
+.a01-scope > span { color: var(--text); font-weight: 600; }
+.a01-profile-body .analytics-match-row { display: grid; grid-template-columns: var(--analytics-match-list-columns); align-items: center; gap: 8px; min-width: 0; padding: 6px 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 900px) { .a01-profile-body .analytics-match-row { min-width: 860px; } }
+.a01-profile-icon { width: 20px; height: 20px; margin-right: 6px; vertical-align: middle; border-radius: 4px; }
+.a01-record-where { display: block; color: var(--text-2); }
+.a01-profile-body td small { display: block; }
+.a01-profile-body td > .a01-link { margin-top: 4px; }
+.a01-hero-matches ul, .a01-day-matches ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
+.a01-hero-matches li, .a01-day-matches li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.a01-hero-matches h4, .a01-day-matches h4 { margin: 0 0 6px; font-size: 13px; }
+.a01-activity { overflow: auto; }
+.a01-activity-grid { --a01-activity-cell: 22px; display: grid; grid-auto-rows: var(--a01-activity-cell); align-items: center; gap: 3px; width: max-content; }
+.a01-activity-row { display: contents; }
+.a01-activity-weekday { padding-right: 6px; font-size: 11px; color: var(--muted); }
+.a01-activity-cell, .a01-activity-gap { box-sizing: border-box; width: var(--a01-activity-cell); height: var(--a01-activity-cell); }
+.a01-activity-cell { display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: 0; line-height: 1; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--text); font-size: 11px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.a01-activity-cell[data-level="1"], .a01-activity-swatch[data-level="1"] { background: color-mix(in srgb, var(--text) 14%, transparent); }
+.a01-activity-cell[data-level="2"], .a01-activity-swatch[data-level="2"] { background: color-mix(in srgb, var(--text) 34%, transparent); }
+.a01-activity-cell[data-level="3"], .a01-activity-swatch[data-level="3"] { background: color-mix(in srgb, var(--text) 66%, transparent); }
+.a01-activity-cell[data-level="4"], .a01-activity-swatch[data-level="4"] { background: color-mix(in srgb, var(--text) 86%, transparent); }
+.a01-activity-cell[data-level="3"], .a01-activity-cell[data-level="4"] { color: var(--ground); }
+.a01-activity-cell[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.a01-activity-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.a01-activity-swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--line); border-radius: 3px; }
+
+/* Profile Overview, Trends and Breakdown (UI-046 to UI-048). Win, loss and unknown are told apart by the letter and the border as well as by shade. */
+.a01-overview { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.a01-form { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.a01-form-cell { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; min-width: 0; min-height: 0; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--text); font: 600 12px var(--font-mono); line-height: 1; cursor: pointer; }
+span.a01-form-cell { cursor: default; width: 20px; height: 20px; }
+.a01-form-cell[data-result="win"] { background: color-mix(in srgb, var(--ally) 30%, transparent); border-color: var(--ally); }
+.a01-form-cell[data-result="loss"] { background: color-mix(in srgb, var(--enemy) 30%, transparent); border-color: var(--enemy); border-style: dashed; }
+.a01-form-cell[data-result="unknown"] { color: var(--muted); border-style: dotted; }
+.a01-form-cell:focus-visible, .a01-trend-point:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.a01-trend { width: 100%; max-width: 760px; height: auto; }
+.a01-trend-axis { stroke: var(--line); stroke-width: 1; }
+.a01-trend-label { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.a01-trend-line { stroke: var(--text-2); stroke-width: 1.5; }
+.a01-trend-average { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
+.a01-trend-point { fill: var(--ground); stroke: var(--text); stroke-width: 2; cursor: pointer; }
+.a01-trend-point:hover { fill: var(--accent); }
+.a01-trend-swatch { display: inline-block; width: 18px; height: 0; vertical-align: middle; }
+.a01-trend-swatch[data-kind="point"] { width: 10px; height: 10px; border: 2px solid var(--text); border-radius: 50%; }
+.a01-trend-swatch[data-kind="average"] { border-top: 2px dashed var(--accent); }
+.a01-split { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.a01-split h4 { margin: 4px 0 0; font-size: 13px; }
+.a01-notavailable { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; font-size: 12px; }

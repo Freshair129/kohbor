@@ -4,8 +4,8 @@ use std::path::PathBuf;
 
 use kohbor_voice::carry_tags::StaticCarryTags;
 use kohbor_voice::intent::{
-    parse_intent, AliasTable, AskBackReason, Intent, IntentContext, Outcome, ReportSource, Role,
-    RoleTags, TargetVia, TimerItem,
+    parse_intent, AliasTable, AskBackReason, Intent, IntentContext, Outcome, PendingCommand,
+    ReportSource, Role, RoleTags, TargetVia, TimerItem,
 };
 
 const ABADDON: &str = "npc_dota_hero_abaddon";
@@ -230,6 +230,7 @@ fn bundled_reviewed_tags_resolve_exactly_one_known_carry_and_ask_otherwise() {
                 "npc_dota_hero_medusa".to_owned(),
                 "npc_dota_hero_sniper".to_owned(),
             ],
+            command: PendingCommand::ItemTimer(TimerItem::Bkb),
         }
     );
 
@@ -238,6 +239,7 @@ fn bundled_reviewed_tags_resolve_exactly_one_known_carry_and_ask_otherwise() {
         Outcome::AskBack {
             reason: AskBackReason::NoCarryKnown,
             candidates: Vec::new(),
+            command: PendingCommand::ItemTimer(TimerItem::Bkb),
         }
     );
 }
@@ -261,6 +263,7 @@ fn unreviewed_tags_never_resolve_a_carry_and_ask_back() {
         Outcome::AskBack {
             reason: AskBackReason::NoCarryKnown,
             candidates: Vec::new(),
+            command: PendingCommand::ItemTimer(TimerItem::Bkb),
         }
     );
 }
@@ -285,6 +288,7 @@ fn reviewed_inline_fixture_resolves_one_or_asks_on_zero_or_many() {
         Outcome::AskBack {
             reason: AskBackReason::AmbiguousCarry,
             candidates: vec![ABADDON.to_owned(), ANTIMAGE.to_owned()],
+            command: PendingCommand::ItemTimer(TimerItem::Bkb),
         }
     );
 
@@ -294,6 +298,7 @@ fn reviewed_inline_fixture_resolves_one_or_asks_on_zero_or_many() {
         Outcome::AskBack {
             reason: AskBackReason::NoCarryKnown,
             candidates: Vec::new(),
+            command: PendingCommand::ItemTimer(TimerItem::Bkb),
         }
     );
 
@@ -311,6 +316,7 @@ fn reviewed_inline_fixture_resolves_one_or_asks_on_zero_or_many() {
         Outcome::AskBack {
             reason: AskBackReason::NoCarryKnown,
             candidates: Vec::new(),
+            command: PendingCommand::ItemTimer(TimerItem::Bkb),
         }
     );
 }

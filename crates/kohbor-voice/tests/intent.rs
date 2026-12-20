@@ -1,6 +1,7 @@
 use kohbor_voice::intent::{
-    edit_distance, normalize, parse_intent, AliasTable, AskBackReason, HeroId, Intent,
-    IntentContext, Outcome, ReportSource, Role, RoleTags, TargetVia, TimerItem,
+    edit_distance, normalize, parse_intent, resolve_hero_name, AliasTable, AskBackReason, HeroId,
+    HeroNameOutcome, Intent, IntentContext, Outcome, PendingCommand, ReportSource, Role, RoleTags,
+    TargetVia, TimerItem,
 };
 
 const STORM: &str = "npc_dota_hero_storm_spirit";
@@ -401,6 +402,7 @@ fn equal_best_fuzzy_hero_matches_ask_back_with_sorted_ids() {
         Outcome::AskBack {
             reason: AskBackReason::AmbiguousHero,
             candidates: vec![FAKE_A.to_owned(), FAKE_B.to_owned()],
+            command: PendingCommand::UltTimer,
         }
     );
 }
@@ -478,6 +480,7 @@ fn multiple_known_carries_ask_back_with_sorted_deduplicated_candidates() {
         Outcome::AskBack {
             reason: AskBackReason::AmbiguousCarry,
             candidates: vec![JUGGERNAUT.to_owned(), PHANTOM.to_owned()],
+            command: PendingCommand::ItemTimer(TimerItem::Bkb),
         }
     );
 }
@@ -490,6 +493,7 @@ fn no_known_carry_returns_an_empty_no_carry_ask_back() {
         Outcome::AskBack {
             reason: AskBackReason::NoCarryKnown,
             candidates: Vec::new(),
+            command: PendingCommand::ItemTimer(TimerItem::Bkb),
         }
     );
 }
@@ -502,6 +506,7 @@ fn empty_enemy_list_returns_no_carry_known() {
         Outcome::AskBack {
             reason: AskBackReason::NoCarryKnown,
             candidates: Vec::new(),
+            command: PendingCommand::ItemTimer(TimerItem::Bkb),
         }
     );
 }
@@ -514,6 +519,7 @@ fn carry_tagged_heroes_absent_from_known_enemies_are_ignored() {
         Outcome::AskBack {
             reason: AskBackReason::NoCarryKnown,
             candidates: Vec::new(),
+            command: PendingCommand::ItemTimer(TimerItem::Bkb),
         }
     );
 }
@@ -525,6 +531,119 @@ fn duplicate_known_enemy_ids_count_as_one_carry() {
         parse(&fixture, "carry ฝั่งนู้น BKB แล้ว"),
         item_timer(PHANTOM, TargetVia::RoleCarry)
     );
+}
+
+#[test]
+fn ask_back_retains_the_interrupted_timer_kind_for_all_timer_ambiguities() {
+    for (text, roster, expected_reason, command, candidates) in [
+        (
+            "Twinblade ฝั่งนู้น BKB แล้ว",
+            &[FAKE_A, FAKE_B][..],
+            AskBackReason::AmbiguousHero,
+            PendingCommand::ItemTimer(TimerItem::Bkb),
+            vec![FAKE_A, FAKE_B],
+        ),
+        (
+            "Twinblade ฝั่งนู้น อัลติแล้ว",
+            &[FAKE_A, FAKE_B][..],
+            AskBackReason::AmbiguousHero,
+            PendingCommand::UltTimer,
+            vec![FAKE_A, FAKE_B],
+        ),
+        (
+            "carry ฝั่งนู้น BKB แล้ว",
+            &[PHANTOM, JUGGERNAUT][..],
+            AskBackReason::AmbiguousCarry,
+            PendingCommand::ItemTimer(TimerItem::Bkb),
+            vec![JUGGERNAUT, PHANTOM],
+        ),
+        (
+            "carry ฝั่งนู้น อัลติแล้ว",
+            &[PHANTOM, JUGGERNAUT][..],
+            AskBackReason::AmbiguousCarry,
+            PendingCommand::UltTimer,
+            vec![JUGGERNAUT, PHANTOM],
+        ),
+        (
+            "carry ฝั่งนู้น BKB แล้ว",
+            &[STORM][..],
+            AskBackReason::NoCarryKnown,
+            PendingCommand::ItemTimer(TimerItem::Bkb),
+            vec![],
+        ),
+        (
+            "carry ฝั่งนู้น อัลติแล้ว",
+            &[STORM][..],
+            AskBackReason::NoCarryKnown,
+            PendingCommand::UltTimer,
+            vec![],
+        ),
+    ] {
+        let fixture = Fixture::new(roster);
+        assert_eq!(
+            parse(&fixture, text),
+            Outcome::AskBack {
+                reason: expected_reason,
+                candidates: candidates.into_iter().map(str::to_owned).collect(),
+                command,
+            },
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn resolve_hero_name_reuses_exact_fuzzy_enemy_and_side_marker_matching() {
+    let fixture = Fixture::new(&[STORM]);
+    for text in ["Storm Spirit", "Stormspirt", "Storm Spirit ฝั่งนู้น"] {
+        assert_eq!(
+            resolve_hero_name(text, &fixture.context()),
+            HeroNameOutcome::Enemy(STORM.to_owned()),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn resolve_hero_name_distinguishes_not_enemy_and_sorted_ambiguous_aliases() {
+    let not_enemy = Fixture::new(&[]);
+    assert_eq!(
+        resolve_hero_name("PA", &not_enemy.context()),
+        HeroNameOutcome::NotAnEnemy(PHANTOM.to_owned())
+    );
+    let ambiguous = Fixture::with_aliases(
+        &[FAKE_B, FAKE_A],
+        FakeAliases {
+            entries: vec![
+                (normalize("twinblade"), FAKE_B.to_owned()),
+                (normalize("twinblade"), FAKE_A.to_owned()),
+                (normalize("twinblade"), FAKE_A.to_owned()),
+            ],
+        },
+    );
+    assert_eq!(
+        resolve_hero_name("Twinblade", &ambiguous.context()),
+        HeroNameOutcome::Ambiguous(vec![FAKE_A.to_owned(), FAKE_B.to_owned()])
+    );
+}
+
+#[test]
+fn resolve_hero_name_rejects_role_command_empty_whitespace_and_unknown_text() {
+    let fixture = Fixture::new(&[STORM]);
+    for text in [
+        "carry",
+        "แครี่",
+        "Storm Spirit ฝั่งนู้น BKB แล้ว",
+        "",
+        "   ",
+        "unknownword",
+    ] {
+        assert_eq!(
+            resolve_hero_name(text, &fixture.context()),
+            HeroNameOutcome::NotAHeroName,
+            "{text:?}"
+        );
+    }
 }
 
 #[test]
@@ -546,6 +665,7 @@ fn exact_alias_for_two_hero_ids_asks_back_with_sorted_candidates() {
         Outcome::AskBack {
             reason: AskBackReason::AmbiguousHero,
             candidates: vec![FAKE_A.to_owned(), FAKE_B.to_owned()],
+            command: PendingCommand::UltTimer,
         }
     );
 }

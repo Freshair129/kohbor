@@ -192,12 +192,18 @@
       "owner": "governance lead",
       "raised": "2026-12-14",
       "text": "apps/desktop/tests/voice-settings.test.ts, voice-hud*.test.ts and advice.test.ts are in no write area. Which domain owns them?"
+    },
+    {
+      "id": "Q-LV-5",
+      "owner": "governance lead",
+      "raised": "2026-12-17",
+      "text": "ANSWERED 2026-12-19 (kept for traceability): the in-match interaction answers are DEC-VOICE-INGAME-INTERACTION-20261216; the orb ring is UI-045 and the interface-sound rules are in VOICE-006 and EVENT-AUDIO-SPEC section 4 (DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218, DEC-VOICE-ORB-O6-O11-20261218, DEC-VOICE-ORB-APPLY-20261219). Text only; nothing is built."
     }
   ],
   "last_handoff": {
-    "task_id": "local-voice-domain",
-    "on": "2026-12-14",
-    "summary": "Domain created from the owner's instruction; card written from a read-only fact survey of origin/main 5e6efe4d; no requirement, decision text, threshold or code changed."
+    "task_id": "voice-readback-askback-20261217",
+    "on": "2026-12-17",
+    "summary": "Name-first timer replies, seconds left on a repeated report, an 8 s pending ask-back answered by a bare hero name, and an undo hint on the first three started timers. Synthetic tests only; uncommitted at handoff; no requirement, decision text or threshold changed."
   },
   "crates": [
     "kohbor-voice",

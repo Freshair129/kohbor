@@ -599,20 +599,41 @@ impl SupabaseAuth {
             .is_err()
         {
             if self.cancelled_since(cancel_epoch) {
-                let _ = self.remove_refresh_token();
+                if self.remove_refresh_token().is_err() {
+                    crate::log_warn!(
+                        "account",
+                        "refresh_token_remove_failed",
+                        "account refresh token removal failed",
+                        code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+                    );
+                }
                 revoke_local_session(&tokens.access_token);
                 return self.snapshot(Some("signed_out"));
             }
             return self.snapshot(Some("service_unavailable"));
         }
         if self.cancelled_since(cancel_epoch) {
-            let _ = self.remove_refresh_token();
+            if self.remove_refresh_token().is_err() {
+                crate::log_warn!(
+                    "account",
+                    "refresh_token_remove_failed",
+                    "account refresh token removal failed",
+                    code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+                );
+            }
             revoke_local_session(&tokens.access_token);
             return self.snapshot(Some("signed_out"));
         }
         let Ok(mut session) = self.inner.session.lock() else {
             if self.cancelled_since(cancel_epoch) {
-                let _ = self.remove_refresh_token();
+                if self.remove_refresh_token().is_err() {
+                    crate::log_warn!(
+                        "account",
+                        "refresh_token_remove_failed",
+                        "account refresh token removal failed",
+                        code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+                    );
+                }
                 revoke_local_session(&tokens.access_token);
                 return self.snapshot(Some("signed_out"));
             }
@@ -620,7 +641,14 @@ impl SupabaseAuth {
         };
         if self.cancelled_since(cancel_epoch) {
             drop(session);
-            let _ = self.remove_refresh_token();
+            if self.remove_refresh_token().is_err() {
+                crate::log_warn!(
+                    "account",
+                    "refresh_token_remove_failed",
+                    "account refresh token removal failed",
+                    code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+                );
+            }
             revoke_local_session(&tokens.access_token);
             return self.snapshot(Some("signed_out"));
         }
@@ -635,7 +663,14 @@ impl SupabaseAuth {
                 ..AuthSession::default()
             };
             drop(session);
-            let _ = self.remove_refresh_token();
+            if self.remove_refresh_token().is_err() {
+                crate::log_warn!(
+                    "account",
+                    "refresh_token_remove_failed",
+                    "account refresh token removal failed",
+                    code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+                );
+            }
             if let Some(access) = access {
                 revoke_local_session(&access);
             }
@@ -674,7 +709,14 @@ impl SupabaseAuth {
         };
         // The server request is best effort when offline. Local sign-out always removes the
         // protected refresh token, so the app cannot silently restore this session next launch.
-        let _ = post_json("/auth/v1/logout?scope=local", &[], access.as_deref());
+        if post_json("/auth/v1/logout?scope=local", &[], access.as_deref()).is_err() {
+            crate::log_warn!(
+                "account",
+                "server_logout_failed",
+                "server logout request failed",
+                code = "ACCOUNT_LOGOUT_REQUEST_FAILED"
+            );
+        }
         let remove_result = match fs::remove_file(&self.inner.refresh_path) {
             Ok(()) => Ok(()),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
@@ -846,14 +888,28 @@ impl SupabaseAuth {
 
     fn persist_rotated_refresh_token(&self, refresh_token: &str) -> Result<(), AuthFailure> {
         // The refresh response invalidated the previous token; don't leave it as a restart fallback.
-        let _ = self.remove_refresh_token();
+        if self.remove_refresh_token().is_err() {
+            crate::log_warn!(
+                "account",
+                "refresh_token_remove_failed",
+                "account refresh token removal failed",
+                code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+            );
+        }
         if self.persist_refresh_token(refresh_token).is_ok()
             || self.persist_refresh_token(refresh_token).is_ok()
         {
             return Ok(());
         }
         // Keep the rotated token in memory and remove any stale or partial on-disk value.
-        let _ = self.remove_refresh_token();
+        if self.remove_refresh_token().is_err() {
+            crate::log_warn!(
+                "account",
+                "refresh_token_remove_failed",
+                "account refresh token removal failed",
+                code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+            );
+        }
         Err(AuthFailure::Storage)
     }
 
@@ -1534,7 +1590,14 @@ fn post_json(
 }
 
 fn revoke_local_session(access_token: &str) {
-    let _ = post_json("/auth/v1/logout?scope=local", &[], Some(access_token));
+    if post_json("/auth/v1/logout?scope=local", &[], Some(access_token)).is_err() {
+        crate::log_warn!(
+            "account",
+            "server_logout_failed",
+            "server logout request failed",
+            code = "ACCOUNT_LOGOUT_REQUEST_FAILED"
+        );
+    }
 }
 
 #[tauri::command]

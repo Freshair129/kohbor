@@ -1,0 +1,1561 @@
+TAP version 13
+# Subtest: both tabs are open and every tab of the match page is built (Focus opened with UI-040)
+ok 1 - both tabs are open and every tab of the match page is built (Focus opened with UI-040)
+  ---
+  duration_ms: 31.1414
+  type: 'test'
+  ...
+# Subtest: the game clock shows a minus sign before the horn and a dash for a value it does not have
+ok 2 - the game clock shows a minus sign before the horn and a dash for a value it does not have
+  ---
+  duration_ms: 0.3466
+  type: 'test'
+  ...
+# Subtest: display names come from the bundle name table and never from the per-hero name field
+ok 3 - display names come from the bundle name table and never from the per-hero name field
+  ---
+  duration_ms: 84.8937
+  type: 'test'
+  ...
+# Subtest: items at a time carry the purchase time of the latest matching row, one row per copy held
+ok 4 - items at a time carry the purchase time of the latest matching row, one row per copy held
+  ---
+  duration_ms: 8.4344
+  type: 'test'
+  ...
+# Subtest: the neutral item takes its enchantment, tier and find time from the finds rows, and only once found
+ok 5 - the neutral item takes its enchantment, tier and find time from the finds rows, and only once found
+  ---
+  duration_ms: 8.0033
+  type: 'test'
+  ...
+# Subtest: the snapshot is the latest one at or before the time and an earlier time says there is none
+ok 6 - the snapshot is the latest one at or before the time and an earlier time says there is none
+  ---
+  duration_ms: 5.1531
+  type: 'test'
+  ...
+# Subtest: a hero without inv is unknown with a reason, and a hero without buys keeps its items with unknown purchase times
+ok 7 - a hero without inv is unknown with a reason, and a hero without buys keeps its items with unknown purchase times
+  ---
+  duration_ms: 35.4737
+  type: 'test'
+  ...
+# Subtest: a hero filter keeps only those heroes, in team order
+ok 8 - a hero filter keeps only those heroes, in team order
+  ---
+  duration_ms: 14.4116
+  type: 'test'
+  ...
+# Subtest: the item table lists every item with its group, slot and a dash for an unknown purchase time
+ok 9 - the item table lists every item with its group, slot and a dash for an unknown purchase time
+  ---
+  duration_ms: 59.9272
+  type: 'test'
+  ...
+# Subtest: the purchase timeline keeps every recorded row in five-minute bands with a pre-horn band and neutral finds
+ok 10 - the purchase timeline keeps every recorded row in five-minute bands with a pre-horn band and neutral finds
+  ---
+  duration_ms: 9.551
+  type: 'test'
+  ...
+# Subtest: a long match widens the bands to ten minutes and a timeline with no purchase log at all says so
+ok 11 - a long match widens the bands to ten minutes and a timeline with no purchase log at all says so
+  ---
+  duration_ms: 15.767
+  type: 'test'
+  ...
+# Subtest: the timeline table has one row per recorded event and a dash row for a hero without a log
+ok 12 - the timeline table has one row per recorded event and a dash row for a hero without a log
+  ---
+  duration_ms: 15.1277
+  type: 'test'
+  ...
+# Subtest: abilities show the level sample at the time and never an order; a missing list or sample is unknown
+ok 13 - abilities show the level sample at the time and never an order; a missing list or sample is unknown
+  ---
+  duration_ms: 56.3498
+  type: 'test'
+  ...
+# Subtest: lane members follow the digest's own lane assignment and list a hero without one with its reason
+ok 14 - lane members follow the digest's own lane assignment and list a hero without one with its reason
+  ---
+  duration_ms: 0.9108
+  type: 'test'
+  ...
+# Subtest: the lane window is the first ten minutes, shorter for a match that ended sooner
+ok 15 - the lane window is the first ten minutes, shorter for a match that ended sooner
+  ---
+  duration_ms: 0.8329
+  type: 'test'
+  ...
+# Subtest: tier-one towers give health only where a building track exists
+ok 16 - tier-one towers give health only where a building track exists
+  ---
+  duration_ms: 8.0453
+  type: 'test'
+  ...
+# Subtest: lane figures at five and ten minutes come from the digest's per-minute rows and assists stay unknown
+ok 17 - lane figures at five and ten minutes come from the digest's per-minute rows and assists stay unknown
+  ---
+  duration_ms: 100.2585
+  type: 'test'
+  ...
+# Subtest: lane outcomes are experimental and unknown when the digest has none; the lead is the digest's own net-worth difference
+ok 18 - lane outcomes are experimental and unknown when the digest has none; the lead is the digest's own net-worth difference
+  ---
+  duration_ms: 7.6627
+  type: 'test'
+  ...
+# Subtest: a match that ended before ten minutes keeps five-minute figures and marks ten-minute ones unknown
+ok 19 - a match that ended before ten minutes keeps five-minute figures and marks ten-minute ones unknown
+  ---
+  duration_ms: 82.2044
+  type: 'test'
+  ...
+# Subtest: a hero without per-minute rows is unknown with the digest's reason and its lane total is unknown, not a partial sum
+ok 20 - a hero without per-minute rows is unknown with the digest's reason and its lane total is unknown, not a partial sum
+  ---
+  duration_ms: 77.0281
+  type: 'test'
+  ...
+# Subtest: no digest means no lanes and a reason; no building tracks leave every tower unknown
+ok 21 - no digest means no lanes and a reason; no building tracks leave every tower unknown
+  ---
+  duration_ms: 11.1817
+  type: 'test'
+  ...
+# Subtest: the lane table lists every hero with a dash for assists and can be limited to one lane
+ok 22 - the lane table lists every hero with a dash for assists and can be limited to one lane
+  ---
+  duration_ms: 6.8265
+  type: 'test'
+  ...
+# Subtest: the fixture's roster is the ten heroes the model sees
+ok 23 - the fixture's roster is the ten heroes the model sees
+  ---
+  duration_ms: 4.5087
+  type: 'test'
+  ...
+# React expects the `children` prop of <title> tags to be a string, number, bigint, or object with a novel `toString` method but found an Array with length 3 instead. Browsers treat all child Nodes of <title> tags as Text content and React expects to be able to convert `children` of <title> tags to a single string value which is why Arrays of length greater than 1 are not supported. When using JSX it can be common to combine text nodes and value nodes. For example: <title>hello {nameOfUser}</title>. While not immediately apparent, `children` in this case is an Array with length 2. If your `children` prop is using this form try rewriting it using a template string: <title>{`hello ${nameOfUser}`}</title>.
+# React expects the `children` prop of <title> tags to be a string, number, bigint, or object with a novel `toString` method but found an Array with length 3 instead. Browsers treat all child Nodes of <title> tags as Text content and React expects to be able to convert `children` of <title> tags to a single string value which is why Arrays of length greater than 1 are not supported. When using JSX it can be common to combine text nodes and value nodes. For example: <title>hello {nameOfUser}</title>. While not immediately apparent, `children` in this case is an Array with length 2. If your `children` prop is using this form try rewriting it using a template string: <title>{`hello ${nameOfUser}`}</title>.
+# React expects the `children` prop of <title> tags to be a string, number, bigint, or object with a novel `toString` method but found an Array with length 3 instead. Browsers treat all child Nodes of <title> tags as Text content and React expects to be able to convert `children` of <title> tags to a single string value which is why Arrays of length greater than 1 are not supported. When using JSX it can be common to combine text nodes and value nodes. For example: <title>hello {nameOfUser}</title>. While not immediately apparent, `children` in this case is an Array with length 2. If your `children` prop is using this form try rewriting it using a template string: <title>{`hello ${nameOfUser}`}</title>.
+# Subtest: Builds summary shows ten heroes with items, purchase times and a dash where the replay has none, never a player name
+ok 24 - Builds summary shows ten heroes with items, purchase times and a dash where the replay has none, never a player name
+  ---
+  duration_ms: 19531.1177
+  type: 'test'
+  ...
+# Subtest: Builds marks my side with a ring and the enemy with a diamond and never uses colour alone
+ok 25 - Builds marks my side with a ring and the enemy with a diamond and never uses colour alone
+  ---
+  duration_ms: 28.3203
+  type: 'test'
+  ...
+# Subtest: Builds timeline lists purchase rows in time bands with neutral finds tagged and a hero without a log as unknown
+ok 26 - Builds timeline lists purchase rows in time bands with neutral finds tagged and a hero without a log as unknown
+  ---
+  duration_ms: 26.5911
+  type: 'test'
+  ...
+# Subtest: Builds abilities say plainly that the order is not recorded and show only the level sample
+ok 27 - Builds abilities say plainly that the order is not recorded and show only the level sample
+  ---
+  duration_ms: 12.3452
+  type: 'test'
+  ...
+# Subtest: Builds with no inventory or purchase logs in the bundle names the missing field instead of an empty figure
+ok 28 - Builds with no inventory or purchase logs in the bundle names the missing field instead of an empty figure
+  ---
+  duration_ms: 22.5619
+  type: 'test'
+  ...
+# Subtest: a hero filter narrows the Builds rows and a full roster shows all ten
+ok 29 - a hero filter narrows the Builds rows and a full roster shows all ten
+  ---
+  duration_ms: 27.3366
+  type: 'test'
+  ...
+# Subtest: Lanes summary keeps the lane cards and readings unchanged and labels every outcome experimental
+ok 30 - Lanes summary keeps the lane cards and readings unchanged and labels every outcome experimental
+  ---
+  duration_ms: 45.4781
+  type: 'test'
+  ...
+# Subtest: Lanes summary shows per-lane net worth, last hits, denies and K/D/A with assists as a dash and a reason
+ok 31 - Lanes summary shows per-lane net worth, last hits, denies and K/D/A with assists as a dash and a reason
+  ---
+  duration_ms: 37.6231
+  type: 'test'
+  ...
+# Subtest: Lanes summary prints tower health only where a track exists and says unknown otherwise
+ok 32 - Lanes summary prints tower health only where a track exists and says unknown otherwise
+  ---
+  duration_ms: 89.4301
+  type: 'test'
+  ...
+# Subtest: Lanes summary shows the net-worth lead from the digest and an unknown one with its reason
+ok 33 - Lanes summary shows the net-worth lead from the digest and an unknown one with its reason
+  ---
+  duration_ms: 35.1056
+  type: 'test'
+  ...
+# Subtest: Lanes summary without a digest says why and draws no lane card
+ok 34 - Lanes summary without a digest says why and draws no lane card
+  ---
+  duration_ms: 7.6766
+  type: 'test'
+  ...
+# Subtest: Lanes positions draw one heat map per side for the own lane with ring and diamond marks and a fixed first-ten-minutes range
+ok 35 - Lanes positions draw one heat map per side for the own lane with ring and diamond marks and a fixed first-ten-minutes range
+  ---
+  duration_ms: 45.6032
+  type: 'test'
+  ...
+# Subtest: Lanes positions without a map calibration says so and without a lane member says that instead of an empty map
+ok 36 - Lanes positions without a map calibration says so and without a lane member says that instead of an empty map
+  ---
+  duration_ms: 24.8312
+  type: 'test'
+  ...
+# Subtest: Lanes positions with an unknown own side draws Radiant as a ring and Dire as a diamond
+ok 37 - Lanes positions with an unknown own side draws Radiant as a ring and Dire as a diamond
+  ---
+  duration_ms: 18.2118
+  type: 'test'
+  ...
+# Subtest: the Overview no longer repeats the lane cards, which moved to the Lanes tab
+ok 38 - the Overview no longer repeats the lane cards, which moved to the Lanes tab
+  ---
+  duration_ms: 62.3106
+  type: 'test'
+  ...
+# Subtest: every Builds and Lanes figure offers a table view and a legend
+ok 39 - every Builds and Lanes figure offers a table view and a legend
+  ---
+  duration_ms: 68.4111
+  type: 'test'
+  ...
+# Subtest: the tab is now open: all ten tabs are built
+ok 40 - the tab is now open: all ten tabs are built
+  ---
+  duration_ms: 2.5344
+  type: 'test'
+  ...
+# Subtest: hero choice: one selected hero wins, else the own hero, else a request to pick
+ok 41 - hero choice: one selected hero wins, else the own hero, else a request to pick
+  ---
+  duration_ms: 82.9732
+  type: 'test'
+  ...
+# Subtest: the roster falls back to the bundle when there is no digest
+ok 42 - the roster falls back to the bundle when there is no digest
+  ---
+  duration_ms: 51.4511
+  type: 'test'
+  ...
+# Subtest: the recap reads phases on the 10:00 and 25:00 boundaries and drops an unreached phase
+ok 43 - the recap reads phases on the 10:00 and 25:00 boundaries and drops an unreached phase
+  ---
+  duration_ms: 21.99
+  type: 'test'
+  ...
+# Subtest: a match that starts at the horn has no Start phase
+ok 44 - a match that starts at the horn has no Start phase
+  ---
+  duration_ms: 4.6049
+  type: 'test'
+  ...
+# Subtest: an old digest shows a dash with a reason for last hits, denies, kills and deaths, never zero
+ok 45 - an old digest shows a dash with a reason for last hits, denies, kills and deaths, never zero
+  ---
+  duration_ms: 5.3747
+  type: 'test'
+  ...
+# Subtest: a digest that gives its own reason for a gap keeps that reason
+ok 46 - a digest that gives its own reason for a gap keeps that reason
+  ---
+  duration_ms: 45.2256
+  type: 'test'
+  ...
+# Subtest: without a digest, a series or purchase rows the recap says so and does not guess
+ok 47 - without a digest, a series or purchase rows the recap says so and does not guess
+  ---
+  duration_ms: 9.2362
+  type: 'test'
+  ...
+# Subtest: deaths: this hero only, in time order, damage and heal rows kept, malformed rows left out and counted
+ok 48 - deaths: this hero only, in time order, damage and heal rows kept, malformed rows left out and counted
+  ---
+  duration_ms: 9.2146
+  type: 'test'
+  ...
+# Subtest: deaths: an unnamed killer is unknown, a missing gold_lost is a dash with a reason, no damage rows is a dash
+ok 49 - deaths: an unnamed killer is unknown, a missing gold_lost is a dash with a reason, no damage rows is a dash
+  ---
+  duration_ms: 12.0293
+  type: 'test'
+  ...
+# Subtest: deaths: gold lost falls back to the digest row of the same death and a no-death hero is a real none
+ok 50 - deaths: gold lost falls back to the digest row of the same death and a no-death hero is a real none
+  ---
+  duration_ms: 4.2011
+  type: 'test'
+  ...
+# Subtest: deaths and the recap never throw on hostile or empty input
+ok 51 - deaths and the recap never throw on hostile or empty input
+  ---
+  duration_ms: 0.5544
+  type: 'test'
+  ...
+# Subtest: with nothing selected Focus shows my hero with a build, recap, deaths and map block
+ok 52 - with nothing selected Focus shows my hero with a build, recap, deaths and map block
+  ---
+  duration_ms: 18662.9306
+  type: 'test'
+  ...
+# Subtest: a single selected hero wins over my hero and several selected fall back to mine
+ok 53 - a single selected hero wins over my hero and several selected fall back to mine
+  ---
+  duration_ms: 130.3952
+  type: 'test'
+  ...
+# Subtest: an unknown own hero with no single hero selected asks for a pick and shows nothing else
+ok 54 - an unknown own hero with no single hero selected asks for a pick and shows nothing else
+  ---
+  duration_ms: 5.1271
+  type: 'test'
+  ...
+# Subtest: the recap lists the four phases with clock spans and a dash for an unknown value, and has a table view and a legend
+ok 55 - the recap lists the four phases with clock spans and a dash for an unknown value, and has a table view and a legend
+  ---
+  duration_ms: 116.98
+  type: 'test'
+  ...
+# Subtest: deaths list the hero's own deaths in time order with the killer, damage and gold lost, and a dash where the replay is silent
+ok 56 - deaths list the hero's own deaths in time order with the killer, damage and gold lost, and a dash where the replay is silent
+  ---
+  duration_ms: 78.017
+  type: 'test'
+  ...
+# Subtest: a death with no deaths for the hero says so and a replay without a death list says it is not in this replay
+ok 57 - a death with no deaths for the hero says so and a replay without a death list says it is not in this replay
+  ---
+  duration_ms: 106.8348
+  type: 'test'
+  ...
+# Subtest: a missing digest leaves the recap unknown with its reason while the build and deaths still render
+ok 58 - a missing digest leaves the recap unknown with its reason while the build and deaths still render
+  ---
+  duration_ms: 33.8292
+  type: 'test'
+  ...
+# Subtest: the opponents and comparison sections moved here and the jungle section follows the own hero on schema 3.3
+ok 59 - the opponents and comparison sections moved here and the jungle section follows the own hero on schema 3.3
+  ---
+  duration_ms: 221.4623
+  type: 'test'
+  ...
+# Subtest: the match page opens the Focus tab and no tab is left closed
+ok 60 - the match page opens the Focus tab and no tab is left closed
+  ---
+  duration_ms: 77.8095
+  type: 'test'
+  ...
+# Subtest: sections and tabs follow the confirmed order; every match tab is built (Focus opened with UI-040)
+ok 61 - sections and tabs follow the confirmed order; every match tab is built (Focus opened with UI-040)
+  ---
+  duration_ms: 3.3673
+  type: 'test'
+  ...
+# Subtest: digits pick tabs only outside text fields; Alt+arrows move between matches; viewer keys are left alone
+ok 62 - digits pick tabs only outside text fields; Alt+arrows move between matches; viewer keys are left alone
+  ---
+  duration_ms: 0.6346
+  type: 'test'
+  ...
+# Subtest: neighbour match has no wrap-around and an unknown current falls back to the first
+ok 63 - neighbour match has no wrap-around and an unknown current falls back to the first
+  ---
+  duration_ms: 24.5392
+  type: 'test'
+  ...
+# Subtest: phase presets use the 10:00 and 25:00 boundaries and clip to the match
+ok 64 - phase presets use the 10:00 and 25:00 boundaries and clip to the match
+  ---
+  duration_ms: 0.4918
+  type: 'test'
+  ...
+# Subtest: perspective picks heroes and stays empty while the own hero is unknown
+ok 65 - perspective picks heroes and stays empty while the own hero is unknown
+  ---
+  duration_ms: 6.6274
+  type: 'test'
+  ...
+# Subtest: lead is shown for a minute only when all ten heroes have the value
+ok 66 - lead is shown for a minute only when all ten heroes have the value
+  ---
+  duration_ms: 6.3987
+  type: 'test'
+  ...
+# Subtest: event log is chronological, has no invented times and filters by kind and hero
+ok 67 - event log is chronological, has no invented times and filters by kind and hero
+  ---
+  duration_ms: 2.2155
+  type: 'test'
+  ...
+# Subtest: kills table counts per cell, groups non-hero killers and prints 0 only when deaths are recorded
+ok 68 - kills table counts per cell, groups non-hero killers and prints 0 only when deaths are recorded
+  ---
+  duration_ms: 1.849
+  type: 'test'
+  ...
+# Subtest: scoreboard shows samples at the scrubbed time, labels finals and never extrapolates
+ok 69 - scoreboard shows samples at the scrubbed time, labels finals and never extrapolates
+  ---
+  duration_ms: 61.6693
+  type: 'test'
+  ...
+# Subtest: graphs leave a gap for a missing minute, report absent fields and show damage received only when present
+ok 70 - graphs leave a gap for a missing minute, report absent fields and show damage received only when present
+  ---
+  duration_ms: 2.8931
+  type: 'test'
+  ...
+# Subtest: scoreboard reads last hits, denies, kills and deaths as samples at the scrubbed minute; assists stay unknown
+ok 71 - scoreboard reads last hits, denies, kills and deaths as samples at the scrubbed minute; assists stay unknown
+  ---
+  duration_ms: 60.4854
+  type: 'test'
+  ...
+# Subtest: graphs draw the new series, keep an unknown minute as a gap with its reason, and still hide absent fields
+ok 72 - graphs draw the new series, keep an unknown minute as a gap with its reason, and still hide absent fields
+  ---
+  duration_ms: 0.9102
+  type: 'test'
+  ...
+# Subtest: scope chip names matches, patch and hero filter and counts what the filter left out
+ok 73 - scope chip names matches, patch and hero filter and counts what the filter left out
+  ---
+  duration_ms: 0.3384
+  type: 'test'
+  ...
+# Subtest: the registry refuses a module without a legend or a table and registers the six phase-1 modules
+ok 74 - the registry refuses a module without a legend or a table and registers the six phase-1 modules
+  ---
+  duration_ms: 0.3466
+  type: 'test'
+  ...
+# Subtest: a module with a missing field or a too-small sample says why and draws nothing
+ok 75 - a module with a missing field or a too-small sample says why and draws nothing
+  ---
+  duration_ms: 136.4173
+  type: 'test'
+  ...
+# Subtest: side flip is off by default and moves only Dire samples when on
+ok 76 - side flip is off by default and moves only Dire samples when on
+  ---
+  duration_ms: 5.9404
+  type: 'test'
+  ...
+# Subtest: death and kill map pins every recorded death with side shapes and without hero colours
+ok 77 - death and kill map pins every recorded death with side shapes and without hero colours
+  ---
+  duration_ms: 1.3749
+  type: 'test'
+  ...
+# Subtest: vision map draws wards without a type and with lifetime, and refuses without world tracks
+ok 78 - vision map draws wards without a type and with lifetime, and refuses without world tracks
+  ---
+  duration_ms: 0.9046
+  type: 'test'
+  ...
+# Subtest: objective strip and advantage river build from the digest and refuse when the field is absent
+ok 79 - objective strip and advantage river build from the digest and refuse when the field is absent
+  ---
+  duration_ms: 6.1435
+  type: 'test'
+  ...
+# Subtest: the section bar lists five sections with the unbuilt three disabled and labelled not open yet
+ok 80 - the section bar lists five sections with the unbuilt three disabled and labelled not open yet
+  ---
+  duration_ms: 19607.329
+  type: 'test'
+  ...
+# Subtest: the match tab bar has ten tabs in STRATZ order and none is disabled
+ok 81 - the match tab bar has ten tabs in STRATZ order and none is disabled
+  ---
+  duration_ms: 3.398
+  type: 'test'
+  ...
+# Subtest: the scoreboard marks end-of-match values as final before the end and shows unknown as a dash
+ok 82 - the scoreboard marks end-of-match values as final before the end and shows unknown as a dash
+  ---
+  duration_ms: 39.2426
+  type: 'test'
+  ...
+# Subtest: the graphs tab says when a graph is absent and never draws damage received without it
+ok 83 - the graphs tab says when a graph is absent and never draws damage received without it
+  ---
+  duration_ms: 5.8938
+  type: 'test'
+  ...
+# Subtest: the log tab prints the kill table counts with one hue and groups unknown killers
+ok 84 - the log tab prints the kill table counts with one hue and groups unknown killers
+  ---
+  duration_ms: 6.9708
+  type: 'test'
+  ...
+# Subtest: the maps tab without calibration shows its reason instead of an empty map
+ok 85 - the maps tab without calibration shows its reason instead of an empty map
+  ---
+  duration_ms: 4.7935
+  type: 'test'
+  ...
+# Subtest: a match hero card uses its display name when the local hero image is absent
+ok 86 - a match hero card uses its display name when the local hero image is absent
+  ---
+  duration_ms: 10.0495
+  type: 'test'
+  ...
+# Subtest: destroyed buildings sort by time and reuse readable labels for list and minimap controls
+ok 87 - destroyed buildings sort by time and reuse readable labels for list and minimap controls
+  ---
+  duration_ms: 3.9939
+  type: 'test'
+  ...
+# Subtest: teamfight rows retain the complete time range and label in their rendered content
+ok 88 - teamfight rows retain the complete time range and label in their rendered content
+  ---
+  duration_ms: 2.3288
+  type: 'test'
+  ...
+# Subtest: N_perf_min is the owner's number 3 and the tab is open on key 9
+ok 89 - N_perf_min is the owner's number 3 and the tab is open on key 9
+  ---
+  duration_ms: 3.4688
+  type: 'test'
+  ...
+# Subtest: the compared values are net worth, last hits, K/D/A and hero damage dealt, and nothing else
+ok 90 - the compared values are net worth, last hits, K/D/A and hero damage dealt, and nothing else
+  ---
+  duration_ms: 0.4211
+  type: 'test'
+  ...
+# Subtest: 0 earlier same-hero matches: not-enough state with the count and no comparison
+ok 91 - 0 earlier same-hero matches: not-enough state with the count and no comparison
+  ---
+  duration_ms: 1.143
+  type: 'test'
+  ...
+# Subtest: 2 earlier same-hero matches: not-enough state with the count and no comparison
+ok 92 - 2 earlier same-hero matches: not-enough state with the count and no comparison
+  ---
+  duration_ms: 9.3088
+  type: 'test'
+  ...
+# Subtest: 3 earlier matches open the comparison; this match, mean, median and count equal the digest values
+ok 93 - 3 earlier matches open the comparison; this match, mean, median and count equal the digest values
+  ---
+  duration_ms: 1.3386
+  type: 'test'
+  ...
+# Subtest: 5 earlier matches: mean and median differ and the count is 5
+ok 94 - 5 earlier matches: mean and median differ and the count is 5
+  ---
+  duration_ms: 0.936
+  type: 'test'
+  ...
+# Subtest: an even count takes the middle pair for the median
+ok 95 - an even count takes the middle pair for the median
+  ---
+  duration_ms: 0.6108
+  type: 'test'
+  ...
+# Subtest: other heroes and newer or same-time matches are not counted and are not listed as left out
+ok 96 - other heroes and newer or same-time matches are not counted and are not listed as left out
+  ---
+  duration_ms: 0.6275
+  type: 'test'
+  ...
+# Subtest: candidates are only older, ready, same-hero, same-patch matches, so the host loads no more than needed
+ok 97 - candidates are only older, ready, same-hero, same-patch matches, so the host loads no more than needed
+  ---
+  duration_ms: 0.837
+  type: 'test'
+  ...
+# Subtest: an earlier match of another patch is left out with the patch named; the scope never mixes patches
+ok 98 - an earlier match of another patch is left out with the patch named; the scope never mixes patches
+  ---
+  duration_ms: 0.8517
+  type: 'test'
+  ...
+# Subtest: an earlier match of unknown patch is left out as unknown, never counted
+ok 99 - an earlier match of unknown patch is left out as unknown, never counted
+  ---
+  duration_ms: 0.6128
+  type: 'test'
+  ...
+# Subtest: a match whose own patch is unknown is refused with the reason and no comparison
+ok 100 - a match whose own patch is unknown is refused with the reason and no comparison
+  ---
+  duration_ms: 0.3994
+  type: 'test'
+  ...
+# Subtest: an unknown own hero shows its reason and compares nothing
+ok 101 - an unknown own hero shows its reason and compares nothing
+  ---
+  duration_ms: 0.2876
+  type: 'test'
+  ...
+# Subtest: an unknown own date cannot establish 'older' and shows its reason
+ok 102 - an unknown own date cannot establish 'older' and shows its reason
+  ---
+  duration_ms: 0.1925
+  type: 'test'
+  ...
+# Subtest: an earlier match without a ready digest is left out with its reason and not counted
+ok 103 - an earlier match without a ready digest is left out with its reason and not counted
+  ---
+  duration_ms: 0.7641
+  type: 'test'
+  ...
+# Subtest: an earlier match with unknown own hero or unknown date is left out, not guessed
+ok 104 - an earlier match with unknown own hero or unknown date is left out, not guessed
+  ---
+  duration_ms: 4.0057
+  type: 'test'
+  ...
+# Subtest: digests still being read show loading, not a verdict of not enough
+ok 105 - digests still being read show loading, not a verdict of not enough
+  ---
+  duration_ms: 0.3064
+  type: 'test'
+  ...
+# Subtest: a missing nw in one earlier digest is left out of that mean and median, counted unknown, never zero
+ok 106 - a missing nw in one earlier digest is left out of that mean and median, counted unknown, never zero
+  ---
+  duration_ms: 0.8308
+  type: 'test'
+  ...
+# Subtest: a missing lh in one earlier digest is left out of that mean and median, counted unknown, never zero
+ok 107 - a missing lh in one earlier digest is left out of that mean and median, counted unknown, never zero
+  ---
+  duration_ms: 2.9965
+  type: 'test'
+  ...
+# Subtest: a missing k in one earlier digest is left out of that mean and median, counted unknown, never zero
+ok 108 - a missing k in one earlier digest is left out of that mean and median, counted unknown, never zero
+  ---
+  duration_ms: 0.7786
+  type: 'test'
+  ...
+# Subtest: a missing d in one earlier digest is left out of that mean and median, counted unknown, never zero
+ok 109 - a missing d in one earlier digest is left out of that mean and median, counted unknown, never zero
+  ---
+  duration_ms: 7.1779
+  type: 'test'
+  ...
+# Subtest: a missing a in one earlier digest is left out of that mean and median, counted unknown, never zero
+ok 110 - a missing a in one earlier digest is left out of that mean and median, counted unknown, never zero
+  ---
+  duration_ms: 1.2331
+  type: 'test'
+  ...
+# Subtest: a missing hd in one earlier digest is left out of that mean and median, counted unknown, never zero
+ok 111 - a missing hd in one earlier digest is left out of that mean and median, counted unknown, never zero
+  ---
+  duration_ms: 0.3717
+  type: 'test'
+  ...
+# Subtest: a value missing in this match shows unknown with a reason and never zero; the earlier statistics stay
+ok 112 - a value missing in this match shows unknown with a reason and never zero; the earlier statistics stay
+  ---
+  duration_ms: 0.4061
+  type: 'test'
+  ...
+# Subtest: when no earlier value is known the statistic is unknown, not zero
+ok 113 - when no earlier value is known the statistic is unknown, not zero
+  ---
+  duration_ms: 0.4735
+  type: 'test'
+  ...
+# Subtest: the comparison uses only this player's own hero row, never another player's values
+ok 114 - the comparison uses only this player's own hero row, never another player's values
+  ---
+  duration_ms: 0.5071
+  type: 'test'
+  ...
+# Subtest: no score, grade, rank, win probability or verdict anywhere in the model
+ok 115 - no score, grade, rank, win probability or verdict anywhere in the model
+  ---
+  duration_ms: 2.7207
+  type: 'test'
+  ...
+# Subtest: the model is pure: the same input gives the same output and the input is not changed
+ok 116 - the model is pure: the same input gives the same output and the input is not changed
+  ---
+  duration_ms: 1.3134
+  type: 'test'
+  ...
+# Subtest: below 3 matches the tab says there are not enough, shows how many were found and draws no table or chart
+ok 117 - below 3 matches the tab says there are not enough, shows how many were found and draws no table or chart
+  ---
+  duration_ms: 18312.9482
+  type: 'test'
+  ...
+# Subtest: Thai copy states the same not-enough fact
+ok 118 - Thai copy states the same not-enough fact
+  ---
+  duration_ms: 1.8146
+  type: 'test'
+  ...
+# Subtest: with 3 matches the table shows this match, the mean, the median and the count for the six values
+ok 119 - with 3 matches the table shows this match, the mean, the median and the count for the six values
+  ---
+  duration_ms: 14.1132
+  type: 'test'
+  ...
+# Subtest: a missing value prints a dash and an unknown count, never a zero
+ok 120 - a missing value prints a dash and an unknown count, never a zero
+  ---
+  duration_ms: 5.4052
+  type: 'test'
+  ...
+# Subtest: left-out matches are listed with their reason and patch names
+ok 121 - left-out matches are listed with their reason and patch names
+  ---
+  duration_ms: 1.8011
+  type: 'test'
+  ...
+# Subtest: an unknown own hero and an unknown patch each print their reason
+ok 122 - an unknown own hero and an unknown patch each print their reason
+  ---
+  duration_ms: 2.0121
+  type: 'test'
+  ...
+# Subtest: loading shows a loading note, not a verdict
+ok 123 - loading shows a loading note, not a verdict
+  ---
+  duration_ms: 6.433
+  type: 'test'
+  ...
+# Subtest: the tab states its source, that it uses only the player's own matches, and shows no score, grade, rank or win probability
+ok 124 - the tab states its source, that it uses only the player's own matches, and shows no score, grade, rank or win probability
+  ---
+  duration_ms: 7.7878
+  type: 'test'
+  ...
+# Subtest: the match page opens the Performance tab with the not-enough state when the library has no earlier matches
+ok 125 - the match page opens the Performance tab with the not-enough state when the library has no earlier matches
+  ---
+  duration_ms: 28.693
+  type: 'test'
+  ...
+# Subtest: the tab and its model make no network request and keep no copy of the digests
+ok 126 - the tab and its model make no network request and keep no copy of the digests
+  ---
+  duration_ms: 1.3149
+  type: 'test'
+  ...
+# Subtest: a state note is one compact status line with a hint and no dashed placeholder box
+ok 127 - a state note is one compact status line with a hint and no dashed placeholder box
+  ---
+  duration_ms: 19501.2518
+  type: 'test'
+  ...
+# Subtest: the maps tab names what is missing and what to do, and never draws an empty map
+ok 128 - the maps tab names what is missing and what to do, and never draws an empty map
+  ---
+  duration_ms: 12.6923
+  type: 'test'
+  ...
+# Subtest: a team with no selected hero defaults to the whole team and says so in the card caption
+ok 129 - a team with no selected hero defaults to the whole team and says so in the card caption
+  ---
+  duration_ms: 3.1079
+  type: 'test'
+  ...
+# Subtest: all ten match tabs are open, so none is disabled and none carries a not-open reason (Focus opened with UI-040)
+ok 130 - all ten match tabs are open, so none is disabled and none carries a not-open reason (Focus opened with UI-040)
+  ---
+  duration_ms: 1.6554
+  type: 'test'
+  ...
+# Subtest: hero chips are grouped per team with a ring for the ally side and a diamond for the enemy side
+ok 131 - hero chips are grouped per team with a ring for the ally side and a diamond for the enemy side
+  ---
+  duration_ms: 1.7115
+  type: 'test'
+  ...
+# Subtest: the three views are open on the Profile bar (UI-028 amended 2026-12-20)
+ok 132 - the three views are open on the Profile bar (UI-028 amended 2026-12-20)
+  ---
+  duration_ms: 3.2461
+  type: 'test'
+  ...
+# Subtest: the owner's values are the ones signed on 2026-12-20
+ok 133 - the owner's values are the ones signed on 2026-12-20
+  ---
+  duration_ms: 0.3248
+  type: 'test'
+  ...
+# Subtest: tally: the win rate counts known results only and an unknown result is never a loss
+ok 134 - tally: the win rate counts known results only and an unknown result is never a loss
+  ---
+  duration_ms: 0.3088
+  type: 'test'
+  ...
+# Subtest: Overview: zero matches is the empty state with a chip that says 0
+ok 135 - Overview: zero matches is the empty state with a chip that says 0
+  ---
+  duration_ms: 3.3465
+  type: 'test'
+  ...
+# Subtest: Overview: one match gives one favourite hero and a one-match form, with no minimum
+ok 136 - Overview: one match gives one favourite hero and a one-match form, with no minimum
+  ---
+  duration_ms: 3.0344
+  type: 'test'
+  ...
+# Subtest: Overview: totals, wins, losses and unknown results are right and the win rate counts known results only
+ok 137 - Overview: totals, wins, losses and unknown results are right and the win rate counts known results only
+  ---
+  duration_ms: 35.6869
+  type: 'test'
+  ...
+# Subtest: Overview: the favourite heroes are the three with most matches, each with its known wins and losses
+ok 138 - Overview: the favourite heroes are the three with most matches, each with its known wins and losses
+  ---
+  duration_ms: 9.0543
+  type: 'test'
+  ...
+# Subtest: Overview: a tie for the third place goes to the hero of the newest match
+ok 139 - Overview: a tie for the third place goes to the hero of the newest match
+  ---
+  duration_ms: 1.3326
+  type: 'test'
+  ...
+# Subtest: Overview: fewer than three heroes lists only those; a match without a hero is counted as left out of that block
+ok 140 - Overview: fewer than three heroes lists only those; a match without a hero is counted as left out of that block
+  ---
+  duration_ms: 35.6895
+  type: 'test'
+  ...
+# Subtest: Overview: the recent form is the ten newest dated matches, newest first, with the count behind it
+ok 141 - Overview: the recent form is the ten newest dated matches, newest first, with the count behind it
+  ---
+  duration_ms: 32.8189
+  type: 'test'
+  ...
+# Subtest: Overview: fewer than ten matches shows them all; a match without a date is left out of the form and counted
+ok 142 - Overview: fewer than ten matches shows them all; a match without a date is left out of the form and counted
+  ---
+  duration_ms: 37.9199
+  type: 'test'
+  ...
+# Subtest: Overview: two patches are named in the scope, and a chosen patch or hero leaves the others out and counts them
+ok 143 - Overview: two patches are named in the scope, and a chosen patch or hero leaves the others out and counts them
+  ---
+  duration_ms: 18.6478
+  type: 'test'
+  ...
+# Subtest: Overview: no match is counted twice and nothing reads a digest
+ok 144 - Overview: no match is counted twice and nothing reads a digest
+  ---
+  duration_ms: 0.5036
+  type: 'test'
+  ...
+# Subtest: Trends: zero matches has no digest to read and says so
+ok 145 - Trends: zero matches has no digest to read and says so
+  ---
+  duration_ms: 1.1993
+  type: 'test'
+  ...
+# Subtest: Trends: one match is one point and no average, with the reason
+ok 146 - Trends: one match is one point and no average, with the reason
+  ---
+  duration_ms: 2.4772
+  type: 'test'
+  ...
+# Subtest: Trends: four matches draw four points and no average; five matches draw the average at the fifth point only
+ok 147 - Trends: four matches draw four points and no average; five matches draw the average at the fifth point only
+  ---
+  duration_ms: 5.8231
+  type: 'test'
+  ...
+# Subtest: Trends: every point equals the digest value and the average equals the mean of the five values behind it
+ok 148 - Trends: every point equals the digest value and the average equals the mean of the five values behind it
+  ---
+  duration_ms: 7.756
+  type: 'test'
+  ...
+# Subtest: Trends: the points follow the match date, not the order of the rows, and two matches on one date keep a stable order
+ok 149 - Trends: the points follow the match date, not the order of the rows, and two matches on one date keep a stable order
+  ---
+  duration_ms: 3.6688
+  type: 'test'
+  ...
+# Subtest: Trends: a digest missing one value leaves that match out of that value only, counted, never drawn as zero
+ok 150 - Trends: a digest missing one value leaves that match out of that value only, counted, never drawn as zero
+  ---
+  duration_ms: 1.1207
+  type: 'test'
+  ...
+# Subtest: Trends: the average of a value with a gap is the mean of the last five drawn points
+ok 151 - Trends: the average of a value with a gap is the mean of the last five drawn points
+  ---
+  duration_ms: 0.8292
+  type: 'test'
+  ...
+# Subtest: Trends: a match without a date is left out and counted; a match without a digest is left out and counted
+ok 152 - Trends: a match without a date is left out and counted; a match without a digest is left out and counted
+  ---
+  duration_ms: 2.6025
+  type: 'test'
+  ...
+# Subtest: Trends: mixed and unknown patches are refused by name; a chosen patch is accepted
+ok 153 - Trends: mixed and unknown patches are refused by name; a chosen patch is accepted
+  ---
+  duration_ms: 0.7754
+  type: 'test'
+  ...
+# Subtest: Trends: a hero filter narrows the points and counts the rest
+ok 154 - Trends: a hero filter narrows the points and counts the rest
+  ---
+  duration_ms: 0.417
+  type: 'test'
+  ...
+# Subtest: Trends: a digest still being read is loading with its progress, and nothing is drawn
+ok 155 - Trends: a digest still being read is loading with its progress, and nothing is drawn
+  ---
+  duration_ms: 0.3968
+  type: 'test'
+  ...
+# Subtest: Breakdown: zero matches is the empty state
+ok 156 - Breakdown: zero matches is the empty state
+  ---
+  duration_ms: 0.5245
+  type: 'test'
+  ...
+# Subtest: Breakdown: each split's rows plus its unknown row sum to the matches in scope
+ok 157 - Breakdown: each split's rows plus its unknown row sum to the matches in scope
+  ---
+  duration_ms: 4.0748
+  type: 'test'
+  ...
+# Subtest: Breakdown: wins, losses and unknown results are right in a row and the win rate counts known results only
+ok 158 - Breakdown: wins, losses and unknown results are right in a row and the win rate counts known results only
+  ---
+  duration_ms: 1.0319
+  type: 'test'
+  ...
+# Subtest: Breakdown: the side comes from the own hero in the digest; an unknown hero or a digest without it is unknown
+ok 159 - Breakdown: the side comes from the own hero in the digest; an unknown hero or a digest without it is unknown
+  ---
+  duration_ms: 0.6725
+  type: 'test'
+  ...
+# Subtest: Breakdown: the game mode is the one recorded in the digest, most matches first, and a digest without it is unknown
+ok 160 - Breakdown: the game mode is the one recorded in the digest, most matches first, and a digest without it is unknown
+  ---
+  duration_ms: 0.6415
+  type: 'test'
+  ...
+# Subtest: Breakdown: the duration rows use the edges at 30 and 45 minutes
+ok 161 - Breakdown: the duration rows use the edges at 30 and 45 minutes
+  ---
+  duration_ms: 0.6301
+  type: 'test'
+  ...
+# Subtest: Breakdown: the weekday follows the PC's local time zone, around local midnight
+ok 162 - Breakdown: the weekday follows the PC's local time zone, around local midnight
+  ---
+  duration_ms: 0.8833
+  type: 'test'
+  ...
+# Subtest: Breakdown: no row is hidden for having few matches
+ok 163 - Breakdown: no row is hidden for having few matches
+  ---
+  duration_ms: 0.4556
+  type: 'test'
+  ...
+# Subtest: Breakdown: role and lane are listed as not available with the reason, and nothing is computed for them
+ok 164 - Breakdown: role and lane are listed as not available with the reason, and nothing is computed for them
+  ---
+  duration_ms: 1.095
+  type: 'test'
+  ...
+# Subtest: Breakdown: digests still being read leave side and mode loading, while duration and weekday are ready at once
+ok 165 - Breakdown: digests still being read leave side and mode loading, while duration and weekday are ready at once
+  ---
+  duration_ms: 0.6781
+  type: 'test'
+  ...
+# Subtest: Breakdown: two patches span one view and are named; a chosen patch or hero leaves the others out and counts them
+ok 166 - Breakdown: two patches span one view and are named; a chosen patch or hero leaves the others out and counts them
+  ---
+  duration_ms: 0.6249
+  type: 'test'
+  ...
+# Subtest: Breakdown: a digest that could not be read puts the match in the unknown row of side and mode, never in a guessed one
+ok 167 - Breakdown: a digest that could not be read puts the match in the unknown row of side and mode, never in a guessed one
+  ---
+  duration_ms: 0.3144
+  type: 'test'
+  ...
+# Subtest: Overview: totals, win rate over known results, patches named, a link to Maps and no map, chart score or rank
+ok 168 - Overview: totals, win rate over known results, patches named, a link to Maps and no map, chart score or rank
+  ---
+  duration_ms: 13908.9682
+  type: 'test'
+  ...
+# Subtest: Overview: favourite heroes name the hero, matches, wins and losses; recent form is a strip with a legend and a table view
+ok 169 - Overview: favourite heroes name the hero, matches, wins and losses; recent form is a strip with a legend and a table view
+  ---
+  duration_ms: 7.4428
+  type: 'test'
+  ...
+# Subtest: Overview: the empty scope says so and shows no figure
+ok 170 - Overview: the empty scope says so and shows no figure
+  ---
+  duration_ms: 1.2355
+  type: 'test'
+  ...
+# Subtest: Overview: a match without a hero or a date is counted as left out of its block, not hidden
+ok 171 - Overview: a match without a hero or a date is counted as left out of its block, not hidden
+  ---
+  duration_ms: 5.1728
+  type: 'test'
+  ...
+# Subtest: Trends: a line chart with a point for every match, the moving average from the fifth, a legend and the counts behind it
+ok 172 - Trends: a line chart with a point for every match, the moving average from the fifth, a legend and the counts behind it
+  ---
+  duration_ms: 17.7681
+  type: 'test'
+  ...
+# Subtest: Trends: fewer than five matches draw the points, no average line, and the reason
+ok 173 - Trends: fewer than five matches draw the points, no average line, and the reason
+  ---
+  duration_ms: 4.1475
+  type: 'test'
+  ...
+# Subtest: Trends: mixed patches are refused by name with no chart; loading shows its progress
+ok 174 - Trends: mixed patches are refused by name with no chart; loading shows its progress
+  ---
+  duration_ms: 3.2874
+  type: 'test'
+  ...
+# Subtest: Trends: a value a digest lacks is left out and counted, and the table view never prints zero for it
+ok 175 - Trends: a value a digest lacks is left out and counted, and the table view never prints zero for it
+  ---
+  duration_ms: 3.7023
+  type: 'test'
+  ...
+# Subtest: Breakdown: four splits as tables with matches, wins, losses, unknown results and a win rate over known results
+ok 176 - Breakdown: four splits as tables with matches, wins, losses, unknown results and a win rate over known results
+  ---
+  duration_ms: 19.7719
+  type: 'test'
+  ...
+# Subtest: Breakdown: a mode without a name shows the recorded id; role and lane are not available with the reason and no number
+ok 177 - Breakdown: a mode without a name shows the recorded id; role and lane are not available with the reason and no number
+  ---
+  duration_ms: 20.376
+  type: 'test'
+  ...
+# Subtest: Breakdown: the weekday split says it follows this PC's local time zone; the scope names the patches
+ok 178 - Breakdown: the weekday split says it follows this PC's local time zone; the scope names the patches
+  ---
+  duration_ms: 21.3368
+  type: 'test'
+  ...
+# Subtest: Breakdown: side and mode show the reading progress while digests load; duration and weekday are already there
+ok 179 - Breakdown: side and mode show the reading progress while digests load; duration and weekday are already there
+  ---
+  duration_ms: 12.2823
+  type: 'test'
+  ...
+# Subtest: Breakdown: the empty scope says so
+ok 180 - Breakdown: the empty scope says so
+  ---
+  duration_ms: 1.0859
+  type: 'test'
+  ...
+# Subtest: the section opens Overview, Trends and Breakdown from the bar and lists no 'not open yet'
+ok 181 - the section opens Overview, Trends and Breakdown from the bar and lists no 'not open yet'
+  ---
+  duration_ms: 4.6798
+  type: 'test'
+  ...
+# Subtest: every view of the Profile bar is open (UI-028 as amended 2026-12-20)
+ok 182 - every view of the Profile bar is open (UI-028 as amended 2026-12-20)
+  ---
+  duration_ms: 9.1706
+  type: 'test'
+  ...
+# Subtest: Heroes and Records use only the metrics of the Performance tab; GPM and XPM are not added
+ok 183 - Heroes and Records use only the metrics of the Performance tab; GPM and XPM are not added
+  ---
+  duration_ms: 0.4025
+  type: 'test'
+  ...
+# Subtest: Matches: zero matches gives the empty state and a chip that says 0
+ok 184 - Matches: zero matches gives the empty state and a chip that says 0
+  ---
+  duration_ms: 0.9626
+  type: 'test'
+  ...
+# Subtest: Matches: one and many rows, newest first, undated last, and no match is listed twice
+ok 185 - Matches: one and many rows, newest first, undated last, and no match is listed twice
+  ---
+  duration_ms: 0.7593
+  type: 'test'
+  ...
+# Subtest: Matches: an unknown hero, result, duration or date is null with a reason, never zero or a default
+ok 186 - Matches: an unknown hero, result, duration or date is null with a reason, never zero or a default
+  ---
+  duration_ms: 0.3689
+  type: 'test'
+  ...
+# Subtest: Matches: two patches are listed and the scope chip says all patches; a chosen patch leaves the other out and counts it
+ok 187 - Matches: two patches are listed and the scope chip says all patches; a chosen patch leaves the other out and counts it
+  ---
+  duration_ms: 0.5528
+  type: 'test'
+  ...
+# Subtest: Matches: a hero filter keeps one hero and counts the rest as left out
+ok 188 - Matches: a hero filter keeps one hero and counts the rest as left out
+  ---
+  duration_ms: 0.4596
+  type: 'test'
+  ...
+# Subtest: Heroes: mixed patches are refused by naming the patches and no figure is shown
+ok 189 - Heroes: mixed patches are refused by naming the patches and no figure is shown
+  ---
+  duration_ms: 0.8339
+  type: 'test'
+  ...
+# Subtest: Heroes: choosing a patch opens the view and counts the matches of the other patch as left out of the scope
+ok 190 - Heroes: choosing a patch opens the view and counts the matches of the other patch as left out of the scope
+  ---
+  duration_ms: 2.6575
+  type: 'test'
+  ...
+# Subtest: Heroes: when every row has an unknown patch the view is refused and says so
+ok 191 - Heroes: when every row has an unknown patch the view is refused and says so
+  ---
+  duration_ms: 0.5198
+  type: 'test'
+  ...
+# Subtest: Heroes: one known patch is used on its own and a row with an unknown patch is left out with its reason
+ok 192 - Heroes: one known patch is used on its own and a row with an unknown patch is left out with its reason
+  ---
+  duration_ms: 0.6805
+  type: 'test'
+  ...
+# Subtest: Heroes: means equal the digest values exactly, with the number of matches behind each
+ok 193 - Heroes: means equal the digest values exactly, with the number of matches behind each
+  ---
+  duration_ms: 1.2523
+  type: 'test'
+  ...
+# Subtest: Heroes: wins and losses come only from known results; an unknown result is counted apart and never inside a win rate
+ok 194 - Heroes: wins and losses come only from known results; an unknown result is counted apart and never inside a win rate
+  ---
+  duration_ms: 0.9372
+  type: 'test'
+  ...
+# Subtest: Heroes: with no known result the win rate is unknown, not zero
+ok 195 - Heroes: with no known result the win rate is unknown, not zero
+  ---
+  duration_ms: 0.3501
+  type: 'test'
+  ...
+# Subtest: Heroes: a value missing from a digest is left out of that mean and counted as unknown, never as zero
+ok 196 - Heroes: a value missing from a digest is left out of that mean and counted as unknown, never as zero
+  ---
+  duration_ms: 0.8071
+  type: 'test'
+  ...
+# Subtest: Heroes: a hero with one match is shown as one match with no spread
+ok 197 - Heroes: a hero with one match is shown as one match with no spread
+  ---
+  duration_ms: 0.4298
+  type: 'test'
+  ...
+# Subtest: Heroes: an unknown own hero, a replay that is not ready and a digest that cannot be read are left out with a reason each
+ok 198 - Heroes: an unknown own hero, a replay that is not ready and a digest that cannot be read are left out with a reason each
+  ---
+  duration_ms: 0.4924
+  type: 'test'
+  ...
+# Subtest: Heroes: while digests are still being read the view says so and shows how many were read
+ok 199 - Heroes: while digests are still being read the view says so and shows how many were read
+  ---
+  duration_ms: 0.3099
+  type: 'test'
+  ...
+# Subtest: Heroes: the view carries no score, grade, rank, win probability or other player's data
+ok 200 - Heroes: the view carries no score, grade, rank, win probability or other player's data
+  ---
+  duration_ms: 0.8876
+  type: 'test'
+  ...
+# Subtest: Heroes: heroes are ordered by their number of matches, then by id, and a hero filter keeps one hero
+ok 201 - Heroes: heroes are ordered by their number of matches, then by id, and a hero filter keeps one hero
+  ---
+  duration_ms: 0.8288
+  type: 'test'
+  ...
+# Subtest: digest candidates are only the ready rows of a known hero in the scope, so nothing else is read
+ok 202 - digest candidates are only the ready rows of a known hero in the scope, so nothing else is read
+  ---
+  duration_ms: 0.5582
+  type: 'test'
+  ...
+# Subtest: Records: best and worst of each of the six values equal the digest values, with hero, date, match and the number compared
+ok 203 - Records: best and worst of each of the six values equal the digest values, with hero, date, match and the number compared
+  ---
+  duration_ms: 1.4891
+  type: 'test'
+  ...
+# Subtest: Records: for deaths the best is the lowest and the direction is carried so the view can say so
+ok 204 - Records: for deaths the best is the lowest and the direction is carried so the view can say so
+  ---
+  duration_ms: 2.4924
+  type: 'test'
+  ...
+# Subtest: Records: tied values show the newest match and say how many tie
+ok 205 - Records: tied values show the newest match and say how many tie
+  ---
+  duration_ms: 0.607
+  type: 'test'
+  ...
+# Subtest: Records: a value missing from a digest is left out of that record and counted as unknown, never zero
+ok 206 - Records: a value missing from a digest is left out of that record and counted as unknown, never zero
+  ---
+  duration_ms: 1.8924
+  type: 'test'
+  ...
+# Subtest: Records: with no ready digest the view says so and shows no record
+ok 207 - Records: with no ready digest the view says so and shows no record
+  ---
+  duration_ms: 0.3013
+  type: 'test'
+  ...
+# Subtest: Records: a match whose own hero is unknown does not count
+ok 208 - Records: a match whose own hero is unknown does not count
+  ---
+  duration_ms: 0.8648
+  type: 'test'
+  ...
+# Subtest: Records: mixed patches are refused by naming them, and a chosen patch opens the view
+ok 209 - Records: mixed patches are refused by naming them, and a chosen patch opens the view
+  ---
+  duration_ms: 0.4106
+  type: 'test'
+  ...
+# Subtest: Records: pending digests give the loading state with progress
+ok 210 - Records: pending digests give the loading state with progress
+  ---
+  duration_ms: 0.4182
+  type: 'test'
+  ...
+# Subtest: Activity: counts per day, matches on the same day together, and the totals
+ok 211 - Activity: counts per day, matches on the same day together, and the totals
+  ---
+  duration_ms: 3.1129
+  type: 'test'
+  ...
+# Subtest: Activity: two matches either side of local midnight fall on different days in the PC's zone
+ok 212 - Activity: two matches either side of local midnight fall on different days in the PC's zone
+  ---
+  duration_ms: 0.4221
+  type: 'test'
+  ...
+# Subtest: Activity: a match without a date is counted as left out and never placed on a day
+ok 213 - Activity: a match without a date is counted as left out and never placed on a day
+  ---
+  duration_ms: 0.3242
+  type: 'test'
+  ...
+# Subtest: Activity: no match gives the empty state
+ok 214 - Activity: no match gives the empty state
+  ---
+  duration_ms: 0.1929
+  type: 'test'
+  ...
+# Subtest: Activity: the grid is read by position and number; weeks start on Monday and every week has seven slots
+ok 215 - Activity: the grid is read by position and number; weeks start on Monday and every week has seven slots
+  ---
+  duration_ms: 1.1002
+  type: 'test'
+  ...
+# Subtest: Activity: a long history shows the newest 53 weeks and counts the matches before them
+ok 216 - Activity: a long history shows the newest 53 weeks and counts the matches before them
+  ---
+  duration_ms: 1.5136
+  type: 'test'
+  ...
+# Subtest: Activity: a patch or hero scope narrows the days and the chip says how many matches it left out
+ok 217 - Activity: a patch or hero scope narrows the days and the chip says how many matches it left out
+  ---
+  duration_ms: 0.3424
+  type: 'test'
+  ...
+# Subtest: Heroes: a table with the number of matches behind every mean, an unknown win rate as a dash, and no chart, grade or rank
+ok 218 - Heroes: a table with the number of matches behind every mean, an unknown win rate as a dash, and no chart, grade or rank
+  ---
+  duration_ms: 17058.0007
+  type: 'test'
+  ...
+# Subtest: Heroes: an open hero lists its matches with date, result and a button that opens the match
+ok 219 - Heroes: an open hero lists its matches with date, result and a button that opens the match
+  ---
+  duration_ms: 13.614
+  type: 'test'
+  ...
+# Subtest: Heroes and Records: mixed patches say so by name and show no table
+ok 220 - Heroes and Records: mixed patches say so by name and show no table
+  ---
+  duration_ms: 3.5103
+  type: 'test'
+  ...
+# Subtest: Heroes: while digests are being read the view says how many were read and shows no figure
+ok 221 - Heroes: while digests are being read the view says how many were read and shows no figure
+  ---
+  duration_ms: 1.9844
+  type: 'test'
+  ...
+# Subtest: Records: best and worst with hero, date, the number compared, a tie note, an open-match button and a lower-is-better note for deaths
+ok 222 - Records: best and worst with hero, date, the number compared, a tie note, an open-match button and a lower-is-better note for deaths
+  ---
+  duration_ms: 20.5646
+  type: 'test'
+  ...
+# Subtest: Records: with no digest it says so and shows no record
+ok 223 - Records: with no digest it says so and shows no record
+  ---
+  duration_ms: 2.2417
+  type: 'test'
+  ...
+# Subtest: Activity: cells carry the count as a number as well as a shade, the legend and zone are printed, and a match without a date is counted apart
+ok 224 - Activity: cells carry the count as a number as well as a shade, the legend and zone are printed, and a match without a date is counted apart
+  ---
+  duration_ms: 9.5617
+  type: 'test'
+  ...
+# Subtest: Activity: no match shows the empty state and no grid
+ok 225 - Activity: no match shows the empty state and no grid
+  ---
+  duration_ms: 1.4374
+  type: 'test'
+  ...
+# Subtest: Matches: the shared list shows a dash with the reason as its tooltip for an unknown hero, result and duration, and one row per match
+ok 226 - Matches: the shared list shows a dash with the reason as its tooltip for an unknown hero, result and duration, and one row per match
+  ---
+  duration_ms: 6.7343
+  type: 'test'
+  ...
+# Subtest: the Profile bar opens all eight views, keeps Maps mounted and leaves none disabled (UI-028 amended 2026-12-20)
+ok 227 - the Profile bar opens all eight views, keeps Maps mounted and leaves none disabled (UI-028 amended 2026-12-20)
+  ---
+  duration_ms: 4.9669
+  type: 'test'
+  ...
+# Subtest: the Profile views read only local library rows and digests: no network call, no other player's data, and the page opens a match by the same route as the map
+ok 228 - the Profile views read only local library rows and digests: no network call, no other player's data, and the page opens a match by the same route as the map
+  ---
+  duration_ms: 3.0613
+  type: 'test'
+  ...
+# Subtest: a row takes time, hero and result from the same helpers as the Matches list
+ok 229 - a row takes time, hero and result from the same helpers as the Matches list
+  ---
+  duration_ms: 9498.649
+  type: 'test'
+  ...
+# Subtest: without local history the bundle identity gives hero and result, and the date falls back to the replay date
+ok 230 - without local history the bundle identity gives hero and result, and the date falls back to the replay date
+  ---
+  duration_ms: 0.5228
+  type: 'test'
+  ...
+# Subtest: a hero the owner chose by hand is used when the list has none; everything else unknown stays null, never zero or a default
+ok 231 - a hero the owner chose by hand is used when the list has none; everything else unknown stays null, never zero or a default
+  ---
+  duration_ms: 0.317
+  type: 'test'
+  ...
+# Subtest: Analytics selects docked, drawer and enlarge modes from measured page sizes
+ok 232 - Analytics selects docked, drawer and enlarge modes from measured page sizes
+  ---
+  duration_ms: 49.2902
+  type: 'test'
+  ...
+# Subtest: Analytics exposes exactly the four approved short tabs
+ok 233 - Analytics exposes exactly the four approved short tabs
+  ---
+  duration_ms: 1.3048
+  type: 'test'
+  ...
+# Subtest: old provider consent opens once and current consent does not re-prompt
+ok 234 - old provider consent opens once and current consent does not re-prompt
+  ---
+  duration_ms: 0.4295
+  type: 'test'
+  ...
+# Subtest: selecting a library entry never requests parsing and leaves parsing to an explicit action
+ok 235 - selecting a library entry never requests parsing and leaves parsing to an explicit action
+  ---
+  duration_ms: 0.4064
+  type: 'test'
+  ...
+# Subtest: bundle reload identity changes only with selected replay, bundle hashes or state
+ok 236 - bundle reload identity changes only with selected replay, bundle hashes or state
+  ---
+  duration_ms: 0.595
+  type: 'test'
+  ...
+# Subtest: untested provider controls and chat visibility follow Developer mode
+ok 237 - untested provider controls and chat visibility follow Developer mode
+  ---
+  duration_ms: 0.4818
+  type: 'test'
+  ...
+# Subtest: match data deletion needs an explicit confirm action
+ok 238 - match data deletion needs an explicit confirm action
+  ---
+  duration_ms: 2.2549
+  type: 'test'
+  ...
+# Subtest: reference charts resolve only points present in the selected match and digest
+ok 239 - reference charts resolve only points present in the selected match and digest
+  ---
+  duration_ms: 2.2941
+  type: 'test'
+  ...
+# Subtest: selection toolbar listens on the document, not only inside the quotable pane (88f4276 c9)
+ok 240 - selection toolbar listens on the document, not only inside the quotable pane (88f4276 c9)
+  ---
+  duration_ms: 1.5388
+  type: 'test'
+  ...
+# Subtest: overview best-hero panels sit two per row with today on its own row
+ok 241 - overview best-hero panels sit two per row with today on its own row
+  ---
+  duration_ms: 0.9361
+  type: 'test'
+  ...
+# Subtest: Analytics view model covers the requested page states
+ok 242 - Analytics view model covers the requested page states
+  ---
+  duration_ms: 2.5886
+  type: 'test'
+  ...
+# Subtest: Analytics fits the measured page sizes for both reference viewports without a page scroll
+ok 243 - Analytics fits the measured page sizes for both reference viewports without a page scroll
+  ---
+  duration_ms: 47.4363
+  type: 'test'
+  ...
+# Subtest: Analytics CSS uses measured layout tracks and a drawer for the compact document panel
+ok 244 - Analytics CSS uses measured layout tracks and a drawer for the compact document panel
+  ---
+  duration_ms: 1.1315
+  type: 'test'
+  ...
+# Subtest: Transcript view renders stored user and assistant turns through the safe Markdown renderer
+ok 245 - Transcript view renders stored user and assistant turns through the safe Markdown renderer
+  ---
+  duration_ms: 1.9225
+  type: 'test'
+  ...
+# Subtest: AI submit sends the current composer prompt, selected hero, scrubber time and selected match
+ok 246 - AI submit sends the current composer prompt, selected hero, scrubber time and selected match
+  ---
+  duration_ms: 5.8466
+  type: 'test'
+  ...
+# Subtest: documents route to the AI report or a saved note without opening external content
+ok 247 - documents route to the AI report or a saved note without opening external content
+  ---
+  duration_ms: 0.7577
+  type: 'test'
+  ...
+# Subtest: history recap is a bounded local summary of visible chat turns
+ok 248 - history recap is a bounded local summary of visible chat turns
+  ---
+  duration_ms: 1.1752
+  type: 'test'
+  ...
+# Subtest: Analytics mounts knowledge/report commands and transcript restart behind explicit actions
+ok 249 - Analytics mounts knowledge/report commands and transcript restart behind explicit actions
+  ---
+  duration_ms: 54.4744
+  type: 'test'
+  ...
+# Subtest: chat tool activity uses the host event and renders one friendly line per started call
+ok 250 - chat tool activity uses the host event and renders one friendly line per started call
+  ---
+  duration_ms: 1.1022
+  type: 'test'
+  ...
+# Subtest: orphan strings from the host become safe generic rows without displaying opaque keys
+ok 251 - orphan strings from the host become safe generic rows without displaying opaque keys
+  ---
+  duration_ms: 1.3072
+  type: 'test'
+  ...
+# Subtest: host registers same-match transcript and recap-gated history reset commands
+ok 252 - host registers same-match transcript and recap-gated history reset commands
+  ---
+  duration_ms: 2.9886
+  type: 'test'
+  ...
+# Subtest: missing replay facts remain unknown and never become zero
+ok 253 - missing replay facts remain unknown and never become zero
+  ---
+  duration_ms: 9.2034
+  type: 'test'
+  ...
+# Subtest: match list groups newest Bangkok day first and keeps unknown dates last
+ok 254 - match list groups newest Bangkok day first and keeps unknown dates last
+  ---
+  duration_ms: 53.0648
+  type: 'test'
+  ...
+# Subtest: date and result filters keep explicit unknowns honest and support a specific day
+ok 255 - date and result filters keep explicit unknowns honest and support a specific day
+  ---
+  duration_ms: 3.8105
+  type: 'test'
+  ...
+# Subtest: unlinked identity and ISO dates use local bundle identity without exposing account IDs
+ok 256 - unlinked identity and ISO dates use local bundle identity without exposing account IDs
+  ---
+  duration_ms: 0.7455
+  type: 'test'
+  ...
+# Subtest: match list can group and count 200 replay rows
+ok 257 - match list can group and count 200 replay rows
+  ---
+  duration_ms: 51.7763
+  type: 'test'
+  ...
+# Subtest: match list header and every row share the fixed action-column grid
+ok 258 - match list header and every row share the fixed action-column grid
+  ---
+  duration_ms: 5.0332
+  type: 'test'
+  ...
+1..258
+# tests 258
+# suites 0
+# pass 258
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21537.4428

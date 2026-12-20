@@ -6,7 +6,7 @@ import eventCatalog from "../../../../contracts/event-catalog.json";
 import { copy, type Locale } from "../copy";
 import type { PlaybackClass, PlaybackEndReason, PlaybackEvent } from "../playback";
 import type { OwnSnapshot, RuntimeStatus, UserSettingsView } from "../types";
-import { liveMockRequested } from "../live/mockMode";
+import { liveMockRequested, liveMockRosterSeed } from "../live/mockMode";
 import { parseOwnSnapshot } from "../ownSnapshot";
 import { addSampleLoadout } from "./sampleLoadout";
 import { MockAudioPrefs } from "../audioPrefs";
@@ -47,6 +47,10 @@ const MOCK_DEBRIEF_ROSTER = [
   "npc_dota_hero_axe", "npc_dota_hero_crystal_maiden", "npc_dota_hero_drow_ranger", "npc_dota_hero_earthshaker", "npc_dota_hero_lich",
   "npc_dota_hero_lion", "npc_dota_hero_luna", "npc_dota_hero_pudge", "npc_dota_hero_sniper", "npc_dota_hero_zeus",
 ];
+// Synthetic responsive-fit roster: own hero plus the longest display name and nine stable identities.
+const MOCK_LIVE_FIT_ROSTER = [...MOCK_DEBRIEF_ROSTER];
+MOCK_LIVE_FIT_ROSTER[0] = "npc_dota_hero_axe"; // own synthetic snapshot hero
+MOCK_LIVE_FIT_ROSTER[1] = "npc_dota_hero_keeper_of_the_light"; // longest display name in the hero-name dataset
 const MOCK_DEBRIEF_LAST_FINISHED = {
   epoch: MOCK_DEBRIEF_EPOCH,
   matchKey: MOCK_DEBRIEF_MATCH_KEY,
@@ -110,7 +114,7 @@ function currentStatus(): RuntimeStatus {
       status.session.session_epoch = MOCK_DEBRIEF_EPOCH;
       status.intake.state = "receiving";
     } else {
-      status.session.phase = "live";
+      status.session.phase = liveMockRosterSeed() === "draft3" ? "draft" : "live";
       status.intake.state = mockDeckScenario === "stale" ? "stale" : "receiving";
       status.intake.last_admitted_age_ms = mockDeckScenario === "stale" ? 3_200 : 32;
     }
@@ -587,6 +591,14 @@ function runScenario(name: string) {
 }
 
 export function installMockHarness() {
+  const rosterSeed = liveMockRosterSeed();
+  if (rosterSeed) {
+    const epoch = statusFixture.session.session_epoch;
+    const slots = rosterSeed === "draft3"
+      ? [MOCK_LIVE_FIT_ROSTER[0], MOCK_LIVE_FIT_ROSTER[1], MOCK_LIVE_FIT_ROSTER[2], ...Array(7).fill(null)]
+      : MOCK_LIVE_FIT_ROSTER;
+    seedSyntheticDraftRosterForHarness(epoch, slots);
+  }
   const mockUpdate = createMockUpdater(parseMockUpdateScenario(new URLSearchParams(window.location.search).get("mockUpdate")));
   const target = window as unknown as Window & {
     __KOHBOR_MOCK_MEDIA_UNAVAILABLE__?: boolean;

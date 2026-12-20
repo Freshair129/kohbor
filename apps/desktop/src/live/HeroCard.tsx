@@ -3,7 +3,7 @@
 // Own hero: the full card filled from GSI with labelled, source-tooltipped derived stats. Allies and enemies: the same
 // structure in a denser variant, built from the second-monitor card model. Unknown renders "—" or a dashed slot; no
 // path traces or enemy value without an admitted source.
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { seconds, type Locale } from "../copy";
 import { HeroPortrait } from "../deck/HeroPortrait";
 import { displayHeroName } from "../deck/heroName";
@@ -16,6 +16,7 @@ import type { OwnFieldCardMode } from "./secondMonitorLayout";
 import type { PostGameSummaryView } from "./postGameSummaryModel";
 import { dotaIcon } from "./dotaIconSet";
 import { compactOwnFieldStats, ownFieldStatsLayout, ownFullCard, teamFullCard, UNKNOWN, type FullHeroCardView, type IconSlotView, type StatCellView } from "./heroCardModel";
+import type { CardFit, CardSection } from "./liveFieldLayout";
 import { statIconUrl } from "./statIcons/assets";
 import {
   HERO_CARD_DISPLAY_EVENT, HERO_CARD_DISPLAY_KEY, normalizeHeroCardDisplay, readHeroCardDisplay, visibleStatKeys,
@@ -28,6 +29,36 @@ import "./heroCard.css";
 const LIVE_STATS_DATA = liveStatsPack as unknown as StatsData;
 
 type Lang = "th" | "en";
+const CARD_SECTION_ORDER: readonly CardSection[] = ["mana", "kda", "name", "econ", "items", "abilities", "stats"];
+
+function reducedFit(fit?: CardFit): { form: Exclude<CardFit["form"], "full">; hide: string } | null {
+  if (!fit || fit.form === "full") return null;
+  return { form: fit.form, hide: CARD_SECTION_ORDER.filter(section => !fit.show.includes(section)).join(" ") };
+}
+
+export function openReducedHeroCard(anchor: HTMLElement, onOpen: (anchor: HTMLElement) => void): void {
+  anchor.focus();
+  onOpen(anchor);
+}
+
+export function handleReducedCardKeyDown(
+  event: Pick<ReactKeyboardEvent<HTMLElement>, "key" | "currentTarget" | "preventDefault">,
+  onOpen: (anchor: HTMLElement) => void,
+): void {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  event.preventDefault();
+  openReducedHeroCard(event.currentTarget, onOpen);
+}
+
+function reducedCardAttributes(fit: ReturnType<typeof reducedFit>) {
+  return fit ? {
+    "data-card-form": fit.form,
+    "data-card-hide": fit.hide,
+    tabIndex: 0,
+    role: "button" as const,
+    "aria-haspopup": "dialog" as const,
+  } : {};
+}
 
 function heroCardDisplayStorage(): Pick<Storage, "getItem"> | undefined {
   try { return typeof window === "undefined" ? undefined : window.localStorage; }
@@ -260,7 +291,7 @@ function CardSections({ view, display, text, locale, abilitiesAge, itemsAge, bas
 }
 
 /** Own hero, full replay-style card. Keeps the last fresh loadout of the same context while the source is stale. */
-export function OwnHeroCard({ locale, own, loadout, slot, stale, ageMs, hasLatestResult, headingId, headingLabel, gsiSetup, tile = false, listItem = false, fieldCard = false, wideStats = false, ownFieldMode, youLabel = "You" }: {
+export function OwnHeroCard({ locale, own, loadout, slot, stale, ageMs, hasLatestResult, headingId, headingLabel, gsiSetup, tile = false, listItem = false, fieldCard = false, wideStats = false, ownFieldMode, youLabel = "You", fit, onOpen }: {
   locale: Locale; own: OwnHeroViewModel; loadout: LoadoutViewModel; slot: number | null; stale: boolean; ageMs: number | null;
   hasLatestResult: boolean; headingId: string; headingLabel: { title: string; latestResult: string };
   gsiSetup?: (replace: boolean) => Promise<string | null>;
@@ -275,6 +306,8 @@ export function OwnHeroCard({ locale, own, loadout, slot, stale, ageMs, hasLates
   /** Select the own-card ability/item rows from the measured field card size. */
   ownFieldMode?: OwnFieldCardMode;
   youLabel?: string;
+  fit?: CardFit;
+  onOpen?: (anchor: HTMLElement) => void;
 }) {
   const lang: Lang = locale === "en" ? "en" : "th";
   const text = heroCardCopy(lang);
@@ -286,16 +319,21 @@ export function OwnHeroCard({ locale, own, loadout, slot, stale, ageMs, hasLates
   const view = ownFullCard({ own, items: presentation.items, itemsStale: loadout.items.stale, abilities: presentation.abilities,
     abilitiesStale: loadout.abilities.stale, slot, stale, icons: dotaIcon, statsData: LIVE_STATS_DATA, gameBuild: null });
   const display = useLiveHeroCardDisplay();
+  const reduced = reducedFit(fit);
+  const isFieldCard = fieldCard || reduced !== null;
   const fieldStatsLayout = ownFieldStatsLayout(ownFieldMode);
   const displayedStats = cardVisibleStats(view, display, fieldStatsLayout.compact);
-  const statColumns = fieldCard ? fieldStatsLayout.compact ? 4 : wideStats ? 8 : 5 : null;
+  const statColumns = isFieldCard ? fieldStatsLayout.compact ? 4 : wideStats ? 8 : 5 : null;
   const style = (view.color ? { "--c": view.color } : {}) as CSSProperties;
   const ageText = `${stale ? text.oldData : text.age} · ${seconds(ageMs, locale)}`;
   const life = ownHeroLifeLabel(own, lang);
-  if (fieldCard) {
+  if (isFieldCard) {
     const field = (
       <li className={`lhc lhc-compact lhc-field-card lhc-field-own${wideStats ? " has-wide-stats" : ""}${ownFieldMode ? ` is-own-${ownFieldMode}` : ""}${fieldStatsLayout.compact ? " is-own-compact" : ""}${displayedStats.length ? " has-visible-stats" : " no-visible-stats"}${stale ? " is-stale" : ""}${view.alive === false ? " is-dead" : ""}`}
-        style={style} data-testid="live-hero-card-own" data-slot={slot ?? undefined} aria-label={`${youLabel}: ${view.heroName ?? UNKNOWN} · ${life}`}>
+        style={style} data-testid="live-hero-card-own" data-slot={slot ?? undefined} aria-label={`${youLabel}: ${view.heroName ?? UNKNOWN} · ${life}`}
+        {...reducedCardAttributes(reduced)}
+        onClick={reduced && onOpen ? (event: ReactMouseEvent<HTMLLIElement>) => openReducedHeroCard(event.currentTarget, onOpen) : undefined}
+        onKeyDown={reduced && onOpen ? (event: ReactKeyboardEvent<HTMLLIElement>) => handleReducedCardKeyDown(event, onOpen) : undefined}>
         <div className="lhc-pt">
           <CardPortrait heroId={view.heroId} src={view.portraitSrc} alt={view.heroName ?? text.unknown} />
           <span className="lhc-lv" title={`${text.level} ${view.levelText}`} aria-label={`${text.level} ${view.levelText}`}>{view.levelText}</span>
@@ -338,21 +376,27 @@ export function OwnHeroCard({ locale, own, loadout, slot, stale, ageMs, hasLates
 }
 
 /** Ally or enemy: the same sections in a denser variant; values without an admitted source are "—" or empty slots. */
-function TeamCard({ view, locale, tile = false, fieldCard = false, wideStats = false, roomyField = false }: {
+function TeamCard({ view, locale, tile = false, fieldCard = false, wideStats = false, roomyField = false, fit, onOpen }: {
   view: FullHeroCardView; locale: Locale; tile?: boolean; fieldCard?: boolean; wideStats?: boolean; roomyField?: boolean;
+  fit?: CardFit; onOpen?: (anchor: HTMLElement) => void;
 }) {
   const lang: Lang = locale === "en" ? "en" : "th";
   const text = heroCardCopy(lang);
   const cards = cardCopy(lang);
   const display = useLiveHeroCardDisplay();
+  const reduced = reducedFit(fit);
+  const isFieldCard = fieldCard || reduced !== null;
   const displayedStats = cardVisibleStats(view, display, false);
-  const statColumns = fieldCard ? roomyField || !wideStats ? 5 : 8 : null;
+  const statColumns = isFieldCard ? roomyField || !wideStats ? 5 : 8 : null;
   const style = (view.color ? { "--c": view.color } : {}) as CSSProperties;
   const who = view.side === "enemy" ? cards.enemyMark : cards.ourTeam;
   const note = view.heroName === null ? text.unnamedNote : view.side === "enemy" ? text.enemyNote : text.allyNote;
   return (
-    <li className={`lhc lhc-compact${tile ? " lhc-tile" : ""}${fieldCard ? ` lhc-field-card${wideStats ? " has-wide-stats" : ""}${roomyField ? " is-roomy-field" : " is-compact-fit"}` : ""}${displayedStats.length ? " has-visible-stats" : " no-visible-stats"} is-${view.side}${view.heroName ? "" : " is-unknown"}`} style={style} title={note}
-      data-testid={`live-hero-card-${view.key}`} data-slot={view.slot ?? undefined} aria-label={`${who}: ${view.heroName ?? UNKNOWN} · ${note}`}>
+    <li className={`lhc lhc-compact${tile ? " lhc-tile" : ""}${isFieldCard ? ` lhc-field-card${wideStats ? " has-wide-stats" : ""}${roomyField ? " is-roomy-field" : " is-compact-fit"}` : ""}${displayedStats.length ? " has-visible-stats" : " no-visible-stats"} is-${view.side}${view.heroName ? "" : " is-unknown"}`} style={style} title={note}
+      data-testid={`live-hero-card-${view.key}`} data-slot={view.slot ?? undefined} aria-label={`${who}: ${view.heroName ?? UNKNOWN} · ${note}`}
+      {...reducedCardAttributes(reduced)}
+      onClick={reduced && onOpen ? (event: ReactMouseEvent<HTMLLIElement>) => openReducedHeroCard(event.currentTarget, onOpen) : undefined}
+      onKeyDown={reduced && onOpen ? (event: ReactKeyboardEvent<HTMLLIElement>) => handleReducedCardKeyDown(event, onOpen) : undefined}>
       <div className="lhc-pt">
         <CardPortrait heroId={view.heroId} src={view.portraitSrc} alt={view.heroName ?? UNKNOWN} />
         <span className="lhc-lv" aria-label={`${text.level} ${view.levelText}`}>{view.levelText}</span>
@@ -368,23 +412,27 @@ function TeamCard({ view, locale, tile = false, fieldCard = false, wideStats = f
 }
 
 /** One dense replay-structure card for a mixed second-monitor team list. */
-export function CompactHeroCardItem({ card, locale, tile = false, fieldCard = false, wideStats = false, roomyField = false }: {
+export function CompactHeroCardItem({ card, locale, tile = false, fieldCard = false, wideStats = false, roomyField = false, fit, onOpenCard }: {
   card: CardModel; locale: Locale; tile?: boolean; fieldCard?: boolean; wideStats?: boolean; roomyField?: boolean;
+  fit?: CardFit; onOpenCard?: (card: CardModel, anchor: HTMLElement) => void;
 }) {
-  return <TeamCard view={teamFullCard(card, dotaIcon)} locale={locale} tile={tile} fieldCard={fieldCard} wideStats={wideStats} roomyField={roomyField} />;
+  return <TeamCard view={teamFullCard(card, dotaIcon)} locale={locale} tile={tile} fieldCard={fieldCard} wideStats={wideStats} roomyField={roomyField} fit={fit}
+    onOpen={onOpenCard ? anchor => onOpenCard(card, anchor) : undefined} />;
 }
 
 /** A team column of cards (four allies, or five enemies), each from the second-monitor card model. */
-export function CompactHeroCards({ cards, locale, label, tile = false, fieldCard = false, fieldDirection = "column", wideStats = false, roomyField = false, renderOwn }: {
+export function CompactHeroCards({ cards, locale, label, tile = false, fieldCard = false, fieldDirection = "column", wideStats = false, roomyField = false, renderOwn, fit, onOpenCard }: {
   cards: CardModel[]; locale: Locale; label: string; tile?: boolean; fieldCard?: boolean; wideStats?: boolean; roomyField?: boolean;
   fieldDirection?: "column" | "row";
-  renderOwn?: (card: CardModel) => ReactNode;
+  fit?: CardFit;
+  onOpenCard?: (card: CardModel, anchor: HTMLElement) => void;
+  renderOwn?: (card: CardModel, fit?: CardFit, onOpenCard?: (card: CardModel, anchor: HTMLElement) => void) => ReactNode;
 }) {
   return (
     <ul className={`lhc-list${tile ? " lhc-list-tile" : ""}${fieldCard ? ` lhc-list-field lhc-list-field-${fieldDirection}` : ""}`} aria-label={label}>
       {cards.map(card => card.side === "own" && renderOwn
-        ? <Fragment key={card.key}>{renderOwn(card)}</Fragment>
-        : <CompactHeroCardItem key={card.key} card={card} locale={locale} tile={tile} fieldCard={fieldCard} wideStats={wideStats} roomyField={roomyField} />)}
+        ? <Fragment key={card.key}>{fit && fit.form !== "full" ? renderOwn(card, fit, onOpenCard) : renderOwn(card)}</Fragment>
+        : <CompactHeroCardItem key={card.key} card={card} locale={locale} tile={tile} fieldCard={fieldCard} wideStats={wideStats} roomyField={roomyField} fit={fit} onOpenCard={onOpenCard} />)}
     </ul>
   );
 }
