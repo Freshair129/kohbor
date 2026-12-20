@@ -404,7 +404,14 @@ impl BenchmarksHost {
         let cache = if enabled {
             cache_store.load()
         } else {
-            let _ = cache_store.delete();
+            if cache_store.delete().is_err() {
+                crate::log_warn!(
+                    "draft",
+                    "cache_delete_failed",
+                    "draft statistics benchmark cache delete failed",
+                    code = "HERO_STATS_CACHE_DELETE_FAILED"
+                );
+            }
             BenchmarksCache::default()
         };
         let now_ms = unix_millis();

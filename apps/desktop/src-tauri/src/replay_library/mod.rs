@@ -739,7 +739,14 @@ impl ReplayLibrary {
                     }
                 }
                 if !cancelled.is_empty() {
-                    let _ = write_index(&self.inner.root, &next);
+                    if write_index(&self.inner.root, &next).is_err() {
+                        crate::log_warn!(
+                            "replay",
+                            "index_write_failed",
+                            "replay index write failed",
+                            code = "REPLAY_INDEX_WRITE_FAILED"
+                        );
+                    }
                     state.index = next;
                     drop(state);
                     for match_id in cancelled {
@@ -997,7 +1004,14 @@ impl ReplayLibrary {
                             || entry.source != ReplaySource::OpenDotaFetched
                             || entry.status != ReplayStatus::Available
                     });
-                    let _ = write_index(&self.inner.root, &state.index);
+                    if write_index(&self.inner.root, &state.index).is_err() {
+                        crate::log_warn!(
+                            "replay",
+                            "index_write_failed",
+                            "replay index write failed",
+                            code = "REPLAY_INDEX_WRITE_FAILED"
+                        );
+                    }
                 }
                 Err(error)
             }
@@ -1304,8 +1318,13 @@ impl ReplayLibrary {
             next.entries
                 .retain(|candidate| candidate.match_id != match_id);
             if write_index(&self.inner.root, &next).is_err() {
-                if tombstone.exists() {
-                    let _ = fs::rename(&tombstone, &path);
+                if tombstone.exists() && fs::rename(&tombstone, &path).is_err() {
+                    crate::log_warn!(
+                        "replay",
+                        "tombstone_restore_failed",
+                        "replay tombstone restore failed",
+                        code = "REPLAY_TOMBSTONE_RESTORE_FAILED"
+                    );
                 }
                 return Err("storage_unavailable");
             }

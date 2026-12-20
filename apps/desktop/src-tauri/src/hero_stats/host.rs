@@ -385,7 +385,14 @@ impl Core {
             self.ledger.set_revocation_pending(true);
             self.failure = Some(Failure::CacheDeleteFailed);
             self.failed_at_ms = Some(now_ms);
-            let _ = self.store.save_ledger(&self.ledger);
+            if self.store.save_ledger(&self.ledger).is_err() {
+                crate::log_warn!(
+                    "draft",
+                    "ledger_save_failed",
+                    "draft statistics ledger save failed",
+                    code = "HERO_STATS_LEDGER_SAVE_FAILED"
+                );
+            }
             self.rebuild_view(now_ms, Instant::now());
             return Err("DRAFT_STATS_CACHE_DELETE_FAILED".to_owned());
         }

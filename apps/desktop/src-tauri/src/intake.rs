@@ -943,7 +943,14 @@ impl Shared {
         let v = json!({"schema_version": "1.0.0", "source_generation": self.generation,
                        "sessions": self.sessions.persisted(),
                        "last_finished_match": self.last_finished_match});
-        let _ = write_json_atomic(&runtime_path(&self.data_dir), &v);
+        if write_json_atomic(&runtime_path(&self.data_dir), &v).is_err() {
+            crate::log_warn!(
+                "gsi",
+                "runtime_persist_failed",
+                "GSI runtime state persistence failed",
+                code = "GSI_RUNTIME_PERSIST_FAILED"
+            );
+        }
     }
 
     fn next_generation(&mut self) {
