@@ -1801,6 +1801,9 @@ pub fn run() {
             }
             let advice = voice.advice();
             host.set_advice_preempt(advice.handle());
+            if let Some(hook) = voice.critical_preempt_hook() {
+                host.set_turn_preempt(hook);
+            }
             let overlay_window = build_overlay_window(app);
             let hud_window = build_hud_window(app);
             let _timers_window = build_timers_window(app);

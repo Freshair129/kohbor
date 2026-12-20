@@ -1082,6 +1082,11 @@ impl Host {
         self.commands.engine.set_advice_preempt(handle);
     }
 
+    /// Hook Voice turn cancellation to critical audio admission (VOICE-006).
+    pub(crate) fn set_turn_preempt(&self, hook: crate::audio::lanes::TurnPreempt) {
+        self.commands.engine.set_turn_preempt(hook);
+    }
+
     pub(crate) fn try_play_objective_tone(
         &self,
         pcm: Pcm,

@@ -4382,7 +4382,10 @@
           "crates/kohbor-voice/src/tts.rs",
           "crates/kohbor-voice/src/tts_sidecar.rs",
           "crates/kohbor-voice/src/pipeline.rs",
-          "crates/kohbor-voice/tests/pipeline.rs"
+          "crates/kohbor-voice/tests/pipeline.rs",
+          "apps/desktop/src-tauri/src/audio/lanes.rs",
+          "apps/desktop/src-tauri/src/voice/host.rs",
+          "apps/desktop/src-tauri/src/voice/worker.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
