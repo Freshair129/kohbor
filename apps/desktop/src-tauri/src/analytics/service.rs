@@ -1099,13 +1099,15 @@ impl AnalyticsService {
         history: &[MatchEntry],
         opendota_history: &[MatchEntry],
     ) -> Result<Value, &'static str> {
+        let mut timing = SnapshotTiming::start();
         let gsi = find_gsi_match(&self.store, match_id, history);
         let own_hero = gsi
             .and_then(|entry| entry.hero.clone())
             .or_else(|| self.store.own_hero(match_id));
-        let (mut digest, bundle_hash, bundle_available, personal_averages) = match library
-            .open_bundle(match_id)
-        {
+        timing.mark("prep");
+        let opened = library.open_bundle(match_id);
+        timing.mark("open_bundle");
+        let (mut digest, bundle_hash, bundle_available, personal_averages) = match opened {
             Ok(bundle) => {
                 let bundle_hash = knowledge::bundle_hash(&bundle.manifest)?;
                 let match_key = self.store.match_key(match_id).ok();
@@ -1123,11 +1125,14 @@ impl AnalyticsService {
                     own_hero.as_deref(),
                 )?;
                 let personal_averages = lane_expectation::personal_averages(&digest, &lane_history);
+                timing.mark("build_digest");
                 self.capture_lane_history(&bundle_hash, &digest, own_hero.as_deref());
                 log_match_result_conflict(&digest);
+                timing.mark("capture_lane_history");
                 let bytes = knowledge::canonical_bytes(&digest)?;
                 self.store
                     .write_knowledge(match_id, &bundle_hash, KNOWLEDGE_VERSION, &bytes)?;
+                timing.mark("write_knowledge");
                 (digest, bundle_hash, true, personal_averages)
             }
             Err(_) => {
@@ -1174,6 +1179,8 @@ impl AnalyticsService {
                 json!({"id":summary.id,"meta":meta,"stale_reasons":reasons})
             })
             .collect::<Vec<_>>();
+        timing.mark("tail");
+        timing.finish(bundle_available);
         Ok(json!({
             "digest":digest,
             "bundle_hash":bundle_hash,
@@ -2181,6 +2188,74 @@ fn find_gsi_match<'a>(
 ) -> Option<&'a MatchEntry> {
     let match_key = store.match_key(match_id).ok()?;
     history.iter().find(|entry| entry.match_key == match_key)
+}
+
+/// Lab-only wall-clock measurement of `knowledge_snapshot` (owner decision O-9: measure the cost
+/// of reading digests for Profile Trends and Breakdown, do not tune). It records durations only,
+/// never match ids or digest content, and is compiled out of every build without the `lab` feature.
+#[cfg(feature = "lab")]
+struct SnapshotTiming {
+    started: std::time::Instant,
+    last: std::time::Instant,
+    phases: Vec<(&'static str, f64)>,
+}
+
+#[cfg(feature = "lab")]
+impl SnapshotTiming {
+    fn start() -> Self {
+        let now = std::time::Instant::now();
+        Self {
+            started: now,
+            last: now,
+            phases: Vec::new(),
+        }
+    }
+
+    fn mark(&mut self, phase: &'static str) {
+        let now = std::time::Instant::now();
+        self.phases
+            .push((phase, now.duration_since(self.last).as_secs_f64() * 1000.0));
+        self.last = now;
+    }
+
+    fn finish(self, bundle_available: bool) {
+        let ms = |name: &str| -> f64 {
+            let value = self
+                .phases
+                .iter()
+                .find(|(phase, _)| *phase == name)
+                .map_or(0.0, |(_, ms)| *ms);
+            (value * 10.0).round() / 10.0
+        };
+        let total_ms = (self.started.elapsed().as_secs_f64() * 10_000.0).round() / 10.0;
+        crate::log_info!(
+            "analytics",
+            "digest_read_timing",
+            "knowledge snapshot timing (lab measurement)",
+            total_ms = total_ms,
+            prep_ms = ms("prep"),
+            open_bundle_ms = ms("open_bundle"),
+            build_digest_ms = ms("build_digest"),
+            capture_lane_history_ms = ms("capture_lane_history"),
+            write_knowledge_ms = ms("write_knowledge"),
+            tail_ms = ms("tail"),
+            bundle_available = bundle_available,
+        );
+    }
+}
+
+#[cfg(not(feature = "lab"))]
+struct SnapshotTiming;
+
+#[cfg(not(feature = "lab"))]
+impl SnapshotTiming {
+    fn start() -> Self {
+        Self
+    }
+
+    fn mark(&mut self, _phase: &'static str) {}
+
+    fn finish(self, _bundle_available: bool) {}
 }
 
 fn log_match_result_conflict(digest: &Value) {

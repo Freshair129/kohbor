@@ -108,8 +108,8 @@
     },
     {
       "path": "apps/desktop/package.json",
-      "bytes": 845,
-      "sha256": "289b53fd8159f6b6a160e43284324e2800862de33bb222a69e07411ced265ed2"
+      "bytes": 866,
+      "sha256": "db849104f8d771d80e2ebec8b304e56d711a0ed589ed7b556528c6a6eb54577b"
     },
     {
       "path": "apps/desktop/pnpm-lock.yaml",
@@ -383,8 +383,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/service.rs",
-      "bytes": 102730,
-      "sha256": "0c85ce41746e3d7735b116e1a33dc6443668b15d53b0fb12647f8d97e974a781"
+      "bytes": 105155,
+      "sha256": "44ca3722ac07fc3cc6b0ba50f1e4b068e9e7766e07a392438bb21b1037dd4197"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/store.rs",
@@ -14918,8 +14918,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-builds-lanes-render.test.ts",
-      "bytes": 10388,
-      "sha256": "256055f6e44a6cac268035cce98ac76191cea3cd0391ce5f2419251538b343fd"
+      "bytes": 10234,
+      "sha256": "d8570af8f95442c6ca8b84e9053b3822251c0cf280e22e81757f665e0a2d5429"
     },
     {
       "path": "apps/desktop/tests/analytics-focus-model.test.ts",
@@ -14928,8 +14928,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-focus-render.test.ts",
-      "bytes": 7912,
-      "sha256": "b2ee0702c7c99e3364bc572ad8ff15dfc0eb327bd79d4c598004fb63b5bb329d"
+      "bytes": 7758,
+      "sha256": "ed85fcb74682d39ecdc26fe4140f161f1afcad8ab57c2a57f5747a75d99c6a2e"
     },
     {
       "path": "apps/desktop/tests/analytics-hero-benchmarks.test.mjs",
@@ -14958,8 +14958,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-p01-render.test.ts",
-      "bytes": 6838,
-      "sha256": "39b0d333acf73c5b195f936b74b83196dc1479023b4b43a3bd611c5c2d74d7cd"
+      "bytes": 6684,
+      "sha256": "b329c9fe43aafab65d708e4ae2dcdde1e60d596b5d00479f4b6f98c0e1aa6641"
     },
     {
       "path": "apps/desktop/tests/analytics-performance-model.test.ts",
@@ -14968,13 +14968,13 @@
     },
     {
       "path": "apps/desktop/tests/analytics-performance-render.test.ts",
-      "bytes": 6131,
-      "sha256": "deb088624e11f14683defb99ebce16947e3f05b512c31607c482f10f1b907625"
+      "bytes": 5977,
+      "sha256": "eed878b5d105d5ee025f65ebd64c1245d605ecd3bbca17d79cd57dac909ae127"
     },
     {
       "path": "apps/desktop/tests/analytics-polish-render.test.ts",
-      "bytes": 4203,
-      "sha256": "95b4fd45cc5a23c4633eeafcb12676c37e1a8171408a72fa5f6ac119d0ac6ea6"
+      "bytes": 4086,
+      "sha256": "cb37bd0d926ae0c1c9d80ec63bd120b68419a42323e5e1c1aab02321b6d5ee76"
     },
     {
       "path": "apps/desktop/tests/analytics-profile-summary-model.test.ts",
@@ -14983,8 +14983,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-profile-summary-render.test.ts",
-      "bytes": 9757,
-      "sha256": "7b82871ff6b01305d919c1e6cbd67ad64a1c9ade69f129ba4a75f729a670019c"
+      "bytes": 9603,
+      "sha256": "c73cc0feb8658a21a691db6205e0dbf1ddfcd1f4fcade2b938a01091934650bc"
     },
     {
       "path": "apps/desktop/tests/analytics-profile-views-model.test.ts",
@@ -14993,13 +14993,13 @@
     },
     {
       "path": "apps/desktop/tests/analytics-profile-views-render.test.ts",
-      "bytes": 10500,
-      "sha256": "70bee40db4c040c096178a18728c008e63dfbf5a82ab6dc59a36d093c4b4445c"
+      "bytes": 10346,
+      "sha256": "b9bc8f947f5156992cb1beb65fb043ee9f6816d4deefdcc75c79f7a87aedd280"
     },
     {
       "path": "apps/desktop/tests/analytics-profile-views-rows.test.ts",
-      "bytes": 2697,
-      "sha256": "5ff5c8c1e31eb87c78c4bfb7fbe54ef3564d9f61b8f5336df712275c0f2b6afd"
+      "bytes": 2543,
+      "sha256": "7d52845479f2b1f32f9f7444bf694cdb4d925ef2b685b670028889694103421c"
     },
     {
       "path": "apps/desktop/tests/analytics-providers.test.ts",
@@ -15548,8 +15548,8 @@
     },
     {
       "path": "apps/desktop/tests/orb-panel.test.ts",
-      "bytes": 8189,
-      "sha256": "fb2c8638648a56df6a221c39a7c6bcdb5e073ac1944cdd9d28a454ef13d7b38c"
+      "bytes": 8113,
+      "sha256": "a21ea7bd019e1f163a3b051d5a856c2705f5ec1ba6522f2c523f7228d4b8cbca"
     },
     {
       "path": "apps/desktop/tests/orb-ring-render.test.ts",
@@ -15563,8 +15563,8 @@
     },
     {
       "path": "apps/desktop/tests/overlayModel.test.ts",
-      "bytes": 14998,
-      "sha256": "e65a15d50691748d4318013e6616a419981926d375f32c3f4a3c66e26a7228a1"
+      "bytes": 14922,
+      "sha256": "080dd579ac18c01e44b91ac4f03fbf857171094a6ddd7b4e3163a05cc9874655"
     },
     {
       "path": "apps/desktop/tests/overview-insights.test.ts",
@@ -15722,6 +15722,11 @@
       "sha256": "accb912c3a9ede23c7089cc781b29886d4d6fa92c4b6023155988c47cac872f1"
     },
     {
+      "path": "apps/desktop/tests/support/viteTestServer.ts",
+      "bytes": 2100,
+      "sha256": "7a781c49e2e569a66e924e881d0f50d219905ee7e6ed6c751bd90ac5f5d84550"
+    },
+    {
       "path": "apps/desktop/tests/swallowed-failures.test.ts",
       "bytes": 6389,
       "sha256": "fcc8ad6c9a22c56cd63c0dd52af7c75cb8a41c5886f82109144b7bea3f933d4d"
@@ -15750,6 +15755,11 @@
       "path": "apps/desktop/tests/update.test.ts",
       "bytes": 13482,
       "sha256": "ba81771d3f1995daef1693b68fa7bc9095dad17e9e4512a9bdc3f88a64dc811c"
+    },
+    {
+      "path": "apps/desktop/tests/vite-test-servers.test.ts",
+      "bytes": 1832,
+      "sha256": "bdeb79bbcd4aad9dc717819812468a6e833d2f90be7ea06088333d9cf9cd51ea"
     },
     {
       "path": "apps/desktop/tests/voice-hud-render.test.ts",
@@ -15788,8 +15798,8 @@
     },
     {
       "path": "apps/website/README.md",
-      "bytes": 19930,
-      "sha256": "39660d718b687e84b4470753bb5aef24b5f9d552ce17ab8c776e63cd2fee57fa"
+      "bytes": 20758,
+      "sha256": "fb63f16e8861583197db2a7c51af308300026163ed243ad509646606f98c803b"
     },
     {
       "path": "apps/website/admin.html",
@@ -18198,8 +18208,8 @@
     },
     {
       "path": "docs/governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md",
-      "bytes": 28478,
-      "sha256": "f7e0252ad2e8fccd8e0c96f41de43f3dae18cd4f2df85febe395b7b7f1807688"
+      "bytes": 32774,
+      "sha256": "e6765cab4e3b211188de248654278628d5eaa53631b3db1d6055119bddfd5079"
     },
     {
       "path": "docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md",
