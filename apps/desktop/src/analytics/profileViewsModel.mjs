@@ -290,3 +290,8 @@ export function buildProfileActivity({ rows, patch = null, heroId = null, offset
 export function activityDayMatches(model, day) {
   return model?.matchesByDay?.get(day) ?? [];
 }
+
+/** The shared scope, digest and calendar helpers, for the Overview, Trends and Breakdown model (profileSummaryModel.mjs). Not a public API of the views. */
+export const profileInternals = Object.freeze({
+  WHY, reason, leftOutItem, dedupe, newestFirst, chipOf, scopeOf, refusalOf, usableRows, readDigests, shared, mean, localOffset, dayKey, dayNumber, weekdayOf,
+});

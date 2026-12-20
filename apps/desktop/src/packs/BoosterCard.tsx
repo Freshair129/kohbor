@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { boosterCopy, type Locale } from "../copy";
 import { boosterToggleAllowed, parseBoosterStatus, type BoosterStatus } from "./boosterModel";
+import { logUiState } from "../logs/frontend";
 
 /** "Booster" entry in the pack library: the louder own-Blink sound (off by default). */
 export function BoosterCard({ locale }: { locale: Locale }) {
@@ -38,7 +39,7 @@ export function BoosterCard({ locale }: { locale: Locale }) {
 
   const test = async () => {
     setTesting(true);
-    try { await invoke("booster_test"); } catch { /* the status line already explains unavailability */ }
+    try { await invoke("booster_test"); } catch { logUiState("command_failed", { surface: "packs", action: "booster_test" }); /* the status line already explains unavailability */ }
     window.setTimeout(() => setTesting(false), 1_500);
   };
 

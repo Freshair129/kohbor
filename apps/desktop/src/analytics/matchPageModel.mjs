@@ -18,14 +18,14 @@ export const ANALYTICS_SECTIONS = Object.freeze([
 ]);
 
 export const PROFILE_VIEWS = Object.freeze([
-  { id: "overview", th: "ภาพรวม", en: "Overview", built: false },
+  { id: "overview", th: "ภาพรวม", en: "Overview", built: true },
   { id: "matches", th: "แมตช์", en: "Matches", built: true },
   { id: "heroes", th: "ฮีโร่", en: "Heroes", built: true },
   { id: "maps", th: "แผนที่", en: "Maps", built: true },
-  { id: "trends", th: "แนวโน้ม", en: "Trends", built: false },
+  { id: "trends", th: "แนวโน้ม", en: "Trends", built: true },
   { id: "records", th: "สถิติสูงสุด", en: "Records", built: true },
   { id: "activity", th: "กิจกรรม", en: "Activity", built: true },
-  { id: "breakdown", th: "แยกรายละเอียด", en: "Breakdown", built: false },
+  { id: "breakdown", th: "แยกรายละเอียด", en: "Breakdown", built: true },
 ]);
 
 /** UI-029: the ten tabs in STRATZ order. `digit` is the key that picks the tab (0 is the tenth). */

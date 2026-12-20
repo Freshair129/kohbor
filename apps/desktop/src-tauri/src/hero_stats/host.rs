@@ -488,8 +488,16 @@ impl Core {
                 if self.last_touched_duration != Some(hero_id) {
                     self.cache.touch_duration(hero_id, now_ms);
                     self.last_touched_duration = Some(hero_id);
-                    if self.prefs.hero_stats_consent && !self.cache_blocked {
-                        let _ = self.store.save_cache(&self.cache);
+                    if self.prefs.hero_stats_consent
+                        && !self.cache_blocked
+                        && self.store.save_cache(&self.cache).is_err()
+                    {
+                        crate::log_warn!(
+                            "draft",
+                            "cache_save_failed",
+                            "hero stats cache save failed",
+                            code = "HERO_STATS_CACHE_SAVE_FAILED"
+                        );
                     }
                 }
             }

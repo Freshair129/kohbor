@@ -28,7 +28,7 @@ import {
 import type { RuntimeStatus } from "./types";
 import "./styles.css";
 import "./enemyTimers.css";
-import { installFrontendLogging } from "./logs/frontend";
+import { installFrontendLogging, logUiState } from "./logs/frontend";
 import { logHostInvoke } from "./logs/host";
 
 const root = document.getElementById("root");
@@ -72,9 +72,9 @@ function TimersStage() {
   if (!view?.visible) return null;
   return <EnemyTimersOverlay rows={view.enemies} timers={view.timers}
     estimate={{ estimated: view.cooldowns_estimated, tableBuild: view.table_build, installedBuild: view.build }}
-    onStart={(slot, kind) => { void invoke("enemy_timers_start", { slot, kind }).catch(() => {}); }}
-    onSetLevel={(slot, level) => { void invoke("enemy_timers_set_level", { slot, level }).catch(() => {}); }}
-    onReset={(slot, kind) => { void invoke("enemy_timers_reset", { slot, kind }).catch(() => {}); }} />;
+    onStart={(slot, kind) => { void invoke("enemy_timers_start", { slot, kind }).catch(() => { logUiState("command_failed", { surface: "enemy_timers", action: "start" }); }); }}
+    onSetLevel={(slot, level) => { void invoke("enemy_timers_set_level", { slot, level }).catch(() => { logUiState("command_failed", { surface: "enemy_timers", action: "set_level" }); }); }}
+    onReset={(slot, kind) => { void invoke("enemy_timers_reset", { slot, kind }).catch(() => { logUiState("command_failed", { surface: "enemy_timers", action: "reset" }); }); }} />;
 }
 
 function mediaFromOverlayStatus(payload: unknown): RuntimeStatus["media"] | null {

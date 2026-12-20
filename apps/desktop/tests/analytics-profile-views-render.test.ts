@@ -132,17 +132,17 @@ test("Matches: the shared list shows a dash with the reason as its tooltip for a
   assert.match(out, /Open|เปิด/);
 });
 
-test("the Profile bar opens Matches, Heroes, Maps, Records and Activity, keeps Maps mounted and leaves Overview, Trends and Breakdown disabled", () => {
+test("the Profile bar opens all eight views, keeps Maps mounted and leaves none disabled (UI-028 amended 2026-12-20)", () => {
   const out = html(el(section.ProfileSection, { locale: "en", entries: [], loadDigest: async () => null, mapsPanel: el("div", { id: "maps-panel" }, "maps"),
     actions: { onParse: noop, onReparse: noop, onPin: noop, onRemove: noop, onPick: noop }, onOpenMatch: noop }));
-  for (const name of ["Matches", "Heroes", "Maps", "Records", "Activity"]) assert.match(out, new RegExp(`aria-disabled="false"[^>]*aria-label="${name}"|aria-label="${name}"[^>]*aria-disabled="false"|aria-disabled="false"[^>]*>${name}<`));
-  for (const name of ["Overview", "Trends", "Breakdown"]) assert.match(out, new RegExp(`aria-label="${name} — not open yet`));
+  for (const name of ["Overview", "Matches", "Heroes", "Maps", "Trends", "Records", "Activity", "Breakdown"]) assert.match(out, new RegExp(`aria-disabled="false"[^>]*aria-label="${name}"|aria-label="${name}"[^>]*aria-disabled="false"|aria-disabled="false"[^>]*>${name}<`));
+  assert.doesNotMatch(out, /not open yet/);
   assert.match(out, /id="maps-panel"/);
   assert.match(out, /class="a01-profile-maps"/);
 });
 
 test("the Profile views read only local library rows and digests: no network call, no other player's data, and the page opens a match by the same route as the map", () => {
-  for (const file of ["ProfileViews.tsx", "ProfileSection.tsx", "profileViewsModel.mjs", "profileRows.ts", "MatchLibraryList.tsx"]) {
+  for (const file of ["ProfileViews.tsx", "ProfileSection.tsx", "ProfileSummaryViews.tsx", "profileViewsModel.mjs", "profileSummaryModel.mjs", "profileRows.ts", "MatchLibraryList.tsx"]) {
     const source = readFileSync(new URL(`../src/analytics/${file}`, import.meta.url), "utf8");
     assert.equal(/\bfetch\(|XMLHttpRequest|WebSocket|https?:\/\//.test(source), false, `${file} must not reach the network`);
   }

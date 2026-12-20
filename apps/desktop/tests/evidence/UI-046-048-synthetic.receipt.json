@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "receipt_id": "ui-046-048-synthetic-20261220-752452aa",
+  "spec_version": "0.3.6",
+  "requirement_ids": [
+    "UI-046",
+    "UI-047",
+    "UI-048"
+  ],
+  "scenario_id": "AC-UI-046, AC-UI-047, AC-UI-048",
+  "evidence_class": "synthetic",
+  "status": "PASS",
+  "source_revision": "752452aa47e551f76f4f34d069823584ba089606bb0d3b6b62f434655268a12c",
+  "artifact_sha256": "e41e8ae2754a12ba221e9466c8877dc212129ea9ae9c0d64616b6bcc87959d52",
+  "executed_at_utc": "2026-12-20T08:40:00Z",
+  "operator": "Claude Sonnet 5.5 session (analytics-profile-views-2-build); automated synthetic tests only, no owner acceptance claimed",
+  "environment": {
+    "os_build": null,
+    "hardware": null,
+    "game_patch": null,
+    "profile": "Windows, Node test runner, Vite SSR render, invented library rows and digests built by apps/desktop/tests/fixtures/profileViewsFixture.mjs and the two Profile summary test files"
+  },
+  "commands": [
+    "node --test --test-reporter=tap apps/desktop/tests/analytics-profile-summary-model.test.ts apps/desktop/tests/analytics-profile-summary-render.test.ts apps/desktop/tests/analytics-profile-views-model.test.ts apps/desktop/tests/analytics-profile-views-render.test.ts apps/desktop/tests/analytics-profile-views-rows.test.ts apps/desktop/tests/analytics-focus-model.test.ts apps/desktop/tests/analytics-focus-render.test.ts apps/desktop/tests/analytics-p01-model.test.ts apps/desktop/tests/analytics-p01-render.test.ts apps/desktop/tests/analytics-polish-render.test.ts apps/desktop/tests/analytics-builds-lanes-model.test.ts apps/desktop/tests/analytics-builds-lanes-render.test.ts apps/desktop/tests/analytics-performance-model.test.ts apps/desktop/tests/analytics-performance-render.test.ts apps/desktop/tests/analytics-w4-renderer.test.ts apps/desktop/tests/analytics.test.ts apps/desktop/tests/replay-match-list.test.ts",
+    "tsc --noEmit (in apps/desktop)",
+    "oxlint --deny-warnings src tests (in apps/desktop)",
+    "python tools/gate.py --quick"
+  ],
+  "raw_evidence_paths": [
+    "apps/desktop/tests/evidence/UI-046-048-node-tests.txt"
+  ],
+  "observed_result": "Synthetic AC-UI-046..048 checks passed: 258 of 258 tests in the seventeen Analytics test files of the raw log (the model and render tests of the two new summary test files are new), tsc --noEmit exit 0, oxlint --deny-warnings exit 0, gate --quick 11 of 11 PASS (its frontend test step runs the whole desktop Node suite). Exercised on invented data: zero, one and many rows; duplicates; two patches named in the scope; hero and patch filters leaving matches out and counting them; totals with the win rate over known results only; the three favourite heroes with a tie going to the newest match, fewer than three heroes, a match without a hero counted; the ten newest dated matches as a form, fewer than ten, a match without a date counted; Trends points equal to the digest values, date order with a stable tie, the five-match average from the fifth point and equal to the mean of the five values behind it, a missing value left out and counted never zero, mixed and unknown patch refusal naming the patches, loading progress; Breakdown splits whose rows plus the unknown row sum to the matches in scope, the 30 and 45 minute edges, the weekday around local midnight in a given zone, side from the own hero in the digest, the mode as recorded with its id when Kohbor has no name, role and lane listed as not available with the reason; the Profile bar with all eight views open; no network call in the new source files.",
+  "limitations": [
+    "source_revision is SHA-256 over the 14-path snapshot (sorted UTF-8 paths, NUL, 8-byte big-endian content length, file bytes, NUL) of the source and test files under apps/desktop/src and apps/desktop/tests that commit cbc8b920 changed against c0f5eb26, excluding the receipt and the raw log; file bytes are the committed (LF) blobs.",
+    "Only invented library rows and digests were used. No real replay, no real library and no Dota process were touched; the native class stays NOT_RUN and new_build_status stays NOT_RUN for all three requirements. No Lab build was made for this change, so nothing here shows the layout, the chart, the figures or the keyboard flow look right in the app.",
+    "The cost of reading many digests through the host (1, 20 and 100 matches, owner O-9) was not measured. No performance threshold exists and none was tuned. Breakdown reads the digest of every ready match in the scope, any patch, to learn the side and the mode.",
+    "Whether the real host digest carries meta.game_mode and heroes[].side for every bundle schema version was read from the code (matchSummaryModel.mjs, knowledge.rs) and from the synthetic fixture shape, not observed on a real bundle. If a digest lacks them the match falls into the unknown row of that split.",
+    "A mode id Kohbor has no name for is shown as the recorded id (gameModeName in replay/matchBundle.ts is the only name table; none was added).",
+    "Interpretations by the agent that await the owner: Overview, Breakdown and Trends read the Profile hero filter as a scope filter (the favourite hero rows set it); Trends draws the moving average over the last five drawn points of the chosen value, so a match missing that value is skipped; the x axis is match order, not calendar spacing; Breakdown counts a not-ready or unreadable match in the unknown row of side and mode but still in duration and weekday.",
+    "The JSON schema engine of validate_spec was not run (jsonschema is not installed)."
+  ]
+}
