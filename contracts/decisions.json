@@ -4087,6 +4087,44 @@
       "draft_ref": "docs/governance/records/2026-12-18-cr-voice-orb-ring-and-interface-sound.md",
       "safe_interim": "UI-045 stands with the two added sentences; nothing is built from this record.",
       "closure_evidence": "Closed by the requirement text of UI-045 applied with this record."
+    },
+    {
+      "id": "DEC-GAMEDATA-DELIVERY-20261220",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "Open item 3 of DEC-GAME-DATASET-20261129 (how updated per-build game datasets reach the app): the direction, the origin, the publish control, the integrity check and the content of a server-delivered table. It authorises no code, no upload to Supabase, no key and no new outbound route.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-20",
+      "channel": "owner instruction in chat to the lead (an agent), 2026-12-20, answering section 6 of the proposal docs/governance/proposals/CR-GAMEDATA-DELIVERY-PROPOSAL.md; recorded by an agent.",
+      "owner_words": "ตอบข้อ 6 ของ CR ว่าเอาตามที่แนะนำ",
+      "decision": "The owner told the lead to answer section 6 of the proposal with \"as recommended\". The lead's reading, item by item against the proposal's own recommendations: (1) Question 1: the direction is accepted in principle: per-build game data (the enemy-timer cooldown tables first) is delivered from the owner's server, with one recent table kept bundled in the app as the offline and first-run fallback. (2) Question 2: P1a the public Supabase bucket `game-data`, P2a automatic publish only when the diff against the previous build is empty and the check reports no new warning, otherwise held for the owner's read, P3a a signed manifest verified by the app, P4a numbers and ids only (icons keep coming from the player's installed game). (3) Question 4: the signature key is held by the owner; an agent may draft the verification text only and creates no key material. (4) Question 5: an agent may draft the requirement and design text as a normal change request under docs/governance/records/, followed by regeneration of SRS and RTM, and it returns to the owner for reading before any code. The proposal made no recommendation for question 3, so it is not answered by this reading.",
+      "reason": "The owner chose the recommended set; it keeps the enemy-timer strip working offline, keeps publication under the owner, sends nothing but a build number in a plain GET (AGENTS.md: public per-build data needs no consent), and removes the app release from the path of every small Dota build.",
+      "alternatives_considered": [
+        "P1b a static file in a GitHub repository, P1c keep embedding and release per build: not selected.",
+        "P2b always held, P2c fully automatic: not selected (publication stays owner-held).",
+        "P3b hash only: not selected.",
+        "P4b numbers plus images: not selected (hosting images for download is a rights question for the owner's rights team).",
+        "Removing the bundled table, or moving logic to a server to hide it: not proposed (the second would send screen and game state and needs its own consent change request)."
+      ],
+      "affected_need_ids": [],
+      "affected_requirement_ids": [],
+      "not_decided": [
+        "Question 3: whether the route's Settings switch is on by default with disclosure, as the news feed, or off by default (the proposal made no recommendation)",
+        "Who holds the signature key in practice, its custody and rotation, and the Supabase plan and cost",
+        "The rights position of hosting game text or images for download (DEC-GAME-ASSETS-20261129 stays as recorded)",
+        "Requirement ids and need mapping for the route: none are assigned by this record",
+        "Whether and when the watcher, the publish step or the app loader is built"
+      ],
+      "related": [
+        "DEC-GAME-DATASET-20261129",
+        "DEC-GAME-ASSETS-20261129",
+        "DEC-GAME-PIPELINE-20261129",
+        "DEC-GAME-DATA-20261129"
+      ],
+      "draft_ref": "docs/governance/proposals/CR-GAMEDATA-DELIVERY-PROPOSAL.md",
+      "safe_interim": "The app keeps its bundled per-build tables and the nearest-older estimate; nothing is uploaded, no route is added and no requirement text changes from this record.",
+      "closure_evidence": "Open until the change request text is read and approved by the owner and the requirement ids are assigned."
     }
   ]
 }
