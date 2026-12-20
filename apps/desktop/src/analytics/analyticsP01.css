@@ -428,3 +428,26 @@
 .a01-activity-cell[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
 .a01-activity-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .a01-activity-swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--line); border-radius: 3px; }
+
+/* Profile Overview, Trends and Breakdown (UI-046 to UI-048). Win, loss and unknown are told apart by the letter and the border as well as by shade. */
+.a01-overview { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.a01-form { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.a01-form-cell { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; min-width: 0; min-height: 0; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--text); font: 600 12px var(--font-mono); line-height: 1; cursor: pointer; }
+span.a01-form-cell { cursor: default; width: 20px; height: 20px; }
+.a01-form-cell[data-result="win"] { background: color-mix(in srgb, var(--ally) 30%, transparent); border-color: var(--ally); }
+.a01-form-cell[data-result="loss"] { background: color-mix(in srgb, var(--enemy) 30%, transparent); border-color: var(--enemy); border-style: dashed; }
+.a01-form-cell[data-result="unknown"] { color: var(--muted); border-style: dotted; }
+.a01-form-cell:focus-visible, .a01-trend-point:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.a01-trend { width: 100%; max-width: 760px; height: auto; }
+.a01-trend-axis { stroke: var(--line); stroke-width: 1; }
+.a01-trend-label { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.a01-trend-line { stroke: var(--text-2); stroke-width: 1.5; }
+.a01-trend-average { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
+.a01-trend-point { fill: var(--ground); stroke: var(--text); stroke-width: 2; cursor: pointer; }
+.a01-trend-point:hover { fill: var(--accent); }
+.a01-trend-swatch { display: inline-block; width: 18px; height: 0; vertical-align: middle; }
+.a01-trend-swatch[data-kind="point"] { width: 10px; height: 10px; border: 2px solid var(--text); border-radius: 50%; }
+.a01-trend-swatch[data-kind="average"] { border-top: 2px dashed var(--accent); }
+.a01-split { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.a01-split h4 { margin: 4px 0 0; font-size: 13px; }
+.a01-notavailable { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; font-size: 12px; }

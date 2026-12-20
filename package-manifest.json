@@ -1308,13 +1308,18 @@
     },
     {
       "path": "apps/desktop/src/analytics/ProfileSection.tsx",
-      "bytes": 10765,
-      "sha256": "9e87d959ef72c48f50c5460480d56040f261bcf736db7f212d759ab739b3d7fa"
+      "bytes": 12578,
+      "sha256": "5d7778741291b37c136ec70cdfdedd77604565df9f1d8e5abd0e4318f6ae3c34"
+    },
+    {
+      "path": "apps/desktop/src/analytics/ProfileSummaryViews.tsx",
+      "bytes": 25467,
+      "sha256": "160be261dc9140e1c4c316147cd661e25cfae7b18eb8e87dd3bf6bf9bdeeb6a9"
     },
     {
       "path": "apps/desktop/src/analytics/ProfileViews.tsx",
-      "bytes": 18159,
-      "sha256": "bd80377d5fc8cbf0ae2444ee11e9e1a3fb1cba0ad5fe1ffd5ba4467708ec1c29"
+      "bytes": 18229,
+      "sha256": "c3e94018b680bfa54a928b95eea8d6e12145aeec5f3b54085f66f1b3e54bc353"
     },
     {
       "path": "apps/desktop/src/analytics/ProviderControls.css",
@@ -1358,8 +1363,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/analyticsP01.css",
-      "bytes": 41007,
-      "sha256": "9707528870c6689c7ca928524a255babf341d17030ddb388d2b1a3b9c25fd661"
+      "bytes": 43260,
+      "sha256": "0956b8141361c47339254b10969be93547f79aa9e8ca70c2fb6ec41c4ff3968f"
     },
     {
       "path": "apps/desktop/src/analytics/analyticsSettings.css",
@@ -1483,8 +1488,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/matchPageModel.mjs",
-      "bytes": 20644,
-      "sha256": "a439732a1606fd3566e6a57c229509c59d35094c78d850d7a27dc342dca113dd"
+      "bytes": 20641,
+      "sha256": "9a078266ec66a107e0a4b3f2db5268b80e9e4ca0da0a89ad6ff80342fc6d8cd7"
     },
     {
       "path": "apps/desktop/src/analytics/performanceModel.d.mts",
@@ -1502,14 +1507,24 @@
       "sha256": "2f64dd125c857cdbc5d12fbc68661898519a75da9eb8208af04591ca32b9967b"
     },
     {
+      "path": "apps/desktop/src/analytics/profileSummaryModel.d.mts",
+      "bytes": 3629,
+      "sha256": "bb39325eff61eef9406a8acc559542b54a9863becc52d679c009bcc2903c696f"
+    },
+    {
+      "path": "apps/desktop/src/analytics/profileSummaryModel.mjs",
+      "bytes": 15514,
+      "sha256": "f5859565ab34cbe47b2b4633258111384dcfe750186a026284ee6a5f9ad13275"
+    },
+    {
       "path": "apps/desktop/src/analytics/profileViewsModel.d.mts",
       "bytes": 4194,
       "sha256": "5464c42839e093281bc9083e334c94825e114414655efdbbd42eedfc0d27fd19"
     },
     {
       "path": "apps/desktop/src/analytics/profileViewsModel.mjs",
-      "bytes": 17973,
-      "sha256": "7ed23bee93473cd47209ab0e148de3133d9547104d8724b20e00df1f253856b5"
+      "bytes": 18342,
+      "sha256": "8acbf0a9768c0da7ea81019bc18b42067c496294b3cb56cf1eeec51c7d804772"
     },
     {
       "path": "apps/desktop/src/analytics/provider-model.d.mts",
@@ -14823,8 +14838,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-p01-model.test.ts",
-      "bytes": 19313,
-      "sha256": "9ffaa29bec927ca315525b4b8958196ed1f01129f0112b3945684c4d70b60587"
+      "bytes": 19348,
+      "sha256": "ffd90bb6dd4f34df1605d406b6d2685512aa3ad4e6d8d6a547240230f0e40b78"
     },
     {
       "path": "apps/desktop/tests/analytics-p01-render.test.ts",
@@ -14847,14 +14862,24 @@
       "sha256": "95b4fd45cc5a23c4633eeafcb12676c37e1a8171408a72fa5f6ac119d0ac6ea6"
     },
     {
+      "path": "apps/desktop/tests/analytics-profile-summary-model.test.ts",
+      "bytes": 21818,
+      "sha256": "0f2970b8edf27aa5aab7410dce262dcbbd7f25bdd0a80a64298fdfdf98effa6e"
+    },
+    {
+      "path": "apps/desktop/tests/analytics-profile-summary-render.test.ts",
+      "bytes": 9757,
+      "sha256": "7b82871ff6b01305d919c1e6cbd67ad64a1c9ade69f129ba4a75f729a670019c"
+    },
+    {
       "path": "apps/desktop/tests/analytics-profile-views-model.test.ts",
-      "bytes": 20484,
-      "sha256": "1b38ac0d3f5717c20b6252a5605b28cc1822e775e9cddfd5555c151230bd3e29"
+      "bytes": 20459,
+      "sha256": "39b955e826e04f4de49c276d7037976f658b427f4c7df86aba319982a9c03363"
     },
     {
       "path": "apps/desktop/tests/analytics-profile-views-render.test.ts",
-      "bytes": 10522,
-      "sha256": "9a59373b381595c931d76133ae4320d6a2933fa2022de898cf1aa1e60c00795e"
+      "bytes": 10500,
+      "sha256": "70bee40db4c040c096178a18728c008e63dfbf5a82ab6dc59a36d093c4b4445c"
     },
     {
       "path": "apps/desktop/tests/analytics-profile-views-rows.test.ts",
@@ -15067,6 +15092,16 @@
       "sha256": "67e523babfef3caa150e545acacca46113835c54f6e6204d1989bcddb0122a3c"
     },
     {
+      "path": "apps/desktop/tests/evidence/UI-046-048-node-tests.txt",
+      "bytes": 65003,
+      "sha256": "e41e8ae2754a12ba221e9466c8877dc212129ea9ae9c0d64616b6bcc87959d52"
+    },
+    {
+      "path": "apps/desktop/tests/evidence/UI-046-048-synthetic.receipt.json",
+      "bytes": 5558,
+      "sha256": "349fef881858c5aecab6b5398d7f99afbfd4ce7eaced110123a6741eccb4b69b"
+    },
+    {
       "path": "apps/desktop/tests/fit/README.md",
       "bytes": 1035,
       "sha256": "f8a4206a975d598884d8531275bb610cc7c365f9a4e23135f3bbefcb2308230d"
@@ -15093,8 +15128,8 @@
     },
     {
       "path": "apps/desktop/tests/fixtures/profileViewsFixture.mjs",
-      "bytes": 1139,
-      "sha256": "70c29e165658604b9b4c68e8eb8c4b634d203451ac75a854afe1da712d7c32b6"
+      "bytes": 1698,
+      "sha256": "7a5c9877db71f901bf3afe1efd25c019a84e33a6aa5d6e14010f55ef4a13e606"
     },
     {
       "path": "apps/desktop/tests/fixtures/risk-state-payloads.json",
@@ -15938,8 +15973,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 610448,
-      "sha256": "7173c4d1fae8eb50d3c609e949074bbaf4aad8c53a78f20f2abec92b71667700"
+      "bytes": 612815,
+      "sha256": "75320e88b3a040b5e2da7b1cd8a80704aa5a29b8fdef63641e74e07ff9bdc111"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -18233,8 +18268,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 106631,
-      "sha256": "965b1a768b8520cfb05f61264f4f4495d6142d7d84c9e08e0cfcda070f9aeddf"
+      "bytes": 108476,
+      "sha256": "5b8079882ae68b34f4aa4344992d0793079f457612fc6d91219f84ed70a13dd2"
     },
     {
       "path": "docs/requirements/SRS.md",

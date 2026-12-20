@@ -17,3 +17,14 @@ export function prow(id, { date = "2026-12-01T12:00:00Z", hero = AXE, result = "
 
 /** A digest for a row: the own hero carries the six compared values. */
 export const digestFor = (row, values = {}) => perfDigest({ heroId: row.ownHero ?? AXE, patch: row.patch ?? P_E, ...values });
+
+/** A digest for UI-046 to UI-048: like digestFor, plus the own side and the recorded game mode. Pass `mode: null` to leave the mode out. */
+export function digestWith(row, { side = "radiant", mode = 22, ...values } = {}) {
+  const digest = digestFor(row, values);
+  const own = digest.heroes.find(hero => hero.id === (row.ownHero ?? AXE));
+  if (own) own.side = side;
+  const foe = digest.heroes.find(hero => hero !== own);
+  if (foe) foe.side = side === "radiant" ? "dire" : "radiant";
+  if (mode !== null) digest.meta.game_mode = mode;
+  return digest;
+}
