@@ -678,8 +678,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 94281,
-      "sha256": "eb9ecf85c94c56370b9ca49c3d1a885355d7d411d3ac0d60ed8a8cde02e3bfe9"
+      "bytes": 94850,
+      "sha256": "5c0b8ef6b510ae31b05b9edf32ca040ecacee8f7bbf9f4788fba69b588359495"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -933,8 +933,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/host.rs",
-      "bytes": 96021,
-      "sha256": "3c4df71b61ee1974cab2a091f238bd786a2fafcadfbf495f867c086000329533"
+      "bytes": 96151,
+      "sha256": "60471db733e0999698b4b026ce5df2ace5c00e3ee2719141330eb85d73cfeee4"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/intent_answer.rs",
@@ -958,8 +958,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/live.rs",
-      "bytes": 23032,
-      "sha256": "18e0dd155660df4a8653e8fbd0ec3898882ba3e651bfefd5f3c55c7acdf08672"
+      "bytes": 24483,
+      "sha256": "969f3b9259097492a7afac44e2a60d21feed308257ea6b1de17aa46c8d849097"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/live_context.rs",
@@ -973,8 +973,18 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",
-      "bytes": 2665,
-      "sha256": "70c7740aedc492b23d6cf47bb8a4552f95e8851570a2bffe94cc555eacdc1cca"
+      "bytes": 2686,
+      "sha256": "f1e230a6a6b45a2ece53c1fd1f4ac29e948d128c38dd1f0f4c858097bf6d0565"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/voice/ring.rs",
+      "bytes": 6664,
+      "sha256": "7fd63cad36a5aeff0904e2d3d98f89948d74bdb3aeec1a3d97661375e860c5a7"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/voice/ring_tests.rs",
+      "bytes": 14282,
+      "sha256": "51430e8023280561c203226889ad079cdedd9bb1151d0717844ad86b7219e3ae"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/sink.rs",
@@ -14058,8 +14068,8 @@
     },
     {
       "path": "apps/desktop/src/orb/OrbStage.tsx",
-      "bytes": 17273,
-      "sha256": "d913d0c49f6beb0c4e3ca0fec49f71cf455ded99d4408519bc5e6a9265badda9"
+      "bytes": 17740,
+      "sha256": "84103a6d054312e3797f424d9d5e8093c6f8eb27dce59fca047c435a40227e50"
     },
     {
       "path": "apps/desktop/src/orb/VoiceRingMark.tsx",
@@ -14083,8 +14093,8 @@
     },
     {
       "path": "apps/desktop/src/orb/orbRing.ts",
-      "bytes": 3427,
-      "sha256": "93027018d06d73c066e4bf4d2d3e348685ee20d7508c8a393b64c31e70d26764"
+      "bytes": 3596,
+      "sha256": "2ee22a9d7fbb76c7d40e9b9d1a20169ec657a50f7f1cf576e2617c0bf74d3975"
     },
     {
       "path": "apps/desktop/src/orb/orbSettings.css",
@@ -15413,8 +15423,8 @@
     },
     {
       "path": "apps/desktop/tests/orb-ring-render.test.ts",
-      "bytes": 4619,
-      "sha256": "bc76cae7575d66a136ba1f69176efe905aeccd7b24fa350ecbd1572eab3f6677"
+      "bytes": 4980,
+      "sha256": "d90af77d311fcb2ce408ef3aca410896af709163d90ff7c3ded560e6c5c52267"
     },
     {
       "path": "apps/desktop/tests/orb-ring.test.ts",
@@ -15953,8 +15963,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 604655,
-      "sha256": "ac6f1117f60d35c7292f8903d4333af1cb77ea67edd9abfb0f2026e04fa372c4"
+      "bytes": 605277,
+      "sha256": "2a29c75412fb77724443042d1573fd39735a503080998458b069cf7c30d012a9"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17913,8 +17923,8 @@
     },
     {
       "path": "docs/domains/local-voice/CARD.md",
-      "bytes": 8920,
-      "sha256": "f3d224c272dcdf1d678584f3dc4f8539eff4e480fbd4b2319c8032ff3cc5e8c3"
+      "bytes": 9198,
+      "sha256": "9a0c65676a7def004991da72c1e189f79114c0a245205925ecaa8651c9df663d"
     },
     {
       "path": "docs/domains/local-voice/state.json",
@@ -17943,8 +17953,8 @@
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 8023,
-      "sha256": "877f11bef25aec0424f7c5f65d11c8ff6538b460add5f23786ca5bbc4fb1585c"
+      "bytes": 8244,
+      "sha256": "33749c29f5d20894bc9d01687c167ddaec61ddaacb7c5c7ec172d93f1e31ba23"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",
@@ -18248,8 +18258,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 106320,
-      "sha256": "ffd36286c431842cec20b761dc6ef954fffd1928320eca4e25b88d0a1826c051"
+      "bytes": 106777,
+      "sha256": "d994a85bbc2816131cf89ecba76fdb911af779897f9dee99652d3ce304bbe0e2"
     },
     {
       "path": "docs/requirements/SRS.md",

@@ -1780,6 +1780,19 @@ pub fn run() {
                     runtime.clone(),
                 )),
             ));
+            // UI-045: the orb window draws the passive voice ring from closed state names only
+            // (no text, no level). A `null` payload means "show no ring".
+            {
+                let ring_app = app.handle().clone();
+                voice.set_ring_sink(Box::new(move |signal| {
+                    let _ = TauriEmitter::emit_to(
+                        &ring_app,
+                        orb::ORB_LABEL,
+                        voice::ring::ORB_VOICE_EVENT,
+                        signal,
+                    );
+                }));
+            }
             // Consent already on at app start: load the speech and voice models now (silent STT
             // requests, one discarded TTS word, no microphone, no audio output) so the first press
             // and the first spoken answer are fast. Stub providers ignore it.

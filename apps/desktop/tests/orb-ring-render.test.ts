@@ -102,3 +102,9 @@ test("ring CSS disables motion for reduced-motion users and never opts into poin
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/i);
   assert.doesNotMatch(css, /pointer-events\s*:\s*auto/i);
 });
+
+test("OrbStage clears the failed mark after the hold because the host sends no clearing signal (source check)", () => {
+  const stage = readFileSync(fileURLToPath(new URL("../src/orb/OrbStage.tsx", import.meta.url)), "utf8");
+  assert.match(stage, /FAILED_HOLD_MS/);
+  assert.match(stage, /state === "failed" && current\.turn === turn \? null : current/);
+});

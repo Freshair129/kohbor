@@ -10393,7 +10393,20 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "apps/desktop/src/orb/orbRing.ts",
+          "apps/desktop/src/orb/VoiceRingMark.tsx",
+          "apps/desktop/src/orb/voiceRingMark.css",
+          "apps/desktop/src/orb/OrbStage.tsx",
+          "apps/desktop/src/orb/orbApi.ts",
+          "apps/desktop/src-tauri/src/voice/ring.rs",
+          "apps/desktop/src-tauri/src/voice/live.rs",
+          "apps/desktop/src-tauri/src/voice/host.rs",
+          "apps/desktop/src-tauri/src/lib.rs",
+          "apps/desktop/tests/orb-ring.test.ts",
+          "apps/desktop/tests/orb-ring-render.test.ts",
+          "apps/desktop/src-tauri/src/voice/ring_tests.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-05",

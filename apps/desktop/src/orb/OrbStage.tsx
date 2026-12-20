@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type WheelEvent } from "react";
 import { mixerApi, orbApi, subscribeMixer, subscribeOrbState, subscribeRingSignal } from "./orbApi";
 import { VoiceRingMark } from "./VoiceRingMark";
-import { INITIAL_RING_MEMORY, ringStep, type RingMemory, type RingSignal, type RingView } from "./orbRing";
+import { FAILED_HOLD_MS, INITIAL_RING_MEMORY, ringStep, type RingMemory, type RingSignal, type RingView } from "./orbRing";
 import {
   appLabel, channelById, channelLabel, chargeCue, channelNote, controllable, faderPercent, focusTargets, frameOffset, HIDDEN_ORB, isOrbPrimaryButton,
   orbCopy, panelCssWidth, panelFits, reasonText, valueText, wheelStep,
@@ -262,6 +262,13 @@ export function OrbStage() {
     setRingMemory((current) => current.suppressed_turn >= nextSuppressedTurn ? current : { suppressed_turn: nextSuppressedTurn });
   }, [nextSuppressedTurn]);
   const open = state.visible && state.phase === "open";
+  // The host sends no clearing signal after a failure: the one-shot mark is cleared here, unless a newer signal replaced it.
+  useEffect(() => {
+    if (ringSignal?.state !== "failed") return;
+    const turn = ringSignal.turn;
+    const timer = window.setTimeout(() => setRingSignal((current) => current?.state === "failed" && current.turn === turn ? null : current), FAILED_HOLD_MS);
+    return () => window.clearTimeout(timer);
+  }, [ringSignal]);
 
   useEffect(() => {
     let disposed = false;

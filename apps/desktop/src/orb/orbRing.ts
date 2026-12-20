@@ -10,6 +10,9 @@ export interface RingSignal {
 
 export const RING_WIDTH_PX = 3;
 
+/** How long the one-shot "failed" mark stays before the renderer clears it (the host sends no clearing signal after a failure). */
+export const FAILED_HOLD_MS = 1200;
+
 export interface RingView {
   kind: "solid" | "arc" | "flash" | "thin_arc";
   motion: "none" | "rotate" | "flash_once";

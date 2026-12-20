@@ -32,7 +32,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - AI provider controls stay hidden in normal mode and gated to Developer mode (DEC-AI-PROVIDERS; DEC-UX-REVIEW-20261125; DEC-POSITIONING-20261125).
 - The Store is a Developer-mode preview; DEC-COMMERCE-INTENT records intent only, and the store, wallet and payments service remain later and unbuilt ([SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md); DEC-COMMERCE-INTENT).
 - Overlay, layout editor and objective-alert modules map to `apps/desktop/src-tauri/src/overlay.rs`, `apps/desktop/src/layoutEditor/`, `apps/desktop/src/HudStage.tsx` and [S6-OVERLAY-SLICE](../../design/S6-OVERLAY-SLICE.md) (UI-001, UI-015; ALERT-008).
-- Current-build owner/native acceptance and Windows measurements remain pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE; QUALITY-003).
+- Current-build owner/native acceptance and Windows measurements remain pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE; QUALITY-003). The passive voice ring on the edge orb is built in source (`apps/desktop/src/orb/orbRing.ts`, `VoiceRingMark.tsx`, `OrbStage.tsx`; synthetic tests only, native and acoustic NOT_RUN; UI-045; DEC-VOICE-ORB-APPLY-20261219).
 - Full re-verification at 4f72fc1e is incomplete: 106 changed write-area files and 13 changed artefacts since 25120d82 were not all re-read; the marker remains at 25120d82 (CARDS-REFRESH-B).
 
 ## 4. Open questions
