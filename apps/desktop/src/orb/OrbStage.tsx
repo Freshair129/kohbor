@@ -1,7 +1,9 @@
 // The orb window (UI-009 / UI-011). Mouse only: nothing here can take keyboard focus, so Dota keeps Escape and
 // every key. The host owns reveal, hit regions and audio values; this draws them and forwards clicks.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type WheelEvent } from "react";
-import { mixerApi, orbApi, subscribeMixer, subscribeOrbState } from "./orbApi";
+import { mixerApi, orbApi, subscribeMixer, subscribeOrbState, subscribeRingSignal } from "./orbApi";
+import { VoiceRingMark } from "./VoiceRingMark";
+import { INITIAL_RING_MEMORY, ringStep, type RingMemory, type RingSignal, type RingView } from "./orbRing";
 import {
   appLabel, channelById, channelLabel, chargeCue, channelNote, controllable, faderPercent, focusTargets, frameOffset, HIDDEN_ORB, isOrbPrimaryButton,
   orbCopy, panelCssWidth, panelFits, reasonText, valueText, wheelStep,
@@ -246,11 +248,19 @@ export function Panel({ state, view, error, onReply, onError }: {
 
 export function OrbStage() {
   const [state, setState] = useState<OrbState>(HIDDEN_ORB);
+  const [ringSignal, setRingSignal] = useState<RingSignal | null>(null);
+  const [ringMemory, setRingMemory] = useState<RingMemory>(INITIAL_RING_MEMORY);
   const [receivedAt, setReceivedAt] = useState(() => performance.now());
   const [now, setNow] = useState(() => performance.now());
   const [view, setView] = useState<MixerView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const reduced = useReducedMotion();
+  const ringResult = ringStep(ringSignal, state, reduced, ringMemory);
+  // The suppression memory moves forward in an effect, never during render, so a render that is not committed cannot change it.
+  const nextSuppressedTurn = ringResult.memory.suppressed_turn;
+  useEffect(() => {
+    setRingMemory((current) => current.suppressed_turn >= nextSuppressedTurn ? current : { suppressed_turn: nextSuppressedTurn });
+  }, [nextSuppressedTurn]);
   const open = state.visible && state.phase === "open";
 
   useEffect(() => {
@@ -258,6 +268,7 @@ export function OrbStage() {
     const stops: Array<() => void> = [];
     void subscribeOrbState((next) => { setState(next); setReceivedAt(performance.now()); }).then((stop) => disposed ? stop() : stops.push(stop));
     void subscribeMixer((reply) => { setView(reply.mixer); setError(reply.ok ? null : reply.code); }).then((stop) => disposed ? stop() : stops.push(stop));
+    void subscribeRingSignal(setRingSignal).then((stop) => disposed ? stop() : stops.push(stop));
     return () => { disposed = true; stops.forEach((stop) => stop()); };
   }, []);
 
@@ -311,6 +322,7 @@ export function OrbStage() {
           if (state.phase === "out" || state.phase === "open") void orbApi.click("disc").catch(() => {});
         }}>
         <Mark />
+        <VoiceRingMark key={ringSignal?.turn ?? -1} view={ringResult.view} discSize={layout.disc} />
         {state.phase === "charging" && (
           <svg className="orb-ring" viewBox="-32 -32 64 64" aria-hidden="true">
             <path className="orb-ring-track" d="M0 -29.5A29.5 29.5 0 0 1 0 29.5" />

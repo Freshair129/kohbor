@@ -1,0 +1,27 @@
+.orb-voice-ring {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.orb-voice-ring * { pointer-events: none; }
+.orb-voice-ring__shape { fill: none; stroke: var(--orb-text, #e7eef6); stroke-linecap: round; }
+.orb-voice-ring--warning .orb-voice-ring__shape { stroke: var(--orb-warn, #ffcf6b); }
+.orb-voice-ring--dim { opacity: .45; }
+.orb-voice-ring--motion-rotate {
+  animation: orb-voice-ring-rotate 1.2s linear infinite;
+  transform-origin: 50% 50%;
+}
+.orb-voice-ring--motion-flash_once .orb-voice-ring__shape {
+  animation: orb-voice-ring-pulse 420ms ease-in-out;
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+
+@keyframes orb-voice-ring-rotate { to { transform: rotate(360deg); } }
+@keyframes orb-voice-ring-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-voice-ring--motion-rotate,
+  .orb-voice-ring--motion-flash_once .orb-voice-ring__shape { animation: none; }
+}

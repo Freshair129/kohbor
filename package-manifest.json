@@ -14058,8 +14058,13 @@
     },
     {
       "path": "apps/desktop/src/orb/OrbStage.tsx",
-      "bytes": 16299,
-      "sha256": "f6355ce6df39c2353398bfc73661ca0e09230a6d51826522fdbf8a9679ff046e"
+      "bytes": 17273,
+      "sha256": "d913d0c49f6beb0c4e3ca0fec49f71cf455ded99d4408519bc5e6a9265badda9"
+    },
+    {
+      "path": "apps/desktop/src/orb/VoiceRingMark.tsx",
+      "bytes": 1867,
+      "sha256": "54020e81c5c25cf9d23fcc7c720515ce04526b5ed50aa0de2fce7c5130975ea2"
     },
     {
       "path": "apps/desktop/src/orb/orb.css",
@@ -14068,8 +14073,8 @@
     },
     {
       "path": "apps/desktop/src/orb/orbApi.ts",
-      "bytes": 2018,
-      "sha256": "7bafb4c72d941c3e46d7fc50e4c0a99b8c98e6732468d0af4a28050b08a35f55"
+      "bytes": 2379,
+      "sha256": "3023b3fe7d1482a70254c3e2362753ce6df9bb69736a3c397afdefceeea4f13a"
     },
     {
       "path": "apps/desktop/src/orb/orbModel.ts",
@@ -14077,9 +14082,19 @@
       "sha256": "56f591d94b9bd34afa21ea1caae8bcfa334ec9e4e3c53c3be1b7a21f9758fae6"
     },
     {
+      "path": "apps/desktop/src/orb/orbRing.ts",
+      "bytes": 3427,
+      "sha256": "93027018d06d73c066e4bf4d2d3e348685ee20d7508c8a393b64c31e70d26764"
+    },
+    {
       "path": "apps/desktop/src/orb/orbSettings.css",
       "bytes": 2049,
       "sha256": "4428d0828fc2a5282840d6b764bec59339dbf3527a547f0a85a9a3aff8790001"
+    },
+    {
+      "path": "apps/desktop/src/orb/voiceRingMark.css",
+      "bytes": 965,
+      "sha256": "943dd7870fa2b9545de3436ad4692b5fda7340d3a614a7e1d2c82aa721fea4a9"
     },
     {
       "path": "apps/desktop/src/overlayModel.ts",
@@ -15395,6 +15410,16 @@
       "path": "apps/desktop/tests/orb-panel.test.ts",
       "bytes": 8189,
       "sha256": "fb2c8638648a56df6a221c39a7c6bcdb5e073ac1944cdd9d28a454ef13d7b38c"
+    },
+    {
+      "path": "apps/desktop/tests/orb-ring-render.test.ts",
+      "bytes": 4619,
+      "sha256": "bc76cae7575d66a136ba1f69176efe905aeccd7b24fa350ecbd1572eab3f6677"
+    },
+    {
+      "path": "apps/desktop/tests/orb-ring.test.ts",
+      "bytes": 8172,
+      "sha256": "549ff54104a9850b2d91384158aa926ab85bd376c3e0d48de0ed2da8a19bb458"
     },
     {
       "path": "apps/desktop/tests/overlayModel.test.ts",
