@@ -16203,8 +16203,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 479145,
-      "sha256": "9e9eb2903f4842fd077f36ef66ef427545e5a521e220db580d4f77863b624445"
+      "bytes": 481115,
+      "sha256": "1c3cb8ad32294abc8794915c47b27447ce59dfa2193b67dc0f160103873ecde5"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16328,8 +16328,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 648283,
-      "sha256": "b710308d7fe4c00701af50b4568b340c17d7e47d9fd07bdc5812dee79a172323"
+      "bytes": 648516,
+      "sha256": "e7c482b489e84cd91e54b5aeed217a735e0f194fc3e3995de2af3c3afadba3c9"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17803,8 +17803,8 @@
     },
     {
       "path": "docs/design/EVENT-AUDIO-SPEC.md",
-      "bytes": 47165,
-      "sha256": "ad6f4989ef5d4e72575c4ca4fe1c9f313e324373fec279a3263524d8c05a5b29"
+      "bytes": 47764,
+      "sha256": "adfa4679512d2a07af09ff36f8d90e9be3d313fa908a88a0628ea0b1ef40fad9"
     },
     {
       "path": "docs/design/GSI-INTAKE-SPEC.md",
@@ -18418,13 +18418,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 57110,
-      "sha256": "10b68e07cef8a14db2dfd4a6999d0433a5c27c5765f725d2cf9291411d3315fd"
+      "bytes": 57367,
+      "sha256": "ac94617d2164006745b465be45152998bd6125cc4ae88a109ecfcd8a59d2729b"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 328904,
-      "sha256": "62d0472a4337c16653159d5838f5bcbd5e979802a4bd79b6d0930d18820c2c5e"
+      "bytes": 330264,
+      "sha256": "86eb68c7c8b12c34d84234bee84673bb7aea7a93e756619fa5caf8a5403adf4f"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -18653,8 +18653,8 @@
     },
     {
       "path": "docs/governance/records/2026-12-22-cr-c6-spoken-cues.md",
-      "bytes": 11558,
-      "sha256": "4ee06f56d617dd95ac9729c835bb6c2ef21208102327d07c7bf0fe80420b9617"
+      "bytes": 11050,
+      "sha256": "a378fa5d7c6bf84e60428268e4275d984f84aba4255e1b2bc7d5148d2f8361a4"
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",
@@ -18718,8 +18718,8 @@
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 457069,
-      "sha256": "1fc6a53cee76f4ab8f853311bd39e4a36ad8b7a1bbaf3590d239ddd27fdabd6e"
+      "bytes": 457302,
+      "sha256": "aa7d645aaafccacc8063f9d375324a20f574a1508f0abe60ea38ec5c32807bbe"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
