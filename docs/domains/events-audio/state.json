@@ -14,7 +14,8 @@
     "apps/desktop/src-tauri/src/host.rs",
     "apps/desktop/src-tauri/src/commands.rs",
     "apps/desktop/src-tauri/src/clock.rs",
-    "crates/kohbor-lab/**"
+    "crates/kohbor-lab/**",
+    "crates/kohbor-recorder/**"
   ],
   "requirement_ids": [
     "MEDIA-001",
@@ -25,7 +26,8 @@
     "ALERT-007",
     "QUALITY-001",
     "QUALITY-007",
-    "ALERT-008"
+    "ALERT-008",
+    "LAB-003"
   ],
   "proposed_requirement_ids": [],
   "decision_ids": [
@@ -227,7 +229,8 @@
     "kohbor-events",
     "kohbor-audio",
     "kohbor-audio-native",
-    "kohbor-lab"
+    "kohbor-lab",
+    "kohbor-recorder"
   ],
   "interface_requirement_ids": [
     "MEDIA-004",

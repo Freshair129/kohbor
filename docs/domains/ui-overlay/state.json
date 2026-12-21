@@ -58,6 +58,18 @@
     "UI-034",
     "UI-035",
     "UI-036",
+    "UI-037",
+    "UI-038",
+    "UI-039",
+    "UI-040",
+    "UI-041",
+    "UI-042",
+    "UI-043",
+    "UI-044",
+    "UI-045",
+    "UI-046",
+    "UI-047",
+    "UI-048",
     "PCARD-001",
     "PCARD-002",
     "PCARD-003"
@@ -71,6 +83,12 @@
     "DEC-SHARE-LIST",
     "DEC-INTERFACES",
     "DEC-NATIVE-EVIDENCE",
+    "DEC-VOICE-INGAME-INTERACTION-20261216",
+    "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218",
+    "DEC-VOICE-ORB-O6-O11-20261218",
+    "DEC-VOICE-ORB-APPLY-20261219",
+    "DEC-VOICE-ORB-O5-O8-20261220",
+    "DEC-VOICE-ORB-O16-O18-20261220",
     "DEC-SOCIAL",
     "DEC-LIVE-SECOND-MONITOR",
     "DEC-OVERVIEW",
@@ -102,7 +120,7 @@
       "path": "docs/design/UX-SPEC.md",
       "type": "spec",
       "role": "governing",
-      "reviewed_sha256": "96fb5be8819d126d87e6a3e19be154ee32259cd99c79127bb974261c52757764"
+      "reviewed_sha256": "5f606321734f0e982d56bd2e0cb77099645ae45b630d784f8011fc48f2e112d2"
     },
     {
       "path": "docs/design/VISUAL-DESIGN-PROPOSAL.md",
@@ -119,7 +137,7 @@
       "path": "docs/design/visuals/command-deck/DESIGN-NOTES.md",
       "type": "mockup",
       "role": "reference",
-      "reviewed_sha256": "ffe0dd02cb8b70ba178bfc5a2e5b1cefbdb7ca6fdce0bb5ff3e55f5551c60ef9"
+      "reviewed_sha256": "62aee777c5778cca503512d2b6b3f2e630320834239f89e4d93bb925c2a2d196"
     },
     {
       "path": "docs/design/visuals/command-deck/CURRENT-GAP.md",
@@ -130,19 +148,19 @@
       "path": "docs/design/visuals/s3-audio-ui/DESIGN-NOTES.md",
       "type": "mockup",
       "role": "reference",
-      "reviewed_sha256": "721964bf7c438fca0ccdb2c691c62281c7efcd85e01605bfa97f19aa669cf023"
+      "reviewed_sha256": "4fcff492ca88c4b84bee989041f41b413116b77dca1434257b527a4fe3cedd29"
     },
     {
       "path": "docs/design/REMAINING-SYSTEM-DESIGN.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "54f9a24fbd97926de812f5b565e68bc34e987795667c9906d373da4dc81d6887"
+      "reviewed_sha256": "b9ed793f1c22b882a6143d3b178036e143b6456dec16df6b706d4fe84185d2df"
     },
     {
       "path": "docs/delivery/SPRINT-ROADMAP.md",
       "type": "registry",
       "role": "reference",
-      "reviewed_sha256": "1998e844650b06125fd18912cf140ab02b896c80f57b7b42502d01c1daa8b64b"
+      "reviewed_sha256": "3e203fe3ec258f18691dd4589416aaa4154b8db2955259e7e6da8b24ba3b0c12"
     },
     {
       "path": "apps/desktop/src",
@@ -162,36 +180,44 @@
     {
       "path": "contracts/decisions.json",
       "type": "registry",
-      "role": "source-of-truth"
+      "role": "source-of-truth",
+      "reviewed_sha256": "809be45f989857d7652402f22bc3d9c5b84e720c0712c827935a6400aa5eab0f"
+    },
+    {
+      "path": "contracts/requirements.json",
+      "type": "registry",
+      "role": "source-of-truth",
+      "reviewed_sha256": "3d8edeb5753d5064dcc96c295085f68ed6cabb465ca54e3bde61b5f92bc63460"
     },
     {
       "path": "docs/design/S6-OVERLAY-SLICE.md",
       "type": "spec",
-      "role": "governing"
+      "role": "governing",
+      "reviewed_sha256": "86b74644ea0caaae3e9aaa4d70dbdb6d366cd6d842c598e5d6db030b23058ffb"
     },
     {
       "path": "docs/design/DERIVED-STATS.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "83621aa5deaa1d7cbbef11ff1dd4fc621aa9855c3081a8d37269805b46c50566"
+      "reviewed_sha256": "fed7b2639bccba64c40b5f49683042ec43e928a69c8dca39429f32f8513f40c5"
     },
     {
       "path": "docs/design/REPLAY-PIPELINE.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "de71d3196fece5a000916a5a2879d9be13e955ed2f564b4dd84ff4b3308982f5"
+      "reviewed_sha256": "a932796f545549086a625193c04e6a000d8dd810959f917383c36e5f883d8c37"
     },
     {
       "path": "docs/design/REPLAY-ENGINE-PROVENANCE.md",
       "type": "review",
       "role": "reference",
-      "reviewed_sha256": "77cff5a8c7ae5ace5a3b2617f6a038c1cba2a0fbdbce90ac2d2380bf15bd00b3"
+      "reviewed_sha256": "5e1121a241e730efd021219e27480372944b667f60731fde965036c3b8a77ad5"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
       "type": "process",
       "role": "reference",
-      "reviewed_sha256": "9f216cf62e7266d8e6f8e6e63f0c4d2c1789d0ce65875205e547915ff54dbade"
+      "reviewed_sha256": "b7d2fb01a38b12511533852f81330f71cb63999f695027817ecf3504ce6146d7"
     },
     {
       "path": "apps/desktop/src/analytics",
@@ -222,25 +248,25 @@
       "path": "docs/design/ANALYTICS-HOST-API.md",
       "type": "spec",
       "role": "neighbour:host-core",
-      "reviewed_sha256": "71e3275d85d615e836cff98919baaeeeb070d7998417dc79bb3f4790fa5297c3"
+      "reviewed_sha256": "c72d7d9dd68973eadd9ef50cdd95d7831f939e35388ce24ce619a25d7d8d8c16"
     },
     {
       "path": "docs/design/LANE-EXPECTATION.md",
       "type": "spec",
       "role": "governing",
-      "reviewed_sha256": "6c16f609de7638ec6b4cab97f308dd953c5bc3bd9fde51b09f8cc966f485f2bd"
+      "reviewed_sha256": "a09dda28fd2f1922f22f856c298d3c4ceee121d729f6ba6a860d0a9412549be5"
     },
     {
       "path": "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
       "type": "design",
       "role": "reference",
-      "reviewed_sha256": "db4d8c921109390c24f76bcaed35828a0b14be48365c62f1235b526d9eb25ebe"
+      "reviewed_sha256": "51562046498a50950d6e070626eb21d351cbe4a30ca82a970b01bdc06c64bfc7"
     },
     {
       "path": "docs/design/MINIMAP-RUNE-ROSHAN-OVERLAY.md",
       "type": "design",
       "role": "reference",
-      "reviewed_sha256": "8e020ed5179037ce58d383eb5edf2ec5dccf3abb36e80e7652f112eec778820f"
+      "reviewed_sha256": "ff142a75142982caea2b93af26c48a10ed64bf326460daa6de8dd8bc6d33dff1"
     },
     {
       "path": "tools/banner-warmup/README.md",
@@ -252,29 +278,32 @@
   "open_questions": [
     {
       "id": "Q-UI-1",
-      "question": "Does the overlay carry an HP/mana own-stat row (UX-SPEC says yes, the roadmap says no).",
+      "question": "Does the overlay carry a separate own-stat row for HP/mana?",
       "owner": "product owner",
       "raised": "2026-11-13",
-      "ref": "docs/design/UX-SPEC.md line 206; docs/delivery/SPRINT-ROADMAP.md lines 153 and 159"
+      "ref": "docs/design/UX-SPEC.md section 8; docs/delivery/SPRINT-ROADMAP.md Sprint 6"
     },
     {
       "id": "Q-UI-2",
-      "question": "Which banner size is binding: 360x203 clip, 720x220 stage or 1280x480 WebM. Direction decided 2026-12-03 (DEC-DESIGN-SYSTEM-20261203 F-04): clip 1280x480, stage 640x240; code, S6 slice doc and the native safe-area re-measure are still pending.",
+      "question": "When will the implementation and S6 spec use the 1280x480 clip master and 640x240 stage, and when will native safe-area placement be measured?",
       "owner": "product owner",
       "raised": "2026-11-13",
-      "ref": "docs/design/visuals/s3-audio-ui/DESIGN-NOTES.md section 6 item 3 (360x203); docs/delivery/SPRINT-ROADMAP.md line 153 (720x220); DEC-BANNER-LAB-STYLE (1280x480)"
+      "ref": "docs/design/S6-OVERLAY-SLICE.md; apps/desktop/src-tauri/src/overlay.rs (720x220); docs/design/REMAINING-SYSTEM-DESIGN.md (720x220); docs/design/visuals/s3-audio-ui/DESIGN-NOTES.md section 1 item 8 (360x203); UX-SPEC section 8 (native safe-area measurement)"
     }
   ],
   "last_handoff": {
-    "task_id": "domain-cards-refresh-3",
-    "on": "2026-12-01",
-    "summary": "Re-verified against main 25120d82: decided DEC ids added, Q-UI-1 and Q-UI-2 references corrected. UI-004 and UI-005 stay listed so they remain assigned: contracts/requirements.json marks them retired on 2026-11-30 (DEC-SESSION-MONITOR); source and requirement records were not edited."
+    "task_id": "tech-debt-p18-cards-20261221",
+    "on": "2026-12-21",
+    "summary": "Reviewed the 13 listed UI-overlay artefacts and UI-037 through UI-048; corrected the retired-inspector and banner follow-up map, added UI-045 decisions and local-voice interfaces, and left review markers and existing artifact hashes for the lead."
   },
   "interface_requirement_ids": [
     "QUALITY-004",
     "ALERT-008",
     "MEM-006",
-    "UPDATE-005"
+    "UPDATE-005",
+    "VOICE-001",
+    "VOICE-005",
+    "VOICE-006"
   ],
   "crates": []
 }
