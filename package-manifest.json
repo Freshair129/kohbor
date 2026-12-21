@@ -1118,8 +1118,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",
-      "bytes": 2800,
-      "sha256": "4510ba2ff34f02101cc12be23d4339bf886a4ceefff54eb78318bbc8e83cbf69"
+      "bytes": 2710,
+      "sha256": "6001c62982ef65ee08201766032a33abba4ba2631588fb504b7305ef6b866aa0"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/ring.rs",
@@ -1148,8 +1148,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tauri.conf.json",
-      "bytes": 1851,
-      "sha256": "5eb090db370e49e2fe5a86e49641239e58620fc55741c89521933935c13524d3"
+      "bytes": 1897,
+      "sha256": "847e33c5f57f6a17510f26d5acd8ad1f51d591fba0c318796e4ee90ac79e206a"
     },
     {
       "path": "apps/desktop/src-tauri/tests/command_acl.rs",
@@ -17458,8 +17458,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 49851,
-      "sha256": "c5f49f4afc601f4a2edfc829e146c9c741b847b850ecfc90092b803ec0744098"
+      "bytes": 50096,
+      "sha256": "8d5872393cecdc8c4e9221c6cc0347c745eba6a2b6ebb5ba50e40cbe103f4810"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
