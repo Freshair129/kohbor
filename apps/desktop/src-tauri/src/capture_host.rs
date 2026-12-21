@@ -1,5 +1,6 @@
 //! MVP-1 W3 host capture loop, frame transport, and observation/risk event bridge.
 
+use crate::command_error::{CommandError, CommandResult};
 use crate::draft_bar::{draft_bar_geometry, DraftBarMatcher, DraftBarMemory, SLOT_COUNT};
 use kohbor_capture::{
     AdmittedFrame, CalibrationMethod, CalibrationPhase, CaptureController, CapturePhase,
@@ -5385,14 +5386,15 @@ fn draft_bar_window_allowed(label: &str) -> bool {
 pub(crate) fn draft_bar_read(
     webview: tauri::Webview,
     expected_epoch: u64,
-) -> Result<tauri::ipc::Response, String> {
+) -> CommandResult<tauri::ipc::Response> {
     if !draft_bar_window_allowed(webview.label()) {
-        return Err("draft bar is available only in the control window".to_owned());
+        return Err("draft bar is available only in the control window".into());
     }
     let Some(draft) = DRAFT_BAR.get() else {
         return DraftBarMemory::default()
             .packet(None, Instant::now(), false)
-            .map(tauri::ipc::Response::new);
+            .map(tauri::ipc::Response::new)
+            .map_err(CommandError::from);
     };
     let memory = lock(&draft.memory);
     let snapshot = draft.gsi.read();
@@ -5409,6 +5411,7 @@ pub(crate) fn draft_bar_read(
             !config.paused && !commands.invalidated,
         )
         .map(tauri::ipc::Response::new)
+        .map_err(CommandError::from)
 }
 
 /// Read only the fresh, identified hero keys from the existing 5b memory packet. The packet's
@@ -5560,7 +5563,7 @@ pub(crate) async fn capture_get_config() -> CaptureConfig {
 }
 
 #[tauri::command(async)]
-pub(crate) async fn capture_set_config(patch: Value) -> Result<CaptureConfig, String> {
+pub(crate) async fn capture_set_config(patch: Value) -> CommandResult<CaptureConfig> {
     let config = test_config_store()?.set(parse_config_patch(patch)?)?;
     crate::log_info!(
         "capture_host",
@@ -5577,7 +5580,7 @@ pub(crate) async fn capture_set_config(patch: Value) -> Result<CaptureConfig, St
 }
 
 #[tauri::command(async)]
-pub(crate) async fn capture_reset_crop() -> Result<CaptureConfig, String> {
+pub(crate) async fn capture_reset_crop() -> CommandResult<CaptureConfig> {
     let config = test_config_store()?.reset_crop()?;
     crate::log_info!(
         "capture_host",
@@ -5592,7 +5595,7 @@ pub(crate) async fn capture_reset_crop() -> Result<CaptureConfig, String> {
 }
 
 #[tauri::command(async)]
-pub(crate) async fn capture_propose_crop() -> Result<CaptureConfig, String> {
+pub(crate) async fn capture_propose_crop() -> CommandResult<CaptureConfig> {
     let config = test_config_store()?.request_proposal();
     crate::log_info!(
         "capture_host",
@@ -5603,7 +5606,7 @@ pub(crate) async fn capture_propose_crop() -> Result<CaptureConfig, String> {
 }
 
 #[tauri::command(async)]
-pub(crate) async fn capture_accept_proposal() -> Result<CaptureConfig, String> {
+pub(crate) async fn capture_accept_proposal() -> CommandResult<CaptureConfig> {
     let config = test_config_store()?.accept_proposal()?;
     crate::log_info!(
         "capture_host",
@@ -5618,7 +5621,7 @@ pub(crate) async fn capture_accept_proposal() -> Result<CaptureConfig, String> {
 }
 
 #[tauri::command(async)]
-pub(crate) async fn capture_confirm_crop() -> Result<CaptureConfig, String> {
+pub(crate) async fn capture_confirm_crop() -> CommandResult<CaptureConfig> {
     let config = test_config_store()?.confirm_crop()?;
     crate::log_info!(
         "capture_host",
@@ -5633,14 +5636,14 @@ pub(crate) async fn capture_confirm_crop() -> Result<CaptureConfig, String> {
 }
 
 #[tauri::command(async)]
-pub(crate) async fn capture_retry() -> Result<CaptureConfig, String> {
+pub(crate) async fn capture_retry() -> CommandResult<CaptureConfig> {
     let config = test_config_store()?.retry();
     crate::log_info!("capture_host", "retry_requested", "capture retry requested");
     Ok(config)
 }
 
 #[tauri::command(async)]
-pub(crate) fn minimap_subscribe(on_frame: Channel<InvokeResponseBody>) -> Result<(), String> {
+pub(crate) fn minimap_subscribe(on_frame: Channel<InvokeResponseBody>) -> CommandResult<()> {
     let mut subscribers = lock(frame_subscribers());
     subscribers.push(on_frame);
     // No unsubscribe path exists: keep only the newest subscribers so a remounting
@@ -5659,7 +5662,7 @@ pub(crate) fn capture_status() -> Value {
 }
 
 #[tauri::command(async)]
-pub(crate) fn capture_invalidate() -> Result<(), String> {
+pub(crate) fn capture_invalidate() -> CommandResult<()> {
     test_config_store()?.invalidate_user();
     crate::log_info!("capture_host", "invalidated", "capture invalidated by user");
     Ok(())

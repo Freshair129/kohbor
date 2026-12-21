@@ -12,7 +12,10 @@ pub(crate) mod ledger;
 pub(crate) mod model;
 pub(crate) mod screen_copy;
 pub(crate) mod topology;
+pub(crate) mod view_capture;
 pub(crate) mod viewer;
+#[cfg(windows)]
+pub(crate) mod webview_preview;
 
 #[cfg(test)]
 mod tests;

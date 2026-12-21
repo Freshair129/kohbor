@@ -28,8 +28,8 @@
     },
     {
       "path": "Cargo.lock",
-      "bytes": 136426,
-      "sha256": "126db221f01f16b5c071e226f0dae11e670ccb5c0531143325efab2a6aaad98f"
+      "bytes": 136462,
+      "sha256": "83707513336189695d2cc30846e33907ce893c747b0f64971192dd6534020ec2"
     },
     {
       "path": "Cargo.toml",
@@ -123,8 +123,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/Cargo.toml",
-      "bytes": 3366,
-      "sha256": "18e12da830a31871193405b21fb450ab830920f54b69d040c89bc56d2328f7f6"
+      "bytes": 3606,
+      "sha256": "826fa269fb0ac04fd6cd020d96b5a806cd6154f2a9d7067362c1ca24a281ba4d"
     },
     {
       "path": "apps/desktop/src-tauri/app-icon.png",
@@ -275,6 +275,31 @@
       "path": "apps/desktop/src-tauri/resources/gamedata/README.md",
       "bytes": 543,
       "sha256": "fe5710511590493871211e45b3d7a528e293696620a393cff7133fc9f35f5530"
+    },
+    {
+      "path": "apps/desktop/src-tauri/resources/interface-sfx/README.md",
+      "bytes": 1749,
+      "sha256": "30cfad671fcf3906c9d43f793cd570530f971d5a39a311520aabee8261af66c0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/resources/interface-sfx/interface-blocked.wav",
+      "bytes": 19244,
+      "sha256": "cca2d0c8e771ca639449f499483f39070817e5dfef8dbc817b5421fceecebd7d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/resources/interface-sfx/interface-got-it.wav",
+      "bytes": 14444,
+      "sha256": "6062e714edfc7f8c588dabaeebe0c2c1b54ef87fb6359901c24292131e0f940e"
+    },
+    {
+      "path": "apps/desktop/src-tauri/resources/interface-sfx/interface-no.wav",
+      "bytes": 15404,
+      "sha256": "ee34cb51b7437c0973554144970088f2178dc513c2d1d5af3b10c18e3d56ac0d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/resources/interface-sfx/interface-open.wav",
+      "bytes": 11564,
+      "sha256": "a23a881ebf26efb2badf1a7d1bd5c3e9f4e4efcec0b8b8ad149b8d0f60141527"
     },
     {
       "path": "apps/desktop/src-tauri/resources/lab-sfx/README.md",
@@ -493,8 +518,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 213344,
-      "sha256": "3f3783b6a75f1aa99809f505eb2191468d2d377a172b02553e5ba2f5f25e3ff5"
+      "bytes": 213466,
+      "sha256": "54e66947d19ef6511f47aaf47bd5a39e9aef7fe1d29f60c007a0db9790bdb53c"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/config.rs",
@@ -513,8 +538,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/command_error.rs",
-      "bytes": 4373,
-      "sha256": "96eca11401a724e3bfd445fe9a381b21109bc618968d3f0a6ac8d81aeacf34f1"
+      "bytes": 4434,
+      "sha256": "4fa134ec4fc49efd4fbfdfe2e211652723919787406d36a715faf744c68a72c6"
     },
     {
       "path": "apps/desktop/src-tauri/src/commands.rs",
@@ -718,8 +743,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/mod.rs",
-      "bytes": 466,
-      "sha256": "c33b6c23417932f9d50f9bc4d4df33738cfcb8921afa6a88deea34e98340e7bd"
+      "bytes": 543,
+      "sha256": "2459f62a1f120d46f6b4d967398962e4dc396e4e9fbea2073426b9bd79bf65c3"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/model.rs",
@@ -767,9 +792,19 @@
       "sha256": "917273e0bdc3b92412f9b00b5db77cdb08f39fd01a4a8bb099fc11d8d07d6623"
     },
     {
+      "path": "apps/desktop/src-tauri/src/lab_ui_evidence/view_capture.rs",
+      "bytes": 74752,
+      "sha256": "b6991e24b7778d8bd39329cbc05872e4f540487fc215c0b2e1075a422389bb0d"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/viewer.rs",
       "bytes": 43495,
       "sha256": "15acdcf58144824359df895c29295907f8ce5ec52ceb23e75bf43ac2271561e9"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lab_ui_evidence/webview_preview.rs",
+      "bytes": 11105,
+      "sha256": "50c5f3a3b7251bcd29c4b6470991e1eaf8ac50a65d99d2ba6a5fdd761fcd0aa0"
     },
     {
       "path": "apps/desktop/src-tauri/src/latency.rs",
@@ -16153,8 +16188,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 622382,
-      "sha256": "97f47ad2f16a04823af4467ea9f6e2f7198377909d2a490c78ac810e8f2339f3"
+      "bytes": 622529,
+      "sha256": "087221f970d6f5fb4fc58ea22c1dd31d1e24613fe96d59fa0b6bad799313185d"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -18103,8 +18138,8 @@
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
-      "bytes": 9922,
-      "sha256": "5bf56695669ae0b004953bf85c518ace083fb79faf0630a1e799b092d4ce1f47"
+      "bytes": 9988,
+      "sha256": "ca4091a73bdd8b808d36ec862321918c6d1286358f36d71dab16776e35e3067c"
     },
     {
       "path": "docs/domains/events-audio/state.json",
@@ -18493,8 +18528,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 111073,
-      "sha256": "2200899d011622d639185295863560a08aa35a9e7833829302ea01f5312a31dc"
+      "bytes": 111194,
+      "sha256": "46f7a1620b3b46937dc1ae15e7f33f57f09f3d1a4755d5d58238562a5dfcdc40"
     },
     {
       "path": "docs/requirements/SRS.md",
@@ -19380,6 +19415,16 @@
       "path": "tools/agent/worker-report.schema.json",
       "bytes": 3451,
       "sha256": "ae401499f023f8c9e0a0760318d4ab74dd9770b9b76add57b78300edc8a16db2"
+    },
+    {
+      "path": "tools/audio/gen_interface_sounds.py",
+      "bytes": 2492,
+      "sha256": "e76fa69dfb9f5299731b096c841666ad93bf86a53ab1309a771d81ae6506d584"
+    },
+    {
+      "path": "tools/audio/test_gen_interface_sounds.py",
+      "bytes": 2737,
+      "sha256": "ba4a85795427caf044c8a337a2479a3b1882b44b7d6295c2d40a90962b47d2c9"
     },
     {
       "path": "tools/banner-warmup/README.md",
