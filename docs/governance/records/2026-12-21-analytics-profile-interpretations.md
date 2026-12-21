@@ -26,3 +26,14 @@ I-7 repeats two owner values only to state what is new: the window of five and t
 - Real bundles: that they carry `meta.game_mode` and `heroes[].side` is **not observed** (read from code and fixtures). If Breakdown puts every match in the unknown row for side or mode, the parser lacks the field and any fix is parser work outside these requirements.
 - Cost of reading digests (O-9): one measurement of 21 reads on the owner's machine is in `coord:reports/digest-read-timing-20261221.md`; nothing has been tuned (owner 2026-11-30, no performance tuning in the MVP).
 - Evidence classes are unchanged: this record adds no evidence and records no native or live PASS for UI-041 to UI-044 or UI-046 to UI-048; the PR descriptions name their checks as synthetic, and native checks stay with the owner's Lab build.
+
+## 3. Follow-up, 2026-12-21: what real bundles carry (read-only check on the owner's machine)
+
+Done after section 2 was written, by reading the replay library files in the owner's app data folder (no second app instance, nothing changed, no match id or player name recorded here).
+
+- 25 replay folders; 20 have a bundle (`match.json`), 5 have only `meta.json` and so have no digest to read.
+- `meta.game_mode` is present in all 20 bundles and is 22 in every one. The UI table `GAME_MODES` in `apps/desktop/src/replay/matchBundle.ts` already names 22 "All Pick", so I-9 (an unnamed mode shows its recorded id) was not triggered by these bundles, and the "no name table is added" in I-9 means no new table: the existing one is used. Breakdown › Game mode will show one row for these 20 matches.
+- The raw hero entries have no `side` field; each has `team`, which is 2 for five heroes and 3 for five heroes in every one of the 20 bundles. The host builds `side` for the digest from `team` (2 radiant, 3 dire; `side()` in `apps/desktop/src-tauri/src/analytics/knowledge.rs`).
+- **Still not observed:** the digest the renderer actually receives (it is not stored on disk), and whether the owner's own hero id is found in it for every match. If it is not, that match falls into the unknown row of the side split. Native and live results remain NOT_RUN.
+
+The wording "not observed" in section 2 and in the DECISION-LOG entry of the same day was true when written and is left as the record of that moment; this section supersedes it for `game_mode` and `team` only.
