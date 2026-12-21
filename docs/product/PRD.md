@@ -2,8 +2,8 @@
 title: "Product Requirements Document"
 doc_id: "PRD"
 status: draft
-version: "0.3.9"
-updated: "2026-11-23"
+version: "0.3.10"
+updated: "2026-12-21"
 owner_role: "Product owner"
 baseline: "DEC-BASELINE"
 approval_status: "Not approved"
@@ -50,7 +50,7 @@ Stable need IDs map to SRS requirements within their approved scope. **contracts
 | PN-005 | Read the match field and passive overlay at a glance (including from peripheral vision on a second-screen session monitor), inspect by choice and navigate accessibly without disrupting gameplay or performance. | UI-001, UI-002, UI-003, UI-004, UI-005, UI-006, UI-008, CORE-002, QUALITY-002, QUALITY-003, ALERT-008, UI-015, UI-016, UI-017, UI-018, UI-019, UI-027 |
 | PN-006 | Hold a remappable key to ask a private local voice question; understand preparation/failure and yield to urgent audio. Voice audio never leaves the PC. | VOICE-001, VOICE-002, VOICE-003, VOICE-004, VOICE-005, VOICE-006, VOICE-007, UI-045, QUALITY-006, QUALITY-007 |
 | PN-007 | Request useful advice, from the local backend or, for a signed-in account, from Kohbor's server, while separately controlling what context may leave the PC. | ADVICE-001, ADVICE-002, ADVICE-003, ADVICE-004, COUNSEL-001, COUNSEL-002, COUNSEL-003 |
-| PN-008 | Review supported evidence and concise summaries, then clear derived memory, local or on the server, without silently deleting separate history. | MEM-001, MEM-002, MEM-003, MEM-004, MEM-005, MEM-006, UI-020, UI-021, UI-022, UI-023, UI-024, UI-025, UI-026, MEM-007, MEM-008, AGENT-003, UI-028, UI-029, UI-030, UI-031, UI-032, UI-033, UI-034, UI-035, UI-036, UI-037, UI-038, UI-039, UI-040, UI-041, UI-042, UI-043, UI-044, UI-046, UI-047, UI-048 |
+| PN-008 | Review supported evidence and concise summaries, then clear derived memory, local or on the server, without silently deleting separate history. | MEM-001, MEM-002, MEM-003, MEM-004, MEM-005, MEM-006, UI-020, UI-021, UI-022, UI-023, UI-024, UI-025, UI-026, MEM-007, MEM-008, STATS-005, AGENT-003, UI-028, UI-029, UI-030, UI-031, UI-032, UI-033, UI-034, UI-035, UI-036, UI-037, UI-038, UI-039, UI-040, UI-041, UI-042, UI-043, UI-044, UI-046, UI-047, UI-048 |
 | PN-009 | Deliberately share narrow own-player vitals, and under a separate scope own ability cooldowns, with consenting peers, see freshness and leave without stale information reappearing. | PEER-001, PEER-002, PEER-003, PEER-004, PEER-005, PEER-006, PEER-007, PEER-008, PEER-009, PEER-010 |
 | PN-010 | Use optional friends and invitations without turning friendship, presence or sign-in into gameplay-sharing consent. | SOCIAL-001, SOCIAL-002, SOCIAL-003, ACCOUNT-001, ACCOUNT-002, ACCOUNT-003, ACCOUNT-004, ACCOUNT-005, ACCOUNT-006, ACCOUNT-007, ACCOUNT-008, ACCOUNT-009, ACCOUNT-010 |
 | PN-011 | Explicitly record local highlights with truthful coverage and save status while recorder failure leaves local gameplay services available. | OBS-001, OBS-002, OBS-003, OBS-004, OBS-005, VISION-004 |
@@ -93,7 +93,7 @@ A logical navigation destination may remain visible with an honest deferred/unav
 
 Game-memory access, injection, automated gameplay, unseen enemy feeds, cloud microphone processing, cloud personal memory without the separate memory consent, default analytics, automatic recording/joining, implicit subscriptions, inherited-format compatibility, and unapproved additional platforms or public services are outside scope.
 
-DEC-PICK-STATS approves a narrow exception for public hero statistics with separate opt-in. V1 suggestions send no user- or match-specific data: fixed public aggregate tables are fetched at most four times per day and filtered locally. The existing pick-card route may send only the player's own hero ID and optional manually selected bracket.
+DEC-PICK-STATS approves a narrow exception for public hero statistics with separate opt-in. V1 suggestions send no user- or match-specific data: fixed public aggregate tables are fetched at most four times per day and filtered locally. The existing pick-card route may send only the player's own hero ID and, within this approved ceiling, an optional manually selected bracket. The current implementation sends the own hero ID only and no bracket (SRS STATS-004; Settings consent copy), and uses the selected bracket locally to filter public tables. Sending the bracket requires an owner-approved change request and a consent specification that names the field, with the Settings consent copy updated in the same change. The optional OpenDota hero benchmarks route may add the player's selected bracket only under its own separate opt-in (DEC-BENCHMARKS-BRACKET-20261221, SRS STATS-005).
 
 ## 5. Product and business rules
 

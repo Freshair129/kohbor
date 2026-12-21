@@ -11,6 +11,10 @@ type HeroBenchmarksHostView = {
   budget_used: number;
   hero_id: number | null;
   fetched_at_ms: number | null;
+  /** Separate opt-in to send the player's selected bracket with the hero ID. */
+  bracket_enabled?: boolean;
+  /** Bracket the shown data was fetched for; null = all ranks. */
+  bracket?: number | null;
   benchmarks: {
     hero_id: number;
     gold_per_min?: Array<{ percentile: number; value: number }> | null;
@@ -94,6 +98,7 @@ export function HeroBenchmarksPanel({ hero, durationSeconds }: { hero: Knowledge
     benchmarks: view?.benchmarks,
     observed: observedHeroBenchmarkMetrics(hero, durationSeconds),
     fetchedAt: view?.fetched_at_ms,
+    bracket: view?.bracket ?? null,
   });
   const fetchedDate = model.fetchedAt === null ? null : new Date(model.fetchedAt).toLocaleDateString("th-TH");
   return <section className="a2k-benchmarks" aria-labelledby="hero-benchmarks-title">
@@ -112,7 +117,7 @@ export function HeroBenchmarksPanel({ hero, durationSeconds }: { hero: Knowledge
     {enabled && model.state === "unknown" && <p>ไม่ทราบข้อมูล benchmark หรือยังไม่มีรหัสฮีโร่จากแหล่งที่อนุญาต</p>}
     {enabled && model.state === "ready" && <>
       <p>{model.attribution}{fetchedDate ? ` · ดึงข้อมูล ${fetchedDate}` : ""}</p>
-      <p>{model.population} · ไม่แบ่งตาม bracket</p>
+      <p>{model.population}</p>
       <table><thead><tr><th>ตัวชี้วัด</th><th>รีเพลย์นี้</th><th>ตำแหน่งเทียบฮีโร่</th></tr></thead><tbody>
         {model.metrics.map((metric) => <tr key={metric.key}>
           <th>{metric.label}</th>

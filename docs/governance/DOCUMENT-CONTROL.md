@@ -93,6 +93,10 @@ Where information is incomplete, resolve the named decision into a concrete neut
 3. A repository document cites a coord file only through the logical root `coord:`, never an absolute drive path. A coord file is not evidence of approval by itself.
 4. Once a decision text is transcribed into DECISION-LOG and decisions.json, the coord original may carry a first line "transcribed into <DEC id> on <date>; the repository record governs" (a ledger edit by the lead).
 
+## Change record for DEC-BENCHMARKS-BRACKET-20261221 (2026-12-21, same baseline version)
+
+The 2026-12-21 owner decision (recorded by an agent) adds DEC-BENCHMARKS-BRACKET-20261221 and requirement STATS-005 under PN-008 and CMP-READMODEL: a separate default-off opt-in `benchmarks_bracket_on` that adds the player's chosen bracket (1–8) to the OpenDota hero benchmarks request. STATS-002 and the PRD and SECURITY-PRIVACY wording for the pick-card route now state that the approved ceiling allows an optional manually selected bracket while the current implementation sends the own hero ID only; sending a bracket on that route needs an owner-approved change request and a consent specification naming the field. HERO-BENCHMARKS, SDD allocation, product-needs, SRS, RTM and Gherkin are aligned. No diagram changes (DGM-005 lists no benchmarks field). Provider terms for OpenDota remain open; native and live evidence remain NOT_RUN.
+
 ## Change record for DEC-MIXER-APPLY-LOG-20261213 (2026-12-13, same baseline version)
 
 The owner decision in chat 2026-12-13 ("อนุญาตฟิลด์เพิ่ม ร่างแก้ MEDIA-009", recorded by the lead; the wording is an agent draft pending the owner's confirmation) adds DEC-MIXER-APPLY-LOG-20261213 and amends MEDIA-009 and AC-MEDIA-009 to list the permitted log fields, including two timing lines per slider or mute apply, so that the UI-011 100 ms bound can be measured from the app log. SRS and Gherkin are regenerated from the registry; the RTM is unchanged. No threshold is added and no pass or fail logic is added. Runtime and native evidence remain NOT_RUN; the T3 code is not merged.
