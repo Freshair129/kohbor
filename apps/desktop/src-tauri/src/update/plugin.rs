@@ -4,6 +4,7 @@ use super::{
     BackendFuture, BackendResult, UpdateBackend, UpdateInfo, UpdateProgress, BACKEND_UNAVAILABLE,
     BAD_RESPONSE, NETWORK, SIGNATURE, UPDATE_ENDPOINT, UPDATE_PUBKEY,
 };
+use crate::util::lock;
 use std::sync::{Arc, Mutex, MutexGuard};
 use tauri_plugin_updater::{Error as PluginError, Update, UpdaterExt};
 
@@ -98,12 +99,6 @@ impl UpdateBackend for PluginBackend {
             .ok_or(BACKEND_UNAVAILABLE)?;
         update.install(bytes).map_err(map_plugin_error)
     }
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 pub(crate) fn map_plugin_error(error: PluginError) -> &'static str {

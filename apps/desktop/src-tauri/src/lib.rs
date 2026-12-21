@@ -59,6 +59,7 @@ mod steam;
 mod topbar_cv;
 mod tray;
 mod update;
+mod util;
 mod version;
 mod voice;
 #[cfg(any(feature = "lab", debug_assertions))]

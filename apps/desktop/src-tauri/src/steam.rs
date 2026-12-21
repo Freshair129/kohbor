@@ -1,3 +1,4 @@
+use crate::util::lock;
 use crate::{capture_host, intake};
 use serde::Serialize;
 use serde_json::Value;
@@ -18,12 +19,6 @@ const STEAM_GAME_URL: &str = "steam://rungameid/570";
 static STATUS_THREAD_STARTED: AtomicBool = AtomicBool::new(false);
 static LAUNCH_PENDING_UNTIL: OnceLock<Mutex<Option<Instant>>> = OnceLock::new();
 static CURRENT_STATUS: OnceLock<Mutex<SteamStatus>> = OnceLock::new();
-
-fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-}
 
 fn pending_slot() -> &'static Mutex<Option<Instant>> {
     LAUNCH_PENDING_UNTIL.get_or_init(|| Mutex::new(None))

@@ -1,13 +1,14 @@
 //! Bounded, local persistence for the Packs last-match recap.
 
 use super::outcome::{is_valid_record, PlaybackEnd};
+use crate::util::lock;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::fs::{self, File, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 
 pub const MATCH_RECAP_SCHEMA_VERSION: &str = "1.0.0";
 pub const MAX_MATCHES: usize = 5;
@@ -356,12 +357,6 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), ()> {
         let _ = fs::remove_file(&temp_path);
     }
     result
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 #[cfg(test)]
