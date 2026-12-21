@@ -28,13 +28,13 @@
     },
     {
       "path": "Cargo.lock",
-      "bytes": 136462,
-      "sha256": "83707513336189695d2cc30846e33907ce893c747b0f64971192dd6534020ec2"
+      "bytes": 136589,
+      "sha256": "6a93935eff3cbc3df1ca99f078ad608ecbcfa2d3487a5ce0564bc29703cdf6fb"
     },
     {
       "path": "Cargo.toml",
-      "bytes": 977,
-      "sha256": "71c3177cc53d6c841f60054f0d8f8df90a4da3885caa31e8b18f01bcbe131291"
+      "bytes": 1003,
+      "sha256": "ba2621a95c3b19feb62107e1cf1a1a670e82d200c1b248d087e20057af0bbcb4"
     },
     {
       "path": "GUIDE-TH.md",
@@ -16108,8 +16108,8 @@
     },
     {
       "path": "contracts/game-data-manifest.schema.json",
-      "bytes": 4441,
-      "sha256": "3ae78b2752effe0432b5786fcb3130172f906ceb7cebb6090e8e499faa0de8b3"
+      "bytes": 4564,
+      "sha256": "abd92443accab07214dcca5981544a4671c945b38a345492d79b11611d4209bb"
     },
     {
       "path": "contracts/live-frame.schema.json",
@@ -16193,8 +16193,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 633450,
-      "sha256": "d8d1ef37d5e0a41c894019c13c8531ec2ac249e299efa2fdd2c6f052eae0adec"
+      "bytes": 634142,
+      "sha256": "6778a491824bb7e7f8d30111f3f5d58df8fd31cae271cac70ed688b0f080aaa5"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -16650,6 +16650,26 @@
       "path": "crates/kohbor-game-assets/src/vpk.rs",
       "bytes": 41444,
       "sha256": "74dca2693082a0c25fbd65efc8e80a183f67005a680cbc54f8f8ed24da19db27"
+    },
+    {
+      "path": "crates/kohbor-gamedata/Cargo.toml",
+      "bytes": 621,
+      "sha256": "b5f7fb7bf98e0496dc5d7d95747d30f8025a27b2331e3a5efeb048b44323a467"
+    },
+    {
+      "path": "crates/kohbor-gamedata/src/lib.rs",
+      "bytes": 20838,
+      "sha256": "c33b29ed19a342cb0e1d14d84e2b532b70ff1ce4610b2b247b5a04e0332011a4"
+    },
+    {
+      "path": "crates/kohbor-gamedata/tests/manifest.rs",
+      "bytes": 22408,
+      "sha256": "e471598097bb2144701bbb676f82f1af6464673359faa5123d4a0e7400af195a"
+    },
+    {
+      "path": "crates/kohbor-gamedata/tests/vectors/manifest-vectors.json",
+      "bytes": 216094,
+      "sha256": "5a88df334cb092f5a1422fb2fe055d3552b02eba1cd460b0844a2b8b2079d6df"
     },
     {
       "path": "crates/kohbor-gsi-capture/Cargo.toml",
@@ -18543,8 +18563,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 111983,
-      "sha256": "336a3fdbde31309f2de59d89b551a4a64496c04f3ae17d97a04c091b1be324cf"
+      "bytes": 112501,
+      "sha256": "8ec59da726652946adf85bc9fd703ee59fc0e55f89b9ba221c0d46a9e92c5d19"
     },
     {
       "path": "docs/requirements/SRS.md",
@@ -19557,6 +19577,11 @@
       "sha256": "61e2282b9ac0efe10fe6337afd79634f36ad0d6dd11da94dddfa26ad75bf073e"
     },
     {
+      "path": "tools/gamedata/manifest_test_vectors.py",
+      "bytes": 17085,
+      "sha256": "05fbc99caaea37eae46996d89c6ce8f5a262ae0fee897870250216a9633582e1"
+    },
+    {
       "path": "tools/gamedata/normalize.py",
       "bytes": 26406,
       "sha256": "1b2f1e80d1b414d1e16f9b78c44dd71815b41e672049627e2da86a1b8b2600df"
@@ -19880,6 +19905,11 @@
       "path": "tools/tests/test_last_seen_transform_error.py",
       "bytes": 2898,
       "sha256": "500a931740210f7679c912f0db1b3010d6dc83efd152e22e7a6b185bce4854f4"
+    },
+    {
+      "path": "tools/tests/test_manifest_test_vectors.py",
+      "bytes": 1436,
+      "sha256": "d8bb8f9f2bb9af98549d98ac156ef2cea6e19a70abecb4faf8cefe03050c1217"
     },
     {
       "path": "tools/tests/test_minimap_quality.py",

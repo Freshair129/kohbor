@@ -7462,7 +7462,14 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-gamedata/src/lib.rs",
+          "crates/kohbor-gamedata/tests/manifest.rs",
+          "crates/kohbor-gamedata/tests/vectors/manifest-vectors.json",
+          "tools/gamedata/manifest_test_vectors.py",
+          "contracts/game-data-manifest.schema.json",
+          "docs/examples/game-data-manifest.sample.json"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-12",
@@ -7522,7 +7529,14 @@
           "docs/quality/TEST-PLAN.md",
           "docs/quality/UAT-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-gamedata/src/lib.rs",
+          "crates/kohbor-gamedata/tests/manifest.rs",
+          "crates/kohbor-gamedata/tests/vectors/manifest-vectors.json",
+          "tools/gamedata/manifest_test_vectors.py",
+          "contracts/game-data-manifest.schema.json",
+          "docs/examples/game-data-manifest.sample.json"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-12",
