@@ -2028,6 +2028,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "kohbor-gamedata"
+version = "0.4.0-alpha.6"
+dependencies = [
+ "minisign-verify",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "kohbor-gsi"
 version = "0.4.0-alpha.6"
 dependencies = [

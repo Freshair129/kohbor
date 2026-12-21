@@ -4137,8 +4137,14 @@
         "P4b numbers plus images: not selected (hosting images for download is a rights question for the owner's rights team).",
         "Removing the bundled table, or moving logic to a server to hide it: not proposed (the second would send screen and game state and needs its own consent change request)."
       ],
-      "affected_need_ids": [],
-      "affected_requirement_ids": [],
+      "affected_need_ids": [
+        "PN-012"
+      ],
+      "affected_requirement_ids": [
+        "UPDATE-006",
+        "UI-007",
+        "DATA-006"
+      ],
       "not_decided": [
         "Where exactly the disclosure is shown and its wording (taste and text for the change request)",
         "Who holds the signature key in practice, its custody and rotation, and the Supabase plan and cost",
@@ -4154,7 +4160,7 @@
       ],
       "draft_ref": "docs/governance/proposals/CR-GAMEDATA-DELIVERY-PROPOSAL.md",
       "safe_interim": "The app keeps its bundled per-build tables and the nearest-older estimate; nothing is uploaded, no route is added and no requirement text changes from this record.",
-      "closure_evidence": "Open until the change request text is read and approved by the owner and the requirement ids are assigned."
+      "closure_evidence": "Change request text approved by the owner in chat on 2026-12-21 (“อนุมัติตามแนะนำ”, recorded under DEC-GAMEDATA-TEXT-IMAGES-20261221) and applied: UPDATE-006 new, UI-007 and DATA-006 amended, contracts/game-data-manifest.schema.json, SECURITY-PRIVACY 0.3.14; record docs/governance/records/2026-12-20-cr-gamedata-delivery.md. Nothing is built: no code, key, upload or route exists. The items under not_decided that the approval did not answer stay open (disclosure wording for the Live view, key custody and rotation, Supabase plan and cost, platform logs)."
     },
     {
       "id": "DEC-VOICE-006-TURN-CANCEL-20261220",
@@ -4265,6 +4271,55 @@
       "draft_ref": "docs/governance/DECISION-LOG.md",
       "safe_interim": "The code of PR 304 implements these rules with synthetic tests only.",
       "closure_evidence": "Closed by the VOICE-006 statement and EVENT-AUDIO-SPEC 0.3.14 applied with this record; evidence is synthetic, native, live and acoustic stay NOT_RUN."
+    },
+    {
+      "id": "DEC-GAMEDATA-TEXT-IMAGES-20261221",
+      "status": "decided",
+      "milestone": "M6",
+      "blocks": "Approval of the two game-data delivery change request texts (UPDATE-006 and UPDATE-007), and whether the names, descriptions and portraits of the Game Data page may be served for download from the owner's public bucket (the option P4b that DEC-GAMEDATA-DELIVERY-20261220 did not select). It authorises the baseline edits and the app-side build steps that touch no network and need no key; it authorises no key creation, upload, publish or spend.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-21",
+      "channel": "owner instruction in chat to the lead (an agent), 2026-12-21, recorded by an agent. The lead had set out five questions of the 2026-12-21 draft, each with what it changes on screen, the proposal and the alternative, said that the six questions of the 2026-12-20 draft stay open where the draft gives no recommendation, and asked \"อนุมัติร่างข้อกำหนดทั้งสองฉบับตามที่แนะนำไหม\". Not legal advice and not a rights clearance.",
+      "owner_words": "อนุมัติตามแนะนำ",
+      "decision": "The owner approved both change request texts as recommended. The lead's reading, item by item against the drafts' own recommendations: (1) The text of docs/governance/records/2026-12-20-cr-gamedata-delivery.md is approved: UPDATE-006 new, UI-007 and DATA-006 amended, the manifest contract and the security entry. Its question 1: a data key separate from the release-signing key. Its question 4: a cached table has no expiry. Its question 5: priority P1. (2) The text of docs/governance/records/2026-12-21-cr-gamedata-text-images.md is approved: UPDATE-007 new, UI-025 amended, one more sentence in DATA-006, two more file kinds in the manifest. (3) Its question 1: the names, descriptions and portraits of the Game Data page may be served from the public bucket `game-data`; the lead reads this as the owner extending the personal risk acceptance of DEC-GAME-ASSETS-20261129 from shipping to a download route for the Game Data page set only. (4) Its question 2: every installer carries the text and image set of its dataset build, checked by the build script. (5) Its question 3: one Settings switch and one disclosure for cooldown tables and for text and images. (6) Its question 4: the download starts at app start while the set is incomplete, never during a draft, a pre-game or a match. (7) Its question 5: limits of 1 MiB for the text file, 512 KiB for one image, 256 files and 8 MiB in total for one build. (8) Its question 6: the proposed Thai and English wording of section 9 is the starting text. (9) Its question 7: priority `extension`. (10) The build order of section 13 may start with the steps that touch no network and need no key (steps 1 to 6), each as its own pull request; the key, the signing, the upload and the first publish stay with the owner.",
+      "reason": "The owner recalled that the design was to keep the game data out of git and on the server, and asked for the missing requirement text; the set for build 6997 has been in the public bucket since 2026-11-29 while the app has no code to read it. The recommended set keeps the request free of user data (a build number in a plain GET), keeps the page usable offline through the installer copy, and keeps publication with the owner.",
+      "alternatives_considered": [
+        "Installer only, no download of text and images: not selected.",
+        "Download only, no installer copy: not selected (a user without a network would see unit ids and placeholders).",
+        "A second Settings switch for text and images: not selected.",
+        "Download when the Game Data page is first opened: not selected (first view would show placeholders and the request time would tell the host when the page was opened).",
+        "Tying the request to the signed-in account: not proposed (it would put user data in the request and need its own consent specification)."
+      ],
+      "affected_need_ids": [
+        "PN-012"
+      ],
+      "affected_requirement_ids": [
+        "UPDATE-006",
+        "UPDATE-007",
+        "UI-007",
+        "UI-025",
+        "DATA-006"
+      ],
+      "not_decided": [
+        "Target milestones: UPDATE-006 M5 and UPDATE-007 M6 are the lead's planning entries (from the milestone of DEC-GAMEDATA-DELIVERY-20261220 and of UI-025), not owner picks",
+        "The signature format and the signed-body rule in contracts/game-data-manifest.schema.json (a minisign signature, prehashed Ed25519, over a sorted-member JSON body, verified with the minisign-verify crate the updater already brings) are the lead's implementation choice, not an owner pick",
+        "Who holds the data key in practice, its custody and rotation; no key exists",
+        "The Supabase plan and cost, and the platform's request logs and their retention",
+        "The disclosure wording for the Live view with the enemy-timer strip, and the owner's final wording of every text",
+        "A newer dataset build for the Game Data page (numbers and the per-patch rules file), and hero, ability and item images for other pages",
+        "Removal of the unsigned objects uploaded on 2026-11-29 (a deletion that needs the owner's written decision)",
+        "Any rights clearance: none was given or sought"
+      ],
+      "related": [
+        "DEC-GAMEDATA-DELIVERY-20261220",
+        "DEC-GAME-ASSETS-20261129",
+        "DEC-GAME-DATASET-20261129",
+        "DEC-GAME-PIPELINE-20261129"
+      ],
+      "draft_ref": "docs/governance/records/2026-12-21-cr-gamedata-text-images.md",
+      "safe_interim": "Until the app-side steps are built and the owner has made a key and published a signed manifest, the app requests nothing: the enemy timers use the bundled tables and the Game Data page reads the installer folder or shows unit ids and placeholders.",
+      "closure_evidence": "Applied with this record: UPDATE-006 and UPDATE-007 in contracts/requirements.json, UI-007, UI-025 and DATA-006 amended, contracts/game-data-manifest.schema.json, SECURITY-PRIVACY 0.3.14, the DECISION-LOG entry of 2026-12-21. Evidence for both new requirements is NOT_RUN; nothing is built."
     }
   ]
 }

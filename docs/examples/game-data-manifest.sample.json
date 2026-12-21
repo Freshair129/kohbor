@@ -1,0 +1,30 @@
+{
+  "schema": "kohbor.game-data-manifest/1",
+  "build": 6997,
+  "sequence": 1,
+  "published_at": "2026-12-21T00:00:00Z",
+  "files": [
+    {
+      "name": "gamedata-b6997.text.json",
+      "kind": "text",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+      "bytes": 287800
+    },
+    {
+      "name": "images/npc_dota_neutral_kobold__portrait_landscape.png",
+      "kind": "image",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+      "bytes": 20000
+    },
+    {
+      "name": "cooldowns-b6997.numbers.json",
+      "kind": "numbers",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+      "bytes": 60000
+    }
+  ],
+  "signature": {
+    "format": "minisign",
+    "minisig": "untrusted comment: synthetic sample, not a real signature\nRUQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\ntrusted comment: synthetic sample\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==\n"
+  }
+}
