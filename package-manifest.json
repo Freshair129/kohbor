@@ -123,8 +123,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/Cargo.toml",
-      "bytes": 3669,
-      "sha256": "8ad3679fe6200058479b3292d323bb30dd43fac0474b0cb39d324ba7688b3b94"
+      "bytes": 3689,
+      "sha256": "1ea6ce16ed85000c7800f593e09cf6868d643aefbf2f77d540eaa60864208f9a"
     },
     {
       "path": "apps/desktop/src-tauri/app-icon.png",
@@ -518,8 +518,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 213466,
-      "sha256": "54e66947d19ef6511f47aaf47bd5a39e9aef7fe1d29f60c007a0db9790bdb53c"
+      "bytes": 109963,
+      "sha256": "53cdaff3ec43ade76b34a553e66fc4d7cb5e22db0f24194d9ff3c53eb90c222f"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/config.rs",
@@ -527,9 +527,49 @@
       "sha256": "eea785246797e120ad692a491d2ab4011c64151d8c120d6817144aa4ebd3982f"
     },
     {
+      "path": "apps/desktop/src-tauri/src/capture_host/pacing.rs",
+      "bytes": 9051,
+      "sha256": "8632d805718043a1af516852c06672fd6690050dc344ff60c861f806d4c62f4f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/roster_log.rs",
+      "bytes": 14457,
+      "sha256": "c9f5eb9d7a827d0b26a8e1644594fd0a1be3d52626fb3c0fbb58ab9c686bbefb"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/capture_host/tests.rs",
       "bytes": 229145,
       "sha256": "9793c9f04a1d160ba43cd80a0afdda9ddae3135f03a5a9af31527cbb1fb93523"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/worker_analysis.rs",
+      "bytes": 18304,
+      "sha256": "84866d130e11039735c1e1b07d14bc2135e7f24f647a3892ae3e94387c2230bc"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/worker_diag.rs",
+      "bytes": 2571,
+      "sha256": "3f41772342850a9af50ef092291c86c346ec577b01567e737bceb93674bf5d43"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/worker_draft.rs",
+      "bytes": 18675,
+      "sha256": "4ff7d5df4d4e2b8af879da135296e90ee57c4b83ec7944f48d0baedecd638cf9"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/worker_proposal.rs",
+      "bytes": 9175,
+      "sha256": "6b09c25b6dc741d2728355eef7842e6a1a3658aacfb38d3fb6f1c34d1cd60b64"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/worker_publish.rs",
+      "bytes": 11089,
+      "sha256": "a6c79501e8154d733f976e54ba1b341fb702c09165deb7279849a5759775476d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/worker_scoreboard.rs",
+      "bytes": 24730,
+      "sha256": "bbcb14d2768238fa95e1c9b60dace9f924cb836998c4c6d0742d9eb7e4f78df2"
     },
     {
       "path": "apps/desktop/src-tauri/src/clock.rs",
@@ -718,8 +758,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/budget.rs",
-      "bytes": 22635,
-      "sha256": "64a19e954fc316e64297c3402f72711f141575a6049ca1e4ef566234ab131424"
+      "bytes": 28999,
+      "sha256": "68ae89ccdc3bb4e128c258fa770328c18abf90f109ca76b1816ed34c85aa323d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lab_ui_evidence/config.rs",
+      "bytes": 22308,
+      "sha256": "a24de644ceeca33bdd8995571b9e299f96156d24a67ce0fe070a1f63275a52e4"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/fixtures/set-manual-capture.json",
@@ -753,8 +798,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/mod.rs",
-      "bytes": 543,
-      "sha256": "2459f62a1f120d46f6b4d967398962e4dc396e4e9fbea2073426b9bd79bf65c3"
+      "bytes": 627,
+      "sha256": "c19aaef8b8208dfa9353b5dba6948673477801bc8a42b1230db240ab8fc9475d"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/model.rs",
@@ -792,6 +837,26 @@
       "sha256": "e75c8fdc1022a980b39d533223e81d1b3b9a48bb4206ecaceaa98b750e5120af"
     },
     {
+      "path": "apps/desktop/src-tauri/src/lab_ui_evidence/service.rs",
+      "bytes": 16988,
+      "sha256": "8ffa866eb32777ed499393e7b0f253479864894367482709d459d96ee97cb724"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lab_ui_evidence/service/helpers.rs",
+      "bytes": 28570,
+      "sha256": "38b5ccc8a4c75ea17a4b557173486b0ec88847fa9f2f4df4507d2735449724d3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lab_ui_evidence/service/tests.rs",
+      "bytes": 82542,
+      "sha256": "5b97e20d95f7cd1f2add5d0440b6c5b4d899d80d7d725b6948238f8275533e8b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lab_ui_evidence/service/worker.rs",
+      "bytes": 84370,
+      "sha256": "005aafcd876ab981110899025804448d84789e5cd4501a804467e953408e0901"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/tests.rs",
       "bytes": 52759,
       "sha256": "8851a6b0a026cb54eb1731c8a68dcf72ddf12b34a60e3f202e0dbcd9b49cc761"
@@ -815,6 +880,11 @@
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/webview_preview.rs",
       "bytes": 11105,
       "sha256": "50c5f3a3b7251bcd29c4b6470991e1eaf8ac50a65d99d2ba6a5fdd761fcd0aa0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lab_ui_evidence/windows_topology.rs",
+      "bytes": 18554,
+      "sha256": "598e03646e7a93c3dbe693e709937d209c574ae94424623ddc1a1f7602672e16"
     },
     {
       "path": "apps/desktop/src-tauri/src/latency.rs",
@@ -16078,8 +16148,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 465335,
-      "sha256": "765918512a390d1ec0933643730e646c3542792e04600153e60ea386c27c718e"
+      "bytes": 477592,
+      "sha256": "d2274c3ef57a804f7117e09725b6bd775b1495c8109faf3a01fe6edb00806813"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16203,8 +16273,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 634516,
-      "sha256": "b4e7f91d9ab14f9c4420fcabe8f14749028ce8f7ab38b0317e5b00036ac0abdf"
+      "bytes": 634947,
+      "sha256": "18b1dc8f8c14f41115f9a49aae15af369b99d42f44640d49af129ca2ab85d996"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17503,8 +17573,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 50815,
-      "sha256": "c275565f1a72978e0ff09605e2274efe46564b299de50c66d0aa9547a5002f4f"
+      "bytes": 50908,
+      "sha256": "91c474d2a1fdee89cc724ed8e800cf65c52aa9d6bacf19f2a3d35f76840c01d4"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -18183,8 +18253,8 @@
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
-      "bytes": 9988,
-      "sha256": "ca4091a73bdd8b808d36ec862321918c6d1286358f36d71dab16776e35e3067c"
+      "bytes": 10111,
+      "sha256": "d137b7f78074b555eabddf25685ebaf04463746bbb50f7bc1a5897592b7c9415"
     },
     {
       "path": "docs/domains/events-audio/state.json",
@@ -18298,8 +18368,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 323267,
-      "sha256": "5c84493215bf5d7069a8fb04c4aabd072babc0d0480e26d3425cd99bb99f89ab"
+      "bytes": 328251,
+      "sha256": "8666b4d6f5768f79b0f26fc62a02df00b220f5398439a257ce3504aafbdc49c2"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -18338,8 +18408,8 @@
     },
     {
       "path": "docs/governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md",
-      "bytes": 34695,
-      "sha256": "6302ecba00bb719a0cd535f24cb41a866cae1201050bdffdef64847ebf477bd1"
+      "bytes": 35153,
+      "sha256": "2135a8ae364a869e26deb4ec7c4ac9fd498772f558aae68398398b416c68ef4d"
     },
     {
       "path": "docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md",
@@ -18583,8 +18653,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 112784,
-      "sha256": "2cb10d638c189326d7a3086ff636c2a4c739cd179097da9af1e220da4eb22364"
+      "bytes": 113137,
+      "sha256": "8399ba6bed3d0bd877c20a6b79dfb0d1b245b6fcc43cb2b9d5ea081c3ebeb7b2"
     },
     {
       "path": "docs/requirements/SRS.md",

@@ -11293,7 +11293,13 @@
           "apps/desktop/src-tauri/src/lab_ui_evidence/tests.rs",
           "apps/desktop/src-tauri/src/lab.rs",
           "tools/lab_ui_evidence.py",
-          "tools/tests/test_lab_ui_evidence.py"
+          "tools/tests/test_lab_ui_evidence.py",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/config.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/service.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/service/worker.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/service/helpers.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/service/tests.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/windows_topology.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
