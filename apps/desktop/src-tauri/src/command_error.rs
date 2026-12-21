@@ -57,6 +57,7 @@ mod tests {
     const MIGRATED_MODULES: &[(&str, &str)] = &[
         ("enemy_timers.rs", include_str!("enemy_timers.rs")),
         ("orb/host.rs", include_str!("orb/host.rs")),
+        ("capture_host.rs", include_str!("capture_host.rs")),
     ];
 
     /// Evidence class: synthetic. The renderer must keep receiving the bare string.
@@ -107,7 +108,7 @@ mod tests {
     fn migrated_modules_have_no_string_error_commands() {
         for (file, source) in MIGRATED_MODULES {
             let mut commands = 0;
-            for chunk in source.split("#[tauri::command]").skip(1) {
+            for chunk in source.split("#[tauri::command").skip(1) {
                 commands += 1;
                 let signature = chunk.split('{').next().unwrap_or("");
                 assert!(
