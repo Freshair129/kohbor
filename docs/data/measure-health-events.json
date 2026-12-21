@@ -21,14 +21,14 @@
     "ram_bucket": {"type": "enum", "values": ["le8", "8_16", "16_32", "gt32", "unknown"]},
     "screen_bucket": {"type": "enum", "values": ["hd", "fhd", "qhd", "uhd", "other", "unknown"]}
   },
-  "token": {"pattern": "[a-z0-9_]{1,48}", "note": "Short machine code. The character set has no slash, backslash, colon, dot or space, so a path, a name or a sentence cannot be carried."},
+  "codes_note": "crash.code and failure.reason are closed lists, not free tokens: a value outside the list drops the whole event, so a path, a name or a sentence cannot be carried. The lists hold only the codes already used by the tests of this slice; a new code is a change to this file, to crates/kohbor-measure and to the Edge Function together, with no new product behaviour implied.",
   "events": [
     {
       "id": "crash",
       "meaning": "The app ended or a module failed hard.",
       "data": {
         "module": {"type": "enum", "values": ["host", "overlay", "audio", "gsi", "detection", "capture", "update", "account", "other"]},
-        "code": {"type": "token"}
+        "code": {"type": "enum", "values": ["panic_3"]}
       }
     },
     {
@@ -36,7 +36,7 @@
       "meaning": "A reason code for a failed GSI connection, detection or update.",
       "data": {
         "area": {"type": "enum", "values": ["gsi_connect", "detection", "update"]},
-        "reason": {"type": "token"}
+        "reason": {"type": "enum", "values": ["timeout", "gsi_timeout_3"]}
       }
     },
     {

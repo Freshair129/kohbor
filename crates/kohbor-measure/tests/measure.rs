@@ -43,12 +43,13 @@ fn ctx() -> Context {
     }
 }
 
-fn crash(code: &str) -> HealthEvent {
+/// The tag only labels the call site; the closed code list has one crash code.
+fn crash(_tag: &str) -> HealthEvent {
     HealthEvent {
         context: ctx(),
         data: HealthData::Crash {
             module: CrashModule::Overlay,
-            code: Token::new(code).unwrap(),
+            code: CrashCode::Panic3,
         },
     }
 }
@@ -190,7 +191,7 @@ fn payload_is_the_closed_list_and_matches_the_spec_file() {
                 context: ctx(),
                 data: HealthData::Failure {
                     area: FailureArea::Update,
-                    reason: Token::new("r1").unwrap(),
+                    reason: FailureReason::Timeout,
                 },
             },
             _ => perf(),
@@ -269,7 +270,8 @@ fn an_unknown_field_drops_the_whole_event() {
 }
 
 #[test]
-fn paths_names_and_sentences_cannot_be_carried_as_codes() {
+fn only_listed_codes_can_be_sent_and_the_lists_match_the_spec_file() {
+    let body = build_payload(&crash("c1"), "2026-12-22T03:47Z", &"a".repeat(32), 1).unwrap();
     for bad in [
         "C:\\Users\\bob\\app.exe",
         "a/b",
@@ -277,16 +279,50 @@ fn paths_names_and_sentences_cannot_be_carried_as_codes() {
         "dota2.exe",
         "UPPER",
         "",
-        &"a".repeat(49),
+        "c1",
+        "panic_4",
         "ไทย",
     ] {
-        assert!(Token::new(bad).is_err(), "{bad:?}");
+        let mut v: Value = serde_json::from_str(&body).unwrap();
+        v["data"]["code"] = Value::from(bad);
+        assert_eq!(
+            validate_payload(&v.to_string()),
+            Err(DropReason::BadValue("code")),
+            "{bad:?}"
+        );
     }
-    assert!(Token::new("gsi_timeout_3").is_ok());
-    let body = build_payload(&crash("c1"), "2026-12-22T03:47Z", &"a".repeat(32), 1).unwrap();
-    let mut v: Value = serde_json::from_str(&body).unwrap();
-    v["data"]["code"] = Value::from("C:\\Users\\bob");
-    assert_eq!(validate_payload(&v.to_string()), Err(DropReason::BadToken));
+    let f = HealthEvent {
+        context: ctx(),
+        data: HealthData::Failure {
+            area: FailureArea::Update,
+            reason: FailureReason::GsiTimeout3,
+        },
+    };
+    let fb = build_payload(&f, "2026-12-22T03:47Z", &"a".repeat(32), 1).unwrap();
+    let mut v: Value = serde_json::from_str(&fb).unwrap();
+    v["data"]["reason"] = Value::from("any_other_reason");
+    assert_eq!(
+        validate_payload(&v.to_string()),
+        Err(DropReason::BadValue("reason"))
+    );
+    let spec = spec();
+    let list = |p: &Value| -> Vec<String> {
+        p["values"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_str().unwrap().to_owned())
+            .collect()
+    };
+    let owned = |a: &[&str]| -> Vec<String> { a.iter().map(|s| (*s).to_owned()).collect() };
+    assert_eq!(
+        list(&spec["events"][0]["data"]["code"]),
+        owned(CrashCode::ALL)
+    );
+    assert_eq!(
+        list(&spec["events"][1]["data"]["reason"]),
+        owned(FailureReason::ALL)
+    );
 }
 
 #[test]
@@ -379,15 +415,30 @@ fn the_queue_is_bounded_by_count_and_age_and_drops_the_oldest() {
         ids(),
     );
     m.grant(T0).unwrap();
-    for i in 0..5 {
-        m.record(&crash(&format!("c{i}")), T0 + i);
+    // closed code lists leave no room for a distinguishing code, so the events differ by kind
+    let failure = HealthEvent {
+        context: ctx(),
+        data: HealthData::Failure {
+            area: FailureArea::Update,
+            reason: FailureReason::Timeout,
+        },
+    };
+    let seq = [
+        crash("0"),
+        failure.clone(),
+        perf(),
+        crash("3"),
+        failure.clone(),
+    ];
+    for (i, e) in seq.iter().enumerate() {
+        m.record(e, T0 + i as u64);
     }
     assert_eq!(m.queued(), 3);
-    // the control request goes first, then the oldest surviving event is c2
+    // the control request goes first, then the oldest surviving event is the third one (the perf event)
     let c = m.next_send(GamePhase::Idle, true, T0 + 5).unwrap();
     m.finish(&c, Ok(()), T0 + 5);
     let t = m.next_send(GamePhase::Idle, true, T0 + 5).unwrap();
-    assert!(t.body.contains("\"c2\""));
+    assert!(t.body.contains("perf_session"));
     m.finish(&t, Err(SendError::Network), T0 + 5);
     // everything older than 100 s is dropped, not sent late
     assert!(m.next_send(GamePhase::Idle, true, T0 + 5 + 200).is_none());
@@ -608,6 +659,7 @@ fn a_pending_granted_notice_from_an_older_version_is_dropped_not_resent_as_curre
 fn stored_state_without_a_notice_version_is_treated_as_stale() {
     let mut m = measure_with(retention());
     m.grant(T0).unwrap();
+    assert_eq!(m.record(&crash("a1"), T0), RecordOutcome::Queued);
     let mut st: Value = serde_json::from_str(&m.persisted().to_json()).unwrap();
     st["control"].as_object_mut().unwrap().remove("version");
     let loaded = Persisted::load(Some(&st.to_string()), || "0".repeat(32));
@@ -626,4 +678,141 @@ fn revoke_replaces_a_pending_granted_notice_and_keeps_the_accepted_version() {
     assert_eq!(v["state"], "revoked");
     assert_eq!(v["consent_version"], CONSENT_VERSION);
     assert!(validate_control_body(&t.body).is_ok());
+}
+
+// ---- N1, N2, F8, F4, F6 --------------------------------------------------------------------------------
+
+fn generation(m: &Measure) -> u64 {
+    serde_json::from_str::<Value>(&m.persisted().to_json()).unwrap()["generation"]
+        .as_u64()
+        .unwrap()
+}
+
+#[test]
+fn n1_state_saved_without_a_consent_version_switches_consent_off() {
+    let mut m = on();
+    m.record(&crash("a1"), T0);
+    assert_eq!(m.queued(), 1);
+    let gen_before = generation(&m);
+    let mut st: Value = serde_json::from_str(&m.persisted().to_json()).unwrap();
+    st.as_object_mut().unwrap().remove("consent_version");
+    let loaded = Persisted::load(Some(&st.to_string()), || "0".repeat(32));
+    let mut m2 = Measure::new(loaded, Limits::default(), retention(), ids());
+    assert!(!m2.is_on());
+    assert_eq!(m2.queued(), 0, "the queue is cleared");
+    assert_eq!(generation(&m2), gen_before + 1, "the generation moves");
+    assert_eq!(m2.installation_id(), m.installation_id(), "the id is kept");
+    assert_eq!(
+        m2.record(&crash("a2"), T0 + 1),
+        RecordOutcome::Dropped(DroppedBecause::NotConsented)
+    );
+    assert!(m2.next_send(GamePhase::Idle, true, T0 + 1).is_none());
+}
+
+#[test]
+fn n2_a_saved_revoke_never_carries_version_zero() {
+    let mut m = on();
+    m.revoke(false, T0 + 1);
+    let mut st: Value = serde_json::from_str(&m.persisted().to_json()).unwrap();
+    st["control"]["version"] = Value::from(0);
+    let loaded = Persisted::load(Some(&st.to_string()), || "0".repeat(32));
+    let mut m2 = Measure::new(loaded, Limits::default(), retention(), ids());
+    let t = m2.next_send(GamePhase::Idle, true, T0 + 2).unwrap();
+    assert_eq!(t.kind, TicketKind::Control(ControlKind::ConsentRevoked));
+    let v: Value = serde_json::from_str(&t.body).unwrap();
+    assert_eq!(v["consent_version"], 1);
+    assert!(validate_control_body(&t.body).is_ok());
+    // and an old save with no version field at all behaves the same
+    st["control"].as_object_mut().unwrap().remove("version");
+    let loaded = Persisted::load(Some(&st.to_string()), || "0".repeat(32));
+    let mut m3 = Measure::new(loaded, Limits::default(), retention(), ids());
+    let t = m3.next_send(GamePhase::Idle, true, T0 + 2).unwrap();
+    assert!(validate_control_body(&t.body).is_ok());
+}
+
+fn pro() -> Option<RetentionCheck> {
+    RetentionCheck::parse(
+        r#"{"plan":"pro","platform_log_days":7,"checked_on":"2026-12-22","dashboard_inspected":true}"#,
+    )
+}
+
+#[test]
+fn f8_consent_is_tied_to_the_retention_record_it_was_given_under() {
+    let mut m = on();
+    m.record(&crash("a1"), T0);
+    let json = m.persisted().to_json();
+    // same record: still on
+    let same = Measure::new(
+        Persisted::load(Some(&json), || "0".repeat(32)),
+        Limits::default(),
+        retention(),
+        ids(),
+    );
+    assert!(same.is_on());
+    assert_eq!(same.queued(), 1);
+    // a changed plan or number of days: off, queue cleared, until asked again
+    let mut changed = Measure::new(
+        Persisted::load(Some(&json), || "0".repeat(32)),
+        Limits::default(),
+        pro(),
+        ids(),
+    );
+    assert!(!changed.is_on());
+    assert_eq!(changed.queued(), 0);
+    assert_eq!(
+        changed.record(&crash("a2"), T0 + 1),
+        RecordOutcome::Dropped(DroppedBecause::NotConsented)
+    );
+    changed.grant(T0 + 2).unwrap();
+    assert!(changed.is_on());
+    // the new consent is bound to the new record
+    let again = Measure::new(
+        Persisted::load(Some(&changed.persisted().to_json()), || "0".repeat(32)),
+        Limits::default(),
+        pro(),
+        ids(),
+    );
+    assert!(again.is_on());
+    // stored state from before the field existed counts as different
+    let mut old: Value = serde_json::from_str(&json).unwrap();
+    old.as_object_mut().unwrap().remove("consent_retention");
+    let legacy = Measure::new(
+        Persisted::load(Some(&old.to_string()), || "0".repeat(32)),
+        Limits::default(),
+        retention(),
+        ids(),
+    );
+    assert!(!legacy.is_on());
+}
+
+#[test]
+fn f8_a_stale_granted_notice_is_dropped_when_the_retention_record_changed() {
+    let mut m = measure_with(retention());
+    m.grant(T0).unwrap(); // notice pending
+    let json = m.persisted().to_json();
+    let mut m2 = Measure::new(
+        Persisted::load(Some(&json), || "0".repeat(32)),
+        Limits::default(),
+        pro(),
+        ids(),
+    );
+    assert!(m2.next_send(GamePhase::Idle, true, T0 + 1).is_none());
+}
+
+#[test]
+fn consent_text_names_coarse_location_and_tls_fingerprint_and_is_marked_as_a_draft() {
+    let c = consent_copy(&retention().unwrap());
+    assert!(c.provider_ip.contains("IP"));
+    assert!(c.provider_ip.contains("ตำแหน่งโดยประมาณ"));
+    assert!(c.provider_ip.contains("TLS"));
+    assert!(c.draft_notice.contains("ยังไม่ผ่านผู้ตรวจภาษาไทย"));
+}
+
+#[test]
+fn consent_text_promises_only_what_exists() {
+    let c = consent_copy(&retention().unwrap());
+    assert!(!c.retention.contains("แล้วเหลือเฉพาะค่ารวม"));
+    assert!(c.retention.contains("ยังไม่มีงานลบอัตโนมัติ"));
+    assert!(!c.stored.contains("มีเฉพาะเจ้าของ"));
+    assert!(c.stored.contains("ยังไม่ถูกบันทึก"));
 }
