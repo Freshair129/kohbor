@@ -54,8 +54,10 @@ mod tests {
     use super::*;
 
     /// Source files whose commands already return `CommandResult`. Add a file here when it is migrated.
-    const MIGRATED_MODULES: &[(&str, &str)] =
-        &[("enemy_timers.rs", include_str!("enemy_timers.rs"))];
+    const MIGRATED_MODULES: &[(&str, &str)] = &[
+        ("enemy_timers.rs", include_str!("enemy_timers.rs")),
+        ("orb/host.rs", include_str!("orb/host.rs")),
+    ];
 
     /// Evidence class: synthetic. The renderer must keep receiving the bare string.
     #[test]
