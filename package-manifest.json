@@ -277,24 +277,29 @@
       "sha256": "ad60bb3778ad4ff4473734042805fb2f3e15c317956d72d3252807d359a2a574"
     },
     {
+      "path": "apps/desktop/src-tauri/resources/interface-sfx/PROVENANCE.json",
+      "bytes": 3751,
+      "sha256": "d5d780950405e18a86b4863ad3787d8fec17414da8a9df6b7db4629ed8b425c0"
+    },
+    {
       "path": "apps/desktop/src-tauri/resources/interface-sfx/README.md",
-      "bytes": 1749,
-      "sha256": "30cfad671fcf3906c9d43f793cd570530f971d5a39a311520aabee8261af66c0"
+      "bytes": 3286,
+      "sha256": "3a42de2d5e024a0380f97a848060de7edf5cf2a0ca22735a75ca078aea3fe587"
     },
     {
       "path": "apps/desktop/src-tauri/resources/interface-sfx/interface-blocked.wav",
-      "bytes": 19244,
-      "sha256": "cca2d0c8e771ca639449f499483f39070817e5dfef8dbc817b5421fceecebd7d"
+      "bytes": 67508,
+      "sha256": "1a03bc4feb1b46fc7d9f39429c769323de584608ebf9356dc3a8585d33ca4ce3"
     },
     {
       "path": "apps/desktop/src-tauri/resources/interface-sfx/interface-got-it.wav",
-      "bytes": 14444,
-      "sha256": "6062e714edfc7f8c588dabaeebe0c2c1b54ef87fb6359901c24292131e0f940e"
+      "bytes": 82764,
+      "sha256": "6fe6b4a9f1e2f522c2c9a5b91774bbee1531a6ec640e3462b6c3ebffa4412cb4"
     },
     {
       "path": "apps/desktop/src-tauri/resources/interface-sfx/interface-no.wav",
-      "bytes": 15404,
-      "sha256": "ee34cb51b7437c0973554144970088f2178dc513c2d1d5af3b10c18e3d56ac0d"
+      "bytes": 61168,
+      "sha256": "ad324631d40a3279c9b1f8fe57f32405e1bb0d8bea89e2ed68b7fa06bc252ee1"
     },
     {
       "path": "apps/desktop/src-tauri/resources/interface-sfx/interface-open.wav",
@@ -1153,8 +1158,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/earcons.rs",
-      "bytes": 19151,
-      "sha256": "6a9fc625c63acb90c1f7b2d75bebd620cabae0eaa872c69f20416dc021e57cd3"
+      "bytes": 20078,
+      "sha256": "c023f4db9fe9383d6aeab35597b650311ff895360903718bded091f12922d774"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/host.rs",
@@ -17608,8 +17613,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 50908,
-      "sha256": "91c474d2a1fdee89cc724ed8e800cf65c52aa9d6bacf19f2a3d35f76840c01d4"
+      "bytes": 51478,
+      "sha256": "d4c84d2941fcb6aede4d4d5b23d20488054a203b5bc4982f19a5ab876d266a6f"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -18632,6 +18637,11 @@
       "sha256": "43551ce974f7b8c36e0aec5bdc48bbb4a0fa37928b0e5fee41d01ba1a869ca3f"
     },
     {
+      "path": "docs/governance/records/2026-12-22-cr-c6-spoken-cues.md",
+      "bytes": 11558,
+      "sha256": "4ee06f56d617dd95ac9729c835bb6c2ef21208102327d07c7bf0fe80420b9617"
+    },
+    {
       "path": "docs/operations/GSI-REPLAY.md",
       "bytes": 6880,
       "sha256": "08873371cea87fe4309a118ac04abd7700ab59166bab7e20ccf7e4a78f424ff8"
@@ -19577,14 +19587,24 @@
       "sha256": "ae401499f023f8c9e0a0760318d4ab74dd9770b9b76add57b78300edc8a16db2"
     },
     {
+      "path": "tools/audio/cut_interface_voice.py",
+      "bytes": 9454,
+      "sha256": "44ce25d391e8dff4858317777673b3e4bb7e6a241c9fe9954e70c315cf55fa0d"
+    },
+    {
       "path": "tools/audio/gen_interface_sounds.py",
-      "bytes": 2492,
-      "sha256": "e76fa69dfb9f5299731b096c841666ad93bf86a53ab1309a771d81ae6506d584"
+      "bytes": 2963,
+      "sha256": "667fa67c74717b1e350a947f826fbf4cd55dd727b9ef2587648bb9d407606e98"
+    },
+    {
+      "path": "tools/audio/test_cut_interface_voice.py",
+      "bytes": 9286,
+      "sha256": "fff7a4a9de94318ae3df565f40641bf5938564f9ae7d3ff3888579031217975c"
     },
     {
       "path": "tools/audio/test_gen_interface_sounds.py",
-      "bytes": 2737,
-      "sha256": "ba4a85795427caf044c8a337a2479a3b1882b44b7d6295c2d40a90962b47d2c9"
+      "bytes": 2952,
+      "sha256": "72d5b1c443edcedcaf3336065bb9eb5171ee0253948095f4e6b1f3fa6b88ad16"
     },
     {
       "path": "tools/banner-warmup/README.md",

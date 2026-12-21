@@ -75,8 +75,10 @@ class InterfaceSounds(unittest.TestCase):
             self.assertLessEqual(abs(s[-1]), 50, n)
             self.assertLessEqual(max(abs(b - a) for a, b in zip(s, s[1:])), 800, n)
 
-    def test_bundled_files_match_generator(self):
-        for n in NAMES:
+    def test_bundled_open_matches_generator(self):
+        # only the open cue is a generated tone; the other three bundled files are spoken words cut by
+        # cut_interface_voice.py (checked against PROVENANCE.json in test_cut_interface_voice.py)
+        for n in ["interface-open"]:
             bundled = os.path.join(g.DEFAULT_OUT, n + ".wav")
             self.assertEqual(blob(bundled), blob(self.path(n)), n)
 
