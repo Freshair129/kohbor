@@ -538,13 +538,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/command_error.rs",
-      "bytes": 4478,
-      "sha256": "976f27cdf3df1d7a1b342abdaeee8d1192364696bd85041d1b954f03c9944b71"
+      "bytes": 4590,
+      "sha256": "09b176d00be3c0810bbe5f600930ac30efe4d84a18d02faeb0c1fc1502b8897c"
     },
     {
       "path": "apps/desktop/src-tauri/src/commands.rs",
-      "bytes": 105181,
-      "sha256": "242110139dc4d4aaaab5acee21853335435597b0c7f375278addfd7a7e8f37f6"
+      "bytes": 107345,
+      "sha256": "61ac6b78863e0152589aa086a8c3023518624cb123baffd86c88ee45f0d801c6"
     },
     {
       "path": "apps/desktop/src-tauri/src/containment.rs",
@@ -973,8 +973,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/ptt_hotkey.rs",
-      "bytes": 45542,
-      "sha256": "7d181f235182eef6733b6e688fd10d33cc39b9fc50ffb7fb481641f29ab81cee"
+      "bytes": 45634,
+      "sha256": "7b817e021e04e7501be56e833ed25d926caf27071a20e7313a6c16022c20ab46"
     },
     {
       "path": "apps/desktop/src-tauri/src/replay_autofetch.rs",
