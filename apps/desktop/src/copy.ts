@@ -670,6 +670,52 @@ export const GAME_DATA_COPY = {
   },
 } as const;
 
+/**
+ * Game Data delivery (UPDATE-006, UPDATE-007): the page states, the first-view disclosure and the
+ * Settings switch. Thai and English wording follows governance/records/2026-12-21-cr-gamedata-text-images.md
+ * section 9; the wording is the owner's to edit. Reason codes are shown as received, never translated.
+ */
+export const GAME_DATA_DELIVERY_COPY = {
+  th: {
+    label: "ดาวน์โหลดข้อมูลเกมจากเซิร์ฟเวอร์ Kohbor",
+    disclosure: "Kohbor ดาวน์โหลดชื่อ คำอธิบาย และภาพของข้อมูลเกมจากเซิร์ฟเวอร์ของ Kohbor ผู้ดูแลเซิร์ฟเวอร์เห็นที่อยู่ IP เวลา และเลขบิลด์ และอาจเชื่อมกับบัญชีที่ลงชื่อเข้าใช้ได้จาก IP เดียวกัน ปิดได้ในตั้งค่า",
+    disclosureOk: "เข้าใจแล้ว",
+    turnOff: "ปิดการดาวน์โหลด",
+    downloading: "กำลังดาวน์โหลดชื่อ คำอธิบาย และภาพของข้อมูลเกม",
+    waiting: "จะดาวน์โหลดชื่อและภาพหลังจบแมตช์",
+    failed: (code: string) => `ดาวน์โหลดชื่อและภาพไม่สำเร็จ (${code}) จึงแสดงชื่อจากรหัสยูนิตและภาพแทน`,
+    // Not in the CR: the names are in use and only images failed, so the sentence must not say names come from unit ids.
+    failedImages: (code: string) => `ดาวน์โหลดภาพไม่สำเร็จ (${code}) จึงแสดงภาพแทน`,
+    rejected: (code: string) => `ไฟล์ข้อมูลไม่ผ่านการตรวจสอบ จึงไม่ถูกใช้ (${code})`,
+    notPublished: (build: number) => `ยังไม่มีชุดชื่อและภาพสำหรับ build ${build} บนเซิร์ฟเวอร์`,
+    off: "ปิดการดาวน์โหลดข้อมูลเกมไว้ จึงแสดงชื่อจากรหัสยูนิตและภาพแทน",
+    retry: "ลองใหม่",
+    openSettings: "เปิดตั้งค่า",
+    downloadedOn: (date: string) => `ชื่อ คำอธิบาย และภาพ: ดาวน์โหลดเมื่อ ${date}`,
+    saveFailed: "บันทึกการตั้งค่านี้ไม่ได้",
+    // Not in the CR: shown in Settings while this build has no data key, so the switch does not suggest a download that cannot happen.
+    noKey: "โปรแกรมรุ่นนี้ยังไม่มีกุญแจตรวจไฟล์ข้อมูลเกม จึงยังไม่ดาวน์โหลดอะไร",
+  },
+  en: {
+    label: "Download game data from Kohbor's server",
+    disclosure: "Kohbor downloads the game dataset's names, descriptions and images from Kohbor's server. The server operator sees your IP address, the time and the build number, and could relate them to a signed-in account by the same IP address. You can turn this off in Settings.",
+    disclosureOk: "Got it",
+    turnOff: "Turn off downloads",
+    downloading: "Downloading the game dataset's names, descriptions and images",
+    waiting: "Names and images will download after the match",
+    failed: (code: string) => `Could not download names and images (${code}), so names come from unit ids and portraits are placeholders`,
+    failedImages: (code: string) => `Could not download images (${code}), so portraits are placeholders`,
+    rejected: (code: string) => `A data file failed its check and was not used (${code})`,
+    notPublished: (build: number) => `The server has no names and images for build ${build} yet`,
+    off: "Game data downloads are off, so names come from unit ids and portraits are placeholders",
+    retry: "Retry",
+    openSettings: "Open Settings",
+    downloadedOn: (date: string) => `Names, descriptions and images: downloaded on ${date}`,
+    saveFailed: "Could not save this setting",
+    noKey: "This build has no data key for the game dataset yet, so nothing is downloaded",
+  },
+} as const;
+
 export const AI_PROVIDER_COPY = {
   th: {
     title: "ผู้ให้บริการ AI และโมเดล",

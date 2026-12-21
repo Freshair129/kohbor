@@ -18,6 +18,7 @@ import { LastSeenSetting } from "./settings/LastSeenSetting";
 import { OwnHero } from "./OwnHero";
 import { OverviewPage } from "./overview/OverviewPage";
 import { NewsSettings } from "./overview/NewsSettings";
+import { GameDataDeliverySetting } from "./settings/GameDataDeliverySetting";
 import { OpenDotaSettings } from "./overview/OpenDotaSettings";
 import { PacksPage } from "./packs/PacksPage";
 import { StorePage } from "./store/StorePage";
@@ -145,7 +146,7 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
       previousRoute.current = activePage;
     }
   }, [activePage]);
-  const [settingsEntryPoint, setSettingsEntryPoint] = useState<"hero-card" | "replay-ai" | "hotkeys" | null>(null);
+  const [settingsEntryPoint, setSettingsEntryPoint] = useState<"hero-card" | "replay-ai" | "hotkeys" | "privacy-data" | null>(null);
   const [analyticsDetail, setAnalyticsDetail] = useState<AnalyticsReplayDetailsRoute | null>(null);
   const [analyticsRestore, setAnalyticsRestore] = useState<AnalyticsReturnContext | null>(null);
   const [openReplayLibraryNonce, setOpenReplayLibraryNonce] = useState(0);
@@ -295,6 +296,11 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
     setSettingsEntryPoint(null);
     setActivePage("settings");
     window.setTimeout(() => setSettingsEntryPoint("hotkeys"), 0);
+  };
+  // The Game Data row's "Open Settings" link: Settings > Privacy & data, where the download switch is.
+  const openPrivacySettings = () => {
+    setSettingsEntryPoint("privacy-data");
+    setActivePage("settings");
   };
   const openHeroCardSettings = () => {
     setSettingsEntryPoint("hero-card");
@@ -453,7 +459,7 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
             <AnalyticsDetailsPanel locale={displayLocale} detail={analyticsDetail} onBack={returnToAnalyticsPage} />
           </Suspense>}
 
-          {activePage === "gamedata" && <GameDataPage locale={displayLocale} active />}
+          {activePage === "gamedata" && <GameDataPage locale={displayLocale} active onOpenPrivacySettings={openPrivacySettings} />}
 
           {activePage === "settings" && (
             <div className="shell-screen shell-settings">
@@ -508,7 +514,7 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
                 ),
                 "replay-ai": <AnalyticsSettings locale={displayLocale} />,
                 hotkeys: <><ShowHotkeySettings locale={displayLocale} /><VoiceSettings locale={displayLocale} /><AdviceSettings locale={displayLocale} /></>,
-                "privacy-data": <><DraftSettings /><NewsSettings locale={displayLocale} /><OpenDotaSettings locale={displayLocale} /></>,
+                "privacy-data": <><DraftSettings /><NewsSettings locale={displayLocale} /><OpenDotaSettings locale={displayLocale} /><GameDataDeliverySetting locale={displayLocale} /></>,
                 developer: (
                   <section className="settings-preferences-card" aria-label={displayLocale === "th" ? "ตั้งค่านักพัฒนา" : "Developer preferences"}>
                     <label className="settings-field-row">
