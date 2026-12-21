@@ -22,6 +22,9 @@ pub(crate) mod ui_evidence;
 #[cfg(any(feature = "lab", debug_assertions))]
 pub mod dev {
     use super::*;
+    #[cfg(feature = "lab")]
+    use crate::command_error::CommandError;
+    use crate::command_error::CommandResult;
     use kohbor_lab::{sandbox, Resolved};
     use serde::Deserialize;
     use serde_json::{json, Value};
@@ -209,20 +212,20 @@ pub mod dev {
     }
 
     #[tauri::command(async)]
-    pub fn lab_describe(app: tauri::AppHandle) -> Result<Value, String> {
+    pub fn lab_describe(app: tauri::AppHandle) -> CommandResult<Value> {
         require()?;
         data_dir(&app)?;
         Ok(with_slot(|s| describe_with_context(s)))
     }
 
     #[tauri::command(async)]
-    pub fn lab_last_trace() -> Result<Value, String> {
+    pub fn lab_last_trace() -> CommandResult<Value> {
         require()?;
         Ok(with_slot(|s| s.last_trace.clone().unwrap_or(Value::Null)))
     }
 
     #[tauri::command(async)]
-    pub fn lab_export(app: tauri::AppHandle) -> Result<String, String> {
+    pub fn lab_export(app: tauri::AppHandle) -> CommandResult<String> {
         require()?;
         data_dir(&app)?;
         Ok(with_slot(|s| s.resolved.effective.export_json()))
@@ -233,7 +236,7 @@ pub mod dev {
     /// environment-supplied path; `KOHBOR_LAB_PROFILE` only selects what is READ at
     /// startup). The result is kept for the next detector rebuild.
     #[tauri::command(async)]
-    pub fn lab_apply_edits(app: tauri::AppHandle, edits: Vec<Edit>) -> Result<Value, String> {
+    pub fn lab_apply_edits(app: tauri::AppHandle, edits: Vec<Edit>) -> CommandResult<Value> {
         require()?;
         let data_dir = data_dir(&app)?;
         with_slot(|s| {
@@ -481,7 +484,7 @@ pub mod dev {
     }
 
     #[tauri::command(async)]
-    pub fn lab_layout_get(app: tauri::AppHandle) -> Result<Value, String> {
+    pub fn lab_layout_get(app: tauri::AppHandle) -> CommandResult<Value> {
         require()?;
         data_dir(&app)?;
         Ok(with_slot(|s| layout_view(s)))
@@ -495,10 +498,10 @@ pub mod dev {
         layout: LayoutIn,
         monitor_w: u32,
         monitor_h: u32,
-    ) -> Result<Value, String> {
+    ) -> CommandResult<Value> {
         require()?;
         if !(320..=16_384).contains(&monitor_w) || !(240..=16_384).contains(&monitor_h) {
-            return Err("MONITOR_SIZE_OUT_OF_RANGE".to_owned());
+            return Err("MONITOR_SIZE_OUT_OF_RANGE".into());
         }
         let monitor = crate::overlay::MonitorRect {
             x: 0,
@@ -526,7 +529,7 @@ pub mod dev {
 
     /// Validate the layout like a profile file and write the fixed dev override file.
     #[tauri::command(async)]
-    pub fn lab_layout_apply(app: tauri::AppHandle, layout: LayoutIn) -> Result<Value, String> {
+    pub fn lab_layout_apply(app: tauri::AppHandle, layout: LayoutIn) -> CommandResult<Value> {
         require()?;
         let data_dir = data_dir(&app)?;
         with_slot(|s| {
@@ -546,7 +549,7 @@ pub mod dev {
 
     /// The layout as JSON for copying; no paths, no identifiers.
     #[tauri::command(async)]
-    pub fn lab_layout_export(app: tauri::AppHandle) -> Result<String, String> {
+    pub fn lab_layout_export(app: tauri::AppHandle) -> CommandResult<String> {
         require()?;
         data_dir(&app)?;
         Ok(with_slot(|s| {
@@ -557,7 +560,7 @@ pub mod dev {
     }
 
     #[tauri::command(async)]
-    pub fn lab_hud_layout_get(app: tauri::AppHandle) -> Result<Value, String> {
+    pub fn lab_hud_layout_get(app: tauri::AppHandle) -> CommandResult<Value> {
         require()?;
         data_dir(&app)?;
         Ok(with_slot(|s| hud_layout_view(&s.resolved.effective)))
@@ -567,7 +570,7 @@ pub mod dev {
     pub fn lab_hud_layout_apply(
         app: tauri::AppHandle,
         modules: Vec<HudLayoutIn>,
-    ) -> Result<Value, String> {
+    ) -> CommandResult<Value> {
         require()?;
         let data_dir = data_dir(&app)?;
         with_slot(|s| {
@@ -586,7 +589,7 @@ pub mod dev {
     }
 
     #[tauri::command(async)]
-    pub fn lab_hud_layout_reset(app: tauri::AppHandle) -> Result<Value, String> {
+    pub fn lab_hud_layout_reset(app: tauri::AppHandle) -> CommandResult<Value> {
         require()?;
         let data_dir = data_dir(&app)?;
         with_slot(|s| {
@@ -611,7 +614,7 @@ pub mod dev {
     }
 
     #[tauri::command(async)]
-    pub fn lab_hud_preview(seconds: u64) -> Result<Value, String> {
+    pub fn lab_hud_preview(seconds: u64) -> CommandResult<Value> {
         require()?;
         // Never replace real match data with synthetic numbers.
         preview_refusal(crate::hud::real_hud_visible())?;
@@ -622,7 +625,7 @@ pub mod dev {
     /// The reference screenshot as a data URL, only from the fixed dev location under the app
     /// data dir (never from the repository or the installer). `None` when it is absent.
     #[tauri::command(async)]
-    pub fn lab_reference_image(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    pub fn lab_reference_image(app: tauri::AppHandle) -> CommandResult<Option<String>> {
         use base64::Engine;
         require()?;
         let data_dir = data_dir(&app)?;
@@ -638,7 +641,7 @@ pub mod dev {
 
     /// Replay supplied ticks with the current profile, optionally compared with edits.
     #[tauri::command(async)]
-    pub fn lab_replay(ticks: Value, edits: Option<Vec<Edit>>) -> Result<Value, String> {
+    pub fn lab_replay(ticks: Value, edits: Option<Vec<Edit>>) -> CommandResult<Value> {
         require()?;
         let ticks = sandbox::ticks_from_json(&ticks)?;
         with_slot(|s| {
@@ -944,7 +947,7 @@ pub mod dev {
         if window.label() == "control" {
             Ok(())
         } else {
-            Err("CAPABILITY_UNAVAILABLE".to_owned())
+            Err("CAPABILITY_UNAVAILABLE".into())
         }
     }
 
@@ -966,16 +969,18 @@ pub mod dev {
     pub fn lab_minimap_recorder_status(
         app: tauri::AppHandle,
         window: tauri::WebviewWindow,
-    ) -> Result<Value, String> {
+    ) -> CommandResult<Value> {
         require_control_window(&window)?;
         #[cfg(feature = "lab")]
         {
-            minimap_recorder_service(&app)?.status_value()
+            minimap_recorder_service(&app)?
+                .status_value()
+                .map_err(CommandError::from)
         }
         #[cfg(not(feature = "lab"))]
         {
             let _ = app;
-            Err("CAPABILITY_UNAVAILABLE".to_owned())
+            Err("CAPABILITY_UNAVAILABLE".into())
         }
     }
 
@@ -986,7 +991,7 @@ pub mod dev {
         enabled: bool,
         sampling_rate_fps: u8,
         total_cap_bytes: u64,
-    ) -> Result<Value, String> {
+    ) -> CommandResult<Value> {
         require_control_window(&window)?;
         #[cfg(feature = "lab")]
         {
@@ -996,12 +1001,12 @@ pub mod dev {
                 sampling_rate_fps,
                 total_cap_bytes,
             })?;
-            service.status_value()
+            service.status_value().map_err(CommandError::from)
         }
         #[cfg(not(feature = "lab"))]
         {
             let _ = (app, enabled, sampling_rate_fps, total_cap_bytes);
-            Err("CAPABILITY_UNAVAILABLE".to_owned())
+            Err("CAPABILITY_UNAVAILABLE".into())
         }
     }
 
@@ -1010,18 +1015,18 @@ pub mod dev {
         app: tauri::AppHandle,
         window: tauri::WebviewWindow,
         match_hash: String,
-    ) -> Result<Value, String> {
+    ) -> CommandResult<Value> {
         require_control_window(&window)?;
         #[cfg(feature = "lab")]
         {
             let service = minimap_recorder_service(&app)?;
             service.delete_match(&match_hash)?;
-            service.status_value()
+            service.status_value().map_err(CommandError::from)
         }
         #[cfg(not(feature = "lab"))]
         {
             let _ = (app, match_hash);
-            Err("CAPABILITY_UNAVAILABLE".to_owned())
+            Err("CAPABILITY_UNAVAILABLE".into())
         }
     }
 
@@ -1029,7 +1034,7 @@ pub mod dev {
     pub fn lab_minimap_recorder_open_folder(
         app: tauri::AppHandle,
         window: tauri::WebviewWindow,
-    ) -> Result<(), String> {
+    ) -> CommandResult<()> {
         require_control_window(&window)?;
         #[cfg(feature = "lab")]
         {
@@ -1039,12 +1044,12 @@ pub mod dev {
                 .arg(service.folder())
                 .spawn()
                 .map(|_| ())
-                .map_err(|_| "MINIMAP_RECORDING_FOLDER_OPEN_FAILED".to_owned())
+                .map_err(|_| CommandError::from("MINIMAP_RECORDING_FOLDER_OPEN_FAILED"))
         }
         #[cfg(not(feature = "lab"))]
         {
             let _ = app;
-            Err("CAPABILITY_UNAVAILABLE".to_owned())
+            Err("CAPABILITY_UNAVAILABLE".into())
         }
     }
 }
@@ -1054,6 +1059,7 @@ pub mod dev {
 /// "unavailable". No Lab logic, no file or environment access.
 #[cfg(all(feature = "demo", not(any(feature = "lab", debug_assertions))))]
 pub mod dev {
+    use crate::command_error::CommandResult;
     use serde_json::{json, Value};
 
     const UNAVAILABLE: &str = "CAPABILITY_UNAVAILABLE";
@@ -1063,69 +1069,69 @@ pub mod dev {
         json!({"available": false})
     }
     #[tauri::command(async)]
-    pub fn lab_describe() -> Result<Value, String> {
-        Err(UNAVAILABLE.to_owned())
+    pub fn lab_describe() -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
-    pub fn lab_last_trace() -> Result<Value, String> {
-        Err(UNAVAILABLE.to_owned())
+    pub fn lab_last_trace() -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
-    pub fn lab_export() -> Result<String, String> {
-        Err(UNAVAILABLE.to_owned())
+    pub fn lab_export() -> CommandResult<String> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
-    pub fn lab_apply_edits() -> Result<Value, String> {
-        Err(UNAVAILABLE.to_owned())
+    pub fn lab_apply_edits() -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
-    pub fn lab_replay() -> Result<Value, String> {
-        Err(UNAVAILABLE.to_owned())
+    pub fn lab_replay() -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
-    pub fn lab_layout_get() -> Result<Value, String> {
-        Err(UNAVAILABLE.to_owned())
+    pub fn lab_layout_get() -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
-    pub fn lab_layout_preview() -> Result<Value, String> {
-        Err(UNAVAILABLE.to_owned())
+    pub fn lab_layout_preview() -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
-    pub fn lab_layout_apply() -> Result<Value, String> {
-        Err(UNAVAILABLE.to_owned())
+    pub fn lab_layout_apply() -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
-    pub fn lab_layout_export() -> Result<String, String> {
-        Err(UNAVAILABLE.to_owned())
+    pub fn lab_layout_export() -> CommandResult<String> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
-    pub fn lab_hud_layout_get() -> Result<Value, String> {
-        Err(UNAVAILABLE.to_owned())
+    pub fn lab_hud_layout_get() -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
-    pub fn lab_hud_layout_apply(modules: Value) -> Result<Value, String> {
+    pub fn lab_hud_layout_apply(modules: Value) -> CommandResult<Value> {
         let _ = modules;
-        Err(UNAVAILABLE.to_owned())
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
-    pub fn lab_hud_layout_reset() -> Result<Value, String> {
-        Err(UNAVAILABLE.to_owned())
+    pub fn lab_hud_layout_reset() -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
-    pub fn lab_hud_preview(seconds: u64) -> Result<Value, String> {
+    pub fn lab_hud_preview(seconds: u64) -> CommandResult<Value> {
         let _ = seconds;
-        Err(UNAVAILABLE.to_owned())
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
-    pub fn lab_reference_image() -> Result<Option<String>, String> {
-        Err(UNAVAILABLE.to_owned())
+    pub fn lab_reference_image() -> CommandResult<Option<String>> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
     pub fn lab_minimap_recorder_status(
         _app: tauri::AppHandle,
         _window: tauri::WebviewWindow,
-    ) -> Result<Value, String> {
-        Err(UNAVAILABLE.to_owned())
+    ) -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
     pub fn lab_minimap_recorder_set(
@@ -1134,23 +1140,23 @@ pub mod dev {
         _enabled: bool,
         _sampling_rate_fps: u8,
         _total_cap_bytes: u64,
-    ) -> Result<Value, String> {
-        Err(UNAVAILABLE.to_owned())
+    ) -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
     pub fn lab_minimap_recorder_delete(
         _app: tauri::AppHandle,
         _window: tauri::WebviewWindow,
         _match_hash: String,
-    ) -> Result<Value, String> {
-        Err(UNAVAILABLE.to_owned())
+    ) -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]
     pub fn lab_minimap_recorder_open_folder(
         _app: tauri::AppHandle,
         _window: tauri::WebviewWindow,
-    ) -> Result<(), String> {
-        Err(UNAVAILABLE.to_owned())
+    ) -> CommandResult<()> {
+        Err(UNAVAILABLE.into())
     }
 }
 
