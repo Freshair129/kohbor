@@ -14233,13 +14233,13 @@
     },
     {
       "path": "apps/desktop/src/orb/OrbStage.tsx",
-      "bytes": 17740,
-      "sha256": "84103a6d054312e3797f424d9d5e8093c6f8eb27dce59fca047c435a40227e50"
+      "bytes": 17758,
+      "sha256": "36ea76a9990100834d07b8246b02b32a1a6027fbe8df8e5d7acf6d6bece7b0b4"
     },
     {
       "path": "apps/desktop/src/orb/VoiceRingMark.tsx",
-      "bytes": 1867,
-      "sha256": "54020e81c5c25cf9d23fcc7c720515ce04526b5ed50aa0de2fce7c5130975ea2"
+      "bytes": 2669,
+      "sha256": "fcb38b1ce4ebebb3021df2d4e2a879034fedae24fb16c41b9bedac3467c6cc2c"
     },
     {
       "path": "apps/desktop/src/orb/orb.css",
@@ -15608,8 +15608,8 @@
     },
     {
       "path": "apps/desktop/tests/orb-ring-render.test.ts",
-      "bytes": 4980,
-      "sha256": "d90af77d311fcb2ce408ef3aca410896af709163d90ff7c3ded560e6c5c52267"
+      "bytes": 6736,
+      "sha256": "d2ed8ac62e906a791c186a25b33baaa80541624de3fa41e5cd4a5729efc53404"
     },
     {
       "path": "apps/desktop/tests/orb-ring.test.ts",
