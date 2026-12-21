@@ -1,5 +1,8 @@
 //! What the host holds of the Game Data text and image set for the app's dataset build
 //! (UPDATE-007): the set shipped in the installer and the files delivery verified and cached.
+//! The same store, opened for [`Purpose::Numbers`], holds the cooldown table of the installed
+//! Dota build (UPDATE-006): its own manifest and state file, no installer folder, and the same
+//! content-addressed `files/` folder.
 //!
 //! - **Installer** (`<resource dir>/gamedata/b<build>/`): read-only. Each file is read once at
 //!   start, within the cap of its kind, and passes the content check of its kind before it
@@ -29,17 +32,50 @@ use serde_json::Value;
 
 /// The file kinds of UPDATE-007.
 pub(crate) const TEXT_AND_IMAGES: [FileKind; 2] = [FileKind::Text, FileKind::Image];
+/// The file kind of UPDATE-006.
+pub(crate) const NUMBERS: [FileKind; 1] = [FileKind::Numbers];
 
 const CACHE_DIR: &str = "gamedata-cache";
 const FILES_DIR: &str = "files";
-const MANIFEST_FILE: &str = "manifest.text-images.json";
-const STATE_FILE: &str = "state.text-images.json";
 const IMAGE_SUFFIX: &str = "__portrait_landscape.png";
 /// Directory entries looked at in one folder. The limit of one build is 256 files; the cache may
 /// also hold files of earlier publishes.
 const MAX_SCANNED: usize = 4 * MAX_FILES;
 
 type Held = (&'static str, [u8; 32]);
+
+/// What a store is for. Each purpose has its own held manifest and state file, also when the
+/// build is the same, as [`kohbor_gamedata::sync`] requires.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Purpose {
+    /// Text and portraits of the dataset build (UPDATE-007).
+    TextImages,
+    /// The cooldown table of the installed Dota build (UPDATE-006).
+    Numbers,
+}
+
+impl Purpose {
+    pub(crate) fn wanted(self) -> &'static [FileKind] {
+        match self {
+            Self::TextImages => &TEXT_AND_IMAGES,
+            Self::Numbers => &NUMBERS,
+        }
+    }
+
+    fn manifest_file(self) -> &'static str {
+        match self {
+            Self::TextImages => "manifest.text-images.json",
+            Self::Numbers => "manifest.numbers.json",
+        }
+    }
+
+    fn state_file(self) -> &'static str {
+        match self {
+            Self::TextImages => "state.text-images.json",
+            Self::Numbers => "state.numbers.json",
+        }
+    }
+}
 
 fn tag(kind: FileKind) -> &'static str {
     match kind {
@@ -94,6 +130,10 @@ pub(crate) fn valid_unit_id(unit_id: &str) -> bool {
 
 fn text_name(build: u32) -> String {
     format!("gamedata-b{build}.text.json")
+}
+
+fn numbers_name(build: u32) -> String {
+    format!("cooldowns-b{build}.numbers.json")
 }
 
 fn image_name(unit_id: &str) -> String {
@@ -169,9 +209,13 @@ struct Inner {
     held: Option<Manifest>,
     fetched_at: Option<u64>,
     seen: Option<Cached>,
+    /// Hashes of the files this run fetched, verified and kept. A held file that is not here was
+    /// kept by an earlier run.
+    kept_this_run: HashSet<[u8; 32]>,
 }
 
 pub(crate) struct Store {
+    purpose: Purpose,
     build: u32,
     cache_dir: PathBuf,
     inner: Mutex<Inner>,
@@ -186,14 +230,33 @@ impl Store {
         data_dir: &Path,
         keys: &[DataKey],
     ) -> Self {
+        Self::open_purpose(Purpose::TextImages, build, resource_dir, data_dir, keys)
+    }
+
+    /// The store of the cooldown table of the installed build. The tables bundled in the app are
+    /// not files of this store: they are compiled in and chosen by `enemy_timers`.
+    pub(crate) fn open_numbers(build: u32, data_dir: &Path, keys: &[DataKey]) -> Self {
+        Self::open_purpose(Purpose::Numbers, build, None, data_dir, keys)
+    }
+
+    fn open_purpose(
+        purpose: Purpose,
+        build: u32,
+        resource_dir: Option<&Path>,
+        data_dir: &Path,
+        keys: &[DataKey],
+    ) -> Self {
         let cache_dir = data_dir.join(CACHE_DIR).join(format!("b{build}"));
         let (installer, installer_complete) = resource_dir
             .map(|dir| scan_installer(&dir.join("gamedata").join(format!("b{build}")), build))
             .unwrap_or_default();
         let cached = scan_cache(&cache_dir.join(FILES_DIR));
-        let held = read_bounded(&cache_dir.join(MANIFEST_FILE), MAX_MANIFEST_BYTES as u64)
-            .and_then(|bytes| verify_manifest(&bytes, build, None, keys).ok());
-        let state = read_bounded(&cache_dir.join(STATE_FILE), 4096)
+        let held = read_bounded(
+            &cache_dir.join(purpose.manifest_file()),
+            MAX_MANIFEST_BYTES as u64,
+        )
+        .and_then(|bytes| verify_manifest(&bytes, build, None, keys).ok());
+        let state = read_bounded(&cache_dir.join(purpose.state_file()), 4096)
             .and_then(|bytes| serde_json::from_slice::<StateFile>(&bytes).ok())
             .filter(|state| state.schema_version == 1);
         let fetched_at = state.as_ref().and_then(|state| state.fetched_at);
@@ -204,6 +267,7 @@ impl Store {
             })
         });
         Self {
+            purpose,
             build,
             cache_dir,
             inner: Mutex::new(Inner {
@@ -213,6 +277,7 @@ impl Store {
                 fetched_at: held.as_ref().and(fetched_at),
                 held,
                 seen,
+                kept_this_run: HashSet::new(),
             }),
         }
     }
@@ -221,13 +286,17 @@ impl Store {
         self.build
     }
 
+    pub(crate) fn purpose(&self) -> Purpose {
+        self.purpose
+    }
+
     pub(crate) fn set_state(&self) -> SetState {
         let inner = lock(&self.inner);
         if inner.installer_complete {
             return SetState::Installer;
         }
         match &inner.held {
-            Some(manifest) if complete(manifest, &TEXT_AND_IMAGES, &View(&inner)) => {
+            Some(manifest) if complete(manifest, self.purpose.wanted(), &View(&inner)) => {
                 SetState::Cache
             }
             Some(_) => SetState::Partial,
@@ -278,7 +347,7 @@ impl Store {
         };
         let bytes = serde_json::to_vec(&state).map_err(std::io::Error::other)?;
         std::fs::create_dir_all(&self.cache_dir)?;
-        crate::atomic::write(&self.cache_dir.join(STATE_FILE), &bytes)
+        crate::atomic::write(&self.cache_dir.join(self.purpose.state_file()), &bytes)
     }
 
     fn file_path(&self, kind: FileKind, hash: &[u8; 32]) -> PathBuf {
@@ -325,6 +394,31 @@ impl Store {
             .then(|| self.cached_file(&image_name(unit_id)))
             .flatten()
     }
+
+    /// The cooldown table of the manifest in use, hashed and checked again, with whether this
+    /// run fetched it (`true`) or an earlier run did (`false`). Only a store opened for
+    /// [`Purpose::Numbers`] has one.
+    pub(crate) fn cached_numbers(&self) -> Option<CachedNumbers> {
+        if self.purpose != Purpose::Numbers {
+            return None;
+        }
+        let bytes = self.cached_file(&numbers_name(self.build))?;
+        let hash = sha256(&bytes);
+        let delivered = lock(&self.inner).kept_this_run.contains(&hash);
+        Some(CachedNumbers {
+            bytes,
+            sha256: hash,
+            delivered,
+        })
+    }
+}
+
+/// A verified cooldown table read from the cache.
+pub(crate) struct CachedNumbers {
+    pub(crate) bytes: Vec<u8>,
+    pub(crate) sha256: [u8; 32],
+    /// This run fetched it; otherwise an earlier run did.
+    pub(crate) delivered: bool,
 }
 
 /// A read-only view for [`complete`].
@@ -364,9 +458,9 @@ impl Shelf for RoundShelf<'_> {
         let parent = path.parent().ok_or(ShelfFailure)?;
         std::fs::create_dir_all(parent).map_err(|_| ShelfFailure)?;
         crate::atomic::write(&path, bytes).map_err(|_| ShelfFailure)?;
-        lock(&self.0.inner)
-            .cached
-            .insert((tag(file.kind), file.sha256));
+        let mut inner = lock(&self.0.inner);
+        inner.cached.insert((tag(file.kind), file.sha256));
+        inner.kept_this_run.insert(file.sha256);
         Ok(())
     }
 
@@ -376,14 +470,17 @@ impl Shelf for RoundShelf<'_> {
         wanted: &[FileKind],
         bytes: &[u8],
     ) -> Result<(), ShelfFailure> {
-        if wanted != TEXT_AND_IMAGES || manifest.build != self.0.build {
+        if wanted != self.0.purpose.wanted() || manifest.build != self.0.build {
             return Err(ShelfFailure);
         }
         let fetched_at = now_unix();
         let kept = Cached::from(manifest);
         std::fs::create_dir_all(&self.0.cache_dir).map_err(|_| ShelfFailure)?;
-        crate::atomic::write(&self.0.cache_dir.join(MANIFEST_FILE), bytes)
-            .map_err(|_| ShelfFailure)?;
+        crate::atomic::write(
+            &self.0.cache_dir.join(self.0.purpose.manifest_file()),
+            bytes,
+        )
+        .map_err(|_| ShelfFailure)?;
         let seen = {
             let mut inner = lock(&self.0.inner);
             let seen = match inner.seen {
@@ -468,6 +565,7 @@ fn scan_cache(dir: &Path) -> HashSet<Held> {
             continue;
         };
         let kind = match kind {
+            "numbers" => FileKind::Numbers,
             "text" => FileKind::Text,
             "image" => FileKind::Image,
             _ => continue,
@@ -490,6 +588,10 @@ pub(crate) mod tests {
 
     pub(crate) const PNG: &[u8] = b"\x89PNG\r\n\x1a\nsynthetic kobold";
     pub(crate) const PNG_2: &[u8] = b"\x89PNG\r\n\x1a\nsynthetic wolf";
+
+    pub(crate) fn hex_of(hash: &[u8; 32]) -> String {
+        hex(hash)
+    }
 
     pub(crate) fn temp_dir(tag: &str) -> PathBuf {
         static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);

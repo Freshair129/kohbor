@@ -2946,7 +2946,9 @@
           "tools/gamedata/extract.py",
           "tools/gamedata/normalize.py",
           "tools/gamedata/curate.py",
-          "tools/gamedata/build.py"
+          "tools/gamedata/build.py",
+          "apps/desktop/src-tauri/src/gamedata_delivery.rs",
+          "apps/desktop/src-tauri/src/gamedata_store.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -7475,7 +7477,14 @@
           "apps/desktop/src/settings/settingsModel.ts",
           "apps/desktop/src/copy.ts",
           "apps/desktop/tests/game-data-delivery.test.mjs",
-          "apps/desktop/tests/settings-layout.test.ts"
+          "apps/desktop/tests/settings-layout.test.ts",
+          "apps/desktop/src-tauri/src/gamedata_delivery.rs",
+          "apps/desktop/src-tauri/src/gamedata_store.rs",
+          "apps/desktop/src-tauri/src/enemy_timers.rs",
+          "apps/desktop/src-tauri/src/lib.rs",
+          "apps/desktop/src/enemyTimersModel.mjs",
+          "apps/desktop/src/enemyTimersModel.d.mts",
+          "apps/desktop/tests/enemy-timers-model.test.mjs"
         ],
         "evidence_refs": [],
         "procedure_ids": [

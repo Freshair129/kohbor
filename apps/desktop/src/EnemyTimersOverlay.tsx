@@ -36,7 +36,7 @@ function GameIcon({ kind, id, fallback }: { kind: "ability" | "item"; id: string
   return src ? <img className="enemy-timer-art" src={src} alt="" draggable={false} /> : fallback;
 }
 
-export type CooldownEstimate = { estimated?: boolean; tableBuild?: number | null; installedBuild?: number | null };
+export type CooldownEstimate = { estimated?: boolean; tableBuild?: number | null; installedBuild?: number | null; tableSource?: string | null };
 
 export function EnemyTimersOverlay({ rows, timers, estimate, onStart, onSetLevel, onReset }: {
   rows: EnemyTimerRow[]; timers: RunningTimer[]; estimate?: CooldownEstimate; onStart: (slot: number, kind: EnemyTimerAbility, level?: number) => void;
@@ -53,7 +53,7 @@ export function EnemyTimersOverlay({ rows, timers, estimate, onStart, onSetLevel
         const cooldown = row[kind];
         const timer = timers.find((item) => item.slot === row.slot && item.kind === kind) ?? null;
         const cell = timerCell({ cooldown, timer });
-        const info = { kind, cell, level: row.level, source: row.level_source, estimatedFromBuild: marker ? estimate?.tableBuild : null, timerSource: timer?.source };
+        const info = { kind, cell, level: row.level, source: row.level_source, estimatedFromBuild: marker ? estimate?.tableBuild : null, timerSource: timer?.source, tableSource: estimate?.tableSource };
         const title = cellTitle(info);
         // Left click starts only an idle or expired timer. A running timer ignores it; right click cancels it.
         return <button className={`enemy-timer-icon is-${cell.state}`} key={kind} type="button" disabled={!cell.enabled}

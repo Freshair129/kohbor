@@ -19,8 +19,8 @@
 //!   a key no manifest can be verified, so nothing is requested and nothing cached is used.
 //! - Logs carry outcome codes, counts and byte totals only: never a URL, a file name or content.
 
-use std::path::Path;
-use std::sync::{Arc, Mutex};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use kohbor_gamedata::sync::{sync, FetchFailure, Origin, Request};
@@ -30,7 +30,7 @@ use serde_json::{json, Value};
 use tauri::Manager;
 
 use crate::command_error::{CommandError, CommandResult};
-use crate::gamedata_store::{lock, RoundShelf, SetState, Store, TEXT_AND_IMAGES};
+use crate::gamedata_store::{lock, CachedNumbers, RoundShelf, SetState, Store};
 use crate::hero_stats::transport::{Cancellation, Endpoint, TransportError, WinHttpTransport};
 
 /// The build of the game dataset numbers compiled into this app release
@@ -173,7 +173,6 @@ impl Phase {
 }
 
 struct State {
-    prefs: GameDataPrefs,
     phase: Phase,
     last_code: Option<&'static str>,
     /// Totals of the rounds since the last start or user action.
@@ -217,19 +216,28 @@ impl Default for Pace {
 }
 
 struct Inner {
-    prefs_path: std::path::PathBuf,
+    data_dir: PathBuf,
+    prefs_path: PathBuf,
+    /// The switch of UPDATE-006 and UPDATE-007, shared by every lane of one service.
+    prefs: Arc<Mutex<GameDataPrefs>>,
     store: Store,
-    keys: Vec<DataKey>,
+    keys: Arc<Vec<DataKey>>,
     fetch: Arc<dyn GameDataFetch>,
     /// Admitted game state reports a draft, a pre-game or a match in progress.
     blocked: Blocked,
     state: Mutex<State>,
     pace: Pace,
+    /// The lane of the cooldown table of the installed Dota build (UPDATE-006), opened by
+    /// [`GameDataService::start_numbers`] once the installed build is known. It has its own
+    /// store, state and rounds; only the switch, the key, the transport and the match-phase
+    /// check are shared. Its progress is not part of [`GameDataService::view`], which is the
+    /// text and image page.
+    numbers: OnceLock<GameDataService>,
 }
 
 impl Inner {
     fn enabled(&self) -> bool {
-        lock(&self.state).prefs.enabled
+        lock(&self.prefs).enabled
     }
 
     /// Why no round runs, or `None` when one is due.
@@ -307,24 +315,78 @@ impl GameDataService {
     ) -> Self {
         let prefs_path = data_dir.join(PREFS_FILE);
         let store = Store::open(DATASET_BUILD, resource_dir, data_dir, &keys);
+        let prefs = Arc::new(Mutex::new(load_prefs(&prefs_path)));
+        Self::lane(
+            data_dir,
+            prefs_path,
+            prefs,
+            store,
+            Arc::new(keys),
+            fetch,
+            blocked,
+            pace,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn lane(
+        data_dir: &Path,
+        prefs_path: PathBuf,
+        prefs: Arc<Mutex<GameDataPrefs>>,
+        store: Store,
+        keys: Arc<Vec<DataKey>>,
+        fetch: Arc<dyn GameDataFetch>,
+        blocked: Blocked,
+        pace: Pace,
+    ) -> Self {
         Self {
             inner: Arc::new(Inner {
                 state: Mutex::new(State {
-                    prefs: load_prefs(&prefs_path),
                     phase: Phase::Idle,
                     last_code: None,
                     fetched_files: 0,
                     fetched_bytes: 0,
                     failed_files: 0,
                 }),
+                data_dir: data_dir.to_path_buf(),
                 prefs_path,
+                prefs,
                 store,
                 keys,
                 fetch,
                 blocked,
                 pace,
+                numbers: OnceLock::new(),
             }),
         }
+    }
+
+    /// Opens the lane of the cooldown table for `installed` (once) and starts its round, when
+    /// one is due. `None` means the host does not know the installed build: nothing is asked.
+    pub(crate) fn start_numbers(&self, installed: Option<u32>) {
+        let Some(lane) = self.numbers_lane(installed) else {
+            return;
+        };
+        lane.spawn(2, lane.inner.pace.settle_looks);
+    }
+
+    fn numbers_lane(&self, installed: Option<u32>) -> Option<&GameDataService> {
+        let build = installed?;
+        let inner = &*self.inner;
+        let lane = inner.numbers.get_or_init(|| {
+            Self::lane(
+                &inner.data_dir,
+                inner.prefs_path.clone(),
+                inner.prefs.clone(),
+                Store::open_numbers(build, &inner.data_dir, &inner.keys),
+                inner.keys.clone(),
+                inner.fetch.clone(),
+                inner.blocked.clone(),
+                inner.pace,
+            )
+        });
+        // The installed build does not change while the app runs; a second one is ignored.
+        (lane.inner.store.build() == build).then_some(lane)
     }
 
     /// App start: one background round with one retry, when a round is due. Game state is
@@ -336,7 +398,12 @@ impl GameDataService {
     /// The user's retry on the Game Data page: one round. Ignored while one is running or
     /// waiting, and when none is due.
     pub(crate) fn refresh(&self) -> Value {
-        json!({"started": self.spawn(1, 1)})
+        let numbers = self
+            .inner
+            .numbers
+            .get()
+            .is_some_and(|lane| lane.spawn(1, 1));
+        json!({"started": self.spawn(1, 1) || numbers})
     }
 
     fn spawn(&self, attempts: u8, looks: u32) -> bool {
@@ -434,7 +501,7 @@ impl GameDataService {
             };
             let result = sync(
                 inner.store.build(),
-                &TEXT_AND_IMAGES,
+                inner.store.purpose().wanted(),
                 &inner.keys,
                 inner.store.known(),
                 &mut origin,
@@ -501,7 +568,7 @@ impl GameDataService {
     }
 
     pub(crate) fn prefs(&self) -> GameDataPrefs {
-        lock(&self.inner.state).prefs
+        *lock(&self.inner.prefs)
     }
 
     /// Patch `{enabled?: bool, disclosure_seen?: bool}`. Switching delivery on is a user action
@@ -527,9 +594,9 @@ impl GameDataService {
         crate::atomic::write(&self.inner.prefs_path, &bytes)
             .map_err(|_| "GAMEDATA_PREFS_WRITE_FAILED".to_owned())?;
         let switched_on = {
-            let mut state = lock(&self.inner.state);
-            let switched_on = next.enabled && !state.prefs.enabled;
-            state.prefs = next;
+            let mut prefs = lock(&self.inner.prefs);
+            let switched_on = next.enabled && !prefs.enabled;
+            *prefs = next;
             switched_on
         };
         crate::log_info!(
@@ -540,6 +607,9 @@ impl GameDataService {
         );
         if switched_on {
             self.spawn(1, 1);
+            if let Some(lane) = self.inner.numbers.get() {
+                lane.spawn(1, 1);
+            }
         }
         Ok(next)
     }
@@ -550,6 +620,7 @@ impl GameDataService {
         let inner = &*self.inner;
         let set = inner.store.set_state();
         let not_due = inner.not_due();
+        let prefs = *lock(&inner.prefs);
         let state = lock(&inner.state);
         let running = matches!(state.phase, Phase::Waiting | Phase::Loading);
         // A round ended with every file held, and a file has since failed its check on a read.
@@ -562,8 +633,8 @@ impl GameDataService {
         };
         json!({
             "build": inner.store.build(),
-            "enabled": state.prefs.enabled,
-            "disclosure_seen": state.prefs.disclosure_seen,
+            "enabled": prefs.enabled,
+            "disclosure_seen": prefs.disclosure_seen,
             "host": HOST,
             "set": set.code(),
             "phase": phase.code(),
@@ -579,6 +650,16 @@ impl GameDataService {
     pub(crate) fn cached_text(&self, build: u32) -> Option<String> {
         (build == self.inner.store.build())
             .then(|| self.inner.store.cached_text())
+            .flatten()
+    }
+
+    /// The cooldown table delivery verified for the installed `build` (UPDATE-006), read from the
+    /// cache and checked again. It is used with the switch off too: earlier verified files stay
+    /// in use. `None` when the lane for that build was never opened or holds no table.
+    pub(crate) fn cooldown_table(&self, build: u32) -> Option<CachedNumbers> {
+        let lane = self.inner.numbers.get()?;
+        (lane.inner.store.build() == build)
+            .then(|| lane.inner.store.cached_numbers())
             .flatten()
     }
 
@@ -1495,5 +1576,138 @@ mod tests {
         .unwrap();
         assert!(load_prefs(&path).enabled);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn numbers_lane(rig: &Rig) -> &GameDataService {
+        rig.service
+            .numbers_lane(Some(6997))
+            .expect("the lane of the installed build")
+    }
+
+    fn wait_for_lane(lane: &GameDataService, phase: &str) {
+        for _ in 0..5000 {
+            if lane.view()["phase"] == phase {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        panic!("phase {phase} not reached: {}", lane.view());
+    }
+
+    #[test]
+    fn the_cooldown_table_of_the_installed_build_is_fetched_then_used_as_cached() {
+        let vectors = vectors();
+        let rig = Rig::new(Scripted::base(&vectors), test_keys(&vectors));
+        assert!(rig.service.cooldown_table(6997).is_none(), "no lane yet");
+        numbers_lane(&rig).run(2, 1);
+        // Only the manifest of the installed build and the table it names: no text, no image.
+        assert_eq!(rig.fetch.paths(), [MANIFEST, NUMBERS]);
+        let files = bodies(&vectors["files"]);
+        let table = rig.service.cooldown_table(6997).expect("a verified table");
+        assert_eq!(table.bytes, files[NUMBERS]);
+        assert!(table.delivered, "this run fetched it");
+        assert!(rig.service.cooldown_table(6998).is_none());
+        // The text and image set is another purpose and is not held.
+        assert_eq!(rig.view("set"), "none");
+
+        let again = Rig::restart(rig, Scripted::base(&vectors), test_keys(&vectors));
+        let lane = numbers_lane(&again);
+        let table = again.service.cooldown_table(6997).expect("cached table");
+        assert!(!table.delivered, "an earlier run fetched it");
+        lane.run(2, 1);
+        assert!(
+            again.fetch.paths().is_empty(),
+            "a held table is not asked for"
+        );
+
+        // Without the key that signed it, the cached table is not used.
+        let keyless = Rig::restart(again, Scripted::base(&vectors), Vec::new());
+        numbers_lane(&keyless);
+        assert!(keyless.service.cooldown_table(6997).is_none());
+    }
+
+    #[test]
+    fn the_cooldown_table_lane_asks_nothing_without_a_key_a_build_or_the_switch() {
+        let vectors = vectors();
+        let keyless = Rig::new(Scripted::base(&vectors), Vec::new());
+        assert!(keyless.service.numbers_lane(None).is_none());
+        let lane = numbers_lane(&keyless);
+        assert!(!lane.spawn(1, 1));
+        lane.run(2, 1);
+        assert!(keyless.fetch.paths().is_empty());
+        assert_eq!(lane.view()["code"], "no_data_key");
+
+        let rig = Rig::new(Scripted::base(&vectors), test_keys(&vectors));
+        rig.service.set_prefs(&json!({"enabled": false})).unwrap();
+        let lane = numbers_lane(&rig);
+        assert!(!lane.spawn(1, 1));
+        lane.run(2, 1);
+        assert!(rig.fetch.paths().is_empty());
+        assert_eq!(lane.view()["code"], "switched_off");
+        // Only the build the lane was opened for is served.
+        assert!(rig.service.numbers_lane(Some(6998)).is_none());
+    }
+
+    #[test]
+    fn the_cooldown_table_waits_for_a_match_and_switching_on_starts_its_round() {
+        let vectors = vectors();
+        let rig = Rig::new(Scripted::base(&vectors), test_keys(&vectors));
+        rig.blocked.store(true, Ordering::SeqCst);
+        let lane = numbers_lane(&rig);
+        assert!(lane.spawn(2, 1));
+        wait_for_lane(lane, "waiting_match");
+        std::thread::sleep(Duration::from_millis(60));
+        assert!(rig.fetch.paths().is_empty());
+        rig.blocked.store(false, Ordering::SeqCst);
+        wait_for_lane(lane, "done");
+        assert_eq!(rig.fetch.paths(), [MANIFEST, NUMBERS]);
+
+        // Off, then on: the switch is one for both lanes, and switching on starts both rounds.
+        let rig = Rig::new(Scripted::base(&vectors), test_keys(&vectors));
+        let lane = numbers_lane(&rig);
+        rig.service.set_prefs(&json!({"enabled": false})).unwrap();
+        assert!(!lane.spawn(1, 1));
+        rig.service.set_prefs(&json!({"enabled": true})).unwrap();
+        wait_for_lane(lane, "done");
+        rig.wait_for_phase("done");
+        let paths = rig.fetch.paths();
+        assert!(paths.iter().any(|path| path == NUMBERS), "{paths:?}");
+        assert!(rig.service.cooldown_table(6997).is_some());
+    }
+
+    #[test]
+    fn a_table_that_changed_on_disk_is_not_used_and_a_failed_round_reports_its_reason() {
+        let vectors = vectors();
+        let first = Rig::new(Scripted::base(&vectors), test_keys(&vectors));
+        numbers_lane(&first).run(2, 1);
+        assert!(first.service.cooldown_table(6997).is_some());
+
+        // The same manifest cannot repair a table that changed on disk: it is asked for again,
+        // and while the origin fails the earlier verified table is not shown.
+        let dir = first.dir.clone();
+        let hash: String = {
+            let table = first.service.cooldown_table(6997).unwrap();
+            crate::gamedata_store::tests::hex_of(&table.sha256)
+        };
+        let file = dir
+            .join("gamedata-cache")
+            .join("b6997")
+            .join("files")
+            .join(format!("{hash}.numbers"));
+        std::fs::write(&file, b"{\"build\":6997,\"heroes\":[1]}").unwrap();
+        let broken = Rig::restart(
+            first,
+            Scripted::failing_manifest(&vectors, Err(TransportError::Network)),
+            test_keys(&vectors),
+        );
+        let lane = numbers_lane(&broken);
+        assert!(
+            broken.service.cooldown_table(6997).is_none(),
+            "changed file is not used"
+        );
+        lane.run(2, 1);
+        assert_eq!(lane.view()["phase"], "failed");
+        assert_eq!(lane.view()["code"], "network");
+        assert!(broken.service.cooldown_table(6997).is_none());
     }
 }
