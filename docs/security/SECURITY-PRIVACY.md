@@ -2,7 +2,7 @@
 title: "Security and Privacy Specification"
 doc_id: "SECURITY-PRIVACY"
 status: "draft"
-version: "0.3.13"
+version: "0.3.14"
 updated: "2026-12-21"
 owner: "Product Owner"
 approval_status: "not_approved"
@@ -36,6 +36,7 @@ This document specifies target behavior, not a verified implementation. Naming a
 | Static persona and fixed instructions with no player data | Local configuration | Permitted | Unnecessary | Unnecessary | Forbidden | Permitted |
 | Own hero ID from admitted GSI for public hero statistics (the approved ceiling also allows an optional manually chosen bracket; the current pick-card route sends the own hero ID only and no bracket, STATS-004) | Native public statistics adapter | Separate advice projection above | Separate relay projection below | Forbidden | Permitted only with separate explicit consent | Forbidden |
 | Selected replay hero ID for OpenDota benchmarks, plus the player's chosen bracket (1–8) only under the second opt-in `benchmarks_bracket_on`; optional parameterless public hero list for ID mapping | Native benchmark adapter; percentile comparison stays local | Forbidden | Forbidden | Forbidden | Permitted only with separate benchmarks consent (`benchmarks_on`); the benchmark request contains the hero ID, and `bracket=<n>` only when `benchmarks_bracket_on` is also on and a bracket is chosen, while `/api/heroes` has no parameters (STATS-005) | Forbidden |
+| Installed Dota build number and Kohbor dataset build number in the path of a public game-data request (UPDATE-006, UPDATE-007); public, non-user data | Native game-data delivery adapter; sent only to the one fixed public game-data origin, on by default with disclosure and a Settings off switch | Forbidden | Forbidden | Forbidden; the request carries no account token | Forbidden | Forbidden |
 
 Names, Steam ids of other people and chat are Forbidden on every route. Prompts to a model vendor carry no names, ids or account identifiers, and every vendor is a listed recipient of the privacy notice.
 
@@ -78,6 +79,18 @@ DEC-OVERVIEW item 4 and UPDATE-005 govern this route. It is on by default; the f
 - **Validation and cache.** The file is validated against [news-feed.schema.json](../../contracts/news-feed.schema.json) and accepted or rejected whole. The last valid file is cached in `news-cache/` in the app data directory with its fetch time and SHA-256; images are kept only when their bytes match the declared SHA-256 and format, and unreferenced images are removed. Images reach the renderer as `data:` URLs, so no content-security-policy host is added.
 - **Links.** A link opens in the system browser only from the validated feed, by post id and link index, and never during a match.
 - **Logs.** Outcome codes, attempt numbers and HTTP status only; never a URL, query or feed content.
+
+## Kohbor game data delivery (enemy-timer tables; Game Data names and images)
+
+DEC-GAMEDATA-DELIVERY-20261220, DEC-GAMEDATA-TEXT-IMAGES-20261221, UPDATE-006 and UPDATE-007 govern this route. It is on by default; the first view of a page that uses delivered data and the Settings page disclose it, and one persisted Settings switch turns it off, after which nothing is requested. Status: specified, not built. No origin constant, no key and no signed manifest exists yet.
+
+- **Origin.** One fixed public origin whose host and paths are compile-time constants (the public Storage bucket `game-data` of the owner's Supabase project). The renderer, a manifest and a table cannot supply a host, path or query. The path carries a build number and, for a file, a name taken from the verified manifest.
+- **What leaves the PC.** A plain GET with a generic `Kohbor` user agent. The operator of the host sees the client IP address, the time and the build number: the installed Dota build for the cooldown tables (UPDATE-006), and the dataset build of the app release with the manifest's file names for names and images (UPDATE-007); that build and that list are the same for every user of one app release. No account, Steam, match, hero or hardware data is sent, and the request carries no token, also when sign-in is required. Sign-in uses the same Supabase project, so the operator could relate the IP address to a signed-in account; the disclosure says so. The platform's own request logs and their retention have not been read (open).
+- **When.** At app start with one retry, and again only on a user action. Names and images are requested only while the set for the dataset build is incomplete, the same files whatever page or unit is open, and never during a draft, a pre-game or a match: a request due then waits until the match has ended.
+- **Transport.** The existing WinHTTP transport (no new dependency): no proxy, no redirects, no cookies, a 10 s deadline per request. Caps: 64 KiB for a manifest, 256 KiB for a table, 1 MiB for the text file, 512 KiB for an image, 256 files and 8 MiB in total for one build.
+- **Validation and cache.** A manifest is validated against [game-data-manifest.schema.json](../../contracts/game-data-manifest.schema.json) and accepted or rejected whole. Its signature is verified with a public key compiled into the app: a data key separate from the release-signing key and held by the owner. A manifest with a lower sequence number than the cached one, or for another build, is refused. Each file is checked for size and then SHA-256 before it is parsed; the text file must be JSON for the dataset build and an image must be a PNG. Verified files are cached in the app data directory with their fetch time and are never executed; game text is rendered as plain text and images reach the renderer as `data:` URLs, so no content-security-policy host is added. A failed check never replaces a verified file.
+- **Switch.** With the switch off nothing is requested. The enemy timers then use the bundled path of UI-007; names and images verified earlier stay in use.
+- **Logs.** Outcome codes, counts and byte totals only; never a URL, a build-specific path, a file name or file content.
 
 ## Local own-match history (Overview)
 
@@ -193,6 +206,7 @@ Inspect actual outbound payloads and filesystem writes during success, failure, 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.14 | 2026-12-21 | DEC-GAMEDATA-DELIVERY-20261220 and DEC-GAMEDATA-TEXT-IMAGES-20261221 add the public game-data delivery route (UPDATE-006 cooldown tables, UPDATE-007 Game Data names and images): one fixed origin, signed manifest, one Settings switch on by default with disclosure, no request during a match for names and images. Specified, not built. |
 | 0.3.10 | 2026-12-11 | DEC-LAB-DEBUG-CLIPS adds the Lab-only debug clip route (LAB-002): local unredacted scoreboard crops, two launch switches, stop at cap without deletion. |
 | 0.3.12 | 2026-12-20 | DEC-LAB-UI-EVIDENCE adds the second Lab-only stored screen-image route (LAB-003): local unredacted whole-monitor images of the Dota and Kohbor monitors and the control window view, saved Lab switch, stop at cap without deletion, never uploaded.
 | 0.3.11 | 2026-12-12 | CR-SECURITY-PRIVACY-ONLINE-SERVICE: Kohbor online service column, Kohbor Online and memory, voice-audio and improvement consents, account-before-use authority, online data store persistence, erasure, export, processors and age (all deferred until the online service is released). |

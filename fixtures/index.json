@@ -524,6 +524,13 @@
       "fixture": "docs/examples/news.sample.json",
       "schema_valid": true,
       "requirement_id": "UPDATE-005"
+    },
+    {
+      "id": "game-data-manifest-sample-valid",
+      "schema": "contracts/game-data-manifest.schema.json",
+      "fixture": "docs/examples/game-data-manifest.sample.json",
+      "schema_valid": true,
+      "requirement_id": "UPDATE-006"
     }
   ],
   "notes": [

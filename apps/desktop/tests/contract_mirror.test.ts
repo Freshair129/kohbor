@@ -21,6 +21,7 @@ const UNCOVERED: readonly { schema: string; reason: string }[] = [
   { schema: "event-catalog.schema.json", reason: "Event-map renderer models are normalized views, not the catalog envelope." },
   { schema: "event.schema.json", reason: "The frontend consumes audio outcomes and has no generic event-envelope type." },
   { schema: "evidence.schema.json", reason: "Evidence receipts are test/governance artifacts, not frontend data types." },
+  { schema: "game-data-manifest.schema.json", reason: "The native host reads the signed manifest; no renderer type declares it." },
   { schema: "live-frame.schema.json", reason: "The live UI composes read models and has no full live-frame envelope type." },
   { schema: "loadout.schema.json", reason: "PackLoadout is the nested payload and omits schema_version; PackLoadoutState is a different response." },
   { schema: "match-digest.schema.json", reason: "Analytics uses derived replay models, not the full match-digest envelope." },
