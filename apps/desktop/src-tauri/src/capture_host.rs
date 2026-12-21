@@ -2,6 +2,7 @@
 
 use crate::command_error::{CommandError, CommandResult};
 use crate::draft_bar::{draft_bar_geometry, DraftBarMatcher, DraftBarMemory, SLOT_COUNT};
+use crate::util::lock;
 use kohbor_capture::{
     AdmittedFrame, CalibrationMethod, CalibrationPhase, CaptureController, CapturePhase,
     CaptureSource, Coverage, CycleOutcome, Environment, FrameHeader, InvalidationReason, Rect,
@@ -17,7 +18,7 @@ use std::fs;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
 use tauri::ipc::{Channel, InvokeResponseBody};
@@ -274,12 +275,6 @@ const INNER_PROFILE_NAME: &str = "p1080-default-v2";
 
 fn frame_subscribers() -> &'static Mutex<Vec<Channel<InvokeResponseBody>>> {
     FRAME_SUBSCRIBERS.get_or_init(|| Mutex::new(Vec::new()))
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 fn unknown_capture_status() -> Value {

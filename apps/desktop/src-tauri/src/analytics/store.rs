@@ -1,10 +1,13 @@
 use super::context::{HISTORY_ESTIMATED_BYTES_PER_TOKEN, HISTORY_TOKEN_BUDGET};
+use crate::util::lock;
+use crate::util::unix_ms as now_ms;
+use crate::util::unix_ms as now_unix_ms;
 use crate::{atomic, secrets};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 
 const PREFS_SCHEMA: u32 = 2;
 pub(crate) const CONSENT_TEXT_VERSION: u32 = 3;
@@ -1117,12 +1120,6 @@ impl AnalyticsStore {
     }
 }
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-}
-
 fn valid_sha256(value: &str) -> bool {
     value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
@@ -1161,10 +1158,6 @@ fn valid_report_id(id: &str) -> bool {
         && id
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
-}
-
-fn now_unix_ms() -> u64 {
-    now_ms()
 }
 
 fn validate_preferences(settings: &AnalyticsPreferences) -> Result<(), &'static str> {
@@ -1256,14 +1249,6 @@ fn current_consent_valid(settings: &AnalyticsPreferences, provider: &str, origin
                 && record.text_version == CONSENT_TEXT_VERSION
                 && record.granted_at_unix_ms > 0
         })
-}
-
-fn now_ms() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_millis()
-        .min(u64::MAX as u128) as u64
 }
 
 fn migrate_legacy_files(

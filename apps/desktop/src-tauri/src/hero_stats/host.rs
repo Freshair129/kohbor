@@ -9,6 +9,7 @@ use super::view::{
     build_view, DataState, DraftBarInput, DraftColumnView, DraftPhase, Failure, ViewInput,
 };
 use super::{draft_column_rect, supported_output, Monitor};
+use crate::util::lock;
 use serde_json::Value;
 use std::collections::HashSet;
 use std::path::Path;
@@ -1217,12 +1218,6 @@ impl HeroStatsHost {
         // outside its Arc state and observes `stop` before its next poll.
         drop(lock(&self.join).take());
     }
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 fn run_loop(

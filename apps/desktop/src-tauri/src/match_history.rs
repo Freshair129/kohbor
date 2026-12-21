@@ -12,12 +12,13 @@
 //! `match_type = "unknown"`; it counts, and the UI labels the rate as covering all modes. A quit or
 //! abandoned match keeps `result = null` ("—"): never a loss and never counted.
 
+use crate::util::lock;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex};
 
 pub const SCHEMA_VERSION: &str = "1.0.0";
 pub const FILE_NAME: &str = "match-history.json";
@@ -180,10 +181,6 @@ fn valid_file(file: &HistoryFile) -> bool {
     file.entries.iter().all(|entry| {
         entry.source == "kohbor" && valid_entry(entry) && seen.insert(entry.match_key.as_str())
     })
-}
-
-fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
-    m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 #[derive(Debug)]

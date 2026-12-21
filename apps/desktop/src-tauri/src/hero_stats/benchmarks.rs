@@ -9,11 +9,12 @@
 use super::budget::DAY_MS;
 use super::request::{BenchmarkBracket, HeroId, OutgoingRequest};
 use super::transport::{Cancellation, HttpResponse, Transport, TransportError};
+use crate::util::lock;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub(crate) const CACHE_FILE: &str = "hero-benchmarks-cache.json";
@@ -882,12 +883,6 @@ fn unix_millis() -> u64 {
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_millis().min(u64::MAX as u128) as u64)
         .unwrap_or(0)
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 #[cfg(test)]
