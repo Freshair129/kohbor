@@ -3878,7 +3878,7 @@
       "decided_on": "2026-12-18",
       "channel": "owner words in chat to the lead (an agent); recorded by an agent. The owner was answering the change request proposal docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md, which asks three questions in its section 4 and marks one option as recommended for Point A and one for Point B.",
       "owner_words": "ตามที่แนะนำ",
-      "decision": "The owner replied \"ตามที่แนะนำ\" (\"as recommended\") to the three questions of section 4 of the change request proposal. The lead session (an agent) reads this as follows; the owner's words are only \"ตามที่แนะนำ\", and the three readings below are the lead's reading, not the owner's words. (1) Point A, the orb microphone ring against UI-009: option A2. A new requirement states the passive voice indicator, and UI-009 gains only a one-line exception pointer to it; the dwell rule of UI-009 stays as it is for everything interactive. (2) Point B, the missing class for sounds that carry no event: option B1. A sixth class \"interface sound\" is added to section 4 of EVENT-AUDIO-SPEC. (3) Question 3: yes. An agent may draft the requirement text and the design text as a normal change request record under docs/governance/records/, and that draft comes back to the owner for reading before any code and before any edit of contracts/requirements.json, UI-009 or EVENT-AUDIO-SPEC. The options not chosen under this reading are A1, A3, A4, B2, B3 and B4. The owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged by this record. This record changes no requirement text, acceptance criterion or threshold, edits no design document and authorises no build, commit, push, pull request, merge or real-microphone try-out.",
+      "decision": "The owner replied \"ตามที่แนะนำ\" (\"as recommended\") to the three questions of section 4 of the change request proposal. The lead session (an agent) reads this as follows; the owner's words are only \"ตามที่แนะนำ\", and the three readings below are the lead's reading, not the owner's words. (1) Point A, the orb microphone ring against UI-009: option A2. A new requirement states the passive voice indicator, and UI-009 gains only a one-line exception pointer to it; the dwell rule of UI-009 stays as it is for everything interactive. (2) Point B, the missing class for sounds that carry no event: option B1. A sixth class \"interface sound\" is added to section 4 of EVENT-AUDIO-SPEC. (3) Question 3: yes. The proposal marked no option as recommended for this question (only A2 and B1 carried that mark), so reading \"ตามที่แนะนำ\" as \"yes\" here is the lead's reading, not the owner's words; the owner then read the draft and asked for it to be applied (DEC-VOICE-ORB-APPLY-20261219). An agent may draft the requirement text and the design text as a normal change request record under docs/governance/records/, and that draft comes back to the owner for reading before any code and before any edit of contracts/requirements.json, UI-009 or EVENT-AUDIO-SPEC. The options not chosen under this reading are A1, A3, A4, B2, B3 and B4. The owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged by this record. This record changes no requirement text, acceptance criterion or threshold, edits no design document and authorises no build, commit, push, pull request, merge or real-microphone try-out.",
       "reason": "DEC-VOICE-INGAME-INTERACTION-20261216 accepted four earcons and the orb microphone ring in principle. Neither can be built against UI-009 (reveal only after pointer dwell; never in exclusive fullscreen or without Dota foreground) and EVENT-AUDIO-SPEC section 4 (five classes, none for a sound that carries no event) as they are written. The proposal listed the options and recommended A2 and B1; the owner answered \"as recommended\".",
       "alternatives_considered": [
         "A1 (amend UI-009 itself with a second reveal cause): not selected under the lead's reading.",
@@ -4320,6 +4320,33 @@
       "draft_ref": "docs/governance/records/2026-12-21-cr-gamedata-text-images.md",
       "safe_interim": "Until the app-side steps are built and the owner has made a key and published a signed manifest, the app requests nothing: the enemy timers use the bundled tables and the Game Data page reads the installer folder or shows unit ids and placeholders.",
       "closure_evidence": "Applied with this record: UPDATE-006 and UPDATE-007 in contracts/requirements.json, UI-007, UI-025 and DATA-006 amended, contracts/game-data-manifest.schema.json, SECURITY-PRIVACY 0.3.14, the DECISION-LOG entry of 2026-12-21. Evidence for both new requirements is NOT_RUN; nothing is built."
+    },
+    {
+      "id": "DEC-VOICE-C6-BUILD-RELEASE-20261221",
+      "status": "open",
+      "milestone": "M5",
+      "blocks": "Treating the C6 interface-sound build of 2026-12-21 (PRs 295, 303, 304, 307, 308) and its four bundled WAV files as owner-released and owner-accepted, and any release or try-out that relies on that. It does not block the code that is already on main and edits no requirement, acceptance criterion or threshold.",
+      "owner_role": "product owner",
+      "proposed_on": "2026-12-21",
+      "reason": "Agent governance review, source reading only; nothing was run. DEC-VOICE-ORB-O16-O18-20261220 records the owner's answer to O-18: the sixth class C6 is built only after the owner has chosen the four sounds (open, got-it, no, blocked). The slice plan docs/governance/records/2026-12-20-slice-plan-voice-orb-ring-and-interface-sound.md (B-0, Q-4) repeats it: no B-1 tests before B-0 unless the owner releases it. The run report coord:runs/c6-interface-sound-20261221/B1.report.md says the owner released B-1 only (\"ปล่อย B-1 ก่อน\") and that B-0 and B-2 to B-5 were not released; the B-1 pull request (295) says the same. The same day PR 304 (B-2 to B-4: the AudioClass::Interface class, host admission, voice cues) and PR 303 (four sounds and a generator written by an agent, README: original synthesized sine tones) were merged, then PR 307 (bundled as an app resource) and PR 308. The only later owner words on record are in DEC-VOICE-006-C6-DETAILS-20261221: \"ตอบคำถามหัวข้อ 4 ของ B1.review.md\", \"ตามที่แนะนำ\" and \"ทำส่วนที่ยังไม่ได้ทำต่อ\", given when the lead asked to write four spec answers; that record releases nothing and says the final sounds are not decided. No record in the repository or in the ledger shows that the owner released B-2 to B-4, or accepted the agent-generated files as the sounds of B-0.",
+      "open_questions": [
+        "Does \"ทำส่วนที่ยังไม่ได้ทำต่อ\" of 2026-12-21 mean the owner released B-2 to B-4 (class, admission, voice cues) before choosing the sounds, as an exception to O-18?",
+        "Are the four generated files (tools/audio/gen_interface_sounds.py, apps/desktop/src-tauri/resources/interface-sfx/) accepted as the first set, or placeholders until the owner chooses or supplies the sounds? The owner's taste and the rights statement of B-0 stay with the owner.",
+        "Does the owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) still hold? The cues play only in a real voice turn, so the code is not reached without a try-out."
+      ],
+      "related": [
+        "DEC-VOICE-ORB-O16-O18-20261220",
+        "DEC-VOICE-006-C6-DETAILS-20261221",
+        "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218",
+        "DEC-VOICE-ORB-APPLY-20261219",
+        "DEC-VOICE-INGAME-INTERACTION-20261216",
+        "DEC-EVENT-AUDIO"
+      ],
+      "affected_requirement_ids": [
+        "VOICE-006"
+      ],
+      "safe_interim": "The code, the sounds and the text stay on main as merged, with synthetic tests only. The safe_interim of DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218 (no earcon is added) describes the state of 2026-12-18 and no longer matches main; this record is the note on that. No release, installer or owner try-out should present the generated sounds as the owner's choice until the owner answers.",
+      "closure_evidence": "The owner answers the three questions in chat and an agent records the answers; native, live and acoustic evidence of VOICE-006 stay NOT_RUN until the owner's own try-out."
     }
   ]
 }

@@ -1458,8 +1458,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/ProfileSection.tsx",
-      "bytes": 12755,
-      "sha256": "82f1424446a75e0e615eff731b736d1a5b3b3cbad33b87146b5ca2560d2ef450"
+      "bytes": 12578,
+      "sha256": "5d7778741291b37c136ec70cdfdedd77604565df9f1d8e5abd0e4318f6ae3c34"
     },
     {
       "path": "apps/desktop/src/analytics/ProfileSummaryViews.tsx",
@@ -1468,8 +1468,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/ProfileViews.tsx",
-      "bytes": 18425,
-      "sha256": "1eb9bee18f7bf6c1c498e917e623d51a4c742e47bc3f60ceec1609a86b1c7722"
+      "bytes": 18229,
+      "sha256": "c3e94018b680bfa54a928b95eea8d6e12145aeec5f3b54085f66f1b3e54bc353"
     },
     {
       "path": "apps/desktop/src/analytics/ProviderControls.css",
@@ -1638,8 +1638,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/matchPageModel.mjs",
-      "bytes": 21022,
-      "sha256": "9afa1df8a84f682482123fe8d1a7a1383436e05761b1258caa01c3804ebefb04"
+      "bytes": 20641,
+      "sha256": "9a078266ec66a107e0a4b3f2db5268b80e9e4ca0da0a89ad6ff80342fc6d8cd7"
     },
     {
       "path": "apps/desktop/src/analytics/performanceModel.d.mts",
@@ -15033,8 +15033,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-profile-summary-model.test.ts",
-      "bytes": 22184,
-      "sha256": "a9a8c1dd2d3186440c749c330ab6f3c0418b8c265b41588a17867f390499fb5a"
+      "bytes": 21818,
+      "sha256": "0f2970b8edf27aa5aab7410dce262dcbbd7f25bdd0a80a64298fdfdf98effa6e"
     },
     {
       "path": "apps/desktop/tests/analytics-profile-summary-render.test.ts",
@@ -15043,8 +15043,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-profile-views-model.test.ts",
-      "bytes": 20817,
-      "sha256": "9e29e4b00b3db8952792bbb12459709da47819d34f9dee019aee94ae1d5904c1"
+      "bytes": 20459,
+      "sha256": "39b955e826e04f4de49c276d7037976f658b427f4c7df86aba319982a9c03363"
     },
     {
       "path": "apps/desktop/tests/analytics-profile-views-render.test.ts",
@@ -16068,8 +16068,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 465335,
-      "sha256": "765918512a390d1ec0933643730e646c3542792e04600153e60ea386c27c718e"
+      "bytes": 469345,
+      "sha256": "b04ddf14b7a0219c43ac1ce4373f01e2b5040c97e90a8365664274150de13c71"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -18278,8 +18278,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 323267,
-      "sha256": "5c84493215bf5d7069a8fb04c4aabd072babc0d0480e26d3425cd99bb99f89ab"
+      "bytes": 325642,
+      "sha256": "2543432a879299c7c9e5b28e6909441c3597ebf5a09d64856b8397a2e536d758"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
