@@ -20,6 +20,7 @@
 //!
 //! Nothing here reads or writes evaluator inputs, and no evaluator gate or threshold changes.
 
+use crate::command_error::{CommandError, CommandResult};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, SyncSender};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -235,15 +236,16 @@ fn play(notice: GroupMissingNotice, player: &Player) -> Option<&'static str> {
 }
 
 #[tauri::command]
-pub(crate) fn risk_test_cue_status() -> Result<Value, String> {
+pub(crate) fn risk_test_cue_status() -> CommandResult<Value> {
     SERVICE
         .get()
         .map(|service| service.status())
         .ok_or_else(|| "CAPABILITY_UNAVAILABLE".to_owned())
+        .map_err(CommandError::from)
 }
 
 #[tauri::command(rename_all = "snake_case")]
-pub(crate) fn risk_test_cue_set(enabled: bool) -> Result<Value, String> {
+pub(crate) fn risk_test_cue_set(enabled: bool) -> CommandResult<Value> {
     let service = SERVICE
         .get()
         .ok_or_else(|| "CAPABILITY_UNAVAILABLE".to_owned())?;

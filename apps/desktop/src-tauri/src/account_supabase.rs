@@ -4,6 +4,7 @@
 //! only a status, display name, avatar URL, and the live-match hand-off guard.
 
 use crate::account_gate::{self, GateInput, GateRecord, GateStore, Probe};
+use crate::command_error::{CommandError, CommandResult};
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -1603,7 +1604,7 @@ fn revoke_local_session(access_token: &str) {
 #[tauri::command]
 pub(crate) async fn account_status(
     auth: tauri::State<'_, SupabaseAuth>,
-) -> Result<AccountUiStatus, String> {
+) -> CommandResult<AccountUiStatus> {
     let service = auth.inner().clone();
     let fallback = service.clone();
     let status = tauri::async_runtime::spawn_blocking(move || service.status())
@@ -1615,7 +1616,7 @@ pub(crate) async fn account_status(
 #[tauri::command]
 pub(crate) async fn account_sign_in(
     auth: tauri::State<'_, SupabaseAuth>,
-) -> Result<AccountUiStatus, String> {
+) -> CommandResult<AccountUiStatus> {
     let service = auth.inner().clone();
     let fallback = service.clone();
     let status = tauri::async_runtime::spawn_blocking(move || service.sign_in())
@@ -1630,12 +1631,12 @@ pub(crate) fn account_cancel_sign_in(auth: tauri::State<'_, SupabaseAuth>) {
 }
 
 #[tauri::command]
-pub(crate) async fn account_sign_out(auth: tauri::State<'_, SupabaseAuth>) -> Result<(), String> {
+pub(crate) async fn account_sign_out(auth: tauri::State<'_, SupabaseAuth>) -> CommandResult<()> {
     let service = auth.inner().clone();
     tauri::async_runtime::spawn_blocking(move || service.sign_out())
         .await
         .map_err(|_| "ACCOUNT_SIGN_OUT_FAILED".to_owned())?
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[cfg(test)]
