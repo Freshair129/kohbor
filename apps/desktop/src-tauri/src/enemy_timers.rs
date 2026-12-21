@@ -1,5 +1,6 @@
 //! Match-local player-started enemy timers. Elapsed time is derived only from admitted GSI game time.
 
+use crate::command_error::{CommandError, CommandResult};
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -846,10 +847,10 @@ fn timers_window_allowed(label: &str) -> bool {
 pub(crate) fn enemy_timers_list(
     webview: tauri::Webview,
     app: tauri::AppHandle<tauri::Wry>,
-) -> Result<serde_json::Value, String> {
+) -> CommandResult<serde_json::Value> {
     timers_window_only(&webview)?;
     serde_json::to_value(app.state::<crate::AppState>().enemy_timers.view(&app))
-        .map_err(|_| "TIMER_STATE_UNAVAILABLE".to_owned())
+        .map_err(|_| CommandError::from("TIMER_STATE_UNAVAILABLE"))
 }
 #[tauri::command]
 pub(crate) fn enemy_timers_start(
@@ -857,11 +858,12 @@ pub(crate) fn enemy_timers_start(
     app: tauri::AppHandle<tauri::Wry>,
     slot: u8,
     kind: TimerKind,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     timers_window_only(&webview)?;
-    app.state::<crate::AppState>()
+    Ok(app
+        .state::<crate::AppState>()
         .enemy_timers
-        .start(&app, slot, kind)
+        .start(&app, slot, kind)?)
 }
 #[tauri::command]
 pub(crate) fn enemy_timers_reset(
@@ -869,11 +871,12 @@ pub(crate) fn enemy_timers_reset(
     app: tauri::AppHandle<tauri::Wry>,
     slot: u8,
     kind: TimerKind,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     timers_window_only(&webview)?;
-    app.state::<crate::AppState>()
+    Ok(app
+        .state::<crate::AppState>()
         .enemy_timers
-        .reset(&app, slot, kind)
+        .reset(&app, slot, kind)?)
 }
 #[tauri::command]
 pub(crate) fn enemy_timers_set_level(
@@ -881,11 +884,12 @@ pub(crate) fn enemy_timers_set_level(
     app: tauri::AppHandle<tauri::Wry>,
     slot: u8,
     level: u8,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     timers_window_only(&webview)?;
-    app.state::<crate::AppState>()
+    Ok(app
+        .state::<crate::AppState>()
         .enemy_timers
-        .set_level(&app, slot, level)
+        .set_level(&app, slot, level)?)
 }
 
 #[cfg(test)]

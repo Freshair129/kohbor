@@ -13,6 +13,7 @@ mod audio_prefs;
 mod booster;
 mod capture_host;
 mod clock;
+mod command_error;
 mod commands;
 pub mod containment;
 mod draft_bar;
