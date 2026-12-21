@@ -2,8 +2,8 @@
 title: "Windows update release runbook"
 doc_id: "RELEASE-UPDATES"
 status: draft
-version: "0.1.0"
-updated: "2026-11-24"
+version: "0.1.1"
+updated: "2026-12-21"
 owner_role: "Product owner (release); engineering lead"
 approval_status: "not_approved"
 authority: "Runbook for preparing a signed update for UPDATE-004 under DEC-UPDATE-ENDPOINT. The helpers do not publish; signing and publishing stay with the owner."
@@ -46,7 +46,15 @@ This runbook prepares a signed NSIS installer and its Tauri updater manifest. Th
      --expect-cargo-lock-sha256 $cargoLockSha256
    ```
 
-   The helper refuses a dirty worktree, missing signing variables, a candidate version that is not strictly higher than `--previous-version`, or a Cargo.lock hash mismatch before starting the build. It runs the NSIS updater build with `tools/release/release.conf.json`, Cargo/Corepack/pnpm offline settings and Cargo `--locked`, then copies the installer and `.sig` to `<out>/<version>/candidate/`. It also refuses if Cargo.lock changes during the build. `candidate.json` records the source commit, version, lockfile hashes, artifact names, sizes, hashes and build time. The worker dry-run is not a build receipt.
+   The helper refuses a dirty worktree, missing signing variables, a candidate version that is not strictly higher than `--previous-version`, a Cargo.lock hash mismatch, or a missing or incomplete Game Data text and image set before starting the build. It runs the NSIS updater build with `tools/release/release.conf.json`, Cargo/Corepack/pnpm offline settings and Cargo `--locked`, then copies the installer and `.sig` to `<out>/<version>/candidate/`. It also refuses if Cargo.lock changes during the build. `candidate.json` records the source commit, version, lockfile hashes, artifact names, sizes, hashes, build time and the checked Game Data set (`gamedata_set`). The worker dry-run is not a build receipt.
+
+   The installer carries the Game Data text and image set of the app's dataset build (record `docs/governance/records/2026-12-21-cr-gamedata-text-images.md`, section 8). `apps/desktop/src-tauri/resources/gamedata/` is git-ignored, so a new worktree holds no set. Bring it in before the build:
+
+   ```powershell
+   python tools/release/check_gamedata_set.py --copy-from 'F:\path\to\b<build>'
+   ```
+
+   `<build>` is the build of the game dataset numbers file under `apps/desktop/src/assets/game-data/`. The source is a set folder published by `tools/gamedata/build.py` (`manifest.json`, the text file and `images/`). The tool copies only the files the set's manifest names and never overwrites or deletes a set that is already there. It then checks that the manifest is for the dataset build and names the compiled-in numbers file with its SHA-256, that every named file is present with its SHA-256, that the text file is for that build, that every image is a PNG, and that the folder holds no other file. Without `--copy-from` it only checks. A build script that does not call `build_candidate.py` runs this check before its build. The check proves that the files are the ones the set's manifest names; it does not sign anything and it is not the delivery check of UPDATE-007.
 4. Verify the built application executable contains the expected 8-character commit prefix, then confirm Cargo.lock still has the captured hash:
 
    ```powershell
@@ -101,6 +109,7 @@ Keep the last known-good installer and its `.sig` in the protected release archi
 - [ ] Frontend dependencies are a real worktree-local install; no pnpm or frontend build ran through a `node_modules` junction.
 - [ ] Owner signing variable names are present; no secret value was printed, stored or passed as an argument.
 - [ ] F: Cargo lane preflight and exclusive lock are satisfied before the real build.
+- [ ] The Game Data text and image set of the dataset build is in `resources/gamedata/b<build>/` and `check_gamedata_set.py` passed before the build; `candidate.json` records it under `gamedata_set`.
 - [ ] NSIS installer and `.sig` were built offline with locked dependencies and captured in `candidate.json`.
 - [ ] `latest.json` has the matching `v<version>` tag, notes, RFC 3339 publication date and exact signature text.
 - [ ] Public update and private invite-gated download drafts contain only their specified assets; the installer draft is prepared for `kohbor-releases` on every release.

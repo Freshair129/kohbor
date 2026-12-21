@@ -273,8 +273,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/resources/gamedata/README.md",
-      "bytes": 543,
-      "sha256": "fe5710511590493871211e45b3d7a528e293696620a393cff7133fc9f35f5530"
+      "bytes": 959,
+      "sha256": "ad60bb3778ad4ff4473734042805fb2f3e15c317956d72d3252807d359a2a574"
     },
     {
       "path": "apps/desktop/src-tauri/resources/interface-sfx/README.md",
@@ -17494,7 +17494,7 @@
     {
       "path": "docs/INDEX.md",
       "bytes": 50815,
-      "sha256": "faad49331c147129ea4ea3ed3e14b933738e9a09143832ef821829e1f86acef4"
+      "sha256": "c275565f1a72978e0ff09605e2274efe46564b299de50c66d0aa9547a5002f4f"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -18528,8 +18528,8 @@
     },
     {
       "path": "docs/operations/RELEASE-UPDATES.md",
-      "bytes": 10140,
-      "sha256": "e2b967998316e0e96855d0b0190246298af865416e03d213a99a0d6941cb5ddb"
+      "bytes": 11716,
+      "sha256": "0dcf064020ffb0adbe631d279f5f6877b751082619b23b5929d73fdbeb09f5dd"
     },
     {
       "path": "docs/operations/RUNBOOK.md",
@@ -19718,8 +19718,13 @@
     },
     {
       "path": "tools/release/build_candidate.py",
-      "bytes": 10744,
-      "sha256": "f664debc76b1e39a7d98fe5c8c8ab00d6b24537ec7fdff56101929f290f690a6"
+      "bytes": 11378,
+      "sha256": "cd311f930063c79d09562917cc64a02fafdd01d531d385329ad0ee57c2003468"
+    },
+    {
+      "path": "tools/release/check_gamedata_set.py",
+      "bytes": 10912,
+      "sha256": "d813bf648e8040f3e61265b277ae4ebd15a67cca4d0ccbff5d4e29185900072b"
     },
     {
       "path": "tools/release/make_latest_json.py",
@@ -19945,6 +19950,11 @@
       "path": "tools/tests/test_release_build_candidate.py",
       "bytes": 9494,
       "sha256": "6cd7051bd849e524125757fa52ccabd8b9271c05ddf8e4238371de6e83c83ad2"
+    },
+    {
+      "path": "tools/tests/test_release_gamedata_set.py",
+      "bytes": 16166,
+      "sha256": "7f0d0e34a1fb35051f2b615f9f0e8f7bba2f30863f510d4b3aecc044f28f3044"
     },
     {
       "path": "tools/tests/test_release_latest.py",
