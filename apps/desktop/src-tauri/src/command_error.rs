@@ -61,6 +61,11 @@ mod tests {
         ("lab.rs", include_str!("lab.rs")),
         ("commands.rs", include_str!("commands.rs")),
         ("ptt_hotkey.rs", include_str!("ptt_hotkey.rs")),
+        ("account_supabase.rs", include_str!("account_supabase.rs")),
+        ("booster.rs", include_str!("booster.rs")),
+        ("post_game_replay.rs", include_str!("post_game_replay.rs")),
+        ("risk_test_cue.rs", include_str!("risk_test_cue.rs")),
+        ("show_hotkey.rs", include_str!("show_hotkey.rs")),
     ];
 
     /// Evidence class: synthetic. The renderer must keep receiving the bare string.

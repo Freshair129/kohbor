@@ -498,6 +498,8 @@ where
     fn drop_work_late(&mut self, at: Millis) {
         match std::mem::replace(&mut self.work, Work::Idle) {
             Work::SttDone(call) => {
+                // `SttOutcome` is not an error: with no current generation the driver drops the
+                // late result and counts it as cancelled, so there is nothing to act on.
                 let _ = self.stt.complete(call, at, None);
             }
             Work::Capture(mut capture) => capture.cancel(),
