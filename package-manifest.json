@@ -16068,8 +16068,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 465335,
-      "sha256": "765918512a390d1ec0933643730e646c3542792e04600153e60ea386c27c718e"
+      "bytes": 469976,
+      "sha256": "c4bfdd12578c79fae40abbbb85762a12e324b551788e3a83d92b6356483a0871"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17493,8 +17493,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 50815,
-      "sha256": "c275565f1a72978e0ff09605e2274efe46564b299de50c66d0aa9547a5002f4f"
+      "bytes": 50908,
+      "sha256": "91c474d2a1fdee89cc724ed8e800cf65c52aa9d6bacf19f2a3d35f76840c01d4"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -18288,8 +18288,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 323267,
-      "sha256": "5c84493215bf5d7069a8fb04c4aabd072babc0d0480e26d3425cd99bb99f89ab"
+      "bytes": 325434,
+      "sha256": "90e795b3df48782b022c25615cec9cc550653d7f523e1ce45efde92b3bbef9dd"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -18328,8 +18328,8 @@
     },
     {
       "path": "docs/governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md",
-      "bytes": 34695,
-      "sha256": "6302ecba00bb719a0cd535f24cb41a866cae1201050bdffdef64847ebf477bd1"
+      "bytes": 35153,
+      "sha256": "2135a8ae364a869e26deb4ec7c4ac9fd498772f558aae68398398b416c68ef4d"
     },
     {
       "path": "docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md",

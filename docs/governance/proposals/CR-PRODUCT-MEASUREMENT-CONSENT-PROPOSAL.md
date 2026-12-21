@@ -11,6 +11,8 @@ authority: "Agent proposal for governance review, submitted by the product owner
 
 # Change request proposal and consent specification: consented product measurement
 
+Decision pointer (2026-12-21): the owner approved this change request for purpose `P-HEALTH` only; it is recorded as DEC-MEASURE-HEALTH-20261221 in [DECISION-LOG.md](../DECISION-LOG.md) and `contracts/decisions.json` (owner statement, agent-recorded). `P-USAGE`, `P-DETECT-FEEDBACK` and `P-DETECT-SAMPLES` stay not approved. This text is otherwise unchanged: requirement ids stay `[ID-TBD]`, nothing is implemented and no baseline document has been edited.
+
 Status: **PROPOSAL, not approved, nothing applied.** Written by an agent from the owner's submission package (provenance in section 9). An agent recommendation is not an owner approval, and the owner's recorded direction (section 5) is not an entry in the decision log. Requirement ids are written `[ID-TBD]`: governance assigns them. Every `[LAWYER]` tag is open.
 
 Tags: **OBSERVED** = read in a file on the tree below, or said by the owner in chat and recorded in the coord files cited in section 5. **INFERRED** = the drafting agent's reading or general practice, not checked against a source. The repository lines cited in section 1 were re-read on this tree (section 9).
