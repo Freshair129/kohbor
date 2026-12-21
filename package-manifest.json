@@ -1268,8 +1268,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tests/error_code_catalog.rs",
-      "bytes": 40200,
-      "sha256": "de236151fc36e538aba118d33bf47e1d9fbca42f02a2864b1716380eb9186496"
+      "bytes": 42335,
+      "sha256": "89a7ede188a5789e0204a17b12e9002ab4378a467b80bd7be158b9f2cdb8fecc"
     },
     {
       "path": "apps/desktop/src-tauri/tests/evidence_receipts.rs",
