@@ -88,8 +88,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 158436,
-      "sha256": "4259f1383c6fc34a57e80b0cc38c9cfcfe877f6cb8107f2bf686bd2093629fff"
+      "bytes": 161797,
+      "sha256": "891442ade0f7010cac01fc65e4951c485277e9d567fa8c2b29edc4da2a3d2710"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -16183,8 +16183,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 477592,
-      "sha256": "d2274c3ef57a804f7117e09725b6bd775b1495c8109faf3a01fe6edb00806813"
+      "bytes": 477643,
+      "sha256": "834e1ea1c314141fc6ca77358472e0b5deb64ee968241b1ea9c913d53265d6b3"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16293,8 +16293,8 @@
     },
     {
       "path": "contracts/product-needs.json",
-      "bytes": 15549,
-      "sha256": "99bf678fbb6e47818a619cf0570884ce05e0107c6123684c826d6fb62b8c3599"
+      "bytes": 16148,
+      "sha256": "2edae423d35b58867c49f2e4ce27574ae2b96d18203ebde606ff414bd18ed2ff"
     },
     {
       "path": "contracts/replay-bundle.schema.json",
@@ -16308,8 +16308,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 635862,
-      "sha256": "0ec29e5cb78d627283d348f6b84cccbce37c02adfba9c156657aa23e506d1a07"
+      "bytes": 648283,
+      "sha256": "b710308d7fe4c00701af50b4568b340c17d7e47d9fd07bdc5812dee79a172323"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17883,8 +17883,8 @@
     },
     {
       "path": "docs/design/SDD.md",
-      "bytes": 41499,
-      "sha256": "dc766835b3cc3a63469b19c2354af5bcbb86e409a1cb122e3ef399c9693fc733"
+      "bytes": 41544,
+      "sha256": "4d85aea3f36d259deb1614d2ae86c83f768dde4f06e395b0d65a2e591b22e716"
     },
     {
       "path": "docs/design/SHARING-MODEL-REVIEW.md",
@@ -18398,8 +18398,8 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 56734,
-      "sha256": "19ba1a1ba8ec055d418c31a12bb4b3aaf8a8a643b5ae7f8b7b00b65b8a8ec998"
+      "bytes": 57110,
+      "sha256": "10b68e07cef8a14db2dfd4a6999d0433a5c27c5765f725d2cf9291411d3315fd"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
@@ -18408,8 +18408,8 @@
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
-      "bytes": 16949,
-      "sha256": "c004617945f58d8c145beae6034747a9055ff2927a9cc14553a161b1c9eb6565"
+      "bytes": 17963,
+      "sha256": "6573beccfb25c334390e27a7e971f42522f64c1b99ce043b5a1bbbdc0bc00f2f"
     },
     {
       "path": "docs/governance/GLOSSARY.md",
@@ -18443,8 +18443,8 @@
     },
     {
       "path": "docs/governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md",
-      "bytes": 35153,
-      "sha256": "2135a8ae364a869e26deb4ec7c4ac9fd498772f558aae68398398b416c68ef4d"
+      "bytes": 35308,
+      "sha256": "455a77afb46c1edfce46e8f01ffecc5065ee10984f07b86b53d9bd549770a8ca"
     },
     {
       "path": "docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md",
@@ -18658,8 +18658,8 @@
     },
     {
       "path": "docs/product/PRD.md",
-      "bytes": 21921,
-      "sha256": "1b77d9fbe08d3c8e93ae954211495b5c5995194b5b2edb2d8a443e4f16d9a362"
+      "bytes": 22133,
+      "sha256": "3a3ef08b0cec9b20ed5df2897945517c7f453b9a48b7570b8034ccf1d3fe3b16"
     },
     {
       "path": "docs/product/USE-CASES.md",
@@ -18678,8 +18678,8 @@
     },
     {
       "path": "docs/quality/TEST-PLAN.md",
-      "bytes": 19875,
-      "sha256": "bbff56a987e780494e98cbd405babe2156ef1f7d0f14509058414d0327083c9e"
+      "bytes": 21085,
+      "sha256": "439439e2c06e1e713caba0110ae0ec86bab4b14347df53652bdec67e485248da"
     },
     {
       "path": "docs/quality/UAT-PLAN.md",
@@ -18688,18 +18688,18 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 113844,
-      "sha256": "ee76019c708a4652410d357848d4700cfdf78ff30eae8b26f2967e4616170ae5"
+      "bytes": 115209,
+      "sha256": "6b849b84f4918eb596dad9ebbd742778e5dcc23c263d492a534f0aff175e96b3"
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 447157,
-      "sha256": "e1ab952b5aaf8e7b8e60a6dbc0e559a2b2037f958372a3d655ce93025891f7c3"
+      "bytes": 457069,
+      "sha256": "1fc6a53cee76f4ab8f853311bd39e4a36ad8b7a1bbaf3590d239ddd27fdabd6e"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
-      "bytes": 42915,
-      "sha256": "ed2502365276b40d254a4e132f51c3554fa51ce920edd7b0194ba87b66a117d6"
+      "bytes": 45022,
+      "sha256": "52ee9621288913a8cee5c3de27ab6d751dd465578d4f6829bd6dace66db34f3a"
     },
     {
       "path": "fixtures/audio-outcome-admitted-valid.json",

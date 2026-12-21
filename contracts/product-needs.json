@@ -397,6 +397,18 @@
         "COUNSEL-003",
         "SUB-001"
       ]
+    },
+    {
+      "id": "PN-024",
+      "title": "Optional product-health reporting I control",
+      "actor": "Invited alpha player",
+      "need": "Decide whether the app may send anonymous product-health data (crash and failure codes, performance samples) to help find what breaks or runs slowly, and stop it and delete it later.",
+      "outcome": "Nothing is sent unless I switch it on; it never sends during a match; I can see what was sent, revoke at any time and delete what was sent.",
+      "requirement_ids": [
+        "MEASURE-001",
+        "MEASURE-002",
+        "MEASURE-003"
+      ]
     }
   ]
 }

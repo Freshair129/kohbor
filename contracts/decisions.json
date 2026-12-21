@@ -4382,8 +4382,8 @@
         "Approve all four purposes together: not selected; the owner limited the approval to P-HEALTH.",
         "Option A or option C of the change request: not selected (the owner chose option B earlier)."
       ],
-      "affected_need_ids": [],
-      "affected_requirement_ids": [],
+      "affected_need_ids": ["PN-024"],
+      "affected_requirement_ids": ["MEASURE-001", "MEASURE-002", "MEASURE-003"],
       "not_decided": [
         "P-USAGE, P-DETECT-FEEDBACK and P-DETECT-SAMPLES, public sign-up, purchases, any stored IP and minors: all stay NOT approved",
         "Requirement ids, need mapping and the SECURITY-PRIVACY and baseline edits (governance assigns them; the proposal keeps [ID-TBD])",

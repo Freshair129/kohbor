@@ -1227,3 +1227,24 @@ Feature: Brand-neutral desktop companion target behavior
     Then one reservation exists, the ledger holds append-only rows and the balance never goes below zero
     And failure behavior is: An updated or deleted ledger row, a negative balance, or a double-spend of one reservation fails.
 
+  @MEASURE-001 @extension
+  Scenario: AC-MEASURE-001 P-HEALTH product-health measurement: separate default-off consent
+    Given a release build on a fresh install and an invitee account, with a synthetic network capture, a saved consent state and a recorded and an unrecorded retention check
+    When the screen is offered, dismissed, accepted and revoked, consent_version is raised, the app is updated and a purchase flow is exercised
+    Then all measurement switches start off and no measurement request leaves the PC; dismissing, signing in, updating or purchasing grants nothing; only the P-HEALTH switch exists; the text names the hosting provider's view of the IP; an unrecorded retention check hides the switch; a raised consent_version turns the purpose off until it is asked again; every other feature works with the switch off; native evidence is one owner check of the screen in a release build
+    And failure behavior is: Unknown, missing or corrupt consent, an older consent_version, or a retention check that is not recorded means the switch is not shown or the purpose stays off and nothing is sent. A declined or dismissed screen sends nothing and degrades no feature.
+
+  @MEASURE-002 @extension
+  Scenario: AC-MEASURE-002 P-HEALTH closed event DTO and send gate
+    Given a release build with P-HEALTH on, a synthetic receiving endpoint that records requests, synthetic crash, failure and performance inputs, a test payload with an extra field and an injected clock and game phase
+    When events are produced in each game phase, with the network down and up, and with the queue at its bound
+    Then only the closed field list is sent and an extra field rejects the whole event; no event is sent in draft, pregame or live match and queued events go after the match or when idle; no stack path, process name, image, audio, game state, name or free text appears in any payload; the sent-log equals the bytes sent; a full or old queue drops the oldest; a failure never blocks audio or overlay and shows no dialog; native evidence is one owner check in a release build
+    And failure behavior is: An unknown field, a missing consent, a stale consent_version, a forbidden game phase or a failed validation sends nothing and drops or holds the event. Offline means no retry on a critical-alert path and bounded back-off elsewhere. A queue at its bound drops the oldest event.
+
+  @MEASURE-003 @extension
+  Scenario: AC-MEASURE-003 P-HEALTH revoke, delete and installation id rotation
+    Given a release build with P-HEALTH on, queued and in-flight synthetic sends, a synthetic server holding rows for one installation_id, and a failing delete
+    When the player revokes with keep, revokes with delete, and the delete request fails
+    Then sending stops within one event cycle and late responses change nothing; with delete the server removes that installation_id's rows for P-HEALTH and the client rotates installation_id; with keep the rows stay; a failed delete is shown and the id is not reported rotated; the stored rows have no account id and no join key to the account tables; native evidence is one owner check in a release build
+    And failure behavior is: A delete request that fails is shown to the player, nothing new is sent, and installation_id is not claimed rotated until it was. A late response after revoke changes nothing.
+
