@@ -2025,6 +2025,8 @@ pub fn run() {
                 gamedata_blocked,
             );
             gamedata.start();
+            // UPDATE-006: the cooldown table of the installed Dota build, when the build is known.
+            gamedata.start_numbers(game_data::installed_game_build());
             app.manage(gamedata);
             let replay_fetch_runtime = runtime.clone();
             app.manage(AppState {

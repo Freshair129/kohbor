@@ -77,6 +77,13 @@ export function timerSourceNote(source) {
   return source === "user_reported" ? " · รายงานโดยผู้เล่น (ประเมิน)" : "";
 }
 
+/** Suffix for a table delivery supplied (UPDATE-006); the bundled table adds none and an estimate has its own note. */
+export function tableSourceNote(source) {
+  if (source === "delivered") return " · ตารางที่ดาวน์โหลดแล้ว";
+  if (source === "cached") return " · ตารางที่ดาวน์โหลดไว้ก่อนหน้า";
+  return "";
+}
+
 /** Strip-level marker for an estimated table: a "≈" glyph per cell plus its explanation, or null when exact/unknown. */
 export function estimateMarker({ estimated, tableBuild, installedBuild }) {
   if (estimated !== true || !Number.isInteger(tableBuild)) return null;
@@ -85,9 +92,9 @@ export function estimateMarker({ estimated, tableBuild, installedBuild }) {
 }
 
 /** Title (hover) and aria text for a cell: state, level caveat and the mouse gestures. */
-export function cellTitle({ kind, cell, level, source, estimatedFromBuild, timerSource }) {
+export function cellTitle({ kind, cell, level, source, estimatedFromBuild, timerSource, tableSource }) {
   const title = cellTitleBase({ kind, cell, level, source });
-  return title + estimateSuffix(estimatedFromBuild) + timerSourceNote(timerSource);
+  return title + estimateSuffix(estimatedFromBuild) + tableSourceNote(tableSource) + timerSourceNote(timerSource);
 }
 
 function cellTitleBase({ kind, cell, level, source }) {
