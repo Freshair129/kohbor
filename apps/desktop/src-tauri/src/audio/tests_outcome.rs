@@ -625,3 +625,50 @@ decision_case!(record_voice_channel_busy, Voice, ChannelBusy);
 decision_case!(record_voice_lower_rank_same_tick, Voice, LowerRankSameTick);
 decision_case!(record_voice_cooldown, Voice, Cooldown);
 decision_case!(record_voice_muted, Voice, Muted);
+
+// ---- C6 interface sound: no audio outcome record (VOICE-006, DEC-VOICE-ORB-O5-O8-20261220) ----
+
+#[test]
+fn a_c6_interface_sound_never_makes_an_outcome_record_or_a_playback_event() {
+    let details = OutcomeDetails::default();
+    for outcome in OUTCOMES {
+        let mut c6 = decision(AudioClass::Interface, outcome);
+        // What a C6 decision looks like from the owner: no event, no package revision.
+        c6.event_type = None;
+        c6.package_revision = None;
+        assert!(
+            record(&c6).is_none(),
+            "record() for C6 {outcome:?} must be None"
+        );
+        assert!(
+            build_pre_owner_record(
+                &c6.instance_id,
+                None,
+                c6.session_epoch,
+                AudioClass::Interface,
+                outcome,
+                None,
+                1,
+                &details,
+            )
+            .is_none(),
+            "pre_owner_record() for C6 {outcome:?} must be None"
+        );
+        assert!(
+            preempted_record(&c6, 2).is_none(),
+            "preempted_record() for C6 must be None"
+        );
+        assert!(
+            playback_started(&c6, &clip(0)).is_none(),
+            "no `started` playback event for C6"
+        );
+    }
+}
+
+#[test]
+fn even_a_c6_decision_with_event_fields_makes_no_record() {
+    // The guard is on the class, not on the missing fields.
+    let c6 = decision(AudioClass::Interface, Outcome::Admitted);
+    assert!(record(&c6).is_none());
+    assert!(preempted_record(&c6, 5).is_none());
+}

@@ -4385,7 +4385,18 @@
           "crates/kohbor-voice/tests/pipeline.rs",
           "apps/desktop/src-tauri/src/audio/lanes.rs",
           "apps/desktop/src-tauri/src/voice/host.rs",
-          "apps/desktop/src-tauri/src/voice/worker.rs"
+          "apps/desktop/src-tauri/src/voice/worker.rs",
+          "crates/kohbor-audio/src/owner.rs",
+          "crates/kohbor-audio/tests/interface_owner.rs",
+          "crates/kohbor-audio/tests/interface_state.rs",
+          "crates/kohbor-audio/tests/interface_class.rs",
+          "crates/kohbor-audio/tests/interface_contract.rs",
+          "apps/desktop/src-tauri/src/audio/interface.rs",
+          "apps/desktop/src-tauri/src/audio/engine.rs",
+          "apps/desktop/src-tauri/src/audio/outcome.rs",
+          "apps/desktop/src-tauri/src/audio/publisher.rs",
+          "apps/desktop/src-tauri/src/audio/tests_engine.rs",
+          "apps/desktop/src-tauri/src/voice/earcons.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [

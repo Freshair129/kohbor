@@ -1794,6 +1794,19 @@ pub fn run() {
                     );
                 }));
             }
+            // VOICE-006 C6 interface sounds: four short non-verbal cues read from the app's
+            // `interface-sfx` resource folder. A missing or unreadable file only silences that cue
+            // (a closed status is logged); it never fails setup or a voice turn.
+            voice.set_interface_sounds(
+                voice::earcons::InterfaceSounds::load(
+                    app.path()
+                        .resource_dir()
+                        .ok()
+                        .map(|dir| dir.join("interface-sfx"))
+                        .as_deref(),
+                ),
+                host.interface_output(),
+            );
             // Consent already on at app start: load the speech and voice models now (silent STT
             // requests, one discarded TTS word, no microphone, no audio output) so the first press
             // and the first spoken answer are fast. Stub providers ignore it.

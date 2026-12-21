@@ -4,6 +4,7 @@
 pub(crate) mod answer;
 pub(crate) mod answer_filter;
 pub(crate) mod config;
+pub(crate) mod earcons;
 pub(crate) mod host;
 pub(crate) mod intent_answer;
 pub(crate) mod intent_wire;

@@ -11,6 +11,7 @@
 //! TODO(integration owner): `voice_status` codes and fields are not in `contracts/` yet (see
 //! F:\kohbor-coord\reports\voice-wiring-contract-patch-20261204.md).
 
+use super::earcons::{Earcons, InterfaceSounds, InterfaceTx};
 use super::last_turn::{LastTurn, LastTurnCell, TapAnswer, TapStt, TapTts};
 use super::live::{game_data_from_snapshot, GameData, LiveTrace, MicLevel, VoiceLiveReply};
 use super::ring::RingSink;
@@ -347,6 +348,9 @@ pub(crate) struct VoiceHost {
     game_cache: Mutex<Option<(Instant, GameData)>>,
     /// Stamps the game second on every press edge for the spoken timer commands.
     key_down: Option<Arc<super::intent_wire::KeyDownClock>>,
+    /// C6 interface sounds (VOICE-006): reads the same events as the ring, offers a cue to the
+    /// audio engine. Silent until `set_interface_sounds` attaches the sounds and the engine seam.
+    earcons: Arc<Earcons>,
 }
 
 /// The game snapshot is re-read at most this often by `voice_live`.
@@ -660,7 +664,12 @@ impl VoiceHost {
         let event_providers = providers.clone();
         let event_last = last_turn.clone();
         let event_live = live.clone();
+        let earcons = Arc::new(Earcons::new(Arc::clone(&now)));
+        let event_earcons = Arc::clone(&earcons);
         let events: Arc<dyn Fn(VoiceEvent) + Send + Sync> = Arc::new(move |event| {
+            // C6 cue: a bounded offer to the audio engine, after the ring has seen the event
+            // (`apply_event`) and never before it; it cannot delay or change the turn.
+            let cue_event = event;
             apply_event(
                 &event_view,
                 &gate,
@@ -668,7 +677,8 @@ impl VoiceHost {
                 &event_last,
                 &event_live,
                 event,
-            )
+            );
+            event_earcons.observe(&cue_event);
         });
         let worker = spawn(
             WorkerDeps {
@@ -703,7 +713,16 @@ impl VoiceHost {
             game_reader: None,
             game_cache: Mutex::new(None),
             key_down: None,
+            earcons,
         }
+    }
+
+    /// Attach the four C6 interface sounds and the audio engine seam they are offered to
+    /// (VOICE-006). Set once at startup; until then every cue is silent. Loading is defensive: a
+    /// cue whose file is missing or unreadable stays silent and only a closed status is logged.
+    pub(crate) fn set_interface_sounds(&self, sounds: InterfaceSounds, tx: Arc<dyn InterfaceTx>) {
+        sounds.log_status();
+        self.earcons.set(sounds, tx);
     }
 
     /// Return a callback for the audio critical path. The callback must not acquire the host lock.
@@ -876,11 +895,24 @@ impl VoiceHost {
         }
         let guard = lock(&self.worker);
         let Some(worker) = guard.as_ref() else {
+            self.blocked_cue_for(&edge);
             return Err(SendError::Stopped);
         };
-        match edge {
+        let sent = match edge {
             PttEdge::Press { .. } => worker.press(),
             PttEdge::Release { .. } => worker.release(),
+        };
+        if sent == Err(SendError::Stopped) {
+            self.blocked_cue_for(&edge);
+        }
+        sent
+    }
+
+    /// A press the host could not take (stopped or unavailable): the `blocked` interface cue,
+    /// rate limited inside `Earcons`. A release never calls for a cue.
+    fn blocked_cue_for(&self, edge: &PttEdge) {
+        if matches!(edge, PttEdge::Press { .. }) {
+            self.earcons.blocked_press();
         }
     }
 
@@ -2581,5 +2613,192 @@ mod tests {
             serde_json::to_value(GameData::Fresh).unwrap(),
             fixture["game_data"]
         );
+    }
+
+    // ---- C6 interface sounds (VOICE-006, B-4): trigger points on the real host ----
+
+    #[derive(Default)]
+    struct CueLog {
+        cues: Mutex<Vec<crate::audio::interface::InterfaceCue>>,
+    }
+    impl InterfaceTx for CueLog {
+        fn interface_sound(
+            &self,
+            cue: crate::audio::interface::InterfaceCue,
+            _pcm: kohbor_audio::pcm::Pcm,
+        ) -> bool {
+            self.cues.lock().unwrap().push(cue);
+            true
+        }
+    }
+    impl CueLog {
+        fn seen(&self) -> Vec<crate::audio::interface::InterfaceCue> {
+            self.cues.lock().unwrap().clone()
+        }
+        /// Poll until `n` cues were offered (hang guard only).
+        fn wait_for(&self, n: usize) -> Vec<crate::audio::interface::InterfaceCue> {
+            let start = Instant::now();
+            loop {
+                let seen = self.seen();
+                if seen.len() >= n {
+                    return seen;
+                }
+                assert!(start.elapsed() < GUARD, "timed out; cues {seen:?}");
+                std::thread::yield_now();
+            }
+        }
+    }
+
+    /// Synthetic stand-in sounds (never a file in git): one short buffer per cue.
+    fn stand_in_sounds() -> InterfaceSounds {
+        use crate::audio::interface::InterfaceCue;
+        let pcm: kohbor_audio::pcm::Pcm = Arc::from(vec![1_i16; 480].into_boxed_slice());
+        let entries: Vec<_> = InterfaceCue::ALL
+            .iter()
+            .map(|cue| (*cue, Arc::clone(&pcm)))
+            .collect();
+        InterfaceSounds::from_pcm(&entries)
+    }
+
+    #[test]
+    fn c6_consent_off_press_plays_blocked_once_and_never_opens_the_mic() {
+        use crate::audio::interface::InterfaceCue;
+        let r = rig(false);
+        let log = Arc::new(CueLog::default());
+        r.host.set_interface_sounds(stand_in_sounds(), log.clone());
+        r.host.on_ptt_edge(press()).unwrap();
+        assert_eq!(log.wait_for(1), vec![InterfaceCue::Blocked]);
+        r.host.on_ptt_edge(release()).unwrap();
+        // A second press inside the 10 s window is silent (the clock has not moved).
+        r.host.on_ptt_edge(press()).unwrap();
+        r.wait(|s| s.last_outcome == Some(Outcome::MicConsentOff));
+        r.host.stop_for_exit(Duration::from_secs(5));
+        assert_eq!(log.seen(), vec![InterfaceCue::Blocked]);
+        assert_eq!(r.opens.load(Ordering::SeqCst), 0);
+        assert!(r.gate.is_idle());
+    }
+
+    #[test]
+    fn c6_a_failed_turn_plays_no_and_never_changes_the_failure_the_status_reports() {
+        use crate::audio::interface::InterfaceCue;
+        let r = rig(true);
+        let log = Arc::new(CueLog::default());
+        r.host.set_interface_sounds(stand_in_sounds(), log.clone());
+        r.host.on_ptt_edge(press()).unwrap();
+        let status = r.wait(|s| s.last_outcome == Some(Outcome::Failed));
+        assert_eq!(status.failure_stage, Some("capture"));
+        assert_eq!(status.failure_kind, Some("device_missing"));
+        assert_eq!(log.wait_for(1), vec![InterfaceCue::No]);
+        r.host.stop_for_exit(Duration::from_secs(5));
+        assert_eq!(log.seen(), vec![InterfaceCue::No]);
+    }
+
+    #[test]
+    fn c6_a_press_after_stop_plays_blocked_and_still_returns_stopped() {
+        use crate::audio::interface::InterfaceCue;
+        let r = rig(true);
+        let log = Arc::new(CueLog::default());
+        assert_eq!(
+            r.host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+        r.host.set_interface_sounds(stand_in_sounds(), log.clone());
+        assert_eq!(r.host.on_ptt_edge(press()), Err(SendError::Stopped));
+        // A release on a stopped host is refused too, and calls for no cue.
+        assert_eq!(r.host.on_ptt_edge(release()), Err(SendError::Stopped));
+        assert_eq!(log.seen(), vec![InterfaceCue::Blocked]);
+        // Inside the window the next press is silent; the rig clock has not moved.
+        assert_eq!(r.host.on_ptt_edge(press()), Err(SendError::Stopped));
+        assert_eq!(log.seen(), vec![InterfaceCue::Blocked]);
+        // After 10 s the cue may play again.
+        r.clock.store(10_000, Ordering::SeqCst);
+        assert_eq!(r.host.on_ptt_edge(press()), Err(SendError::Stopped));
+        assert_eq!(
+            log.seen(),
+            vec![InterfaceCue::Blocked, InterfaceCue::Blocked]
+        );
+    }
+
+    #[test]
+    fn c6_a_full_turn_plays_open_then_got_it_and_the_ring_signals_are_unchanged() {
+        use crate::audio::interface::InterfaceCue;
+        // The same turn with and without the cues must give the same status path and the same
+        // ring signals: the cue observer only reads the event.
+        fn run(
+            with_cues: bool,
+        ) -> (
+            Vec<Option<super::super::ring::RingSignal>>,
+            Vec<InterfaceCue>,
+        ) {
+            let (clock, closes, gate) = (
+                Arc::new(AtomicU64::new(0)),
+                Arc::new(AtomicU32::new(0)),
+                Arc::new(TurnGate::default()),
+            );
+            let host = ready_host(clock.clone(), closes, gate.clone());
+            let log = Arc::new(CueLog::default());
+            if with_cues {
+                host.set_interface_sounds(stand_in_sounds(), log.clone());
+            }
+            let emissions = Arc::new(Mutex::new(Vec::new()));
+            let seen = emissions.clone();
+            host.set_ring_sink(Box::new(move |signal| seen.lock().unwrap().push(signal)));
+            host.on_ptt_edge(press()).unwrap();
+            wait_on(&host, |s| s.state == StatusState::Listening);
+            clock.store(1_000, Ordering::SeqCst);
+            host.on_ptt_edge(release()).unwrap();
+            wait_on(&host, |s| s.last_outcome == Some(Outcome::Completed));
+            assert_eq!(
+                host.stop_for_exit(Duration::from_secs(5)),
+                StopOutcome::Stopped
+            );
+            assert!(gate.is_idle());
+            let signals = emissions.lock().unwrap().clone();
+            (signals, log.seen())
+        }
+        let (plain_signals, plain_cues) = run(false);
+        let (cue_signals, cues) = run(true);
+        assert!(plain_cues.is_empty());
+        assert_eq!(cues, vec![InterfaceCue::Open, InterfaceCue::GotIt]);
+        assert_eq!(cue_signals, plain_signals, "the ring is the same with cues");
+    }
+
+    #[test]
+    fn c6_short_input_and_a_critical_cancel_are_silent_after_open() {
+        use crate::audio::interface::InterfaceCue;
+        // A tap under 250 ms: the mic opened (open), then the turn ends silently.
+        let (clock, closes, gate) = (
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        let host = ready_host(clock.clone(), closes, gate);
+        let log = Arc::new(CueLog::default());
+        host.set_interface_sounds(stand_in_sounds(), log.clone());
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        clock.store(100, Ordering::SeqCst);
+        host.on_ptt_edge(release()).unwrap();
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::Cancelled));
+        // A second turn cancelled by the critical hook: also silent after its open.
+        let hook = host.critical_preempt_hook().expect("worker hook");
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        hook();
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::Cancelled));
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+        assert_eq!(log.seen(), vec![InterfaceCue::Open, InterfaceCue::Open]);
+    }
+
+    #[test]
+    fn c6_a_host_without_sounds_behaves_exactly_as_before() {
+        let r = rig(false);
+        r.host.on_ptt_edge(press()).unwrap();
+        r.wait(|s| s.last_outcome == Some(Outcome::MicConsentOff));
+        r.host.stop_for_exit(Duration::from_secs(5));
+        assert_eq!(r.host.on_ptt_edge(press()), Err(SendError::Stopped));
     }
 }

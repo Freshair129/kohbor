@@ -151,6 +151,12 @@ fn build_record(data: RecordData<'_>) -> Option<Value> {
         return None;
     }
 
+    // C6 interface sound: no audio outcome record, whatever the caller passes
+    // (DEC-VOICE-ORB-O5-O8-20261220). The contract has no `interface` audio class.
+    if class == AudioClass::Interface {
+        return None;
+    }
+
     let is_voice = class == AudioClass::Voice;
     if !is_voice
         && (!event_type.is_some_and(valid_event_type)
@@ -464,6 +470,9 @@ impl EndReason {
 /// `playback_id` = the decision's id in contract form. `None` when the decision has no
 /// playback id.
 pub fn playback_started(decision: &Decision, clip: &Clip) -> Option<Value> {
+    if decision.class == AudioClass::Interface {
+        return None;
+    }
     let playback_id = decision.playback_id?;
     let is_voice = decision.class == AudioClass::Voice;
     let event_type = if is_voice {
