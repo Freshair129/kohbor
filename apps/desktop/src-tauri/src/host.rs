@@ -1077,6 +1077,14 @@ impl Host {
         std::sync::Arc::new(self.commands.engine.clone())
     }
 
+    /// The offer seam for the C6 interface sounds (VOICE-006): one bounded send per cue, dropped
+    /// by the engine when any class plays. Never waits and never queues.
+    pub(crate) fn interface_output(
+        &self,
+    ) -> std::sync::Arc<dyn crate::voice::earcons::InterfaceTx> {
+        std::sync::Arc::new(self.commands.engine.clone())
+    }
+
     /// Hook the manual-advice handle to the critical path (ADVICE-001). Set once at startup.
     pub(crate) fn set_advice_preempt(&self, handle: crate::voice::manual_advice::AdviceHandle) {
         self.commands.engine.set_advice_preempt(handle);

@@ -144,6 +144,12 @@ pub struct Engine {
     pending_sink: Option<Box<dyn Sink + Send>>,
     pending_objective_tone: Option<PendingObjectiveTone>,
     voice: VoiceSpeech,
+    /// The C6 interface sound that is playing, if any (VOICE-006). It is never in `live`: a C6 has
+    /// no outcome record, no playback event and no visual state.
+    interface_playing: Option<(PlaybackId, super::interface::InterfaceCue)>,
+    /// The log line of a C6 cut, held until the end of the step so it never takes an output slot
+    /// ahead of the records of the clip that cut it (a critical cue keeps its outputs first).
+    interface_cut_log: Option<(super::interface::InterfaceCue, kohbor_audio::Outcome)>,
     shutdown: bool,
 }
 
@@ -199,6 +205,8 @@ impl Engine {
             pending_sink: None,
             pending_objective_tone: None,
             voice: VoiceSpeech::default(),
+            interface_playing: None,
+            interface_cut_log: None,
             shutdown: false,
         }
     }
@@ -332,6 +340,7 @@ impl Engine {
             }
         }
 
+        self.flush_interface_cut_log();
         if self.shutdown {
             self.finish_shutdown(now_ms);
         }
@@ -392,6 +401,9 @@ impl Engine {
             Control::VoiceClause { generation, pcm } => {
                 self.accept_voice_clause(generation, pcm, now_ms);
             }
+            Control::InterfaceSound { cue, pcm } => {
+                self.admit_interface_sound(cue, pcm, now_ms);
+            }
             Control::Shutdown => {
                 self.shutdown = true;
                 return true;
@@ -420,6 +432,78 @@ impl Engine {
                 deferred: false,
                 reply,
             });
+        }
+    }
+
+    /// True while a playback other than a C6 interface sound holds the channel. A C6 sound never
+    /// delays another class: the owner hard-cuts it for any class that starts, so cues and speech
+    /// that would wait for an idle channel do not wait for a C6 sound (VOICE-006).
+    fn foreign_audio_active(&self, now_ms: u64) -> bool {
+        !matches!(
+            self.owner.active_class(now_ms),
+            None | Some(AudioClass::Interface)
+        )
+    }
+
+    /// Admit one C6 interface sound, or drop it at once. Never queued, no wait, no outcome record:
+    /// the reason is a closed name sent to the log (`EngineOut::InterfaceSound`).
+    fn admit_interface_sound(
+        &mut self,
+        cue: super::interface::InterfaceCue,
+        pcm: Pcm,
+        now_ms: u64,
+    ) {
+        self.flush_interface_cut_log();
+        if self.is_degraded() {
+            let _ = self.try_output(EngineOut::InterfaceSound {
+                cue,
+                reason: Outcome::ChannelBusy,
+            });
+            return;
+        }
+        let next = self.last_issued_id.saturating_add(1);
+        let decision = self.owner.request(
+            now_ms,
+            Request {
+                instance_id: format!("interface_s{next}"),
+                event_type: None,
+                // After an announcer preview the owner stays on the audition epoch until the next
+                // real session event; a C6 sound follows the owner's session, not the host's.
+                session_epoch: if self.audition_session {
+                    AUDITION_EPOCH
+                } else {
+                    self.session_epoch
+                },
+                class: AudioClass::Interface,
+                ordinary_rank: 0,
+                episode: None,
+                package_revision: None,
+                pcm,
+                visual_tail_ms: 0,
+            },
+        );
+        // Anything the request made visible (an expiry of a waiting C2/C4 at this instant) is
+        // published first, in order.
+        self.drain_notices();
+        let Some(decision) = decision else {
+            return;
+        };
+        if decision.outcome == Outcome::Admitted {
+            if let Some(id) = decision.playback_id {
+                self.last_issued_id = self.last_issued_id.max(id.0);
+                self.interface_playing = Some((id, cue));
+            }
+        }
+        let _ = self.try_output(EngineOut::InterfaceSound {
+            cue,
+            reason: decision.outcome,
+        });
+    }
+
+    /// Publish the held C6 cut line, if any (closed names only, never queued).
+    fn flush_interface_cut_log(&mut self) {
+        if let Some((cue, reason)) = self.interface_cut_log.take() {
+            let _ = self.try_output(EngineOut::InterfaceSound { cue, reason });
         }
     }
 
@@ -471,12 +555,16 @@ impl Engine {
             if self.voice.playing == Some(id) {
                 return;
             }
-            let since = *self.voice.wait_since.get_or_insert(now_ms);
-            if now_ms.saturating_sub(since) > VOICE_WAIT_MS {
-                self.voice.queue.clear();
-                self.voice.wait_since = None;
+            // Only a C6 sound holds the channel: the voice request below cuts it, speech never
+            // waits for it (EVENT-AUDIO-SPEC section 4).
+            if self.foreign_audio_active(now_ms) {
+                let since = *self.voice.wait_since.get_or_insert(now_ms);
+                if now_ms.saturating_sub(since) > VOICE_WAIT_MS {
+                    self.voice.queue.clear();
+                    self.voice.wait_since = None;
+                }
+                return;
             }
-            return;
         }
         self.voice.playing = None;
         let Some(pcm) = self.voice.queue.pop_front() else {
@@ -538,7 +626,7 @@ impl Engine {
             let _ = pending.reply.try_send(ObjectiveToneOutcome::Suppressed);
             return;
         }
-        if self.owner.active(now_ms).is_some() {
+        if self.foreign_audio_active(now_ms) {
             if let Some(pending) = self.pending_objective_tone.as_mut() {
                 pending.deferred = true;
             }
@@ -779,7 +867,7 @@ impl Engine {
                             AudioClass::Ordinary => {
                                 event.id.rank().unwrap_or_default() > live.ordinary_rank
                             }
-                            AudioClass::Voice => false,
+                            AudioClass::Voice | AudioClass::Interface => false,
                         }
                     })
                     .and_then(|live| {
@@ -938,7 +1026,7 @@ impl Engine {
         }
         if real_event_seen
             || self.is_degraded()
-            || self.owner.active(now_ms).is_some()
+            || self.foreign_audio_active(now_ms)
             || self.owner.visual(now_ms).is_some()
         {
             return Err(AuditionRefusal::Busy);
@@ -1279,6 +1367,30 @@ impl Engine {
                             .and_then(|pending| pending.game_clock_seconds),
                     );
                 }
+                Notice::Finished { id, .. } if self.is_interface_playing(id) => {
+                    // A C6 sound ends without a record, a playback event or a visual: nothing
+                    // to publish (EVENT-AUDIO-SPEC section 4).
+                    let _ = self.take_interface_playing(id);
+                }
+                Notice::Cancelled { id, reason, .. } if self.is_interface_playing(id) => {
+                    if let Some((_, cue)) = self.take_interface_playing(id) {
+                        // The cut of a C6 sound is only a closed reason name in a log line.
+                        let reason = match reason {
+                            CancelReason::Preempted => Some(Outcome::Preempted),
+                            // An announcer preview cuts a C6 like any ordinary clip would.
+                            CancelReason::SessionFence if preempting_audition => {
+                                Some(Outcome::Preempted)
+                            }
+                            CancelReason::Muted => Some(Outcome::Muted),
+                            _ => None,
+                        };
+                        if let Some(reason) = reason {
+                            // Held to the end of the step: see `interface_cut_log`.
+                            self.flush_interface_cut_log();
+                            self.interface_cut_log = Some((cue, reason));
+                        }
+                    }
+                }
                 Notice::Finished { id, at_ms } => {
                     if self.voice.playing == Some(id) {
                         self.voice.playing = None;
@@ -1378,6 +1490,25 @@ impl Engine {
         }
     }
 
+    fn is_interface_playing(&self, id: PlaybackId) -> bool {
+        self.interface_playing
+            .is_some_and(|(playing, _)| playing == id)
+    }
+
+    fn take_interface_playing(
+        &mut self,
+        id: PlaybackId,
+    ) -> Option<(PlaybackId, super::interface::InterfaceCue)> {
+        if self
+            .interface_playing
+            .is_some_and(|(playing, _)| playing == id)
+        {
+            self.interface_playing.take()
+        } else {
+            None
+        }
+    }
+
     fn emit_clip_finished(&mut self, live: &LivePlayback, reason: &str) {
         let Some(event_id) = live.decision.event_type.as_deref() else {
             return;
@@ -1473,6 +1604,8 @@ impl Engine {
         }
 
         let live = std::mem::take(&mut self.live);
+        self.interface_playing = None;
+        self.interface_cut_log = None;
         let next_id = match self.last_issued_id.checked_add(1) {
             Some(value) => value,
             None => {
@@ -1516,8 +1649,8 @@ impl Engine {
         self.shared
             .device_available
             .store(self.owner.device_available(), Ordering::Relaxed);
-        let lease_active =
-            self.owner.active(now_ms).is_some() || self.owner.visual(now_ms).is_some();
+        // A C6 interface sound uses no media package, so it does not hold the lease.
+        let lease_active = self.foreign_audio_active(now_ms) || self.owner.visual(now_ms).is_some();
         self.shared
             .lease_active
             .store(lease_active, Ordering::Relaxed);

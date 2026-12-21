@@ -2,6 +2,7 @@ pub mod device;
 pub mod diagnostics;
 pub mod engine;
 pub mod fake_sink;
+pub mod interface;
 pub mod lanes;
 pub mod outcome;
 pub mod publisher;

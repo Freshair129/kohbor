@@ -132,6 +132,14 @@ pub enum Control {
         generation: u64,
         pcm: kohbor_audio::pcm::Pcm,
     },
+    /// One C6 interface sound (VOICE-006): an event-less, content-less cue for the voice turn. It
+    /// is admitted at once or dropped, never queued, never waits, and never delays, preempts or
+    /// fades another class. It plays under the process master gain and the global mute. The engine
+    /// reports its reason as `EngineOut::InterfaceSound`, a log line only (no outcome record).
+    InterfaceSound {
+        cue: super::interface::InterfaceCue,
+        pcm: kohbor_audio::pcm::Pcm,
+    },
     Shutdown,
 }
 
@@ -269,6 +277,12 @@ pub enum EngineOut {
         render_thread_priority: Option<i32>,
     },
     Outcome(serde_json::Value),
+    /// The reason of one C6 interface sound request, a closed outcome name. Written as a log line
+    /// only: there is no audio outcome record for C6 (DEC-VOICE-ORB-O5-O8-20261220).
+    InterfaceSound {
+        cue: super::interface::InterfaceCue,
+        reason: kohbor_audio::Outcome,
+    },
     AuditionMatchChanged(bool),
     DeviceLost,
     /// The engine has no usable sink (startup, device loss, rebuild after a panic):
