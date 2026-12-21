@@ -13253,33 +13253,33 @@
     },
     {
       "path": "apps/desktop/src/assets/game-data/7.42/cooldowns-b7014.numbers.json",
-      "bytes": 947938,
-      "sha256": "2548bcd76cde92a86409b2c92d3ee17d07e99359a24e04ad85f23a18870b635f"
+      "bytes": 46809,
+      "sha256": "82047972b711235b6cdaaa143240bc7600cc2d464d192f9e09e5778958faf869"
     },
     {
       "path": "apps/desktop/src/assets/game-data/7.42/cooldowns-b7016.numbers.json",
-      "bytes": 947938,
-      "sha256": "7987df5ab11b16f506217441d1e378b9f90e0128b64299c3caa726c0032dda45"
+      "bytes": 46809,
+      "sha256": "2b1d7a3b37b300c26a9a2b0cd09a3600a698c467d4dd03c4a3408260864b3df7"
     },
     {
       "path": "apps/desktop/src/assets/game-data/7.42/cooldowns-b7021.numbers.json",
-      "bytes": 961522,
-      "sha256": "d05a99de6d3e92503232da6c397ad3ffc7b39f220f581b8200cbba4ef955b971"
+      "bytes": 47161,
+      "sha256": "8894c3a28cf0dfb92fd175947e651162c2f3d9f37ec14119d0d680a14e2f0c3e"
     },
     {
       "path": "apps/desktop/src/assets/game-data/7.42/cooldowns-b7022.numbers.json",
-      "bytes": 961522,
-      "sha256": "2510c785372af09d527f4655d15395608d414a6e3145fcd82864563e2e37a8f7"
+      "bytes": 47161,
+      "sha256": "f19fd21c506cac83685fb27e248c24ba7c724720834974cf63b51e59b8fe7187"
     },
     {
       "path": "apps/desktop/src/assets/game-data/7.42/cooldowns-b7024.numbers.json",
-      "bytes": 961522,
-      "sha256": "1dbf947e81670a68c5cdc4e0a0db4c51fe18af6a0bc601ac310e4ba34f4b470e"
+      "bytes": 47161,
+      "sha256": "292a2e57d8df6e632ae6ac04e39961ef8ea19fde798eaccbebf3fec6f9707df6"
     },
     {
       "path": "apps/desktop/src/assets/game-data/7.42/cooldowns-b7041.numbers.json",
-      "bytes": 961522,
-      "sha256": "bec2cf878d5ef85ba7fd3479def605a6783a60491466c55a9d72f0354c6ccaeb"
+      "bytes": 47161,
+      "sha256": "e7e4e2915c36e64bbd2ffac059c7057063650a81a79dde542e6c6d1d5e1a23ad"
     },
     {
       "path": "apps/desktop/src/assets/game-data/7.42/gamedata-b6997.numbers.json",
@@ -16328,8 +16328,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 649021,
-      "sha256": "de3888737c6bb297b2aa1397d522ebe105c1eebbe1d579f7fb7a5b0d7fd2bc9f"
+      "bytes": 649180,
+      "sha256": "e6881a247bedd5c493377d7dbcabf40df821f37445b621eb086290c2895ab6fe"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -18358,8 +18358,8 @@
     },
     {
       "path": "docs/domains/online-services/state.json",
-      "bytes": 2248,
-      "sha256": "64bdfd4c38ca287c6bfcc6bd3495e29f8ff16dc88e8f30cc4eae37fcf3125af3"
+      "bytes": 2247,
+      "sha256": "ae9ba252bb14b21f8197ba1d3e0354eeaedb26d4ab623bca45b0dc15040cca56"
     },
     {
       "path": "docs/domains/packs/CARD.md",
@@ -18713,8 +18713,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 115597,
-      "sha256": "537fe8f524657f1d8096b334f7c903fda6108a48065b90f2e979459fd03cf9d3"
+      "bytes": 115717,
+      "sha256": "d27031af824e69f5e66d2b71d9a562237ab922f37e7f12225c72efcd8210701a"
     },
     {
       "path": "docs/requirements/SRS.md",
@@ -19693,8 +19693,8 @@
     },
     {
       "path": "tools/gamedata/check_cooldown_tables.py",
-      "bytes": 18159,
-      "sha256": "75f5e0579870239ce0e1f862d5c86dabb7b7ca5f4faf964623bd185ceffb9784"
+      "bytes": 18885,
+      "sha256": "33f0306522aeb5fd40d0daacfa4ffcb7d6e54963ca6df5aac6f00058fd432fa1"
     },
     {
       "path": "tools/gamedata/coverage.py",
@@ -19703,8 +19703,8 @@
     },
     {
       "path": "tools/gamedata/curate.py",
-      "bytes": 18255,
-      "sha256": "0341b4c5b3ecf977d8c13e1740e9d1cbfe391e061faa2762325143ffd65e5890"
+      "bytes": 18446,
+      "sha256": "a023690a2043f9a998cba002148a451c32be84d514b2fcf4ff1b32c9fc1ec23f"
     },
     {
       "path": "tools/gamedata/extract.py",
@@ -19760,6 +19760,11 @@
       "path": "tools/gamedata/s2resource.py",
       "bytes": 1762,
       "sha256": "41ba7112f7ad4b59ca7485ea25b9697879e17b0bb97139980c4b937f9b59c3eb"
+    },
+    {
+      "path": "tools/gamedata/slim_cooldown_table.py",
+      "bytes": 2904,
+      "sha256": "6aeed2a65e4bccf31c47010ad672882ce6bd24fe6ab117ffabb868d99d665902"
     },
     {
       "path": "tools/gamedata/texture.py",
@@ -20043,8 +20048,8 @@
     },
     {
       "path": "tools/tests/test_gamedata_publish_gate.py",
-      "bytes": 10345,
-      "sha256": "7495316cb62c87d0a2fb6ffa5f62acb9e74a82b1f4f4ff2bc67dd7cd920c87e9"
+      "bytes": 15749,
+      "sha256": "b664c67dd02e44fe4d9a77a4bb4f40b73f2806cfd4db7abb8749d7f062aa98cb"
     },
     {
       "path": "tools/tests/test_gate_args.py",

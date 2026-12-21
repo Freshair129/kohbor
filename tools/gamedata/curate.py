@@ -17,6 +17,7 @@ import shutil
 from pathlib import Path
 
 import records as R
+import slim_cooldown_table
 
 SCHEMA = 1
 
@@ -255,6 +256,8 @@ def curate(norm: Path, out: Path, rules: dict, rules_path: str, rules_sha256: st
         "patch": builds["patch_label"], "source": "Valve local game files extracted by tools/gamedata",
         "heroes": _load(norm, "enemy_timer_cooldowns"),
     }
+    # One list of source files at the top instead of a copy on every hero: the delivery cap is 256 KiB.
+    timer_numbers = slim_cooldown_table.slim(timer_numbers)
     lint_numbers_profile(timer_numbers)
 
     # text + images profile
