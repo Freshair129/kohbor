@@ -235,7 +235,7 @@ The Lab data path and frame contract are specified in [Kohbor Lab](KOHBOR-LAB.md
 |---|---|---|---|
 | Validate trusted update inputs, stage/defer safe installation and preserve exact-artifact release/recovery correspondence. | Trusted manifests/verification keys, candidate artifact identity, safe gameplay/media state and declared migration compatibility. | Verified staged/install result, explicit deferred/error state and artifact-bound promotion/recovery evidence. | No renderer-selected URL, account gate or unsigned fallback. Promotion is performed by the controlled release workflow using the same signed bytes; repair/rollback obey migration/version rules. |
 
-**Primary SRS allocation:** `UPDATE-001`, `UPDATE-002`, `UPDATE-003`, `UPDATE-004`, `UPDATE-005`.
+**Primary SRS allocation:** `UPDATE-001`, `UPDATE-002`, `UPDATE-003`, `UPDATE-004`, `UPDATE-005`, `UPDATE-006`, `UPDATE-007`.
 
 **Collaborating components:** CMP-STARTUP, CMP-MEDIA, CMP-READMODEL, CMP-MEMORY.
 
