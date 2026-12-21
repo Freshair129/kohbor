@@ -508,8 +508,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/command_error.rs",
-      "bytes": 4312,
-      "sha256": "e226a6cd642804ba5ca0ac22f8bca943c8ac86be465bf5ba0b87eacb5a8fd776"
+      "bytes": 4373,
+      "sha256": "96eca11401a724e3bfd445fe9a381b21109bc618968d3f0a6ac8d81aeacf34f1"
     },
     {
       "path": "apps/desktop/src-tauri/src/commands.rs",
@@ -893,8 +893,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/orb/host.rs",
-      "bytes": 47400,
-      "sha256": "dd21e9bfff383993b5235b42ff896f529287e81ddf7d219c2d6384afaf23c839"
+      "bytes": 47425,
+      "sha256": "360f7f4f69bc1c16b57b47e260cb10bcbd0f8f8c80ca09c95d6468e733605423"
     },
     {
       "path": "apps/desktop/src-tauri/src/orb/mod.rs",
@@ -16312,6 +16312,11 @@
       "sha256": "1844f0031666fb7d4dbf9c13b2afad5b0931f725ba1a0c04bebcb09a5ab68284"
     },
     {
+      "path": "crates/kohbor-audio/tests/common/interface.rs",
+      "bytes": 6514,
+      "sha256": "8e2272f12edb867c8600c6ee768bf4d7ecf83fe442dd840d368fa252b895548c"
+    },
+    {
       "path": "crates/kohbor-audio/tests/common/mod.rs",
       "bytes": 3143,
       "sha256": "05a61881dffd0cd9653a273e2775ee770a893914657c6db13a64f6245aa1efa7"
@@ -16325,6 +16330,26 @@
       "path": "crates/kohbor-audio/tests/host_hooks.rs",
       "bytes": 6718,
       "sha256": "5d227ce822a39c8be8253eb53817f523668e4e7efa1157223d91b9cd6776bc29"
+    },
+    {
+      "path": "crates/kohbor-audio/tests/interface_class.rs",
+      "bytes": 1150,
+      "sha256": "cb23d19fd70156a08f986ce910b5e35269af82040d8ddb0e9466e8e6a86624a7"
+    },
+    {
+      "path": "crates/kohbor-audio/tests/interface_contract.rs",
+      "bytes": 5245,
+      "sha256": "9b8effb00127a05bb65b6f23abbcabc37e5527699249d83013532bffd2585b30"
+    },
+    {
+      "path": "crates/kohbor-audio/tests/interface_owner.rs",
+      "bytes": 16946,
+      "sha256": "1c63365849693a85f39fe7fe5f8c9d5971ac20167b3566bea3e937a7d590828c"
+    },
+    {
+      "path": "crates/kohbor-audio/tests/interface_state.rs",
+      "bytes": 3752,
+      "sha256": "da6b97f3b9f20a1a954339916efe72bc58814fd46d66bf66553c8cf853fb140e"
     },
     {
       "path": "crates/kohbor-audio/tests/owner_matrix.rs",
