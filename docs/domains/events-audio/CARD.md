@@ -57,7 +57,7 @@ A map, not evidence. Decisions, requirements, contracts, code and tests outrank 
 - Evidence: `docs/delivery/evidence/objective-timers-live/README.md` (owner-observed live run of the map-objective card on integ 9c96013; receipt PASS for its named scenario only).
 - Code: `crates/kohbor-events`, `crates/kohbor-audio`, `crates/kohbor-audio-native`, `apps/desktop/src-tauri/src/{audio,media}`.
 - Related Lab scoreboard clip code maps to `apps/desktop/src-tauri/src/lab_debug_clips/` and `apps/desktop/src-tauri/src/lab.rs` (`docs/design/KOHBOR-LAB.md`).
-- Lab UI evidence sets (pure core W2 and topology probe W3 only; no capture or wiring yet) map to `apps/desktop/src-tauri/src/lab_ui_evidence/` and one declaration in `apps/desktop/src-tauri/src/lab.rs` (LAB-003, DEC-LAB-UI-EVIDENCE).
+- Lab UI evidence sets (pure core W2, topology probe W3 and viewer renderer W9 only; no capture or wiring yet) map to `apps/desktop/src-tauri/src/lab_ui_evidence/` and one declaration in `apps/desktop/src-tauri/src/lab.rs` (LAB-003, DEC-LAB-UI-EVIDENCE).
 - Related mixer apply logging maps to `apps/desktop/src-tauri/src/mixer/`; this module is outside this card's listed write areas (`apps/desktop/src-tauri/src/mixer/mod.rs`).
 
 ## 6. Traps and lessons

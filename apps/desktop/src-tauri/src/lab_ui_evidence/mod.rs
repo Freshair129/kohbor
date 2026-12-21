@@ -11,6 +11,7 @@ pub(crate) mod index;
 pub(crate) mod ledger;
 pub(crate) mod model;
 pub(crate) mod topology;
+pub(crate) mod viewer;
 
 #[cfg(test)]
 mod tests;
