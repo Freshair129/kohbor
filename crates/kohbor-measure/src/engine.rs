@@ -265,6 +265,10 @@ impl Measure {
             st.enabled = false;
             st.generation += 1;
             st.queue.clear();
+            // B3: a pending granted notice must not outlive the switch-off that just fired.
+            if matches!(&st.control, Some(c) if c.kind == ControlKind::ConsentGranted) {
+                st.control = None;
+            }
             dirty = true;
         }
         // F2: a granted notice that was never sent must not go out under a newer consent_version than the
@@ -449,6 +453,11 @@ impl Measure {
         }
         self.expire(now_secs);
         let (kind, body, event_key) = if let Some(c) = self.st.control.clone() {
+            // B3: a granted notice is sent only while the purpose is really on; a revoke or delete notice
+            // stays sendable. Missing retention record or a switched-off purpose means nothing is sent.
+            if c.kind == ControlKind::ConsentGranted && !self.is_on() {
+                return None;
+            }
             let body = control_body(&self.st.installation_id, &c);
             // The same closed-list check as the server applies; a failure here is a bug, so hold rather than send.
             validate_control_body(&body).ok()?;
