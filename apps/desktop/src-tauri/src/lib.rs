@@ -21,6 +21,8 @@ mod draft_roster;
 mod enemy_timers;
 mod game_data;
 mod gamedata_bundle;
+mod gamedata_delivery;
+mod gamedata_store;
 mod hero_stats;
 pub mod host;
 mod hotkeys;
@@ -113,6 +115,9 @@ macro_rules! with_common_commands {
             risk_test_cue::risk_test_cue_set,
             gamedata_bundle::gamedata_text,
             gamedata_bundle::gamedata_image,
+            gamedata_delivery::gamedata_delivery_get,
+            gamedata_delivery::gamedata_delivery_refresh,
+            gamedata_delivery::gamedata_delivery_prefs_set,
             steam::launch_dota,
             steam::steam_status,
             commands::log_tail,
@@ -2009,6 +2014,18 @@ pub fn run() {
             let match_history = intake::lock(&runtime.shared).match_history();
             let news = news::NewsService::open(&settings_dir);
             news.start();
+            // UPDATE-007: no request starts during a draft, a pre-game or a match.
+            let gamedata_blocked: Arc<dyn Fn() -> bool + Send + Sync> = {
+                let runtime = runtime.clone();
+                Arc::new(move || gamedata_delivery::holds_back(intake::lock(&runtime.shared).phase))
+            };
+            let gamedata = gamedata_delivery::GameDataService::open(
+                &settings_dir,
+                app.path().resource_dir().ok().as_deref(),
+                gamedata_blocked,
+            );
+            gamedata.start();
+            app.manage(gamedata);
             let replay_fetch_runtime = runtime.clone();
             app.manage(AppState {
                 runtime,

@@ -1,7 +1,8 @@
 //! Read-only access to the Kohbor game dataset's text + images bundle shipped as Tauri resources
 //! (`resources/gamedata/b<build>/`, mapped to `<resource dir>/gamedata/`). Local files only; no
-//! network. A missing bundle (fresh clone, dev build without it) returns `None` and the UI shows
-//! its placeholder state with a reason.
+//! network. A file the installer does not carry is read from the set that delivery verified and
+//! cached, when there is one ([`crate::gamedata_delivery`], UPDATE-007). With neither, the
+//! command returns `None` and the UI shows its placeholder state with a reason.
 
 use std::path::{Path, PathBuf};
 
@@ -66,7 +67,14 @@ fn read_text(resource_dir: &Path, build: u32) -> Option<String> {
 }
 
 fn read_image(resource_dir: &Path, build: u32, unit_id: &str) -> Option<DatasetImage> {
-    let bytes = read_bounded(&image_path(resource_dir, build, unit_id)?, MAX_IMAGE_BYTES)?;
+    png(read_bounded(
+        &image_path(resource_dir, build, unit_id)?,
+        MAX_IMAGE_BYTES,
+    )?)
+}
+
+/// PNG bytes as the renderer gets them: base64 for a `data:` URL, never a path or a host URL.
+fn png(bytes: Vec<u8>) -> Option<DatasetImage> {
     if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
         return None;
     }
@@ -79,11 +87,16 @@ fn read_image(resource_dir: &Path, build: u32, unit_id: &str) -> Option<DatasetI
 /// The dataset's text bundle (names, descriptions, notes, labels) as JSON text, or `None` when absent.
 #[tauri::command(rename_all = "snake_case")]
 pub(crate) async fn gamedata_text(app: tauri::AppHandle, build: u32) -> Option<String> {
-    let resource_dir = app.path().resource_dir().ok()?;
-    tauri::async_runtime::spawn_blocking(move || read_text(&resource_dir, build))
-        .await
-        .ok()
-        .flatten()
+    let resource_dir = app.path().resource_dir().ok();
+    let delivery = crate::gamedata_delivery::service(&app);
+    tauri::async_runtime::spawn_blocking(move || {
+        resource_dir
+            .and_then(|dir| read_text(&dir, build))
+            .or_else(|| delivery?.cached_text(build))
+    })
+    .await
+    .ok()
+    .flatten()
 }
 
 /// One unit's landscape portrait from the dataset's image bundle, or `None` when absent.
@@ -93,11 +106,16 @@ pub(crate) async fn gamedata_image(
     build: u32,
     unit_id: String,
 ) -> Option<DatasetImage> {
-    let resource_dir = app.path().resource_dir().ok()?;
-    tauri::async_runtime::spawn_blocking(move || read_image(&resource_dir, build, &unit_id))
-        .await
-        .ok()
-        .flatten()
+    let resource_dir = app.path().resource_dir().ok();
+    let delivery = crate::gamedata_delivery::service(&app);
+    tauri::async_runtime::spawn_blocking(move || {
+        resource_dir
+            .and_then(|dir| read_image(&dir, build, &unit_id))
+            .or_else(|| png(delivery?.cached_image(build, &unit_id)?))
+    })
+    .await
+    .ok()
+    .flatten()
 }
 
 #[cfg(test)]

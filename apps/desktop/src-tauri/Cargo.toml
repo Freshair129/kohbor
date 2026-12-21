@@ -37,6 +37,7 @@ kohbor-capture-native = { path = "../../../crates/kohbor-capture-native" }
 kohbor-minimap-cv = { path = "../../../crates/kohbor-minimap-cv" }
 kohbor-risk = { path = "../../../crates/kohbor-risk" }
 kohbor-game-assets = { path = "../../../crates/kohbor-game-assets" }
+kohbor-gamedata = { path = "../../../crates/kohbor-gamedata" }
 kohbor-lab = { path = "../../../crates/kohbor-lab" }
 kohbor-voice = { path = "../../../crates/kohbor-voice" }
 flate2 = { workspace = true }

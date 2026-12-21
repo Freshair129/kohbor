@@ -28,8 +28,8 @@
     },
     {
       "path": "Cargo.lock",
-      "bytes": 136589,
-      "sha256": "6a93935eff3cbc3df1ca99f078ad608ecbcfa2d3487a5ce0564bc29703cdf6fb"
+      "bytes": 136609,
+      "sha256": "86efa6fac91a10e03d0588627f4f7b982892b16bbd89402fa65d495c3e3c484d"
     },
     {
       "path": "Cargo.toml",
@@ -123,8 +123,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/Cargo.toml",
-      "bytes": 3606,
-      "sha256": "826fa269fb0ac04fd6cd020d96b5a806cd6154f2a9d7067362c1ca24a281ba4d"
+      "bytes": 3669,
+      "sha256": "8ad3679fe6200058479b3292d323bb30dd43fac0474b0cb39d324ba7688b3b94"
     },
     {
       "path": "apps/desktop/src-tauri/app-icon.png",
@@ -583,8 +583,18 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/gamedata_bundle.rs",
-      "bytes": 5326,
-      "sha256": "1f345279ae43196ba6cf99649e8d283e28fb49d7b8ea8d931f511b517fb032bf"
+      "bytes": 5936,
+      "sha256": "174b27b6c9241aa280227ae7447431a6e267c1aef4704325317466123c9caaa2"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/gamedata_delivery.rs",
+      "bytes": 57123,
+      "sha256": "e325235d1e0b14a2d21099ef8649b70beefece7e6ce757145d51aefac69eab95"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/gamedata_store.rs",
+      "bytes": 23481,
+      "sha256": "94694a9ac6b7a80b04e29c8a5b96d5ffac8dc48b14dfc7917794f7983b4b4e04"
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/benchmarks.rs",
@@ -818,8 +828,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 95970,
-      "sha256": "05f9d00b0b7d5b540ebc530a578d586c33ebe125cba9a655b7687f16508438cf"
+      "bytes": 96778,
+      "sha256": "ddbdb737941e332367536686faadc1a77ff7efaa77759fbd3117842cbb60efc4"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -16193,8 +16203,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 634338,
-      "sha256": "51b1e8f525fea9494d1c993051dce6328e762dcbab741735268f8da9d62ce8e8"
+      "bytes": 634516,
+      "sha256": "b4e7f91d9ab14f9c4420fcabe8f14749028ce8f7ab38b0317e5b00036ac0abdf"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -18573,8 +18583,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 112645,
-      "sha256": "8f158be11d5f0d9205daca9aae20364ad48a645e31027669f9a1a254d8fff24e"
+      "bytes": 112784,
+      "sha256": "2cb10d638c189326d7a3086ff636c2a4c739cd179097da9af1e220da4eb22364"
     },
     {
       "path": "docs/requirements/SRS.md",
