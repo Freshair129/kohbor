@@ -50,8 +50,41 @@
     <span class="en">Changes in each version released to testers. This is a closed alpha: new versions come through your existing download link and as an in-app update.</span>
   </p>
 
+  <section class="rg-card cl-rel" id="v0.4.0-alpha.6">
+    <div class="cl-head"><h2>0.4.0-alpha.6</h2><span class="cl-date">21 Dec 2026</span><span class="cl-tag"><span class="th">ล่าสุด</span><span class="en">Latest</span></span></div>
+    <p class="cl-note">
+      <span class="th">ถ้าคุณมี 0.4.0-alpha.3, alpha.4 หรือ alpha.5 อยู่แล้ว เปิดหน้า About แล้วกดตรวจหาอัปเดตได้เลย ติดตั้งเมื่อคุณไม่ได้อยู่ในดราฟต์หรือแมตช์</span>
+      <span class="en">If you have 0.4.0-alpha.3, alpha.4 or alpha.5, open About and check for updates. Install it when you are out of a draft or match.</span>
+    </p>
+    <h3><span class="th">เพิ่มใหม่</span><span class="en">Added</span></h3>
+    <ul>
+      <li><span class="th">วิเคราะห์: แท็บ Focus ในหน้าแมตช์ ดูฮีโร่ตัวเดียวทั้งบิลด์ สรุปเป็นช่วง (ต้นเกม ไลน์ กลางเกม ท้ายเกม) การตายพร้อมรายละเอียดดาเมจและฮีล และแผนที่การเคลื่อนที่กับการตาย ค่าที่ไม่รู้แสดง “—”</span><span class="en">Analytics: a Focus tab on the match page for one hero: build, phase recap (start, laning, mid, late), deaths with damage and heal detail, and movement and death maps. Unknown values show “—”.</span></li>
+      <li><span class="th">วิเคราะห์: มุมมองโปรไฟล์ใหม่ 7 อย่าง ได้แก่ ภาพรวม แนวโน้ม แยกส่วน แมตช์ ฮีโร่ สถิติสูงสุด และกิจกรรม คำนวณในเครื่องจากแมตช์ของคุณเท่านั้น ไม่มีคะแนน เกรด แรงก์ หรือโอกาสชนะ ค่าที่ไม่รู้แสดง “—” ไม่ใช่ 0</span><span class="en">Analytics: seven new Profile views (Overview, Trends, Breakdown, Matches, Heroes, Records, Activity), computed on your PC from your own matches only. No score, grade, rank or win probability; unknown values show “—”, never 0.</span></li>
+      <li><span class="th">Live: ตอนไม่มีแมตช์ หน้า Live แสดงปุ่มหลักหนึ่งปุ่มกับการ์ดแมตช์ล่าสุดแทนการ์ดฮีโร่ว่าง และจัดหน้าตามขนาดหน้าต่าง</span><span class="en">Live: with no match running, the Live page shows one main action and a last-match card instead of empty hero cards, and it arranges itself to the window size.</span></li>
+      <li><span class="th">เสียง: วงแหวนบนออร์บแสดงสถานะคำสั่งเสียง (ไม่มีข้อความ ระดับเสียง หรือเวลา) และคำตอบตัวจับเวลาชัดขึ้น พูดชื่อฮีโร่ก่อน และบอกวินาทีที่เหลือเมื่อถามซ้ำ</span><span class="en">Voice: a ring on the edge orb shows the voice state (no text, level or timing), and timer replies are clearer: the hero comes first and a repeat says the seconds left.</span></li>
+      <li><span class="th">ตัวจับเวลาศัตรู: ใช้ตารางคูลดาวน์ของ Dota บิลด์ 7041 จึงไม่ถูกทำเครื่องหมายว่าเป็นค่าประมาณอีก</span><span class="en">Enemy timers: the cooldown table for Dota build 7041, so it is no longer marked as an estimate.</span></li>
+      <li><span class="th">เครื่องมือ Lab: บันทึกเวลาอ่านข้อมูลสรุปแมตช์ลงล็อก (ไม่มีรหัสแมตช์หรือเนื้อหา) และประตูบังคับล็อกอินที่ปิดอยู่เป็นค่าเริ่มต้น ไม่มีผลกับรุ่นนี้</span><span class="en">Lab tooling: a log line that times each match-summary read (no match id or content), and a required sign-in gate that is off by default and has no effect in this version.</span></li>
+    </ul>
+    <h3><span class="th">เปลี่ยนแปลง</span><span class="en">Changed</span></h3>
+    <ul>
+      <li><span class="th">เมื่อรู้ว่า Dota 2 ไม่ได้เปิดอยู่ แถบด้านบนแสดงแค่ชิป GSI ชิปบันทึกของ Lab (เมื่อทำงานอยู่) และปุ่มตั้งค่า GSI</span><span class="en">While Dota 2 is known not to be running, the header shows only the GSI chip, the Lab recording chip when active, and the GSI setup button.</span></li>
+      <li><span class="th">เสียงเตือนวิกฤตตัดคำสั่งเสียงที่กำลังทำงานอยู่ทุกขั้นตอนและปิดไมโครโฟน (เดิมตัดได้แค่คลิปเสียงที่กำลังเล่น)</span><span class="en">A critical alert now cancels an active voice turn in every phase and closes the microphone (before, only a playing voice clip was cancelled).</span></li>
+    </ul>
+    <h3><span class="th">แก้ไข</span><span class="en">Fixed</span></h3>
+    <ul>
+      <li><span class="th">Live: ไม่ขึ้นคำว่า “กำลังโหลดเกม” อีกเมื่อ Dota 2 อยู่ที่เมนู ล็อบบี้ หรือหลังจบแมตช์</span><span class="en">Live: no longer says “loading the game” while Dota 2 sits at the menu, in a lobby or after a match.</span></li>
+    </ul>
+    <h3><span class="th">ข้อจำกัดที่รู้แล้ว</span><span class="en">Known limits</span></h3>
+    <ul>
+      <li><span class="th">ยังไม่ได้ตรวจบนเครื่องจริงและในแมตช์สดสำหรับรายการข้างต้น ทั้งหมดผ่านการทดสอบแบบสังเคราะห์และพรีวิวในเบราว์เซอร์เท่านั้น</span><span class="en">None of the items above has been checked on a real install or in a live match; they passed synthetic tests and browser previews only.</span></li>
+      <li><span class="th">มุมมองโปรไฟล์ที่อ่านหลายแมตช์ (แนวโน้ม แยกส่วน) ใช้เวลาราว 0.25 วินาทีต่อแมตช์บนเครื่องที่วัด 20 แมตช์ราว 5.6 วินาที ยังไม่ได้ปรับแต่ง ส่วนบทบาทและเลนแสดงว่า “ไม่มีข้อมูล”</span><span class="en">Profile views that read many matches (Trends, Breakdown) take about 0.25 s per match on the measured machine, about 5.6 s for 20 matches; nothing is tuned yet. Role and lane show “not available”.</span></li>
+      <li><span class="th">หน้า Live ในหน้าต่างเล็ก (640×480 ลงไป) ช่วงดราฟต์ยังขึ้นว่าเล็กเกินไป และป้ายสถานะเสียงอาจทับการ์ด Dire ล่างสุด</span><span class="en">Live in small windows (640×480 and smaller): the draft phase still shows the too-small state, and the voice status badge can cover the lowest Dire card.</span></li>
+      <li><span class="th">ยังไม่ได้ทดสอบเสียงกับการพูดจริง แอปจริง หรือแมตช์สด ตัวจับเวลาศัตรูของฮีโร่ 13 ตัวยังไม่มีรหัสความสามารถ ไอคอนบางอันจึงหายไป</span><span class="en">Voice was not checked with real speech, the real app or a live match. Enemy timers for 13 heroes still have no ability id, so some icons stay missing.</span></li>
+    </ul>
+  </section>
+
   <section class="rg-card cl-rel" id="v0.4.0-alpha.5">
-    <div class="cl-head"><h2>0.4.0-alpha.5</h2><span class="cl-date">16 Dec 2026</span><span class="cl-tag"><span class="th">ล่าสุด</span><span class="en">Latest</span></span></div>
+    <div class="cl-head"><h2>0.4.0-alpha.5</h2><span class="cl-date">16 Dec 2026</span></div>
     <p class="cl-note">
       <span class="th">ถ้าคุณมี 0.4.0-alpha.3 หรือ alpha.4 อยู่แล้ว เปิดหน้า About แล้วกดตรวจหาอัปเดตได้เลย ติดตั้งตอนไม่อยู่ในดราฟต์หรือแมตช์</span>
       <span class="en">If you have 0.4.0-alpha.3 or alpha.4, open About and check for updates. Install it when you are out of a draft or match.</span>
@@ -156,24 +189,24 @@
   <h2 class="cl-section" id="features"><span class="th">ฟีเจอร์ในแต่ละเวอร์ชัน</span><span class="en">Features by version</span></h2>
   <div class="cl-tablewrap">
     <table>
-      <thead><tr><th><span class="th">ฟีเจอร์</span><span class="en">Feature</span></th><th>alpha.1</th><th>alpha.3</th><th>alpha.4</th><th>alpha.5</th></tr></thead>
+      <thead><tr><th><span class="th">ฟีเจอร์</span><span class="en">Feature</span></th><th>alpha.1</th><th>alpha.3</th><th>alpha.4</th><th>alpha.5</th><th>alpha.6</th></tr></thead>
       <tbody>
-        <tr><td><span class="th">เสียงพากย์และแพ็กเสียง</span><span class="en">Announcer voices and packs</span></td><td class="ok">●</td><td class="ok"><span class="th">● สูงสุด 4 แพ็ก</span><span class="en">● up to 4 packs</span></td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">แนะนำฮีโร่ตอนดราฟต์</span><span class="en">Draft hero suggestions</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">เตือนรูนและ HP ต่ำ</span><span class="en">Rune and low-HP alerts</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">มาตรวัดความเสี่ยง</span><span class="en">Risk meter</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">ล็อกอิน Google</span><span class="en">Google sign-in</span></td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">หน้าภาพรวม</span><span class="en">Overview</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">หน้า Live แบบไม่ต้องเลื่อน และสรุปหลังเกม</span><span class="en">No-scroll Live and post-game summary</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">โหมดจอที่สอง</span><span class="en">Second-monitor mode</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">คลังรีเพลย์</span><span class="en">Replay library</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">หน้าวิเคราะห์</span><span class="en">Analytics</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">ผู้ช่วย AI</span><span class="en">AI assistant</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">หน้าตั้งค่าแบบใหม่</span><span class="en">New Settings page</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">อัปเดตในแอป</span><span class="en">In-app updates</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">สรุปหลังเกมแบบละเอียด</span><span class="en">Post-game breakdown</span></td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">ดึงรีเพลย์จาก OpenDota</span><span class="en">Replay fetch from OpenDota</span></td><td class="no">—</td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">ข้อมูลเกม: ป่า และ เลน</span><span class="en">Game Data: Jungle and Lane</span></td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">เสียงพากย์และแพ็กเสียง</span><span class="en">Announcer voices and packs</span></td><td class="ok">●</td><td class="ok"><span class="th">● สูงสุด 4 แพ็ก</span><span class="en">● up to 4 packs</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">แนะนำฮีโร่ตอนดราฟต์</span><span class="en">Draft hero suggestions</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">เตือนรูนและ HP ต่ำ</span><span class="en">Rune and low-HP alerts</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">มาตรวัดความเสี่ยง</span><span class="en">Risk meter</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">ล็อกอิน Google</span><span class="en">Google sign-in</span></td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">หน้าภาพรวม</span><span class="en">Overview</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">หน้า Live แบบไม่ต้องเลื่อน และสรุปหลังเกม</span><span class="en">No-scroll Live and post-game summary</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">โหมดจอที่สอง</span><span class="en">Second-monitor mode</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">คลังรีเพลย์</span><span class="en">Replay library</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">หน้าวิเคราะห์</span><span class="en">Analytics</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">ผู้ช่วย AI</span><span class="en">AI assistant</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">หน้าตั้งค่าแบบใหม่</span><span class="en">New Settings page</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">อัปเดตในแอป</span><span class="en">In-app updates</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">สรุปหลังเกมแบบละเอียด</span><span class="en">Post-game breakdown</span></td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">ดึงรีเพลย์จาก OpenDota</span><span class="en">Replay fetch from OpenDota</span></td><td class="no">—</td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">ข้อมูลเกม: ป่า และ เลน</span><span class="en">Game Data: Jungle and Lane</span></td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
       </tbody>
     </table>
   </div>

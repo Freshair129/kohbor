@@ -13,10 +13,9 @@ has passed a native acceptance test; the RTM records that.
 
 ## [Unreleased]
 
-Draft, written 2026-12-21 from the pull requests merged into `main` after 0.4.0-alpha.5 (#236 to #290). Nothing
-here is released. Unless a line says otherwise, each item was checked with synthetic tests and browser previews
-only; the native check on a real install and in a live match is pending. Pull request numbers are given so each
-line can be checked.
+## [0.4.0-alpha.6] — 2026-12-21
+
+Built from `main` at commit f530f798, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3, 0.4.0-alpha.4 or 0.4.0-alpha.5 update in the app. This is a Lab build: Lab and developer tools are visible. Unless a line says otherwise, each item was checked with synthetic tests and browser previews only; the native check on a real install and in a live match is pending. Pull request numbers are given so each line can be checked.
 
 ### Added
 - Analytics, Focus tab (UI-040, #243): a new match tab for one hero with the build, a phase recap (start, laning,
@@ -46,7 +45,7 @@ line can be checked.
   with the feature off the shell and all outputs behave as before. With it on, the gate screens appear and the
   overlay, HUD, timers, draft, orb and announcer/voice/cue output wait for the gate; intake, tray, Quit and the updater
   are never gated. The Thai wording was drafted by the author and not reviewed by a native speaker.
-- Lab and developer tooling (not part of release builds): `analytics / digest_read_timing` log line that times each
+- Lab and developer tooling: `analytics / digest_read_timing` log line that times each
   digest read (#285, measurement for O-9; no match id or digest content); the pure core, topology probe and
   verify/pack tool for the automatic UI evidence sets of LAB-003 (#284, #286, #287). Nothing starts the evidence
   capture yet.
@@ -77,9 +76,9 @@ line can be checked.
   target and were left unchanged.
 - Profile views: reading digests costs about 250 ms per match on the owner's machine (median of 21 reads, mostly
   opening the replay bundle), so Trends and Breakdown over many matches take seconds. 20 matches took about 5.6 s; a
-  figure for 100 matches was not measured. Nothing is tuned yet. Whether `game_mode` and the owner's side reach the
-  digest in real bundles is not confirmed; if they do not, the mode split shows "not available". Role and lane show
-  "not available".
+  figure for 100 matches was not measured. Nothing is tuned yet. In the 20 real bundles on the owner's machine `game_mode` is 22 (All Pick) and every hero has a team, from which the
+  side is built; the digest the app receives, and so the side and mode splits on screen, were not looked at. Role and lane
+  show "not available".
 - Focus: the "คู่ปรับ" section reads hero names that may expose a real player name in real bundles; the meaning of the
   death `hits` and `heals` rows follows the replay viewer and was not cross-checked against a real bundle.
 - Voice: no real speech, real app, live match or acoustic check was run for the timer replies, the voice ring or the
