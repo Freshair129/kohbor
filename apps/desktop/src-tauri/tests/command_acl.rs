@@ -196,7 +196,7 @@ const LABEL_GUARDED: &[LabelGuardGroup] = &[
         allowed_labels: &["control"],
         body_marker: "draft_bar_window_allowed(webview.label())",
         helper_checks: &[HelperCheck {
-            path: "src/capture_host.rs",
+            path: "src/capture_host/draft_bar.rs",
             function: Some("draft_bar_window_allowed"),
             marker: "label == \"control\"",
         }],
