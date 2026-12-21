@@ -61,6 +61,7 @@ pub(crate) enum BudgetOutcome {
     Queued,
     Idle,
     Saved,
+    Released,
     Skipped {
         reason: SkipReason,
         count: u64,
@@ -225,8 +226,8 @@ impl BudgetState {
         }
     }
 
-    /// Mark the active set saved after the caller has written it. The actual byte count must fit
-    /// the previously checked worst-case bound and both caps.
+    /// Mark the active set saved after the caller has written it. Actual bytes replace that set's
+    /// reservation and determine whether the run or total byte cap is reached.
     pub(crate) fn saved(&self, actual_bytes: u64) -> BudgetTransition {
         let mut next = self.clone();
         let mut events = Vec::new();
@@ -237,8 +238,7 @@ impl BudgetState {
                 events,
             };
         };
-        if actual_bytes > active.worst_case_bytes
-            || next.run_bytes.saturating_add(actual_bytes) > next.config.run_byte_cap
+        if next.run_bytes.saturating_add(actual_bytes) > next.config.run_byte_cap
             || next.total_bytes.saturating_add(actual_bytes) > next.config.total_byte_cap
         {
             next.active = Some(active);
@@ -271,6 +271,30 @@ impl BudgetState {
             state: next,
             outcome: BudgetOutcome::Saved,
             events,
+        }
+    }
+
+    /// Release the active set's reservation after a failed or cancelled capture.
+    pub(crate) fn release_active(&self) -> BudgetTransition {
+        let mut next = self.clone();
+        let Some(active) = next.active.take() else {
+            return BudgetTransition {
+                state: next,
+                outcome: BudgetOutcome::BoundExceeded,
+                events: Vec::new(),
+            };
+        };
+        next.reserved_run_bytes = next
+            .reserved_run_bytes
+            .saturating_sub(active.worst_case_bytes);
+        next.reserved_total_bytes = next
+            .reserved_total_bytes
+            .saturating_sub(active.worst_case_bytes);
+        next.active = next.queue.pop_front();
+        BudgetTransition {
+            state: next,
+            outcome: BudgetOutcome::Released,
+            events: Vec::new(),
         }
     }
 
@@ -658,5 +682,154 @@ impl TriggerKind {
             Self::RendererSilent => 120_000,
             Self::Manual | Self::Interval => 0,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    fn request(worst_case_bytes: u64) -> TriggerRequest {
+        TriggerRequest {
+            trigger: TriggerRecord {
+                kind: TriggerKind::Manual,
+                source: super::super::model::TriggerSource::Manual,
+                fired_mono_ms: 0,
+                detail: BTreeMap::new(),
+            },
+            dedupe_key: None,
+            transition: None,
+            worst_case_bytes,
+        }
+    }
+
+    fn active_budget(config: BudgetConfig, worst_case_bytes: u64) -> BudgetState {
+        let state = BudgetState::with_config(config, 0);
+        let scheduled = state.transition(request(worst_case_bytes), 0);
+        assert_eq!(scheduled.outcome, BudgetOutcome::Scheduled);
+        let active = scheduled.state.advance(0);
+        assert_eq!(active.outcome, BudgetOutcome::Started);
+        active.state
+    }
+
+    #[test]
+    fn saved_bytes_replace_the_reservation_and_the_next_set_sees_them() {
+        let config = BudgetConfig {
+            run_byte_cap: 100,
+            total_byte_cap: 100,
+            manual_spacing_ms: 0,
+            ..BudgetConfig::default()
+        };
+        let state = active_budget(config, 80);
+        let saved = state.saved(25);
+        assert_eq!(saved.outcome, BudgetOutcome::Saved);
+        assert_eq!(saved.state.run_bytes, 25);
+        assert_eq!(saved.state.total_bytes, 25);
+        assert_eq!(saved.state.reserved_run_bytes, 0);
+        assert_eq!(saved.state.reserved_total_bytes, 0);
+
+        let next = saved.state.transition(request(75), 1);
+        assert_eq!(next.outcome, BudgetOutcome::Scheduled);
+        assert_eq!(next.state.reserved_run_bytes, 75);
+        assert_eq!(next.state.run_bytes, 25);
+        assert_eq!(next.state.advance(1).outcome, BudgetOutcome::Started);
+    }
+
+    #[test]
+    fn release_returns_reservation_without_adding_saved_bytes() {
+        let state = active_budget(
+            BudgetConfig {
+                run_byte_cap: 80,
+                total_byte_cap: 100,
+                manual_spacing_ms: 0,
+                ..BudgetConfig::default()
+            },
+            80,
+        );
+        let released = state.release_active();
+        assert_eq!(released.outcome, BudgetOutcome::Released);
+        assert_eq!(released.state.run_bytes, 0);
+        assert_eq!(released.state.total_bytes, 0);
+        assert_eq!(released.state.reserved_run_bytes, 0);
+        assert_eq!(released.state.reserved_total_bytes, 0);
+        assert!(released.state.active.is_none());
+
+        let next = released.state.transition(request(80), 1);
+        assert_eq!(next.outcome, BudgetOutcome::Scheduled);
+    }
+
+    #[test]
+    fn thirty_failed_sets_do_not_leak_reservations() {
+        let config = BudgetConfig {
+            run_byte_cap: 80,
+            total_byte_cap: 100,
+            manual_spacing_ms: 0,
+            ..BudgetConfig::default()
+        };
+        let mut state = BudgetState::with_config(config, 0);
+        for at in 0..30 {
+            let transition = state.transition(request(80), at);
+            assert_eq!(transition.outcome, BudgetOutcome::Scheduled);
+            let active = transition.state.advance(at);
+            assert_eq!(active.outcome, BudgetOutcome::Started);
+            let released = active.state.release_active();
+            assert_eq!(released.outcome, BudgetOutcome::Released);
+            state = released.state;
+            assert_eq!(state.reserved_run_bytes, 0);
+            assert_eq!(state.reserved_total_bytes, 0);
+            assert_eq!(state.run_bytes, 0);
+            assert_eq!(state.total_bytes, 0);
+        }
+        assert!(state.active.is_none());
+        assert!(state.pending.is_none());
+        assert!(state.queue.is_empty());
+    }
+
+    #[test]
+    fn total_cap_uses_actual_saved_bytes_not_the_reserved_bound() {
+        let config = BudgetConfig {
+            run_byte_cap: 200,
+            total_byte_cap: 100,
+            manual_spacing_ms: 0,
+            ..BudgetConfig::default()
+        };
+        let first = active_budget(config, 100).saved(50);
+        assert_eq!(first.outcome, BudgetOutcome::Saved);
+        assert_eq!(first.state.total_bytes, 50);
+        assert!(!first.state.total_stopped);
+        assert!(first.events.is_empty());
+
+        let second = first.state.transition(request(50), 1).state.advance(1);
+        let completed = second.state.saved(50);
+        assert_eq!(completed.outcome, BudgetOutcome::Saved);
+        assert_eq!(completed.state.total_bytes, 100);
+        assert!(completed.state.total_stopped);
+        assert!(matches!(
+            completed.events.as_slice(),
+            [BudgetEvent::CapReached {
+                total_bytes: 100,
+                cap_bytes: 100
+            }]
+        ));
+    }
+
+    #[test]
+    fn saved_actual_bytes_replace_a_smaller_trigger_reservation() {
+        let config = BudgetConfig {
+            run_byte_cap: 100,
+            total_byte_cap: 100,
+            manual_spacing_ms: 0,
+            ..BudgetConfig::default()
+        };
+        let state = active_budget(config, 1);
+        let saved = state.saved(75);
+        assert_eq!(saved.outcome, BudgetOutcome::Saved);
+        assert_eq!(saved.state.run_bytes, 75);
+        assert_eq!(saved.state.total_bytes, 75);
+        assert_eq!(saved.state.reserved_run_bytes, 0);
+        assert_eq!(saved.state.reserved_total_bytes, 0);
+        let next = saved.state.transition(request(25), 1);
+        assert_eq!(next.outcome, BudgetOutcome::Scheduled);
     }
 }
