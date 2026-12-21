@@ -4365,6 +4365,39 @@
       ],
       "safe_interim": "The merged code stays on main with synthetic tests only. The four generated files stay bundled as placeholders; they are not the owner's choice and are not to be shipped as such. No RWANG clip is added to git, to the app resources or to any build until the rights team answers and the C6 wording conflict is decided. The safe_interim of DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218 (no earcon is added) describes 2026-12-18 and no longer matches main; this record is the note on that.",
       "closure_evidence": "The owner (and the rights team) decide the C6 wording against speech and the rights of the RWANG clips; the cut sounds replace the placeholders through a reviewed change; the owner's own try-out with real speech (native, live and acoustic evidence are NOT_RUN today)."
+    },
+    {
+      "id": "DEC-MEASURE-HEALTH-20261221",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "Approval of the product-measurement change request and consent specification (docs/governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md) for the single purpose P-HEALTH, in the invite-only alpha only (at most 20 invitees, no purchases). It unblocks governance assigning requirement ids and the baseline edits for P-HEALTH. It authorises no code, migration, Edge Function, Supabase change or spend, and it is not legal advice.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-21",
+      "channel": "owner words in chat with an agent session, 2026-12-21, recorded by an agent (owner statement, agent-recorded; the owner confirms the file text when reading this pull request). The agent had asked what \"อนุมัติ\" meant and then asked for the scope. The owner then ordered this record as a pull request in chat. Source: coord:reports/2026-12-21-owner-approval-request-p-health.md section 1.",
+      "owner_words": "\"1\" (approve the proposal for product measurement and consent); \"เฉพาะ P-HEALTH\"",
+      "decision": "The owner approved the product-measurement change request and consent specification for purpose P-HEALTH only. The lead's reading, item by item: (1) Scope is P-HEALTH in the invite-only alpha (at most 20 invitees, no purchases), default off, a separate opt-in, no sending during a draft, pregame or live match, and revoke may delete what was sent and rotates installation_id, all as written in the proposal and its consent specification. (2) P-USAGE, P-DETECT-FEEDBACK and P-DETECT-SAMPLES stay NOT approved; so do public sign-up, any purchase, any stored IP and minors. (3) Conditions that stay: the consent text must say that the hosting provider sees the request IP (and keeps coarse location and TLS fingerprint); the platform-log retention must be re-checked before P-HEALTH is offered and on any plan change (the proposal records about one day on the Free plan from the public pricing page, dashboard not inspected, and treats auth.sessions.ip as a table outside that period). (4) The alpha risk acceptance of the owner (OWNER-RISK-ACCEPTANCE-alpha-draft.md, re-confirmed 2026-12-21) applies to the alpha-covered items only. (5) This is not legal advice; the items the proposal marks before-public or before-paid stay open. (6) It does not authorise code: requirement ids are still [ID-TBD] and governance assigns them, then edits docs/security/SECURITY-PRIVACY.md and the baseline before any build slice starts.",
+      "reason": "The owner chose option B of the measurement change request (four default-off purposes, P-HEALTH built first) and approved only the first purpose for the invite-only alpha.",
+      "alternatives_considered": [
+        "Approve all four purposes together: not selected; the owner limited the approval to P-HEALTH.",
+        "Option A or option C of the change request: not selected (the owner chose option B earlier)."
+      ],
+      "affected_need_ids": [],
+      "affected_requirement_ids": [],
+      "not_decided": [
+        "P-USAGE, P-DETECT-FEEDBACK and P-DETECT-SAMPLES, public sign-up, purchases, any stored IP and minors: all stay NOT approved",
+        "Requirement ids, need mapping and the SECURITY-PRIVACY and baseline edits (governance assigns them; the proposal keeps [ID-TBD])",
+        "Lawful basis, retention numbers, minimum age and breach-notice deadline beyond the alpha-covered items; no lawyer or consultant reviewed the proposal",
+        "Hosting-provider platform-log retention in practice (to be re-checked before P-HEALTH is offered and on any plan change)",
+        "Whether and when anything is built; no code, migration, Edge Function, Supabase change or spend is authorised; every native and live result stays NOT_RUN"
+      ],
+      "related": [
+        "DEC-BENCHMARKS-BRACKET-20261221",
+        "DEC-GAMEDATA-TEXT-IMAGES-20261221"
+      ],
+      "draft_ref": "docs/governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md",
+      "safe_interim": "Nothing is sent: no measurement flow exists in the app, and the proposal and this record authorise none until requirement ids are assigned and the baseline is updated.",
+      "closure_evidence": "Owner words of 2026-12-21 recorded above, relayed by an agent session and recorded by an agent; source coord:reports/2026-12-21-owner-approval-request-p-health.md. No requirement status, no PASS and no agent approval is recorded here; evidence for any future requirement is NOT_RUN."
     }
   ]
 }

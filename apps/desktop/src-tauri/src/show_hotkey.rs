@@ -7,6 +7,7 @@
 //! other process. It is on by default, has a Settings switch and can be remapped; a remap
 //! registers the new key before it releases the old one, so a failed remap keeps the old key.
 
+use crate::command_error::{CommandError, CommandResult};
 use crate::hotkeys::StartFailure;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -785,7 +786,7 @@ pub(crate) fn shell_hotkey_set(
     state: tauri::State<'_, crate::AppState>,
     enabled: bool,
     binding: String,
-) -> Result<ShowHotkeyReply, String> {
+) -> CommandResult<ShowHotkeyReply> {
     let result = state
         .show_hotkey
         .set(enabled, &binding, press_callback(app.clone()));
@@ -798,7 +799,7 @@ pub(crate) fn shell_hotkey_set(
             code = code.clone()
         ),
     }
-    result
+    result.map_err(CommandError::from)
 }
 
 #[cfg(test)]

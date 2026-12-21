@@ -195,6 +195,19 @@ TEXT_FILE = b'{"build":6997,"units":{}}'
 NUMBERS_FILE = b'{"build":6997,"heroes":[]}'
 IMAGE_A = bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) + b"synthetic image a"
 IMAGE_B = bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) + b"synthetic image b"
+# A later publish of the same build, for the delivery-round tests: a new text file, one portrait
+# unchanged, one changed, and one new unit whose portrait has the bytes of an existing one.
+TEXT_NEXT = b'{"build":6997,"units":{"next":1}}'
+IMAGE_C = bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) + b"synthetic image c"
+KOBOLD = "images/npc_dota_neutral_kobold__portrait_landscape.png"
+ALPHA_WOLF = "images/npc_dota_neutral_alpha_wolf__portrait_landscape.png"
+HARPY_SCOUT = "images/npc_dota_neutral_harpy_scout__portrait_landscape.png"
+# A publish whose files have the size and SHA-256 the manifest gives and still fail their
+# content check: a text file for another build, a portrait that is no PNG, a table that is no
+# JSON object. One portrait is sound.
+TEXT_OTHER_BUILD = b'{"build":6998,"units":{}}'
+NOT_A_PNG = b"GIF89a synthetic, not a png"
+NUMBERS_NOT_AN_OBJECT = b"[6997]"
 
 
 def entry(name: str, kind: str, data: bytes) -> dict:
@@ -216,6 +229,25 @@ def base_files(build: int = BUILD) -> list[dict]:
         entry("images/npc_dota_neutral_kobold__portrait_landscape.png", "image", IMAGE_A),
         entry("images/npc_dota_neutral_alpha_wolf__portrait_landscape.png", "image", IMAGE_B),
         entry(f"cooldowns-b{build}.numbers.json", "numbers", NUMBERS_FILE),
+    ]
+
+
+def next_files(build: int = BUILD) -> list[dict]:
+    return [
+        entry(f"gamedata-b{build}.text.json", "text", TEXT_NEXT),
+        entry(KOBOLD, "image", IMAGE_A),
+        entry(ALPHA_WOLF, "image", IMAGE_C),
+        entry(HARPY_SCOUT, "image", IMAGE_A),
+        entry(f"cooldowns-b{build}.numbers.json", "numbers", NUMBERS_FILE),
+    ]
+
+
+def broken_files(build: int = BUILD) -> list[dict]:
+    return [
+        entry(f"gamedata-b{build}.text.json", "text", TEXT_OTHER_BUILD),
+        entry(KOBOLD, "image", NOT_A_PNG),
+        entry(ALPHA_WOLF, "image", IMAGE_B),
+        entry(f"cooldowns-b{build}.numbers.json", "numbers", NUMBERS_NOT_AN_OBJECT),
     ]
 
 
@@ -345,6 +377,25 @@ def build_vectors() -> dict:
             f"cooldowns-b{BUILD}.numbers.json": NUMBERS_FILE.decode("ascii"),
             "images/npc_dota_neutral_kobold__portrait_landscape.png": IMAGE_A.hex(),
             "images/npc_dota_neutral_alpha_wolf__portrait_landscape.png": IMAGE_B.hex(),
+        },
+        "next": {
+            "manifest": sign_manifest(base_members(sequence=SEQUENCE + 1, files=next_files()), key),
+            "files": {
+                f"gamedata-b{BUILD}.text.json": TEXT_NEXT.decode("ascii"),
+                f"cooldowns-b{BUILD}.numbers.json": NUMBERS_FILE.decode("ascii"),
+                KOBOLD: IMAGE_A.hex(),
+                ALPHA_WOLF: IMAGE_C.hex(),
+                HARPY_SCOUT: IMAGE_A.hex(),
+            },
+        },
+        "broken": {
+            "manifest": sign_manifest(base_members(sequence=SEQUENCE + 2, files=broken_files()), key),
+            "files": {
+                f"gamedata-b{BUILD}.text.json": TEXT_OTHER_BUILD.decode("ascii"),
+                f"cooldowns-b{BUILD}.numbers.json": NUMBERS_NOT_AN_OBJECT.decode("ascii"),
+                KOBOLD: NOT_A_PNG.hex(),
+                ALPHA_WOLF: IMAGE_B.hex(),
+            },
         },
         "cases": cases,
     }

@@ -25,6 +25,10 @@
 //!
 //! Keys: the caller passes the trusted [`DataKey`]s. This crate compiles in no key. A host
 //! that holds no key rejects every manifest with [`Reject::NoKey`].
+//!
+//! [`sync`] runs one delivery round over a transport and a store that the host supplies.
+
+pub mod sync;
 
 use minisign_verify::{Error as MinisignError, PublicKey, Signature};
 use serde_json::{Map, Value};

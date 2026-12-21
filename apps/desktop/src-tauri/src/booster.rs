@@ -18,6 +18,7 @@
 //! * The hero must be alive in both snapshots (death and respawn snapshots never fire).
 //! * At most one activation per `DEBOUNCE` window.
 
+use crate::command_error::{CommandError, CommandResult};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, SyncSender};
@@ -413,20 +414,21 @@ fn worker(service: Arc<Service>, receiver: Receiver<BlinkKind>, player: Player) 
 }
 
 #[tauri::command]
-pub(crate) fn booster_status() -> Result<Value, String> {
+pub(crate) fn booster_status() -> CommandResult<Value> {
     SERVICE
         .get()
         .map(|service| service.status())
         .ok_or_else(|| "CAPABILITY_UNAVAILABLE".to_owned())
+        .map_err(CommandError::from)
 }
 
 #[tauri::command(rename_all = "snake_case")]
-pub(crate) fn booster_set(enabled: bool, gain_db: f32) -> Result<Value, String> {
+pub(crate) fn booster_set(enabled: bool, gain_db: f32) -> CommandResult<Value> {
     let service = SERVICE
         .get()
         .ok_or_else(|| "CAPABILITY_UNAVAILABLE".to_owned())?;
     if !gain_db.is_finite() || !(0.0..=MAX_GAIN_DB).contains(&gain_db) {
-        return Err("INVALID_GAIN".to_owned());
+        return Err("INVALID_GAIN".into());
     }
     let next = BoosterPrefs { enabled, gain_db };
     let bytes =
@@ -438,7 +440,7 @@ pub(crate) fn booster_set(enabled: bool, gain_db: f32) -> Result<Value, String> 
 
 /// Play the base blink at the saved gain once, for setting the level outside a match.
 #[tauri::command]
-pub(crate) fn booster_test() -> Result<Value, String> {
+pub(crate) fn booster_test() -> CommandResult<Value> {
     let service = SERVICE
         .get()
         .ok_or_else(|| "CAPABILITY_UNAVAILABLE".to_owned())?;

@@ -12,6 +12,8 @@ import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 
+from check_gamedata_set import check_set as check_gamedata_set
+from check_gamedata_set import describe as describe_gamedata_set
 from release_common import (
     ReleaseError,
     require_higher_semver,
@@ -74,7 +76,14 @@ def print_dry_run(cli_path: Path, out_dir: Path, previous_version: str, repo_roo
     names = [*OFFLINE_ENV_NAMES, "TAURI_SIGNING_PRIVATE_KEY or TAURI_SIGNING_PRIVATE_KEY_PATH", SIGNING_PASSWORD_NAME]
     print(f"ENVIRONMENT_VARIABLE_NAMES: {', '.join(names)}")
     print(version_gate_result)
-    return version_gate_passed
+    try:
+        gamedata_result = f"GAMEDATA_SET: pass: {describe_gamedata_set(check_gamedata_set(repo_root))}"
+        gamedata_passed = True
+    except ReleaseError as exc:
+        gamedata_result = f"GAMEDATA_SET: would refuse: {exc}"
+        gamedata_passed = False
+    print(gamedata_result)
+    return version_gate_passed and gamedata_passed
 
 
 def git_text(repo_root: Path, *args: str) -> str:
@@ -185,6 +194,9 @@ def perform_build(
     if output.exists():
         raise ReleaseError(f"candidate output already exists; refusing to overwrite: {output}")
 
+    # The installer carries the Game Data text and image set of its dataset build, or is not built.
+    gamedata_set = check_gamedata_set(repo_root)
+
     commit = git_text(repo_root, "rev-parse", "HEAD")
     if not commit:
         raise ReleaseError("could not determine the candidate commit")
@@ -232,6 +244,7 @@ def perform_build(
         "signature_size_bytes": signature_out.stat().st_size,
         "signature_sha256": sha256_file(signature_out),
         "build_time": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "gamedata_set": gamedata_set,
     }
     (output / "candidate.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return output
