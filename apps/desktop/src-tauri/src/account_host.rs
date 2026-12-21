@@ -275,8 +275,18 @@ impl Drop for OwnedTemporaryFile {
     fn drop(&mut self) {
         if let Some(path) = self.path.take() {
             // This is the exact sibling created with create_new by this call;
-            // never enumerate or remove another writer's temporary files.
-            let _ = fs::remove_file(path);
+            // never enumerate or remove another writer's temporary files. A leftover file is
+            // harmless to the marker, so the failure is logged and nothing else changes.
+            if let Err(error) = fs::remove_file(path) {
+                if error.kind() != std::io::ErrorKind::NotFound {
+                    crate::log_warn!(
+                        "account",
+                        "marker_temp_remove_failed",
+                        "recovery marker temporary file could not be removed",
+                        code = "ACCOUNT_MARKER_TEMP_REMOVE_FAILED"
+                    );
+                }
+            }
         }
     }
 }
