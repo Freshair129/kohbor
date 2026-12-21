@@ -513,8 +513,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 213344,
-      "sha256": "3f3783b6a75f1aa99809f505eb2191468d2d377a172b02553e5ba2f5f25e3ff5"
+      "bytes": 213466,
+      "sha256": "54e66947d19ef6511f47aaf47bd5a39e9aef7fe1d29f60c007a0db9790bdb53c"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/config.rs",
@@ -533,8 +533,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/command_error.rs",
-      "bytes": 4373,
-      "sha256": "96eca11401a724e3bfd445fe9a381b21109bc618968d3f0a6ac8d81aeacf34f1"
+      "bytes": 4434,
+      "sha256": "4fa134ec4fc49efd4fbfdfe2e211652723919787406d36a715faf744c68a72c6"
     },
     {
       "path": "apps/desktop/src-tauri/src/commands.rs",
