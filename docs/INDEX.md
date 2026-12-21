@@ -69,6 +69,7 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 | [Third-party Data](governance/THIRD-PARTY-DATA.md) | record | draft 0.1.0, not approved | Data files copied into the repository and third-party models fetched outside it: origin, hash, use, authorisation and what is not established (item price table for the HUD net worth, bundled Match view game images, OpenThai Edge STT model licence notice) | Engineering, owner, rights |
 | [Built-in announcer packs](../apps/desktop/src-tauri/resources/builtin-packs/README.md) | notes | no front matter | The three announcer packs shipped with the app, pinned by `manifest.json`; package files are not in git (DEC-BUILTIN-PACKS-20261130) | Engineering, release |
 | [Lab sound effects](../apps/desktop/src-tauri/resources/lab-sfx/README.md) | notes | no front matter | Original non-voice lab effects compiled into the app, with hashes and use; origin is a rights question for the owner | Engineering, owner, rights |
+| [Interface sounds (C6)](../apps/desktop/src-tauri/resources/interface-sfx/README.md) | notes | no front matter | The four short interface sounds of VOICE-006, with durations, hashes and how to regenerate or replace them | Engineering, owner |
 | [Game dataset text and images](../apps/desktop/src-tauri/resources/gamedata/README.md) | notes | no front matter | Where `tools/gamedata` writes the per-build text and image bundle the Game Data pages read offline; not in git (DEC-GAME-ASSETS-20261129) | Engineering, release |
 
 ## 5. Risk, vision and observation
