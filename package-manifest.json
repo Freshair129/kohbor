@@ -277,6 +277,31 @@
       "sha256": "fe5710511590493871211e45b3d7a528e293696620a393cff7133fc9f35f5530"
     },
     {
+      "path": "apps/desktop/src-tauri/resources/interface-sfx/README.md",
+      "bytes": 1749,
+      "sha256": "30cfad671fcf3906c9d43f793cd570530f971d5a39a311520aabee8261af66c0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/resources/interface-sfx/interface-blocked.wav",
+      "bytes": 19244,
+      "sha256": "cca2d0c8e771ca639449f499483f39070817e5dfef8dbc817b5421fceecebd7d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/resources/interface-sfx/interface-got-it.wav",
+      "bytes": 14444,
+      "sha256": "6062e714edfc7f8c588dabaeebe0c2c1b54ef87fb6359901c24292131e0f940e"
+    },
+    {
+      "path": "apps/desktop/src-tauri/resources/interface-sfx/interface-no.wav",
+      "bytes": 15404,
+      "sha256": "ee34cb51b7437c0973554144970088f2178dc513c2d1d5af3b10c18e3d56ac0d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/resources/interface-sfx/interface-open.wav",
+      "bytes": 11564,
+      "sha256": "a23a881ebf26efb2badf1a7d1bd5c3e9f4e4efcec0b8b8ad149b8d0f60141527"
+    },
+    {
       "path": "apps/desktop/src-tauri/resources/lab-sfx/README.md",
       "bytes": 1025,
       "sha256": "903f3e434314cbfd5b43920b7d6f86ca0ef3245d6e903ca468449adfe734d2f0"
@@ -19370,6 +19395,16 @@
       "path": "tools/agent/worker-report.schema.json",
       "bytes": 3451,
       "sha256": "ae401499f023f8c9e0a0760318d4ab74dd9770b9b76add57b78300edc8a16db2"
+    },
+    {
+      "path": "tools/audio/gen_interface_sounds.py",
+      "bytes": 2492,
+      "sha256": "e76fa69dfb9f5299731b096c841666ad93bf86a53ab1309a771d81ae6506d584"
+    },
+    {
+      "path": "tools/audio/test_gen_interface_sounds.py",
+      "bytes": 2737,
+      "sha256": "ba4a85795427caf044c8a337a2479a3b1882b44b7d6295c2d40a90962b47d2c9"
     },
     {
       "path": "tools/banner-warmup/README.md",
