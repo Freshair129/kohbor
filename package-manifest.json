@@ -323,8 +323,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/account_host.rs",
-      "bytes": 98066,
-      "sha256": "fe637f5eedf5741df56cd2e476b5c0e923acd2f084457d0099cd4ffd198ee100"
+      "bytes": 98581,
+      "sha256": "5fdbc7dc6b7cb3054fd5bf13973200631961cbf4569b814687d25203b3e92411"
     },
     {
       "path": "apps/desktop/src-tauri/src/account_supabase.rs",
@@ -428,8 +428,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/atomic.rs",
-      "bytes": 1913,
-      "sha256": "1468dd6e4d45014d46bd200a28794c82a35598f7577f55d36072523661a369d6"
+      "bytes": 2374,
+      "sha256": "be76c54eba76b30291ca7dbadbbc48faa7f12c5609e155cf5c35f640233bcdc1"
     },
     {
       "path": "apps/desktop/src-tauri/src/audio/device.rs",
@@ -878,8 +878,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/minimap_recorder/mod.rs",
-      "bytes": 67511,
-      "sha256": "1879968700579857d0ed984fdace80bd290fc9d8a01874fdc6925509b4b28077"
+      "bytes": 69009,
+      "sha256": "10a0751c8aa57241c9038f05d366add4089f449da05ccc6d04d263cc5de1f544"
     },
     {
       "path": "apps/desktop/src-tauri/src/mixer/mod.rs",
@@ -17293,8 +17293,8 @@
     },
     {
       "path": "crates/kohbor-voice/src/pipeline.rs",
-      "bytes": 25690,
-      "sha256": "28b1ae6416df494d9ff7ef8044f5d6034d6b53f2cad5e352f7b067075111a50b"
+      "bytes": 25877,
+      "sha256": "a2f62b56c5fcb092865ef89464df31ac0d4930bc6b5a3cc8cc03b5d4d9b94ec1"
     },
     {
       "path": "crates/kohbor-voice/src/sidecar.rs",

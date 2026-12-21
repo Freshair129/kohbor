@@ -22,7 +22,17 @@ pub fn write(target: &Path, bytes: &[u8]) -> std::io::Result<()> {
         fs::rename(&tmp, target)
     })();
     if result.is_err() {
-        let _ = fs::remove_file(&tmp);
+        // The write error is what the caller gets; a leftover temporary file is only logged.
+        if let Err(error) = fs::remove_file(&tmp) {
+            if error.kind() != std::io::ErrorKind::NotFound {
+                crate::log_warn!(
+                    "app",
+                    "atomic_temp_remove_failed",
+                    "temporary file of a failed atomic write could not be removed",
+                    code = "ATOMIC_TEMP_REMOVE_FAILED"
+                );
+            }
+        }
     }
     result
 }
