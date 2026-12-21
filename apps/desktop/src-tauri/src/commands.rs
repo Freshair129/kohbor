@@ -1278,7 +1278,8 @@ fn stop_update_services(app: &tauri::AppHandle, state: &AppState) {
     // Keep the Exit handler's shutdown order so every touched audio session is restored.
     state.orb.stop_for_exit();
     state.mixer.shutdown();
-    lock(&state.hud).stop();
+    let mut hud = { std::mem::take(&mut *lock(&state.hud)) };
+    hud.stop();
     lock(&state.hotkeys).stop();
     state.host.shutdown();
 }

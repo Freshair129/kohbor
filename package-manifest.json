@@ -528,8 +528,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/config.rs",
-      "bytes": 15428,
-      "sha256": "eea785246797e120ad692a491d2ab4011c64151d8c120d6817144aa4ebd3982f"
+      "bytes": 24521,
+      "sha256": "c0614dadab3f4d887cbbc3d9b6b761914090418dea3fdabce5569d9416a1f377"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/draft_bar.rs",
@@ -603,8 +603,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/commands.rs",
-      "bytes": 107345,
-      "sha256": "61ac6b78863e0152589aa086a8c3023518624cb123baffd86c88ee45f0d801c6"
+      "bytes": 107394,
+      "sha256": "f76507c406e6bf416806d8661f8fc8d72cf002c8b541e8952a115c2f7add4be6"
     },
     {
       "path": "apps/desktop/src-tauri/src/containment.rs",
@@ -1033,8 +1033,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/orb/host.rs",
-      "bytes": 47425,
-      "sha256": "360f7f4f69bc1c16b57b47e260cb10bcbd0f8f8c80ca09c95d6468e733605423"
+      "bytes": 55078,
+      "sha256": "aa7db5b48bb75661e4c373da260c32d75bd9654dd6d0c24929b80893153d14fa"
     },
     {
       "path": "apps/desktop/src-tauri/src/orb/mod.rs",
