@@ -16312,6 +16312,11 @@
       "sha256": "1844f0031666fb7d4dbf9c13b2afad5b0931f725ba1a0c04bebcb09a5ab68284"
     },
     {
+      "path": "crates/kohbor-audio/tests/common/interface.rs",
+      "bytes": 6514,
+      "sha256": "8e2272f12edb867c8600c6ee768bf4d7ecf83fe442dd840d368fa252b895548c"
+    },
+    {
       "path": "crates/kohbor-audio/tests/common/mod.rs",
       "bytes": 3143,
       "sha256": "05a61881dffd0cd9653a273e2775ee770a893914657c6db13a64f6245aa1efa7"
@@ -16325,6 +16330,26 @@
       "path": "crates/kohbor-audio/tests/host_hooks.rs",
       "bytes": 6718,
       "sha256": "5d227ce822a39c8be8253eb53817f523668e4e7efa1157223d91b9cd6776bc29"
+    },
+    {
+      "path": "crates/kohbor-audio/tests/interface_class.rs",
+      "bytes": 1150,
+      "sha256": "cb23d19fd70156a08f986ce910b5e35269af82040d8ddb0e9466e8e6a86624a7"
+    },
+    {
+      "path": "crates/kohbor-audio/tests/interface_contract.rs",
+      "bytes": 5245,
+      "sha256": "9b8effb00127a05bb65b6f23abbcabc37e5527699249d83013532bffd2585b30"
+    },
+    {
+      "path": "crates/kohbor-audio/tests/interface_owner.rs",
+      "bytes": 16946,
+      "sha256": "1c63365849693a85f39fe7fe5f8c9d5971ac20167b3566bea3e937a7d590828c"
+    },
+    {
+      "path": "crates/kohbor-audio/tests/interface_state.rs",
+      "bytes": 3752,
+      "sha256": "da6b97f3b9f20a1a954339916efe72bc58814fd46d66bf66553c8cf853fb140e"
     },
     {
       "path": "crates/kohbor-audio/tests/owner_matrix.rs",
@@ -17388,8 +17413,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 49494,
-      "sha256": "65fcfeb853b5cd473f80840a1b361a543ce2d6e85752afa8e97bb5857797fb2a"
+      "bytes": 49782,
+      "sha256": "51d164ce25f9df6f979637a69562c9492173411b9e6d40718b9bbc9dd2a75751"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -18173,13 +18198,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 55108,
-      "sha256": "bf154e7ec3062116205a13f23ce97f1ed2bc60b716f681b853d426a878bfb6bc"
+      "bytes": 55721,
+      "sha256": "42082488f06c24eb23fb176d28ee30083e5bb3acab0fadbf1b6909904e43625c"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 314631,
-      "sha256": "b7d2fb01a38b12511533852f81330f71cb63999f695027817ecf3504ce6146d7"
+      "bytes": 316117,
+      "sha256": "b67fa1fddece107698fed3b9455fc10ba45d356438e8af7575fa15e5a3e51a0d"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -18395,6 +18420,11 @@
       "path": "docs/governance/records/2026-12-20-slice-plan-voice-orb-ring-and-interface-sound.md",
       "bytes": 9692,
       "sha256": "15d27a7a2e0276bb12376bb60e123feaa0ffcad30a36bb9a644b565cc869c00c"
+    },
+    {
+      "path": "docs/governance/records/2026-12-21-analytics-profile-interpretations.md",
+      "bytes": 4090,
+      "sha256": "8cfa00d12819faeee7764fd500b1c77e1e71a0d198c2342cf253ab3aa29780ea"
     },
     {
       "path": "docs/operations/GSI-REPLAY.md",
