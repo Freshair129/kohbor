@@ -7539,7 +7539,10 @@
           "crates/kohbor-gamedata/tests/vectors/manifest-vectors.json",
           "tools/gamedata/manifest_test_vectors.py",
           "contracts/game-data-manifest.schema.json",
-          "docs/examples/game-data-manifest.sample.json"
+          "docs/examples/game-data-manifest.sample.json",
+          "apps/desktop/src-tauri/src/gamedata_delivery.rs",
+          "apps/desktop/src-tauri/src/gamedata_store.rs",
+          "apps/desktop/src-tauri/src/gamedata_bundle.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [

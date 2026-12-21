@@ -1989,6 +1989,7 @@ dependencies = [
  "kohbor-capture-native",
  "kohbor-events",
  "kohbor-game-assets",
+ "kohbor-gamedata",
  "kohbor-gsi",
  "kohbor-lab",
  "kohbor-minimap-cv",
