@@ -523,13 +523,23 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 109963,
-      "sha256": "53cdaff3ec43ade76b34a553e66fc4d7cb5e22db0f24194d9ff3c53eb90c222f"
+      "bytes": 88444,
+      "sha256": "c70c84e91bf728eaada6c869d9df8eed9d56975f51b96f9b8383ab7da8d57e2e"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/config.rs",
       "bytes": 15428,
       "sha256": "eea785246797e120ad692a491d2ab4011c64151d8c120d6817144aa4ebd3982f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/draft_bar.rs",
+      "bytes": 9194,
+      "sha256": "4599b6d10930f7d3ff661648df27b3ae1e8c8100fe31124fac06d7a2b315aa04"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/gsi_view.rs",
+      "bytes": 8293,
+      "sha256": "31bd33cef39ffa0cb96698d2e4e94ca98ba8b9b0bc7cba08767d2524250580e3"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/pacing.rs",
@@ -545,6 +555,11 @@
       "path": "apps/desktop/src-tauri/src/capture_host/tests.rs",
       "bytes": 229145,
       "sha256": "9793c9f04a1d160ba43cd80a0afdda9ddae3135f03a5a9af31527cbb1fb93523"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/topbar_scoreboard.rs",
+      "bytes": 5148,
+      "sha256": "dc26770e7be434eba55afb783e5fa27d640a8759004d818740f59cf5336b3a37"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/worker_analysis.rs",
@@ -1238,8 +1253,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tests/command_acl.rs",
-      "bytes": 27795,
-      "sha256": "05b6da849fd1c3ce97000125111e76d0ab2cfdc5d707c4ef5e963a7dedd43cb4"
+      "bytes": 27805,
+      "sha256": "d5c2695c6c7cd77dd3ba93fe84f2866da2dc716a27025bdb9127f802be003fe3"
     },
     {
       "path": "apps/desktop/src-tauri/tests/command_registration.rs",
@@ -1248,8 +1263,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tests/error_code_catalog.rs",
-      "bytes": 40190,
-      "sha256": "605497158e21404f7c6b893f57790420e448bcfd34b9d9785e0c3c1d810d6184"
+      "bytes": 40200,
+      "sha256": "de236151fc36e538aba118d33bf47e1d9fbca42f02a2864b1716380eb9186496"
     },
     {
       "path": "apps/desktop/src-tauri/tests/evidence_receipts.rs",

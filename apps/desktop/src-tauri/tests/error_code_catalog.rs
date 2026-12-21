@@ -509,7 +509,7 @@ const UNCATALOGUED: &[UncataloguedCode] = &[
     },
     UncataloguedCode {
         code: "ROSTER_UNKNOWN",
-        sources: &["src/capture_host.rs"],
+        sources: &["src/capture_host/draft_bar.rs"],
         reason: "Pre-existing host literal; catalog amendment is outside this guard.",
     },
     UncataloguedCode {
