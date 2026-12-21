@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "P-HEALTH",
+  "status": "implementation_choice_not_owner_approved",
+  "requirements": ["MEASURE-001", "MEASURE-002", "MEASURE-003"],
+  "decision": "DEC-MEASURE-HEALTH-20261221",
+  "spec_ref": "docs/governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md",
+  "note": "Single home of the P-HEALTH payload fields. The closed list itself is MEASURE-002 (field groups) and CR section 2.1; this file only fixes names, types and bounds, which MEASURE-002 leaves to the implementation. The Rust crate crates/kohbor-measure and the Edge Function supabase/functions/measure-health both validate against it; their tests read this file. Not in contracts/event-catalog.json on purpose: that catalog is the game-event audio catalog (DEC-EVENT-AUDIO) read by pack, audio and detector code; adding telemetry rows would put them in front of those readers. Never carried: stack traces with paths, memory dumps, process lists, other apps' names, images, audio, game state, names, free text, account id, Steam id, IP.",
+  "payload_shape": {
+    "envelope": ["event", "time", "installation_id", "consent_version", "context", "data"],
+    "time": "UTC minute, YYYY-MM-DDTHH:MMZ",
+    "installation_id": "32 lowercase hex characters, random, rotates after a delete revoke",
+    "consent_version": "positive integer, raised when purpose, field, recipient, vendor category or retention changes"
+  },
+  "context": {
+    "app_version": {"type": "version", "pattern": "digits.digits.digits with an optional -suffix of [a-z0-9.], at most 32 characters"},
+    "windows_build": {"type": "int", "min": 10000, "max": 99999},
+    "channel": {"type": "enum", "values": ["stable", "alpha", "lab"]},
+    "gpu_vendor": {"type": "enum", "values": ["nvidia", "amd", "intel", "other", "unknown"]},
+    "gpu_tier": {"type": "enum", "values": ["low", "mid", "high", "unknown"]},
+    "ram_bucket": {"type": "enum", "values": ["le8", "8_16", "16_32", "gt32", "unknown"]},
+    "screen_bucket": {"type": "enum", "values": ["hd", "fhd", "qhd", "uhd", "other", "unknown"]}
+  },
+  "token": {"pattern": "[a-z0-9_]{1,48}", "note": "Short machine code. The character set has no slash, backslash, colon, dot or space, so a path, a name or a sentence cannot be carried."},
+  "events": [
+    {
+      "id": "crash",
+      "meaning": "The app ended or a module failed hard.",
+      "data": {
+        "module": {"type": "enum", "values": ["host", "overlay", "audio", "gsi", "detection", "capture", "update", "account", "other"]},
+        "code": {"type": "token"}
+      }
+    },
+    {
+      "id": "failure",
+      "meaning": "A reason code for a failed GSI connection, detection or update.",
+      "data": {
+        "area": {"type": "enum", "values": ["gsi_connect", "detection", "update"]},
+        "reason": {"type": "token"}
+      }
+    },
+    {
+      "id": "perf_session",
+      "meaning": "Per-session median and p95 of app CPU, RAM, frame time and detection latency.",
+      "data": {
+        "cpu_pct": {"type": "median_p95", "min": 0, "max": 1000},
+        "ram_mb": {"type": "median_p95", "min": 0, "max": 262144},
+        "frame_ms": {"type": "median_p95", "min": 0, "max": 10000},
+        "detect_ms": {"type": "median_p95", "min": 0, "max": 60000}
+      },
+      "median_p95_shape": {"median": "number, one decimal", "p95": "number, one decimal, not below median"}
+    }
+  ],
+  "queue": {
+    "max_events": 200,
+    "max_age_days": 7,
+    "backoff_seconds": {"base": 30, "cap": 900},
+    "sent_log_entries": 50,
+    "note": "Recorded before the first send (MEASURE-002). When the queue is full or an event is older than the age cap, the oldest are dropped, not sent late. The four values (200 items, 7 days, back-off 30-900 s, sent-log 50) are owner-accepted 2026-12-22 (chat, agent-recorded); the owner may change them."
+  },
+  "control_requests": {
+    "consent": {"fields": ["installation_id", "purpose", "state", "consent_version", "time"], "purpose_values": ["P-HEALTH"], "state_values": ["granted", "revoked"]},
+    "delete": {"fields": ["installation_id", "purpose"], "purpose_values": ["P-HEALTH"]}
+  }
+}
