@@ -604,7 +604,8 @@
       "proposal_ref": "docs/design/SHARING-MODEL-REVIEW.md",
       "related": [
         "DEC-SHARE-LIST"
-      ]
+      ],
+      "owner_note_2026_12_22": "Owner words in chat, 2026-12-22, recorded by an agent (the owner confirms this text when reading the pull request): follow the recommendations and choose the path that hires no one and asks no one for permission. Reading: the owner chooses not to ask Valve for a written position. This is a recorded choice, not permission: Valve has not been asked and has given no permission or position on relaying GSI-derived data between users, and nothing here claims one. The status stays open. The owner carries the risk; the safe interim (no hosted sharing of GSI-derived data) is unchanged by this note."
     },
     {
       "id": "DEC-ALPHA-AUTH-DEVIATION",
@@ -866,7 +867,8 @@
       "related": [
         "DEC-SHARE-LIST",
         "DEC-SOCIAL"
-      ]
+      ],
+      "owner_note_2026_12_22": "Owner words in chat, 2026-12-22, recorded by an agent (the owner confirms this text when reading the pull request): follow the recommendations and choose the path that hires no one and asks no one for permission. Reading: the owner chooses to proceed without a qualified legal or privacy review. This is a recorded choice, not a review: no qualified person has reviewed standing consent, relay data, retention or Thai personal-data rules, nothing here is legal advice, and the status stays open because the risk it names is not removed. The owner carries that risk (alpha: OWNER-RISK-ACCEPTANCE-alpha-draft.md, re-confirmed 2026-12-21); anything before-public or before-paid in the proposals is unreviewed. Not decided: whether a review is commissioned before public sign-up, any sale or any hosted sharing beyond the invite-only alpha."
     },
     {
       "id": "DEC-GUEST-PEER",

@@ -16203,8 +16203,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 479613,
-      "sha256": "debda24e34884529e65de5cef83fedc98df24f871d254d97c79e19936c3400b4"
+      "bytes": 481115,
+      "sha256": "1c3cb8ad32294abc8794915c47b27447ce59dfa2193b67dc0f160103873ecde5"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17629,7 +17629,7 @@
     {
       "path": "docs/INDEX.md",
       "bytes": 51478,
-      "sha256": "d4c84d2941fcb6aede4d4d5b23d20488054a203b5bc4982f19a5ab876d266a6f"
+      "sha256": "940c3290545af8a92c124c2b80bf3860a7f314095a9ef178afec6d85aa1f8a32"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -18273,8 +18273,8 @@
     },
     {
       "path": "docs/domains/README.md",
-      "bytes": 9421,
-      "sha256": "2e7f87e68fe42a45c0b280deef02a075fe65f31772b64122b01d6ac38944bce9"
+      "bytes": 9537,
+      "sha256": "8fff4a8487274d51b4923b451d055db6d278cbfbc424d88274845f914d5091df"
     },
     {
       "path": "docs/domains/account/CARD.md",
@@ -18353,13 +18353,13 @@
     },
     {
       "path": "docs/domains/online-services/CARD.md",
-      "bytes": 3427,
-      "sha256": "0acc73b4eac8d353aedfc843a41ebe3e350c87de2e2be4f0a40489d5febcfa1e"
+      "bytes": 4932,
+      "sha256": "84c8cf0bac3b5dd8e19052a6d14bff59899fa96e45cc855984d9fe471acf09e4"
     },
     {
       "path": "docs/domains/online-services/state.json",
-      "bytes": 1678,
-      "sha256": "e70340a4e88026356e5e875574af8c7b30772375302710e6fb781a0317b10f54"
+      "bytes": 2248,
+      "sha256": "64bdfd4c38ca287c6bfcc6bd3495e29f8ff16dc88e8f30cc4eae37fcf3125af3"
     },
     {
       "path": "docs/domains/packs/CARD.md",
@@ -18423,8 +18423,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 329610,
-      "sha256": "355368693c4fa9ab26d2756a96258799b142f06b5d1d5ef87c2d97600ae61fc7"
+      "bytes": 330264,
+      "sha256": "86eb68c7c8b12c34d84234bee84673bb7aea7a93e756619fa5caf8a5403adf4f"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
