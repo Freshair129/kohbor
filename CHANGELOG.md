@@ -265,27 +265,28 @@ First closed super-user alpha (commit e704af2). Lab build.
 
 ## Feature availability
 
-| Feature | 0.4.0-alpha.1 | 0.4.0-alpha.3 | 0.4.0-alpha.4 | 0.4.0-alpha.5 |
-|---|---|---|---|---|
-| Announcer voices and packs | Ready | Ready (up to 4 packs) | Ready | Ready |
-| Draft hero suggestions | Ready | Ready | Ready | Ready |
-| Rune and low-HP alerts | Ready | Ready | Ready | Ready |
-| Risk meter | Ready | Ready | Ready | Ready |
-| Google sign-in (optional) | Ready | Ready | Ready | Ready |
-| Overview | Ready | Ready (best hero, lane nemesis) | Ready | Ready |
-| Live no-scroll layout and post-game summary | — | Ready | Ready (post-game breakdown) | Ready (post-game breakdown) |
-| Second-monitor mode | — | Ready | Ready | Ready |
-| Replay library and parsing | — | Preview (Lab) | Preview (Lab) | Preview (Lab) |
-| Analytics page | — | Preview | Preview (replay jungle section) | Preview (ten tabs, Performance tab) |
-| Hero benchmarks (OpenDota, opt-in) | — | Preview | Preview | Preview |
-| AI assistant (own key, opt-in) | — | Preview | Preview | Preview |
-| Sectioned Settings and layout editor | — | Ready | Ready | Ready |
-| Replay fetch via OpenDota (opt-in) | — | — | Preview | Preview |
-| Game Data: Jungle and Lane | — | — | Ready | Ready |
-| In-app signed updates | Ready (old key) | Ready (new key) | Ready | Ready |
-| Store | — | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) |
+| Feature | 0.4.0-alpha.1 | 0.4.0-alpha.3 | 0.4.0-alpha.4 | 0.4.0-alpha.5 | 0.4.0-alpha.6 |
+|---|---|---|---|---|---|
+| Announcer voices and packs | Ready | Ready (up to 4 packs) | Ready | Ready | Ready |
+| Draft hero suggestions | Ready | Ready | Ready | Ready | Ready |
+| Rune and low-HP alerts | Ready | Ready | Ready | Ready | Ready |
+| Risk meter | Ready | Ready | Ready | Ready | Ready |
+| Google sign-in (optional) | Ready | Ready | Ready | Ready | Ready |
+| Overview | Ready | Ready (best hero, lane nemesis) | Ready | Ready | Ready |
+| Live no-scroll layout and post-game summary | — | Ready | Ready (post-game breakdown) | Ready (post-game breakdown) | Ready (post-game breakdown) |
+| Second-monitor mode | — | Ready | Ready | Ready | Ready |
+| Replay library and parsing | — | Preview (Lab) | Preview (Lab) | Preview (Lab) | Preview (Lab) |
+| Analytics page | — | Preview | Preview (replay jungle section) | Preview (ten tabs, Performance tab) | Preview (ten tabs, Performance tab) |
+| Hero benchmarks (OpenDota, opt-in) | — | Preview | Preview | Preview | Preview |
+| AI assistant (own key, opt-in) | — | Preview | Preview | Preview | Preview |
+| Sectioned Settings and layout editor | — | Ready | Ready | Ready | Ready |
+| Replay fetch via OpenDota (opt-in) | — | — | Preview | Preview | Preview |
+| Game Data: Jungle and Lane | — | — | Ready | Ready | Ready |
+| In-app signed updates | Ready (old key) | Ready (new key) | Ready | Ready | Ready |
+| Store | — | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) |
 
-[Unreleased]: https://github.com/Freshair129/kohbor/compare/v0.4.0-alpha.5...main
+[Unreleased]: https://github.com/Freshair129/kohbor/compare/v0.4.0-alpha.6...main
+[0.4.0-alpha.6]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.6
 [0.4.0-alpha.5]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.5
 [0.4.0-alpha.4]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.4
 [0.4.0-alpha.3]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.3
