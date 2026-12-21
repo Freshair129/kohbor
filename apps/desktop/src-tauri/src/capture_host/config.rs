@@ -126,6 +126,7 @@ pub(super) struct InvalidationState {
 pub(super) struct CaptureConfigStore {
     pub(super) data_dir: PathBuf,
     state: Mutex<CaptureConfigState>,
+    writer_gate: Mutex<()>,
     pub(super) command_generation: AtomicU64,
     crop_confirmed: AtomicBool,
 }
@@ -169,6 +170,7 @@ impl CaptureConfigStore {
                 retry_generation: 0,
                 invalidation: InvalidationState::default(),
             }),
+            writer_gate: Mutex::new(()),
             command_generation: AtomicU64::new(0),
             crop_confirmed: AtomicBool::new(crop_confirmed),
         }
@@ -228,96 +230,126 @@ impl CaptureConfigStore {
 
     pub(super) fn set(&self, patch: CaptureConfigPatch) -> Result<CaptureConfig, String> {
         let layout_action = patch.crop.is_some();
-        let mut state = lock(&self.state);
-        let mut next = state.config.clone();
-        if let Some(crop) = patch.crop {
-            next.crop = crop;
-            if crop != state.config.crop {
-                next.crop_confirmed = false;
-                next.proposal = None;
-                next.proposal_status = ProposalStatus::None;
-            }
-        }
-        if let Some(display_fps) = patch.display_fps {
-            next.display_fps = display_fps;
-        }
-        if let Some(paused) = patch.paused {
-            next.paused = paused;
-        }
-        if !validate_crop_offsets(next.crop) || display_interval(next.display_fps).is_none() {
-            return Err(CAPTURE_CONFIG_INVALID.to_owned());
-        }
-        if let (Some(profile), Some(output)) = (next.profile_rect, state.output) {
-            next.effective_rect = Some(
-                effective_rect(profile.into(), next.crop, output)
-                    .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?
-                    .into(),
-            );
-        } else {
-            // The only supported profile is square (280 px, p1080-default-v3), even before its
-            // output is observed; keep the resulting side inside the contract bounds.
-            let side = |delta: i32| i64::from(DEFAULT_PROFILE_SIDE) + i64::from(delta);
-            if next.crop.dw.abs_diff(next.crop.dh) > 1
-                || !(64..=400).contains(&side(next.crop.dw))
-                || !(64..=400).contains(&side(next.crop.dh))
-            {
-                return Err(CAPTURE_CONFIG_INVALID.to_owned());
-            }
-        }
-        if next == state.config {
-            // Nothing changed: do not write (an ignored corrupt file stays untouched).
-            if layout_action {
-                self.begin_retry(&mut state);
-            }
-            return Ok(next);
-        }
-        self.persist(&next)?;
-        if next.crop != state.config.crop {
-            state.proposal_search_pending = false;
-        }
-        state.config = next;
-        self.crop_confirmed
-            .store(state.config.crop_confirmed, Ordering::Release);
-        state.revision = state.revision.saturating_add(1);
-        if layout_action {
-            self.begin_retry(&mut state);
-        }
-        Ok(state.config.clone())
+        self.persist_update(
+            |state| {
+                let mut next = state.config.clone();
+                if let Some(crop) = patch.crop {
+                    next.crop = crop;
+                    if crop != state.config.crop {
+                        next.crop_confirmed = false;
+                        next.proposal = None;
+                        next.proposal_status = ProposalStatus::None;
+                    }
+                }
+                if let Some(display_fps) = patch.display_fps {
+                    next.display_fps = display_fps;
+                }
+                if let Some(paused) = patch.paused {
+                    next.paused = paused;
+                }
+                if !validate_crop_offsets(next.crop) || display_interval(next.display_fps).is_none()
+                {
+                    return Err(CAPTURE_CONFIG_INVALID.to_owned());
+                }
+                if let (Some(profile), Some(output)) = (next.profile_rect, state.output) {
+                    next.effective_rect = Some(
+                        effective_rect(profile.into(), next.crop, output)
+                            .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?
+                            .into(),
+                    );
+                } else {
+                    // The only supported profile is square (280 px, p1080-default-v3), even before its
+                    // output is observed; keep the resulting side inside the contract bounds.
+                    let side = |delta: i32| i64::from(DEFAULT_PROFILE_SIDE) + i64::from(delta);
+                    if next.crop.dw.abs_diff(next.crop.dh) > 1
+                        || !(64..=400).contains(&side(next.crop.dw))
+                        || !(64..=400).contains(&side(next.crop.dh))
+                    {
+                        return Err(CAPTURE_CONFIG_INVALID.to_owned());
+                    }
+                }
+                if next == state.config {
+                    // Nothing changed: do not write (an ignored corrupt file stays untouched).
+                    if layout_action {
+                        self.begin_retry(state);
+                    }
+                    return Ok(None);
+                }
+                Ok(Some(next))
+            },
+            |next| self.persist(next),
+            |state, next| {
+                if next.crop != state.config.crop {
+                    state.config.crop = next.crop;
+                    state.config.crop_confirmed = false;
+                    state.config.proposal = None;
+                    state.config.proposal_status = ProposalStatus::None;
+                    state.proposal_search_pending = false;
+                    CaptureConfigStore::refresh_effective_rect(state);
+                }
+                if patch.display_fps.is_some() {
+                    state.config.display_fps = next.display_fps;
+                }
+                if patch.paused.is_some() {
+                    state.config.paused = next.paused;
+                }
+                self.crop_confirmed
+                    .store(state.config.crop_confirmed, Ordering::Release);
+                state.revision = state.revision.saturating_add(1);
+                if layout_action {
+                    self.begin_retry(state);
+                }
+            },
+        )
     }
 
     pub(super) fn reset_crop(&self) -> Result<CaptureConfig, String> {
-        let mut state = lock(&self.state);
-        let mut next = state.config.clone();
-        next.crop = CropOffsets::default();
-        next.crop_confirmed = false;
-        next.proposal = None;
-        next.proposal_status = ProposalStatus::None;
-        if let (Some(profile), Some(output)) = (next.profile_rect, state.output) {
-            next.effective_rect = Some(
-                effective_rect(profile.into(), next.crop, output)
-                    .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?
-                    .into(),
-            );
-        }
-        self.persist(&next)?;
-        state.config = next;
-        self.crop_confirmed.store(false, Ordering::Release);
-        state.proposal_search_pending = false;
-        state.revision = state.revision.saturating_add(1);
-        self.begin_retry(&mut state);
-        Ok(state.config.clone())
+        self.persist_update(
+            |state| {
+                let mut next = state.config.clone();
+                next.crop = CropOffsets::default();
+                next.crop_confirmed = false;
+                next.proposal = None;
+                next.proposal_status = ProposalStatus::None;
+                if let (Some(profile), Some(output)) = (next.profile_rect, state.output) {
+                    next.effective_rect = Some(
+                        effective_rect(profile.into(), next.crop, output)
+                            .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?
+                            .into(),
+                    );
+                }
+                Ok(Some(next))
+            },
+            |next| self.persist(next),
+            |state, next| {
+                state.config.crop = next.crop;
+                state.config.crop_confirmed = false;
+                state.config.proposal = None;
+                state.config.proposal_status = ProposalStatus::None;
+                Self::refresh_effective_rect(state);
+                self.crop_confirmed.store(false, Ordering::Release);
+                state.proposal_search_pending = false;
+                state.revision = state.revision.saturating_add(1);
+                self.begin_retry(state);
+            },
+        )
     }
 
     pub(super) fn confirm_crop(&self) -> Result<CaptureConfig, String> {
-        let mut state = lock(&self.state);
-        let mut next = state.config.clone();
-        next.crop_confirmed = true;
-        self.persist(&next)?;
-        state.config = next;
-        self.crop_confirmed.store(true, Ordering::Release);
-        state.revision = state.revision.saturating_add(1);
-        self.begin_retry(&mut state);
-        Ok(state.config.clone())
+        self.persist_update(
+            |state| {
+                let mut next = state.config.clone();
+                next.crop_confirmed = true;
+                Ok(Some(next))
+            },
+            |next| self.persist(next),
+            |state, _next| {
+                state.config.crop_confirmed = true;
+                self.crop_confirmed.store(true, Ordering::Release);
+                state.revision = state.revision.saturating_add(1);
+                self.begin_retry(state);
+            },
+        )
     }
 
     pub(super) fn set_profile(&self, profile: Rect, output: OutputInfo) -> (CaptureConfig, bool) {
@@ -361,53 +393,98 @@ impl CaptureConfigStore {
     }
 
     pub(super) fn accept_proposal(&self) -> Result<CaptureConfig, String> {
-        let mut state = lock(&self.state);
-        let proposal = state
-            .config
-            .proposal
-            .filter(|_| state.config.proposal_status == ProposalStatus::Found)
-            .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?;
-        let profile = state
-            .config
-            .profile_rect
-            .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?;
-        let output = state
-            .output
-            .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?;
-        let crop = CropOffsets {
-            dx: proposal
-                .x
-                .checked_sub(profile.x)
-                .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?,
-            dy: proposal
-                .y
-                .checked_sub(profile.y)
-                .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?,
-            dw: i32::try_from(proposal.width)
-                .ok()
-                .and_then(|width| width.checked_sub(i32::try_from(profile.width).ok()?))
-                .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?,
-            dh: i32::try_from(proposal.height)
-                .ok()
-                .and_then(|height| height.checked_sub(i32::try_from(profile.height).ok()?))
-                .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?,
+        let accepted_proposal = std::cell::Cell::new(None);
+        self.persist_update(
+            |state| {
+                let proposal = state
+                    .config
+                    .proposal
+                    .filter(|_| state.config.proposal_status == ProposalStatus::Found)
+                    .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?;
+                let profile = state
+                    .config
+                    .profile_rect
+                    .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?;
+                let output = state
+                    .output
+                    .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?;
+                accepted_proposal.set(Some(proposal));
+                let crop = CropOffsets {
+                    dx: proposal
+                        .x
+                        .checked_sub(profile.x)
+                        .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?,
+                    dy: proposal
+                        .y
+                        .checked_sub(profile.y)
+                        .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?,
+                    dw: i32::try_from(proposal.width)
+                        .ok()
+                        .and_then(|width| width.checked_sub(i32::try_from(profile.width).ok()?))
+                        .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?,
+                    dh: i32::try_from(proposal.height)
+                        .ok()
+                        .and_then(|height| height.checked_sub(i32::try_from(profile.height).ok()?))
+                        .ok_or_else(|| CAPTURE_CONFIG_INVALID.to_owned())?,
+                };
+                if !validate_crop_offsets(crop)
+                    || effective_rect(profile.into(), crop, output).is_none()
+                {
+                    return Err(CAPTURE_CONFIG_INVALID.to_owned());
+                }
+                let mut next = state.config.clone();
+                next.crop = crop;
+                next.crop_confirmed = true;
+                next.effective_rect = effective_rect(profile.into(), crop, output).map(Into::into);
+                next.proposal = None;
+                next.proposal_status = ProposalStatus::None;
+                Ok(Some(next))
+            },
+            |next| self.persist(next),
+            |state, next| {
+                state.config.crop = next.crop;
+                state.config.crop_confirmed = true;
+                if accepted_proposal.get().is_some_and(|proposal| {
+                    state.config.proposal == Some(proposal)
+                        && state.config.proposal_status == ProposalStatus::Found
+                }) {
+                    state.config.proposal = None;
+                    state.config.proposal_status = ProposalStatus::None;
+                    state.proposal_search_pending = false;
+                }
+                Self::refresh_effective_rect(state);
+                self.crop_confirmed.store(true, Ordering::Release);
+                state.revision = state.revision.saturating_add(1);
+                self.begin_retry(state);
+            },
+        )
+    }
+
+    fn persist_update(
+        &self,
+        prepare: impl FnOnce(&mut CaptureConfigState) -> Result<Option<CaptureConfig>, String>,
+        persist: impl FnOnce(&CaptureConfig) -> Result<(), String>,
+        commit: impl FnOnce(&mut CaptureConfigState, &CaptureConfig),
+    ) -> Result<CaptureConfig, String> {
+        let _writer = lock(&self.writer_gate);
+        let next = {
+            let mut state = lock(&self.state);
+            match prepare(&mut state)? {
+                Some(next) => next,
+                None => return Ok(state.config.clone()),
+            }
         };
-        if !validate_crop_offsets(crop) || effective_rect(profile.into(), crop, output).is_none() {
-            return Err(CAPTURE_CONFIG_INVALID.to_owned());
-        }
-        let mut next = state.config.clone();
-        next.crop = crop;
-        next.crop_confirmed = true;
-        next.effective_rect = effective_rect(profile.into(), crop, output).map(Into::into);
-        next.proposal = None;
-        next.proposal_status = ProposalStatus::None;
-        self.persist(&next)?;
-        state.config = next;
-        self.crop_confirmed.store(true, Ordering::Release);
-        state.proposal_search_pending = false;
-        state.revision = state.revision.saturating_add(1);
-        self.begin_retry(&mut state);
+        persist(&next)?;
+        let mut state = lock(&self.state);
+        commit(&mut state, &next);
         Ok(state.config.clone())
+    }
+
+    fn refresh_effective_rect(state: &mut CaptureConfigState) {
+        if let (Some(profile), Some(output)) = (state.config.profile_rect, state.output) {
+            state.config.effective_rect =
+                effective_rect(profile.into(), state.config.crop, output).map(Into::into);
+        }
     }
 
     fn persist(&self, config: &CaptureConfig) -> Result<(), String> {
@@ -427,3 +504,149 @@ impl CaptureConfigStore {
 }
 
 const DEFAULT_PROFILE_NAME: &str = "p1080-default-v3";
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_store() -> CaptureConfigStore {
+        let config = CaptureConfig {
+            crop_confirmed: true,
+            ..CaptureConfig::default()
+        };
+        CaptureConfigStore {
+            data_dir: PathBuf::new(),
+            state: Mutex::new(CaptureConfigState {
+                config,
+                output: None,
+                proposal_search_pending: false,
+                revision: 0,
+                retry_generation: 0,
+                invalidation: InvalidationState::default(),
+            }),
+            writer_gate: Mutex::new(()),
+            command_generation: AtomicU64::new(0),
+            crop_confirmed: AtomicBool::new(true),
+        }
+    }
+
+    #[test]
+    fn capture_state_updates_during_persist_survive_command_commit() {
+        let store = test_store();
+        let result = store
+            .persist_update(
+                |state| {
+                    let mut next = state.config.clone();
+                    next.paused = true;
+                    Ok(Some(next))
+                },
+                |_| {
+                    let mut state = store
+                        .state
+                        .try_lock()
+                        .map_err(|_| "CAPTURE_STATE_HELD_DURING_PERSIST".to_owned())?;
+                    state.config.profile_rect = Some(ScreenRect {
+                        x: 20,
+                        y: 30,
+                        width: 280,
+                        height: 280,
+                    });
+                    state.config.proposal = Some(ScreenRect {
+                        x: 24,
+                        y: 34,
+                        width: 280,
+                        height: 280,
+                    });
+                    state.config.proposal_status = ProposalStatus::Found;
+                    state.revision = state.revision.saturating_add(1);
+                    Ok(())
+                },
+                |state, next| {
+                    state.config.paused = next.paused;
+                    state.revision = state.revision.saturating_add(1);
+                },
+            )
+            .expect("config write should succeed");
+
+        assert!(result.paused);
+        let state = lock(&store.state);
+        assert_eq!(state.config.profile_rect.map(|rect| rect.x), Some(20));
+        assert_eq!(state.config.proposal.map(|rect| rect.x), Some(24));
+        assert_eq!(state.config.proposal_status, ProposalStatus::Found);
+        assert_eq!(state.revision, 2);
+    }
+
+    #[test]
+    fn crop_commit_recomputes_effective_rect_from_latest_profile() {
+        let store = test_store();
+        let result = store
+            .persist_update(
+                |state| {
+                    let mut next = state.config.clone();
+                    next.crop.dx = 8;
+                    next.crop_confirmed = false;
+                    next.proposal = None;
+                    next.proposal_status = ProposalStatus::None;
+                    Ok(Some(next))
+                },
+                |_| {
+                    let mut state = store
+                        .state
+                        .try_lock()
+                        .map_err(|_| "CAPTURE_STATE_HELD_DURING_PERSIST".to_owned())?;
+                    state.config.profile_rect = Some(ScreenRect {
+                        x: 20,
+                        y: 30,
+                        width: 280,
+                        height: 280,
+                    });
+                    state.output = Some(OutputInfo {
+                        output_id: 1,
+                        width: 1920,
+                        height: 1080,
+                        dpi: 96,
+                    });
+                    state.revision = state.revision.saturating_add(1);
+                    Ok(())
+                },
+                |state, next| {
+                    state.config.crop = next.crop;
+                    state.config.crop_confirmed = false;
+                    CaptureConfigStore::refresh_effective_rect(state);
+                    state.revision = state.revision.saturating_add(1);
+                },
+            )
+            .expect("config write should succeed");
+
+        assert_eq!(result.effective_rect.map(|rect| rect.x), Some(28));
+        assert_eq!(result.effective_rect.map(|rect| rect.y), Some(30));
+    }
+
+    #[test]
+    fn failed_persist_does_not_commit_config_or_fences() {
+        let store = test_store();
+        let before = store.snapshot();
+        let result = store.persist_update(
+            |state| {
+                let mut next = state.config.clone();
+                next.crop = CropOffsets {
+                    dx: 8,
+                    dy: 0,
+                    dw: 0,
+                    dh: 0,
+                };
+                next.crop_confirmed = false;
+                Ok(Some(next))
+            },
+            |_| Err("test write failure".to_owned()),
+            |_, _| panic!("failed writes must not commit"),
+        );
+
+        assert!(result.is_err());
+        assert_eq!(store.get(), before.0);
+        let after = store.snapshot();
+        assert_eq!((after.1, after.2, after.3), (before.1, before.2, before.3));
+        assert!(store.crop_confirmed.load(Ordering::Acquire));
+        assert_eq!(store.command_generation.load(Ordering::Acquire), 0);
+    }
+}
