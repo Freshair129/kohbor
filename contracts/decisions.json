@@ -4398,6 +4398,40 @@
       "draft_ref": "docs/governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md",
       "safe_interim": "Nothing is sent: no measurement flow exists in the app, and the proposal and this record authorise none until requirement ids are assigned and the baseline is updated.",
       "closure_evidence": "Owner words of 2026-12-21 recorded above, relayed by an agent session and recorded by an agent; source coord:reports/2026-12-21-owner-approval-request-p-health.md. No requirement status, no PASS and no agent approval is recorded here; evidence for any future requirement is NOT_RUN."
+    },
+    {
+      "id": "DEC-VOICE-006-C6-SPOKEN-20261222",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "The wording of what a C6 interface sound is (VOICE-006, EVENT-AUDIO-SPEC section 4), which conflicted with the spoken cues chosen on 2026-12-21.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-22",
+      "channel": "owner answers in the chat question dialog of the lead session and owner words in chat; recorded by an agent.",
+      "owner_words": "\"ชุดแรก (Recommended)\"; \"ผสม (Recommended)\"; \"แก้เอกสารก่อน\"",
+      "decision": "A C6 sound may be a tone or a short fixed spoken word of the announcer voice. The open cue stays a non-spoken sound of at most 0.25 s. got-it, no and blocked are words cut from the RWANG synthetic voice.",
+      "reason": "The owner chose spoken words for the cues; the spec said C6 is non-verbal; the owner chose the mixed wording so that the open cue is not recorded into the player's question.",
+      "alternatives_considered": [
+        "Keep all four sounds non-spoken and leave the wording: not selected.",
+        "Allow all four cues to be spoken: not selected."
+      ],
+      "affected_need_ids": [
+        "PN-006"
+      ],
+      "affected_requirement_ids": [
+        "VOICE-006"
+      ],
+      "not_decided": [
+        "A separate owner answer on the 1 s limit of the three spoken cues (it comes from the draft wording)",
+        "Native, live and acoustic evidence (NOT_RUN)"
+      ],
+      "related": [
+        "DEC-VOICE-C6-BUILD-RELEASE-20261221",
+        "DEC-VOICE-006-C6-DETAILS-20261221"
+      ],
+      "draft_ref": "docs/governance/records/2026-12-22-cr-c6-spoken-cues.md",
+      "safe_interim": "PR 327 put the three spoken files in main; synthetic tests only.",
+      "closure_evidence": "Closed by the VOICE-006 statement and EVENT-AUDIO-SPEC 0.3.15 applied with this record."
     }
   ]
 }
