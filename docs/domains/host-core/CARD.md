@@ -13,30 +13,29 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 
 ## 1. Purpose and boundary
 
-- Owns: `crates/kohbor-gsi`, `crates/kohbor-gsi-capture` (dev spike tool), and in `apps/desktop/src-tauri/src` the files intake, containment, settings, status, instance, secrets, atomic, clock, lib, main, plus `analytics/` and `replay_library/`.
-- R2 (lead reads the full diff, read-only review first): the list in docs/delivery/AGENT-WORKFLOW.md section 6, which includes intake, secrets, containment, instance, atomic, tauri.conf.json, capability files and `kohbor-gsi` admission and ownership code.
+- Owns: `crates/kohbor-gsi`, `crates/kohbor-gsi-capture` (dev spike tool), and in `apps/desktop/src-tauri/src` intake, containment, settings, status, instance, secrets, atomic, lib, main, plus `analytics/` and `replay_library/` (state.json; docs/domains/README.md).
+- R2 review: the lead reads the full diff for the trust-boundary paths named in [AGENT-WORKFLOW section 6](../../delivery/AGENT-WORKFLOW.md); R2 is a review tier, not a write-area list (docs/delivery/AGENT-WORKFLOW.md).
 - Must not touch: `audio/`, `media/`, `host.rs` (`events-audio`); renderer `apps/desktop/src/**` (`ui-overlay`).
-- Interfaces: `events-audio` (intake feeds the detector, apps/desktop/src-tauri/src/intake.rs, detector field near line 212, fed near line 1391); `ui-overlay` (runtime-status, own-snapshot, settings-patch contracts).
+- Interfaces: `events-audio` (intake feed); `ui-overlay` (runtime-status, own-snapshot, settings-patch, Analytics host APIs UI-025/UI-026 and Live minimap UI-027) (docs/design/ANALYTICS-HOST-API.md; DEC-MINIMAP-LAST-SEEN-20261206).
 - Shared integration: `lib.rs` is in this host-core write area but also wires audio, media and the `kohbor-media` scheme; `commands.rs` has no write-area entry (`apps/desktop/src-tauri/src/lib.rs`; Q-HC-3).
 
 ## 2. Owner decisions
 
-- Decided: DEC-NAME, DEC-OWN-SNAPSHOT-2-1, DEC-UPDATE-ENDPOINT, DEC-OWN-SNAPSHOT-OBSERVED-20261201, DEC-RESOURCE-BUDGET-DEFER-20261130, DEC-GSI-FIFTEEN-BLOCKS-20261205, DEC-GSI-DIFF-DUPLICATES-20261205.
-- Proposed: DEC-GSI-INTAKE.
-- Open: DEC-INTERFACES.
-- Decided: DEC-NATIVE-EVIDENCE defines the native/live evidence classes and receipt binding; no native/live result is claimed (DEC-NATIVE-EVIDENCE).
-- Replay and Analytics interfaces: DEC-REPLAY-INTEGRATION, DEC-REPLAY-AUTO-PARSE, DEC-ANALYTICS-V2, DEC-LANE-EXPECTATION, DEC-UX-REVIEW-20261125.
+- Decided: DEC-NAME, DEC-OWN-SNAPSHOT-2-1, DEC-UPDATE-ENDPOINT, DEC-OWN-SNAPSHOT-OBSERVED-20261201, DEC-RESOURCE-BUDGET-DEFER-20261130, DEC-GSI-FIFTEEN-BLOCKS-20261205, DEC-GSI-DIFF-DUPLICATES-20261205, DEC-NATIVE-EVIDENCE, DEC-MINIMAP-LAST-SEEN-20261206 (contracts/decisions.json; docs/governance/DECISION-LOG.md).
+- Decided: DEC-REPLAY-INTEGRATION, DEC-REPLAY-AUTO-PARSE, DEC-REPLAY-AUTOFETCH, DEC-POSTGAME-BREAKDOWN, DEC-ANALYTICS-V2, DEC-LANE-EXPECTATION, DEC-UX-REVIEW-20261125 (docs/design/REPLAY-PIPELINE.md; docs/design/LANE-EXPECTATION.md).
+- Proposed: DEC-GSI-INTAKE (docs/design/GSI-INTAKE-SPEC.md).
+- Open: DEC-INTERFACES (contracts/decisions.json).
 
 ## 3. Now / Next / Blocked
 
-- GSI intake and host trust-boundary ownership map to [GSI-INTAKE-SPEC](../../design/GSI-INTAKE-SPEC.md), `apps/desktop/src-tauri/src/intake.rs` and `apps/desktop/src-tauri/src/host.rs` (DEC-GSI-INTAKE).
-- Replay discovery, parse queue, manual re-parse, retention and host commands map to [REPLAY-PIPELINE](../../design/REPLAY-PIPELINE.md), `apps/desktop/src-tauri/src/replay_library/` and `apps/desktop/src-tauri/src/analytics/` (DEC-REPLAY-AUTO-PARSE; DEC-REPLAY-INTEGRATION).
+- GSI intake and host trust-boundary ownership map to [GSI-INTAKE-SPEC](../../design/GSI-INTAKE-SPEC.md), `apps/desktop/src-tauri/src/intake.rs` and `apps/desktop/src-tauri/src/host.rs`; M1 records an auth-rejection visibility gap while runtime status remains `listening`, with no host signal or owner identified (DEC-GSI-INTAKE; docs/delivery/M1-STATUS.md).
+- Replay discovery, parse queue, manual re-parse, retention and host commands map to [REPLAY-PIPELINE](../../design/REPLAY-PIPELINE.md), `apps/desktop/src-tauri/src/replay_library/` and `apps/desktop/src-tauri/src/analytics/` (DEC-REPLAY-AUTO-PARSE; DEC-REPLAY-AUTOFETCH; DEC-REPLAY-INTEGRATION; DEC-POSTGAME-BREAKDOWN).
 - Current-build owner/native acceptance and remaining host gates are pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE).
 - GSI assumptions remain open at their source (GSI-INTAKE-SPEC section 10.1; M1-STATUS); resource ceilings are governed by DEC-RESOURCE-BUDGET-DEFER-20261130 (QUALITY-002).
 - UI-027 is the implemented read-model contract for last-seen enemy marks, and the Live minimap source plus top-bar dead-state consumer are wired. Remaining qualification is binding AC-5 to a map build under the per-map-build rule and completing full native/live acceptance (UI-027; DEC-MINIMAP-LAST-SEEN-20261206; [TOPBAR-SPEC](../../design/TOPBAR-SPEC.md); `crates/kohbor-gsi/src/last_seen_calibration.json`).
 - DATA-007 implementation and synthetic-test modules are `crates/kohbor-gsi/src/config.rs`, `crates/kohbor-gsi/src/strict_json.rs` and `crates/kohbor-gsi/tests/fifteen_blocks.rs`; generated GSI data views are reached by pointer only: docs/data/README.md and docs/data/spec-view.html (DATA-007; DATA-005).
 - `update_manifest_origin` in `contracts/product-identity.json` is still null although DEC-UPDATE-ENDPOINT is decided; track Q-HC-5 and [UPDATER](../../design/UPDATER.md).
-- Full re-verification at 4f72fc1e is incomplete: 31 changed write-area files and 16 changed artefacts since 25120d82 were not all re-read; the marker remains at 25120d82 (CARDS-REFRESH-B).
+- P18 reviewed the 16 changed documents listed here; source code and write-area diffs were outside this document review and remain unverified here (docs/domains/host-core/state.json).
 
 ## 4. Open questions
 
@@ -44,7 +43,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - Q-HC-2 (owner: governance lead, raised 2026-11-12): should a hero mismatch renew freshness and the sequence? Spec sections 4 and 5 are ambiguous (docs/delivery/M1-STATUS.md section 3.3).
 - Q-HC-3 (owner: governance lead, raised 2026-11-13): who owns `commands.rs` and cross-domain changes to `lib.rs`? `commands.rs` has no write-area entry; the file `lib.rs` is in the host-core write area but wires events-audio and packs (docs/domains/README.md section 1; `apps/desktop/src-tauri/src/lib.rs`).
 - Q-HC-4 (owner: governance lead, raised 2026-11-24): local AGENTS.md says only the display name is decided and technical identity remains unfrozen, while DEC-NAME and the identity contract describe a frozen technical identity (AGENTS.md; contracts/product-identity.json).
-- Q-HC-5 (owner: product owner, raised 2026-11-24): product-identity.json leaves the update origin null, while UPDATER.md documents a public endpoint and DEC-UPDATE-ENDPOINT is decided; reconcile the identity contract with that decision before treating either as binding (contracts/product-identity.json; docs/design/UPDATER.md).
+- Q-HC-5 (owner: product owner, raised 2026-11-24): the identity contract leaves the update origin null until the online service is released, while UPDATER and the release runbook name a public endpoint and DEC-UPDATE-ENDPOINT is decided; reconcile which source is binding before updating the manifest (contracts/product-identity.json; docs/design/UPDATER.md; docs/operations/RELEASE-UPDATES.md).
 
 ## 5. Artefacts
 
@@ -61,5 +60,5 @@ Machine list: [state.json](state.json). Governing: GSI-INTAKE-SPEC, M0-PLAN, M1-
 
 ## 7. Who may write, how to claim, how to ask
 
-- Open a claim in the coordination ledger (`coord:claims/`, see AGENTS.md) before the first write; the holder updates this card at task end. Workers report what the card needs; they never edit it.
+- The lead holds the claim; the PM and its named documentation agents may update this card and state.json under the AGENTS.md delegation (AGENTS.md; docs/delivery/AGENT-WORKFLOW.md).
 - Ask: this card, then a read-only consultant over the governing documents, then the owner for decisions and native or live runs (docs/domains/README.md section 3).

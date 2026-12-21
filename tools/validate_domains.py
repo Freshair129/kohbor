@@ -331,7 +331,8 @@ def check_claims(coord: Path | None, report: Report) -> None:
     now = dt.datetime.now(dt.timezone.utc)
     for f in sorted(claims.glob("*.json")):
         try:
-            text = f.read_text(encoding="utf-8")
+            # utf-8-sig: claim files written by some sessions start with a byte order mark; they are valid claims, not unreadable ones.
+            text = f.read_text(encoding="utf-8-sig")
             try:
                 claim = json.loads(text)
             except ValueError:

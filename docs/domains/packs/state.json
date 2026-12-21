@@ -31,13 +31,15 @@
     "DEC-NATIVE-EVIDENCE",
     "DEC-PREMIUM",
     "DEC-COMMERCE-INTENT",
+    "DEC-STORE-SCOPE",
     "DEC-MON-MODEL-20261211",
+    "DEC-MON-PACK-RELATION-20261211",
     "DEC-MON-ENTITLEMENT-AUTHORITY",
     "DEC-BANNER-LAB-STYLE",
     "DEC-BUILTIN-PACKS-20261130",
     "DEC-VOICE-VARIANTS",
     "DEC-MULTI-PACK",
-    "DEC-REPLAY-INTEGRATION",
+    "DEC-HERO-PACK-SNIPER-ULT",
     "DEC-POSITIONING-20261125"
   ],
   "task_id_prefixes": [
@@ -49,37 +51,43 @@
       "path": "docs/design/MEDIA-PACK-SPEC.md",
       "type": "spec",
       "role": "governing",
-      "reviewed_sha256": "d23ca9ab8644c8110dcb904de2f74f43c2b7406cc147452b7d92382a3e65c0ee"
+      "reviewed_sha256": "b39e6c2e18b3158825232f7c3f578a5c39f5af16697faf446f9f32cda2a59667"
     },
     {
       "path": "docs/design/PACKAGE-FORMAT-REVIEW.md",
       "type": "review",
       "role": "governing",
-      "reviewed_sha256": "c6d8d549a310b2e72313cb4326819c1b38db3b60c7e719f40c631608a4d7dcef"
+      "reviewed_sha256": "712ccef2a69d0b60a202cd0c61c0374c56228945660ce25732cea9118645568c"
     },
     {
       "path": "docs/design/EVENT-AUDIO-SPEC.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "34aaea260d1109474e9c16804c22497a1b799849fa4cdc731044320dc299afaf"
+      "reviewed_sha256": "364b17babcfefc7fde17568aacb30592a419ff4ac46a2e561efb40d5b7987d5f"
     },
     {
       "path": "docs/delivery/SPRINT-ROADMAP.md",
       "type": "registry",
       "role": "reference",
-      "reviewed_sha256": "1998e844650b06125fd18912cf140ab02b896c80f57b7b42502d01c1daa8b64b"
+      "reviewed_sha256": "3e203fe3ec258f18691dd4589416aaa4154b8db2955259e7e6da8b24ba3b0c12"
+    },
+    {
+      "path": "docs/design/STORE-PACK-DELIVERY.md",
+      "type": "spec",
+      "role": "neighbour:commerce",
+      "reviewed_sha256": "667066133de9c46d0403cdbd294002528d21e66820b29ae35091acc89f3cf08e"
     },
     {
       "path": "contracts/decisions.json",
       "type": "registry",
       "role": "reference",
-      "reviewed_sha256": "d97fdb07e35eae27a58a516df797f4b3a723c6c043a65e8a2730e6b182a70860"
+      "reviewed_sha256": "809be45f989857d7652402f22bc3d9c5b84e720c0712c827935a6400aa5eab0f"
     },
     {
       "path": "contracts/requirements.json",
       "type": "registry",
       "role": "reference",
-      "reviewed_sha256": "fe07f9c0ee3080793a87da68e65e41a19a0fcf721c1e6ea26f90e0d1f9f71f2e"
+      "reviewed_sha256": "3d8edeb5753d5064dcc96c295085f68ed6cabb465ca54e3bde61b5f92bc63460"
     },
     {
       "path": "contracts/media-manifest.schema.json",
@@ -117,6 +125,11 @@
       "role": "neighbour:events-audio"
     },
     {
+      "path": "apps/desktop/src-tauri/src/audio/engine.rs",
+      "type": "code",
+      "role": "neighbour:events-audio"
+    },
+    {
       "path": "apps/desktop/src/packs.ts",
       "type": "code",
       "role": "neighbour:ui-overlay"
@@ -125,7 +138,7 @@
       "path": "docs/governance/DECISION-LOG.md",
       "type": "process",
       "role": "reference",
-      "reviewed_sha256": "9f216cf62e7266d8e6f8e6e63f0c4d2c1789d0ce65875205e547915ff54dbade"
+      "reviewed_sha256": "b7d2fb01a38b12511533852f81330f71cb63999f695027817ecf3504ce6146d7"
     },
     {
       "path": "contracts/loadout.schema.json",
@@ -143,25 +156,14 @@
       "path": "crates/kohbor-pack/src/store.rs",
       "type": "code",
       "role": "source-of-truth",
-      "reviewed_sha256": "5159701cc871cc7edf3ad5cf7fdb40fcb37e8c751e7186eff1bf0859146dd07a"
+      "reviewed_sha256": "225af121739ad8597971d893155eaae53d4803051ed620c44aeaf79712d27430"
     }
   ],
-  "open_questions": [
-    {
-      "question": "Record the package-format decision (review option A2) in the decision records and confirm the extension spelling (proposal .kohborpack, never .gann); no decision record for it exists yet",
-      "owner": "product owner",
-      "raised_on": "2026-11-12"
-    },
-    {
-      "question": "Is in-app import of a clip folder (review option D) in scope, and for which milestone",
-      "owner": "product owner",
-      "raised_on": "2026-11-12"
-    }
-  ],
+  "open_questions": [],
   "last_handoff": {
-    "task_id": "CARDS-REFRESH-C",
-    "on": "2026-12-14",
-    "summary": "Corrected decision statuses and package-format/uninstall mappings; full card re-verification was not claimed."
+    "task_id": "tech-debt-p18-cards-20261221",
+    "on": "2026-12-21",
+    "summary": "Reviewed listed packs artefacts; updated hero resolution, uninstall, commerce boundaries and stale documentation mappings. Lead to refresh review metadata."
   },
   "crates": [
     "kohbor-pack",

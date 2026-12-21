@@ -18058,8 +18058,8 @@
     },
     {
       "path": "docs/domains/events-audio/state.json",
-      "bytes": 6328,
-      "sha256": "6f6f7975fd37b229e24906ad0c62288ba79967182eeb059ac8b3eea57b43f36b"
+      "bytes": 6399,
+      "sha256": "19464928c9275572e43bdf6f7058e4ec5dbb577b6302e26672111285bb09b081"
     },
     {
       "path": "docs/domains/governance/CARD.md",
@@ -18078,13 +18078,13 @@
     },
     {
       "path": "docs/domains/host-core/CARD.md",
-      "bytes": 7080,
-      "sha256": "afd793d726de253c56fc41cce375084a8f5fa2680e351450cfe0d0405f45e1d1"
+      "bytes": 7439,
+      "sha256": "14b5c79bdc103fdb6044fd685f3cd3d6f02227374df2b517dafc817072e479fd"
     },
     {
       "path": "docs/domains/host-core/state.json",
-      "bytes": 8430,
-      "sha256": "d2d78a2a6e0664740f1c62877b2902d056ea853216c0d338816d4f16bbf51dce"
+      "bytes": 8707,
+      "sha256": "fee3b3be71e1da504bdb5bd3228fc473a117e1b47068ef2aac8089ada87556bd"
     },
     {
       "path": "docs/domains/local-voice/CARD.md",
@@ -18108,23 +18108,23 @@
     },
     {
       "path": "docs/domains/packs/CARD.md",
-      "bytes": 10332,
-      "sha256": "533c91c49cba287acc64b322b97b5efe0c6dd5bbeba2cbdaf863637d8db34ed5"
+      "bytes": 11789,
+      "sha256": "f4239df93c8eed2a1087d7b3b879ed14e2741aa9fbb8a96c4b990a63acf2c657"
     },
     {
       "path": "docs/domains/packs/state.json",
       "bytes": 4986,
-      "sha256": "5de83b72b00f0f7e943188e945dcaa97cb3f4ee3094a1e17a9ca48b49ceaa5bc"
+      "sha256": "2fb7b9a0d5f2ded1b4a68e795679a4b9751be988c7ad2bfa6e06e001e48b3a65"
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 8244,
-      "sha256": "33749c29f5d20894bc9d01687c167ddaec61ddaacb7c5c7ec172d93f1e31ba23"
+      "bytes": 10303,
+      "sha256": "d29bff3c26d3dc8a303b490de5aeda791014309d0042093175bf9cebb2aff98b"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",
-      "bytes": 8056,
-      "sha256": "7c923a9402b434eee584f9cfa49f052cd203446299a5a5590c7f1dd8fd903ec5"
+      "bytes": 8845,
+      "sha256": "3f635d848836e3d58a6873065afd2e0b8441624f0aefa9445190d207bb198f9d"
     },
     {
       "path": "docs/domains/vision-risk/CARD.md",
@@ -19838,8 +19838,8 @@
     },
     {
       "path": "tools/tests/test_validate_domains.py",
-      "bytes": 30012,
-      "sha256": "0761eddafd939a640afe81cd06cea8e8281a3ff0cb5ad9346916b0b3d1a59fbf"
+      "bytes": 30686,
+      "sha256": "6b99f8826ab0da2065dbf2c0e9dafee3032a15b0f00fbdd2d997d347e530a06b"
     },
     {
       "path": "tools/tests/test_warning_quality.py",
@@ -19858,8 +19858,8 @@
     },
     {
       "path": "tools/validate_domains.py",
-      "bytes": 34379,
-      "sha256": "f1eaaea0d56774a62e1c33565c77314cb4a0152b3b629db6607f42ba7d7d01f7"
+      "bytes": 34519,
+      "sha256": "7e79b37555a1193af0fe01b8acad47d9d956e3bc1f7492f5e232dbfcbe45ced1"
     },
     {
       "path": "tools/validate_spec.py",
