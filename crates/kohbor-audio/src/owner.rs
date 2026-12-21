@@ -21,10 +21,17 @@ pub enum AudioClass {
     Ordinary,
     /// C5 voice answers and advice speech.
     Voice,
+    /// C6 interface sound: a short non-verbal cue for the voice turn (open, got-it,
+    /// no, blocked). It carries no event, no media package and no visual state; it is
+    /// the lowest class, never queued, and never delays, preempts or fades another
+    /// class (VOICE-006, EVENT-AUDIO-SPEC section 4).
+    Interface,
 }
 
 impl AudioClass {
-    /// `critical`, `correction`, `notice`, `ordinary`, `voice` (audio-outcome `audio_class`).
+    /// `critical`, `correction`, `notice`, `ordinary`, `voice` (audio-outcome `audio_class`),
+    /// and `interface` for C6, which is only a log string: C6 has no audio outcome record
+    /// and `contracts/audio-outcome.schema.json` has no such value (DEC-VOICE-ORB-O5-O8-20261220).
     pub fn as_str(&self) -> &'static str {
         match self {
             AudioClass::Critical => "critical",
@@ -32,7 +39,14 @@ impl AudioClass {
             AudioClass::Notice => "notice",
             AudioClass::Ordinary => "ordinary",
             AudioClass::Voice => "voice",
+            AudioClass::Interface => "interface",
         }
+    }
+
+    /// Voice answers and interface sounds come from no media package: they carry no
+    /// event type and no package revision, and a package revision change never cuts them.
+    fn has_no_media_package(self) -> bool {
+        matches!(self, AudioClass::Voice | AudioClass::Interface)
     }
 }
 
@@ -145,9 +159,9 @@ pub trait Sink {
 pub struct Request {
     /// Per-occurrence identity (event `instance_id`).
     pub instance_id: String,
-    /// The owner echoes this for non-voice requests. The host must provide a
-    /// contract-valid event type; the owner does not validate it. Voice decisions
-    /// always normalize this field to `None`.
+    /// The owner echoes this for requests from a media package. The host must provide a
+    /// contract-valid event type; the owner does not validate it. Voice and interface
+    /// (C6) decisions always normalize this field to `None`.
     pub event_type: Option<String>,
     pub session_epoch: u64,
     pub class: AudioClass,
@@ -157,9 +171,9 @@ pub struct Request {
     /// Same value for repeated alerts of one critical episode (C1 same-episode drop).
     pub episode: Option<String>,
     /// Active package revision the media came from (`install_id` number). The
-    /// host must provide the active revision for non-voice requests; the owner
-    /// echoes it without validating the contract range. Voice decisions always
-    /// normalize this field to `None`.
+    /// host must provide the active revision for requests from a media package; the owner
+    /// echoes it without validating the contract range. Voice and interface (C6)
+    /// decisions always normalize this field to `None`.
     pub package_revision: Option<u64>,
     pub pcm: Pcm,
     /// Visual tail after natural audio end; values above 3,200 ms are clamped.
@@ -372,9 +386,9 @@ impl<S: Sink> AudioOwner<S> {
     /// (first match wins):
     /// 1. mute on -> `Muted`;
     /// 2. `session_epoch` differs from the current session -> `StaleSession`;
-    /// 3. for classes other than voice: `package_revision` is `None` or differs from
-    ///    the current revision -> `SupersededRevision` (voice never has a revision
-    ///    and skips this check);
+    /// 3. for classes other than voice and interface (C6): `package_revision` is `None`
+    ///    or differs from the current revision -> `SupersededRevision` (neither has a
+    ///    revision and both skip this check);
     /// 4. device marked unavailable -> `ChannelBusy` with `Detail::DeviceUnavailable`;
     /// 5. the priority matrix of EVENT-AUDIO-SPEC section 4 against the class that
     ///    holds the audio channel at `at_ms` (a playback holds it from admission
@@ -397,7 +411,10 @@ impl<S: Sink> AudioOwner<S> {
     ///      fade; their other preemptions remain hard cuts.
     ///    - C5: any of C1..C4 active -> `ChannelBusy` (the host waits and
     ///      re-submits; the owner never queues voice); C5 active -> preempt
-    ///      (supersede); idle -> play.
+    ///      (supersede); C6 active -> preempt; idle -> play.
+    ///    - C6: C1 or C2 active -> `CriticalActive`; any of C3..C6 active ->
+    ///      `ChannelBusy`; idle -> play. It is never queued, never preempts and never
+    ///      fades another class; C1..C5 cut a playing C6 with a hard cut.
     /// 6. On play or preempt: when preempting, cancel the old playback first
     ///    (using a fade only when C1/C2/C3 or higher-ranked C4 preempts C4) and queue
     ///    `Notice::Cancelled{Preempted}`; then `sink.submit`. A `SinkError` gives
@@ -423,7 +440,7 @@ impl<S: Sink> AudioOwner<S> {
                 None,
             ));
         }
-        if request.class != AudioClass::Voice
+        if !request.class.has_no_media_package()
             && request.package_revision != Some(self.package_revision)
         {
             return Some(Self::decision(
@@ -516,7 +533,9 @@ impl<S: Sink> AudioOwner<S> {
             (AudioClass::Notice, Some(AudioClass::Ordinary)) => {
                 Some(self.start_with_fade(request, at_ms))
             }
-            (AudioClass::Notice, Some(AudioClass::Voice)) => Some(self.start(request, at_ms, true)),
+            (AudioClass::Notice, Some(AudioClass::Voice | AudioClass::Interface)) => {
+                Some(self.start(request, at_ms, true))
+            }
             (AudioClass::Notice, None) => Some(self.start(request, at_ms, false)),
 
             (AudioClass::Ordinary, Some(AudioClass::Critical | AudioClass::Correction)) => {
@@ -545,12 +564,14 @@ impl<S: Sink> AudioOwner<S> {
                     ))
                 }
             }
-            (AudioClass::Ordinary, Some(AudioClass::Voice)) => {
+            (AudioClass::Ordinary, Some(AudioClass::Voice | AudioClass::Interface)) => {
                 Some(self.start(request, at_ms, true))
             }
             (AudioClass::Ordinary, None) => Some(self.start(request, at_ms, false)),
 
-            (AudioClass::Voice, Some(AudioClass::Voice)) => Some(self.start(request, at_ms, true)),
+            (AudioClass::Voice, Some(AudioClass::Voice | AudioClass::Interface)) => {
+                Some(self.start(request, at_ms, true))
+            }
             (AudioClass::Voice, Some(_)) => Some(Self::decision(
                 request,
                 at_ms,
@@ -559,6 +580,19 @@ impl<S: Sink> AudioOwner<S> {
                 None,
             )),
             (AudioClass::Voice, None) => Some(self.start(request, at_ms, false)),
+
+            // C6 is dropped, never queued, never delays or preempts anything.
+            (AudioClass::Interface, Some(AudioClass::Critical | AudioClass::Correction)) => Some(
+                Self::decision(request, at_ms, Outcome::CriticalActive, None, None),
+            ),
+            (AudioClass::Interface, Some(_)) => Some(Self::decision(
+                request,
+                at_ms,
+                Outcome::ChannelBusy,
+                None,
+                None,
+            )),
+            (AudioClass::Interface, None) => Some(self.start(request, at_ms, false)),
         }
     }
 
@@ -680,20 +714,20 @@ impl<S: Sink> AudioOwner<S> {
         }
     }
 
-    /// New current package revision: cancels the active non-voice playback and the
-    /// queue when their revision differs (`RevisionFence`); a voice playback is not
-    /// affected. The initial revision is 0.
+    /// New current package revision: cancels the active playback from a media package
+    /// and the queue when their revision differs (`RevisionFence`); a voice or interface
+    /// (C6) playback is not affected. The initial revision is 0.
     pub fn set_revision(&mut self, at_ms: u64, package_revision: u64) {
         let at_ms = self.advance_for_fence(at_ms, package_revision != self.package_revision);
         self.package_revision = package_revision;
         if self.active.as_ref().is_some_and(|playback| {
-            playback.class != AudioClass::Voice
+            !playback.class.has_no_media_package()
                 && playback.package_revision != Some(package_revision)
         }) {
             self.cancel_active(CancelReason::RevisionFence, at_ms);
         }
         if self.visual_tail.as_ref().is_some_and(|tail| {
-            tail.class != AudioClass::Voice && tail.package_revision != Some(package_revision)
+            !tail.class.has_no_media_package() && tail.package_revision != Some(package_revision)
         }) {
             self.cancel_tail(CancelReason::RevisionFence, at_ms);
         }
@@ -745,10 +779,15 @@ impl<S: Sink> AudioOwner<S> {
     }
 
     /// The visual that must be on screen at `at_ms` (audio phase or tail), if any.
-    /// Cancellation of audio cancels this at the same instant.
+    /// Cancellation of audio cancels this at the same instant. A playing C6 interface
+    /// sound has no visual state: it is skipped, so an older clip's tail stays reported.
     pub fn visual(&self, at_ms: u64) -> Option<VisualState> {
         let at_ms = self.effective_at(at_ms);
-        if let Some(playback) = self.active.as_ref() {
+        if let Some(playback) = self
+            .active
+            .as_ref()
+            .filter(|playback| playback.class != AudioClass::Interface)
+        {
             if playback
                 .audio_ends_at_ms
                 .is_none_or(|ends_at_ms| at_ms < ends_at_ms)
@@ -824,15 +863,15 @@ impl<S: Sink> AudioOwner<S> {
         playback_id: Option<PlaybackId>,
         detail: Option<Detail>,
     ) -> Decision {
-        let is_voice = request.class == AudioClass::Voice;
+        let no_package = request.class.has_no_media_package();
         Decision {
             instance_id: request.instance_id,
-            event_type: if is_voice { None } else { request.event_type },
+            event_type: if no_package { None } else { request.event_type },
             session_epoch: request.session_epoch,
             class: request.class,
             outcome,
             playback_id,
-            package_revision: if is_voice {
+            package_revision: if no_package {
                 None
             } else {
                 request.package_revision
@@ -900,17 +939,22 @@ impl<S: Sink> AudioOwner<S> {
             visual_tail_ms,
             ..
         } = request;
-        let event_type = if class == AudioClass::Voice {
+        let event_type = if class.has_no_media_package() {
             None
         } else {
             event_type
         };
-        let package_revision = if class == AudioClass::Voice {
+        let package_revision = if class.has_no_media_package() {
             None
         } else {
             package_revision
         };
-        let visual_tail_ms = visual_tail_ms.min(3_200);
+        // A C6 sound has no visual state, whatever the request declares.
+        let visual_tail_ms = if class == AudioClass::Interface {
+            0
+        } else {
+            visual_tail_ms.min(3_200)
+        };
         let audio_ends_at_ms = playback_deadline(at_ms, pcm.len());
 
         if self.sink.submit(id, pcm).is_err() {
@@ -927,7 +971,10 @@ impl<S: Sink> AudioOwner<S> {
             };
         }
 
-        self.cancel_tail(CancelReason::Preempted, at_ms);
+        // A C6 sound never cuts another clip's visual tail.
+        if class != AudioClass::Interface {
+            self.cancel_tail(CancelReason::Preempted, at_ms);
+        }
         self.active = Some(Playback {
             id,
             class,
@@ -1011,7 +1058,7 @@ impl<S: Sink> AudioOwner<S> {
         let queue = match incoming_class {
             AudioClass::Critical => QueueAdvance::ExpireOnly,
             AudioClass::Correction | AudioClass::Notice => QueueAdvance::CorrectionOnly,
-            AudioClass::Ordinary | AudioClass::Voice => QueueAdvance::All,
+            AudioClass::Ordinary | AudioClass::Voice | AudioClass::Interface => QueueAdvance::All,
         };
         self.advance(at_ms, queue)
     }

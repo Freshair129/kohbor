@@ -3427,3 +3427,314 @@ fn without_an_installed_gate_audio_is_open() {
     h.drain();
     assert_eq!(submits(&log), 1);
 }
+
+// ---- C6 interface sound on the engine (VOICE-006, EVENT-AUDIO-SPEC section 4) ----
+
+fn c6_send(h: &Harness, samples: usize) {
+    assert!(h
+        .tx
+        .control(Control::InterfaceSound {
+            cue: super::interface::InterfaceCue::Open,
+            pcm: voice_pcm(samples)
+        })
+        .is_ok());
+}
+
+fn c6_reasons(out: &[EngineOut]) -> Vec<kohbor_audio::Outcome> {
+    out.iter()
+        .filter_map(|item| match item {
+            EngineOut::InterfaceSound { reason, .. } => Some(*reason),
+            _ => None,
+        })
+        .collect()
+}
+
+/// A C6 sound leaves no outcome record and no playback event, at any point.
+fn assert_no_c6_trace(out: &[EngineOut]) {
+    for item in out {
+        match item {
+            EngineOut::Outcome(value) | EngineOut::Playback(value) => {
+                let text = value.to_string();
+                assert!(
+                    !text.contains("interface"),
+                    "an outcome or playback record names C6: {text}"
+                );
+            }
+            _ => {}
+        }
+    }
+}
+
+#[test]
+fn c6_plays_on_an_idle_engine_ends_without_a_record_and_the_channel_is_free_again() {
+    let (mut h, log) = setup();
+    c6_send(&h, 4_800);
+    h.engine.step(1);
+    let out = h.drain();
+    assert_eq!(
+        log.lock().unwrap().calls,
+        vec![Call::Submit(PlaybackId(1), 4_800)]
+    );
+    assert_eq!(c6_reasons(&out), vec![kohbor_audio::Outcome::Admitted]);
+    assert!(outcomes(&out).is_empty(), "no audio outcome record for C6");
+    assert!(playbacks(&out).is_empty(), "no playback event for C6");
+    h.engine.step(200);
+    let out = h.drain();
+    assert!(outcomes(&out).is_empty());
+    assert!(
+        playbacks(&out).is_empty(),
+        "a natural end publishes nothing"
+    );
+    assert!(
+        !out.iter()
+            .any(|item| matches!(item, EngineOut::PlaybackEnd { .. })),
+        "no recap end for C6"
+    );
+    c6_send(&h, 4_800);
+    h.engine.step(300);
+    assert_eq!(submits(&log), 2, "the channel is free again");
+}
+
+#[test]
+fn c6_is_dropped_never_queued_over_speech_game_audio_critical_and_mute() {
+    // Over a spoken answer: channel_busy.
+    let (mut h, log) = setup();
+    assert!(h.tx.control(Control::Session { epoch: 1 }).is_ok());
+    h.engine.step(0);
+    assert!(h
+        .tx
+        .control(Control::VoiceClause {
+            generation: 1,
+            pcm: voice_pcm(12_000)
+        })
+        .is_ok());
+    h.engine.step(1);
+    c6_send(&h, 4_800);
+    h.engine.step(2);
+    let out = h.drain();
+    assert_eq!(c6_reasons(&out), vec![kohbor_audio::Outcome::ChannelBusy]);
+    assert_eq!(submits(&log), 1);
+    h.engine.step(1_000);
+    assert_eq!(submits(&log), 1, "a dropped C6 never plays later");
+    assert_no_c6_trace(&h.drain());
+
+    // Over a game clip: channel_busy; over a critical clip: critical_active.
+    for (event, want) in [
+        (EventId::HeroKill, kohbor_audio::Outcome::ChannelBusy),
+        (EventId::HealthDanger, kohbor_audio::Outcome::CriticalActive),
+    ] {
+        let (mut h, log) = setup();
+        assert!(h.tx.control(Control::Session { epoch: 1 }).is_ok());
+        h.engine.step(0);
+        offer(&h, 1, &[(event, None)]);
+        h.engine.step(1);
+        h.drain();
+        c6_send(&h, 4_800);
+        h.engine.step(2);
+        let out = h.drain();
+        assert_eq!(c6_reasons(&out), vec![want], "{event:?}");
+        assert_eq!(submits(&log), 1, "{event:?}: C6 is never submitted");
+        assert_no_c6_trace(&out);
+    }
+
+    // Muted: muted, nothing submitted.
+    let (mut h, log) = setup();
+    let (ack, acked) = mpsc::sync_channel(1);
+    assert!(h.tx.control(Control::SetMuted { muted: true, ack }).is_ok());
+    h.engine.step(0);
+    assert_eq!(acked.try_recv(), Ok(true));
+    h.drain();
+    c6_send(&h, 4_800);
+    h.engine.step(1);
+    let out = h.drain();
+    assert_eq!(c6_reasons(&out), vec![kohbor_audio::Outcome::Muted]);
+    assert!(log.lock().unwrap().calls.is_empty());
+    assert_no_c6_trace(&out);
+}
+
+#[test]
+fn a_game_clip_cuts_a_playing_c6_at_once_with_a_hard_cut_and_only_the_clip_has_a_record() {
+    let (mut h, log) = setup();
+    assert!(h.tx.control(Control::Session { epoch: 1 }).is_ok());
+    h.engine.step(0);
+    h.drain();
+    c6_send(&h, 20_000);
+    h.engine.step(1);
+    h.drain();
+    offer(&h, 2, &[(EventId::HeroKill, None)]);
+    h.engine.step(2);
+    let out = h.drain();
+    assert_eq!(
+        log.lock().unwrap().calls,
+        vec![
+            Call::Submit(PlaybackId(1), 20_000),
+            Call::Cancel(PlaybackId(1)),
+            Call::Submit(PlaybackId(2), 4_800),
+        ],
+        "a hard cut (no fade) at the same step, then the clip"
+    );
+    assert_eq!(c6_reasons(&out), vec![kohbor_audio::Outcome::Preempted]);
+    let records = outcomes(&out);
+    assert_eq!(records.len(), 1, "only the clip has an outcome record");
+    assert_eq!(records[0]["event_type"], "hero_kill");
+    assert_eq!(records[0]["outcome"], "admitted");
+    assert!(
+        playbacks(&out)
+            .iter()
+            .all(|value| value["playback_id"] != PlaybackId(1).to_contract_id()),
+        "no playback event for the C6 sound"
+    );
+    assert_no_c6_trace(&out);
+}
+
+#[test]
+fn a_critical_clip_cuts_a_playing_c6_at_once_and_is_decided_as_on_an_idle_engine() {
+    let (mut h, log) = setup();
+    assert!(h.tx.control(Control::Session { epoch: 1 }).is_ok());
+    h.engine.step(0);
+    h.drain();
+    c6_send(&h, 20_000);
+    h.engine.step(1);
+    h.drain();
+    offer(&h, 2, &[(EventId::HealthDanger, None)]);
+    h.engine.step(2);
+    let out = h.drain();
+    assert_eq!(
+        log.lock().unwrap().calls,
+        vec![
+            Call::Submit(PlaybackId(1), 20_000),
+            Call::Cancel(PlaybackId(1)),
+            Call::Submit(PlaybackId(2), 4_801),
+        ]
+    );
+    let records = outcomes(&out);
+    assert_eq!(records.len(), 1);
+    assert_eq!(records[0]["audio_class"], "critical");
+    assert_eq!(records[0]["outcome"], "admitted");
+    assert_eq!(
+        h.shared.voice_preempt.load(Ordering::SeqCst),
+        0,
+        "a cut C6 is not a cut spoken answer"
+    );
+    assert_no_c6_trace(&out);
+}
+
+#[test]
+fn speech_cuts_a_playing_c6_instead_of_waiting_for_it() {
+    let (mut h, log) = setup();
+    assert!(h.tx.control(Control::Session { epoch: 1 }).is_ok());
+    h.engine.step(0);
+    c6_send(&h, 20_000);
+    h.engine.step(1);
+    assert!(h
+        .tx
+        .control(Control::VoiceClause {
+            generation: 1,
+            pcm: voice_pcm(12_000)
+        })
+        .is_ok());
+    h.engine.step(2);
+    h.drain();
+    assert_eq!(
+        log.lock().unwrap().calls,
+        vec![
+            Call::Submit(PlaybackId(1), 20_000),
+            Call::Cancel(PlaybackId(1)),
+            Call::Submit(PlaybackId(2), 12_000),
+        ],
+        "the answer starts in the same step, no wait for the C6 sound"
+    );
+}
+
+#[test]
+fn an_objective_cue_is_not_deferred_by_a_playing_c6() {
+    let (mut h, log) = setup();
+    assert!(h.tx.control(Control::Session { epoch: 1 }).is_ok());
+    h.engine.step(0);
+    c6_send(&h, 20_000);
+    h.engine.step(1);
+    let (reply, result) = mpsc::sync_channel(1);
+    let pcm = Arc::from(vec![0_i16; 12_000].into_boxed_slice());
+    assert!(h.tx.control(Control::ObjectiveTone { pcm, reply }).is_ok());
+    h.engine.step(2);
+    assert_eq!(result.try_recv(), Ok(ObjectiveToneOutcome::Played));
+    assert_eq!(submits(&log), 2);
+}
+
+#[test]
+fn a_session_change_cuts_c6_like_voice_and_publishes_nothing() {
+    let (mut h, log) = setup();
+    assert!(h.tx.control(Control::Session { epoch: 1 }).is_ok());
+    h.engine.step(0);
+    c6_send(&h, 20_000);
+    h.engine.step(1);
+    h.drain();
+    assert!(h.tx.control(Control::Session { epoch: 2 }).is_ok());
+    h.engine.step(2);
+    let out = h.drain();
+    assert_eq!(
+        log.lock().unwrap().calls,
+        vec![
+            Call::Submit(PlaybackId(1), 20_000),
+            Call::Cancel(PlaybackId(1))
+        ]
+    );
+    assert!(outcomes(&out).is_empty());
+    assert!(playbacks(&out).is_empty());
+}
+
+#[test]
+fn c6_after_an_announcer_preview_is_admitted_not_dropped_as_a_stale_session() {
+    // An audition leaves the owner on its own session epoch until the next real session event;
+    // a C6 sound follows the owner's session (B-3 finding F1).
+    let (mut h, log) = setup();
+    let audition = offer_audition(&h, EventId::HeroKill);
+    h.engine.step(10);
+    assert_eq!(audition.try_recv().unwrap(), Ok(()));
+    h.drain();
+    // While the preview clip plays, C6 is dropped as channel_busy (never stale_session).
+    c6_send(&h, 4_800);
+    h.engine.step(20);
+    assert_eq!(
+        c6_reasons(&h.drain()),
+        vec![kohbor_audio::Outcome::ChannelBusy]
+    );
+    // After the preview ended, C6 plays.
+    h.engine.step(400);
+    h.drain();
+    c6_send(&h, 4_800);
+    h.engine.step(500);
+    assert_eq!(
+        c6_reasons(&h.drain()),
+        vec![kohbor_audio::Outcome::Admitted]
+    );
+    assert_eq!(submits(&log), 2);
+}
+
+#[test]
+fn a_critical_cue_publishes_its_own_outputs_before_the_c6_cut_line() {
+    // B-3 finding F2: the C6 cut line is held to the end of the step, so it never takes an
+    // output slot ahead of the records of the critical clip that cut it.
+    let (mut h, _log) = setup();
+    assert!(h.tx.control(Control::Session { epoch: 1 }).is_ok());
+    h.engine.step(0);
+    c6_send(&h, 24_000);
+    h.engine.step(1);
+    h.drain();
+    offer(&h, 1, &[(EventId::HealthDanger, None)]);
+    h.engine.step(2);
+    let out = h.drain();
+    let c6_cut = out
+        .iter()
+        .position(|item| matches!(item, EngineOut::InterfaceSound { .. }))
+        .expect("the cut is logged");
+    let last_clip_output = out
+        .iter()
+        .rposition(|item| matches!(item, EngineOut::Outcome(_) | EngineOut::Playback(_)))
+        .expect("the critical clip publishes records");
+    assert!(
+        last_clip_output < c6_cut,
+        "critical outputs first, C6 line last: {c6_cut} vs {last_clip_output}"
+    );
+    assert_eq!(c6_reasons(&out), vec![kohbor_audio::Outcome::Preempted]);
+}

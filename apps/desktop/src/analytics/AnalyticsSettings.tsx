@@ -17,7 +17,7 @@ type LedgerRow = {
   output_tokens: number | null;
   status: string;
 };
-type HeroBenchmarksSettingsView = { enabled: boolean; budget_used: number };
+type HeroBenchmarksSettingsView = { enabled: boolean; budget_used: number; bracket_enabled: boolean };
 type UserSettingsView = { replay_auto_fetch_enabled?: unknown };
 const word = (locale: Locale, th: string, en: string) => locale === "th" ? th : en;
 
@@ -31,9 +31,10 @@ export function AnalyticsSettings({ locale }: { locale: Locale }) {
   const [maxBytesDraft, setMaxBytesDraft] = useState(2 * 1024 ** 3);
   const [retentionPreview, setRetentionPreview] = useState<number | null>(null);
   const [retentionBusy, setRetentionBusy] = useState(false);
-  const [heroBenchmarks, setHeroBenchmarks] = useState<HeroBenchmarksSettingsView>({ enabled: false, budget_used: 0 });
+  const [heroBenchmarks, setHeroBenchmarks] = useState<HeroBenchmarksSettingsView>({ enabled: false, budget_used: 0, bracket_enabled: false });
   const [heroBenchmarksLoaded, setHeroBenchmarksLoaded] = useState(false);
   const [heroBenchmarksBusy, setHeroBenchmarksBusy] = useState(false);
+  const [heroBracketBusy, setHeroBracketBusy] = useState(false);
   const [replayAutoFetch, setReplayAutoFetch] = useState(false);
   const [replayAutoFetchBusy, setReplayAutoFetchBusy] = useState(false);
   const [replayAutoFetchLoaded, setReplayAutoFetchLoaded] = useState(false);
@@ -81,6 +82,19 @@ export function AnalyticsSettings({ locale }: { locale: Locale }) {
     }
   }
 
+  async function changeHeroBenchmarksBracket(enabled: boolean) {
+    setHeroBracketBusy(true);
+    setError(null);
+    try {
+      setHeroBenchmarks(await invoke<HeroBenchmarksSettingsView>("hero_benchmarks_bracket_set", { enabled }));
+    } catch {
+      setError(word(locale, "บันทึกความยินยอมส่งแรงก์ไม่ได้", "Could not save bracket consent"));
+      if (!enabled) setHeroBenchmarks((current) => ({ ...current, bracket_enabled: false }));
+    } finally {
+      setHeroBracketBusy(false);
+    }
+  }
+
   async function changeHeroBenchmarks(enabled: boolean) {
     setHeroBenchmarksBusy(true);
     setError(null);
@@ -88,7 +102,7 @@ export function AnalyticsSettings({ locale }: { locale: Locale }) {
       setHeroBenchmarks(await invoke<HeroBenchmarksSettingsView>("hero_benchmarks_set", { enabled }));
     } catch {
       setError(word(locale, "บันทึกความยินยอมข้อมูลเทียบฮีโร่ไม่ได้", "Could not save hero benchmark consent"));
-      if (!enabled) setHeroBenchmarks((current) => ({ ...current, enabled: false }));
+      if (!enabled) setHeroBenchmarks((current) => ({ ...current, enabled: false, bracket_enabled: false }));
     } finally {
       setHeroBenchmarksBusy(false);
     }
@@ -162,6 +176,8 @@ export function AnalyticsSettings({ locale }: { locale: Locale }) {
       <section><h3>{word(locale, "ข้อมูลเทียบฮีโร่", "Hero benchmarks")}</h3>
         <label><input type="checkbox" checked={heroBenchmarks.enabled} disabled={heroBenchmarksBusy || !heroBenchmarksLoaded} onChange={event => void changeHeroBenchmarks(event.currentTarget.checked)} /> {word(locale, "ใช้ benchmarks จาก OpenDota", "Use OpenDota benchmarks")}</label>
         <p>{word(locale, "เมื่อเปิดใช้ จะส่งเฉพาะรหัสฮีโร่ที่เลือก และอาจขอรายการฮีโร่สาธารณะแบบไม่มีพารามิเตอร์ (/api/heroes) เพื่อแปลงชื่อเป็นรหัส ไม่มีข้อมูลผู้เล่นหรือแมตช์", "When enabled, only the selected hero ID is sent; a parameterless public hero list (/api/heroes) may be requested to map its name to an ID. No player or match data is sent.")}</p>
+        <label><input type="checkbox" checked={heroBenchmarks.enabled && heroBenchmarks.bracket_enabled} disabled={!heroBenchmarks.enabled || heroBenchmarksBusy || heroBracketBusy || !heroBenchmarksLoaded} onChange={event => void changeHeroBenchmarksBracket(event.currentTarget.checked)} /> {word(locale, "ส่งแรงก์ที่ฉันเลือกไปกับรหัสฮีโร่", "Send my selected bracket with the hero ID")}</label>
+        <p>{word(locale, "ปิดอยู่เป็นค่าเริ่มต้น และใช้ได้เมื่อเปิด benchmarks ด้านบน เมื่อเปิดใช้ จะส่งตัวเลขแรงก์ 1 ถึง 8 เป็นค่า bracket พร้อมรหัสฮีโร่ เฉพาะเมื่อเลือกแรงก์อื่นที่ไม่ใช่ \"ทุกแรงก์\" ในการตั้งค่าสถิติฮีโร่ ไม่ส่งรหัสบัญชี รหัสแมตช์ ชื่อ หรือข้อมูลอื่น OpenDota เห็น IP และเวลาของคำขอ การปิดจะลบค่าที่แคชเฉพาะแรงก์ ส่วนค่าทุกแรงก์ยังอยู่ โควตาคำขอไม่เปลี่ยน (4 ต่อ 24 ชม. ใช้ร่วมกัน ฮีโร่ใหม่หรือแรงก์ใหม่แต่ละครั้งอาจใช้ 1 คำขอ)", "Off by default and available only while the benchmarks above are on. When enabled, the bracket number 1 to 8 is sent as the bracket query value together with the numeric hero ID, only if a bracket other than \"All ranks\" is chosen in the hero-stats settings. No account ID, match ID, name or any other data is sent. OpenDota sees the request IP address and time. Turning it off deletes the bracket-specific cached values; all-rank values stay. The request budget is unchanged (4 per 24 hours, shared; each new hero or bracket choice can use one request).")}</p>
         <p>{word(locale, `ใช้ไป ${heroBenchmarks.budget_used}/4 ใน 24 ชม.`, `${heroBenchmarks.budget_used}/4 requests used in 24 hours`)}</p>
       </section>
       <ProviderControls locale={locale} settings={settings} onSettingsChange={setSettings} />

@@ -35,6 +35,22 @@ impl HeroId {
     }
 }
 
+/// The bracket value OpenDota accepts on `/api/benchmarks` (1 = Herald .. 8 = Immortal). It exists
+/// only for that one request and is built from the player's own saved selection, never from the
+/// renderer or from game data.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(crate) struct BenchmarkBracket(u8);
+
+impl BenchmarkBracket {
+    pub(crate) fn new(value: u8) -> Option<Self> {
+        (1..=8).contains(&value).then_some(Self(value))
+    }
+
+    pub(crate) const fn get(self) -> u8 {
+        self.0
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Bracket {
     Herald,
@@ -85,7 +101,7 @@ pub(crate) enum OutgoingRequest {
     LaneRoles(LaneRole),
     OwnHeroDurations(HeroId),
     BenchmarksHeroes,
-    Benchmarks(HeroId),
+    Benchmarks(HeroId, Option<BenchmarkBracket>),
 }
 
 impl OutgoingRequest {
@@ -99,8 +115,15 @@ impl OutgoingRequest {
                 format!("/api/heroes/{}/durations", hero_id.get())
             }
             Self::BenchmarksHeroes => "/api/heroes".to_owned(),
-            Self::Benchmarks(hero_id) => {
+            Self::Benchmarks(hero_id, None) => {
                 format!("/api/benchmarks?hero_id={}", hero_id.get())
+            }
+            Self::Benchmarks(hero_id, Some(bracket)) => {
+                format!(
+                    "/api/benchmarks?hero_id={}&bracket={}",
+                    hero_id.get(),
+                    bracket.get()
+                )
             }
         }
     }
@@ -108,7 +131,7 @@ impl OutgoingRequest {
 
 #[cfg(test)]
 mod tests {
-    use super::{HeroId, LaneRole, OutgoingRequest};
+    use super::{BenchmarkBracket, HeroId, LaneRole, OutgoingRequest};
 
     #[test]
     fn request_enum_produces_only_fixed_routes_with_hero_id_as_the_only_variable() {
@@ -131,9 +154,16 @@ mod tests {
         );
         assert_eq!(OutgoingRequest::BenchmarksHeroes.path(), "/api/heroes");
         assert_eq!(
-            OutgoingRequest::Benchmarks(HeroId::new(86).unwrap()).path(),
+            OutgoingRequest::Benchmarks(HeroId::new(86).unwrap(), None).path(),
             "/api/benchmarks?hero_id=86"
         );
+        assert_eq!(
+            OutgoingRequest::Benchmarks(HeroId::new(86).unwrap(), BenchmarkBracket::new(3)).path(),
+            "/api/benchmarks?hero_id=86&bracket=3"
+        );
         assert!(HeroId::new(0).is_none());
+        assert!(BenchmarkBracket::new(0).is_none());
+        assert!(BenchmarkBracket::new(9).is_none());
+        assert_eq!(BenchmarkBracket::new(8).map(BenchmarkBracket::get), Some(8));
     }
 }

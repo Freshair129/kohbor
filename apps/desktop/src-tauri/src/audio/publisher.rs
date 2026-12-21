@@ -245,6 +245,15 @@ pub fn spawn_publisher(
                         }
                         history.push(record);
                     }
+                    EngineOut::InterfaceSound { cue, reason } => {
+                        crate::log_info!(
+                            "audio",
+                            "interface_sound",
+                            "interface sound reason",
+                            cue = cue.as_str(),
+                            reason = reason.as_str()
+                        );
+                    }
                     EngineOut::AuditionMatchChanged(active) => {
                         if catch_unwind(AssertUnwindSafe(|| {
                             emitter.emit("media://audition-match", &Value::Bool(active))

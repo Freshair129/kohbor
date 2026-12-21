@@ -172,6 +172,7 @@ macro_rules! with_common_commands {
             post_game_replay::post_game_replay_state,
             commands::hero_benchmarks_state_get,
             commands::hero_benchmarks_set,
+            commands::hero_benchmarks_bracket_set,
             commands::hero_benchmarks_get,
             commands::opendota_prefs_get,
             commands::opendota_prefs_set,
@@ -1794,6 +1795,19 @@ pub fn run() {
                     );
                 }));
             }
+            // VOICE-006 C6 interface sounds: four short non-verbal cues read from the app's
+            // `interface-sfx` resource folder. A missing or unreadable file only silences that cue
+            // (a closed status is logged); it never fails setup or a voice turn.
+            voice.set_interface_sounds(
+                voice::earcons::InterfaceSounds::load(
+                    app.path()
+                        .resource_dir()
+                        .ok()
+                        .map(|dir| dir.join("interface-sfx"))
+                        .as_deref(),
+                ),
+                host.interface_output(),
+            );
             // Consent already on at app start: load the speech and voice models now (silent STT
             // requests, one discarded TTS word, no microphone, no audio output) so the first press
             // and the first spoken answer are fast. Stub providers ignore it.
@@ -1889,13 +1903,19 @@ pub fn run() {
                 }),
                 Arc::new(capture_host::draft_bar_snapshot),
             );
-            let benchmarks_on = hero_stats_host
-                .prefs_get("control")
+            let benchmarks_prefs = hero_stats_host.prefs_get("control").ok();
+            let benchmarks_on = benchmarks_prefs
+                .as_ref()
                 .map(|prefs| prefs.benchmarks_on)
+                .unwrap_or(false);
+            let benchmarks_bracket_on = benchmarks_prefs
+                .as_ref()
+                .map(|prefs| prefs.benchmarks_bracket_on)
                 .unwrap_or(false);
             let benchmarks_host = hero_stats::benchmarks::BenchmarksHost::open(
                 &settings_dir,
                 benchmarks_on,
+                benchmarks_bracket_on,
                 hero_stats_host.benchmarks_transport(),
                 hero_stats_host.benchmarks_hero_id_lookup(),
             );

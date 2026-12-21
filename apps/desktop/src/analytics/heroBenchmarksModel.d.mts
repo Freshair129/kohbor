@@ -7,6 +7,10 @@ export type HeroBenchmarkMetric = {
   percentile: number | null;
 };
 
+export function heroBenchmarkBracket(bracket: number | null | undefined): { known: boolean; bracket: number | null };
+
+export function heroBenchmarkPopulation(bracket: number | null | undefined): string;
+
 export function interpolatePercentile(value: number | null, curve: HeroBenchmarkCurve | null | undefined): number | null;
 
 export function buildHeroBenchmarksViewModel(input?: {
@@ -22,11 +26,14 @@ export function buildHeroBenchmarksViewModel(input?: {
   } | null;
   observed?: Record<string, number | null | undefined>;
   fetchedAt?: number | null;
+  /** Rank filter the data was fetched for: null/undefined = all ranks, 1..8 = chosen bracket. */
+  bracket?: number | null;
 }): {
   state: "disabled" | "unknown" | "loading" | "ready" | "offline" | "budget_exhausted";
   budgetUsed: number;
   budgetText: string;
   attribution: string;
+  bracket: number | null;
   population: string;
   fetchedAt: number | null;
   metrics: HeroBenchmarkMetric[];
