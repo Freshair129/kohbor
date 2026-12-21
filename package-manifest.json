@@ -16068,8 +16068,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 455494,
-      "sha256": "7fe76cd3e95e4e33085196a4bc75f9420b203f4ef93da99e9b385d596684576b"
+      "bytes": 458408,
+      "sha256": "93d2662858af2545d4100749b09f6c8dd159eb030b59384ad7f29c699ae546a8"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16188,8 +16188,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 622529,
-      "sha256": "087221f970d6f5fb4fc58ea22c1dd31d1e24613fe96d59fa0b6bad799313185d"
+      "bytes": 622669,
+      "sha256": "58b4790531d3b093e6b9b898284ccd6b4f15a0bf3aa3ddf7e633b2d25d56820b"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17633,8 +17633,8 @@
     },
     {
       "path": "docs/design/EVENT-AUDIO-SPEC.md",
-      "bytes": 46313,
-      "sha256": "364b17babcfefc7fde17568aacb30592a419ff4ac46a2e561efb40d5b7987d5f"
+      "bytes": 47165,
+      "sha256": "ad6f4989ef5d4e72575c4ca4fe1c9f313e324373fec279a3263524d8c05a5b29"
     },
     {
       "path": "docs/design/GSI-INTAKE-SPEC.md",
@@ -18243,13 +18243,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 55721,
-      "sha256": "42082488f06c24eb23fb176d28ee30083e5bb3acab0fadbf1b6909904e43625c"
+      "bytes": 56095,
+      "sha256": "e6a0fdf9d47b2c14a36e6a8203891925a7095b54349e86a7bdf894d567744e56"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 318902,
-      "sha256": "6736977d14ae301edbb42ed4b2816b315ee2d070b83658b346b63dc369419a22"
+      "bytes": 320134,
+      "sha256": "b18b8e65466251a974b25921de0d1129002a9ea4b73e92f17bccfb76b9d18082"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -18533,8 +18533,8 @@
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 437905,
-      "sha256": "3ccb622b5058086aa84291a5b721b7612ecb1064a9fcbffd12d0d1c202c79f07"
+      "bytes": 438045,
+      "sha256": "14241e514d0567dd962a0883490cde8d112cdba3e208d163c3e8abe55e5d5691"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",

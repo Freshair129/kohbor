@@ -4229,6 +4229,42 @@
       "draft_ref": "docs/design/HERO-BENCHMARKS.md",
       "safe_interim": "Both switches stay off by default; without the new opt-in the benchmarks request carries the hero ID only, as before.",
       "closure_evidence": "Owner words of 2026-12-21 recorded above, relayed by the lead and recorded by an agent. STATS-005, SECURITY-PRIVACY, PRD and HERO-BENCHMARKS are aligned with this record. No provider terms clearance and no native or live result is claimed."
+    },
+    {
+      "id": "DEC-VOICE-006-C6-DETAILS-20261221",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "Four points of the C6 interface sound (VOICE-006) that the spec left open when its first tests were written: the session rule, the visual state, the class name and the natural end. It authorises no real-microphone try-out and no native or acoustic evidence.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-21",
+      "channel": "owner words in chat to the lead session after an independent read-only review of the B-1 tests (B1.review.md section 4); recorded by an agent.",
+      "owner_words": "\"ตอบคำถามหัวข้อ 4 ของ B1.review.md\"; \"ตามที่แนะนำ\"; \"ทำส่วนที่ยังไม่ได้ทำต่อ\"",
+      "decision": "(1) A session change gets no new rule for a C6 sound; it follows C5, the voice clip. (2) A C6 sound has no visual state and must not take over or cut another clip's visual tail; a package-revision change does not cut it. (3) The sixth class is named AudioClass::Interface with the log string \"interface\" (a lead decision, recorded for traceability). (4) A natural end of a C6 sound is not pinned by a test; the engine reports it finished like any clip, and it still has no record and nothing reaches the UI. The lead's reading of \"ตามที่แนะนำ\" is that the owner accepted the lead's recommendation for each of these points.",
+      "reason": "The first tests of the C6 class (B-1) and the independent review of them found that the spec was silent on these four points; the owner accepted the lead's recommendation for each.",
+      "alternatives_considered": [
+        "A C6-specific session rule (cut or keep a playing C6 when the session changes): not selected; C6 follows C5.",
+        "A visual state for a C6 sound: not selected."
+      ],
+      "affected_need_ids": [
+        "PN-006"
+      ],
+      "affected_requirement_ids": [
+        "VOICE-006"
+      ],
+      "not_decided": [
+        "Any native, live or acoustic evidence (stays NOT_RUN); the owner's 2026-12-15 instruction (no microphone, no real voice try-out) is unchanged",
+        "The sounds' length, loudness and character beyond the generated first set (the owner may replace the files under the same names)"
+      ],
+      "related": [
+        "DEC-VOICE-ORB-O5-O8-20261220",
+        "DEC-VOICE-ORB-O16-O18-20261220",
+        "DEC-VOICE-006-TURN-CANCEL-20261220",
+        "DEC-EVENT-AUDIO"
+      ],
+      "draft_ref": "docs/governance/DECISION-LOG.md",
+      "safe_interim": "The code of PR 304 implements these rules with synthetic tests only.",
+      "closure_evidence": "Closed by the VOICE-006 statement and EVENT-AUDIO-SPEC 0.3.14 applied with this record; evidence is synthetic, native, live and acoustic stay NOT_RUN."
     }
   ]
 }
