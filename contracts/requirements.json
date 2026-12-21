@@ -7470,7 +7470,12 @@
           "crates/kohbor-gamedata/tests/vectors/manifest-vectors.json",
           "tools/gamedata/manifest_test_vectors.py",
           "contracts/game-data-manifest.schema.json",
-          "docs/examples/game-data-manifest.sample.json"
+          "docs/examples/game-data-manifest.sample.json",
+          "apps/desktop/src/settings/GameDataDeliverySetting.tsx",
+          "apps/desktop/src/settings/settingsModel.ts",
+          "apps/desktop/src/copy.ts",
+          "apps/desktop/tests/game-data-delivery.test.mjs",
+          "apps/desktop/tests/settings-layout.test.ts"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -7542,7 +7547,16 @@
           "docs/examples/game-data-manifest.sample.json",
           "apps/desktop/src-tauri/src/gamedata_delivery.rs",
           "apps/desktop/src-tauri/src/gamedata_store.rs",
-          "apps/desktop/src-tauri/src/gamedata_bundle.rs"
+          "apps/desktop/src-tauri/src/gamedata_bundle.rs",
+          "apps/desktop/src/gamedata/deliveryModel.mjs",
+          "apps/desktop/src/gamedata/deliveryModel.d.mts",
+          "apps/desktop/src/gamedata/deliveryClient.ts",
+          "apps/desktop/src/gamedata/useGameDataDelivery.ts",
+          "apps/desktop/src/gamedata/DeliveryRow.tsx",
+          "apps/desktop/src/gamedata/GameDataPage.tsx",
+          "apps/desktop/src/gamedata/GameSourceChip.tsx",
+          "apps/desktop/src/gamedata/useCreepPortrait.ts",
+          "apps/desktop/tests/game-data-delivery.test.mjs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -9026,7 +9040,9 @@
           "apps/desktop/tests/game-data-model.test.mjs",
           "apps/desktop/tests/game-data-rules.test.mjs",
           "apps/desktop/tests/game-data-jungle.test.mjs",
-          "apps/desktop/tests/game-data-shell.test.mjs"
+          "apps/desktop/tests/game-data-shell.test.mjs",
+          "apps/desktop/src/gamedata/DeliveryRow.tsx",
+          "apps/desktop/tests/game-data-delivery.test.mjs"
         ],
         "procedure_ids": [
           "TP-05",

@@ -16,7 +16,7 @@ export interface SettingsPageProps {
   sections: Partial<Record<SettingsSectionId, ReactNode>>;
   objectiveAlerts?: ReactNode;
   /** Select a Settings section when the page is opened from a quick action. */
-  initialSection?: "overlay-layout" | "hero-card" | "replay-ai" | "hotkeys" | null;
+  initialSection?: "overlay-layout" | "hero-card" | "replay-ai" | "hotkeys" | "privacy-data" | null;
 }
 
 const rendererStorage = {
@@ -40,6 +40,7 @@ export function SettingsPage({ locale, sections, objectiveAlerts, initialSection
     if (initialSection === "hero-card") setActiveSection("hero-card");
     if (initialSection === "replay-ai") setActiveSection("replay-ai");
     if (initialSection === "hotkeys") setActiveSection("hotkeys");
+    if (initialSection === "privacy-data") setActiveSection("privacy-data");
   }, [initialSection]);
 
   return (
