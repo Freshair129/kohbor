@@ -11,7 +11,7 @@ authority: "Agent proposal for governance review, submitted by the product owner
 
 # Change request proposal and consent specification: consented product measurement
 
-Decision pointer (2026-12-21): the owner approved this change request for purpose `P-HEALTH` only; it is recorded as DEC-MEASURE-HEALTH-20261221 in [DECISION-LOG.md](../DECISION-LOG.md) and `contracts/decisions.json` (owner statement, agent-recorded). `P-USAGE`, `P-DETECT-FEEDBACK` and `P-DETECT-SAMPLES` stay not approved. This text is otherwise unchanged: requirement ids stay `[ID-TBD]`, nothing is implemented and no baseline document has been edited.
+Decision pointer (2026-12-21): the owner approved this change request for purpose `P-HEALTH` only; it is recorded as DEC-MEASURE-HEALTH-20261221 in [DECISION-LOG.md](../DECISION-LOG.md) and `contracts/decisions.json` (owner statement, agent-recorded). `P-USAGE`, `P-DETECT-FEEDBACK` and `P-DETECT-SAMPLES` stay not approved. Requirement ids for `P-HEALTH` were then drafted as MEASURE-001 to MEASURE-003 (product need PN-024, procedure TP-20) in the baseline; the `[ID-TBD]` marks below stay as written and now point to those ids for `P-HEALTH` only. The other three purposes have no id. Nothing is implemented.
 
 Status: **PROPOSAL, not approved, nothing applied.** Written by an agent from the owner's submission package (provenance in section 9). An agent recommendation is not an owner approval, and the owner's recorded direction (section 5) is not an entry in the decision log. Requirement ids are written `[ID-TBD]`: governance assigns them. Every `[LAWYER]` tag is open.
 

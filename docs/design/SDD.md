@@ -194,7 +194,7 @@ For UI-011 and MEDIA-009, allocate a native mixer module. One host COM thread ow
 |---|---|---|---|
 | Hold the Kohbor Online opt-in and the separate memory, voice-audio and improvement switches, and send only structured facts to Kohbor's server. | Explicit, revocable consent per purpose, admitted structured facts with age, consent generation. | Uploads, the off state, and the keep-or-delete choice on revocation. | Revoke, sign-out or switch stops uploads at once and discards late responses; nothing forbidden (pixels, crops, replay files, other people's names or ids, chat) is ever built into an upload; service design remains deferred. |
 
-**Primary SRS allocation:** `ONLINE-001`, `ONLINE-002`, `ONLINE-003`, `ONLINE-004`, `ONLINE-005`.
+**Primary SRS allocation:** `ONLINE-001`, `ONLINE-002`, `ONLINE-003`, `ONLINE-004`, `ONLINE-005`, `MEASURE-001`, `MEASURE-002`, `MEASURE-003`.
 
 **Collaborating components:** CMP-SOCIAL, CMP-READMODEL, CMP-STARTUP.
 

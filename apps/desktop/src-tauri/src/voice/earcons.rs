@@ -298,6 +298,22 @@ mod tests {
         dir
     }
 
+    /// The four bundled files in `resources/interface-sfx/` all pass the loader's rules (accepted
+    /// PCM profile, at most `MAX_CUE_MS`), so a bad committed file is caught here and not by a silent cue.
+    #[test]
+    fn bundled_interface_sfx_all_load() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/interface-sfx");
+        let sounds = InterfaceSounds::load(Some(&dir));
+        for cue in InterfaceCue::ALL {
+            assert_eq!(sounds.status(cue), CueStatus::Loaded, "{cue:?}");
+            let ms = duration_ms(sounds.pcm(cue).expect("loaded cue has samples"));
+            assert!(ms > 0 && ms <= 1_000, "{cue:?} is {ms} ms");
+        }
+        // The open cue plays while the microphone opens: it stays a short non-spoken sound.
+        let open_ms = duration_ms(sounds.pcm(InterfaceCue::Open).unwrap());
+        assert!(open_ms <= 250, "open cue is {open_ms} ms");
+    }
+
     #[derive(Default)]
     struct FakeTx {
         offered: Mutex<Vec<(InterfaceCue, usize)>>,

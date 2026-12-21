@@ -9,12 +9,14 @@ type ImageResponse = { mime: string; base64: string };
  * (e.g. "kobold") to the dataset unit id.
  */
 export interface PortraitSources {
+  /** Changes when the downloaded set may have changed, so a placeholder is looked up again (UPDATE-007). */
+  stamp: string;
   datasetBuild: number | null;
   installedNewer: boolean;
   resolveId: (unitId: string) => string | null;
 }
 
-export const PortraitSourcesContext = createContext<PortraitSources>({ datasetBuild: null, installedNewer: false, resolveId: () => null });
+export const PortraitSourcesContext = createContext<PortraitSources>({ stamp: "none", datasetBuild: null, installedNewer: false, resolveId: () => null });
 
 const portraitCache = new Map<string, string | null>();
 const portraitRequests = new Map<string, Promise<string | null>>();
@@ -49,7 +51,7 @@ function requestPortrait(key: string, unitId: string, sources: PortraitSources):
 
 export function useCreepPortrait(unitId: string, enabled: boolean): string | null {
   const sources = useContext(PortraitSourcesContext);
-  const key = `${sources.datasetBuild ?? "-"}:${sources.installedNewer ? 1 : 0}:${unitId}`;
+  const key = `${sources.stamp}:${sources.datasetBuild ?? "-"}:${sources.installedNewer ? 1 : 0}:${unitId}`;
   const [src, setSrc] = useState<string | null>(() => enabled ? portraitCache.get(key) ?? null : null);
   useEffect(() => {
     if (!enabled || !unitId) {
