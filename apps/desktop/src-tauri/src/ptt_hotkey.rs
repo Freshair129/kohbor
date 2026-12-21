@@ -23,6 +23,7 @@
 //! - The `PTT_HOTKEY_*` codes are not in `contracts/error-catalog.json` (integration owner).
 #![allow(dead_code)]
 
+use crate::command_error::{CommandError, CommandResult};
 use crate::hotkeys::StartFailure;
 use crate::show_hotkey::{Binding, SharedBinding, MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN};
 use serde::{Deserialize, Serialize};
@@ -643,7 +644,7 @@ pub(crate) fn start(app: &tauri::AppHandle) {
 pub(crate) fn ptt_hotkey_get(
     webview: tauri::Webview,
     state: tauri::State<'_, crate::AppState>,
-) -> Result<PttHotkeyReply, String> {
+) -> CommandResult<PttHotkeyReply> {
     crate::commands::require_control(&webview)?;
     Ok(state.ptt_hotkey.reply())
 }
@@ -654,11 +655,12 @@ pub(crate) fn ptt_hotkey_set(
     state: tauri::State<'_, crate::AppState>,
     enabled: bool,
     binding: String,
-) -> Result<PttHotkeyReply, String> {
+) -> CommandResult<PttHotkeyReply> {
     crate::commands::require_control(&webview)?;
     state
         .ptt_hotkey
         .set(enabled, &binding, state.voice.edge_sink())
+        .map_err(CommandError::from)
 }
 
 #[cfg(test)]
