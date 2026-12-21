@@ -12,7 +12,6 @@ pub const CONSENT_VERSION: u32 = 1;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DropReason {
-    BadToken,
     BadVersion,
     BadValue(&'static str),
     NotJson,
@@ -45,30 +44,11 @@ closed_enum!(CrashModule {
 });
 closed_enum!(FailureArea { GsiConnect => "gsi_connect", Detection => "detection", Update => "update" });
 
-/// A short machine code: `[a-z0-9_]{1,48}`. No slash, backslash, colon, dot or space, so a path or a sentence cannot fit.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Token(String);
-
-impl Token {
-    pub fn new(text: &str) -> Result<Self, DropReason> {
-        if is_token(text) {
-            Ok(Self(text.to_owned()))
-        } else {
-            Err(DropReason::BadToken)
-        }
-    }
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
-}
-
-fn is_token(text: &str) -> bool {
-    !text.is_empty()
-        && text.len() <= 48
-        && text
-            .bytes()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
-}
+// Closed code lists (F9). Only these values may leave the PC; the list lives in
+// `docs/data/measure-health-events.json` and the Edge Function enforces the same one. A code outside the list
+// drops the whole event, so a path, a name or a sentence cannot be carried as a "code".
+closed_enum!(CrashCode { Panic3 => "panic_3" });
+closed_enum!(FailureReason { Timeout => "timeout", GsiTimeout3 => "gsi_timeout_3" });
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Stat {
@@ -91,11 +71,11 @@ pub struct Context {
 pub enum HealthData {
     Crash {
         module: CrashModule,
-        code: Token,
+        code: CrashCode,
     },
     Failure {
         area: FailureArea,
-        reason: Token,
+        reason: FailureReason,
     },
     PerfSession {
         cpu_pct: Stat,
@@ -312,15 +292,6 @@ fn str_in(map: &Map<String, Value>, key: &'static str, allowed: &[&str]) -> Resu
     }
 }
 
-fn token_of(map: &Map<String, Value>, key: &'static str) -> Result<(), DropReason> {
-    let s = map[key].as_str().ok_or(DropReason::WrongType(key))?;
-    if is_token(s) {
-        Ok(())
-    } else {
-        Err(DropReason::BadToken)
-    }
-}
-
 fn check_stat(v: &Value, name: &'static str, max: f64) -> Result<(), DropReason> {
     let m = object(v, name)?;
     exact_keys(m, &["median", "p95"])?;
@@ -384,12 +355,12 @@ pub fn validate_payload(body: &str) -> Result<(), DropReason> {
         "crash" => {
             exact_keys(data, &["module", "code"])?;
             str_in(data, "module", CrashModule::ALL)?;
-            token_of(data, "code")
+            str_in(data, "code", CrashCode::ALL)
         }
         "failure" => {
             exact_keys(data, &["area", "reason"])?;
             str_in(data, "area", FailureArea::ALL)?;
-            token_of(data, "reason")
+            str_in(data, "reason", FailureReason::ALL)
         }
         "perf_session" => {
             exact_keys(data, &["cpu_pct", "ram_mb", "frame_ms", "detect_ms"])?;

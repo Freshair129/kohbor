@@ -26,6 +26,8 @@ test('the code agrees with the spec file', () => {
   assert.deepEqual(spec.events.map(e => e.id), ['crash', 'failure', 'perf_session']);
   assert.deepEqual(spec.events[0].data.module.values, ENUMS.module);
   assert.deepEqual(spec.events[1].data.area.values, ENUMS.area);
+  assert.deepEqual(spec.events[0].data.code.values, ENUMS.code);
+  assert.deepEqual(spec.events[1].data.reason.values, ENUMS.reason);
   for (const [k, max] of Object.entries(PERF_MAX)) assert.equal(spec.events[2].data[k].max, max, k);
 });
 
@@ -44,7 +46,8 @@ test('missing, mistyped and out-of-range values are rejected', () => {
   const miss = crash(); delete miss.data.code; assert.equal(parseRequest(miss), null);
   assert.equal(parseRequest(ev('crash', { module: 'overlay', code: 'C:\\Users\\x' })), null);
   assert.equal(parseRequest(ev('crash', { module: 'dota2.exe', code: 'x' })), null);
-  assert.equal(parseRequest(ev('crash', { module: 'overlay', code: 'x'.repeat(49) })), null);
+  assert.equal(parseRequest(ev('crash', { module: 'overlay', code: 'a1' })), null, 'a well-formed code outside the list is rejected');
+  assert.equal(parseRequest(ev('failure', { area: 'update', reason: 'other_reason' })), null);
   assert.equal(parseRequest({ ...crash(), installation_id: 'A'.repeat(32) }), null);
   assert.equal(parseRequest({ ...crash(), consent_version: 0 }), null);
   assert.equal(parseRequest({ ...crash(), event: 'usage' }), null);

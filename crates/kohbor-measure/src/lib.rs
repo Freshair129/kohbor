@@ -19,6 +19,6 @@ pub use engine::{
 pub use retention::RetentionCheck;
 pub use spec::{
     build_payload, utc_minute, validate_control_body, validate_payload, Channel, Context,
-    CrashModule, DropReason, FailureArea, GpuTier, GpuVendor, HealthData, HealthEvent, RamBucket,
-    ScreenBucket, Stat, Token, CONSENT_VERSION, PURPOSE,
+    CrashCode, CrashModule, DropReason, FailureArea, FailureReason, GpuTier, GpuVendor, HealthData,
+    HealthEvent, RamBucket, ScreenBucket, Stat, CONSENT_VERSION, PURPOSE,
 };

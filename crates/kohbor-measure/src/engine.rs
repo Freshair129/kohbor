@@ -94,7 +94,13 @@ pub struct SentRecord {
 pub struct Persisted {
     schema: u32,
     enabled: bool,
+    /// Version the player accepted. Stored state without it loads as 0, which switches consent off (N1).
+    #[serde(default)]
     consent_version: u32,
+    /// The retention record (plan, platform-log days) the consent was given under (F8). Stored state without it
+    /// loads as `None`, which switches consent off when a retention record is present.
+    #[serde(default)]
+    consent_retention: Option<(String, u32)>,
     installation_id: String,
     generation: u64,
     next_key: u64,
@@ -109,6 +115,7 @@ impl Persisted {
             schema: 1,
             enabled: false,
             consent_version: 0,
+            consent_retention: None,
             installation_id,
             generation: 0,
             next_key: 1,
@@ -242,8 +249,19 @@ impl Measure {
         new_id: Box<dyn FnMut() -> String + Send>,
     ) -> Self {
         let mut dirty = false;
-        if st.enabled && st.consent_version != CONSENT_VERSION {
-            // A raised consent_version turns the purpose off until the player answers again.
+        let retention_key = retention
+            .as_ref()
+            .map(|r| (r.plan.clone(), r.platform_log_days));
+        let version_stale = st.consent_version != CONSENT_VERSION;
+        let retention_stale = retention_key.is_some() && st.consent_retention != retention_key;
+        // A granted notice whose own version is missing or not the current one means the stored consent
+        // cannot be trusted either: events must not flow without a matching notice on the server.
+        let notice_stale = matches!(&st.control, Some(c) if c.kind == ControlKind::ConsentGranted
+            && c.version != CONSENT_VERSION);
+        if st.enabled && (version_stale || retention_stale || notice_stale) {
+            // A raised consent_version, or a retention record that differs from the one the consent was given
+            // under, turns the purpose off until the player answers again (MEASURE-001). Missing stored
+            // values count as different.
             st.enabled = false;
             st.generation += 1;
             st.queue.clear();
@@ -251,7 +269,8 @@ impl Measure {
         }
         // F2: a granted notice that was never sent must not go out under a newer consent_version than the
         // one the player accepted. Drop it; the player is asked again and a new notice is made on grant.
-        if matches!(&st.control, Some(c) if c.kind == ControlKind::ConsentGranted && c.version != CONSENT_VERSION)
+        if matches!(&st.control, Some(c) if c.kind == ControlKind::ConsentGranted
+            && (c.version != CONSENT_VERSION || retention_stale))
         {
             st.control = None;
             dirty = true;
@@ -324,6 +343,10 @@ impl Measure {
         }
         self.st.enabled = true;
         self.st.consent_version = CONSENT_VERSION;
+        self.st.consent_retention = self
+            .retention
+            .as_ref()
+            .map(|r| (r.plan.clone(), r.platform_log_days));
         self.st.generation += 1;
         self.st.control = Some(Control {
             kind: ControlKind::ConsentGranted,
@@ -527,7 +550,8 @@ fn control_body(id: &str, c: &Control) -> String {
             "installation_id": id,
             "purpose": PURPOSE,
             "state": if c.kind == ControlKind::ConsentGranted { "granted" } else { "revoked" },
-            "consent_version": c.version,
+            // A saved revoke never carries version 0: the body must stay valid (N2).
+            "consent_version": if c.kind == ControlKind::ConsentGranted { c.version } else { c.version.max(1) },
             "time": utc_minute(c.time_secs),
         })
         .to_string(),

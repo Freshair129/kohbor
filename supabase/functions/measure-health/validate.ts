@@ -8,7 +8,6 @@ export type Parsed =
 
 const ID = /^[0-9a-f]{32}$/;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/;
-const TOKEN = /^[a-z0-9_]{1,48}$/;
 const VERSION = /^\d{1,6}\.\d{1,6}\.\d{1,6}(-[a-z0-9.]+)?$/;
 
 export const ENUMS = {
@@ -19,6 +18,8 @@ export const ENUMS = {
   screen_bucket: ["hd", "fhd", "qhd", "uhd", "other", "unknown"],
   module: ["host", "overlay", "audio", "gsi", "detection", "capture", "update", "account", "other"],
   area: ["gsi_connect", "detection", "update"],
+  code: ["panic_3"],
+  reason: ["timeout", "gsi_timeout_3"],
 } as const;
 export const PERF_MAX: Record<string, number> = { cpu_pct: 1000, ram_mb: 262144, frame_ms: 10000, detect_ms: 60000 };
 export const CONTEXT_KEYS = ["app_version", "windows_build", "channel", "gpu_vendor", "gpu_tier", "ram_bucket", "screen_bucket"];
@@ -74,10 +75,10 @@ export function parseRequest(raw: unknown): Parsed | null {
   if (!isObj(data)) return null;
   switch (raw.event) {
     case "crash":
-      if (!exact(data, ["module", "code"]) || !oneOf(data.module, ENUMS.module) || typeof data.code !== "string" || !TOKEN.test(data.code)) return null;
+      if (!exact(data, ["module", "code"]) || !oneOf(data.module, ENUMS.module) || !oneOf(data.code, ENUMS.code)) return null;
       break;
     case "failure":
-      if (!exact(data, ["area", "reason"]) || !oneOf(data.area, ENUMS.area) || typeof data.reason !== "string" || !TOKEN.test(data.reason)) return null;
+      if (!exact(data, ["area", "reason"]) || !oneOf(data.area, ENUMS.area) || !oneOf(data.reason, ENUMS.reason)) return null;
       break;
     case "perf_session":
       if (!exact(data, Object.keys(PERF_MAX))) return null;
