@@ -1,4 +1,6 @@
 mod common;
+#[path = "common/interface.rs"]
+mod interface;
 use common::*;
 use kohbor_audio::{
     AudioClass::*, CancelReason, Detail, Notice as EventNotice, Outcome, PlaybackId, VisualPhase,
@@ -416,3 +418,90 @@ queue_cleared!(revision_clears_queue, |o: &mut kohbor_audio::AudioOwner<
 queue_cleared!(device_clears_queue, |o: &mut kohbor_audio::AudioOwner<
     FakeSink,
 >| o.set_device_available(2, false));
+
+/// C6 "interface sound" and global mute (slice B-1; EVENT-AUDIO-SPEC section 4 "Mute").
+///
+/// "The global mute, a single mute action, silences C1 through C6. Each silenced request records
+/// `muted`." The sixth class does not exist yet: this module is red by compile error until B-2.
+mod interface_sound_mute {
+    use crate::interface::{interface_request, owner, play_long, request_of, SinkCall};
+    use kohbor_audio::{AudioClass, CancelReason, Notice, Outcome, PlaybackId};
+
+    #[test]
+    fn c6_is_dropped_as_muted_while_global_mute_is_on() {
+        let mut o = owner();
+        let log = o.sink().calls.clone();
+        o.set_muted(0, true);
+        let decision = o
+            .request(1, interface_request(100))
+            .expect("a muted request is decided at once");
+        assert_eq!(decision.outcome, Outcome::Muted);
+        assert_eq!(decision.class, AudioClass::Interface);
+        assert_eq!(decision.playback_id, None);
+        assert!(log.borrow().is_empty(), "a muted C6 never reaches the sink");
+        assert!(o.drain_notices().is_empty());
+        assert_eq!(o.active(1), None);
+    }
+
+    #[test]
+    fn global_mute_silences_every_class_from_c1_to_c6() {
+        for class in [
+            AudioClass::Critical,
+            AudioClass::Correction,
+            AudioClass::Notice,
+            AudioClass::Ordinary,
+            AudioClass::Voice,
+            AudioClass::Interface,
+        ] {
+            let mut o = owner();
+            let log = o.sink().calls.clone();
+            o.set_muted(0, true);
+            let decision = o.request(1, request_of(class)).expect("decided at once");
+            assert_eq!(decision.outcome, Outcome::Muted, "{class:?}");
+            assert_eq!(decision.class, class, "{class:?}");
+            assert!(log.borrow().is_empty(), "{class:?}");
+        }
+    }
+
+    #[test]
+    fn mute_cuts_a_playing_c6_with_the_muted_reason() {
+        let mut o = owner();
+        let log = o.sink().calls.clone();
+        play_long(&mut o, AudioClass::Interface);
+        o.set_muted(1_000, true);
+        assert_eq!(
+            o.drain_notices(),
+            vec![Notice::Cancelled {
+                id: PlaybackId(1),
+                reason: CancelReason::Muted,
+                at_ms: 1_000,
+            }]
+        );
+        assert_eq!(
+            *log.borrow(),
+            vec![
+                SinkCall::Submit(PlaybackId(1)),
+                SinkCall::Cancel(PlaybackId(1))
+            ]
+        );
+        assert_eq!(o.active(1_000), None);
+    }
+
+    #[test]
+    fn unmute_restores_nothing_and_a_new_c6_plays_again() {
+        let mut o = owner();
+        play_long(&mut o, AudioClass::Interface);
+        o.set_muted(1_000, true);
+        o.drain_notices();
+        assert_eq!(
+            o.request(1_500, interface_request(100)).unwrap().outcome,
+            Outcome::Muted
+        );
+        o.set_muted(2_000, false);
+        assert_eq!(o.active(2_000), None, "unmute restores no cut C6 sound");
+        assert!(o.drain_notices().is_empty());
+        let decision = o.request(2_500, interface_request(100)).unwrap();
+        assert_eq!(decision.outcome, Outcome::Admitted);
+        assert_eq!(decision.playback_id, Some(PlaybackId(2)));
+    }
+}
