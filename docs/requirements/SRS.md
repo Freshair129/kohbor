@@ -391,7 +391,7 @@ Enemy visibility and positions shall derive only from admitted visible capture d
 
 **Product needs:** PN-002 · **Primary design:** CMP-INGEST · **Design components:** CMP-INGEST
 
-Static hero/item/ability data shall identify patch, source revision/hash and verified coverage.
+Static hero/item/ability data shall identify patch, source revision/hash and verified coverage. A delivered table shall carry its build, source run identifier, schema version and file hashes, and shall contain numbers and identifiers only. A delivered text and image set shall carry its build, source run identifier and file hashes, and each text value shall keep the source it had in the dataset.
 
 **Failure behavior:** No guessed damage formula or patch compatibility.
 
@@ -1071,7 +1071,7 @@ Keyboard interaction shall use visible focus, meaningful names and ordered Escap
 
 **Product needs:** PN-012 · **Primary design:** CMP-READMODEL · **Design components:** CMP-READMODEL, CMP-INGEST, CMP-ENTITLEMENT
 
-Manual enemy timers shall use a reviewed native game-clock store and label expiry estimated-ready.
+Manual enemy timers shall use a reviewed native game-clock store and label expiry estimated-ready. The cooldown table behind the timers shall be chosen by the installed build in the order of UPDATE-006 and the bundled table, shown as delivered, cached, bundled or estimated, and a value the table does not give shall stay unknown.
 
 **Failure behavior:** Reviewed enemy ULT/BKB/TP timer scope, at most 15 keys; arbitrary fixture timers remain tests.
 
@@ -1462,11 +1462,12 @@ Unit gold, like every other game value, comes from the Kohbor game dataset (belo
 The left rail shall have a ข้อมูลเกม item after Analytics. It opens a planning module that does not depend on the replay library. The module has a sub-navigation with ป่า (Jungle) and เลน (Lane), and it remembers the last one used.
 
 **Game dataset.**
-- **Source.** Unit stats, bounty, move speed, ability lists and values, and localized names, descriptions and notes come from the Kohbor game dataset: a versioned dataset for each patch, built by Kohbor's data pipeline from named sources and bundled with the app. How updated datasets reach the app is specified separately.
+- **Source.** Unit stats, bounty, move speed, ability lists and values, and localized names, descriptions and notes come from the Kohbor game dataset: a versioned dataset for each patch, built by Kohbor's data pipeline from named sources. Its numbers are bundled with the app. Its names, descriptions and portraits for the same build are carried in the installer or delivered under UPDATE-007.
 - **Provenance.** Every value names its source, the game patch and build it describes, and when it was taken. Where sources disagree, the value is marked "ต้องตรวจ" and both sources are named.
 - **Unknown.** A value no source provides shows "—" with its reason. No default value stands in for a missing one.
 - **Installed game, optional.** When a readable Dota 2 install is present, the host may read it as one more source and show values from it with its build. It reads nothing over the network for this.
 - **Portraits.** Portraits come only from a source Kohbor may display; without one, a placeholder is shown.
+- **Where names and portraits come from.** The module states whether its names, descriptions and portraits are in the app, were downloaded, are being downloaded, wait for the end of a match, or are not available with the reason, and offers a retry after a failed download.
 - **Not in the repository.** No portrait, localized text or other Valve art is stored in the repository.
 
 **Rendering game text.**
@@ -1496,7 +1497,7 @@ Each creep shows:
 
 **Failure behavior:** A value the dataset does not provide shows "—" with its reason; disagreeing sources show "ต้องตรวจ" with both sources. When an installed build is detected that the dataset does not describe, every page shows the stated warning while values still display. A missing install changes nothing.
 
-**AC-UI-025:** Given a dataset fixture with sourced, conflicting and missing values; no install; an installed-game fixture with a build the dataset does not describe; an ability with a missing token, a missing Thai string and markup; portraits present and missing; and 1366×768 and 1920×1080; when the user selects ข้อมูลเกม from the left rail; then the module opens from the rail in every case; values match the dataset fixture and the rules file exactly, each with its source and build; missing values show "—" with a reason and conflicting values show "ต้องตรวจ"; without an install every value from the dataset still displays and no install warning appears; the build-mismatch warning appears as stated; substitution, fallback and markup handling are as stated; no network request is made; and nothing overflows..
+**AC-UI-025:** Given a dataset fixture with sourced, conflicting and missing values; no install; an installed-game fixture with a build the dataset does not describe; an ability with a missing token, a missing Thai string and markup; portraits present and missing; and 1366×768 and 1920×1080; when the user selects ข้อมูลเกม from the left rail; then the module opens from the rail in every case; values match the dataset fixture and the rules file exactly, each with its source and build; missing values show "—" with a reason and conflicting values show "ต้องตรวจ"; without an install every value from the dataset still displays and no install warning appears; the build-mismatch warning appears as stated; substitution, fallback and markup handling are as stated; the module itself makes no network request, and the only request for its names, descriptions and portraits is the host's request under UPDATE-007; and nothing overflows..
 
 **Verification:** synthetic, native; procedures TP-05, UAT-05; status NOT_RUN.
 
@@ -2342,11 +2343,11 @@ STT, transcript, free-form question, interpretation and answer shall run either 
 
 #### VOICE-006 — Priority preemption
 
-**Scope:** mvp · **Priority:** P0 · **Target milestone:** M5 · **Basis:** owner_decision / DEC-BASELINE; DEC-VOICE-INGAME-INTERACTION-20261216; DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218; DEC-VOICE-ORB-O6-O11-20261218; DEC-VOICE-ORB-APPLY-20261219; DEC-VOICE-ORB-O5-O8-20261220; DEC-VOICE-006-TURN-CANCEL-20261220
+**Scope:** mvp · **Priority:** P0 · **Target milestone:** M5 · **Basis:** owner_decision / DEC-BASELINE; DEC-VOICE-INGAME-INTERACTION-20261216; DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218; DEC-VOICE-ORB-O6-O11-20261218; DEC-VOICE-ORB-APPLY-20261219; DEC-VOICE-ORB-O5-O8-20261220; DEC-VOICE-006-TURN-CANCEL-20261220; DEC-VOICE-006-C6-DETAILS-20261221
 
 **Product needs:** PN-006 · **Primary design:** CMP-VOICE · **Design components:** CMP-VOICE, CMP-MEDIA, CMP-ALERT
 
-Voice answers shall use Normal priority, preemptible by announcer and critical audio; critical preemption shall not wait on Voice locks. A qualified critical alert shall cancel an active Voice turn at once, in every phase (preparing, listening, transcribing, answering and speaking), not only while a voice clip is playing: the turn ends with the closed reason critical preemption, the microphone is closed, transient buffers are released, a provider call still running is abandoned and its result is dropped, and no answer, speech or visual tail of that turn is produced later. The cancel is made on the critical path by lock-free atomic stores only. A turn that starts after the alert is not cancelled by it. A voice turn sound (an interface sound, class C6 of EVENT-AUDIO-SPEC section 4) is a short non-verbal sound that carries no event and no content; it has the lowest priority, is never queued, is dropped with an outcome reason when any other audio class is active, and never delays, preempts or fades another class. Its outcome reason is only a closed reason name in a log line; a C6 request has no audio outcome record.
+Voice answers shall use Normal priority, preemptible by announcer and critical audio; critical preemption shall not wait on Voice locks. A qualified critical alert shall cancel an active Voice turn at once, in every phase (preparing, listening, transcribing, answering and speaking), not only while a voice clip is playing: the turn ends with the closed reason critical preemption, the microphone is closed, transient buffers are released, a provider call still running is abandoned and its result is dropped, and no answer, speech or visual tail of that turn is produced later. The cancel is made on the critical path by lock-free atomic stores only. A turn that starts after the alert is not cancelled by it. A voice turn sound (an interface sound, class C6 of EVENT-AUDIO-SPEC section 4) is a short non-verbal sound that carries no event and no content; it has the lowest priority, is never queued, is dropped with an outcome reason when any other audio class is active, and never delays, preempts or fades another class. Its outcome reason is only a closed reason name in a log line; a C6 request has no audio outcome record. A C6 sound has no visual state, is not cut by a package-revision change and follows the C5 session rule.
 
 **Failure behavior:** No stale answer or visual tail may resume later. Ordinary announcer preemption also fences the superseded voice answer. An interface sound that cannot be admitted is dropped and is never played late.
 
@@ -3393,6 +3394,46 @@ The native host shall fetch only https://raw.githubusercontent.com/Freshair129/k
 **Contracts:** [news-feed.schema.json](../../contracts/news-feed.schema.json)
 
 **Implementation freedom:** Choose the cache layout and polling within the fixed origin, limits and disclosure. Any other origin needs its own decision.
+
+#### UPDATE-006 — Per-build game data from one fixed public origin
+
+**Scope:** mvp · **Priority:** P1 · **Target milestone:** M5 · **Basis:** owner_decision / DEC-GAMEDATA-DELIVERY-20261220 (change request text approved by the owner on 2026-12-21: “อนุมัติตามแนะนำ”)
+
+**Product needs:** PN-012 · **Primary design:** CMP-UPDATER · **Design components:** CMP-UPDATER, CMP-READMODEL
+
+The native host shall request, for the installed Dota build number, one manifest and the table files it names from one fixed public origin whose host and paths are compile-time constants, at app start with one retry and otherwise only on a user action, over HTTPS with no redirects, no cookies, a 10 s deadline, a 256 KiB cap per file and a 64 KiB cap for the manifest, sending only the build number in the path and a generic `Kohbor` user agent, and no account, Steam, match, hero or hardware data. The manifest shall be validated against `contracts/game-data-manifest.schema.json` and accepted or rejected whole; it shall carry the schema version, the build, the table names, their SHA-256 values and sizes, a monotonic sequence number, and a signature; the host shall verify the signature with the public key compiled into the app and each file against its SHA-256 before use. The last valid manifest and tables shall be cached with their fetch time. Delivery is on by default; the first view of a page that uses delivered data and the Settings page disclose that the server operator sees the IP address, the time and the build number, and Settings provides a persisted off switch after which nothing is requested.
+
+**Failure behavior:** A network error, HTTP error, oversized or invalid file, a signature or hash mismatch, a manifest whose sequence is lower than the cached one, or a manifest for another build never replaces a valid cached table; the host falls back in the order of UI-007 and the table is labelled as delivered, cached, bundled or estimated. A missing value stays unknown. With the switch off, nothing is requested and the bundled path of UI-007 applies. Logs carry outcome codes only, never a URL, build-specific path or file content.
+
+**AC-UPDATE-006:** Given a scripted transport that returns a valid signed manifest and tables, a network failure then success, HTTP errors, an oversized body, a wrong hash, a bad signature, a lower sequence number, a manifest for another build, and the switch off; when the host starts, retries and the renderer reads the enemy-timer table state; then only the fixed origin and the paths for the installed build are requested, at most two attempts per start; a valid manifest and tables are cached and used; every failure keeps the previous valid table and reports its label; a table that fails any check is never used; with the switch off nothing is requested; the request carries only the build number; and no test touches the network.
+
+**Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
+
+**Elaboration:** [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md), [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Contracts:** [game-data-manifest.schema.json](../../contracts/game-data-manifest.schema.json)
+
+**Implementation freedom:** Choose the cache layout, the signature library and the retry timing within the fixed origin, limits, checks and disclosure. Any other origin, another key or another file kind needs its own decision.
+
+#### UPDATE-007 — Game Data text and images for the dataset build
+
+**Scope:** extension · **Priority:** extension · **Target milestone:** M6 · **Basis:** owner_decision / DEC-GAMEDATA-TEXT-IMAGES-20261221
+
+**Product needs:** PN-012 · **Primary design:** CMP-UPDATER · **Design components:** CMP-UPDATER, CMP-READMODEL
+
+While the app holds no complete verified text and image set for its dataset build (the build of the game dataset numbers compiled into that app release), the native host shall request, from the fixed origin of UPDATE-006, the manifest for that dataset build and then every text and image file the manifest names that the host does not already hold with the same SHA-256. It shall do so at app start with one retry and otherwise only on a user action, under the transport rules of UPDATE-006 (HTTPS, no redirects, no cookies, a 10 s deadline per request, a generic `Kohbor` user agent), sending only the dataset build number and the file names of the manifest in the path, and no account, Steam, match, hero or hardware data. The set of files requested shall depend only on the manifest and on the files the host already holds, never on which unit, page or tooltip the user opens. No request of this requirement shall start while admitted game state reports a draft, a pre-game or a match in progress; a request due in such a phase waits until the match has ended. Limits: 64 KiB for the manifest, 1 MiB for the text file, 512 KiB for one image, 256 files and 8 MiB in total for one build. The manifest is validated and its signature verified as UPDATE-006 states. Each file is checked for size and then SHA-256 before it is parsed; the text file is used only when it is valid JSON whose build equals the dataset build; an image is used only when it is a PNG. Verified files are stored in the app data folder with their fetch time and are never executed. Game text is rendered as plain text (UI-025) and an image reaches the renderer only as a `data:` URL. The Settings switch and the disclosure of UPDATE-006 cover this requirement: with the switch off nothing is requested, and files that were verified earlier stay in use.
+
+**Failure behavior:** A network error, an HTTP error, a missing manifest, an oversized file, a wrong hash, a bad signature, a manifest for another build, a text file that fails its check or an image that is not a PNG never replaces or removes a file verified earlier, and a file that fails a check is never used. The Game Data page then keeps what it has: a name without text is made from the unit id and a unit without an image shows the placeholder, each with its reason. The page states the outcome with a reason code and offers a retry. Logs carry outcome codes, counts and byte totals only, never a URL, a file name or file content.
+
+**AC-UPDATE-007:** Given a scripted transport that returns a valid signed manifest and files; a set already complete in the installer; a set complete in the cache; a network failure then success; HTTP errors; a missing manifest; an oversized text file, image and total; a wrong hash; a bad signature; a manifest for another build; a text file for another build; a file that is not a PNG; a start during a draft, a pre-game and a match; and the switch off; when the host starts, retries and the renderer opens the Game Data page; then with a complete set in the installer or in the cache nothing is requested; otherwise only the fixed origin and the paths for the dataset build are requested, at most two attempts per start, and the same files are requested whatever page or unit is opened; nothing is requested during a draft, a pre-game or a match and the request runs after the match ends; verified files are stored and shown; every failure keeps the files verified earlier and shows its reason; a file that fails any check is never shown; with the switch off nothing is requested and earlier files stay in use; the request carries only the dataset build number and manifest file names; and no test touches the network.
+
+**Verification:** synthetic, native; procedures TP-12, UAT-12; status NOT_RUN.
+
+**Elaboration:** [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md), [UX-SPEC.md](../design/UX-SPEC.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Contracts:** [game-data-manifest.schema.json](../../contracts/game-data-manifest.schema.json)
+
+**Implementation freedom:** Choose the cache layout and the order of file requests within the fixed origin, limits, checks, match-phase wait and disclosure. Reuse the manifest check and the switch of UPDATE-006. Any other origin, file kind or larger limit needs its own decision.
 
 ### PREMIUM
 

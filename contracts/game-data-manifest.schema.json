@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/spec/game-data-manifest.schema.json",
+  "title": "Kohbor game-data manifest 1",
+  "description": "The signed manifest the native host fetches from the one fixed public game-data origin, one per build (UPDATE-006 for the installed Dota build, UPDATE-007 for the dataset build of the app release; DEC-GAMEDATA-DELIVERY-20261220, DEC-GAMEDATA-TEXT-IMAGES-20261221). The host accepts or rejects a manifest whole and rejects an unknown member, an unknown file kind and a second file with the same name. Every string outside `signature` is restricted to ASCII without quotes, backslashes or control characters, so the signed body has one byte form. Signed body (an implementation choice of the lead, not an owner pick): the manifest object without its `signature` member, serialized as UTF-8 JSON with the members of every object sorted by name, array order kept, no whitespace and integers in plain decimal. `signature.minisig` is a minisign signature (prehashed Ed25519) of those bytes; the host verifies it with a minisign public key compiled into the app, a data key that is separate from the release-signing key, using the `minisign-verify` crate the updater already brings, so no dependency is added. No key exists when this schema is written. Object paths below the origin's fixed bucket prefix (an implementation choice of the lead, not an owner pick): `v1/b<build>/manifest.json` for this manifest and `v1/b<build>/<name>` for a file it names; the host builds both from the build number and a verified `name` only. The host also enforces what JSON Schema cannot: the signature and its key id, the build in the request against `build`, a `sequence` not lower than the cached one and, at the same `sequence`, the same signed body, a `numbers` or `text` file name that carries the manifest's own `build`, unique file names, the 64 KiB manifest cap, the size and SHA-256 of every fetched file, and for one build at most 8 MiB in total.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "build", "sequence", "published_at", "files", "signature"],
+  "properties": {
+    "schema": { "const": "kohbor.game-data-manifest/1" },
+    "build": { "type": "integer", "minimum": 1, "maximum": 999999, "description": "The Dota build number the files describe." },
+    "sequence": { "type": "integer", "minimum": 1, "maximum": 2147483647, "description": "Rises with every publish for this build. The host never accepts a lower value than the one it has cached." },
+    "published_at": { "$ref": "#/$defs/utc", "description": "Informational only. The host makes no decision from it." },
+    "files": { "type": "array", "minItems": 1, "maxItems": 256, "items": { "$ref": "#/$defs/file" } },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "minisig"],
+      "properties": {
+        "format": { "const": "minisign" },
+        "minisig": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^untrusted comment: [ -~]{0,200}\\n[A-Za-z0-9+/]{99}=\\ntrusted comment: [ -~]{0,200}\\n[A-Za-z0-9+/]{86}==\\n?$",
+          "description": "The four lines of a minisign signature file with line feeds between them: the untrusted comment, the Base64 of the algorithm, key id and signature (74 bytes), the trusted comment, and the Base64 of the global signature (64 bytes). A legacy (not prehashed) signature and an unknown key id reject the manifest."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "sha256", "bytes"],
+      "properties": {
+        "name": { "type": "string", "maxLength": 160 },
+        "kind": { "enum": ["numbers", "text", "image"] },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "bytes": { "type": "integer", "minimum": 1 }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "kind": { "const": "numbers" },
+            "name": { "pattern": "^cooldowns-b[0-9]{1,6}\\.numbers\\.json$" },
+            "bytes": { "maximum": 262144 }
+          }
+        },
+        {
+          "properties": {
+            "kind": { "const": "text" },
+            "name": { "pattern": "^gamedata-b[0-9]{1,6}\\.text\\.json$" },
+            "bytes": { "maximum": 1048576 }
+          }
+        },
+        {
+          "properties": {
+            "kind": { "const": "image" },
+            "name": { "pattern": "^images/[a-z0-9_]{1,96}__portrait_landscape\\.png$" },
+            "bytes": { "maximum": 524288 }
+          }
+        }
+      ]
+    }
+  }
+}

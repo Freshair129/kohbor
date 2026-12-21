@@ -1,0 +1,14 @@
+[package]
+name = "kohbor-gamedata"
+description = "Game-data delivery checks for Kohbor (UPDATE-006, UPDATE-007): strict parsing of the signed manifest, its signed body, minisign verification, the size, hash and kind checks of delivered files, and the delivery round over a transport and a store the host supplies. Pure: no network, no file system, no clock."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Already in the lock file through tauri-plugin-updater; no external dependencies of its own.
+minisign-verify = "=0.3.0"
+serde_json = { workspace = true }
+sha2 = { workspace = true }

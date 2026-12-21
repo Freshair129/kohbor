@@ -329,7 +329,7 @@ export function OrbStage() {
           if (state.phase === "out" || state.phase === "open") void orbApi.click("disc").catch(() => {});
         }}>
         <Mark />
-        <VoiceRingMark key={ringSignal?.turn ?? -1} view={ringResult.view} discSize={layout.disc} />
+        <VoiceRingMark key={ringSignal?.turn ?? -1} view={ringResult.view} discSize={layout.disc} scale={cue.scale} />
         {state.phase === "charging" && (
           <svg className="orb-ring" viewBox="-32 -32 64 64" aria-hidden="true">
             <path className="orb-ring-track" d="M0 -29.5A29.5 29.5 0 0 1 0 29.5" />
