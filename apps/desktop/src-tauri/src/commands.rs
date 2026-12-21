@@ -1076,7 +1076,10 @@ pub(crate) fn hero_benchmarks_state_get(
         return Err("BENCHMARKS_CONTROL_WINDOW_ONLY".to_owned());
     }
     Ok(match hero_key.as_deref() {
-        Some(hero_key) => state.benchmarks.cached_for_hero_key(hero_key),
+        Some(hero_key) => {
+            let bracket = state.hero_stats.prefs_get(webview.label())?.bracket;
+            state.benchmarks.cached_for_hero_key(hero_key, bracket)
+        }
         None => state.benchmarks.view(),
     })
 }
@@ -1094,6 +1097,23 @@ pub(crate) fn hero_benchmarks_set(
     state.benchmarks.set_enabled(prefs.benchmarks_on)
 }
 
+/// Separate opt-in: let the host add the player's own saved bracket to the benchmarks request.
+/// The renderer sends only this switch; the bracket itself is read from the saved preference.
+#[tauri::command]
+pub(crate) fn hero_benchmarks_bracket_set(
+    webview: tauri::Webview,
+    state: tauri::State<'_, AppState>,
+    enabled: bool,
+) -> Result<crate::hero_stats::benchmarks::BenchmarksView, String> {
+    let prefs = state.hero_stats.prefs_set(
+        webview.label(),
+        serde_json::json!({"benchmarks_bracket_on": enabled}),
+    )?;
+    state
+        .benchmarks
+        .set_bracket_enabled(prefs.benchmarks_bracket_on)
+}
+
 /// The only renderer input is the selected canonical hero key; transport receives only its numeric ID.
 #[tauri::command(async)]
 pub(crate) fn hero_benchmarks_get(
@@ -1104,7 +1124,8 @@ pub(crate) fn hero_benchmarks_get(
     if webview.label() != "control" {
         return Err("BENCHMARKS_CONTROL_WINDOW_ONLY".to_owned());
     }
-    Ok(state.benchmarks.get_for_hero(&hero_key))
+    let bracket = state.hero_stats.prefs_get(webview.label())?.bracket;
+    Ok(state.benchmarks.get_for_hero(&hero_key, bracket))
 }
 
 #[tauri::command]

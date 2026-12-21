@@ -4192,6 +4192,43 @@
       "draft_ref": "docs/governance/DECISION-LOG.md",
       "safe_interim": "The code of branch claude/voice-006-critical-cancel-5c0178 implements the rule with synthetic tests only.",
       "closure_evidence": "Closed by the VOICE-006 statement and EVENT-AUDIO-SPEC 0.3.13 applied with this record; evidence is synthetic, native, live and acoustic stay NOT_RUN."
+    },
+    {
+      "id": "DEC-BENCHMARKS-BRACKET-20261221",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "A separate opt-in that adds the player's chosen bracket to the OpenDota hero benchmarks request (GET /api/benchmarks), and the matching consent wording, cache keys and withdrawal behaviour. It changes no other route: the hero-stats pick-card route keeps sending the own hero ID only. It authorises no new provider, no other field and no automatic rank detection.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-21",
+      "channel": "owner words in chat to the lead session (an agent), 2026-12-21, with the owner's scope answer \"ทั้งเอกสารและโค๊ดจริง\" and the permission \"อนุญาตให้ผมเขียนโค้ดเอง\"; recorded by an agent. Earlier the same day the owner said that sending the rank together with the hero ID is harmless because a hero ID is not a personal identifier.",
+      "owner_words": "อนุมัติแล้วก็approve ความยินยอมchangeทั้งหมดเลยimplement ให้จบแล้วก็ commit push เปิด PR แล้วก็ merge when ready",
+      "decision": "The owner approved the proposal and the consent changes together, in the words above. The lead's reading, item by item: (1) OpenDota's published API (OpenAPI 31.1.1, read 2026-12-21) accepts an optional integer query parameter `bracket` on /api/benchmarks (1 = Herald to 8 = Immortal; omitted means all ranks). (2) A new separate Analytics Settings opt-in `benchmarks_bracket_on`, off by default, is useful only while `benchmarks_on` is also on. (3) Only when both are on and the player has chosen a bracket (1 to 8) in the existing hero-stats settings (`prefs.bracket`; none means all ranks) the host sends `GET https://api.opendota.com/api/benchmarks?hero_id=<id>&bracket=<n>`. With the opt-in off, or all ranks chosen, nothing about rank is sent and the request is unchanged. (4) The bracket is a rank filter the player chose; it is never read from the game or an account, and the renderer never supplies it to a command (the host reads the stored preference). (5) The benchmarks cache is keyed by hero and bracket; all-rank entries keep their existing key. Turning `benchmarks_bracket_on` off deletes the bracket-specific cached values and cancels in-flight work; turning `benchmarks_on` off still deletes the whole benchmarks cache. (6) The request ledger is unchanged (at most four requests per rolling 24 h, shared with /api/heroes). (7) The view names the bracket, or all ranks, that the data is for; null or missing curve points stay unknown, never zero. (8) The hero-stats pick-card route (own hero durations and item popularity) is unchanged and sends the own hero ID only. The owner kept the PRD ceiling \"own hero ID and optional manually selected bracket\" wide for that route; sending a bracket on it, or on any other route, needs its own owner-approved change request and a consent specification that names the field. (9) Users who already enabled `benchmarks_on` keep sending the hero ID only until they themselves switch on the new opt-in. The requirement is STATS-005.",
+      "reason": "OpenDota benchmarks are otherwise shown for all ranks only; a player who has chosen a bracket in the hero-stats settings can compare against that bracket. The added field is a rank the player chose, sent under its own consent with the hero ID the route already sends.",
+      "alternatives_considered": [
+        "Send the bracket under the existing `benchmarks_on` consent: not selected (the owner asked for a separate consent change).",
+        "Add the bracket to the pick-card route (durations, item popularity): not selected; that route stays hero ID only."
+      ],
+      "affected_need_ids": [
+        "PN-008"
+      ],
+      "affected_requirement_ids": [
+        "STATS-005"
+      ],
+      "not_decided": [
+        "Provider terms for OpenDota (licence, attribution wording, quota and permitted use) remain open as before; this record resolves none of them",
+        "Whether the live provider behaviour matches the published API over time: the only check made was one public read-only request on 2026-12-21 (curves for bracket=3 differed from the omitted case; bracket=8 returned sparse or null values); no app run or consent-flow check is recorded here",
+        "Any bracket on the pick-card route or any other route; any automatic or detected rank",
+        "Native and live evidence; all stays NOT_RUN"
+      ],
+      "related": [
+        "DEC-POSITIONING-20261125",
+        "DEC-PICK-STATS",
+        "DEC-COACH-REVIEW"
+      ],
+      "draft_ref": "docs/design/HERO-BENCHMARKS.md",
+      "safe_interim": "Both switches stay off by default; without the new opt-in the benchmarks request carries the hero ID only, as before.",
+      "closure_evidence": "Owner words of 2026-12-21 recorded above, relayed by the lead and recorded by an agent. STATS-005, SECURITY-PRIVACY, PRD and HERO-BENCHMARKS are aligned with this record. No provider terms clearance and no native or live result is claimed."
     }
   ]
 }

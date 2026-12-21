@@ -9,7 +9,9 @@ import { postGameCopy } from "./copy.ts";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import { buildMatchSummaryViewModel, type MatchSummaryViewModel } from "../analytics/knowledge/matchSummaryModel.mjs";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
-import { buildHeroBenchmarksViewModel } from "../analytics/heroBenchmarksModel.mjs";
+import { buildHeroBenchmarksViewModel, heroBenchmarkBracket } from "../analytics/heroBenchmarksModel.mjs";
+// @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
+import { bracketLabel } from "../draft/draftColumnModel.ts";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import { gameModeName } from "../replay/matchBundle.ts";
 
@@ -73,6 +75,8 @@ export interface PostGameReplayInput {
 export interface PostGameBenchmarkInput {
   heroId: string | null;
   enabled: boolean;
+  /** Bracket the cached data was fetched for; null/absent = all ranks. */
+  bracket?: number | null;
   cached: {
     gold_per_min?: Array<{ percentile: number; value: number }> | null;
     xp_per_min?: Array<{ percentile: number; value: number }> | null;
@@ -163,6 +167,8 @@ export interface PostGameSummaryView {
     netWorth: string;
     netWorthReason: string | null;
     benchmarkComparisons: { key: string; label: string; value: string; percentile: number }[];
+    /** Source of the comparisons (all ranks or the chosen bracket); null when there are no comparisons. */
+    benchmarkSource: string | null;
   };
   inventory: { slots: (string | null)[]; backpack: (string | null)[]; neutral: string | null };
   stage2: { ready: boolean; digest: unknown | null; openMatchKey: string | null };
@@ -362,7 +368,14 @@ export function fitTimelineRows(rowHeights: readonly number[], availableHeight: 
   return rowHeights.length;
 }
 
-function benchmarkComparisons(input: PostGameSummaryInput, heroId: string | null, values: {
+function benchmarkSourceLabel(bracket: number | null | undefined, locale: Locale): string {
+  const parsed = heroBenchmarkBracket(bracket);
+  const text = postGameCopy(locale);
+  if (!parsed.known) return text.benchmarkSourceUnknown;
+  return parsed.bracket === null ? text.benchmarkSourceAllRanks : `${text.benchmarkSourceBracket}: ${bracketLabel(parsed.bracket)}`;
+}
+
+function benchmarkComparisonsFor(input: PostGameSummaryInput, heroId: string | null, values: {
   kills: number | null; lastHits: number | null; gpm: number | null; xpm: number | null; duration: number | null;
 }): PostGameSummaryView["heroHeader"]["benchmarkComparisons"] {
   const source = input.benchmarks;
@@ -372,6 +385,7 @@ function benchmarkComparisons(input: PostGameSummaryInput, heroId: string | null
     enabled: true,
     requestState: "ready",
     benchmarks: source.cached,
+    bracket: source.bracket,
     observed: {
       gpm: values.gpm,
       xpm: values.xpm,
@@ -523,6 +537,9 @@ export function postGameSummaryModel(input: PostGameSummaryInput, locale: Locale
   const finalItems = lastMatch?.endValues.items ?? null;
   const backpack = lastMatch?.endValues.backpack ?? null;
 
+  const benchmarkSource = input.benchmarks ?? input.replay?.benchmarks;
+  const benchmarkComparisons = benchmarkComparisonsFor({ ...input, benchmarks: benchmarkSource }, heroId, { kills, lastHits, gpm, xpm, duration: numberField(duration) });
+
   return {
     result,
     duration: formatDuration(duration),
@@ -566,7 +583,8 @@ export function postGameSummaryModel(input: PostGameSummaryInput, locale: Locale
       xpm: fmt(xpm, locale),
       netWorth: fmt(netWorth, locale),
       netWorthReason,
-      benchmarkComparisons: benchmarkComparisons({ ...input, benchmarks: input.benchmarks ?? input.replay?.benchmarks }, heroId, { kills, lastHits, gpm, xpm, duration: numberField(duration) }),
+      benchmarkComparisons,
+      benchmarkSource: benchmarkComparisons.length > 0 ? benchmarkSourceLabel(benchmarkSource?.bracket, locale) : null,
     },
     inventory: {
       slots: itemRow(finalItems, 6),

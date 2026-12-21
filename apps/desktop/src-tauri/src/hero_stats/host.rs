@@ -136,7 +136,7 @@ fn request_kind(request: OutgoingRequest) -> &'static str {
         OutgoingRequest::LaneRoles(LaneRole::Off) => "lane_roles_3",
         OutgoingRequest::OwnHeroDurations(_) => "own_durations",
         OutgoingRequest::BenchmarksHeroes => "benchmarks_heroes",
-        OutgoingRequest::Benchmarks(_) => "benchmarks",
+        OutgoingRequest::Benchmarks(..) => "benchmarks",
     }
 }
 
@@ -759,7 +759,7 @@ impl Core {
                     });
                 })
             }
-            OutgoingRequest::BenchmarksHeroes | OutgoingRequest::Benchmarks(_) => {
+            OutgoingRequest::BenchmarksHeroes | OutgoingRequest::Benchmarks(..) => {
                 Err(ParseError::InvalidBody)
             }
         };
@@ -2332,7 +2332,7 @@ mod tests {
                 OutgoingRequest::HeroStats => valid_hero_stats(),
                 OutgoingRequest::LaneRoles(_) => b"[]".to_vec(),
                 OutgoingRequest::OwnHeroDurations(_) => unreachable!(),
-                OutgoingRequest::BenchmarksHeroes | OutgoingRequest::Benchmarks(_) => {
+                OutgoingRequest::BenchmarksHeroes | OutgoingRequest::Benchmarks(..) => {
                     unreachable!()
                 }
             };

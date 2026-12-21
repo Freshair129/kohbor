@@ -54,6 +54,7 @@ function useFieldBox<T extends HTMLElement>() {
 type CachedBenchmarksReply = {
   enabled: boolean;
   state: string;
+  bracket?: number | null;
   benchmarks: PostGameBenchmarkInput["cached"] | null;
 };
 
@@ -298,6 +299,7 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
       if (current) setPostGameBenchmarks({
         heroId,
         enabled: reply.enabled,
+        bracket: reply.bracket ?? null,
         cached: reply.enabled && reply.state === "ready" ? reply.benchmarks : null,
       });
     }).catch(() => { if (current) setPostGameBenchmarks(null); });
