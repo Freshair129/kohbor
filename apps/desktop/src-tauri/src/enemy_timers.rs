@@ -1,11 +1,14 @@
 //! Match-local player-started enemy timers. Elapsed time is derived only from admitted GSI game time.
 
 use crate::command_error::{CommandError, CommandResult};
+use kohbor_gamedata::sha256;
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 use tauri::Manager;
+
+use crate::gamedata_store::CachedNumbers;
 
 /// Every build that has a bundled cooldown table, sorted ascending. Must list exactly the builds that
 /// `CooldownTable::for_build` accepts (a unit test enforces it).
@@ -38,27 +41,73 @@ pub(crate) struct CooldownTable {
 }
 
 impl CooldownTable {
-    pub(crate) fn for_build(build: u32) -> Option<Self> {
+    /// The JSON of the table bundled in the app for exactly `build`.
+    fn bundled_json(build: u32) -> Option<&'static str> {
         match build {
-            7014 => Self::parse(COOLDOWN_TABLE_7014, build),
-            7016 => Self::parse(COOLDOWN_TABLE_7016, build),
-            7021 => Self::parse(COOLDOWN_TABLE_7021, build),
-            7022 => Self::parse(COOLDOWN_TABLE_7022, build),
-            7024 => Self::parse(COOLDOWN_TABLE_7024, build),
-            7041 => Self::parse(COOLDOWN_TABLE_7041, build),
+            7014 => Some(COOLDOWN_TABLE_7014),
+            7016 => Some(COOLDOWN_TABLE_7016),
+            7021 => Some(COOLDOWN_TABLE_7021),
+            7022 => Some(COOLDOWN_TABLE_7022),
+            7024 => Some(COOLDOWN_TABLE_7024),
+            7041 => Some(COOLDOWN_TABLE_7041),
             _ => None,
         }
+    }
+
+    pub(crate) fn for_build(build: u32) -> Option<Self> {
+        Self::parse(Self::bundled_json(build)?, build)
     }
 
     /// Table to use for an installed build. An exact table wins. Otherwise the newest table whose build is
     /// lower than the installed one is used and marked as an estimate. A build older than every table gets
     /// nothing: a newer table is never applied backwards.
+    #[cfg(test)]
     pub(crate) fn resolve(installed_build: u32) -> Option<ResolvedTable> {
+        Self::resolve_with(installed_build, None)
+    }
+
+    /// The choice of UI-007 and UPDATE-006, in this order: a verified table of the installed build
+    /// that delivery fetched in this run (`Delivered`) or an earlier one (`Cached`); the table
+    /// bundled for that build (`Bundled`); the newest older bundled table (`Estimated`). A delivered
+    /// file that does not read as a cooldown table of that build is skipped, so the next source
+    /// applies. A delivered file with the bytes of the bundled table is the bundled table: it keeps
+    /// that label. A value a table does not give stays unknown in every case.
+    pub(crate) fn resolve_with(
+        installed_build: u32,
+        delivered: Option<&CachedNumbers>,
+    ) -> Option<ResolvedTable> {
+        if let Some(item) = delivered {
+            let table = std::str::from_utf8(&item.bytes)
+                .ok()
+                .and_then(|json| Self::parse(json, installed_build));
+            if let Some(table) = table {
+                let bundled = Self::bundled_json(installed_build)
+                    .is_some_and(|json| sha256(json.as_bytes()) == item.sha256);
+                let source = if bundled {
+                    TableSource::Bundled
+                } else if item.delivered {
+                    TableSource::Delivered
+                } else {
+                    TableSource::Cached
+                };
+                return Some(ResolvedTable {
+                    table,
+                    table_build: installed_build,
+                    exact: true,
+                    source,
+                });
+            }
+        }
         let (table_build, exact) = resolve_table_build(installed_build)?;
         Some(ResolvedTable {
             table: Self::for_build(table_build)?,
             table_build,
             exact,
+            source: if exact {
+                TableSource::Bundled
+            } else {
+                TableSource::Estimated
+            },
         })
     }
 
@@ -118,12 +167,37 @@ impl CooldownTable {
     }
 }
 
+/// Where the cooldown table in use came from (UI-007, UPDATE-006).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum TableSource {
+    /// A verified table of the installed build that delivery fetched in this run.
+    Delivered,
+    /// A verified table of the installed build that an earlier run fetched.
+    Cached,
+    /// The table bundled in the app for the installed build.
+    Bundled,
+    /// The newest older bundled table: the numbers are an estimate.
+    Estimated,
+}
+
+impl TableSource {
+    pub(crate) fn code(self) -> &'static str {
+        match self {
+            Self::Delivered => "delivered",
+            Self::Cached => "cached",
+            Self::Bundled => "bundled",
+            Self::Estimated => "estimated",
+        }
+    }
+}
+
 /// A cooldown table chosen for the installed build. `exact` is false when it is an older build's table.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct ResolvedTable {
     pub(crate) table: CooldownTable,
     pub(crate) table_build: u32,
     pub(crate) exact: bool,
+    pub(crate) source: TableSource,
 }
 
 /// Pure build choice behind `CooldownTable::resolve`: `(table_build, exact)`.
@@ -462,6 +536,8 @@ struct EnemyTimersView {
     table_build: Option<u32>,
     /// True when the table is an older build's: the numbers are an estimate and must be labelled.
     cooldowns_estimated: bool,
+    /// `delivered`, `cached`, `bundled` or `estimated` (UI-007); `None` when no table applies.
+    table_source: Option<&'static str>,
     enemies: Vec<EnemySlotView>,
     /// Number of enemy slots with a known hero (0-5).
     enemies_known: u8,
@@ -623,7 +699,11 @@ impl EnemyTimersHost {
         );
         let build = crate::game_data::installed_game_build();
         let roster = crate::capture_host::enemy_roster_snapshot();
-        let resolved = build.and_then(CooldownTable::resolve);
+        let delivered = build.and_then(|build| {
+            crate::gamedata_delivery::service(app).and_then(|service| service.cooldown_table(build))
+        });
+        let resolved =
+            build.and_then(|build| CooldownTable::resolve_with(build, delivered.as_ref()));
         let reason = if !intake.live || !intake.fresh || intake.paused.is_none() {
             Some("LIVE_GSI_UNAVAILABLE")
         } else if intake.game_s.is_none() {
@@ -649,6 +729,10 @@ impl EnemyTimersHost {
         } else {
             (None, false)
         };
+        let table_source = resolved
+            .as_ref()
+            .filter(|_| reason.is_none())
+            .map(|item| item.source.code());
         if let (Some(installed), Some(table_build), true) =
             (build, table_build, cooldowns_estimated)
         {
@@ -695,6 +779,7 @@ impl EnemyTimersHost {
             build,
             table_build,
             cooldowns_estimated,
+            table_source,
             enemies,
             enemies_known,
             timers: store.list(),
@@ -1976,5 +2061,122 @@ mod tests {
             reset_on_view(&mut store, &enemies, 7, TimerKind::Bkb),
             Err("INVALID_ENEMY_SLOT".to_owned())
         );
+    }
+
+    /// A delivered table: the bundled 7022 JSON with one hero's ultimate changed, for `build`.
+    fn delivered_json(build: u32) -> (String, String) {
+        let mut value: Value = serde_json::from_str(COOLDOWN_TABLE_7022).expect("json");
+        value["build"] = Value::from(build);
+        let hero = value["heroes"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|hero| hero["ultimate"]["status"] == "known")
+            .expect("a hero with a known ultimate");
+        hero["ultimate"]["seconds_by_level"] = serde_json::json!([11, 22, 33]);
+        let id = hero["hero_id"].as_str().unwrap().to_owned();
+        (value.to_string(), id)
+    }
+
+    fn held(json: &str, delivered: bool) -> CachedNumbers {
+        CachedNumbers {
+            bytes: json.as_bytes().to_vec(),
+            sha256: sha256(json.as_bytes()),
+            delivered,
+        }
+    }
+
+    /// Evidence class: synthetic. UI-007 and UPDATE-006: delivered, cached, bundled, estimated.
+    #[test]
+    fn the_table_chooser_takes_delivered_then_cached_then_bundled_then_estimated() {
+        let (json, hero) = delivered_json(7022);
+        let ultimate =
+            |resolved: &ResolvedTable| resolved.table.get(&hero).and_then(|item| item.ultimate);
+
+        let fetched = CooldownTable::resolve_with(7022, Some(&held(&json, true))).unwrap();
+        assert_eq!(fetched.source, TableSource::Delivered);
+        assert_eq!((fetched.table_build, fetched.exact), (7022, true));
+        assert_eq!(ultimate(&fetched), Some([11, 22, 33]));
+
+        let earlier = CooldownTable::resolve_with(7022, Some(&held(&json, false))).unwrap();
+        assert_eq!(earlier.source, TableSource::Cached);
+        assert_eq!(ultimate(&earlier), Some([11, 22, 33]));
+
+        let bundled = CooldownTable::resolve_with(7022, None).unwrap();
+        assert_eq!(bundled.source, TableSource::Bundled);
+        assert_ne!(ultimate(&bundled), Some([11, 22, 33]));
+
+        let estimated = CooldownTable::resolve_with(7023, None).unwrap();
+        assert_eq!(estimated.source, TableSource::Estimated);
+        assert_eq!((estimated.table_build, estimated.exact), (7022, false));
+        assert!(CooldownTable::resolve_with(6000, None).is_none());
+
+        for (source, code) in [
+            (TableSource::Delivered, "delivered"),
+            (TableSource::Cached, "cached"),
+            (TableSource::Bundled, "bundled"),
+            (TableSource::Estimated, "estimated"),
+        ] {
+            assert_eq!(source.code(), code);
+        }
+    }
+
+    /// Evidence class: synthetic. A verified table of the installed build is exact even when the
+    /// app bundles no table for that build, and it is never applied to another build.
+    #[test]
+    fn a_delivered_table_serves_a_build_the_app_does_not_bundle_and_no_other_build() {
+        let (json, hero) = delivered_json(7099);
+        let resolved = CooldownTable::resolve_with(7099, Some(&held(&json, true))).unwrap();
+        assert_eq!(
+            (resolved.source, resolved.table_build, resolved.exact),
+            (TableSource::Delivered, 7099, true)
+        );
+        assert!(resolved.table.get(&hero).is_some());
+        // The same file offered for another installed build reads as a table of 7099 only.
+        let other = CooldownTable::resolve_with(7100, Some(&held(&json, true))).unwrap();
+        assert_eq!(other.source, TableSource::Estimated);
+        assert_eq!(other.table_build, 7041);
+    }
+
+    /// Evidence class: synthetic. A file that does not read as a cooldown table of the installed
+    /// build is skipped and the next source applies; a file with the bytes of the bundled table
+    /// stays labelled bundled.
+    #[test]
+    fn a_delivered_file_that_is_no_table_or_the_bundled_table_does_not_change_the_label() {
+        let bundled = |json: &str| CooldownTable::resolve_with(7022, Some(&held(json, true)));
+        for bad in [
+            "not json",
+            "{}",
+            r#"{"schema":"kohbor.enemy-timer-cooldowns/2","build":7022,"heroes":[]}"#,
+            &delivered_json(7021).0,
+        ] {
+            let resolved = bundled(bad).expect("falls back");
+            assert_eq!(resolved.source, TableSource::Bundled, "{bad}");
+            assert_eq!(resolved.table, CooldownTable::for_build(7022).unwrap());
+        }
+        let same = bundled(COOLDOWN_TABLE_7022).unwrap();
+        assert_eq!(same.source, TableSource::Bundled);
+        let not_utf8 = CachedNumbers {
+            bytes: vec![0xff, 0xfe],
+            sha256: sha256(&[0xff, 0xfe]),
+            delivered: true,
+        };
+        let resolved = CooldownTable::resolve_with(7022, Some(&not_utf8)).unwrap();
+        assert_eq!(resolved.source, TableSource::Bundled);
+    }
+
+    /// Evidence class: synthetic. A value the delivered table does not give stays unknown.
+    #[test]
+    fn a_value_the_delivered_table_does_not_give_stays_unknown() {
+        let mut value: Value = serde_json::from_str(&delivered_json(7022).0).unwrap();
+        let hero = value["heroes"][0].clone();
+        let id = hero["hero_id"].as_str().unwrap().to_owned();
+        value["heroes"][0]["ultimate"]["status"] = Value::from("unknown");
+        value["heroes"][0]["bkb"]["status"] = Value::from("unknown");
+        let json = value.to_string();
+        let resolved = CooldownTable::resolve_with(7022, Some(&held(&json, true))).unwrap();
+        let cooldowns = resolved.table.get(&id).expect("hero is listed");
+        assert_eq!((cooldowns.ultimate, cooldowns.bkb), (None, None));
+        assert_eq!(resolved.table.get("npc_dota_hero_not_in_the_table"), None);
     }
 }
