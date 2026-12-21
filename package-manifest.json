@@ -518,13 +518,23 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 213466,
-      "sha256": "54e66947d19ef6511f47aaf47bd5a39e9aef7fe1d29f60c007a0db9790bdb53c"
+      "bytes": 191682,
+      "sha256": "c3e24510cf2900396cb713d9f42f4346f5e50f3e3232b833967c2f5289c8489d"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/config.rs",
       "bytes": 15428,
       "sha256": "eea785246797e120ad692a491d2ab4011c64151d8c120d6817144aa4ebd3982f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/pacing.rs",
+      "bytes": 9051,
+      "sha256": "8632d805718043a1af516852c06672fd6690050dc344ff60c861f806d4c62f4f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/roster_log.rs",
+      "bytes": 14457,
+      "sha256": "c9f5eb9d7a827d0b26a8e1644594fd0a1be3d52626fb3c0fbb58ab9c686bbefb"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/tests.rs",
