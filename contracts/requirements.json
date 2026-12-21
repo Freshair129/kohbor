@@ -12302,7 +12302,12 @@
         "procedure_refs": [
           "docs/quality/TEST-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-measure/src/engine.rs",
+          "crates/kohbor-measure/src/retention.rs",
+          "crates/kohbor-measure/src/copy.rs",
+          "crates/kohbor-measure/tests/measure.rs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-20"
@@ -12361,7 +12366,14 @@
         "procedure_refs": [
           "docs/quality/TEST-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-measure/src/spec.rs",
+          "crates/kohbor-measure/src/engine.rs",
+          "crates/kohbor-measure/tests/measure.rs",
+          "docs/data/measure-health-events.json",
+          "supabase/functions/measure-health/validate.ts",
+          "supabase/functions/measure-health/validate.test.mjs"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-20"
@@ -12420,7 +12432,12 @@
         "procedure_refs": [
           "docs/quality/TEST-PLAN.md"
         ],
-        "implementation_refs": [],
+        "implementation_refs": [
+          "crates/kohbor-measure/src/engine.rs",
+          "crates/kohbor-measure/tests/measure.rs",
+          "supabase/sql/20261222120000_measure_health.sql",
+          "supabase/functions/measure-health/index.ts"
+        ],
         "evidence_refs": [],
         "procedure_ids": [
           "TP-20"
