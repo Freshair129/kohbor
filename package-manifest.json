@@ -518,8 +518,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 191682,
-      "sha256": "c3e24510cf2900396cb713d9f42f4346f5e50f3e3232b833967c2f5289c8489d"
+      "bytes": 109963,
+      "sha256": "53cdaff3ec43ade76b34a553e66fc4d7cb5e22db0f24194d9ff3c53eb90c222f"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/config.rs",
@@ -540,6 +540,36 @@
       "path": "apps/desktop/src-tauri/src/capture_host/tests.rs",
       "bytes": 229145,
       "sha256": "9793c9f04a1d160ba43cd80a0afdda9ddae3135f03a5a9af31527cbb1fb93523"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/worker_analysis.rs",
+      "bytes": 18304,
+      "sha256": "84866d130e11039735c1e1b07d14bc2135e7f24f647a3892ae3e94387c2230bc"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/worker_diag.rs",
+      "bytes": 2571,
+      "sha256": "3f41772342850a9af50ef092291c86c346ec577b01567e737bceb93674bf5d43"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/worker_draft.rs",
+      "bytes": 18675,
+      "sha256": "4ff7d5df4d4e2b8af879da135296e90ee57c4b83ec7944f48d0baedecd638cf9"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/worker_proposal.rs",
+      "bytes": 9175,
+      "sha256": "6b09c25b6dc741d2728355eef7842e6a1a3658aacfb38d3fb6f1c34d1cd60b64"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/worker_publish.rs",
+      "bytes": 11089,
+      "sha256": "a6c79501e8154d733f976e54ba1b341fb702c09165deb7279849a5759775476d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/capture_host/worker_scoreboard.rs",
+      "bytes": 24730,
+      "sha256": "bbcb14d2768238fa95e1c9b60dace9f924cb836998c4c6d0742d9eb7e4f78df2"
     },
     {
       "path": "apps/desktop/src-tauri/src/clock.rs",
