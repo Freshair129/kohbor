@@ -7,6 +7,7 @@
 
 pub(crate) mod budget;
 pub(crate) mod config;
+pub(crate) mod host;
 pub(crate) mod ids;
 pub(crate) mod index;
 pub(crate) mod ledger;

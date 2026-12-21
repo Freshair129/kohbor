@@ -11299,7 +11299,10 @@
           "apps/desktop/src-tauri/src/lab_ui_evidence/service/worker.rs",
           "apps/desktop/src-tauri/src/lab_ui_evidence/service/helpers.rs",
           "apps/desktop/src-tauri/src/lab_ui_evidence/service/tests.rs",
-          "apps/desktop/src-tauri/src/lab_ui_evidence/windows_topology.rs"
+          "apps/desktop/src-tauri/src/lab_ui_evidence/windows_topology.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/host.rs",
+          "apps/desktop/src-tauri/src/intake.rs",
+          "apps/desktop/src-tauri/tests/command_acl.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [

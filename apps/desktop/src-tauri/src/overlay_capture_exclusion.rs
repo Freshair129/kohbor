@@ -5,7 +5,7 @@
 //! A player who wants overlays hidden from capture can start the app with `KOHBOR_HIDE_OVERLAYS_FROM_CAPTURE=1`
 //! until a settings switch exists.
 
-fn hide_from_capture_requested() -> bool {
+pub(crate) fn hide_from_capture_requested() -> bool {
     std::env::var("KOHBOR_HIDE_OVERLAYS_FROM_CAPTURE").is_ok_and(|value| value == "1")
 }
 
