@@ -11064,6 +11064,7 @@
           "apps/desktop/src-tauri/src/lab_ui_evidence/ledger.rs",
           "apps/desktop/src-tauri/src/lab_ui_evidence/topology.rs",
           "apps/desktop/src-tauri/src/lab_ui_evidence/viewer.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/screen_copy.rs",
           "apps/desktop/src-tauri/src/lab_ui_evidence/tests.rs",
           "apps/desktop/src-tauri/src/lab.rs",
           "tools/lab_ui_evidence.py",
