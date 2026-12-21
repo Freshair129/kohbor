@@ -33,8 +33,8 @@
     },
     {
       "path": "Cargo.toml",
-      "bytes": 1028,
-      "sha256": "8a743151fe1c339490fc6b3e5bccfb9ebff97ee2ae40109d87c57e38c87f12c4"
+      "bytes": 1052,
+      "sha256": "d747137ab328bb9a85ecf1ff26819c83fbe6da8a4987c2125c3421ff467ac095"
     },
     {
       "path": "GUIDE-TH.md",
@@ -17033,8 +17033,8 @@
     },
     {
       "path": "crates/kohbor-measure/src/engine.rs",
-      "bytes": 19064,
-      "sha256": "af3f5d7d007cc0a2e7118b38b1c38dfd65af0b83f28075d9b45a292d8f6efda1"
+      "bytes": 19622,
+      "sha256": "3e08b87d8c8113b894ec16928039b54902b15cb2715e85d3cdbbbb22d2e2bf13"
     },
     {
       "path": "crates/kohbor-measure/src/lib.rs",
@@ -17053,8 +17053,8 @@
     },
     {
       "path": "crates/kohbor-measure/tests/measure.rs",
-      "bytes": 28624,
-      "sha256": "bcc78a1dc550d12443aa278f41b3757ccbbf4d622b7f20ff117a4ac39df255f5"
+      "bytes": 30787,
+      "sha256": "cf40e4db4d29c362e4d022003a15d46bae122beb8a099750e2b1fd2f76f6cc4d"
     },
     {
       "path": "crates/kohbor-memory/Cargo.toml",
@@ -17673,8 +17673,8 @@
     },
     {
       "path": "docs/data/README.md",
-      "bytes": 8740,
-      "sha256": "d164dddc5f7619320a87ee8efa2e529b42716bf15714ecac5a6b8fb131a8629c"
+      "bytes": 8794,
+      "sha256": "f47536ddd3046f8b3bdda5250b197081ad9bd9bacdb52da5a90966c80ba9c1a0"
     },
     {
       "path": "docs/data/capture-findings.json",
@@ -19528,8 +19528,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 9736,
-      "sha256": "047eb32bd23518f9f8cdfd97e7d904ac9d275dc310cb3732ccf237136538b47c"
+      "bytes": 9800,
+      "sha256": "2568c4e2c5a461ff2b5ddd63e535e8ae38b78af89ce36c5f325484d71f913d32"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -19633,8 +19633,8 @@
     },
     {
       "path": "supabase/sql/20261222120000_measure_health.sql",
-      "bytes": 7059,
-      "sha256": "5c75af6cfe85588a423ca139f031a35659ca38a7ab29dadcce3844658334cc36"
+      "bytes": 7177,
+      "sha256": "25c13a8f831d17b134b90fbbbedddce216127fbe7943520080c95cfb924f423b"
     },
     {
       "path": "supabase/tools/make-invite-codes.mjs",
