@@ -9,6 +9,25 @@
   "images/npc_dota_neutral_kobold__portrait_landscape.png": "89504e470d0a1a0a73796e74686574696320696d6167652061",
   "images/npc_dota_neutral_alpha_wolf__portrait_landscape.png": "89504e470d0a1a0a73796e74686574696320696d6167652062"
  },
+ "next": {
+  "manifest": "{\n  \"schema\": \"kohbor.game-data-manifest/1\",\n  \"build\": 6997,\n  \"sequence\": 6,\n  \"published_at\": \"2026-12-21T00:00:00Z\",\n  \"files\": [\n    {\n      \"name\": \"gamedata-b6997.text.json\",\n      \"kind\": \"text\",\n      \"sha256\": \"9f4d98de39466bf3bea5fd7a0bbc2fca4dff55a40661724f995c817844c5963e\",\n      \"bytes\": 33\n    },\n    {\n      \"name\": \"images/npc_dota_neutral_kobold__portrait_landscape.png\",\n      \"kind\": \"image\",\n      \"sha256\": \"fd7161e3b20470983a7dbb7bac9cef160c774a386f3c14263fa8c274bcef1072\",\n      \"bytes\": 25\n    },\n    {\n      \"name\": \"images/npc_dota_neutral_alpha_wolf__portrait_landscape.png\",\n      \"kind\": \"image\",\n      \"sha256\": \"5f28847f465c07f0bfb04c9783338698958313ed53ff18c9fded4b0904eb623c\",\n      \"bytes\": 25\n    },\n    {\n      \"name\": \"images/npc_dota_neutral_harpy_scout__portrait_landscape.png\",\n      \"kind\": \"image\",\n      \"sha256\": \"fd7161e3b20470983a7dbb7bac9cef160c774a386f3c14263fa8c274bcef1072\",\n      \"bytes\": 25\n    },\n    {\n      \"name\": \"cooldowns-b6997.numbers.json\",\n      \"kind\": \"numbers\",\n      \"sha256\": \"81f1ac3e69951d05070182e02d779fb0f65818fa8cce5ab60dadcf7add2c3c46\",\n      \"bytes\": 26\n    }\n  ],\n  \"signature\": {\n    \"format\": \"minisign\",\n    \"minisig\": \"untrusted comment: Kohbor game-data TEST key, not a trust root\\nRUR7DTpTEYyOpjB4S1nO4rziWbGrZJSDKYafAzM97iHBrhBBGuMjGDX6xpUuGiCuQEAB/9Pk6wVx7ewcHN/byfgD7BA5+yvv6gA=\\ntrusted comment: build 6997 sequence 6\\nfPmriYlT8yZeb5PbJNzF7Ldjt+mPNHOXstaZHm3Mi2jmODsgeRqkZLKipbplf/aJCKE9qmnr0ejWB4VYnQ8rDA==\\n\"\n  }\n}\n",
+  "files": {
+   "gamedata-b6997.text.json": "{\"build\":6997,\"units\":{\"next\":1}}",
+   "cooldowns-b6997.numbers.json": "{\"build\":6997,\"heroes\":[]}",
+   "images/npc_dota_neutral_kobold__portrait_landscape.png": "89504e470d0a1a0a73796e74686574696320696d6167652061",
+   "images/npc_dota_neutral_alpha_wolf__portrait_landscape.png": "89504e470d0a1a0a73796e74686574696320696d6167652063",
+   "images/npc_dota_neutral_harpy_scout__portrait_landscape.png": "89504e470d0a1a0a73796e74686574696320696d6167652061"
+  }
+ },
+ "broken": {
+  "manifest": "{\n  \"schema\": \"kohbor.game-data-manifest/1\",\n  \"build\": 6997,\n  \"sequence\": 7,\n  \"published_at\": \"2026-12-21T00:00:00Z\",\n  \"files\": [\n    {\n      \"name\": \"gamedata-b6997.text.json\",\n      \"kind\": \"text\",\n      \"sha256\": \"3f9d397218a744f6d64d14e81de1eb0d92d47b99c66137b7349e624e68f3e425\",\n      \"bytes\": 25\n    },\n    {\n      \"name\": \"images/npc_dota_neutral_kobold__portrait_landscape.png\",\n      \"kind\": \"image\",\n      \"sha256\": \"ee3262ea40d8ada614632524ea95d0c1015f461d8cf7f4710fed13fe792ceb84\",\n      \"bytes\": 27\n    },\n    {\n      \"name\": \"images/npc_dota_neutral_alpha_wolf__portrait_landscape.png\",\n      \"kind\": \"image\",\n      \"sha256\": \"5bfcf7469861851a5bd8369df6fd7c0b468f8ef087e08eacdb8cf0de5dd7ba2d\",\n      \"bytes\": 25\n    },\n    {\n      \"name\": \"cooldowns-b6997.numbers.json\",\n      \"kind\": \"numbers\",\n      \"sha256\": \"9170d5b2ba9ea7edf7b8a937fbf30e9275a62a68bb2dafe9ced874ae803f097c\",\n      \"bytes\": 6\n    }\n  ],\n  \"signature\": {\n    \"format\": \"minisign\",\n    \"minisig\": \"untrusted comment: Kohbor game-data TEST key, not a trust root\\nRUR7DTpTEYyOpg1na6Qd6RV1PidLoGSqs93XyaTh3U6spmKQv4I9Zy9BXJFJUNXzEy/T3KHJA22i0UpGYDuI82WF3GLj3+PPJAw=\\ntrusted comment: build 6997 sequence 7\\nJ31CVbKulfiJwN9CtJXNVEifjG2Bi3/5OoR4GBc66SY99D2J2fNqbGP0XStIm87B9uy3GadcvqQwjYFjGEiFDQ==\\n\"\n  }\n}\n",
+  "files": {
+   "gamedata-b6997.text.json": "{\"build\":6998,\"units\":{}}",
+   "cooldowns-b6997.numbers.json": "[6997]",
+   "images/npc_dota_neutral_kobold__portrait_landscape.png": "4749463839612073796e7468657469632c206e6f74206120706e67",
+   "images/npc_dota_neutral_alpha_wolf__portrait_landscape.png": "89504e470d0a1a0a73796e74686574696320696d6167652062"
+  }
+ },
  "cases": [
   {
    "name": "valid",
