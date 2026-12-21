@@ -3878,7 +3878,7 @@
       "decided_on": "2026-12-18",
       "channel": "owner words in chat to the lead (an agent); recorded by an agent. The owner was answering the change request proposal docs/governance/proposals/CR-VOICE-INGAME-ORB-AND-INTERFACE-SOUNDS-PROPOSAL.md, which asks three questions in its section 4 and marks one option as recommended for Point A and one for Point B.",
       "owner_words": "ตามที่แนะนำ",
-      "decision": "The owner replied \"ตามที่แนะนำ\" (\"as recommended\") to the three questions of section 4 of the change request proposal. The lead session (an agent) reads this as follows; the owner's words are only \"ตามที่แนะนำ\", and the three readings below are the lead's reading, not the owner's words. (1) Point A, the orb microphone ring against UI-009: option A2. A new requirement states the passive voice indicator, and UI-009 gains only a one-line exception pointer to it; the dwell rule of UI-009 stays as it is for everything interactive. (2) Point B, the missing class for sounds that carry no event: option B1. A sixth class \"interface sound\" is added to section 4 of EVENT-AUDIO-SPEC. (3) Question 3: yes. An agent may draft the requirement text and the design text as a normal change request record under docs/governance/records/, and that draft comes back to the owner for reading before any code and before any edit of contracts/requirements.json, UI-009 or EVENT-AUDIO-SPEC. The options not chosen under this reading are A1, A3, A4, B2, B3 and B4. The owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged by this record. This record changes no requirement text, acceptance criterion or threshold, edits no design document and authorises no build, commit, push, pull request, merge or real-microphone try-out.",
+      "decision": "The owner replied \"ตามที่แนะนำ\" (\"as recommended\") to the three questions of section 4 of the change request proposal. The lead session (an agent) reads this as follows; the owner's words are only \"ตามที่แนะนำ\", and the three readings below are the lead's reading, not the owner's words. (1) Point A, the orb microphone ring against UI-009: option A2. A new requirement states the passive voice indicator, and UI-009 gains only a one-line exception pointer to it; the dwell rule of UI-009 stays as it is for everything interactive. (2) Point B, the missing class for sounds that carry no event: option B1. A sixth class \"interface sound\" is added to section 4 of EVENT-AUDIO-SPEC. (3) Question 3: yes. The proposal marked no option as recommended for this question (only A2 and B1 carried that mark), so reading \"ตามที่แนะนำ\" as \"yes\" here is the lead's reading, not the owner's words; the owner then read the draft and asked for it to be applied (DEC-VOICE-ORB-APPLY-20261219). An agent may draft the requirement text and the design text as a normal change request record under docs/governance/records/, and that draft comes back to the owner for reading before any code and before any edit of contracts/requirements.json, UI-009 or EVENT-AUDIO-SPEC. The options not chosen under this reading are A1, A3, A4, B2, B3 and B4. The owner's instruction of 2026-12-15 (no voice try-out until the other pending features are done) is unchanged by this record. This record changes no requirement text, acceptance criterion or threshold, edits no design document and authorises no build, commit, push, pull request, merge or real-microphone try-out.",
       "reason": "DEC-VOICE-INGAME-INTERACTION-20261216 accepted four earcons and the orb microphone ring in principle. Neither can be built against UI-009 (reveal only after pointer dwell; never in exclusive fullscreen or without Dota foreground) and EVENT-AUDIO-SPEC section 4 (five classes, none for a sound that carries no event) as they are written. The proposal listed the options and recommended A2 and B1; the owner answered \"as recommended\".",
       "alternatives_considered": [
         "A1 (amend UI-009 itself with a second reveal cause): not selected under the lead's reading.",
@@ -4320,6 +4320,51 @@
       "draft_ref": "docs/governance/records/2026-12-21-cr-gamedata-text-images.md",
       "safe_interim": "Until the app-side steps are built and the owner has made a key and published a signed manifest, the app requests nothing: the enemy timers use the bundled tables and the Game Data page reads the installer folder or shows unit ids and placeholders.",
       "closure_evidence": "Applied with this record: UPDATE-006 and UPDATE-007 in contracts/requirements.json, UI-007, UI-025 and DATA-006 amended, contracts/game-data-manifest.schema.json, SECURITY-PRIVACY 0.3.14, the DECISION-LOG entry of 2026-12-21. Evidence for both new requirements is NOT_RUN; nothing is built."
+    },
+    {
+      "id": "DEC-VOICE-C6-BUILD-RELEASE-20261221",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "The release of the C6 interface-sound build of 2026-12-21 (PRs 295, 303, 304, 307, 308), the source of the four sounds, and the owner's 2026-12-15 no-try-out instruction. It edits no requirement, acceptance criterion, threshold or design document and does not clear the rights of any sound.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-21",
+      "proposed_on": "2026-12-21",
+      "channel": "owner words in chat to the lead (an agent), answering the three questions this record asked; for question 2 the lead asked again what \"RWANG\" meant and the owner chose an option in the chat question dialog; recorded by an agent.",
+      "owner_words": "1.ปล่อย 2.ใช้เสียง RWANG 3.เปิดให้ทดสอบได้ตามลำดับงาน. Dialog answer for question 2: \"ใช้ตัดคำพูด RWANG เป็นเสียง 4 อัน\".",
+      "decision": "The owner answered the three questions of this record. The readings are the lead's (an agent), not the owner's words. (1) \"ปล่อย\": \"ทำส่วนที่ยังไม่ได้ทำต่อ\" of 2026-12-21 is read as the release of B-2 to B-4 (the AudioClass::Interface class, the host admission path, the voice cues), so the code merged on 2026-12-21 (PRs 304, 307, 308) stands as owner-released. This is an exception to the order of O-18 (build C6 only after the owner has chosen the sounds); the owner has now chosen a source for the sounds (2). B-5, the acceptance run, is not a separate release here (see 3). (2) \"ใช้เสียง RWANG\" with the dialog answer \"ใช้ตัดคำพูด RWANG เป็นเสียง 4 อัน\": the four sounds (open, got-it, no, blocked) are to be made by cutting spoken words from the RWANG synthetic announcer voice; the four files generated by an agent on 2026-12-21 (tools/audio/gen_interface_sounds.py) are therefore placeholders until they are replaced. (3) \"เปิดให้ทดสอบได้ตามลำดับงาน\": the instruction of 2026-12-15 (no voice try-out until the other pending features are done) is read as lifted for tests that come in the order of the work plan (B-5 and the ring checks A-5 of docs/governance/records/2026-12-20-slice-plan-voice-orb-ring-and-interface-sound.md); each native or acoustic run still follows its own slice and prerequisites, and the owner's own try-out stays the closing evidence.",
+      "reason": "Agent governance review, source reading only. DEC-VOICE-ORB-O16-O18-20261220 records the owner's answer to O-18: the sixth class C6 is built only after the owner has chosen the four sounds (open, got-it, no, blocked). The slice plan docs/governance/records/2026-12-20-slice-plan-voice-orb-ring-and-interface-sound.md (B-0, Q-4) repeats it: no B-1 tests before B-0 unless the owner releases it. The run report coord:runs/c6-interface-sound-20261221/B1.report.md says the owner released B-1 only (\"ปล่อย B-1 ก่อน\") and that B-0 and B-2 to B-5 were not released; the B-1 pull request (295) says the same. The same day PR 304 (B-2 to B-4: the AudioClass::Interface class, host admission, voice cues) and PR 303 (four sounds and a generator written by an agent, README: original synthesized sine tones) were merged, then PR 307 (bundled as an app resource) and PR 308. The only later owner words on record are in DEC-VOICE-006-C6-DETAILS-20261221: \"ตอบคำถามหัวข้อ 4 ของ B1.review.md\", \"ตามที่แนะนำ\" and \"ทำส่วนที่ยังไม่ได้ทำต่อ\", given when the lead asked to write four spec answers; that record releases nothing and says the final sounds are not decided. No record in the repository or in the ledger shows that the owner released B-2 to B-4, or accepted the agent-generated files as the sounds of B-0.",
+      "alternatives_considered": [
+        "Question 2, the four generated sounds accepted as the first set: not selected; the owner chose RWANG.",
+        "Question 2, other RWANG sounds supplied as files: not selected; the owner chose cut speech.",
+        "Question 2, keep the generated files and change later: not selected; they are placeholders now."
+      ],
+      "affected_requirement_ids": [
+        "VOICE-006"
+      ],
+      "not_decided": [
+        "A conflict the owner's choice creates and nobody has resolved: EVENT-AUDIO-SPEC section 4 defines C6 as short non-verbal sounds that carry no event and no content, and VOICE-006 and the C6 paragraph repeat that a C6 sound carries no content. Spoken words cut from RWANG are speech. Neither text is edited here; it needs an owner decision and a change request (change the wording of C6, or choose non-spoken sounds), and until then the text stands as written",
+        "Rights: the RWANG kit in demo/voice is marked synthetic, INTERNAL DEMO ONLY, not for distribution, with licence and provenance unresolved (F5-TTS-THAI output, weights CC BY-NC-4.0; DEC-CRITICAL-MEDIA). Rights are the owner's rights team's; this record clears nothing, and no cut clip may be bundled in the app or in a build for distribution until they say so",
+        "Which words become open, got-it, no and blocked, who cuts them, and the length and loudness limits (the README of the generated set says at most 250 ms and about -18 dBFS peak; whether that applies to speech is not decided)",
+        "Where the files live: the pack and its audio are outside git (F:/kohbor-demo/packs); the bundled resource folder of the app is in git. No file is added by this record",
+        "Whether the lifting in (3) reaches a try-out with the owner's real microphone and speech, or only the harness runs of the slice plan; the owner's own try-out is the closing evidence either way",
+        "All native, live and acoustic evidence of VOICE-006 and UI-045 stays NOT_RUN"
+      ],
+      "related": [
+        "DEC-VOICE-ORB-O16-O18-20261220",
+        "DEC-VOICE-006-C6-DETAILS-20261221",
+        "DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218",
+        "DEC-VOICE-ORB-APPLY-20261219",
+        "DEC-VOICE-INGAME-INTERACTION-20261216",
+        "DEC-EVENT-AUDIO",
+        "DEC-CRITICAL-MEDIA"
+      ],
+      "affected_need_ids": [
+        "PN-006",
+        "PN-013"
+      ],
+      "safe_interim": "The merged code stays on main with synthetic tests only. The four generated files stay bundled as placeholders; they are not the owner's choice and are not to be shipped as such. No RWANG clip is added to git, to the app resources or to any build until the rights team answers and the C6 wording conflict is decided. The safe_interim of DEC-VOICE-ORB-RING-AND-INTERFACE-SOUND-20261218 (no earcon is added) describes 2026-12-18 and no longer matches main; this record is the note on that.",
+      "closure_evidence": "The owner (and the rights team) decide the C6 wording against speech and the rights of the RWANG clips; the cut sounds replace the placeholders through a reviewed change; the owner's own try-out with real speech (native, live and acoustic evidence are NOT_RUN today)."
     },
     {
       "id": "DEC-MEASURE-HEALTH-20261221",
