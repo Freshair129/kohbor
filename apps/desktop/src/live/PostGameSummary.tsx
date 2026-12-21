@@ -166,6 +166,7 @@ export function PostGameSummary({ summary, locale, onClose, onOpenReplay, onOpen
             {metric.comparison && <span className="live-postgame-stat-comparison">{metric.comparison.label}: {metric.comparison.value} · P{Math.round(metric.comparison.percentile)}</span>}
           </div>)}
         </dl>
+        {summary.heroHeader.benchmarkSource && <small className="live-postgame-stat-comparison">{text.benchmarks}: {summary.heroHeader.benchmarkSource}</small>}
       </section>
 
       <div className="live-postgame-controls-row">

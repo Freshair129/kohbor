@@ -314,7 +314,11 @@ const LABEL_GUARDED: &[LabelGuardGroup] = &[
     },
     LabelGuardGroup {
         path: "src/commands.rs",
-        commands: &["draft_stats_prefs_set", "hero_benchmarks_set"],
+        commands: &[
+            "draft_stats_prefs_set",
+            "hero_benchmarks_set",
+            "hero_benchmarks_bracket_set",
+        ],
         allowed_labels: &["control"],
         body_marker: "webview.label(),",
         helper_checks: &[

@@ -9,6 +9,8 @@ const SCHEMA_VERSION: u8 = 1;
 pub(crate) struct DraftStatsPrefs {
     pub(crate) hero_stats_consent: bool,
     pub(crate) benchmarks_on: bool,
+    /// Separate opt-in: add the player's own selected bracket to the OpenDota benchmarks request.
+    pub(crate) benchmarks_bracket_on: bool,
     pub(crate) draft_bar_enabled: bool,
     pub(crate) position: Option<u8>,
     pub(crate) bracket: Option<u8>,
@@ -19,6 +21,7 @@ impl Default for DraftStatsPrefs {
         Self {
             hero_stats_consent: false,
             benchmarks_on: false,
+            benchmarks_bracket_on: false,
             draft_bar_enabled: true,
             position: None,
             bracket: None,
@@ -33,6 +36,8 @@ struct StoredPrefs {
     hero_stats_consent: bool,
     #[serde(default)]
     benchmarks_on: bool,
+    #[serde(default)]
+    benchmarks_bracket_on: bool,
     draft_bar_enabled: bool,
     #[serde(deserialize_with = "required_option")]
     position: Option<u8>,
@@ -65,6 +70,7 @@ impl TryFrom<StoredPrefs> for DraftStatsPrefs {
         Ok(Self {
             hero_stats_consent: stored.hero_stats_consent,
             benchmarks_on: stored.benchmarks_on,
+            benchmarks_bracket_on: stored.benchmarks_bracket_on,
             draft_bar_enabled: stored.draft_bar_enabled,
             position: stored.position,
             bracket: stored.bracket,
@@ -94,6 +100,9 @@ pub(crate) fn patch_prefs(
             }
             "benchmarks_on" => {
                 next.benchmarks_on = value.as_bool().ok_or("DRAFT_STATS_PREFS_INVALID")?;
+            }
+            "benchmarks_bracket_on" => {
+                next.benchmarks_bracket_on = value.as_bool().ok_or("DRAFT_STATS_PREFS_INVALID")?;
             }
             "draft_bar_enabled" => {
                 next.draft_bar_enabled = value.as_bool().ok_or("DRAFT_STATS_PREFS_INVALID")?;
@@ -140,6 +149,7 @@ impl PrefsStore {
             schema_version: SCHEMA_VERSION,
             hero_stats_consent: prefs.hero_stats_consent,
             benchmarks_on: prefs.benchmarks_on,
+            benchmarks_bracket_on: prefs.benchmarks_bracket_on,
             draft_bar_enabled: prefs.draft_bar_enabled,
             position: prefs.position,
             bracket: prefs.bracket,
@@ -162,6 +172,7 @@ mod tests {
             DraftStatsPrefs {
                 hero_stats_consent: false,
                 benchmarks_on: false,
+                benchmarks_bracket_on: false,
                 draft_bar_enabled: true,
                 position: None,
                 bracket: None,
@@ -193,6 +204,7 @@ mod tests {
             Some(DraftStatsPrefs {
                 hero_stats_consent: true,
                 benchmarks_on: false,
+                benchmarks_bracket_on: false,
                 draft_bar_enabled: false,
                 position: Some(5),
                 bracket: Some(8),
@@ -217,9 +229,34 @@ mod tests {
             json!({"position": 0}),
             json!({"bracket": 9}),
             json!({"draft_bar_enabled": 1}),
+            json!({"benchmarks_bracket_on": 1}),
+            json!({"benchmarks_bracket_on": null}),
             json!({}),
         ] {
             assert!(patch_prefs(&current, &invalid).is_err());
         }
+    }
+
+    #[test]
+    fn bracket_opt_in_is_off_by_default_patchable_and_persisted() {
+        assert!(!DraftStatsPrefs::default().benchmarks_bracket_on);
+        let next = patch_prefs(
+            &DraftStatsPrefs::default(),
+            &json!({"benchmarks_bracket_on": true}),
+        )
+        .unwrap();
+        assert!(next.benchmarks_bracket_on);
+        assert!(
+            !next.benchmarks_on,
+            "the new opt-in must not switch on the main consent"
+        );
+        let dir =
+            std::env::temp_dir().join(format!("kohbor-draft-prefs-bracket-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let store = PrefsStore::in_data_dir(&dir);
+        store.save(&next).unwrap();
+        assert_eq!(store.load(), next);
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

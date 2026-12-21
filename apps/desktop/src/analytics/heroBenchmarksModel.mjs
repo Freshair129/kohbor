@@ -1,3 +1,5 @@
+import { bracketLabel } from "../draft/draftColumnModel.ts";
+
 export const HERO_BENCHMARK_METRICS = Object.freeze([
   { key: "gold_per_min", label: "ทองต่อนาที", observedKey: "gpm" },
   { key: "xp_per_min", label: "ประสบการณ์ต่อนาที", observedKey: "xpm" },
@@ -39,6 +41,25 @@ function safeBudget(value) {
   return Number.isFinite(value) ? Math.max(0, Math.min(4, Math.floor(value))) : 0;
 }
 
+/**
+ * The bracket the shown data was fetched for. null/undefined means all ranks; an integer 1..8 is the rank
+ * filter the player chose (never a measured rank); anything else is unknown and is never labelled as a bracket.
+ */
+export function heroBenchmarkBracket(bracket) {
+  if (bracket === null || bracket === undefined) return { known: true, bracket: null };
+  return Number.isInteger(bracket) && bracket >= 1 && bracket <= 8
+    ? { known: true, bracket } : { known: false, bracket: null };
+}
+
+/** Source label naming the bracket filter, or all ranks only when no bracket was requested. */
+export function heroBenchmarkPopulation(bracket) {
+  const parsed = heroBenchmarkBracket(bracket);
+  if (!parsed.known) return "ไม่ทราบแรงก์ของข้อมูลเทียบ · คำนวณ percentile ในเครื่อง";
+  return parsed.bracket === null
+    ? "ข้อมูลครอบคลุมทุกแรงก์ · คำนวณ percentile ในเครื่อง"
+    : `ข้อมูลเทียบตามแรงก์ที่เลือก: ${bracketLabel(parsed.bracket)} · คำนวณ percentile ในเครื่อง`;
+}
+
 /** Pure renderer model. Benchmark data is only compared with the replay on this device. */
 export function buildHeroBenchmarksViewModel({
   enabled = false,
@@ -47,6 +68,7 @@ export function buildHeroBenchmarksViewModel({
   benchmarks = null,
   observed = {},
   fetchedAt = null,
+  bracket = null,
 } = {}) {
   const state = !enabled ? "disabled" : ["loading", "ready", "offline", "budget_exhausted", "unknown"].includes(requestState)
     ? requestState : "unknown";
@@ -65,7 +87,8 @@ export function buildHeroBenchmarksViewModel({
     budgetUsed: safeBudget(budgetUsed),
     budgetText: `ใช้ไป ${safeBudget(budgetUsed)}/4 ใน 24 ชม.`,
     attribution: "ข้อมูลเทียบ: OpenDota",
-    population: "ข้อมูลครอบคลุมทุกแรงก์ · คำนวณ percentile ในเครื่อง",
+    bracket: heroBenchmarkBracket(bracket).bracket,
+    population: heroBenchmarkPopulation(bracket),
     fetchedAt: Number.isFinite(fetchedAt) && fetchedAt > 0 ? fetchedAt : null,
     metrics,
   };

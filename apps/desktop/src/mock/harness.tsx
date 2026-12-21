@@ -93,6 +93,7 @@ let callbackId = 0;
 let eventId = 0;
 let playbackSequence = 0;
 let mockHeroBenchmarksOn = false;
+let mockHeroBracketOn = false;
 type MockReplayState = "not_found" | "available" | "queued" | "parsing" | "ready" | "failed" | "needs_pack" | "auto_parse_off"
   | "off" | "waiting_for_match_end" | "looking_up" | "requested" | "downloading" | "not_available_yet" | "expired" | "rate_limited" | "offline";
 let mockStage2ReplayState: MockReplayState = "available";
@@ -142,6 +143,9 @@ function mockHeroBenchmarksView(state: "disabled" | "unknown" = "unknown") {
     budget_used: 0,
     hero_id: null,
     fetched_at_ms: null,
+    // Synthetic mock: the browser harness never fetches, so there is no bracket-specific data.
+    bracket_enabled: mockHeroBenchmarksOn && mockHeroBracketOn,
+    bracket: null,
     benchmarks: null,
   };
 }
@@ -707,6 +711,14 @@ export function installMockHarness() {
         requireArgs(command, args, ["enabled"]);
         if (typeof args.enabled !== "boolean") throw "BENCHMARKS_PREFS_INVALID";
         mockHeroBenchmarksOn = args.enabled;
+        if (!args.enabled) mockHeroBracketOn = false;
+        return mockHeroBenchmarksView();
+      }
+      if (command === "hero_benchmarks_bracket_set") {
+        requireArgs(command, args, ["enabled"]);
+        if (typeof args.enabled !== "boolean") throw "BENCHMARKS_PREFS_INVALID";
+        if (args.enabled && !mockHeroBenchmarksOn) throw "BENCHMARKS_DISABLED";
+        mockHeroBracketOn = args.enabled;
         return mockHeroBenchmarksView();
       }
       if (command === "hero_benchmarks_get") {

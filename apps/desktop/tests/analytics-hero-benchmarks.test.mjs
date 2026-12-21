@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildHeroBenchmarksViewModel,
+  heroBenchmarkBracket,
   interpolatePercentile,
   observedHeroBenchmarkMetrics,
 } from "../src/analytics/heroBenchmarksModel.mjs";
@@ -67,4 +68,36 @@ test("replay metrics use only available bundle values and keep missing duration 
     kpm: 0.6,
   });
   assert.equal(observedHeroBenchmarkMetrics({ final: { lh: 240 } }, null).lhpm, null);
+});
+
+test("bracket null is labelled all ranks and a chosen bracket is named, never both", () => {
+  const base = { enabled: true, requestState: "ready", benchmarks: syntheticBenchmarks };
+  for (const bracket of [undefined, null]) {
+    const model = buildHeroBenchmarksViewModel({ ...base, bracket });
+    assert.equal(model.bracket, null);
+    assert.equal(model.population, "ข้อมูลครอบคลุมทุกแรงก์ · คำนวณ percentile ในเครื่อง");
+  }
+  const crusader = buildHeroBenchmarksViewModel({ ...base, bracket: 3 });
+  assert.equal(crusader.bracket, 3);
+  assert.equal(crusader.population, "ข้อมูลเทียบตามแรงก์ที่เลือก: Crusader · คำนวณ percentile ในเครื่อง");
+  assert.equal(crusader.population.includes("ทุกแรงก์"), false);
+});
+
+test("invalid bracket stays unknown and is never labelled as a bracket or as all ranks", () => {
+  for (const bracket of [0, 9, 2.5, "3", NaN]) {
+    const model = buildHeroBenchmarksViewModel({ enabled: true, requestState: "ready", benchmarks: syntheticBenchmarks, bracket });
+    assert.equal(model.bracket, null);
+    assert.equal(model.population, "ไม่ทราบแรงก์ของข้อมูลเทียบ · คำนวณ percentile ในเครื่อง");
+  }
+  assert.deepEqual(heroBenchmarkBracket(8), { known: true, bracket: 8 });
+  assert.equal(heroBenchmarkBracket(0).known, false);
+});
+
+test("bracket does not change percentile values and missing metrics are not zero filled", () => {
+  const model = buildHeroBenchmarksViewModel({
+    enabled: true, requestState: "ready", benchmarks: syntheticBenchmarks, bracket: 5, observed: { gpm: 375 },
+  });
+  assert.equal(model.metrics.find((metric) => metric.key === "gold_per_min").percentile, 30);
+  assert.equal(model.metrics.find((metric) => metric.key === "xp_per_min").value, null);
+  assert.equal(model.metrics.find((metric) => metric.key === "xp_per_min").percentile, null);
 });

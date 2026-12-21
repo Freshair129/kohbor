@@ -7,6 +7,7 @@ use super::{
     kept_focus, panel_rect, patch_prefs, Foreground, Geometry, Machine, OrbPrefs, PrefsStore,
     CLICK_SETTLE, ORB_LABEL,
 };
+use crate::command_error::CommandResult;
 use crate::intake::lock;
 use crate::mixer::Slot;
 use serde_json::{json, Value};
@@ -610,7 +611,7 @@ fn mixer_set_inner(
 #[tauri::command]
 pub(crate) async fn orb_prefs_get(
     state: tauri::State<'_, crate::AppState>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     Ok(state.orb.prefs_json())
 }
 
@@ -622,7 +623,7 @@ pub(crate) async fn orb_prefs_set(
     window: tauri::WebviewWindow<tauri::Wry>,
     state: tauri::State<'_, crate::AppState>,
     patch: Value,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_window(&window, &["control"])?;
     let (previous, next) = {
         let mut prefs = lock(&state.orb.prefs);
@@ -675,12 +676,12 @@ pub(crate) async fn orb_click(
     window: tauri::WebviewWindow<tauri::Wry>,
     state: tauri::State<'_, crate::AppState>,
     target: String,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_window(&window, &[ORB_LABEL])?;
     let target: &'static str = match target.as_str() {
         "disc" => "disc",
         "close" => "close",
-        _ => return Err("ORB_TARGET_INVALID".to_owned()),
+        _ => return Err("ORB_TARGET_INVALID".into()),
     };
     if let Err(code) = state.orb.guard(&app, target, target == "close") {
         crate::log_info!(
@@ -690,7 +691,7 @@ pub(crate) async fn orb_click(
             target = target,
             code = code.clone()
         );
-        return Err(code);
+        return Err(code.into());
     }
     let shared = state.orb.shared().ok_or("ORB_NOT_RUNNING")?;
     let open = {
@@ -710,7 +711,7 @@ pub(crate) async fn orb_click(
                         code = code,
                         zone = format!("{:?}", shared.machine.zone)
                     );
-                    return Err(code.to_owned());
+                    return Err(code.into());
                 }
             },
             _ => {
@@ -732,13 +733,13 @@ pub(crate) async fn orb_panel_height(
     state: tauri::State<'_, crate::AppState>,
     height: f64,
     width: f64,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_window(&window, &[ORB_LABEL])?;
     let shared = state.orb.shared().ok_or("ORB_NOT_RUNNING")?;
     let result = {
         let mut shared = lock(&shared);
         if !shared.machine.panel_open() {
-            return Err("ORB_PANEL_CLOSED".to_owned());
+            return Err("ORB_PANEL_CLOSED".into());
         }
         let rect = shared
             .geometry
@@ -756,7 +757,7 @@ pub(crate) async fn orb_panel_height(
                     "panel_unplaceable",
                     "panel would cover a protected region; kept closed"
                 );
-                Err("ORB_PANEL_UNPLACEABLE".to_owned())
+                Err("ORB_PANEL_UNPLACEABLE".into())
             }
         }
     };
@@ -768,7 +769,7 @@ pub(crate) async fn orb_panel_height(
 pub(crate) async fn mixer_get(
     window: tauri::WebviewWindow<tauri::Wry>,
     state: tauri::State<'_, crate::AppState>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_window(&window, &["control", ORB_LABEL])?;
     let snapshot = mixer_snapshot(&state)?;
     Ok(reply(&state, Ok(snapshot)))
@@ -783,7 +784,7 @@ pub(crate) async fn mixer_set(
     window: tauri::WebviewWindow<tauri::Wry>,
     state: tauri::State<'_, crate::AppState>,
     request: Value,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_window(&window, &["control", ORB_LABEL])?;
     if window.label() == ORB_LABEL {
         state.orb.guard(&app, "panel", true)?;
@@ -798,7 +799,7 @@ pub(crate) async fn mixer_focus_toggle(
     app: tauri::AppHandle<tauri::Wry>,
     window: tauri::WebviewWindow<tauri::Wry>,
     state: tauri::State<'_, crate::AppState>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_window(&window, &["control", ORB_LABEL])?;
     if window.label() == ORB_LABEL {
         state.orb.guard(&app, "focus", true)?;
