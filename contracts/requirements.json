@@ -2,7 +2,7 @@
   "schema_version": "1.3.0",
   "spec_version": "0.3.6",
   "status": "draft",
-  "updated": "2026-12-11",
+  "updated": "2026-12-21",
   "all_new_build_evidence": "NOT_RUN",
   "target_milestone_rule": "Earliest docs/delivery/SDP.md milestone that must deliver an implementation of the requirement. Planning metadata only: it does not change scope, priority or acceptance, and final release acceptance remains M8.",
   "requirements": [
@@ -3814,13 +3814,13 @@
       "target_milestone": "M6",
       "basis": "owner_decision",
       "decision_basis": "DEC-PICK-STATS",
-      "statement": "For the v1 suggestions list the native host shall send no user- or match-specific data. It shall fetch only fixed public aggregate table requests, at most four per rolling 24 h, and filter locally using the deck-selected position and bracket. The existing pick-card own-hero-ID flow remains separately permitted under consent. Player names, account and match identifiers, hero IDs, voice, memory and all other match context shall not be sent for the v1 list. Counter suggestions make no request: they use only the reviewed table shipped with the app, and identified enemy or ally heroes are never sent. A table request counts toward the four once the host attempts to connect or send, whether it then succeeds or fails (connect failure, timeout, HTTP error, invalid body); a request that fails during local setup before any connect or send, or is cancelled before send, does not count (owner decision 2026-11-22). The cap stays four per rolling 24 h.",
+      "statement": "For the v1 suggestions list the native host shall send no user- or match-specific data. It shall fetch only fixed public aggregate table requests, at most four per rolling 24 h, and filter locally using the deck-selected position and bracket. The existing pick-card own-hero-ID flow remains separately permitted under consent; it may carry only the own hero ID and, within the approved ceiling, an optional manually selected bracket, and the current implementation sends the own hero ID only. Sending the bracket on that route requires an owner-approved change request and a consent specification that names the field. The OpenDota hero benchmarks route is separate (STATS-005). Player names, account and match identifiers, hero IDs, voice, memory and all other match context shall not be sent for the v1 list. Counter suggestions make no request: they use only the reviewed table shipped with the app, and identified enemy or ally heroes are never sent. A table request counts toward the four once the host attempts to connect or send, whether it then succeeds or fails (connect failure, timeout, HTTP error, invalid body); a request that fails during local setup before any connect or send, or is cancelled before send, does not count (owner decision 2026-11-22). The cap stays four per rolling 24 h.",
       "failure_behavior": "Reject requests with extra or invalid fields before transport. Do not serialize a wider game, account or draft object or substitute a missing own hero ID.",
       "acceptance": {
         "scenario_id": "AC-STATS-002",
         "given": "public hero statistics consent is on and test data contains the own hero, an optional manual bracket and forbidden fields",
         "when": "the host constructs and sends a valid request, then receives negative cases with an extra field including each forbidden data class",
-        "then": "v1 list requests are fixed public table requests, no more than four per rolling 24 h counting every request that attempted to connect or send and none that failed or was cancelled before any network I/O, with no user- or match-specific fields; position and bracket filtering occurs locally, and counter suggestions cause no request and send no identified hero. The separate pick-card flow continues to carry only the admitted own hero ID and optional manual bracket, and forbidden context is rejected before send"
+        "then": "v1 list requests are fixed public table requests, no more than four per rolling 24 h counting every request that attempted to connect or send and none that failed or was cancelled before any network I/O, with no user- or match-specific fields; position and bracket filtering occurs locally, and counter suggestions cause no request and send no identified hero. The separate pick-card flow carries only the admitted own hero ID and, within the approved ceiling, an optional manual bracket; the current implementation sends the own hero ID only and no bracket (STATS-004), and forbidden context is rejected before send"
       },
       "verification": {
         "required_evidence": [
@@ -3988,6 +3988,77 @@
       "design_refs": [
         "docs/design/SDD.md",
         "docs/governance/records/2026-11-22-cr-item-suggestions.md",
+        "docs/security/SECURITY-PRIVACY.md"
+      ],
+      "primary_design_component_id": "CMP-READMODEL",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "STATS-005",
+      "title": "OpenDota hero benchmarks request and separate bracket opt-in",
+      "module": "stats",
+      "scope": "extension",
+      "priority": "extension",
+      "target_milestone": "M5",
+      "basis": "owner_decision",
+      "decision_basis": "DEC-POSITIONING-20261125; DEC-BENCHMARKS-BRACKET-20261221",
+      "statement": "Under the separate Analytics switch `benchmarks_on` (default off) the native host may send, for the selected replay hero, GET https://api.opendota.com/api/benchmarks?hero_id=<numeric id> and, only to map a canonical hero key to its ID when the local hero-statistics cache lacks it, one parameterless GET /api/heroes. The renderer never supplies a request value. A second, separate switch `benchmarks_bracket_on` (default off, effective only while `benchmarks_on` is on) lets the host add one parameter, `&bracket=<n>` with n from 1 to 8, to the benchmarks request, and only when the player has chosen that bracket in the existing hero-statistics settings; the host reads the stored choice, and the bracket is a rank filter the player chose, never read from the game or an account. With the second switch off, or with all ranks chosen, no rank value is sent. No account ID, match ID, player name, measured rank or other match data is sent. Both requests share the request ledger of at most four per rolling 24 h. The cache is keyed by hero ID and bracket, with the all-ranks key unchanged. Turning `benchmarks_bracket_on` off cancels in-flight work, rejects late results and deletes the bracket-specific cached values; turning `benchmarks_on` off deletes the whole benchmarks cache. The view names the bracket, or all ranks, that the data is for and its fetch date. Missing or null curve points, malformed fields and an unknown hero stay unknown and never become zero. The hero-statistics pick-card route is unchanged (STATS-004: own hero ID only, no bracket). A route that sends a bracket other than this one needs an owner-approved change request and a consent specification that names the field.",
+      "failure_behavior": "Either switch off, unknown consent or a corrupt preference means no benchmarks request, and a bracket is never sent without both switches on and a stored bracket choice. A request with an extra field, a bracket outside 1 to 8 or a renderer-supplied value is rejected before transport. Offline, rate-limited, budget-exhausted, provider error and invalid-body results each show their own state with no curve, never a zero or a value from another bracket. A deletion error is returned to the UI and the cache stays inaccessible. Existing users who enabled `benchmarks_on` before the second switch existed keep sending the hero ID only until they switch it on themselves.",
+      "acceptance": {
+        "scenario_id": "AC-STATS-005",
+        "given": "a release build with synthetic OpenDota transports returning valid, partial (null points), malformed and unknown-hero bodies; `benchmarks_on` off, then on; `benchmarks_bracket_on` off, then on; a stored bracket of none and of 3; and a seeded benchmarks cache holding all-ranks and bracket-specific entries",
+        "when": "the host builds and sends the benchmarks request in each switch and bracket combination, the second switch is turned off, then `benchmarks_on` is turned off while a request is pending",
+        "then": "with `benchmarks_on` off no request is sent; with it on and the second switch off, or on with all ranks chosen, the path is /api/benchmarks?hero_id=<id> with no bracket; with both on and bracket 3 the path is /api/benchmarks?hero_id=<id>&bracket=3; a bracket outside 1 to 8, an extra field or a renderer-supplied value is rejected before send; the all-ranks cache key is unchanged and a bracket entry is keyed by hero and bracket; turning the second switch off cancels in-flight work, discards a late result and deletes only the bracket-specific cache values; turning `benchmarks_on` off deletes the whole cache; the view names the bracket or all ranks; null and malformed points stay unknown and never become zero; the pick-card route still sends the own hero ID only; the budget remains four per rolling 24 h shared with /api/heroes; native evidence is one owner check of the consent flow in a release build"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md",
+          "docs/quality/UAT-PLAN.md"
+        ],
+        "implementation_refs": [
+          "apps/desktop/src-tauri/src/hero_stats/benchmarks.rs",
+          "apps/desktop/src-tauri/src/hero_stats/host.rs",
+          "apps/desktop/src-tauri/src/hero_stats/request.rs",
+          "apps/desktop/src/analytics/AnalyticsSettings.tsx",
+          "apps/desktop/src/analytics/heroBenchmarksModel.mjs",
+          "apps/desktop/src/analytics/knowledge/HeroBenchmarksPanel.tsx",
+          "apps/desktop/src-tauri/src/hero_stats/prefs.rs",
+          "apps/desktop/src-tauri/src/commands.rs",
+          "apps/desktop/src-tauri/tests/command_acl.rs",
+          "apps/desktop/tests/analytics-hero-benchmarks.test.mjs",
+          "apps/desktop/tests/live-postgame-summary.test.ts"
+        ],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-08",
+          "UAT-07"
+        ]
+      },
+      "contract_refs": [],
+      "spec_refs": [
+        "docs/design/HERO-BENCHMARKS.md",
+        "docs/security/SECURITY-PRIVACY.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "open_decisions": [
+        "DEC-NATIVE-EVIDENCE"
+      ],
+      "implementation_freedom": "Reuse the existing OpenDota WinHTTP transport, request ledger and benchmarks cache; choose the cache layout and state names. Keep the closed request projection (hero_id, and bracket only under both switches), the host-side reading of the stored bracket and the unknown-stays-unknown rule.",
+      "product_need_ids": [
+        "PN-008"
+      ],
+      "design_component_ids": [
+        "CMP-READMODEL"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md",
+        "docs/design/HERO-BENCHMARKS.md",
         "docs/security/SECURITY-PRIVACY.md"
       ],
       "primary_design_component_id": "CMP-READMODEL",
