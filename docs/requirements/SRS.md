@@ -4121,4 +4121,66 @@ For subscribers the server may produce a structured brief that the user's own lo
 
 **Implementation freedom:** Choose internal implementation after freezing interfaces; do not alter the stated behavior, permissions or evidence thresholds.
 
+### MEASURE
+
+#### MEASURE-001 — P-HEALTH product-health measurement: separate default-off consent
+
+**Scope:** extension · **Priority:** extension · **Target milestone:** M5 · **Basis:** owner_decision / DEC-MEASURE-HEALTH-20261221
+
+**Product needs:** PN-024 · **Primary design:** CMP-ONLINE · **Design components:** CMP-ONLINE, CMP-PERFORMANCE
+
+In the invite-only alpha (at most 20 invitees, no purchases) the app offers exactly one product-measurement purpose, `P-HEALTH` ("help find where the app breaks or runs slowly"), behind its own switch that is off by default. The switch is offered once after first sign-in and is always reachable from Settings; it is never pre-ticked, and sign-in, closing the screen, pressing another button, updating the app or buying anything does not grant it. Beside the switch the screen shows the purpose, the exact field list of MEASURE-002, why, where it is stored, what never leaves, the recipient (Kohbor's own Supabase project only), the retention and a link to the local sent-log. The text says in plain words that the hosting provider sees the sender's IP address when the app sends data and keeps it in its own logs for a period Kohbor does not control; a text that says only that no IP is stored is not allowed. Granting and revoking each take one click. Consent is stored locally and on the server per installation_id with the purpose, state, consent_version and time; a change of purpose, field, recipient, vendor category or retention raises consent_version and the purpose stays off until the player answers again. Declining leaves every feature working. P-USAGE, P-DETECT-FEEDBACK and P-DETECT-SAMPLES are not offered, built or sent; each needs its own owner approval and requirement. The switch is not shown to an invitee until the hosting provider's platform-log retention has been re-checked and recorded, and again after any plan change.
+
+**Failure behavior:** Unknown, missing or corrupt consent, an older consent_version, or a retention check that is not recorded means the switch is not shown or the purpose stays off and nothing is sent. A declined or dismissed screen sends nothing and degrades no feature.
+
+**AC-MEASURE-001:** Given a release build on a fresh install and an invitee account, with a synthetic network capture, a saved consent state and a recorded and an unrecorded retention check; when the screen is offered, dismissed, accepted and revoked, consent_version is raised, the app is updated and a purchase flow is exercised; then all measurement switches start off and no measurement request leaves the PC; dismissing, signing in, updating or purchasing grants nothing; only the P-HEALTH switch exists; the text names the hosting provider's view of the IP; an unrecorded retention check hides the switch; a raised consent_version turns the purpose off until it is asked again; every other feature works with the switch off; native evidence is one owner check of the screen in a release build.
+
+**Verification:** synthetic, native; procedures TP-20; status NOT_RUN.
+
+**Open dependencies:** DEC-RETENTION, DEC-PRIVACY-LEGAL.
+
+**Elaboration:** [CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md](../governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Implementation freedom:** Choose screen layout, storage layout and the retention-check record. Keep one switch per purpose, off by default, never pre-ticked, the plain statement about the hosting provider, the consent_version rule and the single P-HEALTH purpose in the alpha.
+
+#### MEASURE-002 — P-HEALTH closed event DTO and send gate
+
+**Scope:** extension · **Priority:** extension · **Target milestone:** M5 · **Basis:** owner_decision / DEC-MEASURE-HEALTH-20261221
+
+**Product needs:** PN-024 · **Primary design:** CMP-ONLINE · **Design components:** CMP-ONLINE, CMP-PERFORMANCE
+
+With P-HEALTH on, the app may send only events built from one closed, purpose-built projection (never a larger object serialised and then trimmed). The closed list is: crash code and module; reason codes for failures of GSI connection, detection and update; per-session median and p95 of app CPU percent, RAM in MB, frame time in ms and detection latency in ms; app version, Windows build, channel, GPU vendor and tier, RAM bucket and screen-size bucket. Every event also carries `event`, `time` (UTC, minute), `installation_id` and `consent_version`; it carries no account id and no Steam id. It never carries stack traces with paths, memory dumps, process lists, other apps' names, images, audio, game state, names or free text. Kohbor's own tables and functions store no IP and add none. Before any byte leaves: the switch is on and its consent_version is current; the payload was built from the closed projection; a closed-list validation passed (an unknown field drops the whole event); the game phase is not draft, pregame or live match (events queue locally and go after the match or when idle); and the network is up. Each sent payload is also written to a local sent-log that shows exactly the bytes sent. The local queue is bounded by a count and an age cap whose values are an implementation choice recorded before the first send; when it is full or too old the oldest events are dropped, not sent late. A send failure never blocks an audio or overlay path, shows no dialog, and uses bounded back-off. The event names and fields are added to `contracts/event-catalog.json` and `docs/data/*.json` by the integration owner in the implementing change.
+
+**Failure behavior:** An unknown field, a missing consent, a stale consent_version, a forbidden game phase or a failed validation sends nothing and drops or holds the event. Offline means no retry on a critical-alert path and bounded back-off elsewhere. A queue at its bound drops the oldest event.
+
+**AC-MEASURE-002:** Given a release build with P-HEALTH on, a synthetic receiving endpoint that records requests, synthetic crash, failure and performance inputs, a test payload with an extra field and an injected clock and game phase; when events are produced in each game phase, with the network down and up, and with the queue at its bound; then only the closed field list is sent and an extra field rejects the whole event; no event is sent in draft, pregame or live match and queued events go after the match or when idle; no stack path, process name, image, audio, game state, name or free text appears in any payload; the sent-log equals the bytes sent; a full or old queue drops the oldest; a failure never blocks audio or overlay and shows no dialog; native evidence is one owner check in a release build.
+
+**Verification:** synthetic, native; procedures TP-20; status NOT_RUN.
+
+**Open dependencies:** DEC-RETENTION, DEC-PRIVACY-LEGAL.
+
+**Elaboration:** [CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md](../governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Implementation freedom:** Choose the DTO type, queue storage and caps, back-off values and the sent-log format. Keep the closed projection, the whole-event drop on an unknown field, the phase gate and the sent-log that equals the bytes sent.
+
+#### MEASURE-003 — P-HEALTH revoke, delete and installation id rotation
+
+**Scope:** extension · **Priority:** extension · **Target milestone:** M5 · **Basis:** owner_decision / DEC-MEASURE-HEALTH-20261221
+
+**Product needs:** PN-024 · **Primary design:** CMP-ONLINE · **Design components:** CMP-ONLINE, CMP-PERFORMANCE
+
+Revoking P-HEALTH increments the consent generation before any new work, cancels queued and in-flight sends and discards late responses; sending stops within one event cycle. The revoke asks whether to keep or delete what was already sent. Choosing delete asks the server to delete that installation_id's rows for that purpose; the notice says that removal from aggregates already built is not promised and that backups follow the hosting provider's normal cycle. After a delete revoke the client rotates installation_id so later events cannot be joined to the deleted ones. The server stores these rows in tables separate from the audit log and the account tables, with no join key to the account; only the owner and the named deputy read them and every read is logged. No third-party analytics or telemetry SDK is used.
+
+**Failure behavior:** A delete request that fails is shown to the player, nothing new is sent, and installation_id is not claimed rotated until it was. A late response after revoke changes nothing.
+
+**AC-MEASURE-003:** Given a release build with P-HEALTH on, queued and in-flight synthetic sends, a synthetic server holding rows for one installation_id, and a failing delete; when the player revokes with keep, revokes with delete, and the delete request fails; then sending stops within one event cycle and late responses change nothing; with delete the server removes that installation_id's rows for P-HEALTH and the client rotates installation_id; with keep the rows stay; a failed delete is shown and the id is not reported rotated; the stored rows have no account id and no join key to the account tables; native evidence is one owner check in a release build.
+
+**Verification:** synthetic, native; procedures TP-20; status NOT_RUN.
+
+**Open dependencies:** DEC-RETENTION, DEC-PRIVACY-LEGAL.
+
+**Elaboration:** [CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md](../governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Implementation freedom:** Choose the delete call shape and the rotation mechanism. Keep revoke-before-new-work, the keep-or-delete question, rotation after delete and the separation from account tables.
+
 <!-- END GENERATED REQUIREMENTS -->
