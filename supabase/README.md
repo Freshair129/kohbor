@@ -58,3 +58,7 @@ node supabase/tools/make-invite-codes.mjs --count 20 --out "$env:USERPROFILE\Doc
   - `--label` takes 1-64 characters and is stored with each row.
 
 Codes are `KB-XXXX-XXXX-XXXX`, using 12 random Crockford base32 symbols (60 bits). The tool copies the alphabet, normalization and hash from `functions/alpha-download/index.ts`. `tools/make-invite-codes.test.mjs` reads that file and fails if the two drift apart. Run it with `node --test supabase/tools/make-invite-codes.test.mjs`.
+
+## P-HEALTH: what must happen before apply or deploy
+
+`sql/20261222120000_measure_health.sql` and `functions/measure-health/` are written but neither applied nor deployed, and the owner's order is needed for each. Not in them yet, and each must exist before anything is applied or deployed: a per-installation daily cap and a global daily cap on accepted requests (the function has no rate limit today); the 12-month prune of raw rows (and any aggregate job; `measure.read_log` and the tables have no retention job); and the owner's order to expose the `measure` schema to the Data API, which stays closed until then. Reads are logged only through `measure.read_health_events`; a read made directly in the Supabase SQL editor or with the service role is not logged. The consent text must not say otherwise.
