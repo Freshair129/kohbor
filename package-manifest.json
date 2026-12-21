@@ -538,8 +538,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/command_error.rs",
-      "bytes": 4434,
-      "sha256": "4fa134ec4fc49efd4fbfdfe2e211652723919787406d36a715faf744c68a72c6"
+      "bytes": 4478,
+      "sha256": "976f27cdf3df1d7a1b342abdaeee8d1192364696bd85041d1b954f03c9944b71"
     },
     {
       "path": "apps/desktop/src-tauri/src/commands.rs",
@@ -693,8 +693,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab.rs",
-      "bytes": 47979,
-      "sha256": "93b6de9986e9a93d269e3688527f0b1f136a704da72cde1e36d25770a29bee03"
+      "bytes": 48136,
+      "sha256": "a510015c5091c873fd7519b5b4dcac59b56020f9cc37c53cf911aed18d6c5f16"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_debug_clips/mod.rs",
