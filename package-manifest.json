@@ -558,8 +558,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/benchmarks.rs",
-      "bytes": 51376,
-      "sha256": "950d135a5210947d3472cf45584ea4acc800356c672342d1ed247db3bb62f688"
+      "bytes": 51572,
+      "sha256": "7351781df5a231fbaa586e733c73c8a790a77394af1ef4a79818deccf5b947cc"
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/budget.rs",
@@ -613,8 +613,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/prefs.rs",
-      "bytes": 9231,
-      "sha256": "e563bda925dd35f746f1fb96f6a3033d2aab9ad9411e1c0fe6e92931ab311a42"
+      "bytes": 9243,
+      "sha256": "1137dd62a2ff92c01fc566813a25568daadc87c95b02af045609ea67a915747d"
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/rank.rs",

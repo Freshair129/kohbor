@@ -246,11 +246,12 @@ mod tests {
         )
         .unwrap();
         assert!(next.benchmarks_bracket_on);
-        assert!(!next.benchmarks_on, "the new opt-in must not switch on the main consent");
-        let dir = std::env::temp_dir().join(format!(
-            "kohbor-draft-prefs-bracket-{}",
-            std::process::id()
-        ));
+        assert!(
+            !next.benchmarks_on,
+            "the new opt-in must not switch on the main consent"
+        );
+        let dir =
+            std::env::temp_dir().join(format!("kohbor-draft-prefs-bracket-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let store = PrefsStore::in_data_dir(&dir);

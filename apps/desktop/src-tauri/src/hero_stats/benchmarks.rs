@@ -603,10 +603,9 @@ impl BenchmarksHost {
             if bracket_on {
                 Ok(())
             } else {
-                inner
-                    .cache
-                    .benchmarks
-                    .retain(|key, _| parse_cache_key(key).is_some_and(|(_, bracket)| bracket.is_none()));
+                inner.cache.benchmarks.retain(|key, _| {
+                    parse_cache_key(key).is_some_and(|(_, bracket)| bracket.is_none())
+                });
                 if inner.enabled {
                     self.cache_store.save(&inner.cache)
                 } else {
@@ -895,9 +894,8 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 mod tests {
     use super::{
         cache_key, parse_benchmarks, parse_cache_key, parse_hero_ids, BenchmarkBracket,
-        BenchmarksCache, BenchmarksHost, BenchmarksState,
-        CacheStore, CachedHeroBenchmarks, HeroBenchmarks, PercentilePoint, RequestLedger,
-        CACHE_FILE, LEDGER_FILE,
+        BenchmarksCache, BenchmarksHost, BenchmarksState, CacheStore, CachedHeroBenchmarks,
+        HeroBenchmarks, PercentilePoint, RequestLedger, CACHE_FILE, LEDGER_FILE,
     };
     use crate::hero_stats::request::OutgoingRequest;
     use crate::hero_stats::transport::{Cancellation, HttpResponse, Transport, TransportError};
@@ -1136,8 +1134,14 @@ mod tests {
         ]));
         let service = host(&dir, transport.clone(), true, Some(2));
 
-        assert_eq!(service.get_for_hero("npc_dota_hero_axe", None).budget_used, 0);
-        assert_eq!(service.get_for_hero("npc_dota_hero_axe", None).budget_used, 1);
+        assert_eq!(
+            service.get_for_hero("npc_dota_hero_axe", None).budget_used,
+            0
+        );
+        assert_eq!(
+            service.get_for_hero("npc_dota_hero_axe", None).budget_used,
+            1
+        );
         let ready = service.get_for_hero("npc_dota_hero_axe", None);
         assert_eq!(ready.state, BenchmarksState::Ready);
         assert_eq!(ready.budget_used, 2);
@@ -1269,7 +1273,9 @@ mod tests {
         assert_eq!(cache_key(86, bracket(3)), "86:3");
         assert_eq!(parse_cache_key("86"), Some((86, None)));
         assert_eq!(parse_cache_key("86:3"), Some((86, Some(3))));
-        for bad in ["", "0", "86:", "86:0", "86:9", "86:03", "086", "86:3:1", "x", "86 "] {
+        for bad in [
+            "", "0", "86:", "86:0", "86:9", "86:03", "086", "86:3:1", "x", "86 ",
+        ] {
             assert_eq!(parse_cache_key(bad), None, "{bad:?}");
         }
     }
@@ -1315,12 +1321,18 @@ mod tests {
             response(PARTIAL_BENCHMARK_FIXTURE),
         ]));
         let service = host_with_bracket(&dir, transport.clone(), true, true, Some(2));
-        assert_eq!(service.get_for_hero("npc_dota_hero_axe", None).budget_used, 1);
+        assert_eq!(
+            service.get_for_hero("npc_dota_hero_axe", None).budget_used,
+            1
+        );
         let third = service.get_for_hero("npc_dota_hero_axe", Some(3));
         assert_eq!(third.budget_used, 2);
         assert_eq!(third.bracket, Some(3));
         // Both entries are now cached: switching back and forth sends nothing.
-        assert_eq!(service.get_for_hero("npc_dota_hero_axe", None).budget_used, 2);
+        assert_eq!(
+            service.get_for_hero("npc_dota_hero_axe", None).budget_used,
+            2
+        );
         let again = service.get_for_hero("npc_dota_hero_axe", Some(3));
         assert_eq!(again.budget_used, 2);
         assert_eq!(again.state, BenchmarksState::Ready);
@@ -1330,7 +1342,10 @@ mod tests {
         assert!(peek.benchmarks.is_some());
         let other = service.cached_for_hero_key("npc_dota_hero_axe", Some(5));
         assert_eq!(other.bracket, Some(5));
-        assert!(other.benchmarks.is_none(), "an uncached bracket must stay unknown");
+        assert!(
+            other.benchmarks.is_none(),
+            "an uncached bracket must stay unknown"
+        );
         let _ = std::fs::remove_dir_all(dir);
     }
 
@@ -1389,7 +1404,10 @@ mod tests {
                 },
             },
         );
-        assert!(!cache.valid(), "an out-of-range bracket key invalidates the file");
+        assert!(
+            !cache.valid(),
+            "an out-of-range bracket key invalidates the file"
+        );
         drop(transport);
         let _ = std::fs::remove_dir_all(dir);
     }
