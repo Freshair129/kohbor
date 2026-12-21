@@ -66,6 +66,7 @@ Stable need IDs map to SRS requirements within their approved scope. **contracts
 | PN-021 | Sign in once with one Kohbor account and stay in control of what is uploaded, why, and how to stop it. | CORE-001, ONLINE-001, ONLINE-002, ONLINE-003, ONLINE-004, ONLINE-005, ACCOUNT-008 |
 | PN-022 | Have an agent that answers from my own matches and remembers what I choose to let it remember, and see, edit, export and forget all of it. | AGENT-001, AGENT-002, AGENT-003, AGENT-004 |
 | PN-023 | See my own play analysed over time, with free and paid parts stated plainly. | COUNSEL-001, COUNSEL-002, COUNSEL-003, SUB-001 |
+| PN-024 | Decide whether the app may send anonymous product-health data (crash and failure codes, performance samples), see what was sent, and stop and delete it later. | MEASURE-001, MEASURE-002, MEASURE-003 |
 
 ## 4. Scope, features and priority
 

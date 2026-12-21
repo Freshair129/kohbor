@@ -7,6 +7,7 @@ profile: RIFF/WAVE, PCM, mono, 48,000 Hz, 16-bit, one `fmt ` and one `data` chun
 (see crates/kohbor-audio/src/pcm.rs).
 
 Usage: python tools/audio/gen_interface_sounds.py [output_dir]
+(no argument: regenerate only interface-open.wav in the bundled folder; with a directory: all four tones)
 """
 import math
 import os
@@ -67,10 +68,10 @@ def write_wav(path, samples):
         w.writeframes(b"".join(int(s).to_bytes(2, "little", signed=True) for s in samples))
 
 
-def generate(out_dir):
+def generate(out_dir, names=None):
     os.makedirs(out_dir, exist_ok=True)
     paths = []
-    for name in SOUNDS:
+    for name in (names or SOUNDS):
         path = os.path.join(out_dir, name + ".wav")
         write_wav(path, render(name))
         paths.append(path)
@@ -78,5 +79,12 @@ def generate(out_dir):
 
 
 if __name__ == "__main__":
-    for p in generate(sys.argv[1] if len(sys.argv) > 1 else DEFAULT_OUT):
+    # Default folder: only the OPEN tone is generated; the other three bundled cues are spoken
+    # words made by cut_interface_voice.py and must not be overwritten by placeholder tones.
+    # An explicit output directory gets all four tones (used by the tests).
+    if len(sys.argv) > 1:
+        paths = generate(sys.argv[1])
+    else:
+        paths = generate(DEFAULT_OUT, ["interface-open"])
+    for p in paths:
         print(os.path.normpath(p))

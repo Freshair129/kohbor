@@ -279,3 +279,10 @@
 .gamedata-mismatch-row--info { border-color: var(--line); color: var(--text-2); }
 .gamedata-check-line { margin: 3px 0; color: var(--text-2); font-size: 12px; }
 .gamedata-arrival__table td { white-space: normal; }
+
+/* Delivery of the text + images set (UPDATE-007): one status row and the first-view note, in the place of the "no text set" row. */
+.gamedata-delivery-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.gamedata-delivery-row > span, .gamedata-delivery-row > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.gamedata-delivery-row button { flex: none; min-height: 28px; padding: 2px 12px; font-size: 12px; }
+.gamedata-delivery-row--note { margin: 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text-2); font-size: 12px; }
+.gamedata-delivery-row__actions { display: flex; flex: none; flex-wrap: wrap; gap: 6px; }
