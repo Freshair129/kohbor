@@ -507,6 +507,11 @@
       "sha256": "3ac4eb65dab9487693105bd0374b2d830f58f5f799e4ce47fc157e64fb4be09e"
     },
     {
+      "path": "apps/desktop/src-tauri/src/command_error.rs",
+      "bytes": 4312,
+      "sha256": "e226a6cd642804ba5ca0ac22f8bca943c8ac86be465bf5ba0b87eacb5a8fd776"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/commands.rs",
       "bytes": 104349,
       "sha256": "1912dfb32bca38ae4bc6d97e13134ca4ff9a31cfe87ae7bfd211eb8e9280bf89"
@@ -538,8 +543,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/enemy_timers.rs",
-      "bytes": 74840,
-      "sha256": "b3340b47b7a46680c8a41e1ed6ab8e9d49918571380d13f1d4139774435f0f6e"
+      "bytes": 74944,
+      "sha256": "bb34a6f840e61cf01a67bd1634551fe64c6a44e3048b0a1b0c35544ccad75bba"
     },
     {
       "path": "apps/desktop/src-tauri/src/game_data.rs",
@@ -768,8 +773,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 94973,
-      "sha256": "f81599ce30ae9efa0bf268dce2a92b06d75d01125efa6d3efdc973a9bff56f90"
+      "bytes": 94992,
+      "sha256": "b7e23bc218c2d9bc1aebd36c32c473715832da8fff99c0d65ba6be5544111e4d"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
