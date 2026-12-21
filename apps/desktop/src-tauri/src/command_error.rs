@@ -58,6 +58,7 @@ mod tests {
         ("enemy_timers.rs", include_str!("enemy_timers.rs")),
         ("orb/host.rs", include_str!("orb/host.rs")),
         ("capture_host.rs", include_str!("capture_host.rs")),
+        ("lab.rs", include_str!("lab.rs")),
     ];
 
     /// Evidence class: synthetic. The renderer must keep receiving the bare string.
