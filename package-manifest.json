@@ -23,8 +23,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 14419,
-      "sha256": "0cb5976629186e0686c3aad17daa78cccd71c977a15324deee08f89c408696b0"
+      "bytes": 21160,
+      "sha256": "c908a0385e73ece647d2d8b3c6d57702995b46580cbfdebb8e4aa282d9bd4224"
     },
     {
       "path": "Cargo.lock",
