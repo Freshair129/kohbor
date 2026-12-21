@@ -17033,8 +17033,8 @@
     },
     {
       "path": "crates/kohbor-measure/src/engine.rs",
-      "bytes": 16516,
-      "sha256": "9a9ce93b94327f53d88e927bf1cb185a56fd051193c212902e5d3d65c859646a"
+      "bytes": 17484,
+      "sha256": "3e296a517525c23eb2a51cff15a8965f030948ba020e39bdde47685d97b24e9d"
     },
     {
       "path": "crates/kohbor-measure/src/lib.rs",
@@ -17053,8 +17053,8 @@
     },
     {
       "path": "crates/kohbor-measure/tests/measure.rs",
-      "bytes": 19044,
-      "sha256": "8ed45ff0703844dc7573479014c4648e3e9b9d0db87b215ba96db76f12eb5eac"
+      "bytes": 21640,
+      "sha256": "a77c1271457db03be6180c8d76692c402f8c53118f39142cb0fdb3a47622a8ac"
     },
     {
       "path": "crates/kohbor-memory/Cargo.toml",
@@ -17708,8 +17708,8 @@
     },
     {
       "path": "docs/data/measure-health-events.json",
-      "bytes": 4164,
-      "sha256": "f76e2413f404533cd7016d6f03d9e7e62d01a1ebb718b1b61972c8d6ff2de4ae"
+      "bytes": 4183,
+      "sha256": "6079ef7e9f582b5d5324e34a07f58ac38bab76f1eac3e223a98a11829e25b5d7"
     },
     {
       "path": "docs/data/spec-view.html",

@@ -566,3 +566,64 @@ fn control_bodies_validate_against_the_closed_list() {
     let del = format!(r#"{{"kind":"delete","installation_id":"{id}","purpose":"P-HEALTH"}}"#);
     assert!(validate_control_body(&del).is_ok());
 }
+
+// ---- F2: a stale granted notice is never sent under a newer consent_version -----------------------------
+
+#[test]
+fn granted_notice_carries_the_accepted_version() {
+    let mut m = measure_with(retention());
+    m.grant(T0).unwrap();
+    let t = m.next_send(GamePhase::Idle, true, T0).unwrap();
+    let v: Value = serde_json::from_str(&t.body).unwrap();
+    assert_eq!(v["consent_version"], CONSENT_VERSION);
+    assert_eq!(v["state"], "granted");
+}
+
+#[test]
+fn a_pending_granted_notice_from_an_older_version_is_dropped_not_resent_as_current() {
+    let mut m = measure_with(retention());
+    m.grant(T0).unwrap(); // notice pending, never sent
+    let mut st: Value = serde_json::from_str(&m.persisted().to_json()).unwrap();
+    // as if the player accepted an older version, then the app was updated to a newer one
+    st["consent_version"] = Value::from(0);
+    st["control"]["version"] = Value::from(0);
+    let older = Persisted::load(Some(&st.to_string()), || "0".repeat(32));
+    let mut m2 = Measure::new(older, Limits::default(), retention(), ids());
+    assert!(!m2.is_on());
+    assert!(
+        m2.next_send(GamePhase::Idle, true, T0 + 1).is_none(),
+        "nothing may be sent for the stale grant"
+    );
+    assert!(m2.sent_log().is_empty());
+    // a notice made by a fresh grant carries the current version again
+    m2.grant(T0 + 2).unwrap();
+    let t = m2.next_send(GamePhase::Idle, true, T0 + 2).unwrap();
+    assert_eq!(
+        serde_json::from_str::<Value>(&t.body).unwrap()["consent_version"],
+        CONSENT_VERSION
+    );
+}
+
+#[test]
+fn stored_state_without_a_notice_version_is_treated_as_stale() {
+    let mut m = measure_with(retention());
+    m.grant(T0).unwrap();
+    let mut st: Value = serde_json::from_str(&m.persisted().to_json()).unwrap();
+    st["control"].as_object_mut().unwrap().remove("version");
+    let loaded = Persisted::load(Some(&st.to_string()), || "0".repeat(32));
+    let mut m2 = Measure::new(loaded, Limits::default(), retention(), ids());
+    assert!(m2.next_send(GamePhase::Idle, true, T0).is_none());
+}
+
+#[test]
+fn revoke_replaces_a_pending_granted_notice_and_keeps_the_accepted_version() {
+    let mut m = measure_with(retention());
+    m.grant(T0).unwrap();
+    m.revoke(false, T0 + 1);
+    let t = m.next_send(GamePhase::Idle, true, T0 + 1).unwrap();
+    assert_eq!(t.kind, TicketKind::Control(ControlKind::ConsentRevoked));
+    let v: Value = serde_json::from_str(&t.body).unwrap();
+    assert_eq!(v["state"], "revoked");
+    assert_eq!(v["consent_version"], CONSENT_VERSION);
+    assert!(validate_control_body(&t.body).is_ok());
+}

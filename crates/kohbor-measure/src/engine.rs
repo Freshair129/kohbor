@@ -14,7 +14,7 @@ use crate::spec::{
     DropReason, HealthEvent, CONSENT_VERSION, PURPOSE,
 };
 
-/// Local queue bound by count. An implementation choice recorded in `docs/data/measure-health-events.json` (MEASURE-002).
+/// Local queue bound by count. Recorded in `docs/data/measure-health-events.json` (MEASURE-002); the queue values (200 items, 7 days, back-off 30-900 s, sent-log 50) are owner-accepted 2026-12-22 (chat, agent-recorded).
 pub const MAX_QUEUE_EVENTS: usize = 200;
 /// Local queue bound by age: older events are dropped, not sent late.
 pub const MAX_QUEUE_AGE_SECS: u64 = 7 * 86_400;
@@ -68,6 +68,10 @@ pub enum ControlKind {
 pub struct Control {
     pub kind: ControlKind,
     pub time_secs: u64,
+    /// The consent_version the player actually answered at (F2). A consent notice is always sent with this
+    /// value, never with the current constant. Stored state from before this field loads as 0.
+    #[serde(default)]
+    pub version: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -245,6 +249,13 @@ impl Measure {
             st.queue.clear();
             dirty = true;
         }
+        // F2: a granted notice that was never sent must not go out under a newer consent_version than the
+        // one the player accepted. Drop it; the player is asked again and a new notice is made on grant.
+        if matches!(&st.control, Some(c) if c.kind == ControlKind::ConsentGranted && c.version != CONSENT_VERSION)
+        {
+            st.control = None;
+            dirty = true;
+        }
         Self {
             st,
             limits,
@@ -317,6 +328,7 @@ impl Measure {
         self.st.control = Some(Control {
             kind: ControlKind::ConsentGranted,
             time_secs: now_secs,
+            version: CONSENT_VERSION,
         });
         self.reset_send_state();
         self.dirty = true;
@@ -336,6 +348,8 @@ impl Measure {
         self.st.enabled = false;
         self.st.queue.clear();
         let keep_delete = self.delete_pending();
+        // A revoke notice carries the version the player had accepted (at least 1, so the body stays valid).
+        let version = self.st.consent_version.max(1);
         let kind = if delete || keep_delete {
             ControlKind::Delete
         } else {
@@ -344,6 +358,7 @@ impl Measure {
         self.st.control = Some(Control {
             kind,
             time_secs: now_secs,
+            version,
         });
         self.reset_send_state();
         self.dirty = true;
@@ -512,7 +527,7 @@ fn control_body(id: &str, c: &Control) -> String {
             "installation_id": id,
             "purpose": PURPOSE,
             "state": if c.kind == ControlKind::ConsentGranted { "granted" } else { "revoked" },
-            "consent_version": CONSENT_VERSION,
+            "consent_version": c.version,
             "time": utc_minute(c.time_secs),
         })
         .to_string(),
