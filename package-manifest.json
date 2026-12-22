@@ -1333,8 +1333,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tests/lab_ui_evidence_release_gate.rs",
-      "bytes": 8418,
-      "sha256": "5199b982b7604e1b890070d4a450e0c2759a21ee7bff31c8586801ebedecf657"
+      "bytes": 8726,
+      "sha256": "85f0a718dad43796169cab130a8e2c1446fbf501a116b8f676e9a65e3b64c845"
     },
     {
       "path": "apps/desktop/src-tauri/tests/latency_harness.rs",
