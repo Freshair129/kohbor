@@ -7487,7 +7487,10 @@
           "apps/desktop/tests/enemy-timers-model.test.mjs",
           "tools/gamedata/check_cooldown_tables.py",
           "tools/gamedata/slim_cooldown_table.py",
-          "tools/tests/test_gamedata_publish_gate.py"
+          "tools/tests/test_gamedata_publish_gate.py",
+          "tools/gamedata/publish_set.py",
+          "tools/tests/test_gamedata_publish_set.py",
+          "crates/kohbor-gamedata/examples/verify_publish.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -11340,7 +11343,8 @@
           "apps/desktop/src/lab/labRuntime.ts",
           "apps/desktop/tests/ui-evidence.test.ts",
           "apps/desktop/src-tauri/src/lab_ui_evidence/watchers.rs",
-          "apps/desktop/src-tauri/src/lab_ui_evidence/observer.rs"
+          "apps/desktop/src-tauri/src/lab_ui_evidence/observer.rs",
+          "apps/desktop/src-tauri/tests/lab_ui_evidence_release_gate.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [

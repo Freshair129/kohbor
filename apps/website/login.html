@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="th" data-lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เข้าสู่ระบบ · เกาะเบาะ Kohbor</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141414">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body class="room-c">
+  <main class="login">
+    <form id="lgForm" class="card" aria-labelledby="lgH" novalidate>
+      <img src="assets/brand/icon-bowl-red.svg" alt="" width="56" height="56">
+      <h1 id="lgH">เข้าสู่ระบบเกาะเบาะ<span class="en-sub">Sign in to Kohbor</span></h1>
+      <label class="field"><span>ชื่อบัญชี · Account name</span>
+        <input id="lgName" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+      </label>
+      <label class="field"><span>รหัสผ่าน · Password</span>
+        <input id="lgPass" type="password" autocomplete="current-password" maxlength="128">
+      </label>
+      <button type="submit" class="btn btn-bone btn-block" id="lgGo">เข้าสู่ระบบ · Sign in</button>
+      <p id="lgMsg" class="msg" role="status" aria-live="polite"></p>
+      <p class="again"><a href="register.html">สมัครบัญชี หรือลืมรหัสผ่าน · Create an account or reset the password</a></p>
+    </form>
+  </main>
+  <script src="js/login.js" defer></script>
+</body>
+</html>

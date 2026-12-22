@@ -24,6 +24,10 @@ the film, and the pull request merged. `https://kohbor-site-prototype.vercel.app
 (2026-12-16), which Vercel keeps: promoting it again is the way back. The owner's go-ahead covers the merge and the deploy; it
 is not recorded here as approval of the design or of each line of copy.
 
+**Production deploy 2026-12-22** (`kohbor-site-prototype-d5w4ayil5`), on the owner's order to go live with the
+Kohbor account sign-in: adds `login.html` and the account step on `register.html`, deployed from the
+`feat/required-signin-alpha6-20261222` branch before its merge (PR 338).
+
 ## The pages
 
 | Page | Who reaches it | What it does |

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { gateCopy, type GateLocale, type GateScreenId } from "./gate";
+import logoMark from "../assets/brand/kohbor-rail-mark.svg";
 import "./account.css";
 
 /**
@@ -7,13 +8,17 @@ import "./account.css";
  * shell, see GateHost). Presentational: every decision is made by `resolveGateScreen`. The Thai
  * wording is unreviewed (see gate.ts).
  */
-export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, onCancel, g10 }: {
+export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, onCancel, onClose, onDrag, notice, g10 }: {
   screen: GateScreenId;
   locale: GateLocale;
   validityDays: number;
   onSignIn: () => void;
   onRetry: () => void;
   onCancel: () => void;
+  onClose: () => void;
+  onDrag: () => void;
+  /** A short line when the last sign-in did not finish. */
+  notice: string | null;
   /** One-time "this version needs sign-in" notice for an existing guest tester, above G1. */
   g10: "guest" | null;
 }) {
@@ -31,18 +36,22 @@ export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, on
   }[screen];
 
   return (
-    <main className="gate-screen" data-gate-screen={screen} aria-labelledby="gate-title">
+    <main className="gate-screen" data-gate-screen={screen} aria-labelledby="gate-title"
+      onMouseDown={(event) => { if (event.button === 0 && !(event.target as HTMLElement).closest("button, a, input")) onDrag(); }}>
+      <button type="button" className="gate-close" aria-label={t("form.close")} onClick={onClose}>✕</button>
       <section className="gate-card">
+        <div className="gate-brand"><img src={logoMark} alt="" width="64" height="64" /><span>Kohbor</span></div>
         {screen === "G1" && g10 !== null && (
           <div className="gate-g10">
             <p className="gate-g10-title">{t("g10.title")}</p>
             <p>{t("g10.body.guest")}</p>
           </div>
         )}
-        <h1 id="gate-title" ref={heading} tabIndex={-1}>{content.title}</h1>
-        {content.live
+        {/* The sign-in screen is the logo and one button; its heading is for screen readers. */}
+        <h1 id="gate-title" ref={heading} tabIndex={-1} className={screen === "G1" ? "sr-only" : undefined}>{content.title}</h1>
+        {screen !== "G1" && (content.live
           ? <p className="gate-body" role="status">{content.body}</p>
-          : <p className="gate-body">{content.body}</p>}
+          : <p className="gate-body">{content.body}</p>)}
         <div className="gate-actions">
           {(screen === "G1" || screen === "G6") && (
             <button type="button" className="gate-primary" onClick={onSignIn}>{t(screen === "G1" ? "g1.action" : "g6.action")}</button>
@@ -63,6 +72,7 @@ export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, on
             </>
           )}
         </div>
+        {notice !== null && <p className="gate-reason" role="status">{notice}</p>}
       </section>
     </main>
   );
