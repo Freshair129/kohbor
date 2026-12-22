@@ -16518,8 +16518,8 @@
     },
     {
       "path": "crates/kohbor-account/tests/core003_isolation/mod.rs",
-      "bytes": 7253,
-      "sha256": "c8bed8a7b68ff75289c558d5f3e3f8cd309cf43bfb091801cd4ae0309c2763d3"
+      "bytes": 7412,
+      "sha256": "a7beea7740255350856b721258d7cbe18d20bb40329e53967300725cc4b458bf"
     },
     {
       "path": "crates/kohbor-account/tests/desktop_integration/mod.rs",

@@ -94,6 +94,8 @@ fn core_003_wiring_only_manages_account_state_and_never_hands_it_to_intake() {
         let ok = line.contains("mod account_")
             || line.contains("app.manage(")
             || line.contains("account_supabase::account_")
+            // Opens the small sign-in window at startup; the callee is account-side.
+            || line.contains("account_supabase::start_as_login_window(")
             || line.contains("account_host::account_fake_native")
             || line.contains("SupabaseAuth::new(")
             || line.contains("start_refresh_loop")
