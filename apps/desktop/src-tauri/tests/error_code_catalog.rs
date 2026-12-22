@@ -533,6 +533,56 @@ const UNCATALOGUED: &[UncataloguedCode] = &[
         reason: "Pre-existing host literal; catalog amendment is outside this guard.",
     },
     UncataloguedCode {
+        code: "UI_EVIDENCE_ALREADY_RUNNING",
+        sources: &["src/lab.rs"],
+        reason: "LAB-003 Lab-only host literal; catalog amendment is outside this guard.",
+    },
+    UncataloguedCode {
+        code: "UI_EVIDENCE_BUSY",
+        sources: &["src/lab_ui_evidence/host.rs"],
+        reason: "LAB-003 Lab-only host literal; catalog amendment is outside this guard.",
+    },
+    UncataloguedCode {
+        code: "UI_EVIDENCE_CONFIG_INVALID",
+        sources: &["src/lab_ui_evidence/host.rs"],
+        reason: "LAB-003 Lab-only host literal; catalog amendment is outside this guard.",
+    },
+    UncataloguedCode {
+        code: "UI_EVIDENCE_CONFIG_ROLLBACK_FAILED",
+        sources: &["src/lab_ui_evidence/host.rs"],
+        reason: "LAB-003 Lab-only host literal; catalog amendment is outside this guard.",
+    },
+    UncataloguedCode {
+        code: "UI_EVIDENCE_PATH_UNSAFE",
+        sources: &["src/lab_ui_evidence/service/worker.rs"],
+        reason: "LAB-003 Lab-only host literal; catalog amendment is outside this guard.",
+    },
+    UncataloguedCode {
+        code: "UI_EVIDENCE_RUN_ACTIVE",
+        sources: &["src/lab_ui_evidence/service.rs"],
+        reason: "LAB-003 Lab-only host literal; catalog amendment is outside this guard.",
+    },
+    UncataloguedCode {
+        code: "UI_EVIDENCE_RUN_NOT_FOUND",
+        sources: &["src/lab_ui_evidence/service/worker.rs"],
+        reason: "LAB-003 Lab-only host literal; catalog amendment is outside this guard.",
+    },
+    UncataloguedCode {
+        code: "UI_EVIDENCE_START_FAILED",
+        sources: &["src/lab.rs", "src/lab_ui_evidence/host.rs"],
+        reason: "LAB-003 Lab-only host literal; catalog amendment is outside this guard.",
+    },
+    UncataloguedCode {
+        code: "UI_EVIDENCE_STOP_TIMEOUT",
+        sources: &["src/lab.rs"],
+        reason: "LAB-003 Lab-only host literal; catalog amendment is outside this guard.",
+    },
+    UncataloguedCode {
+        code: "UI_EVIDENCE_VIEWER_NOT_READY",
+        sources: &["src/lab.rs"],
+        reason: "LAB-003 Lab-only host literal; catalog amendment is outside this guard.",
+    },
+    UncataloguedCode {
         code: "WINDOW_NOT_ALLOWED",
         sources: &["src/enemy_timers.rs"],
         reason: "Pre-existing host literal; catalog amendment is outside this guard.",

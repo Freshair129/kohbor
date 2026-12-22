@@ -125,6 +125,152 @@ fn ensure_evidence_root(root: &Path, create_missing: bool) -> io::Result<()> {
     }
 }
 
+/// Validate or create the fixed `data_dir/lab/ui-evidence` chain one plain leaf at a time.
+pub(super) fn ensure_service_root(root: &Path, create_missing: bool) -> io::Result<()> {
+    let Some(lab_dir) = root.parent() else {
+        return Err(root_error());
+    };
+    let Some(data_dir) = lab_dir.parent() else {
+        return Err(root_error());
+    };
+    if !is_plain_directory(data_dir).map_err(|_| root_error())? {
+        return Err(root_error());
+    }
+    match fs::symlink_metadata(lab_dir) {
+        Ok(metadata) if metadata.is_dir() && !metadata_is_reparse_point(&metadata) => {}
+        Err(error) if error.kind() == io::ErrorKind::NotFound && create_missing => {
+            fs::create_dir(lab_dir).map_err(|_| root_error())?;
+            if !is_plain_directory(lab_dir).map_err(|_| root_error())? {
+                return Err(root_error());
+            }
+        }
+        _ => return Err(root_error()),
+    }
+    ensure_evidence_root(root, create_missing)
+}
+
+pub(super) fn viewer_is_ready(root: &Path) -> bool {
+    if ensure_service_root(root, false).is_err() {
+        return false;
+    }
+    let path = root.join(VIEWER_FILE_NAME);
+    fs::symlink_metadata(path)
+        .is_ok_and(|metadata| metadata.is_file() && !metadata_is_reparse_point(&metadata))
+}
+
+/// Delete exactly one validated run directory, then reconstruct the cap ledger and offline viewer
+/// from the remaining plain tree. No link or reparse point is traversed.
+pub(super) fn delete_run_from_disk(
+    root: &Path,
+    run_id: &RunId,
+    counted_at_utc: String,
+    store: &dyn EvidenceStore,
+) -> Result<RemovedRun, &'static str> {
+    ensure_service_root(root, false).map_err(|_| "UI_EVIDENCE_PATH_UNSAFE")?;
+    let runs_path = root.join(RUNS_DIR_NAME);
+    match is_plain_directory(&runs_path) {
+        Ok(true) => {}
+        Ok(false) => return Err("UI_EVIDENCE_PATH_UNSAFE"),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            return Err("UI_EVIDENCE_RUN_NOT_FOUND");
+        }
+        Err(_) => return Err("UI_EVIDENCE_PATH_UNSAFE"),
+    }
+    let run_path = runs_path.join(run_id.as_str());
+    if run_path.parent() != Some(runs_path.as_path()) {
+        return Err("UI_EVIDENCE_PATH_UNSAFE");
+    }
+    match fs::symlink_metadata(&run_path) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            return Err("UI_EVIDENCE_RUN_NOT_FOUND");
+        }
+        Ok(metadata) if metadata.is_dir() && !metadata_is_reparse_point(&metadata) => {}
+        Ok(_) => return Err("UI_EVIDENCE_PATH_UNSAFE"),
+        Err(_) => return Err("UI_EVIDENCE_PATH_UNSAFE"),
+    }
+    validate_plain_tree(&run_path).map_err(|_| "UI_EVIDENCE_PATH_UNSAFE")?;
+    validate_plain_tree(&runs_path).map_err(|_| "UI_EVIDENCE_PATH_UNSAFE")?;
+
+    let removed = RemovedRun {
+        sets: count_run_sets(&run_path).map_err(|_| "UI_EVIDENCE_PATH_UNSAFE")?,
+        bytes: scan_run_bytes(store, &run_path).map_err(|_| "UI_EVIDENCE_PATH_UNSAFE")?,
+        viewer_rebuilt: false,
+    };
+    fs::remove_dir_all(&run_path).map_err(|_| "UI_EVIDENCE_DELETE_FAILED")?;
+
+    validate_plain_tree(&runs_path).map_err(|_| "UI_EVIDENCE_PATH_UNSAFE")?;
+    let total = scan_run_bytes(store, &runs_path).map_err(|_| "UI_EVIDENCE_PATH_UNSAFE")?;
+    let ledger = CapLedger::new(counted_at_utc, total);
+    store
+        .write_ledger(root, &root.join(LEDGER_FILE_NAME), &ledger)
+        .map_err(|_| "UI_EVIDENCE_LEDGER_REBUILD_FAILED")?;
+
+    let viewer_rebuilt = match load_viewer_runs(store, &runs_path) {
+        Ok(mut runs) => {
+            for run in &mut runs {
+                sanitize_viewer_switch(&mut run.run.switches.env.kohbor_lab);
+                sanitize_viewer_switch(&mut run.run.switches.env.kohbor_lab_debug_clips);
+                sanitize_viewer_switch(&mut run.run.switches.env.kohbor_lab_ui_evidence);
+                sanitize_viewer_switch(&mut run.run.switches.env.kohbor_demo);
+                sanitize_viewer_switch(&mut run.run.switches.env.kohbor_capture);
+                sanitize_viewer_switch(&mut run.run.switches.env.kohbor_hide_overlays_from_capture);
+            }
+            let html = viewer::render_viewer(&runs);
+            store
+                .write_atomic(
+                    root,
+                    &root.join(VIEWER_FILE_NAME),
+                    html.as_bytes(),
+                    WritePhase::Viewer,
+                )
+                .is_ok()
+        }
+        Err(_) => false,
+    };
+    Ok(RemovedRun {
+        viewer_rebuilt,
+        ..removed
+    })
+}
+
+fn validate_plain_tree(path: &Path) -> io::Result<()> {
+    let metadata = fs::symlink_metadata(path)?;
+    if metadata_is_reparse_point(&metadata) {
+        return Err(path_error());
+    }
+    if metadata.is_dir() {
+        for entry in fs::read_dir(path)? {
+            validate_plain_tree(&entry?.path())?;
+        }
+        Ok(())
+    } else if metadata.is_file() {
+        Ok(())
+    } else {
+        Err(path_error())
+    }
+}
+
+fn count_run_sets(run_path: &Path) -> io::Result<u64> {
+    let sets_path = run_path.join(SETS_DIR_NAME);
+    let entries = match fs::read_dir(sets_path) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(0),
+        Err(error) => return Err(error),
+    };
+    let mut count = 0_u64;
+    for entry in entries {
+        let entry = entry?;
+        let metadata = fs::symlink_metadata(entry.path())?;
+        if metadata_is_reparse_point(&metadata) {
+            return Err(path_error());
+        }
+        if metadata.is_dir() && !entry.file_name().to_string_lossy().ends_with(".partial") {
+            count = count.saturating_add(1);
+        }
+    }
+    Ok(count)
+}
+
 /// Adds a lexical root boundary and checks every directory component before each disk operation.
 struct CheckedEvidenceStore {
     root: PathBuf,
@@ -609,6 +755,10 @@ impl Worker {
                     self.handle_trigger(request);
                     continue;
                 }
+                Ok(Message::DeleteRun { run_id, reply }) => {
+                    self.delete_run(&run_id, reply);
+                    continue;
+                }
                 Ok(Message::Stop) => {
                     self.advance_due_pending();
                     self.cancel_queued_sets();
@@ -647,6 +797,9 @@ impl Worker {
                     Ok(Message::Trigger(request)) => {
                         self.handle_trigger(request);
                     }
+                    Ok(Message::DeleteRun { run_id, reply }) => {
+                        self.delete_run(&run_id, reply);
+                    }
                     Ok(Message::Stop) | Err(RecvTimeoutError::Disconnected) => {
                         self.advance_due_pending();
                         self.cancel_queued_sets();
@@ -665,6 +818,9 @@ impl Worker {
                     Ok(Message::Trigger(request)) => {
                         self.handle_trigger(request);
                     }
+                    Ok(Message::DeleteRun { run_id, reply }) => {
+                        self.delete_run(&run_id, reply);
+                    }
                     Ok(Message::Stop) | Err(_) => {
                         self.advance_due_pending();
                         self.cancel_queued_sets();
@@ -678,6 +834,24 @@ impl Worker {
             }
         }
         self.close_run();
+    }
+
+    fn delete_run(
+        &mut self,
+        run_id: &RunId,
+        reply: std::sync::mpsc::SyncSender<Result<RemovedRun, &'static str>>,
+    ) {
+        let active_run_id = self.run.as_ref().map(|run| run.record.run_id.to_string());
+        let result = super::delete_run_if_not_active_with_store(
+            &self.deps.root,
+            run_id.as_str(),
+            active_run_id.as_deref(),
+            self.store.as_ref(),
+        );
+        if let Ok(removed) = &result {
+            self.set_viewer_rebuilt(removed.viewer_rebuilt, "UI_EVIDENCE_VIEWER_REBUILD_FAILED");
+        }
+        let _ = reply.send(result);
     }
 
     /// Apply a trigger, then immediately advance any settle deadline that is already due. This
@@ -1930,13 +2104,14 @@ impl Worker {
 
     fn regenerate_viewer(&mut self) {
         if !self.root_is_ready() {
+            self.set_viewer_rebuilt(false, "viewer_write_failed");
             return;
         }
         let mut runs =
             match load_viewer_runs(self.store.as_ref(), &self.deps.root.join(RUNS_DIR_NAME)) {
                 Ok(runs) => runs,
                 Err(_) => {
-                    self.set_error("viewer_scan_failed");
+                    self.set_viewer_rebuilt(false, "viewer_write_failed");
                     return;
                 }
             };
@@ -1951,7 +2126,7 @@ impl Worker {
             sanitize_viewer_switch(&mut environment.kohbor_hide_overlays_from_capture);
         }
         let html = viewer::render_viewer(&runs);
-        if self
+        let viewer_rebuilt = self
             .store
             .write_atomic(
                 &self.deps.root,
@@ -1959,10 +2134,8 @@ impl Worker {
                 html.as_bytes(),
                 WritePhase::Viewer,
             )
-            .is_err()
-        {
-            self.set_error("viewer_write_failed");
-        }
+            .is_ok();
+        self.set_viewer_rebuilt(viewer_rebuilt, "viewer_write_failed");
     }
 
     fn close_run(&mut self) {
@@ -2216,6 +2389,14 @@ impl Worker {
 
     fn set_error(&mut self, code: &str) {
         self.status_guard().last_error = Some(code.to_owned());
+    }
+
+    fn set_viewer_rebuilt(&mut self, viewer_rebuilt: bool, failure_code: &str) {
+        self.status_guard().viewer_stale = !viewer_rebuilt;
+        super::record_viewer_rebuild(viewer_rebuilt);
+        if !viewer_rebuilt {
+            self.set_error(failure_code);
+        }
     }
 
     fn record_internal_error(&mut self, code: &str) {

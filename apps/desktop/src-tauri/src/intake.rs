@@ -1393,6 +1393,22 @@ impl Shared {
         });
         let mut new_match = false;
         let previous_phase = self.phase;
+        #[cfg(feature = "lab")]
+        let previous_epoch = self.epoch;
+        #[cfg(feature = "lab")]
+        let previous_draft_screen =
+            self.last_admitted
+                .as_ref()
+                .and_then(|(_, previous)| match previous {
+                    Outcome::Admitted(admitted)
+                        if admitted.ownership == Ownership::Verified
+                            && admitted.draft_bar_phase
+                            && admitted.match_id.is_some() =>
+                    {
+                        admitted.draft_screen
+                    }
+                    _ => None,
+                });
         let previous_ownership = self.ownership;
         let mut reset_detector = stale_source_gap;
         if let Outcome::Admitted(a) = &mut outcome {
@@ -1558,6 +1574,17 @@ impl Shared {
             _ => None,
         };
         self.sequence += 1;
+        #[cfg(feature = "lab")]
+        let current_draft_screen = match &outcome {
+            Outcome::Admitted(admitted)
+                if admitted.ownership == Ownership::Verified
+                    && admitted.draft_bar_phase
+                    && admitted.match_id.is_some() =>
+            {
+                admitted.draft_screen
+            }
+            _ => None,
+        };
         self.last_admitted = Some((arrival, outcome));
         self.last_loadout = loadout;
         self.last_observed = observed_extras;
@@ -1570,6 +1597,22 @@ impl Shared {
                 None => "unknown",
             };
             crate::log_info!("gsi", "phase_changed", "GSI phase changed", phase = phase);
+            #[cfg(feature = "lab")]
+            crate::lab::ui_evidence::host::submit_phase_changed(
+                previous_phase,
+                self.phase,
+                self.epoch,
+            );
+        }
+        #[cfg(feature = "lab")]
+        if previous_phase == Some(Phase::Draft) && self.phase == Some(Phase::Draft) {
+            if let (Some(epoch), Some(from), Some(to)) =
+                (previous_epoch, previous_draft_screen, current_draft_screen)
+            {
+                if Some(epoch) == self.epoch && from != to {
+                    crate::lab::ui_evidence::host::submit_draft_screen_changed(from, to, epoch);
+                }
+            }
         }
         if self.ownership != previous_ownership {
             let ownership = match self.ownership {
