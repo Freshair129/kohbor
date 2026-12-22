@@ -778,8 +778,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_debug_clips/tests.rs",
-      "bytes": 30507,
-      "sha256": "8bcc555fc8a1609abfa3c3bb0f9e3068fd251dbe56c59081af899b4fe1f43f99"
+      "bytes": 31417,
+      "sha256": "ba65d86fb77d139dcb32465c7590e60cd7928f3264ff2d1df79325270d2a58cc"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/budget.rs",
