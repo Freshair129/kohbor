@@ -808,8 +808,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/host.rs",
-      "bytes": 55996,
-      "sha256": "ef1d0a8c25d7e0ef1d44ac1fba4e1ab26cb8a3738f2bf293d02ec76871ad5625"
+      "bytes": 56106,
+      "sha256": "5b3cbcbfc3bdbf4ea0d52216fffc773e664ac0b6dab9e3dd001c3ac4cdf097b2"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/ids.rs",
@@ -1333,8 +1333,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tests/lab_ui_evidence_release_gate.rs",
-      "bytes": 6759,
-      "sha256": "423164d75fe6a49b0c7033ad8f33e091fb5893b8f03598d969fd1ce5a8f606cf"
+      "bytes": 8418,
+      "sha256": "5199b982b7604e1b890070d4a450e0c2759a21ee7bff31c8586801ebedecf657"
     },
     {
       "path": "apps/desktop/src-tauri/tests/latency_harness.rs",
@@ -17988,8 +17988,8 @@
     },
     {
       "path": "docs/design/KOHBOR-LAB.md",
-      "bytes": 49414,
-      "sha256": "b778ad262f52cf45b83b78766db3e638d9c6765f1f67069476c18a13ac04c505"
+      "bytes": 49487,
+      "sha256": "90181d9525926bac63aa12aa537e02adac5cdd23add56b7061021fd4fe2bcb3a"
     },
     {
       "path": "docs/design/LANE-EXPECTATION.md",
@@ -18473,8 +18473,8 @@
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
-      "bytes": 10686,
-      "sha256": "db60c914265bb54f5c2b0c5f10ee1426db09a3f572e40d527ab052ca001db09e"
+      "bytes": 10707,
+      "sha256": "768175ab2a18e8f70607a98cf280ff37177218cf2225953eaae35ad4232cbc6b"
     },
     {
       "path": "docs/domains/events-audio/state.json",

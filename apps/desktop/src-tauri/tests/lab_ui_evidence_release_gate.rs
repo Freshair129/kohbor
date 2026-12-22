@@ -194,3 +194,47 @@ fn no_other_feature_switches_lab_on() {
         );
     }
 }
+
+/// Kohbor-side evidence images are taken only because no other player's name can be on a
+/// Kohbor window (design decision item 8, option b). If player names get built, this fails:
+/// give `player_names_displayed` in `lab_ui_evidence/host.rs` a real value first.
+#[test]
+fn no_other_players_name_can_reach_a_kohbor_window() {
+    let roster = code(&src("draft_roster.rs"));
+    assert_eq!(
+        roster
+            .matches("player_name: RosterField::unknown(\"draft_bar_5c\", \"not_built\"),")
+            .count(),
+        1
+    );
+
+    let mut files = Vec::new();
+    rust_files(&crate_root().join("src"), &mut files);
+    for path in &files {
+        assert!(
+            !code(&read(path)).contains(".player_name = "),
+            "{}: assigns a player name",
+            path.display()
+        );
+    }
+
+    // The draft board is the only view that can draw a name, and only from these props.
+    let mut views = vec![crate_root().join("..").join("src")];
+    while let Some(dir) = views.pop() {
+        for entry in fs::read_dir(&dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                views.push(path);
+            } else if path.extension().is_some_and(|extension| extension == "tsx") {
+                let text = read(&path);
+                assert!(
+                    !text.contains("playerNames={") && !text.contains("showPlayerNames={"),
+                    "{}: passes player names to the draft board",
+                    path.display()
+                );
+            }
+        }
+    }
+
+    assert!(src("lab_ui_evidence/host.rs").contains("player_names_displayed: Some(false),"));
+}

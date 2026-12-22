@@ -665,9 +665,10 @@ mod windows {
                 }),
                 overlays_visible_to_capture:
                     !crate::overlay_capture_exclusion::hide_from_capture_requested(),
-                // No existing setting decides whether names are drawn in the Lab UI. Unknown
-                // blocks Kohbor-side images until the owner identifies that setting.
-                player_names_displayed: None,
+                // No other player's name can be on a Kohbor window: the roster's player_name is
+                // not built. Work that builds it must supply the real value here (design item 8,
+                // option b); `tests/lab_ui_evidence_release_gate.rs` fails until then.
+                player_names_displayed: Some(false),
             }
         }
     }
