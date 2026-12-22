@@ -14428,8 +14428,8 @@
     },
     {
       "path": "apps/desktop/src/mock/harness.tsx",
-      "bytes": 51270,
-      "sha256": "81467d4bf07600e8af6244e75b812c177b5841e2b7816110ce7dce44a10bbb49"
+      "bytes": 51444,
+      "sha256": "233bbc547264e407abc73be7dc2bf28fd19c0a07e9aa81c90458854afc6464b7"
     },
     {
       "path": "apps/desktop/src/mock/hudState.ts",
