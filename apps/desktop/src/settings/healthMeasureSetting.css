@@ -1,0 +1,10 @@
+.health-measure { display: grid; gap: 10px; padding: 10px 14px; }
+.health-measure h3 { margin: 0; font-size: 13px; }
+.health-measure-draft { margin: 0; padding: 6px 8px; border: 1px dashed var(--line); border-radius: var(--r-card); color: var(--text-2); font-size: 12px; }
+.health-measure-status { margin: 0; font-size: 12px; font-weight: 600; }
+.health-measure-terms { display: grid; gap: 6px; margin: 0; font-size: 12px; line-height: 1.45; }
+.health-measure-terms dt { color: var(--text-2); font-weight: 600; }
+.health-measure-terms dd { margin: 0; overflow-wrap: anywhere; }
+.health-measure-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.health-measure-log { margin: 0; padding: 8px; max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.health-measure-log li { list-style: none; margin: 0 0 6px; }

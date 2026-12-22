@@ -1633,6 +1633,14 @@ pub(crate) async fn account_sign_out(auth: tauri::State<'_, SupabaseAuth>) -> Co
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn account_commands_have_no_string_error() {
+        crate::command_error::assert_no_string_error_commands(
+            "account_supabase.rs",
+            include_str!("account_supabase.rs"),
+        );
+    }
+
     use super::{
         bind_loopback, browser_open_fields, callback_decision, callback_failure_category,
         new_pkce_verifier, parse_callback, pkce_challenge, utf16_nul_terminated, AuthFailure,

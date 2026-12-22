@@ -118,10 +118,10 @@ fn new_hud_commands_are_gated_and_have_demo_only_unavailable_stubs() {
         .expect("real dev module");
     let real = &lab[dev_start..stub_start];
     let gated_handlers = lib
-        .find("#[cfg(any(feature = \"demo\", debug_assertions))]\n    let builder = builder.invoke_handler")
+        .find("#[cfg(any(feature = \"demo\", feature = \"lab\", debug_assertions))]\n    let builder = builder.invoke_handler")
         .expect("development/demo handler list");
     let release_handlers = lib
-        .find("#[cfg(not(any(feature = \"demo\", debug_assertions)))]\n    let builder = builder.invoke_handler")
+        .find("#[cfg(not(any(feature = \"demo\", feature = \"lab\", debug_assertions)))]\n    let builder = builder.invoke_handler")
         .expect("release handler list");
     let handler_text = &lib[gated_handlers..release_handlers];
     let release_text = &lib[release_handlers..];

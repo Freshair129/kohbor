@@ -1992,6 +1992,7 @@ dependencies = [
  "kohbor-gamedata",
  "kohbor-gsi",
  "kohbor-lab",
+ "kohbor-measure",
  "kohbor-minimap-cv",
  "kohbor-pack",
  "kohbor-pack-author",

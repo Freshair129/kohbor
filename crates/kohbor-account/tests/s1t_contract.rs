@@ -1,3 +1,9 @@
+// account_host.rs is compiled here without the rest of the host, so the host's static logger is a no-op.
+macro_rules! log_warn {
+    ($($arguments:tt)*) => {};
+}
+pub(crate) use log_warn;
+
 #[path = "../../../apps/desktop/src-tauri/src/account_host.rs"]
 mod account_host;
 #[path = "support/mod.rs"]

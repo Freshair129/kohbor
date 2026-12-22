@@ -18,6 +18,7 @@ import { labApplyEdits, labExport, labLastTrace, labStatus, stopLabHudMockEvents
 import { OverlayEditor } from "./OverlayEditor";
 import { HudLayoutEditor } from "./HudLayoutEditor";
 import { MinimapRecorderPanel } from "./MinimapRecorderPanel";
+import { UiEvidencePanel } from "./UiEvidencePanel";
 import { LaneReviewPage } from "../analytics/LaneReviewPage";
 import type { Locale } from "../copy";
 import "./lab.css";
@@ -150,6 +151,7 @@ function LabStudio({
       </header>
 
       <div className="lab-scroll" tabIndex={0} aria-label="Kohbor Lab content">
+      <UiEvidencePanel />
       <MinimapRecorderPanel />
       {profileExport !== null && profileExport.status !== "exporting" && (
         <div ref={exportResult}>

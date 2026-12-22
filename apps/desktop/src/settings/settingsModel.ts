@@ -5,14 +5,14 @@ export const SETTINGS_CONTROL_IDS = [
   "objectiveCardLayout", "replayStorage", "replayAutoParse", "replayAutoFetch", "analyticsAssistant", "showAppHotkey",
   "minimapCropPosition", "minimapCropSize", "minimapCropReset", "minimapDetectCrop", "minimapCropProposal",
   "minimapCropConfirm", "captureDisplayRate", "capturePause", "mapFeedback", "captureRetry", "captureResourceDetails",
-  "mockCaptureReason", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket", "gameDataDelivery",
+  "mockCaptureReason", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket", "gameDataDelivery", "healthMeasure",
   "orbEnable", "orbDwell", "orbFocus", "orbMixer", "orbMusicApp", "orbMixerFocus", "orbMixerReset",
   "gsiConnection", "heroCardDisplay", "riskTestCue", "lastSeenEnemies", "topbarReader",
 ] as const;
 
 export const SETTINGS_COMPONENT_IDS = [
   "generalPreferences", "developerPreferences", "objectiveAlerts", "objectiveCardLayout", "minimapCapture",
-  "gsiConnection", "replayAnalytics", "showAppHotkey", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "gameDataDelivery", "orbAudio",
+  "gsiConnection", "replayAnalytics", "showAppHotkey", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "gameDataDelivery", "healthMeasure", "orbAudio",
   "heroCardDisplay", "riskTestCue", "lastSeenEnemies", "topbarReader",
 ] as const;
 
@@ -34,8 +34,8 @@ export const SETTINGS_SECTIONS = [
   { id: "hotkeys", controlIds: ["showAppHotkey"], componentIds: ["showAppHotkey"] },
   {
     id: "privacy-data",
-    controlIds: ["newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket", "gameDataDelivery"],
-    componentIds: ["newsFeed", "ownHistoryOpenDota", "publicHeroStats", "gameDataDelivery"],
+    controlIds: ["newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket", "gameDataDelivery", "healthMeasure"],
+    componentIds: ["newsFeed", "ownHistoryOpenDota", "publicHeroStats", "gameDataDelivery", "healthMeasure"],
   },
   { id: "developer", controlIds: ["developerMode"], componentIds: ["developerPreferences"] },
   {

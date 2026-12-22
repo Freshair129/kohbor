@@ -3,9 +3,14 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { AudioMuteControl, AudioPanel, useAudioMute } from "./AudioPanel";
 import { copy, seconds, type Locale } from "./copy";
 import { DemoPanel } from "./DemoPanel";
+import { markLabBundle, reportLabSnapshot, setLabReportSink } from "./lab/labReportHook";
+import type { UiEvidenceRendererPatch } from "./lab/uiEvidenceModel";
 
 /** Dev-only (docs/design/KOHBOR-LAB.md): a normal release bundle drops the Lab code; a Lab test build sets VITE_KOHBOR_LAB=1 when building the frontend. */
-const LabPanel = import.meta.env.DEV || import.meta.env.VITE_KOHBOR_LAB === "1" ? lazy(() => import("./lab/Lab").then((m) => ({ default: m.Lab }))) : null;
+const LAB_BUNDLE = import.meta.env.DEV || import.meta.env.VITE_KOHBOR_LAB === "1";
+const LabPanel = LAB_BUNDLE ? lazy(() => import("./lab/Lab").then((m) => ({ default: m.Lab }))) : null;
+if (LAB_BUNDLE) markLabBundle();
+const LabUiEvidenceChip = LAB_BUNDLE ? lazy(() => import("./lab/UiEvidenceChip").then((m) => ({ default: m.UiEvidenceChip }))) : null;
 import { Deck } from "./deck/Deck";
 import { GsiSetupCard } from "./shell/GsiSetupCard";
 import { GsiFirstRunDialog } from "./shell/GsiFirstRunDialog";
@@ -19,6 +24,7 @@ import { OwnHero } from "./OwnHero";
 import { OverviewPage } from "./overview/OverviewPage";
 import { NewsSettings } from "./overview/NewsSettings";
 import { GameDataDeliverySetting } from "./settings/GameDataDeliverySetting";
+import { HealthMeasureSetting } from "./settings/HealthMeasureSetting";
 import { OpenDotaSettings } from "./overview/OpenDotaSettings";
 import { PacksPage } from "./packs/PacksPage";
 import { StorePage } from "./store/StorePage";
@@ -332,6 +338,49 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
   // "window too small" below the smallest supported size instead of a broken or scrolling layout.
   const inMatch = isMatchRunning(status?.session.phase ?? null, hostLost);
   const pinnedSide = pinnedSecondMonitorSide({ side: secondMonitor.side, onLivePage: activePage === "live", phase: status?.session.phase ?? null, hostLost });
+  useEffect(() => {
+    if (!LAB_BUNDLE) return;
+    let alive = true;
+    void import("./lab/labRuntime")
+      .then(({ reportUiEvidenceSnapshot }) => { if (alive) setLabReportSink(reportUiEvidenceSnapshot); })
+      .catch(() => {});
+    return () => { alive = false; setLabReportSink(null); };
+  }, []);
+  useEffect(() => {
+    if (!LAB_BUNDLE) return;
+    const report = () => {
+      const rendererPage: UiEvidenceRendererPatch["page"] = activePage;
+      const patch: UiEvidenceRendererPatch = {
+        page: rendererPage,
+        phase_seen: hostLost ? null : status?.session.phase ?? null,
+        host_lost: hostLost,
+        locale: displayLocale === "en" ? "en" as const : "th" as const,
+        second_monitor_setting: secondMonitor.side,
+        pinned_side: pinnedSide,
+        ...(activePage === "live" ? {} : {
+          field_kind: null,
+          idle_headline: null,
+          layout_mode: "not_live_page" as const,
+          arrangement: null,
+          card_form: null,
+          card_sections: null,
+          too_small: null,
+          pinned_side: null,
+          measured_box: null,
+          popover: null,
+        }),
+        viewport: {
+          inner_width: Math.max(1, Math.floor(window.innerWidth)),
+          inner_height: Math.max(1, Math.floor(window.innerHeight)),
+          device_pixel_ratio: window.devicePixelRatio,
+        },
+      };
+      reportLabSnapshot(patch);
+    };
+    report();
+    window.addEventListener("resize", report);
+    return () => window.removeEventListener("resize", report);
+  }, [activePage, displayLocale, hostLost, pinnedSide, secondMonitor.side, status?.session.phase]);
   const previousPinnedSide = useRef(pinnedSide);
   useEffect(() => {
     const previous = previousPinnedSide.current;
@@ -416,7 +465,9 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
           <div className="shell-page-head-tools">
             {activePage === "insights" && analyticsDetail === null && <div className="analytics-shell-tools" data-analytics-shell-tools />}
             {/* Owner decision 2026-11-23 item 5: no GSI/game status chips on the Overview; every other page keeps them. */}
-            {activePage !== "overview" && <StatusLine model={statusModel} label={text.shell.statusLineLabel} hostLostMessage={`${text.hostLost} — ${text.hostOutdated}`} onNavigate={navigate} />}
+            {activePage !== "overview" && <StatusLine model={statusModel} label={text.shell.statusLineLabel} hostLostMessage={`${text.hostLost} — ${text.hostOutdated}`} onNavigate={navigate} trailingItem={LabUiEvidenceChip === null ? undefined : <Suspense fallback={null}><LabUiEvidenceChip /></Suspense>} />}
+            {/* Lab only: the Overview has no status chips, but the evidence chip must still show while the feature is on. */}
+            {activePage === "overview" && LabUiEvidenceChip !== null && <Suspense fallback={null}><LabUiEvidenceChip standalone /></Suspense>}
             {activePage === "live" && steamStatus?.dota_running === false && !steamStatus.launch_pending && <div className="shell-live-start-control">
               <StartDotaBar status={steamStatus} control={launch} showSteamName={steamName.show} locale={displayLocale} />
             </div>}
@@ -514,7 +565,7 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
                 ),
                 "replay-ai": <AnalyticsSettings locale={displayLocale} />,
                 hotkeys: <><ShowHotkeySettings locale={displayLocale} /><VoiceSettings locale={displayLocale} /><AdviceSettings locale={displayLocale} /></>,
-                "privacy-data": <><DraftSettings /><NewsSettings locale={displayLocale} /><OpenDotaSettings locale={displayLocale} /><GameDataDeliverySetting locale={displayLocale} /></>,
+                "privacy-data": <><DraftSettings /><NewsSettings locale={displayLocale} /><OpenDotaSettings locale={displayLocale} /><GameDataDeliverySetting locale={displayLocale} /><HealthMeasureSetting locale={displayLocale} /></>,
                 developer: (
                   <section className="settings-preferences-card" aria-label={displayLocale === "th" ? "ตั้งค่านักพัฒนา" : "Developer preferences"}>
                     <label className="settings-field-row">

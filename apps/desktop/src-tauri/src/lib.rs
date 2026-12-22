@@ -33,6 +33,7 @@ pub mod latency;
 mod layout;
 pub mod logging;
 mod match_history;
+mod measure;
 mod media;
 mod mixer;
 mod news;
@@ -114,6 +115,9 @@ macro_rules! with_common_commands {
             booster::booster_test,
             risk_test_cue::risk_test_cue_status,
             risk_test_cue::risk_test_cue_set,
+            measure::measure_health_status,
+            measure::measure_health_grant,
+            measure::measure_health_revoke,
             gamedata_bundle::gamedata_text,
             gamedata_bundle::gamedata_image,
             gamedata_delivery::gamedata_delivery_get,
@@ -2029,6 +2033,7 @@ pub fn run() {
             // UPDATE-006: the cooldown table of the installed Dota build, when the build is known.
             gamedata.start_numbers(game_data::installed_game_build());
             app.manage(gamedata);
+            measure::start(app, &settings_dir, runtime.clone());
             let replay_fetch_runtime = runtime.clone();
             app.manage(AppState {
                 runtime,
@@ -2162,6 +2167,7 @@ pub fn run() {
             lab::dev::lab_minimap_recorder_delete,
             lab::dev::lab_minimap_recorder_open_folder,
             lab::dev::lab_ui_evidence_status,
+            lab::dev::lab_ui_evidence_report,
             lab::dev::lab_ui_evidence_set,
             lab::dev::lab_ui_evidence_capture_now,
             lab::dev::lab_ui_evidence_open_folder,

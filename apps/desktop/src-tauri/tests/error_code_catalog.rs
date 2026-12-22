@@ -298,6 +298,12 @@ const UNCATALOGUED: &[UncataloguedCode] = &[
         reason: "Pre-existing host literal; catalog amendment is outside this guard.",
     },
     UncataloguedCode {
+        code: "MEASURE_CONTROL_WINDOW_ONLY",
+        sources: &["src/measure/mod.rs"],
+        reason:
+            "P-HEALTH host command code (MEASURE-001); a catalog amendment is outside this slice.",
+    },
+    UncataloguedCode {
         code: "MEDIA_BUSY",
         sources: &["src/update.rs"],
         reason: "Pre-existing host literal; catalog amendment is outside this guard.",

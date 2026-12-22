@@ -1,4 +1,3 @@
-use crate::util::hex_value;
 use kohbor_account::{RecoveryMarker, SecretStore, StoreError};
 use std::fs::{self, File, Metadata, OpenOptions};
 use std::io::{Read, Write};
@@ -45,6 +44,17 @@ const CALLBACK_WRITE_TIMEOUT: Duration = Duration::from_millis(250);
 /// eventually owns the complete secret store must serialize marker and
 /// session operations together, including across concurrent clients. An
 /// atomic rename of this one file does not provide that transaction.
+// Local copy on purpose: `crates/kohbor-account/tests/s1t_contract.rs` compiles this file on its own, so it
+// cannot reach the host's `util` module.
+fn hex_value(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 pub struct RecoveryMarkerFile {
     root: PathBuf,

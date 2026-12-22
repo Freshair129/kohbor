@@ -38,6 +38,8 @@ import {
 } from "../logs/frontend";
 import "./secondMonitor.css";
 
+import { isLabBundle, reportLabSnapshot } from "../lab/labReportHook";
+
 function useBox<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [box, setBox] = useState<{ width: number; height: number } | null>(null);
@@ -142,6 +144,23 @@ export function SecondMonitorDeck({
   const slotsPerRow = boardRows.reduce((maximum, row) => Math.max(maximum, row.slots.length), 0);
   const winChanceVisible = draftPhase && boardRows.some(row => row.slots.some(slot => slot.winRate !== null));
   const previousLayoutResult = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!isLabBundle()) return;
+    const tooSmall = layout?.mode === "too_small" || draftTableTooSmall;
+    reportLabSnapshot({
+      field_kind: "field",
+      layout_mode: layout === null ? "unmeasured" : tooSmall ? "too_small" : "pinned",
+      arrangement: layout?.mode === "stacked" && !tooSmall ? "rows" : null,
+      card_form: layout?.mode === "stacked" && !tooSmall ? "row" : null,
+      card_sections: null,
+      too_small: layout === null ? null : tooSmall,
+      second_monitor_setting: side,
+      pinned_side: side,
+      measured_box: box,
+      popover: { open: false, slot: null },
+    });
+  }, [box?.width, box?.height, draftTableTooSmall, layout?.mode, side]);
 
   useEffect(() => {
     if (!box || !layout || layout.mode === "off") return;
