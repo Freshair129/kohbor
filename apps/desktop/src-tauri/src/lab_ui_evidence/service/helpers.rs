@@ -166,44 +166,7 @@ pub(super) fn make_state_record(
     dota_fact: Option<&DotaWindowFact>,
 ) -> StateRecord {
     let renderer = make_renderer_state(report);
-    let host_phase = facts.phase;
-    let reported_phase = renderer
-        .phase_seen
-        .as_ref()
-        .copied()
-        .and_then(seen_host_phase);
-    let phase_agreement = match (host_phase, reported_phase, renderer.report_state) {
-        (Some(host), Some(reported), RendererReportState::Fresh) => {
-            if host == reported {
-                Agreement::Agree
-            } else {
-                Agreement::Disagree
-            }
-        }
-        _ => Agreement::NotComparable,
-    };
-    let geometry_agreement = match (
-        facts
-            .control
-            .as_ref()
-            .and_then(|control| control.inner_size.as_ref()),
-        renderer.viewport.as_ref(),
-        renderer.report_state,
-    ) {
-        (Some(host), Some(viewport), RendererReportState::Fresh) => {
-            let ratio = viewport.device_pixel_ratio;
-            let width = f64::from(viewport.inner_width) * ratio;
-            let height = f64::from(viewport.inner_height) * ratio;
-            if (width - f64::from(host.width)).abs() <= 2.0
-                && (height - f64::from(host.height)).abs() <= 2.0
-            {
-                Agreement::Agree
-            } else {
-                Agreement::Disagree
-            }
-        }
-        _ => Agreement::NotComparable,
-    };
+    let (phase_agreement, geometry_agreement) = state_agreements(facts, &renderer);
     let control_index = snapshot.control_monitor_index;
     let control_state = match control_fact {
         Some(ControlWindowFact::Visible(_)) => WindowState::Visible,
@@ -325,6 +288,51 @@ pub(super) fn make_state_record(
             visible_to_capture: facts.overlays_visible_to_capture,
         },
     }
+}
+
+/// The stored state and the live disagreement watcher share these exact comparisons.
+pub(super) fn state_agreements(
+    facts: &HostFacts,
+    renderer: &RendererStateRecord,
+) -> (Agreement, Agreement) {
+    let reported_phase = renderer
+        .phase_seen
+        .as_ref()
+        .copied()
+        .and_then(seen_host_phase);
+    let phase_agreement = match (facts.phase, reported_phase, renderer.report_state) {
+        (Some(host), Some(reported), RendererReportState::Fresh) => {
+            if host == reported {
+                Agreement::Agree
+            } else {
+                Agreement::Disagree
+            }
+        }
+        _ => Agreement::NotComparable,
+    };
+    let geometry_agreement = match (
+        facts
+            .control
+            .as_ref()
+            .and_then(|control| control.inner_size.as_ref()),
+        renderer.viewport.as_ref(),
+        renderer.report_state,
+    ) {
+        (Some(host), Some(viewport), RendererReportState::Fresh) => {
+            let ratio = viewport.device_pixel_ratio;
+            let width = f64::from(viewport.inner_width) * ratio;
+            let height = f64::from(viewport.inner_height) * ratio;
+            if (width - f64::from(host.width)).abs() <= 2.0
+                && (height - f64::from(host.height)).abs() <= 2.0
+            {
+                Agreement::Agree
+            } else {
+                Agreement::Disagree
+            }
+        }
+        _ => Agreement::NotComparable,
+    };
+    (phase_agreement, geometry_agreement)
 }
 
 pub(super) fn make_renderer_state(report: &RendererReport) -> RendererStateRecord {

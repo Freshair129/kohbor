@@ -11338,7 +11338,9 @@
           "apps/desktop/src/lab/UiEvidencePanel.tsx",
           "apps/desktop/src/lab/UiEvidenceChip.tsx",
           "apps/desktop/src/lab/labRuntime.ts",
-          "apps/desktop/tests/ui-evidence.test.ts"
+          "apps/desktop/tests/ui-evidence.test.ts",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/watchers.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/observer.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [

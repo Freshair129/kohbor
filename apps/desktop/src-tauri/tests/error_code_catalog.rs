@@ -573,6 +573,11 @@ const UNCATALOGUED: &[UncataloguedCode] = &[
         reason: "LAB-003 Lab-only host literal; catalog amendment is outside this guard.",
     },
     UncataloguedCode {
+        code: "UI_EVIDENCE_OBSERVER_FAILED",
+        sources: &["src/lab_ui_evidence/service.rs"],
+        reason: "LAB-003 observer panic status code; catalog amendment is outside this guard.",
+    },
+    UncataloguedCode {
         code: "UI_EVIDENCE_STOP_TIMEOUT",
         sources: &["src/lab.rs"],
         reason: "LAB-003 Lab-only host literal; catalog amendment is outside this guard.",
