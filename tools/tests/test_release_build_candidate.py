@@ -102,7 +102,7 @@ class BuildCandidateTests(unittest.TestCase):
             self.assertIn(f"CANDIDATE_VERSION: {candidate}", output)
             self.assertIn(f"PREVIOUS_VERSION: {candidate}", output)
             self.assertIn("VERSION_GATE: would refuse", output)
-            self.assertIn("build --bundles nsis --features lab,updater", output)
+            self.assertIn("build --bundles nsis --features lab,updater,required-signin", output)
             self.assertIn(f"--config {build_candidate.RELEASE_CONFIG.resolve()}", output)
             self.assertIn("--locked", output)
             self.assertIn("CARGO_NET_OFFLINE", output)
