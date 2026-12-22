@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "domain": "online-services",
   "tier": "B",
-  "verified_at_commit": "a91c5e55",
-  "verified_on": "2026-12-22",
-  "verified_by": "Claude Sonnet 5.5 lead session on the owner order of 2026-12-22; source read of the P-HEALTH decision, requirements and TP-20, not human or owner approval",
+  "verified_at_commit": "e7661adc",
+  "verified_on": "2026-12-23",
+  "verified_by": "Claude Sonnet 5.6 lead session on the owner order of 2026-12-23; source read, not human or owner approval",
   "write_areas": [
     "docs/security/SECURITY-PRIVACY.md"
   ],
@@ -68,9 +68,11 @@
   ],
   "open_questions": [],
   "last_handoff": {
-    "task_id": "measure-domain-card-20261222",
-    "on": "2026-12-22",
-    "summary": "Module measure (P-HEALTH) routed to this card by the lead; no own domain; nothing built."
+    "task_id": "p-health-card-refresh-20261223",
+    "on": "2026-12-23",
+    "summary": "Card brought up to the merged P-HEALTH code and the recorded deploy; TP-20 still NOT_RUN."
   },
-  "crates": []
+  "crates": [
+    "kohbor-measure"
+  ]
 }
