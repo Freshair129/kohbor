@@ -58,6 +58,8 @@ pub struct ServiceConfig {
     pub resume_interval_ms: u64,
     /// How long a caller waits for its reply. Set to `DEFAULT_JOB_TIMEOUT` in production.
     /// The service thread is not stopped: a job that outlives this wait still completes.
+    /// A pack check, install or activation waits for its real result instead (see
+    /// `JobKind::waits_for_result`); this is then only how often it looks for a shutdown.
     pub job_timeout: Duration,
     /// Zero disables loader sleeps in tests. A positive value enables the 25%
     /// duty-cycle sleep and acts as its minimum millisecond delay.
@@ -261,6 +263,7 @@ impl MediaHandle {
         if self.service_stopped.load(Ordering::Acquire) {
             return Err("CAPABILITY_UNAVAILABLE".to_owned());
         }
+        let waits_for_result = kind.waits_for_result();
         let (reply_tx, reply_rx) = mpsc::sync_channel(1);
         let job = Job {
             kind,
@@ -277,7 +280,14 @@ impl MediaHandle {
                 });
             }
         }
-        match reply_rx.recv_timeout(self.job_timeout) {
+        let mut reply = reply_rx.recv_timeout(self.job_timeout);
+        while waits_for_result && matches!(reply, Err(mpsc::RecvTimeoutError::Timeout)) {
+            if self.shutdown_requested.load(Ordering::Acquire) {
+                return Err("CANCELLED".to_owned());
+            }
+            reply = reply_rx.recv_timeout(self.job_timeout);
+        }
+        match reply {
             Ok(_) if self.shutdown_requested.load(Ordering::Acquire) => Err("CANCELLED".to_owned()),
             Ok(result) => result,
             Err(mpsc::RecvTimeoutError::Disconnected) => {
@@ -366,6 +376,21 @@ enum JobKind {
     ProbePending,
     ReemitProbe,
     Shutdown,
+}
+
+impl JobKind {
+    /// The steps of installing a pack. Each flushes or reads the whole pack, so a slow disk can
+    /// take any time, and the job finishes even if its caller gave up: answering "unavailable"
+    /// would report a failure that did not happen. The thread always answers or drops the reply.
+    fn waits_for_result(&self) -> bool {
+        matches!(
+            self,
+            Self::SummarizePackage(_)
+                | Self::PackageBytes { .. }
+                | Self::Install(_)
+                | Self::Activate { .. }
+        )
+    }
 }
 
 struct Job {
@@ -2835,6 +2860,12 @@ mod tests {
         handle.lock().expect("facts lock is available").clone()
     }
 
+    /// Creating the store flushes to disk. A test that stops the service right after starting it
+    /// waits here first, so that the two-second bound in `finish` measures the shutdown only.
+    fn await_store_open(handle: &MediaHandle) {
+        assert!(handle.list().is_ok(), "list waits behind the store open");
+    }
+
     fn finish(service: RunningService) {
         service.handle.shutdown();
         assert_eq!(
@@ -2896,26 +2927,44 @@ mod tests {
         assert_eq!(
             DEFAULT_JOB_TIMEOUT,
             Duration::from_secs(10),
-            "production callers wait ten seconds for a media job"
+            "production callers wait ten seconds for a media job that has a bounded wait"
         );
     }
 
     #[test]
     fn a_job_that_outlives_the_configured_timeout_is_unavailable_and_the_service_recovers() {
         let temp = TempDir::new("job-timeout");
+        let (service, release, install_id) = held_service(&temp);
+        let started = std::time::Instant::now();
+        assert_eq!(
+            service.handle.list(),
+            Err("CAPABILITY_UNAVAILABLE".to_owned())
+        );
+        assert!(
+            started.elapsed() < Duration::from_secs(5),
+            "the caller waits for the configured timeout, not the production one"
+        );
+
+        let _ = release.send(());
+        let table = receive_swap(&service.engine_rx);
+        assert_eq!(table.install_id.as_deref(), Some(install_id.as_str()));
+        finish(service);
+    }
+
+    /// A service whose thread is held in the startup prewarm of an active pack, so every job
+    /// outlives the 50 ms job timeout until the returned sender is used or dropped.
+    fn held_service(temp: &TempDir) -> (RunningService, mpsc::SyncSender<()>, String) {
         let root = temp.path().join("store");
-        let pkg = wav_fixture(&temp, "job-timeout-pack", "health_danger");
+        let pkg = wav_fixture(temp, "held-active-pack", "health_danger");
         let mut store = Store::open(&root, catalog(), kohbor_pack::Limits::default())
-            .expect("open job-timeout fixture store");
-        let install_id = install(&mut store, &pkg, "req-jobtimeout-install-001")
+            .expect("open held fixture store");
+        let install_id = install(&mut store, &pkg, "req-held-install-0001")
             .record
             .expect("fixture returns install record")
             .install_id;
-        activate(&mut store, "req-jobtimeout-active-001", &install_id);
+        activate(&mut store, "req-held-active-0001", &install_id);
         drop(store);
 
-        // The startup prewarm of the active pack blocks in the injected sleeper, so the
-        // service cannot reach its job loop until the test releases it.
         let (release_tx, release_rx) = mpsc::sync_channel(1);
         let mut blocked = false;
         let service = setup_with_job_timeout(
@@ -2931,19 +2980,89 @@ mod tests {
             1,
             Duration::from_millis(50),
         );
-        let started = std::time::Instant::now();
+        (service, release_tx, install_id)
+    }
+
+    #[test]
+    fn a_slow_pack_check_install_or_activation_reports_its_real_result() {
+        let temp = TempDir::new("slow-install");
+        let pkg = wav_fixture(&temp, "slow-install-pack", "health_danger");
+        let source = pkg.package_path.to_string_lossy().into_owned();
+        let request = install_request_json(&pkg, "req-slow-install-0001", "never");
+        let (service, release, active_id) = held_service(&temp);
+
+        let (result_tx, result_rx) = mpsc::channel();
+        let mut callers = Vec::new();
+        for step in ["check", "install", "activate"] {
+            let (handle, tx) = (service.handle.clone(), result_tx.clone());
+            let (source, request, active_id) = (source.clone(), request.clone(), active_id.clone());
+            callers.push(thread::spawn(move || {
+                let result = match step {
+                    "check" => handle.summarize_package(&source),
+                    "install" => handle.install(&request),
+                    _ => handle.activate(
+                        "req-slow-activate-0001",
+                        &active_id,
+                        ActivationPolicy::NowIfIdle,
+                    ),
+                };
+                let _ = tx.send((step, result));
+            }));
+        }
+        assert_eq!(
+            result_rx.recv_timeout(Duration::from_millis(500)),
+            Err(mpsc::RecvTimeoutError::Timeout),
+            "no step answers while its job is still waiting to run"
+        );
         assert_eq!(
             service.handle.list(),
-            Err("CAPABILITY_UNAVAILABLE".to_owned())
-        );
-        assert!(
-            started.elapsed() < Duration::from_secs(5),
-            "the caller waits for the configured timeout, not the production one"
+            Err("CAPABILITY_UNAVAILABLE".to_owned()),
+            "a plain read keeps the bounded wait"
         );
 
-        let _ = release_tx.send(());
-        let table = receive_swap(&service.engine_rx);
-        assert_eq!(table.install_id.as_deref(), Some(install_id.as_str()));
+        let _ = release.send(());
+        let mut statuses = std::collections::BTreeMap::new();
+        for _ in 0..3 {
+            let (step, result) = result_rx
+                .recv_timeout(EVENT_WAIT)
+                .expect("each step answers after the service is free");
+            statuses.insert(step, result.map(|value| value["status"].clone()));
+        }
+        assert_eq!(statuses["check"], Ok(json!("valid")));
+        assert_eq!(statuses["install"], Ok(json!("installed")));
+        assert_eq!(statuses["activate"], Ok(json!("active")));
+        for caller in callers {
+            assert!(caller.join().is_ok(), "caller exits after its result");
+        }
+        finish(service);
+    }
+
+    #[test]
+    fn shutdown_ends_the_wait_for_a_slow_install() {
+        let temp = TempDir::new("slow-install-shutdown");
+        let pkg = wav_fixture(&temp, "slow-shutdown-pack", "health_danger");
+        let request = install_request_json(&pkg, "req-slow-shutdown-0001", "never");
+        let (service, release, _) = held_service(&temp);
+
+        let (result_tx, result_rx) = mpsc::channel();
+        let handle = service.handle.clone();
+        let caller = thread::spawn(move || {
+            let _ = result_tx.send(handle.install(&request));
+        });
+        assert_eq!(
+            result_rx.recv_timeout(Duration::from_millis(500)),
+            Err(mpsc::RecvTimeoutError::Timeout),
+            "the install is still waiting"
+        );
+        service.handle.shutdown();
+        assert_eq!(
+            result_rx.recv_timeout(Duration::from_secs(5)),
+            Ok(Err("CANCELLED".to_owned())),
+            "shutdown answers the caller while the service thread is still busy"
+        );
+        assert!(caller.join().is_ok(), "caller exits after its result");
+        let _ = release.send(());
+        let _ = receive_swap(&service.engine_rx);
         finish(service);
     }
 
@@ -4549,6 +4668,7 @@ mod tests {
         let temp = TempDir::new("shutdown");
         let service = default_service(&temp.path().join("store"));
         let handle = service.handle.clone();
+        await_store_open(&handle);
         finish(service);
         assert_eq!(
             handle.list(),
@@ -4731,6 +4851,7 @@ mod tests {
         let temp = TempDir::new("gone-service");
         let service = default_service(&temp.path().join("store"));
         let handle = service.handle.clone();
+        await_store_open(&handle);
         finish(service);
         assert_eq!(
             handle.list(),

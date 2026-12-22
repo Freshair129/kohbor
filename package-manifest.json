@@ -1028,8 +1028,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/media/service.rs",
-      "bytes": 173992,
-      "sha256": "effd3be9d5a1082a345c9ce23c22da2c6774acce454f68bc9acb53bdf08f031d"
+      "bytes": 179271,
+      "sha256": "6c7d1886a408b5420e2a131918509eb2ec07aafdf4b7d4e061d45c3dd298edfd"
     },
     {
       "path": "apps/desktop/src-tauri/src/minimap_recorder/mod.rs",
