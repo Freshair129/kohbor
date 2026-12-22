@@ -1,6 +1,6 @@
-//! C6 interface sounds: the four non-verbal cues of the voice turn (VOICE-006,
+//! C6 interface sounds: the four short cues of the voice turn (VOICE-006,
 //! EVENT-AUDIO-SPEC section 4). A cue carries no event, no media package and no
-//! content; it is the lowest audio class, never queued, and has no audio outcome
+//! game content (the open cue is a tone, the others are short spoken words); it is the lowest audio class, never queued, and has no audio outcome
 //! record (DEC-VOICE-ORB-O5-O8-20261220): its reason is only a closed name in a log line.
 
 /// The four cues. The enum is the only thing that crosses the engine seam besides PCM, so a log
