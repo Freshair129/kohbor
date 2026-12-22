@@ -40,6 +40,7 @@ kohbor-game-assets = { path = "../../../crates/kohbor-game-assets" }
 kohbor-gamedata = { path = "../../../crates/kohbor-gamedata" }
 kohbor-lab = { path = "../../../crates/kohbor-lab" }
 kohbor-voice = { path = "../../../crates/kohbor-voice" }
+kohbor-measure = { path = "../../../crates/kohbor-measure" }
 flate2 = { workspace = true }
 tauri = { version = "=2.12.5", features = ["tray-icon"] }
 serde = { workspace = true }

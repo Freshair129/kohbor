@@ -716,6 +716,56 @@ export const GAME_DATA_DELIVERY_COPY = {
   },
 } as const;
 
+/**
+ * Chrome text of the P-HEALTH Settings section (MEASURE-001). The consent text itself comes from the host (the
+ * `kohbor-measure` crate), Thai only and labelled as an agent draft until a native reviewer has read it; this
+ * file holds only the labels around it. English shows a notice that the consent text is Thai only.
+ */
+export const HEALTH_MEASURE_COPY = {
+  th: {
+    section: "ช่วยหาจุดที่แอปพังหรือช้า (ทดลอง)",
+    statusOff: "ปิดอยู่ ไม่มีอะไรถูกส่ง",
+    statusOn: "เปิดอยู่",
+    statusDeletePending: "กำลังรอเซิร์ฟเวอร์ตอบคำขอลบข้อมูล เปิดใหม่ไม่ได้จนกว่าจะเสร็จ",
+    deleteFailed: "ส่งคำขอลบไม่สำเร็จ จะลองใหม่เอง ยังไม่ถือว่าลบแล้ว และรหัสติดตั้งยังไม่เปลี่ยน",
+    recipientLabel: "ผู้รับ",
+    retentionLabel: "ตรวจอายุ log ของผู้ให้บริการเมื่อ",
+    retentionPlan: (plan: string, days: number) => `แผน ${plan} เก็บ log ${days} วัน`,
+    retentionNotDashboard: "ตรวจจากหน้าราคาและ API ยังไม่ได้เปิดดูแดชบอร์ด",
+    queued: (count: number) => `รอส่ง ${count} รายการ (ส่งหลังจบแมตช์หรือตอนว่างเท่านั้น)`,
+    grant: "เปิดการวัดนี้",
+    revokeKeep: "ปิด และเก็บข้อมูลที่ส่งไปแล้ว",
+    revokeDelete: "ปิด และลบข้อมูลที่ส่งไปแล้ว",
+    sentLogShow: "ดูตัวอย่างข้อมูลที่ส่ง",
+    sentLogHide: "ซ่อนตัวอย่างข้อมูลที่ส่ง",
+    sentLogEmpty: "ยังไม่มีอะไรถูกส่ง",
+    sentLogNote: "แสดงข้อมูลตามที่ส่งออกไปจริง ล่าสุดอยู่บน",
+    saveFailed: "ทำรายการนี้ไม่ได้",
+    englishNotice: "The consent text below is Thai only for now.",
+  },
+  en: {
+    section: "Help find where the app breaks or runs slowly (trial)",
+    statusOff: "Off. Nothing is sent.",
+    statusOn: "On",
+    statusDeletePending: "Waiting for the server to answer the delete request. It cannot be turned on again until then.",
+    deleteFailed: "The delete request failed and will be retried. It is not counted as deleted and the installation id has not changed.",
+    recipientLabel: "Recipient",
+    retentionLabel: "Provider log retention checked on",
+    retentionPlan: (plan: string, days: number) => `plan ${plan}, logs kept ${days} day(s)`,
+    retentionNotDashboard: "Checked from the pricing page and the API; the dashboard was not inspected",
+    queued: (count: number) => `${count} waiting to send (sent only after a match or when idle)`,
+    grant: "Turn on this measurement",
+    revokeKeep: "Turn off and keep what was sent",
+    revokeDelete: "Turn off and delete what was sent",
+    sentLogShow: "Show a preview of what is sent",
+    sentLogHide: "Hide the preview of what is sent",
+    sentLogEmpty: "Nothing has been sent yet",
+    sentLogNote: "Shown exactly as it left the app, newest first",
+    saveFailed: "Could not do that",
+    englishNotice: "The consent text below is Thai only for now.",
+  },
+} as const;
+
 export const AI_PROVIDER_COPY = {
   th: {
     title: "ผู้ให้บริการ AI และโมเดล",

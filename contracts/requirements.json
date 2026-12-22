@@ -12329,7 +12329,15 @@
           "crates/kohbor-measure/src/engine.rs",
           "crates/kohbor-measure/src/retention.rs",
           "crates/kohbor-measure/src/copy.rs",
-          "crates/kohbor-measure/tests/measure.rs"
+          "crates/kohbor-measure/tests/measure.rs",
+          "apps/desktop/src-tauri/src/measure/mod.rs",
+          "apps/desktop/src-tauri/src/measure/service.rs",
+          "apps/desktop/src-tauri/src/measure/store.rs",
+          "apps/desktop/src-tauri/src/measure/tests.rs",
+          "apps/desktop/src/settings/HealthMeasureSetting.tsx",
+          "apps/desktop/src/measure/healthModel.mjs",
+          "apps/desktop/src/measure/healthClient.ts",
+          "apps/desktop/tests/health-measure.test.ts"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -12395,7 +12403,11 @@
           "crates/kohbor-measure/tests/measure.rs",
           "docs/data/measure-health-events.json",
           "supabase/functions/measure-health/validate.ts",
-          "supabase/functions/measure-health/validate.test.mjs"
+          "supabase/functions/measure-health/validate.test.mjs",
+          "apps/desktop/src-tauri/src/measure/phase.rs",
+          "apps/desktop/src-tauri/src/measure/transport.rs",
+          "apps/desktop/src-tauri/src/measure/service.rs",
+          "apps/desktop/src-tauri/src/measure/tests.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -12459,7 +12471,11 @@
           "crates/kohbor-measure/src/engine.rs",
           "crates/kohbor-measure/tests/measure.rs",
           "supabase/sql/20261222120000_measure_health.sql",
-          "supabase/functions/measure-health/index.ts"
+          "supabase/functions/measure-health/index.ts",
+          "apps/desktop/src-tauri/src/measure/service.rs",
+          "apps/desktop/src-tauri/src/measure/tests.rs",
+          "apps/desktop/src/settings/HealthMeasureSetting.tsx",
+          "apps/desktop/tests/health-measure.test.ts"
         ],
         "evidence_refs": [],
         "procedure_ids": [
