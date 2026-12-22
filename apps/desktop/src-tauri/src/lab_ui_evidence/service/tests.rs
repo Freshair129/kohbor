@@ -1,4 +1,5 @@
 use super::*;
+use crate::lab::ui_evidence::config;
 use crate::lab::ui_evidence::model::TriggerRecord;
 use crate::lab::ui_evidence::screen_copy::{CopyError, CopyErrorKind, RawFrame};
 use crate::lab::ui_evidence::service::worker::{StoreEntry, WritePhase};
@@ -6,6 +7,7 @@ use crate::lab::ui_evidence::topology::{ControlWindowFact, DotaWindowFact, RawMo
 use crate::lab::ui_evidence::view_capture::{ViewError, ViewOutcome};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Condvar;
+use std::sync::OnceLock;
 
 #[derive(Default)]
 struct FakeClock {
@@ -2468,6 +2470,374 @@ fn collect_files(root: &Path, output: &mut Vec<PathBuf>) {
 #[test]
 fn no_service_is_a_nonblocking_noop() {
     assert_eq!(submit(manual_request()), SubmitResult::NoService);
+}
+
+#[test]
+fn replaceable_service_slot_installs_replaces_and_uninstalls_without_losing_the_handle() {
+    let first_root = TempRoot::new("slot-first");
+    let second_root = TempRoot::new("slot-second");
+    let slot = ServiceSlot::new();
+    let first = service(
+        first_root.0.clone(),
+        split_topology(),
+        good_screen(),
+        FakeView { timeout: false },
+    );
+    let second = service(
+        second_root.0.clone(),
+        split_topology(),
+        good_screen(),
+        FakeView { timeout: false },
+    );
+
+    assert_eq!(slot.try_submit(phase_request()), SubmitResult::NoService);
+    assert_eq!(slot.try_submit_manual(), SubmitResult::NoService);
+    assert!(slot.install(first).is_none());
+    let replaced = slot.install(second).expect("previous handle is returned");
+    assert!(slot.get().is_some());
+    replaced.shutdown();
+
+    assert_eq!(slot.try_submit_manual(), SubmitResult::Accepted);
+    let active = slot.get().expect("replacement remains installed");
+    wait_for_sets(&active, 1);
+    let removed = slot.uninstall().expect("installed handle is returned");
+    assert_eq!(slot.try_submit(phase_request()), SubmitResult::NoService);
+    removed.shutdown();
+    removed.shutdown();
+    assert_run_closed_once(&run_and_set(&second_root.0).0);
+    assert!(!slot.installed.load(Ordering::Acquire));
+}
+
+#[test]
+fn same_root_replacement_joins_and_closes_old_run_before_new_run_writes() {
+    let root = TempRoot::new("slot-same-root-replacement");
+    let slot = ServiceSlot::new();
+    let first = service(
+        root.0.clone(),
+        split_topology(),
+        good_screen(),
+        FakeView { timeout: false },
+    );
+    assert!(slot.install(first).is_none());
+    assert_eq!(slot.try_submit_manual(), SubmitResult::Accepted);
+    let first_handle = slot.get().expect("first service is installed");
+    wait_for_sets(&first_handle, 1);
+    let first_run_id = first_handle.status().run_id.expect("first run id");
+    let first_run_path = root.0.join(RUNS_DIR_NAME).join(&first_run_id);
+
+    let old = slot.uninstall().expect("uninstall the first service");
+    assert!(old.shutdown_timeout(Duration::from_secs(3)));
+    assert!(old.control.join.lock().expect("join slot").is_none());
+    assert_run_closed_once(&first_run_path);
+    let first_index = fs::read_to_string(first_run_path.join("index.jsonl"))
+        .expect("first run index after joined shutdown");
+    assert_eq!(first_index.matches("\"type\":\"run_closed\"").count(), 1);
+
+    // The new worker is not constructed until the old worker has joined and its close record was
+    // verified above, so the replacement cannot write to this root concurrently with run A.
+    let second = service(
+        root.0.clone(),
+        split_topology(),
+        good_screen(),
+        FakeView { timeout: false },
+    );
+    assert!(slot.install(second).is_none());
+    assert_eq!(slot.try_submit_manual(), SubmitResult::Accepted);
+    let second_handle = slot.get().expect("replacement service is installed");
+    wait_for_sets(&second_handle, 1);
+    let second_run_id = second_handle.status().run_id.expect("second run id");
+    assert_ne!(second_run_id, first_run_id);
+    let second_run_path = root.0.join(RUNS_DIR_NAME).join(second_run_id);
+    let second_index = fs::read_to_string(second_run_path.join("index.jsonl"))
+        .expect("second worker wrote its first index");
+    assert!(second_index.lines().next().is_some());
+    let active = slot.uninstall().expect("uninstall replacement");
+    assert!(active.shutdown_timeout(Duration::from_secs(3)));
+    assert_run_closed_once(&second_run_path);
+}
+
+#[test]
+fn manual_button_returns_spacing_without_waiting_for_worker_budget_processing() {
+    let root = TempRoot::new("manual-spacing");
+    let handle = service(
+        root.0.clone(),
+        split_topology(),
+        good_screen(),
+        FakeView { timeout: false },
+    );
+
+    assert_eq!(handle.submit_manual_now(), SubmitResult::Accepted);
+    wait_for_sets(&handle, 1);
+    assert_eq!(handle.submit_manual_now(), SubmitResult::Spacing);
+    assert_eq!(handle.status().skip_counts.get("spacing"), Some(&1));
+    handle.shutdown();
+    assert_run_closed_once(&run_and_set(&root.0).0);
+}
+
+#[test]
+fn disabled_service_slot_submission_uses_the_atomic_fast_path() {
+    let slot = ServiceSlot::new();
+    let _held = slot.handle.write().expect("lock the empty slot");
+
+    // A lock-taking off path would deadlock here; disabled submissions must return before trying
+    // to acquire the slot lock.
+    assert_eq!(slot.try_submit(phase_request()), SubmitResult::NoService);
+}
+
+#[test]
+fn deleting_one_run_rebuilds_the_ledger_and_viewer_without_touching_siblings() {
+    let temp = TempRoot::new("delete-run");
+    let lab = temp.0.join("lab");
+    fs::create_dir(&lab).expect("create fixed lab parent");
+    let root = lab.join("ui-evidence");
+    let handle = service(
+        root.clone(),
+        split_topology(),
+        good_screen(),
+        FakeView { timeout: false },
+    );
+    assert_eq!(handle.submit_manual_now(), SubmitResult::Accepted);
+    wait_for_sets(&handle, 1);
+    handle.shutdown();
+    let run_dir = run_and_set(&root).0;
+    let run_id = run_dir
+        .file_name()
+        .and_then(|name| name.to_str())
+        .expect("validated run folder name")
+        .to_owned();
+    let runs = root.join(RUNS_DIR_NAME);
+    let sibling = runs.join("keep.bin");
+    fs::write(&sibling, b"keep this sibling").expect("write sibling marker");
+    let expected_bytes = fs::metadata(&sibling).expect("marker metadata").len();
+
+    let removed = delete_run(&root, &run_id).expect("delete selected run");
+
+    assert_eq!(removed.sets, 1);
+    assert!(removed.bytes > 0);
+    assert!(removed.viewer_rebuilt);
+    assert!(!run_dir.exists());
+    assert_eq!(
+        fs::read(&sibling).expect("sibling remains"),
+        b"keep this sibling"
+    );
+    let ledger: LedgerRecord =
+        serde_json::from_slice(&fs::read(root.join(LEDGER_FILE_NAME)).expect("rebuilt ledger"))
+            .expect("parse rebuilt ledger");
+    assert_eq!(ledger.total_bytes, expected_bytes);
+    assert!(worker::viewer_is_ready(&root));
+}
+
+#[test]
+fn viewer_rebuild_failure_after_delete_keeps_stale_file_but_marks_it_unopenable() {
+    let temp = TempRoot::new("delete-viewer-rebuild-failure");
+    let lab = temp.0.join("lab");
+    fs::create_dir(&lab).expect("create fixed lab parent");
+    let root = lab.join("ui-evidence");
+    let first = service(
+        root.clone(),
+        split_topology(),
+        good_screen(),
+        FakeView { timeout: false },
+    );
+    assert_eq!(first.submit_manual_now(), SubmitResult::Accepted);
+    wait_for_sets(&first, 1);
+    first.shutdown();
+    let run_path = run_and_set(&root).0;
+    let run_id = run_path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .expect("run folder name")
+        .to_owned();
+    let viewer_path = root.join(VIEWER_FILE_NAME);
+    let stale_viewer = fs::read(&viewer_path).expect("viewer produced before delete");
+    let store = Arc::new(FaultStore::new(FailurePoint::Viewer));
+    let second = service_with_store(
+        root.clone(),
+        split_topology(),
+        good_screen(),
+        FakeView { timeout: false },
+        (store.clone(), Arc::new(NullLog)),
+        Arc::new(FakeClock::default()),
+        || {},
+    );
+    store.fail_once.store(true, Ordering::Release);
+
+    let removed = second
+        .delete_run_now(RunId::parse(&run_id).expect("run id grammar"))
+        .expect("delete stays successful when only viewer rebuilding fails");
+    assert_eq!(removed.sets, 1);
+    assert!(removed.bytes > 0);
+    assert!(!removed.viewer_rebuilt);
+    assert!(!run_path.exists());
+    assert_eq!(
+        fs::read(&viewer_path).expect("stale viewer is left in place"),
+        stale_viewer
+    );
+    let status = second.status();
+    assert!(status.viewer_stale);
+    assert_eq!(
+        status.last_error.as_deref(),
+        Some("UI_EVIDENCE_VIEWER_REBUILD_FAILED")
+    );
+    assert!(!viewer_is_ready_with_stale(&root, status.viewer_stale));
+    second.shutdown();
+}
+
+#[test]
+fn disabling_during_a_pending_set_saves_off_then_joins_once_released() {
+    let temp = TempRoot::new("disable-pending-set-worker");
+    let lab = temp.0.join("lab");
+    fs::create_dir(&lab).expect("create fixed lab parent");
+    let root = lab.join("ui-evidence");
+    let config_path = config::config_path(&root);
+    let enabled = UiEvidenceConfig {
+        enabled: true,
+        ..UiEvidenceConfig::default()
+    };
+    config::save(&config_path, &enabled).expect("save enabled state");
+    let previous = config::load(&config_path);
+    let previous_bytes = config::read_saved_bytes(&config_path).expect("snapshot config bytes");
+    let stall = Arc::new(StallGate::default());
+    let screen = FakeScreen {
+        fail_copy: false,
+        fail_x: None,
+        black: false,
+        exclusive: false,
+        stall: Some(Arc::clone(&stall)),
+        panic_once: None,
+        pixel_sentinel: None,
+        copied: Mutex::new(Vec::new()),
+    };
+    let handle = service(
+        root.clone(),
+        split_topology(),
+        screen,
+        FakeView { timeout: false },
+    );
+    assert_eq!(handle.submit_manual_now(), SubmitResult::Accepted);
+    stall.wait_until_started();
+    let disabled = UiEvidenceConfig::default();
+
+    assert_eq!(
+        crate::lab::ui_evidence::host::apply_saved_config(
+            &config_path,
+            &previous,
+            previous_bytes.as_deref(),
+            &disabled,
+            false,
+            true,
+            true,
+            || {
+                if handle.shutdown_timeout(Duration::from_millis(10)) {
+                    Ok(())
+                } else {
+                    Err("UI_EVIDENCE_STOP_TIMEOUT")
+                }
+            },
+            |_| panic!("disable during pending capture must not start a service"),
+        ),
+        Err("UI_EVIDENCE_STOP_TIMEOUT")
+    );
+    assert!(!config::load(&config_path).config.enabled);
+    assert!(!handle
+        .control
+        .join
+        .lock()
+        .expect("worker join slot")
+        .as_ref()
+        .is_some_and(|join| join.is_finished()));
+
+    stall.release();
+    assert!(handle.shutdown_timeout(Duration::from_secs(3)));
+    let run_path = run_and_set(&root).0;
+    assert_run_closed_once(&run_path);
+}
+
+#[test]
+fn service_worker_refuses_to_delete_its_current_run() {
+    let temp = TempRoot::new("delete-active-worker");
+    let lab = temp.0.join("lab");
+    fs::create_dir(&lab).expect("create fixed lab parent");
+    let root = lab.join("ui-evidence");
+    let handle = service(
+        root.clone(),
+        split_topology(),
+        good_screen(),
+        FakeView { timeout: false },
+    );
+    assert_eq!(handle.submit_manual_now(), SubmitResult::Accepted);
+    wait_for_sets(&handle, 1);
+    let run_id = handle.status().run_id.expect("active run id");
+    let run_id_value = RunId::parse(&run_id).expect("worker run id is valid");
+
+    assert_eq!(
+        handle.delete_run_now(run_id_value),
+        Err("UI_EVIDENCE_RUN_ACTIVE")
+    );
+    assert!(root.join(RUNS_DIR_NAME).join(&run_id).is_dir());
+    handle.shutdown();
+    assert_run_closed_once(&root.join(RUNS_DIR_NAME).join(&run_id));
+}
+
+#[test]
+fn deleting_unknown_malformed_and_path_like_run_ids_is_refused_without_mutation() {
+    let temp = TempRoot::new("delete-invalid-id");
+    let lab = temp.0.join("lab");
+    fs::create_dir(&lab).expect("create fixed lab parent");
+    let root = lab.join("ui-evidence");
+    ensure_evidence_root(&root, true).expect("create evidence root");
+    let before = fs::read_dir(&root).expect("root before").count();
+
+    assert_eq!(
+        delete_run(&root, "not-a-run-id"),
+        Err("UI_EVIDENCE_RUN_ID_INVALID")
+    );
+    assert_eq!(
+        delete_run(&root, "20261222T000000Z-uie-nosha-00000\\child"),
+        Err("UI_EVIDENCE_RUN_ID_INVALID")
+    );
+    assert_eq!(
+        delete_run(&root, "20261222T000000Z-uie-nosha-00000"),
+        Err("UI_EVIDENCE_RUN_NOT_FOUND")
+    );
+    assert_eq!(fs::read_dir(&root).expect("root after").count(), before);
+}
+
+#[cfg(windows)]
+#[test]
+fn run_junction_is_refused_and_its_target_is_left_untouched() {
+    use std::os::windows::process::CommandExt;
+    use std::process::Command;
+
+    let temp = TempRoot::new("delete-run-junction");
+    let lab = temp.0.join("lab");
+    let root = lab.join("ui-evidence");
+    let runs = root.join(RUNS_DIR_NAME);
+    let target = temp.0.join("target");
+    fs::create_dir(&lab).expect("create fixed lab parent");
+    fs::create_dir(&root).expect("create evidence root");
+    fs::create_dir(&runs).expect("create runs directory");
+    fs::create_dir(&target).expect("create junction target");
+    fs::write(target.join("keep.bin"), b"keep target").expect("write target marker");
+    let run_id = "20261222T000000Z-uie-nosha-00000";
+    let link = runs.join(run_id);
+    let _junction = OwnedJunction(link.clone());
+    let command = format!(
+        "/C mklink /J \"{}\" \"{}\"",
+        link.display(),
+        target.display()
+    );
+    let output = Command::new("cmd.exe")
+        .raw_arg(command)
+        .output()
+        .expect("run test-owned junction command");
+    assert!(output.status.success(), "mklink /J failed");
+
+    assert_eq!(delete_run(&root, run_id), Err("UI_EVIDENCE_PATH_UNSAFE"));
+    assert_eq!(
+        fs::read(target.join("keep.bin")).expect("target marker"),
+        b"keep target"
+    );
 }
 
 #[test]

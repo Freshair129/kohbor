@@ -366,7 +366,7 @@ impl host::Emitter for tauri::AppHandle<tauri::Wry> {
 /// The application data directory. Demo builds may redirect it with `KOHBOR_DATA_DIR` (only together
 /// with `KOHBOR_DEMO=1`) so the demo never touches the real packs; release builds ignore the variable.
 fn data_dir(app: &tauri::App<tauri::Wry>) -> tauri::Result<std::path::PathBuf> {
-    #[cfg(any(feature = "demo", debug_assertions))]
+    #[cfg(any(feature = "demo", feature = "lab", debug_assertions))]
     {
         if let Some(dir) = demo_data_dir_override() {
             std::fs::create_dir_all(&dir)?;
@@ -2135,7 +2135,7 @@ pub fn run() {
         });
     #[cfg(feature = "updater")]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
-    #[cfg(any(feature = "demo", debug_assertions))]
+    #[cfg(any(feature = "demo", feature = "lab", debug_assertions))]
     let builder = builder.invoke_handler(with_common_commands!(
         generate_handler_with_updater_commands;
         // COMMAND_REGISTRATION_DEV_BEGIN
@@ -2161,9 +2161,15 @@ pub fn run() {
             lab::dev::lab_minimap_recorder_set,
             lab::dev::lab_minimap_recorder_delete,
             lab::dev::lab_minimap_recorder_open_folder,
+            lab::dev::lab_ui_evidence_status,
+            lab::dev::lab_ui_evidence_set,
+            lab::dev::lab_ui_evidence_capture_now,
+            lab::dev::lab_ui_evidence_open_folder,
+            lab::dev::lab_ui_evidence_open_viewer,
+            lab::dev::lab_ui_evidence_delete_run,
         // COMMAND_REGISTRATION_DEV_END
     ));
-    #[cfg(not(any(feature = "demo", debug_assertions)))]
+    #[cfg(not(any(feature = "demo", feature = "lab", debug_assertions)))]
     let builder = builder.invoke_handler(with_common_commands!(
         generate_handler_with_updater_commands;
     ));

@@ -34,7 +34,7 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender, TrySendError};
-use std::sync::{Arc, Mutex, OnceLock, RwLock};
+use std::sync::{Arc, Mutex, RwLock};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -55,7 +55,8 @@ mod worker;
 use helpers::*;
 use worker::{EvidenceStore, FsEvidenceStore, Worker};
 
-static GLOBAL_HANDLE: OnceLock<Handle> = OnceLock::new();
+static GLOBAL_SLOT: ServiceSlot = ServiceSlot::new();
+static VIEWER_STALE: AtomicBool = AtomicBool::new(false);
 
 pub(crate) trait Clock: super::budget::MonotonicClock + Send + Sync {
     fn wall_utc(&self) -> String;
@@ -216,6 +217,7 @@ pub(crate) struct StatusSnapshot {
     pub(crate) current_topology_class: Option<String>,
     pub(crate) run_budget_reached: bool,
     pub(crate) cap_reached: bool,
+    pub(crate) viewer_stale: bool,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -244,14 +246,192 @@ impl LogSink for NullLog {
 pub(crate) enum SubmitResult {
     Accepted,
     Busy,
+    Spacing,
+    RunBudgetReached,
     Disabled,
     Invalid,
     Stopped,
     NoService,
 }
 
+impl SubmitResult {
+    pub(crate) const fn code(self) -> &'static str {
+        match self {
+            Self::Accepted => "accepted",
+            Self::Busy => "busy",
+            Self::Spacing => "spacing",
+            Self::RunBudgetReached => "run_budget_reached",
+            Self::Disabled => "disabled",
+            Self::Invalid => "invalid",
+            Self::Stopped => "stopped",
+            Self::NoService => "no_service",
+        }
+    }
+}
+
+/// Replaceable process-wide service slot. Submissions take the atomic off path first and then a
+/// non-blocking read lock; lifecycle commands may briefly take the write lock to swap handles.
+struct ServiceSlot {
+    installed: AtomicBool,
+    handle: RwLock<Option<Handle>>,
+    busy_skips: AtomicU64,
+}
+
+impl ServiceSlot {
+    const fn new() -> Self {
+        Self {
+            installed: AtomicBool::new(false),
+            handle: RwLock::new(None),
+            busy_skips: AtomicU64::new(0),
+        }
+    }
+
+    #[cfg(test)]
+    fn install(&self, handle: Handle) -> Option<Handle> {
+        let mut slot = self
+            .handle
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let previous = slot.replace(handle);
+        self.busy_skips.store(0, Ordering::Release);
+        self.installed.store(true, Ordering::Release);
+        previous
+    }
+
+    fn install_if_empty(&self, handle: Handle) -> Result<(), Handle> {
+        let mut slot = self
+            .handle
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if slot.is_some() {
+            return Err(handle);
+        }
+        *slot = Some(handle);
+        self.busy_skips.store(0, Ordering::Release);
+        self.installed.store(true, Ordering::Release);
+        Ok(())
+    }
+
+    fn uninstall(&self) -> Option<Handle> {
+        // Close the fast path before waiting for the short slot lock. A submit which already
+        // holds a read guard can finish its try_send; shutdown then drains that accepted send.
+        self.installed.store(false, Ordering::Release);
+        let mut slot = self
+            .handle
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let previous = slot.take();
+        self.installed.store(false, Ordering::Release);
+        self.busy_skips.store(0, Ordering::Release);
+        previous
+    }
+
+    fn get(&self) -> Option<Handle> {
+        if !self.installed.load(Ordering::Acquire) {
+            return None;
+        }
+        self.handle
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+
+    fn try_submit(&self, request: TriggerRequest) -> SubmitResult {
+        if !self.installed.load(Ordering::Acquire) {
+            return SubmitResult::NoService;
+        }
+        match self.handle.try_read() {
+            Ok(slot) => slot
+                .as_ref()
+                .map_or(SubmitResult::NoService, |handle| handle.submit(request)),
+            Err(std::sync::TryLockError::Poisoned(error)) => error
+                .into_inner()
+                .as_ref()
+                .map_or(SubmitResult::NoService, |handle| handle.submit(request)),
+            Err(std::sync::TryLockError::WouldBlock) => {
+                increment(&self.busy_skips);
+                SubmitResult::Busy
+            }
+        }
+    }
+
+    fn try_submit_manual(&self) -> SubmitResult {
+        if !self.installed.load(Ordering::Acquire) {
+            return SubmitResult::NoService;
+        }
+        match self.handle.try_read() {
+            Ok(slot) => slot
+                .as_ref()
+                .map_or(SubmitResult::NoService, Handle::submit_manual_now),
+            Err(std::sync::TryLockError::Poisoned(error)) => error
+                .into_inner()
+                .as_ref()
+                .map_or(SubmitResult::NoService, Handle::submit_manual_now),
+            Err(std::sync::TryLockError::WouldBlock) => {
+                increment(&self.busy_skips);
+                SubmitResult::Busy
+            }
+        }
+    }
+
+    fn status(&self) -> Option<StatusSnapshot> {
+        let handle = self.get()?;
+        let mut status = handle.status();
+        let busy = self.busy_skips.load(Ordering::Acquire);
+        if busy > 0 {
+            let count = status.skip_counts.get("busy").copied().unwrap_or(0);
+            status
+                .skip_counts
+                .insert("busy".to_owned(), count.saturating_add(busy));
+        }
+        Some(status)
+    }
+}
+
+fn increment(counter: &AtomicU64) {
+    let _ = counter.fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+        Some(value.saturating_add(1))
+    });
+}
+
+struct ManualAdmission<'a>(&'a AtomicBool);
+
+impl Drop for ManualAdmission<'_> {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::Release);
+    }
+}
+
+struct ManualGate {
+    busy: AtomicBool,
+    has_accepted: AtomicBool,
+    last_accepted_ms: AtomicU64,
+    accepted: AtomicU64,
+    spacing_skips: AtomicU64,
+    budget_skips: AtomicU64,
+    origin: Instant,
+}
+
+impl ManualGate {
+    fn new() -> Self {
+        Self {
+            busy: AtomicBool::new(false),
+            has_accepted: AtomicBool::new(false),
+            last_accepted_ms: AtomicU64::new(0),
+            accepted: AtomicU64::new(0),
+            spacing_skips: AtomicU64::new(0),
+            budget_skips: AtomicU64::new(0),
+            origin: Instant::now(),
+        }
+    }
+}
+
 enum Message {
     Trigger(TriggerRequest),
+    DeleteRun {
+        run_id: RunId,
+        reply: mpsc::SyncSender<Result<RemovedRun, &'static str>>,
+    },
     Stop,
     #[cfg(test)]
     SeedBudgetForTest(Box<BudgetState>),
@@ -267,6 +447,8 @@ struct Control {
     // Sequentially consistent admission/count operations make Stop a barrier for accepted sends.
     accepting: AtomicBool,
     submissions_in_flight: AtomicUsize,
+    stop_sent: AtomicBool,
+    shutdown_gate: Mutex<()>,
     join: Mutex<Option<JoinHandle<()>>>,
 }
 
@@ -289,6 +471,7 @@ pub(crate) struct Handle {
     sender: SyncSender<Message>,
     shared: Arc<SharedStatus>,
     control: Arc<Control>,
+    manual_gate: Arc<ManualGate>,
 }
 
 impl Handle {
@@ -352,17 +535,128 @@ impl Handle {
                 .skip_counts
                 .insert(key, count.saturating_add(pending));
         }
+        let spacing = self.manual_gate.spacing_skips.load(Ordering::Acquire);
+        if spacing > 0 {
+            let count = status.skip_counts.get("spacing").copied().unwrap_or(0);
+            status
+                .skip_counts
+                .insert("spacing".to_owned(), count.saturating_add(spacing));
+        }
+        let manual_budget = self.manual_gate.budget_skips.load(Ordering::Acquire);
+        if manual_budget > 0 {
+            let count = status.skip_counts.get("manual_sets").copied().unwrap_or(0);
+            status.skip_counts.insert(
+                "manual_sets".to_owned(),
+                count.saturating_add(manual_budget),
+            );
+        }
+        if self.manual_gate.accepted.load(Ordering::Acquire) >= super::budget::MANUAL_SET_CAP {
+            status.run_budget_reached = true;
+        }
         status
     }
 
-    /// Stop admissions, queue a stop behind already accepted triggers, and join the worker.
-    pub(crate) fn shutdown(&self) {
-        if self.control.accepting.swap(false, Ordering::SeqCst) {
-            while self.control.submissions_in_flight.load(Ordering::SeqCst) != 0 {
-                thread::yield_now();
-            }
-            let _ = self.sender.send(Message::Stop);
+    /// Manual capture admission answers from atomics and `try_send`; it never waits for the
+    /// worker to process a button press.
+    pub(crate) fn submit_manual_now(&self) -> SubmitResult {
+        if !self.control.accepting.load(Ordering::SeqCst) {
+            return SubmitResult::Stopped;
         }
+        if self
+            .manual_gate
+            .busy
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .is_err()
+        {
+            increment(&self.shared.busy_skips);
+            return SubmitResult::Busy;
+        }
+        let _admission = ManualAdmission(&self.manual_gate.busy);
+        if self.manual_gate.accepted.load(Ordering::Acquire) >= super::budget::MANUAL_SET_CAP {
+            increment(&self.manual_gate.budget_skips);
+            return SubmitResult::RunBudgetReached;
+        }
+        let now_ms =
+            u64::try_from(self.manual_gate.origin.elapsed().as_millis()).unwrap_or(u64::MAX);
+        if self.manual_gate.has_accepted.load(Ordering::Acquire)
+            && now_ms.saturating_sub(self.manual_gate.last_accepted_ms.load(Ordering::Acquire))
+                < BudgetConfig::default().manual_spacing_ms
+        {
+            increment(&self.manual_gate.spacing_skips);
+            return SubmitResult::Spacing;
+        }
+        let request = TriggerRequest {
+            trigger: model::TriggerRecord {
+                kind: TriggerKind::Manual,
+                source: TriggerSource::Manual,
+                fired_mono_ms: now_ms,
+                detail: BTreeMap::from([(
+                    "control".to_owned(),
+                    Value::String("button".to_owned()),
+                )]),
+            },
+            dedupe_key: None,
+            transition: None,
+            worst_case_bytes: 8 * 1024 * 1024,
+        };
+        let result = self.submit(request);
+        if result == SubmitResult::Accepted {
+            self.manual_gate
+                .last_accepted_ms
+                .store(now_ms, Ordering::Release);
+            self.manual_gate.has_accepted.store(true, Ordering::Release);
+            increment(&self.manual_gate.accepted);
+        }
+        result
+    }
+
+    /// Serialize run deletion on the evidence worker so a trigger cannot start writing the same
+    /// folder between the active-run check and the filesystem operation.
+    pub(crate) fn delete_run_now(&self, run_id: RunId) -> Result<RemovedRun, &'static str> {
+        let (reply, result) = mpsc::sync_channel(1);
+        self.sender
+            .send(Message::DeleteRun { run_id, reply })
+            .map_err(|_| "UI_EVIDENCE_SERVICE_STOPPED")?;
+        result.recv().map_err(|_| "UI_EVIDENCE_SERVICE_STOPPED")?
+    }
+
+    fn request_stop_until(&self, deadline: Option<Instant>) -> bool {
+        self.control.accepting.store(false, Ordering::SeqCst);
+        while self.control.submissions_in_flight.load(Ordering::SeqCst) != 0 {
+            if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
+                return false;
+            }
+            thread::yield_now();
+        }
+        if self.control.stop_sent.load(Ordering::Acquire) {
+            return true;
+        }
+        loop {
+            match self.sender.try_send(Message::Stop) {
+                Ok(()) | Err(TrySendError::Disconnected(_)) => {
+                    self.control.stop_sent.store(true, Ordering::Release);
+                    return true;
+                }
+                Err(TrySendError::Full(_)) => {
+                    if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
+                        return false;
+                    }
+                    thread::yield_now();
+                }
+            }
+        }
+    }
+
+    /// Stop admissions, queue a stop behind accepted triggers, then join the worker without a
+    /// time limit. Lifecycle commands use `shutdown_timeout` so a wedged capture cannot stall the
+    /// Lab command handler forever.
+    pub(crate) fn shutdown(&self) {
+        let _gate = self
+            .control
+            .shutdown_gate
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _ = self.request_stop_until(None);
         let join = self
             .control
             .join
@@ -373,6 +667,43 @@ impl Handle {
             if join.join().is_err() {
                 set_last_error(&self.shared, "worker_panicked");
             }
+        }
+    }
+
+    /// Request a drain and return false if the worker has not exited by `timeout`. The join handle
+    /// stays in the control block on timeout, so a later retry can still join the same worker.
+    pub(crate) fn shutdown_timeout(&self, timeout: Duration) -> bool {
+        let _gate = match self.control.shutdown_gate.try_lock() {
+            Ok(gate) => gate,
+            Err(std::sync::TryLockError::Poisoned(error)) => error.into_inner(),
+            Err(std::sync::TryLockError::WouldBlock) => return false,
+        };
+        let deadline = Instant::now().checked_add(timeout);
+        if !self.request_stop_until(deadline) {
+            return false;
+        }
+        let mut join_slot = self
+            .control
+            .join
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        loop {
+            let Some(join) = join_slot.as_ref() else {
+                return true;
+            };
+            if join.is_finished() {
+                let join = join_slot
+                    .take()
+                    .expect("finished worker handle remains present");
+                if join.join().is_err() {
+                    set_last_error(&self.shared, "worker_panicked");
+                }
+                return true;
+            }
+            if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
+                return false;
+            }
+            thread::sleep(Duration::from_millis(2));
         }
     }
 }
@@ -413,30 +744,105 @@ pub(crate) fn start_loaded(
     Ok(handle)
 }
 
-pub(crate) fn install(handle: Handle) -> Result<(), Handle> {
-    GLOBAL_HANDLE.set(handle)
+pub(crate) fn install_if_empty(handle: Handle) -> Result<(), Handle> {
+    GLOBAL_SLOT.install_if_empty(handle)
+}
+
+pub(crate) fn uninstall() -> Option<Handle> {
+    GLOBAL_SLOT.uninstall()
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) struct RemovedRun {
+    pub(crate) sets: u64,
+    pub(crate) bytes: u64,
+    pub(crate) viewer_rebuilt: bool,
+}
+
+pub(crate) fn ensure_evidence_root(root: &Path, create_missing: bool) -> Result<(), &'static str> {
+    worker::ensure_service_root(root, create_missing).map_err(|_| "UI_EVIDENCE_PATH_UNSAFE")
+}
+
+pub(crate) fn viewer_is_ready(root: &Path) -> bool {
+    viewer_is_ready_with_stale(root, VIEWER_STALE.load(Ordering::Acquire))
+}
+
+pub(crate) fn viewer_is_ready_with_stale(root: &Path, viewer_stale: bool) -> bool {
+    !viewer_stale && worker::viewer_is_ready(root)
+}
+
+pub(crate) fn record_viewer_rebuild(viewer_rebuilt: bool) {
+    VIEWER_STALE.store(!viewer_rebuilt, Ordering::Release);
+}
+
+pub(crate) fn delete_run(root: &Path, run_id: &str) -> Result<RemovedRun, &'static str> {
+    let removed = delete_run_if_not_active(root, run_id, None)?;
+    record_viewer_rebuild(removed.viewer_rebuilt);
+    Ok(removed)
+}
+
+fn delete_run_if_not_active(
+    root: &Path,
+    run_id: &str,
+    active_run_id: Option<&str>,
+) -> Result<RemovedRun, &'static str> {
+    let store = FsEvidenceStore;
+    delete_run_if_not_active_with_store(root, run_id, active_run_id, &store)
+}
+
+fn delete_run_if_not_active_with_store(
+    root: &Path,
+    run_id: &str,
+    active_run_id: Option<&str>,
+    store: &dyn EvidenceStore,
+) -> Result<RemovedRun, &'static str> {
+    let run_id = RunId::parse(run_id).map_err(|_| "UI_EVIDENCE_RUN_ID_INVALID")?;
+    if active_run_id == Some(run_id.as_str()) {
+        return Err("UI_EVIDENCE_RUN_ACTIVE");
+    }
+    worker::delete_run_from_disk(root, &run_id, SystemClock::default().wall_utc(), store)
+}
+
+#[cfg(test)]
+pub(crate) fn delete_run_if_not_active_for_test(
+    root: &Path,
+    run_id: &str,
+    active_run_id: Option<&str>,
+) -> Result<RemovedRun, &'static str> {
+    delete_run_if_not_active(root, run_id, active_run_id)
 }
 
 pub(crate) fn get() -> Option<Handle> {
-    GLOBAL_HANDLE.get().cloned()
+    GLOBAL_SLOT.get()
+}
+
+pub(crate) fn status() -> Option<StatusSnapshot> {
+    GLOBAL_SLOT.status()
+}
+
+pub(crate) fn is_installed() -> bool {
+    GLOBAL_SLOT.installed.load(Ordering::Acquire)
 }
 
 pub(crate) fn submit(request: TriggerRequest) -> SubmitResult {
-    match GLOBAL_HANDLE.get() {
-        Some(handle) => handle.submit(request),
-        None => SubmitResult::NoService,
-    }
+    GLOBAL_SLOT.try_submit(request)
+}
+
+pub(crate) fn submit_manual_now() -> SubmitResult {
+    GLOBAL_SLOT.try_submit_manual()
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum StartError {
     WorkerThreadUnavailable,
+    UnsupportedPlatform,
 }
 
 impl StartError {
     pub(crate) const fn code(self) -> &'static str {
         match self {
             Self::WorkerThreadUnavailable => "worker_thread_unavailable",
+            Self::UnsupportedPlatform => "platform_not_supported",
         }
     }
 }
@@ -463,6 +869,7 @@ fn start_with_store(
             environment_notice,
             last_error: startup_error.map(str::to_owned),
             total_cap_bytes: DEFAULT_TOTAL_CAP_BYTES,
+            viewer_stale: VIEWER_STALE.load(Ordering::Acquire),
             ..StatusSnapshot::default()
         }),
         busy_skips: AtomicU64::new(0),
@@ -495,8 +902,11 @@ fn start_with_store(
         control: Arc::new(Control {
             accepting: AtomicBool::new(true),
             submissions_in_flight: AtomicUsize::new(0),
+            stop_sent: AtomicBool::new(false),
+            shutdown_gate: Mutex::new(()),
             join: Mutex::new(Some(join)),
         }),
+        manual_gate: Arc::new(ManualGate::new()),
     })
 }
 
