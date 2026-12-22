@@ -4,7 +4,7 @@ import type { OrbState } from "../src/orb/orbModel.ts";
 import type { RingMemory, RingSignal, RingVoiceState, RingView } from "../src/orb/orbRing.ts";
 
 const ring = await import("../src/orb/orbRing.ts");
-const { INITIAL_RING_MEMORY, RING_WIDTH_PX, parseRingSignal, ringStep } = ring;
+const { FAILED_HOLD_MS, INITIAL_RING_MEMORY, RING_WIDTH_PX, STALE_SIGNAL_MS, createRingTurns, parseRingSignal, ringHoldMs, ringStep } = ring;
 
 const layout = {
   disc: 52,
@@ -33,8 +33,8 @@ function orb(overrides: Partial<OrbState> = {}): OrbState {
   };
 }
 
-function signal(state: RingVoiceState, turn = 7, player_started = true): RingSignal {
-  return { state, turn, player_started };
+function signal(state: RingVoiceState, turn = 7): RingSignal {
+  return { state, turn };
 }
 
 function step(
@@ -50,37 +50,15 @@ function expectedView(kind: RingView["kind"], motion: RingView["motion"], dim = 
   return { kind, motion, dim, width_px: RING_WIDTH_PX };
 }
 
-test("P1 accepts each valid voice state and returns its exact payload fields", () => {
+test("P1 accepts each closed voice state and returns only the state name", () => {
   for (const state of ["listening", "working", "speaking", "failed", "cold"] as const) {
-    const parsed = parseRingSignal({ state, turn: 4, player_started: true });
-    assert.deepEqual(parsed, { state, turn: 4, player_started: true });
+    assert.deepEqual(parseRingSignal({ state }), { state });
   }
 });
 
-test("P1 rejects an unknown state", () => {
-  assert.equal(parseRingSignal({ state: "thinking", turn: 4, player_started: true }), null);
-});
-
-test("P1 rejects missing signal fields", () => {
-  for (const payload of [
-    { turn: 4, player_started: true },
-    { state: "listening", player_started: true },
-    { state: "listening", turn: 4 },
-  ]) {
-    assert.equal(parseRingSignal(payload), null);
-  }
-});
-
-test("P1 rejects non-integer, negative, non-finite, and non-number turns", () => {
-  for (const turn of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, "4"]) {
-    assert.equal(parseRingSignal({ state: "listening", turn, player_started: true }), null);
-  }
-});
-
-test("P1 rejects a non-boolean player_started value", () => {
-  for (const player_started of [0, 1, "true", null]) {
-    assert.equal(parseRingSignal({ state: "listening", turn: 4, player_started }), null);
-  }
+test("P1 rejects an unknown or missing state", () => {
+  assert.equal(parseRingSignal({ state: "thinking" }), null);
+  assert.equal(parseRingSignal({}), null);
 });
 
 test("P1 rejects non-object payloads", () => {
@@ -89,14 +67,40 @@ test("P1 rejects non-object payloads", () => {
   }
 });
 
-test("P1 drops extra payload fields", () => {
-  const parsed = parseRingSignal({ state: "listening", turn: 4, player_started: true, text: "private", level: 0.8 });
-  assert.deepEqual(parsed && Object.keys(parsed).sort(), ["player_started", "state", "turn"]);
+test("P1 drops every field beyond the state name", () => {
+  assert.deepEqual(parseRingSignal({ state: "listening", turn: 4, player_started: true, text: "private", level: 0.8 }), { state: "listening" });
+});
+
+test("T1 signals between two clears share one turn number and the next turn gets a larger one", () => {
+  const number = createRingTurns();
+  assert.deepEqual(number({ state: "cold" }), { state: "cold", turn: 1 });
+  assert.deepEqual(number({ state: "listening" }), { state: "listening", turn: 1 });
+  assert.deepEqual(number({ state: "working" }), { state: "working", turn: 1 });
+  assert.equal(number(null), null);
+  assert.equal(number(null), null);
+  assert.deepEqual(number({ state: "listening" }), { state: "listening", turn: 2 });
+});
+
+test("T2 a turn locked by a critical alert stays hidden and the turn after the next clear shows", () => {
+  const number = createRingTurns();
+  const locked = step(number({ state: "listening" }), orb({ locked: true }));
+  assert.equal(step(number({ state: "speaking" }), orb(), false, locked.memory).view, null);
+  number(null);
+  assert.deepEqual(step(number({ state: "listening" }), orb(), false, locked.memory).view, expectedView("solid", "none"));
+});
+
+test("H1 the failed mark keeps its short hold and every other state has a backstop longer than any turn", () => {
+  assert.equal(ringHoldMs("failed"), FAILED_HOLD_MS);
+  // Hold cap 15 s, then decode 5 s, answer 6 s and first speech 3 s; the backstop must never cut a live turn short.
+  assert.ok(STALE_SIGNAL_MS >= 2 * (15_000 + 5_000 + 6_000 + 3_000));
+  for (const state of ["listening", "working", "speaking", "cold"] as const) {
+    assert.equal(ringHoldMs(state), STALE_SIGNAL_MS);
+  }
 });
 
 test("R1 null signal and unknown state show no ring", () => {
   assert.equal(step(null).view, null);
-  const unknown = { state: "future-state", turn: 7, player_started: true } as unknown as RingSignal;
+  const unknown = { state: "future-state", turn: 7 } as unknown as RingSignal;
   assert.equal(step(unknown).view, null);
 });
 
@@ -143,19 +147,8 @@ test("R10 a lock with an older turn never decreases suppression memory", () => {
   assert.deepEqual(result.memory, { suppressed_turn: 8 });
 });
 
-test("R5 cold without a player-started turn stays hidden", () => {
-  assert.equal(step(signal("cold", 7, false)).view, null);
-});
-
-test("R5 cold with a player-started turn shows the thin dim arc", () => {
-  assert.deepEqual(step(signal("cold", 7, true)).view, expectedView("thin_arc", "none", true));
-});
-
-test("R5 other voice states ignore player_started", () => {
-  for (const state of ["listening", "working", "speaking", "failed"] as const) {
-    assert.notEqual(step(signal(state, 7, false)).view, null, `${state} false`);
-    assert.notEqual(step(signal(state, 7, true)).view, null, `${state} true`);
-  }
+test("R5 cold shows the thin dim arc (the host sends it only for a turn the player started)", () => {
+  assert.deepEqual(step(signal("cold")).view, expectedView("thin_arc", "none", true));
 });
 
 test("R6 (L) maps all five states with and without reduced motion", () => {
