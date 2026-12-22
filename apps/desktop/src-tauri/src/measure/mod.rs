@@ -5,10 +5,14 @@
 //! sent unless the player switched the purpose on, a retention record is present, the game phase allows it and
 //! the request goes to the one fixed recipient (`transport::ENDPOINT_HOST`).
 //!
-//! Not wired, on purpose: a performance sampler (`perf_session` needs CPU, RAM, frame time and detection
-//! latency together, and only the first two have a sampler today), GSI and update failure reasons, and
-//! GPU, RAM and screen buckets (reported as `unknown`; unknown is a real state).
+//! The worker reports a panic of the previous run, GSI and update failures (`failures`) and the performance
+//! summary of the previous run (`perf`).
+//!
+//! Not wired, on purpose: detection failures (no code of its own yet) and GPU, RAM and screen buckets
+//! (reported as `unknown`; unknown is a real state).
 
+mod failures;
+pub(crate) mod perf;
 mod phase;
 mod service;
 mod store;
@@ -35,6 +39,8 @@ pub(crate) use service::Service;
 
 /// How often the worker looks for something to send. A request is made only when the crate allows it.
 const TICK: Duration = Duration::from_secs(5);
+/// The performance summary is rewritten once per this many ticks (one minute).
+const PERF_SAVE_TICKS: u32 = 12;
 
 struct HostEnv {
     started: Instant,
@@ -94,6 +100,26 @@ fn context() -> Option<Context> {
     })
 }
 
+/// Turns the summary a previous run left into one `perf_session` event; dropped unless the purpose is on.
+fn record_previous_run(service: &Service, store: &store::Store, mut context: Context) {
+    let Some((summary, app_version)) = store
+        .take_perf()
+        .and_then(|text| perf::Summary::from_json(&text))
+    else {
+        return;
+    };
+    context.app_version = app_version;
+    service.record(&HealthEvent {
+        context,
+        data: HealthData::PerfSession {
+            cpu_pct: summary.cpu_pct,
+            ram_mb: summary.ram_mb,
+            frame_ms: summary.frame_ms,
+            detect_ms: summary.detect_ms,
+        },
+    });
+}
+
 /// A panic leaves a marker; the next start records one `panic_3` crash event, if the purpose is on.
 fn install_panic_marker(dir: &Path) {
     let dir = dir.to_path_buf();
@@ -112,6 +138,7 @@ pub(crate) fn start(app: &tauri::App<tauri::Wry>, settings_dir: &Path, runtime: 
     }
     dirs.push(settings_dir);
     let retention = store::Store::read_retention(&dirs);
+    let runtime_for_failures = runtime.clone();
     let service = Arc::new(Service::open(
         store::Store::new(settings_dir),
         retention,
@@ -132,13 +159,51 @@ pub(crate) fn start(app: &tauri::App<tauri::Wry>, settings_dir: &Path, runtime: 
             });
         }
     }
+    let perf_store = store::Store::new(settings_dir);
+    if let Some(context) = context() {
+        record_previous_run(&service, &perf_store, context);
+    }
+    perf::set_sampling(service.is_on());
     install_panic_marker(settings_dir);
     let worker = service.clone();
+    let handle = app.handle().clone();
+    let intake = runtime_for_failures;
     let spawned = std::thread::Builder::new()
         .name("measure-health".to_owned())
-        .spawn(move || loop {
-            std::thread::sleep(TICK);
-            worker.tick();
+        .spawn(move || {
+            let mut reporter = failures::Reporter::default();
+            let mut ticks = 0_u32;
+            loop {
+                std::thread::sleep(TICK);
+                if let Some(context) = context() {
+                    let gsi = match intake::lock(&intake.shared).state {
+                        intake::IntakeState::Unavailable(code) => Some(code),
+                        _ => None,
+                    };
+                    let update = handle
+                        .try_state::<crate::AppState>()
+                        .and_then(|state| state.updater.failure());
+                    reporter.observe(&worker, &context, gsi, update);
+                }
+                let on = worker.is_on();
+                perf::set_sampling(on);
+                ticks = ticks.wrapping_add(1);
+                if !on {
+                    perf_store.remove_perf();
+                } else if ticks.is_multiple_of(PERF_SAVE_TICKS) {
+                    if let Some(summary) = perf::summary() {
+                        let text = summary.to_json(env!("CARGO_PKG_VERSION"));
+                        if perf_store.write_perf(&text).is_err() {
+                            crate::log_warn!(
+                                "measure",
+                                "perf_write_failed",
+                                "performance summary could not be stored"
+                            );
+                        }
+                    }
+                }
+                worker.tick();
+            }
         });
     if spawned.is_err() {
         crate::log_warn!(
@@ -190,5 +255,6 @@ pub(crate) fn measure_health_revoke(
 ) -> CommandResult<Value> {
     require_control(&webview)?;
     service.revoke(delete);
+    perf::set_sampling(false);
     Ok(service.view())
 }

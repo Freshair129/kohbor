@@ -528,8 +528,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 88314,
-      "sha256": "d87d35547400def3848558400254de3ad42d33457cc1c1449f56fb362dba5a62"
+      "bytes": 88578,
+      "sha256": "a373476c93c1e1b02b539c05f2da8a5200f921ab8aab0d649947ec1a94edc7e3"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/config.rs",
@@ -568,8 +568,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/worker_analysis.rs",
-      "bytes": 18304,
-      "sha256": "84866d130e11039735c1e1b07d14bc2135e7f24f647a3892ae3e94387c2230bc"
+      "bytes": 18653,
+      "sha256": "a6b463efd554ebd8e353595d0ce62f684a5a90251fa9b10a1b368c34ff6cfc16"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/worker_diag.rs",
@@ -943,8 +943,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 98211,
-      "sha256": "cc9445c1548371cbd14a5bb5336a0b96271928fd3ab9c65c2dd334350cb3a3b1"
+      "bytes": 98296,
+      "sha256": "507c813a8f45bdb33d1b6eb39108805a6525d4e93e707da0df4f480dae4557ec"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -962,9 +962,19 @@
       "sha256": "0acb0c429353afdc068d7481464cd8986781d8e6a19497983e1935b3a7a6ec0c"
     },
     {
+      "path": "apps/desktop/src-tauri/src/measure/failures.rs",
+      "bytes": 3284,
+      "sha256": "82d6b63252ea29ddd92de3daf328059dee9bfa573b8547d7bc3b1557051e0fc0"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/measure/mod.rs",
-      "bytes": 6127,
-      "sha256": "46c7ecfeb9cfc85eb0821f83c893e2ee98ee4e36bba909dfd573e9bd49716e1d"
+      "bytes": 8744,
+      "sha256": "4a57614805779de6eb6f301f3d91935c2cd27da10f4315f98a564556895fd5a3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/measure/perf.rs",
+      "bytes": 7799,
+      "sha256": "58647d431d4938861b244cd38fe5bacb85832b62a11ad002e1ebaefb59d7862a"
     },
     {
       "path": "apps/desktop/src-tauri/src/measure/phase.rs",
@@ -973,18 +983,18 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/measure/service.rs",
-      "bytes": 6213,
-      "sha256": "2de8529b227b22f94964d219e4e8a1b420be2f49f92beae29c19af80f206b720"
+      "bytes": 6297,
+      "sha256": "1b5bc2c504df84b0ac17c2648d62347f367b3f7bff12b1933543c7f382afea4d"
     },
     {
       "path": "apps/desktop/src-tauri/src/measure/store.rs",
-      "bytes": 5225,
-      "sha256": "784f1c9a01424648972cc63137ae5008f47d768c8d6213665314faacadb95174"
+      "bytes": 5935,
+      "sha256": "4eb4ec40a5563cd83eba8ae5e943b57000b9b62a8ff716fa703842a6bca0fbf2"
     },
     {
       "path": "apps/desktop/src-tauri/src/measure/tests.rs",
-      "bytes": 11382,
-      "sha256": "3b1dd91cd08a11515d2fe3a5f6fd05ac70ddf058ceee58a5e574536d833c3f22"
+      "bytes": 13669,
+      "sha256": "431ce50304205344c7ccd091791154bfee5b42b1205e699f2f07e455c3bd9e28"
     },
     {
       "path": "apps/desktop/src-tauri/src/measure/transport.rs",
@@ -1198,8 +1208,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/update.rs",
-      "bytes": 46550,
-      "sha256": "29dad1375f05453fd2c5a5ab9763314770caa65428797b034c160148b3ff1203"
+      "bytes": 46837,
+      "sha256": "e5b85c1a1d1188c8fc2d2f8778c297d755f9353ecbab7dafc3066ccde4b6dd90"
     },
     {
       "path": "apps/desktop/src-tauri/src/update/plugin.rs",
@@ -17213,8 +17223,8 @@
     },
     {
       "path": "crates/kohbor-measure/src/spec.rs",
-      "bytes": 13714,
-      "sha256": "8be120038c59408bc524f837fcc101830e3a6504fcbdb4f7e6d03fd41233f2f1"
+      "bytes": 14213,
+      "sha256": "6de741c0e1b67a35a114e715a9dae265e7e616c34e5ab63cef3ebda14784e9e7"
     },
     {
       "path": "crates/kohbor-measure/tests/measure.rs",
@@ -17873,8 +17883,8 @@
     },
     {
       "path": "docs/data/measure-health-events.json",
-      "bytes": 5018,
-      "sha256": "af98646bcc0b3bd659791ef799f3d563312672e6a30ce3409524299d943c3233"
+      "bytes": 5763,
+      "sha256": "9d0b37c8acb8e6d3d8d09650e51d2a1bad994218b2fcc75b6f2fd8c3e4aaa244"
     },
     {
       "path": "docs/data/spec-view.html",
@@ -18478,8 +18488,8 @@
     },
     {
       "path": "docs/domains/README.md",
-      "bytes": 9602,
-      "sha256": "7761645cfd81fa8c0a310af27956f6d7cfe3cd87b5dfe0fc5ce53dd99df2b069"
+      "bytes": 9618,
+      "sha256": "9ed104cb05e0538e94dbd2b982aa57aabb36cce1dceb07ea80a951dad27d86db"
     },
     {
       "path": "docs/domains/account/CARD.md",
@@ -18558,8 +18568,8 @@
     },
     {
       "path": "docs/domains/online-services/CARD.md",
-      "bytes": 5284,
-      "sha256": "7016008607adf1b99f069595c57ceb1892c2d7ff04d7e2084f16f8bc5b9e4e29"
+      "bytes": 5497,
+      "sha256": "49528eede5415e311a679fd9a9add8b176869c4e83b2d95a85e635c80d9dd77b"
     },
     {
       "path": "docs/domains/online-services/state.json",
@@ -19798,8 +19808,8 @@
     },
     {
       "path": "supabase/functions/measure-health/validate.ts",
-      "bytes": 5173,
-      "sha256": "94aa04bc41dd9ab4f9881eb6507d624a82d9b04cc922df8170754d02e699092e"
+      "bytes": 5461,
+      "sha256": "9cb83b88b46de130d1207d2adcf68842d3124f39488ed5a90bce457a76781f43"
     },
     {
       "path": "supabase/sql/20261122040048_supabase_close_data_api.sql",

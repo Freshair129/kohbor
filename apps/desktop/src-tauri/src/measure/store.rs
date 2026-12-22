@@ -1,4 +1,5 @@
-//! Files of the P-HEALTH host (MEASURE-001, MEASURE-002): the persisted state, the retention record and the crash marker.
+//! Files of the P-HEALTH host (MEASURE-001, MEASURE-002): the persisted state, the retention record, the crash marker
+//! and the performance summary of the running app.
 //!
 //! Everything lives in the settings directory. The state file holds exactly what `kohbor_measure::Persisted`
 //! serialises (consent, consent_version, retention binding, installation_id, queue, sent-log); the host adds nothing.
@@ -11,6 +12,7 @@ pub(crate) const STATE_FILE: &str = "measure-health-state.json";
 /// The recorded check of the hosting provider's platform-log retention. Absent or invalid means the switch is hidden.
 pub(crate) const RETENTION_FILE: &str = "measure-retention.json";
 pub(crate) const CRASH_MARKER_FILE: &str = "measure-health-crash-marker";
+pub(crate) const PERF_FILE: &str = "measure-health-perf.json";
 
 pub(crate) struct Store {
     dir: PathBuf,
@@ -48,6 +50,22 @@ impl Store {
     /// Whether a crash marker was left by the previous run. The marker is removed either way.
     pub(crate) fn take_crash_marker(&self) -> bool {
         std::fs::remove_file(self.path(CRASH_MARKER_FILE)).is_ok()
+    }
+
+    /// The summary of the run so far; rewritten while the app runs, reported by the next start.
+    pub(crate) fn write_perf(&self, text: &str) -> std::io::Result<()> {
+        crate::atomic::write(&self.path(PERF_FILE), text.as_bytes())
+    }
+
+    /// The summary a previous run left. The file is removed either way.
+    pub(crate) fn take_perf(&self) -> Option<String> {
+        let text = std::fs::read_to_string(self.path(PERF_FILE)).ok();
+        self.remove_perf();
+        text
+    }
+
+    pub(crate) fn remove_perf(&self) {
+        let _ = std::fs::remove_file(self.path(PERF_FILE));
     }
 }
 
