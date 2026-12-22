@@ -13928,8 +13928,8 @@
     },
     {
       "path": "apps/desktop/src/live/IdleBoard.tsx",
-      "bytes": 5784,
-      "sha256": "271f91164815722ec9087f4b0acfffecea135598f34085cb60c7c23f2ea71dbe"
+      "bytes": 5932,
+      "sha256": "6d816252b9aedc694ea776a7c0fd6e365b131d90425cd6d70975117c08e5e90b"
     },
     {
       "path": "apps/desktop/src/live/IdleBoardContainer.tsx",
@@ -14093,8 +14093,8 @@
     },
     {
       "path": "apps/desktop/src/live/idleBoard.css",
-      "bytes": 4637,
-      "sha256": "84088cf1bfb2c9354d430c8f714247691b401c9969725bfb556aa4d18366c474"
+      "bytes": 4877,
+      "sha256": "fb2f5c01497ff7a20d2ecc11f994e6333861e1fb5da516cfd3cb2c045f40ad77"
     },
     {
       "path": "apps/desktop/src/live/idleBoardModel.ts",
@@ -14428,8 +14428,8 @@
     },
     {
       "path": "apps/desktop/src/mock/harness.tsx",
-      "bytes": 51270,
-      "sha256": "81467d4bf07600e8af6244e75b812c177b5841e2b7816110ce7dce44a10bbb49"
+      "bytes": 51444,
+      "sha256": "233bbc547264e407abc73be7dc2bf28fd19c0a07e9aa81c90458854afc6464b7"
     },
     {
       "path": "apps/desktop/src/mock/hudState.ts",
@@ -15738,8 +15738,8 @@
     },
     {
       "path": "apps/desktop/tests/live-idle-board-render.test.ts",
-      "bytes": 13942,
-      "sha256": "1f864de2a73679bb16e3929ef97bc38b27f2a00db7b52e873da1252fecc8c41c"
+      "bytes": 14111,
+      "sha256": "348bd856be1b62abe738d75f5e3cf01d1ccb96e64bdd91f824d9c67ba586ce54"
     },
     {
       "path": "apps/desktop/tests/live-last-seen.test.ts",

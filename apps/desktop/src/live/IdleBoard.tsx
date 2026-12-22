@@ -2,6 +2,10 @@ import { HeroPortrait } from "../deck/HeroPortrait";
 import { idleBoardCopy, type IdleActionKind, type IdleBoardView } from "./idleBoardModel";
 import "./idleBoard.css";
 
+function LoadingLines({ label }: { label: string }) {
+  return <div className="idle-skeleton" role="status" aria-label={label}><span /><span /><span /></div>;
+}
+
 /**
  * Live page when no match is in progress (UI-002 amended, DEC-LIVE-IDLE-BOARD-20261216; UX-SPEC 4.0.1).
  * Presentational only: the model decides every state and string, the container wires the existing commands.
@@ -47,7 +51,7 @@ export function IdleBoard({ view, locale, busy, notice, onAction, onOpenSummary,
           <article className={`idle-card idle-last${lastMatch.stale ? " idle-card-stale" : ""}`} data-stale={lastMatch.stale ? "true" : undefined}
             aria-labelledby="idle-last-heading" aria-busy={lastMatch.state === "loading" ? "true" : undefined}>
             <h3 id="idle-last-heading">{text.lastMatch}</h3>
-            {lastMatch.state === "loading" && <p className="idle-muted">{text.loading}</p>}
+            {lastMatch.state === "loading" && <LoadingLines label={text.loading} />}
             {lastMatch.state === "unavailable" && <p className="idle-muted" role="status">{lastMatch.unavailableMessage}</p>}
             {lastMatch.state === "empty" && <>
               <p className="idle-muted" role="status">{lastMatch.emptyMessage}</p>
@@ -74,7 +78,7 @@ export function IdleBoard({ view, locale, busy, notice, onAction, onOpenSummary,
           </article>
           <article className="idle-card idle-today" aria-labelledby="idle-today-heading" aria-busy={today.state === "loading" ? "true" : undefined}>
             <h3 id="idle-today-heading">{text.today}</h3>
-            {today.state === "loading" && <p className="idle-muted">{text.loading}</p>}
+            {today.state === "loading" && <LoadingLines label={text.loading} />}
             {(today.state === "none_today" || today.state === "unavailable") && <p className="idle-muted" role="status">{today.message}</p>}
             {today.state === "ready" && <>
               <p className="idle-today-value">{text.matchCount(today.matches!)} · {today.wins}/{today.losses} · {today.winRate === null ? "—" : `${today.winRate}%`}</p>
