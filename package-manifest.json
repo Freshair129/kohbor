@@ -317,6 +317,11 @@
       "sha256": "36c9cbee3c170d7c84e609279591c263ca8055e4b1fbbcf68be11e0c2a28f077"
     },
     {
+      "path": "apps/desktop/src-tauri/resources/measure-retention.json",
+      "bytes": 108,
+      "sha256": "f6aa9de73562fd8907fe9d92ea720994991d8fc715e0c375a6f3b0780fae922b"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/account_fake_native.rs",
       "bytes": 35188,
       "sha256": "57003e617471c7fe701db314029c40c19f92bffce92faeb5c5c592438a595042"
@@ -968,8 +973,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/measure/tests.rs",
-      "bytes": 10963,
-      "sha256": "8986c524974fe7ebfc43f39caa59a3f68cee208bd1bda4f85d37d6d726a883cf"
+      "bytes": 11382,
+      "sha256": "3b1dd91cd08a11515d2fe3a5f6fd05ac70ddf058ceee58a5e574536d833c3f22"
     },
     {
       "path": "apps/desktop/src-tauri/src/measure/transport.rs",
@@ -1293,8 +1298,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tauri.conf.json",
-      "bytes": 1897,
-      "sha256": "847e33c5f57f6a17510f26d5acd8ad1f51d591fba0c318796e4ee90ac79e206a"
+      "bytes": 1959,
+      "sha256": "69481d2f027c6df083eee8a0cba938271b131930cd9d82d50ea57f4ac5e80946"
     },
     {
       "path": "apps/desktop/src-tauri/tests/command_acl.rs",
