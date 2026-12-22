@@ -302,6 +302,11 @@ where
             let finished = Instant::now();
             self.analysis_duration
                 .record(finished, finished.duration_since(started));
+            // Only a frame this cycle delivered: an older one would count the wait, not the detection.
+            if pixels.acquired_at_ms == now_ms {
+                let since_start = finished.saturating_duration_since(self.started);
+                crate::measure::perf::detect(since_start.as_secs_f64() * 1000.0 - now_ms as f64);
+            }
             if self.config.command_generation.load(Ordering::Acquire) != pixels.command_generation {
                 return None;
             }

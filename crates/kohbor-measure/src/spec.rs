@@ -48,7 +48,20 @@ closed_enum!(FailureArea { GsiConnect => "gsi_connect", Detection => "detection"
 // `docs/data/measure-health-events.json` and the Edge Function enforces the same one. A code outside the list
 // drops the whole event, so a path, a name or a sentence cannot be carried as a "code".
 closed_enum!(CrashCode { Panic3 => "panic_3" });
-closed_enum!(FailureReason { Timeout => "timeout", GsiTimeout3 => "gsi_timeout_3" });
+closed_enum!(FailureReason {
+    Timeout => "timeout",
+    GsiTimeout3 => "gsi_timeout_3",
+    GsiSecretUnavailable => "gsi_secret_unavailable",
+    GsiPortUnavailable => "gsi_port_unavailable",
+    GsiPortExhausted => "gsi_port_exhausted",
+    GsiGameNotFound => "gsi_game_not_found",
+    GsiConfigWriteFailed => "gsi_config_write_failed",
+    GsiConfigConflict => "gsi_config_conflict",
+    UpdateNetwork => "update_network",
+    UpdateSignature => "update_signature",
+    UpdateBackendUnavailable => "update_backend_unavailable",
+    UpdateBadResponse => "update_bad_response",
+});
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Stat {

@@ -1456,6 +1456,7 @@ where
         while !HOST_STOP.load(Ordering::Acquire) {
             let now = Instant::now();
             let now_ms = self.elapsed_ms(now);
+            let grabbed_before = self.grab_total;
             if catch_unwind(AssertUnwindSafe(|| self.cycle_at(now, now_ms))).is_err() {
                 crate::log_error!(
                     "capture_host",
@@ -1469,6 +1470,10 @@ where
                 cycle_finished,
                 cycle_finished.saturating_duration_since(now),
             );
+            if self.grab_total > grabbed_before {
+                let cycle = cycle_finished.saturating_duration_since(now);
+                crate::measure::perf::frame(cycle.as_secs_f64() * 1000.0);
+            }
             let config = self.config.get();
             let period = if config.paused
                 || !self.capture_enabled

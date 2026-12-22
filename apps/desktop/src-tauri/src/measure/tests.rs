@@ -343,3 +343,64 @@ fn the_shipped_retention_record_is_the_owner_checked_one() {
         );
     }
 }
+
+#[test]
+fn a_gsi_or_update_failure_is_queued_once_and_only_with_consent() {
+    let dir = temp("failures");
+    let env = FakeEnv::new(GamePhase::Idle);
+    let net = Arc::new(FakeNet::default());
+    let service = open(&dir, Some(retention()), &env, &net);
+    let mut reporter = super::failures::Reporter::default();
+    let context = event().context;
+    let gsi = Some("GSI_PORT_EXHAUSTED");
+    let update = Some(crate::update::NETWORK);
+    reporter.observe(&service, &context, gsi, update);
+    service.grant().unwrap();
+    reporter.observe(&service, &context, gsi, update);
+    reporter.observe(&service, &context, gsi, update);
+    for _ in 0..6 {
+        service.tick();
+        env.advance(60);
+    }
+    let failures: Vec<String> = net
+        .sent()
+        .into_iter()
+        .filter(|body| body.contains("\"event\":\"failure\""))
+        .collect();
+    assert_eq!(failures.len(), 2, "one per code, none from before consent");
+    assert!(failures[0].contains("\"reason\":\"gsi_port_exhausted\""));
+    assert!(failures[1].contains("\"reason\":\"update_network\""));
+}
+
+#[test]
+fn a_previous_run_is_reported_once_and_only_with_consent() {
+    let dir = temp("perf");
+    let store = Store::new(&dir);
+    let env = FakeEnv::new(GamePhase::Idle);
+    let net = Arc::new(FakeNet::default());
+    let service = open(&dir, Some(retention()), &env, &net);
+    let saved = r#"{"app_version":"0.4.0-alpha.6","cpu_pct":[2.0,9.0],"ram_mb":[410.0,480.0],"frame_ms":[4.0,9.5],"detect_ms":[6.0,12.0]}"#;
+
+    store.write_perf(saved).unwrap();
+    super::record_previous_run(&service, &store, event().context);
+    service.grant().unwrap();
+    super::record_previous_run(&service, &store, event().context);
+    for _ in 0..4 {
+        service.tick();
+    }
+    assert!(net.sent().iter().all(|body| !body.contains("perf_session")));
+
+    store.write_perf(saved).unwrap();
+    super::record_previous_run(&service, &store, event().context);
+    super::record_previous_run(&service, &store, event().context);
+    for _ in 0..4 {
+        service.tick();
+    }
+    let sent: Vec<String> = net
+        .sent()
+        .into_iter()
+        .filter(|body| body.contains("perf_session"))
+        .collect();
+    assert_eq!(sent.len(), 1);
+    assert!(sent[0].contains("0.4.0-alpha.6"));
+}
