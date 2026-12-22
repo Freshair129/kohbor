@@ -812,7 +812,9 @@ fn consent_text_names_coarse_location_and_tls_fingerprint_and_is_marked_as_a_dra
 fn consent_text_promises_only_what_exists() {
     let c = consent_copy(&retention().unwrap());
     assert!(!c.retention.contains("แล้วเหลือเฉพาะค่ารวม"));
-    assert!(c.retention.contains("ยังไม่มีงานลบอัตโนมัติ"));
+    assert!(c.retention.contains("12 เดือน") && c.retention.contains("ลบโดยงานอัตโนมัติ"));
+    // Rows carry no name or email, so the text must not promise deletion on request by email.
+    assert!(c.revoke.contains("การลบทำจากในแอป") && c.revoke.contains("อีเมลคำเชิญ"));
     assert!(!c.stored.contains("มีเฉพาะเจ้าของ"));
     assert!(c.stored.contains("ยังไม่ถูกบันทึก"));
 }
