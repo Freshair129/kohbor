@@ -16057,9 +16057,14 @@
       "sha256": "accb912c3a9ede23c7089cc781b29886d4d6fa92c4b6023155988c47cac872f1"
     },
     {
+      "path": "apps/desktop/tests/support/slowStepReport.ts",
+      "bytes": 2142,
+      "sha256": "30029b1af944b3e183db769d0aa02c742351cb2f922b5138fcb23cfa42a3643e"
+    },
+    {
       "path": "apps/desktop/tests/support/viteTestServer.ts",
-      "bytes": 2100,
-      "sha256": "7a781c49e2e569a66e924e881d0f50d219905ee7e6ed6c751bd90ac5f5d84550"
+      "bytes": 3552,
+      "sha256": "6abc7e6e82f4b0ec2d2094a78f4e2d15c5d100c6f7dcd6f962a221ba6cd48c0e"
     },
     {
       "path": "apps/desktop/tests/swallowed-failures.test.ts",
@@ -16095,6 +16100,11 @@
       "path": "apps/desktop/tests/update.test.ts",
       "bytes": 13482,
       "sha256": "ba81771d3f1995daef1693b68fa7bc9095dad17e9e4512a9bdc3f88a64dc811c"
+    },
+    {
+      "path": "apps/desktop/tests/vite-slow-report.test.ts",
+      "bytes": 2685,
+      "sha256": "d66d342da34c483b576ace63f3412f48206ecbb7dd0f67eb708775205ee597ef"
     },
     {
       "path": "apps/desktop/tests/vite-test-servers.test.ts",
