@@ -1191,6 +1191,45 @@ pub mod dev {
     }
 
     #[tauri::command(async)]
+    pub fn lab_ui_evidence_report(
+        app: tauri::AppHandle,
+        window: tauri::WebviewWindow,
+        report: Value,
+    ) -> CommandResult<()> {
+        if let Err(error) = require_control_window(&window) {
+            #[cfg(feature = "lab")]
+            super::ui_evidence::report::record_rejection(
+                super::ui_evidence::report::ReportRejectReason::WrongWindow,
+            );
+            let _ = (app, report);
+            return Err(error.into());
+        }
+        #[cfg(feature = "lab")]
+        {
+            require()?;
+            let reports = super::ui_evidence::report::global_store();
+            let trigger = reports
+                .submit(
+                    &report,
+                    window.label(),
+                    super::ui_evidence::service::status().is_some_and(|status| status.enabled),
+                    super::ui_evidence::view_capture::monotonic_ms(),
+                )
+                .map_err(|error| CommandError::from(error.code()))?;
+            if let Some(trigger) = trigger {
+                let _ = super::ui_evidence::service::submit(trigger);
+            }
+            let _ = app;
+            Ok(())
+        }
+        #[cfg(not(feature = "lab"))]
+        {
+            let _ = (app, report);
+            Err("CAPABILITY_UNAVAILABLE".into())
+        }
+    }
+
+    #[tauri::command(async)]
     pub fn lab_ui_evidence_set(
         app: tauri::AppHandle,
         window: tauri::WebviewWindow,
@@ -1473,6 +1512,14 @@ pub mod dev {
         _app: tauri::AppHandle,
         _window: tauri::WebviewWindow,
     ) -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
+    }
+    #[tauri::command(async)]
+    pub fn lab_ui_evidence_report(
+        _app: tauri::AppHandle,
+        _window: tauri::WebviewWindow,
+        _report: Value,
+    ) -> CommandResult<()> {
         Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]

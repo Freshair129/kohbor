@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { reason } from "../copy";
 import type { ShellDestination } from "../shell/state";
 import { gsiPhase } from "../shell/gsiSetupModel";
@@ -10,6 +10,8 @@ import type { MatchHistory } from "../overview/overviewModel";
 import { IdleBoard } from "./IdleBoard";
 import { idleBoardModel, type IdleActionKind } from "./idleBoardModel";
 import type { LastFinishedMatchView } from "./postGameSummaryModel";
+
+import { isLabBundle, reportLabSnapshot } from "../lab/labReportHook";
 
 /**
  * Wires the Idle Board to data the app already holds and to existing commands only: the shared Dota launcher, the same
@@ -40,6 +42,14 @@ export function IdleBoardContainer({ locale, status, hostLost, steamStatus, laun
     historyState, history, hostRecord, replay,
     pack: { listing: packs.state, active: packs.listing?.active != null, media: hostLost ? null : status?.media.state ?? null },
   });
+  useEffect(() => {
+    if (!isLabBundle()) return;
+    reportLabSnapshot({
+      field_kind: "idle",
+      idle_headline: view.headline.kind,
+      layout_mode: "idle",
+    });
+  }, [view.headline.kind]);
   const run = async (kind: IdleActionKind) => {
     if (kind === "start_dota") { void launch?.controller.launch(steamStatus); return; }
     if (kind === "open_status") { onNavigate?.("status"); return; }

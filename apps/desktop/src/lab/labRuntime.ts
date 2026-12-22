@@ -1,4 +1,16 @@
 import { invoke } from "@tauri-apps/api/core";
+import {
+  parseUiEvidenceStatus,
+  type UiEvidenceRendererReport,
+  type UiEvidenceRendererTrigger,
+  type UiEvidenceRendererPatch,
+  type UiEvidenceRunSnapshot,
+  type UiEvidenceStatus,
+  type UiEvidenceTriggerSelections,
+  // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
+} from "./uiEvidenceModel.ts";
+// @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
+import { createReporter, UI_EVIDENCE_REPORTER_PULSE_MS } from "./uiEvidenceReporter.ts";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import { parseMinimapRecorderStatus, type MinimapRecorderStatus } from "./minimapRecorderModel.ts";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
@@ -29,6 +41,17 @@ function browserMockRequested(): boolean {
 type LabHudMock = ReturnType<typeof createLabHudLayoutMock>;
 let browserHudMock: LabHudMock | null = null;
 let browserHudLayoutChannel: BroadcastChannel | null = null;
+let lastUiEvidenceRunSnapshot: UiEvidenceRunSnapshot | null = null;
+
+function rememberUiEvidenceStatus(status: UiEvidenceStatus): UiEvidenceStatus {
+  const snapshot = status.service?.snapshot;
+  if (snapshot?.runId) lastUiEvidenceRunSnapshot = snapshot;
+  return status;
+}
+
+export function labUiEvidenceLastRun(): UiEvidenceRunSnapshot | null {
+  return lastUiEvidenceRunSnapshot;
+}
 
 function getBrowserHudMock(): LabHudMock {
   if (browserHudMock !== null) return browserHudMock;
@@ -169,6 +192,81 @@ export async function labReferenceImage(): Promise<string | null> {
   if (browserMockRequested()) return null;
   const value = await invoke<unknown>("lab_reference_image");
   return typeof value === "string" ? value : null;
+}
+
+export async function labUiEvidenceStatus(): Promise<UiEvidenceStatus | null> {
+  if (!hostAvailable()) return null;
+  try {
+    const status = parseUiEvidenceStatus(await invoke<unknown>("lab_ui_evidence_status"));
+    return status === null ? null : rememberUiEvidenceStatus(status);
+  } catch {
+    return null;
+  }
+}
+
+export async function labUiEvidenceSet(
+  enabled: boolean,
+  triggers: UiEvidenceTriggerSelections & { intervalSeconds: number },
+): Promise<UiEvidenceStatus> {
+  const status = parseUiEvidenceStatus(await invoke<unknown>("lab_ui_evidence_set", { enabled, triggers }));
+  if (status === null) throw new Error("UI_EVIDENCE_BAD_RESPONSE");
+  return rememberUiEvidenceStatus(status);
+}
+
+export async function labUiEvidenceReport(
+  report: UiEvidenceRendererReport & { trigger?: UiEvidenceRendererTrigger },
+): Promise<void> {
+  await invoke<void>("lab_ui_evidence_report", { report });
+}
+
+export async function labUiEvidenceCaptureNow(): Promise<{ result: string; status: UiEvidenceStatus }> {
+  const value = await invoke<unknown>("lab_ui_evidence_capture_now");
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("UI_EVIDENCE_BAD_RESPONSE");
+  const reply = value as Record<string, unknown>;
+  const status = parseUiEvidenceStatus(reply.status);
+  if (typeof reply.result !== "string" || status === null) throw new Error("UI_EVIDENCE_BAD_RESPONSE");
+  return { result: reply.result, status: rememberUiEvidenceStatus(status) };
+}
+
+export async function labUiEvidenceOpenFolder(): Promise<void> {
+  await invoke<void>("lab_ui_evidence_open_folder");
+}
+
+export async function labUiEvidenceOpenViewer(): Promise<void> {
+  await invoke<void>("lab_ui_evidence_open_viewer");
+}
+
+export async function labUiEvidenceDeleteRun(runId: string): Promise<void> {
+  await invoke<unknown>("lab_ui_evidence_delete_run", { runId });
+  if (lastUiEvidenceRunSnapshot?.runId === runId) lastUiEvidenceRunSnapshot = null;
+}
+
+function requestEvidenceAnimationFrame(callback: () => void): void {
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(callback);
+  else setTimeout(callback, 16);
+}
+
+const uiEvidenceReporter = createReporter({
+  send: labUiEvidenceReport,
+  now: () => (typeof performance === "undefined" ? Date.now() : performance.now()),
+  raf: requestEvidenceAnimationFrame,
+  initialSequence: typeof performance === "undefined" ? 0 : Math.floor(performance.timeOrigin),
+});
+
+export function setUiEvidenceReporterEnabled(enabled: boolean): void {
+  uiEvidenceReporter.setEnabled(enabled);
+}
+
+export function reportUiEvidenceSnapshot(snapshot: UiEvidenceRendererPatch): void {
+  uiEvidenceReporter.update(snapshot);
+}
+
+export function tickUiEvidenceReporter(): void {
+  uiEvidenceReporter.tick();
+}
+
+export function uiEvidenceReporterStats(): { sent: number; dropped: number; errors: number } {
+  return uiEvidenceReporter.stats();
 }
 
 export type LabHudInvoke = (command: string, args?: Record<string, unknown>) => Promise<unknown>;

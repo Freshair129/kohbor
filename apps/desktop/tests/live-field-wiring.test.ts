@@ -72,6 +72,7 @@ async function loadCenteredLiveField() {
       postGameSummaryModel: () => ({ heroHeader: { heroId: null }, frozenCards: [] }),
     };
     if (specifier === "../packs/recapModel") return { loadMatchRecap: async () => null };
+    if (specifier === "../lab/labReportHook") return { isLabBundle: () => false, reportLabSnapshot: () => {} };
     if (specifier === "@tauri-apps/api/core") return { invoke: async () => null };
     if (specifier === "@tauri-apps/api/event") return { listen: async () => () => {} };
     if (specifier.startsWith(".") || specifier.startsWith("../")) return {};

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ShellDestination, statusLineModel } from "./state";
 import "./header.css";
 
@@ -18,11 +19,13 @@ function statusChipText(item: StatusLineModel["items"][number]) {
   };
 }
 
-export function StatusLine({ model, label, hostLostMessage, onNavigate }: {
+export function StatusLine({ model, label, hostLostMessage, onNavigate, trailingItem }: {
   model: StatusLineModel;
   label: string;
   hostLostMessage: string;
   onNavigate: (destination: ShellDestination) => void;
+  // One extra list item rendered after the chips; only the Lab bundle passes one (UI evidence chip).
+  trailingItem?: ReactNode;
 }) {
   const tooltip = model.hostLost ? hostLostMessage : model.items
     .map((item) => item.detail ? `${item.label} · ${item.detail}` : item.label)
@@ -47,6 +50,7 @@ export function StatusLine({ model, label, hostLostMessage, onNavigate }: {
             </li>
           );
         })}
+        {trailingItem}
       </ul>
       {model.setupAction && <button type="button" className="shell-status-setup" title={model.setupAction.label}
         aria-label={model.setupAction.label} onClick={() => onNavigate(model.setupAction!.destination)}>
