@@ -21,7 +21,7 @@
     "ram_bucket": {"type": "enum", "values": ["le8", "8_16", "16_32", "gt32", "unknown"]},
     "screen_bucket": {"type": "enum", "values": ["hd", "fhd", "qhd", "uhd", "other", "unknown"]}
   },
-  "codes_note": "crash.code and failure.reason are closed lists, not free tokens: a value outside the list drops the whole event, so a path, a name or a sentence cannot be carried. The lists hold only the codes already used by the tests of this slice; a new code is a change to this file, to crates/kohbor-measure and to the Edge Function together, with no new product behaviour implied.",
+  "codes_note": "crash.code and failure.reason are closed lists, not free tokens: a value outside the list drops the whole event, so a path, a name or a sentence cannot be carried. The lists hold the codes of the first slice plus the host's own GSI and update error codes, lower-cased; a new code is a change to this file, to crates/kohbor-measure and to the Edge Function together, with no new product behaviour implied.",
   "events": [
     {
       "id": "crash",
@@ -36,12 +36,13 @@
       "meaning": "A reason code for a failed GSI connection, detection or update.",
       "data": {
         "area": {"type": "enum", "values": ["gsi_connect", "detection", "update"]},
-        "reason": {"type": "enum", "values": ["timeout", "gsi_timeout_3"]}
+        "reason": {"type": "enum", "values": ["timeout", "gsi_timeout_3", "gsi_secret_unavailable", "gsi_port_unavailable", "gsi_port_exhausted", "gsi_game_not_found", "gsi_config_write_failed", "gsi_config_conflict", "update_network", "update_signature", "update_backend_unavailable", "update_bad_response"]}
       }
     },
     {
       "id": "perf_session",
       "meaning": "Per-session median and p95 of app CPU, RAM, frame time and detection latency.",
+      "measured_as": "A session is one app run; the summary is stored while the app runs and recorded at the next start. cpu_pct and ram_mb: the app job, read once a second. frame_ms: the duration of one capture cycle that delivered a frame. detect_ms: from the start of that cycle to the minimap detection result for the same frame. No event when any of the four has fewer than 30 samples, so a run with no match reports none. An implementation choice, not owner-approved.",
       "data": {
         "cpu_pct": {"type": "median_p95", "min": 0, "max": 1000},
         "ram_mb": {"type": "median_p95", "min": 0, "max": 262144},

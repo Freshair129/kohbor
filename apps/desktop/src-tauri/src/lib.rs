@@ -1846,6 +1846,7 @@ pub fn run() {
                     loop {
                         let s = sampler.sample();
                         let t = throttle.update(&s);
+                        measure::perf::resource(s.cpu_percent, s.working_set_bytes);
                         *intake::lock(&sink) = (s, t);
                         if let Some(r) = window.push(&s, t) {
                             // Diagnostic only (owner request 2026-11-19): job-wide CPU against the

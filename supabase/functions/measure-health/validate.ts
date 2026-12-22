@@ -19,7 +19,20 @@ export const ENUMS = {
   module: ["host", "overlay", "audio", "gsi", "detection", "capture", "update", "account", "other"],
   area: ["gsi_connect", "detection", "update"],
   code: ["panic_3"],
-  reason: ["timeout", "gsi_timeout_3"],
+  reason: [
+    "timeout",
+    "gsi_timeout_3",
+    "gsi_secret_unavailable",
+    "gsi_port_unavailable",
+    "gsi_port_exhausted",
+    "gsi_game_not_found",
+    "gsi_config_write_failed",
+    "gsi_config_conflict",
+    "update_network",
+    "update_signature",
+    "update_backend_unavailable",
+    "update_bad_response",
+  ],
 } as const;
 export const PERF_MAX: Record<string, number> = { cpu_pct: 1000, ram_mb: 262144, frame_ms: 10000, detect_ms: 60000 };
 export const CONTEXT_KEYS = ["app_version", "windows_build", "channel", "gpu_vendor", "gpu_tier", "ram_bucket", "screen_bucket"];
