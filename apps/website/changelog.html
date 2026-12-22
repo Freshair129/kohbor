@@ -50,8 +50,22 @@
     <span class="en">Changes in each version released to testers. This is a closed alpha: new versions come through your existing download link and as an in-app update.</span>
   </p>
 
+  <section class="rg-card cl-rel" id="v0.4.0-alpha.7">
+    <div class="cl-head"><h2>0.4.0-alpha.7</h2><span class="cl-date">22 Dec 2026</span><span class="cl-tag"><span class="th">ล่าสุด</span><span class="en">Latest</span></span></div>
+    <p class="cl-note">
+      <span class="th">ถ้าคุณใช้ 0.4.0-alpha.3 ถึง alpha.6 อยู่ เปิดหน้า About แล้วกดตรวจหาอัปเดต ติดตั้งตอนที่ไม่ได้อยู่ในดราฟต์หรือแมตช์</span>
+      <span class="en">If you have 0.4.0-alpha.3 to alpha.6, open About and check for updates. Install it when you are out of a draft or match.</span>
+    </p>
+    <h3><span class="th">แก้ไข</span><span class="en">Fixed</span></h3>
+    <ul>
+      <li><span class="th">หน้าข้อมูลเกมแสดงชื่อ คำอธิบาย และภาพของครีปและครีปป่าได้แล้ว รุ่นก่อนหน้าแสดงเป็นรหัสยูนิตและภาพแทน</span><span class="en">Game Data now shows the names, descriptions and pictures of creeps and neutral units. Earlier versions showed unit ids and placeholders.</span></li>
+      <li><span class="th">ถ้าอ่านรายการแพ็กเสียงหรือตรวจเครื่องมือเสียงไม่สำเร็จตอนแอปกำลังเปิด แอปจะลองใหม่เอง</span><span class="en">If reading the announcer pack list or checking the audio tools fails while the app starts, the app now tries again.</span></li>
+      <li><span class="th">ถ้าใส่แพ็กเสียงหลายช่อง ข้อความ “แพ็กเสียงยังไม่พร้อม” ไม่ค้างหลังเปิดแอปแล้ว</span><span class="en">With packs in more than one slot, the “announcer pack is not ready” message no longer stays after launch.</span></li>
+    </ul>
+  </section>
+
   <section class="rg-card cl-rel" id="v0.4.0-alpha.6">
-    <div class="cl-head"><h2>0.4.0-alpha.6</h2><span class="cl-date">22 Dec 2026</span><span class="cl-tag"><span class="th">ล่าสุด</span><span class="en">Latest</span></span></div>
+    <div class="cl-head"><h2>0.4.0-alpha.6</h2><span class="cl-date">22 Dec 2026</span></div>
     <p class="cl-note">
       <span class="th">ถ้าคุณมี 0.4.0-alpha.3, alpha.4 หรือ alpha.5 อยู่แล้ว เปิดหน้า About แล้วกดตรวจหาอัปเดตได้เลย ติดตั้งเมื่อคุณไม่ได้อยู่ในดราฟต์หรือแมตช์</span>
       <span class="en">If you have 0.4.0-alpha.3, alpha.4 or alpha.5, open About and check for updates. Install it when you are out of a draft or match.</span>
@@ -197,25 +211,25 @@
   <h2 class="cl-section" id="features"><span class="th">ฟีเจอร์ในแต่ละเวอร์ชัน</span><span class="en">Features by version</span></h2>
   <div class="cl-tablewrap">
     <table>
-      <thead><tr><th><span class="th">ฟีเจอร์</span><span class="en">Feature</span></th><th>alpha.1</th><th>alpha.3</th><th>alpha.4</th><th>alpha.5</th><th>alpha.6</th></tr></thead>
+      <thead><tr><th><span class="th">ฟีเจอร์</span><span class="en">Feature</span></th><th>alpha.1</th><th>alpha.3</th><th>alpha.4</th><th>alpha.5</th><th>alpha.6</th><th>alpha.7</th></tr></thead>
       <tbody>
-        <tr><td><span class="th">เสียงพากย์และแพ็กเสียง</span><span class="en">Announcer voices and packs</span></td><td class="ok">●</td><td class="ok"><span class="th">● สูงสุด 4 แพ็ก</span><span class="en">● up to 4 packs</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">แนะนำฮีโร่ตอนดราฟต์</span><span class="en">Draft hero suggestions</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">เตือนรูนและ HP ต่ำ</span><span class="en">Rune and low-HP alerts</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">มาตรวัดความเสี่ยง</span><span class="en">Risk meter</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">ล็อกอิน Google</span><span class="en">Google sign-in</span></td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="no">—</td></tr>
-        <tr><td><span class="th">เข้าสู่ระบบด้วยบัญชี Kohbor (บังคับ)</span><span class="en">Kohbor account sign-in (required)</span></td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">หน้าภาพรวม</span><span class="en">Overview</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">หน้า Live แบบไม่ต้องเลื่อน และสรุปหลังเกม</span><span class="en">No-scroll Live and post-game summary</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">โหมดจอที่สอง</span><span class="en">Second-monitor mode</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">คลังรีเพลย์</span><span class="en">Replay library</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">หน้าวิเคราะห์</span><span class="en">Analytics</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">ผู้ช่วย AI</span><span class="en">AI assistant</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">หน้าตั้งค่าแบบใหม่</span><span class="en">New Settings page</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">อัปเดตในแอป</span><span class="en">In-app updates</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">สรุปหลังเกมแบบละเอียด</span><span class="en">Post-game breakdown</span></td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">ดึงรีเพลย์จาก OpenDota</span><span class="en">Replay fetch from OpenDota</span></td><td class="no">—</td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">ข้อมูลเกม: ป่า และ เลน</span><span class="en">Game Data: Jungle and Lane</span></td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">เสียงพากย์และแพ็กเสียง</span><span class="en">Announcer voices and packs</span></td><td class="ok">●</td><td class="ok"><span class="th">● สูงสุด 4 แพ็ก</span><span class="en">● up to 4 packs</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">แนะนำฮีโร่ตอนดราฟต์</span><span class="en">Draft hero suggestions</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">เตือนรูนและ HP ต่ำ</span><span class="en">Rune and low-HP alerts</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">มาตรวัดความเสี่ยง</span><span class="en">Risk meter</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">ล็อกอิน Google</span><span class="en">Google sign-in</span></td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="no">—</td><td class="no">—</td></tr>
+        <tr><td><span class="th">เข้าสู่ระบบด้วยบัญชี Kohbor (บังคับ)</span><span class="en">Kohbor account sign-in (required)</span></td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">หน้าภาพรวม</span><span class="en">Overview</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">หน้า Live แบบไม่ต้องเลื่อน และสรุปหลังเกม</span><span class="en">No-scroll Live and post-game summary</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">โหมดจอที่สอง</span><span class="en">Second-monitor mode</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">คลังรีเพลย์</span><span class="en">Replay library</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">หน้าวิเคราะห์</span><span class="en">Analytics</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">ผู้ช่วย AI</span><span class="en">AI assistant</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">หน้าตั้งค่าแบบใหม่</span><span class="en">New Settings page</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">อัปเดตในแอป</span><span class="en">In-app updates</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">สรุปหลังเกมแบบละเอียด</span><span class="en">Post-game breakdown</span></td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">ดึงรีเพลย์จาก OpenDota</span><span class="en">Replay fetch from OpenDota</span></td><td class="no">—</td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">ข้อมูลเกม: ป่า และ เลน</span><span class="en">Game Data: Jungle and Lane</span></td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
       </tbody>
     </table>
   </div>
