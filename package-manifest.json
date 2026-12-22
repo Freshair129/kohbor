@@ -463,8 +463,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/audio/interface.rs",
-      "bytes": 2328,
-      "sha256": "0fe374368572154f96e9fd46486a9eb0a175313dfea8bd28a3b52b7ac55303e7"
+      "bytes": 2388,
+      "sha256": "f8bcef8e8a34d9bff26385aa81ec64bd102ec675a51cad46fc184297355bc4b5"
     },
     {
       "path": "apps/desktop/src-tauri/src/audio/lanes.rs",
@@ -943,8 +943,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 98197,
-      "sha256": "345a2568887379876cec1b6f4c3357678cb8c9d9c9c9bf6a2a7865fce60ba31b"
+      "bytes": 98211,
+      "sha256": "cc9445c1548371cbd14a5bb5336a0b96271928fd3ab9c65c2dd334350cb3a3b1"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -1233,8 +1233,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/earcons.rs",
-      "bytes": 20078,
-      "sha256": "c023f4db9fe9383d6aeab35597b650311ff895360903718bded091f12922d774"
+      "bytes": 20089,
+      "sha256": "f625303dc15962a70e7f8018bb6b7edb4ad065953c03d38fe1e83781a805fb1b"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/host.rs",
@@ -16643,8 +16643,8 @@
     },
     {
       "path": "crates/kohbor-audio/src/owner.rs",
-      "bytes": 60246,
-      "sha256": "cbbf4ffc7dd01878c1ee6cc26619f2b590d8137c83a922f800f2f3d8b9bb5dff"
+      "bytes": 60257,
+      "sha256": "905c0150b180b12bd50e6e3c157ee10c003d1c18530a52ed645b84f9b3a3301e"
     },
     {
       "path": "crates/kohbor-audio/src/pcm.rs",
