@@ -3960,6 +3960,14 @@ mod s0_6_tests {
             // externally configured sidecar processes (voice/config.rs: absolute local
             // program paths, no PATH search). No cloud path (DEC-VOICE-CLOUD is open).
             "kohbor-voice",
+            // Product-health measurement core (MEASURE-001..003): workspace path crate, pure (no
+            // network, file system or clock; serde, serde_json, getrandom). The host sends: one
+            // HTTPS POST in measure/transport.rs over WinHTTP to a compile-time Supabase host and
+            // path, redirects refused, response body not read; the crate gates it on the player's
+            // opt-in (off by default; revoke and delete notices go out after switching off) and on
+            // an idle or post-match phase (DEC-MEASURE-HEALTH-20261221). Reviewed 2026-12-22 by the
+            // lead agent (not owner-confirmed).
+            "kohbor-measure",
             "flate2",
             // Replay fetch (MEM-008): pinned local Zstandard decoder, no network client.
             "ruzstd",
@@ -4061,6 +4069,18 @@ mod s0_6_tests {
         assert!(opendota.contains("match_id,hero_id,player_slot,radiant_win,kills,deaths,assists,duration,start_time,lobby_type,game_mode"));
         assert!(opendota.contains("body_limit: BODY_LIMIT_BYTES"));
         assert_eq!(opendota.matches("WinHttpConnect(").count(), 0);
+        // MEASURE-002: the P-HEALTH sender has its own WinHTTP call with one fixed recipient.
+        let measure = include_str!("measure/transport.rs")
+            .split("#[cfg(test)]")
+            .next()
+            .unwrap();
+        assert_eq!(measure.matches("WinHttpConnect(").count(), 1);
+        assert!(measure.contains("PCWSTR(host.as_ptr())"));
+        assert!(measure.contains("let host = wide(ENDPOINT_HOST);"));
+        assert!(measure.contains(
+            r#"pub(crate) const ENDPOINT_HOST: &str = "wmmvawvfnwdfzxvumlfc.supabase.co";"#
+        ));
+        assert!(measure.contains("WINHTTP_OPTION_REDIRECT_POLICY_NEVER"));
         let news = include_str!("news.rs")
             .split("#[cfg(test)]")
             .next()
