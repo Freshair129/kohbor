@@ -1088,8 +1088,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/orb/host.rs",
-      "bytes": 55078,
-      "sha256": "aa7db5b48bb75661e4c373da260c32d75bd9654dd6d0c24929b80893153d14fa"
+      "bytes": 57002,
+      "sha256": "21f8f513ade1ee63b9c682ca6664df54ecff595b26fd08206050894862f0e16a"
     },
     {
       "path": "apps/desktop/src-tauri/src/orb/mod.rs",
@@ -1263,8 +1263,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/live.rs",
-      "bytes": 24379,
-      "sha256": "f5ee42dda75e8adf9593e0f0d16f1f5938ffa3e4c173c82f894f8f3f6d5b180c"
+      "bytes": 24239,
+      "sha256": "d327b187b5f1bb7547d19f023d110c1872bd509a6b168e4ceb40547b2a6b8822"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/live_context.rs",
@@ -1283,13 +1283,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/ring.rs",
-      "bytes": 6560,
-      "sha256": "3c8872af0242e00c9cd6bd84f201a20e8779d786d941935739f25ca53db59e31"
+      "bytes": 7018,
+      "sha256": "ceabacb49a00402db3bb485900b0b24e21ddc1041c0995d7c4ae5139846c9f1e"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/ring_tests.rs",
-      "bytes": 14282,
-      "sha256": "51430e8023280561c203226889ad079cdedd9bb1151d0717844ad86b7219e3ae"
+      "bytes": 14418,
+      "sha256": "5c76e81105bd8ce74e6b72a5607b8a2cfbc7a5303f4d900fe2ac1e6e81a8a4f2"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/sink.rs",
@@ -14468,8 +14468,8 @@
     },
     {
       "path": "apps/desktop/src/orb/OrbStage.tsx",
-      "bytes": 17758,
-      "sha256": "36ea76a9990100834d07b8246b02b32a1a6027fbe8df8e5d7acf6d6bece7b0b4"
+      "bytes": 17736,
+      "sha256": "e3022786600e856a4833e81f0c0c9998d34d5aa9a3ab0a955ac74f23dc306e5d"
     },
     {
       "path": "apps/desktop/src/orb/VoiceRingMark.tsx",
@@ -14483,8 +14483,8 @@
     },
     {
       "path": "apps/desktop/src/orb/orbApi.ts",
-      "bytes": 2379,
-      "sha256": "3023b3fe7d1482a70254c3e2362753ce6df9bb69736a3c397afdefceeea4f13a"
+      "bytes": 2440,
+      "sha256": "f11076b1c51743c3e08a8b1f4ccdb533fae32966d38b8583f3811be6e57628ad"
     },
     {
       "path": "apps/desktop/src/orb/orbModel.ts",
@@ -14493,8 +14493,8 @@
     },
     {
       "path": "apps/desktop/src/orb/orbRing.ts",
-      "bytes": 3596,
-      "sha256": "2ee22a9d7fbb76c7d40e9b9d1a20169ec657a50f7f1cf576e2617c0bf74d3975"
+      "bytes": 4400,
+      "sha256": "75ca8e9cb22b7935c2cf2c587f2c36d2d9ec6026112291d3e216e673652c7026"
     },
     {
       "path": "apps/desktop/src/orb/orbSettings.css",
@@ -15883,13 +15883,13 @@
     },
     {
       "path": "apps/desktop/tests/orb-ring-render.test.ts",
-      "bytes": 6736,
-      "sha256": "d2ed8ac62e906a791c186a25b33baaa80541624de3fa41e5cd4a5729efc53404"
+      "bytes": 6708,
+      "sha256": "24947bc3b40422822960612f95aa4030972c6071c4451f53bed556c826d0537a"
     },
     {
       "path": "apps/desktop/tests/orb-ring.test.ts",
-      "bytes": 8172,
-      "sha256": "549ff54104a9850b2d91384158aa926ab85bd376c3e0d48de0ed2da8a19bb458"
+      "bytes": 8352,
+      "sha256": "8cb6a9838f009a7f4b87d305f8767a4fd75576767163b91f21899de8a280c555"
     },
     {
       "path": "apps/desktop/tests/overlayModel.test.ts",
