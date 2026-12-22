@@ -338,8 +338,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/account_supabase.rs",
-      "bytes": 72514,
-      "sha256": "d7f58d18fc4ca8614570e48dd240fbac78359c0721d00701aeeeadfb0db11892"
+      "bytes": 76110,
+      "sha256": "e20713031f2fb199e7bf5289574570f32ec3f714af482cc6b288d68a37ab06a3"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/coach_review.rs",
@@ -943,8 +943,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 97975,
-      "sha256": "3b262f277398f7b5472a8cb22e20f88cecf712aa86cc05cad9ef576939de1c57"
+      "bytes": 98197,
+      "sha256": "345a2568887379876cec1b6f4c3357678cb8c9d9c9c9bf6a2a7865fce60ba31b"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -1468,8 +1468,8 @@
     },
     {
       "path": "apps/desktop/src/account/AccountPages.tsx",
-      "bytes": 30349,
-      "sha256": "be8bd7a2e2319c95ba21b912e2a2d69c894063c61c96e36d58b55ff212581633"
+      "bytes": 30375,
+      "sha256": "d35af75f920fa5fe97bc81f4e77b1fd63ccd49db31e74ceeb7d72c8630e161f6"
     },
     {
       "path": "apps/desktop/src/account/FakeAccountPort.ts",
@@ -1478,33 +1478,33 @@
     },
     {
       "path": "apps/desktop/src/account/GateHost.tsx",
-      "bytes": 3211,
-      "sha256": "f40aca8c2578095016ff7bb18627b628e42f74975ee71004fdb22716d2734073"
+      "bytes": 3569,
+      "sha256": "b58d17d4a5da0f9f54dc7c7de1b9d2b1691c32caf0847a620263029687122711"
     },
     {
       "path": "apps/desktop/src/account/GateScreen.tsx",
-      "bytes": 3041,
-      "sha256": "4159a772fc6b71191b862c179e156c9f109bfa13adbcc39953bc861077060dcc"
+      "bytes": 3867,
+      "sha256": "18cd37357ef78964b2016bc712e06a6712caf83a228968d5ff228109a62e5383"
     },
     {
       "path": "apps/desktop/src/account/account.css",
-      "bytes": 14620,
-      "sha256": "cdae6d116b5fa87d3261820e6d5869a5a4fec8850ca53dbf42e57d5fb46cdaf0"
+      "bytes": 15051,
+      "sha256": "64f136bd501cd7b9230b117344095b6954cd5f8f6c2fd1d28f60d4c8eaa5e88b"
     },
     {
       "path": "apps/desktop/src/account/accountView.ts",
-      "bytes": 6151,
-      "sha256": "a3f6ae00c55ad3e4276725baf55dbfd0096a03b24cf8a8e60142c3c382a0c82e"
+      "bytes": 6334,
+      "sha256": "627028bc56f994ad8145703c69e6b90c7558d6eadccdb06323be42be7ace3fc4"
     },
     {
       "path": "apps/desktop/src/account/accountViewModel.ts",
-      "bytes": 40094,
-      "sha256": "54baea1805b7393140e7404912b59bf9e3ae12ab4ff735bdf7747322c9df6998"
+      "bytes": 42223,
+      "sha256": "789965c37df2ccedc3077ecdf1db1bef01fa79a179b999d23e96ac7e61e67e51"
     },
     {
       "path": "apps/desktop/src/account/gate.ts",
-      "bytes": 11151,
-      "sha256": "fb9b6feeca70b78afa30b817db7aefc6fe370a7779ef5fc9c61aaa38076e74b5"
+      "bytes": 10944,
+      "sha256": "b65445ec0e18af05a61f7a49929b00a2d8780b0612139df3825eee30682cdc60"
     },
     {
       "path": "apps/desktop/src/account/menuModel.ts",
@@ -1553,8 +1553,8 @@
     },
     {
       "path": "apps/desktop/src/account/tauriAccountPort.ts",
-      "bytes": 7444,
-      "sha256": "6e2a58d67aec0ef62df89d24c955736db43298915ce00524d309ae0fe5008753"
+      "bytes": 9217,
+      "sha256": "abd52fd43c9bb6e280d56918efa23e7ff48f8999f1314c9c190afc89caf02465"
     },
     {
       "path": "apps/desktop/src/account/useAccount.ts",
@@ -13408,8 +13408,8 @@
     },
     {
       "path": "apps/desktop/src/copy.ts",
-      "bytes": 160934,
-      "sha256": "8ecca3c381f5bec8d719bc37ac7e879327ae32e9cbba3f8bba84b20297aeb5b9"
+      "bytes": 160897,
+      "sha256": "7f4d1f161f42305b0aba8afc1f2d385d27512061001d875fe51d81a6c077f68a"
     },
     {
       "path": "apps/desktop/src/critical-stack.css",
@@ -15187,19 +15187,29 @@
       "sha256": "47eb9d5131d2682540698ce90d4d3e153496091e7702c044ce3d6b3c003844fa"
     },
     {
+      "path": "apps/desktop/tests/account-gate-copy.test.ts",
+      "bytes": 4335,
+      "sha256": "4daa89527875819a8e08fb8476c89475ac97d1c58cf89a50dcafdaf93cc1460c"
+    },
+    {
       "path": "apps/desktop/tests/account-gate-render.test.ts",
-      "bytes": 9917,
-      "sha256": "cf04435837c37d138fecce6aea800944d026ea7e7cb873e72567b56282bb6bbf"
+      "bytes": 9949,
+      "sha256": "637df22d701365ba270f3f4c8e3f9f74eddf4ce026c29842b6503a216effef65"
+    },
+    {
+      "path": "apps/desktop/tests/account-gate-startup.test.ts",
+      "bytes": 2775,
+      "sha256": "75f4ad8382d9016709ed29f7cdbed5bb3c63db1248fcac1b0d882f1504557c60"
     },
     {
       "path": "apps/desktop/tests/account-gate.test.ts",
-      "bytes": 11308,
-      "sha256": "6b1f5840947bf0393a7b2332d415bddc0d1cdb4023b90e78e9d5856b8a058c2c"
+      "bytes": 11273,
+      "sha256": "4924d19dbbb217b9c78f2e313d6e8763ebd7f30267113717857bab688c66db53"
     },
     {
       "path": "apps/desktop/tests/account-registration.test.ts",
-      "bytes": 16248,
-      "sha256": "5ec9b05ff5d0f7e51d73a056e2f742441d17c2ccb17f1c3f98646b419c675b7d"
+      "bytes": 16324,
+      "sha256": "6a64df61bfd7f3622914b7cfb4929cb87f8581706ac2c9709f70f71a8208b4ef"
     },
     {
       "path": "apps/desktop/tests/account-s1c.test.ts",
@@ -16118,8 +16128,8 @@
     },
     {
       "path": "apps/website/README.md",
-      "bytes": 20758,
-      "sha256": "fb63f16e8861583197db2a7c51af308300026163ed243ad509646606f98c803b"
+      "bytes": 21044,
+      "sha256": "9eda02691b7566e0ff61762f175c6ba49bd11e1b9126eb238950aa3524106d67"
     },
     {
       "path": "apps/website/admin.html",
@@ -16223,8 +16233,8 @@
     },
     {
       "path": "apps/website/css/site.css",
-      "bytes": 33578,
-      "sha256": "b5e0adcbea8b6bfdb2f8d75a8d31181374b169eb4cf29c3977fb617859177cb4"
+      "bytes": 34382,
+      "sha256": "b8f10bee6e3e85298d988e297aea11ac3fe3c58031b578a83b1c8babce3a43ac"
     },
     {
       "path": "apps/website/get.html",
@@ -16257,14 +16267,19 @@
       "sha256": "d802a6d3c0a4b5a8469d914325156acffe6be2b4bd480213169299d64d703ef7"
     },
     {
+      "path": "apps/website/js/login.js",
+      "bytes": 2736,
+      "sha256": "d86b6023213ac1ff771e8a05192aa12407fa090273563e265e7e79e035582ed6"
+    },
+    {
       "path": "apps/website/js/main.js",
       "bytes": 22718,
       "sha256": "bfb6b6136cadf9a3177865941f85b831f3a8ed0f1b6326035b2cb80d00b656f3"
     },
     {
       "path": "apps/website/js/register.js",
-      "bytes": 7142,
-      "sha256": "b85a24d33678b489cb02190c5837187065867cd8edc2e10aaafb4d7474c0078a"
+      "bytes": 11250,
+      "sha256": "79203726e1d00f0d5c9b40bf67a53b94615cce97735ce3e136665882d3c7b637"
     },
     {
       "path": "apps/website/js/site.js",
@@ -16277,14 +16292,19 @@
       "sha256": "7f443e9390db03a2796e51ae0ef9fa942b5ee32bfe7a0ce5c50176dfdbb5ef1a"
     },
     {
+      "path": "apps/website/login.html",
+      "bytes": 1899,
+      "sha256": "310e08c579c970c6a1147279bc471e28a3992758ceebb96f2a26fcc456fff913"
+    },
+    {
       "path": "apps/website/register.html",
-      "bytes": 12921,
-      "sha256": "9a67af86de0c3df8681ebfcf9696d3c58e801b751b8bb69c6e8563a3a319ca1d"
+      "bytes": 15632,
+      "sha256": "48b307e884be02e9a125111cea7dc7281d139f344ff0e049d614a1c79cafe1cb"
     },
     {
       "path": "apps/website/serve.mjs",
-      "bytes": 8298,
-      "sha256": "2cccd5cbc9b0e2c5de9220fb5db597e7b038f04731f232b50da5c072f7d05163"
+      "bytes": 8840,
+      "sha256": "e83a89782f85e90724dc81817ee491d152a78e5d667af8396b3aee6dbc8c7869"
     },
     {
       "path": "apps/website/studio.html",
@@ -16458,8 +16478,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 652076,
-      "sha256": "18d1dde84f8fe9428fbc12ba11a40f42dbc77d2b02c38525c93b51601954dca9"
+      "bytes": 652236,
+      "sha256": "31cb93ddf6b4a9856dabebd9e3dd9cb31d13f9ebed9c185dc2e72bd1af09eeda"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -16920,6 +16940,11 @@
       "path": "crates/kohbor-gamedata/Cargo.toml",
       "bytes": 688,
       "sha256": "91172562b93699a16d7eb4874cabef9c29af20f8466f72dac4ba84af09b562e1"
+    },
+    {
+      "path": "crates/kohbor-gamedata/examples/verify_publish.rs",
+      "bytes": 2171,
+      "sha256": "dc5f9d2ae668cef23a4e8c6ac6e2ab7eb1133b453822cb7548f3c97955f8a8c0"
     },
     {
       "path": "crates/kohbor-gamedata/src/lib.rs",
@@ -17793,8 +17818,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 51478,
-      "sha256": "940c3290545af8a92c124c2b80bf3860a7f314095a9ef178afec6d85aa1f8a32"
+      "bytes": 51971,
+      "sha256": "75ab2999f3385828d93cda5fa48d78c643fdf97c67052ad989af32a57e169cfa"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -18827,6 +18852,11 @@
       "sha256": "a378fa5d7c6bf84e60428268e4275d984f84aba4255e1b2bc7d5148d2f8361a4"
     },
     {
+      "path": "docs/governance/records/2026-12-22-cr-kohbor-account-login.md",
+      "bytes": 4384,
+      "sha256": "068259e8dd18788bb3aa1bffe77ba30ed04df1a29002db1737298cc8323a1c97"
+    },
+    {
       "path": "docs/operations/GSI-REPLAY.md",
       "bytes": 6880,
       "sha256": "08873371cea87fe4309a118ac04abd7700ab59166bab7e20ccf7e4a78f424ff8"
@@ -18883,8 +18913,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 117936,
-      "sha256": "70ce3f47f4d53389c6bc4118c34ca88883ee6f3b91f7515410353a4a794618e7"
+      "bytes": 118057,
+      "sha256": "58be83b14a69d82e5225a220bb28e2a92d2bfeee6202356ec47201da8629a927"
     },
     {
       "path": "docs/requirements/SRS.md",
@@ -19528,8 +19558,8 @@
     },
     {
       "path": "services/kohbor-broker/scripts/check-supabase.mjs",
-      "bytes": 17276,
-      "sha256": "cbb43a664f0f499b86026697cd715a4c8d8a7a0f7f20ce0ec741e9060d5e24fc"
+      "bytes": 17317,
+      "sha256": "e923d61e8c9e6e300d68c492043319841800adbe8232bf5a17d0fc7321886d19"
     },
     {
       "path": "services/kohbor-broker/scripts/create-local-fixture.mjs",
@@ -19658,8 +19688,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 11485,
-      "sha256": "d95c0229f398f7722a9b71dfb756435604ce273878261f567e1835e1a09a181c"
+      "bytes": 14492,
+      "sha256": "b20c5903b502b5f2300ff06b05363a9e6f200211cf9b13b869b2dd3fec4eea65"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -19677,9 +19707,14 @@
       "sha256": "5ecf79af9300a1bb8faa6bc8eab406e830e4c9ddcb2906415a1efe31f88f2b15"
     },
     {
+      "path": "supabase/functions/_shared/session.ts",
+      "bytes": 975,
+      "sha256": "ec9f86e15299def53c4715df17e81d4fc18f20e1328e4fadf5de3056a5c2c361"
+    },
+    {
       "path": "supabase/functions/alpha-admin/index.ts",
-      "bytes": 10225,
-      "sha256": "02e6358768c64c1b5ef176cf532102dc80448941495b28ce70df8f853e8fed8d"
+      "bytes": 10477,
+      "sha256": "2d084d8476180214afb0195cc7799bb930864c7949a5b0ce9d798de7d614fc7a"
     },
     {
       "path": "supabase/functions/alpha-auto-invite/index.ts",
@@ -19705,6 +19740,31 @@
       "path": "supabase/functions/alpha-waitlist/index.ts",
       "bytes": 2160,
       "sha256": "e69024afef55eee1cb2a508df560330ad8539e9974777a046939291ee3ed01b8"
+    },
+    {
+      "path": "supabase/functions/kohbor-account/handler.ts",
+      "bytes": 2934,
+      "sha256": "29f00b14ae15b3e9d946a8acbda15f34fa337fdacb91c0d14af0695f7ad7ee10"
+    },
+    {
+      "path": "supabase/functions/kohbor-account/index.ts",
+      "bytes": 4051,
+      "sha256": "0a4d68e99bc411fc4243ece1233ae41e820e0665ecd37f071858cbc6bdcebdc8"
+    },
+    {
+      "path": "supabase/functions/kohbor-login/handler.ts",
+      "bytes": 6833,
+      "sha256": "411f28ec8aa0f0590173f20b7019785fc52e9e9700b207dee235a75f4d9fafcb"
+    },
+    {
+      "path": "supabase/functions/kohbor-login/index.ts",
+      "bytes": 5279,
+      "sha256": "1ef01ff7026b9ab4f9cd7ae6f3929e7e9e0a51b589b273cba072d3957b58f728"
+    },
+    {
+      "path": "supabase/functions/kohbor-login/login.test.mjs",
+      "bytes": 6878,
+      "sha256": "3b62a9db86dd5bfc9780a80387c5a1049e506b97403f515ab14f9bf355443d1b"
     },
     {
       "path": "supabase/functions/measure-health/index.ts",
@@ -19775,6 +19835,11 @@
       "path": "supabase/sql/20261222120000_measure_health.sql",
       "bytes": 7059,
       "sha256": "5c75af6cfe85588a423ca139f031a35659ca38a7ab29dadcce3844658334cc36"
+    },
+    {
+      "path": "supabase/sql/20261222122721_kohbor_login.sql",
+      "bytes": 5287,
+      "sha256": "f85e563a86bb1d520b4eb8c793e9b3be3eb2142a02e81d0a02c3e1d2bb1354ca"
     },
     {
       "path": "supabase/sql/20261222150000_measure_health_caps_prune.sql",
@@ -19957,6 +20022,11 @@
       "sha256": "1b2f1e80d1b414d1e16f9b78c44dd71815b41e672049627e2da86a1b8b2600df"
     },
     {
+      "path": "tools/gamedata/publish_set.py",
+      "bytes": 12904,
+      "sha256": "d54615b81d2e04810f3a154165bd8ce71785fdf65a33e68adf600762b4f81ae6"
+    },
+    {
       "path": "tools/gamedata/records.py",
       "bytes": 5220,
       "sha256": "e7fc765efb34f3e25ed64eb04e7c26144cea71bea23c100663c589e8825ee76a"
@@ -20083,8 +20153,8 @@
     },
     {
       "path": "tools/release/build_candidate.py",
-      "bytes": 11378,
-      "sha256": "cd311f930063c79d09562917cc64a02fafdd01d531d385329ad0ee57c2003468"
+      "bytes": 11544,
+      "sha256": "b984b53e697a7658d3bafa33951db082bb329424caf3256a258d5ddc5446b420"
     },
     {
       "path": "tools/release/check_gamedata_set.py",
@@ -20262,6 +20332,11 @@
       "sha256": "b664c67dd02e44fe4d9a77a4bb4f40b73f2806cfd4db7abb8749d7f062aa98cb"
     },
     {
+      "path": "tools/tests/test_gamedata_publish_set.py",
+      "bytes": 10319,
+      "sha256": "1e6a280dda418d6accaf327cc2fb8042e2c6da32f578daa27cbc18b389479506"
+    },
+    {
       "path": "tools/tests/test_gate_args.py",
       "bytes": 1520,
       "sha256": "8e6dca9fabf01b57254e58856dedabcac1a9e43aa983f1de64ff3ff4b45846a3"
@@ -20313,8 +20388,8 @@
     },
     {
       "path": "tools/tests/test_release_build_candidate.py",
-      "bytes": 9494,
-      "sha256": "6cd7051bd849e524125757fa52ccabd8b9271c05ddf8e4238371de6e83c83ad2"
+      "bytes": 9510,
+      "sha256": "0f5dac2e6d62cdfb6b16a08a40f3a184941331aaaa2734d839f1f7355cf3651d"
     },
     {
       "path": "tools/tests/test_release_gamedata_set.py",

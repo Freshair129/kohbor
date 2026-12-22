@@ -41,9 +41,14 @@ export function GateHost({ port, locale, children }: { port: AccountPort; locale
     return () => window.clearInterval(timer);
   }, [port, present, snapshot.state]);
 
+  const screen = present ? resolveGateScreen(gate, { state: snapshot.state, requestFailed: snapshot.requestFailed }) : null;
+  const compact = screen !== null;
+  useEffect(() => {
+    if (present) port.setLoginWindow?.(compact);
+  }, [port, present, compact]);
+
   if (!present) return <>{children}</>;
 
-  const screen = resolveGateScreen(gate, { state: snapshot.state, requestFailed: snapshot.requestFailed });
   if (screen !== null) {
     const dismiss = () => { acknowledgeG10(); setG10Seen(true); };
     return (
@@ -55,6 +60,9 @@ export function GateHost({ port, locale, children }: { port: AccountPort; locale
         onSignIn={() => { dismiss(); void port.signIn(); }}
         onRetry={() => { void port.retryConnection(); }}
         onCancel={() => { void port.cancelHandoff(); }}
+        onClose={() => port.closeWindow?.()}
+        onDrag={() => port.dragWindow?.()}
+        notice={snapshot.notice === "cancelled" || snapshot.requestFailed ? gateCopy(locale, "form.failed") : null}
       />
     );
   }

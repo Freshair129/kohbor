@@ -261,6 +261,9 @@ macro_rules! with_common_commands {
             account_supabase::account_sign_in,
             account_supabase::account_cancel_sign_in,
             account_supabase::account_sign_out,
+            account_supabase::account_window,
+            account_supabase::account_window_close,
+            account_supabase::account_window_drag,
             capture_host::minimap_subscribe,
             capture_host::draft_bar_read,
             capture_host::capture_status,
@@ -2011,6 +2014,7 @@ pub fn run() {
                 fetcher
             };
             app.manage(analytics);
+            account_supabase::start_as_login_window(app, &account_auth);
             app.manage(account_auth.clone());
             account_auth.start_refresh_loop();
             let match_history = intake::lock(&runtime.shared).match_history();

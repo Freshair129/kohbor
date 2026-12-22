@@ -492,3 +492,17 @@ html.calm *, html.calm *::before, html.calm *::after { animation: none !importan
   .top, .skip, .clock-rail, .film-toggle, .film-time, .film-at { display: none !important; }
   html.js .stop[hidden] { display: grid; }
 }
+
+/* Account name and password on register.html */
+.field { display: grid; gap: 6px; margin-top: 14px; font-weight: 500; }
+.field input { width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line-strong); background: var(--raised); color: var(--ink); font: inherit; }
+.field input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+form.card { margin-top: 22px; }
+form.card .btn { margin-top: 18px; }
+
+/* login.html, opened by the desktop app */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.login .card { width: 100%; max-width: 420px; margin: 0; text-align: center; }
+.login img { margin: 0 auto; }
+.login .field { text-align: left; }
+.login .en-sub { display: block; font-size: .6em; font-weight: 500; }
