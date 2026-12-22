@@ -13,6 +13,20 @@ has passed a native acceptance test; the RTM records that.
 
 ## [Unreleased]
 
+## [0.4.0-alpha.7] — 2026-12-22
+
+Built from `main` at commit 54166bb8, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 to 0.4.0-alpha.6 update in the app. This is a Lab build. The check of this release is the installer's file check and synthetic tests; the Game Data page was not checked on a real install before release.
+
+### Fixed
+- Game Data: the installer now carries the names, descriptions and pictures of creeps and neutral units for dataset
+  build 6997. alpha.6 and earlier showed unit ids and placeholder pictures. Downloading newer sets from the Kohbor
+  server still needs a data key, which this build does not have.
+- Announcer packs: when reading the pack list or checking the audio tools fails while the app is starting, the app
+  now tries again after a short wait instead of keeping the failure (#351). Checked with synthetic tests only.
+- Announcer packs: with packs equipped in more than one slot, the "announcer pack is not ready" message no longer
+  stays after launch; each clip is now checked under the pack that owns it (#354). Seen once on a Lab build; not
+  checked in a live match.
+
 ## [0.4.0-alpha.6] — 2026-12-22
 
 Built from `main` at commit d7028ff8, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3, 0.4.0-alpha.4 or 0.4.0-alpha.5 update in the app. This is a Lab build: Lab and developer tools are visible. Unless a line says otherwise, each item was checked with synthetic tests and browser previews only; the native check on a real install and in a live match is pending. Pull request numbers are given so each line can be checked.
@@ -280,28 +294,29 @@ First closed super-user alpha (commit e704af2). Lab build.
 
 ## Feature availability
 
-| Feature | 0.4.0-alpha.1 | 0.4.0-alpha.3 | 0.4.0-alpha.4 | 0.4.0-alpha.5 | 0.4.0-alpha.6 |
-|---|---|---|---|---|---|
-| Announcer voices and packs | Ready | Ready (up to 4 packs) | Ready | Ready | Ready |
-| Draft hero suggestions | Ready | Ready | Ready | Ready | Ready |
-| Rune and low-HP alerts | Ready | Ready | Ready | Ready | Ready |
-| Risk meter | Ready | Ready | Ready | Ready | Ready |
-| Google sign-in (optional) | Ready | Ready | Ready | Ready | — |
-| Kohbor account sign-in (required) | — | — | — | — | Ready |
-| Overview | Ready | Ready (best hero, lane nemesis) | Ready | Ready | Ready |
-| Live no-scroll layout and post-game summary | — | Ready | Ready (post-game breakdown) | Ready (post-game breakdown) | Ready (post-game breakdown) |
-| Second-monitor mode | — | Ready | Ready | Ready | Ready |
-| Replay library and parsing | — | Preview (Lab) | Preview (Lab) | Preview (Lab) | Preview (Lab) |
-| Analytics page | — | Preview | Preview (replay jungle section) | Preview (ten tabs, Performance tab) | Preview (ten tabs, Performance tab) |
-| Hero benchmarks (OpenDota, opt-in) | — | Preview | Preview | Preview | Preview |
-| AI assistant (own key, opt-in) | — | Preview | Preview | Preview | Preview |
-| Sectioned Settings and layout editor | — | Ready | Ready | Ready | Ready |
-| Replay fetch via OpenDota (opt-in) | — | — | Preview | Preview | Preview |
-| Game Data: Jungle and Lane | — | — | Ready | Ready | Ready |
-| In-app signed updates | Ready (old key) | Ready (new key) | Ready | Ready | Ready |
-| Store | — | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) |
+| Feature | 0.4.0-alpha.1 | 0.4.0-alpha.3 | 0.4.0-alpha.4 | 0.4.0-alpha.5 | 0.4.0-alpha.6 | 0.4.0-alpha.7 |
+|---|---|---|---|---|---|---|
+| Announcer voices and packs | Ready | Ready (up to 4 packs) | Ready | Ready | Ready | Ready |
+| Draft hero suggestions | Ready | Ready | Ready | Ready | Ready | Ready |
+| Rune and low-HP alerts | Ready | Ready | Ready | Ready | Ready | Ready |
+| Risk meter | Ready | Ready | Ready | Ready | Ready | Ready |
+| Google sign-in (optional) | Ready | Ready | Ready | Ready | — | — |
+| Kohbor account sign-in (required) | — | — | — | — | Ready | Ready |
+| Overview | Ready | Ready (best hero, lane nemesis) | Ready | Ready | Ready | Ready |
+| Live no-scroll layout and post-game summary | — | Ready | Ready (post-game breakdown) | Ready (post-game breakdown) | Ready (post-game breakdown) | Ready (post-game breakdown) |
+| Second-monitor mode | — | Ready | Ready | Ready | Ready | Ready |
+| Replay library and parsing | — | Preview (Lab) | Preview (Lab) | Preview (Lab) | Preview (Lab) | Preview (Lab) |
+| Analytics page | — | Preview | Preview (replay jungle section) | Preview (ten tabs, Performance tab) | Preview (ten tabs, Performance tab) | Preview (ten tabs, Performance tab) |
+| Hero benchmarks (OpenDota, opt-in) | — | Preview | Preview | Preview | Preview | Preview |
+| AI assistant (own key, opt-in) | — | Preview | Preview | Preview | Preview | Preview |
+| Sectioned Settings and layout editor | — | Ready | Ready | Ready | Ready | Ready |
+| Replay fetch via OpenDota (opt-in) | — | — | Preview | Preview | Preview | Preview |
+| Game Data: Jungle and Lane | — | — | Ready | Ready | Ready | Ready |
+| In-app signed updates | Ready (old key) | Ready (new key) | Ready | Ready | Ready | Ready |
+| Store | — | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) |
 
-[Unreleased]: https://github.com/Freshair129/kohbor/compare/v0.4.0-alpha.6...main
+[Unreleased]: https://github.com/Freshair129/kohbor/compare/v0.4.0-alpha.7...main
+[0.4.0-alpha.7]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.7
 [0.4.0-alpha.6]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.6
 [0.4.0-alpha.5]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.5
 [0.4.0-alpha.4]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.4
