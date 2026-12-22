@@ -559,6 +559,53 @@ impl OrbHost {
 }
 
 #[cfg(test)]
+mod critical_lock_tests {
+    use super::critical_presentation;
+    use serde_json::json;
+    use std::time::Duration;
+
+    fn started(audio: u64, tail: u64) -> serde_json::Value {
+        json!({"kind": "started", "class": "critical", "audio_duration_ms": audio, "visual_tail_ms": tail})
+    }
+
+    #[test]
+    fn the_lock_covers_the_audio_and_its_visual_tail() {
+        assert_eq!(
+            critical_presentation(&started(2_000, 3_200)),
+            Some(Duration::from_millis(5_200))
+        );
+        assert_eq!(
+            critical_presentation(&started(15_000, 0)),
+            Some(Duration::from_millis(15_000))
+        );
+    }
+
+    #[test]
+    fn out_of_range_or_missing_durations_are_bounded() {
+        assert_eq!(
+            critical_presentation(&started(u64::MAX, u64::MAX)),
+            Some(Duration::from_millis(18_200))
+        );
+        assert_eq!(
+            critical_presentation(&json!({"kind": "started", "class": "critical"})),
+            Some(Duration::from_millis(1_000))
+        );
+    }
+
+    #[test]
+    fn only_a_started_critical_alert_locks() {
+        assert_eq!(
+            critical_presentation(&json!({"kind": "ended", "class": "critical"})),
+            None
+        );
+        assert_eq!(
+            critical_presentation(&json!({"kind": "started", "class": "voice"})),
+            None
+        );
+    }
+}
+
+#[cfg(test)]
 mod run_state_tests {
     use super::{OrbRunState, StopAction};
 
@@ -1028,6 +1075,27 @@ pub(crate) async fn mixer_focus_toggle(
     Ok(result)
 }
 
+/// Longest clip audio and visual tail a pack may declare (MEDIA-PACK-SPEC).
+const MAX_ALERT_AUDIO_MS: u64 = 15_000;
+const MAX_ALERT_TAIL_MS: u64 = 3_200;
+
+/// How long a started critical alert is presented: its audio and then the visual tail paired with it. `None` for any
+/// other playback event.
+fn critical_presentation(payload: &Value) -> Option<Duration> {
+    if payload["kind"] != "started" || payload["class"] != "critical" {
+        return None;
+    }
+    let audio = payload["audio_duration_ms"]
+        .as_u64()
+        .unwrap_or(1_000)
+        .min(MAX_ALERT_AUDIO_MS);
+    let tail = payload["visual_tail_ms"]
+        .as_u64()
+        .unwrap_or(0)
+        .min(MAX_ALERT_TAIL_MS);
+    Some(Duration::from_millis(audio + tail))
+}
+
 /// Listen for qualified critical admissions on the playback stream (`class: critical`, `kind: started`).
 pub(crate) fn register_critical_listener(app: &tauri::AppHandle<tauri::Wry>) {
     use tauri::Listener;
@@ -1036,15 +1104,9 @@ pub(crate) fn register_critical_listener(app: &tauri::AppHandle<tauri::Wry>) {
         let Ok(payload) = serde_json::from_str::<Value>(event.payload()) else {
             return;
         };
-        if payload["kind"] != "started" || payload["class"] != "critical" {
+        let Some(duration) = critical_presentation(&payload) else {
             return;
-        }
-        let duration = Duration::from_millis(
-            payload["audio_duration_ms"]
-                .as_u64()
-                .unwrap_or(1000)
-                .min(10_000),
-        );
+        };
         handle
             .state::<crate::AppState>()
             .orb

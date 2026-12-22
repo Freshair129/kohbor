@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { parseMixerReply, parseOrbState, type ChannelId, type MixerReply, type OrbState } from "./orbModel";
-import { parseRingSignal, type RingSignal } from "./orbRing";
+import { createRingTurns, parseRingSignal, type RingSignal } from "./orbRing";
 export { parseOrbPrefs, type OrbPrefsView } from "./orbModel";
 
 export const ORB_VOICE_EVENT = "orb://voice";
@@ -39,7 +39,8 @@ export async function subscribeOrbState(callback: (state: OrbState) => void): Pr
 
 export async function subscribeRingSignal(callback: (signal: RingSignal | null) => void): Promise<() => void> {
   if (!hostAvailable()) return () => {};
-  return listen<unknown>(ORB_VOICE_EVENT, (event) => callback(parseRingSignal(event.payload)));
+  const number = createRingTurns();
+  return listen<unknown>(ORB_VOICE_EVENT, (event) => callback(number(parseRingSignal(event.payload))));
 }
 
 export async function subscribeMixer(callback: (reply: MixerReply) => void): Promise<() => void> {

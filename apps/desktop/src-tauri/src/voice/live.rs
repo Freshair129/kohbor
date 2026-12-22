@@ -482,10 +482,10 @@ mod tests {
         assert_eq!(
             payload,
             serde_json::json!([
-                {"state": "cold", "turn": 1, "player_started": true},
-                {"state": "listening", "turn": 1, "player_started": true},
-                {"state": "working", "turn": 1, "player_started": true},
-                {"state": "speaking", "turn": 1, "player_started": true},
+                {"state": "cold"},
+                {"state": "listening"},
+                {"state": "working"},
+                {"state": "speaking"},
                 null
             ])
         );
