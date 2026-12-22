@@ -23,8 +23,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 24347,
-      "sha256": "3d5bb0f2b77be10d1d18a212ae328b5a383f80637c1e74af308d6dfa70f61444"
+      "bytes": 24666,
+      "sha256": "4a69c4d458ae1efd663b1e1bbf58ecb1b5a3da44253dbad03de26875f05aa505"
     },
     {
       "path": "Cargo.lock",
@@ -1398,8 +1398,8 @@
     },
     {
       "path": "apps/desktop/src/MediaProbeContext.tsx",
-      "bytes": 7577,
-      "sha256": "ffabe95d30c60953c8b6d50442270c56ca0f8de9950a8415fb146695e3b67519"
+      "bytes": 7770,
+      "sha256": "600c785bc84f1a756368d1d3b2aa03d37b7bc754a357b39dce0e4154c19a33de"
     },
     {
       "path": "apps/desktop/src/ObjectiveAlert.tsx",
@@ -15097,6 +15097,11 @@
       "sha256": "fe3464c29cc08ed65af397c83c377d8490e6b00896eeec83eee3b37ccf7f2be1"
     },
     {
+      "path": "apps/desktop/src/startupRetry.ts",
+      "bytes": 1271,
+      "sha256": "d4fe69f08632e9bfe4f52f3e964570df560f9a1fd70cd22880336bed87a66fe8"
+    },
+    {
       "path": "apps/desktop/src/stats/derivedStats.ts",
       "bytes": 21594,
       "sha256": "32101815fb23a70b36fb7f48a86a2c19ffcdaf9aaeb77af7e6de33dee8ff0c60"
@@ -15168,8 +15173,8 @@
     },
     {
       "path": "apps/desktop/src/useMediaListing.ts",
-      "bytes": 1977,
-      "sha256": "e154226035428d0fdb036a3432b0892f741dda36e46997392b14362928df0bc7"
+      "bytes": 2412,
+      "sha256": "ef20e0b6683cfbac9897e0914db20647f8cee25c2c5807cac5bbea6fe6dd364c"
     },
     {
       "path": "apps/desktop/src/voiceHud.css",
@@ -16042,6 +16047,11 @@
       "sha256": "03a2283b6c9d547d1ef30dc94e3ed7c64828742ef2917f94fb45ebce7ad38112"
     },
     {
+      "path": "apps/desktop/tests/startupRetry.test.ts",
+      "bytes": 2324,
+      "sha256": "33641a939ff7d0cf9aacc79bbc5d242758f92d4b2c960c6ec5012e48c82bbdcf"
+    },
+    {
       "path": "apps/desktop/tests/store-skeleton.test.ts",
       "bytes": 9080,
       "sha256": "accb912c3a9ede23c7089cc781b29886d4d6fa92c4b6023155988c47cac872f1"
@@ -16218,8 +16228,8 @@
     },
     {
       "path": "apps/website/changelog.html",
-      "bytes": 41671,
-      "sha256": "c66c9dc623f57be2ecb831057ad95b03b4d0fc54c9f537555879ee9f8493f1d0"
+      "bytes": 42374,
+      "sha256": "2f2d6176b033965f7eca40427a46235890c9cf92d9668129d77501c882bab085"
     },
     {
       "path": "apps/website/css/admin.css",

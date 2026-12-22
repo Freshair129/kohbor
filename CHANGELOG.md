@@ -15,12 +15,15 @@ has passed a native acceptance test; the RTM records that.
 
 ## [0.4.0-alpha.7] — 2026-12-22
 
-Built from `main` at commit 115409f3, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 to 0.4.0-alpha.6 update in the app. This is a Lab build. The check of this release is the installer's file check and synthetic tests; the Game Data page was not checked on a real install before release.
+Built from `main` at commit c4d1c8b2, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 to 0.4.0-alpha.6 update in the app. This is a Lab build. The check of this release is the installer's file check and synthetic tests; the Game Data page was not checked on a real install before release.
 
 ### Fixed
 - Game Data: the installer now carries the names, descriptions and pictures of creeps and neutral units for dataset
   build 6997. alpha.6 and earlier showed unit ids and placeholder pictures. Downloading newer sets from the Kohbor
   server still needs a data key, which this build does not have.
+- Announcer packs: when reading the pack list or checking the audio tools fails while the app is starting, the app
+  now tries again after a short wait instead of keeping the failure (#351). Checked with synthetic tests only. The
+  "announcer pack is not ready" message that can show after launch is not fixed by this.
 
 ## [0.4.0-alpha.6] — 2026-12-22
 
