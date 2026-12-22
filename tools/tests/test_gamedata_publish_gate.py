@@ -1,7 +1,8 @@
 """Tests for the cooldown-table publish gate, diff and index (tools/gamedata/check_cooldown_tables.py, make_index.py).
 
-Standard library only, synthetic tables in a temporary folder. No test reads the bundled tables, the installed game or
-the network. Evidence class: source/synthetic.
+Standard library only, synthetic tables in a temporary folder. Only ``BundledTablesTests`` reads files of the
+repository (the bundled tables and one Rust constant); no test reads the installed game or the network.
+Evidence class: source/synthetic.
 """
 
 from __future__ import annotations
@@ -9,6 +10,7 @@ from __future__ import annotations
 import copy
 import io
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -20,9 +22,10 @@ sys.path.insert(0, str(ROOT / "tools" / "gamedata"))
 
 import check_cooldown_tables as gate  # noqa: E402
 import make_index  # noqa: E402
+import slim_cooldown_table as slimmer  # noqa: E402
 
 sys.path.remove(str(ROOT / "tools" / "gamedata"))
-for _name in ("check_cooldown_tables", "make_index"):
+for _name in ("check_cooldown_tables", "make_index", "slim_cooldown_table"):
     sys.modules.pop(_name, None)
 
 
@@ -208,6 +211,109 @@ class IndexTests(unittest.TestCase):
             code = make_index.main(["--tables", str(self.t.dir), "--out", str(ROOT / "apps" / "gamedata-index.json")])
         self.assertEqual(code, 2)
         self.assertFalse((ROOT / "apps" / "gamedata-index.json").exists())
+
+
+class SizeAndSlimTests(unittest.TestCase):
+    """The delivery cap (256 KiB for a numbers file) and the slim form that fits under it."""
+
+    def setUp(self):
+        self.t = TempTables()
+        self.addCleanup(self.t.tmp.cleanup)
+
+    def fat_table(self, count=140):
+        files = [f"scripts/npc/heroes/npc_dota_hero_{n}.txt" for n in range(count)]
+        heroes = []
+        for n in range(count):
+            row = hero(f"npc_dota_hero_h{n}")
+            row["source"] = ["scripts/npc/items.txt", "scripts/npc/npc_abilities.txt", *files]
+            heroes.append(row)
+        return table(7050, heroes=heroes)
+
+    def test_a_table_over_the_delivery_cap_is_an_error(self):
+        doc = self.fat_table(count=900)
+        path = self.t.write(doc)
+        self.assertGreater(path.stat().st_size, gate.DELIVERY_MAX_BYTES)
+        errors = gate.check_table(path)["errors"]
+        self.assertTrue(any("delivery cap" in e for e in errors), errors)
+
+    def test_the_slim_form_of_the_same_table_passes_and_is_much_smaller(self):
+        fat = self.fat_table()
+        slim_doc = slimmer.slim(fat)
+        fat_path = self.t.write(fat, name="cooldowns-b7050.numbers.json")
+        slim_path = self.t.write(slim_doc, raw=slimmer.dump(slim_doc), name="cooldowns-b7050.numbers.json")
+        self.assertLess(slim_path.stat().st_size, gate.DELIVERY_MAX_BYTES)
+        self.assertLess(slim_path.stat().st_size * 4, len(json.dumps(fat, indent=1)))
+        report = gate.check_table(slim_path)
+        self.assertEqual(report["errors"], [])
+        self.assertEqual(report["warnings"], [])
+        self.assertNotEqual(fat_path, None)
+
+    def test_slim_keeps_every_number_and_the_source_files_once_in_first_use_order(self):
+        fat = self.fat_table(count=3)
+        out = slimmer.slim(fat)
+        self.assertTrue(all("source" not in row for row in out["heroes"]))
+        self.assertEqual(out["sources"][:2], ["scripts/npc/items.txt", "scripts/npc/npc_abilities.txt"])
+        self.assertEqual(len(out["sources"]), 5)
+        stripped = copy.deepcopy(fat)
+        for row in stripped["heroes"]:
+            row.pop("source")
+        expected = {**stripped, "sources": out["sources"]}
+        self.assertEqual(out, expected)
+        self.assertEqual(fat["heroes"][0]["source"][0], "scripts/npc/items.txt", "the input is not changed")
+
+    def test_slim_is_idempotent_and_keeps_rows_without_sources(self):
+        once = slimmer.slim(self.fat_table(count=3))
+        self.assertEqual(slimmer.slim(once), once)
+        plain = table(7051, heroes=[{k: v for k, v in hero().items() if k != "source"}])
+        self.assertNotIn("sources", slimmer.slim(plain))
+
+    def test_slim_merges_different_lists_without_losing_a_file(self):
+        a, b = hero(), hero("npc_dota_hero_lina")
+        a["source"], b["source"] = ["x.txt", "y.txt"], ["y.txt", "z.txt"]
+        self.assertEqual(slimmer.slim(table(heroes=[a, b]))["sources"], ["x.txt", "y.txt", "z.txt"])
+
+    def test_dump_is_the_curate_byte_form(self):
+        raw = slimmer.dump({"b": 1, "a": [1, 2]})
+        self.assertEqual(raw, b'{\n "a": [\n  1,\n  2\n ],\n "b": 1\n}\n')
+
+    def test_sources_must_be_a_list_of_strings(self):
+        doc = table()
+        doc["sources"] = "scripts/npc/items.txt"
+        self.assertTrue(any("sources is not a list" in e for e in gate.check_table(self.t.write(doc))["errors"]))
+        doc["sources"] = ["scripts/npc/items.txt"]
+        self.assertEqual(gate.check_table(self.t.write(doc))["errors"], [])
+
+    def test_command_line_reports_without_writing_and_rewrites_with_write(self):
+        path = self.t.write(self.fat_table(count=3), name="cooldowns-b7050.numbers.json")
+        before = path.read_bytes()
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(slimmer.main([str(path)]), 1)
+        self.assertEqual(path.read_bytes(), before)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(slimmer.main([str(path), "--write"]), 0)
+        self.assertNotEqual(path.read_bytes(), before)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(slimmer.main([str(path)]), 0)
+
+
+class BundledTablesTests(unittest.TestCase):
+    """The tables shipped in the app are the files a publish would send: they must fit the delivery cap."""
+
+    TABLES = ROOT / "apps" / "desktop" / "src" / "assets" / "game-data" / "7.42"
+
+    def test_the_cap_equals_the_one_in_the_delivery_crate(self):
+        text = (ROOT / "crates" / "kohbor-gamedata" / "src" / "lib.rs").read_text(encoding="utf-8")
+        match = re.search(r"pub const MAX_NUMBERS_BYTES: u64 = (\d+) \* 1024;", text)
+        self.assertIsNotNone(match, "MAX_NUMBERS_BYTES not found in crates/kohbor-gamedata/src/lib.rs")
+        self.assertEqual(int(match.group(1)) * 1024, gate.DELIVERY_MAX_BYTES)
+
+    def test_every_bundled_table_is_slim_and_under_the_cap(self):
+        files = sorted(self.TABLES.glob("cooldowns-b*.numbers.json"))
+        self.assertTrue(files)
+        for path in files:
+            raw = path.read_bytes()
+            self.assertLess(len(raw), gate.DELIVERY_MAX_BYTES, path.name)
+            self.assertEqual(slimmer.dump(slimmer.slim(json.loads(raw.decode("utf-8")))), raw, f"{path.name} is not in slim form")
 
 
 if __name__ == "__main__":

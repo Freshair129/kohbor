@@ -1,8 +1,9 @@
+use crate::util::lock;
 use serde_json::{json, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::Mutex;
 
 const FILE_NAME: &str = "overlay-layout.json";
 const CARD_BASE_WIDTH_PX: f64 = 232.0;
@@ -386,12 +387,6 @@ fn clamp_value(value: f64, min: f64, max: f64, fallback: f64) -> f64 {
     } else {
         fallback.clamp(min, max)
     }
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 #[cfg(test)]

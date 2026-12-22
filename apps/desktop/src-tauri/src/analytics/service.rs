@@ -20,13 +20,15 @@ use super::tools::{self, ToolContext};
 use super::transport::{Cancellation, Transport, TransportError};
 use crate::match_history::MatchEntry;
 use crate::replay_library::{ReplayBundle, ReplayLibrary};
+use crate::util::lock;
+use crate::util::unix_ms as now_ms;
 use serde_json::{json, Value};
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 use tauri::{Emitter, Manager};
 
 const MAX_TOOL_ROUNDS: u8 = 8;
@@ -1899,13 +1901,6 @@ fn status_code(error: &ApiError) -> &'static str {
         ApiError::Stream(_) => "stream_error",
     }
 }
-fn now_ms() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_millis()
-        .min(u64::MAX as u128) as u64
-}
 fn report_cache_key(
     bundle_hash: &str,
     model: &str,
@@ -2173,12 +2168,6 @@ fn strip_tool_artifacts(message: &mut Value) -> bool {
         _ => true,
     });
     has_content || object.keys().any(|key| key != "role")
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 fn find_gsi_match<'a>(

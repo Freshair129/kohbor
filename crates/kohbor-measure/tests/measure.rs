@@ -816,3 +816,64 @@ fn consent_text_promises_only_what_exists() {
     assert!(!c.stored.contains("มีเฉพาะเจ้าของ"));
     assert!(c.stored.contains("ยังไม่ถูกบันทึก"));
 }
+
+// ---- B3: a pending granted notice is never sent unless the purpose is on --------------------------------
+
+#[test]
+fn b3_pending_grant_without_a_retention_record_is_not_sent() {
+    let mut m = measure_with(retention());
+    m.grant(T0).unwrap(); // notice pending, never sent
+    let json = m.persisted().to_json();
+    // the retention record is missing or unparsable at the next start
+    let mut m2 = Measure::new(
+        Persisted::load(Some(&json), || "0".repeat(32)),
+        Limits::default(),
+        RetentionCheck::parse("not json"),
+        ids(),
+    );
+    assert!(!m2.is_on());
+    assert!(m2.next_send(GamePhase::Idle, true, T0 + 1).is_none());
+    assert!(m2.sent_log().is_empty());
+}
+
+#[test]
+fn b3_pending_grant_in_state_without_a_consent_version_is_not_sent() {
+    let mut m = measure_with(retention());
+    m.grant(T0).unwrap(); // notice pending (version 1), never sent
+    let mut st: Value = serde_json::from_str(&m.persisted().to_json()).unwrap();
+    st.as_object_mut().unwrap().remove("consent_version");
+    let mut m2 = Measure::new(
+        Persisted::load(Some(&st.to_string()), || "0".repeat(32)),
+        Limits::default(),
+        retention(),
+        ids(),
+    );
+    assert!(!m2.is_on());
+    assert!(m2.next_send(GamePhase::Idle, true, T0 + 1).is_none());
+    assert!(m2.sent_log().is_empty());
+}
+
+#[test]
+fn b3_revoke_and_delete_notices_stay_sendable_without_a_retention_record() {
+    let mut m = on();
+    m.revoke(false, T0 + 1);
+    let json = m.persisted().to_json();
+    let mut m2 = Measure::new(
+        Persisted::load(Some(&json), || "0".repeat(32)),
+        Limits::default(),
+        None,
+        ids(),
+    );
+    let t = m2.next_send(GamePhase::Idle, true, T0 + 2).unwrap();
+    assert_eq!(t.kind, TicketKind::Control(ControlKind::ConsentRevoked));
+    let mut d = on();
+    d.revoke(true, T0 + 1);
+    let mut d2 = Measure::new(
+        Persisted::load(Some(&d.persisted().to_json()), || "0".repeat(32)),
+        Limits::default(),
+        None,
+        ids(),
+    );
+    let t = d2.next_send(GamePhase::Idle, true, T0 + 2).unwrap();
+    assert_eq!(t.kind, TicketKind::Control(ControlKind::Delete));
+}

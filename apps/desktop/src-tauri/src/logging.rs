@@ -1,3 +1,4 @@
+use crate::util::hex_value;
 use serde::Serialize;
 use serde_json::{json, Map, Value};
 use std::collections::VecDeque;
@@ -1453,14 +1454,6 @@ fn url_encode(input: &str, all: bool) -> String {
         }
     }
     result
-}
-fn hex_value(byte: u8) -> Option<u8> {
-    match byte {
-        b'0'..=b'9' => Some(byte - b'0'),
-        b'a'..=b'f' => Some(byte - b'a' + 10),
-        b'A'..=b'F' => Some(byte - b'A' + 10),
-        _ => None,
-    }
 }
 fn normalized_units(input: &str) -> Vec<(char, usize, usize)> {
     let bytes = input.as_bytes();

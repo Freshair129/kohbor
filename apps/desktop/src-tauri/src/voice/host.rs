@@ -20,6 +20,7 @@ use super::worker::{
     spawn, CancelKind, SendError, StopOutcome, VoiceEvent, VoiceWorker, WorkerConfig, WorkerDeps,
 };
 use crate::ptt_hotkey::{EdgeSink, PttEdge, TurnGate};
+use crate::util::lock;
 use kohbor_voice::answer::UnavailableAnswer;
 use kohbor_voice::pcm::{CaptureDevice, OpenPoll};
 use kohbor_voice::pipeline::{
@@ -31,7 +32,7 @@ use kohbor_voice::turn::Generation;
 use kohbor_voice::Millis;
 use serde::Serialize;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 /// Default timeouts, owner-confirmed (adopted PM recommendation, 2026-12-05; DEC-MODELS in
@@ -42,10 +43,6 @@ const DEFAULT_STT_TIMEOUT_MS: Millis = 5_000;
 const DEFAULT_TTS_CLAUSE_TIMEOUT_MS: Millis = 3_000;
 /// Answer total (first token 3 s is the sidecar's own limit).
 const DEFAULT_ANSWER_TIMEOUT_MS: Millis = 6_000;
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|error| error.into_inner())
-}
 
 /// The default capture device: it never opens anything and reports that no device exists.
 pub(crate) struct UnavailableCapture;

@@ -12,6 +12,7 @@
 //!   waits for the network (a refused loopback connect takes about 2 s on this host);
 //! - question and answer text never reach the status or a log (this module logs nothing).
 
+use crate::util::lock;
 use kohbor_voice::answer::{AnswerProvider, AnswerReply, AnswerState};
 use kohbor_voice::ollama::OllamaConfigError;
 use kohbor_voice::stt::Transcript;
@@ -245,10 +246,6 @@ impl AnswerGate {
         }
         lock(&self.state).availability
     }
-}
-
-fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
-    m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 /// A provider that never calls the inner provider (and so never touches the network) unless the

@@ -7484,7 +7484,10 @@
           "apps/desktop/src-tauri/src/lib.rs",
           "apps/desktop/src/enemyTimersModel.mjs",
           "apps/desktop/src/enemyTimersModel.d.mts",
-          "apps/desktop/tests/enemy-timers-model.test.mjs"
+          "apps/desktop/tests/enemy-timers-model.test.mjs",
+          "tools/gamedata/check_cooldown_tables.py",
+          "tools/gamedata/slim_cooldown_table.py",
+          "tools/tests/test_gamedata_publish_gate.py"
         ],
         "evidence_refs": [],
         "procedure_ids": [

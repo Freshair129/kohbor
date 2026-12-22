@@ -1,8 +1,9 @@
 use super::worker::{SttModel, VoiceEvent};
+use crate::util::lock;
 use kohbor_voice::pipeline::FailureStage;
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 
 pub(crate) const ORB_VOICE_EVENT: &str = "orb://voice";
 
@@ -69,10 +70,6 @@ impl Inner {
             pending: BTreeMap::new(),
         }
     }
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|error| error.into_inner())
 }
 
 #[allow(dead_code)] // used by VOICE-ORB-RING-A2 implementation
