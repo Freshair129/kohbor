@@ -316,6 +316,14 @@ test("pack line stays hidden while the list loads, when the media state is unkno
   assert.equal(view({ hostLost: true, pack: { listing: "ok", active: false, media: "not_ready" } }).pack, null);
 });
 
+test("the last-match view carries the hero id for the portrait, from the history entry too", () => {
+  const view = model!.idleBoardModel({ locale: "th", now: new Date(2026, 11, 16, 12), hostLost: false, gsi: "receiving", steam: null,
+    launchBusy: false, historyState: "ok", hostRecord: null, replay: null, pack: { listing: "ok", active: true, media: "ready" },
+    history: { entries: [{ matchKey: "k1", source: "kohbor", hero: "npc_dota_hero_axe", result: "win", end: "completed", kills: 1,
+      deaths: 1, assists: 1, durationS: 60, endedAt: 1, matchType: "unknown" }], recorded: 1 } } as never);
+  assert.equal(view.lastMatch.heroId, "npc_dota_hero_axe");
+});
+
 // ---- layout selector (A/B/idle) ----
 
 test("liveFieldKind: ten-card field only in draft, pregame, live, post_game; idle otherwise", () => {
@@ -330,4 +338,7 @@ test("liveFieldKind: ten-card field only in draft, pregame, live, post_game; idl
   assert.equal(kind("post_game", { showPostGame: true }), "field");
   // A closed summary in none returns to the idle board.
   assert.equal(kind("none", { showPostGame: false }), "idle");
+  // Closing the summary while the match has only just ended also shows the board.
+  assert.equal(kind("post_game", { summaryClosed: true }), "idle");
+  assert.equal(kind("live", { summaryClosed: true }), "idle");
 });

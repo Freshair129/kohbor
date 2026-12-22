@@ -207,7 +207,10 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
       || (phase === "none" && replayEpochMatches && idleOpen)
   );
   const showPostGame = postGame !== null && !postGame.dismissed && endedPhaseMatches;
-  const idle = liveFieldKind({ phase, hostLost, showPostGame }) === "idle";
+  // Closing this match's summary sends the field to the Idle Board, also while the phase is still post_game.
+  const summaryClosed = postGame !== null && postGame.dismissed && postGame.epoch === statusEpoch
+    && (phase === "post_game" || matchEnded);
+  const idle = liveFieldKind({ phase, hostLost, showPostGame, summaryClosed }) === "idle";
   const postGameField = phase === "post_game" || showPostGame;
   const responsiveLayout = !idle && !postGameField && field.box
     ? liveFieldLayout({ ...field.box, centre: draft ? "draft" : "map" })
