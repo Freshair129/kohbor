@@ -499,3 +499,10 @@ html.calm *, html.calm *::before, html.calm *::after { animation: none !importan
 .field input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 form.card { margin-top: 22px; }
 form.card .btn { margin-top: 18px; }
+
+/* login.html, opened by the desktop app */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.login .card { width: 100%; max-width: 420px; margin: 0; text-align: center; }
+.login img { margin: 0 auto; }
+.login .field { text-align: left; }
+.login .en-sub { display: block; font-size: .6em; font-weight: 500; }

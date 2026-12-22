@@ -7,6 +7,13 @@ import { handleAccount } from "./handler.ts";
 
 const ALLOWED_ORIGIN = /^https:\/\/(kohbor-site-prototype\.vercel\.app|kohbor-site-prototype-[a-z0-9]+-pornpons-projects\.vercel\.app)$/;
 
+// The throttle table holds keyed hashes only.
+async function keyed(secret: string, value: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(mac), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 function cors(origin: string | null): Record<string, string> {
   const h: Record<string, string> = { "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
   if (origin && ALLOWED_ORIGIN.test(origin)) {
@@ -43,7 +50,7 @@ Deno.serve(async (req: Request) => {
         return data?.login_name ?? null;
       },
       async checkAllowed(userId) {
-        const { data, error } = await db.rpc("kohbor_name_check_begin", { p_user_hash: userId });
+        const { data, error } = await db.rpc("kohbor_name_check_begin", { p_user_hash: await keyed(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, userId) });
         if (error) throw new Error("throttle");
         return data === true;
       },

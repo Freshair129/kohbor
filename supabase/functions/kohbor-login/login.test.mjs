@@ -1,7 +1,8 @@
 // node --test --test-isolation=none supabase/functions/kohbor-login/login.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handleLogin } from './handler.ts';
+import { createHash } from 'node:crypto';
+import { addressGroup, handleExchange, handleLogin } from './handler.ts';
 import { handleAccount } from '../kohbor-account/handler.ts';
 import { googleSignInTime } from '../_shared/session.ts';
 
@@ -9,6 +10,8 @@ function deps(over = {}) {
   const seen = { begin: [], grant: [], succeeded: 0, discarded: 0 };
   return {
     seen,
+    secret: 'synthetic-server-secret',
+    now: () => 1000,
     async begin(name) { seen.begin.push(name); return 7; },
     async succeeded() { seen.succeeded++; },
     async discard() { seen.discarded++; },
@@ -23,19 +26,55 @@ function deps(over = {}) {
   };
 }
 
-test('a right name and password give a session without the email', async () => {
+const verifier = 'v'.repeat(43);
+const challenge = createHash('sha256').update(verifier).digest('base64url');
+const form = (login, password) => ({ login, password, challenge });
+const exchangeDeps = (over = {}) => ({
+  secret: 'synthetic-server-secret',
+  now: () => 1010,
+  async refresh(token) {
+    return token === 'rt'
+      ? { status: 200, body: { access_token: 'at2', refresh_token: 'rt2', expires_in: 3600, user: { email: 'a@example.test', user_metadata: { full_name: 'S' } } } }
+      : { status: 400, body: {} };
+  },
+  ...over,
+});
+
+test('a right name and password give a one-time code and no token', async () => {
   const d = deps();
-  const r = await handleLogin({ login: '  Somchai_Mid ', password: 'right-password' }, '1.2.3.4', d);
+  const r = await handleLogin(form('  Somchai_Mid ', 'right-password'), '1.2.3.4', d);
   assert.equal(r.status, 200);
-  assert.equal(r.body.access_token, 'at');
-  assert.doesNotMatch(JSON.stringify(r.body), /example\.test/);
+  assert.deepEqual(Object.keys(r.body), ['code']);
+  assert.doesNotMatch(Buffer.from(r.body.code, 'base64url').toString('latin1'), /rt|example/);
   assert.equal(d.seen.succeeded, 1);
+});
+
+test('the code gives a session only with the verifier, in time, and without the email', async () => {
+  const { body } = await handleLogin(form('somchai_mid', 'right-password'), '', deps());
+  const ok = await handleExchange({ code: body.code, verifier }, exchangeDeps());
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.access_token, 'at2');
+  assert.doesNotMatch(JSON.stringify(ok.body), /example\.test/);
+  for (const [input, over] of [
+    [{ code: body.code, verifier: 'w'.repeat(43) }, {}],
+    [{ code: body.code, verifier }, { now: () => 2000 }],
+    [{ code: body.code, verifier }, { secret: 'other' }],
+    [{ code: `${body.code.slice(0, -4)}AAAA`, verifier }, {}],
+  ]) {
+    assert.deepEqual(await handleExchange(input, exchangeDeps(over)), { status: 401, body: { error: 'bad_code' } });
+  }
+});
+
+test('a password without the app challenge is refused before any check', async () => {
+  const d = deps();
+  assert.equal((await handleLogin({ login: 'somchai_mid', password: 'right-password' }, '', d)).status, 400);
+  assert.equal(d.seen.grant.length, 0);
 });
 
 test('unknown name and wrong password answer the same and both reach the auth server', async () => {
   const d = deps();
-  const unknown = await handleLogin({ login: 'nobody_here', password: 'right-password' }, '', d);
-  const wrong = await handleLogin({ login: 'somchai_mid', password: 'x' }, '', d);
+  const unknown = await handleLogin(form('nobody_here', 'right-password'), '', d);
+  const wrong = await handleLogin(form('somchai_mid', 'x'), '', d);
   assert.deepEqual(unknown, wrong);
   assert.deepEqual(wrong, { status: 401, body: { error: 'bad_credentials' } });
   assert.equal(d.seen.grant.length, 2);
@@ -44,13 +83,13 @@ test('unknown name and wrong password answer the same and both reach the auth se
 
 test('a refused attempt never reaches the auth server', async () => {
   const d = deps({ begin: async () => null });
-  assert.equal((await handleLogin({ login: 'somchai_mid', password: 'right-password' }, '', d)).status, 429);
+  assert.equal((await handleLogin(form('somchai_mid', 'right-password'), '', d)).status, 429);
   assert.equal(d.seen.grant.length, 0);
 });
 
 test('a failing auth server is not counted as a wrong password', async () => {
   const d = deps({ grant: async () => ({ status: 500, body: null }) });
-  assert.equal((await handleLogin({ login: 'somchai_mid', password: 'x' }, '', d)).status, 503);
+  assert.equal((await handleLogin(form('somchai_mid', 'x'), '', d)).status, 503);
   assert.equal(d.seen.discarded, 1);
 });
 
@@ -98,4 +137,13 @@ test('an existing name is kept and the same step resets the password', async () 
   assert.equal((await handleAccount({ ...set, login: 'other_name' }, fresh, d)).body.error, 'name_fixed');
   assert.equal((await handleAccount({ action: 'set', password: '0123456789' }, fresh, d)).status, 200);
   assert.equal(d.seen.claimed.length, 0);
+});
+
+test('IPv6 addresses in one /64 count as one client', () => {
+  assert.equal(addressGroup('2001:db8:1:2::1'), addressGroup('2001:0DB8:0001:0002:ffff:ffff:ffff:ffff'));
+  assert.notEqual(addressGroup('2001:db8:1:2::1'), addressGroup('2001:db8:1:3::1'));
+  assert.equal(addressGroup('2001:db8::1'), '2001:db8:0:0::/64');
+  assert.equal(addressGroup('203.0.113.7'), '203.0.113.7');
+  assert.equal(addressGroup('::ffff:203.0.113.7'), '::ffff:203.0.113.7');
+  assert.equal(addressGroup(''), '');
 });

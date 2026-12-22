@@ -46,7 +46,7 @@ function siteHeaders(pathname) {
   delete out['cache-control']; // local preview never caches
   return out;
 }
-const MOCKED_SCRIPTS = new Set(['/js/register.js', '/js/get.js']);
+const MOCKED_SCRIPTS = new Set(['/js/register.js', '/js/get.js', '/js/login.js']);
 const mock = { waitlist: 'queued', download: 'ok', auth: 'ok' };
 const MOCK_CHOICES = { waitlist: ['queued', 'invited', 'down', 'signin'], download: ['ok', 'invalid', 'not_ready', 'down'], auth: ['ok', 'cancel'] };
 
@@ -81,6 +81,7 @@ function handleMock(req, res, url) {
       if (mock.waitlist === 'signin') return json(res, 401, { error: 'signin' });
       return json(res, 200, { queue_position: mock.waitlist === 'invited' ? null : 12, joined_at: '2026-12-16T09:30:00Z', invited: mock.waitlist === 'invited' });
     }
+    if (path === '/functions/v1/kohbor-login') return json(res, 401, { error: 'bad_credentials' });
     if (path === '/functions/v1/kohbor-account') {
       // "get" answers no name yet; "set" answers the name sent, so both states of the page can be seen.
       let body = {};

@@ -10,14 +10,16 @@ Design: `coord:reports/2026-12-22-kohbor-account-login-design.md`.
 - "กรอกในแอป"
 - "ชื่อบัญชี Kohbor"
 - "อนุมัติตามแบบ"
+- "เอาแบบ faceit เลย ไม่เอาแบบเป็นจอซ้อนในแอป ลายละเอียดก็เอาให้เหมือนกัน" (with a picture of the FACEIT client's sign-in window)
+- "เอาตามที่เเนะนำ" (to: a separate small window; the password typed on the Kohbor website). This replaces "กรอกในแอป".
 
 ## Proposed changes
 
 | Record | Today | Becomes |
 |---|---|---|
-| ACCOUNT-001 | External provider through the system browser; no credentials entered in Kohbor | An account is created by a Google sign-up on the Kohbor website. The desktop app signs in with the Kohbor account name and password, typed in the app; the app never stores or logs the password and offers no Google sign-in |
+| ACCOUNT-001 | External provider through the system browser; no credentials entered in Kohbor | An account is created by a Google sign-up on the Kohbor website. The desktop app signs in through the system browser on the Kohbor website's sign-in page, which takes only the account name and password; the password never passes through the app, and the app offers no Google sign-in. Signed out, the app is a small window with the logo and one button |
 | ACCOUNT-002 | Stores a keyed hash of the subject, no email | The service holds the Google email and profile (already so, DEC-ALPHA-AUTH-DEVIATION), a password hash held by the auth provider, and an account name that is never shown to other users |
-| DEC-ACCOUNT-IDENTITY | Google only, no password, no recovery | Google only for account creation; password sign-in in the app; reset by signing in with Google on the website |
+| DEC-ACCOUNT-IDENTITY | Google only, no password, no recovery | Google only for account creation; name and password sign-in on the website for the app; reset by signing in with Google on the website |
 | DEC-REQUIRED-SIGNIN-GATE-20261216, clause 2 | Any Google account may sign in | Any Google account may register; the app is entered with the Kohbor account. All other clauses unchanged |
 
 ## Security rules that come with the change
@@ -33,6 +35,10 @@ The auth provider's own password endpoint is public once the email provider is o
 address can try passwords there without our throttle and with no per-account cap. The app's access token carries the
 email claim.
 
+- Until the current-password setting is on and tested (go-live step 5), a password session could change the password.
+- Someone who knows an account name can keep it locked for addresses that never signed in to it (20 failures an hour).
+- The sign-in code is not single use: whoever holds both the code and the app's verifier can use it again for 60 seconds.
+
 ## Screens not changed
 
 The account screens that no build can reach yet (display name, delete account, sign out everywhere) still speak of
@@ -40,8 +46,8 @@ Google in their draft wording. They are rewritten when those actions are built.
 
 ## Changed test expectation
 
-`tests/account-registration.test.ts` no longer forbids the word "password" in account copy: this request puts a
-password field in the app.
+`tests/account-registration.test.ts` no longer forbids the word "password" in account copy: the sign-in copy now names
+the Kohbor account password.
 
 ## Not decided
 

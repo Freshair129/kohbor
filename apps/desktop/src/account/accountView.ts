@@ -70,6 +70,10 @@ export interface AccountPort {
   refreshStatus?(): Promise<void>;
   setLiveMatch?(liveMatch: boolean): void;
   signIn(): Promise<void>;
+  /** Small sign-in window (true) or the normal control window (false). Native port only. */
+  setLoginWindow?(compact: boolean): void;
+  closeWindow?(): void;
+  dragWindow?(): void;
   cancelHandoff(): Promise<void>;
   saveDisplayName(name: string): Promise<AccountActionResult>;
   replaceFriendCode(): Promise<AccountActionResult>;

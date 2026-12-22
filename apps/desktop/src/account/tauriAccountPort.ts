@@ -142,6 +142,19 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
     }
   }
 
+  setLoginWindow(compact: boolean): void {
+    // A window that could not be reshaped still shows the sign-in screen.
+    void this.invokeCommand<void>("account_window", { compact }).catch(() => {});
+  }
+
+  closeWindow(): void {
+    void this.invokeCommand<void>("account_window_close").catch(() => {});
+  }
+
+  dragWindow(): void {
+    void this.invokeCommand<void>("account_window_drag").catch(() => {});
+  }
+
   override async cancelHandoff(): Promise<void> {
     if (this.snapshot.state !== "browser_handoff" && this.snapshot.state !== "signing_in") return;
     const revision = ++this.operationRevision;

@@ -27,7 +27,8 @@ const { GuestAccountPort } = await import("../src/account/accountView.ts");
 
 async function loadTsx(relative: string, exportsList: string[], resolve: (specifier: string) => unknown) {
   const path = fileURLToPath(new URL(relative, import.meta.url));
-  const source = readFileSync(path, "utf8").replace(/^import "\.\/[\w-]+\.css";\s*$/gm, "");
+  const source = readFileSync(path, "utf8").replace(/^import "\.\/[\w-]+\.css";\s*$/gm, "")
+    .replace(/^import (\w+) from "[^"]+\.svg";\s*$/gm, 'const $1 = "logo.svg";');
   const transformed = await transformWithOxc(source, path, { lang: "tsx", sourceType: "module", jsx: { runtime: "automatic", development: false } });
   const code = transformed.code
     .replace(/^import\s+\{([\s\S]*?)\}\s+from\s+["']([^"']+)["'];?\s*/gm, (_m, bindings: string, specifier: string) => {
@@ -82,22 +83,23 @@ const noop = () => {};
 const shell = React.createElement("div", { id: "shell-root" }, "SHELL");
 const render = (element: React.ReactElement) => renderToStaticMarkup(element);
 const screenProps = (screen: string, locale: "th" | "en" = "th") => ({
-  screen, locale, validityDays: 30, onSignIn: noop, onRetry: noop, onCancel: noop, g10: null,
+  screen, locale, validityDays: 30, onSignIn: noop, onRetry: noop, onCancel: noop, onClose: noop, onDrag: noop, notice: null, g10: null,
 });
 
 test("G1 is a labelled page with one heading and a keyboard-reachable sign-in button", () => {
   const html = render(React.createElement(screenModule.GateScreen, screenProps("G1")));
   assert.match(html, /<h1[^>]*>เข้าสู่ระบบก่อนเริ่มใช้งาน<\/h1>/);
-  assert.match(html, /<button[^>]*type="button"[^>]*>เข้าสู่ระบบด้วย Google<\/button>/);
+  assert.match(html, /<button[^>]*type="button"[^>]*>Login with Kohbor<\/button>/);
   assert.doesNotMatch(html, /disabled/);
   assert.doesNotMatch(html, /tabindex="[1-9]/);
-  assert.match(html, /เราไม่เคยขอรหัสผ่านในแอปนี้/);
+  assert.match(html, /aria-label="ปิด"/);
+  assert.doesNotMatch(html, /<input|Google/);
 });
 
 test("G2 announces the browser wait with role=status and offers cancel", () => {
   const html = render(React.createElement(screenModule.GateScreen, screenProps("G2")));
   assert.match(html, /role="status"/);
-  assert.match(html, /ทำต่อในเบราว์เซอร์ให้เสร็จ/);
+  assert.match(html, /รอการเข้าสู่ระบบในเบราว์เซอร์/);
   assert.match(html, />ยกเลิก<\/button>/);
 });
 
@@ -117,7 +119,7 @@ test("G6 says the local history stays and offers sign-in again", () => {
   const html = render(React.createElement(screenModule.GateScreen, screenProps("G6")));
   assert.match(html, /เครื่องนี้ออกจากระบบแล้ว/);
   assert.match(html, /ประวัติการเล่นในเครื่องยังอยู่/);
-  assert.match(html, />เข้าสู่ระบบด้วย Google<\/button>/);
+  assert.match(html, />Login with Kohbor<\/button>/);
 });
 
 test("G7 disables sign-in and gives the reason", () => {
@@ -125,7 +127,7 @@ test("G7 disables sign-in and gives the reason", () => {
   assert.match(html, /รอจบแมตช์ก่อนเข้าสู่ระบบ/);
   assert.match(html, /<button[^>]*disabled[^>]*aria-describedby="gate-reason"|<button[^>]*aria-describedby="gate-reason"[^>]*disabled/);
   assert.match(html, /id="gate-reason"/);
-  assert.match(html, /เราไม่เปิดเบราว์เซอร์ระหว่างเล่น/);
+  assert.match(html, /เข้าสู่ระบบได้เมื่อแมตช์จบ/);
 });
 
 test("G10 appears once, above G1, for a guest tester", () => {

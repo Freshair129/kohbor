@@ -1,10 +1,11 @@
-// Kohbor account sign-in. POST {login, password} -> {access_token, refresh_token, expires_in, user}.
+// Kohbor account sign-in. POST {login, password, challenge} -> {code} (from the website's sign-in page)
+// and POST {code, verifier} -> {access_token, refresh_token, expires_in, user} (from the app).
 // Deploy with verify_jwt off (the caller has no session yet). NOT deployed; needs the owner's order.
 // Never logs the name, the password, a token, an email or an address.
 // Secrets: KOHBOR_SECRET_KEY (an sb_secret_ key) lets the auth server rate-limit by the player's
 // address instead of this function's; IP address forwarding must be on in Auth > Rate Limits.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { handleLogin } from "./handler.ts";
+import { handleExchange, handleLogin } from "./handler.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -23,18 +24,47 @@ function clientIp(req: Request): string {
   return (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0] ?? "").trim();
 }
 
-function reply(status: number, body: unknown) {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+const ORIGIN = /^https:\/\/(kohbor-site-prototype\.vercel\.app|kohbor-site-prototype-[a-z0-9]+-pornpons-projects\.vercel\.app)$/;
+// A refused sign-in never answers faster than this, so timing does not say whether the name exists.
+const MIN_REFUSAL_MS = 1500;
+
+function reply(status: number, body: unknown, origin: string) {
+  const headers: Record<string, string> = { "Content-Type": "application/json", "Cache-Control": "no-store", Vary: "Origin" };
+  if (ORIGIN.test(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Access-Control-Allow-Headers"] = "content-type, apikey, authorization";
+    headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+  }
+  return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method !== "POST") return reply(405, { error: "method" });
-  let input: unknown;
-  try { input = await req.json(); } catch { return reply(400, { error: "bad_request" }); }
+  const origin = req.headers.get("origin") ?? "";
+  if (req.method === "OPTIONS") return reply(204, null, origin);
+  if (req.method !== "POST") return reply(405, { error: "method" }, origin);
+  let input: any;
+  try { input = await req.json(); } catch { return reply(400, { error: "bad_request" }, origin); }
+
+  if (input && typeof input.code === "string") {
+    const answer = await handleExchange(input, {
+      secret: SERVICE,
+      now: () => Math.floor(Date.now() / 1000),
+      async refresh(token) {
+        const r = await fetch(`${URL_}/auth/v1/token?grant_type=refresh_token`, {
+          method: "POST", headers: { "Content-Type": "application/json", apikey: SECRET || ANON }, body: JSON.stringify({ refresh_token: token }),
+        });
+        return { status: r.status, body: await r.json().catch(() => null) };
+      },
+    });
+    return reply(answer.status, answer.body, origin);
+  }
 
   const db = createClient(URL_, SERVICE, { auth: { persistSession: false } });
+  const started = Date.now();
   try {
     const answer = await handleLogin(input, clientIp(req), {
+      secret: SERVICE,
+      now: () => Math.floor(Date.now() / 1000),
       async begin(name, ip) {
         const { data, error } = await db.rpc("kohbor_login_begin", { p_name_hash: await keyed(name), p_ip_hash: await keyed(ip) });
         if (error) throw new Error("throttle");
@@ -62,8 +92,9 @@ Deno.serve(async (req: Request) => {
         return { status: r.status, body: await r.json().catch(() => null) };
       },
     });
-    return reply(answer.status, answer.body);
+    if (answer.status === 401) await new Promise((done) => setTimeout(done, Math.max(0, MIN_REFUSAL_MS - (Date.now() - started))));
+    return reply(answer.status, answer.body, origin);
   } catch {
-    return reply(503, { error: "unavailable" });
+    return reply(503, { error: "unavailable" }, origin);
   }
 });

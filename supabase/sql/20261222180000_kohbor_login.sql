@@ -41,6 +41,12 @@ begin
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('kohbor_login_ip:' || p_ip_hash));
   delete from public.kohbor_login_attempts
     where (not ok and at < now() - interval '1 day') or at < now() - interval '90 days';
+  -- 30 attempts of any outcome per 15 minutes for one name from one address.
+  if (select count(*) from public.kohbor_login_attempts
+        where kind = 'login' and name_hash = p_name_hash and ip_hash = p_ip_hash
+          and at > now() - interval '15 minutes') >= 30 then
+    return null;
+  end if;
   -- 5 failures per 15 minutes for one name from one address.
   if (select count(*) from public.kohbor_login_attempts
         where kind = 'login' and not ok and name_hash = p_name_hash and ip_hash = p_ip_hash
