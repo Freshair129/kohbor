@@ -1143,8 +1143,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/replay_library/mod.rs",
-      "bytes": 188235,
-      "sha256": "b7a98023a50306a2a4f8a95eb5a0785a261a08461f99bd6d13520d7c4c63d04f"
+      "bytes": 193558,
+      "sha256": "7c05fc83b804919a06a0587ba56e7cfa73de307e7903177e30a12922bcfc489a"
     },
     {
       "path": "apps/desktop/src-tauri/src/risk_admission.rs",
@@ -16268,8 +16268,8 @@
     },
     {
       "path": "apps/website/index.html",
-      "bytes": 78895,
-      "sha256": "c71a03fc34bad54adbbcf1119a4b876460c60487cfae10999975f46d60398db7"
+      "bytes": 78687,
+      "sha256": "03e2e9b2aebd9a913af6dcc3e8fed1487b1fc116675c176883d476becb2b8ab5"
     },
     {
       "path": "apps/website/js/admin.js",
