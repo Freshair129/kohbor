@@ -325,13 +325,21 @@ fn the_retention_file_is_what_shows_the_switch() {
     assert!(Store::read_retention(&[dir.as_path()]).is_some());
 }
 
+/// The owner checked the value on the provider dashboard and confirmed it (2026-12-22, Free plan, 1 day).
+/// A different plan or number needs a new owner check, then a change to the record and to this test.
 #[test]
-fn no_retention_record_ships_in_the_repository() {
+fn the_shipped_retention_record_is_the_owner_checked_one() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    for relative in ["resources", "data", "."] {
+    let record =
+        Store::read_retention(&[root.join("resources").as_path()]).expect("shipped record");
+    assert_eq!(record.plan, "free");
+    assert_eq!(record.platform_log_days, 1);
+    assert_eq!(record.checked_on, "2026-12-22");
+    assert!(record.dashboard_inspected);
+    for relative in ["data", "."] {
         assert!(
             !root.join(relative).join(RETENTION_FILE).exists(),
-            "a retention record needs an owner-checked value; none is committed ({relative})"
+            "{relative}"
         );
     }
 }
