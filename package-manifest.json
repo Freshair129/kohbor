@@ -808,8 +808,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/host.rs",
-      "bytes": 56106,
-      "sha256": "5b3cbcbfc3bdbf4ea0d52216fffc773e664ac0b6dab9e3dd001c3ac4cdf097b2"
+      "bytes": 58323,
+      "sha256": "8996bd6d430926ff627f90e77a31220a29c2530b424da21c6e924df88b0a8f47"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/ids.rs",
@@ -13873,8 +13873,8 @@
     },
     {
       "path": "apps/desktop/src/lab/uiEvidenceModel.ts",
-      "bytes": 13494,
-      "sha256": "08e0f7d6dd53d7bca981e4304b790400d15cc4109222323d062a13b93ed987de"
+      "bytes": 13633,
+      "sha256": "7cf1e006abf0778240828c57ce9c038e87d802eaa56dd881187888debd71e69f"
     },
     {
       "path": "apps/desktop/src/lab/uiEvidenceReporter.ts",
@@ -15552,6 +15552,11 @@
       "sha256": "6bbced0f0166ac7b4d26bdc33d95ac94f3296e8c32b9359560646cec86124b1e"
     },
     {
+      "path": "apps/desktop/tests/fixtures/lab-ui-evidence-status.json",
+      "bytes": 1611,
+      "sha256": "ba3abfccca22c55cd631ee5ff1235243776f5807adf6735941cbdcae26f15ffb"
+    },
+    {
       "path": "apps/desktop/tests/fixtures/layout-clamp-cases.json",
       "bytes": 2721,
       "sha256": "03bceceb10df4099c66f317b359ae875db2e956a03d679f98c04338cd49fde7b"
@@ -16083,8 +16088,8 @@
     },
     {
       "path": "apps/desktop/tests/ui-evidence.test.ts",
-      "bytes": 18285,
-      "sha256": "96d0c41a05007ddf56de378ff95b4aafa524937016913256fcc7951902ca214e"
+      "bytes": 19037,
+      "sha256": "bde11bd3f62b69674fcba6f988310a6ac217c1410bea1170b39146ec352e509b"
     },
     {
       "path": "apps/desktop/tests/update-release-page.test.ts",

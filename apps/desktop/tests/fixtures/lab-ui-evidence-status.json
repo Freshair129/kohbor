@@ -1,0 +1,63 @@
+{
+  "config": {
+    "enabled": true,
+    "triggers": {
+      "phaseChanged": true,
+      "draftScreenChanged": true,
+      "idleHeadlineChanged": true,
+      "liveLayoutChanged": true,
+      "windowSettled": true,
+      "popoverOpened": true,
+      "topologyChanged": true,
+      "stateDisagreement": true,
+      "rendererSilent": true,
+      "manual": true,
+      "interval": false
+    },
+    "intervalSeconds": 30
+  },
+  "effective": {
+    "enabled": true,
+    "source": "saved",
+    "environmentNotice": null
+  },
+  "configProblem": null,
+  "rendererReportsRejected": 0,
+  "rendererReportRejectionReason": null,
+  "service": {
+    "snapshot": {
+      "enabled": true,
+      "source": "saved_setting",
+      "environmentNotice": null,
+      "runId": "20261223T000000Z-uie-nosha-01234",
+      "setsSaved": 3,
+      "bytesThisRun": 1500000,
+      "totalBytes": 12000000,
+      "totalCapBytes": 1000000000,
+      "skipCounts": {
+        "disabled": 1,
+        "duplicate": 1,
+        "kind_cap": 1,
+        "spacing": 1,
+        "rate": 1,
+        "busy": 1,
+        "auto_sets": 1,
+        "manual_sets": 1,
+        "run_bytes": 1,
+        "total_cap": 1,
+        "flap_suppressed": 1,
+        "no_capture": 1
+      },
+      "lastError": "UI_EVIDENCE_OBSERVER_FAILED",
+      "observerError": "UI_EVIDENCE_OBSERVER_FAILED",
+      "internalErrorCount": 1,
+      "lastSetTime": "2026-12-23T00:00:00.000Z",
+      "currentTopologyClass": "kohbor_only",
+      "runBudgetReached": false,
+      "capReached": false,
+      "viewerStale": false
+    },
+    "evidenceRootName": "ui-evidence",
+    "viewerReady": true
+  }
+}

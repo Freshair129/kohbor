@@ -1427,6 +1427,62 @@ mod tests {
     }
 
     #[test]
+    fn status_value_is_the_reply_the_screen_parser_is_tested_against() {
+        let load = ConfigLoad {
+            config: UiEvidenceConfig {
+                enabled: true,
+                ..UiEvidenceConfig::default()
+            },
+            problem: None,
+        };
+        // Every field is named, so a new one does not compile until the shared fixture has it too.
+        let snapshot = StatusSnapshot {
+            enabled: true,
+            source: "saved_setting".to_owned(),
+            environment_notice: None,
+            run_id: Some("20261223T000000Z-uie-nosha-01234".to_owned()),
+            sets_saved: 3,
+            bytes_this_run: 1_500_000,
+            total_bytes: 12_000_000,
+            total_cap_bytes: 1_000_000_000,
+            skip_counts: [
+                "disabled",
+                "duplicate",
+                "kind_cap",
+                "spacing",
+                "rate",
+                "busy",
+                "auto_sets",
+                "manual_sets",
+                "run_bytes",
+                "total_cap",
+                "flap_suppressed",
+                "no_capture",
+            ]
+            .into_iter()
+            .map(|reason| (reason.to_owned(), 1))
+            .collect(),
+            last_error: Some("UI_EVIDENCE_OBSERVER_FAILED".to_owned()),
+            observer_error: Some("UI_EVIDENCE_OBSERVER_FAILED".to_owned()),
+            internal_error_count: 1,
+            last_set_time: Some("2026-12-23T00:00:00.000Z".to_owned()),
+            current_topology_class: Some("kohbor_only".to_owned()),
+            run_budget_reached: false,
+            cap_reached: false,
+            viewer_stale: false,
+        };
+        let mut value = status_value(&load, None, Some(snapshot), Path::new("ui-evidence"), true);
+        // The rejection counters come from a process-wide store that other tests also write.
+        value["rendererReportsRejected"] = json!(0);
+        value["rendererReportRejectionReason"] = Value::Null;
+        let fixture: Value = serde_json::from_str(include_str!(
+            "../../../tests/fixtures/lab-ui-evidence-status.json"
+        ))
+        .expect("status fixture is JSON");
+        assert_eq!(value, fixture);
+    }
+
+    #[test]
     fn strict_set_validation_rejects_bad_payloads_without_writing() {
         let directory = TempDir::new("strict-set");
         let target = directory.0.join("ui-evidence.json");
