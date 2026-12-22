@@ -763,8 +763,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/intake.rs",
-      "bytes": 177962,
-      "sha256": "5cc1f8540074118441793394d18101da559aa23419729fd629e41e0471d974b6"
+      "bytes": 179277,
+      "sha256": "412ab1dde7b211c0b7d24ec46448609eaaa55d2387d42fbfd36e0d1071566802"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab.rs",
@@ -808,8 +808,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/host.rs",
-      "bytes": 55996,
-      "sha256": "ef1d0a8c25d7e0ef1d44ac1fba4e1ab26cb8a3738f2bf293d02ec76871ad5625"
+      "bytes": 56106,
+      "sha256": "5b3cbcbfc3bdbf4ea0d52216fffc773e664ac0b6dab9e3dd001c3ac4cdf097b2"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/ids.rs",
@@ -1330,6 +1330,11 @@
       "path": "apps/desktop/src-tauri/tests/evidence_receipts.rs",
       "bytes": 4986,
       "sha256": "e18e74465acfa2138c0a107d859d8a15218e000adf8d94743b836177a91e9775"
+    },
+    {
+      "path": "apps/desktop/src-tauri/tests/lab_ui_evidence_release_gate.rs",
+      "bytes": 8418,
+      "sha256": "5199b982b7604e1b890070d4a450e0c2759a21ee7bff31c8586801ebedecf657"
     },
     {
       "path": "apps/desktop/src-tauri/tests/latency_harness.rs",
@@ -16473,8 +16478,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 652162,
-      "sha256": "5ea134ae3d22fec90ba768ceb73b81409be283b0625d3d4b3f54ce5152dd56b1"
+      "bytes": 652236,
+      "sha256": "31cb93ddf6b4a9856dabebd9e3dd9cb31d13f9ebed9c185dc2e72bd1af09eeda"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -18013,8 +18018,8 @@
     },
     {
       "path": "docs/design/KOHBOR-LAB.md",
-      "bytes": 48356,
-      "sha256": "86a80750ff2a3075b0805aba5ecd7ccbb313a0ac4db06d7415898e3bf3a6a317"
+      "bytes": 49487,
+      "sha256": "90181d9525926bac63aa12aa537e02adac5cdd23add56b7061021fd4fe2bcb3a"
     },
     {
       "path": "docs/design/LANE-EXPECTATION.md",
@@ -18498,8 +18503,8 @@
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
-      "bytes": 10519,
-      "sha256": "b997b40a8ec8dda8c2b1fd28899e2857d81e296005131bf0078336299672dc94"
+      "bytes": 10707,
+      "sha256": "768175ab2a18e8f70607a98cf280ff37177218cf2225953eaae35ad4232cbc6b"
     },
     {
       "path": "docs/domains/events-audio/state.json",
@@ -18908,8 +18913,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 117996,
-      "sha256": "0d291415f37dba9da6e0b6e121fe138826d7a8cf04353a0a2c49182825a816f1"
+      "bytes": 118057,
+      "sha256": "58be83b14a69d82e5225a220bb28e2a92d2bfeee6202356ec47201da8629a927"
     },
     {
       "path": "docs/requirements/SRS.md",
