@@ -1808,7 +1808,7 @@ pub fn run() {
                     );
                 }));
             }
-            // VOICE-006 C6 interface sounds: four short non-verbal cues read from the app's
+            // VOICE-006 C6 interface sounds: four short cues (a tone and three words) read from the app's
             // `interface-sfx` resource folder. A missing or unreadable file only silences that cue
             // (a closed status is logged); it never fails setup or a voice turn.
             voice.set_interface_sounds(

@@ -46,6 +46,10 @@ async function loadTsx(relative: string, exportsList: string[], resolve: (specif
 
 const { IdleBoard } = await loadTsx("../src/live/IdleBoard.tsx", ["IdleBoard"], (specifier) => {
   if (specifier === "./idleBoardModel") return model;
+  if (specifier === "../deck/HeroPortrait") return {
+    HeroPortrait: ({ heroId, size }: { heroId: string | null; size: string }) =>
+      React.createElement("span", { "data-portrait": heroId ?? "none", "data-size": size }),
+  };
   return undefined;
 }) as { IdleBoard: React.ComponentType<Record<string, unknown>> };
 
@@ -81,6 +85,13 @@ test("the idle board has no hero card, no unknown-hero placeholder and no match 
     assert.doesNotMatch(html, /hash-7/);
     assert.match(html, /data-testid="live-idle-board"/);
   }
+});
+
+test("the last-match card shows a portrait and today's line names the matches", () => {
+  const html = render({ history: historyWith([entry({ endedAt: sec(NOW) - 600 })]) });
+  assert.match(html, /data-portrait="npc_dota_hero_axe" data-size="lg"/);
+  assert.match(html, /class="idle-today-value">1 แมตช์ · 1\/0 · /);
+  assert.match(render({ hostRecord: record({ endValues: { ...record().endValues, heroId: null } }) }), /data-portrait="none"/);
 });
 
 test("headline is an announced status with one heading; the board is a labelled region", () => {
@@ -200,7 +211,7 @@ test("today tile: counts, W/L, win rate, all-modes label, link to Overview; noth
   ]);
   const html = render({ history });
   assert.match(html, /วันนี้/);
-  assert.match(html, /2 · 1\/1 · 50%/);
+  assert.match(html, /2 แมตช์ · 1\/1 · 50%/);
   assert.match(html, /รวมทุกโหมด|ทุกโหมด/);
   assert.match(html, />ดูทั้งหมดที่ภาพรวม<\/button>/);
   assert.doesNotMatch(html, /เมื่อวาน|Yesterday|ฮีโร่ผลงานดีที่สุด/);

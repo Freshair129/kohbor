@@ -22,13 +22,14 @@ type Locale = "th" | "en";
 export type LiveFieldKind = "field" | "idle";
 
 /**
- * Idle phases are none, unsupported, unknown (no phase), host lost, and none with the summary closed.
- * Draft, pregame, live and post_game keep the ten-card field exactly as before, and a summary that is visible
+ * Idle phases are none, unsupported, unknown (no phase), host lost, and any phase after the post-game summary was closed.
+ * Draft, pregame, live and post_game otherwise keep the ten-card field, and a summary that is visible
  * (post_game, or a deliberate reopen from the last-match card) keeps the field too.
  */
-export function liveFieldKind(input: { phase: string | null; hostLost: boolean; showPostGame: boolean }): LiveFieldKind {
+export function liveFieldKind(input: { phase: string | null; hostLost: boolean; showPostGame: boolean; summaryClosed?: boolean }): LiveFieldKind {
   if (input.hostLost) return "idle";
   if (input.showPostGame) return "field";
+  if (input.summaryClosed) return "idle";
   return input.phase === "draft" || input.phase === "pregame" || input.phase === "live" || input.phase === "post_game" ? "field" : "idle";
 }
 
@@ -66,6 +67,7 @@ const COPY = {
     historyUnavailable: "อ่านประวัติแมตช์ในเครื่องไม่ได้",
     replayHint: "ยังไม่มีรีเพลย์ของแมตช์นี้ — ดาวน์โหลดใน Dota 2 หรือเปิดการดึงอัตโนมัติ ที่ ตั้งค่า → รีเพลย์และ AI",
     today: "วันนี้",
+    matchCount: (n: number) => `${n} แมตช์`,
     noMatchToday: "วันนี้ยังไม่มีแมตช์",
     openOverview: "ดูทั้งหมดที่ภาพรวม",
     packNone: "ยังไม่ได้เลือกแพ็กเสียง — เสียงประกาศจะยังไม่เล่น",
@@ -109,6 +111,7 @@ const COPY = {
     historyUnavailable: "Local match history is unavailable",
     replayHint: "No replay for this match yet — download it in Dota 2 or turn on automatic fetching in Settings → Replay & AI",
     today: "Today",
+    matchCount: (n: number) => n === 1 ? "1 match" : `${n} matches`,
     noMatchToday: "No matches today",
     openOverview: "See all in Overview",
     packNone: "No announcer pack is selected — announcements will not play",
@@ -161,6 +164,8 @@ export interface LastMatchView {
   state: "loading" | "empty" | "unavailable" | "ready";
   source: "host" | "history" | null;
   matchKey: string | null;
+  /** The hero id behind heroName, for the portrait; null shows the neutral tile. */
+  heroId: string | null;
   heroName: string;
   result: "win" | "loss" | null;
   resultLabel: string;
@@ -279,7 +284,7 @@ const statText = (value: number | null) => value === null ? "—" : String(value
 function lastMatchView(input: IdleBoardInput): LastMatchView {
   const text = COPY[input.locale];
   const base: LastMatchView = {
-    state: "empty", source: null, matchKey: null, heroName: "—", result: null, resultLabel: text.resultUnknown, kda: "— / — / —", duration: "—",
+    state: "empty", source: null, matchKey: null, heroId: null, heroName: "—", result: null, resultLabel: text.resultUnknown, kda: "— / — / —", duration: "—",
     ageText: "—", stale: false, canOpenSummary: false, insights: { kind: "hint", text: text.replayHint },
     emptyMessage: null, emptyHint: null, unavailableMessage: null,
   };
@@ -292,7 +297,7 @@ function lastMatchView(input: IdleBoardInput): LastMatchView {
   if (record) {
     const age = ageOf(record.endedAt, input.now, input.locale);
     const values = record.endValues;
-    return { ...base, state: "ready", source: "host", matchKey: record.matchKey, heroName: heroLabel(values.heroId), result: values.result,
+    return { ...base, state: "ready", source: "host", matchKey: record.matchKey, heroId: values.heroId, heroName: heroLabel(values.heroId), result: values.result,
       resultLabel: resultLabel(values.result), kda: `${statText(values.kills)} / ${statText(values.deaths)} / ${statText(values.assists)}`,
       duration: formatDuration(values.durationSeconds), ageText: age.text, stale: age.stale, canOpenSummary: true, insights: insightsFor(record.matchKey) };
   }
@@ -301,7 +306,7 @@ function lastMatchView(input: IdleBoardInput): LastMatchView {
   const newest = entries[0];
   if (!newest) return { ...base, state: "empty", emptyMessage: text.emptyMatch, emptyHint: text.emptyMatchHint };
   const age = ageOf(newest.endedAt, input.now, input.locale);
-  return { ...base, state: "ready", source: "history", matchKey: newest.matchKey, heroName: heroLabel(newest.hero), result: newest.result,
+  return { ...base, state: "ready", source: "history", matchKey: newest.matchKey, heroId: newest.hero, heroName: heroLabel(newest.hero), result: newest.result,
     resultLabel: resultLabel(newest.result), kda: `${statText(newest.kills)} / ${statText(newest.deaths)} / ${statText(newest.assists)}`,
     duration: formatDuration(newest.durationS), ageText: age.text, stale: age.stale, canOpenSummary: false, insights: insightsFor(newest.matchKey) };
 }

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Run the repository's configured automated checks.
 
-Usage: ``python tools/gate.py [--quick]``. The default runs the full gate;
-``--quick`` runs specification validation and checks that do not build. Each
+Usage: ``python tools/gate.py [--quick | --rust-only | --rust-lint]``. The default runs the full gate;
+``--quick`` runs specification validation and checks that do not build;
+``--rust-only`` runs the three Rust checks; ``--rust-lint`` runs format and
+clippy without the tests (the pre-push hook uses it). Each
 check is summarized on stdout and its complete output is kept in a temp log.
 """
 
@@ -43,7 +45,18 @@ def parse_args() -> argparse.Namespace:
         help="sprint-exit mode (owner decision 5, 2026-11-13): stale cards, registry consistency and claim scope FAIL the gate "
         "instead of being reported; the everyday gate is unchanged",
     )
-    parser.add_argument(
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument(
+        "--rust-only",
+        action="store_true",
+        help="run only the Rust format, clippy and workspace test checks",
+    )
+    scope.add_argument(
+        "--rust-lint",
+        action="store_true",
+        help="run only the Rust format and clippy checks",
+    )
+    scope.add_argument(
         "--quick",
         action="store_true",
         help="run spec validation and fast checks; omit Rust and frontend builds",
@@ -295,6 +308,34 @@ def rust_lint_command() -> list[str]:
     return ["{tool:cargo}", "check", "--workspace", "--all-targets"]
 
 
+def summarize(results: list[dict[str, object]], log_path: Path, log: BinaryIO) -> int:
+    """Print the verdict line and return the exit status: a selected FAIL or SKIP is not a pass."""
+    selected_failures = sum(
+        result["selected"] and result["status"] == "FAIL" for result in results
+    )
+    selected_skips = sum(
+        result["selected"] and result["status"] == "SKIP" for result in results
+    )
+    all_skips = sum(result["status"] == "SKIP" for result in results)
+    passed = sum(result["selected"] and result["status"] == "PASS" for result in results)
+
+    if selected_failures:
+        summary = f"FAIL: {selected_failures} selected check(s) failed"
+        if all_skips:
+            summary += f"; NOT FULLY VERIFIED ({all_skips} check(s) skipped)"
+    elif selected_skips:
+        summary = f"NOT FULLY VERIFIED: {selected_skips} selected check(s) skipped"
+    else:
+        summary = f"PASS: all {passed} selected check(s) passed"
+        if all_skips:
+            summary += f"; NOT FULLY VERIFIED ({all_skips} check(s) not configured)"
+    summary += f". Full log: {log_path}"
+    print(summary, flush=True)
+    log.write((summary + "\n").encode("utf-8", errors="replace"))
+    log.flush()
+    return 1 if selected_failures or selected_skips else 0
+
+
 def main() -> int:
     args = parse_args()
     try:
@@ -309,7 +350,7 @@ def main() -> int:
     started = dt.datetime.now(dt.timezone.utc).isoformat()
 
     with os.fdopen(log_fd, "wb") as log:
-        log.write(f"Kohbor gate started {started}\nRepository: {ROOT}\nMode: {'quick' if args.quick else 'full'}\n".encode("utf-8"))
+        log.write(f"Kohbor gate started {started}\nRepository: {ROOT}\nMode: {'quick' if args.quick else 'rust-only' if args.rust_only else 'rust-lint' if args.rust_lint else 'full'}\n".encode("utf-8"))
         log.flush()
 
         run_check(
@@ -321,10 +362,9 @@ def main() -> int:
             required_tool="cargo",
         )
         if not args.quick:
-            cargo_build_checks = [
-                ("Rust clippy/check", rust_lint_command()),
-                ("Rust workspace tests", ["{tool:cargo}", "test", "--workspace"]),
-            ]
+            cargo_build_checks = [("Rust clippy/check", rust_lint_command())]
+            if not args.rust_lint:
+                cargo_build_checks.append(("Rust workspace tests", ["{tool:cargo}", "test", "--workspace"]))
             if shutil.which("cargo") is None:
                 for name, command_args in cargo_build_checks:
                     run_check(
@@ -360,6 +400,9 @@ def main() -> int:
                         reason = str(exc) or f"cannot initialize Cargo lane at {target}"
                         for name, _ in cargo_build_checks:
                             skip_result(results, log, name, reason)
+
+        if args.rust_only or args.rust_lint:
+            return summarize(results, log_path, log)
 
         scripts, pnpm_version, manifest_error = package_scripts()
         frontend_names = ["typecheck", "lint", "test"]
@@ -540,31 +583,7 @@ def main() -> int:
                         log.write((f"\nCould not remove temporary spec report {report_path}: {exc}\n").encode("utf-8"))
                         log.flush()
 
-        selected_failures = sum(
-            result["selected"] and result["status"] == "FAIL" for result in results
-        )
-        selected_skips = sum(
-            result["selected"] and result["status"] == "SKIP" for result in results
-        )
-        all_skips = sum(result["status"] == "SKIP" for result in results)
-        passed = sum(result["selected"] and result["status"] == "PASS" for result in results)
-
-        if selected_failures:
-            summary = f"FAIL: {selected_failures} selected check(s) failed"
-            if all_skips:
-                summary += f"; NOT FULLY VERIFIED ({all_skips} check(s) skipped)"
-        elif selected_skips:
-            summary = f"NOT FULLY VERIFIED: {selected_skips} selected check(s) skipped"
-        else:
-            summary = f"PASS: all {passed} selected check(s) passed"
-            if all_skips:
-                summary += f"; NOT FULLY VERIFIED ({all_skips} check(s) not configured)"
-        summary += f". Full log: {log_path}"
-        print(summary, flush=True)
-        log.write((summary + "\n").encode("utf-8", errors="replace"))
-        log.flush()
-
-    return 1 if selected_failures or selected_skips else 0
+        return summarize(results, log_path, log)
 
 
 if __name__ == "__main__":

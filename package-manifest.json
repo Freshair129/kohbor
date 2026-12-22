@@ -463,8 +463,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/audio/interface.rs",
-      "bytes": 2328,
-      "sha256": "0fe374368572154f96e9fd46486a9eb0a175313dfea8bd28a3b52b7ac55303e7"
+      "bytes": 2388,
+      "sha256": "f8bcef8e8a34d9bff26385aa81ec64bd102ec675a51cad46fc184297355bc4b5"
     },
     {
       "path": "apps/desktop/src-tauri/src/audio/lanes.rs",
@@ -943,8 +943,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 98197,
-      "sha256": "345a2568887379876cec1b6f4c3357678cb8c9d9c9c9bf6a2a7865fce60ba31b"
+      "bytes": 98211,
+      "sha256": "cc9445c1548371cbd14a5bb5336a0b96271928fd3ab9c65c2dd334350cb3a3b1"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -1233,8 +1233,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/earcons.rs",
-      "bytes": 20078,
-      "sha256": "c023f4db9fe9383d6aeab35597b650311ff895360903718bded091f12922d774"
+      "bytes": 20089,
+      "sha256": "f625303dc15962a70e7f8018bb6b7edb4ad065953c03d38fe1e83781a805fb1b"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/host.rs",
@@ -1333,8 +1333,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tests/lab_ui_evidence_release_gate.rs",
-      "bytes": 8418,
-      "sha256": "5199b982b7604e1b890070d4a450e0c2759a21ee7bff31c8586801ebedecf657"
+      "bytes": 8726,
+      "sha256": "85f0a718dad43796169cab130a8e2c1446fbf501a116b8f676e9a65e3b64c845"
     },
     {
       "path": "apps/desktop/src-tauri/tests/latency_harness.rs",
@@ -13428,8 +13428,8 @@
     },
     {
       "path": "apps/desktop/src/deck/Deck.tsx",
-      "bytes": 30215,
-      "sha256": "bc70baf8995c08fb061896ed1200ec0d87e69025d7b112d62ff64329db3d549f"
+      "bytes": 30484,
+      "sha256": "997356d00894f1a1e8406957dd03055838c331d425e482ef28f5359f5ef274a7"
     },
     {
       "path": "apps/desktop/src/deck/DraftBarStrip.tsx",
@@ -13928,8 +13928,8 @@
     },
     {
       "path": "apps/desktop/src/live/IdleBoard.tsx",
-      "bytes": 5536,
-      "sha256": "19baefa796ea73173d56a21925c1ecde684064945725fd7a2afa6fc34ecf40e5"
+      "bytes": 5784,
+      "sha256": "271f91164815722ec9087f4b0acfffecea135598f34085cb60c7c23f2ea71dbe"
     },
     {
       "path": "apps/desktop/src/live/IdleBoardContainer.tsx",
@@ -14093,13 +14093,13 @@
     },
     {
       "path": "apps/desktop/src/live/idleBoard.css",
-      "bytes": 4555,
-      "sha256": "72c7694c15e60801288173bf731e5b415e529722037e8fc37b70bd5ebf07bc52"
+      "bytes": 4637,
+      "sha256": "84088cf1bfb2c9354d430c8f714247691b401c9969725bfb556aa4d18366c474"
     },
     {
       "path": "apps/desktop/src/live/idleBoardModel.ts",
-      "bytes": 20362,
-      "sha256": "387c45e6adab274aceedfd962e92ded34e3ffb6f27e21209a9633232d6d95f93"
+      "bytes": 20733,
+      "sha256": "0f96345d1fe4b134de9f59637a2e57d2b7ff70dc488805477769b4506d2e6825"
     },
     {
       "path": "apps/desktop/src/live/index.ts",
@@ -15713,8 +15713,8 @@
     },
     {
       "path": "apps/desktop/tests/live-field-wiring.test.ts",
-      "bytes": 9682,
-      "sha256": "7692ff2d4dec4b3817dededdfb2c3b8db8accb26f21748f23e254e8bca5db733"
+      "bytes": 9697,
+      "sha256": "e69dedf06168ef32f9d255e769a80741a05304e73179b90b39fdc3421433daec"
     },
     {
       "path": "apps/desktop/tests/live-header-one-row.test.ts",
@@ -15728,18 +15728,18 @@
     },
     {
       "path": "apps/desktop/tests/live-idle-board-layout.test.ts",
-      "bytes": 4230,
-      "sha256": "5c652540a54eb30495ad94941a7eec2776b6107302ae5e536c491540be8eff53"
+      "bytes": 4484,
+      "sha256": "7482e718f2b12f1008ae63072c09a2a6843f1a4dd34254bdd0ce7fbe1b6a3783"
     },
     {
       "path": "apps/desktop/tests/live-idle-board-model.test.ts",
-      "bytes": 19353,
-      "sha256": "7a848d1fdbe91f5b5c1759f13af7bdd32632fc6f0cad5d40fe9b65b155ff1c28"
+      "bytes": 20236,
+      "sha256": "564a906df0e102a3f58aa2b5ce704f499248973ebf445d317f6d55eb5f67c106"
     },
     {
       "path": "apps/desktop/tests/live-idle-board-render.test.ts",
-      "bytes": 13232,
-      "sha256": "11c9a0aaaa30737a4a80c8164b47bbaea844d304c1887f26ea12d62660809eb9"
+      "bytes": 13942,
+      "sha256": "1f864de2a73679bb16e3929ef97bc38b27f2a00db7b52e873da1252fecc8c41c"
     },
     {
       "path": "apps/desktop/tests/live-last-seen.test.ts",
@@ -16057,9 +16057,14 @@
       "sha256": "accb912c3a9ede23c7089cc781b29886d4d6fa92c4b6023155988c47cac872f1"
     },
     {
+      "path": "apps/desktop/tests/support/slowStepReport.ts",
+      "bytes": 2142,
+      "sha256": "30029b1af944b3e183db769d0aa02c742351cb2f922b5138fcb23cfa42a3643e"
+    },
+    {
       "path": "apps/desktop/tests/support/viteTestServer.ts",
-      "bytes": 2100,
-      "sha256": "7a781c49e2e569a66e924e881d0f50d219905ee7e6ed6c751bd90ac5f5d84550"
+      "bytes": 3552,
+      "sha256": "6abc7e6e82f4b0ec2d2094a78f4e2d15c5d100c6f7dcd6f962a221ba6cd48c0e"
     },
     {
       "path": "apps/desktop/tests/swallowed-failures.test.ts",
@@ -16095,6 +16100,11 @@
       "path": "apps/desktop/tests/update.test.ts",
       "bytes": 13482,
       "sha256": "ba81771d3f1995daef1693b68fa7bc9095dad17e9e4512a9bdc3f88a64dc811c"
+    },
+    {
+      "path": "apps/desktop/tests/vite-slow-report.test.ts",
+      "bytes": 2685,
+      "sha256": "d66d342da34c483b576ace63f3412f48206ecbb7dd0f67eb708775205ee597ef"
     },
     {
       "path": "apps/desktop/tests/vite-test-servers.test.ts",
@@ -16643,8 +16653,8 @@
     },
     {
       "path": "crates/kohbor-audio/src/owner.rs",
-      "bytes": 60246,
-      "sha256": "cbbf4ffc7dd01878c1ee6cc26619f2b590d8137c83a922f800f2f3d8b9bb5dff"
+      "bytes": 60257,
+      "sha256": "905c0150b180b12bd50e6e3c157ee10c003d1c18530a52ed645b84f9b3a3301e"
     },
     {
       "path": "crates/kohbor-audio/src/pcm.rs",
@@ -17963,8 +17973,8 @@
     },
     {
       "path": "docs/design/ACCOUNT-REGISTRATION-UX.md",
-      "bytes": 66665,
-      "sha256": "0bb461b24791a90cdf77f326b51b446e2735a5818e043bf02ffed6e2e9376176"
+      "bytes": 67054,
+      "sha256": "b21af04db2d7faf63ec2e274be604fe3cfbfc5ade2c0bd55488a08d8c27243fa"
     },
     {
       "path": "docs/design/ALPHA-LAUNCH.md",
@@ -18478,8 +18488,8 @@
     },
     {
       "path": "docs/domains/README.md",
-      "bytes": 9537,
-      "sha256": "8fff4a8487274d51b4923b451d055db6d278cbfbc424d88274845f914d5091df"
+      "bytes": 9602,
+      "sha256": "7761645cfd81fa8c0a310af27956f6d7cfe3cd87b5dfe0fc5ce53dd99df2b069"
     },
     {
       "path": "docs/domains/account/CARD.md",
@@ -18558,13 +18568,13 @@
     },
     {
       "path": "docs/domains/online-services/CARD.md",
-      "bytes": 4932,
-      "sha256": "84c8cf0bac3b5dd8e19052a6d14bff59899fa96e45cc855984d9fe471acf09e4"
+      "bytes": 5284,
+      "sha256": "7016008607adf1b99f069595c57ceb1892c2d7ff04d7e2084f16f8bc5b9e4e29"
     },
     {
       "path": "docs/domains/online-services/state.json",
-      "bytes": 2247,
-      "sha256": "ae9ba252bb14b21f8197ba1d3e0354eeaedb26d4ab623bca45b0dc15040cca56"
+      "bytes": 2225,
+      "sha256": "1f6d79cc5f09861a74b1eb3c081d1b0b0bc6e234efcc6546e28865694b2377c1"
     },
     {
       "path": "docs/domains/packs/CARD.md",
@@ -18618,8 +18628,8 @@
     },
     {
       "path": "docs/governance/AGENT-REGISTRY.md",
-      "bytes": 13558,
-      "sha256": "3a2b8f1676f2c009c9e4254591a8b8f53c4b9b9cabf1d8002de9e68a0ab9abf8"
+      "bytes": 13891,
+      "sha256": "f2a940f3d6b2ec95f659d672cc8d08b406334d916d89b8ea1f254bcbc0d4ead3"
     },
     {
       "path": "docs/governance/CHANGELOG.md",
@@ -19698,8 +19708,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 14492,
-      "sha256": "b20c5903b502b5f2300ff06b05363a9e6f200211cf9b13b869b2dd3fec4eea65"
+      "bytes": 14945,
+      "sha256": "2776afec4b62063e5cfb3457b6126a61fdb98143368f431dbbd74686fe09cf7c"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -19860,6 +19870,11 @@
       "path": "supabase/sql/20261222150100_measure_health_public_wrappers.sql",
       "bytes": 2010,
       "sha256": "8d62a41a303a5a265c5dba8e43fa1cf6a5b811cc33bb4539f01bff2c902de7de"
+    },
+    {
+      "path": "supabase/sql/20261223000000_measure_health_delete_counters.sql",
+      "bytes": 1255,
+      "sha256": "920673df71d1e33e3083ef63e9a806c5e8226a526edfa548616962698bac36f6"
     },
     {
       "path": "supabase/tools/make-invite-codes.mjs",
@@ -20073,8 +20088,8 @@
     },
     {
       "path": "tools/gate.py",
-      "bytes": 22119,
-      "sha256": "53cf5103e4870af0f456a258e351342b90142959e7ff79832eac357cac8f4fad"
+      "bytes": 22972,
+      "sha256": "a8e44fdafe7fded5b7dcb9608f3f0c848bc654c213e6733d981bfe246ae2d66b"
     },
     {
       "path": "tools/gen_risk_admission_fixtures.py",
@@ -20088,8 +20103,8 @@
     },
     {
       "path": "tools/hooks/pre-push.sample",
-      "bytes": 2526,
-      "sha256": "65363ac8087d8fcb3a0895e1445f9312ea63ce0b6313d3e133c26f4ae8da6001"
+      "bytes": 5125,
+      "sha256": "cb98a2582f0184379caafc5a7d181924bdc660d741da0179b685838bd7b8bb0c"
     },
     {
       "path": "tools/janitor.py",
@@ -20380,6 +20395,11 @@
       "path": "tools/tests/test_minimap_quality.py",
       "bytes": 6412,
       "sha256": "335acfd889bb3b6d4aa8447e29345d0376466a5f32f7c647e4b1fff6d7551a15"
+    },
+    {
+      "path": "tools/tests/test_pre_push_hook.py",
+      "bytes": 4563,
+      "sha256": "54d083d75c88abfb0ca1587d1fb9d1f5392e8833ceaaf4054b7d4c4cf63d7420"
     },
     {
       "path": "tools/tests/test_progress_map.py",

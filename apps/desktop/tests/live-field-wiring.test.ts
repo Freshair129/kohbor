@@ -101,7 +101,7 @@ function renderField(box: { width: number; height: number }, phase: string) {
 
 test("idle is selected before the ten-card size check", () => {
   const deck = read("../src/deck/Deck.tsx");
-  const idle = deck.indexOf("liveFieldKind({ phase, hostLost, showPostGame }) === \"idle\"");
+  const idle = deck.indexOf("liveFieldKind({ phase, hostLost, showPostGame, summaryClosed }) === \"idle\"");
   const tooSmall = deck.indexOf("layout.mode === \"too_small\"");
   assert.ok(idle >= 0 && tooSmall >= 0 && idle < tooSmall, "Idle Board branch must precede the too-small return");
   const html = renderField({ width: 300, height: 200 }, "none");

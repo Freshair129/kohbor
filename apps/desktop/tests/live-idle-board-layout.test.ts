@@ -73,3 +73,8 @@ test("the slice adds no network, storage, timer or dependency", () => {
 test("the headline never repeats header status: the board has no status chip row", () => {
   assert.doesNotMatch(board, /StartDotaBar|steam-service-chips|<Chip/);
 });
+
+test("Deck passes a closed summary to the layout selector", () => {
+  assert.match(deck, /const summaryClosed = postGame !== null && postGame\.dismissed/);
+  assert.match(deck, /liveFieldKind\(\{ phase, hostLost, showPostGame, summaryClosed \}\)/);
+});

@@ -1,5 +1,5 @@
 //! C6 interface sounds on the voice side (VOICE-006, EVENT-AUDIO-SPEC section 4): the trigger
-//! points and the loading of the four short non-verbal cues (open, got-it, no, blocked).
+//! points and the loading of the four short cues (open: a tone; got-it, no, blocked: spoken words).
 //!
 //! What this module is, and is not:
 //!

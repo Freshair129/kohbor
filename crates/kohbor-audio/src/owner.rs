@@ -21,7 +21,7 @@ pub enum AudioClass {
     Ordinary,
     /// C5 voice answers and advice speech.
     Voice,
-    /// C6 interface sound: a short non-verbal cue for the voice turn (open, got-it,
+    /// C6 interface sound: a short cue (tone or spoken word) for the voice turn (open, got-it,
     /// no, blocked). It carries no event, no media package and no visual state; it is
     /// the lowest class, never queued, and never delays, preempts or fades another
     /// class (VOICE-006, EVENT-AUDIO-SPEC section 4).
