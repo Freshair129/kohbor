@@ -42,9 +42,40 @@ impl ProbeRequest {
         Value::Object(object)
     }
 
+    /// One request per owning pack. A loadout takes its clips from several packs, and the renderer
+    /// accepts an item only when its URL names the pack of the request that carries it.
+    pub fn by_owner(&self) -> Vec<ProbeRequest> {
+        let mut requests: Vec<ProbeRequest> = Vec::new();
+        for item in &self.items {
+            let owner = item.owner(&self.install_id);
+            match requests
+                .iter_mut()
+                .find(|request| request.install_id == owner)
+            {
+                Some(request) => request.items.push(item.clone()),
+                None => requests.push(ProbeRequest {
+                    install_id: owner.to_owned(),
+                    revision: self.revision,
+                    items: vec![item.clone()],
+                }),
+            }
+        }
+        requests
+    }
+
     /// Parse a renderer request only when its keys and values pass the strict TS shape.
     pub fn from_value(value: &Value) -> Option<Self> {
         from_value(value)
+    }
+}
+
+impl ProbeItem {
+    /// The install named by the item's logical URL, or `fallback` for a URL of another shape.
+    pub fn owner<'a>(&'a self, fallback: &'a str) -> &'a str {
+        self.url
+            .strip_prefix("kohbor-media://localhost/v1/")
+            .and_then(|rest| rest.split_once('/'))
+            .map_or(fallback, |(install_id, _)| install_id)
     }
 }
 
@@ -211,9 +242,12 @@ impl ProbeState {
         duration_ms: u64,
         now_ms: u64,
     ) -> bool {
-        if self.install_id.as_deref() != Some(install_id) || self.revision != Some(revision) {
+        if self.revision != Some(revision) {
             return false;
         }
+        let Some(primary) = self.install_id.as_deref() else {
+            return false;
+        };
         let Some(started_ms) = self.started_ms.get(path_sha256).copied() else {
             return false;
         };
@@ -229,7 +263,7 @@ impl ProbeState {
         let Some(binding) = self
             .items
             .iter()
-            .find(|item| item.path_sha256 == path_sha256)
+            .find(|item| item.path_sha256 == path_sha256 && item.owner(primary) == install_id)
         else {
             return false;
         };
@@ -402,7 +436,11 @@ mod tests {
     fn begin_replaces_the_previous_probe_set_and_refuses_old_reports() {
         let mut state = ProbeState::new();
         state.begin(INSTALL_ID, 1, vec![item(TOKEN_A, 1_000, 0)], 0);
-        state.begin("ins_0000000002", 2, vec![item(TOKEN_B, 2_000, 0)], 1);
+        let replacement = ProbeItem {
+            url: format!("kohbor-media://localhost/v1/ins_0000000002/{TOKEN_B}"),
+            ..item(TOKEN_B, 2_000, 0)
+        };
+        state.begin("ins_0000000002", 2, vec![replacement], 1);
         assert_eq!(state.result(TOKEN_A), None);
         assert!(!state.result_by_token().contains_key(TOKEN_A));
         assert!(!state.report(INSTALL_ID, 1, TOKEN_A, true, 1_000, 2));

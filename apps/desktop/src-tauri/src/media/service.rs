@@ -907,7 +907,7 @@ impl ServiceState {
                 .into_iter()
                 .map(|item| {
                     json!({
-                        "install_id": request.install_id,
+                        "install_id": item.owner(&request.install_id),
                         "revision": request.revision,
                         "path_sha256": item.path_sha256,
                         "url": item.url,
@@ -1156,7 +1156,9 @@ impl ServiceState {
         };
         let guard = lock_recover(&self.probe_emitter);
         if let Some(emitter) = guard.as_ref() {
-            emitter(request.to_json());
+            for owned in request.by_owner() {
+                emitter(owned.to_json());
+            }
         }
     }
 
@@ -4367,6 +4369,92 @@ mod tests {
                 .probe_pending()
                 .expect("success is not reissued"),
             json!([])
+        );
+        finish(service);
+    }
+
+    #[test]
+    fn a_visual_from_a_later_loadout_slot_is_probed_under_its_own_pack() {
+        let temp = TempDir::new("probe-second-slot");
+        let first = package(
+            &temp,
+            "probe-first-slot-pack",
+            &[BindingSpec {
+                event_id: "hero_kill",
+                tier: None,
+                samples: 480,
+                visual: false,
+                visual_tail_ms: 0,
+            }],
+        );
+        let second = package(
+            &temp,
+            "probe-second-slot-pack",
+            &[BindingSpec {
+                event_id: "health_danger",
+                tier: None,
+                samples: 480,
+                visual: true,
+                visual_tail_ms: 300,
+            }],
+        );
+        let service = setup(
+            &temp.path().join("store"),
+            idle_match(),
+            Arc::new(|_| None),
+            Box::new(|_| {}),
+            DEFAULT_RESUME_INTERVAL_MS,
+            0,
+        );
+        let (probe_tx, probe_rx) = mpsc::sync_channel(4);
+        service.handle.set_probe_emitter(Arc::new(move |request| {
+            let _ = probe_tx.try_send(request);
+        }));
+        let first_id = install_via_service(&service.handle, &first, "req-slot-first-install");
+        let second_id = install_via_service(&service.handle, &second, "req-slot-second-install");
+        service
+            .handle
+            .set_loadout(&json!({
+                "schema_version": "1.0.0",
+                "request_id": "req-slot-loadout-0001",
+                "install_ids": [first_id, second_id],
+                "event_locks": {},
+                "match_consistency": false,
+                "policy": "now_if_idle",
+            }))
+            .expect("two packs equip");
+        let _ = receive_swap(&service.engine_rx);
+
+        let request = probe_rx
+            .recv_timeout(EVENT_WAIT)
+            .expect("table swap emits a probe request");
+        // The renderer drops any item whose URL names another pack than the request.
+        let parsed = crate::media::probe::ProbeRequest::from_value(&request)
+            .expect("request passes the strict renderer shape");
+        assert_eq!(parsed.install_id, second_id);
+        assert_eq!(parsed.items.len(), 1);
+
+        let pending = service.handle.probe_pending().expect("pending items");
+        assert_eq!(pending[0]["install_id"], second_id);
+
+        let report = service
+            .handle
+            .probe_report(
+                &second_id,
+                parsed.revision,
+                &parsed.items[0].path_sha256,
+                true,
+                10,
+            )
+            .expect("report for the owning pack");
+        assert_eq!(report, json!({"accepted": true}));
+        assert_eq!(
+            snapshot_facts(&service.facts)
+                .critical
+                .iter()
+                .find(|fact| fact.event_id == "health_danger")
+                .map(|fact| fact.probe_ok),
+            Some(Some(true))
         );
         finish(service);
     }
