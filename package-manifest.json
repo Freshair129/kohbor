@@ -1013,8 +1013,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/media/probe.rs",
-      "bytes": 20296,
-      "sha256": "3af6f757118a413408330a6b456c71b5f7f45587268126159f7d4f091137f7d9"
+      "bytes": 21754,
+      "sha256": "d6f0f10427cb2ca189f4d2f04fad51340e99b2ce733f0b8c8627cab26e6cead5"
     },
     {
       "path": "apps/desktop/src-tauri/src/media/protocol.rs",
@@ -1028,8 +1028,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/media/service.rs",
-      "bytes": 167596,
-      "sha256": "8b108aceb65e64d1a15be01e6ea38d97dc6d37839338abad4c32fe09c7e52f4a"
+      "bytes": 170697,
+      "sha256": "bc02cd0e52fad7645c6dbde98113c4b4068a0fd0420fa3ad373216282b887256"
     },
     {
       "path": "apps/desktop/src-tauri/src/minimap_recorder/mod.rs",
