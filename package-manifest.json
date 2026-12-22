@@ -1013,8 +1013,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/media/probe.rs",
-      "bytes": 20296,
-      "sha256": "3af6f757118a413408330a6b456c71b5f7f45587268126159f7d4f091137f7d9"
+      "bytes": 21754,
+      "sha256": "d6f0f10427cb2ca189f4d2f04fad51340e99b2ce733f0b8c8627cab26e6cead5"
     },
     {
       "path": "apps/desktop/src-tauri/src/media/protocol.rs",
@@ -1028,8 +1028,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/media/service.rs",
-      "bytes": 167596,
-      "sha256": "8b108aceb65e64d1a15be01e6ea38d97dc6d37839338abad4c32fe09c7e52f4a"
+      "bytes": 170697,
+      "sha256": "bc02cd0e52fad7645c6dbde98113c4b4068a0fd0420fa3ad373216282b887256"
     },
     {
       "path": "apps/desktop/src-tauri/src/minimap_recorder/mod.rs",
@@ -1333,8 +1333,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tests/lab_ui_evidence_release_gate.rs",
-      "bytes": 8418,
-      "sha256": "5199b982b7604e1b890070d4a450e0c2759a21ee7bff31c8586801ebedecf657"
+      "bytes": 8726,
+      "sha256": "85f0a718dad43796169cab130a8e2c1446fbf501a116b8f676e9a65e3b64c845"
     },
     {
       "path": "apps/desktop/src-tauri/tests/latency_harness.rs",
@@ -16518,8 +16518,8 @@
     },
     {
       "path": "crates/kohbor-account/tests/core003_isolation/mod.rs",
-      "bytes": 7253,
-      "sha256": "c8bed8a7b68ff75289c558d5f3e3f8cd309cf43bfb091801cd4ae0309c2763d3"
+      "bytes": 7412,
+      "sha256": "a7beea7740255350856b721258d7cbe18d20bb40329e53967300725cc4b458bf"
     },
     {
       "path": "crates/kohbor-account/tests/desktop_integration/mod.rs",
