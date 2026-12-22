@@ -8,8 +8,8 @@
 # be bypassed with `git push --no-verify`; branch protection on main is the stronger control.
 #
 # What it does: before a push it runs checks of THE CHECKOUT YOU PUSH FROM.
-#   - RUST, BLOCKING: when the pushed commits change Rust inputs, `tools/gate.py --rust-only` (format, clippy and
-#     workspace tests) must pass, or the push stops. It can take tens of minutes. Because it checks the working
+#   - RUST, BLOCKING: when the pushed commits change Rust inputs, `tools/gate.py --rust-lint` (format and clippy;
+#     NOT the tests, owner decision 2026-12-23) must pass, or the push stops. It can take many minutes. Because it checks the working
 #     tree, it also stops the push when the pushed commit is not HEAD or a Rust input is uncommitted. It builds in
 #     F:\cargo-lanes\kohbor-gate unless KOHBOR_CARGO_TARGET_DIR names another lane.
 #   - DOCUMENTS, REPORT ONLY by default: they are printed and do not stop the push, whatever they say.
@@ -51,8 +51,8 @@ rust_gate() {
     done
     [ "$need" = "1" ] || return 0
 
-    if ! grep -q -e '--rust-only' "$root/tools/gate.py" 2>/dev/null; then
-        echo "pre-push: tools/gate.py of this checkout has no --rust-only; Rust checks NOT RUN" >&2
+    if ! grep -q -e '--rust-lint' "$root/tools/gate.py" 2>/dev/null; then
+        echo "pre-push: tools/gate.py of this checkout has no --rust-lint; Rust checks NOT RUN" >&2
         return 0
     fi
     if [ -n "$other" ]; then
@@ -63,9 +63,9 @@ rust_gate() {
         echo "pre-push: uncommitted Rust inputs; the checks would not describe the pushed commit. Push stopped." >&2
         return 1
     fi
-    echo "pre-push: Rust inputs changed; running tools/gate.py --rust-only (can take tens of minutes)" >&2
+    echo "pre-push: Rust inputs changed; running tools/gate.py --rust-lint (format and clippy, not the tests)" >&2
     # git exports GIT_DIR and friends to hooks; builds and tests that run git must not inherit them.
-    if ! (unset $(git rev-parse --local-env-vars); cd "$root" && "$py" -B tools/gate.py --rust-only); then
+    if ! (unset $(git rev-parse --local-env-vars); cd "$root" && "$py" -B tools/gate.py --rust-lint); then
         echo "pre-push: Rust checks did not pass. Push stopped. (git push --no-verify bypasses this hook.)" >&2
         return 1
     fi
