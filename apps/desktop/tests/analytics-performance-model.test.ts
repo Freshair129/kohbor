@@ -152,21 +152,38 @@ test("digests still being read show loading, not a verdict of not enough", () =>
 });
 
 for (const missing of ["nw", "lh", "k", "d", "a", "hd"] as const) {
-  test(`a missing ${missing} in one earlier digest is left out of that mean and median, counted unknown, never zero`, () => {
-    const a = history(3, { values: i => ({ nw: 1000 * (i + 1), lh: 10 * (i + 1), k: i + 1, d: i + 1, a: i + 1, hd: 100 * (i + 1) }) });
-    const firstId = a.library[0].match_id;
-    a.digests[firstId] = perfDigest({ nw: 1000, lh: 10, k: 1, d: 1, a: 1, hd: 100, [missing]: null });
+  const id = { nw: "netWorth", lh: "lastHits", k: "kills", d: "deaths", a: "assists", hd: "heroDamage" }[missing];
+  const unit = { nw: 1000, lh: 10, k: 1, d: 1, a: 1, hd: 100 }[missing];
+  const values = (i: number) => ({ nw: 1000 * (i + 1), lh: 10 * (i + 1), k: i + 1, d: i + 1, a: i + 1, hd: 100 * (i + 1) });
+
+  test(`with 3 matches and ${missing} missing in one, that metric has only 2 known values: no mean or median, counted unknown, never zero`, () => {
+    const a = history(3, { values });
+    a.digests[a.library[0].match_id] = perfDigest({ ...values(0), [missing]: null });
     const model = view(a.library, a.digests);
     assert.equal(model.state, "ready");
     assert.equal(model.counted, 3);
-    const id = { nw: "netWorth", lh: "lastHits", k: "kills", d: "deaths", a: "assists", hd: "heroDamage" }[missing];
     const row = metric(model, id);
     assert.equal(row.n, 2);
     assert.equal(row.unknown, 1);
-    const unit = { nw: 1000, lh: 10, k: 1, d: 1, a: 1, hd: 100 }[missing];
-    assert.equal(row.mean, unit * 2.5); // 2 and 3 units
-    assert.equal(row.median, unit * 2.5);
-    for (const other of model.metrics.filter((item: any) => item.id !== id)) assert.equal(other.unknown, 0);
+    assert.equal(row.enough, false);
+    assert.equal(row.mean, null);
+    assert.equal(row.median, null);
+    for (const other of model.metrics.filter((item: any) => item.id !== id)) {
+      assert.equal(other.unknown, 0);
+      assert.equal(other.enough, true);
+      assert.notEqual(other.mean, null);
+    }
+  });
+
+  test(`with 4 matches and ${missing} missing in one, 3 known values reach the minimum and the statistics show over those 3`, () => {
+    const a = history(4, { values });
+    a.digests[a.library[0].match_id] = perfDigest({ ...values(0), [missing]: null });
+    const row = metric(view(a.library, a.digests), id);
+    assert.equal(row.n, 3);
+    assert.equal(row.unknown, 1);
+    assert.equal(row.enough, true);
+    assert.ok(row.mean !== null && row.median !== null);
+    assert.equal(row.median, unit * 3);
   });
 }
 
@@ -177,6 +194,7 @@ test("a value missing in this match shows unknown with a reason and never zero; 
   assert.equal(row.current.value, null);
   assert.ok(row.current.reason.length > 0);
   assert.equal(row.n, 3);
+  assert.equal(row.enough, true);
 });
 
 test("when no earlier value is known the statistic is unknown, not zero", () => {
@@ -184,6 +202,7 @@ test("when no earlier value is known the statistic is unknown, not zero", () => 
   const row = metric(view(a.library, a.digests), "heroDamage");
   assert.equal(row.n, 0);
   assert.equal(row.unknown, 3);
+  assert.equal(row.enough, false);
   assert.equal(row.mean, null);
   assert.equal(row.median, null);
 });

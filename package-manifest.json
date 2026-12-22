@@ -1623,8 +1623,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/PerformanceTab.tsx",
-      "bytes": 6863,
-      "sha256": "a4cc913992639f2ee00dd5204c000830d6deed57b7872d59123465b3d02213fe"
+      "bytes": 7262,
+      "sha256": "49560c1a7fcc4c24aa933ab7ee5bdaaef3e4a3e65d0c21473e4b4d753d11440b"
     },
     {
       "path": "apps/desktop/src/analytics/ProfileSection.tsx",
@@ -1813,13 +1813,13 @@
     },
     {
       "path": "apps/desktop/src/analytics/performanceModel.d.mts",
-      "bytes": 2053,
-      "sha256": "92277d112fbdb30debbdfbc13aeac740e794cbffffe9e29642105328fa81ca44"
+      "bytes": 2070,
+      "sha256": "c448ef03f7d31de74e1ce4d2d2672eae00cb7e34a12af958f42c578c414c8159"
     },
     {
       "path": "apps/desktop/src/analytics/performanceModel.mjs",
-      "bytes": 9072,
-      "sha256": "13a94595dffdee4848f09802f327f7250449a0589637a641b837f68f77fa8816"
+      "bytes": 9272,
+      "sha256": "0c4c32bea5affae76381b23d6af7a1a54444f45052641eebda0bc9289115f874"
     },
     {
       "path": "apps/desktop/src/analytics/profileRows.ts",
@@ -15278,13 +15278,13 @@
     },
     {
       "path": "apps/desktop/tests/analytics-performance-model.test.ts",
-      "bytes": 10542,
-      "sha256": "27a45484838b0a820ade1ecd651f7dc3ada18e14bb357ea88cb2a8d15614b1e5"
+      "bytes": 11216,
+      "sha256": "6d8fc3d01620439d7112270d85bf4761aba50b5036b73e0e0132c8e9c4b998ff"
     },
     {
       "path": "apps/desktop/tests/analytics-performance-render.test.ts",
-      "bytes": 5977,
-      "sha256": "eed878b5d105d5ee025f65ebd64c1245d605ecd3bbca17d79cd57dac909ae127"
+      "bytes": 6516,
+      "sha256": "3b4dac150af9facfada056c868ec0aef7dc462a4c6b15e661f0c1aefd07ffb1d"
     },
     {
       "path": "apps/desktop/tests/analytics-polish-render.test.ts",
@@ -15493,13 +15493,13 @@
     },
     {
       "path": "apps/desktop/tests/evidence/UI-037-node-tests.txt",
-      "bytes": 22652,
-      "sha256": "16b28d723386b8c8a87aa6c1c980d4872730d03892cdb13554eb373391d32df5"
+      "bytes": 24615,
+      "sha256": "125a2d4f15231289a7b5495112792820bc72430719a82c6fcf47bbe694f531b3"
     },
     {
       "path": "apps/desktop/tests/evidence/UI-037-synthetic.receipt.json",
-      "bytes": 2870,
-      "sha256": "626ce874687f93f8b2e2c19d4c281e28d0cb8844c8feca58c30112575d2fe6a9"
+      "bytes": 3074,
+      "sha256": "f9445bbe65f9431f4cb9e4eb916d33af3a4848a716765686704fc2b284ded785"
     },
     {
       "path": "apps/desktop/tests/evidence/UI-040-node-tests.txt",
