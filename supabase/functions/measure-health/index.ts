@@ -1,6 +1,5 @@
 // Kohbor P-HEALTH receiver (MEASURE-001 to MEASURE-003; DEC-MEASURE-HEALTH-20261221).
-// Deployed 2026-12-22 as v1 (the older version of this file); this file adds the daily caps and the wrappers and is NOT deployed.
-// POST one JSON body: an event, {"kind":"consent",...} or {"kind":"delete",...}. Deploy with verify_jwt off: the app has
+// POST one JSON body: an event, {"kind":"consent",...} or {"kind":"delete",...}. Deployed with verify_jwt off: the app has
 // no account here and the installation_id is the only key. Every body is checked against the closed list in
 // validate.ts before it reaches the database; an unknown field rejects the whole request.
 // Never reads, stores or logs the request IP, headers, body or installation_id: it logs nothing. The hosting provider

@@ -18578,8 +18578,8 @@
     },
     {
       "path": "docs/domains/online-services/CARD.md",
-      "bytes": 5497,
-      "sha256": "49528eede5415e311a679fd9a9add8b176869c4e83b2d95a85e635c80d9dd77b"
+      "bytes": 5508,
+      "sha256": "37779292cfdbad8fe79e7b643ed8feb9a64e8aaa767bfdb60e9ee2616116d078"
     },
     {
       "path": "docs/domains/online-services/state.json",
@@ -19718,8 +19718,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 14945,
-      "sha256": "2776afec4b62063e5cfb3457b6126a61fdb98143368f431dbbd74686fe09cf7c"
+      "bytes": 15295,
+      "sha256": "2ca28057345713de570e5cf4a7ba2f6823bdd2e86c700427b0497d082af8b58e"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -19798,8 +19798,8 @@
     },
     {
       "path": "supabase/functions/measure-health/index.ts",
-      "bytes": 2744,
-      "sha256": "d7c44d5c9260530ae8fdc562117ced97de7457c7a160e9061b0cb3f08ff4f359"
+      "bytes": 2615,
+      "sha256": "7f62ada8266de9b4e981d43c6be555c79d6f1f89a5d2f7fb41f3e0f896780b6c"
     },
     {
       "path": "supabase/functions/measure-health/status.test.mjs",

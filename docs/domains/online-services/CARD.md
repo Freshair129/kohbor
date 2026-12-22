@@ -27,7 +27,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 ## 3. Now / Next / Blocked
 
 - NOW: design only; the online-service requirements and their status live in `contracts/requirements.json` (ONLINE-001 to ONLINE-005, COUNSEL-001 to COUNSEL-003, AGENT-001 to AGENT-004).
-- NOW: P-HEALTH (MEASURE-001 to MEASURE-003) is built in part: crash, GSI and update failures and `perf_session` are reported, detection failures and a one-time offer of the switch are not (apps/desktop/src-tauri/src/measure/mod.rs; MEASURE-001, MEASURE-002). The migrations are applied and Edge Function `measure-health` v2 is deployed, both on the owner's order of 2026-12-22 (supabase/README.md).
+- NOW: P-HEALTH (MEASURE-001 to MEASURE-003) is built in part: crash, GSI and update failures and `perf_session` are reported, detection failures and a one-time offer of the switch are not (apps/desktop/src-tauri/src/measure/mod.rs; MEASURE-001, MEASURE-002). The migrations are applied and Edge Function `measure-health` v3 is deployed, on the owner's orders of 2026-12-22 and 2026-12-23 (supabase/README.md).
 - NOW: acceptance is not recorded: TP-20 is NOT_RUN for all three (docs/requirements/RTM.csv; docs/quality/TEST-PLAN.md).
 - NEXT: before M3/M4a close, only P1 fake/no-spend work may start on capacity the MVP does not need; P2 onward waits for owner-recorded gates (DEC-MON-SEQUENCE-MVP-20261211).
 - BLOCKED (shipping): hosted sharing waits for privacy/legal and retention decisions; online egress has its own purpose-specific, revocable consent (DEC-PRIVACY-LEGAL; DEC-RETENTION; DEC-MON-DATA-EGRESS-20261211; docs/security/SECURITY-PRIVACY.md).
