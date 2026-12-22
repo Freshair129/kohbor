@@ -14338,8 +14338,8 @@
     },
     {
       "path": "apps/desktop/src/live/useSightingMark.ts",
-      "bytes": 1373,
-      "sha256": "7748148c985fddedc4859654852ae86782b71214fd3a558c42578ecec238e980"
+      "bytes": 1496,
+      "sha256": "6911b6ca21d22f4c5d088fa4f504c2e9464123dc5f9ca7da305d435e51b2d4f0"
     },
     {
       "path": "apps/desktop/src/logs/LogsTab.tsx",
@@ -15800,6 +15800,11 @@
       "path": "apps/desktop/tests/live-second-monitor.test.ts",
       "bytes": 14746,
       "sha256": "fee63b501b6513e2438e05e6353f5c40310de885c2de926fc783961712a65515"
+    },
+    {
+      "path": "apps/desktop/tests/live-sighting-mark-hook.test.ts",
+      "bytes": 1843,
+      "sha256": "9825ac8944bba48575ca81cc867e970020d6ff3605985f279e38e31d5ae90ede"
     },
     {
       "path": "apps/desktop/tests/live.test.ts",
