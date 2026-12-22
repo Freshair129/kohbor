@@ -784,11 +784,26 @@ mod windows {
     }
 }
 
+/// SHA-256 and size of the running executable, read once: an evidence run is bound to its artifact by these.
+fn exe_identity() -> (Option<String>, Option<u64>) {
+    static IDENTITY: OnceLock<(Option<String>, Option<u64>)> = OnceLock::new();
+    IDENTITY
+        .get_or_init(|| match std::env::current_exe().and_then(std::fs::read) {
+            Ok(bytes) => (
+                Some(crate::util::sha256_hex(&bytes)),
+                Some(bytes.len() as u64),
+            ),
+            Err(_) => (None, None),
+        })
+        .clone()
+}
+
 fn build_info() -> BuildInfo {
     let version = crate::version::AppVersion::current();
     let git = version.git_commit.as_deref();
     let git_dirty = git.map(|value| value.ends_with("-dirty"));
     let git_sha_short = git.map(|value| value.strip_suffix("-dirty").unwrap_or(value).to_owned());
+    let (exe_sha256, exe_bytes) = exe_identity();
     BuildInfo {
         app_version: version.version.to_owned(),
         git_sha_short,
@@ -800,8 +815,8 @@ fn build_info() -> BuildInfo {
         } else {
             BuildProfile::Debug
         },
-        exe_sha256: None,
-        exe_bytes: None,
+        exe_sha256,
+        exe_bytes,
         machine_tag: None,
         os_build: None,
         environment: SwitchEnvironment {
@@ -1424,6 +1439,18 @@ mod tests {
         let serialized = value.to_string();
         assert!(!serialized.contains("SENTINEL_HOME_PATH"));
         assert!(!serialized.contains("SENTINEL_WINDOW_TITLE"));
+    }
+
+    #[test]
+    fn the_run_record_is_bound_to_the_running_executable() {
+        let build = build_info();
+        let exe = std::env::current_exe().expect("test executable path");
+        let bytes = fs::read(&exe).expect("test executable is readable");
+        assert_eq!(build.exe_bytes, Some(bytes.len() as u64));
+        assert_eq!(
+            build.exe_sha256.as_deref(),
+            Some(crate::util::sha256_hex(&bytes).as_str())
+        );
     }
 
     #[test]

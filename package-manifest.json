@@ -808,8 +808,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/host.rs",
-      "bytes": 58323,
-      "sha256": "8996bd6d430926ff627f90e77a31220a29c2530b424da21c6e924df88b0a8f47"
+      "bytes": 59359,
+      "sha256": "5fc4a1c69e524a2532c50ab5ea27fd66ec89143f41bc8f8764ec17c38cf10a28"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/ids.rs",
