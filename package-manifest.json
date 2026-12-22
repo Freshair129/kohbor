@@ -19698,8 +19698,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 14492,
-      "sha256": "b20c5903b502b5f2300ff06b05363a9e6f200211cf9b13b869b2dd3fec4eea65"
+      "bytes": 14750,
+      "sha256": "9a2e405c0ef71f0469ad36b44728e31aacb25303a84e297b38beceea1ba0ded0"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -19860,6 +19860,11 @@
       "path": "supabase/sql/20261222150100_measure_health_public_wrappers.sql",
       "bytes": 2010,
       "sha256": "8d62a41a303a5a265c5dba8e43fa1cf6a5b811cc33bb4539f01bff2c902de7de"
+    },
+    {
+      "path": "supabase/sql/20261223000000_measure_health_delete_counters.sql",
+      "bytes": 1255,
+      "sha256": "920673df71d1e33e3083ef63e9a806c5e8226a526edfa548616962698bac36f6"
     },
     {
       "path": "supabase/tools/make-invite-codes.mjs",
