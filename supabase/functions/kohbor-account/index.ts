@@ -1,5 +1,5 @@
 // Kohbor account step of the website. POST with the caller's Supabase Auth access token and
-// {action:"get"|"check"|"set", login?, password?}. Deploy with verify_jwt on. NOT deployed; needs the
+// {action:"get"|"check"|"set", login?, password?}. Deploy with verify_jwt on. Deployed only on the
 // owner's order. Never logs the token, the password, the name, the email or the user id.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { googleSignInTime } from "../_shared/session.ts";

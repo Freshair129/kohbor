@@ -1,6 +1,6 @@
 // Kohbor account sign-in. POST {login, password, challenge} -> {code} (from the website's sign-in page)
 // and POST {code, verifier} -> {access_token, refresh_token, expires_in, user} (from the app).
-// Deploy with verify_jwt off (the caller has no session yet). NOT deployed; needs the owner's order.
+// Deploy with verify_jwt off (the caller has no session yet). Deployed only on the owner's order.
 // Never logs the name, the password, a token, an email or an address.
 // Secrets: KOHBOR_SECRET_KEY (an sb_secret_ key) lets the auth server rate-limit by the player's
 // address instead of this function's; IP address forwarding must be on in Auth > Rate Limits.

@@ -1,4 +1,4 @@
--- Kohbor account sign-in (NOT applied; needs the owner's order).
+-- Kohbor account sign-in. Applied 2026-12-22 on the owner's order.
 -- The desktop app signs in with an account name and password; accounts are created by Google sign-up only.
 -- Apply this and enable the Before User Created hook BEFORE turning the email provider on.
 

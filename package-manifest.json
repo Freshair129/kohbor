@@ -19678,8 +19678,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 13888,
-      "sha256": "b4dd60b040c0abc56147ccdb5b0b4141cac465b79eb9bdd44a67945f1062cf40"
+      "bytes": 14105,
+      "sha256": "90c16adfa671245ce586f40860d885420386333f72d4afe1a38c822059c32683"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -19738,8 +19738,8 @@
     },
     {
       "path": "supabase/functions/kohbor-account/index.ts",
-      "bytes": 4054,
-      "sha256": "5244a6c6dbb64a12ad388dc3a9c021e8ae0784bcc131ba566bafb36f1e5ab9c4"
+      "bytes": 4051,
+      "sha256": "0a4d68e99bc411fc4243ece1233ae41e820e0665ecd37f071858cbc6bdcebdc8"
     },
     {
       "path": "supabase/functions/kohbor-login/handler.ts",
@@ -19748,8 +19748,8 @@
     },
     {
       "path": "supabase/functions/kohbor-login/index.ts",
-      "bytes": 5282,
-      "sha256": "fc7f189e6bceca2ae06f8b581febac38d209c4d95c6e6601750a80b1b5a3d644"
+      "bytes": 5279,
+      "sha256": "1ef01ff7026b9ab4f9cd7ae6f3929e7e9e0a51b589b273cba072d3957b58f728"
     },
     {
       "path": "supabase/functions/kohbor-login/login.test.mjs",
@@ -19827,6 +19827,11 @@
       "sha256": "5c75af6cfe85588a423ca139f031a35659ca38a7ab29dadcce3844658334cc36"
     },
     {
+      "path": "supabase/sql/20261222122721_kohbor_login.sql",
+      "bytes": 5287,
+      "sha256": "f85e563a86bb1d520b4eb8c793e9b3be3eb2142a02e81d0a02c3e1d2bb1354ca"
+    },
+    {
       "path": "supabase/sql/20261222150000_measure_health_caps_prune.sql",
       "bytes": 8680,
       "sha256": "ccc225a3a63c0d5eff6482cdd3a30a09968bd5142027609df40a69be36c6e637"
@@ -19835,11 +19840,6 @@
       "path": "supabase/sql/20261222150100_measure_health_public_wrappers.sql",
       "bytes": 2010,
       "sha256": "8d62a41a303a5a265c5dba8e43fa1cf6a5b811cc33bb4539f01bff2c902de7de"
-    },
-    {
-      "path": "supabase/sql/20261222180000_kohbor_login.sql",
-      "bytes": 5285,
-      "sha256": "f7675cbdc8ba8ee0c5b6189ae7ce5c7eb5be1b637eb7d9301b926b36eaf5c8ee"
     },
     {
       "path": "supabase/tools/make-invite-codes.mjs",
