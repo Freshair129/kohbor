@@ -3901,6 +3901,10 @@ mod s0_6_tests {
             // Workspace path crate, reads the user's installed game files read-only,
             // no network client; flate2: pinned compression library, no network.
             "kohbor-game-assets",
+            // Game-data delivery checks (UPDATE-006/007): workspace path crate, pure (no network,
+            // file system or clock; the host supplies the transport). Reviewed 2026-12-22 by the
+            // lead agent (not owner-confirmed).
+            "kohbor-gamedata",
             // Kohbor Lab (docs/design/KOHBOR-LAB.md): workspace path crate, pure logic
             // (serde_json, sha2); its override reader is cfg-gated out of release builds
             // and reads only a local file; no network client.
@@ -3948,6 +3952,21 @@ mod s0_6_tests {
                         assert_eq!(
                             value.trim(),
                             r#"{ path = "../../../crates/kohbor-account", optional = true }"#
+                        );
+                        continue;
+                    }
+                    // LAB-003 view capture (lab_ui_evidence/webview_preview.rs): asks the app's own
+                    // WebView2 control window for a PNG preview. Lab builds only, so both entries
+                    // must stay optional and pinned. No network call. Reviewed 2026-12-22 by the
+                    // lead agent (not owner-confirmed).
+                    if name.trim() == "webview2-com" {
+                        assert_eq!(value.trim(), r#"{ version = "=0.39.1", optional = true }"#);
+                        continue;
+                    }
+                    if name.trim() == "windows062" {
+                        assert_eq!(
+                            value.trim(),
+                            r#"{ package = "windows", version = "=0.62.2", optional = true, features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Shell"] }"#
                         );
                         continue;
                     }

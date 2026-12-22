@@ -33,8 +33,8 @@
     },
     {
       "path": "Cargo.toml",
-      "bytes": 1052,
-      "sha256": "d747137ab328bb9a85ecf1ff26819c83fbe6da8a4987c2125c3421ff467ac095"
+      "bytes": 1028,
+      "sha256": "8a743151fe1c339490fc6b3e5bccfb9ebff97ee2ae40109d87c57e38c87f12c4"
     },
     {
       "path": "GUIDE-TH.md",
@@ -328,13 +328,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/account_host.rs",
-      "bytes": 98389,
-      "sha256": "c447b9ecff7be4d82854d595ef9a244c26f51d6c086a956f90c63e69c4e96b27"
+      "bytes": 98732,
+      "sha256": "87b0309ffe2b4cd901f6c9efb0c3c923003ffbff537ad0b22d12114457834ce9"
     },
     {
       "path": "apps/desktop/src-tauri/src/account_supabase.rs",
-      "bytes": 72288,
-      "sha256": "aaf31177d6f1e06671ac34640d0807f016add27c196d6b3b5e6b47c0775d4b66"
+      "bytes": 72514,
+      "sha256": "d7f58d18fc4ca8614570e48dd240fbac78359c0721d00701aeeeadfb0db11892"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/coach_review.rs",
@@ -598,8 +598,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/command_error.rs",
-      "bytes": 4906,
-      "sha256": "a82c466ea9e6533c378733bacdaddf6ea283575ab11aae2fa9d75856a5e69d9d"
+      "bytes": 5051,
+      "sha256": "91263fef016068b6c40bc36d6e4ff604376e421c03e372a91376c98e9b919009"
     },
     {
       "path": "apps/desktop/src-tauri/src/commands.rs",
@@ -758,8 +758,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/intake.rs",
-      "bytes": 175051,
-      "sha256": "ddacc72d2b00847c9df52c6cd7d852806fd2452bb5da587ee2a1c5b358424f19"
+      "bytes": 176271,
+      "sha256": "e5c37cae4a741abf69e9996384aaaf6818847f4642414f538029823c93dfac00"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab.rs",
@@ -16393,8 +16393,8 @@
     },
     {
       "path": "crates/kohbor-account/tests/s1t_contract.rs",
-      "bytes": 749,
-      "sha256": "95b28c0bc230a427b953aa18265282b35d50d2df8702224684b58fc57c533bb0"
+      "bytes": 938,
+      "sha256": "276a6ad533e2e64ba14a03aace382d5055894a119f22f274ad726b1fb906e9b4"
     },
     {
       "path": "crates/kohbor-account/tests/support/contract.rs",
@@ -17678,8 +17678,8 @@
     },
     {
       "path": "docs/data/README.md",
-      "bytes": 8794,
-      "sha256": "f47536ddd3046f8b3bdda5250b197081ad9bd9bacdb52da5a90966c80ba9c1a0"
+      "bytes": 8740,
+      "sha256": "d164dddc5f7619320a87ee8efa2e529b42716bf15714ecac5a6b8fb131a8629c"
     },
     {
       "path": "docs/data/capture-findings.json",
@@ -19533,8 +19533,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 9800,
-      "sha256": "2568c4e2c5a461ff2b5ddd63e535e8ae38b78af89ce36c5f325484d71f913d32"
+      "bytes": 9736,
+      "sha256": "047eb32bd23518f9f8cdfd97e7d904ac9d275dc310cb3732ccf237136538b47c"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -19638,8 +19638,8 @@
     },
     {
       "path": "supabase/sql/20261222120000_measure_health.sql",
-      "bytes": 7177,
-      "sha256": "25c13a8f831d17b134b90fbbbedddce216127fbe7943520080c95cfb924f423b"
+      "bytes": 7059,
+      "sha256": "5c75af6cfe85588a423ca139f031a35659ca38a7ab29dadcce3844658334cc36"
     },
     {
       "path": "supabase/tools/make-invite-codes.mjs",
