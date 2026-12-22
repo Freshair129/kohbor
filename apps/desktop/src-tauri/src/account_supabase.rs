@@ -19,12 +19,12 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const SUPABASE_HOST: &str = "wmmvawvfnwdfzxvumlfc.supabase.co";
-const SUPABASE_AUTH_ROOT: &str = "https://wmmvawvfnwdfzxvumlfc.supabase.co/auth/v1";
 // Publishable keys are public by design. Never put a service-role key in this application.
 const SUPABASE_PUBLISHABLE_KEY: &str = "sb_publishable_ReyVHSfs29Wzq_n49Pq_2A_y_A7qke9";
 const REFRESH_TOKEN_FILE: &str = "account-refresh-token.dpapi";
 const HANDOFF_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 const CALLBACK_POLL: Duration = Duration::from_millis(100);
+const WEB_LOGIN_URL: &str = "https://kohbor-site-prototype.vercel.app/login.html";
 const REFRESH_SKEW: Duration = Duration::from_secs(120);
 const REFRESH_POLL: Duration = Duration::from_secs(15);
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
@@ -244,9 +244,9 @@ struct UserMetadata {
 }
 
 #[derive(Serialize)]
-struct PkceGrant<'a> {
-    auth_code: &'a str,
-    code_verifier: &'a str,
+struct CodeExchange<'a> {
+    code: &'a str,
+    verifier: &'a str,
 }
 
 #[derive(Serialize)]
@@ -398,7 +398,7 @@ impl SupabaseAuth {
         account_log(
             crate::logging::Level::Info,
             "sign_in_started",
-            "Google sign-in started",
+            "Account sign-in started",
             Map::new(),
         );
         let cancel_epoch = self.inner.cancel_epoch.load(Ordering::Acquire);
@@ -438,7 +438,7 @@ impl SupabaseAuth {
             account_log(
                 crate::logging::Level::Warn,
                 "sign_in_blocked_live_match",
-                "Google sign-in blocked because a match is live",
+                "Account sign-in blocked because a match is live",
                 one_log_field("check", Value::String("before_auth_setup".to_owned())),
             );
             return self.snapshot(Some("signed_out"));
@@ -453,7 +453,7 @@ impl SupabaseAuth {
                 account_log(
                     crate::logging::Level::Warn,
                     "sign_in_rng_failed",
-                    "Google sign-in random generation failed",
+                    "Account sign-in random generation failed",
                     one_log_field("reason", Value::String("system_rng_unavailable".to_owned())),
                 );
                 return self.snapshot(Some("service_unavailable"));
@@ -465,7 +465,7 @@ impl SupabaseAuth {
                 account_log(
                     crate::logging::Level::Warn,
                     "sign_in_rng_failed",
-                    "Google sign-in random generation failed",
+                    "Account sign-in random generation failed",
                     one_log_field("reason", Value::String("system_rng_unavailable".to_owned())),
                 );
                 return self.snapshot(Some("service_unavailable"));
@@ -478,7 +478,7 @@ impl SupabaseAuth {
                 account_log(
                     crate::logging::Level::Warn,
                     "sign_in_loopback_bind_failed",
-                    "Google sign-in loopback bind failed",
+                    "Account sign-in loopback bind failed",
                     one_log_field("reason", Value::String("bind_failed".to_owned())),
                 );
                 return self.snapshot(Some("service_unavailable"));
@@ -488,7 +488,7 @@ impl SupabaseAuth {
             account_log(
                 crate::logging::Level::Warn,
                 "sign_in_loopback_bind_failed",
-                "Google sign-in loopback address is unavailable",
+                "Account sign-in loopback address is unavailable",
                 one_log_field("reason", Value::String("address_unavailable".to_owned())),
             );
             return self.snapshot(Some("service_unavailable"));
@@ -499,7 +499,7 @@ impl SupabaseAuth {
             account_log(
                 crate::logging::Level::Warn,
                 "sign_in_blocked_live_match",
-                "Google sign-in blocked because a match is live",
+                "Account sign-in blocked because a match is live",
                 one_log_field("check", Value::String("before_browser_open".to_owned())),
             );
             return self.snapshot(Some("signed_out"));
@@ -534,7 +534,7 @@ impl SupabaseAuth {
                 account_log(
                     crate::logging::Level::Info,
                     "callback_received_ok",
-                    "Google sign-in callback received",
+                    "Account sign-in callback received",
                     Map::new(),
                 );
                 code
@@ -546,20 +546,20 @@ impl SupabaseAuth {
             return self.snapshot(Some("signed_out"));
         }
 
-        let body = match serde_json::to_vec(&PkceGrant {
-            auth_code: code.expose(),
-            code_verifier: verifier.expose(),
+        let body = match serde_json::to_vec(&CodeExchange {
+            code: code.expose(),
+            verifier: verifier.expose(),
         }) {
             Ok(body) => body,
             Err(_) => return self.snapshot(Some("service_unavailable")),
         };
-        let response = match post_json("/auth/v1/token?grant_type=pkce", &body, None) {
+        let response = match post_json("/functions/v1/kohbor-login", &body, None) {
             Ok(response) if (200..300).contains(&response.status) => response,
             Ok(response) => {
                 account_log(
                     crate::logging::Level::Warn,
                     "token_exchange_failed",
-                    "Google sign-in token exchange failed",
+                    "Account sign-in token exchange failed",
                     token_exchange_fields(Some(response.status)),
                 );
                 return self.snapshot(Some("service_unavailable"));
@@ -568,7 +568,7 @@ impl SupabaseAuth {
                 account_log(
                     crate::logging::Level::Warn,
                     "token_exchange_failed",
-                    "Google sign-in token exchange failed",
+                    "Account sign-in token exchange failed",
                     token_exchange_fields(None),
                 );
                 return self.snapshot(Some("service_unavailable"));
@@ -580,7 +580,7 @@ impl SupabaseAuth {
                 account_log(
                     crate::logging::Level::Warn,
                     "token_exchange_failed",
-                    "Google sign-in token exchange failed",
+                    "Account sign-in token exchange failed",
                     token_exchange_fields(Some(response.status)),
                 );
                 return self.snapshot(Some("service_unavailable"));
@@ -589,7 +589,7 @@ impl SupabaseAuth {
         account_log(
             crate::logging::Level::Info,
             "token_exchange_ok",
-            "Google sign-in token exchange succeeded",
+            "Account sign-in token exchange succeeded",
             token_exchange_fields(Some(response.status)),
         );
         if self.cancelled_since(cancel_epoch) {
@@ -843,6 +843,27 @@ impl SupabaseAuth {
                 return Err(failure);
             }
         };
+        if self.inner.gate_enabled
+            && !(self.inner.match_active)()
+            && signed_in_without_password(&tokens.access_token)
+        {
+            account_log(
+                crate::logging::Level::Info,
+                "session_without_password_dropped",
+                "A session from before Kohbor account sign-in was dropped",
+                Map::new(),
+            );
+            self.remove_refresh_token()?;
+            if let Ok(mut session) = self.inner.session.lock() {
+                *session = AuthSession {
+                    loaded: true,
+                    ..AuthSession::default()
+                };
+            }
+            self.gate_forget();
+            revoke_local_session(&tokens.access_token);
+            return Ok(());
+        }
         let rotated_session = tokens.into_session();
         let rotated_refresh = rotated_session
             .refresh_token
@@ -1132,27 +1153,8 @@ fn pkce_challenge(verifier: &str) -> String {
 }
 
 fn authorization_url(port: u16, challenge: &str, state: &str) -> String {
-    let redirect_to = format!("http://127.0.0.1:{port}/callback?s={state}");
-    format!(
-        // `prompt=select_account` is forwarded to Google so the account chooser always appears.
-        "{SUPABASE_AUTH_ROOT}/authorize?provider=google&prompt=select_account&redirect_to={}&code_challenge={challenge}&code_challenge_method=s256",
-        percent_encode(redirect_to.as_bytes())
-    )
-}
-
-fn percent_encode(value: &[u8]) -> String {
-    const HEX: &[u8; 16] = b"0123456789ABCDEF";
-    let mut encoded = String::with_capacity(value.len());
-    for byte in value {
-        if byte.is_ascii_alphanumeric() || matches!(*byte, b'-' | b'.' | b'_' | b'~') {
-            encoded.push(*byte as char);
-        } else {
-            encoded.push('%');
-            encoded.push(HEX[(byte >> 4) as usize] as char);
-            encoded.push(HEX[(byte & 0x0f) as usize] as char);
-        }
-    }
-    encoded
+    // All three values are URL-safe: a number and two base64url strings.
+    format!("{WEB_LOGIN_URL}?port={port}&state={state}&challenge={challenge}")
 }
 
 fn bind_loopback() -> Result<tiny_http::Server, AuthFailure> {
@@ -1223,7 +1225,7 @@ fn log_callback_failure(auth_failure: AuthFailure, callback_failure: Option<Call
     account_log(
         crate::logging::Level::Warn,
         "callback_failed",
-        "Google sign-in callback failed",
+        "Account sign-in callback failed",
         one_log_field(
             "reason",
             Value::String(callback_failure_category(auth_failure, callback_failure).to_owned()),
@@ -1358,6 +1360,26 @@ fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
         );
     }
     difference == 0
+}
+
+/// True only when the access token is readable and lists its sign-in methods without `password`.
+/// Anything unreadable keeps the session: a parsing surprise must not sign every player out.
+fn signed_in_without_password(access_token: &str) -> bool {
+    let claims = access_token
+        .split('.')
+        .nth(1)
+        .and_then(|part| URL_SAFE_NO_PAD.decode(part).ok())
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
+    claims
+        .as_ref()
+        .and_then(|claims| claims.get("amr"))
+        .and_then(Value::as_array)
+        .is_some_and(|methods| {
+            !methods.is_empty()
+                && methods
+                    .iter()
+                    .all(|entry| entry.get("method").and_then(Value::as_str) != Some("password"))
+        })
 }
 
 #[cfg(any(windows, test))]
@@ -1617,6 +1639,68 @@ pub(crate) async fn account_sign_in(
     Ok(status)
 }
 
+/// Signed out behind the gate, the control window becomes a small frameless sign-in window; once the
+/// gate opens it gets its frame and size back. `compact` comes from the gate screen being shown.
+#[tauri::command]
+pub(crate) fn account_window(window: tauri::WebviewWindow, compact: bool) -> CommandResult<()> {
+    if window.label() == "control" && set_login_window(&window, compact).is_none() {
+        return Err("ACCOUNT_WINDOW_FAILED".to_owned().into());
+    }
+    Ok(())
+}
+
+pub(crate) fn set_login_window(window: &tauri::WebviewWindow, compact: bool) -> Option<()> {
+    static COMPACT: AtomicBool = AtomicBool::new(false);
+    if COMPACT.swap(compact, Ordering::AcqRel) == compact {
+        return Some(());
+    }
+    if compact {
+        window.unmaximize().ok()?;
+        window.set_min_size(None::<tauri::LogicalSize<f64>>).ok()?;
+        window.set_decorations(false).ok()?;
+        window.set_resizable(false).ok()?;
+        window
+            .set_size(tauri::LogicalSize::new(500.0, 630.0))
+            .ok()?;
+    } else {
+        window.set_decorations(true).ok()?;
+        window.set_resizable(true).ok()?;
+        window
+            .set_size(tauri::LogicalSize::new(1420.0, 760.0))
+            .ok()?;
+        window
+            .set_min_size(Some(tauri::LogicalSize::new(1280.0, 720.0)))
+            .ok()?;
+    }
+    window.center().ok()
+}
+
+/// The close button of the frameless sign-in window: the same request as the normal title bar.
+#[tauri::command]
+pub(crate) fn account_window_close(window: tauri::WebviewWindow) -> CommandResult<()> {
+    window
+        .close()
+        .map_err(|_| "ACCOUNT_WINDOW_FAILED".to_owned().into())
+}
+
+/// The frameless window has no title bar: dragging its background moves it. A command of our own, so
+/// the page gets no window permission.
+#[tauri::command]
+pub(crate) fn account_window_drag(window: tauri::WebviewWindow) -> CommandResult<()> {
+    window
+        .start_dragging()
+        .map_err(|_| "ACCOUNT_WINDOW_FAILED".to_owned().into())
+}
+
+/// Before the first paint: a gate build with no stored session starts as the small window.
+pub(crate) fn start_as_login_window(app: &tauri::App, auth: &SupabaseAuth) {
+    if auth.inner.gate_enabled && !auth.inner.refresh_path.exists() {
+        if let Some(window) = tauri::Manager::get_webview_window(app, "control") {
+            let _ = set_login_window(&window, true);
+        }
+    }
+}
+
 #[tauri::command]
 pub(crate) fn account_cancel_sign_in(auth: tauri::State<'_, SupabaseAuth>) {
     auth.cancel_sign_in();
@@ -1692,23 +1776,27 @@ mod tests {
     }
 
     #[test]
-    fn authorization_redirect_carries_state_inside_redirect_and_callback_matches_it() {
-        let url = super::authorization_url(43210, "challenge", "expected");
-        let redirect_param = url
-            .split_once("redirect_to=")
-            .expect("authorize redirect_to")
-            .1
-            .split_once("&code_challenge=")
-            .expect("authorize PKCE challenge")
-            .0;
-        assert_eq!(
-            super::percent_decode(redirect_param).as_deref(),
-            Some("http://127.0.0.1:43210/callback?s=expected")
-        );
-        assert!(!url.contains("&state="));
-        let code = parse_callback("/callback?code=one&s=expected", "expected")
-            .expect("matching redirect state and code");
-        assert_eq!(code.expose(), "one");
+    fn the_browser_goes_to_the_kohbor_page_and_its_callback_matches() {
+        let challenge = pkce_challenge("verifier");
+        let url = super::authorization_url(49152, &challenge, "state-value");
+        assert!(url.starts_with("https://kohbor-site-prototype.vercel.app/login.html?port=49152&"));
+        assert!(url.ends_with(&format!("&state=state-value&challenge={challenge}")));
+        assert!(!url.contains("google"));
+    }
+
+    #[test]
+    fn a_session_is_dropped_only_when_its_token_clearly_has_no_password_sign_in() {
+        use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
+        let token = |claims: &str| format!("h.{}.s", URL_SAFE_NO_PAD.encode(claims));
+        assert!(super::signed_in_without_password(&token(
+            r#"{"amr":[{"method":"oauth"}]}"#
+        )));
+        assert!(!super::signed_in_without_password(&token(
+            r#"{"amr":[{"method":"password"}]}"#
+        )));
+        assert!(!super::signed_in_without_password(&token(r#"{"amr":[]}"#)));
+        assert!(!super::signed_in_without_password(&token("{}")));
+        assert!(!super::signed_in_without_password("not-a-token"));
     }
 
     #[test]

@@ -117,7 +117,9 @@ export function buildPerformanceView({ current, library, digests }) {
     const now = own?.[def.key];
     const currentValue = finite(now?.value) ? { value: now.value, reason: null } : { value: null, reason: text(now?.reason) ? now.reason : "this value is not in the digest of this match" };
     const known = counted.map(item => item.metrics[def.key]?.value).filter(finite);
-    return { id: def.id, th: def.th, en: def.en, current: currentValue, mean: mean(known), median: median(known), n: known.length, unknown: counted.length - known.length };
+    // The minimum applies to each metric: fewer than N_PERF_MIN known values show no statistic for that metric.
+    const enough = known.length >= N_PERF_MIN;
+    return { id: def.id, th: def.th, en: def.en, current: currentValue, mean: enough ? mean(known) : null, median: enough ? median(known) : null, n: known.length, unknown: counted.length - known.length, enough };
   });
   return { ...shared, state: "ready", metrics, reason: null, reasonTh: null, reasonEn: null };
 }

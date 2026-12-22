@@ -11,6 +11,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { ADDRESS, SmtpClient, SmtpError, buildMessage, fill } from "../_shared/mail.ts";
 import { FROM_NAME, SITE, newKey, sha256Hex } from "../_shared/invite.ts";
+import { googleSignInTime } from "../_shared/session.ts";
 
 const ALLOWED_ORIGIN = /^https:\/\/(kohbor-site-prototype\.vercel\.app|kohbor-site-prototype-[a-z0-9]+-pornpons-projects\.vercel\.app)$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -69,6 +70,8 @@ Deno.serve(async (req: Request) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const { data: who, error: authError } = await db.auth.getUser(token);
   if (authError || !who?.user?.id) return reply(401, { error: "signin" }, origin);
+  // Admin work needs a Google sign-in: a guessed Kohbor password must never reach the queue or the mail.
+  if (googleSignInTime(token) === null) return reply(401, { error: "signin" }, origin);
   const admin = who.user.id;
 
   if (body.action === "get_auto") {

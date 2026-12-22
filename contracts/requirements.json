@@ -7487,7 +7487,10 @@
           "apps/desktop/tests/enemy-timers-model.test.mjs",
           "tools/gamedata/check_cooldown_tables.py",
           "tools/gamedata/slim_cooldown_table.py",
-          "tools/tests/test_gamedata_publish_gate.py"
+          "tools/tests/test_gamedata_publish_gate.py",
+          "tools/gamedata/publish_set.py",
+          "tools/tests/test_gamedata_publish_set.py",
+          "crates/kohbor-gamedata/examples/verify_publish.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -11338,7 +11341,10 @@
           "apps/desktop/src/lab/UiEvidencePanel.tsx",
           "apps/desktop/src/lab/UiEvidenceChip.tsx",
           "apps/desktop/src/lab/labRuntime.ts",
-          "apps/desktop/tests/ui-evidence.test.ts"
+          "apps/desktop/tests/ui-evidence.test.ts",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/watchers.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/observer.rs",
+          "apps/desktop/src-tauri/tests/lab_ui_evidence_release_gate.rs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -12407,7 +12413,10 @@
           "apps/desktop/src-tauri/src/measure/phase.rs",
           "apps/desktop/src-tauri/src/measure/transport.rs",
           "apps/desktop/src-tauri/src/measure/service.rs",
-          "apps/desktop/src-tauri/src/measure/tests.rs"
+          "apps/desktop/src-tauri/src/measure/tests.rs",
+          "supabase/sql/20261222150000_measure_health_caps_prune.sql",
+          "supabase/functions/measure-health/status.ts",
+          "supabase/functions/measure-health/status.test.mjs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -12475,7 +12484,10 @@
           "apps/desktop/src-tauri/src/measure/service.rs",
           "apps/desktop/src-tauri/src/measure/tests.rs",
           "apps/desktop/src/settings/HealthMeasureSetting.tsx",
-          "apps/desktop/tests/health-measure.test.ts"
+          "apps/desktop/tests/health-measure.test.ts",
+          "supabase/sql/20261222150000_measure_health_caps_prune.sql",
+          "supabase/sql/20261222150100_measure_health_public_wrappers.sql",
+          "supabase/functions/measure-health/status.ts"
         ],
         "evidence_refs": [],
         "procedure_ids": [

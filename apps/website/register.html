@@ -48,6 +48,7 @@
         <h2 id="rgKeep"><span class="th">ข้อมูลที่เราเก็บ</span><span class="en">What we keep</span></h2>
         <ul class="card-list">
           <li><span class="th">อีเมล ชื่อ และรูปโปรไฟล์จากบัญชี Google ของคุณ (เก็บที่ Supabase ผู้ให้บริการระบบบัญชีของเรา)</span><span class="en">The email, name and profile picture of your Google account (held by Supabase, our account provider)</span></li>
+          <li><span class="th">ชื่อบัญชีเกาะเบาะและรหัสผ่านที่คุณตั้ง ไว้เข้าสู่ระบบในแอป (รหัสผ่านเก็บแบบเข้ารหัสทางเดียว)</span><span class="en">The Kohbor account name and password you set, used to sign in to the app (the password is stored as a one-way hash)</span></li>
           <li><span class="th">เวลาที่คุณลงทะเบียน เพื่อเรียงคิว</span><span class="en">When you signed up, to order the queue</span></li>
         </ul>
         <p class="small">
@@ -95,6 +96,26 @@
             <span class="en">Your personal download link has been sent to the email above. Open that email and follow the link to download. If you cannot see it, check your spam folder or search your mailbox for Kohbor. Please do not pass the link on.</span>
           </p>
         </div>
+
+        <form id="rgAccount" class="card next" aria-labelledby="rgAccountH" hidden novalidate>
+          <h2 id="rgAccountH"><span class="th">บัญชีเกาะเบาะสำหรับเข้าแอป</span><span class="en">Your Kohbor account for the app</span></h2>
+          <p class="again">
+            <span class="th">แอปบนเครื่องเข้าสู่ระบบด้วยชื่อบัญชีและรหัสผ่านนี้ ไม่ใช้ Google ลืมรหัสผ่าน ให้ลงชื่อเข้าใช้ Google ที่หน้านี้แล้วตั้งใหม่</span>
+            <span class="en">The desktop app signs in with this name and password, not with Google. Forgot the password? Sign in with Google on this page and set a new one.</span>
+          </p>
+          <p class="again" id="rgHave" hidden><span class="th">ชื่อบัญชีของคุณ</span><span class="en">Your account name</span>: <b id="rgHaveName"></b></p>
+          <label class="field" id="rgNameField"><span><span class="th">ชื่อบัญชี (a-z 0-9 _ ยาว 3-20)</span><span class="en">Account name (a-z 0-9 _, 3 to 20)</span></span>
+            <input id="rgName" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+          </label>
+          <label class="field"><span><span class="th">รหัสผ่านใหม่ (อย่างน้อย 10 ตัว)</span><span class="en">New password (10 or more)</span></span>
+            <input id="rgPass" type="password" autocomplete="new-password" maxlength="72">
+          </label>
+          <label class="field"><span><span class="th">รหัสผ่านอีกครั้ง</span><span class="en">The password again</span></span>
+            <input id="rgPass2" type="password" autocomplete="new-password" maxlength="72">
+          </label>
+          <button type="submit" class="btn btn-bone btn-block" id="rgSave"><span class="th">บันทึกบัญชี</span><span class="en">Save account</span></button>
+          <p id="rgAccountMsg" class="msg" role="status" aria-live="polite"></p>
+        </form>
       </section>
 
       <p id="rgMsg" class="msg" role="status" aria-live="polite"></p>

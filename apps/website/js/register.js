@@ -1,5 +1,6 @@
 // Alpha sign-up: Google sign-in through Supabase Auth (PKCE), then join the test queue.
-// The access token stays in memory for one request and is never stored. No cookies, no tracking.
+// The access token stays in this page's memory only (queue, then the account step) and is never stored.
+// No cookies, no tracking.
 // Signing in again with the same account does not add a second entry: it shows the current place in the queue.
 (function () {
   'use strict';
@@ -24,6 +25,66 @@
     unavailable: { th: 'ระบบคิวไม่ตอบ ยังไม่ได้ลงทะเบียน ลองใหม่อีกครั้งในอีกสักครู่', en: 'The queue service did not answer, so you are not signed up yet. Try again in a moment.' },
     nocrypto: { th: 'เบราว์เซอร์นี้ใช้ลงทะเบียนไม่ได้ ลองเบราว์เซอร์อื่น', en: 'This browser cannot sign up. Try another browser.' }
   };
+  var ACCOUNT_TEXT = {
+    saving: { th: 'กำลังบันทึก…', en: 'Saving…' },
+    saved: { th: 'บันทึกแล้ว เปิดแอปเกาะเบาะแล้วเข้าสู่ระบบด้วยชื่อบัญชีและรหัสผ่านนี้', en: 'Saved. Open Kohbor and sign in with this name and password.' },
+    bad_name: { th: 'ชื่อบัญชีใช้ได้เฉพาะ a-z 0-9 _ ยาว 3-20 ตัว และบางคำสงวนไว้', en: 'Use a-z, 0-9 or _, 3 to 20 characters. Some words are reserved.' },
+    bad_password: { th: 'รหัสผ่านต้องยาวอย่างน้อย 10 ตัว และไม่ง่ายเกินไป', en: 'Use a password of at least 10 characters that is not easy to guess.' },
+    mismatch: { th: 'รหัสผ่านสองช่องไม่ตรงกัน', en: 'The two passwords are not the same.' },
+    taken: { th: 'ชื่อบัญชีนี้มีคนใช้แล้ว', en: 'That account name is taken.' },
+    name_fixed: { th: 'เปลี่ยนชื่อบัญชีไม่ได้', en: 'The account name cannot be changed.' },
+    too_many: { th: 'ลองบ่อยเกินไป รอสักครู่แล้วลองใหม่', en: 'Too many tries. Wait a while and try again.' },
+    signin: { th: 'หมดเวลา โหลดหน้านี้ใหม่แล้วลงชื่อเข้าใช้ Google อีกครั้ง', en: 'This took too long. Reload the page and sign in with Google again.' },
+    unavailable: { th: 'ระบบบัญชีไม่ตอบ ลองใหม่อีกครั้ง', en: 'The account service did not answer. Try again.' }
+  };
+  var accountShown = null, token = null, accountName = null;
+  function accountSay(key) { accountShown = key; $('rgAccountMsg').textContent = key ? (ACCOUNT_TEXT[key] || ACCOUNT_TEXT.unavailable)[lang] : ''; }
+  function accountCall(body) {
+    return fetch(SB + '/functions/v1/kohbor-account', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', apikey: KEY, authorization: 'Bearer ' + token },
+      body: JSON.stringify(body),
+      credentials: 'omit'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (w) {
+        if (!r.ok) throw new Error(typeof w.error === 'string' ? w.error : 'unavailable');
+        return w;
+      });
+    });
+  }
+  function renderAccount() {
+    $('rgHave').hidden = !accountName;
+    $('rgHaveName').textContent = accountName || '';
+    $('rgNameField').hidden = !!accountName;
+  }
+  function openAccount() {
+    // The queue ticket stands on its own: if the account service is not there, the step stays hidden.
+    accountCall({ action: 'get' }).then(function (w) {
+      accountName = typeof w.login === 'string' ? w.login : null;
+      renderAccount();
+      $('rgAccount').hidden = false;
+    }).catch(function () { $('rgAccount').hidden = true; });
+  }
+  var saving = false;
+  $('rgAccount').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (saving) return;
+    var pass = $('rgPass').value;
+    if (pass.length < 10) { accountSay('bad_password'); return; }
+    if (pass !== $('rgPass2').value) { accountSay('mismatch'); return; }
+    var body = { action: 'set', password: pass };
+    if (!accountName) body.login = $('rgName').value.trim().toLowerCase();
+    saving = true;
+    $('rgSave').disabled = true;
+    accountSay('saving');
+    accountCall(body).then(function (w) {
+      accountName = w.login;
+      renderAccount();
+      $('rgPass').value = ''; $('rgPass2').value = '';
+      accountSay('saved');
+    }).catch(function (err) { accountSay(err && err.message); })
+      .then(function () { saving = false; $('rgSave').disabled = false; });
+  });
   var shown = null;
   function say(key) { shown = key; $('rgMsg').textContent = key ? TEXT[key][lang] : ''; }
 
@@ -56,6 +117,7 @@
     var title = document.body.getAttribute('data-title-' + l);
     if (title) document.title = title;
     if (shown) say(shown);
+    if (accountShown) accountSay(accountShown);
     renderDone();
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.addEventListener('click', function () { setLang(b.dataset.setLang); }); });
@@ -123,6 +185,8 @@
           busy(false);
           renderDone();
           $('rgDoneH').focus();
+          token = s.access_token;
+          openAccount();
         });
       });
     });

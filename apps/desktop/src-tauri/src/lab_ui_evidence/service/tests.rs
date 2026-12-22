@@ -1,11 +1,18 @@
 use super::*;
 use crate::lab::ui_evidence::config;
 use crate::lab::ui_evidence::model::TriggerRecord;
+use crate::lab::ui_evidence::model::{
+    HostPhase, Nullable, RendererReportState, RendererStateRecord, SeenPhase, TopologyClass,
+    ViewportRecord,
+};
+use crate::lab::ui_evidence::observer::{self, WatcherFactsSource};
 use crate::lab::ui_evidence::screen_copy::{CopyError, CopyErrorKind, RawFrame};
 use crate::lab::ui_evidence::service::worker::{StoreEntry, WritePhase};
 use crate::lab::ui_evidence::topology::{ControlWindowFact, DotaWindowFact, RawMonitor};
 use crate::lab::ui_evidence::view_capture::{ViewError, ViewOutcome};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use crate::lab::ui_evidence::watchers::{WatcherFacts, Watchers};
+use std::collections::BTreeSet;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Condvar;
 use std::sync::OnceLock;
 
@@ -202,6 +209,22 @@ impl ViewSource for FakeView {
 struct FakeHost {
     facts: HostFacts,
     report: RendererReport,
+}
+
+struct TestWatcherFacts {
+    facts: WatcherFacts,
+    reads: AtomicUsize,
+    panic_once: AtomicBool,
+}
+
+impl WatcherFactsSource for TestWatcherFacts {
+    fn read(&self) -> WatcherFacts {
+        self.reads.fetch_add(1, Ordering::AcqRel);
+        if self.panic_once.swap(false, Ordering::AcqRel) {
+            panic!("observer fact read panic sentinel");
+        }
+        self.facts.clone()
+    }
 }
 
 impl HostFactsSource for FakeHost {
@@ -720,6 +743,35 @@ fn manual_request() -> TriggerRequest {
     }
 }
 
+fn test_renderer_state(
+    sequence: u64,
+    phase: Option<SeenPhase>,
+    viewport: Option<ViewportRecord>,
+) -> RendererStateRecord {
+    RendererStateRecord {
+        report_state: RendererReportState::Fresh,
+        source: "renderer_reported".to_owned(),
+        report_seq: Nullable::some(sequence),
+        report_age_ms: Nullable::none(),
+        page: Nullable::none(),
+        field_kind: Nullable::none(),
+        idle_headline: Nullable::none(),
+        layout_mode: Nullable::none(),
+        arrangement: Nullable::none(),
+        card_form: Nullable::none(),
+        card_sections: Nullable::none(),
+        too_small: Nullable::none(),
+        second_monitor_setting: Nullable::none(),
+        pinned_side: Nullable::none(),
+        popover: Nullable::none(),
+        measured_box: Nullable::none(),
+        viewport: Nullable(viewport),
+        phase_seen: Nullable(phase),
+        host_lost: Nullable::none(),
+        locale: Nullable::none(),
+    }
+}
+
 fn phase_request() -> TriggerRequest {
     TriggerRequest {
         trigger: TriggerRecord {
@@ -745,7 +797,12 @@ fn wait_for_sets(handle: &Handle, expected: u64) {
         }
         thread::sleep(Duration::from_millis(5));
     }
-    assert_eq!(handle.status().sets_saved, expected);
+    assert_eq!(
+        handle.status().sets_saved,
+        expected,
+        "{:?}",
+        handle.status()
+    );
 }
 
 fn wait_for_error(handle: &Handle, expected: &str) {
@@ -2885,4 +2942,269 @@ fn interval_trigger_is_counted_as_disabled_and_never_captures() {
     assert_eq!(handle.status().sets_saved, 0);
     assert_eq!(handle.status().skip_counts.get("disabled"), Some(&1));
     assert!(!root.0.join(RUNS_DIR_NAME).exists());
+}
+
+#[test]
+fn watcher_detail_maps_pass_the_existing_safe_detail_rules_without_changes() {
+    let mut requests = Vec::new();
+    let enabled = BTreeSet::from([
+        TriggerKind::WindowSettled,
+        TriggerKind::TopologyChanged,
+        TriggerKind::StateDisagreement,
+        TriggerKind::RendererSilent,
+    ]);
+
+    let mut window_watchers = Watchers::new(0);
+    let window_facts = WatcherFacts {
+        control_outer: Some(rect(-40, 12, 816, 600)),
+        control_monitor_index: Some(0),
+        control_visible: Some(true),
+        ..WatcherFacts::default()
+    };
+    window_watchers.tick(0, &window_facts, &enabled);
+    let settled = WatcherFacts {
+        control_outer: Some(rect(-40, 12, 832, 600)),
+        ..window_facts.clone()
+    };
+    window_watchers.tick(1, &settled, &enabled);
+    requests.extend(window_watchers.tick(801, &settled, &enabled));
+
+    let mut topology_watchers = Watchers::new(0);
+    topology_watchers.tick(
+        0,
+        &WatcherFacts {
+            topology_class: Some(TopologyClass::SingleMonitorShared.as_str().to_owned()),
+            topology_signature: Some("signature-a".to_owned()),
+            ..WatcherFacts::default()
+        },
+        &enabled,
+    );
+    requests.extend(topology_watchers.tick(
+        1,
+        &WatcherFacts {
+            topology_class: Some(TopologyClass::TwoMonitorSplit.as_str().to_owned()),
+            topology_signature: Some("signature-b".to_owned()),
+            ..WatcherFacts::default()
+        },
+        &enabled,
+    ));
+
+    let mut disagreement_watchers = Watchers::new(0);
+    let disagreement = WatcherFacts {
+        host_phase: Some(HostPhase::Live),
+        renderer_report_ever: true,
+        renderer: Some((0, test_renderer_state(1, Some(SeenPhase::Draft), None))),
+        ..WatcherFacts::default()
+    };
+    disagreement_watchers.tick(0, &disagreement, &enabled);
+    requests.extend(disagreement_watchers.tick(2_001, &disagreement, &enabled));
+
+    let mut silent_watchers = Watchers::new(0);
+    let visible = WatcherFacts {
+        control_visible: Some(true),
+        ..WatcherFacts::default()
+    };
+    silent_watchers.tick(0, &visible, &enabled);
+    requests.extend(silent_watchers.tick(10_000, &visible, &enabled));
+
+    assert_eq!(requests.len(), 4);
+    for request in requests {
+        assert_eq!(
+            super::helpers::sanitize_detail(request.trigger.kind, request.trigger.detail.clone(),),
+            request.trigger.detail,
+            "watcher detail must already satisfy the saved-set allowlist",
+        );
+    }
+}
+
+#[test]
+fn watcher_topology_and_renderer_silence_requests_are_saved_by_the_real_worker() {
+    let root = TempRoot::new("watcher-end-to-end");
+    let clock = Arc::new(FakeClock::default());
+    let handle = start(
+        UiEvidenceConfig::default(),
+        Effective {
+            enabled: true,
+            source: EffectiveSource::SavedSetting,
+            env_value: None,
+            env_ignored: false,
+        },
+        deps_with_clock(
+            root.0.clone(),
+            split_topology(),
+            good_screen(),
+            FakeView { timeout: false },
+            Arc::clone(&clock),
+        ),
+        Arc::new(NullLog),
+    )
+    .expect("start worker")
+    .expect("enabled service");
+    let enabled = BTreeSet::from([TriggerKind::TopologyChanged, TriggerKind::RendererSilent]);
+    let mut watchers = Watchers::new(0);
+    let initial = WatcherFacts {
+        control_visible: Some(true),
+        topology_class: Some(TopologyClass::SingleMonitorShared.as_str().to_owned()),
+        topology_signature: Some("single-signature".to_owned()),
+        ..WatcherFacts::default()
+    };
+    watchers.tick(0, &initial, &enabled);
+    let changed = WatcherFacts {
+        topology_class: Some(TopologyClass::TwoMonitorSplit.as_str().to_owned()),
+        topology_signature: Some("split-signature".to_owned()),
+        ..initial.clone()
+    };
+    clock.advance(200);
+    let topology = watchers.tick(200, &changed, &enabled);
+    assert_eq!(topology.len(), 1);
+    assert_eq!(topology[0].trigger.kind, TriggerKind::TopologyChanged);
+    assert_eq!(
+        handle.submit(topology.into_iter().next().expect("topology request")),
+        SubmitResult::Accepted
+    );
+    // Give the worker time to record the pending set at the current fake time, then let the 2000 ms settle pass.
+    thread::sleep(Duration::from_millis(150));
+    clock.advance(2_100);
+    wait_for_sets(&handle, 1);
+
+    clock.advance(7_700);
+    let silent = watchers.tick(10_000, &changed, &enabled);
+    assert_eq!(silent.len(), 1);
+    assert_eq!(silent[0].trigger.kind, TriggerKind::RendererSilent);
+    assert_eq!(
+        handle.submit(silent.into_iter().next().expect("silence request")),
+        SubmitResult::Accepted
+    );
+    wait_for_sets(&handle, 2);
+    handle.shutdown();
+
+    let mut records = saved_set_dirs(&root.0)
+        .into_iter()
+        .map(|directory| {
+            serde_json::from_slice::<SetRecord>(
+                &fs::read(directory.join("set.json")).expect("saved set record"),
+            )
+            .expect("parse saved set")
+        })
+        .collect::<Vec<_>>();
+    records.sort_by_key(|record| record.seq);
+    assert_eq!(records.len(), 2);
+    assert_eq!(records[0].triggers[0].kind, TriggerKind::TopologyChanged);
+    assert_eq!(
+        records[0].triggers[0].detail["from"],
+        "single_monitor_shared"
+    );
+    assert_eq!(records[0].triggers[0].detail["to"], "two_monitor_split");
+    assert_eq!(records[1].triggers[0].kind, TriggerKind::RendererSilent);
+    assert_eq!(records[1].triggers[0].detail["seconds"], 10);
+}
+
+#[test]
+fn observer_panic_is_contained_and_reported_in_service_status() {
+    let _test_guard = observer::TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let root = TempRoot::new("observer-panic");
+    let handle = service(
+        root.0.clone(),
+        split_topology(),
+        good_screen(),
+        FakeView { timeout: false },
+    );
+    let source = Arc::new(TestWatcherFacts {
+        facts: WatcherFacts::default(),
+        reads: AtomicUsize::new(0),
+        panic_once: AtomicBool::new(true),
+    });
+    let observer_handle = observer::start_fake_for_test(
+        source,
+        BTreeSet::new(),
+        handle.started_mono_ms(),
+        Arc::new(crate::lab::ui_evidence::view_capture::monotonic_ms),
+        Arc::new(super::submit),
+        handle.observer_failure_sink(),
+        Duration::from_secs(3),
+    )
+    .expect("start observer");
+    assert!(handle.attach_observer(observer_handle).is_ok());
+    let deadline = Instant::now() + Duration::from_secs(2);
+    while handle.status().observer_error.is_none() && Instant::now() < deadline {
+        thread::sleep(Duration::from_millis(2));
+    }
+    assert_eq!(
+        handle.status().observer_error.as_deref(),
+        Some("UI_EVIDENCE_OBSERVER_FAILED")
+    );
+    assert!(handle.shutdown_timeout(Duration::from_secs(1)));
+}
+
+#[test]
+fn observer_is_joined_on_service_stop_and_uninstall_before_each_replacement() {
+    let _global_guard = super::GLOBAL_SLOT_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let _observer_guard = observer::TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(previous) = super::uninstall() {
+        previous.shutdown();
+    }
+
+    for cycle in 0..2 {
+        let root = TempRoot::new(&format!("observer-replace-{cycle}"));
+        let handle = service(
+            root.0.clone(),
+            split_topology(),
+            good_screen(),
+            FakeView { timeout: false },
+        );
+        assert!(super::install_if_empty(handle.clone()).is_ok());
+        let source = Arc::new(TestWatcherFacts {
+            facts: WatcherFacts {
+                control_visible: Some(true),
+                ..WatcherFacts::default()
+            },
+            reads: AtomicUsize::new(0),
+            panic_once: AtomicBool::new(false),
+        });
+        let now = Arc::new(AtomicU64::new(0));
+        let observer_handle = observer::start_fake_for_test(
+            source.clone(),
+            BTreeSet::from([TriggerKind::RendererSilent]),
+            0,
+            Arc::new({
+                let now = Arc::clone(&now);
+                move || now.load(Ordering::Acquire)
+            }),
+            Arc::new(super::submit),
+            handle.observer_failure_sink(),
+            Duration::from_secs(3),
+        )
+        .expect("start observer");
+        assert!(handle.attach_observer(observer_handle).is_ok());
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while source.reads.load(Ordering::Acquire) == 0 && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(2));
+        }
+        assert!(source.reads.load(Ordering::Acquire) > 0);
+        assert_eq!(observer::ACTIVE_OBSERVERS.load(Ordering::Acquire), 1);
+
+        if cycle == 0 {
+            let removed = super::uninstall().expect("uninstall service");
+            assert_eq!(observer::ACTIVE_OBSERVERS.load(Ordering::Acquire), 0);
+            let reads_after_stop = source.reads.load(Ordering::Acquire);
+            now.store(10_000, Ordering::Release);
+            thread::sleep(Duration::from_millis(20));
+            assert_eq!(source.reads.load(Ordering::Acquire), reads_after_stop);
+            assert_eq!(removed.status().sets_saved, 0);
+            assert!(removed.shutdown_timeout(Duration::from_secs(1)));
+        } else {
+            assert!(handle.shutdown_timeout(Duration::from_secs(1)));
+            assert_eq!(observer::ACTIVE_OBSERVERS.load(Ordering::Acquire), 0);
+            let removed = super::uninstall().expect("uninstall stopped service");
+            assert!(removed.shutdown_timeout(Duration::from_secs(1)));
+        }
+        assert!(!super::is_installed());
+        assert_eq!(observer::ACTIVE_OBSERVERS.load(Ordering::Acquire), 0);
+    }
 }

@@ -261,6 +261,9 @@ macro_rules! with_common_commands {
             account_supabase::account_sign_in,
             account_supabase::account_cancel_sign_in,
             account_supabase::account_sign_out,
+            account_supabase::account_window,
+            account_supabase::account_window_close,
+            account_supabase::account_window_drag,
             capture_host::minimap_subscribe,
             capture_host::draft_bar_read,
             capture_host::capture_status,
@@ -1829,9 +1832,6 @@ pub fn run() {
             if let Some(hook) = voice.critical_preempt_hook() {
                 host.set_turn_preempt(hook);
             }
-            let overlay_window = build_overlay_window(app);
-            let hud_window = build_hud_window(app);
-            let _timers_window = build_timers_window(app);
             let hud_runtime = runtime.clone();
             let (initial_media_state, initial_reason) = host.media_status();
             let initial_overlay_status =
@@ -1901,11 +1901,11 @@ pub fn run() {
             capture_host::set_topbar_reader_enabled(runtime.topbar_reader_enabled());
             capture_host::start(app.handle().clone(), gsi, resources, settings_dir.clone());
             // The reader exposes only the exact GSI screen and the fields needed by its gate.
-            let draft_window = hero_stats::host::create_window(app);
+            let draft_window_slot = hero_stats::host::DraftWindowSlot::default();
             let draft_runtime = runtime.clone();
             let hero_stats_host = hero_stats::host::HeroStatsHost::start(
                 app.handle().clone(),
-                draft_window,
+                draft_window_slot.clone(),
                 &settings_dir,
                 Arc::new(move || {
                     intake::lock(&draft_runtime.shared)
@@ -2014,6 +2014,7 @@ pub fn run() {
                 fetcher
             };
             app.manage(analytics);
+            account_supabase::start_as_login_window(app, &account_auth);
             app.manage(account_auth.clone());
             account_auth.start_refresh_loop();
             let match_history = intake::lock(&runtime.shared).match_history();
@@ -2077,6 +2078,15 @@ pub fn run() {
                 replay_auto_fetch,
                 news,
             });
+            // Windows are built only from here on. Building one pumps the message loop, so commands
+            // from a window that already exists can run now; before `AppState` is managed they
+            // would panic (tests/startup_order.rs).
+            let overlay_window = build_overlay_window(app);
+            let hud_window = build_hud_window(app);
+            let _timers_window = build_timers_window(app);
+            if let Some(window) = hero_stats::host::create_window(app) {
+                let _ = draft_window_slot.set(window);
+            }
             start_enemy_timers_window_worker(app.handle().clone());
             start_output_gate_watcher(app.handle().clone());
             app.state::<AppState>()

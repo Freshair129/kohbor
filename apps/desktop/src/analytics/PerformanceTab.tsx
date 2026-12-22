@@ -44,11 +44,11 @@ export function PerformanceView({ locale, model }: { locale: Locale; model: Perf
         <td className={row.current.value === null ? "a01-unknown" : undefined} title={row.current.reason ?? undefined}>{row.current.value === null ? UNKNOWN_MARK : number(row.current.value)}</td>
         <td className={row.mean === null ? "a01-unknown" : undefined}>{row.mean === null ? UNKNOWN_MARK : number(row.mean)}</td>
         <td className={row.median === null ? "a01-unknown" : undefined}>{row.median === null ? UNKNOWN_MARK : number(row.median)}</td>
-        <td>{row.n}{row.unknown > 0 && <small className="a01-unknown"> · {t(locale, `${row.unknown} ไม่ทราบ`, `${row.unknown} unknown`)}</small>}</td>
+        <td>{row.n}{row.unknown > 0 && <small className="a01-unknown"> · {t(locale, `${row.unknown} ไม่ทราบ`, `${row.unknown} unknown`)}</small>}{!row.enough && <small className="a01-unknown"> · {t(locale, `ต้องมีอย่างน้อย ${N_PERF_MIN} ค่า`, `needs at least ${N_PERF_MIN} known values`)}</small>}</td>
       </tr>)}</tbody>
     </table></div>
     <LeftOut locale={locale} model={model} />
-    <p className="a01-caption">{t(locale, "ค่าที่ไม่มีในดิเจสต์ถูกตัดออกจากค่าเฉลี่ยและมัธยฐาน และนับเป็นไม่ทราบ ไม่ใช่ศูนย์ · ตัวเลขทั้งหมดมาจากแมตช์ของฉันเองในเครื่องนี้", "A value the digest does not carry is left out of the mean and median and counted as unknown, never zero · every number comes from my own matches on this PC")}</p>
+    <p className="a01-caption">{t(locale, "ค่าที่ไม่มีในดิเจสต์ถูกตัดออกจากค่าเฉลี่ยและมัธยฐาน และนับเป็นไม่ทราบ ไม่ใช่ศูนย์ ค่าที่มีน้อยกว่า 3 ค่าจะไม่แสดงค่าเฉลี่ยและมัธยฐาน · ตัวเลขทั้งหมดมาจากแมตช์ของฉันเองในเครื่องนี้", "A value the digest does not carry is left out of the mean and median and counted as unknown, never zero; a metric with fewer than 3 known values shows no mean or median · every number comes from my own matches on this PC")}</p>
   </section>;
 }
 

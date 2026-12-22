@@ -1045,8 +1045,8 @@ pub mod dev {
         root: std::path::PathBuf,
         load: super::ui_evidence::config::ConfigLoad,
     ) -> Result<(), &'static str> {
-        // Callers hold `ui_evidence_lifecycle`; this check and the install below are one
-        // serialized lifecycle transition with stop/join performed before creating the worker.
+        // Callers hold `ui_evidence_lifecycle`; service install, observer start and stop/join
+        // therefore form one serialized lifecycle transition.
         if super::ui_evidence::service::is_installed() {
             return Err("UI_EVIDENCE_ALREADY_RUNNING");
         }
@@ -1056,12 +1056,34 @@ pub mod dev {
             load,
             super::ui_evidence::host::ui_evidence_launch_value(),
         ) {
-            Ok(Some(handle)) => {
-                if let Err(handle) = super::ui_evidence::service::install_if_empty(handle) {
+            Ok(Some(started)) => {
+                let handle = started.handle;
+                if let Err(handle) = super::ui_evidence::service::install_if_empty(handle.clone()) {
                     // No trigger has been submitted to this newly created worker. Join it before
                     // returning so it cannot outlive a failed install attempt on this root.
                     handle.shutdown();
                     return Err("UI_EVIDENCE_ALREADY_RUNNING");
+                }
+                let observer = match started
+                    .observer
+                    .start(handle.started_mono_ms(), handle.observer_failure_sink())
+                {
+                    Ok(observer) => observer,
+                    Err(_) => {
+                        if let Some(installed) = super::ui_evidence::service::uninstall() {
+                            installed.shutdown();
+                        }
+                        handle.shutdown();
+                        return Err("UI_EVIDENCE_START_FAILED");
+                    }
+                };
+                if let Err(mut observer) = handle.attach_observer(observer) {
+                    observer.shutdown();
+                    if let Some(installed) = super::ui_evidence::service::uninstall() {
+                        installed.shutdown();
+                    }
+                    handle.shutdown();
+                    return Err("UI_EVIDENCE_START_FAILED");
                 }
                 Ok(())
             }
