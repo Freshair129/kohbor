@@ -18618,8 +18618,8 @@
     },
     {
       "path": "docs/governance/AGENT-REGISTRY.md",
-      "bytes": 13558,
-      "sha256": "3a2b8f1676f2c009c9e4254591a8b8f53c4b9b9cabf1d8002de9e68a0ab9abf8"
+      "bytes": 13787,
+      "sha256": "73d7c75c039fb2bade5c48ee1d6ee1d84da3d3e2ee5bac110423e5313386e9d0"
     },
     {
       "path": "docs/governance/CHANGELOG.md",
@@ -20078,8 +20078,8 @@
     },
     {
       "path": "tools/gate.py",
-      "bytes": 22119,
-      "sha256": "53cf5103e4870af0f456a258e351342b90142959e7ff79832eac357cac8f4fad"
+      "bytes": 22676,
+      "sha256": "d83faddf5dc54174eddca29b3bd1ee67e4577c25a79c85494f8a26846e862f9f"
     },
     {
       "path": "tools/gen_risk_admission_fixtures.py",
@@ -20093,8 +20093,8 @@
     },
     {
       "path": "tools/hooks/pre-push.sample",
-      "bytes": 2526,
-      "sha256": "65363ac8087d8fcb3a0895e1445f9312ea63ce0b6313d3e133c26f4ae8da6001"
+      "bytes": 5095,
+      "sha256": "0a8d5b91885f60ae88422fa49530029a6037589a98abcddbdf5253d21ded68b4"
     },
     {
       "path": "tools/janitor.py",
@@ -20385,6 +20385,11 @@
       "path": "tools/tests/test_minimap_quality.py",
       "bytes": 6412,
       "sha256": "335acfd889bb3b6d4aa8447e29345d0376466a5f32f7c647e4b1fff6d7551a15"
+    },
+    {
+      "path": "tools/tests/test_pre_push_hook.py",
+      "bytes": 4563,
+      "sha256": "e1c403aee9926fc5eabbf18c850b98e4e9d30556deff6ced86df9fca1f5c21fd"
     },
     {
       "path": "tools/tests/test_progress_map.py",

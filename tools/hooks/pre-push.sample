@@ -7,8 +7,12 @@
 # repository, including the checkout another session is working in. Remove it by deleting that one file. A hook can
 # be bypassed with `git push --no-verify`; branch protection on main is the stronger control.
 #
-# What it does: before a push it runs the document checks and the claim-scope report of THE CHECKOUT YOU PUSH FROM.
-#   - Default: REPORT ONLY. It prints the results and lets the push continue (exit 0), whatever they say.
+# What it does: before a push it runs checks of THE CHECKOUT YOU PUSH FROM.
+#   - RUST, BLOCKING: when the pushed commits change Rust inputs, `tools/gate.py --rust-only` (format, clippy and
+#     workspace tests) must pass, or the push stops. It can take tens of minutes. Because it checks the working
+#     tree, it also stops the push when the pushed commit is not HEAD or a Rust input is uncommitted. It builds in
+#     F:\cargo-lanes\kohbor-gate unless KOHBOR_CARGO_TARGET_DIR names another lane.
+#   - DOCUMENTS, REPORT ONLY by default: they are printed and do not stop the push, whatever they say.
 #   - KOHBOR_HOOK_ENFORCE=1: a failing domain validator, a stale card, a registry problem or a path outside the
 #     claim stops the push. Turning this on is the owner's decision.
 #   - A checkout that does not contain a tool (an older branch) skips that check and says so.
@@ -19,6 +23,55 @@ root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 export PYTHONDONTWRITEBYTECODE=1  # the checks must not write __pycache__ into the checkout
 py="${KOHBOR_PYTHON:-python}"
 status=0
+
+# Paths whose change can break the Rust build or its tests.
+rust_git() {
+    git "$@" -- crates apps/desktop/src-tauri contracts Cargo.toml Cargo.lock rust-toolchain.toml .cargo ':(glob)**/*.rs'
+}
+
+# Reads the pushed refs from stdin (git's pre-push protocol). Returns nonzero to stop the push.
+rust_gate() {
+    zero=0000000000000000000000000000000000000000
+    head="$(git rev-parse HEAD 2>/dev/null)"
+    need=0
+    other=""
+    while read -r local_ref local_sha remote_ref remote_sha; do
+        [ "$local_sha" = "$zero" ] && continue  # deleting a remote ref
+        if [ "$remote_sha" != "$zero" ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+            base="$remote_sha"
+        else
+            base="$(git merge-base "$local_sha" origin/main 2>/dev/null)"
+        fi
+        # Without a base the change set is unknown, so the checks run.
+        if [ -n "$base" ] && changed="$(rust_git diff --name-only "$base" "$local_sha")" && [ -z "$changed" ]; then
+            continue
+        fi
+        need=1
+        [ "$(git rev-parse "$local_sha^{commit}")" = "$head" ] || other="$local_ref"
+    done
+    [ "$need" = "1" ] || return 0
+
+    if ! grep -q -e '--rust-only' "$root/tools/gate.py" 2>/dev/null; then
+        echo "pre-push: tools/gate.py of this checkout has no --rust-only; Rust checks NOT RUN" >&2
+        return 0
+    fi
+    if [ -n "$other" ]; then
+        echo "pre-push: $other changes Rust inputs but is not HEAD; check it out to push it. Push stopped." >&2
+        return 1
+    fi
+    if [ -n "$(rust_git status --porcelain)" ]; then
+        echo "pre-push: uncommitted Rust inputs; the checks would not describe the pushed commit. Push stopped." >&2
+        return 1
+    fi
+    echo "pre-push: Rust inputs changed; running tools/gate.py --rust-only (can take tens of minutes)" >&2
+    # git exports GIT_DIR and friends to hooks; builds and tests that run git must not inherit them.
+    if ! (unset $(git rev-parse --local-env-vars); cd "$root" && "$py" -B tools/gate.py --rust-only); then
+        echo "pre-push: Rust checks did not pass. Push stopped. (git push --no-verify bypasses this hook.)" >&2
+        return 1
+    fi
+}
+
+rust_gate || exit 1
 
 # usage: run_tool TAIL_LINES TOOL.py [ARGS...]   (prints the last lines; returns the tool's exit status, 0 when skipped)
 run_tool() {
