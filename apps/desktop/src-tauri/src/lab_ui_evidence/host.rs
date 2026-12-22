@@ -1,4 +1,4 @@
-//! Lab host adapters for LAB-003. All platform reads happen on the evidence worker.
+//! Lab host adapters for LAB-003.
 
 use super::budget::TriggerRequest;
 use super::config::{self, ConfigLoad, UiEvidenceConfig};
@@ -6,6 +6,7 @@ use super::model::{
     self, BuildProfile, DraftScreen, GsiOwnership, HostCaptureRecord, HostGsiRecord, HostPhase,
     Nullable, SteamStateRecord, SwitchEnvironment, TriggerKind, TriggerRecord, TriggerSource,
 };
+use super::observer::PreparedObserver;
 use super::service::{
     self, BuildInfo, ControlFacts, DotaFacts, HostFacts, HostFactsSource, LogField, LogLevel,
     LogSink, RendererReport, ServiceDeps, StartError, StatusSnapshot, SubmitResult, SystemClock,
@@ -69,6 +70,11 @@ pub(crate) trait HostStateSource: Send + Sync {
 pub(crate) struct HostFactsAdapter {
     source: Arc<dyn HostStateSource>,
     renderer_reports: Arc<super::report::RendererReportStore>,
+}
+
+pub(crate) struct StartedService {
+    pub(crate) handle: service::Handle,
+    pub(crate) observer: PreparedObserver,
 }
 
 impl HostFactsAdapter {
@@ -516,7 +522,7 @@ pub(crate) fn start_loaded(
     root: std::path::PathBuf,
     load: ConfigLoad,
     environment_value: Option<&str>,
-) -> Result<Option<service::Handle>, StartError> {
+) -> Result<Option<StartedService>, StartError> {
     let effective = config::effective_enabled(load.config.enabled, environment_value);
     if !effective.enabled {
         return Ok(None);
@@ -524,7 +530,13 @@ pub(crate) fn start_loaded(
     #[cfg(windows)]
     {
         let deps = windows::dependencies(app.clone(), root);
-        service::start_loaded(load, environment_value, deps, log_sink())
+        let observer = PreparedObserver::from_service_sources(
+            Arc::clone(&deps.topology),
+            Arc::clone(&deps.host_facts),
+            &load.config,
+        );
+        let handle = service::start_loaded(load, environment_value, deps, log_sink())?;
+        Ok(handle.map(|handle| StartedService { handle, observer }))
     }
     #[cfg(not(windows))]
     {
@@ -605,7 +617,7 @@ mod windows {
                 .control
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .take()
+                .clone()
                 .map(|observation| {
                     let _ = observation.fact;
                     observation.facts
@@ -1349,6 +1361,9 @@ mod tests {
 
     #[test]
     fn phase_hook_does_nothing_when_the_service_slot_is_empty() {
+        let _slot_guard = service::GLOBAL_SLOT_TEST_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let old = service::uninstall();
         if let Some(old) = old {
             old.shutdown();
