@@ -64,13 +64,13 @@ test("every existing settings control and renderer section occurs exactly once",
     "minimapCropPosition", "minimapCropSize", "minimapCropReset", "minimapDetectCrop", "minimapCropProposal",
     "minimapCropConfirm", "captureDisplayRate", "capturePause", "mapFeedback", "captureRetry", "captureResourceDetails",
     "mockCaptureReason",
-    "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket", "gameDataDelivery",
+    "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket", "gameDataDelivery", "healthMeasure",
     "orbEnable", "orbDwell", "orbFocus", "orbMixer", "orbMusicApp", "orbMixerFocus", "orbMixerReset",
     "gsiConnection", "heroCardDisplay", "riskTestCue", "lastSeenEnemies", "topbarReader",
   ];
   const expectedComponents = [
     "generalPreferences", "developerPreferences", "objectiveAlerts", "objectiveCardLayout", "minimapCapture",
-    "gsiConnection", "replayAnalytics", "showAppHotkey", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "gameDataDelivery", "orbAudio", "heroCardDisplay", "riskTestCue", "lastSeenEnemies", "topbarReader",
+    "gsiConnection", "replayAnalytics", "showAppHotkey", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "gameDataDelivery", "healthMeasure", "orbAudio", "heroCardDisplay", "riskTestCue", "lastSeenEnemies", "topbarReader",
   ];
   assert.deepEqual([...model.SETTINGS_CONTROL_IDS].sort(), [...expectedControls].sort());
   assert.deepEqual([...model.SETTINGS_COMPONENT_IDS].sort(), [...expectedComponents].sort());
@@ -80,7 +80,7 @@ test("every existing settings control and renderer section occurs exactly once",
   assert.deepEqual([...componentOccurrences].sort(), [...expectedComponents].sort());
   for (const id of expectedControls) assert.equal(controlOccurrences.filter((value) => value === id).length, 1, id);
   for (const id of expectedComponents) assert.equal(componentOccurrences.filter((value) => value === id).length, 1, id);
-  for (const tag of ["ObjectiveSettings", "LayoutEditor", "MinimapPanel", "Guide", "AnalyticsSettings", "ShowHotkeySettings", "VoiceSettings", "DraftSettings", "NewsSettings", "OpenDotaSettings", "GameDataDeliverySetting", "OrbSettings"]) {
+  for (const tag of ["ObjectiveSettings", "LayoutEditor", "MinimapPanel", "Guide", "AnalyticsSettings", "ShowHotkeySettings", "VoiceSettings", "DraftSettings", "NewsSettings", "OpenDotaSettings", "GameDataDeliverySetting", "HealthMeasureSetting", "OrbSettings"]) {
     assert.equal((appSource.match(new RegExp(`<${tag}\\b`, "g")) ?? []).length, 1, tag);
   }
   assert.equal((settingsPage.match(/<HeroCardDisplaySettings\b/g) ?? []).length, 1, "hero-card settings renderer");
