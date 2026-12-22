@@ -33,8 +33,8 @@
     },
     {
       "path": "Cargo.toml",
-      "bytes": 1028,
-      "sha256": "8a743151fe1c339490fc6b3e5bccfb9ebff97ee2ae40109d87c57e38c87f12c4"
+      "bytes": 1052,
+      "sha256": "d747137ab328bb9a85ecf1ff26819c83fbe6da8a4987c2125c3421ff467ac095"
     },
     {
       "path": "GUIDE-TH.md",
@@ -16433,8 +16433,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 651471,
-      "sha256": "71b1b46eb00ebff08f079024638bbce780d41c5c76901e3b0361280a8f78a9e8"
+      "bytes": 651866,
+      "sha256": "208e4c1e6fadef5ca0fd875d2a7c2c6dba53e0bc87808a2e1a66278842c4b519"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -17778,8 +17778,8 @@
     },
     {
       "path": "docs/data/README.md",
-      "bytes": 8740,
-      "sha256": "d164dddc5f7619320a87ee8efa2e529b42716bf15714ecac5a6b8fb131a8629c"
+      "bytes": 8794,
+      "sha256": "f47536ddd3046f8b3bdda5250b197081ad9bd9bacdb52da5a90966c80ba9c1a0"
     },
     {
       "path": "docs/data/capture-findings.json",
@@ -17813,8 +17813,8 @@
     },
     {
       "path": "docs/data/measure-health-events.json",
-      "bytes": 4380,
-      "sha256": "7f4aae2ea4ae1c48c5bd4b7753926b1b034f5e53e387ef08130866f840ffc083"
+      "bytes": 5018,
+      "sha256": "af98646bcc0b3bd659791ef799f3d563312672e6a30ce3409524299d943c3233"
     },
     {
       "path": "docs/data/spec-view.html",
@@ -18858,8 +18858,8 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 117448,
-      "sha256": "5c81137e859a2a72a83cfc1aaca9c69cf444816911c28b65a7fdfab017c874d8"
+      "bytes": 117765,
+      "sha256": "39ba17e9247e33a7d4dfbe7b6bccbad4ec6e019e5215f5f21021bbcf5a9352bd"
     },
     {
       "path": "docs/requirements/SRS.md",
@@ -19633,8 +19633,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 9736,
-      "sha256": "047eb32bd23518f9f8cdfd97e7d904ac9d275dc310cb3732ccf237136538b47c"
+      "bytes": 11695,
+      "sha256": "41da2085f5611c472837958f02421944ac8946feee34b0aa7e9da15d5e109b98"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -19683,8 +19683,18 @@
     },
     {
       "path": "supabase/functions/measure-health/index.ts",
-      "bytes": 2429,
-      "sha256": "a972e064cfc0923e13352095791b0075c56586cf7fcd9dcd863591a634bf6f30"
+      "bytes": 2744,
+      "sha256": "d7c44d5c9260530ae8fdc562117ced97de7457c7a160e9061b0cb3f08ff4f359"
+    },
+    {
+      "path": "supabase/functions/measure-health/status.test.mjs",
+      "bytes": 1525,
+      "sha256": "3dfa88847a76b1e9884c0b66aef3abc3c20856bd81673bbc6d17707ccba12e63"
+    },
+    {
+      "path": "supabase/functions/measure-health/status.ts",
+      "bytes": 1230,
+      "sha256": "924d8a8369ec08f1cc13d58adfbe5caeba537d5bf73c87691fe68363def058a0"
     },
     {
       "path": "supabase/functions/measure-health/validate.test.mjs",
@@ -19738,8 +19748,18 @@
     },
     {
       "path": "supabase/sql/20261222120000_measure_health.sql",
-      "bytes": 7059,
-      "sha256": "5c75af6cfe85588a423ca139f031a35659ca38a7ab29dadcce3844658334cc36"
+      "bytes": 7177,
+      "sha256": "25c13a8f831d17b134b90fbbbedddce216127fbe7943520080c95cfb924f423b"
+    },
+    {
+      "path": "supabase/sql/20261222150000_measure_health_caps_prune.sql",
+      "bytes": 8680,
+      "sha256": "ccc225a3a63c0d5eff6482cdd3a30a09968bd5142027609df40a69be36c6e637"
+    },
+    {
+      "path": "supabase/sql/20261222150100_measure_health_public_wrappers.sql",
+      "bytes": 2010,
+      "sha256": "8d62a41a303a5a265c5dba8e43fa1cf6a5b811cc33bb4539f01bff2c902de7de"
     },
     {
       "path": "supabase/tools/make-invite-codes.mjs",

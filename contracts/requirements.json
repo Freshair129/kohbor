@@ -12407,7 +12407,10 @@
           "apps/desktop/src-tauri/src/measure/phase.rs",
           "apps/desktop/src-tauri/src/measure/transport.rs",
           "apps/desktop/src-tauri/src/measure/service.rs",
-          "apps/desktop/src-tauri/src/measure/tests.rs"
+          "apps/desktop/src-tauri/src/measure/tests.rs",
+          "supabase/sql/20261222150000_measure_health_caps_prune.sql",
+          "supabase/functions/measure-health/status.ts",
+          "supabase/functions/measure-health/status.test.mjs"
         ],
         "evidence_refs": [],
         "procedure_ids": [
@@ -12475,7 +12478,10 @@
           "apps/desktop/src-tauri/src/measure/service.rs",
           "apps/desktop/src-tauri/src/measure/tests.rs",
           "apps/desktop/src/settings/HealthMeasureSetting.tsx",
-          "apps/desktop/tests/health-measure.test.ts"
+          "apps/desktop/tests/health-measure.test.ts",
+          "supabase/sql/20261222150000_measure_health_caps_prune.sql",
+          "supabase/sql/20261222150100_measure_health_public_wrappers.sql",
+          "supabase/functions/measure-health/status.ts"
         ],
         "evidence_refs": [],
         "procedure_ids": [
