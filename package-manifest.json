@@ -18478,8 +18478,8 @@
     },
     {
       "path": "docs/domains/README.md",
-      "bytes": 9537,
-      "sha256": "8fff4a8487274d51b4923b451d055db6d278cbfbc424d88274845f914d5091df"
+      "bytes": 9602,
+      "sha256": "7761645cfd81fa8c0a310af27956f6d7cfe3cd87b5dfe0fc5ce53dd99df2b069"
     },
     {
       "path": "docs/domains/account/CARD.md",
@@ -18558,13 +18558,13 @@
     },
     {
       "path": "docs/domains/online-services/CARD.md",
-      "bytes": 4932,
-      "sha256": "84c8cf0bac3b5dd8e19052a6d14bff59899fa96e45cc855984d9fe471acf09e4"
+      "bytes": 5284,
+      "sha256": "7016008607adf1b99f069595c57ceb1892c2d7ff04d7e2084f16f8bc5b9e4e29"
     },
     {
       "path": "docs/domains/online-services/state.json",
-      "bytes": 2247,
-      "sha256": "ae9ba252bb14b21f8197ba1d3e0354eeaedb26d4ab623bca45b0dc15040cca56"
+      "bytes": 2225,
+      "sha256": "1f6d79cc5f09861a74b1eb3c081d1b0b0bc6e234efcc6546e28865694b2377c1"
     },
     {
       "path": "docs/domains/packs/CARD.md",
