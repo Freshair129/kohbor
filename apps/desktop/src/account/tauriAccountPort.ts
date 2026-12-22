@@ -18,6 +18,10 @@ export type NativeAccountStatus = {
 
 export type AccountCommandInvoker = <T>(command: string, args?: Record<string, unknown>) => Promise<T>;
 
+/** Backoff for the startup retry: 0.5 s, 1 s, 2 s, 4 s, then every 5 s until a status is read. */
+const STARTUP_RETRY_MIN_MS = 500;
+const STARTUP_RETRY_MAX_MS = 5_000;
+
 const initialSnapshot: AccountSnapshot = {
   ...guestAccountPort.getState(),
   serviceOpen: true,
@@ -34,6 +38,9 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
   private readonly listeners = new Set<() => void>();
   private operationRevision = 0;
   private liveMatchOverride: boolean | null = null;
+  private statusRead = false;
+  private startupRetries = 0;
+  private startupRetryTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly invokeCommand: AccountCommandInvoker;
 
   constructor(invokeCommand: AccountCommandInvoker) {
@@ -78,10 +85,32 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
     const revision = this.operationRevision;
     try {
       const status = await this.invokeCommand<NativeAccountStatus>("account_status");
+      this.statusRead = true;
       if (revision === this.operationRevision) this.applyStatus(status);
     } catch {
       if (revision === this.operationRevision) this.markUnavailable();
+      this.retryUntilFirstStatus();
     }
+  }
+
+  /**
+   * The control window can run its first `account_status` before the native side has finished
+   * setup, and that call fails. Without a status the shell cannot know a sign-in gate exists, so it
+   * would show the shell for good (the gate view only polls once it has seen a gate). Keep asking
+   * until one status has been read; after that the gate view's own poll takes over. Found in the
+   * first native run of the gate build, 2026-12-22.
+   */
+  private retryUntilFirstStatus(): void {
+    if (this.statusRead || this.startupRetryTimer !== null) return;
+    const delay = Math.min(STARTUP_RETRY_MIN_MS * 2 ** this.startupRetries, STARTUP_RETRY_MAX_MS);
+    this.startupRetries += 1;
+    const timer = setTimeout(() => {
+      this.startupRetryTimer = null;
+      void this.refreshStatus();
+    }, delay);
+    // A pending retry must never keep a test process (or a closing window) alive.
+    (timer as { unref?: () => void }).unref?.();
+    this.startupRetryTimer = timer;
   }
 
   setLiveMatch(liveMatch: boolean): void {

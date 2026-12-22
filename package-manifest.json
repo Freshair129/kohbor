@@ -1493,8 +1493,8 @@
     },
     {
       "path": "apps/desktop/src/account/tauriAccountPort.ts",
-      "bytes": 7444,
-      "sha256": "6e2a58d67aec0ef62df89d24c955736db43298915ce00524d309ae0fe5008753"
+      "bytes": 8806,
+      "sha256": "d8a98ba00ff9f91a945b763e1a720577851345a1e655d5ffc0066672f9215556"
     },
     {
       "path": "apps/desktop/src/account/useAccount.ts",
@@ -15085,6 +15085,11 @@
       "path": "apps/desktop/tests/account-gate-render.test.ts",
       "bytes": 9917,
       "sha256": "cf04435837c37d138fecce6aea800944d026ea7e7cb873e72567b56282bb6bbf"
+    },
+    {
+      "path": "apps/desktop/tests/account-gate-startup.test.ts",
+      "bytes": 2775,
+      "sha256": "75f4ad8382d9016709ed29f7cdbed5bb3c63db1248fcac1b0d882f1504557c60"
     },
     {
       "path": "apps/desktop/tests/account-gate.test.ts",
