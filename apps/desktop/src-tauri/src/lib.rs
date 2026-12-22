@@ -2162,6 +2162,7 @@ pub fn run() {
             lab::dev::lab_minimap_recorder_delete,
             lab::dev::lab_minimap_recorder_open_folder,
             lab::dev::lab_ui_evidence_status,
+            lab::dev::lab_ui_evidence_report,
             lab::dev::lab_ui_evidence_set,
             lab::dev::lab_ui_evidence_capture_now,
             lab::dev::lab_ui_evidence_open_folder,

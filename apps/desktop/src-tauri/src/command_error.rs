@@ -49,6 +49,25 @@ impl fmt::Display for CommandError {
     }
 }
 
+/// The ratchet for one migrated module. The account modules call it from their own tests, because only account
+/// code may name an account module (CORE-003 isolation).
+#[cfg(test)]
+pub(crate) fn assert_no_string_error_commands(file: &str, source: &str) {
+    let mut commands = 0;
+    for chunk in source.split("#[tauri::command").skip(1) {
+        commands += 1;
+        let signature = chunk.split('{').next().unwrap_or("");
+        assert!(
+            !signature.contains(", String>"),
+            "{file}: a #[tauri::command] returns Result<_, String>; use CommandResult"
+        );
+    }
+    assert!(
+        commands > 0,
+        "{file} is listed as migrated but declares no #[tauri::command]"
+    );
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -61,7 +80,6 @@ mod tests {
         ("lab.rs", include_str!("lab.rs")),
         ("commands.rs", include_str!("commands.rs")),
         ("ptt_hotkey.rs", include_str!("ptt_hotkey.rs")),
-        ("account_supabase.rs", include_str!("account_supabase.rs")),
         ("booster.rs", include_str!("booster.rs")),
         ("post_game_replay.rs", include_str!("post_game_replay.rs")),
         ("risk_test_cue.rs", include_str!("risk_test_cue.rs")),
@@ -115,19 +133,7 @@ mod tests {
     #[test]
     fn migrated_modules_have_no_string_error_commands() {
         for (file, source) in MIGRATED_MODULES {
-            let mut commands = 0;
-            for chunk in source.split("#[tauri::command").skip(1) {
-                commands += 1;
-                let signature = chunk.split('{').next().unwrap_or("");
-                assert!(
-                    !signature.contains(", String>"),
-                    "{file}: a #[tauri::command] returns Result<_, String>; use CommandResult"
-                );
-            }
-            assert!(
-                commands > 0,
-                "{file} is listed as migrated but declares no #[tauri::command]"
-            );
+            assert_no_string_error_commands(file, source);
         }
     }
 }

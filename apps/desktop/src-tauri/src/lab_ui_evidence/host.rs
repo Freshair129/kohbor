@@ -68,11 +68,26 @@ pub(crate) trait HostStateSource: Send + Sync {
 
 pub(crate) struct HostFactsAdapter {
     source: Arc<dyn HostStateSource>,
+    renderer_reports: Arc<super::report::RendererReportStore>,
 }
 
 impl HostFactsAdapter {
     pub(crate) fn new(source: Arc<dyn HostStateSource>) -> Self {
-        Self { source }
+        Self::with_report_store(source, super::report::global_store())
+    }
+
+    fn with_report_store(
+        source: Arc<dyn HostStateSource>,
+        renderer_reports: Arc<super::report::RendererReportStore>,
+    ) -> Self {
+        Self {
+            source,
+            renderer_reports,
+        }
+    }
+
+    fn renderer_report_at(&self, now_ms: u64) -> RendererReport {
+        self.renderer_reports.snapshot(now_ms)
     }
 }
 
@@ -96,7 +111,7 @@ impl HostFactsSource for HostFactsAdapter {
     }
 
     fn renderer_report(&self) -> RendererReport {
-        RendererReport::default()
+        self.renderer_report_at(super::view_capture::monotonic_ms())
     }
 }
 
@@ -120,6 +135,7 @@ pub(crate) fn status_value(
             "viewerReady": viewer_ready,
         })
     });
+    let report_status = super::report::global_store().status();
     json!({
         "config": {
             "enabled": load.config.enabled,
@@ -135,6 +151,8 @@ pub(crate) fn status_value(
             "environmentNotice": effective.status_notice(),
         },
         "configProblem": load.problem.map(config::ConfigProblem::code),
+        "rendererReportsRejected": report_status.rejected,
+        "rendererReportRejectionReason": report_status.last_reason.map(|reason| reason.as_str()),
         "service": running,
     })
 }
@@ -1247,6 +1265,25 @@ mod tests {
         assert!(facts.dota.is_none());
         assert_eq!(facts.player_names_displayed, None);
         assert!(adapter.renderer_report().record.is_none());
+    }
+
+    #[test]
+    fn host_adapter_exposes_latest_renderer_report_with_age_at_read_time() {
+        let reports = Arc::new(super::super::report::RendererReportStore::new());
+        reports
+            .submit(
+                &super::super::report::valid_report_value_for_test(7),
+                "control",
+                true,
+                100,
+            )
+            .expect("valid renderer report is accepted");
+        let adapter =
+            HostFactsAdapter::with_report_store(Arc::new(FakeSource(unknown_sample())), reports);
+        let report = adapter.renderer_report_at(375);
+        assert_eq!(report.age_ms, Some(275));
+        assert_eq!(report.record.as_ref().unwrap().report_seq.0, Some(7));
+        assert_eq!(report.record.as_ref().unwrap().source, "renderer_reported");
     }
 
     #[test]

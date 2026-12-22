@@ -279,6 +279,7 @@ const LABEL_GUARDED: &[LabelGuardGroup] = &[
             "lab_minimap_recorder_delete",
             "lab_minimap_recorder_open_folder",
             "lab_ui_evidence_status",
+            "lab_ui_evidence_report",
             "lab_ui_evidence_set",
             "lab_ui_evidence_capture_now",
             "lab_ui_evidence_open_folder",

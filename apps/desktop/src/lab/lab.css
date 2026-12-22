@@ -79,6 +79,14 @@
 .lab-minimap-recorder-list { list-style: none; margin: 7px 0; padding: 0; }
 .lab-minimap-recorder-list li { justify-content: space-between; border-top: 1px solid var(--line); padding: 5px 0; }
 .lab-minimap-recorder-refresh { margin-top: 4px; }
+.lab-ui-evidence-triggers { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px 12px; border: 1px solid var(--line); border-radius: 6px; margin: 8px 0; padding: 8px 10px; }
+.lab-ui-evidence-triggers label, .lab-ui-evidence-interval { display: flex; align-items: center; gap: 7px; }
+.lab-ui-evidence-interval { flex-wrap: wrap; margin: 8px 0; }
+.lab-ui-evidence-interval input { width: 7em; }
+.lab-ui-evidence-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+.lab-ui-evidence-status { display: grid; grid-template-columns: minmax(150px, max-content) minmax(0, 1fr); gap: 4px 10px; margin: 8px 0 0; font-size: .86rem; }
+.lab-ui-evidence-status dt { color: var(--muted); }
+.lab-ui-evidence-status dd { margin: 0; overflow-wrap: anywhere; }
 
 @media (max-width: 900px) {
   .lab-hud-editor-grid { grid-template-columns: 1fr; }
