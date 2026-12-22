@@ -7,6 +7,8 @@ use crate::match_history::{
     match_type_from_gsi, MatchEntry, MatchHistoryStore, MatchResult, MatchTracker,
 };
 use crate::objectives::{MapDiagnostic, ObjectiveIntakeWiring, ObjectiveRuntimeFlags};
+pub use crate::util::lock;
+use crate::util::sha256_hex;
 use crate::{atomic, secrets};
 use base64::Engine;
 use kohbor_events::{
@@ -29,7 +31,6 @@ use kohbor_gsi::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use socket2::SockRef;
 use std::collections::VecDeque;
 use std::fs;
@@ -37,7 +38,7 @@ use std::io::{self, Read};
 use std::net::{TcpListener, ToSocketAddrs};
 use std::path::{Component, Path, PathBuf};
 use std::sync::mpsc::{Receiver, SyncSender, TrySendError};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 pub const SLUG: &str = "kohbor";
@@ -183,12 +184,6 @@ fn game_clock_seconds(body: &Value) -> Option<u64> {
         .map(|seconds| seconds as u64)
 }
 
-/// Lock that survives a panicked holder, so status stays readable (CORE-005)
-/// instead of every later command panicking on a poisoned mutex.
-pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
-    m.lock().unwrap_or_else(PoisonError::into_inner)
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub enum IntakeState {
     NotConfigured(&'static str),
@@ -281,13 +276,6 @@ impl AuthRejectLogLimiter {
 }
 
 pub type Handle = Arc<Mutex<Shared>>;
-
-fn sha256_hex(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
-}
 
 fn read_json(path: &Path) -> Option<Value> {
     serde_json::from_slice(&fs::read(path).ok()?).ok()

@@ -31,7 +31,10 @@ HERO_ID_RE = re.compile(r"^npc_dota_hero_[a-z0-9_]+$")
 ABILITY_ID_RE = re.compile(r"^[a-z0-9_]{1,64}$")
 STATUSES = {"known", "unknown"}
 HERO_KEYS = {"hero_id", "ultimate", "bkb", "tp", "source"}
-TOP_KEYS = {"schema", "profile", "build", "patch", "source", "heroes"}
+TOP_KEYS = {"schema", "profile", "build", "patch", "source", "sources", "heroes"}
+# The most bytes a numbers file may have to be delivered (MAX_NUMBERS_BYTES in crates/kohbor-gamedata; a governance
+# test keeps the two equal). A larger table is rejected by the app, so it must not pass the publish gate.
+DELIVERY_MAX_BYTES = 256 * 1024
 ULT_LEVELS = 3
 
 # Entries the extractor reads from scripts/npc/heroes that are not draftable heroes. Reported, not rejected: the app
@@ -152,6 +155,9 @@ def check_table(path: Path) -> dict:
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         f.error(name, f"unreadable JSON: {exc}")
         return report
+    if len(raw) > DELIVERY_MAX_BYTES:
+        f.error(name, f"{len(raw)} bytes is over the {DELIVERY_MAX_BYTES}-byte delivery cap; the app would reject it "
+                      "(fold the per-hero source lists with tools/gamedata/slim_cooldown_table.py)")
     if not isinstance(doc, dict):
         f.error(name, "top level is not an object")
         return report
@@ -172,6 +178,9 @@ def check_table(path: Path) -> dict:
     extra = set(doc) - TOP_KEYS
     if extra:
         f.warn(name, f"unexpected top-level keys {sorted(extra)}")
+    sources = doc.get("sources")
+    if sources is not None and (not isinstance(sources, list) or not all(isinstance(s, str) for s in sources)):
+        f.error(name, "sources is not a list of strings")
     heroes = doc.get("heroes")
     if not isinstance(heroes, list) or not heroes:
         f.error(name, "heroes is not a non-empty list")

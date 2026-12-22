@@ -1,10 +1,11 @@
 use crate::atomic;
+use crate::util::lock;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 
 const FILE_NAME: &str = "lane-history.json";
 const CALIBRATION_FILE_NAME: &str = "lane-calibration-v1.json";
@@ -464,12 +465,6 @@ fn valid_role(value: &str) -> bool {
         value,
         "carry" | "mid" | "offlane" | "soft_support" | "hard_support"
     )
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 #[cfg(test)]

@@ -9,10 +9,11 @@
 
 use crate::command_error::{CommandError, CommandResult};
 use crate::hotkeys::StartFailure;
+use crate::util::lock;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 
 pub(crate) const MOD_ALT: u32 = 0x0001;
 pub(crate) const MOD_CONTROL: u32 = 0x0002;
@@ -508,10 +509,6 @@ pub(crate) struct Service<R: Registrar = NativeRegistrar> {
     last_error: Mutex<Option<String>>,
     /// The foreground window remembered when the hotkey showed the control window.
     remembered_foreground: Mutex<Option<isize>>,
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|error| error.into_inner())
 }
 
 fn failure_code(failure: &StartFailure) -> String {

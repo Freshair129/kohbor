@@ -1,10 +1,11 @@
+use crate::util::lock;
 use kohbor_events::{ObjectiveId, ObjectiveSettings};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 
 const SCHEMA_VERSION: u8 = 2;
 const FILE_NAME: &str = "objective-prefs.json";
@@ -578,12 +579,6 @@ fn parse_or_default(bytes: &[u8]) -> ObjectivePrefs {
     parse_prefs(bytes)
         .map(|(prefs, _)| prefs)
         .unwrap_or_default()
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 #[cfg(test)]

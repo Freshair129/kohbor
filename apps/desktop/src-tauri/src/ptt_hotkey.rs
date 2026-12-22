@@ -26,11 +26,12 @@
 use crate::command_error::{CommandError, CommandResult};
 use crate::hotkeys::StartFailure;
 use crate::show_hotkey::{Binding, SharedBinding, MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN};
+use crate::util::lock;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 
 pub(crate) type Millis = u64;
 
@@ -489,10 +490,6 @@ pub(crate) struct Service<R: Registrar = NativeRegistrar> {
     controller: Mutex<Controller<R>>,
     last_error: Mutex<Option<String>>,
     gate: Arc<TurnGate>,
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|error| error.into_inner())
 }
 
 fn failure_code(failure: &StartFailure) -> String {
