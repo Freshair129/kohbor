@@ -24,6 +24,7 @@ import { OwnHero } from "./OwnHero";
 import { OverviewPage } from "./overview/OverviewPage";
 import { NewsSettings } from "./overview/NewsSettings";
 import { GameDataDeliverySetting } from "./settings/GameDataDeliverySetting";
+import { HealthMeasureSetting } from "./settings/HealthMeasureSetting";
 import { OpenDotaSettings } from "./overview/OpenDotaSettings";
 import { PacksPage } from "./packs/PacksPage";
 import { StorePage } from "./store/StorePage";
@@ -564,7 +565,7 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
                 ),
                 "replay-ai": <AnalyticsSettings locale={displayLocale} />,
                 hotkeys: <><ShowHotkeySettings locale={displayLocale} /><VoiceSettings locale={displayLocale} /><AdviceSettings locale={displayLocale} /></>,
-                "privacy-data": <><DraftSettings /><NewsSettings locale={displayLocale} /><OpenDotaSettings locale={displayLocale} /><GameDataDeliverySetting locale={displayLocale} /></>,
+                "privacy-data": <><DraftSettings /><NewsSettings locale={displayLocale} /><OpenDotaSettings locale={displayLocale} /><GameDataDeliverySetting locale={displayLocale} /><HealthMeasureSetting locale={displayLocale} /></>,
                 developer: (
                   <section className="settings-preferences-card" aria-label={displayLocale === "th" ? "ตั้งค่านักพัฒนา" : "Developer preferences"}>
                     <label className="settings-field-row">
