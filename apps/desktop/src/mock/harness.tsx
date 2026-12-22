@@ -613,6 +613,8 @@ export function installMockHarness() {
   };
 
   target.__KOHBOR_MOCK_MEDIA_UNAVAILABLE__ = true;
+  // Clients guarded by isTauri() (match history, news, health) must reach this mock; unmocked commands still reject.
+  (globalThis as { isTauri?: boolean }).isTauri = true;
   target.__TAURI_INTERNALS__ = {
     transformCallback(callback) {
       callbackId += 1;

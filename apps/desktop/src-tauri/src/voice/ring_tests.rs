@@ -21,11 +21,7 @@ fn tracker_with_sink() -> (RingTracker, Emissions) {
 }
 
 fn signal(state: RingState, turn: u64) -> Option<RingSignal> {
-    Some(RingSignal {
-        state,
-        turn,
-        player_started: true,
-    })
+    Some(RingSignal { state, turn })
 }
 
 fn recorded(emissions: &Emissions) -> Vec<Option<RingSignal>> {
@@ -242,35 +238,18 @@ fn t8_none_is_never_first_or_repeated() {
 }
 
 #[test]
-fn t9_every_signal_marks_a_player_started_turn() {
+fn t9_cold_is_only_shown_for_a_press_never_by_model_changes_alone() {
     let (tracker, emissions) = tracker_with_sink();
     observe_all(
         &tracker,
         &[
-            VoiceEvent::Preparing,
-            VoiceEvent::Listening,
-            VoiceEvent::Transcribing,
-            VoiceEvent::Speaking,
-            VoiceEvent::Failed {
-                stage: FailureStage::Tts,
-                kind: FailureKind::Timeout,
-            },
+            VoiceEvent::SttModel(SttModel::Loading),
+            VoiceEvent::TtsModel(SttModel::Cold),
         ],
     );
-    let actual = recorded(&emissions);
-    assert_eq!(
-        actual,
-        vec![
-            signal(RingState::Cold, 1),
-            signal(RingState::Listening, 1),
-            signal(RingState::Working, 1),
-            signal(RingState::Speaking, 1),
-            signal(RingState::Failed, 1),
-        ]
-    );
-    assert!(actual
-        .iter()
-        .all(|entry| { entry.as_ref().is_some_and(|emitted| emitted.player_started) }));
+    assert!(recorded(&emissions).is_empty());
+    tracker.observe(&VoiceEvent::Preparing);
+    assert_eq!(recorded(&emissions), vec![signal(RingState::Cold, 1)]);
 }
 
 #[test]
@@ -329,19 +308,40 @@ fn t11_sink_can_reenter_observe_without_locking_or_reordering_emissions() {
 #[test]
 fn t12_serialization_has_exact_closed_shape_and_null_clear() {
     let value = serde_json::to_value(signal(RingState::Working, 7)).unwrap();
-    assert_eq!(
-        value,
-        serde_json::json!({
-            "state": "working",
-            "turn": 7,
-            "player_started": true
-        })
-    );
+    assert_eq!(value, serde_json::json!({ "state": "working" }));
     assert_eq!(
         serde_json::to_value(Option::<RingSignal>::None).unwrap(),
         serde_json::Value::Null
     );
-    assert_eq!(value.as_object().unwrap().len(), 3);
+    assert_eq!(value.as_object().unwrap().len(), 1);
+}
+
+#[test]
+fn t13_a_new_turn_after_a_failure_is_preceded_by_a_clear() {
+    let failed = VoiceEvent::Failed {
+        stage: FailureStage::Answer,
+        kind: FailureKind::Unavailable,
+    };
+    let (tracker, emissions) = tracker_with_sink();
+    observe_all(
+        &tracker,
+        &[
+            VoiceEvent::SttModel(SttModel::Ready),
+            VoiceEvent::TtsModel(SttModel::Ready),
+            VoiceEvent::Preparing,
+            failed,
+            VoiceEvent::Preparing,
+            failed,
+        ],
+    );
+    assert_eq!(
+        recorded(&emissions),
+        vec![
+            signal(RingState::Failed, 1),
+            None,
+            signal(RingState::Failed, 2),
+        ]
+    );
 }
 
 #[test]
@@ -445,6 +445,7 @@ fn s4_stt_failure_resets_stt_for_next_turn_cold_state() {
         vec![
             signal(RingState::Listening, 1),
             signal(RingState::Failed, 1),
+            None,
             signal(RingState::Cold, 2),
         ]
     );

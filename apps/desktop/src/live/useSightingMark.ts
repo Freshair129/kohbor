@@ -11,10 +11,12 @@ export function useSightingMark(state: RiskState | null, live: boolean): Sightin
     createSightingState,
   );
   const [now, setNow] = useState(() => performance.now());
-  // Each received risk payload is a new object, so a repeated count is still one reducer step, never a new mark.
+  // Depend on the count, not the object: the capture gate builds a new risk object on every render, and each
+  // dispatch renders again, so an object dependency never settles. A repeated count marks nothing anyway.
+  const visible = state?.visible ?? null;
   useEffect(() => {
-    dispatch({ visible: state?.visible ?? null, live, now: performance.now() });
-  }, [state, live]);
+    dispatch({ visible, live, now: performance.now() });
+  }, [visible, live]);
   useEffect(() => {
     if (!sighting.mark) return;
     const remaining = Math.max(0, SIGHTING_MARK_MS + 1 - (performance.now() - sighting.mark.at));

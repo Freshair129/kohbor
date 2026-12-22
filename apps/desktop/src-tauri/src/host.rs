@@ -948,6 +948,7 @@ impl Host {
                 })
             },
             resume_interval_ms: service::DEFAULT_RESUME_INTERVAL_MS,
+            job_timeout: service::DEFAULT_JOB_TIMEOUT,
             pause_ms_per_key: 1,
             builtin: Some(service::BuiltinPacksConfig {
                 dir: builtin_packs_dir,

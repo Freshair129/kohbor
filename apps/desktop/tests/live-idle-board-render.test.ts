@@ -199,6 +199,7 @@ test("empty, loading and unavailable history render explicit text, no example ro
   assert.match(empty, /วันนี้ยังไม่มีแมตช์/);
   const loading = render({ historyState: "loading", history: null });
   assert.match(loading, /aria-busy="true"/);
+  assert.equal(count(loading, /class="idle-skeleton" role="status" aria-label="กำลังโหลด…"><span><\/span><span><\/span><span><\/span><\/div>/g), 2);
   const failed = render({ historyState: "failed", history: null });
   assert.equal(count(failed, /อ่านประวัติแมตช์ในเครื่องไม่ได้/g), 2);
 });

@@ -359,6 +359,21 @@ pub struct ReplayLibrary {
 }
 
 impl ReplayLibrary {
+    /// The caller holds `operation` so no other writer can change the index between this
+    /// snapshot and the matching commit. Keep the state mutex out of filesystem work.
+    fn index_snapshot_under_operation(&self) -> Result<ReplayIndex, &'static str> {
+        let state = lock(&self.inner.state);
+        if let Some(reason) = state.unavailable {
+            return Err(reason);
+        }
+        Ok(state.index.clone())
+    }
+
+    /// The caller holds `operation`; replacing the index is the transaction's memory commit.
+    fn commit_index_under_operation(&self, index: ReplayIndex) {
+        lock(&self.inner.state).index = index;
+    }
+
     #[cfg(test)]
     pub fn open(
         root: PathBuf,
@@ -713,6 +728,7 @@ impl ReplayLibrary {
 
     pub fn bundle_folder(&self, match_id: &str) -> Result<PathBuf, &'static str> {
         validate_match_id(match_id).map_err(|_| "invalid_match_id")?;
+        let _operation = lock(&self.inner.operation);
         if !lock(&self.inner.state)
             .index
             .entries
@@ -732,45 +748,48 @@ impl ReplayLibrary {
         }
 
         if !enabled {
-            let mut state = lock(&self.inner.state);
-            if state.unavailable.is_none() {
-                let mut next = state.index.clone();
-                let mut cancelled = Vec::new();
-                for entry in &mut next.entries {
-                    if entry.auto_queued && entry.status == ReplayStatus::Queued {
-                        entry.status = ReplayStatus::Available;
-                        entry.auto_queued = false;
-                        entry.storage_bytes = entry.bundle_bytes
-                            + entry_meta_bytes(entry)
-                                .map(|bytes| bytes.len() as u64)
-                                .unwrap_or(0);
-                        cancelled.push(entry.match_id.clone());
-                        if write_meta(&self.inner.root.join(&entry.match_id), entry).is_err() {
-                            crate::log_warn!(
-                                "replay",
-                                "meta_write_failed",
-                                "replay metadata write failed",
-                                code = "REPLAY_META_WRITE_FAILED"
-                            );
-                        }
-                    }
+            let snapshot = {
+                let state = lock(&self.inner.state);
+                if state.unavailable.is_some() {
+                    return;
                 }
-                if !cancelled.is_empty() {
-                    if write_index(&self.inner.root, &next).is_err() {
+                state.index.clone()
+            };
+            let mut next = snapshot;
+            let mut cancelled = Vec::new();
+            for entry in &mut next.entries {
+                if entry.auto_queued && entry.status == ReplayStatus::Queued {
+                    entry.status = ReplayStatus::Available;
+                    entry.auto_queued = false;
+                    entry.storage_bytes = entry.bundle_bytes
+                        + entry_meta_bytes(entry)
+                            .map(|bytes| bytes.len() as u64)
+                            .unwrap_or(0);
+                    cancelled.push(entry.match_id.clone());
+                    if write_meta(&self.inner.root.join(&entry.match_id), entry).is_err() {
                         crate::log_warn!(
                             "replay",
-                            "index_write_failed",
-                            "replay index write failed",
-                            code = "REPLAY_INDEX_WRITE_FAILED"
+                            "meta_write_failed",
+                            "replay metadata write failed",
+                            code = "REPLAY_META_WRITE_FAILED"
                         );
                     }
-                    state.index = next;
-                    drop(state);
-                    for match_id in cancelled {
-                        self.cancel_queued_auto_job(&match_id);
-                    }
-                    self.emit_state_changed();
                 }
+            }
+            if !cancelled.is_empty() {
+                if write_index(&self.inner.root, &next).is_err() {
+                    crate::log_warn!(
+                        "replay",
+                        "index_write_failed",
+                        "replay index write failed",
+                        code = "REPLAY_INDEX_WRITE_FAILED"
+                    );
+                }
+                self.commit_index_under_operation(next);
+                for match_id in cancelled {
+                    self.cancel_queued_auto_job(&match_id);
+                }
+                self.emit_state_changed();
             }
             return;
         }
@@ -804,8 +823,8 @@ impl ReplayLibrary {
             return Err("invalid_library_limits");
         }
         let _operation = lock(&self.inner.operation);
-        let mut state = lock(&self.inner.state);
-        let mut next = state.index.clone();
+        let previous = self.index_snapshot_under_operation()?;
+        let mut next = previous.clone();
         let evicted = self.trim_to_limits_with(&mut next, "", limits)?;
         if expected_evictions.is_some_and(|expected| expected != evicted.len()) {
             return Err("retention_preview_stale");
@@ -814,8 +833,7 @@ impl ReplayLibrary {
         if write_evicted_metadata(&self.inner.root, &next, &evicted).is_err() {
             restore_bundle_evictions(&self.inner.root, &staged);
             for id in &evicted {
-                if state
-                    .index
+                if previous
                     .entries
                     .iter()
                     .find(|entry| &entry.match_id == id)
@@ -834,8 +852,7 @@ impl ReplayLibrary {
         if write_index(&self.inner.root, &next).is_err() {
             restore_bundle_evictions(&self.inner.root, &staged);
             for id in &evicted {
-                if state
-                    .index
+                if previous
                     .entries
                     .iter()
                     .find(|entry| &entry.match_id == id)
@@ -851,8 +868,7 @@ impl ReplayLibrary {
             }
             return Err("storage_unavailable");
         }
-        state.index = next;
-        drop(state);
+        self.commit_index_under_operation(next);
         finish_bundle_evictions(&staged);
         log_evictions(evicted.len());
         *lock(&self.inner.limits) = limits;
@@ -863,8 +879,8 @@ impl ReplayLibrary {
     pub fn set_pinned(&self, match_id: &str, pinned: bool) -> Result<(), &'static str> {
         validate_match_id(match_id).map_err(|_| "invalid_match_id")?;
         let _operation = lock(&self.inner.operation);
-        let mut state = lock(&self.inner.state);
-        let mut next = state.index.clone();
+        let previous = self.index_snapshot_under_operation()?;
+        let mut next = previous.clone();
         let entry = next
             .entries
             .iter_mut()
@@ -876,8 +892,7 @@ impl ReplayLibrary {
         if write_evicted_metadata(&self.inner.root, &next, &evicted).is_err() {
             restore_bundle_evictions(&self.inner.root, &staged);
             for id in &evicted {
-                if state
-                    .index
+                if previous
                     .entries
                     .iter()
                     .find(|entry| &entry.match_id == id)
@@ -901,8 +916,7 @@ impl ReplayLibrary {
             .is_some_and(|updated| write_meta(&self.inner.root.join(match_id), &updated).is_err())
         {
             restore_bundle_evictions(&self.inner.root, &staged);
-            if state
-                .index
+            if previous
                 .entries
                 .iter()
                 .find(|entry| entry.match_id == match_id)
@@ -920,8 +934,7 @@ impl ReplayLibrary {
         if write_index(&self.inner.root, &next).is_err() {
             restore_bundle_evictions(&self.inner.root, &staged);
             for id in &evicted {
-                if state
-                    .index
+                if previous
                     .entries
                     .iter()
                     .find(|entry| &entry.match_id == id)
@@ -935,8 +948,7 @@ impl ReplayLibrary {
                     );
                 }
             }
-            if state
-                .index
+            if previous
                 .entries
                 .iter()
                 .find(|entry| entry.match_id == match_id)
@@ -951,8 +963,7 @@ impl ReplayLibrary {
             }
             return Err("storage_unavailable");
         }
-        state.index = next;
-        drop(state);
+        self.commit_index_under_operation(next);
         finish_bundle_evictions(&staged);
         log_evictions(evicted.len());
         self.emit_state_changed();
@@ -1049,14 +1060,17 @@ impl ReplayLibrary {
         ) {
             Ok(job) => Ok(job),
             Err(error) => {
-                let mut state = lock(&self.inner.state);
-                if state.unavailable.is_none() {
-                    state.index.entries.retain(|entry| {
+                let index = {
+                    let state = lock(&self.inner.state);
+                    state.unavailable.is_none().then(|| state.index.clone())
+                };
+                if let Some(mut index) = index {
+                    index.entries.retain(|entry| {
                         entry.match_id != match_id
                             || entry.source != ReplaySource::OpenDotaFetched
                             || entry.status != ReplayStatus::Available
                     });
-                    if write_index(&self.inner.root, &state.index).is_err() {
+                    if write_index(&self.inner.root, &index).is_err() {
                         crate::log_warn!(
                             "replay",
                             "index_write_failed",
@@ -1064,6 +1078,7 @@ impl ReplayLibrary {
                             code = "REPLAY_INDEX_WRITE_FAILED"
                         );
                     }
+                    self.commit_index_under_operation(index);
                 }
                 Err(error)
             }
@@ -1105,11 +1120,9 @@ impl ReplayLibrary {
             return false;
         };
         let update_result = {
-            let mut state = lock(&self.inner.state);
-            if state.unavailable.is_some() {
+            let Ok(mut next) = self.index_snapshot_under_operation() else {
                 return false;
-            }
-            let mut next = state.index.clone();
+            };
             let Some(entry) = next.entries.iter_mut().find(|entry| {
                 entry.match_id == match_id
                     && entry.source == ReplaySource::OpenDotaFetched
@@ -1123,9 +1136,10 @@ impl ReplayLibrary {
             entry.auto_queued = false;
             entry.storage_bytes =
                 entry.bundle_bytes + entry_meta_bytes(entry).map_or(0, |b| b.len() as u64);
-            let meta_result = write_meta(&self.inner.root.join(&match_id), entry);
+            let updated_entry = entry.clone();
+            let meta_result = write_meta(&self.inner.root.join(&match_id), &updated_entry);
             let index_result = write_index(&self.inner.root, &next);
-            state.index = next;
+            self.commit_index_under_operation(next);
             meta_result.and(index_result)
         };
         let _ = update_result;
@@ -1198,7 +1212,7 @@ impl ReplayLibrary {
         if automatic && !self.inner.auto_analyse.load(Ordering::Acquire) {
             return Err("auto_parse_disabled");
         }
-        let (source_path, source) = {
+        let entry = {
             let state = lock(&self.inner.state);
             if let Some(reason) = state.unavailable {
                 return Err(reason);
@@ -1232,23 +1246,23 @@ impl ReplayLibrary {
                 _ if mode == ParseMode::Reparse => return Err("bundle_not_ready"),
                 _ => {}
             }
-            if mode == ParseMode::Reparse && self.has_active_reparse(match_id) {
-                return Err("already_queued");
-            }
-            let path = if mode == ParseMode::AutomaticFetched {
-                source_override.ok_or("invalid_input")?.to_path_buf()
-            } else if mode == ParseMode::Reparse {
-                let path =
-                    source_path_from_meta(&self.inner.root, match_id).ok_or("source_missing")?;
-                if !path.is_file() {
-                    return Err("source_missing");
-                }
-                path
-            } else {
-                PathBuf::from(&entry.source_path)
-            };
-            (path, entry.source)
+            entry.clone()
         };
+        if mode == ParseMode::Reparse && self.has_active_reparse(match_id) {
+            return Err("already_queued");
+        }
+        let source_path = if mode == ParseMode::AutomaticFetched {
+            source_override.ok_or("invalid_input")?.to_path_buf()
+        } else if mode == ParseMode::Reparse {
+            let path = source_path_from_meta(&self.inner.root, match_id).ok_or("source_missing")?;
+            if !path.is_file() {
+                return Err("source_missing");
+            }
+            path
+        } else {
+            PathBuf::from(&entry.source_path)
+        };
+        let source = entry.source;
         engine::validate_input_path(&source_path).map_err(|failure| {
             if mode == ParseMode::Reparse && !source_path.is_file() {
                 "source_missing"
@@ -1344,57 +1358,53 @@ impl ReplayLibrary {
     pub fn remove(&self, match_id: &str) -> Result<(), &'static str> {
         validate_match_id(match_id).map_err(|_| "invalid_match_id")?;
         let _operation = lock(&self.inner.operation);
-        let removed = {
-            let mut state = lock(&self.inner.state);
-            if let Some(reason) = state.unavailable {
-                return Err(reason);
-            }
-            let entry = state
-                .index
-                .entries
+        let previous = self.index_snapshot_under_operation()?;
+        let entry = previous
+            .entries
+            .iter()
+            .find(|entry| entry.match_id == match_id)
+            .cloned()
+            .ok_or("match_not_found")?;
+        if entry.status == ReplayStatus::Parsing || self.reparse_is_parsing(match_id) {
+            return Err("parse_in_progress");
+        }
+        let path = self.inner.root.join(match_id);
+        let tombstone = self.inner.root.join(format!(
+            ".remove-{}",
+            NEXT_TOMBSTONE_ID.fetch_add(1, Ordering::Relaxed)
+        ));
+        if path.exists() {
+            fs::rename(&path, &tombstone).map_err(|_| "storage_unavailable")?;
+        }
+        let mut next = previous;
+        if entry.source == ReplaySource::DotaReplaysFolder
+            && !next
+                .suppressed_watched_match_ids
                 .iter()
-                .find(|entry| entry.match_id == match_id)
-                .cloned()
-                .ok_or("match_not_found")?;
-            if entry.status == ReplayStatus::Parsing || self.reparse_is_parsing(match_id) {
-                return Err("parse_in_progress");
+                .any(|id| id == match_id)
+        {
+            next.suppressed_watched_match_ids.push(match_id.to_owned());
+        }
+        next.entries
+            .retain(|candidate| candidate.match_id != match_id);
+        let index_write_failed = write_index(&self.inner.root, &next).is_err();
+        if index_write_failed {
+            let tombstone_restore_failed =
+                tombstone.exists() && fs::rename(&tombstone, &path).is_err();
+            if tombstone_restore_failed {
+                crate::log_warn!(
+                    "replay",
+                    "tombstone_restore_failed",
+                    "replay tombstone restore failed",
+                    code = "REPLAY_TOMBSTONE_RESTORE_FAILED"
+                );
             }
-            let path = self.inner.root.join(match_id);
-            let tombstone = self.inner.root.join(format!(
-                ".remove-{}",
-                NEXT_TOMBSTONE_ID.fetch_add(1, Ordering::Relaxed)
-            ));
-            if path.exists() {
-                fs::rename(&path, &tombstone).map_err(|_| "storage_unavailable")?;
-            }
-            let mut next = state.index.clone();
-            if entry.source == ReplaySource::DotaReplaysFolder
-                && !next
-                    .suppressed_watched_match_ids
-                    .iter()
-                    .any(|id| id == match_id)
-            {
-                next.suppressed_watched_match_ids.push(match_id.to_owned());
-            }
-            next.entries
-                .retain(|candidate| candidate.match_id != match_id);
-            if write_index(&self.inner.root, &next).is_err() {
-                if tombstone.exists() && fs::rename(&tombstone, &path).is_err() {
-                    crate::log_warn!(
-                        "replay",
-                        "tombstone_restore_failed",
-                        "replay tombstone restore failed",
-                        code = "REPLAY_TOMBSTONE_RESTORE_FAILED"
-                    );
-                }
-                return Err("storage_unavailable");
-            }
-            state.index = next.clone();
-            tombstone
-        };
+            return Err("storage_unavailable");
+        }
+        self.commit_index_under_operation(next);
         cancel_jobs_for_match(&self.inner.jobs, match_id);
-        if removed.exists() {
-            let _ = fs::remove_dir_all(removed);
+        if tombstone.exists() {
+            let _ = fs::remove_dir_all(tombstone);
         }
         self.emit_state_changed();
         Ok(())
@@ -1402,58 +1412,51 @@ impl ReplayLibrary {
 
     pub fn clear(&self) -> Result<(), &'static str> {
         let _operation = lock(&self.inner.operation);
-        let tombstones = {
-            let mut state = lock(&self.inner.state);
-            if let Some(reason) = state.unavailable {
-                return Err(reason);
-            }
-            let parsing_job = lock(&self.inner.jobs)
+        let previous = self.index_snapshot_under_operation()?;
+        let parsing_job = lock(&self.inner.jobs)
+            .iter()
+            .any(|record| record.public.status == ReplayStatus::Parsing);
+        if parsing_job
+            || previous
+                .entries
                 .iter()
-                .any(|record| record.public.status == ReplayStatus::Parsing);
-            if parsing_job
-                || state
-                    .index
-                    .entries
-                    .iter()
-                    .any(|entry| entry.status == ReplayStatus::Parsing)
-            {
-                return Err("parse_in_progress");
-            }
-            let old_entries = state.index.entries.clone();
-            let mut next = ReplayIndex {
-                suppressed_watched_match_ids: state.index.suppressed_watched_match_ids.clone(),
-                ..ReplayIndex::default()
-            };
-            for entry in &old_entries {
-                if entry.source == ReplaySource::DotaReplaysFolder
-                    && !next.suppressed_watched_match_ids.contains(&entry.match_id)
-                {
-                    next.suppressed_watched_match_ids
-                        .push(entry.match_id.clone());
-                }
-            }
-            let mut tombstones = Vec::new();
-            for entry in &old_entries {
-                let path = self.inner.root.join(&entry.match_id);
-                if path.exists() {
-                    let tombstone = self.inner.root.join(format!(
-                        ".clear-{}",
-                        NEXT_TOMBSTONE_ID.fetch_add(1, Ordering::Relaxed)
-                    ));
-                    if fs::rename(&path, &tombstone).is_err() {
-                        restore_tombstones(&tombstones);
-                        return Err("storage_unavailable");
-                    }
-                    tombstones.push((path, tombstone));
-                }
-            }
-            if write_index(&self.inner.root, &next).is_err() {
-                restore_tombstones(&tombstones);
-                return Err("storage_unavailable");
-            }
-            state.index = next;
-            tombstones
+                .any(|entry| entry.status == ReplayStatus::Parsing)
+        {
+            return Err("parse_in_progress");
+        }
+        let old_entries = previous.entries.clone();
+        let mut next = ReplayIndex {
+            suppressed_watched_match_ids: previous.suppressed_watched_match_ids,
+            ..ReplayIndex::default()
         };
+        for entry in &old_entries {
+            if entry.source == ReplaySource::DotaReplaysFolder
+                && !next.suppressed_watched_match_ids.contains(&entry.match_id)
+            {
+                next.suppressed_watched_match_ids
+                    .push(entry.match_id.clone());
+            }
+        }
+        let mut tombstones = Vec::new();
+        for entry in &old_entries {
+            let path = self.inner.root.join(&entry.match_id);
+            if path.exists() {
+                let tombstone = self.inner.root.join(format!(
+                    ".clear-{}",
+                    NEXT_TOMBSTONE_ID.fetch_add(1, Ordering::Relaxed)
+                ));
+                if fs::rename(&path, &tombstone).is_err() {
+                    restore_tombstones(&tombstones);
+                    return Err("storage_unavailable");
+                }
+                tombstones.push((path, tombstone));
+            }
+        }
+        if write_index(&self.inner.root, &next).is_err() {
+            restore_tombstones(&tombstones);
+            return Err("storage_unavailable");
+        }
+        self.commit_index_under_operation(next);
         for (job_id, _) in lock(&self.inner.jobs)
             .iter()
             .filter(|record| record.public.status == ReplayStatus::Queued)
@@ -1627,7 +1630,7 @@ impl ReplayLibrary {
         let Some(sender) = self.sender.as_ref() else {
             return Ok(0);
         };
-        let mut available = {
+        let available = {
             let state = lock(&self.inner.state);
             if let Some(reason) = state.unavailable {
                 return Err(reason);
@@ -1650,14 +1653,24 @@ impl ReplayLibrary {
                 })
                 .map(|entry| {
                     (
-                        source_modified_unix_ms(&entry.source_path)
-                            .or(Some(entry.created_at_unix_ms)),
+                        entry.source_path.clone(),
                         entry.match_id.clone(),
                         entry.auto_queued,
+                        entry.created_at_unix_ms,
                     )
                 })
                 .collect::<Vec<_>>()
         };
+        let mut available = available
+            .into_iter()
+            .map(|(source_path, match_id, retry, created_at)| {
+                (
+                    source_modified_unix_ms(&source_path).or(Some(created_at)),
+                    match_id,
+                    retry,
+                )
+            })
+            .collect::<Vec<_>>();
         available.sort_by(|left, right| right.0.cmp(&left.0).then_with(|| right.1.cmp(&left.1)));
         let slots = self.remaining_auto_slots();
         let mut queued = 0;
@@ -1724,12 +1737,8 @@ impl ReplayLibrary {
         source: ReplaySource,
     ) -> Result<bool, &'static str> {
         let _operation = lock(&self.inner.operation);
-        let mut state = lock(&self.inner.state);
-        if let Some(reason) = state.unavailable {
-            return Err(reason);
-        }
-        if state
-            .index
+        let previous = self.index_snapshot_under_operation()?;
+        if previous
             .entries
             .iter()
             .any(|entry| entry.match_id == match_id)
@@ -1737,8 +1746,7 @@ impl ReplayLibrary {
             return Ok(false);
         }
         if source == ReplaySource::DotaReplaysFolder
-            && state
-                .index
+            && previous
                 .suppressed_watched_match_ids
                 .iter()
                 .any(|id| id == &match_id)
@@ -1784,7 +1792,7 @@ impl ReplayLibrary {
             let _ = fs::remove_dir_all(&stage);
             return Err(error);
         }
-        let mut next = state.index.clone();
+        let mut next = previous.clone();
         next.entries.push(entry.clone());
         let evicted = match self.trim_to_limits(&mut next, &match_id) {
             Ok(evicted) => evicted,
@@ -1803,8 +1811,7 @@ impl ReplayLibrary {
         if write_evicted_metadata(&self.inner.root, &next, &evicted).is_err() {
             restore_bundle_evictions(&self.inner.root, &staged);
             for id in &evicted {
-                if state
-                    .index
+                if previous
                     .entries
                     .iter()
                     .find(|entry| &entry.match_id == id)
@@ -1824,8 +1831,7 @@ impl ReplayLibrary {
         if fs::rename(&stage, &target).is_err() {
             restore_bundle_evictions(&self.inner.root, &staged);
             for id in &evicted {
-                if state
-                    .index
+                if previous
                     .entries
                     .iter()
                     .find(|entry| &entry.match_id == id)
@@ -1846,8 +1852,7 @@ impl ReplayLibrary {
             let _ = fs::remove_dir_all(&target);
             restore_bundle_evictions(&self.inner.root, &staged);
             for id in &evicted {
-                if state
-                    .index
+                if previous
                     .entries
                     .iter()
                     .find(|entry| &entry.match_id == id)
@@ -1863,8 +1868,7 @@ impl ReplayLibrary {
             }
             return Err("storage_unavailable");
         }
-        state.index = next;
-        drop(state);
+        self.commit_index_under_operation(next);
         finish_bundle_evictions(&staged);
         log_evictions(evicted.len());
         self.emit_state_changed();
@@ -2076,12 +2080,10 @@ impl ReplayLibrary {
         replace_ready: bool,
     ) -> Result<(), engine::EngineFailure> {
         let _operation = lock(&self.inner.operation);
-        let mut state = lock(&self.inner.state);
-        if state.unavailable.is_some() {
-            return Err(engine::EngineFailure::StorageConflict);
-        }
-        let existing = state
-            .index
+        let previous = self
+            .index_snapshot_under_operation()
+            .map_err(|_| engine::EngineFailure::StorageConflict)?;
+        let existing = previous
             .entries
             .iter()
             .find(|candidate| candidate.match_id == entry.match_id)
@@ -2098,7 +2100,7 @@ impl ReplayLibrary {
             return Err(engine::EngineFailure::StorageConflict);
         }
 
-        let mut next = state.index.clone();
+        let mut next = previous.clone();
         next.entries
             .retain(|candidate| candidate.match_id != entry.match_id);
         next.entries.push(entry.clone());
@@ -2125,8 +2127,7 @@ impl ReplayLibrary {
             restore_bundle_evictions(&self.inner.root, &staged);
             restore_tombstones(&tombstones);
             for id in &evicted {
-                if state
-                    .index
+                if previous
                     .entries
                     .iter()
                     .find(|candidate| &candidate.match_id == id)
@@ -2152,8 +2153,7 @@ impl ReplayLibrary {
             restore_bundle_evictions(&self.inner.root, &staged);
             restore_tombstones(&tombstones);
             for id in &evicted {
-                if state
-                    .index
+                if previous
                     .entries
                     .iter()
                     .find(|candidate| &candidate.match_id == id)
@@ -2169,8 +2169,7 @@ impl ReplayLibrary {
             }
             return Err(engine::EngineFailure::StorageConflict);
         }
-        state.index = next;
-        drop(state);
+        self.commit_index_under_operation(next);
         finish_bundle_evictions(&staged);
         log_evictions(evicted.len());
         for (_, tombstone) in tombstones {
@@ -2292,11 +2291,7 @@ impl ReplayLibrary {
         status: ReplayStatus,
         auto_queued: bool,
     ) -> Result<(), &'static str> {
-        let mut state = lock(&self.inner.state);
-        if let Some(reason) = state.unavailable {
-            return Err(reason);
-        }
-        let mut next = state.index.clone();
+        let mut next = self.index_snapshot_under_operation()?;
         let entry = next
             .entries
             .iter_mut()
@@ -2305,9 +2300,10 @@ impl ReplayLibrary {
         entry.status = status;
         entry.auto_queued = auto_queued;
         entry.storage_bytes = entry.bundle_bytes + entry_meta_bytes(entry)?.len() as u64;
-        write_meta(&self.inner.root.join(match_id), entry)?;
+        let updated_entry = entry.clone();
+        write_meta(&self.inner.root.join(match_id), &updated_entry)?;
         write_index(&self.inner.root, &next)?;
-        state.index = next;
+        self.commit_index_under_operation(next);
         Ok(())
     }
 
@@ -2418,10 +2414,13 @@ impl ReplayLibrary {
     }
 
     fn finish_job_failure(&self, request: &ParseRequest, status: ReplayStatus) {
-        if request.mode != ParseMode::Reparse {
-            if let Some(match_id) = &request.match_id {
-                let _ = self.set_entry_auto_status_locked(match_id, status.clone(), false);
-            }
+        let match_id = request
+            .match_id
+            .as_ref()
+            .filter(|_| request.mode != ParseMode::Reparse);
+        if let Some(match_id) = match_id {
+            let _operation = lock(&self.inner.operation);
+            let _ = self.set_entry_auto_status_locked(match_id, status.clone(), false);
         }
         self.set_job_status(&request.job_id, status);
     }
@@ -2497,11 +2496,9 @@ impl ReplayLibrary {
     }
 
     fn set_retry_pending_locked(&self, match_id: &str) {
-        let mut state = lock(&self.inner.state);
-        if state.unavailable.is_some() {
+        let Ok(mut next) = self.index_snapshot_under_operation() else {
             return;
-        }
-        let mut next = state.index.clone();
+        };
         let Some(entry) = next
             .entries
             .iter_mut()
@@ -2514,12 +2511,13 @@ impl ReplayLibrary {
             + entry_meta_bytes(entry)
                 .map(|bytes| bytes.len() as u64)
                 .unwrap_or(0);
-        if write_meta(&self.inner.root.join(match_id), entry).is_err()
+        let updated_entry = entry.clone();
+        if write_meta(&self.inner.root.join(match_id), &updated_entry).is_err()
             || write_index(&self.inner.root, &next).is_err()
         {
             return;
         }
-        state.index = next;
+        self.commit_index_under_operation(next);
     }
 
     fn has_active_reparse(&self, match_id: &str) -> bool {
@@ -2766,6 +2764,10 @@ fn write_index(root: &Path, index: &ReplayIndex) -> Result<(), &'static str> {
     if bytes.len() as u64 > MAX_INDEX_BYTES {
         return Err("storage_unavailable");
     }
+    #[cfg(test)]
+    if replay_write_test_should_fail(ReplayWriteKind::Index) {
+        return Err("storage_unavailable");
+    }
     crate::atomic::write(&root.join("index.json"), &bytes).map_err(|_| "storage_unavailable")
 }
 
@@ -2920,7 +2922,32 @@ fn entry_meta_bytes(entry: &ReplayLibraryEntry) -> Result<Vec<u8>, &'static str>
 fn write_meta(directory: &Path, entry: &ReplayLibraryEntry) -> Result<(), &'static str> {
     fs::create_dir_all(directory).map_err(|_| "storage_unavailable")?;
     let bytes = entry_meta_bytes(entry)?;
+    #[cfg(test)]
+    if replay_write_test_should_fail(ReplayWriteKind::Metadata) {
+        return Err("storage_unavailable");
+    }
     crate::atomic::write(&directory.join("meta.json"), &bytes).map_err(|_| "storage_unavailable")
+}
+
+#[cfg(test)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum ReplayWriteKind {
+    Index,
+    Metadata,
+}
+
+#[cfg(test)]
+type ReplayWriteHook = Box<dyn FnMut(ReplayWriteKind) -> bool>;
+
+#[cfg(test)]
+std::thread_local! {
+    static REPLAY_WRITE_TEST_HOOK: std::cell::RefCell<Option<ReplayWriteHook>> =
+        std::cell::RefCell::new(None);
+}
+
+#[cfg(test)]
+fn replay_write_test_should_fail(kind: ReplayWriteKind) -> bool {
+    REPLAY_WRITE_TEST_HOOK.with(|hook| hook.borrow_mut().as_mut().is_some_and(|hook| hook(kind)))
 }
 
 fn index_usage(index: &ReplayIndex) -> u64 {
@@ -3242,6 +3269,76 @@ mod tests {
         ));
         fs::create_dir_all(&path).unwrap();
         path
+    }
+
+    struct ReplayWriteTestHookGuard;
+
+    impl ReplayWriteTestHookGuard {
+        fn install(hook: impl FnMut(ReplayWriteKind) -> bool + 'static) -> Self {
+            REPLAY_WRITE_TEST_HOOK.with(|slot| {
+                assert!(
+                    slot.borrow().is_none(),
+                    "replay write hook already installed"
+                );
+                *slot.borrow_mut() = Some(Box::new(hook));
+            });
+            Self
+        }
+    }
+
+    impl Drop for ReplayWriteTestHookGuard {
+        fn drop(&mut self) {
+            REPLAY_WRITE_TEST_HOOK.with(|slot| {
+                slot.borrow_mut().take();
+            });
+        }
+    }
+
+    fn probe_unlocked_state_writes(
+        library: &ReplayLibrary,
+        fail: Option<ReplayWriteKind>,
+    ) -> (ReplayWriteTestHookGuard, Arc<AtomicUsize>) {
+        let inner = library.inner.clone();
+        let writes = Arc::new(AtomicUsize::new(0));
+        let writes_for_hook = writes.clone();
+        let hook = ReplayWriteTestHookGuard::install(move |kind| {
+            assert!(
+                inner.state.try_lock().is_ok(),
+                "replay state was locked during a disk write"
+            );
+            writes_for_hook.fetch_add(1, Ordering::Relaxed);
+            fail == Some(kind)
+        });
+        (hook, writes)
+    }
+
+    fn set_auto_status_for_test(
+        library: &ReplayLibrary,
+        match_id: &str,
+        status: ReplayStatus,
+        auto_queued: bool,
+    ) -> Result<(), &'static str> {
+        let _operation = lock(&library.inner.operation);
+        library.set_entry_auto_status_locked(match_id, status, auto_queued)
+    }
+
+    fn update_entry_for_test(
+        library: &ReplayLibrary,
+        match_id: &str,
+        update: impl FnOnce(&mut ReplayLibraryEntry),
+    ) {
+        let _operation = lock(&library.inner.operation);
+        let mut index = library.index_snapshot_under_operation().unwrap();
+        let entry = index
+            .entries
+            .iter_mut()
+            .find(|entry| entry.match_id == match_id)
+            .unwrap();
+        update(entry);
+        let entry = entry.clone();
+        write_meta(&library.inner.root.join(match_id), &entry).unwrap();
+        write_index(&library.inner.root, &index).unwrap();
+        library.commit_index_under_operation(index);
     }
 
     fn controlled_library(
@@ -3609,6 +3706,98 @@ mod tests {
     }
 
     #[test]
+    fn state_mutex_is_unlocked_during_replay_index_and_metadata_writes() {
+        let root = temp_dir("state-unlocked-writes");
+        let library = ReplayLibrary::new_for_tests(root.clone(), ReplayLibraryLimits::default());
+        let dem = write_demo(&root.join("source"), "42");
+        let (hook, writes) = probe_unlocked_state_writes(&library, None);
+
+        seed_ready_bundle(&library, &dem, "42", ReplaySource::ManualPick, "3.1");
+        library.set_pinned("42", true).unwrap();
+        library.set_limits(ReplayLibraryLimits::default()).unwrap();
+        library.set_entry_status("42", ReplayStatus::Ready).unwrap();
+
+        drop(hook);
+        assert!(writes.load(Ordering::Relaxed) >= 9);
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn set_auto_analyse_commits_memory_state_when_index_write_fails() {
+        let root = temp_dir("auto-commit-on-write-failure");
+        let library = ReplayLibrary::new_for_tests(root.clone(), ReplayLibraryLimits::default());
+        let dem = write_demo(&root.join("source"), "42");
+        library
+            .add_available("42".to_owned(), &dem, ReplaySource::ManualPick)
+            .unwrap();
+        set_auto_status_for_test(&library, "42", ReplayStatus::Queued, true).unwrap();
+
+        let (hook, writes) = probe_unlocked_state_writes(&library, Some(ReplayWriteKind::Index));
+        library.set_auto_analyse(false);
+        drop(hook);
+
+        assert_eq!(writes.load(Ordering::Relaxed), 2);
+        let entry = library
+            .list()
+            .unwrap()
+            .matches
+            .into_iter()
+            .find(|entry| entry.match_id == "42")
+            .unwrap();
+        assert_eq!(entry.status, ReplayStatus::Available);
+        assert!(!entry.auto_queued);
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn cancel_queued_fetched_dem_commits_memory_state_when_metadata_write_fails() {
+        let root = temp_dir("fetched-commit-on-write-failure");
+        let active = Arc::new(AtomicBool::new(true));
+        let library = controlled_library(
+            root.clone(),
+            ReplayLibraryLimits::default(),
+            active,
+            Arc::new(|| {}),
+        );
+        let dem = write_demo(&root.join(".staging").join("autofetch"), "321");
+        let job = library.queue_fetched_dem("321", &dem).unwrap();
+        assert_eq!(job.status, ReplayStatus::Queued);
+
+        let (hook, writes) = probe_unlocked_state_writes(&library, Some(ReplayWriteKind::Metadata));
+        assert!(library.cancel_queued_fetched_dem("321", &dem));
+        drop(hook);
+
+        assert_eq!(writes.load(Ordering::Relaxed), 2);
+        assert!(!dem.exists());
+        assert_eq!(
+            library.fetched_status("321"),
+            Some(ReplayStatus::Failed {
+                reason: "cancelled".to_owned()
+            })
+        );
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn remove_keeps_old_state_and_restores_folder_when_index_write_fails() {
+        let root = temp_dir("remove-rollback-on-write-failure");
+        let library = ReplayLibrary::new_for_tests(root.clone(), ReplayLibraryLimits::default());
+        let dem = write_demo(&root.join("source"), "42");
+        library
+            .add_available("42".to_owned(), &dem, ReplaySource::ManualPick)
+            .unwrap();
+
+        let (hook, writes) = probe_unlocked_state_writes(&library, Some(ReplayWriteKind::Index));
+        assert_eq!(library.remove("42"), Err("storage_unavailable"));
+        drop(hook);
+
+        assert_eq!(writes.load(Ordering::Relaxed), 1);
+        assert!(root.join("42").join("meta.json").is_file());
+        assert_eq!(library.list().unwrap().matches.len(), 1);
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
     fn list_reply_keeps_match_id_and_drops_source_paths_and_hashes() {
         let root = temp_dir("list-redaction");
         let library = ReplayLibrary::new_for_tests(root.clone(), ReplayLibraryLimits::default());
@@ -3616,19 +3805,10 @@ mod tests {
         library
             .add_available("424242".to_owned(), &dem, ReplaySource::ManualPick)
             .unwrap();
-        {
-            let mut state = lock(&library.inner.state);
-            let entry = state
-                .index
-                .entries
-                .iter_mut()
-                .find(|entry| entry.match_id == "424242")
-                .unwrap();
+        update_entry_for_test(&library, "424242", |entry| {
             entry.dem_sha256 = Some("private-dem-hash".to_owned());
             entry.engine_sha256 = Some("private-engine-hash".to_owned());
-            write_meta(&root.join("424242"), entry).unwrap();
-            write_index(&root, &state.index).unwrap();
-        }
+        });
         library.record_job(
             &ReplayJob {
                 job_id: "job-private-test".to_owned(),
@@ -3740,9 +3920,7 @@ mod tests {
                 ReplaySource::DotaReplaysFolder,
             )
             .unwrap();
-        library
-            .set_entry_auto_status_locked("204", ReplayStatus::Queued, true)
-            .unwrap();
+        set_auto_status_for_test(&library, "204", ReplayStatus::Queued, true).unwrap();
         library
             .add_available(
                 "205".to_owned(),
@@ -3750,9 +3928,7 @@ mod tests {
                 ReplaySource::DotaReplaysFolder,
             )
             .unwrap();
-        library
-            .set_entry_auto_status_locked("205", ReplayStatus::Parsing, true)
-            .unwrap();
+        set_auto_status_for_test(&library, "205", ReplayStatus::Parsing, true).unwrap();
 
         let reopened = ReplayLibrary::new_for_tests_with_phase(
             root.clone(),
@@ -3806,9 +3982,7 @@ mod tests {
         library
             .add_available("321".to_owned(), &dem, ReplaySource::OpenDotaFetched)
             .unwrap();
-        library
-            .set_entry_auto_status_locked("321", ReplayStatus::Parsing, true)
-            .unwrap();
+        set_auto_status_for_test(&library, "321", ReplayStatus::Parsing, true).unwrap();
         drop(library);
 
         let reopened = ReplayLibrary::new_for_tests(root.clone(), ReplayLibraryLimits::default());
@@ -3880,17 +4054,10 @@ mod tests {
                 .add_available(id.to_owned(), &path, ReplaySource::DotaReplaysFolder)
                 .unwrap();
             library.set_entry_status(id, ReplayStatus::Ready).unwrap();
-            let mut state = lock(&library.inner.state);
-            let entry = state
-                .index
-                .entries
-                .iter_mut()
-                .find(|entry| entry.match_id == id)
-                .unwrap();
-            entry.source_path.clear();
-            entry.created_at_unix_ms = index as u64 + 1;
-            write_meta(&root.join(id), entry).unwrap();
-            write_index(&root, &state.index).unwrap();
+            update_entry_for_test(&library, id, |entry| {
+                entry.source_path.clear();
+                entry.created_at_unix_ms = index as u64 + 1;
+            });
         }
         library.set_pinned("103", false).unwrap();
         let rows = library.list().unwrap().matches;
@@ -3961,19 +4128,12 @@ mod tests {
             library
                 .set_entry_status(match_id, ReplayStatus::Ready)
                 .unwrap();
-            let mut state = lock(&library.inner.state);
-            let entry = state
-                .index
-                .entries
-                .iter_mut()
-                .find(|entry| entry.match_id == match_id)
-                .unwrap();
-            entry.source_path.clear();
-            entry.match_date_utc = Some(ended_at.to_owned());
-            entry.created_at_unix_ms = discovered;
-            entry.bundle_bytes = 1;
-            write_meta(&root.join(match_id), entry).unwrap();
-            write_index(&root, &state.index).unwrap();
+            update_entry_for_test(&library, match_id, |entry| {
+                entry.source_path.clear();
+                entry.match_date_utc = Some(ended_at.to_owned());
+                entry.created_at_unix_ms = discovered;
+                entry.bundle_bytes = 1;
+            });
         }
         let mut projection = lock(&library.inner.state).index.clone();
         let evicted = library
@@ -4023,20 +4183,12 @@ mod tests {
                 .add_available(id.to_owned(), &dem, ReplaySource::DotaReplaysFolder)
                 .unwrap();
             library.set_entry_status(id, ReplayStatus::Ready).unwrap();
-            let mut state = lock(&library.inner.state);
-            if let Some(entry) = state
-                .index
-                .entries
-                .iter_mut()
-                .find(|entry| entry.match_id == id)
-            {
+            update_entry_for_test(&library, id, |entry| {
                 entry.created_at_unix_ms = index as u64 + 1;
                 entry.match_date_utc = Some(format!("2026-11-{:02}T00:00:00Z", index + 1));
                 entry.bundle_bytes = 100;
                 entry.storage_bytes = 200;
-                write_meta(&root.join(id), entry).unwrap();
-                write_index(&root, &state.index).unwrap();
-            }
+            });
         }
         notes
             .write_note("102", "Coach note", "kept after replay eviction")
@@ -4097,18 +4249,11 @@ mod tests {
                 .add_available(id.to_owned(), &dem, ReplaySource::DotaReplaysFolder)
                 .unwrap();
             library.set_entry_status(id, ReplayStatus::Ready).unwrap();
-            let mut state = lock(&library.inner.state);
-            let entry = state
-                .index
-                .entries
-                .iter_mut()
-                .find(|entry| entry.match_id == id)
-                .unwrap();
-            entry.created_at_unix_ms = index as u64 + 1;
-            entry.bundle_bytes = 600;
-            entry.storage_bytes = 700;
-            write_meta(&root.join(id), entry).unwrap();
-            write_index(&root, &state.index).unwrap();
+            update_entry_for_test(&library, id, |entry| {
+                entry.created_at_unix_ms = index as u64 + 1;
+                entry.bundle_bytes = 600;
+                entry.storage_bytes = 700;
+            });
         }
         library
             .set_limits(ReplayLibraryLimits {
@@ -4164,17 +4309,10 @@ mod tests {
             if pinned {
                 library.set_pinned(id, true).unwrap();
             }
-            let mut state = lock(&library.inner.state);
-            let entry = state
-                .index
-                .entries
-                .iter_mut()
-                .find(|entry| entry.match_id == id)
-                .unwrap();
-            entry.storage_bytes = 600;
-            entry.bundle_bytes = 500;
-            write_meta(&root.join(id), entry).unwrap();
-            write_index(&root, &state.index).unwrap();
+            update_entry_for_test(&library, id, |entry| {
+                entry.storage_bytes = 600;
+                entry.bundle_bytes = 500;
+            });
         }
         library
             .set_limits(ReplayLibraryLimits {

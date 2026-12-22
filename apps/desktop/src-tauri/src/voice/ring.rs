@@ -7,7 +7,6 @@ use std::sync::{Arc, Mutex};
 
 pub(crate) const ORB_VOICE_EVENT: &str = "orb://voice";
 
-#[allow(dead_code)] // used by VOICE-ORB-RING-A2 implementation
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum RingState {
@@ -18,18 +17,17 @@ pub(crate) enum RingState {
     Cold,
 }
 
-#[allow(dead_code)] // used by VOICE-ORB-RING-A2 implementation
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
 pub(crate) struct RingSignal {
     pub state: RingState,
+    /// Stays in the host (UI-045: the event carries the state name only). It tells two turns apart, so that the same
+    /// state twice is not dropped as a repeat and a clear goes out between the turns.
+    #[serde(skip)]
     pub turn: u64,
-    pub player_started: bool,
 }
 
-#[allow(dead_code)] // used by VOICE-ORB-RING-A2 implementation
 pub(crate) type RingSink = Box<dyn Fn(Option<RingSignal>) + Send + Sync>;
 
-#[allow(dead_code)] // used by VOICE-ORB-RING-A2 implementation
 pub(crate) struct RingTracker {
     inner: Mutex<Inner>,
     next_ticket: AtomicU64,
@@ -72,7 +70,6 @@ impl Inner {
     }
 }
 
-#[allow(dead_code)] // used by VOICE-ORB-RING-A2 implementation
 impl RingTracker {
     pub(crate) fn new() -> Self {
         Self {
@@ -120,26 +117,34 @@ impl RingTracker {
                 inner.next_ticket = inner.next_ticket.wrapping_add(1);
                 apply_operation(&mut inner, operation)
             };
-            if let Some((sink, signal)) = emission {
-                // A panicking sink must not strand the queue: `dispatching` stays correct and later events still drain.
-                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| sink(signal)));
+            if let Some(emission) = emission {
+                let clear = emission.clear_first.then_some(None);
+                for signal in clear.into_iter().chain([emission.signal]) {
+                    // A panicking sink must not strand the queue: `dispatching` stays correct and later events drain.
+                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        (emission.sink)(signal)
+                    }));
+                }
             }
         }
     }
+}
+
+struct Emission {
+    sink: SharedSink,
+    /// A mark of an earlier turn is still up (only a failure leaves one): clear it, so the window sees the turns apart.
+    clear_first: bool,
+    signal: Option<RingSignal>,
 }
 
 fn signal(inner: &Inner, state: RingState) -> RingSignal {
     RingSignal {
         state,
         turn: inner.turn,
-        player_started: true,
     }
 }
 
-fn apply_operation(
-    inner: &mut Inner,
-    operation: Operation,
-) -> Option<(SharedSink, Option<RingSignal>)> {
+fn apply_operation(inner: &mut Inner, operation: Operation) -> Option<Emission> {
     let emission = match operation {
         Operation::SetSink(sink) => {
             inner.sink = Some(sink);
@@ -201,8 +206,16 @@ fn apply_operation(
     if inner.last_emission == Some(emission) {
         return None;
     }
+    let clear_first = matches!(
+        (inner.last_emission.flatten(), emission),
+        (Some(last), Some(next)) if last.turn != next.turn
+    );
     inner.last_emission = Some(emission);
-    inner.sink.as_ref().map(|sink| (Arc::clone(sink), emission))
+    inner.sink.as_ref().map(|sink| Emission {
+        sink: Arc::clone(sink),
+        clear_first,
+        signal: emission,
+    })
 }
 
 #[cfg(test)]
