@@ -17,7 +17,7 @@ HOOK = Path(__file__).resolve().parents[1] / "hooks" / "pre-push.sample"
 
 FAKE_GATE = """import os, sys
 from pathlib import Path
-assert sys.argv[1:] == ["--rust-only"]
+assert sys.argv[1:] == ["--rust-lint"]
 Path(os.environ["FAKE_GATE_MARKER"]).write_text("ran")
 sys.exit(int(os.environ.get("FAKE_GATE_EXIT", "0")))
 """
