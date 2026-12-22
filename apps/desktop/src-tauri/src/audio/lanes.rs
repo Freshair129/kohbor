@@ -132,6 +132,14 @@ pub enum Control {
         generation: u64,
         pcm: kohbor_audio::pcm::Pcm,
     },
+    /// One C6 interface sound (VOICE-006): an event-less, content-less cue for the voice turn. It
+    /// is admitted at once or dropped, never queued, never waits, and never delays, preempts or
+    /// fades another class. It plays under the process master gain and the global mute. The engine
+    /// reports its reason as `EngineOut::InterfaceSound`, a log line only (no outcome record).
+    InterfaceSound {
+        cue: super::interface::InterfaceCue,
+        pcm: kohbor_audio::pcm::Pcm,
+    },
     Shutdown,
 }
 
@@ -141,6 +149,9 @@ pub enum Offer {
     DroppedOrdinary,
     CriticalOverflow,
 }
+
+/// Lock-free callback used to cancel the active Voice turn on critical admission.
+pub(crate) type TurnPreempt = std::sync::Arc<dyn Fn() + Send + Sync>;
 
 #[derive(Clone)]
 pub struct EngineTx {
@@ -177,6 +188,7 @@ pub struct EngineShared {
     pub voice_preempt: AtomicU8,
     /// Set once at startup. A critical offer calls it after the tick is queued (ADVICE-001).
     advice_preempt: std::sync::OnceLock<crate::voice::manual_advice::AdviceHandle>,
+    turn_preempt: std::sync::OnceLock<TurnPreempt>,
     /// Required-sign-in output gate (S4). Unset in production: the process-wide gate is read instead.
     /// Tests set a private flag so they never share state.
     output_gate: std::sync::OnceLock<Arc<AtomicBool>>,
@@ -199,6 +211,7 @@ impl EngineShared {
             voice_cancel: AtomicU64::new(0),
             voice_preempt: AtomicU8::new(0),
             advice_preempt: std::sync::OnceLock::new(),
+            turn_preempt: std::sync::OnceLock::new(),
             output_gate: std::sync::OnceLock::new(),
         }
     }
@@ -264,6 +277,12 @@ pub enum EngineOut {
         render_thread_priority: Option<i32>,
     },
     Outcome(serde_json::Value),
+    /// The reason of one C6 interface sound request, a closed outcome name. Written as a log line
+    /// only: there is no audio outcome record for C6 (DEC-VOICE-ORB-O5-O8-20261220).
+    InterfaceSound {
+        cue: super::interface::InterfaceCue,
+        reason: kohbor_audio::Outcome,
+    },
     AuditionMatchChanged(bool),
     DeviceLost,
     /// The engine has no usable sink (startup, device loss, rebuild after a panic):
@@ -323,6 +342,9 @@ impl EngineTx {
             if let Some(advice) = self.shared.advice_preempt.get() {
                 advice.preempt_critical();
             }
+            if let Some(hook) = self.shared.turn_preempt.get() {
+                hook();
+            }
         }
         offer
     }
@@ -331,6 +353,11 @@ impl EngineTx {
     /// are ignored.
     pub(crate) fn set_advice_preempt(&self, handle: crate::voice::manual_advice::AdviceHandle) {
         let _ = self.shared.advice_preempt.set(handle);
+    }
+
+    /// Register the Voice cancellation callback. Set once; later calls are ignored.
+    pub(crate) fn set_turn_preempt(&self, hook: TurnPreempt) {
+        let _ = self.shared.turn_preempt.set(hook);
     }
 
     pub fn control(&self, message: Control) -> Result<(), Control> {
@@ -446,6 +473,151 @@ mod tests {
         let shared = Arc::new(EngineShared::new());
         let (tx, rx) = lanes(thread::current(), shared.clone());
         (tx, rx, shared)
+    }
+
+    #[test]
+    fn r1_critical_offer_calls_turn_hook_once_inside_offer_before_engine_steps() {
+        use std::sync::atomic::AtomicU32;
+        let (tx, rx, _) = lanes_for_current_thread();
+        let calls = Arc::new(AtomicU32::new(0));
+        let seen = calls.clone();
+        let (hook_tx, hook_rx) = mpsc::channel();
+        tx.set_turn_preempt(Arc::new(move || {
+            seen.fetch_add(1, Ordering::SeqCst);
+            let _ = hook_tx.send(thread::current().id());
+        }));
+
+        let offer_tx = tx.clone();
+        let (offer_thread_tx, offer_thread_rx) = mpsc::channel();
+        let offer_thread = thread::spawn(move || {
+            let result = offer_tx.offer_tick(tick(1, vec![event(EventId::HealthDanger, 1)]));
+            let _ = offer_thread_tx.send((thread::current().id(), result));
+        });
+        let (calling_thread, result) = offer_thread_rx
+            .recv_timeout(Duration::from_millis(250))
+            .unwrap();
+        assert_eq!(result, Offer::Sent);
+        assert_eq!(
+            hook_rx.recv_timeout(Duration::from_millis(250)).unwrap(),
+            calling_thread
+        );
+        offer_thread.join().unwrap();
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        assert_eq!(rx.critical.try_recv().unwrap().sequence, 1);
+    }
+
+    #[test]
+    fn r2_ordinary_and_empty_offers_never_call_turn_hook() {
+        use std::sync::atomic::AtomicU32;
+        let (tx, _rx, _) = lanes_for_current_thread();
+        let calls = Arc::new(AtomicU32::new(0));
+        let seen = calls.clone();
+        tx.set_turn_preempt(Arc::new(move || {
+            seen.fetch_add(1, Ordering::SeqCst);
+        }));
+        assert_eq!(
+            tx.offer_tick(tick(1, vec![event(EventId::HeroKill, 1)])),
+            Offer::Sent
+        );
+        assert_eq!(tx.offer_tick(tick(2, vec![])), Offer::Sent);
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn r3_unset_turn_hook_preserves_offer_results() {
+        let (tx, rx, _) = lanes_for_current_thread();
+        assert_eq!(tx.offer_tick(tick(1, vec![])), Offer::Sent);
+        assert_eq!(
+            tx.offer_tick(tick(2, vec![event(EventId::HealthDanger, 2)])),
+            Offer::Sent
+        );
+        assert_eq!(rx.ordinary.try_recv().unwrap().sequence, 1);
+        assert_eq!(rx.critical.try_recv().unwrap().sequence, 2);
+        drop(rx.critical);
+        assert_eq!(
+            tx.offer_tick(tick(3, vec![event(EventId::HealthDanger, 3)])),
+            Offer::CriticalOverflow
+        );
+
+        let (tx, _rx, _) = lanes_for_current_thread();
+        for sequence in 0..ORDINARY_LANE as u64 {
+            assert_eq!(tx.offer_tick(tick(sequence, vec![])), Offer::Sent);
+        }
+        assert_eq!(
+            tx.offer_tick(tick(ORDINARY_LANE as u64, vec![])),
+            Offer::DroppedOrdinary
+        );
+    }
+
+    #[test]
+    fn r4_critical_overflow_calls_turn_hook_even_when_disconnected() {
+        use std::sync::atomic::AtomicU32;
+        let (tx, rx, _) = lanes_for_current_thread();
+        let calls = Arc::new(AtomicU32::new(0));
+        let seen = calls.clone();
+        tx.set_turn_preempt(Arc::new(move || {
+            seen.fetch_add(1, Ordering::SeqCst);
+        }));
+        drop(rx.critical);
+        assert_eq!(
+            tx.offer_tick(tick(1, vec![event(EventId::HealthDanger, 1)])),
+            Offer::CriticalOverflow
+        );
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+
+        let (tx, _rx, _) = lanes_for_current_thread();
+        let full_calls = Arc::new(AtomicU32::new(0));
+        let seen = full_calls.clone();
+        tx.set_turn_preempt(Arc::new(move || {
+            seen.fetch_add(1, Ordering::SeqCst);
+        }));
+        for sequence in 0..CRITICAL_LANE as u64 {
+            assert_eq!(
+                tx.offer_tick(tick(sequence, vec![event(EventId::HealthDanger, sequence)])),
+                Offer::Sent
+            );
+        }
+        assert_eq!(
+            tx.offer_tick(tick(99, vec![event(EventId::HealthDanger, 99)])),
+            Offer::CriticalOverflow
+        );
+        assert_eq!(full_calls.load(Ordering::SeqCst), CRITICAL_LANE as u32 + 1);
+    }
+
+    #[test]
+    fn r5_second_turn_hook_registration_is_ignored() {
+        use std::sync::atomic::AtomicU32;
+        let (tx, _rx, _) = lanes_for_current_thread();
+        let first_calls = Arc::new(AtomicU32::new(0));
+        let second_calls = Arc::new(AtomicU32::new(0));
+        let first = first_calls.clone();
+        tx.set_turn_preempt(Arc::new(move || {
+            first.fetch_add(1, Ordering::SeqCst);
+        }));
+        let second = second_calls.clone();
+        tx.set_turn_preempt(Arc::new(move || {
+            second.fetch_add(1, Ordering::SeqCst);
+        }));
+        tx.offer_tick(tick(1, vec![event(EventId::HealthDanger, 1)]));
+        assert_eq!(first_calls.load(Ordering::SeqCst), 1);
+        assert_eq!(second_calls.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn r6_critical_offer_preempts_advice_and_voice_independently() {
+        use crate::voice::manual_advice::AdviceHandle;
+        use std::sync::atomic::AtomicU32;
+        let (tx, _rx, _) = lanes_for_current_thread();
+        let advice = AdviceHandle::default();
+        tx.set_advice_preempt(advice.clone());
+        let calls = Arc::new(AtomicU32::new(0));
+        let seen = calls.clone();
+        tx.set_turn_preempt(Arc::new(move || {
+            seen.fetch_add(1, Ordering::SeqCst);
+        }));
+        tx.offer_tick(tick(1, vec![event(EventId::HealthDanger, 1)]));
+        assert_eq!(advice.critical_count(), 1);
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
     }
 
     // ---- manual advice preempt hook (ADVICE-001) ----

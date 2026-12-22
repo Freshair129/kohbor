@@ -1,0 +1,106 @@
+{
+  "format": "RIFF/WAVE PCM, mono, 48000 Hz, 16-bit",
+  "corpus_voice_id": "rwang",
+  "corpus_manifest_sha256": "c3790b349e1de9cb94d555838ce99f93c9bdcfdcf6a297d1321663db7c0b1592",
+  "files": [
+    {
+      "file": "interface-open.wav",
+      "cue": "open",
+      "kind": "generated tone (not spoken)",
+      "tool": "tools/audio/gen_interface_sounds.py",
+      "parameters": {
+        "notes_hz_ms": [
+          [
+            660.0,
+            60
+          ],
+          [
+            880.0,
+            60
+          ]
+        ],
+        "peak_dbfs": -18.0,
+        "attack_ms": 8.0,
+        "release_ms": 20.0
+      },
+      "output_sha256": "a23a881ebf26efb2badf1a7d1bd5c3e9f4e4efcec0b8b8ad149b8d0f60141527",
+      "output_samples": 5760,
+      "output_duration_ms": 120.0
+    },
+    {
+      "file": "interface-got-it.wav",
+      "cue": "got-it",
+      "kind": "spoken word cut from the RWANG synthetic Thai voice",
+      "source_clip_id": "c020",
+      "source_text": "เรียบร้อยแล้ว",
+      "source_sha256": "dc836127041c610236bc2f8e97d601691da53660480f181ee779b8d461577bdb",
+      "source_sample_rate": 24000,
+      "source_duration_seconds": 0.862,
+      "tool": "tools/audio/cut_interface_voice.py",
+      "parameters": {
+        "silence_threshold_dbfs": -45.0,
+        "lead_in_ms": 5.0,
+        "tail_ms": 30.0,
+        "fade_in_ms": 5.0,
+        "fade_out_ms": 20.0,
+        "fade_shape": "raised cosine",
+        "resample": "Hann-windowed sinc, 16 source samples each side, cutoff at the lower Nyquist",
+        "output_sample_rate": 48000,
+        "peak_dbfs": -18.0
+      },
+      "output_sha256": "6fe6b4a9f1e2f522c2c9a5b91774bbee1531a6ec640e3462b6c3ebffa4412cb4",
+      "output_samples": 41360,
+      "output_duration_ms": 861.7
+    },
+    {
+      "file": "interface-no.wav",
+      "cue": "no",
+      "kind": "spoken word cut from the RWANG synthetic Thai voice",
+      "source_clip_id": "c035",
+      "source_text": "ไม่ได้ครับ",
+      "source_sha256": "8cfee752159b86471726b764b7417e24ac6deac9cadbea85f1d11bf5f1c6f18b",
+      "source_sample_rate": 24000,
+      "source_duration_seconds": 0.637,
+      "tool": "tools/audio/cut_interface_voice.py",
+      "parameters": {
+        "silence_threshold_dbfs": -45.0,
+        "lead_in_ms": 5.0,
+        "tail_ms": 30.0,
+        "fade_in_ms": 5.0,
+        "fade_out_ms": 20.0,
+        "fade_shape": "raised cosine",
+        "resample": "Hann-windowed sinc, 16 source samples each side, cutoff at the lower Nyquist",
+        "output_sample_rate": 48000,
+        "peak_dbfs": -18.0
+      },
+      "output_sha256": "ad324631d40a3279c9b1f8fe57f32405e1bb0d8bea89e2ed68b7fa06bc252ee1",
+      "output_samples": 30562,
+      "output_duration_ms": 636.7
+    },
+    {
+      "file": "interface-blocked.wav",
+      "cue": "blocked",
+      "kind": "spoken word cut from the RWANG synthetic Thai voice",
+      "source_clip_id": "c033",
+      "source_text": "เดี๋ยวก่อน",
+      "source_sha256": "0900d459f4115ae460072fda9ef2cd237ad00958498f526b778189c5c1dcf9de",
+      "source_sample_rate": 24000,
+      "source_duration_seconds": 0.703,
+      "tool": "tools/audio/cut_interface_voice.py",
+      "parameters": {
+        "silence_threshold_dbfs": -45.0,
+        "lead_in_ms": 5.0,
+        "tail_ms": 30.0,
+        "fade_in_ms": 5.0,
+        "fade_out_ms": 20.0,
+        "fade_shape": "raised cosine",
+        "resample": "Hann-windowed sinc, 16 source samples each side, cutoff at the lower Nyquist",
+        "output_sample_rate": 48000,
+        "peak_dbfs": -18.0
+      },
+      "output_sha256": "1a03bc4feb1b46fc7d9f39429c769323de584608ebf9356dc3a8585d33ca4ce3",
+      "output_samples": 33732,
+      "output_duration_ms": 702.8
+    }
+  ]
+}

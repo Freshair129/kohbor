@@ -23,13 +23,15 @@
 //! - The `PTT_HOTKEY_*` codes are not in `contracts/error-catalog.json` (integration owner).
 #![allow(dead_code)]
 
+use crate::command_error::{CommandError, CommandResult};
 use crate::hotkeys::StartFailure;
 use crate::show_hotkey::{Binding, SharedBinding, MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN};
+use crate::util::lock;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 
 pub(crate) type Millis = u64;
 
@@ -490,10 +492,6 @@ pub(crate) struct Service<R: Registrar = NativeRegistrar> {
     gate: Arc<TurnGate>,
 }
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|error| error.into_inner())
-}
-
 fn failure_code(failure: &StartFailure) -> String {
     match failure {
         StartFailure::Registration(code) => format!("PTT_HOTKEY_REGISTER_FAILED:{code}"),
@@ -643,7 +641,7 @@ pub(crate) fn start(app: &tauri::AppHandle) {
 pub(crate) fn ptt_hotkey_get(
     webview: tauri::Webview,
     state: tauri::State<'_, crate::AppState>,
-) -> Result<PttHotkeyReply, String> {
+) -> CommandResult<PttHotkeyReply> {
     crate::commands::require_control(&webview)?;
     Ok(state.ptt_hotkey.reply())
 }
@@ -654,11 +652,12 @@ pub(crate) fn ptt_hotkey_set(
     state: tauri::State<'_, crate::AppState>,
     enabled: bool,
     binding: String,
-) -> Result<PttHotkeyReply, String> {
+) -> CommandResult<PttHotkeyReply> {
     crate::commands::require_control(&webview)?;
     state
         .ptt_hotkey
         .set(enabled, &binding, state.voice.edge_sink())
+        .map_err(CommandError::from)
 }
 
 #[cfg(test)]

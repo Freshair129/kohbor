@@ -7,6 +7,16 @@ mod tests {
     use std::sync::mpsc::sync_channel;
     use std::time::Instant;
 
+    #[test]
+    fn rollback_failure_is_logged_once_per_outage() {
+        let logged = AtomicBool::new(false);
+        assert!(first_failure_in_outage(&logged));
+        assert!(!first_failure_in_outage(&logged));
+        assert!(!first_failure_in_outage(&logged));
+        logged.store(false, Ordering::Relaxed);
+        assert!(first_failure_in_outage(&logged));
+    }
+
     fn root(label: &str) -> PathBuf {
         static NEXT: AtomicU64 = AtomicU64::new(1);
         let path = std::env::temp_dir().join(format!(
@@ -935,7 +945,7 @@ impl RecordingStore {
             .open(&frame_path)
             .map_err(|_| "MINIMAP_RECORDING_WRITE_FAILED".to_owned())?;
         if frame_file.write_all(&png).is_err() {
-            let _ = fs::remove_file(&frame_path);
+            remove_frame_file(&frame_path);
             self.invalidate_sizes();
             return Err("MINIMAP_RECORDING_WRITE_FAILED".to_owned());
         }
@@ -950,8 +960,10 @@ impl RecordingStore {
             .open(&index_path)
             .map_err(|_| "MINIMAP_RECORDING_WRITE_FAILED".to_owned())?;
         if index.write_all(&index_line).is_err() {
-            let _ = index.set_len(old_index_len);
-            let _ = fs::remove_file(&frame_path);
+            if index.set_len(old_index_len).is_err() {
+                warn_rollback_failed();
+            }
+            remove_frame_file(&frame_path);
             self.invalidate_sizes();
             return Err("MINIMAP_RECORDING_WRITE_FAILED".to_owned());
         }
@@ -959,9 +971,11 @@ impl RecordingStore {
 
         if crate::atomic::write(&match_dir.join("manifest.json"), &manifest_bytes).is_err() {
             if let Ok(index) = OpenOptions::new().write(true).open(&index_path) {
-                let _ = index.set_len(old_index_len);
+                if index.set_len(old_index_len).is_err() {
+                    warn_rollback_failed();
+                }
             }
-            let _ = fs::remove_file(&frame_path);
+            remove_frame_file(&frame_path);
             self.invalidate_sizes();
             return Err("MINIMAP_RECORDING_WRITE_FAILED".to_owned());
         }
@@ -970,6 +984,7 @@ impl RecordingStore {
             png.len() as u64,
             (png.len() as u64).saturating_add(index_line.len() as u64),
         );
+        ROLLBACK_FAILURE_LOGGED.store(false, Ordering::Relaxed);
         Ok(RecordOutcome::Recorded)
     }
 
@@ -995,7 +1010,14 @@ impl RecordingStore {
         if total.saturating_add(updated.len() as u64) > total_cap_bytes {
             return;
         }
-        let _ = crate::atomic::write(&path, &updated);
+        if crate::atomic::write(&path, &updated).is_err() {
+            crate::log_warn!(
+                "lab",
+                "manifest_write_failed",
+                "minimap recording manifest write failed",
+                code = "LAB_MINIMAP_MANIFEST_WRITE_FAILED"
+            );
+        }
     }
 
     fn update_dropped_frames(
@@ -1284,6 +1306,34 @@ impl FrameJob {
         Self {
             sample: tests::sample(session_epoch),
             dropped_frames: 0,
+        }
+    }
+}
+
+/// A failed frame write is rolled back (frame file removed, index truncated). That cleanup can
+/// fail on every frame of an outage (full disk, locked file), so it is logged once per outage;
+/// the next recorded frame ends the outage. The log carries no path or error text.
+static ROLLBACK_FAILURE_LOGGED: AtomicBool = AtomicBool::new(false);
+
+fn first_failure_in_outage(logged: &AtomicBool) -> bool {
+    !logged.swap(true, Ordering::Relaxed)
+}
+
+fn warn_rollback_failed() {
+    if first_failure_in_outage(&ROLLBACK_FAILURE_LOGGED) {
+        crate::log_warn!(
+            "lab",
+            "frame_rollback_failed",
+            "minimap recording could not undo a failed frame write",
+            code = "LAB_MINIMAP_ROLLBACK_FAILED"
+        );
+    }
+}
+
+fn remove_frame_file(path: &Path) {
+    if let Err(error) = fs::remove_file(path) {
+        if error.kind() != std::io::ErrorKind::NotFound {
+            warn_rollback_failed();
         }
     }
 }

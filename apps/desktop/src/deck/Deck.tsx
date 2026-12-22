@@ -29,7 +29,10 @@ import type { ShellDestination } from "../shell/state";
 import type { useDotaLauncher } from "../steam/hooks";
 import { PostGameSummary } from "../live/PostGameSummary";
 import { ScoreboardHeader } from "../live/ScoreboardHeader";
+import type { UiEvidenceRendererPatch } from "../lab/uiEvidenceModel";
 import "./deck.css";
+
+import { isLabBundle, reportLabSnapshot } from "../lab/labReportHook";
 
 function useFieldBox<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -54,6 +57,7 @@ function useFieldBox<T extends HTMLElement>() {
 type CachedBenchmarksReply = {
   enabled: boolean;
   state: string;
+  bracket?: number | null;
   benchmarks: PostGameBenchmarkInput["cached"] | null;
 };
 
@@ -298,6 +302,7 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
       if (current) setPostGameBenchmarks({
         heroId,
         enabled: reply.enabled,
+        bracket: reply.bracket ?? null,
         cached: reply.enabled && reply.state === "ready" ? reply.benchmarks : null,
       });
     }).catch(() => { if (current) setPostGameBenchmarks(null); });
@@ -342,6 +347,30 @@ function CenteredLiveField({ locale, status, snapshot, hostLost, steamStatus, ma
   const popoverCard = popoverToShow
     ? [...radiantCards, ...direCards].find(card => card.key === popoverToShow.key) ?? null
     : null;
+  useEffect(() => {
+    if (!isLabBundle()) return;
+    const layoutMode: NonNullable<UiEvidenceRendererPatch["layout_mode"]> = layout === null
+      ? idle ? "idle" : "unmeasured"
+      : layout.mode === "too_small" ? "too_small" : postGameField ? "post_game" : "field";
+    const popoverOpen = popoverToShow !== null && popoverCard !== null && field.box !== null && popoverFit !== null;
+    const patch: UiEvidenceRendererPatch = {
+      field_kind: idle ? "idle" as const : "field" as const,
+      layout_mode: layoutMode,
+      arrangement: responsiveLayout?.mode === "field" ? responsiveLayout.arrangement : null,
+      card_form: responsiveLayout?.mode === "field" ? responsiveLayout.fit.form : postGameField && layout?.mode !== "too_small" ? "full" as const : null,
+      card_sections: responsiveLayout?.mode === "field" ? [...responsiveLayout.fit.show] : null,
+      too_small: layout === null ? null : layout.mode === "too_small",
+      measured_box: field.box,
+      popover: {
+        open: popoverOpen,
+        slot: popoverOpen ? popoverCard?.slot ?? null : null,
+      },
+    };
+    reportLabSnapshot(patch);
+  }, [field.box?.width, field.box?.height, idle, layout?.mode, postGameField, popoverToShow?.key, popoverCard?.slot,
+    popoverFit !== null, responsiveLayout?.mode, responsiveLayout?.mode === "field" ? responsiveLayout.arrangement : null,
+    responsiveLayout?.mode === "field" ? responsiveLayout.fit.form : null,
+    responsiveLayout?.mode === "field" ? responsiveLayout.fit.show.join(",") : null]);
   const popoverNode = popoverToShow && popoverCard && field.box && popoverFit ? (
     <HeroCardPopover rect={popoverRect(popoverToShow.anchor, field.box)}
       label={popoverCard.heroName ?? (locale === "en" ? "Full hero card" : "การ์ดฮีโร่แบบเต็ม")}

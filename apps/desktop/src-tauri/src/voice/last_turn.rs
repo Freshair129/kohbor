@@ -14,20 +14,17 @@
 //! `TapTts`) observe the calls the pipeline already makes. The answer provider returns the whole
 //! reply at once, so `answer_ms` is the full answer time, not a first-token time.
 
+use crate::util::lock;
 use kohbor_voice::answer::{AnswerProvider, AnswerReply};
 use kohbor_voice::pcm::PcmHandoff;
 use kohbor_voice::stt::{SttProvider, SttReply, Transcript};
 use kohbor_voice::tts::{TtsProvider, TtsReadiness, TtsReply};
 use serde::Serialize;
 use std::fmt;
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 const SAMPLE_RATE_HZ: u64 = 16_000;
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|error| error.into_inner())
-}
 
 /// Closed reply of `voice_last_turn`. Text fields hold the user's own speech and the answer.
 #[derive(Clone, Default, PartialEq, Eq, Serialize)]

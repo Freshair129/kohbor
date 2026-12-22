@@ -7,11 +7,13 @@
 //! other process. It is on by default, has a Settings switch and can be remapped; a remap
 //! registers the new key before it releases the old one, so a failed remap keeps the old key.
 
+use crate::command_error::{CommandError, CommandResult};
 use crate::hotkeys::StartFailure;
+use crate::util::lock;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 
 pub(crate) const MOD_ALT: u32 = 0x0001;
 pub(crate) const MOD_CONTROL: u32 = 0x0002;
@@ -509,10 +511,6 @@ pub(crate) struct Service<R: Registrar = NativeRegistrar> {
     remembered_foreground: Mutex<Option<isize>>,
 }
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|error| error.into_inner())
-}
-
 fn failure_code(failure: &StartFailure) -> String {
     match failure {
         StartFailure::Registration(code) => format!("SHOW_HOTKEY_REGISTER_FAILED:{code}"),
@@ -785,7 +783,7 @@ pub(crate) fn shell_hotkey_set(
     state: tauri::State<'_, crate::AppState>,
     enabled: bool,
     binding: String,
-) -> Result<ShowHotkeyReply, String> {
+) -> CommandResult<ShowHotkeyReply> {
     let result = state
         .show_hotkey
         .set(enabled, &binding, press_callback(app.clone()));
@@ -798,7 +796,7 @@ pub(crate) fn shell_hotkey_set(
             code = code.clone()
         ),
     }
-    result
+    result.map_err(CommandError::from)
 }
 
 #[cfg(test)]

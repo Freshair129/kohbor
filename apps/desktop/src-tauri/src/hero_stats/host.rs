@@ -9,6 +9,7 @@ use super::view::{
     build_view, DataState, DraftBarInput, DraftColumnView, DraftPhase, Failure, ViewInput,
 };
 use super::{draft_column_rect, supported_output, Monitor};
+use crate::util::lock;
 use serde_json::Value;
 use std::collections::HashSet;
 use std::path::Path;
@@ -136,7 +137,7 @@ fn request_kind(request: OutgoingRequest) -> &'static str {
         OutgoingRequest::LaneRoles(LaneRole::Off) => "lane_roles_3",
         OutgoingRequest::OwnHeroDurations(_) => "own_durations",
         OutgoingRequest::BenchmarksHeroes => "benchmarks_heroes",
-        OutgoingRequest::Benchmarks(_) => "benchmarks",
+        OutgoingRequest::Benchmarks(..) => "benchmarks",
     }
 }
 
@@ -385,7 +386,14 @@ impl Core {
             self.ledger.set_revocation_pending(true);
             self.failure = Some(Failure::CacheDeleteFailed);
             self.failed_at_ms = Some(now_ms);
-            let _ = self.store.save_ledger(&self.ledger);
+            if self.store.save_ledger(&self.ledger).is_err() {
+                crate::log_warn!(
+                    "draft",
+                    "ledger_save_failed",
+                    "draft statistics ledger save failed",
+                    code = "HERO_STATS_LEDGER_SAVE_FAILED"
+                );
+            }
             self.rebuild_view(now_ms, Instant::now());
             return Err("DRAFT_STATS_CACHE_DELETE_FAILED".to_owned());
         }
@@ -481,8 +489,16 @@ impl Core {
                 if self.last_touched_duration != Some(hero_id) {
                     self.cache.touch_duration(hero_id, now_ms);
                     self.last_touched_duration = Some(hero_id);
-                    if self.prefs.hero_stats_consent && !self.cache_blocked {
-                        let _ = self.store.save_cache(&self.cache);
+                    if self.prefs.hero_stats_consent
+                        && !self.cache_blocked
+                        && self.store.save_cache(&self.cache).is_err()
+                    {
+                        crate::log_warn!(
+                            "draft",
+                            "cache_save_failed",
+                            "hero stats cache save failed",
+                            code = "HERO_STATS_CACHE_SAVE_FAILED"
+                        );
                     }
                 }
             }
@@ -744,7 +760,7 @@ impl Core {
                     });
                 })
             }
-            OutgoingRequest::BenchmarksHeroes | OutgoingRequest::Benchmarks(_) => {
+            OutgoingRequest::BenchmarksHeroes | OutgoingRequest::Benchmarks(..) => {
                 Err(ParseError::InvalidBody)
             }
         };
@@ -1202,12 +1218,6 @@ impl HeroStatsHost {
         // outside its Arc state and observes `stop` before its next poll.
         drop(lock(&self.join).take());
     }
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 fn run_loop(
@@ -2317,7 +2327,7 @@ mod tests {
                 OutgoingRequest::HeroStats => valid_hero_stats(),
                 OutgoingRequest::LaneRoles(_) => b"[]".to_vec(),
                 OutgoingRequest::OwnHeroDurations(_) => unreachable!(),
-                OutgoingRequest::BenchmarksHeroes | OutgoingRequest::Benchmarks(_) => {
+                OutgoingRequest::BenchmarksHeroes | OutgoingRequest::Benchmarks(..) => {
                     unreachable!()
                 }
             };

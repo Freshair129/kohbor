@@ -1,6 +1,7 @@
 //! Read-only post-game replay lookup keyed by the active host session record.
 
 use crate::analytics::AnalyticsService;
+use crate::command_error::CommandResult;
 use crate::intake::LastFinishedMatchRecord;
 use crate::match_history::MatchEntry;
 use crate::replay_library::{ReplayBundle, ReplayLibrary, ReplayLibraryEntry, ReplayStatus};
@@ -416,9 +417,9 @@ pub(crate) fn post_game_replay_summary(
     analytics: State<'_, AnalyticsService>,
     library: State<'_, ReplayLibrary>,
     session_epoch: Option<u64>,
-) -> Result<PostGameReplayReply, String> {
+) -> CommandResult<PostGameReplayReply> {
     if webview.label() != "control" {
-        return Err("window_not_allowed".to_owned());
+        return Err("window_not_allowed".into());
     }
     let Some(record) = read_last_finished_match(&state.settings_dir)
         .filter(|record| session_epoch.is_none_or(|epoch| record.epoch == epoch))
@@ -463,9 +464,9 @@ pub(crate) fn post_game_replay_state(
     analytics: State<'_, AnalyticsService>,
     library: State<'_, ReplayLibrary>,
     session_epoch: Option<u64>,
-) -> Result<PostGameReplayStateReply, String> {
+) -> CommandResult<PostGameReplayStateReply> {
     if webview.label() != "control" {
-        return Err("window_not_allowed".to_owned());
+        return Err("window_not_allowed".into());
     }
     let record = read_last_finished_match(&state.settings_dir)
         .filter(|record| session_epoch.is_none_or(|epoch| record.epoch == epoch));

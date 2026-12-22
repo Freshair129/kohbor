@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test, { after, before } from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { createTestViteServer } from "./support/viteTestServer.ts";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import { CURRENT, entry, history, perfDigest } from "./fixtures/performanceFixture.mjs";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
@@ -18,7 +19,7 @@ const el = React.createElement;
 const html = (node: React.ReactNode) => renderToStaticMarkup(node as never);
 
 before(async () => {
-  server = await createServer({ root: new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, logLevel: "silent", optimizeDeps: { noDiscovery: true } });
+  server = await createTestViteServer();
   tab = await server.ssrLoadModule("/src/analytics/PerformanceTab.tsx");
   model = await server.ssrLoadModule("/src/analytics/performanceModel.mjs");
   page = await server.ssrLoadModule("/src/analytics/MatchPage.tsx");

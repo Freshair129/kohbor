@@ -57,6 +57,7 @@ A map, not evidence. Decisions, requirements, contracts, code and tests outrank 
 - Evidence: `docs/delivery/evidence/objective-timers-live/README.md` (owner-observed live run of the map-objective card on integ 9c96013; receipt PASS for its named scenario only).
 - Code: `crates/kohbor-events`, `crates/kohbor-audio`, `crates/kohbor-audio-native`, `apps/desktop/src-tauri/src/{audio,media}`.
 - Related Lab scoreboard clip code maps to `apps/desktop/src-tauri/src/lab_debug_clips/` and `apps/desktop/src-tauri/src/lab.rs` (`docs/design/KOHBOR-LAB.md`).
+- Lab UI evidence sets (pure core W2, topology probe W3, viewer renderer W9 and whole-monitor screen copy W4 and view capture W5 through WebView2 with a monitor-crop fallback, and the W6a service core (worker thread, saved switch, set writing, Windows monitor and Dota adapter); wired into the Lab host by W6b: six Lab commands, host adapters, phase and draft-screen hooks; W7 adds the strict renderer-report command and the renderer reporter, Lab panel and header chip under `apps/desktop/src/lab/`; window, topology and renderer-silence triggers, the hotkey and the release-gate scan are not built yet, and none of it has run natively) map to `apps/desktop/src-tauri/src/lab_ui_evidence/`, one declaration in `apps/desktop/src-tauri/src/lab.rs` and `apps/desktop/src/lab/` (LAB-003, DEC-LAB-UI-EVIDENCE).
 - Related mixer apply logging maps to `apps/desktop/src-tauri/src/mixer/`; this module is outside this card's listed write areas (`apps/desktop/src-tauri/src/mixer/mod.rs`).
 
 ## 6. Traps and lessons
@@ -70,7 +71,7 @@ A map, not evidence. Decisions, requirements, contracts, code and tests outrank 
 - The WASAPI sink never reopens after device loss, keeps the old endpoint after a default-device change, blocks in `start()` and joins in `Drop`; open and drop it only on the device supervisor thread. `kohbor-audio-native` compiles on Windows only. S3-5 F5 and section 8.
 - Review by reading found a blocker the step-boundary tests could not see (a device may outlive the deadline), which produced the single-slot Sink contract: keep a read-only review before the lead's diff read on every R2 slice. AGENT-WORKFLOW section 7.4; SPRINT-ROADMAP backlog S3-2..S3-3.
 - After any dependency edit read `git diff Cargo.lock`: an offline edit once downgraded 11 unrelated packages. One writer per crate: two workers in one crate break each other's build. AGENT-WORKFLOW section 7.4.
-- Mute silences C1 to C5 and reports AUDIO_MUTED; a separate keep-safety-audible option would be a new feature and is not proposed. Acoustic acceptance runs unmuted. EVENT-AUDIO-SPEC section 4.
+- Mute silences C1 to C6 (C6 is the interface sound class added 2026-12-19, VOICE-006) and reports AUDIO_MUTED; a separate keep-safety-audible option would be a new feature and is not proposed. Acoustic acceptance runs unmuted. EVENT-AUDIO-SPEC section 4.
 
 ## 7. Who may write, how to claim, how to ask
 

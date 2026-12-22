@@ -4,6 +4,8 @@
 //! only a status, display name, avatar URL, and the live-match hand-off guard.
 
 use crate::account_gate::{self, GateInput, GateRecord, GateStore, Probe};
+use crate::command_error::{CommandError, CommandResult};
+use crate::util::hex_value;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -599,20 +601,41 @@ impl SupabaseAuth {
             .is_err()
         {
             if self.cancelled_since(cancel_epoch) {
-                let _ = self.remove_refresh_token();
+                if self.remove_refresh_token().is_err() {
+                    crate::log_warn!(
+                        "account",
+                        "refresh_token_remove_failed",
+                        "account refresh token removal failed",
+                        code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+                    );
+                }
                 revoke_local_session(&tokens.access_token);
                 return self.snapshot(Some("signed_out"));
             }
             return self.snapshot(Some("service_unavailable"));
         }
         if self.cancelled_since(cancel_epoch) {
-            let _ = self.remove_refresh_token();
+            if self.remove_refresh_token().is_err() {
+                crate::log_warn!(
+                    "account",
+                    "refresh_token_remove_failed",
+                    "account refresh token removal failed",
+                    code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+                );
+            }
             revoke_local_session(&tokens.access_token);
             return self.snapshot(Some("signed_out"));
         }
         let Ok(mut session) = self.inner.session.lock() else {
             if self.cancelled_since(cancel_epoch) {
-                let _ = self.remove_refresh_token();
+                if self.remove_refresh_token().is_err() {
+                    crate::log_warn!(
+                        "account",
+                        "refresh_token_remove_failed",
+                        "account refresh token removal failed",
+                        code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+                    );
+                }
                 revoke_local_session(&tokens.access_token);
                 return self.snapshot(Some("signed_out"));
             }
@@ -620,7 +643,14 @@ impl SupabaseAuth {
         };
         if self.cancelled_since(cancel_epoch) {
             drop(session);
-            let _ = self.remove_refresh_token();
+            if self.remove_refresh_token().is_err() {
+                crate::log_warn!(
+                    "account",
+                    "refresh_token_remove_failed",
+                    "account refresh token removal failed",
+                    code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+                );
+            }
             revoke_local_session(&tokens.access_token);
             return self.snapshot(Some("signed_out"));
         }
@@ -635,7 +665,14 @@ impl SupabaseAuth {
                 ..AuthSession::default()
             };
             drop(session);
-            let _ = self.remove_refresh_token();
+            if self.remove_refresh_token().is_err() {
+                crate::log_warn!(
+                    "account",
+                    "refresh_token_remove_failed",
+                    "account refresh token removal failed",
+                    code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+                );
+            }
             if let Some(access) = access {
                 revoke_local_session(&access);
             }
@@ -674,7 +711,14 @@ impl SupabaseAuth {
         };
         // The server request is best effort when offline. Local sign-out always removes the
         // protected refresh token, so the app cannot silently restore this session next launch.
-        let _ = post_json("/auth/v1/logout?scope=local", &[], access.as_deref());
+        if post_json("/auth/v1/logout?scope=local", &[], access.as_deref()).is_err() {
+            crate::log_warn!(
+                "account",
+                "server_logout_failed",
+                "server logout request failed",
+                code = "ACCOUNT_LOGOUT_REQUEST_FAILED"
+            );
+        }
         let remove_result = match fs::remove_file(&self.inner.refresh_path) {
             Ok(()) => Ok(()),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
@@ -846,14 +890,28 @@ impl SupabaseAuth {
 
     fn persist_rotated_refresh_token(&self, refresh_token: &str) -> Result<(), AuthFailure> {
         // The refresh response invalidated the previous token; don't leave it as a restart fallback.
-        let _ = self.remove_refresh_token();
+        if self.remove_refresh_token().is_err() {
+            crate::log_warn!(
+                "account",
+                "refresh_token_remove_failed",
+                "account refresh token removal failed",
+                code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+            );
+        }
         if self.persist_refresh_token(refresh_token).is_ok()
             || self.persist_refresh_token(refresh_token).is_ok()
         {
             return Ok(());
         }
         // Keep the rotated token in memory and remove any stale or partial on-disk value.
-        let _ = self.remove_refresh_token();
+        if self.remove_refresh_token().is_err() {
+            crate::log_warn!(
+                "account",
+                "refresh_token_remove_failed",
+                "account refresh token removal failed",
+                code = "ACCOUNT_TOKEN_REMOVE_FAILED"
+            );
+        }
         Err(AuthFailure::Storage)
     }
 
@@ -1291,15 +1349,6 @@ fn percent_decode(value: &str) -> Option<String> {
     String::from_utf8(output).ok()
 }
 
-fn hex_value(value: u8) -> Option<u8> {
-    match value {
-        b'0'..=b'9' => Some(value - b'0'),
-        b'a'..=b'f' => Some(value - b'a' + 10),
-        b'A'..=b'F' => Some(value - b'A' + 10),
-        _ => None,
-    }
-}
-
 fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
     let mut difference = left.len() ^ right.len();
     let max = left.len().max(right.len());
@@ -1534,13 +1583,20 @@ fn post_json(
 }
 
 fn revoke_local_session(access_token: &str) {
-    let _ = post_json("/auth/v1/logout?scope=local", &[], Some(access_token));
+    if post_json("/auth/v1/logout?scope=local", &[], Some(access_token)).is_err() {
+        crate::log_warn!(
+            "account",
+            "server_logout_failed",
+            "server logout request failed",
+            code = "ACCOUNT_LOGOUT_REQUEST_FAILED"
+        );
+    }
 }
 
 #[tauri::command]
 pub(crate) async fn account_status(
     auth: tauri::State<'_, SupabaseAuth>,
-) -> Result<AccountUiStatus, String> {
+) -> CommandResult<AccountUiStatus> {
     let service = auth.inner().clone();
     let fallback = service.clone();
     let status = tauri::async_runtime::spawn_blocking(move || service.status())
@@ -1552,7 +1608,7 @@ pub(crate) async fn account_status(
 #[tauri::command]
 pub(crate) async fn account_sign_in(
     auth: tauri::State<'_, SupabaseAuth>,
-) -> Result<AccountUiStatus, String> {
+) -> CommandResult<AccountUiStatus> {
     let service = auth.inner().clone();
     let fallback = service.clone();
     let status = tauri::async_runtime::spawn_blocking(move || service.sign_in())
@@ -1567,16 +1623,24 @@ pub(crate) fn account_cancel_sign_in(auth: tauri::State<'_, SupabaseAuth>) {
 }
 
 #[tauri::command]
-pub(crate) async fn account_sign_out(auth: tauri::State<'_, SupabaseAuth>) -> Result<(), String> {
+pub(crate) async fn account_sign_out(auth: tauri::State<'_, SupabaseAuth>) -> CommandResult<()> {
     let service = auth.inner().clone();
     tauri::async_runtime::spawn_blocking(move || service.sign_out())
         .await
         .map_err(|_| "ACCOUNT_SIGN_OUT_FAILED".to_owned())?
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn account_commands_have_no_string_error() {
+        crate::command_error::assert_no_string_error_commands(
+            "account_supabase.rs",
+            include_str!("account_supabase.rs"),
+        );
+    }
+
     use super::{
         bind_loopback, browser_open_fields, callback_decision, callback_failure_category,
         new_pkce_verifier, parse_callback, pkce_challenge, utf16_nul_terminated, AuthFailure,

@@ -28,7 +28,7 @@ import {
 import type { RuntimeStatus } from "./types";
 import "./styles.css";
 import "./enemyTimers.css";
-import { installFrontendLogging } from "./logs/frontend";
+import { installFrontendLogging, logUiState } from "./logs/frontend";
 import { logHostInvoke } from "./logs/host";
 
 const root = document.getElementById("root");
@@ -55,12 +55,12 @@ document.documentElement.classList.toggle("timers-body", timersView);
 document.body.classList.toggle("timers-body", timersView);
 
 function TimersStage() {
-  const [view, setView] = useState<{ visible: boolean; reason: string | null; build?: number | null; table_build?: number | null; cooldowns_estimated?: boolean; enemies: EnemyTimerRow[]; timers: RunningTimer[] } | null>(null);
+  const [view, setView] = useState<{ visible: boolean; reason: string | null; build?: number | null; table_build?: number | null; cooldowns_estimated?: boolean; table_source?: string | null; enemies: EnemyTimerRow[]; timers: RunningTimer[] } | null>(null);
   useEffect(() => {
     let stopped = false;
     const refresh = async () => {
       try {
-        const result = await invoke<{ visible: boolean; reason: string | null; build?: number | null; table_build?: number | null; cooldowns_estimated?: boolean; enemies_known?: number; enemies: Array<Omit<EnemyTimerRow, "heroId"> & { hero_id: string | null }>; timers: RunningTimer[] }>("enemy_timers_list");
+        const result = await invoke<{ visible: boolean; reason: string | null; build?: number | null; table_build?: number | null; cooldowns_estimated?: boolean; table_source?: string | null; enemies_known?: number; enemies: Array<Omit<EnemyTimerRow, "heroId"> & { hero_id: string | null }>; timers: RunningTimer[] }>("enemy_timers_list");
         if (!stopped) setView({ ...result, enemies: result.enemies.map(({ hero_id, ...row }) => ({ ...row, heroId: hero_id ?? null })) });
       } catch { if (!stopped) setView({ visible: false, reason: "สถานะตัวจับเวลาไม่พร้อม", enemies: [], timers: [] }); }
     };
@@ -71,10 +71,10 @@ function TimersStage() {
   // Hidden reasons are for the log only; the player never sees an error code on the game screen.
   if (!view?.visible) return null;
   return <EnemyTimersOverlay rows={view.enemies} timers={view.timers}
-    estimate={{ estimated: view.cooldowns_estimated, tableBuild: view.table_build, installedBuild: view.build }}
-    onStart={(slot, kind) => { void invoke("enemy_timers_start", { slot, kind }).catch(() => {}); }}
-    onSetLevel={(slot, level) => { void invoke("enemy_timers_set_level", { slot, level }).catch(() => {}); }}
-    onReset={(slot, kind) => { void invoke("enemy_timers_reset", { slot, kind }).catch(() => {}); }} />;
+    estimate={{ estimated: view.cooldowns_estimated, tableBuild: view.table_build, installedBuild: view.build, tableSource: view.table_source }}
+    onStart={(slot, kind) => { void invoke("enemy_timers_start", { slot, kind }).catch(() => { logUiState("command_failed", { surface: "enemy_timers", action: "start" }); }); }}
+    onSetLevel={(slot, level) => { void invoke("enemy_timers_set_level", { slot, level }).catch(() => { logUiState("command_failed", { surface: "enemy_timers", action: "set_level" }); }); }}
+    onReset={(slot, kind) => { void invoke("enemy_timers_reset", { slot, kind }).catch(() => { logUiState("command_failed", { surface: "enemy_timers", action: "reset" }); }); }} />;
 }
 
 function mediaFromOverlayStatus(payload: unknown): RuntimeStatus["media"] | null {

@@ -26,7 +26,7 @@ const dateMs = value => {
 };
 
 /** The own hero's row of the end-of-match scoreboard, or null when the digest or the hero is missing. */
-function ownMetrics(digest, heroId) {
+export function ownMetrics(digest, heroId) {
   if (!digest || typeof digest !== "object" || !text(heroId)) return null;
   const board = buildMatchSummaryViewModel(digest).scoreboard;
   const row = [...board.radiant.rows, ...board.dire.rows].find(item => item.heroId === heroId);

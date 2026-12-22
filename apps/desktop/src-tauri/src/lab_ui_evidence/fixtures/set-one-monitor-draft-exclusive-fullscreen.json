@@ -1,0 +1,137 @@
+{
+  "$comment": "ILLUSTRATIVE EXAMPLE for DESIGN.md section E. Every value is invented to show the shape. Case: ONE monitor, the match enters the draft, Dota runs in exclusive fullscreen so the shared monitor frame is NOT captured (recorded as unavailable with a reason); Kohbor's own view is still captured through WebView2 although the window is covered. Whether CapturePreview really works for a covered window is a SPIKE question (section 6); this file shows the record shape if it does.",
+  "schema": "kohbor-lab-ui-evidence-set/1",
+  "schema_version": 1,
+  "evidence_id": "20261221T120305Z-uie-7c1a92fc6-9m2xa.e0003",
+  "run_id": "20261221T120305Z-uie-7c1a92fc6-9m2xa",
+  "seq": 3,
+  "folder": "e0003_121944Z_phase-changed",
+  "triggers": [
+    {
+      "kind": "phase_changed",
+      "source": "host",
+      "fired_mono_ms": 998210,
+      "detail": { "from": "none", "to": "draft", "session_epoch": 1797853184 }
+    },
+    {
+      "kind": "live_layout_changed",
+      "source": "renderer",
+      "fired_mono_ms": 998870,
+      "detail": { "from": "idle", "to": "field:columns:row" }
+    }
+  ],
+  "captured_at_utc": "2026-12-21T12:19:44.090Z",
+  "captured_unix_ms": 1797855584090,
+  "mono_ms": 999230,
+  "settle_ms": 1000,
+  "topology": {
+    "class": "single_monitor_shared",
+    "monitor_count": 1,
+    "monitors": [
+      { "monitor_index": 0, "primary": true, "rect": { "x": 0, "y": 0, "width": 1920, "height": 1080 }, "scale_factor": 1.0, "roles": ["dota", "kohbor_control"] }
+    ],
+    "topology_seq": 1,
+    "changed_since_run_start": false
+  },
+  "artifacts": [
+    {
+      "artifact_id": "20261221T120305Z-uie-7c1a92fc6-9m2xa.e0003.kohbor-view",
+      "role": "kohbor_view",
+      "file": "e0003.kohbor-view.png",
+      "format": "png",
+      "byte_size": 301557,
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb0001",
+      "pixel_width": 944,
+      "pixel_height": 993,
+      "method": "webview2_capture_preview",
+      "monitor_index": 0,
+      "monitor_rect": { "x": 0, "y": 0, "width": 1920, "height": 1080 },
+      "source_rect": null,
+      "scale_factor": 1.0,
+      "contains": ["kohbor_control"],
+      "captured_mono_ms": 999391,
+      "t_rel_ms": 161,
+      "pixel_check": { "all_black": false, "single_colour": false }
+    }
+  ],
+  "unavailable": [
+    {
+      "target": "shared_monitor",
+      "reason": "dota_exclusive_fullscreen",
+      "detail": "notification state reported a full-screen Direct3D application; the GDI screen copy was not attempted; no file was written"
+    }
+  ],
+  "timing": {
+    "t0_mono_ms": 999230,
+    "monitor_skew_ms": null,
+    "view_lag_ms": 161,
+    "skew_limit_ms": 100,
+    "skew_exceeded": false
+  },
+  "state": {
+    "host": {
+      "phase": "draft",
+      "phase_since": "observed_change",
+      "phase_age_ms": 1020,
+      "session_epoch": 1797853184,
+      "draft_screen": "hero_selection",
+      "game_clock_s": null,
+      "gsi": { "intake_state": "receiving", "last_admitted_age_ms": 180, "ownership": "verified" },
+      "steam": { "steam_running": true, "dota_running": true, "launch_pending": false },
+      "capture": { "phase": "idle", "paused": false, "phase_reason": null }
+    },
+    "renderer": {
+      "report_state": "fresh",
+      "source": "renderer_reported",
+      "report_seq": 88,
+      "report_age_ms": 360,
+      "page": "live",
+      "field_kind": "field",
+      "idle_headline": null,
+      "layout_mode": "field",
+      "arrangement": "columns",
+      "card_form": "row",
+      "card_sections": ["mana", "kda", "name"],
+      "too_small": false,
+      "second_monitor_setting": "off",
+      "pinned_side": null,
+      "popover": { "open": false, "slot": null },
+      "measured_box": { "width": 928, "height": 902 },
+      "viewport": { "inner_width": 944, "inner_height": 993, "device_pixel_ratio": 1.0 },
+      "phase_seen": "draft",
+      "host_lost": false,
+      "locale": "th"
+    },
+    "agreement": { "phase": "agree", "geometry": "agree", "detail": null },
+    "kohbor_window": {
+      "state": "visible",
+      "outer_rect": { "x": 953, "y": 0, "width": 974, "height": 1047 },
+      "inner_size": { "width": 944, "height": 993 },
+      "scale_factor": 1.0,
+      "monitor_index": 0,
+      "foreground": false,
+      "maximized": false
+    },
+    "dota": {
+      "process_state": "running",
+      "window_state": "visible",
+      "rect": { "x": 0, "y": 0, "width": 1920, "height": 1080 },
+      "monitor_index": 0,
+      "fullscreen_hint": "exclusive_fullscreen",
+      "foreground": true,
+      "occluded": null
+    },
+    "overlays": { "visible_to_capture": true }
+  },
+  "budget": {
+    "run_auto_sets": 3,
+    "run_manual_sets": 0,
+    "run_bytes": 1120934,
+    "total_bytes_after": 214002118,
+    "total_cap_bytes": 1000000000
+  },
+  "redaction": "none: frames are unredacted",
+  "privacy": "whole-monitor frames: can show other players' names and avatars, chat, and any other window on the captured monitors; local only, never uploaded; delete the folder to remove it",
+  "evidence": "diagnostic only, not acceptance evidence for any class",
+  "evidence_role": "diagnostic_attachment"
+}

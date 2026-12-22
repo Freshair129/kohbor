@@ -11,14 +11,16 @@
 
 use super::host::StatusState;
 use super::live_context::{facts_from_snapshot, LIVE_STATE_MAX_AGE_MS};
+use super::ring::{RingSink, RingTracker};
 use super::worker::{CancelKind, SttModel, VoiceEvent};
+use crate::util::lock;
 use kohbor_voice::Millis;
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::VecDeque;
 use std::fmt;
 use std::sync::atomic::{AtomicU8, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 
 /// Newest entries kept; the oldest is dropped first.
 pub(crate) const RING_CAPACITY: usize = 32;
@@ -28,10 +30,6 @@ pub(crate) const STT_BUDGET_MS: Millis = 5_000;
 pub(crate) const ANSWER_BUDGET_MS: Millis = 6_000;
 pub(crate) const TTS_FIRST_AUDIO_BUDGET_MS: Millis = 3_000;
 pub(crate) const TURN_CAP_MS: Millis = 15_000;
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|error| error.into_inner())
-}
 
 /// Closed names of what happened. A new variant is a conscious change to this list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -172,6 +170,7 @@ struct Inner {
 pub(crate) struct LiveTrace {
     clock: Arc<dyn Fn() -> Millis + Send + Sync>,
     inner: Arc<Mutex<Inner>>,
+    ring: Arc<RingTracker>,
 }
 
 impl fmt::Debug for LiveTrace {
@@ -226,6 +225,7 @@ impl LiveTrace {
                 state_since: now,
                 ..Inner::default()
             })),
+            ring: Arc::new(RingTracker::new()),
         }
     }
 
@@ -239,6 +239,12 @@ impl LiveTrace {
         for live in events_for(event) {
             Self::push(&mut inner, *live, now);
         }
+        drop(inner);
+        self.ring.observe(event);
+    }
+
+    pub(crate) fn set_ring_sink(&self, sink: RingSink) {
+        self.ring.set_sink(sink);
     }
 
     /// The first audible clause of the turn was synthesised (once per turn).
@@ -450,6 +456,39 @@ mod tests {
         );
         assert!(snap.events.iter().all(|e| e.turn == 1));
         assert_eq!(snap.events[0].ago_ms, 4_400);
+    }
+
+    #[test]
+    fn observe_forwards_a_full_turn_to_the_ring_sink_with_closed_fields_only() {
+        let (trace, _clock) = rig();
+        let emissions = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let sink_emissions = Arc::clone(&emissions);
+        trace.set_ring_sink(Box::new(move |emission| {
+            sink_emissions.lock().unwrap().push(emission);
+        }));
+
+        for event in [
+            VoiceEvent::Preparing,
+            VoiceEvent::Listening,
+            VoiceEvent::Transcribing,
+            VoiceEvent::Answering,
+            VoiceEvent::Speaking,
+            VoiceEvent::Completed,
+        ] {
+            trace.observe(&event);
+        }
+
+        let payload = serde_json::to_value(emissions.lock().unwrap().clone()).unwrap();
+        assert_eq!(
+            payload,
+            serde_json::json!([
+                {"state": "cold", "turn": 1, "player_started": true},
+                {"state": "listening", "turn": 1, "player_started": true},
+                {"state": "working", "turn": 1, "player_started": true},
+                {"state": "speaking", "turn": 1, "player_started": true},
+                null
+            ])
+        );
     }
 
     #[test]

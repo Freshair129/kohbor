@@ -44,6 +44,8 @@
     "DEC-UPDATE-ENDPOINT",
     "DEC-REPLAY-INTEGRATION",
     "DEC-REPLAY-AUTO-PARSE",
+    "DEC-REPLAY-AUTOFETCH",
+    "DEC-POSTGAME-BREAKDOWN",
     "DEC-ANALYTICS-V2",
     "DEC-LANE-EXPECTATION",
     "DEC-UX-REVIEW-20261125",
@@ -59,37 +61,37 @@
       "path": "docs/design/GSI-INTAKE-SPEC.md",
       "type": "spec",
       "role": "governing",
-      "reviewed_sha256": "18bf3bd3342c53d477f6a94c87fdd58c025419eaa582e1cb276ea38ee68d84dd"
+      "reviewed_sha256": "89877aebd561498ae9cd63ad18fe147b7447864252f940d7cb1dad0a216abc76"
     },
     {
       "path": "docs/delivery/M0-PLAN.md",
       "type": "review",
       "role": "governing",
-      "reviewed_sha256": "10157df4f836bfdd147fcaaa5a091081db72b0b9e2c20c5b3390078ab7e34280"
+      "reviewed_sha256": "7d3f7a3ce260cd98fb2193619c78a0d395eb9a8da0b780406cae54fb1e0dabdf"
     },
     {
       "path": "docs/delivery/M1-STATUS.md",
       "type": "review",
       "role": "governing",
-      "reviewed_sha256": "87e636a3af7452980e3c96b325be674d712638e629c58ef09dfc56d6546d4b55"
+      "reviewed_sha256": "9a8a08446308dc48f36860f386abcbe27f702d2fe073c49fa5a73bc6ca3c30cb"
     },
     {
       "path": "docs/delivery/AGENT-WORKFLOW.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "69561e2ed614de2e538e72c67f51a1ad8f2bac43eca6b5065ebf4d277e84fdf6"
+      "reviewed_sha256": "e29f04cb96644fe40416e275ea5f2078b77ed2d8daa54346fd5a722d3246edff"
     },
     {
       "path": "docs/delivery/SPRINT-ROADMAP.md",
       "type": "registry",
       "role": "reference",
-      "reviewed_sha256": "1998e844650b06125fd18912cf140ab02b896c80f57b7b42502d01c1daa8b64b"
+      "reviewed_sha256": "3e203fe3ec258f18691dd4589416aaa4154b8db2955259e7e6da8b24ba3b0c12"
     },
     {
       "path": "contracts/product-identity.json",
       "type": "schema",
       "role": "reference",
-      "reviewed_sha256": "fd3292d9af39978ec72ba5ed2251ba7759a413aa147d38a73de65a6a841265b3"
+      "reviewed_sha256": "e82db2ac7409dad36a2b9fdecbdd657f64b9232aff53ce4d101803c54ab4c821"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -140,43 +142,43 @@
       "path": "docs/design/DERIVED-STATS.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "83621aa5deaa1d7cbbef11ff1dd4fc621aa9855c3081a8d37269805b46c50566"
+      "reviewed_sha256": "fed7b2639bccba64c40b5f49683042ec43e928a69c8dca39429f32f8513f40c5"
     },
     {
       "path": "docs/design/REPLAY-PIPELINE.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "de71d3196fece5a000916a5a2879d9be13e955ed2f564b4dd84ff4b3308982f5"
+      "reviewed_sha256": "a932796f545549086a625193c04e6a000d8dd810959f917383c36e5f883d8c37"
     },
     {
       "path": "docs/design/REPLAY-ENGINE-PROVENANCE.md",
       "type": "review",
       "role": "reference",
-      "reviewed_sha256": "77cff5a8c7ae5ace5a3b2617f6a038c1cba2a0fbdbce90ac2d2380bf15bd00b3"
+      "reviewed_sha256": "5e1121a241e730efd021219e27480372944b667f60731fde965036c3b8a77ad5"
     },
     {
       "path": "docs/design/ALPHA-LAUNCH.md",
       "type": "design",
       "role": "reference",
-      "reviewed_sha256": "09369507f8c9cec05d48f5ed95a57dab399e56f56abf4d959f2ab7a92dd23e2e"
+      "reviewed_sha256": "8108d1ee112c335b84488a8acc8c1905769ca4dd0ebeb030d3128dd4fa1630b4"
     },
     {
       "path": "docs/design/UPDATER.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "21fc727b4e6716dc7c06a1a925d9ffc9d69d2fb43de047d2e2e2d038223b1c4f"
+      "reviewed_sha256": "51a3c3e58b4c71141df3eefae3f1806a19e637e31adb8262245ee370e568ca30"
     },
     {
       "path": "docs/operations/RELEASE-UPDATES.md",
       "type": "process",
       "role": "reference",
-      "reviewed_sha256": "44d5acb1459be95464451d5a0bfcad2581f63a12f62125f0c36a96b125ac7dc5"
+      "reviewed_sha256": "e2b967998316e0e96855d0b0190246298af865416e03d213a99a0d6941cb5ddb"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
       "type": "process",
       "role": "reference",
-      "reviewed_sha256": "9f216cf62e7266d8e6f8e6e63f0c4d2c1789d0ce65875205e547915ff54dbade"
+      "reviewed_sha256": "b7d2fb01a38b12511533852f81330f71cb63999f695027817ecf3504ce6146d7"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics",
@@ -192,19 +194,19 @@
       "path": "docs/design/ANALYTICS-HOST-API.md",
       "type": "spec",
       "role": "governing",
-      "reviewed_sha256": "71e3275d85d615e836cff98919baaeeeb070d7998417dc79bb3f4790fa5297c3"
+      "reviewed_sha256": "c72d7d9dd68973eadd9ef50cdd95d7831f939e35388ce24ce619a25d7d8d8c16"
     },
     {
       "path": "docs/design/LANE-EXPECTATION.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "6c16f609de7638ec6b4cab97f308dd953c5bc3bd9fde51b09f8cc966f485f2bd"
+      "reviewed_sha256": "a09dda28fd2f1922f22f856c298d3c4ceee121d729f6ba6a860d0a9412549be5"
     },
     {
       "path": "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
       "type": "design",
       "role": "neighbour:ui-overlay",
-      "reviewed_sha256": "db4d8c921109390c24f76bcaed35828a0b14be48365c62f1235b526d9eb25ebe"
+      "reviewed_sha256": "51562046498a50950d6e070626eb21d351cbe4a30ca82a970b01bdc06c64bfc7"
     },
     {
       "path": "docs/data/README.md",
@@ -250,20 +252,23 @@
       "id": "Q-HC-5",
       "owner": "product owner",
       "raised": "2026-11-24",
-      "question": "product-identity.json leaves the update origin null, while UPDATER.md documents a public endpoint; reconcile the governing update-origin decision before treating either as binding.",
-      "ref": "contracts/product-identity.json; docs/design/UPDATER.md"
+      "question": "The identity contract leaves the update origin null until the online service is released, while UPDATER.md and RELEASE-UPDATES.md name a public endpoint and DEC-UPDATE-ENDPOINT is decided; reconcile which source is binding before updating the manifest.",
+      "ref": "contracts/product-identity.json; docs/design/UPDATER.md; docs/operations/RELEASE-UPDATES.md"
     }
   ],
   "last_handoff": {
-    "task_id": "domain-cards-refresh-3",
-    "on": "2026-12-01",
-    "summary": "Re-verified against main 25120d82: intake anchor corrected, two decided DEC ids and DATA-005 added; source and requirement records were not edited."
+    "task_id": "tech-debt-p18-cards-20261221",
+    "on": "2026-12-21",
+    "summary": "Reviewed the 16 changed host-core documents listed here and corrected the card map. Source code and write-area diffs remain unreviewed; the lead refreshes verification metadata and reviewed hashes after review."
   },
   "crates": [
     "kohbor-gsi",
     "kohbor-gsi-capture"
   ],
   "interface_requirement_ids": [
-    "DATA-005"
+    "DATA-005",
+    "UI-025",
+    "UI-026",
+    "UI-027"
   ]
 }

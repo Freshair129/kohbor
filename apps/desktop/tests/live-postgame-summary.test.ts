@@ -316,7 +316,7 @@ test("post-game breakdown uses host final values, observed inventory, and a link
   });
   assert.deepEqual(view.heroHeader, {
     heroId: "npc_dota_hero_axe", heroName: "Axe", levelValue: 30, level: "30", kda: "8 / 2 / 10", lastHitsDenies: "210 / 13",
-    gpm: "520", xpm: "610", netWorth: "18,400", netWorthReason: null, benchmarkComparisons: [],
+    gpm: "520", xpm: "610", netWorth: "18,400", netWorthReason: null, benchmarkComparisons: [], benchmarkSource: null,
   });
   assert.deepEqual(view.inventory, {
     slots: ["item_blink", "item_black_king_bar", null, null, null, null],
@@ -386,6 +386,24 @@ test("cached benchmark comparisons appear only with existing opt-in enabled", ()
   assert.deepEqual(summary.postGameSummaryModel(input, "en").heroHeader.benchmarkComparisons, [
     { key: "gold_per_min", label: "ทองต่อนาที", percentile: 75, value: "520" },
   ]);
+});
+
+test("post-game benchmark source names the bracket, or all ranks only when bracket is null", () => {
+  assert.ok(summary, "post-game summary model is implemented");
+  const cached = { gold_per_min: [{ percentile: 50, value: 450 }, { percentile: 75, value: 520 }] };
+  const build = (extra: Record<string, unknown>, locale: "th" | "en" = "en") => summary.postGameSummaryModel({
+    entry, snapshot, scoreboard: { radiant: null, dire: null, clockSeconds: null },
+    recap: null, derivedStats: [], replay: null,
+    benchmarks: { heroId: "npc_dota_hero_axe", enabled: true, cached, ...extra },
+  }, locale).heroHeader;
+  assert.equal(build({}).benchmarkSource, "Compared with all ranks");
+  assert.equal(build({ bracket: null }).benchmarkSource, "Compared with all ranks");
+  assert.equal(build({ bracket: 3 }).benchmarkSource, "Compared with chosen bracket: Crusader");
+  assert.equal(build({ bracket: 3 }, "th").benchmarkSource, "เทียบกับแรงก์ที่เลือก: Crusader");
+  assert.equal(build({ bracket: 9 }).benchmarkSource, "Benchmark bracket unknown");
+  // No comparisons means no source label, and no all-ranks claim.
+  assert.equal(build({ enabled: false }).benchmarkSource, null);
+  assert.deepEqual(build({ enabled: false }).benchmarkComparisons, []);
 });
 
 test("Stage 1 freezes own end values and draft identities while a mismatched Stage 2 stays hidden", () => {

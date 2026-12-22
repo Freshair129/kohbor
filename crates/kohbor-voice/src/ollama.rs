@@ -730,7 +730,7 @@ fn run_exchange(cfg: &WorkerCfg, req: ZBuf, ctl: &Ctl, tx: &Sender<Msg>) -> Resu
         ErrorKind::TimedOut | ErrorKind::WouldBlock => Fail::Timeout,
         _ => Fail::Refused,
     })?;
-    let _ = s.set_nodelay(true);
+    let _ = s.set_nodelay(true); // Best effort: this only affects latency, not bounded I/O.
     {
         let clone = s.try_clone().map_err(|_| Fail::Io)?;
         let mut g = ctl.sock.lock().map_err(|_| Fail::Io)?;
@@ -741,8 +741,9 @@ fn run_exchange(cfg: &WorkerCfg, req: ZBuf, ctl: &Ctl, tx: &Sender<Msg>) -> Resu
         return Err(Fail::Cancelled);
     }
     let _ = tx.send(Msg::Connected);
-    let _ = s.set_write_timeout(Some(cfg.total));
-    let _ = s.set_read_timeout(Some(WORKER_POLL));
+    s.set_write_timeout(Some(cfg.total)).map_err(|_| Fail::Io)?;
+    s.set_read_timeout(Some(WORKER_POLL))
+        .map_err(|_| Fail::Io)?;
     s.write_all(&req.0).map_err(|_| Fail::Io)?;
     drop(req);
 
@@ -1016,5 +1017,39 @@ impl AnswerProvider for OllamaAnswer {
             }
             Err(f) => AnswerReply::State(state_of(f)),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{run_exchange, Ctl, Fail, WorkerCfg, ZBuf};
+    use std::net::TcpListener;
+    use std::sync::atomic::{AtomicBool, AtomicU64};
+    use std::sync::mpsc::channel;
+    use std::sync::{Arc, Mutex};
+    use std::time::Duration;
+
+    #[test]
+    fn zero_total_timeout_returns_io_error() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let cfg = WorkerCfg {
+            addr: listener.local_addr().unwrap(),
+            connect: Duration::from_secs(1),
+            total: Duration::ZERO,
+            max_response: 1024,
+            max_answer: 1024,
+        };
+        let ctl = Ctl {
+            gen: Arc::new(AtomicU64::new(1)),
+            mine: 1,
+            stop: AtomicBool::new(false),
+            sock: Mutex::new(None),
+        };
+        let (tx, _rx) = channel();
+
+        assert!(matches!(
+            run_exchange(&cfg, ZBuf(Vec::new()), &ctl, &tx),
+            Err(Fail::Io)
+        ));
     }
 }

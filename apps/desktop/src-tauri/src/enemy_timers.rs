@@ -1,14 +1,18 @@
 //! Match-local player-started enemy timers. Elapsed time is derived only from admitted GSI game time.
 
+use crate::command_error::{CommandError, CommandResult};
+use kohbor_gamedata::sha256;
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 use tauri::Manager;
 
+use crate::gamedata_store::CachedNumbers;
+
 /// Every build that has a bundled cooldown table, sorted ascending. Must list exactly the builds that
 /// `CooldownTable::for_build` accepts (a unit test enforces it).
-const KNOWN_TABLE_BUILDS: [u32; 5] = [7014, 7016, 7021, 7022, 7024];
+const KNOWN_TABLE_BUILDS: [u32; 6] = [7014, 7016, 7021, 7022, 7024, 7041];
 
 const COOLDOWN_TABLE_7014: &str =
     include_str!("../../src/assets/game-data/7.42/cooldowns-b7014.numbers.json");
@@ -20,6 +24,8 @@ const COOLDOWN_TABLE_7022: &str =
     include_str!("../../src/assets/game-data/7.42/cooldowns-b7022.numbers.json");
 const COOLDOWN_TABLE_7024: &str =
     include_str!("../../src/assets/game-data/7.42/cooldowns-b7024.numbers.json");
+const COOLDOWN_TABLE_7041: &str =
+    include_str!("../../src/assets/game-data/7.42/cooldowns-b7041.numbers.json");
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Cooldowns {
@@ -35,26 +41,73 @@ pub(crate) struct CooldownTable {
 }
 
 impl CooldownTable {
-    pub(crate) fn for_build(build: u32) -> Option<Self> {
+    /// The JSON of the table bundled in the app for exactly `build`.
+    fn bundled_json(build: u32) -> Option<&'static str> {
         match build {
-            7014 => Self::parse(COOLDOWN_TABLE_7014, build),
-            7016 => Self::parse(COOLDOWN_TABLE_7016, build),
-            7021 => Self::parse(COOLDOWN_TABLE_7021, build),
-            7022 => Self::parse(COOLDOWN_TABLE_7022, build),
-            7024 => Self::parse(COOLDOWN_TABLE_7024, build),
+            7014 => Some(COOLDOWN_TABLE_7014),
+            7016 => Some(COOLDOWN_TABLE_7016),
+            7021 => Some(COOLDOWN_TABLE_7021),
+            7022 => Some(COOLDOWN_TABLE_7022),
+            7024 => Some(COOLDOWN_TABLE_7024),
+            7041 => Some(COOLDOWN_TABLE_7041),
             _ => None,
         }
+    }
+
+    pub(crate) fn for_build(build: u32) -> Option<Self> {
+        Self::parse(Self::bundled_json(build)?, build)
     }
 
     /// Table to use for an installed build. An exact table wins. Otherwise the newest table whose build is
     /// lower than the installed one is used and marked as an estimate. A build older than every table gets
     /// nothing: a newer table is never applied backwards.
+    #[cfg(test)]
     pub(crate) fn resolve(installed_build: u32) -> Option<ResolvedTable> {
+        Self::resolve_with(installed_build, None)
+    }
+
+    /// The choice of UI-007 and UPDATE-006, in this order: a verified table of the installed build
+    /// that delivery fetched in this run (`Delivered`) or an earlier one (`Cached`); the table
+    /// bundled for that build (`Bundled`); the newest older bundled table (`Estimated`). A delivered
+    /// file that does not read as a cooldown table of that build is skipped, so the next source
+    /// applies. A delivered file with the bytes of the bundled table is the bundled table: it keeps
+    /// that label. A value a table does not give stays unknown in every case.
+    pub(crate) fn resolve_with(
+        installed_build: u32,
+        delivered: Option<&CachedNumbers>,
+    ) -> Option<ResolvedTable> {
+        if let Some(item) = delivered {
+            let table = std::str::from_utf8(&item.bytes)
+                .ok()
+                .and_then(|json| Self::parse(json, installed_build));
+            if let Some(table) = table {
+                let bundled = Self::bundled_json(installed_build)
+                    .is_some_and(|json| sha256(json.as_bytes()) == item.sha256);
+                let source = if bundled {
+                    TableSource::Bundled
+                } else if item.delivered {
+                    TableSource::Delivered
+                } else {
+                    TableSource::Cached
+                };
+                return Some(ResolvedTable {
+                    table,
+                    table_build: installed_build,
+                    exact: true,
+                    source,
+                });
+            }
+        }
         let (table_build, exact) = resolve_table_build(installed_build)?;
         Some(ResolvedTable {
             table: Self::for_build(table_build)?,
             table_build,
             exact,
+            source: if exact {
+                TableSource::Bundled
+            } else {
+                TableSource::Estimated
+            },
         })
     }
 
@@ -114,12 +167,37 @@ impl CooldownTable {
     }
 }
 
+/// Where the cooldown table in use came from (UI-007, UPDATE-006).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum TableSource {
+    /// A verified table of the installed build that delivery fetched in this run.
+    Delivered,
+    /// A verified table of the installed build that an earlier run fetched.
+    Cached,
+    /// The table bundled in the app for the installed build.
+    Bundled,
+    /// The newest older bundled table: the numbers are an estimate.
+    Estimated,
+}
+
+impl TableSource {
+    pub(crate) fn code(self) -> &'static str {
+        match self {
+            Self::Delivered => "delivered",
+            Self::Cached => "cached",
+            Self::Bundled => "bundled",
+            Self::Estimated => "estimated",
+        }
+    }
+}
+
 /// A cooldown table chosen for the installed build. `exact` is false when it is an older build's table.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct ResolvedTable {
     pub(crate) table: CooldownTable,
     pub(crate) table_build: u32,
     pub(crate) exact: bool,
+    pub(crate) source: TableSource,
 }
 
 /// Pure build choice behind `CooldownTable::resolve`: `(table_build, exact)`.
@@ -458,6 +536,8 @@ struct EnemyTimersView {
     table_build: Option<u32>,
     /// True when the table is an older build's: the numbers are an estimate and must be labelled.
     cooldowns_estimated: bool,
+    /// `delivered`, `cached`, `bundled` or `estimated` (UI-007); `None` when no table applies.
+    table_source: Option<&'static str>,
     enemies: Vec<EnemySlotView>,
     /// Number of enemy slots with a known hero (0-5).
     enemies_known: u8,
@@ -619,7 +699,11 @@ impl EnemyTimersHost {
         );
         let build = crate::game_data::installed_game_build();
         let roster = crate::capture_host::enemy_roster_snapshot();
-        let resolved = build.and_then(CooldownTable::resolve);
+        let delivered = build.and_then(|build| {
+            crate::gamedata_delivery::service(app).and_then(|service| service.cooldown_table(build))
+        });
+        let resolved =
+            build.and_then(|build| CooldownTable::resolve_with(build, delivered.as_ref()));
         let reason = if !intake.live || !intake.fresh || intake.paused.is_none() {
             Some("LIVE_GSI_UNAVAILABLE")
         } else if intake.game_s.is_none() {
@@ -645,6 +729,10 @@ impl EnemyTimersHost {
         } else {
             (None, false)
         };
+        let table_source = resolved
+            .as_ref()
+            .filter(|_| reason.is_none())
+            .map(|item| item.source.code());
         if let (Some(installed), Some(table_build), true) =
             (build, table_build, cooldowns_estimated)
         {
@@ -691,6 +779,7 @@ impl EnemyTimersHost {
             build,
             table_build,
             cooldowns_estimated,
+            table_source,
             enemies,
             enemies_known,
             timers: store.list(),
@@ -768,6 +857,7 @@ pub(crate) fn voice_bridge(
 ) -> crate::voice::intent_wire::TimerBridge {
     use crate::voice::intent_wire::{timer_kind, TimerBridge};
     let start_app = app.clone();
+    let remaining_app = app.clone();
     TimerBridge {
         roster: std::sync::Arc::new(crate::capture_host::enemy_roster_snapshot),
         start: std::sync::Arc::new(move |slot, kind, key_down_game_s| {
@@ -785,7 +875,21 @@ pub(crate) fn voice_bridge(
             state.enemy_timers.reset(&app, slot, timer_kind(kind))
         }),
         game_s: std::sync::Arc::new(move || runtime.enemy_timer_clock().game_s),
+        remaining: std::sync::Arc::new(move |slot, kind| {
+            let state = remaining_app.try_state::<crate::AppState>()?;
+            let view = state.enemy_timers.view(&remaining_app);
+            running_remaining_s(&view.timers, slot, timer_kind(kind))
+        }),
     }
+}
+
+/// Seconds left on the running timer of this slot and kind in a strip view. `None` when there is
+/// no such timer or it has already run out: a spoken reply then names no number.
+fn running_remaining_s(timers: &[TimerView], slot: u8, kind: TimerKind) -> Option<u32> {
+    timers
+        .iter()
+        .find(|timer| timer.slot == slot && timer.kind == kind && timer.state == "running")
+        .map(|timer| timer.remaining_s)
 }
 
 fn timers_window_only(webview: &tauri::Webview) -> Result<(), String> {
@@ -828,10 +932,10 @@ fn timers_window_allowed(label: &str) -> bool {
 pub(crate) fn enemy_timers_list(
     webview: tauri::Webview,
     app: tauri::AppHandle<tauri::Wry>,
-) -> Result<serde_json::Value, String> {
+) -> CommandResult<serde_json::Value> {
     timers_window_only(&webview)?;
     serde_json::to_value(app.state::<crate::AppState>().enemy_timers.view(&app))
-        .map_err(|_| "TIMER_STATE_UNAVAILABLE".to_owned())
+        .map_err(|_| CommandError::from("TIMER_STATE_UNAVAILABLE"))
 }
 #[tauri::command]
 pub(crate) fn enemy_timers_start(
@@ -839,11 +943,12 @@ pub(crate) fn enemy_timers_start(
     app: tauri::AppHandle<tauri::Wry>,
     slot: u8,
     kind: TimerKind,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     timers_window_only(&webview)?;
-    app.state::<crate::AppState>()
+    Ok(app
+        .state::<crate::AppState>()
         .enemy_timers
-        .start(&app, slot, kind)
+        .start(&app, slot, kind)?)
 }
 #[tauri::command]
 pub(crate) fn enemy_timers_reset(
@@ -851,11 +956,12 @@ pub(crate) fn enemy_timers_reset(
     app: tauri::AppHandle<tauri::Wry>,
     slot: u8,
     kind: TimerKind,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     timers_window_only(&webview)?;
-    app.state::<crate::AppState>()
+    Ok(app
+        .state::<crate::AppState>()
         .enemy_timers
-        .reset(&app, slot, kind)
+        .reset(&app, slot, kind)?)
 }
 #[tauri::command]
 pub(crate) fn enemy_timers_set_level(
@@ -863,11 +969,12 @@ pub(crate) fn enemy_timers_set_level(
     app: tauri::AppHandle<tauri::Wry>,
     slot: u8,
     level: u8,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     timers_window_only(&webview)?;
-    app.state::<crate::AppState>()
+    Ok(app
+        .state::<crate::AppState>()
         .enemy_timers
-        .set_level(&app, slot, level)
+        .set_level(&app, slot, level)?)
 }
 
 #[cfg(test)]
@@ -1122,6 +1229,18 @@ mod tests {
         assert!(CooldownTable::parse(COOLDOWN_TABLE_7024, 7022).is_none());
     }
 
+    /// Evidence class: bundled source table for exact build 7041 (tools/gamedata run
+    /// 9c5affec-c384-4baa-b055-e11214b1f9da). Extracted from the installed 7041; the table diff against
+    /// 7024 reports no changed ultimate, BKB or TP value, so the app-visible rows equal 7024.
+    #[test]
+    fn b7041_table_is_keyed_by_build_and_matches_7024_values() {
+        let table = CooldownTable::for_build(7041).expect("committed 7041 table");
+        assert_eq!(table.build, 7041);
+        let old = CooldownTable::for_build(7024).expect("7024 table");
+        assert_eq!(table.heroes, old.heroes);
+        assert!(CooldownTable::parse(COOLDOWN_TABLE_7041, 7024).is_none());
+    }
+
     /// Evidence class: source-level consistency of the known-build list with `for_build`.
     #[test]
     fn known_table_builds_are_sorted_and_all_resolve_exactly() {
@@ -1149,8 +1268,9 @@ mod tests {
         let pick = |build| CooldownTable::resolve(build).map(|r| (r.table_build, r.exact));
         assert_eq!(pick(7016), Some((7016, true)));
         assert_eq!(pick(7023), Some((7022, false)), "between 7022 and 7024");
-        assert_eq!(pick(9999), Some((7024, false)));
+        assert_eq!(pick(9999), Some((7041, false)));
         assert_eq!(pick(7025), Some((7024, false)));
+        assert_eq!(pick(7041), Some((7041, true)));
         assert_eq!(pick(7020), Some((7016, false)), "between 7016 and 7021");
         assert_eq!(pick(7015), Some((7014, false)));
         assert_eq!(pick(7013), None, "older than every table");
@@ -1298,6 +1418,35 @@ mod tests {
             !serialized.contains("observed"),
             "a timer view must never serialize as an observation: {serialized}"
         );
+    }
+
+    /// Evidence class: synthetic timer rows; the spoken "already tracking" reply reads this.
+    #[test]
+    fn remaining_seconds_are_reported_only_for_a_running_timer_of_that_slot_and_kind() {
+        let row = |slot, kind, remaining_s, state| TimerView {
+            slot,
+            kind,
+            duration_s: 95,
+            remaining_s,
+            level: None,
+            state,
+            source: TimerSource::UserReported,
+        };
+        let timers = vec![
+            row(1, TimerKind::Bkb, 42, "running"),
+            row(1, TimerKind::Ult, 0, "estimated_ready"),
+            row(3, TimerKind::Ult, 17, "running"),
+        ];
+        assert_eq!(running_remaining_s(&timers, 1, TimerKind::Bkb), Some(42));
+        assert_eq!(running_remaining_s(&timers, 3, TimerKind::Ult), Some(17));
+        assert_eq!(
+            running_remaining_s(&timers, 1, TimerKind::Ult),
+            None,
+            "a timer that already ran out names no number"
+        );
+        assert_eq!(running_remaining_s(&timers, 3, TimerKind::Bkb), None);
+        assert_eq!(running_remaining_s(&timers, 2, TimerKind::Bkb), None);
+        assert_eq!(running_remaining_s(&[], 1, TimerKind::Bkb), None);
     }
 
     /// Evidence class: synthetic store/game-clock trace for a key-down report.
@@ -1912,5 +2061,122 @@ mod tests {
             reset_on_view(&mut store, &enemies, 7, TimerKind::Bkb),
             Err("INVALID_ENEMY_SLOT".to_owned())
         );
+    }
+
+    /// A delivered table: the bundled 7022 JSON with one hero's ultimate changed, for `build`.
+    fn delivered_json(build: u32) -> (String, String) {
+        let mut value: Value = serde_json::from_str(COOLDOWN_TABLE_7022).expect("json");
+        value["build"] = Value::from(build);
+        let hero = value["heroes"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|hero| hero["ultimate"]["status"] == "known")
+            .expect("a hero with a known ultimate");
+        hero["ultimate"]["seconds_by_level"] = serde_json::json!([11, 22, 33]);
+        let id = hero["hero_id"].as_str().unwrap().to_owned();
+        (value.to_string(), id)
+    }
+
+    fn held(json: &str, delivered: bool) -> CachedNumbers {
+        CachedNumbers {
+            bytes: json.as_bytes().to_vec(),
+            sha256: sha256(json.as_bytes()),
+            delivered,
+        }
+    }
+
+    /// Evidence class: synthetic. UI-007 and UPDATE-006: delivered, cached, bundled, estimated.
+    #[test]
+    fn the_table_chooser_takes_delivered_then_cached_then_bundled_then_estimated() {
+        let (json, hero) = delivered_json(7022);
+        let ultimate =
+            |resolved: &ResolvedTable| resolved.table.get(&hero).and_then(|item| item.ultimate);
+
+        let fetched = CooldownTable::resolve_with(7022, Some(&held(&json, true))).unwrap();
+        assert_eq!(fetched.source, TableSource::Delivered);
+        assert_eq!((fetched.table_build, fetched.exact), (7022, true));
+        assert_eq!(ultimate(&fetched), Some([11, 22, 33]));
+
+        let earlier = CooldownTable::resolve_with(7022, Some(&held(&json, false))).unwrap();
+        assert_eq!(earlier.source, TableSource::Cached);
+        assert_eq!(ultimate(&earlier), Some([11, 22, 33]));
+
+        let bundled = CooldownTable::resolve_with(7022, None).unwrap();
+        assert_eq!(bundled.source, TableSource::Bundled);
+        assert_ne!(ultimate(&bundled), Some([11, 22, 33]));
+
+        let estimated = CooldownTable::resolve_with(7023, None).unwrap();
+        assert_eq!(estimated.source, TableSource::Estimated);
+        assert_eq!((estimated.table_build, estimated.exact), (7022, false));
+        assert!(CooldownTable::resolve_with(6000, None).is_none());
+
+        for (source, code) in [
+            (TableSource::Delivered, "delivered"),
+            (TableSource::Cached, "cached"),
+            (TableSource::Bundled, "bundled"),
+            (TableSource::Estimated, "estimated"),
+        ] {
+            assert_eq!(source.code(), code);
+        }
+    }
+
+    /// Evidence class: synthetic. A verified table of the installed build is exact even when the
+    /// app bundles no table for that build, and it is never applied to another build.
+    #[test]
+    fn a_delivered_table_serves_a_build_the_app_does_not_bundle_and_no_other_build() {
+        let (json, hero) = delivered_json(7099);
+        let resolved = CooldownTable::resolve_with(7099, Some(&held(&json, true))).unwrap();
+        assert_eq!(
+            (resolved.source, resolved.table_build, resolved.exact),
+            (TableSource::Delivered, 7099, true)
+        );
+        assert!(resolved.table.get(&hero).is_some());
+        // The same file offered for another installed build reads as a table of 7099 only.
+        let other = CooldownTable::resolve_with(7100, Some(&held(&json, true))).unwrap();
+        assert_eq!(other.source, TableSource::Estimated);
+        assert_eq!(other.table_build, 7041);
+    }
+
+    /// Evidence class: synthetic. A file that does not read as a cooldown table of the installed
+    /// build is skipped and the next source applies; a file with the bytes of the bundled table
+    /// stays labelled bundled.
+    #[test]
+    fn a_delivered_file_that_is_no_table_or_the_bundled_table_does_not_change_the_label() {
+        let bundled = |json: &str| CooldownTable::resolve_with(7022, Some(&held(json, true)));
+        for bad in [
+            "not json",
+            "{}",
+            r#"{"schema":"kohbor.enemy-timer-cooldowns/2","build":7022,"heroes":[]}"#,
+            &delivered_json(7021).0,
+        ] {
+            let resolved = bundled(bad).expect("falls back");
+            assert_eq!(resolved.source, TableSource::Bundled, "{bad}");
+            assert_eq!(resolved.table, CooldownTable::for_build(7022).unwrap());
+        }
+        let same = bundled(COOLDOWN_TABLE_7022).unwrap();
+        assert_eq!(same.source, TableSource::Bundled);
+        let not_utf8 = CachedNumbers {
+            bytes: vec![0xff, 0xfe],
+            sha256: sha256(&[0xff, 0xfe]),
+            delivered: true,
+        };
+        let resolved = CooldownTable::resolve_with(7022, Some(&not_utf8)).unwrap();
+        assert_eq!(resolved.source, TableSource::Bundled);
+    }
+
+    /// Evidence class: synthetic. A value the delivered table does not give stays unknown.
+    #[test]
+    fn a_value_the_delivered_table_does_not_give_stays_unknown() {
+        let mut value: Value = serde_json::from_str(&delivered_json(7022).0).unwrap();
+        let hero = value["heroes"][0].clone();
+        let id = hero["hero_id"].as_str().unwrap().to_owned();
+        value["heroes"][0]["ultimate"]["status"] = Value::from("unknown");
+        value["heroes"][0]["bkb"]["status"] = Value::from("unknown");
+        let json = value.to_string();
+        let resolved = CooldownTable::resolve_with(7022, Some(&held(&json, true))).unwrap();
+        let cooldowns = resolved.table.get(&id).expect("hero is listed");
+        assert_eq!((cooldowns.ultimate, cooldowns.bkb), (None, None));
+        assert_eq!(resolved.table.get("npc_dota_hero_not_in_the_table"), None);
     }
 }

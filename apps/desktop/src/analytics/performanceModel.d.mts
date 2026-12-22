@@ -18,3 +18,5 @@ export interface PerformanceView {
 }
 export function performanceCandidates(input: { current: PerformanceCurrent | null | undefined; library: readonly PerformanceLibraryRow[] | null | undefined }): PerformanceLibraryRow[];
 export function buildPerformanceView(input: { current: PerformanceCurrent | null | undefined; library: readonly PerformanceLibraryRow[] | null | undefined; digests: Record<string, unknown> | null | undefined }): PerformanceView;
+/** The own hero's end-of-match values by summary key (nw, lh, k, d, a, heroDamage), or null when the digest or the hero is missing. */
+export function ownMetrics(digest: unknown, heroId: string | null | undefined): Record<string, { value: number | null; reason?: string | null }> | null;

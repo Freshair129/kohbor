@@ -7,12 +7,13 @@ use super::{
     kept_focus, panel_rect, patch_prefs, Foreground, Geometry, Machine, OrbPrefs, PrefsStore,
     CLICK_SETTLE, ORB_LABEL,
 };
+use crate::command_error::CommandResult;
 use crate::intake::lock;
 use crate::mixer::Slot;
 use serde_json::{json, Value};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 use tauri::{Emitter, Manager};
@@ -104,10 +105,104 @@ struct Running {
     join: Option<JoinHandle<()>>,
 }
 
+/// Generic over the running payload so the unit tests never link the Tauri window type: a test executable has no
+/// Common-Controls manifest and would fail to load (`STATUS_ENTRYPOINT_NOT_FOUND`).
+enum OrbRunStatus<R> {
+    Stopped,
+    Starting,
+    Running(Box<R>),
+    Stopping,
+}
+
+struct OrbRunState<R> {
+    generation: u64,
+    status: OrbRunStatus<R>,
+}
+
+enum StopAction<R> {
+    None,
+    Wait(u64),
+    Stop(u64, Box<R>),
+}
+
+impl<R> Default for OrbRunState<R> {
+    fn default() -> Self {
+        Self {
+            generation: 0,
+            status: OrbRunStatus::Stopped,
+        }
+    }
+}
+
+impl<R> OrbRunState<R> {
+    fn reserve_start(&mut self) -> Option<u64> {
+        if !matches!(&self.status, OrbRunStatus::Stopped) {
+            return None;
+        }
+        self.generation = self.generation.wrapping_add(1);
+        self.status = OrbRunStatus::Starting;
+        Some(self.generation)
+    }
+
+    fn start_is_current(&self, generation: u64) -> bool {
+        self.generation == generation && matches!(&self.status, OrbRunStatus::Starting)
+    }
+
+    fn cancel_start(&mut self) -> Option<u64> {
+        if matches!(&self.status, OrbRunStatus::Starting) {
+            self.status = OrbRunStatus::Stopping;
+            Some(self.generation)
+        } else if matches!(&self.status, OrbRunStatus::Stopping) {
+            Some(self.generation)
+        } else {
+            None
+        }
+    }
+
+    fn finish_start(&mut self, generation: u64) -> bool {
+        if self.generation == generation
+            && matches!(
+                &self.status,
+                OrbRunStatus::Starting | OrbRunStatus::Stopping
+            )
+        {
+            self.status = OrbRunStatus::Stopped;
+            true
+        } else {
+            false
+        }
+    }
+
+    fn begin_stop(&mut self) -> StopAction<R> {
+        if matches!(&self.status, OrbRunStatus::Stopped) {
+            return StopAction::None;
+        }
+        let generation = self.generation;
+        match std::mem::replace(&mut self.status, OrbRunStatus::Stopping) {
+            OrbRunStatus::Starting | OrbRunStatus::Stopping => StopAction::Wait(generation),
+            OrbRunStatus::Running(running) => StopAction::Stop(generation, running),
+            OrbRunStatus::Stopped => {
+                self.status = OrbRunStatus::Stopped;
+                StopAction::None
+            }
+        }
+    }
+
+    fn finish_stop(&mut self, generation: u64) -> bool {
+        if self.generation == generation && matches!(&self.status, OrbRunStatus::Stopping) {
+            self.status = OrbRunStatus::Stopped;
+            true
+        } else {
+            false
+        }
+    }
+}
+
 pub(crate) struct OrbHost {
     store: PrefsStore,
     prefs: Mutex<OrbPrefs>,
-    running: Mutex<Option<Running>>,
+    running: Mutex<OrbRunState<Running>>,
+    running_changed: Condvar,
     start_error: Mutex<Option<String>>,
 }
 
@@ -118,7 +213,8 @@ impl OrbHost {
         Self {
             store,
             prefs: Mutex::new(prefs),
-            running: Mutex::new(None),
+            running: Mutex::new(OrbRunState::default()),
+            running_changed: Condvar::new(),
             start_error: Mutex::new(None),
         }
     }
@@ -128,15 +224,41 @@ impl OrbHost {
     }
 
     fn shared(&self) -> Option<Arc<Mutex<Shared>>> {
-        lock(&self.running)
-            .as_ref()
-            .map(|running| running.shared.clone())
+        match &lock(&self.running).status {
+            OrbRunStatus::Running(running) => Some(running.shared.clone()),
+            OrbRunStatus::Stopped | OrbRunStatus::Starting | OrbRunStatus::Stopping => None,
+        }
     }
 
     fn window(&self) -> Option<tauri::WebviewWindow<tauri::Wry>> {
-        lock(&self.running)
-            .as_ref()
-            .map(|running| running.window.clone())
+        match &lock(&self.running).status {
+            OrbRunStatus::Running(running) => Some(running.window.clone()),
+            OrbRunStatus::Stopped | OrbRunStatus::Starting | OrbRunStatus::Stopping => None,
+        }
+    }
+
+    fn finish_start(&self, generation: u64) {
+        let mut state = lock(&self.running);
+        if state.finish_start(generation) {
+            self.running_changed.notify_all();
+        }
+    }
+
+    fn finish_stop(&self, generation: u64) {
+        let mut state = lock(&self.running);
+        if state.finish_stop(generation) {
+            self.running_changed.notify_all();
+        }
+    }
+
+    fn wait_for_stop(&self, generation: u64) {
+        let mut state = lock(&self.running);
+        while state.generation == generation && matches!(&state.status, OrbRunStatus::Stopping) {
+            state = self
+                .running_changed
+                .wait(state)
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+        }
     }
 
     /// Start the orb when it is enabled. A failure leaves it off and is reported in the status, never retried blindly.
@@ -158,15 +280,39 @@ impl OrbHost {
 
     #[cfg(windows)]
     fn start(&self, app: &tauri::AppHandle<tauri::Wry>) -> Result<(), String> {
-        let mut running = lock(&self.running);
-        if running.is_some() {
-            return Ok(());
-        }
-        let window = native::create_window(app)?;
+        let generation = {
+            let mut running = lock(&self.running);
+            // A start that arrives while a stop is still tearing the old window down waits for it, so that
+            // "off, then on" cannot leave the orb off. `stop()` never holds this lock while it works.
+            while matches!(&running.status, OrbRunStatus::Stopping) {
+                running = self
+                    .running_changed
+                    .wait(running)
+                    .unwrap_or_else(|poisoned| poisoned.into_inner());
+            }
+            let Some(generation) = running.reserve_start() else {
+                return Ok(());
+            };
+            generation
+        };
+        let window = match native::create_window(app) {
+            Ok(window) => window,
+            Err(error) => {
+                self.finish_start(generation);
+                return Err(error);
+            }
+        };
         let Some(hwnd) = crate::overlay_hwnd(&window).map(|hwnd| hwnd.0 as isize) else {
             let _ = window.destroy();
+            self.finish_start(generation);
             return Err("ORB_HWND_UNAVAILABLE".to_owned());
         };
+        let start_is_current = { lock(&self.running).start_is_current(generation) };
+        if !start_is_current {
+            let _ = window.destroy();
+            self.finish_start(generation);
+            return Ok(());
+        }
         let shared = Arc::new(Mutex::new(Shared::new(self.prefs().dwell_ms, hwnd)));
         let stop = Arc::new(AtomicBool::new(false));
         let thread = {
@@ -180,15 +326,35 @@ impl OrbHost {
             Ok(join) => join,
             Err(_) => {
                 let _ = window.destroy();
+                self.finish_start(generation);
                 return Err("ORB_THREAD_UNAVAILABLE".to_owned());
             }
         };
-        *running = Some(Running {
+        let running = Running {
             window,
             shared,
             stop,
             join: Some(join),
-        });
+        };
+        let stale_running = {
+            let mut running_state = lock(&self.running);
+            if running_state.start_is_current(generation) {
+                running_state.status = OrbRunStatus::Running(Box::new(running));
+                None
+            } else {
+                Some(running)
+            }
+        };
+        if let Some(mut running) = stale_running {
+            running.stop.store(true, Ordering::SeqCst);
+            if let Some(join) = running.join.take() {
+                let _ = join.join();
+            }
+            let _ = running.window.set_ignore_cursor_events(true);
+            let _ = running.window.destroy();
+            self.finish_start(generation);
+            return Ok(());
+        }
         crate::log_info!(
             "orb",
             "started",
@@ -205,22 +371,40 @@ impl OrbHost {
 
     /// Settings off switch: stop the poll, then remove the window (the event loop is running).
     pub(crate) fn stop(&self) {
-        let Some(mut running) = lock(&self.running).take() else {
-            return;
-        };
-        running.stop.store(true, Ordering::SeqCst);
-        if let Some(join) = running.join.take() {
-            let _ = join.join();
+        let action = { lock(&self.running).begin_stop() };
+        match action {
+            StopAction::None => {}
+            StopAction::Wait(generation) => self.wait_for_stop(generation),
+            StopAction::Stop(generation, mut running) => {
+                running.stop.store(true, Ordering::SeqCst);
+                if let Some(join) = running.join.take() {
+                    let _ = join.join();
+                }
+                let _ = running.window.set_ignore_cursor_events(true);
+                let _ = running.window.destroy();
+                Self::log_stopped(&running);
+                self.finish_stop(generation);
+            }
         }
-        let _ = running.window.set_ignore_cursor_events(true);
-        let _ = running.window.destroy();
-        Self::log_stopped(&running);
     }
 
     /// Application exit: only signal the poll. Joining could wait on a window call that the exiting event loop
     /// never answers; the process ends right after and takes the window with it.
     pub(crate) fn stop_for_exit(&self) {
-        let Some(running) = lock(&self.running).take() else {
+        let running = {
+            let mut state = lock(&self.running);
+            if state.cancel_start().is_some() {
+                return;
+            }
+            if !matches!(&state.status, OrbRunStatus::Running(_)) {
+                return;
+            }
+            match std::mem::replace(&mut state.status, OrbRunStatus::Stopped) {
+                OrbRunStatus::Running(running) => Some(running),
+                _ => unreachable!(),
+            }
+        };
+        let Some(running) = running else {
             return;
         };
         running.stop.store(true, Ordering::SeqCst);
@@ -371,6 +555,41 @@ impl OrbHost {
             return Err("ORB_FAILED_CLOSED".to_owned());
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod run_state_tests {
+    use super::{OrbRunState, StopAction};
+
+    #[test]
+    fn start_reservation_is_single_flight_and_cancelled_generation_cannot_restart() {
+        let mut state = OrbRunState::<()>::default();
+        let generation = state.reserve_start().expect("first start is reserved");
+
+        assert_eq!(state.reserve_start(), None);
+        assert!(state.start_is_current(generation));
+        assert_eq!(state.cancel_start(), Some(generation));
+        assert!(!state.start_is_current(generation));
+        assert_eq!(state.reserve_start(), None);
+
+        assert!(state.finish_start(generation));
+        assert_eq!(state.reserve_start(), Some(generation.wrapping_add(1)));
+    }
+
+    #[test]
+    fn settings_stop_cancels_a_start_and_waits_for_window_cleanup() {
+        let mut state = OrbRunState::<()>::default();
+        let generation = state.reserve_start().expect("start is reserved");
+
+        let cancelled = match state.begin_stop() {
+            StopAction::Wait(cancelled) => cancelled,
+            StopAction::None | StopAction::Stop(_, _) => panic!("start must be cancelled"),
+        };
+        assert_eq!(cancelled, generation);
+        assert_eq!(state.reserve_start(), None);
+        assert!(state.finish_start(cancelled));
+        assert_eq!(state.reserve_start(), Some(generation.wrapping_add(1)));
     }
 }
 
@@ -610,7 +829,7 @@ fn mixer_set_inner(
 #[tauri::command]
 pub(crate) async fn orb_prefs_get(
     state: tauri::State<'_, crate::AppState>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     Ok(state.orb.prefs_json())
 }
 
@@ -622,7 +841,7 @@ pub(crate) async fn orb_prefs_set(
     window: tauri::WebviewWindow<tauri::Wry>,
     state: tauri::State<'_, crate::AppState>,
     patch: Value,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_window(&window, &["control"])?;
     let (previous, next) = {
         let mut prefs = lock(&state.orb.prefs);
@@ -675,12 +894,12 @@ pub(crate) async fn orb_click(
     window: tauri::WebviewWindow<tauri::Wry>,
     state: tauri::State<'_, crate::AppState>,
     target: String,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_window(&window, &[ORB_LABEL])?;
     let target: &'static str = match target.as_str() {
         "disc" => "disc",
         "close" => "close",
-        _ => return Err("ORB_TARGET_INVALID".to_owned()),
+        _ => return Err("ORB_TARGET_INVALID".into()),
     };
     if let Err(code) = state.orb.guard(&app, target, target == "close") {
         crate::log_info!(
@@ -690,7 +909,7 @@ pub(crate) async fn orb_click(
             target = target,
             code = code.clone()
         );
-        return Err(code);
+        return Err(code.into());
     }
     let shared = state.orb.shared().ok_or("ORB_NOT_RUNNING")?;
     let open = {
@@ -710,7 +929,7 @@ pub(crate) async fn orb_click(
                         code = code,
                         zone = format!("{:?}", shared.machine.zone)
                     );
-                    return Err(code.to_owned());
+                    return Err(code.into());
                 }
             },
             _ => {
@@ -732,13 +951,13 @@ pub(crate) async fn orb_panel_height(
     state: tauri::State<'_, crate::AppState>,
     height: f64,
     width: f64,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_window(&window, &[ORB_LABEL])?;
     let shared = state.orb.shared().ok_or("ORB_NOT_RUNNING")?;
     let result = {
         let mut shared = lock(&shared);
         if !shared.machine.panel_open() {
-            return Err("ORB_PANEL_CLOSED".to_owned());
+            return Err("ORB_PANEL_CLOSED".into());
         }
         let rect = shared
             .geometry
@@ -756,7 +975,7 @@ pub(crate) async fn orb_panel_height(
                     "panel_unplaceable",
                     "panel would cover a protected region; kept closed"
                 );
-                Err("ORB_PANEL_UNPLACEABLE".to_owned())
+                Err("ORB_PANEL_UNPLACEABLE".into())
             }
         }
     };
@@ -768,7 +987,7 @@ pub(crate) async fn orb_panel_height(
 pub(crate) async fn mixer_get(
     window: tauri::WebviewWindow<tauri::Wry>,
     state: tauri::State<'_, crate::AppState>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_window(&window, &["control", ORB_LABEL])?;
     let snapshot = mixer_snapshot(&state)?;
     Ok(reply(&state, Ok(snapshot)))
@@ -783,7 +1002,7 @@ pub(crate) async fn mixer_set(
     window: tauri::WebviewWindow<tauri::Wry>,
     state: tauri::State<'_, crate::AppState>,
     request: Value,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_window(&window, &["control", ORB_LABEL])?;
     if window.label() == ORB_LABEL {
         state.orb.guard(&app, "panel", true)?;
@@ -798,7 +1017,7 @@ pub(crate) async fn mixer_focus_toggle(
     app: tauri::AppHandle<tauri::Wry>,
     window: tauri::WebviewWindow<tauri::Wry>,
     state: tauri::State<'_, crate::AppState>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_window(&window, &["control", ORB_LABEL])?;
     if window.label() == ORB_LABEL {
         state.orb.guard(&app, "focus", true)?;

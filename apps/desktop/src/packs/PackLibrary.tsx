@@ -9,6 +9,7 @@ import type { BrowsePreviewState } from "./previewModel";
 import { isPackInUse, uninstallCopy, type PackSummary } from "./model";
 import { browseVoiceLabel, type VariantAuditionResult } from "./variant-model";
 import { eventVariantsCopy } from "./event-variants.copy";
+import { logUiState } from "../logs/frontend";
 
 const PLATFORM = navigator.userAgent.includes("Windows") ? "windows" : "other";
 
@@ -307,7 +308,7 @@ export function PackDrawer({ pack, packs, detail, loading, locale, preview, prev
                         </span>
                       </div>
                       <button type="button" aria-label={`${voiceText.play} ${labelText}`} disabled={matchLocked || actionBusy}
-                        onClick={() => { void onAuditionVariant(binding, variant.variant_id).catch(() => {}); }}>
+                        onClick={() => { void onAuditionVariant(binding, variant.variant_id).catch(() => { logUiState("command_failed", { surface: "packs", action: "audition" }); }); }}>
                         {isPlaying ? voiceText.playing : voiceText.play}
                       </button>
                     </li>;

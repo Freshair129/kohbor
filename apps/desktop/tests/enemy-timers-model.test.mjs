@@ -1,7 +1,7 @@
 // Evidence class: synthetic. Renderer policy model only; no Tauri, Windows or live-match evidence.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cellBadge, cellTitle, estimateMarker, estimateSuffix, clickAction, contextAction, estimatedUltimateLevel, formatTimer, levelNote, nextLevel, timerCell, timerSourceNote, ultBadge } from "../src/enemyTimersModel.mjs";
+import { cellBadge, cellTitle, estimateMarker, estimateSuffix, clickAction, contextAction, estimatedUltimateLevel, formatTimer, levelNote, nextLevel, timerCell, tableSourceNote, timerSourceNote, ultBadge } from "../src/enemyTimersModel.mjs";
 
 test("HG-style estimate defaults to level one without per-minute Kohbor observations", () => {
   assert.equal(estimatedUltimateLevel(600), 1);
@@ -71,6 +71,20 @@ test("an estimated cooldown table labels every cell title; an exact one adds not
   assert.equal(cellTitle({ kind: "ult", cell: idle, level: 2, source: "manual", estimatedFromBuild: 7022 }), `${exact} · ประเมินจากบิลด์ 7022`);
   assert.equal(estimateSuffix(undefined), "");
   assert.equal(estimateSuffix("7022"), "");
+});
+
+test("a table delivery supplied is named in every cell title; bundled and unknown sources add nothing", () => {
+  const plain = cellTitle({ kind: "ult", cell: idle, level: 2, source: "manual" });
+  for (const source of ["bundled", "estimated", null, undefined, "other"]) {
+    assert.equal(cellTitle({ kind: "ult", cell: idle, level: 2, source: "manual", tableSource: source }), plain);
+  }
+  assert.equal(tableSourceNote("delivered"), " · ตารางที่ดาวน์โหลดแล้ว");
+  assert.equal(tableSourceNote("cached"), " · ตารางที่ดาวน์โหลดไว้ก่อนหน้า");
+  for (const cell of [idle, running, ready, unknown]) {
+    assert.ok(cellTitle({ kind: "bkb", cell, level: 1, source: "default", tableSource: "delivered" }).endsWith(" · ตารางที่ดาวน์โหลดแล้ว"));
+  }
+  // An estimate and a source note do not hide each other.
+  assert.equal(cellTitle({ kind: "ult", cell: idle, level: 2, source: "manual", estimatedFromBuild: 7022, tableSource: "cached" }), `${plain} · ประเมินจากบิลด์ 7022 · ตารางที่ดาวน์โหลดไว้ก่อนหน้า`);
 });
 
 test("the estimate marker needs the flag and a numeric table build", () => {

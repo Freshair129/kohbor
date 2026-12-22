@@ -7,6 +7,8 @@ use crate::match_history::{
     match_type_from_gsi, MatchEntry, MatchHistoryStore, MatchResult, MatchTracker,
 };
 use crate::objectives::{MapDiagnostic, ObjectiveIntakeWiring, ObjectiveRuntimeFlags};
+pub use crate::util::lock;
+use crate::util::sha256_hex;
 use crate::{atomic, secrets};
 use base64::Engine;
 use kohbor_events::{
@@ -29,7 +31,6 @@ use kohbor_gsi::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use socket2::SockRef;
 use std::collections::VecDeque;
 use std::fs;
@@ -37,7 +38,7 @@ use std::io::{self, Read};
 use std::net::{TcpListener, ToSocketAddrs};
 use std::path::{Component, Path, PathBuf};
 use std::sync::mpsc::{Receiver, SyncSender, TrySendError};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 pub const SLUG: &str = "kohbor";
@@ -183,12 +184,6 @@ fn game_clock_seconds(body: &Value) -> Option<u64> {
         .map(|seconds| seconds as u64)
 }
 
-/// Lock that survives a panicked holder, so status stays readable (CORE-005)
-/// instead of every later command panicking on a poisoned mutex.
-pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
-    m.lock().unwrap_or_else(PoisonError::into_inner)
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub enum IntakeState {
     NotConfigured(&'static str),
@@ -281,13 +276,6 @@ impl AuthRejectLogLimiter {
 }
 
 pub type Handle = Arc<Mutex<Shared>>;
-
-fn sha256_hex(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
-}
 
 fn read_json(path: &Path) -> Option<Value> {
     serde_json::from_slice(&fs::read(path).ok()?).ok()
@@ -689,7 +677,14 @@ impl Shared {
     }
 
     pub fn new(data_dir: PathBuf) -> Self {
-        let _ = fs::create_dir_all(&data_dir);
+        if fs::create_dir_all(&data_dir).is_err() {
+            crate::log_warn!(
+                "gsi",
+                "data_dir_create_failed",
+                "game state data directory creation failed",
+                code = "GSI_DATA_DIR_CREATE_FAILED"
+            );
+        }
         let topbar_reader_enabled = crate::settings::topbar_reader_enabled(&data_dir);
         let rt_path = runtime_path(&data_dir);
         let rt = read_json(&rt_path);
@@ -943,7 +938,14 @@ impl Shared {
         let v = json!({"schema_version": "1.0.0", "source_generation": self.generation,
                        "sessions": self.sessions.persisted(),
                        "last_finished_match": self.last_finished_match});
-        let _ = write_json_atomic(&runtime_path(&self.data_dir), &v);
+        if write_json_atomic(&runtime_path(&self.data_dir), &v).is_err() {
+            crate::log_warn!(
+                "gsi",
+                "runtime_persist_failed",
+                "GSI runtime state persistence failed",
+                code = "GSI_RUNTIME_PERSIST_FAILED"
+            );
+        }
     }
 
     fn next_generation(&mut self) {
@@ -1391,6 +1393,22 @@ impl Shared {
         });
         let mut new_match = false;
         let previous_phase = self.phase;
+        #[cfg(feature = "lab")]
+        let previous_epoch = self.epoch;
+        #[cfg(feature = "lab")]
+        let previous_draft_screen =
+            self.last_admitted
+                .as_ref()
+                .and_then(|(_, previous)| match previous {
+                    Outcome::Admitted(admitted)
+                        if admitted.ownership == Ownership::Verified
+                            && admitted.draft_bar_phase
+                            && admitted.match_id.is_some() =>
+                    {
+                        admitted.draft_screen
+                    }
+                    _ => None,
+                });
         let previous_ownership = self.ownership;
         let mut reset_detector = stale_source_gap;
         if let Outcome::Admitted(a) = &mut outcome {
@@ -1556,6 +1574,17 @@ impl Shared {
             _ => None,
         };
         self.sequence += 1;
+        #[cfg(feature = "lab")]
+        let current_draft_screen = match &outcome {
+            Outcome::Admitted(admitted)
+                if admitted.ownership == Ownership::Verified
+                    && admitted.draft_bar_phase
+                    && admitted.match_id.is_some() =>
+            {
+                admitted.draft_screen
+            }
+            _ => None,
+        };
         self.last_admitted = Some((arrival, outcome));
         self.last_loadout = loadout;
         self.last_observed = observed_extras;
@@ -1568,6 +1597,22 @@ impl Shared {
                 None => "unknown",
             };
             crate::log_info!("gsi", "phase_changed", "GSI phase changed", phase = phase);
+            #[cfg(feature = "lab")]
+            crate::lab::ui_evidence::host::submit_phase_changed(
+                previous_phase,
+                self.phase,
+                self.epoch,
+            );
+        }
+        #[cfg(feature = "lab")]
+        if previous_phase == Some(Phase::Draft) && self.phase == Some(Phase::Draft) {
+            if let (Some(epoch), Some(from), Some(to)) =
+                (previous_epoch, previous_draft_screen, current_draft_screen)
+            {
+                if Some(epoch) == self.epoch && from != to {
+                    crate::lab::ui_evidence::host::submit_draft_screen_changed(from, to, epoch);
+                }
+            }
         }
         if self.ownership != previous_ownership {
             let ownership = match self.ownership {
@@ -3899,6 +3944,10 @@ mod s0_6_tests {
             // Workspace path crate, reads the user's installed game files read-only,
             // no network client; flate2: pinned compression library, no network.
             "kohbor-game-assets",
+            // Game-data delivery checks (UPDATE-006/007): workspace path crate, pure (no network,
+            // file system or clock; the host supplies the transport). Reviewed 2026-12-22 by the
+            // lead agent (not owner-confirmed).
+            "kohbor-gamedata",
             // Kohbor Lab (docs/design/KOHBOR-LAB.md): workspace path crate, pure logic
             // (serde_json, sha2); its override reader is cfg-gated out of release builds
             // and reads only a local file; no network client.
@@ -3946,6 +3995,21 @@ mod s0_6_tests {
                         assert_eq!(
                             value.trim(),
                             r#"{ path = "../../../crates/kohbor-account", optional = true }"#
+                        );
+                        continue;
+                    }
+                    // LAB-003 view capture (lab_ui_evidence/webview_preview.rs): asks the app's own
+                    // WebView2 control window for a PNG preview. Lab builds only, so both entries
+                    // must stay optional and pinned. No network call. Reviewed 2026-12-22 by the
+                    // lead agent (not owner-confirmed).
+                    if name.trim() == "webview2-com" {
+                        assert_eq!(value.trim(), r#"{ version = "=0.39.1", optional = true }"#);
+                        continue;
+                    }
+                    if name.trim() == "windows062" {
+                        assert_eq!(
+                            value.trim(),
+                            r#"{ package = "windows", version = "=0.62.2", optional = true, features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Shell"] }"#
                         );
                         continue;
                     }

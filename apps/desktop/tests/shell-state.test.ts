@@ -58,6 +58,7 @@ test("status line maps live GSI, phase, age and capture values and routes setup 
     deck: { label: "แสดงสถานะ", tone: "fresh", reason: "ข้อมูลจากสถานะปัจจุบัน" },
     setupAvailable: true,
     hostLost: false,
+    dotaRunning: true,
   });
 
   assert.deepEqual(model.items, [
@@ -88,4 +89,46 @@ test("header state remains explicitly unknown before GSI and capture data arrive
     gameAge: "—",
     capture: { label: "—", tone: "unknown" },
   });
+});
+
+const closedChipInput = {
+  labels: { gsi: "GSI", gamePhase: "ระยะเกม", gameAge: "ข้อมูลเกม", capture: "จับภาพ", minimapRecording: "เปิดบันทึกภาพมินิแมป (Lab)", gsiSetup: "ตั้งค่า GSI" },
+  gsi: { label: "รอข้อมูล", tone: "unknown" as const },
+  phase: { label: "—", tone: "unknown" as const },
+  gameAge: "—",
+  capture: { label: "—", tone: "unknown" as const },
+  minimapRecording: false,
+  deck: { label: "รอเกม", tone: "unknown" as const, reason: "—" },
+  setupAvailable: true,
+  hostLost: false,
+  dotaRunning: false as boolean | null,
+};
+const chipIds = (input: Parameters<typeof statusLineModel>[0]) => statusLineModel(input).items.map((item) => item.id);
+
+test("UI-002: Dota 2 closed hides phase, age, capture and deck chips but keeps GSI and the setup button", () => {
+  const model = statusLineModel(closedChipInput);
+  assert.deepEqual(model.items.map((item) => item.id), ["gsi"]);
+  assert.deepEqual(model.setupAction, { label: "ตั้งค่า GSI", destination: "status" });
+  assert.equal(statusLineModel({ ...closedChipInput, setupAvailable: false }).setupAction, null);
+});
+
+test("UI-002: the Lab recording chip stays while Dota 2 is closed", () => {
+  assert.deepEqual(chipIds({ ...closedChipInput, minimapRecording: true }), ["gsi", "recording"]);
+});
+
+test("UI-002: unknown Dota 2 state or a lost host shows every chip", () => {
+  const all = ["gsi", "phase", "age", "capture", "deck"];
+  assert.deepEqual(chipIds({ ...closedChipInput, dotaRunning: null }), all);
+  assert.deepEqual(chipIds({ ...closedChipInput, dotaRunning: false, hostLost: true }), all);
+  assert.deepEqual(chipIds({ ...closedChipInput, dotaRunning: null, hostLost: true }), all);
+});
+
+test("UI-002: chips return as soon as Dota 2 runs", () => {
+  assert.deepEqual(chipIds({ ...closedChipInput, dotaRunning: true }), ["gsi", "phase", "age", "capture", "deck"]);
+});
+
+test("UI-002: App passes dota_running (launch_pending stays false-running) and Overview still hides the status line", () => {
+  const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+  assert.match(app, /dotaRunning: steamStatus\?\.dota_running \?\? null/);
+  assert.match(app, /activePage !== "overview" && <StatusLine/);
 });

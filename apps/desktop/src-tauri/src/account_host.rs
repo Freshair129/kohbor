@@ -44,6 +44,17 @@ const CALLBACK_WRITE_TIMEOUT: Duration = Duration::from_millis(250);
 /// eventually owns the complete secret store must serialize marker and
 /// session operations together, including across concurrent clients. An
 /// atomic rename of this one file does not provide that transaction.
+// Local copy on purpose: `crates/kohbor-account/tests/s1t_contract.rs` compiles this file on its own, so it
+// cannot reach the host's `util` module.
+fn hex_value(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 pub struct RecoveryMarkerFile {
     root: PathBuf,
@@ -275,8 +286,18 @@ impl Drop for OwnedTemporaryFile {
     fn drop(&mut self) {
         if let Some(path) = self.path.take() {
             // This is the exact sibling created with create_new by this call;
-            // never enumerate or remove another writer's temporary files.
-            let _ = fs::remove_file(path);
+            // never enumerate or remove another writer's temporary files. A leftover file is
+            // harmless to the marker, so the failure is logged and nothing else changes.
+            if let Err(error) = fs::remove_file(path) {
+                if error.kind() != std::io::ErrorKind::NotFound {
+                    crate::log_warn!(
+                        "account",
+                        "marker_temp_remove_failed",
+                        "recovery marker temporary file could not be removed",
+                        code = "ACCOUNT_MARKER_TEMP_REMOVE_FAILED"
+                    );
+                }
+            }
         }
     }
 }
@@ -2709,15 +2730,6 @@ fn decode_query_component(value: &str) -> Result<String, BrowserSignInError> {
         }
     }
     String::from_utf8(decoded).map_err(|_| BrowserSignInError::InvalidCallback)
-}
-
-fn hex_value(byte: u8) -> Option<u8> {
-    match byte {
-        b'0'..=b'9' => Some(byte - b'0'),
-        b'a'..=b'f' => Some(byte - b'a' + 10),
-        b'A'..=b'F' => Some(byte - b'A' + 10),
-        _ => None,
-    }
 }
 
 fn write_callback_response(

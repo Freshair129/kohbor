@@ -1989,8 +1989,10 @@ dependencies = [
  "kohbor-capture-native",
  "kohbor-events",
  "kohbor-game-assets",
+ "kohbor-gamedata",
  "kohbor-gsi",
  "kohbor-lab",
+ "kohbor-measure",
  "kohbor-minimap-cv",
  "kohbor-pack",
  "kohbor-pack-author",
@@ -2005,7 +2007,9 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-updater",
  "tiny_http",
+ "webview2-com",
  "windows 0.61.3",
+ "windows 0.62.2",
  "winreg",
 ]
 
@@ -2023,6 +2027,15 @@ name = "kohbor-game-assets"
 version = "0.4.0-alpha.5"
 dependencies = [
  "flate2",
+]
+
+[[package]]
+name = "kohbor-gamedata"
+version = "0.4.0-alpha.5"
+dependencies = [
+ "minisign-verify",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]
@@ -2057,6 +2070,15 @@ dependencies = [
  "kohbor-gsi",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "kohbor-measure"
+version = "0.4.0-alpha.5"
+dependencies = [
+ "getrandom 0.2.17",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

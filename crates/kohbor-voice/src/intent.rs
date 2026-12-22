@@ -50,6 +50,20 @@ pub enum AskBackReason {
     NoCarryKnown,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PendingCommand {
+    ItemTimer(TimerItem),
+    UltTimer,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum HeroNameOutcome {
+    Enemy(HeroId),
+    NotAnEnemy(HeroId),
+    Ambiguous(Vec<HeroId>),
+    NotAHeroName,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Outcome {
     Intent(Intent),
@@ -58,6 +72,7 @@ pub enum Outcome {
     AskBack {
         reason: AskBackReason,
         candidates: Vec<HeroId>,
+        command: PendingCommand,
     },
     /// The named hero resolved to exactly one id, but that id is not in `known_enemies`.
     NotAnEnemy {
@@ -324,16 +339,38 @@ fn resolve_carry(kind: TimerKind, ctx: &IntentContext<'_>) -> Outcome {
         [] => Outcome::AskBack {
             reason: AskBackReason::NoCarryKnown,
             candidates,
+            command: pending_command(kind),
         },
         [hero_id] => timer_intent(hero_id.clone(), kind, TargetVia::RoleCarry),
         _ => Outcome::AskBack {
             reason: AskBackReason::AmbiguousCarry,
             candidates,
+            command: pending_command(kind),
         },
     }
 }
 
 fn resolve_named_hero(name: &str, kind: TimerKind, ctx: &IntentContext<'_>) -> Outcome {
+    match resolve_matched_hero(name, ctx) {
+        HeroNameOutcome::Enemy(hero_id) => timer_intent(hero_id, kind, TargetVia::Name),
+        HeroNameOutcome::NotAnEnemy(hero_id) => Outcome::NotAnEnemy { hero_id },
+        HeroNameOutcome::Ambiguous(candidates) => Outcome::AskBack {
+            reason: AskBackReason::AmbiguousHero,
+            candidates,
+            command: pending_command(kind),
+        },
+        HeroNameOutcome::NotAHeroName => Outcome::NotUnderstood,
+    }
+}
+
+fn resolve_matched_hero(name: &str, ctx: &IntentContext<'_>) -> HeroNameOutcome {
+    let Some(ids) = match_named_ids(name, ctx) else {
+        return HeroNameOutcome::NotAHeroName;
+    };
+    resolve_named_ids(ids, ctx)
+}
+
+fn match_named_ids(name: &str, ctx: &IntentContext<'_>) -> Option<BTreeSet<HeroId>> {
     let aliases = ctx.aliases.aliases();
     let exact_ids = aliases
         .iter()
@@ -341,11 +378,11 @@ fn resolve_named_hero(name: &str, kind: TimerKind, ctx: &IntentContext<'_>) -> O
         .map(|(_, hero_id)| hero_id.clone())
         .collect::<BTreeSet<_>>();
     if !exact_ids.is_empty() {
-        return resolve_named_ids(exact_ids, kind, ctx);
+        return Some(exact_ids);
     }
 
     if name.chars().count() < HERO_FUZZY_MIN_CHARS {
-        return Outcome::NotUnderstood;
+        return None;
     }
 
     let mut best_distance = None;
@@ -371,11 +408,7 @@ fn resolve_named_hero(name: &str, kind: TimerKind, ctx: &IntentContext<'_>) -> O
         }
     }
 
-    if fuzzy_ids.is_empty() {
-        Outcome::NotUnderstood
-    } else {
-        resolve_named_ids(fuzzy_ids, kind, ctx)
-    }
+    (!fuzzy_ids.is_empty()).then_some(fuzzy_ids)
 }
 
 fn edit_distance_at_most_one(left: &str, right: &str) -> Option<usize> {
@@ -420,21 +453,55 @@ fn edit_distance_at_most_one(left: &str, right: &str) -> Option<usize> {
     }
 }
 
-fn resolve_named_ids(ids: BTreeSet<HeroId>, kind: TimerKind, ctx: &IntentContext<'_>) -> Outcome {
+fn resolve_named_ids(ids: BTreeSet<HeroId>, ctx: &IntentContext<'_>) -> HeroNameOutcome {
     if ids.len() > 1 {
-        return Outcome::AskBack {
-            reason: AskBackReason::AmbiguousHero,
-            candidates: ids.into_iter().collect(),
-        };
+        return HeroNameOutcome::Ambiguous(ids.into_iter().collect());
     }
 
     match ids.into_iter().next() {
         Some(hero_id) if ctx.known_enemies.iter().any(|known| known == &hero_id) => {
-            timer_intent(hero_id, kind, TargetVia::Name)
+            HeroNameOutcome::Enemy(hero_id)
         }
-        Some(hero_id) => Outcome::NotAnEnemy { hero_id },
-        None => Outcome::NotUnderstood,
+        Some(hero_id) => HeroNameOutcome::NotAnEnemy(hero_id),
+        None => HeroNameOutcome::NotAHeroName,
     }
+}
+
+fn pending_command(kind: TimerKind) -> PendingCommand {
+    match kind {
+        TimerKind::Item => PendingCommand::ItemTimer(TimerItem::Bkb),
+        TimerKind::Ultimate => PendingCommand::UltTimer,
+    }
+}
+
+pub fn resolve_hero_name(transcript: &str, ctx: &IntentContext<'_>) -> HeroNameOutcome {
+    let mut normalized = normalize(transcript);
+    if normalized.is_empty()
+        || normalized.chars().take(MAX_NORMALISED_CHARS + 1).count() > MAX_NORMALISED_CHARS
+    {
+        return HeroNameOutcome::NotAHeroName;
+    }
+
+    for marker in SIDE_MARKERS {
+        let marker = normalize(marker);
+        if let Some(without_marker) = normalized.strip_prefix(&marker) {
+            normalized = without_marker.to_owned();
+            break;
+        }
+    }
+    for marker in SIDE_MARKERS {
+        let marker = normalize(marker);
+        if let Some(without_marker) = normalized.strip_suffix(&marker) {
+            normalized = without_marker.to_owned();
+            break;
+        }
+    }
+
+    if normalized.is_empty() || matches_text(&normalized, ROLE_CARRY_WORDS) {
+        return HeroNameOutcome::NotAHeroName;
+    }
+
+    resolve_matched_hero(&normalized, ctx)
 }
 
 pub fn edit_distance(a: &str, b: &str) -> usize {

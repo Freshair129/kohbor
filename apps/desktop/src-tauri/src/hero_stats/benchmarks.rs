@@ -1,16 +1,20 @@
-//! Optional all-rank OpenDota hero benchmarks for the Analytics compare view.
+//! Optional OpenDota hero benchmarks for the Analytics compare view (all ranks, or the player's
+//! own selected bracket under a separate opt-in).
 //!
 //! Requests are represented by the closed `OutgoingRequest` enum, use the existing WinHTTP
-//! transport, and contain no account, match, player, rank, or canonical hero-key data.
+//! transport, and contain no account, match, player, or canonical hero-key data. A rank filter
+//! (`bracket`) is added only under the separate `benchmarks_bracket_on` opt-in and only from the
+//! player's own saved selection.
 
 use super::budget::DAY_MS;
-use super::request::{HeroId, OutgoingRequest};
+use super::request::{BenchmarkBracket, HeroId, OutgoingRequest};
 use super::transport::{Cancellation, HttpResponse, Transport, TransportError};
+use crate::util::lock;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub(crate) const CACHE_FILE: &str = "hero-benchmarks-cache.json";
@@ -173,6 +177,33 @@ fn parse_hero_ids(body: &[u8]) -> Option<BTreeMap<String, u32>> {
     Some(result)
 }
 
+/// Cache key for one benchmark table: `"86"` for all ranks (the key format used before the bracket
+/// opt-in existed, so older cache files stay valid) and `"86:3"` for hero 86 filtered to bracket 3.
+fn cache_key(hero_id: u32, bracket: Option<BenchmarkBracket>) -> String {
+    match bracket {
+        Some(bracket) => format!("{hero_id}:{}", bracket.get()),
+        None => hero_id.to_string(),
+    }
+}
+
+fn parse_cache_key(key: &str) -> Option<(u32, Option<u8>)> {
+    let (id, bracket) = match key.split_once(':') {
+        Some((id, bracket)) => (id, Some(bracket)),
+        None => (key, None),
+    };
+    let id = id.parse::<u32>().ok().filter(|id| *id > 0)?;
+    let bracket = match bracket {
+        Some(text) => Some(
+            text.parse::<u8>()
+                .ok()
+                .and_then(BenchmarkBracket::new)?
+                .get(),
+        ),
+        None => None,
+    };
+    (cache_key(id, bracket.and_then(BenchmarkBracket::new)) == key).then_some((id, bracket))
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct CachedHeroBenchmarks {
@@ -186,7 +217,8 @@ struct BenchmarksCache {
     schema_version: u8,
     heroes_fetched_at_ms: Option<u64>,
     hero_ids: BTreeMap<String, u32>,
-    benchmarks: BTreeMap<u32, CachedHeroBenchmarks>,
+    /// Keyed by [`cache_key`]; all-rank entries keep the plain numeric key.
+    benchmarks: BTreeMap<String, CachedHeroBenchmarks>,
 }
 
 impl BenchmarksCache {
@@ -198,10 +230,9 @@ impl BenchmarksCache {
                 .iter()
                 .all(|(key, id)| canonical_hero_key(key) && *id > 0)
             && self.benchmarks.len() <= MAX_CACHED_HEROES
-            && self
-                .benchmarks
-                .iter()
-                .all(|(id, cached)| *id > 0 && cached.value.valid(*id))
+            && self.benchmarks.iter().all(|(key, cached)| {
+                parse_cache_key(key).is_some_and(|(id, _)| cached.value.valid(id))
+            })
     }
 }
 
@@ -331,7 +362,14 @@ impl LedgerStore {
 
     fn load(&self, now_ms: u64) -> RequestLedger {
         let ledger = RequestLedger::load(&self.path, now_ms);
-        let _ = self.save(&ledger);
+        if self.save(&ledger).is_err() {
+            crate::log_warn!(
+                "draft",
+                "ledger_save_failed",
+                "hero stats ledger save failed",
+                code = "HERO_STATS_LEDGER_SAVE_FAILED"
+            );
+        }
         ledger
     }
 
@@ -359,6 +397,10 @@ pub(crate) enum BenchmarksState {
 #[derive(Clone, Debug, Serialize)]
 pub(crate) struct BenchmarksView {
     pub(crate) enabled: bool,
+    /// The separate opt-in that lets the host add the player's selected bracket to the request.
+    pub(crate) bracket_enabled: bool,
+    /// The bracket the shown data was requested for; `None` means all ranks.
+    pub(crate) bracket: Option<u8>,
     pub(crate) state: BenchmarksState,
     pub(crate) budget_used: usize,
     pub(crate) hero_id: Option<u32>,
@@ -368,11 +410,13 @@ pub(crate) struct BenchmarksView {
 
 struct Inner {
     enabled: bool,
+    bracket_on: bool,
     generation: u64,
     cache: BenchmarksCache,
     ledger: RequestLedger,
     state: BenchmarksState,
     current_hero_id: Option<u32>,
+    current_bracket: Option<u8>,
     active_cancel: Option<Cancellation>,
 }
 
@@ -397,6 +441,7 @@ impl BenchmarksHost {
     pub(crate) fn open(
         dir: &Path,
         enabled: bool,
+        bracket_on: bool,
         transport: Arc<dyn Transport>,
         hero_id_lookup: Arc<HeroIdLookup>,
     ) -> Self {
@@ -404,7 +449,14 @@ impl BenchmarksHost {
         let cache = if enabled {
             cache_store.load()
         } else {
-            let _ = cache_store.delete();
+            if cache_store.delete().is_err() {
+                crate::log_warn!(
+                    "draft",
+                    "cache_delete_failed",
+                    "draft statistics benchmark cache delete failed",
+                    code = "HERO_STATS_CACHE_DELETE_FAILED"
+                );
+            }
             BenchmarksCache::default()
         };
         let now_ms = unix_millis();
@@ -417,6 +469,7 @@ impl BenchmarksHost {
             hero_id_lookup,
             inner: Mutex::new(Inner {
                 enabled,
+                bracket_on,
                 generation: 0,
                 cache,
                 ledger,
@@ -426,6 +479,7 @@ impl BenchmarksHost {
                     BenchmarksState::Disabled
                 },
                 current_hero_id: None,
+                current_bracket: None,
                 active_cancel: None,
             }),
             pipeline: Mutex::new(()),
@@ -438,13 +492,20 @@ impl BenchmarksHost {
 
     /// Read a hero's already cached benchmark values without changing the selected Analytics hero,
     /// request ledger, cache or transport state. Post-game display must never trigger a fetch.
-    pub(crate) fn cached_for_hero_key(&self, hero_key: &str) -> BenchmarksView {
+    pub(crate) fn cached_for_hero_key(
+        &self,
+        hero_key: &str,
+        selected_bracket: Option<u8>,
+    ) -> BenchmarksView {
         let inner = lock(&self.inner);
         let now_ms = unix_millis();
         let budget_used = inner.ledger.count_24h(now_ms);
+        let bracket = effective_bracket(&inner, selected_bracket);
         if !inner.enabled {
             return BenchmarksView {
                 enabled: false,
+                bracket_enabled: inner.bracket_on,
+                bracket: None,
                 state: BenchmarksState::Disabled,
                 budget_used,
                 hero_id: None,
@@ -455,6 +516,8 @@ impl BenchmarksHost {
         if !canonical_hero_key(hero_key) {
             return BenchmarksView {
                 enabled: true,
+                bracket_enabled: inner.bracket_on,
+                bracket: bracket.map(BenchmarkBracket::get),
                 state: BenchmarksState::Unknown,
                 budget_used,
                 hero_id: None,
@@ -469,9 +532,11 @@ impl BenchmarksHost {
             .copied()
             .or_else(|| (self.hero_id_lookup)(hero_key))
             .filter(|id| *id > 0);
-        let cached = hero_id.and_then(|id| inner.cache.benchmarks.get(&id));
+        let cached = hero_id.and_then(|id| inner.cache.benchmarks.get(&cache_key(id, bracket)));
         BenchmarksView {
             enabled: true,
+            bracket_enabled: inner.bracket_on,
+            bracket: bracket.map(BenchmarkBracket::get),
             state: if cached.is_some() {
                 BenchmarksState::Ready
             } else {
@@ -501,6 +566,7 @@ impl BenchmarksHost {
                 let mut inner = lock(&self.inner);
                 inner.cache = BenchmarksCache::default();
                 inner.current_hero_id = None;
+                inner.current_bracket = None;
                 inner.state = BenchmarksState::Disabled;
             }
             self.cache_store.delete()?;
@@ -508,29 +574,76 @@ impl BenchmarksHost {
             let mut inner = lock(&self.inner);
             inner.state = BenchmarksState::Unknown;
             inner.current_hero_id = None;
+            inner.current_bracket = None;
         }
         Ok(self.view())
     }
 
-    pub(crate) fn get_for_hero(&self, hero_key: &str) -> BenchmarksView {
+    /// The separate opt-in that lets the host add the player's own selected bracket to the
+    /// benchmarks request. Turning it off cancels in-flight work, rejects late results and deletes
+    /// every bracket-specific cache entry; all-rank entries and the main consent are unchanged.
+    pub(crate) fn set_bracket_enabled(&self, bracket_on: bool) -> Result<BenchmarksView, String> {
+        let cancellation = {
+            let mut inner = lock(&self.inner);
+            if inner.bracket_on != bracket_on {
+                inner.generation = inner.generation.wrapping_add(1);
+            }
+            inner.bracket_on = bracket_on;
+            inner.active_cancel.take().inspect(|token| token.cancel())
+        };
+        if let Some(cancellation) = cancellation {
+            self.transport.cancel_request(&cancellation);
+        }
+        let save_result = {
+            let mut inner = lock(&self.inner);
+            inner.current_hero_id = None;
+            inner.current_bracket = None;
+            if inner.enabled {
+                inner.state = BenchmarksState::Unknown;
+            }
+            if bracket_on {
+                Ok(())
+            } else {
+                inner.cache.benchmarks.retain(|key, _| {
+                    parse_cache_key(key).is_some_and(|(_, bracket)| bracket.is_none())
+                });
+                if inner.enabled {
+                    self.cache_store.save(&inner.cache)
+                } else {
+                    Ok(())
+                }
+            }
+        };
+        save_result?;
+        Ok(self.view())
+    }
+
+    pub(crate) fn get_for_hero(
+        &self,
+        hero_key: &str,
+        selected_bracket: Option<u8>,
+    ) -> BenchmarksView {
         let _pipeline = lock(&self.pipeline);
         if !canonical_hero_key(hero_key) {
             let mut inner = lock(&self.inner);
             inner.current_hero_id = None;
+            inner.current_bracket = None;
             if inner.enabled {
                 inner.state = BenchmarksState::Unknown;
             }
             return view_locked(&inner, unix_millis());
         }
 
-        let (generation, cancellation) = {
+        let (generation, cancellation, bracket) = {
             let mut inner = lock(&self.inner);
             if !inner.enabled {
                 return view_locked(&inner, unix_millis());
             }
+            let bracket = effective_bracket(&inner, selected_bracket);
+            inner.current_bracket = bracket.map(BenchmarkBracket::get);
             if let Some(id) = inner.cache.hero_ids.get(hero_key).copied() {
                 inner.current_hero_id = Some(id);
-                if inner.cache.benchmarks.contains_key(&id) {
+                if inner.cache.benchmarks.contains_key(&cache_key(id, bracket)) {
                     inner.state = BenchmarksState::Ready;
                     return view_locked(&inner, unix_millis());
                 }
@@ -540,10 +653,10 @@ impl BenchmarksHost {
             inner.active_cancel = Some(cancellation.clone());
             inner.current_hero_id = None;
             inner.state = BenchmarksState::Loading;
-            (generation, cancellation)
+            (generation, cancellation, bracket)
         };
 
-        let outcome = self.fetch_for_hero(hero_key, generation, &cancellation);
+        let outcome = self.fetch_for_hero(hero_key, bracket, generation, &cancellation);
         let mut inner = lock(&self.inner);
         if inner.generation == generation {
             inner.active_cancel = None;
@@ -564,6 +677,7 @@ impl BenchmarksHost {
     fn fetch_for_hero(
         &self,
         hero_key: &str,
+        bracket: Option<BenchmarkBracket>,
         generation: u64,
         cancellation: &Cancellation,
     ) -> Result<(), RequestFailure> {
@@ -607,7 +721,11 @@ impl BenchmarksHost {
             let mut inner = lock(&self.inner);
             ensure_current(&inner, generation, cancellation)?;
             inner.current_hero_id = Some(hero_id);
-            if inner.cache.benchmarks.contains_key(&hero_id) {
+            if inner
+                .cache
+                .benchmarks
+                .contains_key(&cache_key(hero_id, bracket))
+            {
                 inner.state = BenchmarksState::Ready;
                 return Ok(());
             }
@@ -616,7 +734,10 @@ impl BenchmarksHost {
         let response = self.send(
             generation,
             cancellation,
-            OutgoingRequest::Benchmarks(HeroId::new(hero_id).ok_or(RequestFailure::Unknown)?),
+            OutgoingRequest::Benchmarks(
+                HeroId::new(hero_id).ok_or(RequestFailure::Unknown)?,
+                bracket,
+            ),
         )?;
         if !(200..300).contains(&response.status) {
             return Err(RequestFailure::Offline);
@@ -627,12 +748,13 @@ impl BenchmarksHost {
         let mut inner = lock(&self.inner);
         ensure_current(&inner, generation, cancellation)?;
         inner.cache.benchmarks.insert(
-            hero_id,
+            cache_key(hero_id, bracket),
             CachedHeroBenchmarks {
                 fetched_at_ms: unix_millis(),
                 value: benchmarks,
             },
         );
+        evict_oldest_over_limit(&mut inner.cache);
         self.cache_store
             .save(&inner.cache)
             .map_err(|_| RequestFailure::Unknown)?;
@@ -668,7 +790,14 @@ impl BenchmarksHost {
         let mut inner = lock(&self.inner);
         if !reached_network {
             inner.ledger.unrecord(at_ms);
-            let _ = self.ledger_store.save(&inner.ledger);
+            if self.ledger_store.save(&inner.ledger).is_err() {
+                crate::log_warn!(
+                    "draft",
+                    "ledger_save_failed",
+                    "hero stats ledger save failed",
+                    code = "HERO_STATS_LEDGER_SAVE_FAILED"
+                );
+            }
         }
         match result {
             Ok(response) => Ok(response),
@@ -702,12 +831,41 @@ fn ensure_current(
     }
 }
 
+/// The bracket that may be added to a request: only with both consents on and a valid saved
+/// selection. Anything else means all ranks and no rank data on the wire.
+fn effective_bracket(inner: &Inner, selected: Option<u8>) -> Option<BenchmarkBracket> {
+    if inner.enabled && inner.bracket_on {
+        selected.and_then(BenchmarkBracket::new)
+    } else {
+        None
+    }
+}
+
+/// Keep the cache inside `MAX_CACHED_HEROES` entries by dropping the oldest fetches first, so a
+/// large cache is trimmed instead of being discarded whole on the next load.
+fn evict_oldest_over_limit(cache: &mut BenchmarksCache) {
+    while cache.benchmarks.len() > MAX_CACHED_HEROES {
+        let Some(oldest) = cache
+            .benchmarks
+            .iter()
+            .min_by_key(|(_, entry)| entry.fetched_at_ms)
+            .map(|(key, _)| key.clone())
+        else {
+            break;
+        };
+        cache.benchmarks.remove(&oldest);
+    }
+}
+
 fn view_locked(inner: &Inner, now_ms: u64) -> BenchmarksView {
+    let bracket = inner.current_bracket.and_then(BenchmarkBracket::new);
     let cached = inner
         .current_hero_id
-        .and_then(|id| inner.cache.benchmarks.get(&id));
+        .and_then(|id| inner.cache.benchmarks.get(&cache_key(id, bracket)));
     BenchmarksView {
         enabled: inner.enabled,
+        bracket_enabled: inner.bracket_on,
+        bracket: inner.current_bracket,
         state: if inner.enabled {
             inner.state
         } else {
@@ -727,18 +885,12 @@ fn unix_millis() -> u64 {
         .unwrap_or(0)
 }
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-}
-
 #[cfg(test)]
 mod tests {
     use super::{
-        parse_benchmarks, parse_hero_ids, BenchmarksCache, BenchmarksHost, BenchmarksState,
-        CacheStore, CachedHeroBenchmarks, HeroBenchmarks, PercentilePoint, RequestLedger,
-        CACHE_FILE, LEDGER_FILE,
+        cache_key, parse_benchmarks, parse_cache_key, parse_hero_ids, BenchmarkBracket,
+        BenchmarksCache, BenchmarksHost, BenchmarksState, CacheStore, CachedHeroBenchmarks,
+        HeroBenchmarks, PercentilePoint, RequestLedger, CACHE_FILE, LEDGER_FILE,
     };
     use crate::hero_stats::request::OutgoingRequest;
     use crate::hero_stats::transport::{Cancellation, HttpResponse, Transport, TransportError};
@@ -832,9 +984,20 @@ mod tests {
         enabled: bool,
         hero_id: Option<u32>,
     ) -> BenchmarksHost {
+        host_with_bracket(dir, transport, enabled, false, hero_id)
+    }
+
+    fn host_with_bracket(
+        dir: &Path,
+        transport: Arc<dyn Transport>,
+        enabled: bool,
+        bracket_on: bool,
+        hero_id: Option<u32>,
+    ) -> BenchmarksHost {
         BenchmarksHost::open(
             dir,
             enabled,
+            bracket_on,
             transport,
             Arc::new(move |key| (key == "npc_dota_hero_axe").then_some(hero_id).flatten()),
         )
@@ -860,7 +1023,7 @@ mod tests {
             benchmarks: Default::default(),
         };
         cache.benchmarks.insert(
-            2,
+            "2".to_owned(),
             CachedHeroBenchmarks {
                 fetched_at_ms: 123,
                 value: HeroBenchmarks {
@@ -883,7 +1046,7 @@ mod tests {
         let transport = Arc::new(FixtureTransport::new([]));
         let service = host(&dir, transport.clone(), true, Some(2));
 
-        let cached = service.cached_for_hero_key("npc_dota_hero_axe");
+        let cached = service.cached_for_hero_key("npc_dota_hero_axe", None);
         assert!(cached.enabled);
         assert_eq!(cached.state, BenchmarksState::Ready);
         assert_eq!(cached.hero_id, Some(2));
@@ -899,7 +1062,7 @@ mod tests {
             "the peek does not change Analytics selection"
         );
 
-        let other = service.cached_for_hero_key("npc_dota_hero_lion");
+        let other = service.cached_for_hero_key("npc_dota_hero_lion", None);
         assert_eq!(other.state, BenchmarksState::Unknown);
         assert_eq!(other.benchmarks, None);
         assert_eq!(transport.requests.lock().unwrap().len(), 0);
@@ -911,7 +1074,7 @@ mod tests {
         let dir = temp_dir("post-game-cache-peek-off");
         let transport = Arc::new(FixtureTransport::new([]));
         let service = host(&dir, transport.clone(), false, Some(2));
-        let view = service.cached_for_hero_key("npc_dota_hero_axe");
+        let view = service.cached_for_hero_key("npc_dota_hero_axe", None);
         assert!(!view.enabled);
         assert_eq!(view.state, BenchmarksState::Disabled);
         assert_eq!(view.benchmarks, None);
@@ -966,9 +1129,15 @@ mod tests {
         ]));
         let service = host(&dir, transport.clone(), true, Some(2));
 
-        assert_eq!(service.get_for_hero("npc_dota_hero_axe").budget_used, 0);
-        assert_eq!(service.get_for_hero("npc_dota_hero_axe").budget_used, 1);
-        let ready = service.get_for_hero("npc_dota_hero_axe");
+        assert_eq!(
+            service.get_for_hero("npc_dota_hero_axe", None).budget_used,
+            0
+        );
+        assert_eq!(
+            service.get_for_hero("npc_dota_hero_axe", None).budget_used,
+            1
+        );
+        let ready = service.get_for_hero("npc_dota_hero_axe", None);
         assert_eq!(ready.state, BenchmarksState::Ready);
         assert_eq!(ready.budget_used, 2);
         assert_eq!(transport.requests.lock().unwrap().len(), 3);
@@ -983,10 +1152,10 @@ mod tests {
         ));
         let service = host(&dir, transport.clone(), true, Some(2));
         for used in 1..=4 {
-            let view = service.get_for_hero("npc_dota_hero_axe");
+            let view = service.get_for_hero("npc_dota_hero_axe", None);
             assert_eq!(view.budget_used, used);
         }
-        let exhausted = service.get_for_hero("npc_dota_hero_axe");
+        let exhausted = service.get_for_hero("npc_dota_hero_axe", None);
         assert_eq!(exhausted.state, BenchmarksState::BudgetExhausted);
         assert_eq!(exhausted.budget_used, 4);
         assert_eq!(transport.requests.lock().unwrap().len(), 4);
@@ -1001,7 +1170,7 @@ mod tests {
             response(PARTIAL_BENCHMARK_FIXTURE),
         ]));
         let service = host(&dir, transport.clone(), true, None);
-        let view = service.get_for_hero("npc_dota_hero_axe");
+        let view = service.get_for_hero("npc_dota_hero_axe", None);
         assert_eq!(view.state, BenchmarksState::Ready);
         assert_eq!(view.hero_id, Some(2));
         assert_eq!(view.budget_used, 2);
@@ -1010,7 +1179,7 @@ mod tests {
         assert_eq!(requests[0].path(), "/api/heroes");
         assert_eq!(requests[1].path(), "/api/benchmarks?hero_id=2");
         drop(requests);
-        let cached = service.get_for_hero("npc_dota_hero_axe");
+        let cached = service.get_for_hero("npc_dota_hero_axe", None);
         assert_eq!(cached.fetched_at_ms, view.fetched_at_ms);
         assert_eq!(transport.requests.lock().unwrap().len(), 2);
         assert!(dir.join(CACHE_FILE).exists());
@@ -1022,13 +1191,14 @@ mod tests {
         let dir = temp_dir("consented-map");
         let transport = Arc::new(FixtureTransport::new([response(PARTIAL_BENCHMARK_FIXTURE)]));
         let service = host(&dir, transport.clone(), true, Some(2));
-        let view = service.get_for_hero("npc_dota_hero_axe");
+        let view = service.get_for_hero("npc_dota_hero_axe", None);
         assert_eq!(view.state, BenchmarksState::Ready);
         assert_eq!(view.budget_used, 1);
         assert_eq!(
             transport.requests.lock().unwrap().as_slice(),
             &[OutgoingRequest::Benchmarks(
-                crate::hero_stats::request::HeroId::new(2).unwrap()
+                crate::hero_stats::request::HeroId::new(2).unwrap(),
+                None
             )]
         );
         let _ = std::fs::remove_dir_all(dir);
@@ -1041,7 +1211,7 @@ mod tests {
             br#"[{"id":2,"name":"npc_dota_hero_axe"}]"#,
         )]));
         let service = host(&dir, transport.clone(), true, None);
-        let view = service.get_for_hero("npc_dota_hero_lina");
+        let view = service.get_for_hero("npc_dota_hero_lina", None);
         assert_eq!(view.state, BenchmarksState::Unknown);
         assert_eq!(view.budget_used, 1);
         assert_eq!(transport.requests.lock().unwrap().len(), 1);
@@ -1061,7 +1231,7 @@ mod tests {
         });
         let service = Arc::new(host(&dir, transport, true, Some(2)));
         let worker_service = service.clone();
-        let worker = thread::spawn(move || worker_service.get_for_hero("npc_dota_hero_axe"));
+        let worker = thread::spawn(move || worker_service.get_for_hero("npc_dota_hero_axe", None));
         started_rx.recv().unwrap();
         service.set_enabled(false).unwrap();
         release_tx.send(()).unwrap();
@@ -1085,6 +1255,155 @@ mod tests {
         assert!(!dir.join(CACHE_FILE).exists());
         service.set_enabled(false).unwrap();
         assert!(!dir.join(CACHE_FILE).exists());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    fn bracket(value: u8) -> Option<BenchmarkBracket> {
+        BenchmarkBracket::new(value)
+    }
+
+    #[test]
+    fn cache_keys_keep_the_all_rank_format_and_reject_malformed_keys() {
+        assert_eq!(cache_key(86, None), "86");
+        assert_eq!(cache_key(86, bracket(3)), "86:3");
+        assert_eq!(parse_cache_key("86"), Some((86, None)));
+        assert_eq!(parse_cache_key("86:3"), Some((86, Some(3))));
+        for bad in [
+            "", "0", "86:", "86:0", "86:9", "86:03", "086", "86:3:1", "x", "86 ",
+        ] {
+            assert_eq!(parse_cache_key(bad), None, "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn bracket_is_sent_only_with_both_opt_ins_and_a_selected_bracket() {
+        let cases: [(bool, bool, Option<u8>, Option<u8>); 6] = [
+            (true, true, Some(3), Some(3)),
+            (true, true, None, None),
+            (true, false, Some(3), None),
+            (false, true, Some(3), None),
+            (false, false, Some(3), None),
+            (true, true, Some(9), None),
+        ];
+        for (index, (enabled, bracket_on, selected, expected)) in cases.into_iter().enumerate() {
+            let dir = temp_dir(&format!("bracket-gate-{index}"));
+            let transport = Arc::new(FixtureTransport::new([response(PARTIAL_BENCHMARK_FIXTURE)]));
+            let service = host_with_bracket(&dir, transport.clone(), enabled, bracket_on, Some(2));
+            let view = service.get_for_hero("npc_dota_hero_axe", selected);
+            let requests = transport.requests.lock().unwrap().clone();
+            if enabled {
+                assert_eq!(
+                    requests,
+                    vec![OutgoingRequest::Benchmarks(
+                        crate::hero_stats::request::HeroId::new(2).unwrap(),
+                        expected.and_then(BenchmarkBracket::new)
+                    )],
+                    "case {index}"
+                );
+                assert_eq!(view.bracket, expected, "case {index}");
+            } else {
+                assert!(requests.is_empty(), "case {index}");
+            }
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    }
+
+    #[test]
+    fn all_rank_and_bracket_values_are_cached_separately_and_reused() {
+        let dir = temp_dir("bracket-cache-split");
+        let transport = Arc::new(FixtureTransport::new([
+            response(PARTIAL_BENCHMARK_FIXTURE),
+            response(PARTIAL_BENCHMARK_FIXTURE),
+        ]));
+        let service = host_with_bracket(&dir, transport.clone(), true, true, Some(2));
+        assert_eq!(
+            service.get_for_hero("npc_dota_hero_axe", None).budget_used,
+            1
+        );
+        let third = service.get_for_hero("npc_dota_hero_axe", Some(3));
+        assert_eq!(third.budget_used, 2);
+        assert_eq!(third.bracket, Some(3));
+        // Both entries are now cached: switching back and forth sends nothing.
+        assert_eq!(
+            service.get_for_hero("npc_dota_hero_axe", None).budget_used,
+            2
+        );
+        let again = service.get_for_hero("npc_dota_hero_axe", Some(3));
+        assert_eq!(again.budget_used, 2);
+        assert_eq!(again.state, BenchmarksState::Ready);
+        assert_eq!(transport.requests.lock().unwrap().len(), 2);
+        let peek = service.cached_for_hero_key("npc_dota_hero_axe", Some(3));
+        assert_eq!(peek.bracket, Some(3));
+        assert!(peek.benchmarks.is_some());
+        let other = service.cached_for_hero_key("npc_dota_hero_axe", Some(5));
+        assert_eq!(other.bracket, Some(5));
+        assert!(
+            other.benchmarks.is_none(),
+            "an uncached bracket must stay unknown"
+        );
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn withdrawing_the_bracket_opt_in_deletes_only_bracket_entries() {
+        let dir = temp_dir("bracket-withdraw");
+        let transport = Arc::new(FixtureTransport::new([
+            response(PARTIAL_BENCHMARK_FIXTURE),
+            response(PARTIAL_BENCHMARK_FIXTURE),
+        ]));
+        let service = host_with_bracket(&dir, transport.clone(), true, true, Some(2));
+        service.get_for_hero("npc_dota_hero_axe", None);
+        service.get_for_hero("npc_dota_hero_axe", Some(3));
+        let view = service.set_bracket_enabled(false).unwrap();
+        assert!(!view.bracket_enabled);
+        assert!(view.enabled);
+        let saved = CacheStore::in_data_dir(&dir).load();
+        let keys: Vec<_> = saved.benchmarks.keys().cloned().collect();
+        assert_eq!(keys, vec!["2".to_owned()]);
+        // With the opt-in off a selected bracket is ignored and the all-rank entry is reused.
+        let reused = service.get_for_hero("npc_dota_hero_axe", Some(3));
+        assert_eq!(reused.bracket, None);
+        assert_eq!(reused.state, BenchmarksState::Ready);
+        assert_eq!(transport.requests.lock().unwrap().len(), 2);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn older_cache_files_with_plain_numeric_keys_still_load() {
+        let dir = temp_dir("bracket-old-cache");
+        let transport = Arc::new(FixtureTransport::new([]));
+        let mut cache = BenchmarksCache {
+            schema_version: 1,
+            heroes_fetched_at_ms: None,
+            hero_ids: Default::default(),
+            benchmarks: Default::default(),
+        };
+        cache.benchmarks.insert(
+            "2".to_owned(),
+            CachedHeroBenchmarks {
+                fetched_at_ms: 5,
+                value: HeroBenchmarks {
+                    hero_id: 2,
+                    ..HeroBenchmarks::default()
+                },
+            },
+        );
+        assert!(cache.valid());
+        cache.benchmarks.insert(
+            "3:9".to_owned(),
+            CachedHeroBenchmarks {
+                fetched_at_ms: 5,
+                value: HeroBenchmarks {
+                    hero_id: 3,
+                    ..HeroBenchmarks::default()
+                },
+            },
+        );
+        assert!(
+            !cache.valid(),
+            "an out-of-range bracket key invalidates the file"
+        );
+        drop(transport);
         let _ = std::fs::remove_dir_all(dir);
     }
 }

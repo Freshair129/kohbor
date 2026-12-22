@@ -1,10 +1,14 @@
-import type { GAME_DATA_COPY, Locale } from "../copy";
+import { GAME_DATA_DELIVERY_COPY, type GAME_DATA_COPY, type Locale } from "../copy";
 import type { MergedGameData } from "./gameDataModel.mjs";
 
 type Text = typeof GAME_DATA_COPY[Locale];
 
 /** Where the values come from: the Kohbor game dataset, plus the installed game only when it is newer. No install warning. */
-export function GameSourceChip({ text, settled, data }: { text: Text; settled: boolean; data: MergedGameData }) {
+export function GameSourceChip({ text, settled, data, downloadedOn = null, locale = "th" }: {
+  text: Text; settled: boolean; data: MergedGameData;
+  /** `YYYY-MM-DD` when the set in use was downloaded (UPDATE-007); the tooltip then names the date. */
+  downloadedOn?: string | null; locale?: Locale;
+}) {
   if (!settled) return <span className="gamedata-chip gamedata-source-chip" role="status">{text.loading}</span>;
   if (data.datasetBuild === null) {
     return <span className="gamedata-chip gamedata-source-chip" role="status">
@@ -13,7 +17,7 @@ export function GameSourceChip({ text, settled, data }: { text: Text; settled: b
   }
   const label = data.installedNewer && data.gameBuild !== null
     ? text.sourceDatasetInstalled(data.datasetBuild, data.gameBuild) : text.sourceDataset(data.datasetBuild);
-  return <span className="gamedata-chip gamedata-source-chip" role="status" title={data.textAvailable ? undefined : text.textMissing}>
+  return <span className="gamedata-chip gamedata-source-chip" role="status" title={data.textAvailable ? (downloadedOn === null ? undefined : GAME_DATA_DELIVERY_COPY[locale].downloadedOn(downloadedOn)) : text.textMissing}>
     <span className="gamedata-source-chip__dot" aria-hidden="true" />{label}
   </span>;
 }

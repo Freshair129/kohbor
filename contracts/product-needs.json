@@ -37,6 +37,7 @@
         "VISION-003",
         "LAB-001",
         "LAB-002",
+        "LAB-003",
         "QUALITY-004",
         "VISION-005"
       ]
@@ -117,6 +118,7 @@
         "VOICE-005",
         "VOICE-006",
         "VOICE-007",
+        "UI-045",
         "QUALITY-006",
         "QUALITY-007"
       ]
@@ -170,9 +172,17 @@
         "UI-038",
         "UI-039",
         "UI-040",
+        "UI-041",
+        "UI-042",
+        "UI-043",
+        "UI-044",
+        "UI-046",
+        "UI-047",
+        "UI-048",
         "MEM-007",
         "MEM-008",
-        "AGENT-003"
+        "AGENT-003",
+        "STATS-005"
       ]
     },
     {
@@ -248,6 +258,8 @@
         "UI-007",
         "QUALITY-008",
         "UPDATE-005",
+        "UPDATE-006",
+        "UPDATE-007",
         "PREMIUM-004",
         "PREMIUM-005"
       ]
@@ -260,6 +272,7 @@
       "outcome": "A guarded mouse-only orb lets the player use quick controls while critical alerts keep priority. Each control has a keyboard-accessible equivalent in the control window.",
       "requirement_ids": [
         "UI-009",
+        "UI-045",
         "UI-011",
         "MEDIA-009"
       ]
@@ -383,6 +396,18 @@
         "COUNSEL-002",
         "COUNSEL-003",
         "SUB-001"
+      ]
+    },
+    {
+      "id": "PN-024",
+      "title": "Optional product-health reporting I control",
+      "actor": "Invited alpha player",
+      "need": "Decide whether the app may send anonymous product-health data (crash and failure codes, performance samples) to help find what breaks or runs slowly, and stop it and delete it later.",
+      "outcome": "Nothing is sent unless I switch it on; it never sends during a match; I can see what was sent, revoke at any time and delete what was sent.",
+      "requirement_ids": [
+        "MEASURE-001",
+        "MEASURE-002",
+        "MEASURE-003"
       ]
     }
   ]

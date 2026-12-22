@@ -8,6 +8,7 @@ import type { OwnSnapshot, RuntimeStatus } from "./types";
 import { parseOwnSnapshot } from "./ownSnapshot";
 import type { HostClockAnchor } from "./hostClock";
 import { createAudioPrefsClient } from "./audioPrefs";
+import { logUiState } from "./logs/frontend";
 
 const POLL_MS = 1000;
 const HIDDEN_STATUS_POLL_MS = 5000;
@@ -168,6 +169,7 @@ export const audioPrefsClient = createAudioPrefsClient({
     if (!hostAvailable()) return Promise.resolve(() => {});
     return listen<unknown>(event, (value) => onPayload(value.payload));
   },
+  reportFailure: (action) => logUiState("command_failed", { surface: "audio", action }),
 });
 
 /**

@@ -391,11 +391,19 @@ fn capture(out: &Path, minutes: u64) -> Res<()> {
         let mut body = Vec::new();
         let ok_method = *req.method() == tiny_http::Method::Post && req.url() == "/";
         let too_big = req.body_length().is_some_and(|n| n > BODY_LIMIT_BYTES);
-        if ok_method && !too_big {
-            let _ = req
+        if ok_method
+            && !too_big
+            && req
                 .as_reader()
                 .take(BODY_LIMIT_BYTES as u64 + 1)
-                .read_to_end(&mut body);
+                .read_to_end(&mut body)
+                .is_err()
+        {
+            eprintln!("request body read failed");
+            if req.respond(tiny_http::Response::empty(400)).is_err() {
+                eprintln!("request response failed");
+            }
+            continue;
         }
         let parsed = (ok_method && !too_big && body.len() <= BODY_LIMIT_BYTES)
             .then(|| strict_json::parse(&body).ok())
@@ -404,7 +412,12 @@ fn capture(out: &Path, minutes: u64) -> Res<()> {
             .as_ref()
             .and_then(|v| v.pointer("/auth/token").and_then(Value::as_str))
             .is_some_and(|t| kohbor_gsi::admission::token_matches(&token, t));
-        let _ = req.respond(tiny_http::Response::empty(if authed { 200 } else { 401 }));
+        if req
+            .respond(tiny_http::Response::empty(if authed { 200 } else { 401 }))
+            .is_err()
+        {
+            eprintln!("request response failed");
+        }
         let Some(v) = parsed.filter(|_| authed) else {
             rejected += 1;
             continue;

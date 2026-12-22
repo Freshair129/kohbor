@@ -325,6 +325,17 @@ class ValidateDomainsTests(unittest.TestCase):
         self.assertIn("WARN claim alpha__t.json: expired", out.getvalue())
         self.assertIn("not valid JSON", out.getvalue())
 
+    def test_claim_file_with_byte_order_mark_is_read(self) -> None:
+        coord = self.fx.dir / "coord-bom"
+        (coord / "claims").mkdir(parents=True)
+        (coord / "claims" / "alpha__bom.json").write_bytes(b"\xef\xbb\xbf" + json.dumps({"status": "active", "expires": "2020-01-01T00:00:00+00:00"}).encode("utf-8"))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = vd.main(["--root", str(self.fx.root), "--no-git", "--coord", str(coord)])
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertNotIn("unreadable", out.getvalue())
+        self.assertIn("WARN claim alpha__bom.json: expired", out.getvalue())
+
     def test_json_output(self) -> None:
         code, out = self.fx.run("--json")
         self.assertEqual(code, 0)

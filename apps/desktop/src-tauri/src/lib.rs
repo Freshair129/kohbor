@@ -13,6 +13,7 @@ mod audio_prefs;
 mod booster;
 mod capture_host;
 mod clock;
+mod command_error;
 mod commands;
 pub mod containment;
 mod draft_bar;
@@ -20,6 +21,8 @@ mod draft_roster;
 mod enemy_timers;
 mod game_data;
 mod gamedata_bundle;
+mod gamedata_delivery;
+mod gamedata_store;
 mod hero_stats;
 pub mod host;
 mod hotkeys;
@@ -30,6 +33,7 @@ pub mod latency;
 mod layout;
 pub mod logging;
 mod match_history;
+mod measure;
 mod media;
 mod mixer;
 mod news;
@@ -56,6 +60,7 @@ mod steam;
 mod topbar_cv;
 mod tray;
 mod update;
+mod util;
 mod version;
 mod voice;
 #[cfg(any(feature = "lab", debug_assertions))]
@@ -76,9 +81,11 @@ macro_rules! generate_handler_with_updater_commands {
         {
             tauri::generate_handler![
                 $($(#[$meta])* $command,)*
+                // COMMAND_REGISTRATION_UPDATER_BEGIN
                 commands::update_check,
                 commands::update_download,
                 commands::update_install
+                // COMMAND_REGISTRATION_UPDATER_END
             ]
         }
         #[cfg(not(feature = "updater"))]
@@ -86,6 +93,197 @@ macro_rules! generate_handler_with_updater_commands {
             tauri::generate_handler![$($(#[$meta])* $command),*]
         }
     }};
+}
+
+macro_rules! with_common_commands {
+    ($callback:ident; $($extra:tt)*) => {
+        $callback![
+            // COMMAND_REGISTRATION_COMMON_BEGIN
+            commands::app_version,
+            commands::draft_stats_prefs_get,
+            commands::draft_stats_prefs_set,
+            commands::draft_stats_retry,
+            commands::draft_column_view,
+            commands::update_status,
+            commands::update_open_release_page,
+            portraits::hero_portrait,
+            portraits::creep_portrait,
+            portraits::timer_icon,
+            game_data::game_data_snapshot,
+            booster::booster_status,
+            booster::booster_set,
+            booster::booster_test,
+            risk_test_cue::risk_test_cue_status,
+            risk_test_cue::risk_test_cue_set,
+            measure::measure_health_status,
+            measure::measure_health_grant,
+            measure::measure_health_revoke,
+            gamedata_bundle::gamedata_text,
+            gamedata_bundle::gamedata_image,
+            gamedata_delivery::gamedata_delivery_get,
+            gamedata_delivery::gamedata_delivery_refresh,
+            gamedata_delivery::gamedata_delivery_prefs_set,
+            steam::launch_dota,
+            steam::steam_status,
+            commands::log_tail,
+            commands::log_dir,
+            commands::log_open_folder,
+            commands::log_frontend,
+            commands::log_set_level,
+            commands::runtime_get_status,
+            commands::own_snapshot,
+            commands::objective_read_model,
+            enemy_timers::enemy_timers_list,
+            enemy_timers::enemy_timers_start,
+            enemy_timers::enemy_timers_reset,
+            enemy_timers::enemy_timers_set_level,
+            commands::last_seen_read_model,
+            commands::gsi_setup,
+            commands::settings_get,
+            commands::settings_patch,
+            commands::topbar_reader_setting_get,
+            commands::topbar_reader_setting_set,
+            commands::replay_auto_fetch_set,
+            commands::objective_prefs_get,
+            commands::objective_prefs_patch,
+            commands::layout_get,
+            commands::layout_patch,
+            commands::layout_reset,
+            commands::media_inspect,
+            commands::media_package_summary,
+            commands::media_package_size_limit,
+            commands::media_package_summary_bytes,
+            commands::media_install,
+            commands::media_install_bytes,
+            commands::media_activate,
+            commands::media_uninstall,
+            commands::media_cancel_pending_activation,
+            commands::media_loadout_get,
+            commands::media_loadout_set,
+            commands::media_loadout_cancel,
+            commands::media_list,
+            commands::media_pack_summaries,
+            commands::media_cabinet,
+            commands::media_event_map,
+            commands::media_installed_event_map,
+            commands::media_audition,
+            commands::media_audition_variant,
+            commands::media_audition_installed_variant,
+            commands::media_variant_visual_url,
+            commands::media_probe_report,
+            commands::media_probe_pending,
+            commands::audio_history,
+            commands::match_recap,
+            commands::clear_match_recap,
+            commands::match_history_get,
+            commands::match_history_clear,
+            commands::overview_nemesis_get,
+            post_game_replay::post_game_replay_summary,
+            post_game_replay::post_game_replay_state,
+            commands::hero_benchmarks_state_get,
+            commands::hero_benchmarks_set,
+            commands::hero_benchmarks_bracket_set,
+            commands::hero_benchmarks_get,
+            commands::opendota_prefs_get,
+            commands::opendota_prefs_set,
+            commands::opendota_view_get,
+            commands::opendota_refresh,
+            commands::news_feed_get,
+            commands::news_refresh,
+            commands::news_prefs_get,
+            commands::news_prefs_set,
+            commands::replay_library_list,
+            commands::replay_library_pick_file,
+            commands::replay_library_open,
+            commands::replay_library_parse,
+            commands::replay_library_reparse,
+            commands::replay_library_remove,
+            commands::replay_library_clear,
+            commands::replay_library_pin,
+            commands::replay_library_open_folder,
+            commands::replay_library_watcher_state,
+            commands::replay_library_retention_preview,
+            commands::replay_library_retention_save,
+            commands::analytics_provider_list,
+            commands::analytics_provider_endpoint_set,
+            commands::analytics_custom_endpoint_register,
+            commands::analytics_provider_verified_set,
+            commands::analytics_provider_models_fetch,
+            commands::analytics_key_status,
+            commands::analytics_key_set,
+            commands::analytics_key_delete,
+            commands::analytics_provider_key_status,
+            commands::analytics_provider_key_set,
+            commands::analytics_provider_key_delete,
+            commands::analytics_settings_get,
+            commands::analytics_settings_patch,
+            commands::analytics_consent_set,
+            commands::analytics_ledger_list,
+            commands::analytics_notes_list,
+            commands::analytics_note_read,
+            commands::analytics_note_delete,
+            commands::analytics_note_open_folder,
+            commands::analytics_note_save_text,
+            commands::analytics_own_hero_set,
+            commands::analytics_chat_submit,
+            commands::analytics_chat_transcript,
+            commands::analytics_chat_start_from_summary,
+            commands::analytics_knowledge_get,
+            commands::analytics_match_data_delete,
+            commands::analytics_orphans_list,
+            commands::analytics_lane_calibration_get,
+            commands::analytics_lane_calibration_run,
+            commands::analytics_lane_review_start,
+            commands::analytics_lane_review_current,
+            commands::analytics_lane_review_submit_blind,
+            commands::analytics_lane_review_submit_half_blind,
+            commands::analytics_lane_review_next,
+            commands::analytics_lane_review_export,
+            commands::analytics_saved_analysis_read,
+            commands::analytics_report_generate,
+            commands::analytics_chat_cancel,
+            commands::news_open_link,
+            commands::set_muted,
+            commands::audio_prefs_get,
+            commands::audio_set_volume,
+            commands::audio_set_hotkeys,
+            show_hotkey::shell_hotkey_get,
+            show_hotkey::shell_hotkey_set,
+            ptt_hotkey::ptt_hotkey_get,
+            ptt_hotkey::ptt_hotkey_set,
+            commands::voice_status,
+            commands::voice_last_turn,
+            commands::voice_live,
+            commands::voice_set_mic_consent,
+            commands::advice_request,
+            commands::advice_cancel,
+            account_supabase::account_status,
+            account_supabase::account_sign_in,
+            account_supabase::account_cancel_sign_in,
+            account_supabase::account_sign_out,
+            capture_host::minimap_subscribe,
+            capture_host::draft_bar_read,
+            capture_host::capture_status,
+            capture_host::capture_invalidate,
+            capture_host::capture_retry,
+            capture_host::capture_get_config,
+            capture_host::capture_set_config,
+            capture_host::capture_reset_crop,
+            capture_host::capture_propose_crop,
+            capture_host::capture_accept_proposal,
+            capture_host::capture_confirm_crop,
+            orb::host::orb_prefs_get,
+            orb::host::orb_prefs_set,
+            orb::host::orb_click,
+            orb::host::orb_panel_height,
+            orb::host::mixer_get,
+            orb::host::mixer_set,
+            orb::host::mixer_focus_toggle,
+            commands::demo_available,
+            // COMMAND_REGISTRATION_COMMON_END
+            $($extra)*
+        ]
+    };
 }
 
 /// Runs the application only after containment succeeds.
@@ -172,7 +370,7 @@ impl host::Emitter for tauri::AppHandle<tauri::Wry> {
 /// The application data directory. Demo builds may redirect it with `KOHBOR_DATA_DIR` (only together
 /// with `KOHBOR_DEMO=1`) so the demo never touches the real packs; release builds ignore the variable.
 fn data_dir(app: &tauri::App<tauri::Wry>) -> tauri::Result<std::path::PathBuf> {
-    #[cfg(any(feature = "demo", debug_assertions))]
+    #[cfg(any(feature = "demo", feature = "lab", debug_assertions))]
     {
         if let Some(dir) = demo_data_dir_override() {
             std::fs::create_dir_all(&dir)?;
@@ -1594,6 +1792,32 @@ pub fn run() {
                     runtime.clone(),
                 )),
             ));
+            // UI-045: the orb window draws the passive voice ring from closed state names only
+            // (no text, no level). A `null` payload means "show no ring".
+            {
+                let ring_app = app.handle().clone();
+                voice.set_ring_sink(Box::new(move |signal| {
+                    let _ = TauriEmitter::emit_to(
+                        &ring_app,
+                        orb::ORB_LABEL,
+                        voice::ring::ORB_VOICE_EVENT,
+                        signal,
+                    );
+                }));
+            }
+            // VOICE-006 C6 interface sounds: four short non-verbal cues read from the app's
+            // `interface-sfx` resource folder. A missing or unreadable file only silences that cue
+            // (a closed status is logged); it never fails setup or a voice turn.
+            voice.set_interface_sounds(
+                voice::earcons::InterfaceSounds::load(
+                    app.path()
+                        .resource_dir()
+                        .ok()
+                        .map(|dir| dir.join("interface-sfx"))
+                        .as_deref(),
+                ),
+                host.interface_output(),
+            );
             // Consent already on at app start: load the speech and voice models now (silent STT
             // requests, one discarded TTS word, no microphone, no audio output) so the first press
             // and the first spoken answer are fast. Stub providers ignore it.
@@ -1602,6 +1826,9 @@ pub fn run() {
             }
             let advice = voice.advice();
             host.set_advice_preempt(advice.handle());
+            if let Some(hook) = voice.critical_preempt_hook() {
+                host.set_turn_preempt(hook);
+            }
             let overlay_window = build_overlay_window(app);
             let hud_window = build_hud_window(app);
             let _timers_window = build_timers_window(app);
@@ -1686,13 +1913,19 @@ pub fn run() {
                 }),
                 Arc::new(capture_host::draft_bar_snapshot),
             );
-            let benchmarks_on = hero_stats_host
-                .prefs_get("control")
+            let benchmarks_prefs = hero_stats_host.prefs_get("control").ok();
+            let benchmarks_on = benchmarks_prefs
+                .as_ref()
                 .map(|prefs| prefs.benchmarks_on)
+                .unwrap_or(false);
+            let benchmarks_bracket_on = benchmarks_prefs
+                .as_ref()
+                .map(|prefs| prefs.benchmarks_bracket_on)
                 .unwrap_or(false);
             let benchmarks_host = hero_stats::benchmarks::BenchmarksHost::open(
                 &settings_dir,
                 benchmarks_on,
+                benchmarks_bracket_on,
                 hero_stats_host.benchmarks_transport(),
                 hero_stats_host.benchmarks_hero_id_lookup(),
             );
@@ -1786,6 +2019,21 @@ pub fn run() {
             let match_history = intake::lock(&runtime.shared).match_history();
             let news = news::NewsService::open(&settings_dir);
             news.start();
+            // UPDATE-007: no request starts during a draft, a pre-game or a match.
+            let gamedata_blocked: Arc<dyn Fn() -> bool + Send + Sync> = {
+                let runtime = runtime.clone();
+                Arc::new(move || gamedata_delivery::holds_back(intake::lock(&runtime.shared).phase))
+            };
+            let gamedata = gamedata_delivery::GameDataService::open(
+                &settings_dir,
+                app.path().resource_dir().ok().as_deref(),
+                gamedata_blocked,
+            );
+            gamedata.start();
+            // UPDATE-006: the cooldown table of the installed Dota build, when the build is known.
+            gamedata.start_numbers(game_data::installed_game_build());
+            app.manage(gamedata);
+            measure::start(app, &settings_dir, runtime.clone());
             let replay_fetch_runtime = runtime.clone();
             app.manage(AppState {
                 runtime,
@@ -1892,382 +2140,45 @@ pub fn run() {
         });
     #[cfg(feature = "updater")]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
-    #[cfg(any(feature = "demo", debug_assertions))]
-    let builder = builder.invoke_handler(generate_handler_with_updater_commands![
-        commands::app_version,
-        commands::draft_stats_prefs_get,
-        commands::draft_stats_prefs_set,
-        commands::draft_stats_retry,
-        commands::draft_column_view,
-        commands::update_status,
-        commands::update_open_release_page,
-        portraits::hero_portrait,
-        portraits::creep_portrait,
-        portraits::timer_icon,
-        game_data::game_data_snapshot,
-        booster::booster_status,
-        booster::booster_set,
-        booster::booster_test,
-        risk_test_cue::risk_test_cue_status,
-        risk_test_cue::risk_test_cue_set,
-        gamedata_bundle::gamedata_text,
-        gamedata_bundle::gamedata_image,
-        steam::launch_dota,
-        steam::steam_status,
-        commands::log_tail,
-        commands::log_dir,
-        commands::log_open_folder,
-        commands::log_frontend,
-        commands::log_set_level,
-        commands::runtime_get_status,
-        commands::own_snapshot,
-        commands::objective_read_model,
-        enemy_timers::enemy_timers_list,
-        enemy_timers::enemy_timers_start,
-        enemy_timers::enemy_timers_reset,
-        enemy_timers::enemy_timers_set_level,
-        commands::last_seen_read_model,
-        commands::gsi_setup,
-        commands::settings_get,
-        commands::settings_patch,
-        commands::topbar_reader_setting_get,
-        commands::topbar_reader_setting_set,
-        commands::replay_auto_fetch_set,
-        commands::objective_prefs_get,
-        commands::objective_prefs_patch,
-        commands::layout_get,
-        commands::layout_patch,
-        commands::layout_reset,
-        commands::media_inspect,
-        commands::media_package_summary,
-        commands::media_package_size_limit,
-        commands::media_package_summary_bytes,
-        commands::media_install,
-        commands::media_install_bytes,
-        commands::media_activate,
-        commands::media_uninstall,
-        commands::media_cancel_pending_activation,
-        commands::media_loadout_get,
-        commands::media_loadout_set,
-        commands::media_loadout_cancel,
-        commands::media_list,
-        commands::media_pack_summaries,
-        commands::media_cabinet,
-        commands::media_event_map,
-        commands::media_installed_event_map,
-        commands::media_audition,
-        commands::media_audition_variant,
-        commands::media_audition_installed_variant,
-        commands::media_variant_visual_url,
-        commands::media_probe_report,
-        commands::media_probe_pending,
-        commands::audio_history,
-        commands::match_recap,
-        commands::clear_match_recap,
-        commands::match_history_get,
-        commands::match_history_clear,
-        commands::overview_nemesis_get,
-        post_game_replay::post_game_replay_summary,
-        post_game_replay::post_game_replay_state,
-        commands::hero_benchmarks_state_get,
-        commands::hero_benchmarks_set,
-        commands::hero_benchmarks_get,
-        commands::opendota_prefs_get,
-        commands::opendota_prefs_set,
-        commands::opendota_view_get,
-        commands::opendota_refresh,
-        commands::news_feed_get,
-        commands::news_refresh,
-        commands::news_prefs_get,
-        commands::news_prefs_set,
-        commands::replay_library_list,
-        commands::replay_library_pick_file,
-        commands::replay_library_open,
-        commands::replay_library_parse,
-        commands::replay_library_reparse,
-        commands::replay_library_remove,
-        commands::replay_library_clear,
-        commands::replay_library_pin,
-        commands::replay_library_open_folder,
-        commands::replay_library_watcher_state,
-        commands::replay_library_retention_preview,
-        commands::replay_library_retention_save,
-        commands::analytics_provider_list,
-        commands::analytics_provider_endpoint_set,
-        commands::analytics_custom_endpoint_register,
-        commands::analytics_provider_verified_set,
-        commands::analytics_provider_models_fetch,
-        commands::analytics_key_status,
-        commands::analytics_key_set,
-        commands::analytics_key_delete,
-        commands::analytics_provider_key_status,
-        commands::analytics_provider_key_set,
-        commands::analytics_provider_key_delete,
-        commands::analytics_settings_get,
-        commands::analytics_settings_patch,
-        commands::analytics_consent_set,
-        commands::analytics_ledger_list,
-        commands::analytics_notes_list,
-        commands::analytics_note_read,
-        commands::analytics_note_delete,
-        commands::analytics_note_open_folder,
-        commands::analytics_note_save_text,
-        commands::analytics_own_hero_set,
-        commands::analytics_chat_submit,
-        commands::analytics_chat_transcript,
-        commands::analytics_chat_start_from_summary,
-        commands::analytics_knowledge_get,
-        commands::analytics_match_data_delete,
-        commands::analytics_orphans_list,
-        commands::analytics_lane_calibration_get,
-        commands::analytics_lane_calibration_run,
-        commands::analytics_lane_review_start,
-        commands::analytics_lane_review_current,
-        commands::analytics_lane_review_submit_blind,
-        commands::analytics_lane_review_submit_half_blind,
-        commands::analytics_lane_review_next,
-        commands::analytics_lane_review_export,
-        commands::analytics_saved_analysis_read,
-        commands::analytics_report_generate,
-        commands::analytics_chat_cancel,
-        commands::news_open_link,
-        commands::set_muted,
-        commands::audio_prefs_get,
-        commands::audio_set_volume,
-        commands::audio_set_hotkeys,
-        show_hotkey::shell_hotkey_get,
-        show_hotkey::shell_hotkey_set,
-        ptt_hotkey::ptt_hotkey_get,
-        ptt_hotkey::ptt_hotkey_set,
-        commands::voice_status,
-        commands::voice_last_turn,
-        commands::voice_live,
-        commands::voice_set_mic_consent,
-        commands::advice_request,
-        commands::advice_cancel,
-        account_supabase::account_status,
-        account_supabase::account_sign_in,
-        account_supabase::account_cancel_sign_in,
-        account_supabase::account_sign_out,
-        capture_host::minimap_subscribe,
-        capture_host::draft_bar_read,
-        capture_host::capture_status,
-        capture_host::capture_invalidate,
-        capture_host::capture_retry,
-        capture_host::capture_get_config,
-        capture_host::capture_set_config,
-        capture_host::capture_reset_crop,
-        capture_host::capture_propose_crop,
-        capture_host::capture_accept_proposal,
-        capture_host::capture_confirm_crop,
-        orb::host::orb_prefs_get,
-        orb::host::orb_prefs_set,
-        orb::host::orb_click,
-        orb::host::orb_panel_height,
-        orb::host::mixer_get,
-        orb::host::mixer_set,
-        orb::host::mixer_focus_toggle,
-        #[cfg(feature = "demo")]
-        account_host::account_fake_native,
-        commands::demo_available,
-        commands::demo_trigger,
-        lab::dev::lab_status,
-        lab::dev::lab_describe,
-        lab::dev::lab_last_trace,
-        lab::dev::lab_export,
-        lab::dev::lab_apply_edits,
-        lab::dev::lab_replay,
-        lab::dev::lab_layout_get,
-        lab::dev::lab_layout_preview,
-        lab::dev::lab_layout_apply,
-        lab::dev::lab_layout_export,
-        lab::dev::lab_hud_layout_get,
-        lab::dev::lab_hud_layout_apply,
-        lab::dev::lab_hud_layout_reset,
-        lab::dev::lab_hud_preview,
-        lab::dev::lab_reference_image,
-        lab::dev::lab_minimap_recorder_status,
-        lab::dev::lab_minimap_recorder_set,
-        lab::dev::lab_minimap_recorder_delete,
-        lab::dev::lab_minimap_recorder_open_folder
-    ]);
-    #[cfg(not(any(feature = "demo", debug_assertions)))]
-    let builder = builder.invoke_handler(generate_handler_with_updater_commands![
-        commands::app_version,
-        commands::draft_stats_prefs_get,
-        commands::draft_stats_prefs_set,
-        commands::draft_stats_retry,
-        commands::draft_column_view,
-        commands::update_status,
-        commands::update_open_release_page,
-        portraits::hero_portrait,
-        portraits::creep_portrait,
-        portraits::timer_icon,
-        game_data::game_data_snapshot,
-        booster::booster_status,
-        booster::booster_set,
-        booster::booster_test,
-        risk_test_cue::risk_test_cue_status,
-        risk_test_cue::risk_test_cue_set,
-        gamedata_bundle::gamedata_text,
-        gamedata_bundle::gamedata_image,
-        steam::launch_dota,
-        steam::steam_status,
-        commands::log_tail,
-        commands::log_dir,
-        commands::log_open_folder,
-        commands::log_frontend,
-        commands::log_set_level,
-        commands::runtime_get_status,
-        commands::own_snapshot,
-        commands::objective_read_model,
-        enemy_timers::enemy_timers_list,
-        enemy_timers::enemy_timers_start,
-        enemy_timers::enemy_timers_reset,
-        enemy_timers::enemy_timers_set_level,
-        commands::last_seen_read_model,
-        commands::gsi_setup,
-        commands::settings_get,
-        commands::settings_patch,
-        commands::topbar_reader_setting_get,
-        commands::topbar_reader_setting_set,
-        commands::replay_auto_fetch_set,
-        commands::objective_prefs_get,
-        commands::objective_prefs_patch,
-        commands::layout_get,
-        commands::layout_patch,
-        commands::layout_reset,
-        commands::media_inspect,
-        commands::media_package_summary,
-        commands::media_package_size_limit,
-        commands::media_package_summary_bytes,
-        commands::media_install,
-        commands::media_install_bytes,
-        commands::media_activate,
-        commands::media_uninstall,
-        commands::media_cancel_pending_activation,
-        commands::media_loadout_get,
-        commands::media_loadout_set,
-        commands::media_loadout_cancel,
-        commands::media_list,
-        commands::media_pack_summaries,
-        commands::media_cabinet,
-        commands::media_event_map,
-        commands::media_installed_event_map,
-        commands::media_audition,
-        commands::media_audition_variant,
-        commands::media_audition_installed_variant,
-        commands::media_variant_visual_url,
-        commands::media_probe_report,
-        commands::media_probe_pending,
-        commands::audio_history,
-        commands::match_recap,
-        commands::clear_match_recap,
-        commands::match_history_get,
-        commands::match_history_clear,
-        commands::overview_nemesis_get,
-        post_game_replay::post_game_replay_summary,
-        post_game_replay::post_game_replay_state,
-        commands::hero_benchmarks_state_get,
-        commands::hero_benchmarks_set,
-        commands::hero_benchmarks_get,
-        commands::opendota_prefs_get,
-        commands::opendota_prefs_set,
-        commands::opendota_view_get,
-        commands::opendota_refresh,
-        commands::news_feed_get,
-        commands::news_refresh,
-        commands::news_prefs_get,
-        commands::news_prefs_set,
-        commands::replay_library_list,
-        commands::replay_library_pick_file,
-        commands::replay_library_open,
-        commands::replay_library_parse,
-        commands::replay_library_reparse,
-        commands::replay_library_remove,
-        commands::replay_library_clear,
-        commands::replay_library_pin,
-        commands::replay_library_open_folder,
-        commands::replay_library_watcher_state,
-        commands::replay_library_retention_preview,
-        commands::replay_library_retention_save,
-        commands::analytics_provider_list,
-        commands::analytics_provider_endpoint_set,
-        commands::analytics_custom_endpoint_register,
-        commands::analytics_provider_verified_set,
-        commands::analytics_provider_models_fetch,
-        commands::analytics_key_status,
-        commands::analytics_key_set,
-        commands::analytics_key_delete,
-        commands::analytics_provider_key_status,
-        commands::analytics_provider_key_set,
-        commands::analytics_provider_key_delete,
-        commands::analytics_settings_get,
-        commands::analytics_settings_patch,
-        commands::analytics_consent_set,
-        commands::analytics_ledger_list,
-        commands::analytics_notes_list,
-        commands::analytics_note_read,
-        commands::analytics_note_delete,
-        commands::analytics_note_open_folder,
-        commands::analytics_note_save_text,
-        commands::analytics_own_hero_set,
-        commands::analytics_chat_submit,
-        commands::analytics_chat_transcript,
-        commands::analytics_chat_start_from_summary,
-        commands::analytics_knowledge_get,
-        commands::analytics_match_data_delete,
-        commands::analytics_orphans_list,
-        commands::analytics_lane_calibration_get,
-        commands::analytics_lane_calibration_run,
-        commands::analytics_lane_review_start,
-        commands::analytics_lane_review_current,
-        commands::analytics_lane_review_submit_blind,
-        commands::analytics_lane_review_submit_half_blind,
-        commands::analytics_lane_review_next,
-        commands::analytics_lane_review_export,
-        commands::analytics_saved_analysis_read,
-        commands::analytics_report_generate,
-        commands::analytics_chat_cancel,
-        commands::news_open_link,
-        commands::set_muted,
-        commands::audio_prefs_get,
-        commands::audio_set_volume,
-        commands::audio_set_hotkeys,
-        show_hotkey::shell_hotkey_get,
-        show_hotkey::shell_hotkey_set,
-        ptt_hotkey::ptt_hotkey_get,
-        ptt_hotkey::ptt_hotkey_set,
-        commands::voice_status,
-        commands::voice_last_turn,
-        commands::voice_live,
-        commands::voice_set_mic_consent,
-        commands::advice_request,
-        commands::advice_cancel,
-        account_supabase::account_status,
-        account_supabase::account_sign_in,
-        account_supabase::account_cancel_sign_in,
-        account_supabase::account_sign_out,
-        capture_host::minimap_subscribe,
-        capture_host::draft_bar_read,
-        capture_host::capture_status,
-        capture_host::capture_invalidate,
-        capture_host::capture_retry,
-        capture_host::capture_get_config,
-        capture_host::capture_set_config,
-        capture_host::capture_reset_crop,
-        capture_host::capture_propose_crop,
-        capture_host::capture_accept_proposal,
-        capture_host::capture_confirm_crop,
-        orb::host::orb_prefs_get,
-        orb::host::orb_prefs_set,
-        orb::host::orb_click,
-        orb::host::orb_panel_height,
-        orb::host::mixer_get,
-        orb::host::mixer_set,
-        orb::host::mixer_focus_toggle,
-        commands::demo_available
-    ]);
+    #[cfg(any(feature = "demo", feature = "lab", debug_assertions))]
+    let builder = builder.invoke_handler(with_common_commands!(
+        generate_handler_with_updater_commands;
+        // COMMAND_REGISTRATION_DEV_BEGIN
+            #[cfg(feature = "demo")]
+            account_host::account_fake_native,
+            commands::demo_trigger,
+            lab::dev::lab_status,
+            lab::dev::lab_describe,
+            lab::dev::lab_last_trace,
+            lab::dev::lab_export,
+            lab::dev::lab_apply_edits,
+            lab::dev::lab_replay,
+            lab::dev::lab_layout_get,
+            lab::dev::lab_layout_preview,
+            lab::dev::lab_layout_apply,
+            lab::dev::lab_layout_export,
+            lab::dev::lab_hud_layout_get,
+            lab::dev::lab_hud_layout_apply,
+            lab::dev::lab_hud_layout_reset,
+            lab::dev::lab_hud_preview,
+            lab::dev::lab_reference_image,
+            lab::dev::lab_minimap_recorder_status,
+            lab::dev::lab_minimap_recorder_set,
+            lab::dev::lab_minimap_recorder_delete,
+            lab::dev::lab_minimap_recorder_open_folder,
+            lab::dev::lab_ui_evidence_status,
+            lab::dev::lab_ui_evidence_report,
+            lab::dev::lab_ui_evidence_set,
+            lab::dev::lab_ui_evidence_capture_now,
+            lab::dev::lab_ui_evidence_open_folder,
+            lab::dev::lab_ui_evidence_open_viewer,
+            lab::dev::lab_ui_evidence_delete_run,
+        // COMMAND_REGISTRATION_DEV_END
+    ));
+    #[cfg(not(any(feature = "demo", feature = "lab", debug_assertions)))]
+    let builder = builder.invoke_handler(with_common_commands!(
+        generate_handler_with_updater_commands;
+    ));
     let app = builder.build(tauri::generate_context!());
     match app {
         Ok(app) => app.run(|handle, event| {

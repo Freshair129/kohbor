@@ -35,7 +35,7 @@ test("sections and tabs follow the confirmed order; every match tab is built (Fo
   assert.deepEqual(MATCH_TABS.map(t => t.id), ["overview", "scoreboard", "builds", "lanes", "log", "graphs", "maps", "focus", "performance", "playback"]);
   assert.deepEqual(MATCH_TABS.filter(t => !t.built).map(t => t.id), []);
   assert.deepEqual(MATCH_TABS.map(t => t.digit), ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]);
-  assert.deepEqual(PROFILE_VIEWS.filter(v => v.built).map(v => v.id), ["maps"]);
+  assert.deepEqual(PROFILE_VIEWS.filter(v => v.built).map(v => v.id), ["overview", "matches", "heroes", "maps", "trends", "records", "activity", "breakdown"]);
   assert.equal(isTabOpen("playback"), true);
   assert.equal(isTabOpen("builds"), true);
   assert.equal(isTabOpen("lanes"), true);

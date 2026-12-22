@@ -64,13 +64,13 @@ test("every existing settings control and renderer section occurs exactly once",
     "minimapCropPosition", "minimapCropSize", "minimapCropReset", "minimapDetectCrop", "minimapCropProposal",
     "minimapCropConfirm", "captureDisplayRate", "capturePause", "mapFeedback", "captureRetry", "captureResourceDetails",
     "mockCaptureReason",
-    "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket",
+    "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket", "gameDataDelivery", "healthMeasure",
     "orbEnable", "orbDwell", "orbFocus", "orbMixer", "orbMusicApp", "orbMixerFocus", "orbMixerReset",
     "gsiConnection", "heroCardDisplay", "riskTestCue", "lastSeenEnemies", "topbarReader",
   ];
   const expectedComponents = [
     "generalPreferences", "developerPreferences", "objectiveAlerts", "objectiveCardLayout", "minimapCapture",
-    "gsiConnection", "replayAnalytics", "showAppHotkey", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "orbAudio", "heroCardDisplay", "riskTestCue", "lastSeenEnemies", "topbarReader",
+    "gsiConnection", "replayAnalytics", "showAppHotkey", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "gameDataDelivery", "healthMeasure", "orbAudio", "heroCardDisplay", "riskTestCue", "lastSeenEnemies", "topbarReader",
   ];
   assert.deepEqual([...model.SETTINGS_CONTROL_IDS].sort(), [...expectedControls].sort());
   assert.deepEqual([...model.SETTINGS_COMPONENT_IDS].sort(), [...expectedComponents].sort());
@@ -80,7 +80,7 @@ test("every existing settings control and renderer section occurs exactly once",
   assert.deepEqual([...componentOccurrences].sort(), [...expectedComponents].sort());
   for (const id of expectedControls) assert.equal(controlOccurrences.filter((value) => value === id).length, 1, id);
   for (const id of expectedComponents) assert.equal(componentOccurrences.filter((value) => value === id).length, 1, id);
-  for (const tag of ["ObjectiveSettings", "LayoutEditor", "MinimapPanel", "Guide", "AnalyticsSettings", "ShowHotkeySettings", "VoiceSettings", "DraftSettings", "NewsSettings", "OpenDotaSettings", "OrbSettings"]) {
+  for (const tag of ["ObjectiveSettings", "LayoutEditor", "MinimapPanel", "Guide", "AnalyticsSettings", "ShowHotkeySettings", "VoiceSettings", "DraftSettings", "NewsSettings", "OpenDotaSettings", "GameDataDeliverySetting", "HealthMeasureSetting", "OrbSettings"]) {
     assert.equal((appSource.match(new RegExp(`<${tag}\\b`, "g")) ?? []).length, 1, tag);
   }
   assert.equal((settingsPage.match(/<HeroCardDisplaySettings\b/g) ?? []).length, 1, "hero-card settings renderer");
@@ -97,7 +97,7 @@ test("every existing settings control and renderer section occurs exactly once",
   assert.equal((settingsPage.match(/<TopbarReaderSetting\b/g) ?? []).length, 1, "top-bar reader setting renderer");
   assert.match(settingsPage, /section\.id === "hero-card" \? sections\[section\.id\] \?\? <HeroCardDisplaySettings/);
   assert.doesNotMatch(settingsPage, /ReplayAutoParseSetting/);
-  assert.match(settingsPage, /initialSection\?: "overlay-layout" \| "hero-card" \| "replay-ai" \| "hotkeys" \| null/);
+  assert.match(settingsPage, /initialSection\?: "overlay-layout" \| "hero-card" \| "replay-ai" \| "hotkeys" \| "privacy-data" \| null/);
   assert.match(settingsPage, /if \(initialSection === "replay-ai"\) setActiveSection\("replay-ai"\)/);
   assert.match(settingsPage, /hidden=\{activeSection !== section\.id\}/);
   assert.match(appSource, /<div className="shell-screen shell-settings">\s*<ObjectiveSettings/);

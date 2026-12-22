@@ -17,14 +17,15 @@
 use crate::hero_stats::transport::{
     Cancellation, Endpoint, HttpResponse, TransportError, WinHttpTransport,
 };
+use crate::util::lock;
+use crate::util::sha256_hex;
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
-use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 pub const HOST: &str = "raw.githubusercontent.com";
@@ -448,13 +449,6 @@ fn image_mime(path: &str, bytes: &[u8]) -> Option<&'static str> {
     }
 }
 
-fn sha256_hex(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
-}
-
 // ---------------------------------------------------------------------------------------------
 // Requests and transport
 
@@ -565,10 +559,6 @@ struct Inner {
     fetch: Arc<dyn NewsFetch>,
     state: Mutex<State>,
     retry_delay: Duration,
-}
-
-fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
-    m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 fn now_unix() -> u64 {

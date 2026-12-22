@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test, { after, before } from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { createTestViteServer } from "./support/viteTestServer.ts";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import { syntheticMatchSummaryDigest } from "../src/mock/debriefFixture.mjs";
 
@@ -14,7 +15,7 @@ let knowledge: any;
 const el = React.createElement;
 
 before(async () => {
-  server = await createServer({ root: new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, logLevel: "silent", optimizeDeps: { noDiscovery: true } });
+  server = await createTestViteServer();
   frame = await server.ssrLoadModule("/src/analytics/AnalyticsFrame.tsx");
   tabs = await server.ssrLoadModule("/src/analytics/MatchTabs.tsx");
   knowledge = await server.ssrLoadModule("/src/analytics/knowledge/index.tsx");

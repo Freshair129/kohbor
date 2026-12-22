@@ -11,25 +11,28 @@
 //! TODO(integration owner): `voice_status` codes and fields are not in `contracts/` yet (see
 //! F:\kohbor-coord\reports\voice-wiring-contract-patch-20261204.md).
 
+use super::earcons::{Earcons, InterfaceSounds, InterfaceTx};
 use super::last_turn::{LastTurn, LastTurnCell, TapAnswer, TapStt, TapTts};
 use super::live::{game_data_from_snapshot, GameData, LiveTrace, MicLevel, VoiceLiveReply};
+use super::ring::RingSink;
 use super::sink::{ClauseTx, EngineClauseSink};
 use super::worker::{
     spawn, CancelKind, SendError, StopOutcome, VoiceEvent, VoiceWorker, WorkerConfig, WorkerDeps,
 };
 use crate::ptt_hotkey::{EdgeSink, PttEdge, TurnGate};
+use crate::util::lock;
 use kohbor_voice::answer::UnavailableAnswer;
 use kohbor_voice::pcm::{CaptureDevice, OpenPoll};
 use kohbor_voice::pipeline::{
-    FailureKind, FailureStage, PipelineConfig, PipelineParts, VoicePipeline,
+    FailureKind, FailureStage, PipelineConfig, PipelineParts, PreemptHandle, VoicePipeline,
 };
 use kohbor_voice::stt::{SttConfig, UnavailableStt};
-use kohbor_voice::tts::{ClauseSink, PcmClause, TtsConfig, UnavailableTts};
+use kohbor_voice::tts::{AudioPriority, ClauseSink, PcmClause, TtsConfig, UnavailableTts};
 use kohbor_voice::turn::Generation;
 use kohbor_voice::Millis;
 use serde::Serialize;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 /// Default timeouts, owner-confirmed (adopted PM recommendation, 2026-12-05; DEC-MODELS in
@@ -40,10 +43,6 @@ const DEFAULT_STT_TIMEOUT_MS: Millis = 5_000;
 const DEFAULT_TTS_CLAUSE_TIMEOUT_MS: Millis = 3_000;
 /// Answer total (first token 3 s is the sidecar's own limit).
 const DEFAULT_ANSWER_TIMEOUT_MS: Millis = 6_000;
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|error| error.into_inner())
-}
 
 /// The default capture device: it never opens anything and reports that no device exists.
 pub(crate) struct UnavailableCapture;
@@ -324,6 +323,7 @@ fn ollama_provider(
 
 pub(crate) struct VoiceHost {
     worker: Mutex<Option<VoiceWorker>>,
+    critical_preempt: Option<PreemptHandle>,
     view: Arc<Mutex<View>>,
     providers: ProvidersCell,
     /// What the providers read as when the host was built; consent being granted again restores it.
@@ -345,6 +345,9 @@ pub(crate) struct VoiceHost {
     game_cache: Mutex<Option<(Instant, GameData)>>,
     /// Stamps the game second on every press edge for the spoken timer commands.
     key_down: Option<Arc<super::intent_wire::KeyDownClock>>,
+    /// C6 interface sounds (VOICE-006): reads the same events as the ring, offers a cue to the
+    /// audio engine. Silent until `set_interface_sounds` attaches the sounds and the engine seam.
+    earcons: Arc<Earcons>,
 }
 
 /// The game snapshot is re-read at most this often by `voice_live`.
@@ -658,7 +661,12 @@ impl VoiceHost {
         let event_providers = providers.clone();
         let event_last = last_turn.clone();
         let event_live = live.clone();
+        let earcons = Arc::new(Earcons::new(Arc::clone(&now)));
+        let event_earcons = Arc::clone(&earcons);
         let events: Arc<dyn Fn(VoiceEvent) + Send + Sync> = Arc::new(move |event| {
+            // C6 cue: a bounded offer to the audio engine, after the ring has seen the event
+            // (`apply_event`) and never before it; it cannot delay or change the turn.
+            let cue_event = event;
             apply_event(
                 &event_view,
                 &gate,
@@ -666,7 +674,8 @@ impl VoiceHost {
                 &event_last,
                 &event_live,
                 event,
-            )
+            );
+            event_earcons.observe(&cue_event);
         });
         let worker = spawn(
             WorkerDeps {
@@ -681,12 +690,14 @@ impl VoiceHost {
             build,
         )
         .ok();
+        let critical_preempt = worker.as_ref().map(VoiceWorker::preempt_handle);
         if worker.is_none() {
             lock(&view).state = StatusState::Stopped;
         }
         let restore = providers.get();
         Self {
             worker: Mutex::new(worker),
+            critical_preempt,
             view,
             restore,
             last_turn,
@@ -699,7 +710,25 @@ impl VoiceHost {
             game_reader: None,
             game_cache: Mutex::new(None),
             key_down: None,
+            earcons,
         }
+    }
+
+    /// Attach the four C6 interface sounds and the audio engine seam they are offered to
+    /// (VOICE-006). Set once at startup; until then every cue is silent. Loading is defensive: a
+    /// cue whose file is missing or unreadable stays silent and only a closed status is logged.
+    pub(crate) fn set_interface_sounds(&self, sounds: InterfaceSounds, tx: Arc<dyn InterfaceTx>) {
+        sounds.log_status();
+        self.earcons.set(sounds, tx);
+    }
+
+    /// Return a callback for the audio critical path. The callback must not acquire the host lock.
+    pub(crate) fn critical_preempt_hook(&self) -> Option<crate::audio::lanes::TurnPreempt> {
+        self.critical_preempt.clone().map(|handle| {
+            std::sync::Arc::new(move || {
+                handle.preempt(AudioPriority::Critical);
+            }) as crate::audio::lanes::TurnPreempt
+        })
     }
 
     /// Stamp the game second on every press edge into this clock, before the press is queued, so
@@ -812,6 +841,10 @@ impl VoiceHost {
         }
     }
 
+    pub(crate) fn set_ring_sink(&self, sink: RingSink) {
+        self.live.set_ring_sink(sink);
+    }
+
     fn game_data(&self) -> GameData {
         let Some(read) = &self.game_reader else {
             return GameData::Unknown;
@@ -859,11 +892,24 @@ impl VoiceHost {
         }
         let guard = lock(&self.worker);
         let Some(worker) = guard.as_ref() else {
+            self.blocked_cue_for(&edge);
             return Err(SendError::Stopped);
         };
-        match edge {
+        let sent = match edge {
             PttEdge::Press { .. } => worker.press(),
             PttEdge::Release { .. } => worker.release(),
+        };
+        if sent == Err(SendError::Stopped) {
+            self.blocked_cue_for(&edge);
+        }
+        sent
+    }
+
+    /// A press the host could not take (stopped or unavailable): the `blocked` interface cue,
+    /// rate limited inside `Earcons`. A release never calls for a cue.
+    fn blocked_cue_for(&self, edge: &PttEdge) {
+        if matches!(edge, PttEdge::Press { .. }) {
+            self.earcons.blocked_press();
         }
     }
 
@@ -1611,6 +1657,143 @@ mod tests {
                 "tts_model"
             ]
         );
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn r7_started_host_hook_cancels_a_listening_turn_and_closes_the_mic() {
+        let (clock, closes, gate) = (
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        let host = ready_host(clock, closes.clone(), gate.clone());
+        let hook = host
+            .critical_preempt_hook()
+            .expect("started worker has hook");
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        hook();
+        let status = wait_on(&host, |s| s.last_outcome == Some(Outcome::Cancelled));
+        assert_eq!(status.state, StatusState::Idle);
+        assert_eq!(closes.load(Ordering::SeqCst), 1);
+        assert!(gate.is_idle());
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn r8_critical_hook_returns_while_the_host_worker_mutex_is_held() {
+        let (clock, closes, gate) = (
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        let host = Arc::new(ready_host(clock, closes, gate));
+        let hook = host
+            .critical_preempt_hook()
+            .expect("started worker has hook");
+        let _held = host.worker.lock().unwrap();
+        let (done_tx, done_rx) = channel();
+        let thread = std::thread::spawn(move || {
+            hook();
+            let _ = done_tx.send(());
+        });
+        assert_eq!(done_rx.recv_timeout(Duration::from_millis(250)), Ok(()));
+        drop(_held);
+        thread.join().unwrap();
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn r11_host_critical_cancel_emits_idle_through_apply_event_ring_path() {
+        let (clock, closes, gate) = (
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        let host = ready_host(clock, closes, gate);
+        let emissions = Arc::new(Mutex::new(Vec::new()));
+        let seen = emissions.clone();
+        host.set_ring_sink(Box::new(move |signal| {
+            seen.lock().unwrap().push(signal);
+        }));
+        let hook = host
+            .critical_preempt_hook()
+            .expect("started worker has hook");
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        hook();
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::Cancelled));
+        let emissions = emissions.lock().unwrap();
+        assert!(emissions.iter().any(|signal| matches!(signal, Some(s) if s.state == super::super::ring::RingState::Listening)));
+        assert_eq!(
+            emissions.last(),
+            Some(&None),
+            "cancel emits idle and clears ring"
+        );
+        drop(emissions);
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+    }
+
+    #[test]
+    fn r12_real_engine_tx_cancels_host_only_for_critical_offer() {
+        use crate::audio::lanes::{lanes, EngineShared, Offer, TickMsg};
+        use kohbor_events::{Event, EventId};
+        let (clock, closes, gate) = (
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        let host = ready_host(clock.clone(), closes, gate);
+        let hook = host
+            .critical_preempt_hook()
+            .expect("started worker has hook");
+        let shared = Arc::new(EngineShared::new());
+        let (tx, _rx) = lanes(std::thread::current(), shared);
+        tx.set_turn_preempt(hook);
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+
+        let now = Instant::now();
+        let tick = |sequence, id| TickMsg {
+            arrival: now,
+            detected: now,
+            at_ms: sequence,
+            session_epoch: 1,
+            game_clock_seconds: None,
+            own_hero: None,
+            generation: 1,
+            sequence,
+            events: vec![Event {
+                id,
+                tier: None,
+                at_ms: sequence,
+                payload: None,
+            }],
+        };
+        // An ordinary offer must not cancel: the worker handles commands in order, so the turn
+        // reaching Completed after a release proves the hook never fired for it.
+        assert_eq!(tx.offer_tick(tick(1, EventId::HeroKill)), Offer::Sent);
+        clock.store(1_000, Ordering::SeqCst);
+        host.on_ptt_edge(release()).unwrap();
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::Completed));
+        // A second turn is cancelled by a critical offer.
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        assert_eq!(tx.offer_tick(tick(2, EventId::HealthDanger)), Offer::Sent);
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::Cancelled));
         assert_eq!(
             host.stop_for_exit(Duration::from_secs(5)),
             StopOutcome::Stopped
@@ -2427,5 +2610,192 @@ mod tests {
             serde_json::to_value(GameData::Fresh).unwrap(),
             fixture["game_data"]
         );
+    }
+
+    // ---- C6 interface sounds (VOICE-006, B-4): trigger points on the real host ----
+
+    #[derive(Default)]
+    struct CueLog {
+        cues: Mutex<Vec<crate::audio::interface::InterfaceCue>>,
+    }
+    impl InterfaceTx for CueLog {
+        fn interface_sound(
+            &self,
+            cue: crate::audio::interface::InterfaceCue,
+            _pcm: kohbor_audio::pcm::Pcm,
+        ) -> bool {
+            self.cues.lock().unwrap().push(cue);
+            true
+        }
+    }
+    impl CueLog {
+        fn seen(&self) -> Vec<crate::audio::interface::InterfaceCue> {
+            self.cues.lock().unwrap().clone()
+        }
+        /// Poll until `n` cues were offered (hang guard only).
+        fn wait_for(&self, n: usize) -> Vec<crate::audio::interface::InterfaceCue> {
+            let start = Instant::now();
+            loop {
+                let seen = self.seen();
+                if seen.len() >= n {
+                    return seen;
+                }
+                assert!(start.elapsed() < GUARD, "timed out; cues {seen:?}");
+                std::thread::yield_now();
+            }
+        }
+    }
+
+    /// Synthetic stand-in sounds (never a file in git): one short buffer per cue.
+    fn stand_in_sounds() -> InterfaceSounds {
+        use crate::audio::interface::InterfaceCue;
+        let pcm: kohbor_audio::pcm::Pcm = Arc::from(vec![1_i16; 480].into_boxed_slice());
+        let entries: Vec<_> = InterfaceCue::ALL
+            .iter()
+            .map(|cue| (*cue, Arc::clone(&pcm)))
+            .collect();
+        InterfaceSounds::from_pcm(&entries)
+    }
+
+    #[test]
+    fn c6_consent_off_press_plays_blocked_once_and_never_opens_the_mic() {
+        use crate::audio::interface::InterfaceCue;
+        let r = rig(false);
+        let log = Arc::new(CueLog::default());
+        r.host.set_interface_sounds(stand_in_sounds(), log.clone());
+        r.host.on_ptt_edge(press()).unwrap();
+        assert_eq!(log.wait_for(1), vec![InterfaceCue::Blocked]);
+        r.host.on_ptt_edge(release()).unwrap();
+        // A second press inside the 10 s window is silent (the clock has not moved).
+        r.host.on_ptt_edge(press()).unwrap();
+        r.wait(|s| s.last_outcome == Some(Outcome::MicConsentOff));
+        r.host.stop_for_exit(Duration::from_secs(5));
+        assert_eq!(log.seen(), vec![InterfaceCue::Blocked]);
+        assert_eq!(r.opens.load(Ordering::SeqCst), 0);
+        assert!(r.gate.is_idle());
+    }
+
+    #[test]
+    fn c6_a_failed_turn_plays_no_and_never_changes_the_failure_the_status_reports() {
+        use crate::audio::interface::InterfaceCue;
+        let r = rig(true);
+        let log = Arc::new(CueLog::default());
+        r.host.set_interface_sounds(stand_in_sounds(), log.clone());
+        r.host.on_ptt_edge(press()).unwrap();
+        let status = r.wait(|s| s.last_outcome == Some(Outcome::Failed));
+        assert_eq!(status.failure_stage, Some("capture"));
+        assert_eq!(status.failure_kind, Some("device_missing"));
+        assert_eq!(log.wait_for(1), vec![InterfaceCue::No]);
+        r.host.stop_for_exit(Duration::from_secs(5));
+        assert_eq!(log.seen(), vec![InterfaceCue::No]);
+    }
+
+    #[test]
+    fn c6_a_press_after_stop_plays_blocked_and_still_returns_stopped() {
+        use crate::audio::interface::InterfaceCue;
+        let r = rig(true);
+        let log = Arc::new(CueLog::default());
+        assert_eq!(
+            r.host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+        r.host.set_interface_sounds(stand_in_sounds(), log.clone());
+        assert_eq!(r.host.on_ptt_edge(press()), Err(SendError::Stopped));
+        // A release on a stopped host is refused too, and calls for no cue.
+        assert_eq!(r.host.on_ptt_edge(release()), Err(SendError::Stopped));
+        assert_eq!(log.seen(), vec![InterfaceCue::Blocked]);
+        // Inside the window the next press is silent; the rig clock has not moved.
+        assert_eq!(r.host.on_ptt_edge(press()), Err(SendError::Stopped));
+        assert_eq!(log.seen(), vec![InterfaceCue::Blocked]);
+        // After 10 s the cue may play again.
+        r.clock.store(10_000, Ordering::SeqCst);
+        assert_eq!(r.host.on_ptt_edge(press()), Err(SendError::Stopped));
+        assert_eq!(
+            log.seen(),
+            vec![InterfaceCue::Blocked, InterfaceCue::Blocked]
+        );
+    }
+
+    #[test]
+    fn c6_a_full_turn_plays_open_then_got_it_and_the_ring_signals_are_unchanged() {
+        use crate::audio::interface::InterfaceCue;
+        // The same turn with and without the cues must give the same status path and the same
+        // ring signals: the cue observer only reads the event.
+        fn run(
+            with_cues: bool,
+        ) -> (
+            Vec<Option<super::super::ring::RingSignal>>,
+            Vec<InterfaceCue>,
+        ) {
+            let (clock, closes, gate) = (
+                Arc::new(AtomicU64::new(0)),
+                Arc::new(AtomicU32::new(0)),
+                Arc::new(TurnGate::default()),
+            );
+            let host = ready_host(clock.clone(), closes, gate.clone());
+            let log = Arc::new(CueLog::default());
+            if with_cues {
+                host.set_interface_sounds(stand_in_sounds(), log.clone());
+            }
+            let emissions = Arc::new(Mutex::new(Vec::new()));
+            let seen = emissions.clone();
+            host.set_ring_sink(Box::new(move |signal| seen.lock().unwrap().push(signal)));
+            host.on_ptt_edge(press()).unwrap();
+            wait_on(&host, |s| s.state == StatusState::Listening);
+            clock.store(1_000, Ordering::SeqCst);
+            host.on_ptt_edge(release()).unwrap();
+            wait_on(&host, |s| s.last_outcome == Some(Outcome::Completed));
+            assert_eq!(
+                host.stop_for_exit(Duration::from_secs(5)),
+                StopOutcome::Stopped
+            );
+            assert!(gate.is_idle());
+            let signals = emissions.lock().unwrap().clone();
+            (signals, log.seen())
+        }
+        let (plain_signals, plain_cues) = run(false);
+        let (cue_signals, cues) = run(true);
+        assert!(plain_cues.is_empty());
+        assert_eq!(cues, vec![InterfaceCue::Open, InterfaceCue::GotIt]);
+        assert_eq!(cue_signals, plain_signals, "the ring is the same with cues");
+    }
+
+    #[test]
+    fn c6_short_input_and_a_critical_cancel_are_silent_after_open() {
+        use crate::audio::interface::InterfaceCue;
+        // A tap under 250 ms: the mic opened (open), then the turn ends silently.
+        let (clock, closes, gate) = (
+            Arc::new(AtomicU64::new(0)),
+            Arc::new(AtomicU32::new(0)),
+            Arc::new(TurnGate::default()),
+        );
+        let host = ready_host(clock.clone(), closes, gate);
+        let log = Arc::new(CueLog::default());
+        host.set_interface_sounds(stand_in_sounds(), log.clone());
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        clock.store(100, Ordering::SeqCst);
+        host.on_ptt_edge(release()).unwrap();
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::Cancelled));
+        // A second turn cancelled by the critical hook: also silent after its open.
+        let hook = host.critical_preempt_hook().expect("worker hook");
+        host.on_ptt_edge(press()).unwrap();
+        wait_on(&host, |s| s.state == StatusState::Listening);
+        hook();
+        wait_on(&host, |s| s.last_outcome == Some(Outcome::Cancelled));
+        assert_eq!(
+            host.stop_for_exit(Duration::from_secs(5)),
+            StopOutcome::Stopped
+        );
+        assert_eq!(log.seen(), vec![InterfaceCue::Open, InterfaceCue::Open]);
+    }
+
+    #[test]
+    fn c6_a_host_without_sounds_behaves_exactly_as_before() {
+        let r = rig(false);
+        r.host.on_ptt_edge(press()).unwrap();
+        r.wait(|s| s.last_outcome == Some(Outcome::MicConsentOff));
+        r.host.stop_for_exit(Duration::from_secs(5));
+        assert_eq!(r.host.on_ptt_edge(press()), Err(SendError::Stopped));
     }
 }

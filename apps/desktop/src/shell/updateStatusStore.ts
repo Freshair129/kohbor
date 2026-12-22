@@ -1,4 +1,5 @@
 import { parseReleasePageReply, parseUpdateReply, type ReleasePageReply, type UpdateReply } from "./updateModel";
+import { logUiState } from "../logs/frontend";
 
 export type UpdateCommand =
   | "update_status"
@@ -74,7 +75,7 @@ export function createUpdateStatusStore(invoke: UpdateInvoke) {
     const statusPoll = command === "update_status" ? null : setInterval(() => {
       void invoke("update_status").then(parseUpdateReply).then((reply) => {
         if (reply !== null) publish({ ...snapshot, reply });
-      }).catch(() => {});
+      }).catch(() => { logUiState("command_failed", { surface: "update", action: "status_poll" }); });
     }, 300);
     try {
       const reply = parseUpdateReply(await invoke(command, args));
@@ -107,6 +108,7 @@ export function createUpdateStatusStore(invoke: UpdateInvoke) {
       const reply = parseUpdateReply(await invoke("update_status"));
       if (reply !== null) publish({ ...snapshot, reply, error: false });
     } catch {
+      logUiState("command_failed", { surface: "update", action: "status_refresh" });
       // Status polling is only for match-state freshness; keep the last readable state on failure.
     }
   };

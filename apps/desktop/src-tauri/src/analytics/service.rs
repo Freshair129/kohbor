@@ -20,13 +20,15 @@ use super::tools::{self, ToolContext};
 use super::transport::{Cancellation, Transport, TransportError};
 use crate::match_history::MatchEntry;
 use crate::replay_library::{ReplayBundle, ReplayLibrary};
+use crate::util::lock;
+use crate::util::unix_ms as now_ms;
 use serde_json::{json, Value};
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 use tauri::{Emitter, Manager};
 
 const MAX_TOOL_ROUNDS: u8 = 8;
@@ -1099,13 +1101,15 @@ impl AnalyticsService {
         history: &[MatchEntry],
         opendota_history: &[MatchEntry],
     ) -> Result<Value, &'static str> {
+        let mut timing = SnapshotTiming::start();
         let gsi = find_gsi_match(&self.store, match_id, history);
         let own_hero = gsi
             .and_then(|entry| entry.hero.clone())
             .or_else(|| self.store.own_hero(match_id));
-        let (mut digest, bundle_hash, bundle_available, personal_averages) = match library
-            .open_bundle(match_id)
-        {
+        timing.mark("prep");
+        let opened = library.open_bundle(match_id);
+        timing.mark("open_bundle");
+        let (mut digest, bundle_hash, bundle_available, personal_averages) = match opened {
             Ok(bundle) => {
                 let bundle_hash = knowledge::bundle_hash(&bundle.manifest)?;
                 let match_key = self.store.match_key(match_id).ok();
@@ -1123,11 +1127,14 @@ impl AnalyticsService {
                     own_hero.as_deref(),
                 )?;
                 let personal_averages = lane_expectation::personal_averages(&digest, &lane_history);
+                timing.mark("build_digest");
                 self.capture_lane_history(&bundle_hash, &digest, own_hero.as_deref());
                 log_match_result_conflict(&digest);
+                timing.mark("capture_lane_history");
                 let bytes = knowledge::canonical_bytes(&digest)?;
                 self.store
                     .write_knowledge(match_id, &bundle_hash, KNOWLEDGE_VERSION, &bytes)?;
+                timing.mark("write_knowledge");
                 (digest, bundle_hash, true, personal_averages)
             }
             Err(_) => {
@@ -1174,6 +1181,8 @@ impl AnalyticsService {
                 json!({"id":summary.id,"meta":meta,"stale_reasons":reasons})
             })
             .collect::<Vec<_>>();
+        timing.mark("tail");
+        timing.finish(bundle_available);
         Ok(json!({
             "digest":digest,
             "bundle_hash":bundle_hash,
@@ -1782,23 +1791,34 @@ impl AnalyticsService {
         usage: &Usage,
         status: &str,
     ) {
-        let _ = self.store.add_ledger(LedgerRow {
-            time_unix_ms: now_ms(),
-            provider: prepared.provider_id.clone(),
-            endpoint_class: if prepared.endpoint.is_loopback() {
-                "loopback".into()
-            } else {
-                "cloud".into()
-            },
-            model: prepared.model.clone(),
-            bytes_sent: sent,
-            bytes_received: received,
-            input_tokens: usage.input_tokens,
-            cache_read_tokens: usage.cache_read_input_tokens,
-            cache_creation_tokens: usage.cache_creation_input_tokens,
-            output_tokens: usage.output_tokens,
-            status: status.to_owned(),
-        });
+        if self
+            .store
+            .add_ledger(LedgerRow {
+                time_unix_ms: now_ms(),
+                provider: prepared.provider_id.clone(),
+                endpoint_class: if prepared.endpoint.is_loopback() {
+                    "loopback".into()
+                } else {
+                    "cloud".into()
+                },
+                model: prepared.model.clone(),
+                bytes_sent: sent,
+                bytes_received: received,
+                input_tokens: usage.input_tokens,
+                cache_read_tokens: usage.cache_read_input_tokens,
+                cache_creation_tokens: usage.cache_creation_input_tokens,
+                output_tokens: usage.output_tokens,
+                status: status.to_owned(),
+            })
+            .is_err()
+        {
+            crate::log_warn!(
+                "analytics",
+                "ai_ledger_write_failed",
+                "AI analytics ledger write failed",
+                code = "ANALYTICS_AI_LEDGER_WRITE_FAILED"
+            );
+        }
     }
 
     fn complete_error(
@@ -1880,13 +1900,6 @@ fn status_code(error: &ApiError) -> &'static str {
         ApiError::MaxTokens => "max_tokens",
         ApiError::Stream(_) => "stream_error",
     }
-}
-fn now_ms() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_millis()
-        .min(u64::MAX as u128) as u64
 }
 fn report_cache_key(
     bundle_hash: &str,
@@ -2157,12 +2170,6 @@ fn strip_tool_artifacts(message: &mut Value) -> bool {
     has_content || object.keys().any(|key| key != "role")
 }
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-}
-
 fn find_gsi_match<'a>(
     store: &AnalyticsStore,
     match_id: &str,
@@ -2170,6 +2177,74 @@ fn find_gsi_match<'a>(
 ) -> Option<&'a MatchEntry> {
     let match_key = store.match_key(match_id).ok()?;
     history.iter().find(|entry| entry.match_key == match_key)
+}
+
+/// Lab-only wall-clock measurement of `knowledge_snapshot` (owner decision O-9: measure the cost
+/// of reading digests for Profile Trends and Breakdown, do not tune). It records durations only,
+/// never match ids or digest content, and is compiled out of every build without the `lab` feature.
+#[cfg(feature = "lab")]
+struct SnapshotTiming {
+    started: std::time::Instant,
+    last: std::time::Instant,
+    phases: Vec<(&'static str, f64)>,
+}
+
+#[cfg(feature = "lab")]
+impl SnapshotTiming {
+    fn start() -> Self {
+        let now = std::time::Instant::now();
+        Self {
+            started: now,
+            last: now,
+            phases: Vec::new(),
+        }
+    }
+
+    fn mark(&mut self, phase: &'static str) {
+        let now = std::time::Instant::now();
+        self.phases
+            .push((phase, now.duration_since(self.last).as_secs_f64() * 1000.0));
+        self.last = now;
+    }
+
+    fn finish(self, bundle_available: bool) {
+        let ms = |name: &str| -> f64 {
+            let value = self
+                .phases
+                .iter()
+                .find(|(phase, _)| *phase == name)
+                .map_or(0.0, |(_, ms)| *ms);
+            (value * 10.0).round() / 10.0
+        };
+        let total_ms = (self.started.elapsed().as_secs_f64() * 10_000.0).round() / 10.0;
+        crate::log_info!(
+            "analytics",
+            "digest_read_timing",
+            "knowledge snapshot timing (lab measurement)",
+            total_ms = total_ms,
+            prep_ms = ms("prep"),
+            open_bundle_ms = ms("open_bundle"),
+            build_digest_ms = ms("build_digest"),
+            capture_lane_history_ms = ms("capture_lane_history"),
+            write_knowledge_ms = ms("write_knowledge"),
+            tail_ms = ms("tail"),
+            bundle_available = bundle_available,
+        );
+    }
+}
+
+#[cfg(not(feature = "lab"))]
+struct SnapshotTiming;
+
+#[cfg(not(feature = "lab"))]
+impl SnapshotTiming {
+    fn start() -> Self {
+        Self
+    }
+
+    fn mark(&mut self, _phase: &'static str) {}
+
+    fn finish(self, _bundle_available: bool) {}
 }
 
 fn log_match_result_conflict(digest: &Value) {

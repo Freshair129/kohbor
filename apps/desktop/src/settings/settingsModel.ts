@@ -5,14 +5,14 @@ export const SETTINGS_CONTROL_IDS = [
   "objectiveCardLayout", "replayStorage", "replayAutoParse", "replayAutoFetch", "analyticsAssistant", "showAppHotkey",
   "minimapCropPosition", "minimapCropSize", "minimapCropReset", "minimapDetectCrop", "minimapCropProposal",
   "minimapCropConfirm", "captureDisplayRate", "capturePause", "mapFeedback", "captureRetry", "captureResourceDetails",
-  "mockCaptureReason", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket",
+  "mockCaptureReason", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket", "gameDataDelivery", "healthMeasure",
   "orbEnable", "orbDwell", "orbFocus", "orbMixer", "orbMusicApp", "orbMixerFocus", "orbMixerReset",
   "gsiConnection", "heroCardDisplay", "riskTestCue", "lastSeenEnemies", "topbarReader",
 ] as const;
 
 export const SETTINGS_COMPONENT_IDS = [
   "generalPreferences", "developerPreferences", "objectiveAlerts", "objectiveCardLayout", "minimapCapture",
-  "gsiConnection", "replayAnalytics", "showAppHotkey", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "orbAudio",
+  "gsiConnection", "replayAnalytics", "showAppHotkey", "newsFeed", "ownHistoryOpenDota", "publicHeroStats", "gameDataDelivery", "healthMeasure", "orbAudio",
   "heroCardDisplay", "riskTestCue", "lastSeenEnemies", "topbarReader",
 ] as const;
 
@@ -34,8 +34,8 @@ export const SETTINGS_SECTIONS = [
   { id: "hotkeys", controlIds: ["showAppHotkey"], componentIds: ["showAppHotkey"] },
   {
     id: "privacy-data",
-    controlIds: ["newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket"],
-    componentIds: ["newsFeed", "ownHistoryOpenDota", "publicHeroStats"],
+    controlIds: ["newsFeed", "ownHistoryOpenDota", "publicHeroStats", "draftBar", "draftPosition", "draftBracket", "gameDataDelivery", "healthMeasure"],
+    componentIds: ["newsFeed", "ownHistoryOpenDota", "publicHeroStats", "gameDataDelivery", "healthMeasure"],
   },
   { id: "developer", controlIds: ["developerMode"], componentIds: ["developerPreferences"] },
   {
@@ -74,10 +74,11 @@ export function rememberSettingsSection(section: SettingsSectionId, storage: Pic
   }
 }
 
-export function initialSettingsSection(entryPoint: "layout" | "hero-card" | "replay-ai" | "hotkeys" | null, lastSection: unknown): SettingsSectionId {
+export function initialSettingsSection(entryPoint: "layout" | "hero-card" | "replay-ai" | "hotkeys" | "privacy-data" | null, lastSection: unknown): SettingsSectionId {
   if (entryPoint === "layout") return "overlay-layout";
   if (entryPoint === "hero-card") return "hero-card";
   if (entryPoint === "replay-ai") return "replay-ai";
   if (entryPoint === "hotkeys") return "hotkeys";
+  if (entryPoint === "privacy-data") return "privacy-data";
   return isSettingsSectionId(lastSection) ? lastSection : DEFAULT_SETTINGS_SECTION;
 }

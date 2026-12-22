@@ -13,6 +13,81 @@ has passed a native acceptance test; the RTM records that.
 
 ## [Unreleased]
 
+Draft, written 2026-12-21 from the pull requests merged into `main` after 0.4.0-alpha.5 (#236 to #290). Nothing
+here is released. Unless a line says otherwise, each item was checked with synthetic tests and browser previews
+only; the native check on a real install and in a live match is pending. Pull request numbers are given so each
+line can be checked.
+
+### Added
+- Analytics, Focus tab (UI-040, #243): a new match tab for one hero with the build, a phase recap (start, laning,
+  mid, late), deaths with damage and heal detail, and movement and death maps. Unknown values show "—" with a
+  reason; nothing is interpolated. The opponents section, hero comparison and jungle section moved into Focus, so the
+  left-pane "เทียบ" tab and the Playback jungle section are gone. All ten match tabs are now open; key 8 opens Focus.
+- Analytics, Profile views (local only, no network, no data about other players). Unknown values show "—" with a
+  reason, never zero; every mean states its match count; no score, grade, rank or win probability.
+  - Matches, Heroes, Records and Activity (UI-041 to UI-044, #259). Heroes and Records need one patch; a mixed or
+    unknown patch is refused and the patches are named. For Records, "best" for Deaths is the lowest value and is
+    printed as "lower is better". Activity uses the PC's local time zone and the newest 53 weeks.
+  - Overview, Trends and Breakdown (UI-046 to UI-048, #272), with the values the owner approved on 2026-12-20.
+  - Opening a match from a Profile view and going back returns to that view with the scope kept.
+- Live Idle Board (UI-002, #239, #240): when no match is running, the Live page shows one primary action and a
+  compact last-match card instead of empty hero cards.
+- Live page at several window sizes (UI-002, UI-017, #248): the page picks an arrangement and a card form from the
+  measured window. Reduced hero cards open the full card in a popover; on Live the header stays one row and its chips
+  drop detail, then labels, then become dots as the window narrows. The window minimum is unchanged.
+- Voice ring on the edge orb (UI-045, #278): a passive ring shows the voice state, the turn and whether the player
+  started it. The signal carries no text, level or timing.
+- Voice timer replies (#253): the hero comes first ("{hero} BKB ประมาณ {n} วิ"); a repeated report says the seconds
+  left; an ask-back keeps its command for 8 s so a bare hero name completes it; the first three timers add "พูด ยกเลิก
+  ถ้าผิด".
+- Enemy timers (#262): the cooldown table for Dota build 7041. The table equals the 7024 table (no ultimate, BKB or
+  TP value differs), so what changes is that build 7041 is no longer marked as an estimate.
+- Required sign-in gate, screens and output enforcement (#238; cargo feature `required-signin`, **off by default**):
+  with the feature off the shell and all outputs behave as before. With it on, the gate screens appear and the
+  overlay, HUD, timers, draft, orb and announcer/voice/cue output wait for the gate; intake, tray, Quit and the updater
+  are never gated. The Thai wording was drafted by the author and not reviewed by a native speaker.
+- Lab and developer tooling (not part of release builds): `analytics / digest_read_timing` log line that times each
+  digest read (#285, measurement for O-9; no match id or digest content); the pure core, topology probe and
+  verify/pack tool for the automatic UI evidence sets of LAB-003 (#284, #286, #287). Nothing starts the evidence
+  capture yet.
+- Website: a new public landing page with sign-up, download and the 20-second film (#250). It is not part of the app.
+
+### Changed
+- Header chips (UI-002, #254, #257): while Dota 2 is known not to be running, the header shows only the GSI chip, the
+  Lab recording chip when active, and the GSI setup button. An unknown state or a lost host still shows every chip.
+- A critical alert now cancels an active voice turn in every phase (preparing, listening, transcribing, answering,
+  speaking) and closes the microphone; before, only a playing voice clip was cancelled (VOICE-006, #283). A running
+  speech-to-text call is not interrupted; its result is dropped.
+- Internal: one shared list of Tauri commands with a registration guard test (#260); capture config and capture host
+  tests moved into their own files (#263, #274); swallowed failures are now logged in Rust and the renderer
+  (#269, #273, #279); frontend lint script (#244); the frontend test run no longer hangs when other runs share the
+  machine (#289); `.mjs` tests run and PKCE vectors are tested (#251).
+
+### Fixed
+- Live: the Idle Board no longer says "กำลังโหลดเกม" while Dota 2 sits at the menu, in a lobby or after a match; the
+  loading headline shows only when the first frame is seen (#241).
+
+### Known limits
+- Native and live checks are not done for any item above. The Profile and Focus views, the Idle Board, the responsive
+  Live page and the header chips have been checked with synthetic tests and browser previews only; the owner's
+  Lab-build check is pending.
+- Responsive Live page: at 640×480 and smaller the draft phase still shows the too-small state, and at 800×600 the draft
+  board is cut at the bottom (older behaviour); 380 px wide needs the navigation rail collapsed; the voice status
+  badge can cover the lowest Dire card in small windows. Two older captions (10 px and 7.5 px) are below the 12 px text
+  target and were left unchanged.
+- Profile views: reading digests costs about 250 ms per match on the owner's machine (median of 21 reads, mostly
+  opening the replay bundle), so Trends and Breakdown over many matches take seconds. 20 matches took about 5.6 s; a
+  figure for 100 matches was not measured. Nothing is tuned yet. Whether `game_mode` and the owner's side reach the
+  digest in real bundles is not confirmed; if they do not, the mode split shows "not available". Role and lane show
+  "not available".
+- Focus: the "คู่ปรับ" section reads hero names that may expose a real player name in real bundles; the meaning of the
+  death `hits` and `heals` rows follows the replay viewer and was not cross-checked against a real bundle.
+- Voice: no real speech, real app, live match or acoustic check was run for the timer replies, the voice ring or the
+  critical-alert cancel. If the orb window has not subscribed when a state changes, that turn may show no ring.
+- Enemy timers: 13 heroes still have no ability id (unknown ultimate) and one ability has no bundled image, so some
+  overlay icons stay missing; the cause of the owner's report is not confirmed.
+- Required sign-in: off by default and tested only with synthetic tests.
+
 ## [0.4.0-alpha.5] — 2026-12-16
 
 Built from `main` at commit bfc5fb55, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 or 0.4.0-alpha.4 update in the app. This is a Lab build: Lab and developer tools are visible.

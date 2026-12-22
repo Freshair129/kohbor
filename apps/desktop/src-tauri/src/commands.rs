@@ -2,6 +2,7 @@
 //! in the Tauri-independent host and media-service layers.
 
 use crate::audio_prefs::{AudioPrefs, AudioPrefsService};
+use crate::command_error::{CommandError, CommandResult};
 use crate::hotkeys::{StartFailure, VolumeStep};
 use crate::intake::lock;
 use crate::{settings, status, AppState};
@@ -18,7 +19,7 @@ pub(crate) fn replay_library_list(
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     state: tauri::State<'_, AppState>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     let replay_list = library.list().map_err(str::to_owned)?;
     let mut list = serde_json::to_value(&replay_list)
@@ -135,13 +136,15 @@ mod replay_bundle_identity_tests {
 pub(crate) fn replay_library_pick_file(
     webview: tauri::Webview,
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
-) -> Result<Option<String>, String> {
+) -> CommandResult<Option<String>> {
     require_control(&webview)?;
     #[cfg(windows)]
     {
-        replay_file_dialog::pick_dem_file().map(|path| {
-            path.map(|path| library.register_picked_file(std::path::PathBuf::from(path)))
-        })
+        replay_file_dialog::pick_dem_file()
+            .map(|path| {
+                path.map(|path| library.register_picked_file(std::path::PathBuf::from(path)))
+            })
+            .map_err(CommandError::from)
     }
     #[cfg(not(windows))]
     {
@@ -232,9 +235,9 @@ pub(crate) fn replay_library_open(
     webview: tauri::Webview,
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     match_id: String,
-) -> Result<crate::replay_library::ReplayBundle, String> {
+) -> CommandResult<crate::replay_library::ReplayBundle> {
     require_control(&webview)?;
-    library.open_bundle(&match_id).map_err(str::to_owned)
+    library.open_bundle(&match_id).map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -242,9 +245,9 @@ pub(crate) fn replay_library_parse(
     webview: tauri::Webview,
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     id_or_path: String,
-) -> Result<crate::replay_library::ReplayJob, String> {
+) -> CommandResult<crate::replay_library::ReplayJob> {
     require_control(&webview)?;
-    library.parse(&id_or_path).map_err(str::to_owned)
+    library.parse(&id_or_path).map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -252,9 +255,9 @@ pub(crate) fn replay_library_reparse(
     webview: tauri::Webview,
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     match_id: String,
-) -> Result<crate::replay_library::ReplayJob, String> {
+) -> CommandResult<crate::replay_library::ReplayJob> {
     require_control(&webview)?;
-    library.reparse(&match_id).map_err(str::to_owned)
+    library.reparse(&match_id).map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -262,18 +265,18 @@ pub(crate) fn replay_library_remove(
     webview: tauri::Webview,
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     match_id: String,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     require_control(&webview)?;
-    library.remove(&match_id).map_err(str::to_owned)
+    library.remove(&match_id).map_err(CommandError::from)
 }
 
 #[tauri::command]
 pub(crate) fn replay_library_clear(
     webview: tauri::Webview,
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     require_control(&webview)?;
-    library.clear().map_err(str::to_owned)
+    library.clear().map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -282,9 +285,11 @@ pub(crate) fn replay_library_pin(
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     match_id: String,
     pinned: bool,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     require_control(&webview)?;
-    library.set_pinned(&match_id, pinned).map_err(str::to_owned)
+    library
+        .set_pinned(&match_id, pinned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -292,17 +297,17 @@ pub(crate) fn replay_library_open_folder(
     webview: tauri::Webview,
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     match_id: String,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     require_control(&webview)?;
     let folder = library.bundle_folder(&match_id).map_err(str::to_owned)?;
-    open_local_folder(&folder)
+    open_local_folder(&folder).map_err(CommandError::from)
 }
 
 #[tauri::command]
 pub(crate) fn replay_library_watcher_state(
     webview: tauri::Webview,
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
-) -> Result<crate::replay_library::ReplayWatcherState, String> {
+) -> CommandResult<crate::replay_library::ReplayWatcherState> {
     require_control(&webview)?;
     Ok(library.watcher_state())
 }
@@ -313,7 +318,7 @@ pub(crate) fn replay_library_retention_preview(
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     keep_newest: usize,
     max_bytes: u64,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     let evicted_matches = library
         .preview_retention(crate::replay_library::ReplayLibraryLimits {
@@ -332,7 +337,7 @@ pub(crate) fn replay_library_retention_save(
     keep_newest: usize,
     max_bytes: u64,
     expected_evictions: usize,
-) -> Result<crate::analytics::AnalyticsPreferences, String> {
+) -> CommandResult<crate::analytics::AnalyticsPreferences> {
     require_control(&webview)?;
     let limits = crate::replay_library::ReplayLibraryLimits {
         max_matches: keep_newest,
@@ -340,24 +345,31 @@ pub(crate) fn replay_library_retention_save(
     };
     let actual = library.preview_retention(limits).map_err(str::to_owned)?;
     if actual != expected_evictions {
-        return Err("retention_preview_stale".to_owned());
+        return Err("retention_preview_stale".into());
     }
     let old = analytics.preferences().map_err(str::to_owned)?;
     let next = analytics
         .patch_preferences(&json!({ "keep_newest": keep_newest, "max_bytes": max_bytes }))
         .map_err(str::to_owned)?;
     if let Err(error) = library.set_limits_previewed(limits, expected_evictions) {
-        let _ = analytics.store().write_preferences(&old);
-        return Err(error.to_owned());
+        if analytics.store().write_preferences(&old).is_err() {
+            crate::log_warn!(
+                "replay",
+                "retention_prefs_rollback_failed",
+                "replay retention preferences rollback failed",
+                code = "ANALYTICS_PREFS_ROLLBACK_FAILED"
+            );
+        }
+        return Err(error.into());
     }
     Ok(next)
 }
 
-pub(crate) fn require_control(webview: &tauri::Webview) -> Result<(), String> {
+pub(crate) fn require_control(webview: &tauri::Webview) -> CommandResult<()> {
     if webview.label() == "control" {
         Ok(())
     } else {
-        Err("window_not_allowed".to_owned())
+        Err("window_not_allowed".into())
     }
 }
 
@@ -381,7 +393,7 @@ fn open_local_folder(path: &std::path::Path) -> Result<(), String> {
 pub(crate) fn analytics_provider_list(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     let settings = analytics.preferences().map_err(str::to_owned)?;
     let mut providers = Vec::new();
@@ -444,11 +456,11 @@ pub(crate) fn analytics_provider_endpoint_set(
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     provider_id: String,
     endpoint: String,
-) -> Result<crate::analytics::AnalyticsPreferences, String> {
+) -> CommandResult<crate::analytics::AnalyticsPreferences> {
     require_control(&webview)?;
     analytics
         .set_provider_endpoint(&provider_id, &endpoint)
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -456,7 +468,7 @@ pub(crate) fn analytics_custom_endpoint_register(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     endpoint: String,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     let (provider_id, settings) = analytics
         .register_custom_endpoint(&endpoint)
@@ -470,14 +482,14 @@ pub(crate) fn analytics_provider_verified_set(
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     provider_id: String,
     evidence_sha256: String,
-) -> Result<crate::analytics::AnalyticsPreferences, String> {
+) -> CommandResult<crate::analytics::AnalyticsPreferences> {
     require_control(&webview)?;
     if !cfg!(any(debug_assertions, feature = "lab")) {
         return Err("verification_action_requires_developer_build".into());
     }
     analytics
         .set_provider_verified(&provider_id, &evidence_sha256)
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -486,21 +498,23 @@ pub(crate) fn analytics_provider_models_fetch(
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     state: tauri::State<'_, AppState>,
     provider_id: String,
-) -> Result<Vec<String>, String> {
+) -> CommandResult<Vec<String>> {
     require_control(&webview)?;
     if (state.match_active)() {
         return Err("match_active".into());
     }
-    analytics.fetch_models(&provider_id).map_err(str::to_owned)
+    analytics
+        .fetch_models(&provider_id)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
 pub(crate) fn analytics_key_status(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
-    analytics.key_status().map_err(str::to_owned)
+    analytics.key_status().map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -508,18 +522,18 @@ pub(crate) fn analytics_key_set(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     key: String,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     require_control(&webview)?;
-    analytics.set_key(&key).map_err(str::to_owned)
+    analytics.set_key(&key).map_err(CommandError::from)
 }
 
 #[tauri::command]
 pub(crate) fn analytics_key_delete(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     require_control(&webview)?;
-    analytics.delete_key().map_err(str::to_owned)
+    analytics.delete_key().map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -527,12 +541,12 @@ pub(crate) fn analytics_provider_key_status(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     provider_id: String,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     analytics
         .store()
         .key_status_for(&provider_id)
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -541,11 +555,11 @@ pub(crate) fn analytics_provider_key_set(
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     provider_id: String,
     key: String,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     require_control(&webview)?;
     analytics
         .set_provider_key(&provider_id, &key)
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -553,20 +567,20 @@ pub(crate) fn analytics_provider_key_delete(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     provider_id: String,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     require_control(&webview)?;
     analytics
         .delete_provider_key(&provider_id)
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
 pub(crate) fn analytics_settings_get(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
-) -> Result<crate::analytics::AnalyticsPreferences, String> {
+) -> CommandResult<crate::analytics::AnalyticsPreferences> {
     require_control(&webview)?;
-    analytics.preferences().map_err(str::to_owned)
+    analytics.preferences().map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -575,7 +589,7 @@ pub(crate) fn analytics_settings_patch(
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     patch: Value,
-) -> Result<crate::analytics::AnalyticsPreferences, String> {
+) -> CommandResult<crate::analytics::AnalyticsPreferences> {
     require_control(&webview)?;
     let old = analytics.preferences().map_err(str::to_owned)?;
     let next = analytics.patch_preferences(&patch).map_err(str::to_owned)?;
@@ -584,8 +598,15 @@ pub(crate) fn analytics_settings_patch(
             max_matches: next.keep_newest,
             max_bytes: next.max_bytes,
         }) {
-            let _ = analytics.store().write_preferences(&old);
-            return Err(error.to_owned());
+            if analytics.store().write_preferences(&old).is_err() {
+                crate::log_warn!(
+                    "replay",
+                    "retention_prefs_rollback_failed",
+                    "replay retention preferences rollback failed",
+                    code = "ANALYTICS_PREFS_ROLLBACK_FAILED"
+                );
+            }
+            return Err(error.into());
         }
     }
     if old.auto_analyse != next.auto_analyse {
@@ -599,18 +620,18 @@ pub(crate) fn analytics_consent_set(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     consent: bool,
-) -> Result<crate::analytics::AnalyticsPreferences, String> {
+) -> CommandResult<crate::analytics::AnalyticsPreferences> {
     require_control(&webview)?;
-    analytics.set_consent(consent).map_err(str::to_owned)
+    analytics.set_consent(consent).map_err(CommandError::from)
 }
 
 #[tauri::command]
 pub(crate) fn analytics_ledger_list(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
-) -> Result<Vec<crate::analytics::LedgerRow>, String> {
+) -> CommandResult<Vec<crate::analytics::LedgerRow>> {
     require_control(&webview)?;
-    analytics.store().ledger().map_err(str::to_owned)
+    analytics.store().ledger().map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -620,7 +641,7 @@ pub(crate) fn analytics_notes_list(
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     state: tauri::State<'_, AppState>,
     match_id: Option<String>,
-) -> Result<Vec<crate::analytics::NoteRow>, String> {
+) -> CommandResult<Vec<crate::analytics::NoteRow>> {
     require_control(&webview)?;
     match match_id {
         Some(match_id) => analytics
@@ -630,7 +651,7 @@ pub(crate) fn analytics_notes_list(
                 &state.match_history.entries(),
                 &state.opendota.entries(),
             )
-            .map_err(str::to_owned),
+            .map_err(CommandError::from),
         None => Ok(Vec::new()),
     }
 }
@@ -643,7 +664,7 @@ pub(crate) fn analytics_note_read(
     state: tauri::State<'_, AppState>,
     match_id: String,
     note_id: String,
-) -> Result<String, String> {
+) -> CommandResult<String> {
     require_control(&webview)?;
     let _ = analytics
         .list_notes(
@@ -656,7 +677,7 @@ pub(crate) fn analytics_note_read(
     analytics
         .store()
         .read_note(&match_id, &note_id)
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -665,12 +686,12 @@ pub(crate) fn analytics_note_delete(
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     match_id: String,
     note_id: String,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     require_control(&webview)?;
     analytics
         .store()
         .delete_note(&match_id, &note_id)
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -678,13 +699,13 @@ pub(crate) fn analytics_note_open_folder(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     match_id: String,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     require_control(&webview)?;
     let folder = analytics
         .store()
         .open_note_folder(&match_id)
         .map_err(str::to_owned)?;
-    open_local_folder(&folder)
+    open_local_folder(&folder).map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -694,7 +715,7 @@ pub(crate) fn analytics_own_hero_set(
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     match_id: String,
     hero: String,
-) -> Result<String, String> {
+) -> CommandResult<String> {
     require_control(&webview)?;
     let bundle = library.open_bundle(&match_id).map_err(str::to_owned)?;
     let normalized = if hero.starts_with("npc_dota_hero_") {
@@ -712,7 +733,7 @@ pub(crate) fn analytics_own_hero_set(
                 .any(|item| item.get("id").and_then(Value::as_str) == Some(normalized.as_str()))
         });
     if !present {
-        return Err("invalid_hero".to_owned());
+        return Err("invalid_hero".into());
     }
     analytics
         .store()
@@ -733,7 +754,7 @@ pub(crate) fn analytics_chat_submit(
     question: String,
     selected_hero: Option<String>,
     scrubber_time_s: Option<f64>,
-) -> Result<String, String> {
+) -> CommandResult<String> {
     require_control(&webview)?;
     if (state.match_active)() {
         return Err("match_active".into());
@@ -761,12 +782,12 @@ pub(crate) fn analytics_chat_transcript(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     match_id: String,
-) -> Result<Vec<Value>, String> {
+) -> CommandResult<Vec<Value>> {
     require_control(&webview)?;
     analytics
         .store()
         .chat_transcript(&match_id)
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -775,11 +796,11 @@ pub(crate) fn analytics_chat_start_from_summary(
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     match_id: String,
     summary: String,
-) -> Result<String, String> {
+) -> CommandResult<String> {
     require_control(&webview)?;
     analytics
         .start_new_chat_from_summary(&match_id, &summary)
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -789,7 +810,7 @@ pub(crate) fn analytics_knowledge_get(
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     state: tauri::State<'_, AppState>,
     match_id: String,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     analytics
         .knowledge_snapshot(
@@ -798,7 +819,7 @@ pub(crate) fn analytics_knowledge_get(
             &state.match_history.entries(),
             &state.opendota.entries(),
         )
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -807,7 +828,7 @@ pub(crate) fn analytics_match_data_delete(
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     match_id: Option<String>,
     orphan_key: Option<String>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     let deleted = match (match_id, orphan_key) {
         (Some(match_id), None) => analytics
@@ -826,7 +847,7 @@ pub(crate) fn analytics_orphans_list(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     let orphan_keys = analytics
         .orphan_analysis_keys(&library)
@@ -838,9 +859,11 @@ pub(crate) fn analytics_orphans_list(
 pub(crate) fn analytics_lane_calibration_get(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
-    analytics.lane_calibration_report().map_err(str::to_owned)
+    analytics
+        .lane_calibration_report()
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -849,7 +872,7 @@ pub(crate) fn analytics_lane_calibration_run(
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     state: tauri::State<'_, AppState>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     analytics
         .run_lane_calibration(
@@ -857,7 +880,7 @@ pub(crate) fn analytics_lane_calibration_run(
             &state.match_history.entries(),
             &state.opendota.entries(),
         )
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -866,7 +889,7 @@ pub(crate) fn analytics_lane_review_start(
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     state: tauri::State<'_, AppState>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     analytics
         .start_lane_coach_review(
@@ -874,16 +897,18 @@ pub(crate) fn analytics_lane_review_start(
             &state.match_history.entries(),
             &state.opendota.entries(),
         )
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
 pub(crate) fn analytics_lane_review_current(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
-    analytics.lane_coach_review_current().map_err(str::to_owned)
+    analytics
+        .lane_coach_review_current()
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -891,11 +916,11 @@ pub(crate) fn analytics_lane_review_submit_blind(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     tier: i32,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     analytics
         .lane_coach_review_submit_blind(tier)
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -903,29 +928,33 @@ pub(crate) fn analytics_lane_review_submit_half_blind(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     verdict: String,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     analytics
         .lane_coach_review_submit_half_blind(&verdict)
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
 pub(crate) fn analytics_lane_review_next(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
-    analytics.lane_coach_review_next().map_err(str::to_owned)
+    analytics
+        .lane_coach_review_next()
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
 pub(crate) fn analytics_lane_review_export(
     webview: tauri::Webview,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
-    analytics.lane_coach_review_export().map_err(str::to_owned)
+    analytics
+        .lane_coach_review_export()
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -934,11 +963,11 @@ pub(crate) fn analytics_saved_analysis_read(
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     match_id: String,
     id: String,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     analytics
         .read_saved_analysis(&match_id, &id)
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -953,7 +982,7 @@ pub(crate) fn analytics_report_generate(
     selected_hero: Option<String>,
     scrubber_time_s: Option<f64>,
     regenerate: Option<bool>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     if (state.match_active)() {
         return Err("match_active".into());
@@ -994,12 +1023,12 @@ pub(crate) fn analytics_note_save_text(
     match_id: String,
     title: String,
     markdown: String,
-) -> Result<String, String> {
+) -> CommandResult<String> {
     require_control(&webview)?;
     analytics
         .store()
         .write_note(&match_id, &title, &markdown)
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -1023,8 +1052,11 @@ pub(crate) fn app_version() -> Value {
 pub(crate) fn draft_stats_prefs_get(
     webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
-) -> Result<crate::hero_stats::DraftStatsPrefs, String> {
-    state.hero_stats.prefs_get(webview.label())
+) -> CommandResult<crate::hero_stats::DraftStatsPrefs> {
+    state
+        .hero_stats
+        .prefs_get(webview.label())
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -1032,24 +1064,33 @@ pub(crate) fn draft_stats_prefs_set(
     webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
     patch: Value,
-) -> Result<crate::hero_stats::DraftStatsPrefs, String> {
-    state.hero_stats.prefs_set(webview.label(), patch)
+) -> CommandResult<crate::hero_stats::DraftStatsPrefs> {
+    state
+        .hero_stats
+        .prefs_set(webview.label(), patch)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
 pub(crate) fn draft_stats_retry(
     webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
-) -> Result<(), String> {
-    state.hero_stats.retry(webview.label())
+) -> CommandResult<()> {
+    state
+        .hero_stats
+        .retry(webview.label())
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
 pub(crate) fn draft_column_view(
     webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
-) -> Result<crate::hero_stats::DraftColumnView, String> {
-    state.hero_stats.view(webview.label())
+) -> CommandResult<crate::hero_stats::DraftColumnView> {
+    state
+        .hero_stats
+        .view(webview.label())
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -1057,12 +1098,15 @@ pub(crate) fn hero_benchmarks_state_get(
     webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
     hero_key: Option<String>,
-) -> Result<crate::hero_stats::benchmarks::BenchmarksView, String> {
+) -> CommandResult<crate::hero_stats::benchmarks::BenchmarksView> {
     if webview.label() != "control" {
-        return Err("BENCHMARKS_CONTROL_WINDOW_ONLY".to_owned());
+        return Err("BENCHMARKS_CONTROL_WINDOW_ONLY".into());
     }
     Ok(match hero_key.as_deref() {
-        Some(hero_key) => state.benchmarks.cached_for_hero_key(hero_key),
+        Some(hero_key) => {
+            let bracket = state.hero_stats.prefs_get(webview.label())?.bracket;
+            state.benchmarks.cached_for_hero_key(hero_key, bracket)
+        }
         None => state.benchmarks.view(),
     })
 }
@@ -1072,12 +1116,33 @@ pub(crate) fn hero_benchmarks_set(
     webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
     enabled: bool,
-) -> Result<crate::hero_stats::benchmarks::BenchmarksView, String> {
+) -> CommandResult<crate::hero_stats::benchmarks::BenchmarksView> {
     let prefs = state.hero_stats.prefs_set(
         webview.label(),
         serde_json::json!({"benchmarks_on": enabled}),
     )?;
-    state.benchmarks.set_enabled(prefs.benchmarks_on)
+    state
+        .benchmarks
+        .set_enabled(prefs.benchmarks_on)
+        .map_err(CommandError::from)
+}
+
+/// Separate opt-in: let the host add the player's own saved bracket to the benchmarks request.
+/// The renderer sends only this switch; the bracket itself is read from the saved preference.
+#[tauri::command]
+pub(crate) fn hero_benchmarks_bracket_set(
+    webview: tauri::Webview,
+    state: tauri::State<'_, AppState>,
+    enabled: bool,
+) -> CommandResult<crate::hero_stats::benchmarks::BenchmarksView> {
+    let prefs = state.hero_stats.prefs_set(
+        webview.label(),
+        serde_json::json!({"benchmarks_bracket_on": enabled}),
+    )?;
+    state
+        .benchmarks
+        .set_bracket_enabled(prefs.benchmarks_bracket_on)
+        .map_err(CommandError::from)
 }
 
 /// The only renderer input is the selected canonical hero key; transport receives only its numeric ID.
@@ -1086,11 +1151,12 @@ pub(crate) fn hero_benchmarks_get(
     webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
     hero_key: String,
-) -> Result<crate::hero_stats::benchmarks::BenchmarksView, String> {
+) -> CommandResult<crate::hero_stats::benchmarks::BenchmarksView> {
     if webview.label() != "control" {
-        return Err("BENCHMARKS_CONTROL_WINDOW_ONLY".to_owned());
+        return Err("BENCHMARKS_CONTROL_WINDOW_ONLY".into());
     }
-    Ok(state.benchmarks.get_for_hero(&hero_key))
+    let bracket = state.hero_stats.prefs_get(webview.label())?.bracket;
+    Ok(state.benchmarks.get_for_hero(&hero_key, bracket))
 }
 
 #[tauri::command]
@@ -1133,7 +1199,7 @@ fn open_in_default_browser(url: &str) -> bool {
 
 #[cfg(feature = "updater")]
 #[tauri::command]
-pub(crate) async fn update_check(state: tauri::State<'_, AppState>) -> Result<Value, String> {
+pub(crate) async fn update_check(state: tauri::State<'_, AppState>) -> CommandResult<Value> {
     let safety = update_safety(&state);
     let mut reply = state.updater.check(safety).await;
     if safety.is_safe() {
@@ -1148,7 +1214,7 @@ pub(crate) async fn update_check(state: tauri::State<'_, AppState>) -> Result<Va
 
 #[cfg(feature = "updater")]
 #[tauri::command]
-pub(crate) async fn update_download(state: tauri::State<'_, AppState>) -> Result<Value, String> {
+pub(crate) async fn update_download(state: tauri::State<'_, AppState>) -> CommandResult<Value> {
     let safety = update_safety(&state);
     let mut reply = state.updater.download(safety).await;
     if safety.is_safe() {
@@ -1167,7 +1233,7 @@ pub(crate) fn update_install(
     app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     confirm: bool,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     let reply = state.updater.install(confirm, update_safety(&state), || {
         // Recheck immediately before stopping services in case the match or a media lease began
         // after the IPC call was admitted.
@@ -1212,7 +1278,8 @@ fn stop_update_services(app: &tauri::AppHandle, state: &AppState) {
     // Keep the Exit handler's shutdown order so every touched audio session is restored.
     state.orb.stop_for_exit();
     state.mixer.shutdown();
-    lock(&state.hud).stop();
+    let mut hud = { std::mem::take(&mut *lock(&state.hud)) };
+    hud.stop();
     lock(&state.hotkeys).stop();
     state.host.shutdown();
 }
@@ -1291,8 +1358,8 @@ pub(crate) fn log_dir() -> String {
 }
 
 #[tauri::command]
-pub(crate) fn log_open_folder() -> Result<(), String> {
-    crate::logging::open_log_dir()
+pub(crate) fn log_open_folder() -> CommandResult<()> {
+    crate::logging::open_log_dir().map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -1301,7 +1368,7 @@ pub(crate) fn log_frontend(
     module: String,
     msg: String,
     fields: Option<Value>,
-) -> Result<bool, String> {
+) -> CommandResult<bool> {
     crate::logging::validate_frontend_input(&level, &module, &msg, fields.as_ref())
         .map_err(str::to_owned)?;
     let Ok(level) = crate::logging::Level::parse(&level) else {
@@ -1320,8 +1387,8 @@ pub(crate) fn log_frontend(
 }
 
 #[tauri::command]
-pub(crate) fn log_set_level(level: String) -> Result<(), String> {
-    crate::logging::set_level(&level).map_err(str::to_owned)
+pub(crate) fn log_set_level(level: String) -> CommandResult<()> {
+    crate::logging::set_level(&level).map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
@@ -1362,24 +1429,24 @@ pub(crate) fn own_snapshot_value(runtime: &crate::intake::Runtime) -> Value {
 pub(crate) fn gsi_setup(
     state: tauri::State<'_, AppState>,
     replace: Option<bool>,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
     let _settings_guard = lock(&state.settings_gate);
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
     state
         .runtime
         .setup(replace.unwrap_or(false))
-        .map_err(str::to_owned)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
-pub(crate) fn settings_get(state: tauri::State<'_, AppState>) -> Result<Value, String> {
+pub(crate) fn settings_get(state: tauri::State<'_, AppState>) -> CommandResult<Value> {
     let _settings_guard = lock(&state.settings_gate);
-    settings::get(&state.settings_dir)
+    settings::get(&state.settings_dir).map_err(CommandError::from)
 }
 
 fn topbar_reader_setting_get_with(data_dir: &std::path::Path) -> bool {
@@ -1400,7 +1467,7 @@ fn topbar_reader_setting_set_with(
 pub(crate) fn topbar_reader_setting_get(
     webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
-) -> Result<bool, String> {
+) -> CommandResult<bool> {
     require_control(&webview)?;
     let _settings_guard = lock(&state.settings_gate);
     Ok(topbar_reader_setting_get_with(&state.settings_dir))
@@ -1411,34 +1478,35 @@ pub(crate) fn topbar_reader_setting_set(
     webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
     enabled: bool,
-) -> Result<bool, String> {
+) -> CommandResult<bool> {
     require_control(&webview)?;
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
     let _settings_guard = lock(&state.settings_gate);
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
     topbar_reader_setting_set_with(&state.settings_dir, enabled, |enabled| {
         state.runtime.set_topbar_reader_enabled(enabled);
         crate::capture_host::set_topbar_reader_enabled(enabled);
     })
+    .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
 pub(crate) fn settings_patch(
     state: tauri::State<'_, AppState>,
     request: Value,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
     let _settings_guard = lock(&state.settings_gate);
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
-    settings::patch(&state.settings_dir, &request)
+    settings::patch(&state.settings_dir, &request).map_err(CommandError::from)
 }
 
 /// Persist the independent MEM-008 consent switch. Enabling is rejected until the renderer's
@@ -1449,14 +1517,14 @@ pub(crate) fn replay_auto_fetch_set(
     state: tauri::State<'_, AppState>,
     enabled: bool,
     consent_accepted: bool,
-) -> Result<bool, String> {
+) -> CommandResult<bool> {
     require_control(&webview)?;
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
     let _settings_guard = lock(&state.settings_gate);
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
     let enabled = persist_replay_auto_fetch_change(
         enabled,
@@ -1502,7 +1570,7 @@ pub(crate) fn voice_status_with(
 pub(crate) fn voice_status(
     webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
-) -> Result<crate::voice::host::VoiceStatusReply, String> {
+) -> CommandResult<crate::voice::host::VoiceStatusReply> {
     require_control(&webview)?;
     Ok(voice_status_with(
         &state.settings_dir,
@@ -1524,7 +1592,7 @@ pub(crate) fn voice_live_with(
 pub(crate) fn voice_live(
     webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
-) -> Result<crate::voice::live::VoiceLiveReply, String> {
+) -> CommandResult<crate::voice::live::VoiceLiveReply> {
     require_control(&webview)?;
     Ok(voice_live_with(&state.voice))
 }
@@ -1548,7 +1616,7 @@ pub(crate) fn voice_last_turn_with(
 pub(crate) fn voice_last_turn(
     webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
-) -> Result<Option<crate::voice::last_turn::LastTurn>, String> {
+) -> CommandResult<Option<crate::voice::last_turn::LastTurn>> {
     require_control(&webview)?;
     Ok(voice_last_turn_with(
         &state.voice,
@@ -1562,16 +1630,17 @@ pub(crate) fn voice_set_mic_consent(
     state: tauri::State<'_, AppState>,
     enabled: bool,
     consent_accepted: bool,
-) -> Result<bool, String> {
+) -> CommandResult<bool> {
     require_control(&webview)?;
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
     let _settings_guard = lock(&state.settings_gate);
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
     voice_set_mic_consent_with(&state.settings_dir, &state.voice, enabled, consent_accepted)
+        .map_err(CommandError::from)
 }
 
 /// ADVICE-001 manual advice. Control window only. The reply is a closed enum with text only in
@@ -1582,10 +1651,10 @@ pub(crate) fn advice_request(
     webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
     question: Option<String>,
-) -> Result<crate::voice::manual_advice::AdviceReply, String> {
+) -> CommandResult<crate::voice::manual_advice::AdviceReply> {
     require_control(&webview)?;
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
     Ok(state.advice.request(question.as_deref()))
 }
@@ -1595,7 +1664,7 @@ pub(crate) fn advice_request(
 pub(crate) fn advice_cancel(
     webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     require_control(&webview)?;
     state.advice.cancel();
     Ok(())
@@ -1621,11 +1690,15 @@ pub(crate) fn objective_prefs_get(state: tauri::State<'_, AppState>) -> Value {
 pub(crate) fn objective_prefs_patch(
     state: tauri::State<'_, AppState>,
     request: Value,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
-    state.objectives.prefs.patch(&request)
+    state
+        .objectives
+        .prefs
+        .patch(&request)
+        .map_err(CommandError::from)
 }
 
 fn layout_viewport(app: &tauri::AppHandle<tauri::Wry>) -> crate::layout::LayoutViewport {
@@ -1647,42 +1720,48 @@ pub(crate) fn layout_patch(
     app: tauri::AppHandle<tauri::Wry>,
     state: tauri::State<'_, AppState>,
     request: Value,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
-    state.layout.patch(&request, layout_viewport(&app))
+    state
+        .layout
+        .patch(&request, layout_viewport(&app))
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
 pub(crate) fn layout_reset(
     app: tauri::AppHandle<tauri::Wry>,
     state: tauri::State<'_, AppState>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
-    state.layout.reset(layout_viewport(&app))
+    state
+        .layout
+        .reset(layout_viewport(&app))
+        .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
 pub(crate) fn media_inspect(
     state: tauri::State<'_, AppState>,
     source_path: String,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     let result = state.host.commands.media_inspect(&source_path);
     log_media_result("inspect", &result);
-    result
+    result.map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
 pub(crate) fn media_package_summary(
     state: tauri::State<'_, AppState>,
     source_path: String,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     let result = state.host.commands.media_package_summary(&source_path);
     log_media_result("package_summary", &result);
-    result
+    result.map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -1694,22 +1773,22 @@ pub(crate) fn media_package_size_limit() -> u64 {
 pub(crate) fn media_package_summary_bytes(
     state: tauri::State<'_, AppState>,
     request: tauri::ipc::Request<'_>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("SOURCE_INVALID".to_owned());
+        return Err("SOURCE_INVALID".into());
     };
     let result = state.host.commands.media_package_bytes(bytes, None);
     log_media_result("package_summary_bytes", &result);
-    result
+    result.map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
 pub(crate) fn media_install_bytes(
     state: tauri::State<'_, AppState>,
     request: tauri::ipc::Request<'_>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("SOURCE_INVALID".to_owned());
+        return Err("SOURCE_INVALID".into());
     };
     let header = |name: &'static str| {
         request
@@ -1728,17 +1807,17 @@ pub(crate) fn media_install_bytes(
         .commands
         .media_package_bytes(bytes, Some(identity));
     log_media_result("install_bytes", &result);
-    result
+    result.map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
 pub(crate) fn media_install(
     state: tauri::State<'_, AppState>,
     request: Value,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     let result = state.host.commands.media_install(&request);
     log_media_result("install", &result);
-    result
+    result.map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
@@ -1747,13 +1826,13 @@ pub(crate) fn media_activate(
     request_id: String,
     install_id: String,
     policy: String,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     let result = state
         .host
         .commands
         .media_activate(&request_id, &install_id, &policy);
     log_media_result("activate", &result);
-    result
+    result.map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
@@ -1761,7 +1840,7 @@ pub(crate) fn media_uninstall(
     app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     install_id: String,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     let result = state.host.commands.media_uninstall(&install_id);
     log_media_result("uninstall", &result);
     if result.is_ok() {
@@ -1770,68 +1849,92 @@ pub(crate) fn media_uninstall(
             json!({ "install_id": install_id }),
         );
     }
-    result
+    result.map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
 pub(crate) fn media_cancel_pending_activation(
     state: tauri::State<'_, AppState>,
     install_id: String,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     let result = state
         .host
         .commands
         .media_cancel_pending_activation(&install_id);
     log_media_result("cancel_pending_activation", &result);
-    result
+    result.map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
-pub(crate) fn media_loadout_get(state: tauri::State<'_, AppState>) -> Result<Value, String> {
-    state.host.commands.media_loadout()
+pub(crate) fn media_loadout_get(state: tauri::State<'_, AppState>) -> CommandResult<Value> {
+    state
+        .host
+        .commands
+        .media_loadout()
+        .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
 pub(crate) fn media_loadout_set(
     state: tauri::State<'_, AppState>,
     request: Value,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     let result = state.host.commands.media_set_loadout(&request);
     log_media_result("loadout_set", &result);
-    result
+    result.map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
-pub(crate) fn media_loadout_cancel(state: tauri::State<'_, AppState>) -> Result<Value, String> {
-    state.host.commands.media_cancel_loadout()
+pub(crate) fn media_loadout_cancel(state: tauri::State<'_, AppState>) -> CommandResult<Value> {
+    state
+        .host
+        .commands
+        .media_cancel_loadout()
+        .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
-pub(crate) fn media_list(state: tauri::State<'_, AppState>) -> Result<Value, String> {
-    state.host.commands.media_list()
+pub(crate) fn media_list(state: tauri::State<'_, AppState>) -> CommandResult<Value> {
+    state.host.commands.media_list().map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
-pub(crate) fn media_pack_summaries(state: tauri::State<'_, AppState>) -> Result<Value, String> {
-    state.host.commands.media_pack_summaries()
+pub(crate) fn media_pack_summaries(state: tauri::State<'_, AppState>) -> CommandResult<Value> {
+    state
+        .host
+        .commands
+        .media_pack_summaries()
+        .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
-pub(crate) fn media_cabinet(state: tauri::State<'_, AppState>) -> Result<Value, String> {
-    state.host.commands.media_cabinet()
+pub(crate) fn media_cabinet(state: tauri::State<'_, AppState>) -> CommandResult<Value> {
+    state
+        .host
+        .commands
+        .media_cabinet()
+        .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
-pub(crate) fn media_event_map(state: tauri::State<'_, AppState>) -> Result<Value, String> {
-    state.host.commands.media_event_map()
+pub(crate) fn media_event_map(state: tauri::State<'_, AppState>) -> CommandResult<Value> {
+    state
+        .host
+        .commands
+        .media_event_map()
+        .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
 pub(crate) fn media_installed_event_map(
     state: tauri::State<'_, AppState>,
     install_id: String,
-) -> Result<Value, String> {
-    state.host.commands.media_installed_event_map(&install_id)
+) -> CommandResult<Value> {
+    state
+        .host
+        .commands
+        .media_installed_event_map(&install_id)
+        .map_err(CommandError::from)
 }
 
 #[derive(Clone, Default)]
@@ -2170,7 +2273,7 @@ pub(crate) fn media_audition(
     event_id: String,
     tier: Option<u8>,
     overlay: Option<bool>,
-) -> Result<MediaAuditionResult, String> {
+) -> CommandResult<MediaAuditionResult> {
     run_media_audition(
         &state,
         &event_id,
@@ -2179,6 +2282,7 @@ pub(crate) fn media_audition(
         overlay.unwrap_or(false),
         None,
     )
+    .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
@@ -2188,7 +2292,7 @@ pub(crate) fn media_audition_variant(
     tier: Option<u8>,
     variant_id: String,
     overlay: Option<bool>,
-) -> Result<MediaAuditionResult, String> {
+) -> CommandResult<MediaAuditionResult> {
     run_media_audition(
         &state,
         &event_id,
@@ -2197,6 +2301,7 @@ pub(crate) fn media_audition_variant(
         overlay.unwrap_or(false),
         None,
     )
+    .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
@@ -2206,7 +2311,7 @@ pub(crate) fn media_audition_installed_variant(
     event_id: String,
     tier: Option<u8>,
     variant_id: String,
-) -> Result<MediaAuditionResult, String> {
+) -> CommandResult<MediaAuditionResult> {
     run_media_audition(
         &state,
         &event_id,
@@ -2215,6 +2320,7 @@ pub(crate) fn media_audition_installed_variant(
         false,
         Some(&install_id),
     )
+    .map_err(CommandError::from)
 }
 
 fn run_media_audition(
@@ -2268,11 +2374,12 @@ pub(crate) fn media_variant_visual_url(
     event_id: String,
     tier: Option<u8>,
     variant_id: String,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     state
         .host
         .commands
         .media_variant_visual_url(&install_id, &event_id, tier, &variant_id)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
@@ -2283,34 +2390,51 @@ pub(crate) fn media_probe_report(
     path_sha256: String,
     ok: bool,
     duration_ms: u64,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     state
         .host
         .commands
         .media_probe_report(&install_id, revision, &path_sha256, ok, duration_ms)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
-pub(crate) fn media_probe_pending(state: tauri::State<'_, AppState>) -> Result<Value, String> {
-    state.host.commands.media_probe_pending()
+pub(crate) fn media_probe_pending(state: tauri::State<'_, AppState>) -> CommandResult<Value> {
+    state
+        .host
+        .commands
+        .media_probe_pending()
+        .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
 pub(crate) fn audio_history(
     state: tauri::State<'_, AppState>,
     limit: Option<u32>,
-) -> Result<Vec<Value>, String> {
-    state.host.commands.audio_history(limit)
+) -> CommandResult<Vec<Value>> {
+    state
+        .host
+        .commands
+        .audio_history(limit)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
-pub(crate) fn match_recap(state: tauri::State<'_, AppState>) -> Result<Value, String> {
-    state.host.commands.match_recap()
+pub(crate) fn match_recap(state: tauri::State<'_, AppState>) -> CommandResult<Value> {
+    state
+        .host
+        .commands
+        .match_recap()
+        .map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
-pub(crate) fn clear_match_recap(state: tauri::State<'_, AppState>) -> Result<Value, String> {
-    state.host.commands.clear_match_recap()
+pub(crate) fn clear_match_recap(state: tauri::State<'_, AppState>) -> CommandResult<Value> {
+    state
+        .host
+        .commands
+        .clear_match_recap()
+        .map_err(CommandError::from)
 }
 
 /// OVERVIEW-002: own local match history with its computed summary.
@@ -2331,14 +2455,14 @@ pub(crate) fn overview_nemesis_get(
     library: tauri::State<'_, crate::replay_library::ReplayLibrary>,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
     state: tauri::State<'_, AppState>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     require_control(&webview)?;
     crate::overview_insights::local_lane_samples(
         &library,
         analytics.store(),
         &state.match_history.entries(),
     )
-    .map_err(str::to_owned)
+    .map_err(CommandError::from)
 }
 
 /// Deletes both local and OpenDota match history (user action on the Overview).
@@ -2346,7 +2470,7 @@ pub(crate) fn overview_nemesis_get(
 pub(crate) fn match_history_clear(
     state: tauri::State<'_, AppState>,
     analytics: tauri::State<'_, crate::analytics::AnalyticsService>,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     let local = state.match_history.clear();
     let remote = state.opendota.clear_cache();
     let lanes = analytics.clear_lane_history();
@@ -2371,13 +2495,16 @@ pub(crate) fn opendota_prefs_get(state: tauri::State<'_, AppState>) -> Value {
 pub(crate) fn opendota_prefs_set(
     state: tauri::State<'_, AppState>,
     enabled: bool,
-) -> Result<Value, String> {
+) -> CommandResult<Value> {
     let account_id = if enabled {
         state.runtime.current_own_account_id()
     } else {
         None
     };
-    state.opendota.set_enabled(enabled, account_id)
+    state
+        .opendota
+        .set_enabled(enabled, account_id)
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]
@@ -2426,8 +2553,8 @@ pub(crate) fn news_prefs_get(state: tauri::State<'_, AppState>) -> crate::news::
 pub(crate) fn news_prefs_set(
     state: tauri::State<'_, AppState>,
     patch: Value,
-) -> Result<crate::news::NewsPrefs, String> {
-    state.news.set_prefs(&patch)
+) -> CommandResult<crate::news::NewsPrefs> {
+    state.news.set_prefs(&patch).map_err(CommandError::from)
 }
 
 /// Opens a news link in the system browser. The renderer names a shown post and link index;
@@ -2464,8 +2591,12 @@ pub(crate) fn news_open_link(
 }
 
 #[tauri::command(async)]
-pub(crate) fn set_muted(state: tauri::State<'_, AppState>, muted: bool) -> Result<Value, String> {
-    state.host.commands.set_muted(muted)
+pub(crate) fn set_muted(state: tauri::State<'_, AppState>, muted: bool) -> CommandResult<Value> {
+    state
+        .host
+        .commands
+        .set_muted(muted)
+        .map_err(CommandError::from)
 }
 
 fn parse_volume_percent(value: &Value) -> Result<u8, String> {
@@ -2624,7 +2755,7 @@ pub(crate) fn audio_set_volume(
     app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     percent: Value,
-) -> Result<AudioPrefsReply, String> {
+) -> CommandResult<AudioPrefsReply> {
     apply_volume_value(&state.audio_prefs, &percent, "ui", |payload| {
         emit_volume_change(&app, payload);
     })?;
@@ -2636,7 +2767,7 @@ pub(crate) fn audio_set_hotkeys(
     app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     enabled: bool,
-) -> Result<AudioPrefsReply, String> {
+) -> CommandResult<AudioPrefsReply> {
     let mut hotkeys = lock(&state.hotkeys);
     let previously_enabled = state.audio_prefs.current().hotkeys_enabled;
     let callback = volume_callback(app.clone());
@@ -2676,13 +2807,13 @@ pub(crate) fn demo_trigger(
     state: tauri::State<'_, AppState>,
     event_id: String,
     tier: Option<u8>,
-) -> Result<(), String> {
+) -> CommandResult<()> {
     if state.host.shutdown_started() {
-        return Err("CANCELLED".to_owned());
+        return Err("CANCELLED".into());
     }
     let enabled = std::env::var("KOHBOR_DEMO").ok();
     if !crate::demo::demo_enabled(enabled.as_deref()) {
-        return Err("CAPABILITY_UNAVAILABLE".to_owned());
+        return Err("CAPABILITY_UNAVAILABLE".into());
     }
     let event = crate::demo::demo_event(&event_id, tier).map_err(str::to_owned)?;
 
@@ -2691,7 +2822,7 @@ pub(crate) fn demo_trigger(
         "overlay://demo",
         serde_json::json!({"source": "demo"}),
     );
-    state.host.demo_offer(event)
+    state.host.demo_offer(event).map_err(CommandError::from)
 }
 
 /// Called on Tauri's protocol thread. It only snapshots request fields and

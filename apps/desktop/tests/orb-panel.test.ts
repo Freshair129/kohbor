@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createServer } from "vite";
+import { createTestViteServer } from "./support/viteTestServer.ts";
 import react from "@vitejs/plugin-react";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,14 +19,11 @@ let Panel: (props: Record<string, unknown>) => unknown;
 let closeVite: (() => Promise<void>) | undefined;
 
 before(async () => {
-  const server = await createServer({
+  const server = await createTestViteServer({
     configFile: false,
     plugins: [react()],
     root: desktopRoot,
-    appType: "custom",
     resolve: { preserveSymlinks: true },
-    optimizeDeps: { noDiscovery: true, include: [] },
-    server: { middlewareMode: true },
   });
   closeVite = () => server.close();
   ({ Panel } = await server.ssrLoadModule("/src/orb/OrbStage.tsx"));

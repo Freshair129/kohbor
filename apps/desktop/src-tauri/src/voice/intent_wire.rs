@@ -34,7 +34,7 @@ use kohbor_voice::intent::{AliasTable, HeroId, Role, RoleTags};
 
 use super::intent_answer::{
     EnemyRoster, GameClock, HeroNames, IntentAnswer, IntentAnswerParts, StartError, TimerKindReq,
-    TimerResetter, TimerStarter, WallClock,
+    TimerRemaining, TimerResetter, TimerStarter, WallClock,
 };
 use crate::enemy_timers::TimerKind;
 
@@ -46,6 +46,7 @@ pub(crate) type StartFn = Arc<dyn Fn(u8, TimerKindReq, i64) -> Result<u32, Strin
 pub(crate) type ResetFn = Arc<dyn Fn(u8, TimerKindReq) -> Result<(), String> + Send + Sync>;
 /// The admitted game-clock second right now, or `None` when it is not known.
 pub(crate) type GameSecondFn = Arc<dyn Fn() -> Option<i64> + Send + Sync>;
+pub(crate) type RemainingFn = Arc<dyn Fn(u8, TimerKindReq) -> Option<u32> + Send + Sync>;
 
 /// Everything the spoken commands read or change in the app.
 #[derive(Clone)]
@@ -54,6 +55,7 @@ pub(crate) struct TimerBridge {
     pub(crate) start: StartFn,
     pub(crate) reset: ResetFn,
     pub(crate) game_s: GameSecondFn,
+    pub(crate) remaining: RemainingFn,
 }
 
 /// The enemy timer kind a spoken kind stands for.
@@ -160,6 +162,14 @@ struct BridgeResetter(ResetFn);
 impl TimerResetter for BridgeResetter {
     fn reset(&self, slot: u8, kind: TimerKindReq) -> Result<(), StartError> {
         (self.0)(slot, kind).map_err(|error| map_timer_error(&error))
+    }
+}
+
+struct BridgeRemaining(RemainingFn);
+
+impl TimerRemaining for BridgeRemaining {
+    fn remaining_s(&self, slot: u8, kind: TimerKindReq) -> Option<u32> {
+        (self.0)(slot, kind)
     }
 }
 
@@ -297,6 +307,7 @@ pub(crate) fn intent_answer_with(
         game_clock: Box::new(key_down),
         names,
         wall,
+        remaining: Box::new(BridgeRemaining(Arc::clone(&bridge.remaining))),
     })
 }
 
@@ -354,7 +365,7 @@ mod tests {
     };
     use crate::enemy_timers::TimerKind;
     use crate::voice::intent_answer::{
-        HeroNames, StartError, TimerKindReq, TimerResetter, TimerStarter, WallClock,
+        HeroNames, StartError, TimerKindReq, TimerRemaining, TimerResetter, TimerStarter, WallClock,
     };
     use kohbor_voice::answer::{AnswerProvider, AnswerReply, AnswerState, AnswerText};
     use kohbor_voice::carry_tags::StaticCarryTags;
@@ -384,6 +395,8 @@ mod tests {
         resets: Vec<(u8, TimerKindReq)>,
         start_result: Option<Result<u32, String>>,
         reset_result: Option<Result<(), String>>,
+        remaining: Vec<(u8, TimerKindReq)>,
+        remaining_result: Option<u32>,
     }
 
     type RosterReading = Result<Vec<Option<String>>, &'static str>;
@@ -402,8 +415,13 @@ mod tests {
             .into_iter()
             .map(|hero| hero.map(str::to_owned))
             .collect::<Vec<_>>())));
-        let (start_calls, reset_calls, clock, roster_read) =
-            (calls.clone(), calls.clone(), game_s.clone(), roster.clone());
+        let (start_calls, reset_calls, remaining_calls, clock, roster_read) = (
+            calls.clone(),
+            calls.clone(),
+            calls.clone(),
+            game_s.clone(),
+            roster.clone(),
+        );
         let bridge = TimerBridge {
             roster: Arc::new(move || roster_read.lock().unwrap().clone()),
             start: Arc::new(move |slot, kind, key_down| {
@@ -417,6 +435,11 @@ mod tests {
                 calls.reset_result.clone().unwrap_or(Ok(()))
             }),
             game_s: Arc::new(move || *clock.lock().unwrap()),
+            remaining: Arc::new(move |slot, kind| {
+                let mut calls = remaining_calls.lock().unwrap();
+                calls.remaining.push((slot, kind));
+                calls.remaining_result
+            }),
         };
         Fixture {
             bridge,
@@ -466,6 +489,19 @@ mod tests {
                 assert_eq!(answer.language(), "th");
                 assert_eq!(answer.clauses().len(), 1);
                 answer.clauses()[0].clone()
+            }
+            AnswerReply::State(state) => panic!("expected an answer, got {state:?}"),
+        }
+    }
+
+    fn started_timer_reply(reply: &AnswerReply, expected_readback: &str) {
+        match reply {
+            AnswerReply::Answer(answer) => {
+                assert_eq!(answer.language(), "th");
+                assert_eq!(
+                    answer.clauses().to_vec(),
+                    vec![expected_readback.to_owned(), "พูด ยกเลิก ถ้าผิด".to_owned(),]
+                );
             }
             AnswerReply::State(state) => panic!("expected an answer, got {state:?}"),
         }
@@ -601,6 +637,18 @@ mod tests {
     }
 
     #[test]
+    fn remaining_adapter_passes_slot_and_kind_and_returns_the_bridge_value() {
+        let f = fixture(vec![]);
+        f.calls.lock().unwrap().remaining_result = Some(42);
+        let remaining = super::BridgeRemaining(f.bridge.remaining.clone());
+        assert_eq!(remaining.remaining_s(4, TimerKindReq::Ult), Some(42));
+        assert_eq!(
+            f.calls.lock().unwrap().remaining,
+            vec![(4, TimerKindReq::Ult)]
+        );
+    }
+
+    #[test]
     fn the_resetter_passes_the_slot_and_kind_and_maps_a_refusal() {
         let f = fixture(vec![]);
         let resetter = super::BridgeResetter(f.bridge.reset.clone());
@@ -687,11 +735,7 @@ mod tests {
 
         let reply = ask(&mut b.provider, "PA ฝั่งนู้น BKB แล้ว");
 
-        assert_eq!(
-            sentence(&reply),
-            format!("เริ่มจับเวลา BKB ของ {PHANTOM} ประมาณ 95 วินาที"),
-            "a names seam with no name: the reply says the hero id"
-        );
+        started_timer_reply(&reply, &format!("{PHANTOM} BKB ประมาณ 95 วิ"));
         assert_eq!(
             b.f.calls.lock().unwrap().starts,
             vec![(2, TimerKindReq::Bkb, 140)],
@@ -737,7 +781,7 @@ mod tests {
 
         let reply = ask(&mut b.provider, "carry ฝั่งนู้น BKB แล้ว");
 
-        assert_eq!(sentence(&reply), "ยังไม่รู้ว่าใครเป็นแครี่ พูดชื่อฮีโร่แทน");
+        assert_eq!(sentence(&reply), "แครี่ตัวไหน พูดชื่อ");
         assert!(b.f.calls.lock().unwrap().starts.is_empty());
         assert!(b.inner_texts.lock().unwrap().is_empty());
     }
@@ -860,9 +904,9 @@ mod tests {
         );
         let mut p = production(vec![Some(PHANTOM), Some(STORM)], tables);
         let carry = ask(&mut p.provider, "carry ฝั่งนู้น BKB แล้ว");
-        assert_eq!(sentence(&carry), "ยังไม่รู้ว่าใครเป็นแครี่ พูดชื่อฮีโร่แทน");
+        assert_eq!(sentence(&carry), "แครี่ตัวไหน พูดชื่อ");
         let named = ask(&mut p.provider, "PA ฝั่งนู้น BKB แล้ว");
-        assert!(sentence(&named).contains(&name_of(PHANTOM)));
+        started_timer_reply(&named, &format!("{} BKB ประมาณ 95 วิ", name_of(PHANTOM)));
         assert_eq!(p.f.calls.lock().unwrap().starts.len(), 1);
     }
 
@@ -937,9 +981,9 @@ mod tests {
             Box::new(Fixed),
             Box::new(SetWall(Arc::new(Mutex::new(0)))),
         );
-        assert_eq!(
-            sentence(&ask(&mut provider, "PA ฝั่งนู้น BKB แล้ว")),
-            "เริ่มจับเวลา BKB ของ ชื่อทดสอบ ประมาณ 95 วินาที"
+        started_timer_reply(
+            &ask(&mut provider, "PA ฝั่งนู้น BKB แล้ว"),
+            "ชื่อทดสอบ BKB ประมาณ 95 วิ",
         );
     }
 
@@ -951,10 +995,7 @@ mod tests {
 
         let reply = ask(&mut p.provider, "PA ฝั่งนู้น BKB แล้ว");
 
-        assert_eq!(
-            sentence(&reply),
-            format!("เริ่มจับเวลา BKB ของ {} ประมาณ 95 วินาที", name_of(PHANTOM))
-        );
+        started_timer_reply(&reply, &format!("{} BKB ประมาณ 95 วิ", name_of(PHANTOM)));
         assert_eq!(
             p.f.calls.lock().unwrap().starts,
             vec![(2, TimerKindReq::Bkb, 140)],
@@ -971,9 +1012,7 @@ mod tests {
 
         let reply = ask(&mut p.provider, "death prophet ฝั่งนู้น BKB แล้ว");
 
-        let spoken = sentence(&reply);
-        assert!(spoken.contains("Death Prophet"), "{spoken}");
-        assert!(!spoken.contains("deathprophet"), "{spoken}");
+        started_timer_reply(&reply, "Death Prophet BKB ประมาณ 95 วิ");
         assert_eq!(
             p.f.calls.lock().unwrap().starts,
             vec![(1, TimerKindReq::Bkb, 140)],
@@ -987,7 +1026,7 @@ mod tests {
 
         let reply = ask(&mut p.provider, "สตอร์มสปิริต ฝั่งนู้น อัลติแล้ว");
 
-        assert!(sentence(&reply).contains(&name_of(STORM)));
+        started_timer_reply(&reply, &format!("{} อัลติ ประมาณ 95 วิ", name_of(STORM)));
         assert_eq!(
             p.f.calls.lock().unwrap().starts,
             vec![(1, TimerKindReq::Ult, 140)]
@@ -1004,7 +1043,7 @@ mod tests {
 
         let reply = ask(&mut p.provider, "carry ฝั่งนู้น BKB แล้ว");
 
-        assert!(sentence(&reply).contains(&name_of(PHANTOM)));
+        started_timer_reply(&reply, &format!("{} BKB ประมาณ 95 วิ", name_of(PHANTOM)));
         assert_eq!(
             p.f.calls.lock().unwrap().starts,
             vec![(1, TimerKindReq::Bkb, 140)]
@@ -1019,11 +1058,7 @@ mod tests {
 
         assert_eq!(
             sentence(&reply),
-            format!(
-                "ไม่แน่ใจว่าหมายถึงตัวไหน {} หรือ {} พูดชื่ออีกครั้ง",
-                name_of(PHANTOM),
-                name_of(SNIPER)
-            ),
+            format!("{} หรือ {}", name_of(PHANTOM), name_of(SNIPER)),
             "candidates in sorted hero-id order, spoken by display name"
         );
         assert!(p.f.calls.lock().unwrap().starts.is_empty());
@@ -1035,7 +1070,7 @@ mod tests {
         for roster in [vec![Some(STORM), Some(LINA)], vec![None, None], vec![]] {
             let mut p = production(roster, bundled_tables());
             let reply = ask(&mut p.provider, "carry ฝั่งนู้น BKB แล้ว");
-            assert_eq!(sentence(&reply), "ยังไม่รู้ว่าใครเป็นแครี่ พูดชื่อฮีโร่แทน");
+            assert_eq!(sentence(&reply), "แครี่ตัวไหน พูดชื่อ");
             assert!(p.f.calls.lock().unwrap().starts.is_empty());
         }
     }
@@ -1059,11 +1094,7 @@ mod tests {
             let reply = ask(&mut p.provider, &format!("{alias} ฝั่งนู้น อัลติแล้ว"));
             assert_eq!(
                 sentence(&reply),
-                format!(
-                    "ไม่แน่ใจว่าหมายถึงตัวไหน {} หรือ {} พูดชื่ออีกครั้ง",
-                    name_of(first),
-                    name_of(second)
-                ),
+                format!("{} หรือ {}", name_of(first), name_of(second)),
                 "{alias}"
             );
             assert!(p.f.calls.lock().unwrap().starts.is_empty(), "{alias}");
@@ -1085,8 +1116,39 @@ mod tests {
             Instant::now(),
         );
         let reply = ask(&mut provider, "PA ฝั่งนู้น BKB แล้ว");
-        assert!(sentence(&reply).contains(&name_of(PHANTOM)));
+        started_timer_reply(&reply, &format!("{} BKB ประมาณ 95 วิ", name_of(PHANTOM)));
         assert_eq!(f.calls.lock().unwrap().starts.len(), 1);
+    }
+
+    #[test]
+    fn running_timer_readback_includes_seconds_from_the_wired_bridge() {
+        let f = fixture(vec![Some(PHANTOM)]);
+        {
+            let mut calls = f.calls.lock().unwrap();
+            calls.start_result = Some(Err("TIMER_RUNNING".to_owned()));
+            calls.remaining_result = Some(42);
+        }
+        let key_down = Arc::new(KeyDownClock::new(f.bridge.game_s.clone()));
+        key_down.record_press();
+        let mut provider = intent_answer_with(
+            Box::new(FakeInner {
+                texts: Arc::new(Mutex::new(Vec::new())),
+            }),
+            &f.bridge,
+            key_down,
+            Box::new(FakeAliases),
+            Box::new(NoCarryTags),
+            Box::new(IdNames),
+            Box::new(SetWall(Arc::new(Mutex::new(0)))),
+        );
+        assert_eq!(
+            sentence(&ask(&mut provider, "PA ฝั่งนู้น BKB แล้ว")),
+            "npc_dota_hero_phantom_assassin BKB จับอยู่แล้ว เหลือ 42 วิ"
+        );
+        assert_eq!(
+            f.calls.lock().unwrap().remaining,
+            vec![(0, TimerKindReq::Bkb)]
+        );
     }
 
     #[test]

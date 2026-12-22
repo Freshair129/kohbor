@@ -1,0 +1,75 @@
+{
+  "$id": "kohbor-lab-ui-evidence/1/run",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "schema_version", "run_id", "run_kind", "started_at_utc", "started_unix_ms",
+               "build", "machine", "log", "switches", "config", "topology_at_start", "prior_run",
+               "redaction", "privacy", "evidence"],
+  "properties": {
+    "schema": { "const": "kohbor-lab-ui-evidence-run/1" },
+    "schema_version": { "const": 1 },
+    "run_id": { "$ref": "defs#/$defs/run_id" },
+    "run_kind": { "const": "app_launch" },
+    "started_at_utc": { "$ref": "defs#/$defs/utc" },
+    "started_unix_ms": { "type": "integer", "minimum": 0 },
+    "build": {
+      "type": "object", "additionalProperties": false,
+      "required": ["app_version", "git_sha_short", "git_dirty", "source_revision_full", "build_date", "profile",
+                   "features", "exe_sha256", "exe_sha256_state", "exe_bytes"],
+      "properties": {
+        "app_version": { "type": "string" },
+        "git_sha_short": { "type": ["string", "null"], "pattern": "^[0-9a-f]{9}$", "description": "null = the build has no git identity" },
+        "git_dirty": { "type": ["boolean", "null"], "description": "null when git_sha_short is null" },
+        "source_revision_full": { "type": ["string", "null"], "pattern": "^[a-f0-9]{40,64}$", "description": "null in version 1: the build embeds 9 characters only" },
+        "build_date": { "type": ["string", "null"] },
+        "profile": { "enum": ["debug", "release"] },
+        "features": { "type": "object", "additionalProperties": false, "required": ["lab", "demo"],
+                      "properties": { "lab": { "const": true }, "demo": { "type": "boolean" } } },
+        "exe_sha256": { "anyOf": [ { "$ref": "defs#/$defs/sha256" }, { "type": "null" } ] },
+        "exe_sha256_state": { "enum": ["hashed", "unreadable"] },
+        "exe_bytes": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "machine": {
+      "type": "object", "additionalProperties": false, "required": ["machine_tag", "os_build"],
+      "properties": {
+        "machine_tag": { "type": ["string", "null"], "pattern": "^[a-f0-9]{8}$", "description": "keyed hash of the install key; null when the key is unavailable" },
+        "os_build": { "type": ["string", "null"] }
+      }
+    },
+    "log": { "type": "object", "additionalProperties": false, "required": ["first_log_file"],
+             "properties": { "first_log_file": { "type": ["string", "null"], "description": "file name only, never a path" } } },
+    "switches": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ui_evidence_enabled_by", "env", "minimap_recorder_enabled", "debug_clips_enabled"],
+      "properties": {
+        "ui_evidence_enabled_by": { "enum": ["saved_setting", "environment"] },
+        "env": { "type": "object", "description": "the Lab-related switches as seen at launch; value '1', another string, or null when unset",
+                 "additionalProperties": false,
+                 "required": ["KOHBOR_LAB", "KOHBOR_LAB_DEBUG_CLIPS", "KOHBOR_LAB_UI_EVIDENCE", "KOHBOR_DEMO", "KOHBOR_CAPTURE", "KOHBOR_HIDE_OVERLAYS_FROM_CAPTURE"],
+                 "properties": {
+                   "KOHBOR_LAB": { "type": ["string", "null"] }, "KOHBOR_LAB_DEBUG_CLIPS": { "type": ["string", "null"] },
+                   "KOHBOR_LAB_UI_EVIDENCE": { "type": ["string", "null"] }, "KOHBOR_DEMO": { "type": ["string", "null"] },
+                   "KOHBOR_CAPTURE": { "type": ["string", "null"] }, "KOHBOR_HIDE_OVERLAYS_FROM_CAPTURE": { "type": ["string", "null"] } } },
+        "minimap_recorder_enabled": { "type": ["boolean", "null"] },
+        "debug_clips_enabled": { "type": "boolean" }
+      }
+    },
+    "config": {
+      "type": "object", "additionalProperties": false,
+      "required": ["triggers", "total_cap_bytes", "run_cap_bytes", "run_auto_sets", "run_manual_sets", "min_spacing_ms", "skew_limit_ms"],
+      "properties": {
+        "triggers": { "type": "object", "additionalProperties": { "type": "boolean" }, "description": "trigger kind -> enabled" },
+        "total_cap_bytes": { "type": "integer" }, "run_cap_bytes": { "type": "integer" },
+        "run_auto_sets": { "type": "integer" }, "run_manual_sets": { "type": "integer" },
+        "min_spacing_ms": { "type": "integer" }, "skew_limit_ms": { "type": "integer" }
+      }
+    },
+    "topology_at_start": { "$ref": "defs#/$defs/topology" },
+    "prior_run": { "type": "object", "additionalProperties": false, "required": ["run_id", "closed"],
+                   "properties": { "run_id": { "anyOf": [ { "$ref": "defs#/$defs/run_id" }, { "type": "null" } ] },
+                                   "closed": { "type": ["boolean", "null"], "description": "null when there is no prior run" } } },
+    "redaction": { "const": "none: frames are unredacted" },
+    "privacy": { "type": "string" },
+    "evidence": { "const": "diagnostic only, not acceptance evidence for any class" }
+  }
+}
