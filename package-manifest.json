@@ -19698,8 +19698,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 14750,
-      "sha256": "9a2e405c0ef71f0469ad36b44728e31aacb25303a84e297b38beceea1ba0ded0"
+      "bytes": 14945,
+      "sha256": "2776afec4b62063e5cfb3457b6126a61fdb98143368f431dbbd74686fe09cf7c"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
