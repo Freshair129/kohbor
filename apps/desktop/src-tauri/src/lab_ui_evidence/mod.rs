@@ -12,6 +12,7 @@ pub(crate) mod ids;
 pub(crate) mod index;
 pub(crate) mod ledger;
 pub(crate) mod model;
+pub(crate) mod report;
 pub(crate) mod screen_copy;
 pub(crate) mod service;
 pub(crate) mod topology;

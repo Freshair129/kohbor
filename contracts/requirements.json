@@ -11327,7 +11327,15 @@
           "apps/desktop/src-tauri/src/lab_ui_evidence/windows_topology.rs",
           "apps/desktop/src-tauri/src/lab_ui_evidence/host.rs",
           "apps/desktop/src-tauri/src/intake.rs",
-          "apps/desktop/src-tauri/tests/command_acl.rs"
+          "apps/desktop/src-tauri/tests/command_acl.rs",
+          "apps/desktop/src-tauri/src/lab_ui_evidence/report.rs",
+          "apps/desktop/src/lab/uiEvidenceModel.ts",
+          "apps/desktop/src/lab/uiEvidenceReporter.ts",
+          "apps/desktop/src/lab/labReportHook.ts",
+          "apps/desktop/src/lab/UiEvidencePanel.tsx",
+          "apps/desktop/src/lab/UiEvidenceChip.tsx",
+          "apps/desktop/src/lab/labRuntime.ts",
+          "apps/desktop/tests/ui-evidence.test.ts"
         ],
         "evidence_refs": [],
         "procedure_ids": [

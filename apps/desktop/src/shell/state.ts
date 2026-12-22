@@ -69,6 +69,36 @@ export type StatusLineItem = {
   detail?: string;
 };
 
+export type UiEvidenceChipInput = {
+  enabled: boolean;
+  runBudgetReached: boolean;
+  capReached: boolean;
+  startProblemCode: string | null;
+};
+
+export type UiEvidenceChipLabels = {
+  enabled: string;
+  runBudgetReached: string;
+  capReached: string;
+  startProblem: (code: string) => string;
+};
+
+/** Lab-only presentation state; the Lab-gated chip module supplies the labels and renders it. */
+export function uiEvidenceChipModel(input: UiEvidenceChipInput | null, labels: UiEvidenceChipLabels) {
+  if (input === null) return null;
+  if (input.startProblemCode !== null) {
+    return { label: labels.startProblem(input.startProblemCode), tone: "warn" as const, variant: "start_problem" as const };
+  }
+  if (!input.enabled) return null;
+  if (input.capReached) {
+    return { label: labels.capReached, tone: "warn" as const, variant: "cap_reached" as const };
+  }
+  if (input.runBudgetReached) {
+    return { label: labels.runBudgetReached, tone: "warn" as const, variant: "run_budget_reached" as const };
+  }
+  return { label: labels.enabled, tone: "warn" as const, variant: "enabled" as const };
+}
+
 // UI-002 / DEC-HEADER-CHIPS-DOTA-CLOSED-20261216: while Dota 2 is known closed and the host answers, only
 // the GSI chip and the Lab recording chip stay. Unknown (null) and host-lost keep every chip.
 const DOTA_CLOSED_CHIP_IDS: ReadonlySet<StatusLineItem["id"]> = new Set(["gsi", "recording"]);
