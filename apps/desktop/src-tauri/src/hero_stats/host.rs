@@ -1088,7 +1088,7 @@ pub(crate) struct HeroStatsHost {
 impl HeroStatsHost {
     pub(crate) fn start(
         app: tauri::AppHandle<tauri::Wry>,
-        window: Option<tauri::WebviewWindow<tauri::Wry>>,
+        window: DraftWindowSlot,
         data_dir: &Path,
         read_draft: Arc<dyn Fn() -> DraftObservation + Send + Sync>,
         read_draft_bar: Arc<dyn Fn() -> DraftBarObservation + Send + Sync>,
@@ -1105,7 +1105,7 @@ impl HeroStatsHost {
 
     fn start_with_transport(
         app: tauri::AppHandle<tauri::Wry>,
-        window: Option<tauri::WebviewWindow<tauri::Wry>>,
+        window: DraftWindowSlot,
         data_dir: &Path,
         read_draft: Arc<dyn Fn() -> DraftObservation + Send + Sync>,
         read_draft_bar: Arc<dyn Fn() -> DraftBarObservation + Send + Sync>,
@@ -1222,7 +1222,7 @@ impl HeroStatsHost {
 
 fn run_loop(
     app: tauri::AppHandle<tauri::Wry>,
-    window: Option<tauri::WebviewWindow<tauri::Wry>>,
+    window: DraftWindowSlot,
     core: Arc<Mutex<Core>>,
     stop: Arc<AtomicBool>,
     transport: Arc<dyn Transport>,
@@ -1236,9 +1236,7 @@ fn run_loop(
     let mut last_window_log: Option<WindowLog> = None;
     while !stop.load(Ordering::Acquire) {
         let now = Instant::now();
-        let monitor = window
-            .as_ref()
-            .map_or(MonitorState::default(), monitor_state);
+        let monitor = window.get().map_or(MonitorState::default(), monitor_state);
         let observation = read_draft();
         let draft_bar = read_draft_bar();
         let now_ms = epoch_ms();
@@ -1265,7 +1263,7 @@ fn run_loop(
             state.rebuild_view(now_ms, now);
             state.view.clone()
         };
-        if let Some(window) = &window {
+        if let Some(window) = window.get() {
             let placed = apply_window_state(window, &view);
             log_window_change(
                 &mut last_window_log,
@@ -1400,6 +1398,10 @@ fn apply_window_state(window: &tauri::WebviewWindow<tauri::Wry>, view: &DraftCol
     }
     true
 }
+
+/// The draft window, handed to the worker once `setup` has built it. The worker starts first
+/// because `AppState` holds the host, and no window may be built before `AppState` is managed.
+pub(crate) type DraftWindowSlot = Arc<std::sync::OnceLock<tauri::WebviewWindow<tauri::Wry>>>;
 
 pub(crate) fn create_window(
     app: &mut tauri::App<tauri::Wry>,
