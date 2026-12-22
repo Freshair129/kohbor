@@ -111,8 +111,13 @@ pub(crate) struct Effective {
 
 impl Effective {
     pub(crate) fn status_notice(&self) -> Option<&'static str> {
-        self.env_ignored
-            .then_some("KOHBOR_LAB_UI_EVIDENCE=1 does not enable capture; use the Lab switch")
+        match self.env_value {
+            Some("0") => Some("KOHBOR_LAB_UI_EVIDENCE=0 forces capture off"),
+            Some("1") => {
+                Some("KOHBOR_LAB_UI_EVIDENCE=1 does not enable capture; use the Lab switch")
+            }
+            _ => None,
+        }
     }
 }
 
@@ -171,11 +176,26 @@ pub(crate) struct ConfigLoad {
 }
 
 pub(crate) fn load(path: &Path) -> ConfigLoad {
-    if !plain_config_parent(path) {
+    let Some(parent) = path.parent() else {
         return ConfigLoad {
             config: UiEvidenceConfig::default(),
             problem: Some(ConfigProblem::RootNotPlainDirectory),
         };
+    };
+    match fs::symlink_metadata(parent) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            return ConfigLoad {
+                config: UiEvidenceConfig::default(),
+                problem: None,
+            };
+        }
+        Ok(metadata) if metadata.is_dir() && !is_reparse_point(&metadata) => {}
+        _ => {
+            return ConfigLoad {
+                config: UiEvidenceConfig::default(),
+                problem: Some(ConfigProblem::RootNotPlainDirectory),
+            };
+        }
     }
     match fs::symlink_metadata(path) {
         Ok(metadata) if metadata.is_file() && !is_reparse_point(&metadata) => {}
@@ -229,6 +249,47 @@ pub(crate) fn save(path: &Path, config: &UiEvidenceConfig) -> Result<(), ConfigE
         serde_json::to_vec_pretty(&config.clone().normalize()).map_err(ConfigError::Serialize)?;
     let parent = path.parent().ok_or(ConfigError::UnsafeRoot)?;
     write_atomic_scoped(parent, path, &bytes).map_err(ConfigError::Io)?;
+    if !plain_config_parent(path)
+        || fs::symlink_metadata(path)
+            .map(|metadata| !metadata.is_file() || is_reparse_point(&metadata))
+            .unwrap_or(true)
+    {
+        return Err(ConfigError::UnsafeRoot);
+    }
+    Ok(())
+}
+
+/// Snapshot the bytes currently saved at this config path so a failed worker start can restore
+/// the exact prior file. A missing file is represented by `None`; callers restore that state as a
+/// disabled config file rather than deleting the file they just wrote.
+pub(crate) fn read_saved_bytes(path: &Path) -> Result<Option<Vec<u8>>, ConfigError> {
+    if !plain_config_parent(path) {
+        return Err(ConfigError::UnsafeRoot);
+    }
+    match fs::symlink_metadata(path) {
+        Ok(metadata) if metadata.is_file() && !is_reparse_point(&metadata) => {
+            fs::read(path).map(Some).map_err(ConfigError::Io)
+        }
+        Ok(_) => Err(ConfigError::UnsafeRoot),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(ConfigError::Io(error)),
+    }
+}
+
+/// Restore a previously captured, already validated regular config file without interpreting or
+/// rewriting its bytes. The target remains subject to the same plain-directory checks as save.
+pub(crate) fn restore_saved_bytes(path: &Path, bytes: &[u8]) -> Result<(), ConfigError> {
+    if !plain_config_parent(path) {
+        return Err(ConfigError::UnsafeRoot);
+    }
+    match fs::symlink_metadata(path) {
+        Ok(metadata) if metadata.is_file() && !is_reparse_point(&metadata) => {}
+        Ok(_) => return Err(ConfigError::UnsafeRoot),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+        Err(error) => return Err(ConfigError::Io(error)),
+    }
+    let parent = path.parent().ok_or(ConfigError::UnsafeRoot)?;
+    write_atomic_scoped(parent, path, bytes).map_err(ConfigError::Io)?;
     if !plain_config_parent(path)
         || fs::symlink_metadata(path)
             .map(|metadata| !metadata.is_file() || is_reparse_point(&metadata))
@@ -456,6 +517,16 @@ mod tests {
     }
 
     #[test]
+    fn missing_lab_directory_is_the_default_off_configuration() {
+        let directory = TempDir::new("missing-lab");
+        let path = directory.0.join("not-created").join(CONFIG_FILE_NAME);
+        let loaded = load(&path);
+        assert_eq!(loaded.config, UiEvidenceConfig::default());
+        assert_eq!(loaded.problem, None);
+        assert!(!path.parent().unwrap().exists());
+    }
+
+    #[test]
     fn saved_config_round_trips_and_normalizes_interval() {
         let directory = TempDir::new("roundtrip");
         let path = directory.0.join(CONFIG_FILE_NAME);
@@ -561,6 +632,10 @@ mod tests {
         assert_eq!(
             effective_enabled(false, Some("1")).status_notice(),
             Some("KOHBOR_LAB_UI_EVIDENCE=1 does not enable capture; use the Lab switch")
+        );
+        assert_eq!(
+            effective_enabled(true, Some("0")).status_notice(),
+            Some("KOHBOR_LAB_UI_EVIDENCE=0 forces capture off")
         );
     }
 

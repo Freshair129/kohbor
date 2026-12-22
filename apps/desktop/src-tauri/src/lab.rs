@@ -31,6 +31,8 @@ pub mod dev {
     use std::path::Path;
     use std::sync::atomic::{AtomicU64, Ordering};
     use std::sync::{Mutex, OnceLock};
+    #[cfg(feature = "lab")]
+    use std::time::Duration;
 
     static HUD_LAYOUT_REVISION: AtomicU64 = AtomicU64::new(0);
     static HUD_PREVIEW_UNTIL_MS: AtomicU64 = AtomicU64::new(0);
@@ -120,6 +122,7 @@ pub mod dev {
                 );
             }
         }
+        initialize_ui_evidence(app);
         let Ok(dir) = data_dir_path(app) else {
             return;
         };
@@ -952,6 +955,122 @@ pub mod dev {
     }
 
     #[cfg(feature = "lab")]
+    fn ui_evidence_root(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+        Ok(data_dir_path(app)?.join("lab").join("ui-evidence"))
+    }
+
+    #[cfg(feature = "lab")]
+    const UI_EVIDENCE_STOP_TIMEOUT: Duration = Duration::from_secs(5);
+
+    #[cfg(feature = "lab")]
+    type UiEvidenceLifecycle =
+        super::ui_evidence::host::LifecycleLock<Option<super::ui_evidence::service::Handle>>;
+
+    #[cfg(feature = "lab")]
+    fn ui_evidence_lifecycle() -> &'static UiEvidenceLifecycle {
+        static LIFECYCLE: OnceLock<UiEvidenceLifecycle> = OnceLock::new();
+        LIFECYCLE.get_or_init(|| UiEvidenceLifecycle::new(None))
+    }
+
+    #[cfg(feature = "lab")]
+    fn initialize_ui_evidence(app: &tauri::AppHandle) {
+        let mut lifecycle = ui_evidence_lifecycle().lock();
+        if let Err(code) = stop_ui_evidence(&mut lifecycle) {
+            crate::log_warn!(
+                "lab_ui_evidence",
+                "lab_ui_evidence_stop_timeout",
+                "UI evidence worker did not stop before the timeout",
+                code = code
+            );
+            return;
+        }
+        let Ok(root) = ui_evidence_root(app) else {
+            return;
+        };
+        let config_path = super::ui_evidence::config::config_path(&root);
+        let load = super::ui_evidence::config::load(&config_path);
+        match start_ui_evidence(app, root, load) {
+            Ok(()) => {}
+            Err(code) => crate::log_warn!(
+                "lab_ui_evidence",
+                "lab_ui_evidence_start_failed",
+                "UI evidence service could not start",
+                code = code
+            ),
+        }
+    }
+
+    #[cfg(not(feature = "lab"))]
+    fn initialize_ui_evidence(_app: &tauri::AppHandle) {}
+
+    #[cfg(feature = "lab")]
+    fn ui_evidence_status_value(app: &tauri::AppHandle) -> Result<Value, String> {
+        let root = ui_evidence_root(app)?;
+        let load =
+            super::ui_evidence::config::load(&super::ui_evidence::config::config_path(&root));
+        let snapshot = super::ui_evidence::service::status();
+        let viewer_ready =
+            snapshot.is_some() && super::ui_evidence::service::viewer_is_ready(&root);
+        Ok(super::ui_evidence::host::status_value(
+            &load,
+            super::ui_evidence::host::ui_evidence_launch_value(),
+            snapshot,
+            &root,
+            viewer_ready,
+        ))
+    }
+
+    #[cfg(feature = "lab")]
+    fn stop_ui_evidence(
+        pending: &mut Option<super::ui_evidence::service::Handle>,
+    ) -> Result<(), &'static str> {
+        if let Some(handle) = pending.as_ref() {
+            if !handle.shutdown_timeout(UI_EVIDENCE_STOP_TIMEOUT) {
+                return Err("UI_EVIDENCE_STOP_TIMEOUT");
+            }
+        }
+        pending.take();
+        if let Some(handle) = super::ui_evidence::service::uninstall() {
+            if !handle.shutdown_timeout(UI_EVIDENCE_STOP_TIMEOUT) {
+                *pending = Some(handle);
+                return Err("UI_EVIDENCE_STOP_TIMEOUT");
+            }
+        }
+        Ok(())
+    }
+
+    #[cfg(feature = "lab")]
+    fn start_ui_evidence(
+        app: &tauri::AppHandle,
+        root: std::path::PathBuf,
+        load: super::ui_evidence::config::ConfigLoad,
+    ) -> Result<(), &'static str> {
+        // Callers hold `ui_evidence_lifecycle`; this check and the install below are one
+        // serialized lifecycle transition with stop/join performed before creating the worker.
+        if super::ui_evidence::service::is_installed() {
+            return Err("UI_EVIDENCE_ALREADY_RUNNING");
+        }
+        match super::ui_evidence::host::start_loaded(
+            app,
+            root,
+            load,
+            super::ui_evidence::host::ui_evidence_launch_value(),
+        ) {
+            Ok(Some(handle)) => {
+                if let Err(handle) = super::ui_evidence::service::install_if_empty(handle) {
+                    // No trigger has been submitted to this newly created worker. Join it before
+                    // returning so it cannot outlive a failed install attempt on this root.
+                    handle.shutdown();
+                    return Err("UI_EVIDENCE_ALREADY_RUNNING");
+                }
+                Ok(())
+            }
+            Ok(None) => Ok(()),
+            Err(_) => Err("UI_EVIDENCE_START_FAILED"),
+        }
+    }
+
+    #[cfg(feature = "lab")]
     fn minimap_recorder_service(
         app: &tauri::AppHandle,
     ) -> Result<std::sync::Arc<super::minimap_recorder::RecorderService>, String> {
@@ -1049,6 +1168,197 @@ pub mod dev {
         #[cfg(not(feature = "lab"))]
         {
             let _ = app;
+            Err("CAPABILITY_UNAVAILABLE".into())
+        }
+    }
+
+    #[tauri::command(async)]
+    pub fn lab_ui_evidence_status(
+        app: tauri::AppHandle,
+        window: tauri::WebviewWindow,
+    ) -> CommandResult<Value> {
+        require_control_window(&window)?;
+        #[cfg(feature = "lab")]
+        {
+            require()?;
+            ui_evidence_status_value(&app).map_err(CommandError::from)
+        }
+        #[cfg(not(feature = "lab"))]
+        {
+            let _ = app;
+            Err("CAPABILITY_UNAVAILABLE".into())
+        }
+    }
+
+    #[tauri::command(async)]
+    pub fn lab_ui_evidence_set(
+        app: tauri::AppHandle,
+        window: tauri::WebviewWindow,
+        enabled: bool,
+        triggers: Value,
+    ) -> CommandResult<Value> {
+        require_control_window(&window)?;
+        #[cfg(feature = "lab")]
+        {
+            require()?;
+            let config = super::ui_evidence::host::validate_set(enabled, &triggers)?;
+            let root = ui_evidence_root(&app)?;
+            let path = super::ui_evidence::config::config_path(&root);
+            let mut lifecycle_guard = ui_evidence_lifecycle().lock();
+            super::ui_evidence::service::ensure_evidence_root(&root, true)?;
+            let previous = super::ui_evidence::config::load(&path);
+            let previous_bytes = super::ui_evidence::config::read_saved_bytes(&path)
+                .map_err(|error| CommandError::from(error.code()))?;
+            let effective = super::ui_evidence::config::effective_enabled(
+                config.enabled,
+                super::ui_evidence::host::ui_evidence_launch_value(),
+            );
+            let service_running =
+                super::ui_evidence::service::is_installed() || lifecycle_guard.is_some();
+            let restart = !super::ui_evidence::service::is_installed() || previous.config != config;
+            let lifecycle = std::cell::RefCell::new(&mut *lifecycle_guard);
+            let stop = || {
+                let mut pending = lifecycle.borrow_mut();
+                stop_ui_evidence(&mut pending)
+            };
+            let start = |next: &super::ui_evidence::config::UiEvidenceConfig| {
+                let mut pending = lifecycle.borrow_mut();
+                stop_ui_evidence(&mut pending)?;
+                start_ui_evidence(
+                    &app,
+                    root.clone(),
+                    super::ui_evidence::config::ConfigLoad {
+                        config: next.clone(),
+                        problem: None,
+                    },
+                )
+            };
+            super::ui_evidence::host::apply_saved_config(
+                &path,
+                &previous,
+                previous_bytes.as_deref(),
+                &config,
+                effective.enabled,
+                service_running,
+                restart,
+                stop,
+                start,
+            )
+            .map_err(CommandError::from)?;
+            ui_evidence_status_value(&app).map_err(CommandError::from)
+        }
+        #[cfg(not(feature = "lab"))]
+        {
+            let _ = (app, enabled, triggers);
+            Err("CAPABILITY_UNAVAILABLE".into())
+        }
+    }
+
+    #[tauri::command(async)]
+    pub fn lab_ui_evidence_capture_now(
+        app: tauri::AppHandle,
+        window: tauri::WebviewWindow,
+    ) -> CommandResult<Value> {
+        require_control_window(&window)?;
+        #[cfg(feature = "lab")]
+        {
+            require()?;
+            let result = super::ui_evidence::service::submit_manual_now();
+            let status = ui_evidence_status_value(&app)?;
+            Ok(super::ui_evidence::host::capture_now_value(result, status))
+        }
+        #[cfg(not(feature = "lab"))]
+        {
+            let _ = app;
+            Err("CAPABILITY_UNAVAILABLE".into())
+        }
+    }
+
+    #[tauri::command(async)]
+    pub fn lab_ui_evidence_open_folder(
+        app: tauri::AppHandle,
+        window: tauri::WebviewWindow,
+    ) -> CommandResult<()> {
+        require_control_window(&window)?;
+        #[cfg(feature = "lab")]
+        {
+            require()?;
+            let root = ui_evidence_root(&app)?;
+            super::ui_evidence::service::ensure_evidence_root(&root, true)?;
+            std::process::Command::new("explorer.exe")
+                .arg(root)
+                .spawn()
+                .map(|_| ())
+                .map_err(|_| CommandError::from("UI_EVIDENCE_FOLDER_OPEN_FAILED"))
+        }
+        #[cfg(not(feature = "lab"))]
+        {
+            let _ = app;
+            Err("CAPABILITY_UNAVAILABLE".into())
+        }
+    }
+
+    #[tauri::command(async)]
+    pub fn lab_ui_evidence_open_viewer(
+        app: tauri::AppHandle,
+        window: tauri::WebviewWindow,
+    ) -> CommandResult<()> {
+        require_control_window(&window)?;
+        #[cfg(feature = "lab")]
+        {
+            require()?;
+            let root = ui_evidence_root(&app)?;
+            if !super::ui_evidence::service::viewer_is_ready(&root) {
+                return Err("UI_EVIDENCE_VIEWER_NOT_READY".into());
+            }
+            std::process::Command::new("explorer.exe")
+                .arg(root.join(super::ui_evidence::viewer::VIEWER_FILE_NAME))
+                .spawn()
+                .map(|_| ())
+                .map_err(|_| CommandError::from("UI_EVIDENCE_VIEWER_OPEN_FAILED"))
+        }
+        #[cfg(not(feature = "lab"))]
+        {
+            let _ = app;
+            Err("CAPABILITY_UNAVAILABLE".into())
+        }
+    }
+
+    #[tauri::command(async)]
+    pub fn lab_ui_evidence_delete_run(
+        app: tauri::AppHandle,
+        window: tauri::WebviewWindow,
+        run_id: String,
+    ) -> CommandResult<Value> {
+        require_control_window(&window)?;
+        #[cfg(feature = "lab")]
+        {
+            require()?;
+            let parsed = super::ui_evidence::ids::RunId::parse(&run_id)
+                .map_err(|_| CommandError::from("UI_EVIDENCE_RUN_ID_INVALID"))?;
+            let root = ui_evidence_root(&app)?;
+            let lifecycle = ui_evidence_lifecycle().lock();
+            let handle = super::ui_evidence::service::get();
+            let removed = super::ui_evidence::host::delete_run_route(
+                lifecycle.is_some(),
+                handle.is_some(),
+                || {
+                    handle
+                        .as_ref()
+                        .ok_or("UI_EVIDENCE_BUSY")?
+                        .delete_run_now(parsed)
+                },
+                || super::ui_evidence::service::delete_run(&root, &run_id),
+            )?;
+            Ok(json!({
+                "removedSets": removed.sets,
+                "removedBytes": removed.bytes,
+                "viewerRebuilt": removed.viewer_rebuilt,
+            }))
+        }
+        #[cfg(not(feature = "lab"))]
+        {
+            let _ = (app, run_id);
             Err("CAPABILITY_UNAVAILABLE".into())
         }
     }
@@ -1156,6 +1466,51 @@ pub mod dev {
         _app: tauri::AppHandle,
         _window: tauri::WebviewWindow,
     ) -> CommandResult<()> {
+        Err(UNAVAILABLE.into())
+    }
+    #[tauri::command(async)]
+    pub fn lab_ui_evidence_status(
+        _app: tauri::AppHandle,
+        _window: tauri::WebviewWindow,
+    ) -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
+    }
+    #[tauri::command(async)]
+    pub fn lab_ui_evidence_set(
+        _app: tauri::AppHandle,
+        _window: tauri::WebviewWindow,
+        _enabled: bool,
+        _triggers: Value,
+    ) -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
+    }
+    #[tauri::command(async)]
+    pub fn lab_ui_evidence_capture_now(
+        _app: tauri::AppHandle,
+        _window: tauri::WebviewWindow,
+    ) -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
+    }
+    #[tauri::command(async)]
+    pub fn lab_ui_evidence_open_folder(
+        _app: tauri::AppHandle,
+        _window: tauri::WebviewWindow,
+    ) -> CommandResult<()> {
+        Err(UNAVAILABLE.into())
+    }
+    #[tauri::command(async)]
+    pub fn lab_ui_evidence_open_viewer(
+        _app: tauri::AppHandle,
+        _window: tauri::WebviewWindow,
+    ) -> CommandResult<()> {
+        Err(UNAVAILABLE.into())
+    }
+    #[tauri::command(async)]
+    pub fn lab_ui_evidence_delete_run(
+        _app: tauri::AppHandle,
+        _window: tauri::WebviewWindow,
+        _run_id: String,
+    ) -> CommandResult<Value> {
         Err(UNAVAILABLE.into())
     }
 }
