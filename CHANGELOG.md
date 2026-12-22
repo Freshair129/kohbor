@@ -13,12 +13,26 @@ has passed a native acceptance test; the RTM records that.
 
 ## [Unreleased]
 
-Draft, written 2026-12-21 from the pull requests merged into `main` after 0.4.0-alpha.5 (#236 to #290). Nothing
-here is released. Unless a line says otherwise, each item was checked with synthetic tests and browser previews
-only; the native check on a real install and in a live match is pending. Pull request numbers are given so each
-line can be checked.
+## [0.4.0-alpha.6] — 2026-12-22
+
+Built from `main` at commit d7028ff8, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3, 0.4.0-alpha.4 or 0.4.0-alpha.5 update in the app. This is a Lab build: Lab and developer tools are visible. Unless a line says otherwise, each item was checked with synthetic tests and browser previews only; the native check on a real install and in a live match is pending. Pull request numbers are given so each line can be checked.
 
 ### Added
+- **Sign-in is now required, with a Kohbor account** (#238, #338). Create it on the website: sign in there with Google,
+  then choose an account name and a password. The app shows a small sign-in window with one button that opens the
+  website's sign-in page in your browser; the password is never typed into the app. **If you update from an earlier
+  alpha, create the account first** - an existing Google session in the app is signed out. Overlay, HUD, timers,
+  draft, orb and voice output wait for sign-in; intake, tray, Quit and the updater do not. The Thai wording was drafted
+  by the author and not reviewed by a native speaker.
+- Game Data text, images and cooldown tables from the Kohbor server (UPDATE-006, UPDATE-007; #312, #321, #325, #330),
+  with a switch in Settings. **This build has no data key yet, so nothing is downloaded and the page says so.**
+- Voice command cues (VOICE-006): short sounds when the microphone opens and when a command is understood, refused or
+  blocked (#327).
+- Hero benchmarks: a separate opt-in, off by default, that also sends your own selected rank bracket with the hero ID to
+  OpenDota (STATS-005, #302).
+- Product-health reports (MEASURE-001 to 003; #331, #341 to #344): a switch in Settings, **off by default**, that sends a
+  closed list of app health events to the Kohbor server. Nothing is sent during draft, pre-game or a match. The panel
+  names the fields, the recipient and how long they are kept. The consent text is Thai only and an unreviewed draft.
 - Analytics, Focus tab (UI-040, #243): a new match tab for one hero with the build, a phase recap (start, laning,
   mid, late), deaths with damage and heal detail, and movement and death maps. Unknown values show "—" with a
   reason; nothing is interpolated. The opponents section, hero comparison and jungle section moved into Focus, so the
@@ -42,14 +56,10 @@ line can be checked.
   ถ้าผิด".
 - Enemy timers (#262): the cooldown table for Dota build 7041. The table equals the 7024 table (no ultimate, BKB or
   TP value differs), so what changes is that build 7041 is no longer marked as an estimate.
-- Required sign-in gate, screens and output enforcement (#238; cargo feature `required-signin`, **off by default**):
-  with the feature off the shell and all outputs behave as before. With it on, the gate screens appear and the
-  overlay, HUD, timers, draft, orb and announcer/voice/cue output wait for the gate; intake, tray, Quit and the updater
-  are never gated. The Thai wording was drafted by the author and not reviewed by a native speaker.
-- Lab and developer tooling (not part of release builds): `analytics / digest_read_timing` log line that times each
+- Lab and developer tooling: `analytics / digest_read_timing` log line that times each
   digest read (#285, measurement for O-9; no match id or digest content); the pure core, topology probe and
-  verify/pack tool for the automatic UI evidence sets of LAB-003 (#284, #286, #287). Nothing starts the evidence
-  capture yet.
+  verify/pack tool for the automatic UI evidence sets of LAB-003 (#284, #286, #287). The Lab panel now has a switch
+  for the capture (LAB-003, #336, #340, #345, #348); images of the Dota and Kohbor screens are saved on this PC only.
 - Website: a new public landing page with sign-up, download and the 20-second film (#250). It is not part of the app.
 
 ### Changed
@@ -64,11 +74,13 @@ line can be checked.
   machine (#289); `.mjs` tests run and PKCE vectors are tested (#251).
 
 ### Fixed
+- The app could close itself at start when a window asked for data before the app was ready (#349).
+- Analytics, Performance tab: a metric shows its mean and median only with at least 3 known values (#347).
 - Live: the Idle Board no longer says "กำลังโหลดเกม" while Dota 2 sits at the menu, in a lobby or after a match; the
   loading headline shows only when the first frame is seen (#241).
 
 ### Known limits
-- Native and live checks are not done for any item above. The Profile and Focus views, the Idle Board, the responsive
+- Native and live checks are not done for any item above, apart from one sign-in check on a Lab build. The Profile and Focus views, the Idle Board, the responsive
   Live page and the header chips have been checked with synthetic tests and browser previews only; the owner's
   Lab-build check is pending.
 - Responsive Live page: at 640×480 and smaller the draft phase still shows the too-small state, and at 800×600 the draft
@@ -77,16 +89,18 @@ line can be checked.
   target and were left unchanged.
 - Profile views: reading digests costs about 250 ms per match on the owner's machine (median of 21 reads, mostly
   opening the replay bundle), so Trends and Breakdown over many matches take seconds. 20 matches took about 5.6 s; a
-  figure for 100 matches was not measured. Nothing is tuned yet. Whether `game_mode` and the owner's side reach the
-  digest in real bundles is not confirmed; if they do not, the mode split shows "not available". Role and lane show
-  "not available".
+  figure for 100 matches was not measured. Nothing is tuned yet. In the 20 real bundles on the owner's machine `game_mode` is 22 (All Pick) and every hero has a team, from which the
+  side is built; the digest the app receives, and so the side and mode splits on screen, were not looked at. Role and lane
+  show "not available".
 - Focus: the "คู่ปรับ" section reads hero names that may expose a real player name in real bundles; the meaning of the
   death `hits` and `heals` rows follows the replay viewer and was not cross-checked against a real bundle.
 - Voice: no real speech, real app, live match or acoustic check was run for the timer replies, the voice ring or the
   critical-alert cancel. If the orb window has not subscribed when a state changes, that turn may show no ring.
 - Enemy timers: 13 heroes still have no ability id (unknown ultimate) and one ability has no bundled image, so some
   overlay icons stay missing; the cause of the owner's report is not confirmed.
-- Required sign-in: off by default and tested only with synthetic tests.
+- Required sign-in: the owner checked sign-in once on a Lab build on 2026-12-22; a signed installer and an update
+  from an earlier alpha were not checked. The account service limits repeated wrong passwords, so someone who knows
+  your account name can lock it for a short time.
 
 ## [0.4.0-alpha.5] — 2026-12-16
 
@@ -266,27 +280,29 @@ First closed super-user alpha (commit e704af2). Lab build.
 
 ## Feature availability
 
-| Feature | 0.4.0-alpha.1 | 0.4.0-alpha.3 | 0.4.0-alpha.4 | 0.4.0-alpha.5 |
-|---|---|---|---|---|
-| Announcer voices and packs | Ready | Ready (up to 4 packs) | Ready | Ready |
-| Draft hero suggestions | Ready | Ready | Ready | Ready |
-| Rune and low-HP alerts | Ready | Ready | Ready | Ready |
-| Risk meter | Ready | Ready | Ready | Ready |
-| Google sign-in (optional) | Ready | Ready | Ready | Ready |
-| Overview | Ready | Ready (best hero, lane nemesis) | Ready | Ready |
-| Live no-scroll layout and post-game summary | — | Ready | Ready (post-game breakdown) | Ready (post-game breakdown) |
-| Second-monitor mode | — | Ready | Ready | Ready |
-| Replay library and parsing | — | Preview (Lab) | Preview (Lab) | Preview (Lab) |
-| Analytics page | — | Preview | Preview (replay jungle section) | Preview (ten tabs, Performance tab) |
-| Hero benchmarks (OpenDota, opt-in) | — | Preview | Preview | Preview |
-| AI assistant (own key, opt-in) | — | Preview | Preview | Preview |
-| Sectioned Settings and layout editor | — | Ready | Ready | Ready |
-| Replay fetch via OpenDota (opt-in) | — | — | Preview | Preview |
-| Game Data: Jungle and Lane | — | — | Ready | Ready |
-| In-app signed updates | Ready (old key) | Ready (new key) | Ready | Ready |
-| Store | — | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) |
+| Feature | 0.4.0-alpha.1 | 0.4.0-alpha.3 | 0.4.0-alpha.4 | 0.4.0-alpha.5 | 0.4.0-alpha.6 |
+|---|---|---|---|---|---|
+| Announcer voices and packs | Ready | Ready (up to 4 packs) | Ready | Ready | Ready |
+| Draft hero suggestions | Ready | Ready | Ready | Ready | Ready |
+| Rune and low-HP alerts | Ready | Ready | Ready | Ready | Ready |
+| Risk meter | Ready | Ready | Ready | Ready | Ready |
+| Google sign-in (optional) | Ready | Ready | Ready | Ready | — |
+| Kohbor account sign-in (required) | — | — | — | — | Ready |
+| Overview | Ready | Ready (best hero, lane nemesis) | Ready | Ready | Ready |
+| Live no-scroll layout and post-game summary | — | Ready | Ready (post-game breakdown) | Ready (post-game breakdown) | Ready (post-game breakdown) |
+| Second-monitor mode | — | Ready | Ready | Ready | Ready |
+| Replay library and parsing | — | Preview (Lab) | Preview (Lab) | Preview (Lab) | Preview (Lab) |
+| Analytics page | — | Preview | Preview (replay jungle section) | Preview (ten tabs, Performance tab) | Preview (ten tabs, Performance tab) |
+| Hero benchmarks (OpenDota, opt-in) | — | Preview | Preview | Preview | Preview |
+| AI assistant (own key, opt-in) | — | Preview | Preview | Preview | Preview |
+| Sectioned Settings and layout editor | — | Ready | Ready | Ready | Ready |
+| Replay fetch via OpenDota (opt-in) | — | — | Preview | Preview | Preview |
+| Game Data: Jungle and Lane | — | — | Ready | Ready | Ready |
+| In-app signed updates | Ready (old key) | Ready (new key) | Ready | Ready | Ready |
+| Store | — | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) |
 
-[Unreleased]: https://github.com/Freshair129/kohbor/compare/v0.4.0-alpha.5...main
+[Unreleased]: https://github.com/Freshair129/kohbor/compare/v0.4.0-alpha.6...main
+[0.4.0-alpha.6]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.6
 [0.4.0-alpha.5]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.5
 [0.4.0-alpha.4]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.4
 [0.4.0-alpha.3]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.3

@@ -23,18 +23,18 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 21160,
-      "sha256": "c908a0385e73ece647d2d8b3c6d57702995b46580cbfdebb8e4aa282d9bd4224"
+      "bytes": 23357,
+      "sha256": "46908a7e741798292dd6612f7701df3b277ff8de6ba9ca991e425f137a55d5f8"
     },
     {
       "path": "Cargo.lock",
       "bytes": 136756,
-      "sha256": "1d0f02b20a861eae1cb6ff40302376490aa35d8f1c9cac52fa97da23d955e765"
+      "sha256": "7e940e3ac4314e7939191383954227cd31a06cea529d6a31bc50f8982ae7a04c"
     },
     {
       "path": "Cargo.toml",
       "bytes": 1028,
-      "sha256": "8a743151fe1c339490fc6b3e5bccfb9ebff97ee2ae40109d87c57e38c87f12c4"
+      "sha256": "95b0757efd9296b0b61f3f8ce5ec55601177132c6b54c84f7ec3ec0ace5eba0e"
     },
     {
       "path": "GUIDE-TH.md",
@@ -109,7 +109,7 @@
     {
       "path": "apps/desktop/package.json",
       "bytes": 866,
-      "sha256": "db849104f8d771d80e2ebec8b304e56d711a0ed589ed7b556528c6a6eb54577b"
+      "sha256": "ffee48411fea989e5d75eed0cb5cd1d6a14e8d205e79507eb323d4bae5eda8c6"
     },
     {
       "path": "apps/desktop/pnpm-lock.yaml",
@@ -16218,8 +16218,8 @@
     },
     {
       "path": "apps/website/changelog.html",
-      "bytes": 27266,
-      "sha256": "cf545d63f16de445dda45c9dc32d21f24a5825727f49d308cd30318240d8d814"
+      "bytes": 40012,
+      "sha256": "591c925b652a7e7db49a3574c339a827103aac4b2428bc9c70c6ee8eb951c4b2"
     },
     {
       "path": "apps/website/css/admin.css",
