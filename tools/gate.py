@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Run the repository's configured automated checks.
 
-Usage: ``python tools/gate.py [--quick | --rust-only]``. The default runs the full gate;
+Usage: ``python tools/gate.py [--quick | --rust-only | --rust-lint]``. The default runs the full gate;
 ``--quick`` runs specification validation and checks that do not build;
-``--rust-only`` runs the three Rust checks (the pre-push hook uses it). Each
+``--rust-only`` runs the three Rust checks; ``--rust-lint`` runs format and
+clippy without the tests (the pre-push hook uses it). Each
 check is summarized on stdout and its complete output is kept in a temp log.
 """
 
@@ -49,6 +50,11 @@ def parse_args() -> argparse.Namespace:
         "--rust-only",
         action="store_true",
         help="run only the Rust format, clippy and workspace test checks",
+    )
+    scope.add_argument(
+        "--rust-lint",
+        action="store_true",
+        help="run only the Rust format and clippy checks",
     )
     scope.add_argument(
         "--quick",
@@ -344,7 +350,7 @@ def main() -> int:
     started = dt.datetime.now(dt.timezone.utc).isoformat()
 
     with os.fdopen(log_fd, "wb") as log:
-        log.write(f"Kohbor gate started {started}\nRepository: {ROOT}\nMode: {'quick' if args.quick else 'rust-only' if args.rust_only else 'full'}\n".encode("utf-8"))
+        log.write(f"Kohbor gate started {started}\nRepository: {ROOT}\nMode: {'quick' if args.quick else 'rust-only' if args.rust_only else 'rust-lint' if args.rust_lint else 'full'}\n".encode("utf-8"))
         log.flush()
 
         run_check(
@@ -356,10 +362,9 @@ def main() -> int:
             required_tool="cargo",
         )
         if not args.quick:
-            cargo_build_checks = [
-                ("Rust clippy/check", rust_lint_command()),
-                ("Rust workspace tests", ["{tool:cargo}", "test", "--workspace"]),
-            ]
+            cargo_build_checks = [("Rust clippy/check", rust_lint_command())]
+            if not args.rust_lint:
+                cargo_build_checks.append(("Rust workspace tests", ["{tool:cargo}", "test", "--workspace"]))
             if shutil.which("cargo") is None:
                 for name, command_args in cargo_build_checks:
                     run_check(
@@ -396,7 +401,7 @@ def main() -> int:
                         for name, _ in cargo_build_checks:
                             skip_result(results, log, name, reason)
 
-        if args.rust_only:
+        if args.rust_only or args.rust_lint:
             return summarize(results, log_path, log)
 
         scripts, pnpm_version, manifest_error = package_scripts()

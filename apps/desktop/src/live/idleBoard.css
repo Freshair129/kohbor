@@ -21,6 +21,7 @@
 .idle-card { display: grid; align-content: start; gap: 16px; min-width: 0; min-height: 0; padding: clamp(16px, 2.6vh, 32px) clamp(20px, 2vw, 32px); overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-card, 10px); background: var(--surface); }
 .idle-card h3 { margin: 0; color: var(--text-2); font-size: 14px; font-weight: 600; letter-spacing: 0.02em; }
 .idle-card-stale { border-style: dashed; }
+.idle-last-match { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .idle-last-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; min-width: 0; font-size: 15px; line-height: 1.5; }
 .idle-hero { font-size: 22px; }
 .idle-result[data-result="win"] { color: var(--accent); }
