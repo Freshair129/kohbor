@@ -102,12 +102,19 @@ fn the_module_is_compiled_only_with_the_lab_feature() {
     let root = crate_root().join("src");
     let mut files = Vec::new();
     rust_files(&root, &mut files);
+    // Declaration and attribute lines only: other scan tests quote these names as strings.
     let declarations: usize = files
         .iter()
         .map(|path| {
-            let text = code(&read(path));
-            text.matches("mod ui_evidence").count()
-                + text.matches("\"lab_ui_evidence/mod.rs\"").count()
+            read(path)
+                .lines()
+                .map(str::trim)
+                .filter(|line| {
+                    line.starts_with("#[path = \"lab_ui_evidence")
+                        || (line.ends_with("mod ui_evidence;")
+                            && ["mod ", "pub"].iter().any(|start| line.starts_with(start)))
+                })
+                .count()
         })
         .sum();
     assert_eq!(declarations, 2, "one module declaration and its one path");
