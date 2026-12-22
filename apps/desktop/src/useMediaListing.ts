@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { mediaList } from "./runtime";
 import { errorCode, parseMediaListing, type MediaListing } from "./packs";
+import { retryAtStartup } from "./startupRetry";
 
 const PENDING_POLL_MS = 3_000;
 
@@ -22,11 +23,13 @@ export function useMediaListing() {
     };
   }, []);
 
-  const refresh = useCallback(async () => {
+  const load = useCallback(async (delays: readonly number[] | undefined) => {
     const sequence = ++requestSequence.current;
+    // A newer load or an unmount ends the retries of this one.
+    const superseded = () => !alive.current || sequence !== requestSequence.current;
     setBusy(true);
     try {
-      const parsed = parseMediaListing(await mediaList());
+      const parsed = parseMediaListing(await retryAtStartup(mediaList, { delays, cancelled: superseded }));
       if (!alive.current || sequence !== requestSequence.current) return;
       if (parsed) {
         setListing(parsed);
@@ -46,9 +49,12 @@ export function useMediaListing() {
     }
   }, []);
 
+  // Only the load at mount retries; a refresh the player asks for reports its result at once.
+  const refresh = useCallback(() => load([]), [load]);
+
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void load(undefined);
+  }, [load]);
 
   const hasPending = (listing?.pending.length ?? 0) > 0;
   useEffect(() => {
