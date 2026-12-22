@@ -8,12 +8,13 @@
 use crate::hero_stats::transport::WinHttpTransport;
 use crate::hero_stats::transport::{Cancellation, Endpoint, HttpResponse, TransportError};
 use crate::match_history::{MatchEnd, MatchEntry, MatchResult, MatchType, MAX_ENTRIES};
+use crate::util::lock;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -973,10 +974,6 @@ fn delete_file(path: &Path) -> std::io::Result<()> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(error) => Err(error),
     }
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 #[cfg(test)]

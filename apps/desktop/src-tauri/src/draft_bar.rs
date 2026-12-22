@@ -3,6 +3,7 @@
 //! Geometry is measured from one owner frame on 2026-11-21. It is supported only
 //! for the exact 1920x1080, 100% output until another game patch is measured.
 
+use crate::util::unix_ms;
 use kohbor_capture::Rect;
 use kohbor_game_assets::{decode_vtex_c, hero_portrait_path, Image, Vpk};
 use serde::Serialize;
@@ -132,14 +133,6 @@ fn log_reason(reason: MatchReason) -> &'static str {
         MatchReason::ReferencesUnavailable => "no_references",
         MatchReason::AwaitingFrame => "awaiting_frame",
     }
-}
-
-fn unix_ms() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |elapsed| {
-            elapsed.as_millis().min(u128::from(u64::MAX)) as u64
-        })
 }
 
 #[derive(Default)]

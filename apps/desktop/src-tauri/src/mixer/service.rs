@@ -2,6 +2,7 @@
 //! send jobs to it and wait for the reply with a bound, so a stuck audio stack can never hang a command forever.
 
 use super::Mixer;
+use crate::util::lock;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::Mutex;
 use std::thread::JoinHandle;
@@ -108,12 +109,6 @@ fn run(factory: impl FnOnce() -> Mixer, jobs: Receiver<Job>) {
     drop(mixer);
     #[cfg(windows)]
     drop(com);
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 #[cfg(test)]

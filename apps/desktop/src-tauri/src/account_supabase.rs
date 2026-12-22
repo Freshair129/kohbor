@@ -5,6 +5,7 @@
 
 use crate::account_gate::{self, GateInput, GateRecord, GateStore, Probe};
 use crate::command_error::{CommandError, CommandResult};
+use crate::util::hex_value;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -1346,15 +1347,6 @@ fn percent_decode(value: &str) -> Option<String> {
         index += 1;
     }
     String::from_utf8(output).ok()
-}
-
-fn hex_value(value: u8) -> Option<u8> {
-    match value {
-        b'0'..=b'9' => Some(value - b'0'),
-        b'a'..=b'f' => Some(value - b'a' + 10),
-        b'A'..=b'F' => Some(value - b'A' + 10),
-        _ => None,
-    }
 }
 
 fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {

@@ -1,3 +1,4 @@
+use crate::util::hex_value;
 use kohbor_account::{RecoveryMarker, SecretStore, StoreError};
 use std::fs::{self, File, Metadata, OpenOptions};
 use std::io::{Read, Write};
@@ -2719,15 +2720,6 @@ fn decode_query_component(value: &str) -> Result<String, BrowserSignInError> {
         }
     }
     String::from_utf8(decoded).map_err(|_| BrowserSignInError::InvalidCallback)
-}
-
-fn hex_value(byte: u8) -> Option<u8> {
-    match byte {
-        b'0'..=b'9' => Some(byte - b'0'),
-        b'a'..=b'f' => Some(byte - b'a' + 10),
-        b'A'..=b'F' => Some(byte - b'A' + 10),
-        _ => None,
-    }
 }
 
 fn write_callback_response(

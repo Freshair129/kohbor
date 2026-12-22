@@ -18,9 +18,10 @@
 //! every read; one that no longer matches is dropped from the inventory, so the next delivery
 //! round asks for it again.
 
+pub(crate) use crate::util::lock;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::Mutex;
 
 use kohbor_gamedata::sync::{complete, Known, Shelf, ShelfFailure};
 use kohbor_gamedata::{
@@ -113,10 +114,6 @@ fn now_unix() -> u64 {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0)
-}
-
-pub(crate) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// Unit ids are game identifiers such as `npc_dota_neutral_alpha_wolf`.

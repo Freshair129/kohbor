@@ -1,7 +1,8 @@
+use crate::util::lock;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 
 const SCHEMA_VERSION: u8 = 1;
 pub(crate) const FILE_NAME: &str = "audio-prefs.json";
@@ -143,12 +144,6 @@ impl AudioPrefsService {
         *current = updated;
         Ok((updated, true))
     }
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 #[cfg(test)]
