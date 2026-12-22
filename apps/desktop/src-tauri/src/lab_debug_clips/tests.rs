@@ -767,15 +767,18 @@ fn every_debug_clip_reference_is_behind_the_lab_feature() {
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let lab = fs::read_to_string(src.join("lab.rs")).unwrap();
     let lines: Vec<&str> = lab.lines().collect();
-    let declaration = lines
-        .iter()
-        .position(|line| line.trim() == "pub(crate) mod debug_clips;")
-        .expect("module declaration");
-    assert_eq!(
-        lines[declaration - 1].trim(),
-        "#[path = \"lab_debug_clips/mod.rs\"]"
-    );
-    assert_eq!(lines[declaration - 2].trim(), "#[cfg(feature = \"lab\")]");
+    let assert_gated_module = |name: &str, file: &str| {
+        let declaration = lines
+            .iter()
+            .position(|line| line.trim() == format!("pub(crate) mod {name};"))
+            .expect("module declaration");
+        assert_eq!(
+            lines[declaration - 1].trim(),
+            format!("#[path = \"{file}\"]")
+        );
+        assert_eq!(lines[declaration - 2].trim(), "#[cfg(feature = \"lab\")]");
+    };
+    assert_gated_module("debug_clips", "lab_debug_clips/mod.rs");
     for (index, line) in lines.iter().enumerate() {
         if line.contains("debug_clips::") {
             let guarded = lines[index.saturating_sub(3)..index]
@@ -788,7 +791,8 @@ fn every_debug_clip_reference_is_behind_the_lab_feature() {
             );
         }
     }
-    let host = fs::read_to_string(src.join("capture_host.rs")).unwrap();
+    let hooks = src.join("capture_host").join("worker_scoreboard.rs");
+    let host = fs::read_to_string(&hooks).unwrap();
     let lines: Vec<&str> = host.lines().collect();
     let mut calls = 0;
     for (index, line) in lines.iter().enumerate() {
@@ -804,12 +808,25 @@ fn every_debug_clip_reference_is_behind_the_lab_feature() {
                 && lines[index - 2].trim() == "#[cfg(feature = \"lab\")]");
         assert!(
             guarded,
-            "capture_host.rs:{} is not behind the lab feature",
+            "capture_host/worker_scoreboard.rs:{} is not behind the lab feature",
             index + 1
         );
     }
     assert_eq!(calls, 4, "one sample hook and three trigger hooks");
-    // No other source file refers to the module.
+    // No other source file refers to the module, except the one call with which the UI
+    // evidence host records whether the clips are on. That whole module is lab-only.
+    assert_gated_module("ui_evidence", "lab_ui_evidence/mod.rs");
+    let evidence_host = src.join("lab_ui_evidence").join("host.rs");
+    let references: Vec<String> = fs::read_to_string(&evidence_host)
+        .unwrap()
+        .lines()
+        .filter(|line| line.contains("debug_clips::"))
+        .map(|line| line.trim().to_owned())
+        .collect();
+    assert_eq!(
+        references,
+        ["debug_clips_enabled: crate::lab::debug_clips::requested(),"]
+    );
     let mut stack = vec![src.clone()];
     while let Some(dir) = stack.pop() {
         for entry in fs::read_dir(&dir).unwrap() {
@@ -821,7 +838,11 @@ fn every_debug_clip_reference_is_behind_the_lab_feature() {
                 continue;
             }
             let name = path.file_name().unwrap().to_string_lossy().into_owned();
-            if name == "lab.rs" || name == "capture_host.rs" || !name.ends_with(".rs") {
+            if path == src.join("lab.rs")
+                || path == hooks
+                || path == evidence_host
+                || !name.ends_with(".rs")
+            {
                 continue;
             }
             let text = fs::read_to_string(&path).unwrap_or_default();
