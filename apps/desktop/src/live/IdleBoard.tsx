@@ -1,3 +1,4 @@
+import { HeroPortrait } from "../deck/HeroPortrait";
 import { idleBoardCopy, type IdleActionKind, type IdleBoardView } from "./idleBoardModel";
 import "./idleBoard.css";
 
@@ -53,12 +54,15 @@ export function IdleBoard({ view, locale, busy, notice, onAction, onOpenSummary,
               <p className="idle-hint">{lastMatch.emptyHint}</p>
             </>}
             {lastMatch.state === "ready" && <>
-              <div className="idle-last-row">
-                <strong className="idle-hero">{lastMatch.heroName}</strong>
-                <span className="idle-result" data-result={lastMatch.result ?? "unknown"}>{lastMatch.resultLabel}</span>
-                <span>{text.kda} {lastMatch.kda}</span>
-                <span>{lastMatch.duration}</span>
-                <span className="idle-age">{lastMatch.ageText}</span>
+              <div className="idle-last-match">
+                <HeroPortrait heroId={lastMatch.heroId} size="lg" alt={lastMatch.heroName} />
+                <div className="idle-last-row">
+                  <strong className="idle-hero">{lastMatch.heroName}</strong>
+                  <span className="idle-result" data-result={lastMatch.result ?? "unknown"}>{lastMatch.resultLabel}</span>
+                  <span>{text.kda} {lastMatch.kda}</span>
+                  <span>{lastMatch.duration}</span>
+                  <span className="idle-age">{lastMatch.ageText}</span>
+                </div>
               </div>
               <div className="idle-last-actions">
                 {lastMatch.canOpenSummary && <button type="button" className="idle-secondary" onClick={onOpenSummary}>{text.openSummary}</button>}
@@ -73,7 +77,7 @@ export function IdleBoard({ view, locale, busy, notice, onAction, onOpenSummary,
             {today.state === "loading" && <p className="idle-muted">{text.loading}</p>}
             {(today.state === "none_today" || today.state === "unavailable") && <p className="idle-muted" role="status">{today.message}</p>}
             {today.state === "ready" && <>
-              <p className="idle-today-value">{today.matches} · {today.wins}/{today.losses} · {today.winRate === null ? "—" : `${today.winRate}%`}</p>
+              <p className="idle-today-value">{text.matchCount(today.matches!)} · {today.wins}/{today.losses} · {today.winRate === null ? "—" : `${today.winRate}%`}</p>
               {today.scopeLabel && <p className="idle-hint">{today.scopeLabel}</p>}
             </>}
             <div className="idle-last-actions">
