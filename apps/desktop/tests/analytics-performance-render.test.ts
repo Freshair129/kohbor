@@ -63,6 +63,12 @@ test("a missing value prints a dash and an unknown count, never a zero", () => {
   const out = html(el(tab.PerformanceView, { locale: "en", model: model.buildPerformanceView({ current: { ...CURRENT, digest: perfDigest({ hd: null }) }, library, digests }) }));
   assert.match(out, /—/);
   assert.match(out, /1 unknown/);
+  assert.match(out, /needs at least 3 known values|ต้องมีอย่างน้อย 3 ค่า/);
+  const hd = out.match(/<tr data-metric="heroDamage">[\s\S]*?<\/tr>/)![0];
+  assert.equal((hd.match(/—/g) ?? []).length, 3, "this match (also unknown here), mean and median all print a dash");
+  const cells = hd.match(/<td[^>]*>.*?<\/td>/g)!;
+  assert.match(cells[1], /—/, "mean prints a dash when fewer than 3 values are known");
+  assert.match(cells[2], /—/, "median prints a dash when fewer than 3 values are known");
   assert.equal(/>0</.test(out.replace(/<th[\s\S]*?<\/th>/g, "")), false);
 });
 

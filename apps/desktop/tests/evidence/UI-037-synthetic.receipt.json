@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "receipt_id": "ui-037-synthetic-20261216-9bcb5fcd",
+  "receipt_id": "ui-037-synthetic-20261218-4c3fcc9e",
   "spec_version": "0.3.6",
   "requirement_ids": [
     "UI-037"
@@ -8,9 +8,9 @@
   "scenario_id": "AC-UI-037",
   "evidence_class": "synthetic",
   "status": "PASS",
-  "source_revision": "9bcb5fcd526864019e81168761553f538e99a933bb321fe197dd1b43a1edda9c",
-  "artifact_sha256": "16b28d723386b8c8a87aa6c1c980d4872730d03892cdb13554eb373391d32df5",
-  "executed_at_utc": "2026-12-15T17:29:16Z",
+  "source_revision": "4c3fcc9e84c84c3f5f488d5f99e148f5ea621b8beb86f459841ac684ddc241e7",
+  "artifact_sha256": "c9821a73e33efb86f05d5cfb5b0ed2209e0824fb83160119d87749045a04a9f2",
+  "executed_at_utc": "2026-12-17T21:14:03Z",
   "operator": "Claude Sonnet 5.5 session (analytics-next); automated synthetic tests only, no owner acceptance claimed",
   "environment": {
     "os_build": null,
@@ -26,7 +26,7 @@
   "raw_evidence_paths": [
     "apps/desktop/tests/evidence/UI-037-node-tests.txt"
   ],
-  "observed_result": "Synthetic AC-UI-037 checks passed: 94 of 94 tests in the six Analytics test files, 1359 of 1359 in the full desktop Node suite, and tsc --noEmit exited 0. Counts of 0, 2, 3 and 5 earlier same-hero matches, other heroes, newer matches, a different patch, an unknown patch, an unknown own hero, an unknown date, a missing value in turn for each of the six compared values, and the not-ready and no-digest cases were exercised on invented digests.",
+  "observed_result": "Synthetic AC-UI-037 checks passed: 100 of 100 tests in the six Analytics test files and tsc --noEmit exited 0; the full desktop Node suite ran 1661 tests with 1660 passed, 0 failed (1 not counted as passed). Counts of 0, 2, 3 and 5 earlier same-hero matches, other heroes, newer matches, a different patch, an unknown patch, an unknown own hero, an unknown date and the not-ready and no-digest cases were exercised on invented digests. Per metric: with 3 matches and one missing value that metric shows no mean or median (2 known of 3 needed) for each of the six compared values, and with 4 matches and one missing value 3 known values show the statistics.",
   "limitations": [
     "source_revision is SHA-256 over the 13-path snapshot (sorted UTF-8 paths, NUL, 8-byte big-endian content length, file bytes, NUL) of the changed source and test files listed in the commit; the receipt, the raw log and package-manifest.json are excluded.",
     "Only invented digests were used. No real replay, no real library, no Dota process and no running desktop app was touched, so nothing here shows the numbers match what a player sees; the native class stays NOT_RUN and new_build_status stays NOT_RUN for that reason.",

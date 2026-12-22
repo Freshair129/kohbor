@@ -8,7 +8,7 @@ export interface PerformanceLeftOut { matchId: string; reason: string; reasonTh:
 export interface PerformanceMetricRow {
   id: PerfMetricDef["id"]; th: string; en: string;
   current: { value: number | null; reason: string | null };
-  mean: number | null; median: number | null; n: number; unknown: number;
+  mean: number | null; median: number | null; n: number; unknown: number; enough: boolean;
 }
 export interface PerformanceView {
   state: PerformanceState; required: number; counted: number; found: number;
