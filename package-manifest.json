@@ -33,8 +33,8 @@
     },
     {
       "path": "Cargo.toml",
-      "bytes": 1052,
-      "sha256": "d747137ab328bb9a85ecf1ff26819c83fbe6da8a4987c2125c3421ff467ac095"
+      "bytes": 1028,
+      "sha256": "8a743151fe1c339490fc6b3e5bccfb9ebff97ee2ae40109d87c57e38c87f12c4"
     },
     {
       "path": "GUIDE-TH.md",
@@ -17133,8 +17133,8 @@
     },
     {
       "path": "crates/kohbor-measure/src/copy.rs",
-      "bytes": 6477,
-      "sha256": "386176e43a08bd1132039ab86be701577826ce4f860a15b58d929786f85d3731"
+      "bytes": 7179,
+      "sha256": "68e4729b7f3b78b6072ddcd0e1296e14429a4a3161787b1e221cae4849cd3cb8"
     },
     {
       "path": "crates/kohbor-measure/src/engine.rs",
@@ -17154,12 +17154,12 @@
     {
       "path": "crates/kohbor-measure/src/spec.rs",
       "bytes": 13714,
-      "sha256": "6acc1dbd6a4240157875cb49bb649226f052847c96a78e3a43f3ed2265c7df4f"
+      "sha256": "8be120038c59408bc524f837fcc101830e3a6504fcbdb4f7e6d03fd41233f2f1"
     },
     {
       "path": "crates/kohbor-measure/tests/measure.rs",
-      "bytes": 30787,
-      "sha256": "cf40e4db4d29c362e4d022003a15d46bae122beb8a099750e2b1fd2f76f6cc4d"
+      "bytes": 31052,
+      "sha256": "b9ca7b8a76d276ad6ee371d24dc5b7e64db06ac65cbadf84c5acd8226480ac78"
     },
     {
       "path": "crates/kohbor-memory/Cargo.toml",
@@ -17778,8 +17778,8 @@
     },
     {
       "path": "docs/data/README.md",
-      "bytes": 8794,
-      "sha256": "f47536ddd3046f8b3bdda5250b197081ad9bd9bacdb52da5a90966c80ba9c1a0"
+      "bytes": 8740,
+      "sha256": "d164dddc5f7619320a87ee8efa2e529b42716bf15714ecac5a6b8fb131a8629c"
     },
     {
       "path": "docs/data/capture-findings.json",
@@ -19633,8 +19633,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 11695,
-      "sha256": "41da2085f5611c472837958f02421944ac8946feee34b0aa7e9da15d5e109b98"
+      "bytes": 11485,
+      "sha256": "d95c0229f398f7722a9b71dfb756435604ce273878261f567e1835e1a09a181c"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -19748,8 +19748,8 @@
     },
     {
       "path": "supabase/sql/20261222120000_measure_health.sql",
-      "bytes": 7177,
-      "sha256": "25c13a8f831d17b134b90fbbbedddce216127fbe7943520080c95cfb924f423b"
+      "bytes": 7059,
+      "sha256": "5c75af6cfe85588a423ca139f031a35659ca38a7ab29dadcce3844658334cc36"
     },
     {
       "path": "supabase/sql/20261222150000_measure_health_caps_prune.sql",
