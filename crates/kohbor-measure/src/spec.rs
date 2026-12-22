@@ -8,7 +8,7 @@ use serde_json::{json, Map, Value};
 
 pub const PURPOSE: &str = "P-HEALTH";
 /// Raised when the purpose, a field, the recipient, a vendor category or the retention changes (MEASURE-001).
-pub const CONSENT_VERSION: u32 = 1;
+pub const CONSENT_VERSION: u32 = 2;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DropReason {
