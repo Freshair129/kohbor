@@ -134,8 +134,8 @@ test("OrbStage hands the disc scale to the ring (source check)", () => {
   assert.match(stage, /<VoiceRingMark[^>]*scale=\{cue\.scale\}/);
 });
 
-test("OrbStage clears the failed mark after the hold because the host sends no clearing signal (source check)", () => {
+test("OrbStage clears the failed mark and a stale mark after their hold (source check)", () => {
   const stage = readFileSync(fileURLToPath(new URL("../src/orb/OrbStage.tsx", import.meta.url)), "utf8");
-  assert.match(stage, /FAILED_HOLD_MS/);
-  assert.match(stage, /state === "failed" && current\.turn === turn \? null : current/);
+  assert.match(stage, /ringHoldMs\(ringSignal\.state\)/);
+  assert.match(stage, /current === ringSignal \? null : current/);
 });
