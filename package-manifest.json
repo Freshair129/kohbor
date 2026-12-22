@@ -16268,8 +16268,8 @@
     },
     {
       "path": "apps/website/index.html",
-      "bytes": 78895,
-      "sha256": "c71a03fc34bad54adbbcf1119a4b876460c60487cfae10999975f46d60398db7"
+      "bytes": 78687,
+      "sha256": "03e2e9b2aebd9a913af6dcc3e8fed1487b1fc116675c176883d476becb2b8ab5"
     },
     {
       "path": "apps/website/js/admin.js",
