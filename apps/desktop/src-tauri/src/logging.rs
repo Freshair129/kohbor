@@ -283,6 +283,39 @@ mod round3_tests {
         assert_eq!(entry.msg, "probe [redacted]");
     }
 
+    const UNRELATED_PANIC_PROBE: &str = "KOHBOR_TEST_UNRELATED_PANIC_PROBE";
+
+    /// Child half of the test below; it does nothing when run by hand.
+    #[test]
+    #[ignore = "run in a child process by a_failing_test_keeps_its_panic_text_after_the_hook_is_installed"]
+    fn unrelated_panic_probe() {
+        if std::env::var_os(UNRELATED_PANIC_PROBE).is_some() {
+            install_panic_hook();
+            panic!("text of an unrelated failing test");
+        }
+    }
+
+    /// The hook is process-wide, so one test that installs it used to hide the assertion text
+    /// of every other failing test in this binary.
+    #[test]
+    fn a_failing_test_keeps_its_panic_text_after_the_hook_is_installed() {
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "logging::round3_tests::unrelated_panic_probe",
+                "--ignored",
+            ])
+            .env(UNRELATED_PANIC_PROBE, "1")
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(!output.status.success(), "the child test must fail");
+        assert!(
+            stdout.contains("text of an unrelated failing test"),
+            "the failure report lost the panic text: {stdout}"
+        );
+    }
+
     #[test]
     fn reentrant_panic_reporting_uses_message_free_fallback() {
         install_panic_hook();
@@ -1831,8 +1864,12 @@ fn panic_stderr(line: u32, column: u32) {
 pub fn install_panic_hook() {
     PANIC_HOOK.get_or_init(|| {
         // The previous hook is intentionally not called: it would receive and
-        // print the original unredacted payload, including in debug builds.
-        std::panic::set_hook(Box::new(|info| {
+        // print the original unredacted payload, including in debug builds. A test build
+        // keeps it only for panics of tests that did not install a scoped logger; without
+        // it, one logging test hides the assertion text of every other failing test.
+        #[cfg(test)]
+        let previous = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |info| {
             let line = info.location().map_or(0, |location| location.line());
             let column = info.location().map_or(0, |location| location.column());
             if PANIC_ACTIVE
@@ -1857,6 +1894,12 @@ pub fn install_panic_hook() {
                 .try_with(|active| active.try_borrow().ok().and_then(|logger| logger.clone()))
                 .ok()
                 .flatten();
+            #[cfg(test)]
+            if scoped.is_none() {
+                previous(info);
+                let _ = PANIC_ACTIVE.try_with(|active| active.set(false));
+                return;
+            }
             #[cfg(not(test))]
             let scoped: Option<Arc<Logger>> = None;
             if let Some(logger) = scoped.as_ref().or_else(|| GLOBAL.get()) {
