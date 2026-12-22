@@ -30,6 +30,10 @@
 .idle-secondary { min-height: 40px; padding: 8px 18px; border: 1px solid var(--line); border-radius: var(--r-control, 6px); background: var(--ground); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
 .idle-muted, .idle-hint { margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
 .idle-muted { font-size: 15px; }
+.idle-skeleton { display: grid; gap: 10px; min-width: 0; }
+.idle-skeleton span { height: 14px; border-radius: 4px; background: var(--line); }
+.idle-skeleton span:nth-child(2) { width: 80%; }
+.idle-skeleton span:nth-child(3) { width: 55%; }
 .idle-today-value { margin: 0; font-size: 24px; font-variant-numeric: tabular-nums; }
 .idle-pack { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; min-height: 56px; padding: 12px 20px; border: 1px solid var(--warning); border-radius: var(--r-card, 10px); background: var(--warning-surface, var(--surface)); font-size: 15px; }
 .idle-board[data-dimmed="true"] .idle-card, .idle-board[data-dimmed="true"] .idle-pack { opacity: 0.6; }
