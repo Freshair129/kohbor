@@ -60,6 +60,10 @@ impl TopologySnapshot {
     pub(crate) fn signature(&self) -> &str {
         &self.signature
     }
+
+    pub(crate) fn control_window_fact(&self) -> Option<&ControlWindowFact> {
+        self.control_window.as_ref()
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]

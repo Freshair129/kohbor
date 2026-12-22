@@ -9,27 +9,27 @@ export const ACCOUNT_COPY = {
   th: {
     "guest.title": "บัญชี (ไม่บังคับ)",
     "guest.body": "ทุกอย่างในเครื่องนี้ใช้ได้โดยไม่ต้องเข้าสู่ระบบ บัญชีมีไว้สำหรับเพื่อนและรายชื่อแชร์เท่านั้น",
-    "signin.action": "เข้าสู่ระบบด้วย Google (เปิดเบราว์เซอร์)",
+    "signin.action": "Login with Kohbor",
     // TODO(legal-review): confirm this Supabase account-data disclosure before shipping.
     "signin.promise": "การเข้าสู่ระบบเป็นทางเลือก ฟีเจอร์ในเครื่องยังใช้ได้แม้ไม่เข้าสู่ระบบ",
     // The disclosure wording in both locales is pending legal review.
-    "signin.receives": "เกาะเบาะได้รับอีเมล ชื่อ และรูปโปรไฟล์ Google ของคุณผ่าน Supabase Auth และ Supabase จัดเก็บข้อมูลเหล่านี้เป็นข้อมูลบัญชี",
-    "signin.alpha": "ช่วงทดสอบ: เข้าสู่ระบบได้เฉพาะบัญชี Google ที่ได้รับเชิญ",
-    "guest.no_google": "ไม่มีบัญชี Google ก็ไม่เป็นไร ใช้ต่อแบบไม่เข้าสู่ระบบได้ครบทุกอย่างในเครื่อง",
+    "signin.receives": "สมัครบัญชีบนเว็บด้วย Google แล้วเข้าสู่ระบบด้วยชื่อบัญชีและรหัสผ่านเกาะเบาะ เกาะเบาะได้รับอีเมล ชื่อ และรูปโปรไฟล์ของบัญชีคุณผ่าน Supabase Auth",
+    "signin.alpha": "ช่วงทดสอบ: เข้าสู่ระบบได้เฉพาะบัญชีที่ได้รับเชิญ",
+    "guest.no_google": "ยังไม่มีบัญชี สมัครบนเว็บได้ ฟีเจอร์ในเครื่องยังใช้ได้โดยไม่ต้องเข้าสู่ระบบ",
     "signin.not_open": "บริการบัญชียังไม่เปิด ยังเข้าสู่ระบบไม่ได้ในรุ่นนี้",
     "signin.in_match": "คุณอยู่ในแมตช์ เข้าสู่ระบบได้หลังจบแมตช์ เราจะไม่เปิดเบราว์เซอร์ทับเกม",
     "action.in_match": "คุณอยู่ในแมตช์ จัดการบัญชีได้หลังจบแมตช์",
     "code.none": "รหัสเพื่อน: ยังไม่มี",
     "handoff.title": "ทำต่อในเบราว์เซอร์ให้เสร็จ",
-    "handoff.step1": "เลือกบัญชี Google ในเบราว์เซอร์ที่เราเพิ่งเปิดให้",
+    "handoff.step1": "กรอกชื่อบัญชีและรหัสผ่านบนหน้าเว็บเกาะเบาะที่เราเพิ่งเปิดให้",
     "handoff.step2": "กลับมาที่เกาะเบาะ หน้านี้จะไปต่อเอง",
     "handoff.waiting": "กำลังรอเบราว์เซอร์ · หมดเวลาใน {m:ss}",
     "handoff.cancel": "ยกเลิก",
     "handoff.reopen": "เปิดเบราว์เซอร์อีกครั้ง",
-    "handoff.no_password": "เข้าสู่ระบบเฉพาะในเบราว์เซอร์ อย่าพิมพ์ข้อมูลบัญชีในแอปนี้",
+    "handoff.no_password": "กรอกรหัสผ่านในเบราว์เซอร์เท่านั้น อย่าพิมพ์ในแอปนี้",
     "handoff.cancelled": "ยกเลิกการเข้าสู่ระบบแล้ว ยังไม่มีอะไรเปลี่ยนแปลง",
     "checking.title": "กำลังตรวจสอบกับเกาะเบาะ",
-    "checking.step1": "เลือกบัญชี Google แล้ว",
+    "checking.step1": "เข้าสู่ระบบบนเว็บแล้ว",
     "checking.step2": "กำลังเปิดบัญชีเกาะเบาะของคุณ ใช้เวลาไม่นาน",
     "checking.close_tab": "ปิดแท็บเบราว์เซอร์นั้นได้แล้ว",
     "name.title": "ตั้งชื่อที่เพื่อนจะเห็น",
@@ -133,25 +133,25 @@ export const ACCOUNT_COPY = {
   en: {
     "guest.title": "Account (optional)",
     "guest.body": "Everything on this PC works without signing in. An account is only for friends and the Share list.",
-    "signin.action": "Sign in with Google (opens your browser)",
+    "signin.action": "Login with Kohbor",
     "signin.promise": "Sign-in is optional; local features stay available if you skip it.",
-    "signin.receives": "Kohbor receives your Google email, name, and profile picture through Supabase Auth. Supabase stores these account details.",
-    "signin.alpha": "Test period: only invited Google accounts can sign in.",
-    "guest.no_google": "No Google account? That is fine. Everything on this PC keeps working without one.",
+    "signin.receives": "Sign up on the website with Google, then sign in with your Kohbor account name and password. Kohbor receives your account's email, name and profile picture through Supabase Auth.",
+    "signin.alpha": "Test period: only invited accounts can sign in.",
+    "guest.no_google": "No account yet? Sign up on the website. Everything on this PC keeps working without one.",
     "signin.not_open": "The account service is not open yet. You cannot sign in in this version.",
     "signin.in_match": "You are in a match. You can sign in when it ends. We will not open a browser over your game.",
     "action.in_match": "You are in a match. Account changes are available when it ends.",
     "code.none": "Friend code: none yet",
     "handoff.title": "Finish signing in in your browser",
-    "handoff.step1": "Choose your Google account in the browser we just opened.",
+    "handoff.step1": "Enter your account name and password on the Kohbor page we just opened.",
     "handoff.step2": "Come back to Kohbor. This page continues by itself.",
     "handoff.waiting": "Waiting for your browser · times out in {m:ss}",
     "handoff.cancel": "Cancel",
     "handoff.reopen": "Open the browser again",
-    "handoff.no_password": "Complete sign-in only in your browser. Do not enter account details in this app.",
+    "handoff.no_password": "Enter your password only in the browser. Do not type it in this app.",
     "handoff.cancelled": "Sign-in cancelled. Nothing has changed.",
     "checking.title": "Checking with Kohbor",
-    "checking.step1": "Google account chosen.",
+    "checking.step1": "Signed in on the website.",
     "checking.step2": "Opening your Kohbor account. This takes a moment.",
     "checking.close_tab": "You can close that browser tab now.",
     "name.title": "Choose the name your friends see",
@@ -254,6 +254,26 @@ export const ACCOUNT_COPY = {
   },
 } as const satisfies Record<AccountLocale, Record<string, string>>;
 
+/**
+ * Wording for the four optional sign-in lines, used only when the native status carries a required-sign-in gate
+ * (flag-on builds). Flag-off builds keep the shipped wording above. UNREVIEWED: Thai wording is pending owner review;
+ * the English text is a translation.
+ */
+export const ACCOUNT_REQUIRED_COPY = {
+  th: {
+    "guest.title": "บัญชี",
+    "guest.body": "ต้องเข้าสู่ระบบก่อนใช้งานเกาะเบาะ ข้อมูลในเครื่องนี้ยังอยู่เมื่อออกจากระบบ บัญชียังใช้กับเพื่อนและรายชื่อแชร์ด้วย",
+    "signin.promise": "ต้องเข้าสู่ระบบด้วยบัญชีเกาะเบาะก่อนจึงจะใช้งานต่อได้",
+    "guest.no_google": "ยังไม่มีบัญชี สมัครบนเว็บได้ ข้อมูลในเครื่องนี้จะไม่ถูกลบ",
+  },
+  en: {
+    "guest.title": "Account",
+    "guest.body": "Sign-in is required to use Kohbor. Your data on this PC stays when you sign out. The account also covers friends and the Share list.",
+    "signin.promise": "You need to sign in with your Kohbor account to keep using Kohbor.",
+    "guest.no_google": "No account yet? Sign up on the website. Your data on this PC is not deleted.",
+  },
+} as const satisfies Record<AccountLocale, Partial<Record<keyof typeof ACCOUNT_COPY.en, string>>>;
+
 export const ACCOUNT_SCREEN_IDS: readonly AccountScreenId[] = [
   "A1", "A1b", "A1c", "A2", "A3", "A4", "A4e", "A5", "A5b", "A6", "A7", "A7b", "A7c", "A8", "A8b",
   "E1", "E2", "E3", "E5", "E6", "X1", "X2",
@@ -286,6 +306,8 @@ export const ACCOUNT_SCREEN_COPY_KEYS: Readonly<Record<AccountScreenId, readonly
 
 type AccountViewState = AccountSnapshot["state"];
 export type AccountViewModel = {
+  /** True when the native status carries a required-sign-in gate; the optional sign-in wording is replaced. */
+  signInRequired: boolean;
   locale: AccountLocale;
   screenId: AccountScreenId;
   invitedOnly: boolean;
@@ -331,8 +353,9 @@ export function countGraphemeClusters(value: string, locale = "th"): number {
   return [...new Intl.Segmenter(locale, { granularity: "grapheme" }).segment(value)].length;
 }
 
-export function accountCopy(locale: AccountLocale, key: keyof typeof ACCOUNT_COPY.en, values: Record<string, string | number> = {}): string {
-  const template = ACCOUNT_COPY[locale][key] as string;
+export function accountCopy(locale: AccountLocale, key: keyof typeof ACCOUNT_COPY.en, values: Record<string, string | number> = {}, signInRequired = false): string {
+  const required = signInRequired ? (ACCOUNT_REQUIRED_COPY[locale] as Partial<Record<string, string>>)[key] : undefined;
+  const template = required ?? (ACCOUNT_COPY[locale][key] as string);
   return template.replace(/\{([^}]+)\}/g, (match, name: string) => String(values[name] ?? match));
 }
 
@@ -350,7 +373,7 @@ export function accountControlStatus(snapshot: AccountSnapshot, locale: AccountL
               : snapshot.state === "service_unavailable" ? "err.service.head"
                 : snapshot.state === "session_revoked" ? "revoked.head"
                   : snapshot.state === "paused_new_device" ? "newdevice.head" : "delete.title";
-  return accountCopy(locale, key);
+  return accountCopy(locale, key, {}, snapshot.gate !== undefined);
 }
 
 export function resolveAccountScreen(snapshot: AccountSnapshot, now = Date.now()): AccountScreenId {
@@ -388,8 +411,9 @@ export function resolveAccountScreen(snapshot: AccountSnapshot, now = Date.now()
 export function buildAccountViewModel(snapshot: AccountSnapshot, locale: AccountLocale, now = Date.now()): AccountViewModel {
   const screenId = resolveAccountScreen(snapshot, now);
   const copyKeys = ACCOUNT_SCREEN_COPY_KEYS[screenId];
-  const copy = Object.fromEntries(copyKeys.map((key) => [key, accountCopy(locale, key)]));
-  const title = accountCopy(locale, titles[screenId]);
+  const signInRequired = snapshot.gate !== undefined;
+  const copy = Object.fromEntries(copyKeys.map((key) => [key, accountCopy(locale, key, {}, signInRequired)]));
+  const title = accountCopy(locale, titles[screenId], {}, signInRequired);
   const graphemeCount = snapshot.displayName === null ? 0 : countGraphemeClusters(snapshot.displayName, locale);
   const signInUnavailable = !snapshot.serviceOpen || snapshot.liveMatch;
   const signInReason = snapshot.liveMatch ? accountCopy(locale, "signin.in_match")
@@ -412,6 +436,7 @@ export function buildAccountViewModel(snapshot: AccountSnapshot, locale: Account
   return {
     locale,
     screenId,
+    signInRequired,
     invitedOnly: snapshot.invitedOnly,
     handoffPurpose: snapshot.handoffPurpose,
     title,

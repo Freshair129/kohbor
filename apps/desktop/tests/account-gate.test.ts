@@ -125,7 +125,7 @@ test("screen resolution covers every state of the build plan", () => {
 test("Thai wording is the plan's proposal, unreviewed, and has no 'optional' claim", () => {
   const th = (key: string, values?: Record<string, string | number>) => gate.gateCopy("th", key as never, values);
   assert.equal(th("g1.title"), "เข้าสู่ระบบก่อนเริ่มใช้งาน");
-  assert.equal(th("g1.action"), "เข้าสู่ระบบด้วย Google");
+  assert.equal(th("g1.action"), "Login with Kohbor");
   assert.equal(th("g3.title"), "ต้องต่อเน็ตเพื่อเข้าสู่ระบบครั้งแรก");
   assert.equal(th("g3.action"), "ลองเชื่อมต่ออีกครั้ง");
   assert.equal(th("g4b.line", { n: 3 }), "ต้องต่อเน็ตเพื่อตรวจสอบบัญชีภายใน 3 วัน");

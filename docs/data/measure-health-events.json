@@ -58,6 +58,15 @@
     "sent_log_entries": 50,
     "note": "Recorded before the first send (MEASURE-002). When the queue is full or an event is older than the age cap, the oldest are dropped, not sent late. The four values (200 items, 7 days, back-off 30-900 s, sent-log 50) are owner-accepted 2026-12-22 (chat, agent-recorded); the owner may change them."
   },
+  "server_caps": {
+    "home": "table measure.limits (supabase/sql/20261222150000_measure_health_caps_prune.sql), the only place the numbers live; a change is one UPDATE",
+    "install_events_per_day": 50,
+    "install_consent_per_day": 10,
+    "global_events_per_day": 1000,
+    "global_consent_per_day": 200,
+    "retention_months": 12,
+    "note": "Conservative defaults for the invite-only alpha (at most 20 invitees x 50 events), written by an agent and NOT owner-decided; owner-tunable. Per UTC day. A delete request and a revoke for an existing consent are never capped. Not applied to the project until the owner orders it."
+  },
   "control_requests": {
     "consent": {"fields": ["installation_id", "purpose", "state", "consent_version", "time"], "purpose_values": ["P-HEALTH"], "state_values": ["granted", "revoked"]},
     "delete": {"fields": ["installation_id", "purpose"], "purpose_values": ["P-HEALTH"]}

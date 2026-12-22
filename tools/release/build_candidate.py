@@ -35,7 +35,9 @@ BUILD_ARGS = [
     "nsis",
     "--features",
     # DEC-ALPHA-SUPERUSER (owner, 2026-11-24): the super-user alpha ships the Lab build with the updater.
-    "lab,updater",
+    # DEC-REQUIRED-SIGNIN-GATE-20261216 (owner): the required-sign-in gate is switched on for alpha.6;
+    # the flag stays off in every other build.
+    "lab,updater,required-signin",
     "--config",
     str(RELEASE_CONFIG),
     "--",

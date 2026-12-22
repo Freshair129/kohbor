@@ -1,4 +1,4 @@
-//! Lab host adapters for LAB-003. All platform reads happen on the evidence worker.
+//! Lab host adapters for LAB-003.
 
 use super::budget::TriggerRequest;
 use super::config::{self, ConfigLoad, UiEvidenceConfig};
@@ -6,6 +6,7 @@ use super::model::{
     self, BuildProfile, DraftScreen, GsiOwnership, HostCaptureRecord, HostGsiRecord, HostPhase,
     Nullable, SteamStateRecord, SwitchEnvironment, TriggerKind, TriggerRecord, TriggerSource,
 };
+use super::observer::PreparedObserver;
 use super::service::{
     self, BuildInfo, ControlFacts, DotaFacts, HostFacts, HostFactsSource, LogField, LogLevel,
     LogSink, RendererReport, ServiceDeps, StartError, StatusSnapshot, SubmitResult, SystemClock,
@@ -69,6 +70,11 @@ pub(crate) trait HostStateSource: Send + Sync {
 pub(crate) struct HostFactsAdapter {
     source: Arc<dyn HostStateSource>,
     renderer_reports: Arc<super::report::RendererReportStore>,
+}
+
+pub(crate) struct StartedService {
+    pub(crate) handle: service::Handle,
+    pub(crate) observer: PreparedObserver,
 }
 
 impl HostFactsAdapter {
@@ -516,7 +522,7 @@ pub(crate) fn start_loaded(
     root: std::path::PathBuf,
     load: ConfigLoad,
     environment_value: Option<&str>,
-) -> Result<Option<service::Handle>, StartError> {
+) -> Result<Option<StartedService>, StartError> {
     let effective = config::effective_enabled(load.config.enabled, environment_value);
     if !effective.enabled {
         return Ok(None);
@@ -524,7 +530,13 @@ pub(crate) fn start_loaded(
     #[cfg(windows)]
     {
         let deps = windows::dependencies(app.clone(), root);
-        service::start_loaded(load, environment_value, deps, log_sink())
+        let observer = PreparedObserver::from_service_sources(
+            Arc::clone(&deps.topology),
+            Arc::clone(&deps.host_facts),
+            &load.config,
+        );
+        let handle = service::start_loaded(load, environment_value, deps, log_sink())?;
+        Ok(handle.map(|handle| StartedService { handle, observer }))
     }
     #[cfg(not(windows))]
     {
@@ -605,7 +617,7 @@ mod windows {
                 .control
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .take()
+                .clone()
                 .map(|observation| {
                     let _ = observation.fact;
                     observation.facts
@@ -653,9 +665,10 @@ mod windows {
                 }),
                 overlays_visible_to_capture:
                     !crate::overlay_capture_exclusion::hide_from_capture_requested(),
-                // No existing setting decides whether names are drawn in the Lab UI. Unknown
-                // blocks Kohbor-side images until the owner identifies that setting.
-                player_names_displayed: None,
+                // No other player's name can be on a Kohbor window: the roster's player_name is
+                // not built. Work that builds it must supply the real value here (design item 8,
+                // option b); `tests/lab_ui_evidence_release_gate.rs` fails until then.
+                player_names_displayed: Some(false),
             }
         }
     }
@@ -1349,6 +1362,9 @@ mod tests {
 
     #[test]
     fn phase_hook_does_nothing_when_the_service_slot_is_empty() {
+        let _slot_guard = service::GLOBAL_SLOT_TEST_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let old = service::uninstall();
         if let Some(old) = old {
             old.shutdown();

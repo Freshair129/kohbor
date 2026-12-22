@@ -13,6 +13,7 @@ import {
   type MediaProbeRequest,
   type ProbeClock,
 } from "./probe";
+import { retryAtStartup } from "./startupRetry";
 import { mediaProbePending, reportMediaProbe, subscribeMediaProbeRequest } from "./runtime";
 
 interface QueuedProbe {
@@ -29,7 +30,8 @@ let pendingFetch: Promise<MediaProbePendingResponse> | null = null;
 let mountedContexts = 0;
 
 function pendingOnceForMountedContext(): Promise<MediaProbePendingResponse> {
-  pendingFetch ??= mediaProbePending();
+  // The promise is shared, so a failure must not be kept from the first, early call.
+  pendingFetch ??= retryAtStartup(mediaProbePending, { cancelled: () => mountedContexts === 0 });
   return pendingFetch;
 }
 

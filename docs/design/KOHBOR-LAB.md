@@ -367,7 +367,15 @@ Each saved clip logs one `lab_debug_clip_saved` line with `id` (= `clip_id`), `f
 
 ### 11.6 Lab UI evidence sets (LAB-003, owner decision 2026-12-20)
 
-Owner decision in chat 2026-12-20 (DEC-LAB-UI-EVIDENCE in the [Decision Log](../governance/DECISION-LOG.md)); design `coord:design/lab-ui-evidence-20261220/DESIGN.md` (an agent proposal) and feasibility report `coord:runs/lab-ui-evidence-spike-20261220/REPORT.md`. Nothing is built yet.
+Owner decision in chat 2026-12-20 (DEC-LAB-UI-EVIDENCE in the [Decision Log](../governance/DECISION-LOG.md)); design `coord:design/lab-ui-evidence-20261220/DESIGN.md` (an agent proposal) and feasibility report `coord:runs/lab-ui-evidence-spike-20261220/REPORT.md`.
+
+Status on 2026-12-22 (source and synthetic evidence only; nothing has run natively, so LAB-003 stays NOT_RUN):
+
+- Built: the capture service and its triggers in `apps/desktop/src-tauri/src/lab_ui_evidence/`, the Lab panel, header chip and renderer reporter in `apps/desktop/src/lab/`, and the verify and pack tool `tools/lab_ui_evidence.py`.
+- Release gate: `apps/desktop/src-tauri/tests/lab_ui_evidence_release_gate.rs` (host) and the Lab bundle test in `apps/desktop/tests/ui-evidence.test.ts` (renderer). Both are source scans.
+- Not built: the hotkey (waits for OD-4) and the exclusive fullscreen method (OD-9).
+- Kohbor-side images are taken (owner's choice in chat 2026-12-22, “ถ่ายได้เลย”; design decision item 8, option b): Kohbor shows no other player's name today (`player_name` is `not_built`), so the host reports names as not displayed. The work that builds player names must supply the real value; the release gate test fails until it does. Images stay unredacted and can show the owner's own names.
+- `KOHBOR_LAB_UI_EVIDENCE=1` is recorded and ignored; only the saved switch turns capture on. `=0` forces it off.
 
 When the build has the `lab` feature, the Lab gate is on and the saved Lab switch is on, a UI or phase event (or the Lab capture button) saves one evidence set under `lab/ui-evidence/`: the monitor that shows Dota 2, the monitor that shows Kohbor (one image when shared) and the control window's rendered view, plus one record and an entry in an append-only hash-chained index. Two monitors give two monitor images; one monitor gives one shared image; an image that cannot be taken is listed with a reason and has no file. There is no timer trigger. Limits, ids, the data model and the owner's manual test flow are in the design. Sets are unredacted, local only, diagnostic only; debug clips (LAB-002) and the minimap recorder (LAB-001) are unchanged.
 

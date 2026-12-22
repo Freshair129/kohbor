@@ -109,7 +109,8 @@ test('Thai and English copy key sets are identical', (context) => {
 
 test('account UI copy contains none of the prohibited identity terms', (context) => {
   if (!viewModelModule) return context.skip('accountViewModel.ts not implemented yet');
-  const forbidden = /\bpassword\b|g-maiden|\bgid\b|\bsteam\b/i;
+  // "password" left this list with CR 2026-12-22: the sign-in copy names the Kohbor account password.
+  const forbidden = /g-maiden|\bgid\b|\bsteam\b/i;
   for (const [locale, values] of Object.entries(viewModelModule.ACCOUNT_COPY)) {
     for (const [key, value] of Object.entries(values as Record<string, string>)) {
       assert.doesNotMatch(value, forbidden, `${locale}.${key}`);
@@ -117,9 +118,9 @@ test('account UI copy contains none of the prohibited identity terms', (context)
   }
 });
 
-test('account disclosure names the Google fields Supabase receives', () => {
-  assert.match(viewModelModule.ACCOUNT_COPY.en['signin.receives'], /Google email, name, and profile picture through Supabase Auth/);
-  assert.match(viewModelModule.ACCOUNT_COPY.th['signin.receives'], /อีเมล ชื่อ และรูปโปรไฟล์ Google/);
+test('account disclosure names the account fields Supabase receives', () => {
+  assert.match(viewModelModule.ACCOUNT_COPY.en['signin.receives'], /email, name and profile picture through Supabase Auth/);
+  assert.match(viewModelModule.ACCOUNT_COPY.th['signin.receives'], /อีเมล ชื่อ และรูปโปรไฟล์/);
 });
 
 test('missing display name stays null in the view-model', (context) => {

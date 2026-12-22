@@ -18,6 +18,7 @@ use super::model::{
     TriggerKind, TriggerSource, UiEvidenceEnabledBy, UnavailableReason, UnavailableRecord,
     WindowState, EVIDENCE_ROLE_TEXT, EVIDENCE_TEXT, REDACTION_TEXT,
 };
+use super::observer::{ObserverFailureSink, ObserverHandle};
 use super::screen_copy::{self, CopiedFrame, CopyRequest, EncodedImage, ScreenSource};
 use super::topology::{
     self, ControlWindowFact, DotaWindowFact, QueryError, TopologySnapshot, TopologySource,
@@ -44,6 +45,8 @@ const INDEX_AND_CLOSE_BOUND: u64 = 64 * 1024;
 const RUN_START_BOUND_BYTES: u64 = 64 * 1024;
 const PNG_PER_PIXEL_OVERHEAD: u64 = 64 * 1024;
 const RENDERER_STALE_MS: u64 = 7_500;
+const UI_EVIDENCE_OBSERVER_FAILED: &str = "UI_EVIDENCE_OBSERVER_FAILED";
+const OBSERVER_UNINSTALL_JOIN_TIMEOUT: Duration = Duration::from_secs(5);
 const SETS_DIR_NAME: &str = "sets";
 const RUNS_DIR_NAME: &str = "runs";
 const LEDGER_FILE_NAME: &str = "ledger.json";
@@ -57,6 +60,8 @@ use worker::{EvidenceStore, FsEvidenceStore, Worker};
 
 static GLOBAL_SLOT: ServiceSlot = ServiceSlot::new();
 static VIEWER_STALE: AtomicBool = AtomicBool::new(false);
+#[cfg(test)]
+pub(crate) static GLOBAL_SLOT_TEST_LOCK: Mutex<()> = Mutex::new(());
 
 pub(crate) trait Clock: super::budget::MonotonicClock + Send + Sync {
     fn wall_utc(&self) -> String;
@@ -212,6 +217,7 @@ pub(crate) struct StatusSnapshot {
     pub(crate) total_cap_bytes: u64,
     pub(crate) skip_counts: BTreeMap<String, u64>,
     pub(crate) last_error: Option<String>,
+    pub(crate) observer_error: Option<String>,
     pub(crate) internal_error_count: u64,
     pub(crate) last_set_time: Option<String>,
     pub(crate) current_topology_class: Option<String>,
@@ -450,6 +456,7 @@ struct Control {
     stop_sent: AtomicBool,
     shutdown_gate: Mutex<()>,
     join: Mutex<Option<JoinHandle<()>>>,
+    observer: Mutex<Option<ObserverHandle>>,
 }
 
 struct SubmissionPermit<'a> {
@@ -472,9 +479,61 @@ pub(crate) struct Handle {
     shared: Arc<SharedStatus>,
     control: Arc<Control>,
     manual_gate: Arc<ManualGate>,
+    started_mono_ms: u64,
 }
 
 impl Handle {
+    pub(crate) fn started_mono_ms(&self) -> u64 {
+        self.started_mono_ms
+    }
+
+    pub(crate) fn attach_observer(&self, observer: ObserverHandle) -> Result<(), ObserverHandle> {
+        let mut slot = self
+            .control
+            .observer
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if slot.is_some() {
+            Err(observer)
+        } else {
+            *slot = Some(observer);
+            Ok(())
+        }
+    }
+
+    pub(crate) fn observer_failure_sink(&self) -> ObserverFailureSink {
+        let shared = Arc::downgrade(&self.shared);
+        Arc::new(move || {
+            if let Some(shared) = shared.upgrade() {
+                mark_observer_failed(&shared);
+            }
+        })
+    }
+
+    fn stop_observer_until(&self, deadline: Option<Instant>) -> bool {
+        let mut slot = self
+            .control
+            .observer
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let Some(observer) = slot.as_mut() else {
+            return true;
+        };
+        let stopped = match deadline {
+            Some(deadline) => {
+                observer.shutdown_timeout(deadline.saturating_duration_since(Instant::now()))
+            }
+            None => {
+                observer.shutdown();
+                true
+            }
+        };
+        if stopped {
+            slot.take();
+        }
+        stopped
+    }
+
     /// A bounded, non-blocking hand-over. Queue-full skips are recorded atomically and logged by
     /// the worker after it next drains the queue.
     pub(crate) fn submit(&self, request: TriggerRequest) -> SubmitResult {
@@ -656,6 +715,7 @@ impl Handle {
             .shutdown_gate
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _ = self.stop_observer_until(None);
         let _ = self.request_stop_until(None);
         let join = self
             .control
@@ -679,6 +739,9 @@ impl Handle {
             Err(std::sync::TryLockError::WouldBlock) => return false,
         };
         let deadline = Instant::now().checked_add(timeout);
+        if !self.stop_observer_until(deadline) {
+            return false;
+        }
         if !self.request_stop_until(deadline) {
             return false;
         }
@@ -749,7 +812,19 @@ pub(crate) fn install_if_empty(handle: Handle) -> Result<(), Handle> {
 }
 
 pub(crate) fn uninstall() -> Option<Handle> {
-    GLOBAL_SLOT.uninstall()
+    let handle = GLOBAL_SLOT.uninstall();
+    if let Some(handle) = handle.as_ref() {
+        let gate = match handle.control.shutdown_gate.try_lock() {
+            Ok(gate) => Some(gate),
+            Err(std::sync::TryLockError::Poisoned(error)) => Some(error.into_inner()),
+            Err(std::sync::TryLockError::WouldBlock) => None,
+        };
+        if let Some(_gate) = gate {
+            let deadline = Instant::now().checked_add(OBSERVER_UNINSTALL_JOIN_TIMEOUT);
+            let _ = handle.stop_observer_until(deadline);
+        }
+    }
+    handle
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -828,6 +903,14 @@ pub(crate) fn submit(request: TriggerRequest) -> SubmitResult {
     GLOBAL_SLOT.try_submit(request)
 }
 
+pub(crate) fn state_agreements(
+    facts: &HostFacts,
+    report: &RendererReport,
+) -> (Agreement, Agreement) {
+    let renderer = make_renderer_state(report);
+    helpers::state_agreements(facts, &renderer)
+}
+
 pub(crate) fn submit_manual_now() -> SubmitResult {
     GLOBAL_SLOT.try_submit_manual()
 }
@@ -856,6 +939,7 @@ fn start_with_store(
     budget_config: BudgetConfig,
 ) -> Result<Handle, StartError> {
     let (sender, receiver) = mpsc::sync_channel(QUEUE);
+    let started_mono_ms = view_capture::monotonic_ms();
     let startup_error = worker::startup_root_error(&deps.root);
     let source = match effective.source {
         EffectiveSource::SavedSetting => "saved_setting",
@@ -905,9 +989,21 @@ fn start_with_store(
             stop_sent: AtomicBool::new(false),
             shutdown_gate: Mutex::new(()),
             join: Mutex::new(Some(join)),
+            observer: Mutex::new(None),
         }),
         manual_gate: Arc::new(ManualGate::new()),
+        started_mono_ms,
     })
+}
+
+fn mark_observer_failed(shared: &SharedStatus) {
+    let mut status = shared
+        .snapshot
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    status.observer_error = Some(UI_EVIDENCE_OBSERVER_FAILED.to_owned());
+    status.last_error = Some(UI_EVIDENCE_OBSERVER_FAILED.to_owned());
+    status.internal_error_count = status.internal_error_count.saturating_add(1);
 }
 
 fn set_last_error(shared: &SharedStatus, code: &str) {
