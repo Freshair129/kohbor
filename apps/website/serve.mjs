@@ -72,13 +72,20 @@ function handleMock(req, res, url) {
     return;
   }
   if (req.method !== 'POST') { res.writeHead(405).end(); return; }
-  req.resume();
+  let sent = '';
+  req.on('data', (chunk) => { if (sent.length < 2000) sent += chunk; });
   req.on('end', () => {
     if (path === '/auth/v1/token') return json(res, 200, { access_token: 'mock-token', user: { email: 'tester@example.com' } });
     if (path === '/functions/v1/alpha-waitlist') {
       if (mock.waitlist === 'down') return json(res, 503, { error: 'unavailable' });
       if (mock.waitlist === 'signin') return json(res, 401, { error: 'signin' });
       return json(res, 200, { queue_position: mock.waitlist === 'invited' ? null : 12, joined_at: '2026-12-16T09:30:00Z', invited: mock.waitlist === 'invited' });
+    }
+    if (path === '/functions/v1/kohbor-account') {
+      // "get" answers no name yet; "set" answers the name sent, so both states of the page can be seen.
+      let body = {};
+      try { body = JSON.parse(sent); } catch { /* answer as "get" */ }
+      return json(res, 200, { login: body.action === 'set' ? body.login || 'tester_01' : null });
     }
     if (path === '/functions/v1/alpha-download') {
       if (mock.download === 'down') return json(res, 503, { error: 'unavailable' });

@@ -17,6 +17,9 @@ This folder holds what runs in the Kohbor Supabase project (ref `wmmvawvfnwdfzxv
 | `functions/alpha-download/index.ts` | Edge Function `alpha-download` (deployed with `verify_jwt` off) | The download gate described in [ALPHA-LAUNCH](../docs/design/ALPHA-LAUNCH.md). |
 | `sql/20261222120000_measure_health.sql` | migration NOT applied (needs the owner's order) | Schema `measure` for P-HEALTH (MEASURE-001 to MEASURE-003): `health_consent`, `health_events` (closed field list, no account id, no IP column), `read_log`, and `record_health_consent`, `ingest_health_event`, `delete_health`, `read_health_events` (logs every read). `service_role` only. RLS on, no client grants. Not run against any database yet. |
 | `functions/measure-health/index.ts`, `validate.ts`, `validate.test.mjs` | Edge Function `measure-health` (NOT deployed; deploy with `verify_jwt` off) | Receives one P-HEALTH event, consent change or delete, validates it against the closed list in `docs/data/measure-health-events.json`, then calls the `measure` functions. Logs nothing. `node --test --test-isolation=none supabase/functions/measure-health/validate.test.mjs` checks the validator against the spec file. |
+| `sql/20261222180000_kohbor_login.sql` | migration NOT applied (needs the owner's order) | `kohbor_login` (account name per user) and `kohbor_login_attempts` (keyed hashes, for throttling), the functions `kohbor_login_begin` and `kohbor_name_check_begin` (`service_role` only), and the Before User Created hook `kohbor_before_user_created`, which refuses any account not created through Google. RLS on, no client grants. Not run against any database yet. |
+| `functions/kohbor-login/` | Edge Function `kohbor-login` (NOT deployed; deploy with `verify_jwt` off) | Sign-in by account name and password for the desktop app. Returns only the tokens and `user_metadata`; an unknown name and a wrong password get the same answer. Logs nothing. Needs no secret; `KOHBOR_SECRET_KEY` (an `sb_secret_` key) lets the auth service see the player's IP. `node --test --test-isolation=none supabase/functions/kohbor-login/login.test.mjs` covers this function, `kohbor-account` and `_shared/session.ts` with fakes. |
+| `functions/kohbor-account/` | Edge Function `kohbor-account` (NOT deployed; deploy with `verify_jwt` on) | The website's account step: reads or sets the account name and password. Accepts only a Google sign-in made in the last 10 minutes. |
 | `tools/make-invite-codes.mjs` | none (offline tool) | Generates invite codes. See "Making invite codes" below. |
 
 ## Order and what is not here
@@ -26,7 +29,11 @@ The broker's own migrations 1-3 live in `services/kohbor-broker` and were applie
 Not in the repository, by design:
 - **Invite codes and their hashes.** The rows were inserted as data, not as a migration. The plain codes exist only with the owner.
 - **Secrets.** `GITHUB_RELEASES_TOKEN`, `GITHUB_RELEASES_REPO`, the Google client secret and the database password live only in the Supabase and GitHub dashboards. The function reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from the Supabase runtime.
-- **Supabase Auth configuration** (Google provider, disabled email provider, redirect URLs). It is dashboard settings only. Its gap against ACCOUNT-002/005/007 is recorded as DEC-ALPHA-AUTH-DEVIATION.
+- **Supabase Auth configuration** (Google provider, the email provider (off until the steps below), redirect URLs). It is dashboard settings only. Its gap against ACCOUNT-002/005/007 is recorded as DEC-ALPHA-AUTH-DEVIATION.
+
+## Kohbor account sign-in: order of going live
+
+Each step needs the owner's order. (1) Apply `sql/20261222180000_kohbor_login.sql`. (2) Turn on the Before User Created hook with `public.kohbor_before_user_created` (Auth > Hooks). (3) Deploy `alpha-admin` again: its new version refuses password sessions, and it must be live before any password exists. (4) Deploy `kohbor-login` and `kohbor-account`. (5) Turn on the Email provider, set the minimum password length to 10, and keep CAPTCHA off for this flow. Optional: enable IP forwarding (Auth > Rate Limits) and set `KOHBOR_SECRET_KEY`. (6) Check that signing up with an email and password is refused, then deploy the website. Rollback: turn the Email provider off.
 
 ## Automatic invites
 
