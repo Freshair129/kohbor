@@ -693,8 +693,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/host.rs",
-      "bytes": 88895,
-      "sha256": "ac9db8360ffdea9767c9da0da41ac80f9df8391a5d7d931af745882141af3451"
+      "bytes": 89081,
+      "sha256": "7a8a31923f4dbc9f825bfe00f4579e7def982901f1306e7627fd5a4884d202ef"
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/layout.rs",
@@ -763,8 +763,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/intake.rs",
-      "bytes": 177962,
-      "sha256": "5cc1f8540074118441793394d18101da559aa23419729fd629e41e0471d974b6"
+      "bytes": 179277,
+      "sha256": "412ab1dde7b211c0b7d24ec46448609eaaa55d2387d42fbfd36e0d1071566802"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab.rs",
@@ -943,8 +943,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 97557,
-      "sha256": "a210da0d9defb5336711b4579814ee125df00ccf52be4eb69a20e80b0c9f3bfe"
+      "bytes": 97975,
+      "sha256": "3b262f277398f7b5472a8cb22e20f88cecf712aa86cc05cad9ef576939de1c57"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -1340,6 +1340,11 @@
       "path": "apps/desktop/src-tauri/tests/latency_harness_native.rs",
       "bytes": 4941,
       "sha256": "3d478ebebae7483b3ca32db220eb898efd7dab07d32b2716c8ca5451e7ef25a7"
+    },
+    {
+      "path": "apps/desktop/src-tauri/tests/startup_order.rs",
+      "bytes": 1400,
+      "sha256": "e0c097e33d7882691d533d0e2c30f363a582b84b5438335ba710d4de841a79e9"
     },
     {
       "path": "apps/desktop/src/AdviceSettings.tsx",
