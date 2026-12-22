@@ -743,8 +743,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/host.rs",
-      "bytes": 75126,
-      "sha256": "91cdb77c937f255b8f666135d869002f38088f9dae89a703f66dd0af077079a9"
+      "bytes": 75181,
+      "sha256": "cae73285330dcfdaa7c0038913c914152da78043945401b65e1cb02629728543"
     },
     {
       "path": "apps/desktop/src-tauri/src/hotkeys.rs",
@@ -948,8 +948,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
-      "bytes": 94270,
-      "sha256": "7936f266be5efc5aa14c56abc77dbda0426c78e9c6bdfc318364fb76d92d98cc"
+      "bytes": 96070,
+      "sha256": "211c73a780b1bb701a6520b8915a100360ba62b387d0032ed28b323fc6c30ad5"
     },
     {
       "path": "apps/desktop/src-tauri/src/main.rs",
@@ -1028,8 +1028,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/media/service.rs",
-      "bytes": 170697,
-      "sha256": "bc02cd0e52fad7645c6dbde98113c4b4068a0fd0420fa3ad373216282b887256"
+      "bytes": 173992,
+      "sha256": "effd3be9d5a1082a345c9ce23c22da2c6774acce454f68bc9acb53bdf08f031d"
     },
     {
       "path": "apps/desktop/src-tauri/src/minimap_recorder/mod.rs",

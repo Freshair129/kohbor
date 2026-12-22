@@ -33,7 +33,7 @@ pub type FactsHandle = Arc<Mutex<MediaFacts>>;
 
 pub const DEFAULT_RESUME_INTERVAL_MS: u64 = 2_000;
 const JOB_CAPACITY: usize = 4;
-const JOB_TIMEOUT: Duration = Duration::from_millis(10_000);
+pub const DEFAULT_JOB_TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_INSPECT_PATH_CHARS: usize = 1_024;
 
 pub fn new_facts_handle() -> FactsHandle {
@@ -56,6 +56,9 @@ pub struct ServiceConfig {
     pub sleeper: Box<dyn FnMut(u64) + Send>,
     /// Set to `DEFAULT_RESUME_INTERVAL_MS` in production; injectable for tests.
     pub resume_interval_ms: u64,
+    /// How long a caller waits for its reply. Set to `DEFAULT_JOB_TIMEOUT` in production.
+    /// The service thread is not stopped: a job that outlives this wait still completes.
+    pub job_timeout: Duration,
     /// Zero disables loader sleeps in tests. A positive value enables the 25%
     /// duty-cycle sleep and acts as its minimum millisecond delay.
     pub pause_ms_per_key: u64,
@@ -74,6 +77,7 @@ pub struct BuiltinPacksConfig {
 #[derive(Clone)]
 pub struct MediaHandle {
     jobs: SyncSender<Job>,
+    job_timeout: Duration,
     shutdown_requested: Arc<AtomicBool>,
     service_stopped: Arc<AtomicBool>,
     probe_emitter: Arc<Mutex<Option<ProbeEmitter>>>,
@@ -273,7 +277,7 @@ impl MediaHandle {
                 });
             }
         }
-        match reply_rx.recv_timeout(JOB_TIMEOUT) {
+        match reply_rx.recv_timeout(self.job_timeout) {
             Ok(_) if self.shutdown_requested.load(Ordering::Acquire) => Err("CANCELLED".to_owned()),
             Ok(result) => result,
             Err(mpsc::RecvTimeoutError::Disconnected) => {
@@ -297,6 +301,7 @@ pub fn spawn_media_service(
     let probe_emitter = Arc::new(Mutex::new(None));
     let handle = MediaHandle {
         jobs: jobs_tx,
+        job_timeout: config.job_timeout,
         shutdown_requested: shutdown_requested.clone(),
         service_stopped: service_stopped.clone(),
         probe_emitter: probe_emitter.clone(),
@@ -2695,7 +2700,7 @@ mod tests {
 
     use super::{
         new_facts_handle, spawn_media_service, FactsHandle, MediaHandle, ServiceConfig,
-        DEFAULT_RESUME_INTERVAL_MS,
+        DEFAULT_JOB_TIMEOUT, DEFAULT_RESUME_INTERVAL_MS,
     };
     use crate::audio::lanes::{lanes, Control, EngineRx, EngineShared, CONTROL_LANE};
     use crate::audio::resolve::PrewarmTable;
@@ -2723,6 +2728,26 @@ mod tests {
         resume_interval_ms: u64,
         pause_ms_per_key: u64,
     ) -> RunningService {
+        setup_with_job_timeout(
+            root,
+            match_active,
+            probe,
+            sleeper,
+            resume_interval_ms,
+            pause_ms_per_key,
+            EVENT_WAIT,
+        )
+    }
+
+    fn setup_with_job_timeout(
+        root: &std::path::Path,
+        match_active: Arc<dyn Fn() -> bool + Send + Sync>,
+        probe: Arc<dyn Fn(kohbor_events::EventId) -> Option<bool> + Send + Sync>,
+        sleeper: Box<dyn FnMut(u64) + Send>,
+        resume_interval_ms: u64,
+        pause_ms_per_key: u64,
+        job_timeout: Duration,
+    ) -> RunningService {
         let shared = Arc::new(EngineShared::new());
         let (engine, engine_rx) = lanes(thread::current(), shared.clone());
         let facts = new_facts_handle();
@@ -2738,6 +2763,7 @@ mod tests {
             match_active,
             sleeper,
             resume_interval_ms,
+            job_timeout,
             pause_ms_per_key,
             builtin: None,
         };
@@ -2788,9 +2814,11 @@ mod tests {
 
     /// Wait bound for events a test EXPECTS to happen (table swap, probe request, join). The service
     /// thread has to be scheduled and decode fixtures; under heavy parallel load a 2 s bound expired
-    /// before the thread ran. This is a hang guard, not a latency requirement: the tests that assert
+    /// before the thread ran. It is also the job timeout of every service these tests start: the pack
+    /// store flushes each file and directory, and on a busy hard disk one install took longer than the
+    /// production ten seconds. This is a hang guard, not a latency requirement: the tests that assert
     /// bounded behaviour (full channel, "within two seconds after release") keep their own bounds.
-    const EVENT_WAIT: Duration = Duration::from_secs(30);
+    const EVENT_WAIT: Duration = Duration::from_secs(120);
 
     fn receive_swap(receiver: &EngineRx) -> Arc<PrewarmTable> {
         match receiver
@@ -2861,6 +2889,62 @@ mod tests {
             DEFAULT_RESUME_INTERVAL_MS, 2_000,
             "production deferred-resume cadence is two seconds"
         );
+    }
+
+    #[test]
+    fn production_job_timeout_constant_is_ten_seconds() {
+        assert_eq!(
+            DEFAULT_JOB_TIMEOUT,
+            Duration::from_secs(10),
+            "production callers wait ten seconds for a media job"
+        );
+    }
+
+    #[test]
+    fn a_job_that_outlives_the_configured_timeout_is_unavailable_and_the_service_recovers() {
+        let temp = TempDir::new("job-timeout");
+        let root = temp.path().join("store");
+        let pkg = wav_fixture(&temp, "job-timeout-pack", "health_danger");
+        let mut store = Store::open(&root, catalog(), kohbor_pack::Limits::default())
+            .expect("open job-timeout fixture store");
+        let install_id = install(&mut store, &pkg, "req-jobtimeout-install-001")
+            .record
+            .expect("fixture returns install record")
+            .install_id;
+        activate(&mut store, "req-jobtimeout-active-001", &install_id);
+        drop(store);
+
+        // The startup prewarm of the active pack blocks in the injected sleeper, so the
+        // service cannot reach its job loop until the test releases it.
+        let (release_tx, release_rx) = mpsc::sync_channel(1);
+        let mut blocked = false;
+        let service = setup_with_job_timeout(
+            &root,
+            idle_match(),
+            passing_probe(),
+            Box::new(move |_| {
+                if !std::mem::replace(&mut blocked, true) {
+                    let _ = release_rx.recv();
+                }
+            }),
+            DEFAULT_RESUME_INTERVAL_MS,
+            1,
+            Duration::from_millis(50),
+        );
+        let started = std::time::Instant::now();
+        assert_eq!(
+            service.handle.list(),
+            Err("CAPABILITY_UNAVAILABLE".to_owned())
+        );
+        assert!(
+            started.elapsed() < Duration::from_secs(5),
+            "the caller waits for the configured timeout, not the production one"
+        );
+
+        let _ = release_tx.send(());
+        let table = receive_swap(&service.engine_rx);
+        assert_eq!(table.install_id.as_deref(), Some(install_id.as_str()));
+        finish(service);
     }
 
     #[test]
@@ -3949,6 +4033,7 @@ mod tests {
                 sleep_counter.fetch_add(1, Ordering::Relaxed);
             }),
             resume_interval_ms: 20,
+            job_timeout: EVENT_WAIT,
             pause_ms_per_key: 0,
             builtin: None,
         };
