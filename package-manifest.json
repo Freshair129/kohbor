@@ -7,6 +7,11 @@
   "application_built_or_tested": false,
   "files": [
     {
+      "path": ".claude/commands/kohbor-test.md",
+      "bytes": 1753,
+      "sha256": "e1c1f55162d20b3ca95b492cd6de8cc4dd9ec953d3977e1d88b9378d884e4b7e"
+    },
+    {
       "path": ".gitattributes",
       "bytes": 99,
       "sha256": "711fc023bd1a7511b4640ec5c16a31ab5482a910d9847f13cdfef4d1465645cd"
@@ -23,8 +28,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 27993,
-      "sha256": "51e5891792b4c81481cedad09311472e1bba59e84f2e862b28078020ddbeefd3"
+      "bytes": 28160,
+      "sha256": "ab936e09caaa35a483e8115b76fc6ce08f67a2bd8d3564144a15a2268158f373"
     },
     {
       "path": "Cargo.lock",
@@ -803,8 +808,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/redact.rs",
-      "bytes": 2848,
-      "sha256": "cc6ac604df74b8667757f51cc1a723c21cfc05eb919dc9efc6fbcaebae952c4f"
+      "bytes": 3665,
+      "sha256": "ae1a53a6ab4c1df23d1e47905b85e55d8bc753e1dd165c38453b0522cfa57b28"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/service.rs",
@@ -813,8 +818,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/tests.rs",
-      "bytes": 19962,
-      "sha256": "3872bc509ac7aa8fbc4265db5c7f9630680fecaa49897ba3735b0eafd99b0bb3"
+      "bytes": 20153,
+      "sha256": "b13514e61e426edf815622d3a85ad339eed9bf95bb2d8b54fb1f0c698307aab1"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/budget.rs",
@@ -16638,8 +16643,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 657231,
-      "sha256": "4d4b2263ba29a8e166bbaf740b8fe9253150a737082e65e65839e475e60d26b6"
+      "bytes": 657445,
+      "sha256": "a2480f84dd603ab896409fe5a438a4f6dc400149cecd519fac9a5469a75f1728"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -18178,8 +18183,8 @@
     },
     {
       "path": "docs/design/KOHBOR-LAB.md",
-      "bytes": 50325,
-      "sha256": "77a1d9a8e4fdc3f3d200b3ad9dd9f6721923e9dec691781b4b1bf9125facb774"
+      "bytes": 51270,
+      "sha256": "e3ec64cd5a59ce85a4d48f2adca6f66a6a3ef47acc12332241bff49293df8c6b"
     },
     {
       "path": "docs/design/LANE-EXPECTATION.md",
@@ -18258,8 +18263,8 @@
     },
     {
       "path": "docs/design/SDD.md",
-      "bytes": 41854,
-      "sha256": "e28293747bbb13e20095403b924b600b1b31e3b91dba160eed0c723fc731efcd"
+      "bytes": 42299,
+      "sha256": "11da18fac761d75ab333c485c07268aef368ddd6b6f8eccf4b7e2ecd2f8ba9f8"
     },
     {
       "path": "docs/design/SHARING-MODEL-REVIEW.md",
@@ -18663,8 +18668,8 @@
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
-      "bytes": 11065,
-      "sha256": "c38f8bb02436344fead5e3d0abc27087e049caaa1ce3af1d781a013b20d47b9d"
+      "bytes": 11314,
+      "sha256": "b317c073b4eb05407efb50b1a02832ac053e21c40826e6b096bfeb51fa5aa244"
     },
     {
       "path": "docs/domains/events-audio/state.json",
@@ -18708,8 +18713,8 @@
     },
     {
       "path": "docs/domains/online-services/CARD.md",
-      "bytes": 5694,
-      "sha256": "50a66ae2eca65b60fed068272192547861bd26239d26bb6d2f26cc2582772d6a"
+      "bytes": 5475,
+      "sha256": "ae248c7237523ba5fdc4c05393821ac20481bcfcda25b8d4cfff01f8b49b0d85"
     },
     {
       "path": "docs/domains/online-services/state.json",
@@ -18773,8 +18778,8 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 58219,
-      "sha256": "e60b0b3c9bdc23bb9b18f3f65c2783faf9972cc0d5503680c1b434def60e5baf"
+      "bytes": 58506,
+      "sha256": "84dfecd9fdc9e548e112cd1f684b98ed6f4f8fe55923a3dbf809e8216373fd23"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
@@ -19063,8 +19068,8 @@
     },
     {
       "path": "docs/quality/TEST-PLAN.md",
-      "bytes": 21791,
-      "sha256": "925e0c737317d8bbe6d5868f753e9deb4b68a0898b5a6b959ebcdef3449027e7"
+      "bytes": 22098,
+      "sha256": "534f619b9bc2122e20712fcff9f90d9e767fc8424134239c9a53ec5a633ee716"
     },
     {
       "path": "docs/quality/UAT-PLAN.md",
@@ -19073,18 +19078,18 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 119144,
-      "sha256": "1d72c6edab0c57dda9ed6f7168ea4cf1ea788b5d181b1c77f868a3d5e7cea6e8"
+      "bytes": 119293,
+      "sha256": "3d8c56b6621afb5c42f3ace686a4cb102554dc5d4fde829937896461bb4404e1"
     },
     {
       "path": "docs/requirements/SRS.md",
       "bytes": 460488,
-      "sha256": "9b641a78f1f2a0ac19eff57750e281248357bc819e5ea3197b9c4e0e60d4e169"
+      "sha256": "12978a913524e23fcdc7ce2defbc11db89e2d09a4e31aa3f24033f86b44bc619"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
-      "bytes": 46547,
-      "sha256": "1b728662ef981ee47b36e2cd6f0cb43697322dc3b970248ab247d18126f49dd3"
+      "bytes": 47206,
+      "sha256": "98346a9892fa5bc7fad4af63685b85033e36d601823c9fe00158d2ea3c058d45"
     },
     {
       "path": "fixtures/audio-outcome-admitted-valid.json",
@@ -20267,6 +20272,21 @@
       "sha256": "8f16e6b04dca98ff3fe514168c5e39556baf39cba6ed34aa30471f6fec34a084"
     },
     {
+      "path": "tools/lab_timeline.py",
+      "bytes": 44502,
+      "sha256": "5d40abf9cc3685832ca5b6432bd1efcf95652694e08162bd55cf989d6b55100a"
+    },
+    {
+      "path": "tools/lab_timeline_schema.sql",
+      "bytes": 14375,
+      "sha256": "78529ae8c76b9155ef59a628c416d86193ae980d3dac7639683211344c2979c8"
+    },
+    {
+      "path": "tools/lab_timeline_signals.json",
+      "bytes": 3382,
+      "sha256": "eef3ce1af99240799718b49329020a7d0a1ee59612454068a5ab45714dd11f2e"
+    },
+    {
       "path": "tools/lab_ui_evidence.py",
       "bytes": 61797,
       "sha256": "c9fff64e1e227b518c18d09b6ceac7b977c6b938895b15323b10a2c65c87aac6"
@@ -20530,6 +20550,11 @@
       "path": "tools/tests/test_janitor.py",
       "bytes": 21938,
       "sha256": "51333ff8e5167589c7157997a2ccfe14787aee46c8f4e417784946da41808c67"
+    },
+    {
+      "path": "tools/tests/test_lab_timeline.py",
+      "bytes": 20405,
+      "sha256": "aa2739957385cfb1edf14d4c409fab805ec368326875a8b6e21a66707b258e4c"
     },
     {
       "path": "tools/tests/test_lab_ui_evidence.py",

@@ -11417,11 +11417,16 @@
           "apps/desktop/src/lab/MatchRecorderPanel.tsx",
           "apps/desktop/src/lab/MatchRecorderChip.tsx",
           "apps/desktop/src/lab/labRuntime.ts",
-          "apps/desktop/tests/match-recorder.test.ts"
+          "apps/desktop/tests/match-recorder.test.ts",
+          "tools/lab_timeline.py",
+          "tools/lab_timeline_schema.sql",
+          "tools/lab_timeline_signals.json",
+          ".claude/commands/kohbor-test.md",
+          "tools/tests/test_lab_timeline.py"
         ],
         "evidence_refs": [],
         "procedure_ids": [
-          "TP-20"
+          "TP-21"
         ]
       },
       "contract_refs": [],
