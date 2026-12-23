@@ -343,8 +343,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/account_supabase.rs",
-      "bytes": 77232,
-      "sha256": "4e207e93732731287bc73d019d729c12e99e446207554f9eca974d35a8cfbe83"
+      "bytes": 78904,
+      "sha256": "e8ddc1b1e337013e3e68425a962f51dce547e213f64445bfce8b01212a050679"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/coach_review.rs",
@@ -625,6 +625,11 @@
       "path": "apps/desktop/src-tauri/src/demo.rs",
       "bytes": 10431,
       "sha256": "09b5152b51df6407290dc0c560e664962a87d41bb6b104a753b912aaaa0ae805"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/devices.rs",
+      "bytes": 9675,
+      "sha256": "bcc9f89acc8c3aba29cc4aa48adbe519c8d3e92ac64a885850e60dc434cc9589"
     },
     {
       "path": "apps/desktop/src-tauri/src/draft_bar.rs",
@@ -983,8 +988,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 98972,
-      "sha256": "eb87e27957813b6f03643d90d3af0f9b77dd21dda092eb7430c014ab1fde2c84"
+      "bytes": 99130,
+      "sha256": "c51c6ae5097a932a6431e57d25ae3f4d5a97e0985165ed443fc1c02c3c8e0979"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -1393,8 +1398,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tests/error_code_catalog.rs",
-      "bytes": 30898,
-      "sha256": "3781b63c42515e792057fe9e7e9c5dccdb7c83c3b76e24b1e2cd6d67a04c41f8"
+      "bytes": 31301,
+      "sha256": "b3a5e9d8510a7ffad7f8674f143e01ff3bb145a173eeb88fa37e86c4e9a520c7"
     },
     {
       "path": "apps/desktop/src-tauri/tests/evidence_receipts.rs",
@@ -1433,8 +1438,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 40291,
-      "sha256": "7677597c96c7586ca745bad7fd0b6cf86153d7df7bb07c3e21faeae9f3099aaa"
+      "bytes": 40428,
+      "sha256": "261499a119ed8cb4e18bf446236e25ea69b062138d4d52241dfaffc7aa6d193f"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -1543,8 +1548,13 @@
     },
     {
       "path": "apps/desktop/src/account/AccountPages.tsx",
-      "bytes": 30375,
-      "sha256": "d35af75f920fa5fe97bc81f4e77b1fd63ccd49db31e74ceeb7d72c8630e161f6"
+      "bytes": 30535,
+      "sha256": "f31da225b851a4899acd7b8ff7922c9cb0e858a54d0526b61741c330c91b8a06"
+    },
+    {
+      "path": "apps/desktop/src/account/DevicesCard.tsx",
+      "bytes": 4922,
+      "sha256": "49d2718ff5925c9e8d282f14546693579f437dd954f64f1fa6ce7684502a5538"
     },
     {
       "path": "apps/desktop/src/account/FakeAccountPort.ts",
@@ -1575,6 +1585,11 @@
       "path": "apps/desktop/src/account/accountViewModel.ts",
       "bytes": 42223,
       "sha256": "789965c37df2ccedc3077ecdf1db1bef01fa79a179b999d23e96ac7e61e67e51"
+    },
+    {
+      "path": "apps/desktop/src/account/devicesClient.ts",
+      "bytes": 1034,
+      "sha256": "7ddcf2cffffef488f79a83a2b33a1418c78dba3e2850b1ca3b77696734772914"
     },
     {
       "path": "apps/desktop/src/account/gate.ts",
@@ -15577,6 +15592,11 @@
       "sha256": "b7ef97970a108e3ca6dbaa9607272544e98dde5fa58b9127c906e054a39c47b5"
     },
     {
+      "path": "apps/desktop/tests/devices-card.test.ts",
+      "bytes": 1745,
+      "sha256": "b851079c747a262dcace65abf13c42944759d166beb4560670259eb0cb620417"
+    },
+    {
       "path": "apps/desktop/tests/dialog.test.ts",
       "bytes": 4403,
       "sha256": "669418e00887c1526887a061a890717bd94815f459df2b3f9922d613808606e7"
@@ -19933,8 +19953,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 17615,
-      "sha256": "e613d16cadaafe7c5e4d3abc74d38bde46ea45ca2963259ed01a5859d2bb74a7"
+      "bytes": 17774,
+      "sha256": "7c3770fcef60b21246702d9c08b96b21a0ce37031670c140cc4509f0d63da6c0"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -20138,8 +20158,8 @@
     },
     {
       "path": "supabase/sql/20261224000000_kohbor_devices.sql",
-      "bytes": 5673,
-      "sha256": "52b56abba19b3e173c0bdc84c631f2d8c162a28baacc7eb549acfc0f0b85f81d"
+      "bytes": 6174,
+      "sha256": "756e160967689fc410bb7af3e34ccebec45c1bb7f0e6c9920c247091bc338b88"
     },
     {
       "path": "supabase/sql/20261224010000_measure_usage.sql",
@@ -20148,8 +20168,8 @@
     },
     {
       "path": "supabase/sql/tests/kohbor_devices.test.sql",
-      "bytes": 4472,
-      "sha256": "335fc6ea9b6b5d663ff6274c2307d1af50f3579c261f8a3f4cc52bd6278787b1"
+      "bytes": 4787,
+      "sha256": "98bf5c8407047c80e323c5edb83f9b0ea43522672aa1f6de7bb1d0bb60f51e67"
     },
     {
       "path": "supabase/sql/tests/measure_usage.test.sql",

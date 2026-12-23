@@ -23,6 +23,16 @@ struct UncataloguedCode {
 
 const UNCATALOGUED: &[UncataloguedCode] = &[
     UncataloguedCode {
+        code: "ACCOUNT_REQUEST_REFUSED",
+        sources: &["src/account_supabase.rs"],
+        reason: "Device list only; the renderer shows one generic line for any failure.",
+    },
+    UncataloguedCode {
+        code: "DEVICES_CONTROL_WINDOW_ONLY",
+        sources: &["src/devices.rs"],
+        reason: "Guard against other windows; the control window never sees it.",
+    },
+    UncataloguedCode {
         code: "ACCOUNT_FAKE_CONTROL_WINDOW_REQUIRED",
         sources: &["src/account_fake_native.rs"],
         reason: "Demo feature only; the fake-account module is absent from release builds.",

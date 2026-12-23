@@ -72,6 +72,13 @@ do $$ begin
 end $$;
 reset role;
 
+-- Switching sharing off drops this session's row only.
+set role authenticated;
+select public.kohbor_device_forget();
+do $$ begin assert (select count(*) from public.kohbor_device_list() where label is not null) = 0, 'forgotten'; end $$;
+select public.kohbor_device_seen('Gaming PC', 'windows', null);
+reset role;
+
 -- Signing out removes the session and its stored row.
 delete from auth.sessions where id = '10000000-0000-0000-0000-000000000001';
 do $$ begin assert (select count(*) from public.kohbor_devices) = 0, 'cascade'; end $$;

@@ -394,6 +394,40 @@ impl SupabaseAuth {
         }
     }
 
+    /// The account id of the current access token, or `None` when signed out. Reads memory only.
+    pub(crate) fn user_id(&self) -> Option<String> {
+        let session = self.inner.session.lock().ok()?;
+        token_subject(session.access_token.as_ref()?.expose())
+    }
+
+    /// Calls one of Kohbor's database functions as the signed-in account. `name` is always a literal of this
+    /// app, and the access token stays inside this module.
+    pub(crate) fn rpc(&self, name: &str, body: &[u8]) -> Result<Vec<u8>, &'static str> {
+        let token = {
+            let _operation = self
+                .inner
+                .operation
+                .lock()
+                .map_err(|_| "ACCOUNT_UNAVAILABLE")?;
+            self.ensure_session_current()
+                .map_err(|_| "ACCOUNT_UNAVAILABLE")?;
+            let session = self
+                .inner
+                .session
+                .lock()
+                .map_err(|_| "ACCOUNT_UNAVAILABLE")?;
+            let token = session.access_token.as_ref().ok_or("ACCOUNT_SIGNED_OUT")?;
+            token.expose().to_owned()
+        };
+        let response = post_json(&format!("/rest/v1/rpc/{name}"), body, Some(&token))
+            .map_err(|_| "ACCOUNT_UNAVAILABLE")?;
+        if (200..300).contains(&response.status) {
+            Ok(response.body)
+        } else {
+            Err("ACCOUNT_REQUEST_REFUSED")
+        }
+    }
+
     pub(crate) fn sign_in(&self) -> AccountUiStatus {
         account_log(
             crate::logging::Level::Info,
@@ -1373,6 +1407,13 @@ fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
 
 /// True only when the access token is readable and lists its sign-in methods without `password`.
 /// Anything unreadable keeps the session: a parsing surprise must not sign every player out.
+fn token_subject(access_token: &str) -> Option<String> {
+    let part = access_token.split('.').nth(1)?;
+    let bytes = URL_SAFE_NO_PAD.decode(part).ok()?;
+    let claims: Value = serde_json::from_slice(&bytes).ok()?;
+    claims.get("sub")?.as_str().map(str::to_owned)
+}
+
 fn signed_in_without_password(access_token: &str) -> bool {
     let claims = access_token
         .split('.')

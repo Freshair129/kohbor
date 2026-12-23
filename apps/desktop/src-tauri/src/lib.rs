@@ -16,6 +16,7 @@ mod clock;
 mod command_error;
 mod commands;
 pub mod containment;
+mod devices;
 mod draft_bar;
 mod draft_roster;
 mod enemy_timers;
@@ -263,6 +264,8 @@ macro_rules! with_common_commands {
             commands::voice_set_mic_consent,
             commands::advice_request,
             commands::advice_cancel,
+            devices::devices_list,
+            devices::devices_share_set,
             account_supabase::account_status,
             account_supabase::account_sign_in,
             account_supabase::account_cancel_sign_in,
@@ -2023,6 +2026,7 @@ pub fn run() {
             app.manage(analytics);
             account_supabase::start_as_login_window(app, &account_auth);
             app.manage(account_auth.clone());
+            devices::start(app, &settings_dir, account_auth.clone());
             account_auth.start_refresh_loop();
             let match_history = intake::lock(&runtime.shared).match_history();
             let news = news::NewsService::open(&settings_dir);

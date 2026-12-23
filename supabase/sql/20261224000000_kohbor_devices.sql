@@ -86,6 +86,19 @@ begin
   end if;
 end $$;
 
+-- The player switched sharing off: drop what this session reported. The session itself stays signed in.
+create function public.kohbor_device_forget()
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from public.kohbor_devices
+  where session_id = nullif(auth.jwt() ->> 'session_id', '')::uuid and user_id = auth.uid();
+$$;
+revoke all on function public.kohbor_device_forget() from public, anon;
+grant execute on function public.kohbor_device_forget() to authenticated;
+
 -- The caller's own list: every live session (a token exists), with what the device reported if it did.
 create function public.kohbor_device_list()
 returns table (
