@@ -763,8 +763,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/intake.rs",
-      "bytes": 179277,
-      "sha256": "412ab1dde7b211c0b7d24ec46448609eaaa55d2387d42fbfd36e0d1071566802"
+      "bytes": 187551,
+      "sha256": "608b99117cd31c6307fb828ab48a33be2cb6e846c033024910ace38df5ba71c9"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab.rs",
@@ -16398,8 +16398,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 481115,
-      "sha256": "1c3cb8ad32294abc8794915c47b27447ce59dfa2193b67dc0f160103873ecde5"
+      "bytes": 483287,
+      "sha256": "a39e4d6c0c00782c76332862b3dcfa07aca27fdcb1938df9f6dd92097b7d51a6"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -17068,8 +17068,8 @@
     },
     {
       "path": "crates/kohbor-gsi/src/session.rs",
-      "bytes": 7131,
-      "sha256": "457a9fb70320bf20f664a65bf5a685f4c292fdfcef1e3b4ff864e45084195ec3"
+      "bytes": 12216,
+      "sha256": "d90d8772e9f1abd177cb9c31c39731f3075690fd6139fffed176ceb84da45c96"
     },
     {
       "path": "crates/kohbor-gsi/src/snapshot.rs",
@@ -18023,8 +18023,8 @@
     },
     {
       "path": "docs/design/DDD.md",
-      "bytes": 11586,
-      "sha256": "14b6e7432f16ae3cf9ebf9b98e6b242ac7f823450422514b610a0fe6ad2b30f4"
+      "bytes": 11636,
+      "sha256": "d24b94844ce1503813e673cae3388fcac7041ef202a3ffb5c353f4020a4044fe"
     },
     {
       "path": "docs/design/DERIVED-STATS.md",
@@ -18048,8 +18048,8 @@
     },
     {
       "path": "docs/design/GSI-INTAKE-SPEC.md",
-      "bytes": 29852,
-      "sha256": "89877aebd561498ae9cd63ad18fe147b7447864252f940d7cb1dad0a216abc76"
+      "bytes": 30948,
+      "sha256": "68be6f30ddffb6b667ce6524fbe322d020541c741f313069750538f1f5c188d6"
     },
     {
       "path": "docs/design/HERO-BENCHMARKS.md",
@@ -18663,13 +18663,13 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 330264,
-      "sha256": "86eb68c7c8b12c34d84234bee84673bb7aea7a93e756619fa5caf8a5403adf4f"
+      "bytes": 331637,
+      "sha256": "4d63e747f32262730797ebdfb8e8fbb537d18decf622fc1c11e1404c7ea373c2"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
-      "bytes": 17963,
-      "sha256": "6573beccfb25c334390e27a7e971f42522f64c1b99ce043b5a1bbbdc0bc00f2f"
+      "bytes": 18640,
+      "sha256": "216e94579945a6b81da9b602afc3311ee43cfc619ae6c1936eac6bffa77175e5"
     },
     {
       "path": "docs/governance/GLOSSARY.md",

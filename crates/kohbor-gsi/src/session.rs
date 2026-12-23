@@ -54,11 +54,22 @@ pub enum SessionChange {
     },
 }
 
+/// A game whose payloads name no match (for example solo bots). Memory only: with no match
+/// key, nothing could show after a restart that it is still the same game.
+struct LocalSession {
+    owner_key: String,
+    epoch: u64,
+}
+
 pub struct SessionTracker {
     key: [u8; 32],
     last_epoch: u64,
+    /// The session of a match that has an id. Never set together with `local`.
     current: Option<CurrentSession>,
+    local: Option<LocalSession>,
     restored: bool,
+    /// The player left the game after the last observed payload.
+    left: bool,
 }
 
 impl SessionTracker {
@@ -67,7 +78,9 @@ impl SessionTracker {
             key,
             last_epoch: 0,
             current: None,
+            local: None,
             restored: false,
+            left: false,
         }
     }
 
@@ -83,7 +96,9 @@ impl SessionTracker {
             key,
             last_epoch: last,
             current: state.current_session,
+            local: None,
             restored: true,
+            left: false,
         }
     }
 
@@ -95,15 +110,37 @@ impl SessionTracker {
         }
     }
 
+    /// The session of a match that has an id; `None` in a local session.
     pub fn current(&self) -> Option<&CurrentSession> {
         self.current.as_ref()
+    }
+
+    /// The epoch of the session, with or without a match id.
+    pub fn epoch(&self) -> Option<u64> {
+        self.local
+            .as_ref()
+            .map(|local| local.epoch)
+            .or_else(|| self.current.as_ref().map(|current| current.epoch))
+    }
+
+    /// The session is a game whose payloads name no match.
+    pub fn is_local(&self) -> bool {
+        self.local.is_some()
+    }
+
+    /// The player left the game (menu, spectating or a custom game). A match with an id can
+    /// still be rejoined, but a later payload that names no match belongs to another game.
+    pub fn leave(&mut self) {
+        self.left = true;
     }
 
     /// End the admitted session. The next admitted payload starts a new session,
     /// even when it carries the same match id and owner.
     pub fn end(&mut self) -> bool {
         self.restored = false;
-        self.current.take().is_some()
+        self.left = false;
+        let had_local = self.local.take().is_some();
+        self.current.take().is_some() || had_local
     }
 
     /// Observe one admitted payload with verified ownership.
@@ -114,11 +151,13 @@ impl SessionTracker {
         owner_steamid64: u64,
         new_session_id: impl FnOnce() -> String,
     ) -> SessionChange {
+        let owner_key = keyed(&self.key, "owner", &owner_steamid64.to_string());
+        let left = std::mem::replace(&mut self.left, false);
         let Some(match_id) = match_id else {
-            return SessionChange::NoEvidence;
+            return self.observe_unnamed(owner_key, left);
         };
         let match_key = keyed(&self.key, "match", match_id);
-        let owner_key = keyed(&self.key, "owner", &owner_steamid64.to_string());
+        self.local = None;
         let restored = std::mem::replace(&mut self.restored, false);
         if let Some(cur) = &self.current {
             if cur.match_key == match_key && cur.owner_key == owner_key {
@@ -152,6 +191,37 @@ impl SessionTracker {
             epoch: self.last_epoch,
         }
     }
+
+    /// A payload that names no match. Inside a match that has an id it is a gap; otherwise it
+    /// belongs to a local session (GSI-INTAKE-SPEC §6).
+    fn observe_unnamed(&mut self, owner_key: String, left: bool) -> SessionChange {
+        let session_owner = match (&self.local, &self.current) {
+            (Some(local), _) => Some(&local.owner_key),
+            (None, Some(current)) => Some(&current.owner_key),
+            (None, None) => None,
+        };
+        let same_owner = session_owner == Some(&owner_key);
+        if !left && same_owner {
+            if let Some(local) = &self.local {
+                return SessionChange::Unchanged { epoch: local.epoch };
+            }
+            // A restored session is unconfirmed until a payload names it.
+            if !self.restored {
+                return SessionChange::NoEvidence;
+            }
+        }
+        let owner_changed = !left && !self.restored && session_owner.is_some() && !same_owner;
+        self.current = None;
+        self.restored = false;
+        self.last_epoch += 1;
+        let epoch = self.last_epoch;
+        self.local = Some(LocalSession { owner_key, epoch });
+        if owner_changed {
+            SessionChange::OwnerChanged { epoch }
+        } else {
+            SessionChange::Started { epoch }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -180,6 +250,77 @@ mod tests {
         assert_eq!(
             t.observe(Some("8000000002"), OWNER, sid("d")),
             SessionChange::Started { epoch: 2 }
+        );
+    }
+
+    #[test]
+    fn game_without_a_match_id_gets_a_local_session_that_is_not_persisted() {
+        let mut t = SessionTracker::new(KEY);
+        assert_eq!(
+            t.observe(None, OWNER, sid("a")),
+            SessionChange::Started { epoch: 1 }
+        );
+        assert_eq!(
+            t.observe(None, OWNER, sid("b")),
+            SessionChange::Unchanged { epoch: 1 }
+        );
+        assert!(t.is_local());
+        assert_eq!(t.epoch(), Some(1));
+        assert!(t.current().is_none());
+        let saved = t.persisted();
+        assert_eq!(saved.current_session, None);
+        assert_eq!(saved.last_session_epoch, 1);
+        assert!(t.end());
+        assert_eq!(t.epoch(), None);
+    }
+
+    #[test]
+    fn leaving_separates_two_games_without_a_match_id() {
+        let mut t = SessionTracker::new(KEY);
+        t.observe(None, OWNER, sid("a"));
+        t.leave();
+        assert_eq!(
+            t.observe(None, OWNER, sid("b")),
+            SessionChange::Started { epoch: 2 }
+        );
+    }
+
+    #[test]
+    fn reconnect_keeps_the_match_but_an_unnamed_game_after_it_does_not() {
+        let mut t = SessionTracker::new(KEY);
+        t.observe(Some("8000000001"), OWNER, sid("a"));
+        t.leave();
+        assert_eq!(
+            t.observe(Some("8000000001"), OWNER, sid("b")),
+            SessionChange::Unchanged { epoch: 1 }
+        );
+        assert_eq!(t.observe(None, OWNER, sid("c")), SessionChange::NoEvidence);
+        t.leave();
+        assert_eq!(
+            t.observe(None, OWNER, sid("d")),
+            SessionChange::Started { epoch: 2 }
+        );
+        assert!(t.current().is_none());
+    }
+
+    #[test]
+    fn restored_session_is_not_continued_by_a_payload_without_a_match_id() {
+        let mut t = SessionTracker::new(KEY);
+        t.observe(Some("8000000001"), OWNER, sid("a"));
+        let mut restarted = SessionTracker::restore(KEY, t.persisted());
+        assert_eq!(
+            restarted.observe(None, OWNER, sid("b")),
+            SessionChange::Started { epoch: 2 }
+        );
+    }
+
+    #[test]
+    fn owner_change_without_a_match_id_bumps_epoch() {
+        let mut t = SessionTracker::new(KEY);
+        t.observe(None, OWNER, sid("a"));
+        assert_eq!(
+            t.observe(None, OWNER + 1, sid("b")),
+            SessionChange::OwnerChanged { epoch: 2 }
         );
     }
 
