@@ -240,6 +240,8 @@ are not in git, so a deploy made from a clean checkout has no film. A preview ad
 returns only to addresses on the Supabase redirect allow-list, which is kept narrow on purpose
 (`https://kohbor-site-prototype-*-pornpons-projects.vercel.app/**` as recorded on 2026-11-22; not re-read for this work).
 
+Production 2026-12-23 (screenshots section and the 5-minute wording on the admin page): `kohbor-site-prototype-pbstfg7o8`, from branch `web/real-screenshots-20261223` at `d0196fc3` before it was merged; it replaced `kohbor-site-prototype-hjoc8izmn`. Rollback: `vercel promote` the earlier address. Deploy `main` again only after that branch is merged, or these changes come off the site.
+
 ## Owner decisions this needs
 
 - Accept or change the design, and every line of Thai and English copy.
