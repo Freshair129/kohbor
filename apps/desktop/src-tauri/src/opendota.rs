@@ -236,6 +236,8 @@ pub(crate) struct OpenDotaService {
     dir: PathBuf,
     install_key: Option<[u8; 32]>,
     transport: Arc<dyn HistoryTransport>,
+    // Writers take this before inner and release inner during file I/O.
+    io: Mutex<()>,
     inner: Mutex<Inner>,
 }
 
@@ -264,6 +266,8 @@ impl OpenDotaService {
         install_key: Option<[u8; 32]>,
         transport: Arc<dyn HistoryTransport>,
     ) -> Self {
+        let io = Mutex::new(());
+        let io_guard = lock(&io);
         let prefs_path = dir.join(SETTINGS_FILE);
         let prefs_bytes = fs::read(&prefs_path).ok();
         let parsed_prefs = prefs_bytes
@@ -332,10 +336,12 @@ impl OpenDotaService {
                 code = "OPENDOTA_LEDGER_SAVE_FAILED"
             );
         }
+        drop(io_guard);
         Self {
             dir: dir.to_path_buf(),
             install_key,
             transport,
+            io,
             inner: Mutex::new(Inner {
                 prefs,
                 entries,
@@ -353,6 +359,42 @@ impl OpenDotaService {
                 day_limited_until_ms: None,
             }),
         }
+    }
+
+    // Test builds fail if `inner` is held while a file is written or deleted. This uses `cfg!`
+    // because the startup network-surface guard scans this file up to its first test attribute.
+    fn probe_inner_unlocked(&self) {
+        if cfg!(test) {
+            assert!(
+                self.inner.try_lock().is_ok(),
+                "inner must be available during persisted file I/O"
+            );
+        }
+    }
+
+    fn save_ledger(&self, ledger: &StoredLedger) -> std::io::Result<()> {
+        self.probe_inner_unlocked();
+        save_json(&self.dir.join(LEDGER_FILE), ledger)
+    }
+
+    fn save_settings(&self, prefs: &Preferences) -> std::io::Result<()> {
+        self.probe_inner_unlocked();
+        save_json(&self.dir.join(SETTINGS_FILE), prefs)
+    }
+
+    fn delete_settings(&self) -> std::io::Result<()> {
+        self.probe_inner_unlocked();
+        delete_file(&self.dir.join(SETTINGS_FILE))
+    }
+
+    fn save_cache(&self, cache: &CachedHistory) -> std::io::Result<()> {
+        self.probe_inner_unlocked();
+        save_json(&self.dir.join(CACHE_FILE), cache)
+    }
+
+    fn delete_cache(&self) -> std::io::Result<()> {
+        self.probe_inner_unlocked();
+        delete_file(&self.dir.join(CACHE_FILE))
     }
 
     /// A replay lookup shares the existing OpenDota request transport and persisted daily ledger,
@@ -381,12 +423,14 @@ impl OpenDotaService {
             if cancellation.is_cancelled() || !enabled.load(std::sync::atomic::Ordering::Acquire) {
                 return Err(ReplayApiFailure::Cancelled);
             }
+            let io = lock(&self.io);
             let mut inner = lock(&self.inner);
             if cancellation.is_cancelled() || !enabled.load(std::sync::atomic::Ordering::Acquire) {
                 return Err(ReplayApiFailure::Cancelled);
             }
             if inner.busy || inner.replay_busy {
                 drop(inner);
+                drop(io);
                 if wait_started.elapsed() >= REPLAY_TRANSPORT_WAIT {
                     return Err(ReplayApiFailure::Busy);
                 }
@@ -403,17 +447,51 @@ impl OpenDotaService {
             {
                 return Err(ReplayApiFailure::RateLimited);
             }
-            inner.ledger.prune(now_ms);
-            if !inner.ledger.can_request(now_ms) {
+            let generation = inner.generation;
+            let mut ledger = inner.ledger.clone();
+            ledger.prune(now_ms);
+            if !ledger.can_request(now_ms) {
+                inner.ledger = ledger;
                 return Err(ReplayApiFailure::BudgetExhausted);
             }
-            inner.ledger.requests_ms.push(now_ms);
-            if save_json(&self.dir.join(LEDGER_FILE), &inner.ledger).is_err() {
-                inner.ledger.requests_ms.retain(|at| *at != now_ms);
+            ledger.requests_ms.push(now_ms);
+            drop(inner);
+            if self.save_ledger(&ledger).is_err() {
+                ledger.requests_ms.retain(|at| *at != now_ms);
+                let mut inner = lock(&self.inner);
+                inner.ledger = ledger;
                 return Err(ReplayApiFailure::Failed);
             }
+
+            let mut inner = lock(&self.inner);
+            if inner.generation != generation
+                || cancellation.is_cancelled()
+                || !enabled.load(std::sync::atomic::Ordering::Acquire)
+            {
+                ledger.requests_ms.retain(|at| *at != now_ms);
+                drop(inner);
+                let rollback_result = self.save_ledger(&ledger);
+                let mut inner = lock(&self.inner);
+                inner.ledger = ledger;
+                inner.replay_busy = false;
+                inner.replay_cancellation = None;
+                drop(inner);
+                drop(io);
+                if rollback_result.is_err() {
+                    crate::log_warn!(
+                        "opendota",
+                        "quota_ledger_save_failed",
+                        "OpenDota quota ledger save failed",
+                        code = "OPENDOTA_LEDGER_SAVE_FAILED"
+                    );
+                }
+                return Err(ReplayApiFailure::Cancelled);
+            }
+            inner.ledger = ledger;
             inner.replay_busy = true;
             inner.replay_cancellation = Some(cancellation.clone());
+            drop(inner);
+            drop(io);
             break now_ms;
         };
 
@@ -424,11 +502,19 @@ impl OpenDotaService {
         };
         // Consent is checked again after reserving the ledger entry, immediately before send.
         if cancellation.is_cancelled() || !enabled.load(std::sync::atomic::Ordering::Acquire) {
+            let io = lock(&self.io);
+            let inner = lock(&self.inner);
+            let mut ledger = inner.ledger.clone();
+            ledger.requests_ms.retain(|at| *at != reserved_at);
+            drop(inner);
+            let save_result = self.save_ledger(&ledger);
             let mut inner = lock(&self.inner);
+            inner.ledger = ledger;
             inner.replay_busy = false;
             inner.replay_cancellation = None;
-            inner.ledger.requests_ms.retain(|at| *at != reserved_at);
-            if save_json(&self.dir.join(LEDGER_FILE), &inner.ledger).is_err() {
+            drop(inner);
+            drop(io);
+            if save_result.is_err() {
                 crate::log_warn!(
                     "opendota",
                     "quota_ledger_save_failed",
@@ -443,11 +529,11 @@ impl OpenDotaService {
         } else {
             self.transport.get(&path, cancellation)
         };
-        let mut inner = lock(&self.inner);
-        inner.replay_busy = false;
-        inner.replay_cancellation = None;
         match result {
             Ok(response) => {
+                let mut inner = lock(&self.inner);
+                inner.replay_busy = false;
+                inner.replay_cancellation = None;
                 if response.rate_limit_remaining_minute == Some(0) {
                     inner.minute_limited_until_ms = Some(reserved_at.saturating_add(60_000));
                 }
@@ -468,8 +554,19 @@ impl OpenDotaService {
             }
             Err(error) => {
                 if !error.reached_network() {
-                    inner.ledger.requests_ms.retain(|at| *at != reserved_at);
-                    if save_json(&self.dir.join(LEDGER_FILE), &inner.ledger).is_err() {
+                    let io = lock(&self.io);
+                    let inner = lock(&self.inner);
+                    let mut ledger = inner.ledger.clone();
+                    ledger.requests_ms.retain(|at| *at != reserved_at);
+                    drop(inner);
+                    let save_result = self.save_ledger(&ledger);
+                    let mut inner = lock(&self.inner);
+                    inner.ledger = ledger;
+                    inner.replay_busy = false;
+                    inner.replay_cancellation = None;
+                    drop(inner);
+                    drop(io);
+                    if save_result.is_err() {
                         crate::log_warn!(
                             "opendota",
                             "quota_ledger_save_failed",
@@ -477,6 +574,10 @@ impl OpenDotaService {
                             code = "OPENDOTA_LEDGER_SAVE_FAILED"
                         );
                     }
+                } else {
+                    let mut inner = lock(&self.inner);
+                    inner.replay_busy = false;
+                    inner.replay_cancellation = None;
                 }
                 Err(match error {
                     TransportError::Cancelled | TransportError::CancelledBeforeSend => {
@@ -510,12 +611,11 @@ impl OpenDotaService {
     ) -> Result<Value, String> {
         if enabled {
             let account_id = account_id.filter(|id| *id > 0);
-            let mut inner = lock(&self.inner);
-            self.enable_with_account_locked(&mut inner, account_id)?;
-            drop(inner);
+            self.enable_with_account(account_id, false)?;
             return Ok(json!({"enabled": true}));
         }
 
+        let io = lock(&self.io);
         let cancellation = {
             let mut inner = lock(&self.inner);
             inner.prefs = Preferences::default();
@@ -533,14 +633,14 @@ impl OpenDotaService {
         if let Some(cancellation) = cancellation {
             self.transport.cancel_request(&cancellation);
         }
-        let settings_path = self.dir.join(SETTINGS_FILE);
-        let prefs_result = save_json(&settings_path, &Preferences::default());
+        let prefs_result = self.save_settings(&Preferences::default());
         let prefs_result = if prefs_result.is_err() {
-            delete_file(&settings_path)
+            self.delete_settings()
         } else {
             Ok(())
         };
-        let cache_result = delete_file(&self.dir.join(CACHE_FILE));
+        let cache_result = self.delete_cache();
+        drop(io);
         prefs_result.map_err(|_| "OPENDOTA_SETTINGS_WRITE_FAILED")?;
         cache_result.map_err(|_| "OPENDOTA_CACHE_DELETE_FAILED")?;
         Ok(json!({"enabled": false}))
@@ -551,48 +651,64 @@ impl OpenDotaService {
         if account_id == 0 {
             return Err("OWN_ACCOUNT_UNAVAILABLE".to_owned());
         }
-        let mut inner = lock(&self.inner);
-        if !inner.prefs.enabled {
-            return Ok(());
-        }
-        self.enable_with_account_locked(&mut inner, Some(account_id))
+        self.enable_with_account(Some(account_id), true)
     }
 
-    fn enable_with_account_locked(
+    fn enable_with_account(
         &self,
-        inner: &mut Inner,
         account_id: Option<u32>,
+        only_if_enabled: bool,
     ) -> Result<(), String> {
-        if inner.prefs.enabled && inner.prefs.account_id == account_id {
+        let io = lock(&self.io);
+        let (was_enabled, previous_account_id) = {
+            let inner = lock(&self.inner);
+            (inner.prefs.enabled, inner.prefs.account_id)
+        };
+        if only_if_enabled && !was_enabled {
             return Ok(());
         }
-        delete_file(&self.dir.join(CACHE_FILE)).map_err(|_| "OPENDOTA_CACHE_DELETE_FAILED")?;
-        if inner.prefs.account_id != account_id {
-            if let Some(cancellation) = inner.cancellation.take() {
+        if was_enabled && previous_account_id == account_id {
+            return Ok(());
+        }
+        self.delete_cache()
+            .map_err(|_| "OPENDOTA_CACHE_DELETE_FAILED")?;
+
+        let cancellation = if previous_account_id != account_id {
+            let mut inner = lock(&self.inner);
+            let cancellation = inner.cancellation.take();
+            if let Some(cancellation) = &cancellation {
                 cancellation.cancel();
-                self.transport.cancel_request(&cancellation);
             }
             inner.generation = inner.generation.wrapping_add(1);
             inner.entries.clear();
             inner.fetched_at = None;
+            cancellation
+        } else {
+            None
+        };
+        if let Some(cancellation) = cancellation {
+            self.transport.cancel_request(&cancellation);
         }
         let prefs = Preferences {
             schema_version: SCHEMA_VERSION,
             enabled: true,
             account_id,
         };
-        save_json(&self.dir.join(SETTINGS_FILE), &prefs)
-            .map_err(|_| "OPENDOTA_SETTINGS_WRITE_FAILED")?;
-        inner.prefs = prefs;
-        inner.entries.clear();
-        inner.fetched_at = None;
-        inner.state = if account_id.is_some() {
-            State::Idle
-        } else {
-            State::WaitingForAccount
-        };
-        inner.startup_attempted = false;
-        Ok(())
+        let settings_result = self.save_settings(&prefs);
+        if settings_result.is_ok() {
+            let mut inner = lock(&self.inner);
+            inner.prefs = prefs;
+            inner.entries.clear();
+            inner.fetched_at = None;
+            inner.state = if account_id.is_some() {
+                State::Idle
+            } else {
+                State::WaitingForAccount
+            };
+            inner.startup_attempted = false;
+        }
+        drop(io);
+        settings_result.map_err(|_| "OPENDOTA_SETTINGS_WRITE_FAILED".to_owned())
     }
 
     pub(crate) fn entries(&self) -> Vec<MatchEntry> {
@@ -611,6 +727,7 @@ impl OpenDotaService {
 
     pub(crate) fn refresh(&self, retry: bool) -> Value {
         let now_ms = unix_millis();
+        let io = lock(&self.io);
         let (account_id, cancellation, reserved_at, generation) = {
             let mut inner = lock(&self.inner);
             if !inner.prefs.enabled {
@@ -627,69 +744,167 @@ impl OpenDotaService {
                 inner.state = State::WaitingForAccount;
                 return self.view_locked(&inner);
             };
-            if !retry {
-                inner.startup_attempted = true;
-            }
             if self.install_key.is_none() {
+                if !retry {
+                    inner.startup_attempted = true;
+                }
                 inner.state = State::Unavailable;
                 return self.view_locked(&inner);
             }
-            inner.ledger.prune(now_ms);
-            if !inner.ledger.can_request(now_ms) {
+            let generation = inner.generation;
+            let mut pruned_ledger = inner.ledger.clone();
+            pruned_ledger.prune(now_ms);
+            if !pruned_ledger.can_request(now_ms) {
+                inner.ledger = pruned_ledger;
+                if !retry {
+                    inner.startup_attempted = true;
+                }
                 inner.state = State::BudgetExhausted;
                 return self.view_locked(&inner);
             }
             let reserved_at = now_ms;
-            inner.ledger.requests_ms.push(reserved_at);
-            if save_json(&self.dir.join(LEDGER_FILE), &inner.ledger).is_err() {
-                inner.ledger.requests_ms.retain(|at| *at != reserved_at);
+            let mut reserved_ledger = pruned_ledger.clone();
+            reserved_ledger.requests_ms.push(reserved_at);
+            drop(inner);
+            if self.save_ledger(&reserved_ledger).is_err() {
+                pruned_ledger.requests_ms.retain(|at| *at != reserved_at);
+                let mut inner = lock(&self.inner);
+                inner.ledger = pruned_ledger;
+                if !retry {
+                    inner.startup_attempted = true;
+                }
                 inner.state = State::Unavailable;
                 return self.view_locked(&inner);
             }
+
+            let mut inner = lock(&self.inner);
+            if inner.generation != generation || !inner.prefs.enabled {
+                if !inner.prefs.enabled {
+                    inner.state = State::Disabled;
+                }
+                pruned_ledger.requests_ms.retain(|at| *at != reserved_at);
+                drop(inner);
+                let rollback_result = self.save_ledger(&pruned_ledger);
+                let mut inner = lock(&self.inner);
+                inner.ledger = pruned_ledger;
+                if !inner.prefs.enabled {
+                    inner.state = State::Disabled;
+                }
+                if !retry {
+                    inner.startup_attempted = true;
+                }
+                let view = self.view_locked(&inner);
+                drop(inner);
+                drop(io);
+                if rollback_result.is_err() {
+                    crate::log_warn!(
+                        "opendota",
+                        "quota_ledger_save_failed",
+                        "OpenDota quota ledger save failed",
+                        code = "OPENDOTA_LEDGER_SAVE_FAILED"
+                    );
+                }
+                return view;
+            }
+            inner.ledger = reserved_ledger;
             let cancellation = Cancellation::default();
+            if !retry {
+                inner.startup_attempted = true;
+            }
             inner.last_attempt_at = Some(now_ms / 1000);
             inner.busy = true;
             inner.cancellation = Some(cancellation.clone());
             inner.state = State::Loading;
             (account_id, cancellation, reserved_at, inner.generation)
         };
+        drop(io);
 
         let result = self.transport.get(&request_path(account_id), &cancellation);
-        let mut inner = lock(&self.inner);
-        inner.busy = false;
-        inner.cancellation = None;
-        if inner.generation != generation || !inner.prefs.enabled {
-            if !inner.prefs.enabled {
-                inner.state = State::Disabled;
-            }
-            return self.view_locked(&inner);
-        }
         match result {
-            Err(error) => {
-                if !error.reached_network() {
-                    inner.ledger.requests_ms.retain(|at| *at != reserved_at);
-                    if save_json(&self.dir.join(LEDGER_FILE), &inner.ledger).is_err() {
-                        crate::log_warn!(
-                            "opendota",
-                            "quota_ledger_save_failed",
-                            "OpenDota quota ledger save failed",
-                            code = "OPENDOTA_LEDGER_SAVE_FAILED"
-                        );
+            Err(error) if !error.reached_network() => {
+                let io = lock(&self.io);
+                let mut inner = lock(&self.inner);
+                if inner.generation != generation || !inner.prefs.enabled {
+                    inner.busy = false;
+                    inner.cancellation = None;
+                    if !inner.prefs.enabled {
+                        inner.state = State::Disabled;
                     }
-                    inner.state = State::Unavailable;
-                } else {
-                    inner.state = State::Offline;
+                    return self.view_locked(&inner);
                 }
+                let mut ledger = inner.ledger.clone();
+                ledger.requests_ms.retain(|at| *at != reserved_at);
+                drop(inner);
+                let save_result = self.save_ledger(&ledger);
+                let mut inner = lock(&self.inner);
+                inner.ledger = ledger;
+                inner.busy = false;
+                inner.cancellation = None;
+                if inner.generation == generation && inner.prefs.enabled {
+                    inner.state = State::Unavailable;
+                } else if !inner.prefs.enabled {
+                    inner.state = State::Disabled;
+                }
+                let view = self.view_locked(&inner);
+                drop(inner);
+                drop(io);
+                if save_result.is_err() {
+                    crate::log_warn!(
+                        "opendota",
+                        "quota_ledger_save_failed",
+                        "OpenDota quota ledger save failed",
+                        code = "OPENDOTA_LEDGER_SAVE_FAILED"
+                    );
+                }
+                view
+            }
+            Err(_) => {
+                let mut inner = lock(&self.inner);
+                let current = inner.generation == generation && inner.prefs.enabled;
+                inner.busy = false;
+                inner.cancellation = None;
+                if !current {
+                    if !inner.prefs.enabled {
+                        inner.state = State::Disabled;
+                    }
+                    return self.view_locked(&inner);
+                }
+                inner.state = State::Offline;
+                self.view_locked(&inner)
             }
             Ok(response) => match classify_response(response, self.install_key.as_ref()) {
                 Classified::Rows(entries) => {
+                    let _io = lock(&self.io);
+                    {
+                        let mut inner = lock(&self.inner);
+                        let current = inner.generation == generation && inner.prefs.enabled;
+                        if !current {
+                            inner.busy = false;
+                            inner.cancellation = None;
+                            if !inner.prefs.enabled {
+                                inner.state = State::Disabled;
+                            }
+                            return self.view_locked(&inner);
+                        }
+                    }
                     let now = unix_seconds();
                     let cache = CachedHistory {
                         schema_version: SCHEMA_VERSION,
                         fetched_at: now,
                         entries: entries.clone(),
                     };
-                    if save_json(&self.dir.join(CACHE_FILE), &cache).is_ok() {
+                    let save_result = self.save_cache(&cache);
+                    let mut inner = lock(&self.inner);
+                    let current = inner.generation == generation && inner.prefs.enabled;
+                    inner.busy = false;
+                    inner.cancellation = None;
+                    if !current {
+                        if !inner.prefs.enabled {
+                            inner.state = State::Disabled;
+                        }
+                        return self.view_locked(&inner);
+                    }
+                    if save_result.is_ok() {
                         inner.entries = entries;
                         inner.fetched_at = Some(now);
                         inner.state = if inner.entries.is_empty() {
@@ -700,14 +915,28 @@ impl OpenDotaService {
                     } else {
                         inner.state = State::Unavailable;
                     }
+                    self.view_locked(&inner)
                 }
-                Classified::State(state) => inner.state = state,
+                Classified::State(state) => {
+                    let mut inner = lock(&self.inner);
+                    let current = inner.generation == generation && inner.prefs.enabled;
+                    inner.busy = false;
+                    inner.cancellation = None;
+                    if !current {
+                        if !inner.prefs.enabled {
+                            inner.state = State::Disabled;
+                        }
+                        return self.view_locked(&inner);
+                    }
+                    inner.state = state;
+                    self.view_locked(&inner)
+                }
             },
         }
-        self.view_locked(&inner)
     }
 
     pub(crate) fn clear_cache(&self) -> Result<(), String> {
+        let io = lock(&self.io);
         let cancellation = {
             let mut inner = lock(&self.inner);
             inner.generation = inner.generation.wrapping_add(1);
@@ -729,8 +958,9 @@ impl OpenDotaService {
         if let Some(cancellation) = cancellation {
             self.transport.cancel_request(&cancellation);
         }
-        delete_file(&self.dir.join(CACHE_FILE)).map_err(|_| "OPENDOTA_CACHE_DELETE_FAILED")?;
-        Ok(())
+        let delete_result = self.delete_cache();
+        drop(io);
+        delete_result.map_err(|_| "OPENDOTA_CACHE_DELETE_FAILED".to_owned())
     }
 
     pub(crate) fn stop_for_exit(&self) {
@@ -1028,6 +1258,22 @@ mod tests {
         fn cancel_request(&self, cancellation: &Cancellation) {
             cancellation.cancel();
             self.cancels.fetch_add(1, Ordering::Relaxed);
+        }
+    }
+
+    struct LedgerCleanupFailureTransport {
+        ledger_path: PathBuf,
+    }
+
+    impl HistoryTransport for LedgerCleanupFailureTransport {
+        fn get(
+            &self,
+            _path: &str,
+            _cancellation: &Cancellation,
+        ) -> Result<HttpResponse, TransportError> {
+            assert!(fs::remove_file(&self.ledger_path).is_ok());
+            assert!(fs::create_dir(&self.ledger_path).is_ok());
+            Err(TransportError::NotSent)
         }
     }
 
@@ -1539,6 +1785,224 @@ mod tests {
         assert_eq!(lock(&transport.tokens).len(), 2);
         release_tx.send(()).unwrap();
         assert_eq!(replay.join().unwrap().unwrap().status, 200);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn persisted_file_io_releases_inner_for_each_operation_kind() {
+        let dir = temp_dir("io-unlocked");
+        let transport = Arc::new(FixtureTransport::new([response(200, fixture())]));
+        let service = OpenDotaService::open_with_transport(&dir, Some([7; 32]), transport);
+
+        assert!(service.set_enabled(true, Some(12_345)).is_ok());
+        assert_eq!(service.refresh(false)["state"], "merged");
+        assert!(service.clear_cache().is_ok());
+
+        let settings_path = dir.join(SETTINGS_FILE);
+        assert!(fs::remove_file(&settings_path).is_ok());
+        assert!(fs::create_dir(&settings_path).is_ok());
+        assert!(matches!(
+            service.set_enabled(false, None),
+            Err(code) if code == "OPENDOTA_SETTINGS_WRITE_FAILED"
+        ));
+        assert_eq!(service.prefs()["enabled"], false);
+        assert_eq!(service.view()["state"], "disabled");
+        assert!(service.entries().is_empty());
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn failed_history_and_replay_ledger_writes_do_not_consume_budget() {
+        let (history, history_transport, history_dir) =
+            enabled_service("history-ledger-write-failure", [response(200, fixture())]);
+        let history_ledger_path = history_dir.join(LEDGER_FILE);
+        assert!(fs::remove_file(&history_ledger_path).is_ok());
+        assert!(fs::create_dir(&history_ledger_path).is_ok());
+
+        assert_eq!(history.refresh(true)["state"], "unavailable");
+        assert!(history_transport.paths.lock().unwrap().is_empty());
+        assert!(lock(&history.inner).ledger.requests_ms.is_empty());
+        assert!(fs::remove_dir(&history_ledger_path).is_ok());
+        assert_eq!(history.refresh(true)["state"], "merged");
+        assert_eq!(history_transport.paths.lock().unwrap().len(), 1);
+        assert_eq!(lock(&history.inner).ledger.requests_ms.len(), 1);
+
+        let replay_dir = temp_dir("replay-ledger-write-failure");
+        let replay_transport = Arc::new(FixtureTransport::new([response(200, "{}")]));
+        let replay =
+            OpenDotaService::open_with_transport(&replay_dir, None, replay_transport.clone());
+        let replay_ledger_path = replay_dir.join(LEDGER_FILE);
+        assert!(fs::remove_file(&replay_ledger_path).is_ok());
+        assert!(fs::create_dir(&replay_ledger_path).is_ok());
+        let cancellation = Cancellation::default();
+        let enabled = AtomicBool::new(true);
+
+        assert_eq!(
+            replay.replay_lookup("9001", &cancellation, &enabled),
+            Err(ReplayApiFailure::Failed)
+        );
+        assert!(replay_transport.paths.lock().unwrap().is_empty());
+        assert!(lock(&replay.inner).ledger.requests_ms.is_empty());
+        assert!(fs::remove_dir(&replay_ledger_path).is_ok());
+        let replay_result = replay.replay_lookup("9001", &cancellation, &enabled);
+        assert!(replay_result.is_ok());
+        assert_eq!(
+            replay_result.ok().map(|response| response.status),
+            Some(200)
+        );
+        assert_eq!(replay_transport.paths.lock().unwrap().len(), 1);
+        assert_eq!(lock(&replay.inner).ledger.requests_ms.len(), 1);
+
+        let _ = fs::remove_dir_all(history_dir);
+        let _ = fs::remove_dir_all(replay_dir);
+    }
+
+    #[test]
+    fn failed_ledger_cleanup_writes_still_remove_reservations_from_memory() {
+        let history_dir = temp_dir("history-ledger-cleanup-failure");
+        let history_transport = Arc::new(LedgerCleanupFailureTransport {
+            ledger_path: history_dir.join(LEDGER_FILE),
+        });
+        let history =
+            OpenDotaService::open_with_transport(&history_dir, Some([7; 32]), history_transport);
+        assert!(history.set_enabled(true, Some(12_345)).is_ok());
+
+        assert_eq!(history.refresh(false)["state"], "unavailable");
+        let history_inner = lock(&history.inner);
+        assert!(history_inner.ledger.requests_ms.is_empty());
+        assert!(!history_inner.busy);
+        drop(history_inner);
+
+        let replay_dir = temp_dir("replay-ledger-cleanup-failure");
+        let replay_transport = Arc::new(LedgerCleanupFailureTransport {
+            ledger_path: replay_dir.join(LEDGER_FILE),
+        });
+        let replay = OpenDotaService::open_with_transport(&replay_dir, None, replay_transport);
+        let cancellation = Cancellation::default();
+        let enabled = AtomicBool::new(true);
+        assert_eq!(
+            replay.replay_lookup("9001", &cancellation, &enabled),
+            Err(ReplayApiFailure::Failed)
+        );
+        let replay_inner = lock(&replay.inner);
+        assert!(replay_inner.ledger.requests_ms.is_empty());
+        assert!(!replay_inner.replay_busy);
+        drop(replay_inner);
+
+        let _ = fs::remove_dir_all(history_dir);
+        let _ = fs::remove_dir_all(replay_dir);
+    }
+
+    #[test]
+    fn account_settings_write_failure_keeps_prior_consent_but_clears_changed_account_cache() {
+        let (service, _transport, dir) =
+            enabled_service("account-settings-write-failure", [response(200, fixture())]);
+        assert_eq!(service.refresh(false)["state"], "merged");
+        let generation = lock(&service.inner).generation;
+        let previous_account = lock(&service.inner).prefs.account_id;
+        let settings_path = dir.join(SETTINGS_FILE);
+        assert!(fs::remove_file(&settings_path).is_ok());
+        assert!(fs::create_dir(&settings_path).is_ok());
+
+        assert!(matches!(
+            service.update_account_if_enabled(23_456),
+            Err(code) if code == "OPENDOTA_SETTINGS_WRITE_FAILED"
+        ));
+        let inner = lock(&service.inner);
+        assert!(inner.prefs.enabled);
+        assert!(inner.prefs.account_id == previous_account);
+        assert!(inner.entries.is_empty());
+        assert_eq!(inner.fetched_at, None);
+        assert_eq!(inner.state, State::Merged);
+        assert_eq!(inner.generation, generation.wrapping_add(1));
+        assert!(!dir.join(CACHE_FILE).exists());
+        drop(inner);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn account_cache_delete_failure_preserves_prior_account_and_entries() {
+        let (service, _transport, dir) =
+            enabled_service("account-cache-delete-failure", [response(200, fixture())]);
+        assert_eq!(service.refresh(false)["state"], "merged");
+        let generation = lock(&service.inner).generation;
+        let previous_account = lock(&service.inner).prefs.account_id;
+        let cache_path = dir.join(CACHE_FILE);
+        assert!(fs::remove_file(&cache_path).is_ok());
+        assert!(fs::create_dir(&cache_path).is_ok());
+
+        assert!(matches!(
+            service.update_account_if_enabled(23_456),
+            Err(code) if code == "OPENDOTA_CACHE_DELETE_FAILED"
+        ));
+        let inner = lock(&service.inner);
+        assert!(inner.prefs.enabled);
+        assert!(inner.prefs.account_id == previous_account);
+        assert_eq!(inner.entries.len(), 1);
+        assert_eq!(inner.state, State::Merged);
+        assert_eq!(inner.generation, generation);
+        drop(inner);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn cache_write_failure_keeps_rows_uncommitted_and_reports_unavailable() {
+        let (service, transport, dir) =
+            enabled_service("cache-write-failure", [response(200, fixture())]);
+        let cache_path = dir.join(CACHE_FILE);
+        assert!(fs::create_dir(&cache_path).is_ok());
+
+        assert_eq!(service.refresh(false)["state"], "unavailable");
+        assert!(service.entries().is_empty());
+        assert_eq!(service.view()["fetched_at"], Value::Null);
+        assert_eq!(transport.paths.lock().unwrap().len(), 1);
+        assert_eq!(lock(&service.inner).ledger.requests_ms.len(), 1);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn clear_cache_delete_failure_keeps_memory_cleared() {
+        let (service, _transport, dir) =
+            enabled_service("clear-cache-delete-failure", [response(200, fixture())]);
+        assert_eq!(service.refresh(false)["state"], "merged");
+        let generation = lock(&service.inner).generation;
+        let cache_path = dir.join(CACHE_FILE);
+        assert!(fs::remove_file(&cache_path).is_ok());
+        assert!(fs::create_dir(&cache_path).is_ok());
+
+        assert!(matches!(
+            service.clear_cache(),
+            Err(code) if code == "OPENDOTA_CACHE_DELETE_FAILED"
+        ));
+        let inner = lock(&service.inner);
+        assert!(inner.entries.is_empty());
+        assert_eq!(inner.fetched_at, None);
+        assert_eq!(inner.state, State::Idle);
+        assert_eq!(inner.generation, generation.wrapping_add(1));
+        drop(inner);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn disable_cache_delete_failure_keeps_consent_revoked_on_disk_and_in_memory() {
+        let (service, _transport, dir) =
+            enabled_service("disable-cache-delete-failure", [response(200, fixture())]);
+        assert_eq!(service.refresh(false)["state"], "merged");
+        let cache_path = dir.join(CACHE_FILE);
+        assert!(fs::remove_file(&cache_path).is_ok());
+        assert!(fs::create_dir(&cache_path).is_ok());
+
+        assert!(matches!(
+            service.set_enabled(false, None),
+            Err(code) if code == "OPENDOTA_CACHE_DELETE_FAILED"
+        ));
+        assert_eq!(service.prefs()["enabled"], false);
+        assert_eq!(service.view()["state"], "disabled");
+        assert!(service.entries().is_empty());
+        let settings = fs::read(dir.join(SETTINGS_FILE))
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<Preferences>(&bytes).ok());
+        assert!(settings.is_some_and(|prefs| !prefs.enabled && prefs.account_id.is_none()));
         let _ = fs::remove_dir_all(dir);
     }
 
