@@ -64,7 +64,7 @@ UTC timestamps are for evidence records and human correlation. Match progress/ga
 
 Keep raw game match ID and local platform identity in native local admission state. A positive string ID is not proof of ownership. A selected unit is not proof of the local hero. An opaque app session ID is not a replacement for these validation checks.
 
-The [Game-State Intake Specification](GSI-INTAKE-SPEC.md) defines the M1 ownership check (token authenticity plus platform-identity cross-check), session-start evidence (match-key change) and restart continuity. Raw match and platform identifiers are never persisted; persisted session continuity uses keyed hashes and a strictly increasing `session_epoch`.
+The [Game-State Intake Specification](GSI-INTAKE-SPEC.md) defines the M1 ownership check (token authenticity plus platform-identity cross-check), session-start evidence (match-key change, or a local session for a game without a match id) and restart continuity. Raw match and platform identifiers are never persisted; persisted session continuity uses keyed hashes and a strictly increasing `session_epoch`.
 
 Invalidate admitted values on owner/team/session/source-generation changes. Stable UI entity key = session epoch + team/player slot; an identity revision prevents slot reuse from reusing a previous inspector response.
 
