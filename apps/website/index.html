@@ -17,6 +17,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
+<script src="js/analytics.js" defer></script>
+<script src="/_vercel/insights/script.js" defer></script>
 <script src="js/site.js" defer></script>
 </head>
 <body class="room-c"
@@ -141,6 +143,47 @@
       </li>
     </ol>
     <p class="film-more"><a class="link" href="#features"><span class="th">ดูสถานะของทุกฟีเจอร์</span><span class="en">See the status of every feature</span></a></p>
+  </div>
+</section>
+
+<!-- ───────────── Real screens ───────────── -->
+<section id="screens" class="room-c band" aria-labelledby="screensH">
+  <div class="wrap">
+    <h2 class="h-sec" id="screensH"><span class="th">หน้าจอจริงจากแอป</span><span class="en">Real screens from the app</span></h2>
+    <p class="lead">
+      <span class="th">ภาพจับจาก<span class="nb">เกาะเบาะ</span>รุ่น alpha ขณะใช้งานจริง หน้าตาของรุ่นล่าสุดอาจต่างไปเล็กน้อย กดที่ภาพเพื่อดูขนาดเต็ม</span>
+      <span class="en">Captured from Kohbor alpha builds in real use, with the app set to Thai. It starts in English now, and newer builds may look a little different. Select a picture to see it full size.</span>
+    </p>
+    <div class="shots">
+      <figure class="shot shot-wide">
+        <a href="assets/screens/live.jpg" target="_blank" rel="noopener"><img src="assets/screens/live.jpg" width="1600" height="841" loading="lazy" decoding="async" alt="หน้าสดของเกาะเบาะระหว่างแมตช์ / Kohbor live view during a match"></a>
+        <figcaption>
+          <h3><span class="th">ระหว่างเกม</span><span class="en">During the match</span></h3>
+          <p><span class="th">ฮีโร่ทั้งสิบ มินิแมปกับจุดที่เห็นศัตรูล่าสุด เวลารูน และกราฟฟาร์มของคุณ ช่องที่ไม่มีข้อมูลจะเว้นว่างไว้</span><span class="en">All ten heroes, the minimap with last seen positions, rune timers and your farm graph. A value the app does not have stays blank.</span></p>
+        </figcaption>
+      </figure>
+      <figure class="shot shot-side">
+        <a href="assets/screens/draft.jpg" target="_blank" rel="noopener"><img src="assets/screens/draft.jpg" width="572" height="657" loading="lazy" decoding="async" alt="แผงแนะนำตอนเลือกฮีโร่ / Kohbor panel during the hero pick"></a>
+        <figcaption>
+          <h3><span class="th">ตอนเลือกฮีโร่</span><span class="en">Picking a hero</span></h3>
+          <p><span class="th">แผง<span class="nb">เกาะเบาะ</span>ด้านขวาของจอเกม บอกตัวแก้ทางและฮีโร่เมต้า พร้อมที่มาของตัวเลข</span><span class="en">The Kohbor panel beside the game shows counters and meta heroes, and says where the numbers come from.</span></p>
+        </figcaption>
+      </figure>
+      <figure class="shot shot-main">
+        <a href="assets/screens/analytics.jpg" target="_blank" rel="noopener"><img src="assets/screens/analytics.jpg" width="1600" height="725" loading="lazy" decoding="async" alt="สรุปแมตช์ในหน้า Analytics / Match summary in Analytics"></a>
+        <figcaption>
+          <h3><span class="th">หลังจบเกม</span><span class="en">After the game</span></h3>
+          <p><span class="th">สรุปแมตช์ ฮีโร่ทั้งสองทีม ส่วนต่าง Net worth และอาคารที่ถูกทำลาย</span><span class="en">Match summary, both teams, net worth and experience lead, and the buildings destroyed.</span></p>
+        </figcaption>
+      </figure>
+      <figure class="shot shot-wide">
+        <a href="assets/screens/jungle.jpg" target="_blank" rel="noopener"><img src="assets/screens/jungle.jpg" width="1310" height="952" loading="lazy" decoding="async" alt="แผนที่แคมป์ป่าในหน้าข้อมูลเกม / Jungle camp map in the game data page"></a>
+        <figcaption>
+          <h3><span class="th">ข้อมูลเกม</span><span class="en">Game data</span></h3>
+          <p><span class="th">แผนที่แคมป์ป่ากับทองโดยประมาณของแต่ละแคมป์ตามเวลาในเกม</span><span class="en">The jungle camp map with the approximate gold of each camp at a chosen game time.</span></p>
+        </figcaption>
+      </figure>
+    </div>
   </div>
 </section>
 
@@ -540,8 +583,8 @@
         </table>
       </div>
       <p class="online-note">
-        <span class="th">เว็บไซต์นี้ไม่มีคุกกี้ติดตามและไม่มีระบบวัดสถิติ ถ้าคุณลงทะเบียนเข้าคิว เราเก็บอีเมล ชื่อ รูปโปรไฟล์ Google และเวลาที่ลงทะเบียน เพื่อเรียงคิวและส่งลิงก์เท่านั้น ขอลบได้โดยตอบกลับอีเมลจากเรา</span>
-        <span class="en">This website has no tracking cookies and no analytics. If you join the queue we keep your Google email, name, profile picture and sign-up time, only to order the queue and send the link. Ask us to delete them by replying to our email.</span>
+        <span class="th">เว็บไซต์นี้ไม่มีคุกกี้ติดตาม เรานับจำนวนผู้เข้าชมด้วย Vercel Web Analytics ซึ่งไม่ใช้คุกกี้ ถ้าคุณลงทะเบียนเข้าคิว เราเก็บอีเมล ชื่อ รูปโปรไฟล์ Google และเวลาที่ลงทะเบียน เพื่อเรียงคิวและส่งลิงก์เท่านั้น ขอลบได้โดยตอบกลับอีเมลจากเรา</span>
+        <span class="en">This website has no tracking cookies. We count visits with Vercel Web Analytics, which uses none. If you join the queue we keep your Google email, name, profile picture and sign-up time, only to order the queue and send the link. Ask us to delete them by replying to our email.</span>
       </p>
     </div>
   </div>
@@ -698,8 +741,8 @@
         <span class="en">Dota 2 is a trademark of Valve Corporation. Kohbor is a third-party program, not endorsed by or affiliated with Valve.</span>
       </p>
       <p>
-        <span class="th">ภาพในหน้านี้เป็นภาพประกอบและตัวอย่างจำลอง ไม่มีภาพหรือเสียงจากเกม เว็บไซต์นี้ไม่มีคุกกี้ติดตามและไม่มีระบบวัดสถิติ</span>
-        <span class="en">The pictures on this page are illustrations and simulated samples; it contains no game imagery or audio. This website has no tracking cookies and no analytics.</span>
+        <span class="th">ภาพในหน้านี้เป็นภาพประกอบและตัวอย่างจำลอง ไม่มีภาพหรือเสียงจากเกม เว็บไซต์นี้ไม่มีคุกกี้ติดตาม และนับจำนวนผู้เข้าชมด้วย Vercel Web Analytics</span>
+        <span class="en">The pictures on this page are illustrations and simulated samples; it contains no game imagery or audio. This website has no tracking cookies and counts visits with Vercel Web Analytics.</span>
       </p>
     </div>
   </div>

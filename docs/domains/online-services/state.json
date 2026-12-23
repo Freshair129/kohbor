@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "domain": "online-services",
   "tier": "B",
-  "verified_at_commit": "e7661adc",
+  "verified_at_commit": "423a115a",
   "verified_on": "2026-12-23",
-  "verified_by": "Claude Sonnet 5.6 lead session on the owner order of 2026-12-23; source read, not human or owner approval",
+  "verified_by": "Codex source diff review; not human or owner approval",
   "write_areas": [
     "docs/security/SECURITY-PRIVACY.md"
   ],
@@ -51,7 +51,7 @@
       "path": "docs/security/SECURITY-PRIVACY.md",
       "type": "design",
       "role": "reference",
-      "reviewed_sha256": "52ee9621288913a8cee5c3de27ab6d751dd465578d4f6829bd6dace66db34f3a"
+      "reviewed_sha256": "1b728662ef981ee47b36e2cd6f0cb43697322dc3b970248ab247d18126f49dd3"
     },
     {
       "path": "docs/governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md",
@@ -63,14 +63,14 @@
       "path": "docs/quality/TEST-PLAN.md",
       "type": "test-plan",
       "role": "reference",
-      "reviewed_sha256": "439439e2c06e1e713caba0110ae0ec86bab4b14347df53652bdec67e485248da"
+      "reviewed_sha256": "925e0c737317d8bbe6d5868f753e9deb4b68a0898b5a6b959ebcdef3449027e7"
     }
   ],
   "open_questions": [],
   "last_handoff": {
-    "task_id": "p-health-card-refresh-20261223",
+    "task_id": "governance__domain-cards-20261223",
     "on": "2026-12-23",
-    "summary": "Card brought up to the merged P-HEALTH code and the recorded deploy; TP-20 still NOT_RUN."
+    "summary": "Read the full security-privacy and test-plan diffs since e7661adc; recorded the LAB-004 addition and duplicate TP-20 identifier. Existing P-HEALTH acceptance remains unrecorded."
   },
   "crates": [
     "kohbor-measure"

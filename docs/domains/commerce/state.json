@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "domain": "commerce",
   "tier": "B",
-  "verified_at_commit": "4f72fc1e",
-  "verified_on": "2026-12-14",
-  "verified_by": "Claude Sonnet 5.5 coordinating session with Luna worker; source read of files changed since the previous marker, not human or owner approval",
+  "verified_at_commit": "423a115a",
+  "verified_on": "2026-12-23",
+  "verified_by": "Codex source diff review for commerce; not human or owner approval",
   "write_areas": [
     "docs/design/STORE-PACK-DELIVERY.md",
     "docs/design/BACKEND-STACK.md"
@@ -22,6 +22,7 @@
     "DEC-PACK-CRYPTO",
     "DEC-PREMIUM",
     "DEC-PRIVACY-LEGAL",
+    "DEC-REQUIRED-SIGNIN-GATE-20261216",
     "DEC-RETENTION",
     "DEC-REPLAY-INTEGRATION",
     "DEC-SIGNIN-OPTIONAL",
@@ -61,13 +62,13 @@
       "path": "docs/product/FEATURE-CATALOG.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "21e72ee43e49469eadf16968d18f6e2df1a58c55605f8758f3a93db94159ee22"
+      "reviewed_sha256": "fef7e0633c8e7af8e2514a785ff87445ec13b62d9ee9d747c7bd70880a4640a2"
     },
     {
       "path": "docs/design/UX-SPEC.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "4687ad256b6525609027b6d628e1ae9e73fc00c1123cbba6f881f8730ff70007"
+      "reviewed_sha256": "8c53e14edda147fa3200c9ed4cc30beebe53f6928f5425316dfc04ae52221c0d"
     },
     {
       "path": "docs/design/REMAINING-SYSTEM-DESIGN.md",
@@ -91,7 +92,7 @@
       "path": "contracts/decisions.json",
       "type": "registry",
       "role": "source-of-truth",
-      "reviewed_sha256": "6f1598c1a570bd17b3f87a7658d167d118b0abee6246144c0bc1f4d17ad672dd"
+      "reviewed_sha256": "0e53bee17b2a0a9b951edaacd279bec4edd5b6474aade9e6f5bb09cd535005ff"
     },
     {
       "path": "docs/design/ALPHA-LAUNCH.md",
@@ -103,7 +104,7 @@
       "path": "docs/governance/DECISION-LOG.md",
       "type": "process",
       "role": "reference",
-      "reviewed_sha256": "5a46718f8a00704a9f0c9547f5b1ca12af7b4caa7a41a2f9ae0f0bb8490a8593"
+      "reviewed_sha256": "be808e15f944cc817171f4274a143c27e9dcf0740f8e7db59e20a040e9c38d50"
     },
     {
       "path": "apps/desktop/src/store",
@@ -126,9 +127,9 @@
     }
   ],
   "last_handoff": {
-    "task_id": "cr-10-to-15-20261212",
-    "on": "2026-12-12",
-    "summary": "Card and state refreshed for the commerce and online-service design (deferred); no code, no requirement text changed here."
+    "task_id": "governance__domain-cards-20261223",
+    "on": "2026-12-23",
+    "summary": "Reviewed commerce-relevant Store, account-gate and owner-risk diffs; mapped the sign-in design drift and open legal-risk note. No source records or requirements were changed."
   },
   "crates": []
 }

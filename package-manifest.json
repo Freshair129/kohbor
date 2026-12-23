@@ -1128,8 +1128,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/opendota.rs",
-      "bytes": 77979,
-      "sha256": "ea9a4b7d1149c469d49b28dcbb39641ed578bf6bff59694b8069309e7683eb12"
+      "bytes": 78402,
+      "sha256": "5f0d9e7195aa3a6103d3b95d5c61cfeeb052039b424bbf05237b96479f03846a"
     },
     {
       "path": "apps/desktop/src-tauri/src/orb/host.rs",
@@ -1318,8 +1318,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/manual_advice.rs",
-      "bytes": 23657,
-      "sha256": "61e70809f3e4f729251b91cfd5c01b59df80ad73ecc88239462660f835933eed"
+      "bytes": 24133,
+      "sha256": "f8fb9bc5185ec03c0e46b4c741208725c1b89fbb0e7703446f9f4c8cbf3deb49"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",
@@ -1368,8 +1368,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tests/error_code_catalog.rs",
-      "bytes": 42995,
-      "sha256": "a806ac039d9b83ceb030007e7f8eda32beabddac20f647998a9d81e9b1ed9c65"
+      "bytes": 30898,
+      "sha256": "3781b63c42515e792057fe9e7e9c5dccdb7c83c3b76e24b1e2cd6d67a04c41f8"
     },
     {
       "path": "apps/desktop/src-tauri/tests/evidence_receipts.rs",
@@ -1488,8 +1488,8 @@
     },
     {
       "path": "apps/desktop/src/VoiceHud.tsx",
-      "bytes": 11682,
-      "sha256": "55f192e5f3e891b1c0eff32d3d1c2a32e0aed8bae403936f34cfb6916f471050"
+      "bytes": 13123,
+      "sha256": "fc969071caca29ee31cf40fffd6ad07053756b975be82b38e2a7b9d5f6cc0136"
     },
     {
       "path": "apps/desktop/src/VoiceSettings.tsx",
@@ -15263,13 +15263,13 @@
     },
     {
       "path": "apps/desktop/src/voiceHud.css",
-      "bytes": 8050,
-      "sha256": "422b5e6750baac47fd9c1a2d04ee2511e4f5d9c3a59d75dbb49ce5469f4917fb"
+      "bytes": 8524,
+      "sha256": "b88dc1a32ab7ae4b274325371342385ffbc18ec5ff9d096770eec95d50a7ff78"
     },
     {
       "path": "apps/desktop/src/voiceHudModel.ts",
-      "bytes": 28356,
-      "sha256": "3f2cfacf24ff0a747b16d938deea4ff211502ef5b9b5e03bc3295b1f655c1349"
+      "bytes": 28885,
+      "sha256": "8ce02d5e407baeeb1d0407571705bb42c7cfc9cca5cc9496391d3ff329de060c"
     },
     {
       "path": "apps/desktop/src/voiceModel.ts",
@@ -16223,8 +16223,8 @@
     },
     {
       "path": "apps/desktop/tests/voice-hud-render.test.ts",
-      "bytes": 9517,
-      "sha256": "6ebafe5a60d4cc696536b69df02f9f1a3bb37af8f0e4511a89ab4fda1bbef671"
+      "bytes": 10777,
+      "sha256": "0c106795dcb62331054728c63b3f49015d174edc70a33c9c5d2e4029577300ea"
     },
     {
       "path": "apps/desktop/tests/voice-hud.test.ts",
@@ -16258,13 +16258,13 @@
     },
     {
       "path": "apps/website/README.md",
-      "bytes": 21336,
-      "sha256": "d5351157bf3e60bfffd5e2c436cc0ad147693fc8623fb46df4f9c3ef00fa86d7"
+      "bytes": 25925,
+      "sha256": "cd912185df83902b77c9069f7bcff54e5c06ff47fbf7ae6b914e4e4b364cbb6d"
     },
     {
       "path": "apps/website/admin.html",
-      "bytes": 11632,
-      "sha256": "1a77ba6d26472f719b4f0df6caebca8d379aa5bb7c68e5217ea19bbb10101dce"
+      "bytes": 17504,
+      "sha256": "e36540ee984af13c6e8af11981dc11cb50123ea637d35218b5dccdea8e241d52"
     },
     {
       "path": "apps/website/assets/brand/icon-bowl-red.svg",
@@ -16347,14 +16347,34 @@
       "sha256": "83da5b5a0878cf8043b37f6acd7e973e5d088d7eda03f21040c8f65e8b0b0f02"
     },
     {
+      "path": "apps/website/assets/screens/analytics.jpg",
+      "bytes": 181574,
+      "sha256": "d1a6df1d1cc936fbbd5e8f302edad0fb5bfbdad06ca8a06e65ab3eec7c028e5d"
+    },
+    {
+      "path": "apps/website/assets/screens/draft.jpg",
+      "bytes": 94925,
+      "sha256": "8117d34ed5b9a7576c2753fb0a2410826568d861ce877660590e7a7ab9068a47"
+    },
+    {
+      "path": "apps/website/assets/screens/jungle.jpg",
+      "bytes": 213601,
+      "sha256": "c0d23436f6edf1dff0a27ff748954567d304b7cc33c0ea826484eba4bd87ec33"
+    },
+    {
+      "path": "apps/website/assets/screens/live.jpg",
+      "bytes": 184439,
+      "sha256": "a99024bcb56d5a7b6617e6c1f6fd6d7ea39838193ee01870ce4fb534eb7fcff3"
+    },
+    {
       "path": "apps/website/changelog.html",
-      "bytes": 48866,
-      "sha256": "5e8adb587a39e5534873e7ccbb9404ade3053f17807696af54d792a612ed2294"
+      "bytes": 48970,
+      "sha256": "af254c36e0162103966f5d9d2c05bed92419470e855d10d26b01f8295775a68f"
     },
     {
       "path": "apps/website/css/admin.css",
-      "bytes": 5172,
-      "sha256": "2cc0a42256e6bc63f707f0237bf8699a0fc3ab5d9b08f7d06b40e7f214537e4d"
+      "bytes": 12020,
+      "sha256": "a315fd7fe07d72781fd7febe60ba1610239c8dc6db71e3522e1196a588868ef7"
     },
     {
       "path": "apps/website/css/register.css",
@@ -16363,23 +16383,33 @@
     },
     {
       "path": "apps/website/css/site.css",
-      "bytes": 34350,
-      "sha256": "c01f9e2cbe20f7d20e64e095a5c67a82461474c752308c19967fcf563a5eddb2"
+      "bytes": 35008,
+      "sha256": "7394d64f997ac269e01c42aa9c0d3e40909c03c5279f8a33075eb72f065e1224"
     },
     {
       "path": "apps/website/get.html",
-      "bytes": 10337,
-      "sha256": "7958f96df6ee259e574c10ee7f70432e56d65dc2add8110a3078c1a785b0ddad"
+      "bytes": 10441,
+      "sha256": "855e39f5733fed78e4ec200782d89a9022aa2a18ac238cd3134982850d107aeb"
     },
     {
       "path": "apps/website/index.html",
-      "bytes": 78638,
-      "sha256": "50a39e2aead6cf8d45ce59fe250adee18853070e737650d4a3ec2fb1d7add74b"
+      "bytes": 83448,
+      "sha256": "61cd1c275eba121be01f69ea3bc8a71eff2d247339e69be5081ac0fe5f5fa9c4"
+    },
+    {
+      "path": "apps/website/js/admin-dash.js",
+      "bytes": 12591,
+      "sha256": "07bddd35f8afcb5930a504bfb5232e8a10da591b5c8acf1c50fe669ae739dff5"
     },
     {
       "path": "apps/website/js/admin.js",
-      "bytes": 18430,
-      "sha256": "5243473b702487cccc71b6026efdb6dffdeae722f5fa84383b23245e3c32d410"
+      "bytes": 27994,
+      "sha256": "eeea5d1573e1ac7cb463878f24a319e4aada6355e9246009d5f0b3ae75e8eee3"
+    },
+    {
+      "path": "apps/website/js/analytics.js",
+      "bytes": 683,
+      "sha256": "f08388039c5fb0cfe2989a2a651e8ed3de882c3982dc53716b93bc032df16cd0"
     },
     {
       "path": "apps/website/js/changelog.js",
@@ -16428,8 +16458,8 @@
     },
     {
       "path": "apps/website/register.html",
-      "bytes": 15632,
-      "sha256": "48b307e884be02e9a125111cea7dc7281d139f344ff0e049d614a1c79cafe1cb"
+      "bytes": 15879,
+      "sha256": "036e87f90240eaca0cb8790baa97295dd317fe2b7e5cf3c07a1a5f4b5c184bc1"
     },
     {
       "path": "apps/website/serve.mjs",
@@ -16463,8 +16493,8 @@
     },
     {
       "path": "apps/website/vercel.json",
-      "bytes": 976,
-      "sha256": "22bfa0e46e24cd4dcde5c766e5c4da71014a345d8b30966686c1b9394e66a0bb"
+      "bytes": 983,
+      "sha256": "442862fa4813d1d05c4cfb3f1aefdf89d7c561cfaaffa6549f7087ba007cde95"
     },
     {
       "path": "contracts/audio-outcome.schema.json",
@@ -16498,8 +16528,8 @@
     },
     {
       "path": "contracts/error-catalog.json",
-      "bytes": 14098,
-      "sha256": "f6d2494eb5c9e3d37665a53b18bccac909b30c17c5d4557308746b739973bba8"
+      "bytes": 32909,
+      "sha256": "860e26c5c1babbd0beabc691c65b6f8ded732db70f718fe888c1276db052535c"
     },
     {
       "path": "contracts/event-catalog.json",
@@ -18088,8 +18118,8 @@
     },
     {
       "path": "docs/design/ALPHA-LAUNCH.md",
-      "bytes": 12339,
-      "sha256": "8108d1ee112c335b84488a8acc8c1905769ca4dd0ebeb030d3128dd4fa1630b4"
+      "bytes": 16544,
+      "sha256": "6060a09f5bf1ef5b273753445c5865c54324822f45f01c30c3f0a479f233aa75"
     },
     {
       "path": "docs/design/ANALYTICS-HOST-API.md",
@@ -18603,13 +18633,13 @@
     },
     {
       "path": "docs/domains/account/CARD.md",
-      "bytes": 6554,
-      "sha256": "8af288175b63ee592b41308ee7ed568259d9f1441e05687835862bf664c9d520"
+      "bytes": 7113,
+      "sha256": "79d54d83328864c0090b719528b835abc42cad9a5c408eba88772a1db97d66c3"
     },
     {
       "path": "docs/domains/account/state.json",
-      "bytes": 4344,
-      "sha256": "26e468cb2815c25970690303ae0f787cefd4c21f30a09784ded8dbab6df918c2"
+      "bytes": 4411,
+      "sha256": "8ef3025b720427c780b4fd709ba1b293da3bbb99c984b87633d84200026cb163"
     },
     {
       "path": "docs/domains/banner-lab/CARD.md",
@@ -18623,23 +18653,23 @@
     },
     {
       "path": "docs/domains/commerce/CARD.md",
-      "bytes": 6671,
-      "sha256": "e8dfa439aef19ef650fa490fb85d6ab17e38071cc88c10fe45550cc942c2aa8a"
+      "bytes": 6996,
+      "sha256": "a4c4f4a70eec189fd8ce2879b5b3508ee7356d4d31b970eddea643affbe7f41a"
     },
     {
       "path": "docs/domains/commerce/state.json",
-      "bytes": 4321,
-      "sha256": "71d601d1584e4cf05f0553af3e1f8d2a00186963845a82d4a9ee4efd9ff25677"
+      "bytes": 4353,
+      "sha256": "efcfc812472920d8db366d48c105bde2243c00e7b4794e089a4b7d6684c9da8a"
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
-      "bytes": 10707,
-      "sha256": "768175ab2a18e8f70607a98cf280ff37177218cf2225953eaae35ad4232cbc6b"
+      "bytes": 11065,
+      "sha256": "c38f8bb02436344fead5e3d0abc27087e049caaa1ce3af1d781a013b20d47b9d"
     },
     {
       "path": "docs/domains/events-audio/state.json",
-      "bytes": 6414,
-      "sha256": "b4c977a49da71b27260c0a4665dcbb5fe007dc8f6c06389378cf9c984d3781b0"
+      "bytes": 6444,
+      "sha256": "f72b755743dd1c04d5db68046ee5b6257907670947c6dddcca08f38762e61349"
     },
     {
       "path": "docs/domains/governance/CARD.md",
@@ -18678,13 +18708,13 @@
     },
     {
       "path": "docs/domains/online-services/CARD.md",
-      "bytes": 5527,
-      "sha256": "94128c0a3002bb9543aac907b4edb833f6da7413975dc365a916e0b415aced06"
+      "bytes": 5694,
+      "sha256": "50a66ae2eca65b60fed068272192547861bd26239d26bb6d2f26cc2582772d6a"
     },
     {
       "path": "docs/domains/online-services/state.json",
-      "bytes": 2225,
-      "sha256": "1f6d79cc5f09861a74b1eb3c081d1b0b0bc6e234efcc6546e28865694b2377c1"
+      "bytes": 2264,
+      "sha256": "8b4f2ab0aa66029e565873cf2dc1a19e1c9344f8bc62a131542e45a7c9f24d5d"
     },
     {
       "path": "docs/domains/packs/CARD.md",
@@ -18698,8 +18728,8 @@
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 10552,
-      "sha256": "a6e069553f63ca630d153df4690f6e2dbb5268149b92d7a00b5172c6f421a205"
+      "bytes": 10657,
+      "sha256": "461e488f0239961c8e3376d5cb8597da479059248f6ed9886686fb076787d9b1"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",
@@ -19818,8 +19848,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 15360,
-      "sha256": "06a0e0b3d18b7aed90ee49f1ec0101f0670b8db4d1541706a42b9d522dee0241"
+      "bytes": 16046,
+      "sha256": "a0edf3c81a7a2c68dfd6c8f8a08f03ad35549b6262c62a9f54498d32cf3c8c0a"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -19843,13 +19873,13 @@
     },
     {
       "path": "supabase/functions/alpha-admin/index.ts",
-      "bytes": 10477,
-      "sha256": "2d084d8476180214afb0195cc7799bb930864c7949a5b0ce9d798de7d614fc7a"
+      "bytes": 12568,
+      "sha256": "e3a9b3deefc81902698f68fdb1b099a476045dad0585c2eacd7cb74f9f5b29c6"
     },
     {
       "path": "supabase/functions/alpha-auto-invite/index.ts",
-      "bytes": 2804,
-      "sha256": "a0e76ec24546e6b460504ae7762b4a5ff798f4e87e727f42062a3d2c4059d6ed"
+      "bytes": 3010,
+      "sha256": "a141fde4b679f6d4bbcb47791cc126297f8faa0ce7606fffd238a94a65c9e2c0"
     },
     {
       "path": "supabase/functions/alpha-auto-invite/run.mjs",
@@ -19985,6 +20015,21 @@
       "path": "supabase/sql/20261223000000_measure_health_delete_counters.sql",
       "bytes": 1255,
       "sha256": "920673df71d1e33e3083ef63e9a806c5e8226a526edfa548616962698bac36f6"
+    },
+    {
+      "path": "supabase/sql/20261223091038_alpha_auto_invite_every_5_minutes.sql",
+      "bytes": 286,
+      "sha256": "98f82118a450a1a953e9ebd375837d90f45099fe181a7b840bc723e8eb1eab5d"
+    },
+    {
+      "path": "supabase/sql/20261223095625_alpha_download_events.sql",
+      "bytes": 1941,
+      "sha256": "4acdee45a0f5cad75da15862a35abf7a305dc0d7644db7e41fd7728e6f35761d"
+    },
+    {
+      "path": "supabase/sql/20261223101859_alpha_sent_from.sql",
+      "bytes": 2169,
+      "sha256": "5ba40d827d57da2964f44515b7cf636fb266c01c98b515660bfd34bc8af8266a"
     },
     {
       "path": "supabase/tools/make-invite-codes.mjs",

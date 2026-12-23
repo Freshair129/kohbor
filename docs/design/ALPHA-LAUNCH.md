@@ -3,7 +3,7 @@ title: "Alpha launch: release, front end and back end (as built 2026-11-22)"
 doc_id: "ALPHA-LAUNCH"
 status: draft
 version: "0.1.0"
-updated: "2026-11-29"
+updated: "2026-12-23"
 owner_role: "Engineering lead; product owner for the decisions it quotes"
 approval_status: "not_approved"
 authority: "Agent record of the closed-alpha release, front end and back end as built on 2026-11-22, quoting owner chat decisions verbatim (DEC-ALPHA-AUTH-DEVIATION, DEC-PRIVACY-LEGAL). DECISION-LOG and contracts/decisions.json govern the decisions; this record adds none and is not a legal or human security review."
@@ -12,6 +12,43 @@ authority: "Agent record of the closed-alpha release, front end and back end as 
 # Alpha launch: release, front end and back end (as built 2026-11-22)
 
 Status: describes what is deployed or being built on 2026-11-22 for the closed alpha. It records owner decisions made in chat that day and the agent's implementation. It is not legal review, not a security review by a human, and not a frozen design. Where it departs from [ACCOUNT-IDENTITY-REVIEW](ACCOUNT-IDENTITY-REVIEW.md), [ACCOUNT-DATABASE-DESIGN](ACCOUNT-DATABASE-DESIGN.md) or [BACKEND-STACK](BACKEND-STACK.md), this document describes the alpha as it runs, and the conflict is listed in section 6 for document control.
+
+## 0. Current flow: sign-up, invitation, download, sign-in (checked against `main` on 2026-12-23)
+
+**Read this section first.** Sections 1 to 8 are the dated record of 2026-11-22 to 2026-11-29 and are kept as written. Where they differ from this section (invite-code dialog, a one-page site, Google sign-in inside the desktop app, Email provider disabled, optional sign-in with guests), this section describes what the code does now. It was checked by reading source and listing the deployed functions and migrations; it is not a record of an end-to-end run.
+
+```mermaid
+flowchart TB
+  subgraph WEB["Website (browser)"]
+    direction LR
+    A["1. Sign up with Google, join the queue"] --> B["2. Set account name and password"]
+    B --> C["3. Invitation email with a personal link"]
+    C --> D["4. Download the latest released installer"]
+  end
+  subgraph PC["User's PC"]
+    E["5. Install, press Login with Kohbor"]
+    F["6. login.html in the browser: name and password"]
+    G["7. App exchanges the 60-second code for a session"]
+    H["8. Use the app, offline for up to 30 days"]
+    E --> F --> G --> H
+  end
+  D --> E
+```
+
+The numbers in the diagram are its own steps; the list below groups them differently. The invitation link controls step 4 only: sign-in does not check for an invitation. Step 6 happens in the browser, not in the app.
+
+1. **Sign up** (`register.html`): the visitor ticks consent and signs in with Google (Supabase Auth, PKCE). `alpha-waitlist` adds them to the queue and returns their place. Signing in again shows the same place.
+2. **Kohbor account** (same page, right after the queue ticket): the visitor sets an account name (`a-z`, `0-9`, `_`, 3 to 20 characters, fixed once chosen) and a password (at least 10 characters). `kohbor-account` accepts only a Google sign-in made in the last 10 minutes. To reset the password, sign in with Google on this page again. If the account service does not answer, the step stays hidden and the queue ticket still shows.
+3. **Invitation**: an admin invites from `admin.html`, or the `alpha-auto-invite` job does, every 5 minutes since 2026-12-23 (off by default; section 8). The person receives a personal link `get.html#<key>` by email.
+4. **Download** (`get.html`): `alpha-download` checks the link and returns a short-lived address of the installer in the latest non-pre-release GitHub release of `Freshair129/kohbor-releases`. The installer is in English (DEC-APP-LANGUAGE-20261223).
+5. **Sign in** (desktop app built with `required-signin`, DEC-REQUIRED-SIGNIN-GATE-20261216): the app shows a small window with the logo and one button. The button opens `login.html` in the system browser. The password is typed there and never passes through the app. `kohbor-login` answers with a sealed code valid for 60 seconds; the browser hands it to the app on `127.0.0.1`; the app exchanges code and verifier for the session and stores the refresh token DPAPI-protected. The app waits up to 5 minutes. The browser is not opened during a match.
+6. **After sign-in**: the app starts offline for 30 days from the last successful online refresh. The gate never locks during a match.
+
+**Language.** Thai and English are separate views on the sign-up, download and sign-in pages. From 0.4.0-alpha.8 the app starts in English and sends its saved language to `login.html` as `lang`; earlier builds send none, and the page then uses the language last chosen on the site, or Thai.
+
+**What the invitation controls.** The invitation link gates the download only. Sign-in does not check for an invitation: any Google account may register (DEC-REQUIRED-SIGNIN-GATE-20261216, clause 2), so a person who has the installer can create an account and use it.
+
+**Sources:** `apps/website/js/register.js`, `get.js`, `login.js`; `supabase/functions/alpha-waitlist`, `alpha-download`, `kohbor-account`, `kohbor-login`; `apps/desktop/src-tauri/src/account_supabase.rs`, `account_gate.rs`; [change record draft 2026-12-22](../governance/records/2026-12-22-cr-kohbor-account-login.md) (its wording awaits the owner's read; `contracts/**` and the decision log do not yet record the Kohbor account change).
 
 ## 1. Owner decisions (2026-11-22, chat)
 
@@ -79,7 +116,7 @@ Owner words (2026-11-26): remove the code so that anyone with the link can downl
 
 Owner words (2026-11-29): **"Yes, set it up".**
 
-- The queue can now be processed automatically by the hourly `alpha-auto-invite` Edge Function. It is off by default; an admin can set the rolling 24-hour cap (1–400) and switch the feature on or off from the Automatic invites card beside the email template editor.
+- The queue can now be processed automatically by the `alpha-auto-invite` Edge Function (hourly when this was written, every 5 minutes since 2026-12-23). It is off by default; an admin can set the rolling 24-hour cap (1–400) and switch the feature on or off from the Automatic invites card beside the email template editor.
 - The batch preserves queue order, skips already invited people and alpha admins, creates a personal download link for each recipient, sends the stored template through the configured Kohbor Gmail account, then marks the person invited. A failed send revokes that person's new link and leaves them waiting; the run continues with the next person.
 - The schedule runs at minute 7 of each hour. A token generated inside Postgres is held only in Supabase Vault and checked by the Edge Function. Settings and run counts are available to admins only; the public table has RLS enabled and no client grants.
 - The owner must enable 2-Step Verification on the sending Gmail account, create an App Password and set `KOHBOR_GMAIL_USER` and `KOHBOR_GMAIL_APP_PASSWORD` as Edge Function secrets before enabling automatic sends. To stop, switch the feature off in the admin page or run `select cron.unschedule('alpha-auto-invite');`.

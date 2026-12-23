@@ -4,6 +4,7 @@
 /* Live: the collapsed chip sits in the status bar, so it never covers a hero card. The open panel still floats. */
 .app[data-page="live"] .voice-hud[data-expanded="false"] { position: static; display: flex; flex: 0 1 auto; align-items: center; min-width: 0; max-width: none; overflow: hidden; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; gap: 6px; }
 .app[data-page="live"] .voice-hud[data-expanded="false"] .voice-hud-chip { min-height: 24px; padding: 0 4px; }
+.app[data-page="live"] .voice-hud[data-expanded="false"] .voice-hud-close { flex: none; width: 22px; min-width: 22px; height: 22px; min-height: 22px; }
 .app[data-page="live"] .voice-hud[data-expanded="false"] .voice-hud-link { flex: none; min-height: 24px; padding: 0 8px; white-space: nowrap; }
 @media (max-width: 1420px) { .app[data-page="live"] .voice-hud[data-expanded="false"] .voice-hud-link { display: none; } }
 @media (max-width: 820px) { .app[data-page="live"] .voice-hud[data-expanded="false"] kbd { display: none; } }
@@ -25,7 +26,10 @@
 .voice-hud-head .voice-hud-dot { margin-top: 6px; }
 .voice-hud-headline { display: grid; flex: 1 1 auto; min-width: 0; }
 .voice-hud-headline small { color: var(--muted); }
-.voice-hud-fold { flex: none; align-self: flex-start; width: 22px; height: 22px; border: 1px solid var(--line); border-radius: 4px; background: var(--raised); line-height: 1; }
+.voice-hud-fold, .voice-hud-close { flex: none; align-self: flex-start; width: 22px; height: 22px; border: 1px solid var(--line); border-radius: 4px; background: var(--raised); line-height: 1; }
+.voice-hud[data-expanded="false"] { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.voice-hud .voice-hud-close { align-self: center; width: 28px; min-width: 28px; height: 28px; min-height: 28px; padding: 0; }
+.voice-hud[data-expanded="false"] .voice-hud-link { grid-column: 1 / -1; }
 .voice-hud-steps { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .voice-hud-steps li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto auto; align-items: center; gap: 4px 8px; padding: 3px 6px; border-radius: 6px; color: var(--muted); }
 .voice-hud-mark { width: 10px; height: 10px; border: 1.5px solid var(--line-strong); border-radius: 50%; }

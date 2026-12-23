@@ -27,7 +27,14 @@ is not recorded here as approval of the design or of each line of copy.
 **Production deploy 2026-12-22** (`kohbor-site-prototype-d5w4ayil5`), on the owner's order to go live with the
 Kohbor account sign-in: adds `login.html` and the account step on `register.html`, deployed from the
 `feat/required-signin-alpha6-20261222` branch before its merge (PR 338). The separate Thai and English views of
-`login.html` are in the source and are not deployed yet.
+`login.html` were not part of that deploy.
+
+**Production deploy 2026-12-23** (`kohbor-site-prototype-337mjv2eq`), on the owner's order "deploy หน้าล็อกอินบนเว็บ": the
+separate Thai and English views of `login.html` (`login.html`, `js/login.js`, `css/site.css`) from `main` at `c82ca336`.
+`index.html` was deliberately deployed as it already was in production, so one wording line that was on `main` then ("Power
+rune เกิดใน") did not go live with it. The deployment it replaced is `kohbor-site-prototype-pvr9x31yd`; promoting it is the way back.
+Checked: the live files equal the deployed ones; `login.html` shows both languages in a browser. Not checked: a sign-in
+started from the app.
 
 ## The pages
 
@@ -40,12 +47,13 @@ Kohbor account sign-in: adds `login.html` and the account step on `register.html
 | `changelog.html` | From "What's new" links | Release notes and the feature-by-version table. Updated every release |
 | `admin.html` | Owner only, not linked | Queue management. Not changed by this work |
 
-The flow a tester follows: landing page → sign up with Google → queue ticket → invitation email with a personal link → download
-page → install → connect to Dota 2. Signing in again with the same account shows the current place; it never adds a second entry
+The flow a tester follows: landing page → sign up with Google → queue ticket → set a Kohbor account name and password on the
+same page → invitation email with a personal link → download page → install → sign in from the app (`login.html`) → connect
+to Dota 2. The full description and its sources are in section 0 of `docs/design/ALPHA-LAUNCH.md`. Signing in again with the same account shows the current place; it never adds a second entry
 (`join_alpha_waitlist` ignores a repeat).
 
-No backend, database, Supabase setting or redirect allow-list entry was changed. The pages call the same two functions as before
-(`alpha-waitlist`, `alpha-download`) with the same requests.
+The pages call four functions: `alpha-waitlist` and `alpha-download` (unchanged by the 2026-12-16 redesign), and, since
+2026-12-22, `kohbor-account` (account step of `register.html`) and `kohbor-login` (`login.html`).
 
 ## Run it
 
@@ -89,6 +97,8 @@ download button, for example `get.html#` followed by 32 to 64 letters or digits;
 | `vercel.json`, `.vercelignore` | Response headers, and what is left out of a deploy |
 | `serve.mjs` | Local server and the mock mode. Not deployed |
 | `studio.html`, `vendor/`, `js/main.js`, `js/stage.js`, `js/film.js`, `assets/film/poster.jpg`, `assets/heroes/`, `assets/map/`, `assets/mark.svg` | The earlier scroll-film page and the tools that render the film. No page loads them any more. They are left in the repository and excluded from deploys; deleting them is the owner's decision |
+
+`assets/screens/` holds four real captures of the app (Lab builds 0.4.0-alpha.4 and alpha.5, Thai interface, taken 2026-12-12 to 2026-12-22), shown in the `#screens` section of `index.html`. They are cropped to remove the Windows taskbar, and the hero-pick picture is cut to the right-hand panels so no player name or chat is shown. They contain Dota 2 art owned by Valve. Replace them when the interface changes.
 
 ## Design decisions (the author's, for the owner to accept or change)
 
@@ -229,6 +239,30 @@ project link and the film files from the ledger folder (done this way for the th
 are not in git, so a deploy made from a clean checkout has no film. A preview address under the project is accepted by the two functions. Google sign-in
 returns only to addresses on the Supabase redirect allow-list, which is kept narrow on purpose
 (`https://kohbor-site-prototype-*-pornpons-projects.vercel.app/**` as recorded on 2026-11-22; not re-read for this work).
+
+Production 2026-12-23 (screenshots section and the 5-minute wording on the admin page): `kohbor-site-prototype-pbstfg7o8`, from branch `web/real-screenshots-20261223` at `d0196fc3` before it was merged; it replaced `kohbor-site-prototype-hjoc8izmn`. Rollback: `vercel promote` the earlier address. Deploy `main` again only after that branch is merged, or these changes come off the site.
+
+Production 2026-12-23, later ("invited today" box on the admin page): `kohbor-site-prototype-exulbi6xm`, from `253dac12`; it replaced `kohbor-site-prototype-pbstfg7o8`.
+
+## Visit counting
+
+Vercel Web Analytics (owner request 2026-12-23): `index`, `register`, `get` and `changelog` load `js/analytics.js` and `/_vercel/insights/script.js`; `login` and `admin` do not. `js/analytics.js` removes the address's query (except `utm_*`) and fragment before anything is sent, so the download key and sign-in codes stay in the browser. The CSP `connect-src` includes `'self'` for this. The pages' privacy wording states that visits are counted. Numbers are in the Vercel dashboard, project `kohbor-site-prototype`, Analytics.
+
+Production 2026-12-23, visit counting: `kohbor-site-prototype-o4gbj9x1p`, from `62792f5e`; it replaced `kohbor-site-prototype-exulbi6xm`. Checked on the live site: the script and the view request answer 200, and the address sent had no fragment and only `utm_*` in its query.
+
+## Admin dashboard
+
+`admin.html` has three tabs: overview (period filter today / 7 / 30 / all, four totals, by-day chart, queue donut, funnel of the period's sign-ups, site visits), queue (filter by status, day, text) and email settings. `js/admin-dash.js` draws the SVG charts. It needs the `stats` action of the `alpha-admin` function and `supabase/sql/20261223095625_alpha_download_events.sql`; without them the page still works and says what is missing. Site visits also need the Supabase secret `VERCEL_ANALYTICS_TOKEN` (the owner creates it). Visit days are UTC days.
+
+Production 2026-12-23, admin dashboard: `kohbor-site-prototype-ow730fc97`, from `42f9fa18`; it replaced `kohbor-site-prototype-o4gbj9x1p`. The signed-in view was not checked on the live site.
+
+The admin sign-in is kept in the browser (`localStorage`) for four hours from the Google sign-in, renewed with the refresh token, and removed by "Sign out". The queue tab uses the full screen width and shows which mailbox sent each invitation (`Mail 01`, full address in the line above the table); this needs `supabase/sql/20261223101859_alpha_sent_from.sql` and new versions of `alpha-admin` and `alpha-auto-invite`. Invitations sent before that have no sender on record.
+
+Production 2026-12-23, queue table and four-hour sign-in: `kohbor-site-prototype-d3fmdhcd7`, from `75d934bf`; it replaced `kohbor-site-prototype-ow730fc97`. The signed-in view was not checked on the live site.
+
+The queue and settings tabs show the sending address (`alpha-admin` returns `mail_from` to the signed-in admin), and the template editor previews the filled-in mail with sample data and warns about any `{...}` other than `{name}`, `{email}` and `{link}`.
+
+Production 2026-12-23, sending address and mail preview: `kohbor-site-prototype-1e8hl8qag`, from `78980a3c`, with `alpha-admin` version 11; it replaced `kohbor-site-prototype-d3fmdhcd7`.
 
 ## Owner decisions this needs
 

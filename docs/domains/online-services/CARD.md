@@ -1,10 +1,10 @@
 ---
 domain: online-services
 tier: B
-card_version: 4
-verified_at_commit: e7661adc
+card_version: 5
+verified_at_commit: 423a115a
 verified_on: 2026-12-23
-verified_by: "Claude Sonnet 5.6 lead session on the owner order of 2026-12-23; source read, not human or owner approval"
+verified_by: "Codex source diff review; not human or owner approval"
 ---
 
 # Online services: Kohbor Online, counsel, agent, memory and product-health measurement
@@ -53,6 +53,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - Microphone audio stays on-device at first release; any future server transcription needs its own opt-in and a contracted no-retention/no-training vendor after legal review (DEC-MON-VOICE-AUDIO-20261211).
 - P-HEALTH consent text must say the hosting provider sees the request IP, and the platform-log retention must be re-checked before the switch is offered and on any plan change (DEC-MEASURE-HEALTH-20261221; DEC-RETENTION).
 - A synthetic TP-20 pass is not native or live evidence; the owner checks the screen once in a release build (docs/quality/TEST-PLAN.md TP-20).
+- TEST-PLAN currently assigns TP-20 to both the Lab full match recorder and P-HEALTH; keep the two procedures distinct until the source identifier conflict is resolved (LAB-004; MEASURE-001; docs/quality/TEST-PLAN.md).
 
 ## 7. Who may write, how to claim, how to ask
 
