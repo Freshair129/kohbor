@@ -13,14 +13,42 @@ has passed a native acceptance test; the RTM records that.
 
 ## [Unreleased]
 
-### Changed
+## [0.4.0-alpha.8] — 2026-12-23
 
-- The app now starts in English. The sign-in window has an English / ไทย switch, and the choice is kept for the whole app. A player who never changed any setting will see English after the update.
-- The sign-in web page shows one language at a time, following the app's language.
-- The installer is in English only.
+Built from `main` at commit 62f6c5e5, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 to 0.4.0-alpha.7 update in the app. This is a Lab build. Unless an entry says otherwise, the items below were checked with synthetic tests and a browser preview only, not in the installed app or a live match.
+
+### Added
+- Language switch: the sign-in window has an English / ไทย switch, and the choice is kept for the whole app (#383).
+- App health reports: a one-time offer of the switch after sign-in. It stays off unless you turn it on, and closing the
+  offer turns nothing on (#381). When it is on, it also reports game-data connection and update failures and one
+  performance summary per run (#371).
+- Lab tools: record a played game in full on this computer, off by default. Nothing is uploaded, and player names,
+  Steam IDs and chat are removed before writing (#382).
+
+### Changed
+- **The app now starts in English.** If you never changed any setting, you will see English after this update; switch
+  back in Settings (#383).
+- The sign-in web page shows one language at a time, following the app's language. The installer is in English only (#383).
 - Thai text: game terms that were translated word for word now stay in English, for example Denies, Net worth,
   Backpack, Neutral item, Objective and the rune names. "ไอเทม", "มินิแมป" and "วิเคราะห์รีเพลย์" are now spelled the
-  same way across the screens changed. Consent texts are unchanged.
+  same way across the screens changed. Consent texts are unchanged (#386).
+- Live: the collapsed voice notice now sits in the status bar instead of over the hero cards (#377).
+
+### Fixed
+- Live: a game without a match id, such as a solo game against bots, now shows the cards, map, event sounds and timers.
+  It is not written to match history (#378).
+- Live: the header chips no longer overlap in a half-screen window (#377).
+- Live: closing the post-game summary now shows the waiting board, and its last-match card shows the hero (#362, #366).
+- Live: the enemy sighting mark could redraw without end while the map picture was not live (#369).
+- Announcer packs: a slow install, check or activation now waits for the real result instead of showing "not available
+  yet" (#375).
+- Voice ring: it no longer stays on screen if the app stops answering, and it stays hidden until a critical alert has
+  fully ended (#367).
+- Updates: the fallback button now opens the release notes on the Kohbor website (#379).
+
+### Known limits
+- Parts of Analytics, the voice ring, the draft strip and the critical warning strip still show Thai when the app is in
+  English.
 
 ## [0.4.0-alpha.7] — 2026-12-22
 
@@ -305,28 +333,29 @@ First closed super-user alpha (commit e704af2). Lab build.
 
 ## Feature availability
 
-| Feature | 0.4.0-alpha.1 | 0.4.0-alpha.3 | 0.4.0-alpha.4 | 0.4.0-alpha.5 | 0.4.0-alpha.6 | 0.4.0-alpha.7 |
-|---|---|---|---|---|---|---|
-| Announcer voices and packs | Ready | Ready (up to 4 packs) | Ready | Ready | Ready | Ready |
-| Draft hero suggestions | Ready | Ready | Ready | Ready | Ready | Ready |
-| Rune and low-HP alerts | Ready | Ready | Ready | Ready | Ready | Ready |
-| Risk meter | Ready | Ready | Ready | Ready | Ready | Ready |
-| Google sign-in (optional) | Ready | Ready | Ready | Ready | — | — |
-| Kohbor account sign-in (required) | — | — | — | — | Ready | Ready |
-| Overview | Ready | Ready (best hero, lane nemesis) | Ready | Ready | Ready | Ready |
-| Live no-scroll layout and post-game summary | — | Ready | Ready (post-game breakdown) | Ready (post-game breakdown) | Ready (post-game breakdown) | Ready (post-game breakdown) |
-| Second-monitor mode | — | Ready | Ready | Ready | Ready | Ready |
-| Replay library and parsing | — | Preview (Lab) | Preview (Lab) | Preview (Lab) | Preview (Lab) | Preview (Lab) |
-| Analytics page | — | Preview | Preview (replay jungle section) | Preview (ten tabs, Performance tab) | Preview (ten tabs, Performance tab) | Preview (ten tabs, Performance tab) |
-| Hero benchmarks (OpenDota, opt-in) | — | Preview | Preview | Preview | Preview | Preview |
-| AI assistant (own key, opt-in) | — | Preview | Preview | Preview | Preview | Preview |
-| Sectioned Settings and layout editor | — | Ready | Ready | Ready | Ready | Ready |
-| Replay fetch via OpenDota (opt-in) | — | — | Preview | Preview | Preview | Preview |
-| Game Data: Jungle and Lane | — | — | Ready | Ready | Ready | Ready |
-| In-app signed updates | Ready (old key) | Ready (new key) | Ready | Ready | Ready | Ready |
-| Store | — | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) |
+| Feature | 0.4.0-alpha.1 | 0.4.0-alpha.3 | 0.4.0-alpha.4 | 0.4.0-alpha.5 | 0.4.0-alpha.6 | 0.4.0-alpha.7 | 0.4.0-alpha.8 |
+|---|---|---|---|---|---|---|---|
+| Announcer voices and packs | Ready | Ready (up to 4 packs) | Ready | Ready | Ready | Ready | Ready |
+| Draft hero suggestions | Ready | Ready | Ready | Ready | Ready | Ready | Ready |
+| Rune and low-HP alerts | Ready | Ready | Ready | Ready | Ready | Ready | Ready |
+| Risk meter | Ready | Ready | Ready | Ready | Ready | Ready | Ready |
+| Google sign-in (optional) | Ready | Ready | Ready | Ready | — | — | — |
+| Kohbor account sign-in (required) | — | — | — | — | Ready | Ready | Ready |
+| Overview | Ready | Ready (best hero, lane nemesis) | Ready | Ready | Ready | Ready | Ready |
+| Live no-scroll layout and post-game summary | — | Ready | Ready (post-game breakdown) | Ready (post-game breakdown) | Ready (post-game breakdown) | Ready (post-game breakdown) | Ready (post-game breakdown) |
+| Second-monitor mode | — | Ready | Ready | Ready | Ready | Ready | Ready |
+| Replay library and parsing | — | Preview (Lab) | Preview (Lab) | Preview (Lab) | Preview (Lab) | Preview (Lab) | Preview (Lab) |
+| Analytics page | — | Preview | Preview (replay jungle section) | Preview (ten tabs, Performance tab) | Preview (ten tabs, Performance tab) | Preview (ten tabs, Performance tab) | Preview (ten tabs, Performance tab) |
+| Hero benchmarks (OpenDota, opt-in) | — | Preview | Preview | Preview | Preview | Preview | Preview |
+| AI assistant (own key, opt-in) | — | Preview | Preview | Preview | Preview | Preview | Preview |
+| Sectioned Settings and layout editor | — | Ready | Ready | Ready | Ready | Ready | Ready |
+| Replay fetch via OpenDota (opt-in) | — | — | Preview | Preview | Preview | Preview | Preview |
+| Game Data: Jungle and Lane | — | — | Ready | Ready | Ready | Ready | Ready |
+| In-app signed updates | Ready (old key) | Ready (new key) | Ready | Ready | Ready | Ready | Ready |
+| Store | — | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) |
 
-[Unreleased]: https://github.com/Freshair129/kohbor/compare/v0.4.0-alpha.7...main
+[Unreleased]: https://github.com/Freshair129/kohbor/compare/v0.4.0-alpha.8...main
+[0.4.0-alpha.8]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.8
 [0.4.0-alpha.7]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.7
 [0.4.0-alpha.6]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.6
 [0.4.0-alpha.5]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.5
