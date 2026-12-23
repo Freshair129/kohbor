@@ -93,6 +93,7 @@ export const UI_EVIDENCE_SKIP_REASONS = [
   "run_bytes",
   "total_cap",
   "flap_suppressed",
+  "no_capture",
 ] as const;
 
 export type UiEvidenceSkipReason = (typeof UI_EVIDENCE_SKIP_REASONS)[number];
@@ -120,6 +121,7 @@ export interface UiEvidenceRunSnapshot {
   totalCapBytes: number;
   skipCounts: Partial<Record<UiEvidenceSkipReason, number>>;
   lastError: string | null;
+  observerError: string | null;
   internalErrorCount: number;
   lastSetTime: string | null;
   currentTopologyClass: UiEvidenceTopologyClass | null;
@@ -200,7 +202,7 @@ function parseSkipCounts(value: unknown): Partial<Record<UiEvidenceSkipReason, n
 function parseRunSnapshot(value: unknown): UiEvidenceRunSnapshot | null {
   if (!object(value) || !exactKeys(value, [
     "enabled", "source", "environmentNotice", "runId", "setsSaved", "bytesThisRun", "totalBytes", "totalCapBytes",
-    "skipCounts", "lastError", "internalErrorCount", "lastSetTime", "currentTopologyClass", "runBudgetReached", "capReached", "viewerStale",
+    "skipCounts", "lastError", "observerError", "internalErrorCount", "lastSetTime", "currentTopologyClass", "runBudgetReached", "capReached", "viewerStale",
   ])) return null;
   if (typeof value.enabled !== "boolean"
     || (value.source !== "saved_setting" && value.source !== "environment")
@@ -211,6 +213,7 @@ function parseRunSnapshot(value: unknown): UiEvidenceRunSnapshot | null {
     || !natural(value.totalBytes)
     || !natural(value.totalCapBytes)
     || !code(value.lastError)
+    || !code(value.observerError)
     || !natural(value.internalErrorCount)
     || (value.lastSetTime !== null && typeof value.lastSetTime !== "string")
     || (value.currentTopologyClass !== null && !enumValue(value.currentTopologyClass, UI_EVIDENCE_TOPOLOGY_CLASSES))
@@ -230,6 +233,7 @@ function parseRunSnapshot(value: unknown): UiEvidenceRunSnapshot | null {
     totalCapBytes: value.totalCapBytes,
     skipCounts,
     lastError: value.lastError,
+    observerError: value.observerError,
     internalErrorCount: value.internalErrorCount,
     lastSetTime: value.lastSetTime,
     currentTopologyClass: value.currentTopologyClass,

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { formatMegabytes, formatNullable } from "../live/state";
 import type { ResourceMetrics, ResourceSummary, CaptureStatus } from "../live/types";
 import type { PreviewMetrics } from "../live/preview";
@@ -18,7 +19,7 @@ function Metric({ metric }: { metric: ReturnType<typeof footerMetric> }) {
   </div>;
 }
 
-export function StatusFooter({ statusLabel, tone, resources, resourceSummary, capture, preview, labels }: {
+export function StatusFooter({ statusLabel, tone, resources, resourceSummary, capture, preview, labels, dock }: {
   statusLabel: string;
   tone: FooterTone;
   resources: ResourceMetrics | null;
@@ -27,6 +28,8 @@ export function StatusFooter({ statusLabel, tone, resources, resourceSummary, ca
   preview: PreviewMetrics;
   labels: { region: string; cpu: string; ram: string; capture: string; received: string; painted: string;
     cpuTitle: string; ramTitle: string; captureTitle: string; receivedTitle: string; paintedTitle: string };
+  // The voice HUD dock. It floats by itself except on Live, where its collapsed chip takes a place in this bar.
+  dock?: ReactNode;
 }) {
   const sample = (value: number | null, peak: number | null) => value === null || peak === null || peak <= 0 ? 0 : value / peak * 100;
   const metrics = [
@@ -46,10 +49,13 @@ export function StatusFooter({ statusLabel, tone, resources, resourceSummary, ca
       display: formatNullable(preview.painted_fps, 1), unit: "fps", barPercent: sample(preview.painted_fps, Math.max(preview.received_fps ?? 0, preview.painted_fps ?? 0)),
       tone: "unknown", title: labels.paintedTitle }),
   ];
-  return <footer className="shell-status-footer" role="status" aria-label={labels.region}>
-    <span className={`shell-footer-state shell-footer-state--${TONE_CLASS[tone]}`}>
-      <span className="shell-footer-dot" aria-hidden="true" />{statusLabel}
-    </span>
-    <div className="shell-footer-metrics">{metrics.map((metric) => <Metric key={metric.id} metric={metric} />)}</div>
+  return <footer className="shell-status-footer">
+    <div className="shell-footer-live" role="status" aria-label={labels.region}>
+      <span className={`shell-footer-state shell-footer-state--${TONE_CLASS[tone]}`}>
+        <span className="shell-footer-dot" aria-hidden="true" />{statusLabel}
+      </span>
+      <div className="shell-footer-metrics">{metrics.map((metric) => <Metric key={metric.id} metric={metric} />)}</div>
+    </div>
+    {dock}
   </footer>;
 }

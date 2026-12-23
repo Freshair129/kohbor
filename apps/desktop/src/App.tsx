@@ -25,6 +25,7 @@ import { OverviewPage } from "./overview/OverviewPage";
 import { NewsSettings } from "./overview/NewsSettings";
 import { GameDataDeliverySetting } from "./settings/GameDataDeliverySetting";
 import { HealthMeasureSetting } from "./settings/HealthMeasureSetting";
+import { HealthOffer } from "./measure/HealthOffer";
 import { OpenDotaSettings } from "./overview/OpenDotaSettings";
 import { PacksPage } from "./packs/PacksPage";
 import { StorePage } from "./store/StorePage";
@@ -613,7 +614,8 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
           {activePage === "account" && <AccountPage account={account} locale={displayLocale} port={accountPort}
             liveMatch={accountHandoffBlocked ?? undefined} back={() => navigate(DEFAULT_SHELL_DESTINATION)} />}
         </section>
-        <StatusFooter statusLabel={hostLost ? (displayLocale === "th" ? "ออฟไลน์" : "Offline") : footerStateLabel(capture?.phase ?? null, displayLocale)}
+        <StatusFooter dock={<VoiceHud locale={displayLocale} onOpenSettings={openVoiceSettings} />}
+          statusLabel={hostLost ? (displayLocale === "th" ? "ออฟไลน์" : "Offline") : footerStateLabel(capture?.phase ?? null, displayLocale)}
           tone={hostLost ? "stale" : headerState.capture.tone}
           resources={hostLost ? null : resources.current} resourceSummary={resources.summary}
           capture={hostLost ? null : capture} preview={previewMetrics}
@@ -633,7 +635,11 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
           presence: text.shell.presence }}
         currentPage={activePage} navigate={(page) => setActivePage(page)} />
       <VolumeToast locale={displayLocale} />
-      <VoiceHud locale={displayLocale} onOpenSettings={openVoiceSettings} />
+      <HealthOffer
+        locale={displayLocale}
+        signedIn={account.state === "online" || account.state === "offline"}
+        blocked={status === null || hostLost || accountHandoffBlocked !== false || showGsiFirstRun}
+      />
       {showGsiFirstRun && status && !hostLost && (
         <GsiFirstRunDialog
           locale={displayLocale}

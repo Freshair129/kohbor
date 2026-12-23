@@ -174,7 +174,7 @@ export function createUpdateConfirmFlow() {
   };
 }
 
-/** Reply of the open-release-page action (option 1: the button only opens the GitHub latest release page). */
+/** Reply of the open-release-page action (option 1: the button only opens the release notes page on the website). */
 export interface ReleasePageReply {
   opened: boolean;
   reason: string | null;

@@ -73,7 +73,7 @@ pub const UPDATE_PUBKEY: Option<&str> = Some(
 );
 
 /// Owner decision: the fallback only opens the fixed release page. The renderer cannot select a URL.
-pub const RELEASE_PAGE_URL: &str = "https://github.com/Freshair129/kohbor/releases/latest";
+pub const RELEASE_PAGE_URL: &str = "https://kohbor-site-prototype.vercel.app/changelog.html";
 
 /// Reply of the open-release-page action. Refused (and the opener is not called) during a match.
 pub fn open_release_page_reply(match_active: bool, opener: impl FnOnce(&str) -> bool) -> Value {
@@ -895,7 +895,7 @@ mod tests {
     fn release_page_uses_fixed_url_and_refuses_matches() {
         assert_eq!(
             super::RELEASE_PAGE_URL,
-            "https://github.com/Freshair129/kohbor/releases/latest"
+            "https://kohbor-site-prototype.vercel.app/changelog.html"
         );
         let mut seen = Vec::new();
         let opened = open_release_page_reply(false, |url| {

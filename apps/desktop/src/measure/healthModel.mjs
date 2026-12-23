@@ -96,3 +96,12 @@ export function sentLogRows(view, limit = 10) {
   if (view === null) return [];
   return view.sentLog.slice(-limit).reverse();
 }
+
+/**
+ * Whether to put the switch in front of the player once after sign-in (MEASURE-001): only while it is off and
+ * grantable, never while `blocked` (a match, another first-run dialog, no host status), and once per consent
+ * version, so a raised version asks again.
+ */
+export function shouldOfferHealth(view, { signedIn, blocked, offeredVersion }) {
+  return signedIn && !blocked && canGrant(view) && offeredVersion < view.consentVersion;
+}
