@@ -82,4 +82,4 @@ How the function reaches `measure` while the Data API stays closed (decision for
 
 Still not built, and each must exist before invitees send data: the aggregate job behind "then aggregates only" (the prune deletes raw rows and builds no aggregate); and a logged read path for the SQL editor (reads there are not logged). The consent text must not say otherwise.
 
-`sql/20261223100000_alpha_download_events.sql` (download history for the admin dashboard) and the `alpha-admin` action `stats` are written and **not applied or deployed**.
+`sql/20261223095625_alpha_download_events.sql` (download history for the admin dashboard) applied 2026-12-23 and checked in a rolled-back transaction; `alpha-admin` version 8 adds the `stats` action.
