@@ -87,6 +87,10 @@ impl Service {
         outcome
     }
 
+    pub(crate) fn is_on(&self) -> bool {
+        self.lock().measure.is_on()
+    }
+
     pub(crate) fn grant(&self) -> Result<(), GrantError> {
         let result = self.lock().measure.grant(self.env.now_secs());
         self.persist_if_dirty();

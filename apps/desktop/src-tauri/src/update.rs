@@ -222,6 +222,14 @@ impl<B: UpdateBackend> UpdateController<B> {
         }
     }
 
+    /// The code of a failed check, download or install; `None` in every other state.
+    pub(crate) fn failure(&self) -> Option<&'static str> {
+        match lock_state(&self.data).state {
+            UpdateState::Failed(reason) => Some(reason),
+            _ => None,
+        }
+    }
+
     pub fn status(&self, safety: impl Into<Safety>) -> Value {
         let safety = safety.into();
         // A media hold shows its own reason; match keeps the existing `match_active` flag.
