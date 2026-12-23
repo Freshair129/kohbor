@@ -46,17 +46,20 @@ alter table measure.usage_events   enable row level security;
 alter table measure.usage_counters enable row level security;
 revoke all on measure.usage_consent, measure.usage_events, measure.usage_counters from public, anon, authenticated;
 
--- Working values, not owner-decided.
+-- Working values, not owner-decided. Sized for some hundreds of installations (owner's estimate, 2026-12-24).
 insert into measure.limits (key, value, note) values
   ('usage_install_events_per_day', 100,  'accepted P-USAGE events per installation per UTC day'),
-  ('usage_global_events_per_day',  2000, 'accepted P-USAGE events for the whole service per UTC day');
+  ('usage_global_events_per_day',  10000, 'accepted P-USAGE events for the whole service per UTC day'),
+  ('usage_new_installs_per_day',   500,  'installations first seen per UTC day');
 
 create function measure.submit_usage_consent(p_id text, p_state text, p_version int) returns text
 language plpgsql security definer set search_path = '' as $$
+declare v_new int;
 begin
+  select value into v_new from measure.limits where key = 'usage_new_installs_per_day';
   -- An existing installation always passes. Only installations first seen today count against the cap.
   if not exists (select 1 from measure.usage_consent where installation_id = p_id)
-     and (select count(*) from measure.usage_consent where created_at >= date_trunc('day', now(), 'UTC')) >= 200 then
+     and (select count(*) from measure.usage_consent where created_at >= date_trunc('day', now(), 'UTC')) >= coalesce(v_new, 0) then
     return 'cap_global';
   end if;
   insert into measure.usage_consent (installation_id, state, consent_version) values (p_id, p_state, p_version)
@@ -126,6 +129,37 @@ begin
   return query select * from measure.usage_events where event_time >= p_since order by id desc limit lim;
 end $$;
 
+-- What a dashboard reads: totals counted here over every row, so no row limit can cut them short. One JSON array of
+-- {day, metric, dim, installs, total}; no installation id leaves. Reads are logged like the raw read.
+create function measure.usage_daily(p_reader text, p_days int default 30) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v jsonb;
+begin
+  with e as (
+    select installation_id as i, event, data as d,
+           case when event = 'app_run' then to_char(event_time at time zone 'utc', 'YYYY-MM-DD') else data ->> 'day' end as day
+    from measure.usage_events
+    where event_time >= now() - make_interval(days => greatest(1, least(p_days, 366)))
+  ), t(day, metric, dim, installs, total) as (
+    select day, event, '', count(distinct i), count(distinct i)::numeric from e where event in ('active_day','first_run') group by day, event
+    union all
+    select day, 'run_minutes', '', count(distinct i), sum((d ->> 'minutes')::numeric) from e where event = 'app_run' group by day
+    union all
+    select day, 'page_seconds', d ->> 'page', count(distinct i), sum((d ->> 'seconds')::numeric) from e where event = 'page_day' group by day, d ->> 'page'
+    union all
+    select day, 'module_' || m.value, m.key, count(distinct i), count(distinct i)::numeric
+    from e cross join lateral jsonb_each_text(d -> 'modules') m where event = 'module_day' group by day, m.value, m.key
+    union all
+    -- A sum of unknowns stays null: unknown is not zero.
+    select day, 'ai_' || k.name, d ->> 'provider', count(distinct i), sum((d ->> k.name)::numeric)
+    from e cross join (values ('actions'), ('calls'), ('calls_failed'), ('input_tokens'), ('output_tokens'), ('cost_nano_usd')) k(name)
+    where event = 'ai_usage_day' group by day, k.name, d ->> 'provider'
+  )
+  select coalesce(jsonb_agg(to_jsonb(t) order by t.day, t.metric, t.dim), '[]'::jsonb) into v from t;
+  insert into measure.read_log (reader, purpose, rows_returned) values (p_reader, 'P-USAGE', jsonb_array_length(v));
+  return v;
+end $$;
+
 create function measure.prune_usage(p_now timestamptz default now()) returns void
 language plpgsql security definer set search_path = '' as $$
 declare v_months int;
@@ -144,6 +178,8 @@ create function public.measure_usage_consent(p_id text, p_state text, p_version 
 language sql security invoker set search_path = '' as $$ select measure.submit_usage_consent(p_id, p_state, p_version) $$;
 create function public.measure_usage_delete(p_id text) returns int
 language sql security invoker set search_path = '' as $$ select measure.delete_usage(p_id) $$;
+create function public.measure_usage_daily(p_reader text, p_days int default 30) returns jsonb
+language sql security invoker set search_path = '' as $$ select measure.usage_daily(p_reader, p_days) $$;
 
 do $$
 declare f text;
@@ -152,7 +188,7 @@ begin
     'measure.submit_usage_consent(text, text, int)', 'measure.submit_usage_event(text, text, timestamptz, int, jsonb, jsonb)',
     'measure.delete_usage(text)', 'measure.read_usage_events(text, timestamptz, int)', 'measure.prune_usage(timestamptz)',
     'public.measure_usage_event(text, text, timestamptz, int, jsonb, jsonb)', 'public.measure_usage_consent(text, text, int)',
-    'public.measure_usage_delete(text)'] loop
+    'public.measure_usage_delete(text)', 'measure.usage_daily(text, int)', 'public.measure_usage_daily(text, int)'] loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;

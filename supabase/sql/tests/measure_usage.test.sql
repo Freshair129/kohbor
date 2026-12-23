@@ -32,7 +32,40 @@ do $$ begin
   exception when check_violation then null; end;
 end $$;
 
+-- The daily summary counts installations once and keeps unknown apart from zero.
+set role service_role;
+do $$
+declare ctx jsonb := '{"app_version":"0.4.0","channel":"alpha"}'; r jsonb; a text := repeat('1', 32); b text := repeat('2', 32);
+  today text := to_char(now() at time zone 'utc', 'YYYY-MM-DD');
+  ai jsonb;
+begin
+  perform public.measure_usage_consent(a, 'granted', 1);
+  perform public.measure_usage_consent(b, 'granted', 1);
+  perform public.measure_usage_event(a, 'active_day', now(), 1, ctx, jsonb_build_object('day', today));
+  perform public.measure_usage_event(b, 'active_day', now(), 1, ctx, jsonb_build_object('day', today));
+  ai := jsonb_build_object('day', today, 'surface', 'analytics_chat', 'route', 'byok_cloud', 'provider', 'anthropic',
+    'model', 'other', 'actions', 1, 'calls', 2, 'calls_failed', 0, 'calls_cancelled', 0, 'input_tokens', 100,
+    'output_tokens', 10, 'cache_read_tokens', null, 'cache_write_tokens', null, 'reasoning_tokens', null,
+    'cost_nano_usd', null, 'cost_complete', false, 'digest_tokens_est', null, 'history_tokens_est', null,
+    'tool_calls', '{}'::jsonb, 'duration_ms', null, 'first_byte_ms_median', null, 'prompt_version', 'v1');
+  assert public.measure_usage_event(a, 'ai_usage_day', now(), 1, ctx, ai) = 'ok';
+  r := public.measure_usage_daily('test', 7);
+  assert (select (x ->> 'installs')::int = 2 from jsonb_array_elements(r) x where x ->> 'metric' = 'active_day'), 'two installs';
+  assert (select (x ->> 'total')::int = 100 from jsonb_array_elements(r) x where x ->> 'metric' = 'ai_input_tokens'), 'sum';
+  assert (select x -> 'total' = 'null'::jsonb from jsonb_array_elements(r) x where x ->> 'metric' = 'ai_cost_nano_usd'), 'unknown cost';
+  assert r::text !~ a, 'no installation id';
+end $$;
+reset role;
+set role authenticated;
+do $$ begin
+  begin perform public.measure_usage_daily('x', 7); assert false, 'users refused';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
 -- Old installations toggling today do not use up the cap for new ones.
+update measure.limits set value = 200 where key = 'usage_new_installs_per_day';
+delete from measure.usage_consent;
 insert into measure.usage_consent (installation_id, state, consent_version, created_at)
   select lpad(to_hex(g), 32, '0'), 'granted', 1, now() - interval '2 days' from generate_series(1, 200) g;
 set role service_role;
