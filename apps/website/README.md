@@ -244,6 +244,10 @@ Production 2026-12-23 (screenshots section and the 5-minute wording on the admin
 
 Production 2026-12-23, later ("invited today" box on the admin page): `kohbor-site-prototype-exulbi6xm`, from `253dac12`; it replaced `kohbor-site-prototype-pbstfg7o8`.
 
+## Visit counting
+
+Vercel Web Analytics (owner request 2026-12-23): `index`, `register`, `get` and `changelog` load `js/analytics.js` and `/_vercel/insights/script.js`; `login` and `admin` do not. `js/analytics.js` removes the address's query (except `utm_*`) and fragment before anything is sent, so the download key and sign-in codes stay in the browser. The CSP `connect-src` includes `'self'` for this. The pages' privacy wording states that visits are counted. Numbers are in the Vercel dashboard, project `kohbor-site-prototype`, Analytics.
+
 ## Owner decisions this needs
 
 - Accept or change the design, and every line of Thai and English copy.
