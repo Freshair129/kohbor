@@ -16083,8 +16083,8 @@
     },
     {
       "path": "apps/desktop/tests/support/viteTestServer.ts",
-      "bytes": 3552,
-      "sha256": "6abc7e6e82f4b0ec2d2094a78f4e2d15c5d100c6f7dcd6f962a221ba6cd48c0e"
+      "bytes": 4118,
+      "sha256": "28d981441270cca7ea2d7d523d2a265288033bc084eadda7b1da52518f4c25ff"
     },
     {
       "path": "apps/desktop/tests/swallowed-failures.test.ts",
@@ -16128,8 +16128,8 @@
     },
     {
       "path": "apps/desktop/tests/vite-test-servers.test.ts",
-      "bytes": 1832,
-      "sha256": "bdeb79bbcd4aad9dc717819812468a6e833d2f90be7ea06088333d9cf9cd51ea"
+      "bytes": 2637,
+      "sha256": "a86f05b07c6f0949f23368ac361657595e41e5e9039f2dc2770b2a7cc080db8c"
     },
     {
       "path": "apps/desktop/tests/voice-hud-render.test.ts",
