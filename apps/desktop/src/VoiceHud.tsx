@@ -3,7 +3,7 @@ import type { Locale } from "./copy";
 import { voiceInvoke } from "./runtime";
 import {
   BUDGET_MS, budgetRows, clampLevel, createVoiceHudController, DEFAULT_PTT_KEY, deriveTurn, dockChip, dockExpanded, dockHidden,
-  eventLogRows, failureLine, formatMs, formatSeconds, isBusy, pollIntervalMs, resultView, STEP_IDS, VOICE_HUD_COPY,
+  eventLogRows, failureLine, formatMs, formatSeconds, isBusy, pollIntervalMs, resultView, sameAsClosed, STEP_IDS, VOICE_HUD_COPY,
   type DockTone, type PipelineStep, type TurnView, type VoiceLive,
 } from "./voiceHudModel";
 import { createVoiceController, VOICE_COPY, type LastTurn, type VoiceStatus } from "./voiceModel";
@@ -104,11 +104,11 @@ export function VoiceHud({ locale, onOpenSettings }: { locale: Locale; onOpenSet
   }, [hud]);
 
   const tone = dockChip(status, locale, binding).tone;
-  const hidden = dockHidden({ closed, tone, busy });
+  const hidden = dockHidden({ closed, tone, busy, expanded });
 
   // Another status than the one it was closed on: forget the choice, so the dock is back for good.
   useEffect(() => {
-    if (closed !== null && !busy && tone !== closed && tone !== "unknown") { setClosed(null); writeClosed(null); }
+    if (closed !== null && !busy && !sameAsClosed(closed, tone)) { setClosed(null); writeClosed(null); }
   }, [closed, tone, busy]);
 
   if (hidden) return null;
@@ -118,7 +118,8 @@ export function VoiceHud({ locale, onOpenSettings }: { locale: Locale; onOpenSet
       onExpand={() => { setPinned(true); setDismissedTurn(null); }}
       onCollapse={() => { setPinned(false); setDismissedTurn(live?.turn ?? 0); }}
       onOpenSettings={onOpenSettings}
-      onClose={() => { setPinned(false); setClosed(tone); writeClosed(tone); }} />
+      // Closing also collapses this turn, or a lingering result would keep the dock up.
+      onClose={() => { setPinned(false); setDismissedTurn(live?.turn ?? 0); setClosed(tone); writeClosed(tone); }} />
   );
 }
 
