@@ -229,6 +229,19 @@ test("status store separates the download click from the confirmed install click
   assert.equal(store.getSnapshot().reply?.state, "installing");
 });
 
+test("the snapshot keeps its download and automatic-check actions after host replies", async () => {
+  // The UI reads these from the snapshot, not from the store: a reply that drops them disables Download.
+  const store = createUpdateStatusStore(async (command) => (command === "update_download" ? reply("ready") : available));
+  await store.mount();
+  await store.setAutomaticChecksEnabled(true);
+  await store.check();
+  assert.equal(store.getSnapshot().automaticChecksEnabled, true);
+  assert.equal(typeof store.getSnapshot().setAutomaticChecksEnabled, "function");
+  assert.equal(typeof store.getSnapshot().download, "function");
+  await store.getSnapshot().download!();
+  assert.equal(store.getSnapshot().reply?.state, "ready");
+});
+
 test("request errors keep the previous reply and do not expose backend details", async () => {
   let fail = false;
   const store = createUpdateStatusStore(async (command) => {
