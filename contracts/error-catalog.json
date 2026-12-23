@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "message_key_rule": "Each code has a localization key error.<code in lowercase>; localized th/en text comes from the UI string table, never from raw exceptions.",
   "codes": [
     {
@@ -407,6 +407,461 @@
       "safe_to_show": true,
       "raw_exception_allowed": false,
       "message_key": "error.digest_rejected"
+    },
+    {
+      "code": "ACCOUNT_SIGN_OUT_BLOCKED_LIVE_MATCH",
+      "recovery": "Sign-out is refused while the required-sign-in gate is enabled and a match is active; retry after the match.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.account_sign_out_blocked_live_match"
+    },
+    {
+      "code": "ACCOUNT_SIGN_OUT_FAILED",
+      "recovery": "The operation lock or local refresh-file removal failed; retry sign-out after the account operation or storage issue clears.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.account_sign_out_failed"
+    },
+    {
+      "code": "AUDIO_VOLUME_INVALID",
+      "recovery": "Supply an integer volume from 0 through 100 and use the supported UI or hotkey source.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.audio_volume_invalid"
+    },
+    {
+      "code": "AUDITION_BUSY",
+      "recovery": "Wait for the active sound preview to finish before starting another audition.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.audition_busy"
+    },
+    {
+      "code": "AUDITION_MEDIA_INVALID",
+      "recovery": "The selected binding or resolved media is invalid; choose another available verified variant.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.audition_media_invalid"
+    },
+    {
+      "code": "AUDITION_RATE_LIMITED",
+      "recovery": "Wait at least 750 ms between preview requests.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.audition_rate_limited"
+    },
+    {
+      "code": "AUDITION_UNMAPPED",
+      "recovery": "No binding maps the requested event and tier; select an event and tier with a mapped sound.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.audition_unmapped"
+    },
+    {
+      "code": "AUDITION_VARIANT_UNAVAILABLE",
+      "recovery": "The requested variant or install is absent from the current verified preview table; select an available variant.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.audition_variant_unavailable"
+    },
+    {
+      "code": "BACKEND_UNAVAILABLE",
+      "recovery": "The updater has no matching pending update or cannot use its backend; check for updates again before retrying.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.backend_unavailable"
+    },
+    {
+      "code": "BAD_RESPONSE",
+      "recovery": "Update metadata or a backend response is malformed or does not identify a usable release; repeat the update check.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.bad_response"
+    },
+    {
+      "code": "BENCHMARKS_CACHE_DELETE_FAILED",
+      "recovery": "The local benchmarks cache could not be removed; retry clearing it after storage is available.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.benchmarks_cache_delete_failed"
+    },
+    {
+      "code": "BENCHMARKS_CONTROL_WINDOW_ONLY",
+      "recovery": "This command accepts requests only from the control webview; keep this host-routing failure internal.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.benchmarks_control_window_only"
+    },
+    {
+      "code": "BLINK_SOUND_UNREADABLE",
+      "recovery": "The installed Dota VPK has no readable base Blink sound; check the game installation if the booster sound is needed.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.blink_sound_unreadable"
+    },
+    {
+      "code": "BUILD_WITHOUT_UPDATER",
+      "recovery": "The controller reports not-configured when compiled without the updater feature; this build cannot update in-app.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.build_without_updater"
+    },
+    {
+      "code": "CAPTURE_CONFIG_INVALID",
+      "recovery": "Capture settings or their patch failed schema or range validation; reload the settings or submit valid values.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.capture_config_invalid"
+    },
+    {
+      "code": "CAPTURE_CONFIG_WRITE_FAILED",
+      "recovery": "Serialization or atomic persistence of capture settings failed; retry when the data directory is writable.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.capture_config_write_failed"
+    },
+    {
+      "code": "DEMO_EVENT_UNAVAILABLE",
+      "recovery": "The media preview event lookup failed; callers map it to the generic audition-event refusal or omit the event row.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.demo_event_unavailable"
+    },
+    {
+      "code": "DRAFT_STATS_CACHE_DELETE_FAILED",
+      "recovery": "The local hero-stats cache was not deleted; retry clearing it after storage is available.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.draft_stats_cache_delete_failed"
+    },
+    {
+      "code": "DRAFT_STATS_CONSENT_REQUIRED",
+      "recovery": "Retry is refused while hero-stats consent is off; enable that separate consent before requesting data.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.draft_stats_consent_required"
+    },
+    {
+      "code": "DRAFT_STATS_CONTROL_WINDOW_ONLY",
+      "recovery": "This command accepts requests only from the control webview; keep this host-routing failure internal.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.draft_stats_control_window_only"
+    },
+    {
+      "code": "DRAFT_STATS_PREFS_INVALID",
+      "recovery": "The settings patch has an unknown key, wrong type, or out-of-range value; submit a valid preference patch.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.draft_stats_prefs_invalid"
+    },
+    {
+      "code": "DRAFT_STATS_RETRY_AFTER",
+      "recovery": "Retry is refused until retry_not_before_ms; wait until the retry interval has elapsed.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.draft_stats_retry_after"
+    },
+    {
+      "code": "HISTORY_CORRUPT",
+      "recovery": "Oversized or invalid stored history is rejected; the store starts with empty in-memory history and does not repair the input.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.history_corrupt"
+    },
+    {
+      "code": "HISTORY_ENTRY_INVALID",
+      "recovery": "Upsert rejected an internally constructed entry that violates source, identity, timestamp, hero, or end-state validation.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.history_entry_invalid"
+    },
+    {
+      "code": "HISTORY_READ_FAILED",
+      "recovery": "History metadata or file reading failed; open starts with an empty in-memory history, so retry after storage is available.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.history_read_failed"
+    },
+    {
+      "code": "HISTORY_WRITE_FAILED",
+      "recovery": "History serialization, size validation, or atomic writing failed; the prior in-memory file is retained.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.history_write_failed"
+    },
+    {
+      "code": "INVALID_ENEMY_SLOT",
+      "recovery": "Timer start or reset rejects slots outside the five enemy positions; select a valid displayed slot.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.invalid_enemy_slot"
+    },
+    {
+      "code": "INVALID_GAIN",
+      "recovery": "Booster gain must be finite and within 0 to 12 dB; provide a supported value.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.invalid_gain"
+    },
+    {
+      "code": "INVALID_LOG_LEVEL",
+      "recovery": "The host log-level parser accepts only error, warn, info, or debug; keep this logger validation failure internal.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.invalid_log_level"
+    },
+    {
+      "code": "INVALID_SLOT_OR_LEVEL",
+      "recovery": "Manual ultimate level accepts enemy slots 0 through 4 and levels 1 through 3; select valid values.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.invalid_slot_or_level"
+    },
+    {
+      "code": "MATCH_ACTIVE",
+      "recovery": "The update or uninstall action is refused while the match-active guard is true; retry after the match.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.match_active"
+    },
+    {
+      "code": "MEASURE_CONTROL_WINDOW_ONLY",
+      "recovery": "This command accepts requests only from the control webview; keep this host-routing failure internal.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.measure_control_window_only"
+    },
+    {
+      "code": "MEDIA_BUSY",
+      "recovery": "Update check, download, or install is held while the audio engine has an active or unreadable media lease; retry after it clears.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.media_busy"
+    },
+    {
+      "code": "MIXER_RECOVERY_INVALID",
+      "recovery": "The stored mixer recovery JSON, schema version, or original-value fields failed validation; do not expose the record.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.mixer_recovery_invalid"
+    },
+    {
+      "code": "MIXER_RECOVERY_UNREADABLE",
+      "recovery": "Reading the local mixer recovery file failed; the mixer reports the storage error without exposing its path.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.mixer_recovery_unreadable"
+    },
+    {
+      "code": "MIXER_RECOVERY_WRITE_FAILED",
+      "recovery": "Serializing, writing, or removing the mixer recovery record failed; a volume change may be refused to preserve recovery.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.mixer_recovery_write_failed"
+    },
+    {
+      "code": "MIXER_REQUEST_INVALID",
+      "recovery": "The orb mixer request has an unknown operation or invalid field type/range; keep this IPC validation failure internal.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.mixer_request_invalid"
+    },
+    {
+      "code": "MIXER_SESSION_UNREADABLE",
+      "recovery": "A mixer session identifier required for safe per-session recovery could not be read; the affected change is refused or skipped.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.mixer_session_unreadable"
+    },
+    {
+      "code": "NETWORK",
+      "recovery": "The updater received a network error; retry the update check or download later.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.network"
+    },
+    {
+      "code": "OBJECTIVE_PREFS_INVALID",
+      "recovery": "Objective settings or their patch failed schema, type, or range validation; reload or submit valid settings.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.objective_prefs_invalid"
+    },
+    {
+      "code": "ORB_FAILED_CLOSED",
+      "recovery": "Foreground verification failed; the guard hid the orb and enabled click-through until the match ends.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_failed_closed"
+    },
+    {
+      "code": "ORB_HIDDEN",
+      "recovery": "The orb interaction guard found the orb hidden or failed-closed; reveal it when the match state permits.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_hidden"
+    },
+    {
+      "code": "ORB_HWND_UNAVAILABLE",
+      "recovery": "The new orb window was destroyed because its native handle could not be obtained.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_hwnd_unavailable"
+    },
+    {
+      "code": "ORB_LOCKED",
+      "recovery": "The orb disc refuses interaction while the critical-alert lock is active; retry after the lock expires.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_locked"
+    },
+    {
+      "code": "ORB_NOT_REVEALED",
+      "recovery": "The disc click arrived in a phase that cannot reveal the panel; reveal the orb first.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_not_revealed"
+    },
+    {
+      "code": "ORB_NOT_RUNNING",
+      "recovery": "No running orb shared state exists; start the orb from its settings before issuing a panel action.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_not_running"
+    },
+    {
+      "code": "ORB_NOT_UNDER_POINTER",
+      "recovery": "The disc click is refused unless the pointer is in the orb disc zone; move the pointer over the disc.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_not_under_pointer"
+    },
+    {
+      "code": "ORB_NO_ACTIVATE_UNAVAILABLE",
+      "recovery": "The orb window was destroyed because the required no-activate window styles could not be applied.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_no_activate_unavailable"
+    },
+    {
+      "code": "ORB_PANEL_CLOSED",
+      "recovery": "The requested interaction requires an open orb panel; open the panel first.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_panel_closed"
+    },
+    {
+      "code": "ORB_PANEL_UNPLACEABLE",
+      "recovery": "Panel geometry would cover a protected region, so the panel is kept closed.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_panel_unplaceable"
+    },
+    {
+      "code": "ORB_PATCH_INVALID",
+      "recovery": "The orb preference patch has an unknown key or invalid value; submit a valid settings patch.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_patch_invalid"
+    },
+    {
+      "code": "ORB_TARGET_INVALID",
+      "recovery": "The orb-click command received an unsupported target; use one of the defined targets.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_target_invalid"
+    },
+    {
+      "code": "ORB_THREAD_UNAVAILABLE",
+      "recovery": "The orb cursor thread could not be started; the new window was destroyed.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_thread_unavailable"
+    },
+    {
+      "code": "ORB_WINDOWS_ONLY",
+      "recovery": "The start path returns this code on non-Windows targets; this orb implementation is Windows-only.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_windows_only"
+    },
+    {
+      "code": "ORB_WRONG_WINDOW",
+      "recovery": "The command came from a webview outside its host allowlist; keep this routing failure internal.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.orb_wrong_window"
+    },
+    {
+      "code": "OWN_ACCOUNT_UNAVAILABLE",
+      "recovery": "The enabled OpenDota account update received account ID zero; verify account sign-in and retry.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.own_account_unavailable"
+    },
+    {
+      "code": "PACKAGE_TOO_LARGE",
+      "recovery": "The supplied package bytes exceed the media container limit; choose a smaller supported package.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.package_too_large"
+    },
+    {
+      "code": "PTT_HOTKEY_TURN_ACTIVE",
+      "recovery": "Changing the push-to-talk binding is refused while a voice turn is held or the pipeline is busy; finish the turn first.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.ptt_hotkey_turn_active"
+    },
+    {
+      "code": "RECAP_WRITE_FAILED",
+      "recovery": "The local match recap exceeded its limit or could not be serialized or atomically written; retry when storage is available.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.recap_write_failed"
+    },
+    {
+      "code": "ROSTER_UNKNOWN",
+      "recovery": "A fresh live match roster is missing, stale, incomplete, or ambiguous; wait for current unambiguous GSI roster data.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.roster_unknown"
+    },
+    {
+      "code": "SIGNATURE",
+      "recovery": "Updater signature verification failed; do not install the package and retry only with a verified update.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.signature"
+    },
+    {
+      "code": "SLOT_HERO_UNKNOWN",
+      "recovery": "A timer action on a shown enemy column is refused until that slot has a known hero.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.slot_hero_unknown"
+    },
+    {
+      "code": "TIMER_CAP_REACHED",
+      "recovery": "The timer store is full; stop or reset an existing timer before starting another.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.timer_cap_reached"
+    },
+    {
+      "code": "TIMER_RUNNING",
+      "recovery": "A timer for the same slot and kind is already running; cancel it before restarting.",
+      "safe_to_show": true,
+      "raw_exception_allowed": false,
+      "message_key": "error.timer_running"
+    },
+    {
+      "code": "WINDOW_NOT_ALLOWED",
+      "recovery": "Enemy timer commands accept only the timers webview; keep this host-routing failure internal.",
+      "safe_to_show": false,
+      "raw_exception_allowed": false,
+      "message_key": "error.window_not_allowed"
     }
   ]
 }
