@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "domain": "account",
   "tier": "A",
-  "verified_at_commit": "423a115a",
+  "verified_at_commit": "a992c131",
   "verified_on": "2026-12-23",
-  "verified_by": "Codex source diff review for account; not human or owner approval",
+  "verified_by": "Codex read account-relevant doc/register diffs since 423a115a; sampled current code/tests by claim, not line by line; not owner approval",
   "write_areas": [
     "crates/kohbor-account/**",
     "docs/design/ACCOUNT-IDENTITY-REVIEW.md"
@@ -107,13 +107,13 @@
       "path": "supabase/README.md",
       "type": "guide",
       "role": "reference",
-      "reviewed_sha256": "06a0e0b3d18b7aed90ee49f1ec0101f0670b8db4d1541706a42b9d522dee0241"
+      "reviewed_sha256": "a0edf3c81a7a2c68dfd6c8f8a08f03ad35549b6262c62a9f54498d32cf3c8c0a"
     },
     {
       "path": "docs/design/ALPHA-LAUNCH.md",
       "type": "design",
       "role": "reference",
-      "reviewed_sha256": "8108d1ee112c335b84488a8acc8c1905769ca4dd0ebeb030d3128dd4fa1630b4"
+      "reviewed_sha256": "6060a09f5bf1ef5b273753445c5865c54324822f45f01c30c3f0a479f233aa75"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
@@ -131,9 +131,9 @@
     }
   ],
   "last_handoff": {
-    "task_id": "governance__domain-cards-20261223",
+    "task_id": "governance__domain-cards-2-20261223",
     "on": "2026-12-23",
-    "summary": "Reviewed account-area code and related decision, deployment and log diffs; updated the sign-in trigger, login map and privacy/Valve notes. No tests or source records were changed."
+    "summary": "Reviewed the account map against current decisions, requirements, code and tests; read account-relevant doc/register diffs since 423a115a and sampled current code/test sources by claim. Recorded the unresolved alpha password-flow conflict and corrected flow, boundary and evidence wording; no application source or test files changed and no tests were run."
   },
   "crates": [
     "kohbor-account"

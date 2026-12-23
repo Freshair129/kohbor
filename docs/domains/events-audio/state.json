@@ -28,7 +28,12 @@
     "QUALITY-007",
     "ALERT-008",
     "LAB-003",
-    "LAB-004"
+    "LAB-004",
+    "OBS-001",
+    "OBS-002",
+    "OBS-003",
+    "OBS-004",
+    "OBS-005"
   ],
   "proposed_requirement_ids": [],
   "decision_ids": [
@@ -46,7 +51,9 @@
     "DEC-LAB-GATE",
     "DEC-LAB-LOGIC",
     "DEC-RISK-DETAIL",
-    "DEC-HERO-PACK-SNIPER-ULT"
+    "DEC-HERO-PACK-SNIPER-ULT",
+    "DEC-LAB-UI-EVIDENCE",
+    "DEC-LAB-MATCH-RECORDER"
   ],
   "task_id_prefixes": [
     "S1-",
@@ -109,6 +116,11 @@
     },
     {
       "path": "crates/kohbor-audio-native",
+      "type": "code",
+      "role": "source-of-truth"
+    },
+    {
+      "path": "crates/kohbor-recorder",
       "type": "code",
       "role": "source-of-truth"
     },
@@ -196,6 +208,11 @@
       "role": "reference"
     },
     {
+      "path": "apps/desktop/src-tauri/src/lab_match_recorder",
+      "type": "code",
+      "role": "source-of-truth"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/mixer",
       "type": "code",
       "role": "reference"
@@ -218,7 +235,7 @@
       "question": "first_blood: contracts/event-catalog.json says active, intake.rs keeps it unavailable and DEC-EVENT-AUDIO safe_interim says unavailable. Unresolved conflict, not decided here.",
       "owner": "product owner",
       "raised": "2026-12-01",
-      "ref": "contracts/event-catalog.json; apps/desktop/src-tauri/src/intake.rs line 53; DEC-EVENT-AUDIO"
+      "ref": "contracts/event-catalog.json; apps/desktop/src-tauri/src/intake.rs line 54; DEC-EVENT-AUDIO"
     }
   ],
   "last_handoff": {
