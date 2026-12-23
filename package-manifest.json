@@ -18758,8 +18758,8 @@
     },
     {
       "path": "docs/governance/AGENT-REGISTRY-DESIGN.md",
-      "bytes": 44382,
-      "sha256": "5490a4d54b9b1bf25f1d0449874c2772f857692972a94bf656147f5ca8d0891d"
+      "bytes": 44537,
+      "sha256": "cdd4c764e3c7791be23e8805509a47aba9ed363cf94c64e8730073e32a47153e"
     },
     {
       "path": "docs/governance/AGENT-REGISTRY.json",
@@ -18773,8 +18773,8 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 57782,
-      "sha256": "07e0cbbd757c7dbc41480fec3326f7335de32a038abf0fa9168fb3f9f8428df8"
+      "bytes": 58219,
+      "sha256": "e60b0b3c9bdc23bb9b18f3f65c2783faf9972cc0d5503680c1b434def60e5baf"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
@@ -20093,8 +20093,8 @@
     },
     {
       "path": "tools/check_claim_scope.py",
-      "bytes": 27271,
-      "sha256": "15cf8e60a06764b221fddffc1d8ae36347491d3e96985e25626dec5bd7160b8b"
+      "bytes": 27805,
+      "sha256": "1c3992a32f18de1da441e31c2147ce204085d535620714c9b0447a6acf246400"
     },
     {
       "path": "tools/claim.py",
@@ -20483,8 +20483,8 @@
     },
     {
       "path": "tools/tests/test_check_claim_scope.py",
-      "bytes": 25522,
-      "sha256": "4fea95b2475f940a0a026e4397b879073c97c140359c0ee6b8b7b5a46a93397d"
+      "bytes": 26873,
+      "sha256": "d0374ad8cb8cd2eb11b5ca1404bf4732bdda12a3cb358c8c323051c9d543ebd8"
     },
     {
       "path": "tools/tests/test_claim_and_who.py",
