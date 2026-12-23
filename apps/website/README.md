@@ -258,6 +258,8 @@ Production 2026-12-23, admin dashboard: `kohbor-site-prototype-ow730fc97`, from 
 
 The admin sign-in is kept in the browser (`localStorage`) for four hours from the Google sign-in, renewed with the refresh token, and removed by "Sign out". The queue tab uses the full screen width and shows which mailbox sent each invitation (`Mail 01`, full address in the line above the table); this needs `supabase/sql/20261223101859_alpha_sent_from.sql` and new versions of `alpha-admin` and `alpha-auto-invite`. Invitations sent before that have no sender on record.
 
+Production 2026-12-23, queue table and four-hour sign-in: `kohbor-site-prototype-d3fmdhcd7`, from `75d934bf`; it replaced `kohbor-site-prototype-ow730fc97`. The signed-in view was not checked on the live site.
+
 ## Owner decisions this needs
 
 - Accept or change the design, and every line of Thai and English copy.
