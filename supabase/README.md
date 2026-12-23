@@ -81,3 +81,5 @@ How the function reaches `measure` while the Data API stays closed (decision for
 - **C. Expose `measure`** under Dashboard, API, Exposed schemas. One project setting changes, which the owner makes; the schema's lock-down then rests on grants alone, and `EXPOSED_SCHEMAS` in `services/kohbor-broker/scripts/check-supabase.mjs` must list it.
 
 Still not built, and each must exist before invitees send data: the aggregate job behind "then aggregates only" (the prune deletes raw rows and builds no aggregate); and a logged read path for the SQL editor (reads there are not logged). The consent text must not say otherwise.
+
+`sql/20261223095625_alpha_download_events.sql` (download history for the admin dashboard) applied 2026-12-23 and checked in a rolled-back transaction; `alpha-admin` version 8 adds the `stats` action.

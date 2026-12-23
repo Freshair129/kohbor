@@ -54,6 +54,7 @@
 
   var token = null, queue = [], links = [], batch = [], batchNote = null, mailReady = false, busy = false, autoBusy = false;
   var notes = {};
+  var stats = null, statsOld = false, range = '7', asTable = false;
 
   function setLang(l) {
     lang = l; root.dataset.lang = l; root.lang = l; store.set(window.localStorage, 'kohbor.lang', l);
@@ -119,7 +120,7 @@
         $('adSubject').dataset.loaded = '1';
       }
       $('adSignin').hidden = true; $('adPanel').hidden = false;
-      say(null); render();
+      say(null); render(); loadStats();
       return call({ action: 'get_auto' }).then(function (settings) {
         renderAuto(settings.auto_invite);
         render();
@@ -140,19 +141,17 @@
   function render() {
     if (!token) return;
     var waiting = queue.filter(function (q) { return !q.invited_at; });
-    $('stWaiting').textContent = String(waiting.length);
-    $('stInvited').textContent = String(queue.length - waiting.length);
-    var today = new Date().toDateString();
-    $('stToday').textContent = String(queue.filter(function (q) { return q.invited_at && new Date(q.invited_at).toDateString() === today; }).length);
     $('adMailSetup').hidden = mailReady;
     $('adSend').disabled = !mailReady || busy || !waiting.length;
     $('adTest').disabled = !mailReady || busy;
     $('adAutoEnabled').disabled = autoBusy;
     $('adAutoCap').disabled = autoBusy;
     $('adAutoSave').disabled = autoBusy;
-    $('stDownloads').textContent = String(links.reduce(function (s, l) { return s + (Number(l.downloads) || 0); }, 0));
+    window.KohborDash.render({ lang: lang, range: range, asTable: asTable, queue: queue, links: links, stats: stats, statsOld: statsOld });
     var body = $('adRows'); body.textContent = '';
-    queue.forEach(function (q) {
+    var shownRows = queue.filter(matches);
+    $('fCount').textContent = shownRows.length + ' / ' + queue.length;
+    shownRows.forEach(function (q) {
       var tr = document.createElement('tr');
       function cell(text, cls) { var td = document.createElement('td'); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); return td; }
       cell(String(q.queue_no), 'num');
@@ -185,6 +184,47 @@
     });
     $('adEmpty').hidden = queue.length > 0;
   }
+
+  function matches(q) {
+    var status = $('fStatus').value, day = $('fDate').value, text = $('fText').value.trim().toLowerCase();
+    var got = Number(q.downloads) > 0;
+    if (status === 'waiting' && (q.invited_at || got)) return false;
+    if (status === 'invited' && (!q.invited_at || got)) return false;
+    if (status === 'got' && !got) return false;
+    if (day && window.KohborDash.key(q.joined_at) !== day && !(q.invited_at && window.KohborDash.key(q.invited_at) === day)) return false;
+    return !text || ((q.email || '') + ' ' + (q.name || '')).toLowerCase().indexOf(text) >= 0;
+  }
+
+  // Visits and daily downloads. An older server answers bad_request; the rest of the page still works.
+  function loadStats() {
+    var since = new Date(Date.now() - (range === 'all' ? 90 : Number(range)) * 864e5);
+    if (range === '1') { since = new Date(); since.setHours(0, 0, 0, 0); }
+    var asked = range;
+    return call({ action: 'stats', since: since.toISOString() }).then(function (b) {
+      if (asked !== range) return;
+      stats = b; statsOld = false; render();
+    }, function (e) {
+      var k = e && e.message;
+      if (k === 'expired' || k === 'forbidden') { signedOut(k); return; }
+      stats = null; statsOld = true; render();
+    });
+  }
+
+  function press(selector, attr, value) {
+    Array.prototype.forEach.call(document.querySelectorAll(selector), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute(attr) === value)); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) {
+    b.addEventListener('click', function () {
+      var tab = b.getAttribute('data-tab'); press('[data-tab]', 'data-tab', tab);
+      Array.prototype.forEach.call(document.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== tab; });
+      render();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-range]'), function (b) {
+    b.addEventListener('click', function () { range = b.getAttribute('data-range'); press('[data-range]', 'data-range', range); stats = null; statsOld = false; render(); loadStats(); });
+  });
+  $('adAsTable').addEventListener('click', function () { asTable = !asTable; $('adAsTable').setAttribute('aria-pressed', String(asTable)); render(); });
+  ['fStatus', 'fDate', 'fText'].forEach(function (id) { $(id).addEventListener('input', render); });
 
   function setInvited(ids, invited, btn) {
     if (btn) btn.disabled = true;

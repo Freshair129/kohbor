@@ -31,13 +31,40 @@
   </section>
 
   <div id="adPanel" hidden>
-    <section class="ad-stats" aria-label="สรุป / Summary">
-      <div class="ad-stat"><b id="stToday">0</b><span class="th">เชิญวันนี้</span><span class="en">invited today</span></div>
-      <div class="ad-stat"><b id="stWaiting">0</b><span class="th">รอคิว</span><span class="en">waiting</span></div>
-      <div class="ad-stat"><b id="stInvited">0</b><span class="th">เชิญแล้ว</span><span class="en">invited</span></div>
-      <div class="ad-stat"><b id="stDownloads">0</b><span class="th">ดาวน์โหลดผ่านลิงก์</span><span class="en">link downloads</span></div>
-    </section>
+    <nav class="ad-tabs" aria-label="ส่วนของหน้า / Sections">
+      <button type="button" data-tab="overview" aria-pressed="true"><span class="th">ภาพรวม</span><span class="en">Overview</span></button>
+      <button type="button" data-tab="people" aria-pressed="false"><span class="th">คิว</span><span class="en">Queue</span></button>
+      <button type="button" data-tab="settings" aria-pressed="false"><span class="th">อีเมลและตั้งค่า</span><span class="en">Email and settings</span></button>
+      <button type="button" class="ad-btn ad-quiet ad-push" id="adRefresh"><span class="th">โหลดใหม่</span><span class="en">Refresh</span></button>
+    </nav>
 
+    <div data-pane="overview">
+      <div class="ad-filter" role="group" aria-label="ช่วงเวลา / Period">
+        <button type="button" data-range="1" aria-pressed="false"><span class="th">วันนี้</span><span class="en">Today</span></button>
+        <button type="button" data-range="7" aria-pressed="true"><span class="th">7 วัน</span><span class="en">7 days</span></button>
+        <button type="button" data-range="30" aria-pressed="false"><span class="th">30 วัน</span><span class="en">30 days</span></button>
+        <button type="button" data-range="all" aria-pressed="false"><span class="th">ทั้งหมด</span><span class="en">All</span></button>
+      </div>
+      <section class="ad-stats" aria-label="สรุป / Summary">
+        <div class="ad-stat"><span class="th">ผู้เข้าชมเว็บ</span><span class="en">Site visitors</span><b id="kpiVisit">—</b><small id="kpiVisitSub"></small></div>
+        <div class="ad-stat"><span class="th">ลงทะเบียน</span><span class="en">Sign-ups</span><b id="kpiJoin">—</b><small id="kpiJoinSub"></small></div>
+        <div class="ad-stat"><span class="th">เชิญแล้ว</span><span class="en">Invited</span><b id="kpiInv">—</b><small id="kpiInvSub"></small></div>
+        <div class="ad-stat"><span class="th">ดาวน์โหลด</span><span class="en">Downloads</span><b id="kpiGot">—</b><small id="kpiGotSub"></small></div>
+      </section>
+      <div class="ad-grid">
+        <section class="ad-card ad-wide"><div class="ad-tablehead"><h2><span class="th">รายวัน</span><span class="en">By day</span></h2><button type="button" class="ad-btn ad-quiet ad-small" id="adAsTable" aria-pressed="false"><span class="th">ดูเป็นตาราง</span><span class="en">Show as table</span></button></div><ul id="chDailyLegend" class="ad-legend"></ul><div id="chDaily" class="ad-chart"></div><p id="chSince" class="ad-smallprint"></p></section>
+        <section class="ad-card ad-donutcard"><h2><span class="th">สถานะคิวตอนนี้</span><span class="en">Queue now</span></h2><div id="chStatus" class="ad-chart"></div></section>
+        <section class="ad-card"><h2><span class="th">คนที่ลงทะเบียนในช่วงนี้ ไปถึงขั้นไหน</span><span class="en">How far this period's sign-ups got</span></h2><div id="chFunnel" class="ad-chart"></div></section>
+      </div>
+      <p id="webNote" class="ad-note"></p>
+      <div id="webCards" class="ad-grid" hidden>
+        <section class="ad-card ad-wide"><h2><span class="th">ผู้เข้าชมรายวัน (วันแบบ UTC)</span><span class="en">Visitors by day (UTC days)</span></h2><div id="chVisits" class="ad-chart"></div></section>
+        <section class="ad-card"><h2><span class="th">หน้าที่ถูกเปิด (ครั้ง)</span><span class="en">Pages (views)</span></h2><div id="chPages" class="ad-chart"></div></section>
+        <section class="ad-card"><h2><span class="th">มาจากไหน (คน)</span><span class="en">Where from (visitors)</span></h2><div id="chRefs" class="ad-chart"></div></section>
+      </div>
+    </div>
+
+    <div data-pane="settings" hidden>
     <section id="adMailSetup" class="rg-card ad-warn" hidden>
       <h2><span class="th">ยังไม่ได้ตั้งค่า Gmail สำหรับส่งคำเชิญ</span><span class="en">Gmail is not set up for sending invites</span></h2>
       <ol class="ad-steps">
@@ -110,10 +137,17 @@
       <p id="adBatchMsg" class="ad-note" role="status" aria-live="polite"></p>
     </section>
 
+    </div>
+
+    <div data-pane="people" hidden>
     <section class="ad-tablewrap">
-      <div class="ad-tablehead">
-        <h2><span class="th">ทุกคนในคิว</span><span class="en">Everyone in the queue</span></h2>
-        <button type="button" class="ad-btn ad-quiet" id="adRefresh"><span class="th">โหลดใหม่</span><span class="en">Refresh</span></button>
+      <div class="ad-filter">
+        <label><span class="th">สถานะ</span><span class="en">Status</span> <select id="fStatus">
+          <option value="">ทั้งหมด / All</option><option value="waiting">รอคิว / Waiting</option><option value="invited">เชิญแล้ว ยังไม่โหลด / Not downloaded</option><option value="got">โหลดแล้ว / Downloaded</option>
+        </select></label>
+        <label><span class="th">ลงทะเบียนหรือถูกเชิญวันที่</span><span class="en">Joined or invited on</span> <input id="fDate" type="date"></label>
+        <input id="fText" type="search" placeholder="อีเมลหรือชื่อ / Email or name" aria-label="ค้นหา / Search">
+        <span id="fCount" class="ad-smallprint"></span>
       </div>
       <table class="ad-table">
         <thead><tr>
@@ -129,10 +163,12 @@
       </table>
       <p id="adEmpty" class="ad-note" hidden><span class="th">ยังไม่มีใครลงทะเบียน</span><span class="en">Nobody has signed up yet.</span></p>
     </section>
+    </div>
   </div>
 
   <p id="adMsg" class="rg-msg" role="status" aria-live="polite"></p>
 </main>
+<script src="js/admin-dash.js" defer></script>
 <script src="js/admin.js" defer></script>
 </body>
 </html>

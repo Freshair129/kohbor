@@ -250,6 +250,12 @@ Vercel Web Analytics (owner request 2026-12-23): `index`, `register`, `get` and 
 
 Production 2026-12-23, visit counting: `kohbor-site-prototype-o4gbj9x1p`, from `62792f5e`; it replaced `kohbor-site-prototype-exulbi6xm`. Checked on the live site: the script and the view request answer 200, and the address sent had no fragment and only `utm_*` in its query.
 
+## Admin dashboard
+
+`admin.html` has three tabs: overview (period filter today / 7 / 30 / all, four totals, by-day chart, queue donut, funnel of the period's sign-ups, site visits), queue (filter by status, day, text) and email settings. `js/admin-dash.js` draws the SVG charts. It needs the `stats` action of the `alpha-admin` function and `supabase/sql/20261223095625_alpha_download_events.sql`; without them the page still works and says what is missing. Site visits also need the Supabase secret `VERCEL_ANALYTICS_TOKEN` (the owner creates it). Visit days are UTC days.
+
+Production 2026-12-23, admin dashboard: `kohbor-site-prototype-ow730fc97`, from `42f9fa18`; it replaced `kohbor-site-prototype-o4gbj9x1p`. The signed-in view was not checked on the live site.
+
 ## Owner decisions this needs
 
 - Accept or change the design, and every line of Thai and English copy.

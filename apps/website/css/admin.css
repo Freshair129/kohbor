@@ -52,7 +52,50 @@
 .ad-body { font: 0.9375rem/1.55 var(--font); resize: vertical; }
 .ad-input:focus-visible, .ad-row input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .ad-acts { display: flex; gap: 6px; }
+/* Dashboard. Series colours: blue, orange, aqua from a set checked for colour-vision separation. */
+.ad-main { --s1: #338ced; --s2: #e66624; --s3: #00a888; }
+.ad-tabs, .ad-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 16px; }
+.ad-tabs { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.ad-tabs > button:not(.ad-btn), .ad-filter > button { min-height: 40px; padding: 0 14px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--ink2); font: 600 0.9375rem var(--font); cursor: pointer; }
+.ad-filter > button { border-color: var(--line); }
+.ad-tabs > button[aria-pressed="true"], .ad-filter > button[aria-pressed="true"] { border-color: var(--ink); background: var(--raised); color: var(--ink); }
+.ad-tabs button:focus-visible, .ad-filter :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.ad-push { margin-left: auto; }
+.ad-filter label { display: inline-flex; align-items: center; gap: 6px; color: var(--ink2); font-size: 0.875rem; }
+.ad-filter select, .ad-filter input { min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; color-scheme: dark; }
+.ad-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.ad-grid[hidden] { display: none; }
+.ad-card { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.ad-card h2 { margin: 0 0 12px; font-size: 1rem; }
+.ad-wide { grid-column: 1 / -1; }
+.ad-chart { overflow-x: auto; }
+.ad-chart svg { display: block; width: 100%; height: auto; }
+.ad-chart text { fill: var(--muted); font: 11px var(--mono); }
+.ad-chart text.big { fill: var(--ink); font-size: 24px; font-weight: 600; }
+.ad-chart .grid { stroke: var(--line); stroke-width: 1; }
+.ad-chart path.s1, .ad-legend i.s1 { fill: var(--s1); background: var(--s1); }
+.ad-chart path.s2, .ad-legend i.s2 { fill: var(--s2); background: var(--s2); }
+.ad-chart path.s3, .ad-legend i.s3 { fill: var(--s3); background: var(--s3); }
+.ad-chart circle.s1 { stroke: var(--s1); } .ad-chart circle.s2 { stroke: var(--s2); } .ad-chart circle.s3 { stroke: var(--s3); }
+.ad-chart path:hover, .ad-chart circle:hover { opacity: 0.8; }
+.ad-donutcard .ad-chart { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.ad-chart svg.ad-donut { width: 140px; flex: none; }
+.ad-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; padding: 0; list-style: none; color: var(--ink2); font-size: 0.8125rem; }
+.ad-legend li { display: flex; align-items: center; gap: 6px; }
+.ad-legend i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.ad-legend-col { flex: 1 1 200px; min-width: 0; flex-direction: column; margin: 0; }
+.ad-legend-col b { margin-left: auto; font: 0.8125rem var(--mono); color: var(--ink); }
+.ad-bars { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
+.ad-bars li { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.ad-bars .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2); }
+.ad-bars .track { height: 12px; }
+.ad-bars .fill { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--s1); }
+.ad-bars b { font: 0.8125rem var(--mono); color: var(--ink); }
+.ad-empty { margin: 0; color: var(--muted); font-size: 0.875rem; }
+.ad-stat small { min-height: 1.3em; color: var(--muted); font-size: 0.8125rem; }
+
 @media (max-width: 640px) {
+  .ad-grid { grid-template-columns: minmax(0, 1fr); }
   .ad-settings-grid { grid-template-columns: minmax(0, 1fr); }
   .ad-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ad-stat b { font-size: 1.375rem; }
