@@ -183,6 +183,43 @@ struct Core {
     column_log: Option<ColumnLog>,
 }
 
+#[derive(Default)]
+struct WriterGates {
+    prefs: Mutex<()>,
+    cache: Mutex<()>,
+    ledger: Mutex<()>,
+}
+
+enum RequestCandidate {
+    PublicTable {
+        request: OutgoingRequest,
+        at_ms: u64,
+    },
+    OwnDuration {
+        hero_id: u32,
+        hero_key: String,
+        pick_generation: u64,
+    },
+}
+
+struct CacheWrite {
+    ticket: RequestTicket,
+    cache: StatsCache,
+    status: u16,
+    bytes: usize,
+}
+
+struct ObservationCacheUpdate {
+    hero_id: u32,
+    cache: StatsCache,
+    should_save: bool,
+}
+
+#[derive(Default)]
+struct FinishWrites {
+    cache: Option<CacheWrite>,
+}
+
 /// Log-safe column state: enum codes and counts only, never hero names or match data.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct ColumnLog {
@@ -224,6 +261,7 @@ impl Core {
         Self::open_with_store(Arc::new(FileStatsStore::in_data_dir(dir)), now_ms)
     }
 
+    // Startup runs before the state is shared, so it needs no writer gate.
     fn open_with_store(store: Arc<dyn StatsStore>, now_ms: u64) -> Self {
         let persisted_prefs = store.load_prefs();
         let persisted_consent = persisted_prefs.hero_stats_consent;
@@ -309,34 +347,6 @@ impl Core {
         core
     }
 
-    #[cfg(test)]
-    fn set_prefs(&mut self, patch: &Value, now_ms: u64) -> Result<(DraftStatsPrefs, bool), String> {
-        self.set_prefs_with_cancel(patch, now_ms, |_| {})
-    }
-
-    fn set_prefs_with_cancel(
-        &mut self,
-        patch: &Value,
-        now_ms: u64,
-        cancel_native: impl FnOnce(Option<&Cancellation>),
-    ) -> Result<(DraftStatsPrefs, bool), String> {
-        let next = patch_prefs(&self.prefs, patch)?;
-        let revoked = self.prefs.hero_stats_consent && !next.hero_stats_consent;
-        let granted = !self.prefs.hero_stats_consent && next.hero_stats_consent;
-        if revoked {
-            self.prefs = next.clone();
-            self.begin_revoke();
-            cancel_native(self.active_cancel.as_ref());
-            self.finish_revoke(&next, now_ms)?;
-        } else if granted {
-            self.grant_consent(&next, now_ms)?;
-        } else {
-            self.store.save_prefs(&next)?;
-            self.prefs = next.clone();
-        }
-        Ok((next, revoked))
-    }
-
     fn begin_revoke(&mut self) {
         self.consent_generation = self.consent_generation.saturating_add(1);
         if let Some(cancel) = &self.active_cancel {
@@ -349,68 +359,6 @@ impl Core {
         self.duration_failure_latched_hero = None;
         self.last_touched_duration = None;
         self.clear_error();
-    }
-
-    fn finish_revoke(&mut self, prefs: &DraftStatsPrefs, now_ms: u64) -> Result<(), String> {
-        let mut errors = Vec::new();
-        // Persist the consent change before touching cache or ledger state.
-        let prefs_error = self.store.save_prefs(prefs).err();
-        if let Some(error) = &prefs_error {
-            errors.push(error.clone());
-        }
-        self.ledger.set_revocation_pending(true);
-        if let Err(error) = self.store.delete_cache() {
-            self.ledger.set_cache_delete_failed(true);
-            self.failure = Some(Failure::CacheDeleteFailed);
-            self.failed_at_ms = Some(now_ms);
-            errors.push(error);
-        } else {
-            self.ledger.set_cache_delete_failed(false);
-        }
-        if let Err(error) = self.store.save_ledger(&self.ledger) {
-            errors.push(error);
-        }
-        self.rebuild_view(now_ms, Instant::now());
-        if errors.is_empty() {
-            Ok(())
-        } else {
-            Err(errors.join("; "))
-        }
-    }
-
-    fn grant_consent(&mut self, next: &DraftStatsPrefs, now_ms: u64) -> Result<(), String> {
-        let delete_before_grant =
-            self.cache_blocked || self.ledger.revocation_pending || self.ledger.cache_delete_failed;
-        if delete_before_grant && self.store.delete_cache().is_err() {
-            self.ledger.set_cache_delete_failed(true);
-            self.ledger.set_revocation_pending(true);
-            self.failure = Some(Failure::CacheDeleteFailed);
-            self.failed_at_ms = Some(now_ms);
-            if self.store.save_ledger(&self.ledger).is_err() {
-                crate::log_warn!(
-                    "draft",
-                    "ledger_save_failed",
-                    "draft statistics ledger save failed",
-                    code = "HERO_STATS_LEDGER_SAVE_FAILED"
-                );
-            }
-            self.rebuild_view(now_ms, Instant::now());
-            return Err("DRAFT_STATS_CACHE_DELETE_FAILED".to_owned());
-        }
-        self.store.save_prefs(next)?;
-        if self.ledger.revocation_pending || self.ledger.cache_delete_failed {
-            self.ledger.set_revocation_pending(false);
-            self.ledger.set_cache_delete_failed(false);
-            self.store.save_ledger(&self.ledger)?;
-        }
-        self.prefs = next.clone();
-        self.table_failure_latched = false;
-        self.duration_failure_latched_hero = None;
-        self.cache = self.store.load_cache(now_ms);
-        self.cache_blocked = false;
-        self.clear_error();
-        self.refresh_pending = !self.cache.public_tables_fresh(now_ms);
-        Ok(())
     }
 
     fn retry(&mut self, now_ms: u64) -> Result<(), String> {
@@ -442,7 +390,7 @@ impl Core {
         monitor: MonitorState,
         now_ms: u64,
         now: Instant,
-    ) {
+    ) -> Option<ObservationCacheUpdate> {
         let valid_draft_screen = observation.phase.is_some()
             && observation.admitted_session
             && observation.ownership_verified
@@ -484,29 +432,34 @@ impl Core {
         self.observation = observation;
         self.draft_bar = draft_bar;
         self.monitor = monitor;
-        if let Some((_, key)) = &self.current_pick {
+        let cache_update = if let Some((_, key)) = &self.current_pick {
             if let Some(hero_id) = self.hero_id_for_key(key) {
                 if self.last_touched_duration != Some(hero_id) {
-                    self.cache.touch_duration(hero_id, now_ms);
-                    self.last_touched_duration = Some(hero_id);
-                    if self.prefs.hero_stats_consent
-                        && !self.cache_blocked
-                        && self.store.save_cache(&self.cache).is_err()
-                    {
-                        crate::log_warn!(
-                            "draft",
-                            "cache_save_failed",
-                            "hero stats cache save failed",
-                            code = "HERO_STATS_CACHE_SAVE_FAILED"
-                        );
-                    }
+                    let mut cache = self.cache.clone();
+                    cache.touch_duration(hero_id, now_ms);
+                    Some(ObservationCacheUpdate {
+                        hero_id,
+                        cache,
+                        should_save: self.prefs.hero_stats_consent && !self.cache_blocked,
+                    })
+                } else {
+                    None
                 }
+            } else {
+                None
             }
-        }
+        } else {
+            None
+        };
         self.rebuild_view(now_ms, now);
+        cache_update
     }
 
-    fn next_request(&mut self, now_ms: u64) -> Option<(RequestTicket, Cancellation)> {
+    fn prepare_request(
+        &mut self,
+        now_ms: u64,
+        ledger: &mut RequestLedger,
+    ) -> Option<RequestCandidate> {
         if !self.prefs.hero_stats_consent || self.active.is_some() {
             return None;
         }
@@ -536,37 +489,26 @@ impl Core {
         } else {
             None
         };
-        let (request, purpose, ledger_at_ms) = if let Some(request) = pending_table {
-            if let Err(wait) = self.ledger.can_send_table(now_ms) {
+        if let Some(request) = pending_table {
+            if let Err(wait) = ledger.can_send_table(now_ms) {
                 crate::log_info!(
                     "draft",
                     "fetch_skipped",
                     "draft statistics request skipped",
                     kind = request_kind(request),
                     reason = "budget",
-                    table_requests_24h = self.ledger.table_count_24h(now_ms),
+                    table_requests_24h = ledger.table_count_24h(now_ms),
                     wait_ms = wait
                 );
                 self.set_rate_limited(now_ms, wait, None);
                 self.refresh_pending = false;
                 return None;
             }
-            self.ledger.record_table(now_ms);
-            if self.store.save_ledger(&self.ledger).is_err() {
-                crate::log_info!(
-                    "draft",
-                    "fetch_skipped",
-                    "draft statistics request skipped",
-                    kind = request_kind(request),
-                    reason = "ledger_write_failed"
-                );
-                self.table_failure_latched = true;
-                self.failure = Some(Failure::Network);
-                self.failed_at_ms = Some(now_ms);
-                self.refresh_pending = false;
-                return None;
-            }
-            (request, RequestPurpose::PublicTable, Some(now_ms))
+            ledger.record_table(now_ms);
+            Some(RequestCandidate::PublicTable {
+                request,
+                at_ms: now_ms,
+            })
         } else {
             if self.refresh_pending && self.cache.public_tables_fresh(now_ms) {
                 self.refresh_pending = false;
@@ -583,7 +525,7 @@ impl Core {
             {
                 return None;
             }
-            if let Err(wait) = self.ledger.can_send_own_duration(now_ms) {
+            if let Err(wait) = ledger.can_send_own_duration(now_ms) {
                 crate::log_info!(
                     "draft",
                     "fetch_skipped",
@@ -595,21 +537,59 @@ impl Core {
                 self.set_rate_limited(now_ms, wait, None);
                 return None;
             }
-            self.ledger.record_own_duration(now_ms);
-            if self.store.save_ledger(&self.ledger).is_err() {
-                self.duration_failure_latched_hero = Some(key);
+            ledger.record_own_duration(now_ms);
+            Some(RequestCandidate::OwnDuration {
+                hero_id,
+                hero_key: key,
+                pick_generation: self.pick_generation,
+            })
+        }
+    }
+
+    fn request_ledger_save_failed(&mut self, candidate: &RequestCandidate, now_ms: u64) {
+        match candidate {
+            RequestCandidate::PublicTable { request, .. } => {
+                crate::log_info!(
+                    "draft",
+                    "fetch_skipped",
+                    "draft statistics request skipped",
+                    kind = request_kind(*request),
+                    reason = "ledger_write_failed"
+                );
+                self.table_failure_latched = true;
                 self.failure = Some(Failure::Network);
                 self.failed_at_ms = Some(now_ms);
-                return None;
+                self.refresh_pending = false;
             }
-            (
+            RequestCandidate::OwnDuration { hero_key, .. } => {
+                self.duration_failure_latched_hero = Some(hero_key.clone());
+                self.failure = Some(Failure::Network);
+                self.failed_at_ms = Some(now_ms);
+            }
+        }
+    }
+
+    fn start_request(
+        &mut self,
+        candidate: RequestCandidate,
+        now_ms: u64,
+    ) -> Option<(RequestTicket, Cancellation)> {
+        let (request, purpose, ledger_at_ms) = match candidate {
+            RequestCandidate::PublicTable { request, at_ms } => {
+                (request, RequestPurpose::PublicTable, Some(at_ms))
+            }
+            RequestCandidate::OwnDuration {
+                hero_id,
+                pick_generation,
+                ..
+            } => (
                 OutgoingRequest::OwnHeroDurations(HeroId::new(hero_id)?),
                 RequestPurpose::OwnDuration {
                     hero_id,
-                    pick_generation: self.pick_generation,
+                    pick_generation,
                 },
                 None,
-            )
+            ),
         };
         self.ticket_sequence = self.ticket_sequence.saturating_add(1);
         let ticket = RequestTicket {
@@ -633,30 +613,44 @@ impl Core {
         Some((ticket, cancellation))
     }
 
-    fn finish(
+    fn begin_finish(
+        &self,
+        ticket: RequestTicket,
+        result: &Result<HttpResponse, TransportError>,
+    ) -> Option<RequestLedger> {
+        // A request that failed before any connect or send does not count (STATS-002, owner
+        // decision 2026-11-22): remove the entry written at dispatch. The cap is unchanged.
+        if let (Err(error), Some(at_ms)) = (result, ticket.ledger_at_ms) {
+            let mut ledger = self.ledger.clone();
+            if !error.reached_network() && ledger.unrecord_table(at_ms) {
+                return Some(ledger);
+            }
+        }
+        None
+    }
+
+    fn finish_after_ledger(
         &mut self,
         ticket: RequestTicket,
         result: Result<HttpResponse, TransportError>,
+        ledger_update: Option<(RequestLedger, bool)>,
         now_ms: u64,
-    ) {
+    ) -> FinishWrites {
+        let mut writes = FinishWrites::default();
         if self.active.is_some_and(|active| active.id == ticket.id) {
             self.active = None;
             self.active_cancel = None;
         }
-        // A request that failed before any connect or send does not count (STATS-002, owner
-        // decision 2026-11-22): remove the entry written at dispatch. The cap is unchanged.
-        if let (Err(error), Some(at_ms)) = (&result, ticket.ledger_at_ms) {
-            if !error.reached_network() && self.ledger.unrecord_table(at_ms) {
-                let saved = self.store.save_ledger(&self.ledger).is_ok();
-                crate::log_info!(
-                    "draft",
-                    "fetch_not_counted",
-                    "draft statistics request did not reach the network and was not counted",
-                    kind = request_kind(ticket.request),
-                    ledger_saved = saved,
-                    table_requests_24h = self.ledger.table_count_24h(now_ms)
-                );
-            }
+        if let Some((ledger, saved)) = ledger_update {
+            self.ledger = ledger;
+            crate::log_info!(
+                "draft",
+                "fetch_not_counted",
+                "draft statistics request did not reach the network and was not counted",
+                kind = request_kind(ticket.request),
+                ledger_saved = saved,
+                table_requests_24h = self.ledger.table_count_24h(now_ms)
+            );
         }
         // Consent and pick generations fence late network results. They do not reach memory,
         // disk or the view after revocation or a new own-hero selection.
@@ -665,7 +659,7 @@ impl Core {
             || self.cache_blocked
         {
             self.rebuild_view(now_ms, Instant::now());
-            return;
+            return writes;
         }
         if let RequestPurpose::OwnDuration {
             pick_generation, ..
@@ -673,7 +667,7 @@ impl Core {
         {
             if pick_generation != self.pick_generation {
                 self.rebuild_view(now_ms, Instant::now());
-                return;
+                return writes;
             }
         }
         self.clear_error();
@@ -709,12 +703,18 @@ impl Core {
                 self.latch_failed_ticket(ticket);
                 self.set_failure(Failure::Network, now_ms, None, None)
             }
-            Ok(response) => self.consume_response(ticket, response, now_ms),
+            Ok(response) => writes.cache = self.consume_response(ticket, response, now_ms),
         }
         self.rebuild_view(now_ms, Instant::now());
+        writes
     }
 
-    fn consume_response(&mut self, ticket: RequestTicket, response: HttpResponse, now_ms: u64) {
+    fn consume_response(
+        &mut self,
+        ticket: RequestTicket,
+        response: HttpResponse,
+        now_ms: u64,
+    ) -> Option<CacheWrite> {
         if response.status == 429 {
             log_fetch_failed(ticket.request, "rate_limited", Some(response.status));
             self.latch_failed_ticket(ticket);
@@ -726,25 +726,26 @@ impl Core {
                 });
             self.set_rate_limited(now_ms, wait, Some(response.status));
             self.refresh_pending = false;
-            return;
+            return None;
         }
         if !(200..300).contains(&response.status) {
             log_fetch_failed(ticket.request, "http_status", Some(response.status));
             self.latch_failed_ticket(ticket);
             self.set_failure(Failure::HttpStatus, now_ms, Some(response.status), None);
             self.refresh_pending = false;
-            return;
+            return None;
         }
+        let mut cache = self.cache.clone();
         let cache_result = match ticket.request {
             OutgoingRequest::HeroStats => parse_hero_stats(&response.body).map(|value| {
-                self.cache.hero_stats = Some(CacheEntry {
+                cache.hero_stats = Some(CacheEntry {
                     fetched_at_ms: now_ms,
                     value,
                 });
             }),
             OutgoingRequest::LaneRoles(role) => {
                 parse_lane_roles(&response.body, role).map(|value| {
-                    self.cache.lane_roles[role.index()] = Some(CacheEntry {
+                    cache.lane_roles[role.index()] = Some(CacheEntry {
                         fetched_at_ms: now_ms,
                         value,
                     });
@@ -752,7 +753,7 @@ impl Core {
             }
             OutgoingRequest::OwnHeroDurations(hero_id) => {
                 parse_durations(&response.body).map(|value| {
-                    self.cache.insert_duration(DurationEntry {
+                    cache.insert_duration(DurationEntry {
                         hero_id: hero_id.get(),
                         fetched_at_ms: now_ms,
                         last_used_at_ms: now_ms,
@@ -780,12 +781,22 @@ impl Core {
             };
             self.set_failure(failure, now_ms, Some(response.status), None);
             self.refresh_pending = false;
-            return;
+            return None;
         }
-        if self.store.save_cache(&self.cache).is_err() {
-            log_fetch_failed(ticket.request, "cache_write", Some(response.status));
-            self.latch_failed_ticket(ticket);
-            self.set_failure(Failure::Network, now_ms, Some(response.status), None);
+        Some(CacheWrite {
+            ticket,
+            cache,
+            status: response.status,
+            bytes: response.body.len(),
+        })
+    }
+
+    fn cache_write_finished(&mut self, write: CacheWrite, saved: bool, now_ms: u64) {
+        self.cache = write.cache.clone();
+        if !saved {
+            log_fetch_failed(write.ticket.request, "cache_write", Some(write.status));
+            self.latch_failed_ticket(write.ticket);
+            self.set_failure(Failure::Network, now_ms, Some(write.status), None);
             self.refresh_pending = false;
             return;
         }
@@ -793,12 +804,12 @@ impl Core {
             "draft",
             "fetch_ok",
             "draft statistics request stored",
-            kind = request_kind(ticket.request),
-            http_status = response.status,
-            bytes = response.body.len()
+            kind = request_kind(write.ticket.request),
+            http_status = write.status,
+            bytes = write.bytes
         );
-        self.http_status = Some(response.status);
-        if ticket.purpose == RequestPurpose::PublicTable {
+        self.http_status = Some(write.status);
+        if write.ticket.purpose == RequestPurpose::PublicTable {
             self.refresh_pending = true;
         }
     }
@@ -972,6 +983,262 @@ impl Core {
     }
 }
 
+fn assert_core_unlocked(core: &Mutex<Core>, operation: &'static str) {
+    if cfg!(test) {
+        assert!(
+            core.try_lock().is_ok(),
+            "{operation} ran while the hero stats state mutex was locked"
+        );
+    }
+}
+
+fn save_prefs_unlocked(
+    core: &Mutex<Core>,
+    store: &dyn StatsStore,
+    prefs: &DraftStatsPrefs,
+) -> Result<(), String> {
+    assert_core_unlocked(core, "prefs save");
+    store.save_prefs(prefs)
+}
+
+fn save_cache_unlocked(
+    core: &Mutex<Core>,
+    store: &dyn StatsStore,
+    cache: &StatsCache,
+) -> Result<(), String> {
+    assert_core_unlocked(core, "cache save");
+    store.save_cache(cache)
+}
+
+fn delete_cache_unlocked(core: &Mutex<Core>, store: &dyn StatsStore) -> Result<(), String> {
+    assert_core_unlocked(core, "cache delete");
+    store.delete_cache()
+}
+
+fn load_cache_unlocked(core: &Mutex<Core>, store: &dyn StatsStore, now_ms: u64) -> StatsCache {
+    assert_core_unlocked(core, "cache load");
+    store.load_cache(now_ms)
+}
+
+fn save_ledger_unlocked(
+    core: &Mutex<Core>,
+    store: &dyn StatsStore,
+    ledger: &RequestLedger,
+) -> Result<(), String> {
+    assert_core_unlocked(core, "ledger save");
+    store.save_ledger(ledger)
+}
+
+fn set_prefs_with_gates(
+    core: &Mutex<Core>,
+    gates: &WriterGates,
+    patch: &Value,
+    now_ms: u64,
+    cancel_native: impl FnOnce(Option<&Cancellation>),
+) -> Result<(DraftStatsPrefs, bool), String> {
+    // Fixed order for multi-store transactions: prefs, cache, ledger, then state.
+    let _prefs_writer = lock(&gates.prefs);
+    let _cache_writer = lock(&gates.cache);
+    let _ledger_writer = lock(&gates.ledger);
+    let (next, revoked, granted, delete_before_grant, active_cancel, store) = {
+        let mut state = lock(core);
+        let next = patch_prefs(&state.prefs, patch)?;
+        let revoked = state.prefs.hero_stats_consent && !next.hero_stats_consent;
+        let granted = !state.prefs.hero_stats_consent && next.hero_stats_consent;
+        let delete_before_grant = state.cache_blocked
+            || state.ledger.revocation_pending
+            || state.ledger.cache_delete_failed;
+        if revoked {
+            state.prefs = next.clone();
+            state.begin_revoke();
+            // Publish the withdrawn view before any disk write: readers no longer wait on I/O.
+            state.rebuild_view(now_ms, Instant::now());
+        }
+        (
+            next,
+            revoked,
+            granted,
+            delete_before_grant,
+            state.active_cancel.clone(),
+            state.store.clone(),
+        )
+    };
+
+    if revoked {
+        cancel_native(active_cancel.as_ref());
+        let mut errors = Vec::new();
+        if let Err(error) = save_prefs_unlocked(core, store.as_ref(), &next) {
+            errors.push(error);
+        }
+        {
+            let mut state = lock(core);
+            state.ledger.set_revocation_pending(true);
+        }
+        let delete_result = delete_cache_unlocked(core, store.as_ref());
+        let ledger = {
+            let mut state = lock(core);
+            if delete_result.is_err() {
+                state.ledger.set_cache_delete_failed(true);
+                state.failure = Some(Failure::CacheDeleteFailed);
+                state.failed_at_ms = Some(now_ms);
+            } else {
+                state.ledger.set_cache_delete_failed(false);
+            }
+            state.ledger.clone()
+        };
+        if let Err(error) = delete_result {
+            errors.push(error);
+        }
+        if let Err(error) = save_ledger_unlocked(core, store.as_ref(), &ledger) {
+            errors.push(error);
+        }
+        return if errors.is_empty() {
+            Ok((next, true))
+        } else {
+            Err(errors.join("; "))
+        };
+    }
+
+    if granted {
+        if delete_before_grant && delete_cache_unlocked(core, store.as_ref()).is_err() {
+            let mut ledger = lock(core).ledger.clone();
+            ledger.set_cache_delete_failed(true);
+            ledger.set_revocation_pending(true);
+            let saved = save_ledger_unlocked(core, store.as_ref(), &ledger).is_ok();
+            {
+                let mut state = lock(core);
+                state.ledger = ledger;
+                state.failure = Some(Failure::CacheDeleteFailed);
+                state.failed_at_ms = Some(now_ms);
+            }
+            if !saved {
+                crate::log_warn!(
+                    "draft",
+                    "ledger_save_failed",
+                    "draft statistics ledger save failed",
+                    code = "HERO_STATS_LEDGER_SAVE_FAILED"
+                );
+            }
+            return Err("DRAFT_STATS_CACHE_DELETE_FAILED".to_owned());
+        }
+        save_prefs_unlocked(core, store.as_ref(), &next)?;
+        let ledger_to_save = {
+            let state = lock(core);
+            if state.ledger.revocation_pending || state.ledger.cache_delete_failed {
+                let mut ledger = state.ledger.clone();
+                ledger.set_revocation_pending(false);
+                ledger.set_cache_delete_failed(false);
+                Some(ledger)
+            } else {
+                None
+            }
+        };
+        if let Some(ledger) = ledger_to_save {
+            let result = save_ledger_unlocked(core, store.as_ref(), &ledger);
+            lock(core).ledger = ledger;
+            result?;
+        }
+        let cache = load_cache_unlocked(core, store.as_ref(), now_ms);
+        let mut state = lock(core);
+        state.prefs = next.clone();
+        state.table_failure_latched = false;
+        state.duration_failure_latched_hero = None;
+        state.cache = cache;
+        state.cache_blocked = false;
+        state.clear_error();
+        state.refresh_pending = !state.cache.public_tables_fresh(now_ms);
+        return Ok((next, false));
+    }
+
+    save_prefs_unlocked(core, store.as_ref(), &next)?;
+    lock(core).prefs = next.clone();
+    Ok((next, false))
+}
+
+fn observe_with_cache_gate(
+    core: &Mutex<Core>,
+    gates: &WriterGates,
+    observation: DraftObservation,
+    draft_bar: DraftBarObservation,
+    monitor: MonitorState,
+    now_ms: u64,
+    now: Instant,
+) {
+    let _cache_writer = lock(&gates.cache);
+    let update = {
+        let mut state = lock(core);
+        state
+            .observe(observation, draft_bar, monitor, now_ms, now)
+            .map(|update| (state.store.clone(), update))
+    };
+    if let Some((store, update)) = update {
+        let saved =
+            !update.should_save || save_cache_unlocked(core, store.as_ref(), &update.cache).is_ok();
+        {
+            let mut state = lock(core);
+            state.cache = update.cache;
+            state.last_touched_duration = Some(update.hero_id);
+        }
+        if !saved {
+            crate::log_warn!(
+                "draft",
+                "cache_save_failed",
+                "hero stats cache save failed",
+                code = "HERO_STATS_CACHE_SAVE_FAILED"
+            );
+        }
+    }
+}
+
+fn prepare_next_request(
+    core: &Mutex<Core>,
+    gates: &WriterGates,
+    now_ms: u64,
+) -> Option<(RequestTicket, Cancellation)> {
+    let _cache_writer = lock(&gates.cache);
+    let _ledger_writer = lock(&gates.ledger);
+    let prepared = {
+        let mut state = lock(core);
+        let mut ledger = state.ledger.clone();
+        let candidate = state.prepare_request(now_ms, &mut ledger);
+        candidate.map(|candidate| (candidate, state.store.clone(), ledger))
+    };
+    let (candidate, store, ledger) = prepared?;
+    let saved = save_ledger_unlocked(core, store.as_ref(), &ledger).is_ok();
+    let mut state = lock(core);
+    state.ledger = ledger;
+    if !saved {
+        state.request_ledger_save_failed(&candidate, now_ms);
+        return None;
+    }
+    state.start_request(candidate, now_ms)
+}
+
+fn finish_with_gates(
+    core: &Mutex<Core>,
+    gates: &WriterGates,
+    ticket: RequestTicket,
+    result: Result<HttpResponse, TransportError>,
+    now_ms: u64,
+) {
+    let _cache_writer = lock(&gates.cache);
+    let _ledger_writer = lock(&gates.ledger);
+    let (ledger, store) = {
+        let state = lock(core);
+        (state.begin_finish(ticket, &result), state.store.clone())
+    };
+    let ledger_update = ledger.map(|ledger| {
+        let saved = save_ledger_unlocked(core, store.as_ref(), &ledger).is_ok();
+        (ledger, saved)
+    });
+    let writes = lock(core).finish_after_ledger(ticket, result, ledger_update, now_ms);
+    if let Some(write) = writes.cache {
+        let saved = save_cache_unlocked(core, store.as_ref(), &write.cache).is_ok();
+        lock(core).cache_write_finished(write, saved, now_ms);
+    }
+    lock(core).rebuild_view(now_ms, Instant::now());
+}
+
 fn empty_view() -> DraftColumnView {
     DraftColumnView {
         schema: 1,
@@ -1080,6 +1347,7 @@ fn control_window_allowed(label: &str) -> bool {
 
 pub(crate) struct HeroStatsHost {
     core: Arc<Mutex<Core>>,
+    gates: Arc<WriterGates>,
     stop: Arc<AtomicBool>,
     join: Mutex<Option<std::thread::JoinHandle<()>>>,
     transport: Arc<dyn Transport>,
@@ -1111,9 +1379,11 @@ impl HeroStatsHost {
         read_draft_bar: Arc<dyn Fn() -> DraftBarObservation + Send + Sync>,
         transport: Arc<dyn Transport>,
     ) -> Self {
+        let gates = Arc::new(WriterGates::default());
         let core = Arc::new(Mutex::new(Core::open(data_dir, epoch_ms())));
         let stop = Arc::new(AtomicBool::new(false));
         let thread_core = core.clone();
+        let thread_gates = gates.clone();
         let thread_stop = stop.clone();
         let thread_transport = transport.clone();
         let thread = std::thread::Builder::new()
@@ -1122,7 +1392,7 @@ impl HeroStatsHost {
                 run_loop(
                     app,
                     window,
-                    thread_core,
+                    (thread_core, thread_gates),
                     thread_stop,
                     thread_transport,
                     read_draft,
@@ -1142,6 +1412,7 @@ impl HeroStatsHost {
         };
         Self {
             core,
+            gates,
             stop,
             join: Mutex::new(join),
             transport,
@@ -1181,16 +1452,18 @@ impl HeroStatsHost {
         if !control_window_allowed(window_label) {
             return Err("DRAFT_STATS_CONTROL_WINDOW_ONLY".to_owned());
         }
-        let result = {
-            let mut core = lock(&self.core);
-            let result = core.set_prefs_with_cancel(&patch, epoch_ms(), |cancellation| {
+        let result = set_prefs_with_gates(
+            &self.core,
+            &self.gates,
+            &patch,
+            epoch_ms(),
+            |cancellation| {
                 if let Some(cancellation) = cancellation {
                     self.transport.cancel_request(cancellation);
                 }
-            });
-            core.rebuild_view(epoch_ms(), Instant::now());
-            result
-        };
+            },
+        );
+        lock(&self.core).rebuild_view(epoch_ms(), Instant::now());
         result.map(|(prefs, _)| prefs)
     }
 
@@ -1198,6 +1471,8 @@ impl HeroStatsHost {
         if !control_window_allowed(window_label) {
             return Err("DRAFT_STATS_CONTROL_WINDOW_ONLY".to_owned());
         }
+        let _cache_writer = lock(&self.gates.cache);
+        let _ledger_writer = lock(&self.gates.ledger);
         lock(&self.core).retry(epoch_ms())
     }
 
@@ -1210,8 +1485,13 @@ impl HeroStatsHost {
 
     pub(crate) fn stop_for_exit(&self) {
         self.stop.store(true, Ordering::Release);
-        if let Some(cancel) = lock(&self.core).active_cancel.as_ref() {
-            cancel.cancel();
+        {
+            let _prefs_writer = lock(&self.gates.prefs);
+            let _cache_writer = lock(&self.gates.cache);
+            let _ledger_writer = lock(&self.gates.ledger);
+            if let Some(cancel) = lock(&self.core).active_cancel.as_ref() {
+                cancel.cancel();
+            }
         }
         self.transport.cancel_current();
         // Detach rather than join while the Tauri event loop is exiting; the worker owns no data
@@ -1223,7 +1503,7 @@ impl HeroStatsHost {
 fn run_loop(
     app: tauri::AppHandle<tauri::Wry>,
     window: DraftWindowSlot,
-    core: Arc<Mutex<Core>>,
+    (core, gates): (Arc<Mutex<Core>>, Arc<WriterGates>),
     stop: Arc<AtomicBool>,
     transport: Arc<dyn Transport>,
     read_draft: Arc<dyn Fn() -> DraftObservation + Send + Sync>,
@@ -1240,26 +1520,26 @@ fn run_loop(
         let observation = read_draft();
         let draft_bar = read_draft_bar();
         let now_ms = epoch_ms();
+        match completion_rx.try_recv() {
+            Ok((ticket, result)) => finish_with_gates(&core, &gates, ticket, result, now_ms),
+            Err(TryRecvError::Empty | TryRecvError::Disconnected) => {}
+        }
+        observe_with_cache_gate(&core, &gates, observation, draft_bar, monitor, now_ms, now);
+        if let Some((ticket, cancellation)) = prepare_next_request(&core, &gates, now_ms) {
+            let transport = transport.clone();
+            let sender = completion_tx.clone();
+            let spawn = std::thread::Builder::new()
+                .name("draft-stats-http".to_owned())
+                .spawn(move || {
+                    let result = transport.get(ticket.request, &cancellation);
+                    let _ = sender.send((ticket, result));
+                });
+            if spawn.is_err() {
+                finish_with_gates(&core, &gates, ticket, Err(TransportError::Network), now_ms);
+            }
+        }
         let view = {
             let mut state = lock(&core);
-            match completion_rx.try_recv() {
-                Ok((ticket, result)) => state.finish(ticket, result, now_ms),
-                Err(TryRecvError::Empty | TryRecvError::Disconnected) => {}
-            }
-            state.observe(observation, draft_bar, monitor, now_ms, now);
-            if let Some((ticket, cancellation)) = state.next_request(now_ms) {
-                let transport = transport.clone();
-                let sender = completion_tx.clone();
-                let spawn = std::thread::Builder::new()
-                    .name("draft-stats-http".to_owned())
-                    .spawn(move || {
-                        let result = transport.get(ticket.request, &cancellation);
-                        let _ = sender.send((ticket, result));
-                    });
-                if spawn.is_err() {
-                    state.finish(ticket, Err(TransportError::Network), now_ms);
-                }
-            }
             state.rebuild_view(now_ms, now);
             state.view.clone()
         };
@@ -1460,8 +1740,10 @@ fn apply_no_activate_styles(hwnd: windows::Win32::Foundation::HWND) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        control_window_allowed, parse_http_date_ms, parse_retry_after, Core, DraftObservation,
-        FileStatsStore, MonitorState, RequestPurpose, StatsStore,
+        control_window_allowed, finish_with_gates, observe_with_cache_gate, parse_http_date_ms,
+        parse_retry_after, prepare_next_request, set_prefs_with_gates, Core, DraftBarObservation,
+        DraftObservation, FileStatsStore, MonitorState, RequestPurpose, RequestTicket, StatsStore,
+        WriterGates,
     };
     use crate::hero_stats::budget::RequestLedger;
     use crate::hero_stats::cache::{CacheEntry, StatsCache};
@@ -1471,21 +1753,27 @@ mod tests {
     use std::collections::BTreeMap;
     use std::path::Path;
     use std::sync::atomic::{AtomicBool, Ordering};
-    use std::sync::Mutex;
+    use std::sync::{Arc, Mutex};
+    use std::time::Instant;
 
     struct InjectedStore {
         inner: FileStatsStore,
         fail_prefs_save: AtomicBool,
+        fail_cache_save: AtomicBool,
         fail_cache_delete: AtomicBool,
+        fail_ledger_save: AtomicBool,
         events: Mutex<Vec<&'static str>>,
     }
 
     impl InjectedStore {
         fn in_data_dir(dir: &Path) -> Self {
+            std::fs::create_dir_all(dir).unwrap();
             Self {
                 inner: FileStatsStore::in_data_dir(dir),
                 fail_prefs_save: AtomicBool::new(false),
+                fail_cache_save: AtomicBool::new(false),
                 fail_cache_delete: AtomicBool::new(false),
+                fail_ledger_save: AtomicBool::new(false),
                 events: Mutex::new(Vec::new()),
             }
         }
@@ -1516,6 +1804,9 @@ mod tests {
 
         fn save_cache(&self, cache: &StatsCache) -> Result<(), String> {
             self.event("save_cache");
+            if self.fail_cache_save.load(Ordering::SeqCst) {
+                return Err("DRAFT_STATS_CACHE_WRITE_FAILED".to_owned());
+            }
             self.inner.save_cache(cache)
         }
 
@@ -1534,6 +1825,9 @@ mod tests {
 
         fn save_ledger(&self, ledger: &RequestLedger) -> Result<(), String> {
             self.event("save_ledger");
+            if self.fail_ledger_save.load(Ordering::SeqCst) {
+                return Err("DRAFT_STATS_LEDGER_WRITE_FAILED".to_owned());
+            }
             self.inner.save_ledger(ledger)
         }
     }
@@ -1634,6 +1928,219 @@ mod tests {
     }
 
     #[test]
+    fn state_mutex_is_unlocked_during_prefs_delete_cache_and_ledger_writes() {
+        let dir =
+            std::env::temp_dir().join(format!("kohbor-draft-gated-revoke-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Arc::new(InjectedStore::in_data_dir(&dir));
+        let now = 5_000_000;
+        seed_consent_and_cache(&store, now);
+        let core = Arc::new(Mutex::new(Core::open_with_store(store.clone(), now)));
+        store.events.lock().unwrap().clear();
+        let gates = WriterGates::default();
+
+        let result = set_prefs_with_gates(
+            &core,
+            &gates,
+            &serde_json::json!({"hero_stats_consent": false}),
+            now + 1,
+            |_| {},
+        );
+
+        assert!(result.is_ok());
+        assert_eq!(
+            *store.events.lock().unwrap(),
+            ["save_prefs", "delete_cache", "save_ledger"]
+        );
+        store.events.lock().unwrap().clear();
+        let granted = set_prefs_with_gates(
+            &core,
+            &gates,
+            &serde_json::json!({"hero_stats_consent": true}),
+            now + 2,
+            |_| {},
+        );
+        assert!(granted.is_ok());
+        assert_eq!(
+            *store.events.lock().unwrap(),
+            ["delete_cache", "save_prefs", "save_ledger", "load_cache"]
+        );
+        let state = core.lock().unwrap();
+        assert!(state.prefs.hero_stats_consent);
+        assert!(!state.ledger.revocation_pending);
+        drop(state);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn failed_normal_prefs_save_keeps_the_previous_preferences() {
+        let dir = std::env::temp_dir().join(format!(
+            "kohbor-draft-gated-prefs-failure-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Arc::new(InjectedStore::in_data_dir(&dir));
+        let core = Arc::new(Mutex::new(Core::open_with_store(store.clone(), 5_100_000)));
+        store.events.lock().unwrap().clear();
+        let gates = WriterGates::default();
+        store.fail_prefs_save.store(true, Ordering::SeqCst);
+
+        let result = set_prefs_with_gates(
+            &core,
+            &gates,
+            &serde_json::json!({"draft_bar_enabled": false}),
+            5_100_001,
+            |_| {},
+        );
+
+        assert!(result.is_err());
+        assert!(core.lock().unwrap().prefs.draft_bar_enabled);
+        assert_eq!(*store.events.lock().unwrap(), ["save_prefs"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn failed_grant_ledger_write_does_not_commit_consent_or_load_cache() {
+        let dir = std::env::temp_dir().join(format!(
+            "kohbor-draft-gated-grant-failure-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Arc::new(InjectedStore::in_data_dir(&dir));
+        let core = Arc::new(Mutex::new(Core::open_with_store(store.clone(), 5_200_000)));
+        {
+            let mut state = core.lock().unwrap();
+            state.cache_blocked = true;
+            state.ledger.set_revocation_pending(true);
+        }
+        store.events.lock().unwrap().clear();
+        store.fail_ledger_save.store(true, Ordering::SeqCst);
+        let gates = WriterGates::default();
+
+        let result = set_prefs_with_gates(
+            &core,
+            &gates,
+            &serde_json::json!({"hero_stats_consent": true}),
+            5_200_001,
+            |_| {},
+        );
+
+        assert!(result.is_err());
+        let state = core.lock().unwrap();
+        assert!(!state.prefs.hero_stats_consent);
+        assert!(state.cache_blocked);
+        assert!(!state.ledger.revocation_pending);
+        drop(state);
+        assert_eq!(
+            *store.events.lock().unwrap(),
+            ["delete_cache", "save_prefs", "save_ledger"]
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn polling_cache_and_request_ledger_io_run_without_the_state_mutex() {
+        let dir =
+            std::env::temp_dir().join(format!("kohbor-draft-gated-poll-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Arc::new(InjectedStore::in_data_dir(&dir));
+        let now = 5_300_000;
+        seed_consent_and_cache(&store, now);
+        let core = Arc::new(Mutex::new(Core::open_with_store(store.clone(), now)));
+        store.events.lock().unwrap().clear();
+        let gates = WriterGates::default();
+        observe_with_cache_gate(
+            &core,
+            &gates,
+            DraftObservation {
+                phase: Some(crate::hero_stats::DraftPhase::HeroSelection),
+                admitted_session: true,
+                ownership_verified: true,
+                session_epoch: Some(1),
+                age_ms: Some(0),
+                own_hero_key: Some("npc_dota_hero_test".to_owned()),
+                own_side: None,
+            },
+            DraftBarObservation::default(),
+            MonitorState::default(),
+            now + 1,
+            Instant::now(),
+        );
+        let (ticket, _) = prepare_next_request(&core, &gates, now + 2).unwrap();
+        finish_with_gates(&core, &gates, ticket, Err(TransportError::NotSent), now + 3);
+        let cache_ticket = RequestTicket {
+            id: 90,
+            consent_generation: 1,
+            request: OutgoingRequest::HeroStats,
+            purpose: RequestPurpose::PublicTable,
+            ledger_at_ms: None,
+        };
+        finish_with_gates(
+            &core,
+            &gates,
+            cache_ticket,
+            Ok(HttpResponse {
+                status: 200,
+                retry_after: None,
+                rate_limit_remaining_minute: None,
+                rate_limit_remaining_day: None,
+                body: valid_hero_stats(),
+            }),
+            now + 4,
+        );
+
+        assert_eq!(
+            *store.events.lock().unwrap(),
+            ["save_cache", "save_ledger", "save_ledger", "save_cache"]
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn failed_response_cache_save_keeps_the_cache_changed_in_memory() {
+        let dir = std::env::temp_dir().join(format!(
+            "kohbor-draft-gated-cache-failure-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Arc::new(InjectedStore::in_data_dir(&dir));
+        let now = 5_400_000;
+        seed_consent_and_cache(&store, now);
+        let core = Arc::new(Mutex::new(Core::open_with_store(store.clone(), now)));
+        store.events.lock().unwrap().clear();
+        store.fail_cache_save.store(true, Ordering::SeqCst);
+        let ticket = RequestTicket {
+            id: 92,
+            consent_generation: 1,
+            request: OutgoingRequest::HeroStats,
+            purpose: RequestPurpose::PublicTable,
+            ledger_at_ms: None,
+        };
+        core.lock().unwrap().active = Some(ticket);
+
+        finish_with_gates(
+            &core,
+            &WriterGates::default(),
+            ticket,
+            Ok(HttpResponse {
+                status: 200,
+                retry_after: None,
+                rate_limit_remaining_minute: None,
+                rate_limit_remaining_day: None,
+                body: valid_two_hero_stats(),
+            }),
+            now + 1,
+        );
+
+        let state = core.lock().unwrap();
+        assert_eq!(state.cache.hero_stats.as_ref().unwrap().value.len(), 2);
+        assert_eq!(state.failure, Some(crate::hero_stats::Failure::Network));
+        drop(state);
+        assert_eq!(*store.events.lock().unwrap(), ["save_cache"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn preferences_and_view_commands_reject_every_non_control_label() {
         assert!(control_window_allowed("control"));
         for label in ["draft", "main", "overlay", "hud", ""] {
@@ -1658,16 +2165,19 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("kohbor-draft-chip-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let mut core = core(&dir, 1_000_000);
+        let core = Mutex::new(core(&dir, 1_000_000));
+        let gates = WriterGates::default();
         let first_draft = std::time::Instant::now();
-        core.observe(
+        observe_with_cache_gate(
+            &core,
+            &gates,
             DraftObservation::default(),
             Default::default(),
             MonitorState::default(),
             1_000_000,
             first_draft,
         );
-        assert_eq!(core.consent_chip_until, None);
+        assert_eq!(core.lock().unwrap().consent_chip_until, None);
 
         let valid = DraftObservation {
             phase: Some(crate::hero_stats::DraftPhase::HeroSelection),
@@ -1678,7 +2188,9 @@ mod tests {
             own_hero_key: None,
             own_side: None,
         };
-        core.observe(
+        observe_with_cache_gate(
+            &core,
+            &gates,
             valid.clone(),
             Default::default(),
             MonitorState::default(),
@@ -1687,17 +2199,21 @@ mod tests {
         );
         let deadline =
             first_draft + std::time::Duration::from_secs(2) + super::CONSENT_CHIP_DURATION;
-        assert_eq!(core.consent_chip_until, Some(deadline));
+        assert_eq!(core.lock().unwrap().consent_chip_until, Some(deadline));
 
-        core.observe(
+        observe_with_cache_gate(
+            &core,
+            &gates,
             valid,
             Default::default(),
             MonitorState::default(),
             1_000_002,
             first_draft + std::time::Duration::from_secs(12),
         );
-        assert_eq!(core.consent_chip_until, Some(deadline));
+        assert_eq!(core.lock().unwrap().consent_chip_until, Some(deadline));
         assert!(!core
+            .lock()
+            .unwrap()
             .consent_chip_until
             .is_some_and(|until| { first_draft + std::time::Duration::from_secs(12) < until }));
         let _ = std::fs::remove_dir_all(dir);
@@ -1708,30 +2224,41 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("kohbor-draft-revoke-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let mut core = core(&dir, 1_000_000);
-        core.prefs = crate::hero_stats::DraftStatsPrefs {
-            hero_stats_consent: true,
-            ..Default::default()
+        let core = Arc::new(Mutex::new(core(&dir, 1_000_000)));
+        let (store, cache, ticket) = {
+            let mut state = core.lock().unwrap();
+            state.prefs = crate::hero_stats::DraftStatsPrefs {
+                hero_stats_consent: true,
+                ..Default::default()
+            };
+            state.cache.hero_stats = Some(crate::hero_stats::CacheEntry {
+                fetched_at_ms: 1_000_000,
+                value: BTreeMap::new(),
+            });
+            let ticket = super::RequestTicket {
+                id: 1,
+                consent_generation: state.consent_generation,
+                request: OutgoingRequest::HeroStats,
+                purpose: RequestPurpose::PublicTable,
+                ledger_at_ms: None,
+            };
+            state.active = Some(ticket);
+            state.active_cancel = Some(Cancellation::default());
+            (state.store.clone(), state.cache.clone(), ticket)
         };
-        core.cache.hero_stats = Some(crate::hero_stats::CacheEntry {
-            fetched_at_ms: 1_000_000,
-            value: BTreeMap::new(),
-        });
-        core.store.save_cache(&core.cache).unwrap();
-        let ticket = super::RequestTicket {
-            id: 1,
-            consent_generation: core.consent_generation,
-            request: OutgoingRequest::HeroStats,
-            purpose: RequestPurpose::PublicTable,
-            ledger_at_ms: None,
-        };
-        core.active = Some(ticket);
-        core.active_cancel = Some(Cancellation::default());
-        let (_, revoked) = core
-            .set_prefs(&serde_json::json!({"hero_stats_consent": false}), 1_000_001)
-            .unwrap();
+        store.save_cache(&cache).unwrap();
+        let (_, revoked) = set_prefs_with_gates(
+            &core,
+            &WriterGates::default(),
+            &serde_json::json!({"hero_stats_consent": false}),
+            1_000_001,
+            |_| {},
+        )
+        .unwrap();
         assert!(revoked);
-        core.finish(
+        finish_with_gates(
+            &core,
+            &WriterGates::default(),
             ticket,
             Ok(HttpResponse {
                 status: 200,
@@ -1742,7 +2269,7 @@ mod tests {
             }),
             1_000_002,
         );
-        assert!(core.cache.hero_stats.is_none());
+        assert!(core.lock().unwrap().cache.hero_stats.is_none());
         assert!(!dir.join(crate::hero_stats::CACHE_FILE).exists());
         let _ = std::fs::remove_dir_all(dir);
     }
@@ -1756,23 +2283,25 @@ mod tests {
         let now = 30_000_000;
         let store = std::sync::Arc::new(InjectedStore::in_data_dir(&dir));
         seed_consent_and_cache(&store, now);
-        let mut core = Core::open_with_store(store.clone(), now);
+        let core = Arc::new(Mutex::new(Core::open_with_store(store.clone(), now)));
         store.events.lock().unwrap().clear();
         store.fail_prefs_save.store(true, Ordering::SeqCst);
         let in_flight = Cancellation::default();
-        core.active_cancel = Some(in_flight.clone());
+        core.lock().unwrap().active_cancel = Some(in_flight.clone());
 
-        let error = core
-            .set_prefs_with_cancel(
-                &serde_json::json!({"hero_stats_consent": false}),
-                now + 1,
-                |_| store.event("cancel_in_flight"),
-            )
-            .unwrap_err();
+        let error = set_prefs_with_gates(
+            &core,
+            &WriterGates::default(),
+            &serde_json::json!({"hero_stats_consent": false}),
+            now + 1,
+            |_| store.event("cancel_in_flight"),
+        )
+        .unwrap_err();
         assert!(error.contains("DRAFT_STATS_PREFS_WRITE_FAILED"));
         assert!(in_flight.is_cancelled());
-        assert!(!core.prefs.hero_stats_consent);
-        assert!(core.cache.hero_stats.is_none());
+        let state = core.lock().unwrap();
+        assert!(!state.prefs.hero_stats_consent);
+        assert!(state.cache.hero_stats.is_none());
         assert_eq!(
             *store.events.lock().unwrap(),
             [
@@ -1783,7 +2312,8 @@ mod tests {
             ]
         );
         assert!(!dir.join(crate::hero_stats::CACHE_FILE).exists());
-        assert!(core.ledger.revocation_pending);
+        assert!(state.ledger.revocation_pending);
+        drop(state);
 
         store.fail_prefs_save.store(false, Ordering::SeqCst);
         store.events.lock().unwrap().clear();
@@ -1808,18 +2338,26 @@ mod tests {
         let now = 40_000_000;
         let store = std::sync::Arc::new(InjectedStore::in_data_dir(&dir));
         seed_consent_and_cache(&store, now);
-        let mut core = Core::open_with_store(store.clone(), now);
+        let core = Arc::new(Mutex::new(Core::open_with_store(store.clone(), now)));
         store.events.lock().unwrap().clear();
         store.fail_cache_delete.store(true, Ordering::SeqCst);
 
-        let result = core.set_prefs(&serde_json::json!({"hero_stats_consent": false}), now + 1);
+        let result = set_prefs_with_gates(
+            &core,
+            &WriterGates::default(),
+            &serde_json::json!({"hero_stats_consent": false}),
+            now + 1,
+            |_| {},
+        );
         assert!(result.is_err());
-        assert!(!core.prefs.hero_stats_consent);
-        assert!(core.cache.hero_stats.is_none());
+        let state = core.lock().unwrap();
+        assert!(!state.prefs.hero_stats_consent);
+        assert!(state.cache.hero_stats.is_none());
         assert_eq!(
-            core.failure,
+            state.failure,
             Some(crate::hero_stats::Failure::CacheDeleteFailed)
         );
+        drop(state);
         assert_eq!(
             *store.events.lock().unwrap(),
             ["save_prefs", "delete_cache", "save_ledger"]
@@ -1845,29 +2383,40 @@ mod tests {
             std::env::temp_dir().join(format!("kohbor-draft-revoke-fail-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join(crate::hero_stats::CACHE_FILE)).unwrap();
-        let mut core = core(&dir, 2_000_000);
-        core.prefs = crate::hero_stats::DraftStatsPrefs {
-            hero_stats_consent: true,
-            ..Default::default()
-        };
-        core.cache.hero_stats = Some(crate::hero_stats::CacheEntry {
-            fetched_at_ms: 2_000_000,
-            value: BTreeMap::new(),
-        });
-        let error = core
-            .set_prefs(&serde_json::json!({"hero_stats_consent": false}), 2_000_001)
-            .unwrap_err();
+        let core = Arc::new(Mutex::new(core(&dir, 2_000_000)));
+        {
+            let mut state = core.lock().unwrap();
+            state.prefs = crate::hero_stats::DraftStatsPrefs {
+                hero_stats_consent: true,
+                ..Default::default()
+            };
+            state.cache.hero_stats = Some(crate::hero_stats::CacheEntry {
+                fetched_at_ms: 2_000_000,
+                value: BTreeMap::new(),
+            });
+        }
+        let error = set_prefs_with_gates(
+            &core,
+            &WriterGates::default(),
+            &serde_json::json!({"hero_stats_consent": false}),
+            2_000_001,
+            |_| {},
+        )
+        .unwrap_err();
+        core.lock().unwrap().rebuild_view(2_000_001, Instant::now());
         assert!(error.contains("DRAFT_STATS_CACHE_DELETE_FAILED"));
-        assert!(core.cache.hero_stats.is_none());
-        assert!(core.ledger.cache_delete_failed);
+        let state = core.lock().unwrap();
+        assert!(state.cache.hero_stats.is_none());
+        assert!(state.ledger.cache_delete_failed);
         assert_eq!(
-            core.failure,
+            state.failure,
             Some(crate::hero_stats::Failure::CacheDeleteFailed)
         );
         assert_eq!(
-            core.view.source.failure,
+            state.view.source.failure,
             Some(crate::hero_stats::Failure::CacheDeleteFailed)
         );
+        drop(state);
         let _ = std::fs::remove_dir_all(dir);
     }
 
@@ -1936,8 +2485,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let now = 60_000_000;
-        let mut core = core(&dir, now);
-        assert!(!core.prefs.hero_stats_consent);
+        let core = Mutex::new(core(&dir, now));
+        let gates = WriterGates::default();
+        assert!(!core.lock().unwrap().prefs.hero_stats_consent);
         let monitor = MonitorState {
             monitor: Some(super::super::Monitor {
                 x: 0,
@@ -1958,9 +2508,27 @@ mod tests {
         };
         let start = std::time::Instant::now();
         let logs = crate::logging::collect_test_logs(|| {
-            core.observe(draft.clone(), Default::default(), monitor, now, start);
-            core.observe(draft.clone(), Default::default(), monitor, now, start);
-            core.observe(
+            observe_with_cache_gate(
+                &core,
+                &gates,
+                draft.clone(),
+                Default::default(),
+                monitor,
+                now,
+                start,
+            );
+            observe_with_cache_gate(
+                &core,
+                &gates,
+                draft.clone(),
+                Default::default(),
+                monitor,
+                now,
+                start,
+            );
+            observe_with_cache_gate(
+                &core,
+                &gates,
                 draft,
                 Default::default(),
                 monitor,
@@ -1987,10 +2555,14 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let now = 60_000_000;
-        let mut core = core(&dir, now);
-        core.prefs.hero_stats_consent = true;
-        core.cache_blocked = false;
-        core.cache = public_cache(now);
+        let core = Mutex::new(core(&dir, now));
+        let gates = WriterGates::default();
+        {
+            let mut state = core.lock().unwrap();
+            state.prefs.hero_stats_consent = true;
+            state.cache_blocked = false;
+            state.cache = public_cache(now);
+        }
         let monitor = MonitorState {
             monitor: Some(super::super::Monitor {
                 x: 0,
@@ -2010,11 +2582,21 @@ mod tests {
             own_side: None,
         };
         let now_instant = std::time::Instant::now();
-        core.observe(first, Default::default(), monitor, now, now_instant);
-        let shown = core.view.pick_card.as_ref().unwrap();
-        assert_eq!(core.view.mode, crate::hero_stats::view::Mode::PickCard);
+        observe_with_cache_gate(
+            &core,
+            &gates,
+            first,
+            Default::default(),
+            monitor,
+            now,
+            now_instant,
+        );
+        let state = core.lock().unwrap();
+        let shown = state.view.pick_card.as_ref().unwrap();
+        assert_eq!(state.view.mode, crate::hero_stats::view::Mode::PickCard);
         assert_eq!(shown.hero_id, Some(1));
         assert_eq!(shown.win_rate_tenths, Some(500));
+        drop(state);
 
         let mismatch = DraftObservation {
             phase: Some(crate::hero_stats::DraftPhase::HeroSelection),
@@ -2025,13 +2607,22 @@ mod tests {
             own_hero_key: None,
             own_side: None,
         };
-        core.observe(mismatch, Default::default(), monitor, now + 1, now_instant);
-        assert_eq!(core.current_pick, None);
-        assert_eq!(core.view.mode, crate::hero_stats::view::Mode::Hidden);
-        assert!(!core.view.overlay.visible);
-        assert!(core.view.pick_card.is_none());
-        assert!(core.view.suggestions.is_none());
-        let serialized = serde_json::to_string(&core.view).unwrap();
+        observe_with_cache_gate(
+            &core,
+            &gates,
+            mismatch,
+            Default::default(),
+            monitor,
+            now + 1,
+            now_instant,
+        );
+        let state = core.lock().unwrap();
+        assert_eq!(state.current_pick, None);
+        assert_eq!(state.view.mode, crate::hero_stats::view::Mode::Hidden);
+        assert!(!state.view.overlay.visible);
+        assert!(state.view.pick_card.is_none());
+        assert!(state.view.suggestions.is_none());
+        let serialized = serde_json::to_string(&state.view).unwrap();
         assert!(!serialized.contains("Test Hero"));
         assert!(!serialized.contains(r#""win_rate_tenths":500"#));
         let _ = std::fs::remove_dir_all(dir);
@@ -2047,17 +2638,23 @@ mod tests {
         let result = mock.get(request, &Cancellation::default()).unwrap();
         assert_eq!(result.status, 200);
         assert_eq!(*mock.requests.lock().unwrap(), [request]);
-        let mut core = core(&dir, 5_000_000);
-        core.prefs.hero_stats_consent = true;
-        let ticket = super::RequestTicket {
-            id: 1,
-            consent_generation: core.consent_generation,
-            request,
-            purpose: RequestPurpose::PublicTable,
-            ledger_at_ms: None,
+        let core = Mutex::new(core(&dir, 5_000_000));
+        let ticket = {
+            let mut state = core.lock().unwrap();
+            state.prefs.hero_stats_consent = true;
+            let ticket = super::RequestTicket {
+                id: 1,
+                consent_generation: state.consent_generation,
+                request,
+                purpose: RequestPurpose::PublicTable,
+                ledger_at_ms: None,
+            };
+            state.active = Some(ticket);
+            ticket
         };
-        core.active = Some(ticket);
-        core.finish(
+        finish_with_gates(
+            &core,
+            &WriterGates::default(),
             ticket,
             Ok(HttpResponse {
                 status: 429,
@@ -2068,9 +2665,10 @@ mod tests {
             }),
             5_000_000,
         );
-        assert_eq!(core.failure, Some(crate::hero_stats::Failure::RateLimited));
-        assert_eq!(core.retry_after_ms, Some(60_000));
-        assert_eq!(core.retry_not_before_ms, Some(5_060_000));
+        let state = core.lock().unwrap();
+        assert_eq!(state.failure, Some(crate::hero_stats::Failure::RateLimited));
+        assert_eq!(state.retry_after_ms, Some(60_000));
+        assert_eq!(state.retry_not_before_ms, Some(5_060_000));
         let _ = std::fs::remove_dir_all(dir);
     }
 
@@ -2080,11 +2678,15 @@ mod tests {
             std::env::temp_dir().join(format!("kohbor-draft-fetch-log-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let mut core = core(&dir, 5_000_000);
-        core.prefs.hero_stats_consent = true;
+        let core = Mutex::new(core(&dir, 5_000_000));
+        let consent_generation = {
+            let mut state = core.lock().unwrap();
+            state.prefs.hero_stats_consent = true;
+            state.consent_generation
+        };
         let network = super::RequestTicket {
             id: 1,
-            consent_generation: core.consent_generation,
+            consent_generation,
             request: OutgoingRequest::HeroStats,
             purpose: RequestPurpose::PublicTable,
             ledger_at_ms: None,
@@ -2094,9 +2696,18 @@ mod tests {
             request: OutgoingRequest::LaneRoles(LaneRole::Mid),
             ..network
         };
+        let gates = WriterGates::default();
         let logs = crate::logging::collect_test_logs(|| {
-            core.finish(network, Err(TransportError::Network), 5_000_000);
-            core.finish(
+            finish_with_gates(
+                &core,
+                &gates,
+                network,
+                Err(TransportError::Network),
+                5_000_000,
+            );
+            finish_with_gates(
+                &core,
+                &gates,
                 status,
                 Ok(HttpResponse {
                     status: 503,
@@ -2129,22 +2740,34 @@ mod tests {
             std::env::temp_dir().join(format!("kohbor-draft-no-retry-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let mut core = core(&dir, 10_000_000);
-        core.prefs.hero_stats_consent = true;
-        core.refresh_pending = true;
+        let core = Mutex::new(core(&dir, 10_000_000));
+        let gates = WriterGates::default();
+        {
+            let mut state = core.lock().unwrap();
+            state.prefs.hero_stats_consent = true;
+            state.refresh_pending = true;
+        }
 
         let mut sends = Vec::new();
-        let (ticket, _) = core.next_request(10_000_000).unwrap();
+        let (ticket, _) = prepare_next_request(&core, &gates, 10_000_000).unwrap();
         sends.push(ticket.request);
-        core.finish(ticket, Err(TransportError::Network), 10_000_001);
+        finish_with_gates(
+            &core,
+            &gates,
+            ticket,
+            Err(TransportError::Network),
+            10_000_001,
+        );
         for tick in 1..=20 {
-            if let Some((ticket, _)) = core.next_request(10_000_001 + tick * 1_000) {
+            if let Some((ticket, _)) =
+                prepare_next_request(&core, &gates, 10_000_001 + tick * 1_000)
+            {
                 sends.push(ticket.request);
             }
         }
         assert_eq!(sends, [OutgoingRequest::HeroStats]);
-        core.retry(10_030_000).unwrap();
-        let (retried, _) = core.next_request(10_030_001).unwrap();
+        core.lock().unwrap().retry(10_030_000).unwrap();
+        let (retried, _) = prepare_next_request(&core, &gates, 10_030_001).unwrap();
         assert_eq!(retried.request, OutgoingRequest::HeroStats);
         let _ = std::fs::remove_dir_all(dir);
     }
@@ -2183,19 +2806,29 @@ mod tests {
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
             let now = 30_000_000;
-            let mut core = core(&dir, now);
-            core.prefs.hero_stats_consent = true;
-            core.refresh_pending = true;
-            let (ticket, _) = core.next_request(now).unwrap();
+            let core = Mutex::new(core(&dir, now));
+            let gates = WriterGates::default();
+            {
+                let mut state = core.lock().unwrap();
+                state.prefs.hero_stats_consent = true;
+                state.refresh_pending = true;
+            }
+            let (ticket, _) = prepare_next_request(&core, &gates, now).unwrap();
             assert_eq!(ticket.request, OutgoingRequest::HeroStats);
             assert_eq!(ticket.ledger_at_ms, Some(now));
             assert_eq!(
-                core.ledger.table_count_24h(now),
+                core.lock().unwrap().ledger.table_count_24h(now),
                 1,
                 "{name}: counted at dispatch"
             );
-            let logs = crate::logging::collect_test_logs(|| core.finish(ticket, result, now + 1));
-            assert_eq!(core.ledger.table_count_24h(now + 1), expected, "{name}");
+            let logs = crate::logging::collect_test_logs(|| {
+                finish_with_gates(&core, &gates, ticket, result, now + 1)
+            });
+            assert_eq!(
+                core.lock().unwrap().ledger.table_count_24h(now + 1),
+                expected,
+                "{name}"
+            );
             // The saved ledger agrees, so a restart keeps the same count.
             let reloaded = crate::hero_stats::budget::LedgerStore::in_data_dir(&dir).load(now + 2);
             assert_eq!(
@@ -2224,19 +2857,25 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let now = 20_000_000;
-        let mut core = core(&dir, now);
-        core.prefs.hero_stats_consent = true;
-        core.refresh_pending = false;
-        core.cache.hero_stats = Some(crate::hero_stats::CacheEntry {
-            fetched_at_ms: now,
-            value: crate::hero_stats::parse::parse_hero_stats(&valid_hero_stats()).unwrap(),
-        });
-        core.current_pick = Some((Some(1), "npc_dota_hero_test".to_owned()));
-        core.pick_generation = 1;
+        let core = Mutex::new(core(&dir, now));
+        let gates = WriterGates::default();
+        {
+            let mut state = core.lock().unwrap();
+            state.prefs.hero_stats_consent = true;
+            state.refresh_pending = false;
+            state.cache.hero_stats = Some(crate::hero_stats::CacheEntry {
+                fetched_at_ms: now,
+                value: crate::hero_stats::parse::parse_hero_stats(&valid_hero_stats()).unwrap(),
+            });
+            state.current_pick = Some((Some(1), "npc_dota_hero_test".to_owned()));
+            state.pick_generation = 1;
+        }
 
-        let (ticket, _) = core.next_request(now).unwrap();
+        let (ticket, _) = prepare_next_request(&core, &gates, now).unwrap();
         let mut sends = vec![ticket.request];
-        core.finish(
+        finish_with_gates(
+            &core,
+            &gates,
             ticket,
             Ok(HttpResponse {
                 status: 429,
@@ -2247,7 +2886,7 @@ mod tests {
             }),
             now,
         );
-        if let Some((ticket, _)) = core.next_request(now + 1_001) {
+        if let Some((ticket, _)) = prepare_next_request(&core, &gates, now + 1_001) {
             sends.push(ticket.request);
         }
         assert_eq!(
@@ -2268,27 +2907,33 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let now = 70_000_000;
-        let mut core = core(&dir, now);
-        core.prefs.hero_stats_consent = true;
-        core.refresh_pending = false;
-        core.cache.hero_stats = Some(crate::hero_stats::CacheEntry {
-            fetched_at_ms: now,
-            value: crate::hero_stats::parse::parse_hero_stats(&valid_two_hero_stats()).unwrap(),
-        });
-        core.current_pick = Some((Some(1), "npc_dota_hero_test".to_owned()));
-        core.pick_generation = 1;
+        let core = Mutex::new(core(&dir, now));
+        let gates = WriterGates::default();
+        {
+            let mut state = core.lock().unwrap();
+            state.prefs.hero_stats_consent = true;
+            state.refresh_pending = false;
+            state.cache.hero_stats = Some(crate::hero_stats::CacheEntry {
+                fetched_at_ms: now,
+                value: crate::hero_stats::parse::parse_hero_stats(&valid_two_hero_stats()).unwrap(),
+            });
+            state.current_pick = Some((Some(1), "npc_dota_hero_test".to_owned()));
+            state.pick_generation = 1;
+        }
 
-        let (ticket, _) = core.next_request(now).unwrap();
+        let (ticket, _) = prepare_next_request(&core, &gates, now).unwrap();
         let mut sends = vec![ticket.request];
-        core.finish(ticket, Err(TransportError::Network), now + 1);
+        finish_with_gates(&core, &gates, ticket, Err(TransportError::Network), now + 1);
         for tick in 1..=10 {
-            if let Some((ticket, _)) = core.next_request(now + 1 + tick * 1_000) {
+            if let Some((ticket, _)) = prepare_next_request(&core, &gates, now + 1 + tick * 1_000) {
                 sends.push(ticket.request);
             }
         }
         assert_eq!(sends.len(), 1);
 
-        core.observe(
+        observe_with_cache_gate(
+            &core,
+            &gates,
             DraftObservation {
                 phase: Some(crate::hero_stats::DraftPhase::HeroSelection),
                 admitted_session: true,
@@ -2303,7 +2948,7 @@ mod tests {
             now + 20_000,
             std::time::Instant::now(),
         );
-        let (next_ticket, _) = core.next_request(now + 20_001).unwrap();
+        let (next_ticket, _) = prepare_next_request(&core, &gates, now + 20_001).unwrap();
         assert_eq!(
             next_ticket.request,
             OutgoingRequest::OwnHeroDurations(crate::hero_stats::request::HeroId::new(2).unwrap())
@@ -2316,12 +2961,16 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("kohbor-draft-routes-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let mut core = core(&dir, 8_000_000);
-        core.prefs.hero_stats_consent = true;
-        core.refresh_pending = true;
+        let core = Mutex::new(core(&dir, 8_000_000));
+        let gates = WriterGates::default();
+        {
+            let mut state = core.lock().unwrap();
+            state.prefs.hero_stats_consent = true;
+            state.refresh_pending = true;
+        }
         let mut requests = Vec::new();
         for i in 0..4 {
-            let Some((ticket, _)) = core.next_request(8_000_000 + i) else {
+            let Some((ticket, _)) = prepare_next_request(&core, &gates, 8_000_000 + i) else {
                 break;
             };
             requests.push(ticket.request);
@@ -2333,7 +2982,9 @@ mod tests {
                     unreachable!()
                 }
             };
-            core.finish(
+            finish_with_gates(
+                &core,
+                &gates,
                 ticket,
                 Ok(HttpResponse {
                     status: 200,
