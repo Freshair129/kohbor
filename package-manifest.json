@@ -20048,8 +20048,8 @@
     },
     {
       "path": "tools/check_claim_scope.py",
-      "bytes": 27271,
-      "sha256": "15cf8e60a06764b221fddffc1d8ae36347491d3e96985e25626dec5bd7160b8b"
+      "bytes": 27805,
+      "sha256": "1c3992a32f18de1da441e31c2147ce204085d535620714c9b0447a6acf246400"
     },
     {
       "path": "tools/claim.py",
@@ -20438,8 +20438,8 @@
     },
     {
       "path": "tools/tests/test_check_claim_scope.py",
-      "bytes": 25522,
-      "sha256": "4fea95b2475f940a0a026e4397b879073c97c140359c0ee6b8b7b5a46a93397d"
+      "bytes": 26873,
+      "sha256": "d0374ad8cb8cd2eb11b5ca1404bf4732bdda12a3cb358c8c323051c9d543ebd8"
     },
     {
       "path": "tools/tests/test_claim_and_who.py",
