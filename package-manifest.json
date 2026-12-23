@@ -18778,13 +18778,8 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-<<<<<<< HEAD
-      "bytes": 58506,
-      "sha256": "84dfecd9fdc9e548e112cd1f684b98ed6f4f8fe55923a3dbf809e8216373fd23"
-=======
-      "bytes": 58413,
-      "sha256": "4dd8ab65a6fdbb6aec465a0868e61512d8a701f825fbfe01b45585002da0462c"
->>>>>>> origin/main
+      "bytes": 58700,
+      "sha256": "9c9be5f445a47be334ef0c9e2ad2e8de539334e1aacda07c529beea16bac74f8"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
