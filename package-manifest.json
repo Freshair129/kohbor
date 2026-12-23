@@ -18633,13 +18633,13 @@
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
-      "bytes": 10707,
-      "sha256": "768175ab2a18e8f70607a98cf280ff37177218cf2225953eaae35ad4232cbc6b"
+      "bytes": 11065,
+      "sha256": "c38f8bb02436344fead5e3d0abc27087e049caaa1ce3af1d781a013b20d47b9d"
     },
     {
       "path": "docs/domains/events-audio/state.json",
-      "bytes": 6414,
-      "sha256": "b4c977a49da71b27260c0a4665dcbb5fe007dc8f6c06389378cf9c984d3781b0"
+      "bytes": 6444,
+      "sha256": "f72b755743dd1c04d5db68046ee5b6257907670947c6dddcca08f38762e61349"
     },
     {
       "path": "docs/domains/governance/CARD.md",
