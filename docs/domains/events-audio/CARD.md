@@ -23,7 +23,7 @@ A map, not evidence. Decisions, requirements, contracts, code and tests outrank 
 
 ## 2. Owner decisions (ids only; text in contracts/decisions.json)
 
-- **Decided:** DEC-EVENT-AUDIO (decided 2026-11-30), DEC-HEALTH-DANGER, DEC-CRITICAL-MEDIA, DEC-PACK-AUDIO-OPTIONAL-VISUAL, DEC-BANNER-LAB-STYLE (consumer side only), DEC-EVENT-RUNE-SPAWN, DEC-MULTI-PACK, DEC-HERO-PACK-SNIPER-ULT, DEC-LAB-GATE (`crates/kohbor-lab`), DEC-RISK-DETAIL (host side: `apps/desktop/src-tauri/src/host.rs` plays the test cue).
+- **Decided:** DEC-EVENT-AUDIO (decided 2026-11-30), DEC-HEALTH-DANGER, DEC-CRITICAL-MEDIA, DEC-PACK-AUDIO-OPTIONAL-VISUAL, DEC-BANNER-LAB-STYLE (consumer side only), DEC-EVENT-RUNE-SPAWN, DEC-MULTI-PACK, DEC-HERO-PACK-SNIPER-ULT, DEC-LAB-GATE (`crates/kohbor-lab`), DEC-RISK-DETAIL (host side: `apps/desktop/src-tauri/src/host.rs` plays the test cue), DEC-LAB-MATCH-RECORDER (decided 2026-12-23).
 - **Decided:** DEC-NATIVE-EVIDENCE (decided 2026-12-13; defines separate evidence classes and hash-bound native/live receipts, without claiming results) (`contracts/decisions.json`).
 - **Open:** DEC-INTERFACES, DEC-PACK-CRYPTO, DEC-LAB-LOGIC (Lab tier-2 conditions).
 - **Deferred:** DEC-PACK-BANNER-ADDON.
@@ -58,6 +58,7 @@ A map, not evidence. Decisions, requirements, contracts, code and tests outrank 
 - Code: `crates/kohbor-events`, `crates/kohbor-audio`, `crates/kohbor-audio-native`, `apps/desktop/src-tauri/src/{audio,media}`.
 - Related Lab scoreboard clip code maps to `apps/desktop/src-tauri/src/lab_debug_clips/` and `apps/desktop/src-tauri/src/lab.rs` (`docs/design/KOHBOR-LAB.md`).
 - Lab UI evidence sets (pure core W2, topology probe W3, viewer renderer W9 and whole-monitor screen copy W4 and view capture W5 through WebView2 with a monitor-crop fallback, and the W6a service core (worker thread, saved switch, set writing, Windows monitor and Dota adapter); wired into the Lab host by W6b: six Lab commands, host adapters, phase and draft-screen hooks; W7 adds the strict renderer-report command and the renderer reporter, Lab panel and header chip under `apps/desktop/src/lab/`; W6c adds the host-observed window, topology, state-disagreement and renderer-silence triggers (`watchers.rs`, `observer.rs`); W10 adds the release-gate source scan (`apps/desktop/src-tauri/tests/lab_ui_evidence_release_gate.rs`); the hotkey is not built, Kohbor-side images are taken while no other player's name can be shown, guarded by that test (KOHBOR-LAB.md 11.6), and none of it has run natively) map to `apps/desktop/src-tauri/src/lab_ui_evidence/`, one declaration in `apps/desktop/src-tauri/src/lab.rs` and `apps/desktop/src/lab/` (LAB-003, DEC-LAB-UI-EVIDENCE).
+- Lab full match recorder (LAB-004): one folder per played game with the redacted GSI payloads, the run id and the Kohbor and Dota builds; off by default; fed by a tap in the intake accept path; native evidence NOT_RUN (`apps/desktop/src-tauri/src/lab_match_recorder/`, `docs/design/KOHBOR-LAB.md` section 11.7).
 - Related mixer apply logging maps to `apps/desktop/src-tauri/src/mixer/`; this module is outside this card's listed write areas (`apps/desktop/src-tauri/src/mixer/mod.rs`).
 
 ## 6. Traps and lessons
