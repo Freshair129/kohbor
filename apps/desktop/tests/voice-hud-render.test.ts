@@ -141,3 +141,21 @@ test("English copy renders too", async () => {
   assert.match(out, /Open Settings &gt; Hotkeys/);
   assert.match(out, /microphone not allowed/);
 });
+
+test("the dock has a close button in both sizes, but not while a turn runs", async () => {
+  const collapsed = await html({ status: { ...status, mic_consent: false } });
+  assert.match(collapsed, /<button type="button" class="voice-hud-close" aria-label="ปิดการ์ดนี้"/);
+  assert.match(await html({ expanded: true }), /class="voice-hud-close"/);
+  assert.match(await html({ locale: "en" }), /aria-label="Close this card"/);
+  const busy = await html({ expanded: true, status: { ...status, state: "listening" }, live: live([["press", 0], ["mic_open", 100]], 500, "listening") });
+  assert.doesNotMatch(busy, /voice-hud-close/);
+});
+
+test("a closed dock stays away until the voice status changes or a turn starts", () => {
+  const hidden = hudModel.dockHidden;
+  assert.equal(hidden({ closed: null, tone: "consent_off", busy: false }), false);
+  assert.equal(hidden({ closed: "consent_off", tone: "consent_off", busy: false }), true);
+  assert.equal(hidden({ closed: "consent_off", tone: "unknown", busy: false }), true, "no flash before the status loads");
+  assert.equal(hidden({ closed: "consent_off", tone: "ready", busy: false }), false);
+  assert.equal(hidden({ closed: "consent_off", tone: "consent_off", busy: true }), false);
+});

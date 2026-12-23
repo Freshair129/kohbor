@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -274,6 +275,26 @@ impl CacheStore {
     }
 }
 
+trait CachePersistence: Send + Sync {
+    fn load(&self) -> BenchmarksCache;
+    fn save(&self, cache: &BenchmarksCache) -> Result<(), String>;
+    fn delete(&self) -> Result<(), String>;
+}
+
+impl CachePersistence for CacheStore {
+    fn load(&self) -> BenchmarksCache {
+        CacheStore::load(self)
+    }
+
+    fn save(&self, cache: &BenchmarksCache) -> Result<(), String> {
+        CacheStore::save(self, cache)
+    }
+
+    fn delete(&self) -> Result<(), String> {
+        CacheStore::delete(self)
+    }
+}
+
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct RequestLedger {
@@ -383,6 +404,21 @@ impl LedgerStore {
     }
 }
 
+trait LedgerPersistence: Send + Sync {
+    fn load(&self, now_ms: u64) -> RequestLedger;
+    fn save(&self, ledger: &RequestLedger) -> Result<(), String>;
+}
+
+impl LedgerPersistence for LedgerStore {
+    fn load(&self, now_ms: u64) -> RequestLedger {
+        LedgerStore::load(self, now_ms)
+    }
+
+    fn save(&self, ledger: &RequestLedger) -> Result<(), String> {
+        LedgerStore::save(self, ledger)
+    }
+}
+
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum BenchmarksState {
@@ -429,12 +465,15 @@ enum RequestFailure {
 }
 
 pub(crate) struct BenchmarksHost {
-    cache_store: CacheStore,
-    ledger_store: LedgerStore,
+    cache_store: Arc<dyn CachePersistence>,
+    ledger_store: Arc<dyn LedgerPersistence>,
     transport: Arc<dyn Transport>,
     hero_id_lookup: Arc<HeroIdLookup>,
     inner: Mutex<Inner>,
     pipeline: Mutex<()>,
+    cache_writer: Mutex<()>,
+    ledger_writer: Mutex<()>,
+    assert_unlocked_io: AtomicBool,
 }
 
 impl BenchmarksHost {
@@ -445,23 +484,47 @@ impl BenchmarksHost {
         transport: Arc<dyn Transport>,
         hero_id_lookup: Arc<HeroIdLookup>,
     ) -> Self {
-        let cache_store = CacheStore::in_data_dir(dir);
-        let cache = if enabled {
-            cache_store.load()
-        } else {
-            if cache_store.delete().is_err() {
-                crate::log_warn!(
-                    "draft",
-                    "cache_delete_failed",
-                    "draft statistics benchmark cache delete failed",
-                    code = "HERO_STATS_CACHE_DELETE_FAILED"
-                );
+        Self::open_with_stores(
+            Arc::new(CacheStore::in_data_dir(dir)),
+            Arc::new(LedgerStore::in_data_dir(dir)),
+            enabled,
+            bracket_on,
+            transport,
+            hero_id_lookup,
+        )
+    }
+
+    fn open_with_stores(
+        cache_store: Arc<dyn CachePersistence>,
+        ledger_store: Arc<dyn LedgerPersistence>,
+        enabled: bool,
+        bracket_on: bool,
+        transport: Arc<dyn Transport>,
+        hero_id_lookup: Arc<HeroIdLookup>,
+    ) -> Self {
+        let cache_writer = Mutex::new(());
+        let ledger_writer = Mutex::new(());
+        let cache = {
+            let _cache_writer = lock(&cache_writer);
+            if enabled {
+                cache_store.load()
+            } else {
+                if cache_store.delete().is_err() {
+                    crate::log_warn!(
+                        "draft",
+                        "cache_delete_failed",
+                        "draft statistics benchmark cache delete failed",
+                        code = "HERO_STATS_CACHE_DELETE_FAILED"
+                    );
+                }
+                BenchmarksCache::default()
             }
-            BenchmarksCache::default()
         };
         let now_ms = unix_millis();
-        let ledger_store = LedgerStore::in_data_dir(dir);
-        let ledger = ledger_store.load(now_ms);
+        let ledger = {
+            let _ledger_writer = lock(&ledger_writer);
+            ledger_store.load(now_ms)
+        };
         Self {
             cache_store,
             ledger_store,
@@ -483,7 +546,40 @@ impl BenchmarksHost {
                 active_cancel: None,
             }),
             pipeline: Mutex::new(()),
+            cache_writer,
+            ledger_writer,
+            assert_unlocked_io: AtomicBool::new(false),
         }
+    }
+
+    fn cache_save(&self, cache: &BenchmarksCache) -> Result<(), String> {
+        if cfg!(test) && self.assert_unlocked_io.load(Ordering::Relaxed) {
+            assert!(
+                self.inner.try_lock().is_ok(),
+                "benchmark cache write held the state mutex"
+            );
+        }
+        self.cache_store.save(cache)
+    }
+
+    fn cache_delete(&self) -> Result<(), String> {
+        if cfg!(test) && self.assert_unlocked_io.load(Ordering::Relaxed) {
+            assert!(
+                self.inner.try_lock().is_ok(),
+                "benchmark cache delete held the state mutex"
+            );
+        }
+        self.cache_store.delete()
+    }
+
+    fn ledger_save(&self, ledger: &RequestLedger) -> Result<(), String> {
+        if cfg!(test) && self.assert_unlocked_io.load(Ordering::Relaxed) {
+            assert!(
+                self.inner.try_lock().is_ok(),
+                "benchmark ledger write held the state mutex"
+            );
+        }
+        self.ledger_store.save(ledger)
     }
 
     pub(crate) fn view(&self) -> BenchmarksView {
@@ -550,31 +646,31 @@ impl BenchmarksHost {
     }
 
     pub(crate) fn set_enabled(&self, enabled: bool) -> Result<BenchmarksView, String> {
+        let _cache_writer = lock(&self.cache_writer);
+        let _ledger_writer = lock(&self.ledger_writer);
         let cancellation = {
             let mut inner = lock(&self.inner);
             if inner.enabled != enabled {
                 inner.generation = inner.generation.wrapping_add(1);
             }
             inner.enabled = enabled;
+            inner.current_hero_id = None;
+            inner.current_bracket = None;
+            inner.state = if enabled {
+                BenchmarksState::Unknown
+            } else {
+                BenchmarksState::Disabled
+            };
+            if !enabled {
+                inner.cache = BenchmarksCache::default();
+            }
             inner.active_cancel.take().inspect(|token| token.cancel())
         };
         if let Some(cancellation) = cancellation {
             self.transport.cancel_request(&cancellation);
         }
         if !enabled {
-            {
-                let mut inner = lock(&self.inner);
-                inner.cache = BenchmarksCache::default();
-                inner.current_hero_id = None;
-                inner.current_bracket = None;
-                inner.state = BenchmarksState::Disabled;
-            }
-            self.cache_store.delete()?;
-        } else {
-            let mut inner = lock(&self.inner);
-            inner.state = BenchmarksState::Unknown;
-            inner.current_hero_id = None;
-            inner.current_bracket = None;
+            self.cache_delete()?;
         }
         Ok(self.view())
     }
@@ -583,6 +679,8 @@ impl BenchmarksHost {
     /// benchmarks request. Turning it off cancels in-flight work, rejects late results and deletes
     /// every bracket-specific cache entry; all-rank entries and the main consent are unchanged.
     pub(crate) fn set_bracket_enabled(&self, bracket_on: bool) -> Result<BenchmarksView, String> {
+        let _cache_writer = lock(&self.cache_writer);
+        let _ledger_writer = lock(&self.ledger_writer);
         let cancellation = {
             let mut inner = lock(&self.inner);
             if inner.bracket_on != bracket_on {
@@ -594,7 +692,7 @@ impl BenchmarksHost {
         if let Some(cancellation) = cancellation {
             self.transport.cancel_request(&cancellation);
         }
-        let save_result = {
+        let cache_to_save = {
             let mut inner = lock(&self.inner);
             inner.current_hero_id = None;
             inner.current_bracket = None;
@@ -602,19 +700,18 @@ impl BenchmarksHost {
                 inner.state = BenchmarksState::Unknown;
             }
             if bracket_on {
-                Ok(())
+                None
             } else {
+                // Drop bracket entries from memory first; only the disk write runs unlocked.
                 inner.cache.benchmarks.retain(|key, _| {
                     parse_cache_key(key).is_some_and(|(_, bracket)| bracket.is_none())
                 });
-                if inner.enabled {
-                    self.cache_store.save(&inner.cache)
-                } else {
-                    Ok(())
-                }
+                inner.enabled.then(|| inner.cache.clone())
             }
         };
-        save_result?;
+        if let Some(cache) = cache_to_save {
+            self.cache_save(&cache)?;
+        }
         Ok(self.view())
     }
 
@@ -699,13 +796,20 @@ impl BenchmarksHost {
                 let Some(hero_ids) = parse_hero_ids(&response.body) else {
                     return Err(RequestFailure::Unknown);
                 };
-                let mut inner = lock(&self.inner);
-                ensure_current(&inner, generation, cancellation)?;
-                inner.cache.hero_ids = hero_ids;
-                inner.cache.heroes_fetched_at_ms = Some(unix_millis());
-                self.cache_store
-                    .save(&inner.cache)
-                    .map_err(|_| RequestFailure::Unknown)?;
+                let _cache_writer = lock(&self.cache_writer);
+                let cache = {
+                    let inner = lock(&self.inner);
+                    ensure_current(&inner, generation, cancellation)?;
+                    let mut cache = inner.cache.clone();
+                    cache.hero_ids = hero_ids;
+                    cache.heroes_fetched_at_ms = Some(unix_millis());
+                    cache
+                };
+                let saved = self.cache_save(&cache).is_ok();
+                lock(&self.inner).cache = cache;
+                if !saved {
+                    return Err(RequestFailure::Unknown);
+                }
             }
             lock(&self.inner).cache.hero_ids.get(hero_key).copied()
         };
@@ -745,20 +849,27 @@ impl BenchmarksHost {
         let Some(benchmarks) = parse_benchmarks(&response.body, hero_id) else {
             return Err(RequestFailure::Unknown);
         };
-        let mut inner = lock(&self.inner);
-        ensure_current(&inner, generation, cancellation)?;
-        inner.cache.benchmarks.insert(
-            cache_key(hero_id, bracket),
-            CachedHeroBenchmarks {
-                fetched_at_ms: unix_millis(),
-                value: benchmarks,
-            },
-        );
-        evict_oldest_over_limit(&mut inner.cache);
-        self.cache_store
-            .save(&inner.cache)
-            .map_err(|_| RequestFailure::Unknown)?;
-        inner.state = BenchmarksState::Ready;
+        let _cache_writer = lock(&self.cache_writer);
+        let cache = {
+            let inner = lock(&self.inner);
+            ensure_current(&inner, generation, cancellation)?;
+            let mut cache = inner.cache.clone();
+            cache.benchmarks.insert(
+                cache_key(hero_id, bracket),
+                CachedHeroBenchmarks {
+                    fetched_at_ms: unix_millis(),
+                    value: benchmarks,
+                },
+            );
+            evict_oldest_over_limit(&mut cache);
+            cache
+        };
+        let saved = self.cache_save(&cache).is_ok();
+        lock(&self.inner).cache = cache;
+        if !saved {
+            return Err(RequestFailure::Unknown);
+        }
+        lock(&self.inner).state = BenchmarksState::Ready;
         Ok(())
     }
 
@@ -768,29 +879,37 @@ impl BenchmarksHost {
         cancellation: &Cancellation,
         request: OutgoingRequest,
     ) -> Result<HttpResponse, RequestFailure> {
-        let at_ms = {
-            let mut inner = lock(&self.inner);
+        let _ledger_writer = lock(&self.ledger_writer);
+        let (at_ms, ledger) = {
+            let inner = lock(&self.inner);
             ensure_current(&inner, generation, cancellation)?;
             let now_ms = unix_millis();
-            let at_ms = inner
-                .ledger
+            let mut ledger = inner.ledger.clone();
+            let at_ms = ledger
                 .reserve(now_ms)
                 .map_err(|_| RequestFailure::BudgetExhausted)?;
-            if self.ledger_store.save(&inner.ledger).is_err() {
-                inner.ledger.unrecord(at_ms);
-                return Err(RequestFailure::Unknown);
-            }
-            at_ms
+            (at_ms, ledger)
         };
+        if self.ledger_save(&ledger).is_err() {
+            let mut rolled_back = ledger;
+            rolled_back.unrecord(at_ms);
+            lock(&self.inner).ledger = rolled_back;
+            return Err(RequestFailure::Unknown);
+        }
+        lock(&self.inner).ledger = ledger;
+        drop(_ledger_writer);
         let result = self.transport.get(request, cancellation);
         let reached_network = match &result {
             Ok(_) => true,
             Err(error) => error.reached_network(),
         };
-        let mut inner = lock(&self.inner);
         if !reached_network {
-            inner.ledger.unrecord(at_ms);
-            if self.ledger_store.save(&inner.ledger).is_err() {
+            let _ledger_writer = lock(&self.ledger_writer);
+            let mut ledger = { lock(&self.inner).ledger.clone() };
+            ledger.unrecord(at_ms);
+            let saved = self.ledger_save(&ledger).is_ok();
+            lock(&self.inner).ledger = ledger;
+            if !saved {
                 crate::log_warn!(
                     "draft",
                     "ledger_save_failed",
@@ -889,8 +1008,9 @@ fn unix_millis() -> u64 {
 mod tests {
     use super::{
         cache_key, parse_benchmarks, parse_cache_key, parse_hero_ids, BenchmarkBracket,
-        BenchmarksCache, BenchmarksHost, BenchmarksState, CacheStore, CachedHeroBenchmarks,
-        HeroBenchmarks, PercentilePoint, RequestLedger, CACHE_FILE, LEDGER_FILE,
+        BenchmarksCache, BenchmarksHost, BenchmarksState, CachePersistence, CacheStore,
+        CachedHeroBenchmarks, HeroBenchmarks, LedgerPersistence, PercentilePoint, RequestLedger,
+        CACHE_FILE, LEDGER_FILE,
     };
     use crate::hero_stats::request::OutgoingRequest;
     use crate::hero_stats::transport::{Cancellation, HttpResponse, Transport, TransportError};
@@ -950,6 +1070,83 @@ mod tests {
         }
     }
 
+    #[derive(Default)]
+    struct MemoryCacheStore {
+        cache: Mutex<BenchmarksCache>,
+        fail_save: AtomicBool,
+        fail_delete: AtomicBool,
+    }
+
+    impl CachePersistence for MemoryCacheStore {
+        fn load(&self) -> BenchmarksCache {
+            self.cache.lock().unwrap().clone()
+        }
+
+        fn save(&self, cache: &BenchmarksCache) -> Result<(), String> {
+            if self.fail_save.load(Ordering::SeqCst) {
+                return Err("CACHE_SAVE_FAILED".to_owned());
+            }
+            *self.cache.lock().unwrap() = cache.clone();
+            Ok(())
+        }
+
+        fn delete(&self) -> Result<(), String> {
+            if self.fail_delete.load(Ordering::SeqCst) {
+                return Err("CACHE_DELETE_FAILED".to_owned());
+            }
+            *self.cache.lock().unwrap() = BenchmarksCache::default();
+            Ok(())
+        }
+    }
+
+    #[derive(Default)]
+    struct MemoryLedgerStore {
+        ledger: Mutex<RequestLedger>,
+        fail_on_save: Mutex<Vec<usize>>,
+        save_count: AtomicUsize,
+    }
+
+    impl MemoryLedgerStore {
+        fn fail_on(&self, save_number: usize) {
+            self.fail_on_save.lock().unwrap().push(save_number);
+        }
+    }
+
+    impl LedgerPersistence for MemoryLedgerStore {
+        fn load(&self, _now_ms: u64) -> RequestLedger {
+            self.ledger.lock().unwrap().clone()
+        }
+
+        fn save(&self, ledger: &RequestLedger) -> Result<(), String> {
+            let save_number = self.save_count.fetch_add(1, Ordering::SeqCst) + 1;
+            if self.fail_on_save.lock().unwrap().contains(&save_number) {
+                return Err("LEDGER_SAVE_FAILED".to_owned());
+            }
+            *self.ledger.lock().unwrap() = ledger.clone();
+            Ok(())
+        }
+    }
+
+    fn host_with_stores(
+        cache_store: Arc<dyn CachePersistence>,
+        ledger_store: Arc<dyn LedgerPersistence>,
+        transport: Arc<dyn Transport>,
+        enabled: bool,
+        bracket_on: bool,
+        hero_id: Option<u32>,
+    ) -> BenchmarksHost {
+        let service = BenchmarksHost::open_with_stores(
+            cache_store,
+            ledger_store,
+            enabled,
+            bracket_on,
+            transport,
+            Arc::new(move |key| (key == "npc_dota_hero_axe").then_some(hero_id).flatten()),
+        );
+        service.assert_unlocked_io.store(true, Ordering::SeqCst);
+        service
+    }
+
     struct BlockingTransport {
         started: Mutex<Option<mpsc::Sender<()>>>,
         release: Mutex<mpsc::Receiver<()>>,
@@ -994,13 +1191,15 @@ mod tests {
         bracket_on: bool,
         hero_id: Option<u32>,
     ) -> BenchmarksHost {
-        BenchmarksHost::open(
+        let service = BenchmarksHost::open(
             dir,
             enabled,
             bracket_on,
             transport,
             Arc::new(move |key| (key == "npc_dota_hero_axe").then_some(hero_id).flatten()),
-        )
+        );
+        service.assert_unlocked_io.store(true, Ordering::SeqCst);
+        service
     }
 
     fn response(body: &[u8]) -> Result<HttpResponse, TransportError> {
@@ -1405,5 +1604,151 @@ mod tests {
         );
         drop(transport);
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn cache_save_failure_keeps_the_benchmark_cache_changed_in_memory() {
+        let cache_store = Arc::new(MemoryCacheStore::default());
+        cache_store.fail_save.store(true, Ordering::SeqCst);
+        let ledger_store = Arc::new(MemoryLedgerStore::default());
+        let transport = Arc::new(FixtureTransport::new([response(PARTIAL_BENCHMARK_FIXTURE)]));
+        let service = host_with_stores(
+            cache_store.clone(),
+            ledger_store,
+            transport,
+            true,
+            false,
+            Some(2),
+        );
+
+        let view = service.get_for_hero("npc_dota_hero_axe", None);
+
+        assert_eq!(view.state, BenchmarksState::Unknown);
+        assert!(service
+            .inner
+            .lock()
+            .unwrap()
+            .cache
+            .benchmarks
+            .contains_key("2"));
+        assert!(cache_store.cache.lock().unwrap().benchmarks.is_empty());
+    }
+
+    #[test]
+    fn first_ledger_save_failure_rolls_back_the_reservation_before_network() {
+        let cache_store = Arc::new(MemoryCacheStore::default());
+        let ledger_store = Arc::new(MemoryLedgerStore::default());
+        ledger_store
+            .ledger
+            .lock()
+            .unwrap()
+            .requests_ms
+            .push(super::unix_millis().saturating_sub(super::DAY_MS + 1_000));
+        ledger_store.fail_on(1);
+        let transport = Arc::new(FixtureTransport::new([response(PARTIAL_BENCHMARK_FIXTURE)]));
+        let service = host_with_stores(
+            cache_store,
+            ledger_store.clone(),
+            transport.clone(),
+            true,
+            false,
+            Some(2),
+        );
+
+        let view = service.get_for_hero("npc_dota_hero_axe", None);
+
+        assert_eq!(view.state, BenchmarksState::Unknown);
+        assert_eq!(view.budget_used, 0);
+        assert!(transport.requests.lock().unwrap().is_empty());
+        assert!(service.inner.lock().unwrap().ledger.requests_ms.is_empty());
+        assert_eq!(
+            ledger_store
+                .ledger
+                .lock()
+                .unwrap()
+                .count_24h(super::unix_millis()),
+            0
+        );
+    }
+
+    #[test]
+    fn failed_unrecord_save_keeps_the_network_reservation_removed_in_memory() {
+        let cache_store = Arc::new(MemoryCacheStore::default());
+        let ledger_store = Arc::new(MemoryLedgerStore::default());
+        ledger_store.fail_on(2);
+        let transport = Arc::new(FixtureTransport::new([Err(TransportError::NotSent)]));
+        let service = host_with_stores(
+            cache_store,
+            ledger_store.clone(),
+            transport,
+            true,
+            false,
+            Some(2),
+        );
+
+        let view = service.get_for_hero("npc_dota_hero_axe", None);
+
+        assert_eq!(view.state, BenchmarksState::Unknown);
+        assert_eq!(view.budget_used, 0);
+        assert_eq!(
+            ledger_store
+                .ledger
+                .lock()
+                .unwrap()
+                .count_24h(super::unix_millis()),
+            1
+        );
+        assert_eq!(
+            service
+                .inner
+                .lock()
+                .unwrap()
+                .ledger
+                .count_24h(super::unix_millis()),
+            0
+        );
+    }
+
+    #[test]
+    fn cache_delete_and_bracket_save_failure_leave_memory_updates_in_place() {
+        let cache_store = Arc::new(MemoryCacheStore::default());
+        let ledger_store = Arc::new(MemoryLedgerStore::default());
+        let transport = Arc::new(FixtureTransport::new([
+            response(PARTIAL_BENCHMARK_FIXTURE),
+            response(PARTIAL_BENCHMARK_FIXTURE),
+        ]));
+        let service = host_with_stores(
+            cache_store.clone(),
+            ledger_store,
+            transport,
+            true,
+            true,
+            Some(2),
+        );
+        service.get_for_hero("npc_dota_hero_axe", None);
+        service.get_for_hero("npc_dota_hero_axe", Some(3));
+        cache_store.fail_save.store(true, Ordering::SeqCst);
+
+        assert!(service.set_bracket_enabled(false).is_err());
+        assert!(service
+            .inner
+            .lock()
+            .unwrap()
+            .cache
+            .benchmarks
+            .contains_key("2"));
+        assert!(!service
+            .inner
+            .lock()
+            .unwrap()
+            .cache
+            .benchmarks
+            .contains_key("2:3"));
+
+        cache_store.fail_delete.store(true, Ordering::SeqCst);
+        assert!(service.set_enabled(false).is_err());
+        let inner = service.inner.lock().unwrap();
+        assert!(!inner.enabled);
+        assert!(inner.cache.benchmarks.is_empty());
     }
 }

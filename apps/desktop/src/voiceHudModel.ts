@@ -253,6 +253,7 @@ export const VOICE_HUD_COPY = {
     title: "เสียง",
     keyHint: "ปุ่ม",
     collapse: "ย่อ",
+    close: "ปิดการ์ดนี้",
     expand: "ขยาย",
     openSettings: "เปิดตั้งค่า > ปุ่มลัด",
     chipUnknown: "ไม่ทราบสถานะเสียง",
@@ -323,6 +324,7 @@ export const VOICE_HUD_COPY = {
     title: "Voice",
     keyHint: "Key",
     collapse: "Collapse",
+    close: "Close this card",
     expand: "Expand",
     openSettings: "Open Settings > Hotkeys",
     chipUnknown: "Voice status unknown",
@@ -438,6 +440,15 @@ export function dockExpanded(input: DockModeInput): boolean {
   if (input.pinned) return true;
   if (input.dismissed) return false;
   return input.busy || (input.sinceEndMs !== null && input.sinceEndMs < RESULT_LINGER_MS);
+}
+
+/**
+ * Whether a dock the player closed stays away. It returns when the voice status differs from the one it
+ * was closed on, or when a turn runs. "unknown" keeps it away so it does not flash before the first load.
+ */
+export function dockHidden(input: { closed: DockTone | null; tone: DockTone; busy: boolean }): boolean {
+  if (input.closed === null || input.busy) return false;
+  return input.tone === input.closed || input.tone === "unknown";
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -1,10 +1,10 @@
 ---
 domain: commerce
 tier: B
-card_version: 7
-verified_at_commit: 4f72fc1e
-verified_on: 2026-12-14
-verified_by: "Claude Sonnet 5.5 coordinating session with Luna worker; source read of files changed since the previous marker, not human or owner approval"
+card_version: 8
+verified_at_commit: 423a115a
+verified_on: 2026-12-23
+verified_by: "Codex source diff review for commerce; not human or owner approval"
 ---
 
 # Commerce: store, wallet, payments, entitlement
@@ -33,11 +33,13 @@ Since 2026-12-12 the design also covers a deferred commerce module, three separa
 - A new commerce backend or payment integration needs owner authorization and a product/contract decision; a build request does not authorize a paid service (docs/governance/DECISION-LOG.md; AGENTS.md).
 - Integrity is not purchase entitlement; a local import never gains store authority (MEDIA-008).
 - Recommended default for a later store: signature plus entitlement, no encryption (docs/design/PACKAGE-FORMAT-REVIEW.md section 7).
-- The Kohbor account service shares nothing with the owner's earlier product (docs/design/ACCOUNT-IDENTITY-REVIEW.md section 2.2).
+- The Kohbor account service shares nothing with the owner's earlier product; STORE-PACK-DELIVERY's optional-sign-in note for the alpha conflicts with the later gate trigger (docs/design/ACCOUNT-IDENTITY-REVIEW.md section 2.2; DEC-REQUIRED-SIGNIN-GATE-20261216; docs/design/STORE-PACK-DELIVERY.md; docs/product/FEATURE-CATALOG.md).
 
 ## 4. Blocked by
 
 DEC-ACCOUNT-ORIGIN (production hosting; alpha/beta direction is in docs/design/BACKEND-STACK.md), DEC-PACK-CRYPTO (signed-pack trust), DEC-PRIVACY-LEGAL, DEC-PREMIUM (superseded for the pack relation by DEC-MON-PACK-RELATION-20261211), the seven open store decisions in section 13 (DEC-STORE-OFFLINE-POLICY, DEC-STORE-PAYMENT-PROVIDER, DEC-STORE-CURRENCY-TAX, DEC-STORE-REFUND, DEC-STORE-REVENUE-SHARE, DEC-STORE-RECORDS, DEC-STORE-TAKEDOWN), and the owner's rights review before public distribution (DEC-POSITIONING-20261125; DEC-REPLAY-INTEGRATION). The closed super-user alpha has its own scope in the alpha entry of [DECISION-LOG](../../governance/DECISION-LOG.md); it does not decide public rights or store sales. Build order and dependencies are in design section 12.
+
+The 2026-12-22 owner note says no qualified legal or privacy review was commissioned; DEC-PRIVACY-LEGAL stays open and the before-public or before-paid items remain unreviewed (DEC-PRIVACY-LEGAL).
 
 ## 5. Questions for the owner
 

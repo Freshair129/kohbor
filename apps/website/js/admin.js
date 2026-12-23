@@ -1,11 +1,13 @@
 // Queue admin: Google sign-in through Supabase Auth (PKCE), then the alpha-admin function.
-// The access token lives only in this page's memory; a reload asks for sign-in again.
+// A sign-in is kept in this browser for four hours, so a reload does not ask again; "Sign out" removes it.
 // Only accounts listed in public.alpha_admins get any data back. No cookies, no tracking.
 (function () {
   'use strict';
   var SB = 'https://wmmvawvfnwdfzxvumlfc.supabase.co';
   var KEY = 'sb_publishable_ReyVHSfs29Wzq_n49Pq_2A_y_A7qke9'; // publishable key, safe in a browser
   var VERIFIER = 'kohbor.admin.pkce';
+  var SESSION = 'kohbor.admin.session';
+  var KEEP_MS = 4 * 60 * 60 * 1000;
   var root = document.documentElement;
   var $ = function (id) { return document.getElementById(id); };
   var store = {
@@ -46,14 +48,18 @@
     testSent: ['ส่งอีเมลทดสอบแล้ว ดูในกล่องจดหมายของคุณ', 'Test sent. Check your inbox.'],
     autoSaved: ['บันทึกการตั้งค่าคำเชิญอัตโนมัติแล้ว', 'Automatic invite settings saved.'],
     autoBadCap: ['จำนวนต้องอยู่ระหว่าง 1 ถึง 400', 'The daily cap must be between 1 and 400.'],
-    autoNever: ['ยังไม่มีการทำงาน', 'No run yet']
+    autoNever: ['ยังไม่มีการทำงาน', 'No run yet'],
+    byHand: ['บันทึกเอง', 'By hand'],
+    notRecorded: ['ไม่ได้บันทึก', 'Not recorded'],
+    downloadsShort: ['ดาวน์โหลด', 'Downloads']
   };
   function t(k, n) { return T[k][lang === 'th' ? 0 : 1].replace('{n}', String(n)); }
   var shown = null;
   function say(k) { shown = k; $('adMsg').textContent = k ? t(k) : ''; }
 
-  var token = null, queue = [], links = [], batch = [], batchNote = null, mailReady = false, busy = false, autoBusy = false;
+  var session = null, renewing = null, token = null, queue = [], links = [], batch = [], batchNote = null, mailReady = false, mailFrom = '', busy = false, autoBusy = false;
   var notes = {};
+  var stats = null, statsOld = false, range = '7', asTable = false;
 
   function setLang(l) {
     lang = l; root.dataset.lang = l; root.lang = l; store.set(window.localStorage, 'kohbor.lang', l);
@@ -62,6 +68,8 @@
     if (batchNote) $('adBatchMsg').textContent = t(batchNote[0], batchNote[1]);
     Object.keys(notes).forEach(function (id) { if (notes[id]) $(id).textContent = t(notes[id][0], notes[id][1]); });
     render();
+    showUntil();
+    preview();
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.addEventListener('click', function () { setLang(b.dataset.setLang); }); });
 
@@ -75,11 +83,47 @@
   }
   function note(k, n) { batchNote = k ? [k, n] : null; $('adBatchMsg').textContent = k ? t(k, n) : ''; }
 
+  function readSession() {
+    try {
+      var s = JSON.parse(store.get(window.localStorage, SESSION));
+      return s && s.until > Date.now() && typeof s.refresh === 'string' ? s : null;
+    } catch (e) { return null; }
+  }
+  function keep(answer, until) {
+    session = { access: answer.access_token, refresh: answer.refresh_token, expires: Date.now() + (Number(answer.expires_in) || 3600) * 1000, until: until };
+    token = session.access;
+    store.set(window.localStorage, SESSION, JSON.stringify(session));
+  }
+  function authPost(path, body, bearer) {
+    var headers = { 'content-type': 'application/json', apikey: KEY };
+    if (bearer) headers.authorization = 'Bearer ' + bearer;
+    return fetch(SB + '/auth/v1/' + path, { method: 'POST', headers: headers, body: JSON.stringify(body), credentials: 'omit' });
+  }
+  // A usable access token, renewed when it is near its end. Another tab may have renewed it first.
+  function fresh() {
+    if (!session || session.until <= Date.now()) return Promise.reject(new Error('expired'));
+    var other = readSession();
+    if (other && other.expires > session.expires) { session = other; token = other.access; }
+    if (session.expires - Date.now() > 60000) return Promise.resolve();
+    if (renewing) return renewing;
+    renewing = authPost('token?grant_type=refresh_token', { refresh_token: session.refresh }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (s) {
+        if (!res.ok || typeof s.access_token !== 'string') throw new Error(res.status >= 500 ? 'unavailable' : 'expired');
+        keep(s, session.until);
+      });
+    }, function () { throw new Error('unavailable'); }).then(function () { renewing = null; }, function (e) { renewing = null; throw e; });
+    return renewing;
+  }
+
   function signedOut(k) {
+    session = null; store.del(window.localStorage, SESSION);
     token = null; $('adPanel').hidden = true; $('adSignin').hidden = false; $('adGoogle').disabled = false; say(k);
   }
 
   function call(body) {
+    return fresh().then(function () { return send(body); });
+  }
+  function send(body) {
     return fetch(SB + '/functions/v1/alpha-admin', {
       method: 'POST',
       headers: { 'content-type': 'application/json', apikey: KEY, authorization: 'Bearer ' + token },
@@ -107,19 +151,41 @@
     };
   }
 
+  // The same three fields the server fills in; any other {…} goes out exactly as typed.
+  function preview() {
+    var sample = { name: lang === 'th' ? 'สมชาย ใจดี' : 'Alex Sample', email: 'tester@example.com', link: 'https://kohbor-site-prototype.vercel.app/get.html#' + (lang === 'th' ? 'ลิงก์เฉพาะคน' : 'personal-link') };
+    var subject = $('adSubject').value, body = $('adBody').value, unknown = [];
+    function fill(text) { return text.replace(/\{(name|email|link)\}/g, function (_, k) { return sample[k]; }); }
+    ((subject + ' ' + body).match(/\{[^{}]*\}/g) || []).forEach(function (m) {
+      if (!/^\{(name|email|link)\}$/.test(m) && unknown.indexOf(m) < 0) unknown.push(m);
+    });
+    $('adPvSubject').textContent = fill(subject);
+    $('adPvBody').textContent = fill(body);
+    $('adPvFrom').textContent = mailFrom ? 'เกาะเบาะ Kohbor <' + mailFrom + '>' : '—';
+    $('adTplWarn').hidden = !unknown.length;
+    $('adTplWarn').textContent = unknown.length ? (lang === 'th' ? 'ระบบไม่รู้จัก จะถูกส่งไปทั้งอย่างนั้น: ' : 'Not recognised, will be sent as typed: ') + unknown.join(' ') : '';
+    Array.prototype.forEach.call(document.querySelectorAll('.ad-sender'), function (p) {
+      p.hidden = !mailFrom; p.querySelector('b').textContent = mailFrom;
+    });
+  }
+  ['adSubject', 'adBody'].forEach(function (id) { $(id).addEventListener('input', preview); });
+
   function load() {
     say('loading');
     return call({ action: 'queue' }).then(function (b) {
       queue = Array.isArray(b.queue) ? b.queue : [];
       links = Array.isArray(b.links) ? b.links : [];
       mailReady = b.mail_ready === true;
+      mailFrom = typeof b.mail_from === 'string' ? b.mail_from : '';
       if (b.template && !$('adSubject').dataset.loaded) {
         $('adSubject').value = b.template.subject || '';
         $('adBody').value = b.template.body || '';
         $('adSubject').dataset.loaded = '1';
       }
+      preview();
       $('adSignin').hidden = true; $('adPanel').hidden = false;
-      say(null); render();
+      showUntil();
+      say(null); render(); loadStats();
       return call({ action: 'get_auto' }).then(function (settings) {
         renderAuto(settings.auto_invite);
         render();
@@ -140,49 +206,126 @@
   function render() {
     if (!token) return;
     var waiting = queue.filter(function (q) { return !q.invited_at; });
-    $('stWaiting').textContent = String(waiting.length);
-    $('stInvited').textContent = String(queue.length - waiting.length);
     $('adMailSetup').hidden = mailReady;
     $('adSend').disabled = !mailReady || busy || !waiting.length;
     $('adTest').disabled = !mailReady || busy;
     $('adAutoEnabled').disabled = autoBusy;
     $('adAutoCap').disabled = autoBusy;
     $('adAutoSave').disabled = autoBusy;
-    $('stDownloads').textContent = String(links.reduce(function (s, l) { return s + (Number(l.downloads) || 0); }, 0));
+    window.KohborDash.render({ lang: lang, range: range, asTable: asTable, queue: queue, links: links, stats: stats, statsOld: statsOld });
     var body = $('adRows'); body.textContent = '';
-    queue.forEach(function (q) {
+    var shownRows = queue.filter(matches);
+    $('fCount').textContent = shownRows.length + ' / ' + queue.length;
+    // Senders are numbered in the order they were first used, over the whole queue, so a filter does not renumber them.
+    var senders = [];
+    queue.filter(function (q) { return q.sent_from; })
+      .sort(function (x, y) { return Date.parse(x.invited_at || x.joined_at) - Date.parse(y.invited_at || y.joined_at); })
+      .forEach(function (q) { if (senders.indexOf(q.sent_from) < 0) senders.push(q.sent_from); });
+    function label(address) { return 'Mail ' + ('0' + (senders.indexOf(address) + 1)).slice(-2); }
+    $('fSenders').textContent = senders.map(function (a) { return label(a) + ' = ' + a; }).join(' · ');
+    function node(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function when(iso) {
+      var d = new Date(iso); if (!iso || isNaN(d)) return null;
+      var opt = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+      if (d.getFullYear() !== new Date().getFullYear()) opt.year = '2-digit';
+      var e = node('time', null, d.toLocaleString(lang === 'th' ? 'th-TH' : 'en-GB', opt));
+      e.dateTime = iso; e.title = fmt(iso);
+      return e;
+    }
+    function sender(q) {
+      if (!q.invited_at) return null;
+      if (q.sent_from) {
+        var e = node('span', 'ad-from', label(q.sent_from)), full = (lang === 'th' ? 'ส่งจาก ' : 'Sent from ') + q.sent_from;
+        e.title = full; e.appendChild(node('span', 'ad-sr', ' (' + full + ')'));
+        return e;
+      }
+      // An older server does not say whether a mail link exists; show nothing rather than guess.
+      if (q.mailed == null) return null;
+      return node('span', 'ad-muted', q.mailed ? t('notRecorded') : t('byHand'));
+    }
+    shownRows.forEach(function (q) {
       var tr = document.createElement('tr');
-      function cell(text, cls) { var td = document.createElement('td'); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); return td; }
-      cell(String(q.queue_no), 'num');
-      cell(q.email || '—', 'email');
-      cell(q.name || '—');
-      cell(fmt(q.joined_at));
-      var st = cell('');
-      var pill = document.createElement('span');
-      pill.className = 'ad-pill' + (q.invited_at ? ' on' : '');
-      pill.textContent = q.invited_at ? t('invited') + ' · ' + fmt(q.invited_at) : t('waiting');
-      st.appendChild(pill);
-      cell(String(Number(q.downloads) || 0), 'num');
-      var act = cell(''); var acts = document.createElement('div'); acts.className = 'ad-acts'; act.appendChild(acts);
+      function cell(cls, content) {
+        var td = node('td', cls);
+        if (content != null) td.appendChild(typeof content === 'string' ? document.createTextNode(content) : content);
+        tr.appendChild(td); return td;
+      }
+      // Second lines, shown when the screen is too narrow for their own columns.
+      function sub(td, parts) {
+        var line = node('span', 'ad-sub');
+        parts.filter(Boolean).forEach(function (p, i) { if (i) line.appendChild(document.createTextNode(' · ')); line.appendChild(typeof p === 'string' ? document.createTextNode(p) : p); });
+        td.appendChild(line);
+      }
+      cell('num c-no', String(q.queue_no));
+      var mail = cell('email c-email', node('span', 'ad-cut', q.email || '—'));
+      mail.title = q.email || ''; sub(mail, [q.name, when(q.joined_at)]);
+      cell('c-name', q.name || '—').title = q.name || '';
+      cell('num c-joined', when(q.joined_at));
+      var st = cell('c-status', node('span', 'ad-pill' + (q.invited_at ? ' on' : ''), q.invited_at ? t('invited') : t('waiting')));
+      if (q.invited_at) sub(st, [when(q.invited_at), sender(q)]);
+      cell('num c-inv', when(q.invited_at));
+      cell('c-from', sender(q));
+      var dl = cell('num c-dl', String(Number(q.downloads) || 0)); dl.dataset.label = t('downloadsShort');
+      var acts = node('div', 'ad-acts'); cell('c-act', acts);
       if (mailReady && q.email) {
-        var s1 = document.createElement('button');
-        s1.type = 'button'; s1.className = 'ad-btn ad-small'; s1.disabled = busy;
-        s1.textContent = q.invited_at ? t('resend') : t('sendOne');
+        var s1 = node('button', 'ad-btn ad-small', q.invited_at ? t('resend') : t('sendOne'));
+        s1.type = 'button'; s1.disabled = busy;
         s1.addEventListener('click', function () {
           if (q.invited_at && !window.confirm(t('confirmResend'))) return;
           sendInvites([q.user_id]);
         });
         acts.appendChild(s1);
       }
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'ad-btn ad-quiet ad-small';
-      b.textContent = q.invited_at ? t('undo') : t('doInvite');
+      var b = node('button', 'ad-btn ad-quiet ad-small', q.invited_at ? t('undo') : t('doInvite'));
+      b.type = 'button';
       b.addEventListener('click', function () { setInvited([q.user_id], !q.invited_at, b); });
       acts.appendChild(b);
       body.appendChild(tr);
     });
     $('adEmpty').hidden = queue.length > 0;
   }
+
+  function matches(q) {
+    var status = $('fStatus').value, day = $('fDate').value, text = $('fText').value.trim().toLowerCase();
+    var got = Number(q.downloads) > 0;
+    if (status === 'waiting' && (q.invited_at || got)) return false;
+    if (status === 'invited' && (!q.invited_at || got)) return false;
+    if (status === 'got' && !got) return false;
+    if (day && window.KohborDash.key(q.joined_at) !== day && !(q.invited_at && window.KohborDash.key(q.invited_at) === day)) return false;
+    return !text || ((q.email || '') + ' ' + (q.name || '')).toLowerCase().indexOf(text) >= 0;
+  }
+
+  // Visits and daily downloads. An older server answers bad_request; the rest of the page still works.
+  function loadStats() {
+    var since = new Date(Date.now() - (range === 'all' ? 90 : Number(range)) * 864e5);
+    if (range === '1') { since = new Date(); since.setHours(0, 0, 0, 0); }
+    var asked = range;
+    return call({ action: 'stats', since: since.toISOString() }).then(function (b) {
+      if (asked !== range) return;
+      stats = b; statsOld = false; render();
+    }, function (e) {
+      var k = e && e.message;
+      if (k === 'expired' || k === 'forbidden') { signedOut(k); return; }
+      stats = null; statsOld = true; render();
+    });
+  }
+
+  function press(selector, attr, value) {
+    Array.prototype.forEach.call(document.querySelectorAll(selector), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute(attr) === value)); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) {
+    b.addEventListener('click', function () {
+      var tab = b.getAttribute('data-tab'); press('[data-tab]', 'data-tab', tab);
+      document.querySelector('.ad-main').dataset.tab = tab;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== tab; });
+      render();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-range]'), function (b) {
+    b.addEventListener('click', function () { range = b.getAttribute('data-range'); press('[data-range]', 'data-range', range); stats = null; statsOld = false; render(); loadStats(); });
+  });
+  $('adAsTable').addEventListener('click', function () { asTable = !asTable; $('adAsTable').setAttribute('aria-pressed', String(asTable)); render(); });
+  ['fStatus', 'fDate', 'fText'].forEach(function (id) { $(id).addEventListener('input', render); });
 
   function setInvited(ids, invited, btn) {
     if (btn) btn.disabled = true;
@@ -280,6 +423,19 @@
       .then(function () { autoBusy = false; render(); });
   });
 
+  function showUntil() {
+    if (!session) return;
+    var time = new Date(session.until).toLocaleTimeString(lang === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+    $('adUntil').textContent = time;
+  }
+  $('adSignout').addEventListener('click', function () {
+    var bearer = token;
+    signedOut(null);
+    if (bearer) authPost('logout?scope=local', {}, bearer).catch(function () { /* the stored copy is already gone */ });
+  });
+  // Four hours after the sign-in the page closes itself, also when left open.
+  setInterval(function () { if (session && session.until <= Date.now()) signedOut('expired'); }, 30000);
+
   $('adGoogle').addEventListener('click', function () {
     if (!window.crypto || !crypto.subtle) { say('nocrypto'); return; }
     var verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
@@ -300,7 +456,11 @@
   var failed = q.get('error') || q.get('error_description');
   if (code || failed || location.hash.indexOf('error') >= 0) history.replaceState(null, '', location.pathname);
   if (failed || (!code && location.hash.indexOf('error') >= 0)) { say('cancelled'); return; }
-  if (!code) return;
+  if (!code) {
+    session = readSession();
+    if (session) { token = session.access; $('adGoogle').disabled = true; say('loading'); load(); }
+    return;
+  }
   var verifier = store.get(window.sessionStorage, VERIFIER);
   store.del(window.sessionStorage, VERIFIER);
   if (!verifier) { say('expired'); return; }
@@ -313,7 +473,7 @@
   }).then(function (res) {
     return res.json().catch(function () { return {}; }).then(function (s) {
       if (!res.ok || !s || typeof s.access_token !== 'string') throw new Error('expired');
-      token = s.access_token;
+      keep(s, Date.now() + KEEP_MS);
       return load();
     });
   }).catch(function (e) { signedOut(e && e.message === 'expired' ? 'expired' : 'unavailable'); });

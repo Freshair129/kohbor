@@ -1,7 +1,7 @@
 // Kohbor alpha admin. POST with the caller's Supabase Auth access token and {action, ...}.
 // Deploy with verify_jwt on. The caller comes only from the verified token; the database functions
 // refuse anyone not listed in public.alpha_admins. Never logs the token, emails, links or user ids.
-//   {action:"queue"}                                  -> {queue, links, template, mail_ready}
+//   {action:"queue"}                                  -> {queue, links, template, mail_ready, mail_from}
 //   {action:"set_invited", users:[uuid], invited}     -> {changed}
 //   {action:"set_template", subject, body}            -> {template}
 //   {action:"test_mail"}                              -> {sent:true}   (template to the admin's own address)
@@ -55,6 +55,28 @@ function mailError(e: unknown, origin: string | null) {
   return reply(502, { error: login ? "mail_login" : "mail_failed" }, origin);
 }
 
+// Site statistics from Vercel Web Analytics. Read with a token the owner stores as a secret; it never reaches the browser.
+const VERCEL_SCOPE = "projectId=prj_82tBdhDBqg3xanOYfVopRzWCwOEV&teamId=team_ffvAb1lASX07dwqLeKwEAhlz";
+
+async function visits(since: Date) {
+  const token = (Deno.env.get("VERCEL_ANALYTICS_TOKEN") ?? "").trim();
+  if (!token) return { analytics: null, analytics_error: "not_configured" };
+  const until = new Date();
+  const ask = async (by: string) => {
+    const res = await fetch(`https://api.vercel.com/v1/query/web-analytics/visits/aggregate?${VERCEL_SCOPE}&by=${by}&since=${since.toISOString()}&until=${until.toISOString()}&limit=100`,
+      { headers: { authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error(`vercel ${res.status}`);
+    const data = (await res.json())?.data;
+    return Array.isArray(data) ? data : [];
+  };
+  try {
+    const [daily, pages, referrers] = await Promise.all([ask("day"), ask("requestPath"), ask("referrerHostname")]);
+    return { analytics: { daily, pages, referrers } };
+  } catch {
+    return { analytics: null, analytics_error: "failed" };
+  }
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
@@ -93,6 +115,16 @@ Deno.serve(async (req: Request) => {
     return reply(200, { auto_invite: (r.data ?? [])[0] ?? null }, origin);
   }
 
+  if (body.action === "stats") {
+    const since = typeof body.since === "string" ? new Date(body.since) : null;
+    if (!since || Number.isNaN(since.getTime())) return reply(400, { error: "bad_request" }, origin);
+    // The database call also checks admin rights, so it runs before anything is read from Vercel.
+    const r = await db.rpc("alpha_admin_download_stats", { p_admin: admin, p_since: since.toISOString() });
+    if (r.error) return failed(r.error, origin);
+    const row = (r.data ?? [])[0] as { events: unknown[] | null; first_download: string | null } | undefined;
+    return reply(200, { downloads: row?.events ?? [], first_download: row?.first_download ?? null, ...(await visits(since)) }, origin);
+  }
+
   if (body.action === "queue") {
     const q = await db.rpc("alpha_admin_queue", { p_admin: admin });
     if (q.error) return failed(q.error, origin);
@@ -100,7 +132,7 @@ Deno.serve(async (req: Request) => {
     if (l.error) return failed(l.error, origin);
     const t = await db.rpc("alpha_admin_get_template", { p_admin: admin });
     if (t.error) return failed(t.error, origin);
-    return reply(200, { queue: q.data ?? [], links: l.data ?? [], template: (t.data ?? [])[0] ?? null, mail_ready: mailAccount() !== null }, origin);
+    return reply(200, { queue: q.data ?? [], links: l.data ?? [], template: (t.data ?? [])[0] ?? null, mail_ready: mailAccount() !== null, mail_from: mailAccount()?.user ?? null }, origin);
   }
 
   if (body.action === "set_invited") {
@@ -169,6 +201,8 @@ Deno.serve(async (req: Request) => {
         if (sent.length) await client.reset();
         await client.send(account.user, p.email, buildMessage({ fromName: FROM_NAME, from: account.user, to: p.email, subject: fill(template.subject, vars), body: fill(template.body, vars), date: new Date(), id: crypto.randomUUID() }));
         sent.push(p.user_id);
+        // Record the sender. A failure here must not count the mail, already gone, as unsent.
+        await db.rpc("alpha_mark_sent_from", { p_user: p.user_id, p_from: account.user });
       } catch {
         await db.rpc("alpha_admin_revoke_link", { p_admin: admin, p_link_id: linkId });
         failedIds.push(p.user_id);

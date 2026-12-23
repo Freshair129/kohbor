@@ -17,6 +17,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
+<script src="js/analytics.js" defer></script>
+<script src="/_vercel/insights/script.js" defer></script>
 <script src="js/site.js" defer></script>
 </head>
 <body class="room-c"
@@ -85,7 +87,7 @@
       </div>
       <ul class="hero-facts">
         <li><span class="th">ใช้กับ</span><span class="en">For</span> <b><span class="th">Dota 2 บน Windows 64 บิต</span><span class="en">Dota 2 on 64-bit Windows</span></b></li>
-        <li><span class="th">รุ่นล่าสุด</span><span class="en">Latest</span> <b class="mono">0.4.0-alpha.7</b> <span class="th">23 ธ.ค. 2026</span><span class="en">23 Dec 2026</span></li>
+        <li><span class="th">รุ่นล่าสุด</span><span class="en">Latest</span> <b class="mono">0.4.0-alpha.8</b> <span class="th">23 ธ.ค. 2026</span><span class="en">23 Dec 2026</span></li>
         <li><span class="th">ตอนนี้เป็น</span><span class="en">Now in</span> <b><span class="th">alpha แบบปิด เข้าตามคิว</span><span class="en">closed alpha, by queue</span></b></li>
       </ul>
     </div>
@@ -144,13 +146,54 @@
   </div>
 </section>
 
+<!-- ───────────── Real screens ───────────── -->
+<section id="screens" class="room-c band" aria-labelledby="screensH">
+  <div class="wrap">
+    <h2 class="h-sec" id="screensH"><span class="th">หน้าจอจริงจากแอป</span><span class="en">Real screens from the app</span></h2>
+    <p class="lead">
+      <span class="th">ภาพจับจาก<span class="nb">เกาะเบาะ</span>รุ่น alpha ขณะใช้งานจริง หน้าตาของรุ่นล่าสุดอาจต่างไปเล็กน้อย กดที่ภาพเพื่อดูขนาดเต็ม</span>
+      <span class="en">Captured from Kohbor alpha builds in real use, with the app set to Thai. It starts in English now, and newer builds may look a little different. Select a picture to see it full size.</span>
+    </p>
+    <div class="shots">
+      <figure class="shot shot-wide">
+        <a href="assets/screens/live.jpg" target="_blank" rel="noopener"><img src="assets/screens/live.jpg" width="1600" height="841" loading="lazy" decoding="async" alt="หน้าสดของเกาะเบาะระหว่างแมตช์ / Kohbor live view during a match"></a>
+        <figcaption>
+          <h3><span class="th">ระหว่างเกม</span><span class="en">During the match</span></h3>
+          <p><span class="th">ฮีโร่ทั้งสิบ มินิแมปกับจุดที่เห็นศัตรูล่าสุด เวลารูน และกราฟฟาร์มของคุณ ช่องที่ไม่มีข้อมูลจะเว้นว่างไว้</span><span class="en">All ten heroes, the minimap with last seen positions, rune timers and your farm graph. A value the app does not have stays blank.</span></p>
+        </figcaption>
+      </figure>
+      <figure class="shot shot-side">
+        <a href="assets/screens/draft.jpg" target="_blank" rel="noopener"><img src="assets/screens/draft.jpg" width="572" height="657" loading="lazy" decoding="async" alt="แผงแนะนำตอนเลือกฮีโร่ / Kohbor panel during the hero pick"></a>
+        <figcaption>
+          <h3><span class="th">ตอนเลือกฮีโร่</span><span class="en">Picking a hero</span></h3>
+          <p><span class="th">แผง<span class="nb">เกาะเบาะ</span>ด้านขวาของจอเกม บอกตัวแก้ทางและฮีโร่เมต้า พร้อมที่มาของตัวเลข</span><span class="en">The Kohbor panel beside the game shows counters and meta heroes, and says where the numbers come from.</span></p>
+        </figcaption>
+      </figure>
+      <figure class="shot shot-main">
+        <a href="assets/screens/analytics.jpg" target="_blank" rel="noopener"><img src="assets/screens/analytics.jpg" width="1600" height="725" loading="lazy" decoding="async" alt="สรุปแมตช์ในหน้า Analytics / Match summary in Analytics"></a>
+        <figcaption>
+          <h3><span class="th">หลังจบเกม</span><span class="en">After the game</span></h3>
+          <p><span class="th">สรุปแมตช์ ฮีโร่ทั้งสองทีม ส่วนต่าง Net worth และอาคารที่ถูกทำลาย</span><span class="en">Match summary, both teams, net worth and experience lead, and the buildings destroyed.</span></p>
+        </figcaption>
+      </figure>
+      <figure class="shot shot-wide">
+        <a href="assets/screens/jungle.jpg" target="_blank" rel="noopener"><img src="assets/screens/jungle.jpg" width="1310" height="952" loading="lazy" decoding="async" alt="แผนที่แคมป์ป่าในหน้าข้อมูลเกม / Jungle camp map in the game data page"></a>
+        <figcaption>
+          <h3><span class="th">ข้อมูลเกม</span><span class="en">Game data</span></h3>
+          <p><span class="th">แผนที่แคมป์ป่ากับทองโดยประมาณของแต่ละแคมป์ตามเวลาในเกม</span><span class="en">The jungle camp map with the approximate gold of each camp at a chosen game time.</span></p>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
 <!-- ───────────── One match ───────────── -->
 <section id="match" class="room-b band">
   <div class="wrap">
     <h2 class="h-sec"><span class="th">หนึ่งแมตช์ เพื่อนข้างหลังพูดอะไรบ้าง</span><span class="en">One match. What the friend behind you says.</span></h2>
     <p class="lead">
-      <span class="th">เจ็ดจังหวะตั้งแต่ดราฟต์จนจบเกม แต่ละจังหวะคือสิ่งที่อยู่ในรุ่น 0.4.0-alpha.7 แล้วจริง ๆ</span>
-      <span class="en">Seven moments from the draft to the end. Each one is something that is already in 0.4.0-alpha.7.</span>
+      <span class="th">เจ็ดจังหวะตั้งแต่ดราฟต์จนจบเกม แต่ละจังหวะคือสิ่งที่อยู่ในรุ่น 0.4.0-alpha.8 แล้วจริง ๆ</span>
+      <span class="en">Seven moments from the draft to the end. Each one is something that is already in 0.4.0-alpha.8.</span>
     </p>
 
     <div class="clock" id="clock">
@@ -314,8 +357,8 @@
   <div class="wrap">
     <h2 class="h-sec"><span class="th">ตลอดหนึ่งแมตช์ <span class="nb">เกาะเบาะ</span>ช่วยอะไรบ้าง</span><span class="en">Everything Kohbor does, in match order</span></h2>
     <p class="lead">
-      <span class="th">ทุกอย่างติดป้ายบอกตรง ๆ ว่าในรุ่น 0.4.0-alpha.7 ใช้ได้แล้วหรือยัง</span>
-      <span class="en">Each item carries a plain label: is it usable in 0.4.0-alpha.7 or not.</span>
+      <span class="th">ทุกอย่างติดป้ายบอกตรง ๆ ว่าในรุ่น 0.4.0-alpha.8 ใช้ได้แล้วหรือยัง</span>
+      <span class="en">Each item carries a plain label: is it usable in 0.4.0-alpha.8 or not.</span>
     </p>
     <ul class="legend">
       <li><span class="chip chip-ready"><span class="th">พร้อมใช้</span><span class="en">Ready</span></span><span class="th">อยู่ในรุ่นนี้ และเปิดให้ทุกคน</span><span class="en">In this release, on for everyone</span></li>
@@ -540,8 +583,8 @@
         </table>
       </div>
       <p class="online-note">
-        <span class="th">เว็บไซต์นี้ไม่มีคุกกี้ติดตามและไม่มีระบบวัดสถิติ ถ้าคุณลงทะเบียนเข้าคิว เราเก็บอีเมล ชื่อ รูปโปรไฟล์ Google และเวลาที่ลงทะเบียน เพื่อเรียงคิวและส่งลิงก์เท่านั้น ขอลบได้โดยตอบกลับอีเมลจากเรา</span>
-        <span class="en">This website has no tracking cookies and no analytics. If you join the queue we keep your Google email, name, profile picture and sign-up time, only to order the queue and send the link. Ask us to delete them by replying to our email.</span>
+        <span class="th">เว็บไซต์นี้ไม่มีคุกกี้ติดตาม เรานับจำนวนผู้เข้าชมด้วย Vercel Web Analytics ซึ่งไม่ใช้คุกกี้ ถ้าคุณลงทะเบียนเข้าคิว เราเก็บอีเมล ชื่อ รูปโปรไฟล์ Google และเวลาที่ลงทะเบียน เพื่อเรียงคิวและส่งลิงก์เท่านั้น ขอลบได้โดยตอบกลับอีเมลจากเรา</span>
+        <span class="en">This website has no tracking cookies. We count visits with Vercel Web Analytics, which uses none. If you join the queue we keep your Google email, name, profile picture and sign-up time, only to order the queue and send the link. Ask us to delete them by replying to our email.</span>
       </p>
     </div>
   </div>
@@ -617,11 +660,11 @@
   <div class="wrap two">
     <div id="news">
       <h2 class="h-sec"><span class="th">มีอะไรใหม่</span><span class="en">What's new</span></h2>
-      <p class="news-ver"><b>0.4.0-alpha.7</b><span><span class="th">ปล่อยเมื่อ 23 ธ.ค. 2026</span><span class="en">Released 23 Dec 2026</span></span></p>
+      <p class="news-ver"><b>0.4.0-alpha.8</b><span><span class="th">ปล่อยเมื่อ 23 ธ.ค. 2026</span><span class="en">Released 23 Dec 2026</span></span></p>
       <ul class="news-list">
-        <li><span class="th">หน้าข้อมูลเกมแสดงชื่อ คำอธิบาย และภาพของครีปและครีปป่าแล้ว</span><span class="en">Game Data now shows names, descriptions and pictures of creeps and neutral units</span></li>
-        <li><span class="th">ใส่แพ็กเสียงหลายช่องแล้ว ข้อความ “แพ็กเสียงยังไม่พร้อม” ไม่ค้างหลังเปิดแอป</span><span class="en">With packs in more than one slot, “announcer pack not ready” no longer stays after launch</span></li>
-        <li><span class="th">ถ้าอ่านรายการแพ็กเสียงไม่สำเร็จตอนเปิดแอป แอปจะลองใหม่เอง</span><span class="en">If reading the pack list fails at start, the app tries again</span></li>
+        <li><span class="th">แอปเริ่มเป็นภาษาอังกฤษ สลับเป็นไทยได้ในหน้าล็อกอินและหน้าตั้งค่า</span><span class="en">The app now starts in English; switch to Thai in the sign-in window or in Settings</span></li>
+        <li><span class="th">เล่นกับบอทคนเดียวก็เห็นการ์ด แผนที่ เสียงเหตุการณ์ และตัวจับเวลาแล้ว</span><span class="en">Solo games against bots now show the cards, map, event sounds and timers</span></li>
+        <li><span class="th">ข้อความไทยใช้ศัพท์ในเกมเป็นภาษาอังกฤษ เช่น Denies, Net worth, Backpack</span><span class="en">Thai text now keeps game terms in English, such as Denies, Net worth and Backpack</span></li>
         <li><span class="th">ยังต้องล็อกอินด้วยบัญชี Kohbor สร้างบนเว็บก่อนใช้แอป</span><span class="en">A Kohbor account is still required; create it on the website first</span></li>
       </ul>
       <p class="news-more"><a class="link" href="changelog.html"><span class="th">ดูทุกเวอร์ชัน</span><span class="en">See every version</span></a></p>
@@ -640,7 +683,7 @@
         </details>
         <details>
           <summary><span class="th">ต้องมี Dota 2 ในเครื่องไหม</span><span class="en">Do I need Dota 2 installed?</span></summary>
-          <p><span class="th">ต้องมีสำหรับทุกอย่างที่ทำงานระหว่างแมตช์ ส่วนหน้าข้อมูลเกมใช้ตัวเลขที่มากับแอป จึงเปิดดูได้แม้ไม่มีเกม รุ่นนี้มีชื่อและภาพของครีปและครีปป่ามาด้วย</span><span class="en">Yes for everything that works during a match. The Game Data pages use the numbers shipped with the app, so they open even without the game; this release also ships names and pictures of creeps and neutral units.</span></p>
+          <p><span class="th">ต้องมีสำหรับทุกอย่างที่ทำงานระหว่างแมตช์ ส่วนหน้าข้อมูลเกมใช้ตัวเลขที่มากับแอป จึงเปิดดูได้แม้ไม่มีเกม มีชื่อและภาพของครีปและครีปป่ามาด้วย</span><span class="en">Yes for everything that works during a match. The Game Data pages use the numbers shipped with the app, so they open even without the game; the app also ships names and pictures of creeps and neutral units.</span></p>
         </details>
         <details>
           <summary><span class="th">เกาะเบาะอ่านอะไรจากเกมบ้าง</span><span class="en">What does Kohbor read from the game?</span></summary>
@@ -698,8 +741,8 @@
         <span class="en">Dota 2 is a trademark of Valve Corporation. Kohbor is a third-party program, not endorsed by or affiliated with Valve.</span>
       </p>
       <p>
-        <span class="th">ภาพในหน้านี้เป็นภาพประกอบและตัวอย่างจำลอง ไม่มีภาพหรือเสียงจากเกม เว็บไซต์นี้ไม่มีคุกกี้ติดตามและไม่มีระบบวัดสถิติ</span>
-        <span class="en">The pictures on this page are illustrations and simulated samples; it contains no game imagery or audio. This website has no tracking cookies and no analytics.</span>
+        <span class="th">ภาพในหน้านี้เป็นภาพประกอบและตัวอย่างจำลอง ไม่มีภาพหรือเสียงจากเกม เว็บไซต์นี้ไม่มีคุกกี้ติดตาม และนับจำนวนผู้เข้าชมด้วย Vercel Web Analytics</span>
+        <span class="en">The pictures on this page are illustrations and simulated samples; it contains no game imagery or audio. This website has no tracking cookies and counts visits with Vercel Web Analytics.</span>
       </p>
     </div>
   </div>

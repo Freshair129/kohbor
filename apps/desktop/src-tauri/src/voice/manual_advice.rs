@@ -479,9 +479,19 @@ mod tests {
         let m1 = Arc::clone(&m);
         let running = std::thread::spawn(move || m1.request("first"));
         wait(&started);
+        let first_ticket = h.generation.load(Ordering::SeqCst);
         let m2 = Arc::clone(&m);
         let queued = std::thread::spawn(move || m2.request("second"));
-        std::thread::sleep(Duration::from_millis(50));
+        // The second request is queued once it holds a ticket: it has read the critical count by
+        // then, and the first request still holds the provider.
+        let t = Instant::now();
+        while h.generation.load(Ordering::SeqCst) == first_ticket {
+            assert!(
+                t.elapsed() < Duration::from_secs(5),
+                "second request never queued"
+            );
+            std::thread::sleep(Duration::from_millis(2));
+        }
         h.preempt_critical();
         release.store(true, Ordering::SeqCst);
         assert!(matches!(

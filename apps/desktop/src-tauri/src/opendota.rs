@@ -1397,14 +1397,17 @@ mod tests {
             ]
         );
         let ledger = fs::read_to_string(dir.join(LEDGER_FILE)).unwrap();
-        assert!(!ledger.contains("9001"));
-        assert_eq!(
-            serde_json::from_str::<StoredLedger>(&ledger)
-                .unwrap()
-                .requests_ms
-                .len(),
-            2
+        let stored: StoredLedger = serde_json::from_str(&ledger).unwrap();
+        assert_eq!(stored.requests_ms.len(), 2);
+        // A clock value in milliseconds can contain the id's digits by chance. Check that every
+        // entry is a clock value (far above any match id), then look for the id in the rest.
+        assert!(
+            stored.requests_ms.iter().all(|at| *at >= 1_000_000_000_000),
+            "{ledger}"
         );
+        let mut rest: serde_json::Value = serde_json::from_str(&ledger).unwrap();
+        rest.as_object_mut().unwrap().remove("requests_ms");
+        assert!(!rest.to_string().contains("9001"), "{ledger}");
         let _ = fs::remove_dir_all(dir);
     }
 
