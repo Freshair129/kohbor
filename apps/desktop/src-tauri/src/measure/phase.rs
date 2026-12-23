@@ -28,6 +28,18 @@ pub(crate) fn map_phase(state: &IntakeState, phase: Option<Phase>, uptime_secs: 
     GamePhase::Idle
 }
 
+/// The phase names of the support report (docs/data/support-ticket-fields.json).
+pub(crate) fn phase_label(phase: GamePhase) -> &'static str {
+    match phase {
+        GamePhase::Idle => "idle",
+        GamePhase::Draft => "draft",
+        GamePhase::Pregame => "pregame",
+        GamePhase::Live => "live",
+        GamePhase::PostMatch => "postgame",
+        GamePhase::Unknown => "unknown",
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

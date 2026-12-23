@@ -230,6 +230,14 @@ impl<B: UpdateBackend> UpdateController<B> {
         }
     }
 
+    /// The state name, or the failure code of a failed check.
+    pub(crate) fn state_code(&self) -> &'static str {
+        match &lock_state(&self.data).state {
+            UpdateState::Failed(reason) => reason,
+            state => state_name(state),
+        }
+    }
+
     pub fn status(&self, safety: impl Into<Safety>) -> Value {
         let safety = safety.into();
         // A media hold shows its own reason; match keeps the existing `match_active` flag.

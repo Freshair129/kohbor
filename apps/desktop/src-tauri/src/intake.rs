@@ -1057,6 +1057,11 @@ impl Shared {
         self.last_age_ms_at(Instant::now())
     }
 
+    /// Seconds since this intake was created (the app start).
+    pub(crate) fn uptime_secs(&self) -> u64 {
+        self.started_at.elapsed().as_secs()
+    }
+
     pub(crate) fn last_age_ms_at(&self, now: Instant) -> Option<u64> {
         self.last_admitted
             .as_ref()

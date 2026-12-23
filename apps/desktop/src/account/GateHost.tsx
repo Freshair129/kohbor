@@ -27,17 +27,21 @@ function acknowledgeG10(): void {
  * With a gate that is not open it replaces the shell with a gate screen. The native side stays the
  * authority: this only reflects it, and polls for transitions while a gate exists.
  */
-export function GateHost({ port, locale, onLocaleChange, localeSaveFailed = false, children }: {
+export function GateHost({ port, locale, onLocaleChange, localeSaveFailed = false, reportLabel, renderSupport, children }: {
   port: AccountPort;
   locale: GateLocale;
   onLocaleChange?: (locale: GateLocale) => void;
   localeSaveFailed?: boolean;
+  /** The problem-report form and its link; it works without signing in. Absent hides the link. */
+  reportLabel?: string;
+  renderSupport?: (back: () => void) => ReactNode;
   children?: ReactNode;
 }) {
   const snapshot = useAccountSnapshot(port);
   const gate = snapshot.gate;
   const present = gate !== undefined;
   const [g10Seen, setG10Seen] = useState(g10Acknowledged);
+  const [reporting, setReporting] = useState(false);
 
   useEffect(() => {
     if (!present) return undefined;
@@ -55,6 +59,16 @@ export function GateHost({ port, locale, onLocaleChange, localeSaveFailed = fals
 
   if (!present) return <>{children}</>;
 
+  if (screen !== null && reporting && renderSupport) {
+    return (
+      <main className="gate-support">
+        <button type="button" className="gate-close" aria-label={gateCopy(locale, "form.close")}
+          onClick={() => port.closeWindow?.()}>✕</button>
+        {renderSupport(() => setReporting(false))}
+      </main>
+    );
+  }
+
   if (screen !== null) {
     const dismiss = () => { acknowledgeG10(); setG10Seen(true); };
     return (
@@ -69,6 +83,7 @@ export function GateHost({ port, locale, onLocaleChange, localeSaveFailed = fals
         onCancel={() => { void port.cancelHandoff(); }}
         onClose={() => port.closeWindow?.()}
         onDrag={() => port.dragWindow?.()}
+        report={renderSupport && reportLabel ? { label: reportLabel, open: () => setReporting(true) } : undefined}
         notice={localeSaveFailed ? gateCopy(locale, "form.language_failed")
           : snapshot.notice === "cancelled" || snapshot.requestFailed ? gateCopy(locale, "form.failed") : null}
       />

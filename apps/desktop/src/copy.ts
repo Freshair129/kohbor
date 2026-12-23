@@ -1009,7 +1009,7 @@ const MESSAGES = {
     shell: {
       navigationLabel: "หน้าหลัก",
       tabs: { live: "สด", packs: "แพ็กเสียง", settings: "ตั้งค่า", status: "สถานะ", replay: "รีเพลย์", logs: "บันทึก" },
-      destinations: { overview: "ภาพรวม", live: "สด", packs: "แพ็กเสียง", insights: "Analytics", gamedata: "ข้อมูลเกม", store: "ร้านค้า", status: "สถานะ", logs: "บันทึก", settings: "ตั้งค่า" },
+      destinations: { overview: "ภาพรวม", live: "สด", packs: "แพ็กเสียง", insights: "Analytics", gamedata: "ข้อมูลเกม", store: "ร้านค้า", status: "สถานะ", logs: "บันทึก", support: "แจ้งปัญหา", settings: "ตั้งค่า" },
       settingsNavigationLabel: "หมวดหมู่การตั้งค่า",
       settingsContentLabel: "เนื้อหาการตั้งค่า",
       replayAutoParseLabel: "วิเคราะห์รีเพลย์อัตโนมัติ",
@@ -1339,7 +1339,7 @@ const MESSAGES = {
     shell: {
       navigationLabel: "Main pages",
       tabs: { live: "Live", packs: "Packs", settings: "Settings", status: "Status", replay: "Replay", logs: "Logs" },
-      destinations: { overview: "Overview", live: "Live", packs: "Audio packs", insights: "Analytics", gamedata: "Game Data", store: "Store", status: "Status", logs: "Logs", settings: "Settings" },
+      destinations: { overview: "Overview", live: "Live", packs: "Audio packs", insights: "Analytics", gamedata: "Game Data", store: "Store", status: "Status", logs: "Logs", support: "Report", settings: "Settings" },
       settingsNavigationLabel: "Settings sections",
       settingsContentLabel: "Settings content",
       replayAutoParseLabel: "Parse replays automatically",

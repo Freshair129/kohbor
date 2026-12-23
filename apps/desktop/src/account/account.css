@@ -165,3 +165,4 @@
 .gate-notice { margin: 0; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: var(--r-control); background: var(--raised); color: var(--text); font-size: var(--fs-detail); }
 .gate-notice button { min-height: var(--target-min); margin-left: 8px; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-control); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
 .gate-notice button:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.gate-report { justify-self: center; min-height: var(--target-min); padding: 4px 10px; border: 0; background: transparent; color: var(--text-2); font: inherit; text-decoration: underline; cursor: pointer; }
