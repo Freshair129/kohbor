@@ -262,6 +262,8 @@ Production 2026-12-23, queue table and four-hour sign-in: `kohbor-site-prototype
 
 The queue and settings tabs show the sending address (`alpha-admin` returns `mail_from` to the signed-in admin), and the template editor previews the filled-in mail with sample data and warns about any `{...}` other than `{name}`, `{email}` and `{link}`.
 
+Production 2026-12-23, sending address and mail preview: `kohbor-site-prototype-1e8hl8qag`, from `78980a3c`, with `alpha-admin` version 11; it replaced `kohbor-site-prototype-d3fmdhcd7`.
+
 ## Owner decisions this needs
 
 - Accept or change the design, and every line of Thai and English copy.
