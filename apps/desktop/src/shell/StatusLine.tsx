@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { ShellDestination, statusLineModel } from "./state";
+import { useStatusFit } from "./statusFit";
 import "./header.css";
 
 type StatusLineModel = ReturnType<typeof statusLineModel>;
@@ -27,11 +28,12 @@ export function StatusLine({ model, label, hostLostMessage, onNavigate, trailing
   // One extra list item rendered after the chips; only the Lab bundle passes one (UI evidence chip).
   trailingItem?: ReactNode;
 }) {
+  const lineRef = useStatusFit();
   const tooltip = model.hostLost ? hostLostMessage : model.items
     .map((item) => item.detail ? `${item.label} · ${item.detail}` : item.label)
     .join(" · ");
   return (
-    <div className="shell-status-line" aria-label={label} title={tooltip}>
+    <div ref={lineRef} className="shell-status-line" aria-label={label} title={tooltip}>
       <ul className="shell-status-items" aria-label={label}>
         {model.items.map((item) => {
           const text = statusChipText(item);

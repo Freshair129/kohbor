@@ -613,7 +613,8 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
           {activePage === "account" && <AccountPage account={account} locale={displayLocale} port={accountPort}
             liveMatch={accountHandoffBlocked ?? undefined} back={() => navigate(DEFAULT_SHELL_DESTINATION)} />}
         </section>
-        <StatusFooter statusLabel={hostLost ? (displayLocale === "th" ? "ออฟไลน์" : "Offline") : footerStateLabel(capture?.phase ?? null, displayLocale)}
+        <StatusFooter dock={<VoiceHud locale={displayLocale} onOpenSettings={openVoiceSettings} />}
+          statusLabel={hostLost ? (displayLocale === "th" ? "ออฟไลน์" : "Offline") : footerStateLabel(capture?.phase ?? null, displayLocale)}
           tone={hostLost ? "stale" : headerState.capture.tone}
           resources={hostLost ? null : resources.current} resourceSummary={resources.summary}
           capture={hostLost ? null : capture} preview={previewMetrics}
@@ -633,7 +634,6 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
           presence: text.shell.presence }}
         currentPage={activePage} navigate={(page) => setActivePage(page)} />
       <VolumeToast locale={displayLocale} />
-      <VoiceHud locale={displayLocale} onOpenSettings={openVoiceSettings} />
       {showGsiFirstRun && status && !hostLost && (
         <GsiFirstRunDialog
           locale={displayLocale}
