@@ -1473,3 +1473,13 @@ Source: the owner's reply in the lead session chat, 2026-12-23, verbatim: "A ใ
 **Why:** in the LAB-003 W11 run of 2026-12-23 a solo bot game showed the Idle Board for the whole game (finding F3). **Not selected:** publishing the phase without a session; saying on the Idle Board that the game cannot be followed.
 
 **Not decided here:** a merge. The MEM-006 wording ("one entry per own match") is not edited; an entry needs the keyed match hash, which such a game does not have. The post-game summary record of a local session is not kept, because it is keyed by the match hash. Native and live evidence are NOT_RUN.
+
+## 2026-12-23 — Owner decision DEC-APP-LANGUAGE-20261223 (Thai and English chosen separately; English by default in the installer and the app)
+
+Source: the owner's request, verbatim: "ช่วยทำส่วนของการเลือกภาษาเป็นภาษาไทยกับอังกฤษแยกกันโดยเพิ่มภาษาอังกฤษคู่ขนานเข้าไปในตัวเว็บไซต์ในกระบวนการสมัครดาวน์โหลดและพอโหลดแอปพลิเคชันติดตั้ง setting ขอเป็นภาษาอังกฤษหน้า pop up แรกเป็นภาษาอังกฤษแล้วก็มีให้กดเปลี่ยนภาษาซึ่งการเปลี่ยนภาษาตรงนั้นคือตัวกำหนดภาษาเริ่มต้นของแอปพลิเคชันที่จะตั้งนั้น" (relayed by the coordinating session), then in the implementing session's chat, verbatim: "เอาเข้า alpha 8"; recorded by an agent. Machine record: `contracts/decisions.json`.
+
+**Decided (owner), as the implementing agent reads it:** the sign-up and download pages offer Thai and English as two separate views; the installer is in English; the first window of the desktop app opens in English and lets the player switch language; that choice is saved and is the app's default language. The work goes into 0.4.0-alpha.8.
+
+**Agent readings, not owner words:** the installer offers English only (it offered English and Thai); "setting" is read as the setup program; the website keeps Thai as its own default, and `login.html` follows the `lang` value the app sends; a player with no saved settings file, including an existing install, now gets English.
+
+**Not covered:** overlay text that is Thai only today (in-game orb, draft strip, critical-warning strip); the invitation email template. **Not decided here:** a merge, a website deployment or a release. Native app and installer evidence are NOT_RUN.

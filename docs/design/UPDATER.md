@@ -2,8 +2,8 @@
 title: "In-app updater design (CMP-UPDATER)"
 doc_id: "UPDATER"
 status: draft
-version: "0.1.0"
-updated: "2026-11-24"
+version: "0.1.1"
+updated: "2026-12-23"
 owner_role: "Engineering lead (host-core); product owner for release and signing"
 approval_status: "not_approved"
 authority: "Design of the in-app updater (CMP-UPDATER) for UPDATE-001 to UPDATE-004 and PN-012 under DEC-UPDATE-ENDPOINT. Draft for owner review; it authorizes no signing, publishing or release."
@@ -23,6 +23,7 @@ A tester who installed Kohbor from the invite-gated download can move to a newer
 | --- | --- | --- |
 | Channel | GitHub Releases. Installer and updater assets in a separate public release repository; source stays private | 2026-11-14 |
 | Packaging | NSIS installer with in-app update; no portable exe | 2026-11-14 |
+| Installer language | English only (DEC-APP-LANGUAGE-20261223) | 2026-12-23 |
 | Signing | Updater key (minisign/Ed25519 via the Tauri signer). The owner generates and keeps the private key and gives the team only the public key. No Authenticode for now | 2026-11-14 |
 | Library | `tauri-plugin-updater` =2.14.1 behind the existing `updater` Cargo feature | 2026-11-23 |
 | Update host | A new public updates repository. `Freshair129/kohbor-releases` stays private for the invite-gated first download. The app holds no token | 2026-11-23 |

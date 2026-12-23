@@ -3,12 +3,15 @@ import { gateCopy, type GateLocale, type GateScreenId } from "./gate";
 import logoMark from "../assets/brand/kohbor-rail-mark.svg";
 import "./account.css";
 
+/** Each language is named in itself, so it can be found from either one. */
+const LANGUAGES = [["en", "English"], ["th", "ไทย"]] as const;
+
 /**
  * Required-sign-in gate screens G1-G3, G5-G7 (G4b, G8 and the signed-in G10 are quiet lines in the
  * shell, see GateHost). Presentational: every decision is made by `resolveGateScreen`. The Thai
  * wording is unreviewed (see gate.ts).
  */
-export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, onCancel, onClose, onDrag, notice, g10 }: {
+export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, onCancel, onClose, onDrag, notice, g10, onLocaleChange }: {
   screen: GateScreenId;
   locale: GateLocale;
   validityDays: number;
@@ -21,6 +24,8 @@ export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, on
   notice: string | null;
   /** One-time "this version needs sign-in" notice for an existing guest tester, above G1. */
   g10: "guest" | null;
+  /** Save another app language. Absent hides the language buttons. */
+  onLocaleChange?: (locale: GateLocale) => void;
 }) {
   const t = (key: Parameters<typeof gateCopy>[1], values?: Record<string, string | number>) => gateCopy(locale, key, values);
   const heading = useRef<HTMLHeadingElement | null>(null);
@@ -73,6 +78,13 @@ export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, on
           )}
         </div>
         {notice !== null && <p className="gate-reason" role="status">{notice}</p>}
+        {onLocaleChange && (
+          <div className="gate-language" role="group" aria-label={t("form.language")}>
+            {LANGUAGES.map(([code, name]) => (
+              <button key={code} type="button" lang={code} aria-pressed={code === locale} onClick={() => onLocaleChange(code)}>{name}</button>
+            ))}
+          </div>
+        )}
       </section>
     </main>
   );

@@ -14,6 +14,10 @@ has passed a native acceptance test; the RTM records that.
 ## [Unreleased]
 
 ### Changed
+
+- The app now starts in English. The sign-in window has an English / ไทย switch, and the choice is kept for the whole app. A player who never changed any setting will see English after the update.
+- The sign-in web page shows one language at a time, following the app's language.
+- The installer is in English only.
 - Thai text: game terms that were translated word for word now stay in English, for example Denies, Net worth,
   Backpack, Neutral item, Objective and the rune names. "ไอเทม", "มินิแมป" and "วิเคราะห์รีเพลย์" are now spelled the
   same way across the screens changed. Consent texts are unchanged.

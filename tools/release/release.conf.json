@@ -10,7 +10,7 @@
       },
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["English", "Thai"]
+        "languages": ["English"]
       }
     }
   }

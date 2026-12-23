@@ -494,7 +494,8 @@ impl SupabaseAuth {
             return self.snapshot(Some("service_unavailable"));
         };
         let handoff_deadline = Instant::now() + HANDOFF_TIMEOUT;
-        let url = authorization_url(address.port(), &challenge, state.expose());
+        let lang = app_language(&self.inner.refresh_path.with_file_name(""));
+        let url = authorization_url(address.port(), &challenge, state.expose(), lang);
         if (self.inner.match_active)() {
             account_log(
                 crate::logging::Level::Warn,
@@ -1152,9 +1153,17 @@ fn pkce_challenge(verifier: &str) -> String {
     URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()))
 }
 
-fn authorization_url(port: u16, challenge: &str, state: &str) -> String {
-    // All three values are URL-safe: a number and two base64url strings.
-    format!("{WEB_LOGIN_URL}?port={port}&state={state}&challenge={challenge}")
+/// The saved app language, so the web sign-in page opens in it. English when nothing readable is saved.
+fn app_language(data_dir: &std::path::Path) -> &'static str {
+    match crate::intake::load_settings(data_dir)["locale"].as_str() {
+        Some("th") => "th",
+        _ => "en",
+    }
+}
+
+fn authorization_url(port: u16, challenge: &str, state: &str, lang: &str) -> String {
+    // All four values are URL-safe: a number, a two-letter code and two base64url strings.
+    format!("{WEB_LOGIN_URL}?port={port}&lang={lang}&state={state}&challenge={challenge}")
 }
 
 fn bind_loopback() -> Result<tiny_http::Server, AuthFailure> {
@@ -1778,10 +1787,25 @@ mod tests {
     #[test]
     fn the_browser_goes_to_the_kohbor_page_and_its_callback_matches() {
         let challenge = pkce_challenge("verifier");
-        let url = super::authorization_url(49152, &challenge, "state-value");
+        let url = super::authorization_url(49152, &challenge, "state-value", "th");
         assert!(url.starts_with("https://kohbor-site-prototype.vercel.app/login.html?port=49152&"));
         assert!(url.ends_with(&format!("&state=state-value&challenge={challenge}")));
         assert!(!url.contains("google"));
+        assert!(url.contains("&lang=th&"));
+    }
+
+    #[test]
+    fn the_web_page_language_follows_the_saved_app_language() {
+        let dir = std::env::temp_dir().join(format!("kohbor-login-lang-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = crate::intake::settings_path(&dir);
+        let _ = std::fs::remove_file(&path);
+        assert_eq!(super::app_language(&dir), "en");
+        std::fs::write(&path, br#"{"locale":"th"}"#).unwrap();
+        assert_eq!(super::app_language(&dir), "th");
+        std::fs::write(&path, b"{not json").unwrap();
+        assert_eq!(super::app_language(&dir), "en");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
