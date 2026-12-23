@@ -38,9 +38,9 @@ Each step needs the owner's order. State 2026-12-22: all six steps are done: the
 
 ## Automatic invites
 
-The feature is off by default and the hourly job sends nothing while it is off. To prepare Gmail, the owner enables 2-Step Verification on the Kohbor sending account, creates a Google App Password, then adds `KOHBOR_GMAIL_USER` (the sending address) and `KOHBOR_GMAIL_APP_PASSWORD` (the App Password) under Supabase Dashboard → Edge Functions → Secrets. The password is not stored in this repository.
+The feature is off by default and the scheduled job sends nothing while it is off. To prepare Gmail, the owner enables 2-Step Verification on the Kohbor sending account, creates a Google App Password, then adds `KOHBOR_GMAIL_USER` (the sending address) and `KOHBOR_GMAIL_APP_PASSWORD` (the App Password) under Supabase Dashboard → Edge Functions → Secrets. The password is not stored in this repository.
 
-After the migration is applied and the Edge Function is deployed with `verify_jwt` off, sign in to `apps/website/admin.html`, set the daily cap (1–400), and turn on **Automatic invites**. The queue is checked hourly at minute 7; the rolling 24-hour cap counts every automatic personal link issued, including a link later revoked after a failed email. The admin card shows the last run time, sent and failed counts, and a short error code.
+After the migration is applied and the Edge Function is deployed with `verify_jwt` off, sign in to `apps/website/admin.html`, set the daily cap (1–400), and turn on **Automatic invites**. The queue is checked every 5 minutes (owner, 2026-12-23; `sql/20261223091038_alpha_auto_invite_every_5_minutes.sql`, listed as applied, version 20261223091038; it was hourly at minute 7 before); the rolling 24-hour cap counts every automatic personal link issued, including a link later revoked after a failed email. The admin card shows the last run time, sent and failed counts, and a short error code.
 
 To stop scheduled invites, turn the switch off in the admin card. To remove the schedule entirely, run `select cron.unschedule('alpha-auto-invite');` in the Supabase SQL editor. The run token is generated in Postgres and kept in Vault; it is not returned to the admin page or included in Edge Function logs.
 
