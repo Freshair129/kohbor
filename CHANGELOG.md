@@ -15,7 +15,7 @@ has passed a native acceptance test; the RTM records that.
 
 ## [0.4.0-alpha.8] — 2026-12-23
 
-Built from `main` at commit c82ca336, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 to 0.4.0-alpha.7 update in the app. This is a Lab build. Unless an entry says otherwise, the items below were checked with synthetic tests and a browser preview only, not in the installed app or a live match.
+Built from `main` at commit 62f6c5e5, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 to 0.4.0-alpha.7 update in the app. This is a Lab build. Unless an entry says otherwise, the items below were checked with synthetic tests and a browser preview only, not in the installed app or a live match.
 
 ### Added
 - Language switch: the sign-in window has an English / ไทย switch, and the choice is kept for the whole app (#383).
