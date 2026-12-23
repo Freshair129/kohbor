@@ -1208,8 +1208,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/update.rs",
-      "bytes": 46837,
-      "sha256": "e5b85c1a1d1188c8fc2d2f8778c297d755f9353ecbab7dafc3066ccde4b6dd90"
+      "bytes": 46841,
+      "sha256": "e8b5aac7c5d100a4f90dba6a4ac0c58cdca0086950956add47a34cabbbd51da0"
     },
     {
       "path": "apps/desktop/src-tauri/src/update/plugin.rs",
@@ -15073,13 +15073,13 @@
     },
     {
       "path": "apps/desktop/src/shell/updateCopy.ts",
-      "bytes": 6745,
-      "sha256": "9353061e39ffb44f63c87190a689c5eae63092386cc7aaecc83d56247f058338"
+      "bytes": 6768,
+      "sha256": "1c53f93c207b5d0e1cb27670798634ddb797bb17bcb05a7371b07e838f34341e"
     },
     {
       "path": "apps/desktop/src/shell/updateModel.ts",
-      "bytes": 7732,
-      "sha256": "047883ea0a28c52c3bd40cadfa2179f9b17785d2f84c2a1883ed2e59a8877534"
+      "bytes": 7739,
+      "sha256": "e565a6e33fece132b6f9be653a911b86a0974cfc220bddc59c7a0b312aab6e02"
     },
     {
       "path": "apps/desktop/src/shell/updateStatusStore.ts",
@@ -16108,8 +16108,8 @@
     },
     {
       "path": "apps/desktop/tests/update-release-page.test.ts",
-      "bytes": 4996,
-      "sha256": "d43f15b9f2acf59235560696726943fb78cecbcd1dfdd1e8ba6f4e6494e154bd"
+      "bytes": 5004,
+      "sha256": "404e6d5cdbaf76ccfe722de8d44c50b8f2b633f6eda4677ae2793653ee5b75d6"
     },
     {
       "path": "apps/desktop/tests/update.test.ts",
