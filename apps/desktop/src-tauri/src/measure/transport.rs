@@ -26,16 +26,20 @@ pub(crate) fn status_result(status: u16) -> Result<(), SendError> {
     }
 }
 
-pub(crate) struct WinHttpTransport;
+/// The `measure-usage` Edge Function (P-USAGE). Not deployed.
+pub(crate) const USAGE_ENDPOINT_PATH: &str = "/functions/v1/measure-usage";
+
+/// Posts to one of the fixed paths above on the fixed host.
+pub(crate) struct WinHttpTransport(pub(crate) &'static str);
 
 impl Transport for WinHttpTransport {
     fn post(&self, body: &str) -> Result<(), SendError> {
-        post_json(body.as_bytes()).and_then(status_result)
+        post_json(self.0, body.as_bytes()).and_then(status_result)
     }
 }
 
 #[cfg(windows)]
-fn post_json(body: &[u8]) -> Result<u16, SendError> {
+fn post_json(endpoint_path: &str, body: &[u8]) -> Result<u16, SendError> {
     use std::ffi::c_void;
     use std::ptr;
     use windows::core::PCWSTR;
@@ -86,7 +90,7 @@ fn post_json(body: &[u8]) -> Result<u16, SendError> {
     }
     let connection = Handle(connection);
     let method = wide("POST");
-    let path = wide(ENDPOINT_PATH);
+    let path = wide(endpoint_path);
     let request = unsafe {
         WinHttpOpenRequest(
             connection.0,
@@ -145,7 +149,7 @@ fn post_json(body: &[u8]) -> Result<u16, SendError> {
 }
 
 #[cfg(not(windows))]
-fn post_json(_body: &[u8]) -> Result<u16, SendError> {
+fn post_json(_endpoint_path: &str, _body: &[u8]) -> Result<u16, SendError> {
     Err(SendError::Network)
 }
 
@@ -170,5 +174,6 @@ mod tests {
     fn the_recipient_is_the_kohbor_supabase_project_only() {
         assert!(ENDPOINT_HOST.ends_with(".supabase.co"));
         assert!(ENDPOINT_PATH.starts_with("/functions/v1/"));
+        assert!(USAGE_ENDPOINT_PATH.starts_with("/functions/v1/"));
     }
 }
