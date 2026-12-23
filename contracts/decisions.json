@@ -3034,6 +3034,29 @@
       ]
     },
     {
+      "id": "DEC-LAB-MATCH-RECORDER",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Lab-only full match recorder (LAB-004): storing every admitted game-state payload of a played game on the player's PC, including the match id.",
+      "owner_role": "product owner",
+      "safe_interim": "Without the build feature, the Lab gate and the saved switch nothing is recorded; release builds do not contain the feature.",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-23",
+      "channel": "owner words in chat 2026-12-23 \"อนุมัติ ทำเลย\", answering the lead session's question \"อนุมัติให้เพิ่มการบันทึกเต็ม และเก็บ match id ไว้ในเครื่องเพื่อจับคู่ replay ไหม?\"; the request itself: \"ทำเป็น full lock เลย ... เก็บทุก event เก็บมาก่อนเก็บให้เยอะที่สุดโดยที่ mapping กับตัว GSI แล้วก็ mapping กับตัว replay ... ถ้าเราอยากได้แบบ A หรืออะไรก็ตามเราก็แค่ฟิลเตอร์เอาก็ได้\"; recorded by an agent",
+      "reason": "The owner wants to play a real match with no manual work and ask afterwards what the game, Kohbor and the screen did, filtered by acceptance criterion or any other question.",
+      "decision": "(1) Lab only: a full recording of a played game, stored on the owner's PC, one timeline per game. (2) Sources: game-state payloads, the app log, screen images of the existing UI evidence feature plus captures on alerts, and the replay fetched after the match; joined by match id and game clock. (3) The match id is kept on the PC to join the replay. (4) The authentication token, player names and chat are removed before saving. (5) Nothing is uploaded; images are not continuous. (6) The record states the run id, the Kohbor build and the Dota build so that it can be queried (owner request of the same day). Chosen by the agent and open to the owner: the limits of 500 MB per recording and 2 GB in total, the switch name and its default off, the file and database layout. Not decided here: upload or sharing, release builds or other users, use as acceptance evidence.",
+      "related": [
+        "DEC-LAB-GATE",
+        "DEC-LAB-UI-EVIDENCE",
+        "DEC-PRIVACY-CONSENT-20261209"
+      ],
+      "affected_requirement_ids": [
+        "LAB-004"
+      ],
+      "closure_evidence": "Owner approval in chat 2026-12-23, recorded by an agent with its words; design coord:design/full-match-recorder-20261223/DESIGN.md and DATA-MODEL.md (agent proposals). Native evidence for LAB-004 NOT_RUN.",
+      "evidence": []
+    },
+    {
       "id": "DEC-PRIVACY-CONSENT-20261209",
       "status": "decided",
       "milestone": "M3",

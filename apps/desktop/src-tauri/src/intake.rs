@@ -1370,6 +1370,9 @@ impl Shared {
             // response reveals no admission detail.
             return 200;
         }
+        // LAB-004: clones and queues only; redaction and file I/O happen on the recorder's thread.
+        #[cfg(feature = "lab")]
+        crate::lab::match_recorder::service::tap(body, &outcome);
         let loadout = match &outcome {
             Outcome::Admitted(admitted)
                 if admitted.ownership == Ownership::Verified

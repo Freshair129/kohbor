@@ -931,6 +931,23 @@ Decided by the product owner on 2026-12-11 in chat with the analytics-domain ses
 
 **Evidence.** The design was a wireframe with seeded sample data, not measured behaviour. Source, synthetic, native and live evidence for UI-028 to UI-036 is NOT_RUN; no code was written.
 
+### Owner decision: Lab-only full match recorder (DEC-LAB-MATCH-RECORDER, 2026-12-23)
+
+Owner words in chat 2026-12-23: “อนุมัติ ทำเลย”, answering the lead session's question “อนุมัติให้เพิ่มการบันทึกเต็ม และเก็บ match id ไว้ในเครื่องเพื่อจับคู่ replay ไหม?”. The request that led to it: “ทำเป็น full lock เลย ... เก็บทุก event เก็บมาก่อนเก็บให้เยอะที่สุดโดยที่ mapping กับตัว GSI แล้วก็ mapping กับตัว replay ... ถ้าเราอยากได้แบบ A หรืออะไรก็ตามเราก็แค่ฟิลเตอร์เอาก็ได้”. Recorded by an agent. Design: `coord:design/full-match-recorder-20261223/DESIGN.md` and `DATA-MODEL.md` (agent proposals). Structured copy in `contracts/decisions.json`; requirement [LAB-004](../requirements/SRS.md).
+
+**Decided (what the question and the proposal it closed covered):**
+1. Lab only: a full recording of each played game, on the owner's PC, one timeline per game.
+2. Sources: game-state payloads, the app log, the screen images of LAB-003 plus captures on alerts, and the replay fetched after the match, joined by match id and game clock.
+3. The match id is kept on the PC to join the replay.
+4. The token, player names and chat are removed before saving. Nothing is uploaded. Images are not continuous.
+5. The record states the run id, the Kohbor build and the Dota build (owner request of the same day).
+
+**Chosen by the agent, open to the owner:** limits of 500 MB per recording and 2 GB in total; the switch is off by default; file and database layout.
+
+**Not decided here:** upload or sharing, release builds or other users, use of a recording as acceptance evidence.
+
+**Evidence.** Native evidence for LAB-004 is NOT_RUN.
+
 ### Owner decision: Lab-only automatic UI evidence sets (DEC-LAB-UI-EVIDENCE, 2026-12-20)
 
 Owner words in chat 2026-12-20: “ทำต่อเลยเอาตามที่คุณแนะนำ”. The lead session asked whether that meant deciding DEC-LAB-UI-EVIDENCE as recommended in the design (whole-screen images of the Dota and Kohbor monitors, unredacted, local only, inside and outside a match, once the owner turns the Lab switch on); the owner answered “ตัดสินตามที่แนะนำ”. Recorded by an agent; the owner's earlier instruction (automatic debug screenshots on UI events, two-monitor and one-monitor cases, run id, evidence id, data model) is in the same chat. Design: `coord:design/lab-ui-evidence-20261220/DESIGN.md` (an agent proposal). Feasibility: `coord:runs/lab-ui-evidence-spike-20261220/REPORT.md`. Structured copy in `contracts/decisions.json`; requirement [LAB-003](../requirements/SRS.md).

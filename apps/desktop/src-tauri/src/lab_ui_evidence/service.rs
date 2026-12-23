@@ -191,6 +191,32 @@ pub(crate) struct BuildInfo {
     pub(crate) debug_clips_enabled: bool,
 }
 
+impl BuildInfo {
+    /// The build fields every Lab record carries (LAB-003, LAB-004).
+    pub(crate) fn record(&self) -> BuildRecord {
+        let sha_known = self.git_sha_short.is_some() && self.git_dirty.is_some();
+        BuildRecord {
+            app_version: self.app_version.clone(),
+            git_sha_short: Nullable(self.git_sha_short.clone().filter(|_| sha_known)),
+            git_dirty: Nullable(self.git_dirty.filter(|_| sha_known)),
+            source_revision_full: Nullable(self.source_revision_full.clone()),
+            build_date: Nullable(self.build_date.clone()),
+            profile: self.profile,
+            features: BuildFeatures {
+                lab: true,
+                demo: true,
+            },
+            exe_sha256: Nullable(self.exe_sha256.clone()),
+            exe_sha256_state: if self.exe_sha256.is_some() {
+                ExeSha256State::Hashed
+            } else {
+                ExeSha256State::Unreadable
+            },
+            exe_bytes: Nullable(self.exe_bytes),
+        }
+    }
+}
+
 #[derive(Clone)]
 pub(crate) struct ServiceDeps {
     pub(crate) clock: Arc<dyn Clock>,

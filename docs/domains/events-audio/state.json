@@ -27,7 +27,8 @@
     "QUALITY-001",
     "QUALITY-007",
     "ALERT-008",
-    "LAB-003"
+    "LAB-003",
+    "LAB-004"
   ],
   "proposed_requirement_ids": [],
   "decision_ids": [

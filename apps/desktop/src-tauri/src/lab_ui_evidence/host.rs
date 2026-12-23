@@ -798,6 +798,11 @@ fn exe_identity() -> (Option<String>, Option<u64>) {
         .clone()
 }
 
+/// The `BuildRecord` of this process, for the other Lab recorders.
+pub(crate) fn build_record() -> model::BuildRecord {
+    build_info().record()
+}
+
 fn build_info() -> BuildInfo {
     let version = crate::version::AppVersion::current();
     let git = version.git_commit.as_deref();

@@ -273,7 +273,7 @@
 .shell-page-header[data-analytics-layout="true"] .analytics-shell-tools { flex: 1 1 0%; min-width: 0; overflow: visible; }
 .shell-page-header[data-analytics-layout="true"] .shell-page-head-tools > .shell-status-line { flex: none; width: auto; }
 .shell-page-header[data-analytics-layout="true"] .shell-status-items { flex-wrap: nowrap; gap: 3px; }
-.shell-page-header[data-analytics-layout="true"] .shell-status-item:not(.shell-status-item--gsi):not(.shell-status-item--capture):not(.shell-status-item--deck) { display: none; }
+.shell-page-header[data-analytics-layout="true"] .shell-status-item:not(.shell-status-item--gsi):not(.shell-status-item--capture):not(.shell-status-item--deck):not(.shell-status-item--match-recorder) { display: none; }
 .shell-page-header[data-analytics-layout="true"] .shell-status-item .chip {
   display: grid;
   place-items: center;
