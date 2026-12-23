@@ -1128,8 +1128,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/opendota.rs",
-      "bytes": 77979,
-      "sha256": "ea9a4b7d1149c469d49b28dcbb39641ed578bf6bff59694b8069309e7683eb12"
+      "bytes": 78402,
+      "sha256": "5f0d9e7195aa3a6103d3b95d5c61cfeeb052039b424bbf05237b96479f03846a"
     },
     {
       "path": "apps/desktop/src-tauri/src/orb/host.rs",
@@ -1318,8 +1318,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/manual_advice.rs",
-      "bytes": 23657,
-      "sha256": "61e70809f3e4f729251b91cfd5c01b59df80ad73ecc88239462660f835933eed"
+      "bytes": 24133,
+      "sha256": "f8fb9bc5185ec03c0e46b4c741208725c1b89fbb0e7703446f9f4c8cbf3deb49"
     },
     {
       "path": "apps/desktop/src-tauri/src/voice/mod.rs",
