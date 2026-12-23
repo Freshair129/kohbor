@@ -19,7 +19,7 @@ function Metric({ metric }: { metric: ReturnType<typeof footerMetric> }) {
   </div>;
 }
 
-export function StatusFooter({ statusLabel, tone, resources, resourceSummary, capture, preview, labels, dock }: {
+export function StatusFooter({ statusLabel, tone, resources, resourceSummary, capture, preview, labels, version, dock }: {
   statusLabel: string;
   tone: FooterTone;
   resources: ResourceMetrics | null;
@@ -30,6 +30,8 @@ export function StatusFooter({ statusLabel, tone, resources, resourceSummary, ca
     cpuTitle: string; ramTitle: string; captureTitle: string; receivedTitle: string; paintedTitle: string };
   // The voice HUD dock. It floats by itself except on Live, where its collapsed chip takes a place in this bar.
   dock?: ReactNode;
+  // The app version and its manual update check.
+  version?: ReactNode;
 }) {
   const sample = (value: number | null, peak: number | null) => value === null || peak === null || peak <= 0 ? 0 : value / peak * 100;
   const metrics = [
@@ -50,6 +52,7 @@ export function StatusFooter({ statusLabel, tone, resources, resourceSummary, ca
       tone: "unknown", title: labels.paintedTitle }),
   ];
   return <footer className="shell-status-footer">
+    {version}
     <div className="shell-footer-live" role="status" aria-label={labels.region}>
       <span className={`shell-footer-state shell-footer-state--${TONE_CLASS[tone]}`}>
         <span className="shell-footer-dot" aria-hidden="true" />{statusLabel}

@@ -20,6 +20,7 @@ registerHooks({
 const { createUpdateConfirmFlow, parseUpdateReply, updateView } = await import("../src/shell/updateModel.ts");
 const { updateCopy } = await import("../src/shell/updateCopy.ts");
 const { createUpdateStatusStore } = await import("../src/shell/updateStatusStore.ts");
+const { railUpdateKind } = await import("../src/shell/railUpdateModel.ts");
 const { createMockUpdater, parseMockUpdateScenario } = await import("../src/mock/updateHarness.ts");
 
 const available: UpdateReply = {
@@ -44,6 +45,17 @@ function reply(state: UpdateState, reason: string | null = null, match_active = 
     match_active,
   };
 }
+
+/** A localStorage stand-in, so each test decides the saved choice. */
+function memoryStorage(seed: Record<string, string> = {}) {
+  const map = new Map(Object.entries(seed));
+  return {
+    getItem: (key: string) => map.get(key) ?? null,
+    setItem: (key: string, value: string) => { map.set(key, value); },
+    removeItem: (key: string) => { map.delete(key); },
+  };
+}
+const AUTO_OFF = { "kohbor.update.automatic-check": "off" };
 
 test("strict parser accepts complete reply shapes and rejects malformed payloads", () => {
   assert.deepEqual(parseUpdateReply(available), available);
@@ -173,20 +185,57 @@ test("download and install require two separate user actions", async () => {
   assert.match(runtime, /command === "update_install"\) return invoke<unknown>\(command, \{ confirm: true \}\)/);
 });
 
-test("automatic checking defaults off, runs at most once, and never downloads", async () => {
+test("opening the app checks once by default and never downloads or installs", async () => {
   const calls: string[] = [];
   const store = createUpdateStatusStore(async (command) => {
     calls.push(command);
     return command === "update_check" ? available : reply("idle");
-  });
-  assert.equal(store.getSnapshot().automaticChecksEnabled, false);
+  }, { storage: memoryStorage() });
+  assert.equal(store.getSnapshot().automaticChecksEnabled, true);
   await store.mount();
-  await store.setAutomaticChecksEnabled(true);
   await store.setAutomaticChecksEnabled(false);
   await store.setAutomaticChecksEnabled(true);
   assert.deepEqual(calls, ["update_status", "update_check"]);
-  assert.equal(calls.includes("update_install"), false);
   assert.equal(store.getSnapshot().reply?.state, "available");
+});
+
+test("switching the automatic check off is remembered by the next start", async () => {
+  const storage = memoryStorage();
+  const first = createUpdateStatusStore(async () => reply("up_to_date"), { storage });
+  await first.setAutomaticChecksEnabled(false);
+  const calls: string[] = [];
+  const next = createUpdateStatusStore(async (command) => { calls.push(command); return reply("idle"); }, { storage });
+  assert.equal(next.getSnapshot().automaticChecksEnabled, false);
+  await next.mount();
+  assert.deepEqual(calls, ["update_status"]);
+});
+
+test("within a day a second start checks again only when an update was found", async () => {
+  for (const [found, expected] of [[reply("up_to_date"), ["update_status"]], [available, ["update_status", "update_check"]]] as const) {
+    const storage = memoryStorage();
+    let clock = 1_000_000;
+    const run = async () => {
+      const calls: string[] = [];
+      const store = createUpdateStatusStore(async (command) => {
+        calls.push(command);
+        return command === "update_check" ? found : reply("idle");
+      }, { storage, now: () => clock });
+      await store.mount();
+      return calls;
+    };
+    assert.deepEqual(await run(), ["update_status", "update_check"]);
+    clock += 60_000;
+    assert.deepEqual(await run(), expected);
+  }
+});
+
+test("no automatic check during a match or in a build without an updater", async () => {
+  for (const status of [reply("idle", "MATCH_ACTIVE", true), reply("not_configured", "NO_ENDPOINT")]) {
+    const calls: string[] = [];
+    const store = createUpdateStatusStore(async (command) => { calls.push(command); return status; }, { storage: memoryStorage() });
+    await store.mount();
+    assert.deepEqual(calls, ["update_status"]);
+  }
 });
 
 test("status store checks only when called and preserves the parsed reply", async () => {
@@ -194,7 +243,7 @@ test("status store checks only when called and preserves the parsed reply", asyn
   const store = createUpdateStatusStore(async (command) => {
     calls.push(command);
     return command === "update_check" ? available : reply("idle");
-  });
+  }, { storage: memoryStorage(AUTO_OFF) });
   await store.mount();
   assert.deepEqual(calls, ["update_status"]);
   await store.check();
@@ -216,7 +265,7 @@ test("status store separates the download click from the confirmed install click
       return current;
     }
     return current;
-  });
+  }, { storage: memoryStorage(AUTO_OFF) });
   await store.mount();
   await store.download();
   assert.equal(store.getSnapshot().reply?.state, "ready");
@@ -231,7 +280,7 @@ test("status store separates the download click from the confirmed install click
 
 test("the snapshot keeps its download and automatic-check actions after host replies", async () => {
   // The UI reads these from the snapshot, not from the store: a reply that drops them disables Download.
-  const store = createUpdateStatusStore(async (command) => (command === "update_download" ? reply("ready") : available));
+  const store = createUpdateStatusStore(async (command) => (command === "update_download" ? reply("ready") : available), { storage: memoryStorage(AUTO_OFF) });
   await store.mount();
   await store.setAutomaticChecksEnabled(true);
   await store.check();
@@ -247,7 +296,7 @@ test("request errors keep the previous reply and do not expose backend details",
   const store = createUpdateStatusStore(async (command) => {
     if (fail && command === "update_check") throw new Error("private backend details");
     return reply("up_to_date");
-  });
+  }, { storage: memoryStorage(AUTO_OFF) });
   await store.mount();
   const previous = store.getSnapshot().reply;
   fail = true;
@@ -281,4 +330,13 @@ test("browser preview preserves its existing updater command interception", () =
   assert.match(harness, /command === "update_check"/);
   assert.match(harness, /command === "update_download"/);
   assert.match(harness, /command === "update_install"/);
+});
+
+test("the rail button shows only while a newer version is known", () => {
+  assert.equal(railUpdateKind(null), null);
+  for (const state of ["idle", "checking", "up_to_date", "not_configured", "failed"] as const) {
+    assert.equal(railUpdateKind(reply(state)), null, state);
+  }
+  for (const state of ["available", "downloading", "ready", "installing"] as const) assert.equal(railUpdateKind(reply(state)), state);
+  assert.equal(railUpdateKind({ ...reply("failed", "NETWORK"), available: available.available }), "failed");
 });

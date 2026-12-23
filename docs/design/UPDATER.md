@@ -15,7 +15,7 @@ Status: draft for owner review, 2026-11-23. Requirements: UPDATE-001..004 (SRS),
 
 ## Intent
 
-A tester who installed Kohbor from the invite-gated download can move to a newer signed build from inside the app, without visiting a website. The app never installs anything the owner did not sign, never interrupts a match, and never acts without the user's click.
+A tester who installed Kohbor from the invite-gated download can move to a newer signed build from inside the app, without visiting a website. The app never installs anything the owner did not sign, never interrupts a match, and never downloads or installs without the user's click.
 
 ## Decided (owner)
 
@@ -27,7 +27,8 @@ A tester who installed Kohbor from the invite-gated download can move to a newer
 | Signing | Updater key (minisign/Ed25519 via the Tauri signer). The owner generates and keeps the private key and gives the team only the public key. No Authenticode for now | 2026-11-14 |
 | Library | `tauri-plugin-updater` =2.14.1 behind the existing `updater` Cargo feature | 2026-11-23 |
 | Update host | A new public updates repository. `Freshair129/kohbor-releases` stays private for the invite-gated first download. The app holds no token | 2026-11-23 |
-| Consent | Ask each time. Automatic checking is off by default. The user turns it on or presses Check. Each download and each install needs its own click. Never offered or run while a match is in draft, pregame or live | 2026-11-23 |
+| Consent | Ask each time. Each download and each install needs its own click. Never offered or run while a match is in draft, pregame or live | 2026-11-23 |
+| Automatic check | On by default; the user can switch it off (owner in chat, 2026-12-24: "เปิดเป็นค่าเริ่มต้น"). Replaces the off-by-default part of the 2026-11-23 entry; the DECISION-LOG entry is not yet written | 2026-12-24 |
 
 ## Open (owner)
 
@@ -41,7 +42,7 @@ While the endpoint or the public key is `None`, the updater reports `NO_ENDPOINT
 
 1. **Trusted origin only (UPDATE-001).** The endpoint and public key are compile-time constants in `update.rs`. No renderer argument, setting or file can supply a URL, a key or a target path. The plugin verifies the signature of the downloaded artifact against the embedded public key before installing. Any network, parse or signature failure ends in a reason code and leaves the running app untouched.
 2. **States.** `idle → checking → up_to_date | available(version, notes) → downloading(progress) → ready → installing`, plus `failed(reason)`. Reasons use the existing constants: `BUILD_WITHOUT_UPDATER`, `NO_ENDPOINT`, `NO_PUBKEY`, `MATCH_ACTIVE`, `NETWORK`, `SIGNATURE`, `BAD_RESPONSE`, `BACKEND_UNAVAILABLE`.
-3. **Consent.** Check, Download and Install are three user actions. Automatic checking is a setting that defaults to off. When it is on, the app checks at most once per app start and once per 24 hours, and only shows the result; it never downloads by itself.
+3. **Consent.** Download and Install are user actions. Automatic checking is a saved setting that defaults to on. When it is on, the app checks at app start, at most once per start and once per 24 hours, except that it checks on every start while the last automatic check found an update (the host does not keep the result). It only shows the result; it never downloads by itself. A found update shows as a button on the right rail; the status bar shows the version and a manual check.
 4. **Safe timing (UPDATE-002).** While a match is in draft, pregame or live, check, download and install are refused with `MATCH_ACTIVE` and the UI says why. A download that is in progress when a match starts finishes but is not installed; install waits for the user after the match. The prompt never takes focus and never blocks local core.
 5. **Install.** The NSIS updater runs in passive mode, which closes Kohbor, installs and restarts. Before install the app stops its host threads the same way it does on Quit, so audio levels are restored (MEDIA-009).
 6. **Versions.** Only a strictly newer SemVer than the running version is offered (`update::is_newer`). The app never accepts a downgrade from the manifest (UPDATE-004 failure behaviour).

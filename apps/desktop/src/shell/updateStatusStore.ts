@@ -15,7 +15,7 @@ export interface UpdateStatusSnapshot {
   pending: UpdateCommand | null;
   /** Result of the last "open the release page" fallback action. */
   page?: ReleasePageReply | null;
-  /** The session-only consent toggle defaults off because current settings persist locale only. */
+  /** Check when the app opens: on unless the player switched it off (owner, 2026-12-24). */
   automaticChecksEnabled?: boolean;
   setAutomaticChecksEnabled?: (enabled: boolean) => Promise<void>;
   /** Separate user action from installation; the host keeps download and install as separate stages. */
@@ -24,41 +24,37 @@ export interface UpdateStatusSnapshot {
 
 const AUTO_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1_000;
 const AUTO_CHECK_LAST_AT_KEY = "kohbor.update.last-automatic-check-at";
-let autoCheckAttemptedThisStart = false;
-let lastAutoCheckAt: number | null = null;
+const AUTO_CHECK_KEY = "kohbor.update.automatic-check";
+/** Set while the last automatic check found a newer version, so the next start asks again. */
+const AUTO_CHECK_FOUND_KEY = "kohbor.update.found";
 
-function readLastAutoCheckAt(): number | null {
-  if (typeof window !== "undefined") {
-    try {
-      const stored = window.localStorage.getItem(AUTO_CHECK_LAST_AT_KEY);
-      if (stored !== null) {
-        const timestamp = Number(stored);
-        if (Number.isSafeInteger(timestamp) && timestamp > 0) return timestamp;
-      }
-    } catch {
-      // Local storage can be unavailable in restricted browser contexts; retain the process limit.
-    }
-  }
-  return lastAutoCheckAt;
+export interface UpdateStoreOptions {
+  storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">;
+  now?: () => number;
 }
 
-function rememberLastAutoCheckAt(timestamp: number): void {
-  lastAutoCheckAt = timestamp;
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(AUTO_CHECK_LAST_AT_KEY, String(timestamp));
-    } catch {
-      // The per-app-start guard remains active when persistent storage is unavailable.
-    }
-  }
+function windowStorage(): UpdateStoreOptions["storage"] {
+  try { return typeof window === "undefined" ? undefined : window.localStorage; } catch { return undefined; }
 }
 
-export function createUpdateStatusStore(invoke: UpdateInvoke) {
+export function createUpdateStatusStore(invoke: UpdateInvoke, options: UpdateStoreOptions = {}) {
+  const storage = options.storage ?? windowStorage();
+  const clock = options.now ?? Date.now;
+  // Local storage can be unavailable; the values then last for this run only.
+  const memory = new Map<string, string>();
+  const read = (key: string): string | null => {
+    try { return storage?.getItem(key) ?? memory.get(key) ?? null; } catch { return memory.get(key) ?? null; }
+  };
+  const write = (key: string, value: string | null): void => {
+    if (value === null) memory.delete(key); else memory.set(key, value);
+    try { if (value === null) storage?.removeItem(key); else storage?.setItem(key, value); } catch { /* kept in memory */ }
+  };
+  let autoCheckAttempted = false;
   let snapshot: UpdateStatusSnapshot = {
     reply: null,
     error: false,
     pending: null,
-    automaticChecksEnabled: false,
+    automaticChecksEnabled: read(AUTO_CHECK_KEY) !== "off",
   };
   let mounted = false;
   let statusPoll: number | null = null;
@@ -89,18 +85,28 @@ export function createUpdateStatusStore(invoke: UpdateInvoke) {
     }
   };
 
-  const setAutomaticChecksEnabled = async (enabled: boolean): Promise<void> => {
-    publish({ ...snapshot, automaticChecksEnabled: enabled });
-    if (!enabled || snapshot.pending !== null || autoCheckAttemptedThisStart) return;
-    if (snapshot.reply?.match_active || snapshot.reply?.reason === "MATCH_ACTIVE") return;
-    const now = Date.now();
-    const lastCheck = readLastAutoCheckAt();
-    if (lastCheck !== null && now - lastCheck < AUTO_CHECK_INTERVAL_MS) return;
+  const automaticCheck = async (): Promise<void> => {
+    if (!snapshot.automaticChecksEnabled || snapshot.pending !== null || autoCheckAttempted) return;
+    if (snapshot.reply === null || snapshot.reply.state === "not_configured") return;
+    if (snapshot.reply.match_active || snapshot.reply.reason === "MATCH_ACTIVE") return;
+    const now = clock();
+    const lastCheck = Number(read(AUTO_CHECK_LAST_AT_KEY) ?? Number.NaN);
+    // Once a day, except while an update is waiting: the host forgets it when the app closes.
+    if (read(AUTO_CHECK_FOUND_KEY) === null && now - lastCheck < AUTO_CHECK_INTERVAL_MS) return;
 
-    autoCheckAttemptedThisStart = true;
-    rememberLastAutoCheckAt(now);
-    // Consent only authorizes a check. The automatic path never invokes download or install.
+    autoCheckAttempted = true;
+    write(AUTO_CHECK_LAST_AT_KEY, String(now));
+    // The automatic path only checks. It never invokes download or install.
     await request("update_check");
+    const state = snapshot.reply?.state;
+    if (state === "available") write(AUTO_CHECK_FOUND_KEY, "1");
+    else if (state === "up_to_date") write(AUTO_CHECK_FOUND_KEY, null);
+  };
+
+  const setAutomaticChecksEnabled = async (enabled: boolean): Promise<void> => {
+    write(AUTO_CHECK_KEY, enabled ? null : "off");
+    publish({ ...snapshot, automaticChecksEnabled: enabled });
+    await automaticCheck();
   };
 
   const refreshStatus = async (): Promise<void> => {
@@ -132,6 +138,7 @@ export function createUpdateStatusStore(invoke: UpdateInvoke) {
       if (mounted) return;
       mounted = true;
       await request("update_status");
+      if (mounted) await automaticCheck();
       if (mounted && typeof window !== "undefined" && statusPoll === null) {
         statusPoll = window.setInterval(() => {
           const state = snapshot.reply?.state;

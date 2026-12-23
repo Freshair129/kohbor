@@ -41,6 +41,7 @@ import { deriveAppVersionView } from "./shell/appVersionModel";
 import { AboutPanel } from "./shell/VersionInfo";
 import { UpdateControl } from "./shell/UpdateControl";
 import { useUpdateStatus } from "./shell/useUpdateStatus";
+import { updateCopy } from "./shell/updateCopy";
 import { useDeveloperMode } from "./shell/useDeveloperMode";
 import { LogsTab } from "./logs/LogsTab";
 import { AccountPage } from "./account/AccountPages";
@@ -74,6 +75,7 @@ import { SecondMonitorToggle } from "./live/SecondMonitorToggle";
 import { isMatchRunning, pinnedSecondMonitorSide } from "./live/secondMonitorModel";
 import { StatusLine } from "./shell/StatusLine";
 import { StatusFooter } from "./shell/StatusFooter";
+import { FooterVersion } from "./shell/FooterVersion";
 import { useResources } from "./live/useResources";
 import { usePreviewMetrics } from "./live/previewMetricsStore";
 import { footerStateLabel } from "./shell/statusFooterModel";
@@ -533,6 +535,13 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
                       <small>{displayLocale === "th" ? "เปลี่ยนภาษาของหน้าตั้งค่าและส่วนติดต่อแอป" : "Changes the language used across the app."}</small>
                     </label>
                     <label className="settings-field-row">
+                      <span className="settings-field-label">{displayLocale === "th" ? "อัปเดตแอป" : "App updates"}</span>
+                      <span className="settings-field-control"><input type="checkbox" checked={update.automaticChecksEnabled ?? false}
+                        onChange={event => { void update.setAutomaticChecksEnabled?.(event.currentTarget.checked); }} />
+                        {updateCopy(displayLocale).autoCheck}</span>
+                      <small>{updateCopy(displayLocale).autoCheckHint}</small>
+                    </label>
+                    <label className="settings-field-row">
                       <span className="settings-field-label">{displayLocale === "th" ? "ชื่อ Steam" : "Steam name"}</span>
                       <span className="settings-field-control"><input type="checkbox" checked={steamName.show} onChange={event => steamName.change(event.currentTarget.checked)} />
                         {displayLocale === "th" ? "แสดงชื่อ Steam" : "Show Steam name"}</span>
@@ -619,6 +628,7 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
             liveMatch={accountHandoffBlocked ?? undefined} back={() => navigate(DEFAULT_SHELL_DESTINATION)} />}
         </section>
         <StatusFooter dock={<VoiceHud locale={displayLocale} onOpenSettings={openVoiceSettings} />}
+          version={<FooterVersion appVersion={version} locale={displayLocale} snapshot={update} check={update.check} openReleasePage={update.openReleasePage} />}
           statusLabel={hostLost ? (displayLocale === "th" ? "ออฟไลน์" : "Offline") : footerStateLabel(capture?.phase ?? null, displayLocale)}
           tone={hostLost ? "stale" : headerState.capture.tone}
           resources={hostLost ? null : resources.current} resourceSummary={resources.summary}
@@ -631,7 +641,7 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
             receivedTitle: `${displayLocale === "th" ? "FPS ภาพที่หน้าต่างได้รับ" : "Frames received per second by the window"}. ${previewRateTooltip(displayLocale)}`,
             paintedTitle: `${displayLocale === "th" ? "FPS ภาพที่หน้าต่างวาด" : "Frames painted per second by the window"}. ${previewRateTooltip(displayLocale)}` }} />
       </main>
-      <RailRight account={account} port={accountPort} version={version} locale={displayLocale}
+      <RailRight updater={update} onUpdateDetails={() => navigate("status")} account={account} port={accountPort} version={version} locale={displayLocale}
         steamName={steamPersonaName(steamStatus, steamName.show)} showSteamName={steamName.show}
         labels={{ button: text.shell.accountButton, menu: text.shell.accountMenu, account: text.shell.accountProfile,
           settings: text.shell.destinations.settings, signIn: text.shell.signIn, signOut: text.shell.signOut,
