@@ -1413,8 +1413,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 38862,
-      "sha256": "c276731345bc3924218d0e978d4002dfb62212c8646b04a15eb1ff6317441c17"
+      "bytes": 39821,
+      "sha256": "d503b46dfa7cc433110e0152444b4bb59cafb3a21b066fd9b20ae3fd21b4b183"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -14288,8 +14288,8 @@
     },
     {
       "path": "apps/desktop/src/live/secondMonitor.css",
-      "bytes": 19621,
-      "sha256": "85dfaf6f7a7d1f14fdcea9bacbd90631250fbf45d0aefe0ec6ba024e760591eb"
+      "bytes": 19718,
+      "sha256": "9d646314ac35d712e9dc861fec6284090a0224dc4156838576b6b3fdaacc864f"
     },
     {
       "path": "apps/desktop/src/live/secondMonitorCards.ts",
@@ -15032,6 +15032,11 @@
       "sha256": "18f978a76127b9bbe8423db1b385f8a1493cbf4c89631462f033f83d74dcf348"
     },
     {
+      "path": "apps/desktop/src/shell/FooterVersion.tsx",
+      "bytes": 1535,
+      "sha256": "2c3843e444cf3b7fc7f7debe0647565b066f9f9e0accdec4832526d9e6b0e74f"
+    },
+    {
       "path": "apps/desktop/src/shell/GameSelector.tsx",
       "bytes": 4903,
       "sha256": "bfda373b132e419807203ae990146b4053e178244e5e7d4b445fb381c3161a3c"
@@ -15058,13 +15063,18 @@
     },
     {
       "path": "apps/desktop/src/shell/RailRight.tsx",
-      "bytes": 1954,
-      "sha256": "0b7915ab3e750e22892b3b8f0e9cfb5fdb1abb3bbee3f4bb157a76005f23382d"
+      "bytes": 2179,
+      "sha256": "25b8cd9389c049171c5353cbbab55a21c04c39f060958d5790808ce565a42a37"
+    },
+    {
+      "path": "apps/desktop/src/shell/RailUpdate.tsx",
+      "bytes": 4192,
+      "sha256": "ff595353a641c9a4eeaa47f296c515bdf6ce8886c68b58338880f22476cd5db1"
     },
     {
       "path": "apps/desktop/src/shell/StatusFooter.tsx",
-      "bytes": 3796,
-      "sha256": "e50bfa805a3a3a059a143afb0e44c671640621e681ef871e26662ca2fc9d5a7d"
+      "bytes": 3892,
+      "sha256": "41ab4c4c73d25c650e82a61a7cd7bc37d8419163b3b9de31ffb9d2b44354a9b5"
     },
     {
       "path": "apps/desktop/src/shell/StatusLine.tsx",
@@ -15132,6 +15142,11 @@
       "sha256": "c5196b776a696336585078906f87b9ebe77a389b7dad46c9a11be7be0f7a3e1e"
     },
     {
+      "path": "apps/desktop/src/shell/railUpdateModel.ts",
+      "bytes": 564,
+      "sha256": "59c6833969dc20ada573c783ce2b0bd22b50be11b2a45337f422e027e10b05c2"
+    },
+    {
       "path": "apps/desktop/src/shell/state.ts",
       "bytes": 7664,
       "sha256": "afb631c24c8a00fd5583ac7d44c0a2d41cdf6845799263f270a0ab99020ad83a"
@@ -15143,8 +15158,8 @@
     },
     {
       "path": "apps/desktop/src/shell/statusFooter.css",
-      "bytes": 2149,
-      "sha256": "f35683cf7c921a2a0aa96a633081576e22dfa33955c96c60175bccb92c602b94"
+      "bytes": 2782,
+      "sha256": "b50abcec90a99b8b03156150861fb20221609b6a1ca0cc7bcee334ed17154a0b"
     },
     {
       "path": "apps/desktop/src/shell/statusFooterModel.ts",
@@ -15153,8 +15168,8 @@
     },
     {
       "path": "apps/desktop/src/shell/updateCopy.ts",
-      "bytes": 6768,
-      "sha256": "1c53f93c207b5d0e1cb27670798634ddb797bb17bcb05a7371b07e838f34341e"
+      "bytes": 7106,
+      "sha256": "df2b4d9d112e8babde22ebb4715c52275cc098f6051c1de0cafeb65fcb6ac34d"
     },
     {
       "path": "apps/desktop/src/shell/updateModel.ts",
@@ -15163,8 +15178,8 @@
     },
     {
       "path": "apps/desktop/src/shell/updateStatusStore.ts",
-      "bytes": 6999,
-      "sha256": "0929389b253172dffdd68592c78a3ba539b649990f37218e66e37bdda83c9512"
+      "bytes": 7920,
+      "sha256": "55ef4050016c7b3ba444360958a7bc3f74c92beacfc2cabce78c8ede122d0910"
     },
     {
       "path": "apps/desktop/src/shell/useAppVersion.ts",
@@ -15178,8 +15193,8 @@
     },
     {
       "path": "apps/desktop/src/shell/useUpdateStatus.ts",
-      "bytes": 811,
-      "sha256": "f0d8a9c59f93ed301aaa715f4ee5d76f025b6070914881730b3732a0760b7621"
+      "bytes": 815,
+      "sha256": "ca76e2e6c8860feaaf9ee297c78e4d1e1293a150b5a09baf980e88b9b23f973a"
     },
     {
       "path": "apps/desktop/src/showHotkey.ts",
@@ -15243,8 +15258,8 @@
     },
     {
       "path": "apps/desktop/src/styles.css",
-      "bytes": 78402,
-      "sha256": "c500cb06b50876cf4a995c9cd813b53b4850225ad84b64cd9002e4754954b6aa"
+      "bytes": 79753,
+      "sha256": "47ddb9e7d0a650781244f80191a88fb7c69ab7ca88091cec4a7febe060ee6d1d"
     },
     {
       "path": "apps/desktop/src/types.ts",
@@ -16213,8 +16228,8 @@
     },
     {
       "path": "apps/desktop/tests/update.test.ts",
-      "bytes": 14222,
-      "sha256": "04c6ec1731532bd4d118b267ba839fbbc667088eec6320f1748e24f76d38a695"
+      "bytes": 17083,
+      "sha256": "aa3cacfb4cb0bd612552b20b6c3513a373d362c40036a3941523be686c11e623"
     },
     {
       "path": "apps/desktop/tests/vite-slow-report.test.ts",
@@ -18283,8 +18298,8 @@
     },
     {
       "path": "docs/design/UPDATER.md",
-      "bytes": 6475,
-      "sha256": "97ebbcf81eae2e3e39b76e84bcc18a98134ae2692b07a8d3d9b5e394a3cd7952"
+      "bytes": 6909,
+      "sha256": "ccd4dfc09343c3284801c6e219ec3818ad984b6bd387895ab8ab4f3d111b77e8"
     },
     {
       "path": "docs/design/UX-SPEC.md",
