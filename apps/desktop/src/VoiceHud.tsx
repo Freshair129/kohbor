@@ -2,12 +2,25 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "./copy";
 import { voiceInvoke } from "./runtime";
 import {
-  BUDGET_MS, budgetRows, clampLevel, createVoiceHudController, DEFAULT_PTT_KEY, deriveTurn, dockChip, dockExpanded,
+  BUDGET_MS, budgetRows, clampLevel, createVoiceHudController, DEFAULT_PTT_KEY, deriveTurn, dockChip, dockExpanded, dockHidden,
   eventLogRows, failureLine, formatMs, formatSeconds, isBusy, pollIntervalMs, resultView, STEP_IDS, VOICE_HUD_COPY,
-  type PipelineStep, type TurnView, type VoiceLive,
+  type DockTone, type PipelineStep, type TurnView, type VoiceLive,
 } from "./voiceHudModel";
 import { createVoiceController, VOICE_COPY, type LastTurn, type VoiceStatus } from "./voiceModel";
 import "./voiceHud.css";
+
+/** The status the player closed the dock on; kept so it stays closed after a restart. */
+const CLOSED_KEY = "kohbor.voiceDock.closed";
+
+function readClosed(): DockTone | null {
+  try { return window.localStorage.getItem(CLOSED_KEY) as DockTone | null; } catch { return null; }
+}
+
+function writeClosed(tone: DockTone | null): void {
+  try {
+    if (tone === null) window.localStorage.removeItem(CLOSED_KEY); else window.localStorage.setItem(CLOSED_KEY, tone);
+  } catch { /* storage refused: the dock stays closed for this run only */ }
+}
 
 const WAITING_STEPS: PipelineStep[] = STEP_IDS.map((id) => ({ id, state: "waiting", ms: null, over: false }));
 
@@ -26,6 +39,7 @@ export function VoiceHud({ locale, onOpenSettings }: { locale: Locale; onOpenSet
   const [dismissedTurn, setDismissedTurn] = useState<number | null>(null);
   const [endedAt, setEndedAt] = useState<{ turn: number; at: number } | null>(null);
   const [now, setNow] = useState(() => performance.now());
+  const [closed, setClosed] = useState<DockTone | null>(readClosed);
   const seeded = useRef<number | null>(null);
   const latest = useRef({ status, live, expanded: false });
 
@@ -89,11 +103,22 @@ export function VoiceHud({ locale, onOpenSettings }: { locale: Locale; onOpenSet
     return () => { active = false; if (timer !== undefined) window.clearTimeout(timer); document.removeEventListener("visibilitychange", onVisible); };
   }, [hud]);
 
+  const tone = dockChip(status, locale, binding).tone;
+  const hidden = dockHidden({ closed, tone, busy });
+
+  // Another status than the one it was closed on: forget the choice, so the dock is back for good.
+  useEffect(() => {
+    if (closed !== null && !busy && tone !== closed && tone !== "unknown") { setClosed(null); writeClosed(null); }
+  }, [closed, tone, busy]);
+
+  if (hidden) return null;
+
   return (
     <VoiceHudView locale={locale} status={status} live={live} lastTurn={lastTurn} binding={binding} expanded={expanded}
       onExpand={() => { setPinned(true); setDismissedTurn(null); }}
       onCollapse={() => { setPinned(false); setDismissedTurn(live?.turn ?? 0); }}
-      onOpenSettings={onOpenSettings} />
+      onOpenSettings={onOpenSettings}
+      onClose={() => { setPinned(false); setClosed(tone); writeClosed(tone); }} />
   );
 }
 
@@ -107,16 +132,21 @@ export interface VoiceHudViewProps {
   onExpand: () => void;
   onCollapse: () => void;
   onOpenSettings: () => void;
+  onClose: () => void;
 }
 
 /** The dock as pure markup of its inputs (rendered by tests and by the mock page with fixed data). */
-export function VoiceHudView({ locale, status, live, lastTurn, binding, expanded, onExpand, onCollapse, onOpenSettings }: VoiceHudViewProps) {
+export function VoiceHudView({ locale, status, live, lastTurn, binding, expanded, onExpand, onCollapse, onOpenSettings, onClose }: VoiceHudViewProps) {
   const copy = VOICE_HUD_COPY[locale];
   const busy = live ? isBusy(live.state) : false;
   const turn: TurnView | null = live ? deriveTurn(live) : null;
   const chip = dockChip(status, locale, binding);
   const headline = busy && live ? VOICE_COPY[locale].chipBusy[live.state as keyof typeof VOICE_COPY.th.chipBusy] ?? chip.text : chip.text;
   const tone = busy ? "busy" : chip.tone;
+  // No close while a turn runs: the dock is what shows that the microphone is open.
+  const close = tone === "busy" ? null : (
+    <button type="button" className="voice-hud-close" aria-label={copy.close} title={copy.close} onClick={onClose}>×</button>
+  );
 
   if (!expanded) {
     return (
@@ -126,6 +156,7 @@ export function VoiceHudView({ locale, status, live, lastTurn, binding, expanded
           <span className="voice-hud-chip-text">{headline}</span>
           <kbd>{binding}</kbd>
         </button>
+        {close}
         {chip.needsSettings && (
           <button type="button" className="voice-hud-link" onClick={onOpenSettings}>{copy.openSettings}</button>
         )}
@@ -151,6 +182,7 @@ export function VoiceHudView({ locale, status, live, lastTurn, binding, expanded
         <kbd title={copy.keyHint}>{binding}</kbd>
         <button type="button" className="voice-hud-fold" aria-label={copy.collapse} title={copy.collapse}
           onClick={onCollapse}>v</button>
+        {close}
       </header>
       {chip.needsSettings && (
         <button type="button" className="voice-hud-link" onClick={onOpenSettings}>{copy.openSettings}</button>

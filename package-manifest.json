@@ -1488,8 +1488,8 @@
     },
     {
       "path": "apps/desktop/src/VoiceHud.tsx",
-      "bytes": 11682,
-      "sha256": "55f192e5f3e891b1c0eff32d3d1c2a32e0aed8bae403936f34cfb6916f471050"
+      "bytes": 13123,
+      "sha256": "fc969071caca29ee31cf40fffd6ad07053756b975be82b38e2a7b9d5f6cc0136"
     },
     {
       "path": "apps/desktop/src/VoiceSettings.tsx",
@@ -15263,13 +15263,13 @@
     },
     {
       "path": "apps/desktop/src/voiceHud.css",
-      "bytes": 8050,
-      "sha256": "422b5e6750baac47fd9c1a2d04ee2511e4f5d9c3a59d75dbb49ce5469f4917fb"
+      "bytes": 8524,
+      "sha256": "b88dc1a32ab7ae4b274325371342385ffbc18ec5ff9d096770eec95d50a7ff78"
     },
     {
       "path": "apps/desktop/src/voiceHudModel.ts",
-      "bytes": 28356,
-      "sha256": "3f2cfacf24ff0a747b16d938deea4ff211502ef5b9b5e03bc3295b1f655c1349"
+      "bytes": 28885,
+      "sha256": "8ce02d5e407baeeb1d0407571705bb42c7cfc9cca5cc9496391d3ff329de060c"
     },
     {
       "path": "apps/desktop/src/voiceModel.ts",
@@ -16223,8 +16223,8 @@
     },
     {
       "path": "apps/desktop/tests/voice-hud-render.test.ts",
-      "bytes": 9517,
-      "sha256": "6ebafe5a60d4cc696536b69df02f9f1a3bb37af8f0e4511a89ab4fda1bbef671"
+      "bytes": 10777,
+      "sha256": "0c106795dcb62331054728c63b3f49015d174edc70a33c9c5d2e4029577300ea"
     },
     {
       "path": "apps/desktop/tests/voice-hud.test.ts",
@@ -18698,8 +18698,8 @@
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 10552,
-      "sha256": "a6e069553f63ca630d153df4690f6e2dbb5268149b92d7a00b5172c6f421a205"
+      "bytes": 10771,
+      "sha256": "1a0cf34276fa852be75510a93d690c2780f011a8ea29bdb2149eb17db8923584"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",

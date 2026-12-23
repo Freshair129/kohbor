@@ -35,6 +35,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - Overlay, layout editor and objective-alert modules map to `apps/desktop/src-tauri/src/overlay.rs`, `apps/desktop/src/layoutEditor/`, `apps/desktop/src/HudStage.tsx` and [S6-OVERLAY-SLICE](../../design/S6-OVERLAY-SLICE.md); banner direction is the 1280x480 clip master and 640x240 stage, while code, S6 and [REMAINING-SYSTEM-DESIGN](../../design/REMAINING-SYSTEM-DESIGN.md) still list 720x220 and native safe-area measurement remains open (UI-001, UI-015; ALERT-008; DEC-DESIGN-SYSTEM-20261203).
 - Current-build owner/native acceptance, Windows measurements and source-wide implementation review remain pending; UI-045 renderer and local-voice host source/test paths exist without an evidence receipt, and native/acoustic acceptance is unrecorded ([SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md); UI-045; DEC-NATIVE-EVIDENCE; QUALITY-003; CARDS-REFRESH-B).
 - Language: the app default is English; the sign-in gate window has the switch and `apps/desktop/src/appLocale.ts` saves the choice and tells the other windows; some in-game overlay text is still Thai only (DEC-APP-LANGUAGE-20261223; DECISION-LOG).
+- The voice dock has a close button; a closed dock stays away, also after a restart, until the voice status changes or a turn runs (`apps/desktop/src/VoiceHud.tsx`, `dockHidden` in `apps/desktop/src/voiceHudModel.ts`).
 
 ## 4. Open questions
 
