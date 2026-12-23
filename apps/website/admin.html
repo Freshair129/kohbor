@@ -85,6 +85,7 @@
         <button type="button" class="ad-btn ad-primary" id="adSend" disabled><span class="th">ส่งคำเชิญ</span><span class="en">Send invites</span></button>
       </div>
       <p id="adSendMsg" class="ad-note" role="status" aria-live="polite"></p>
+      <p class="ad-smallprint ad-sender" hidden><span class="th">กำลังส่งจาก</span><span class="en">Sending from</span> <b></b></p>
     </section>
 
     <div class="ad-settings-grid">
@@ -100,6 +101,13 @@
         <button type="button" class="ad-btn ad-quiet" id="adTest" disabled><span class="th">ส่งอีเมลทดสอบหาตัวเอง</span><span class="en">Send a test to myself</span></button>
       </div>
       <p id="adTplMsg" class="ad-note" role="status" aria-live="polite"></p>
+      <p id="adTplWarn" class="ad-note ad-tplwarn" role="status" aria-live="polite" hidden></p>
+      <h3 class="ad-field"><span class="th">ตัวอย่างที่ผู้รับจะเห็น (ข้อมูลสมมติ)</span><span class="en">What a person receives (sample data)</span></h3>
+      <div class="ad-preview">
+        <p class="ad-smallprint"><span class="th">จาก</span><span class="en">From</span>: <span id="adPvFrom">—</span></p>
+        <p id="adPvSubject" class="ad-pv-subject"></p>
+        <p id="adPvBody" class="ad-pv-body"></p>
+      </div>
     </section>
 
     <section class="rg-card ad-batch ad-auto">
@@ -150,6 +158,7 @@
         <input id="fText" type="search" placeholder="อีเมลหรือชื่อ / Email or name" aria-label="ค้นหา / Search">
         <span id="fCount" class="ad-smallprint"></span>
       </div>
+      <p class="ad-smallprint ad-sender" hidden><span class="th">กำลังส่งจาก</span><span class="en">Sending from</span> <b></b></p>
       <p id="fSenders" class="ad-smallprint ad-senders"></p>
       <table class="ad-table ad-queue">
         <thead><tr>

@@ -260,6 +260,8 @@ The admin sign-in is kept in the browser (`localStorage`) for four hours from th
 
 Production 2026-12-23, queue table and four-hour sign-in: `kohbor-site-prototype-d3fmdhcd7`, from `75d934bf`; it replaced `kohbor-site-prototype-ow730fc97`. The signed-in view was not checked on the live site.
 
+The queue and settings tabs show the sending address (`alpha-admin` returns `mail_from` to the signed-in admin), and the template editor previews the filled-in mail with sample data and warns about any `{...}` other than `{name}`, `{email}` and `{link}`.
+
 ## Owner decisions this needs
 
 - Accept or change the design, and every line of Thai and English copy.

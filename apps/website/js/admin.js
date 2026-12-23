@@ -57,7 +57,7 @@
   var shown = null;
   function say(k) { shown = k; $('adMsg').textContent = k ? t(k) : ''; }
 
-  var session = null, renewing = null, token = null, queue = [], links = [], batch = [], batchNote = null, mailReady = false, busy = false, autoBusy = false;
+  var session = null, renewing = null, token = null, queue = [], links = [], batch = [], batchNote = null, mailReady = false, mailFrom = '', busy = false, autoBusy = false;
   var notes = {};
   var stats = null, statsOld = false, range = '7', asTable = false;
 
@@ -69,6 +69,7 @@
     Object.keys(notes).forEach(function (id) { if (notes[id]) $(id).textContent = t(notes[id][0], notes[id][1]); });
     render();
     showUntil();
+    preview();
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.addEventListener('click', function () { setLang(b.dataset.setLang); }); });
 
@@ -150,17 +151,38 @@
     };
   }
 
+  // The same three fields the server fills in; any other {…} goes out exactly as typed.
+  function preview() {
+    var sample = { name: lang === 'th' ? 'สมชาย ใจดี' : 'Alex Sample', email: 'tester@example.com', link: 'https://kohbor-site-prototype.vercel.app/get.html#' + (lang === 'th' ? 'ลิงก์เฉพาะคน' : 'personal-link') };
+    var subject = $('adSubject').value, body = $('adBody').value, unknown = [];
+    function fill(text) { return text.replace(/\{(name|email|link)\}/g, function (_, k) { return sample[k]; }); }
+    ((subject + ' ' + body).match(/\{[^{}]*\}/g) || []).forEach(function (m) {
+      if (!/^\{(name|email|link)\}$/.test(m) && unknown.indexOf(m) < 0) unknown.push(m);
+    });
+    $('adPvSubject').textContent = fill(subject);
+    $('adPvBody').textContent = fill(body);
+    $('adPvFrom').textContent = mailFrom ? 'เกาะเบาะ Kohbor <' + mailFrom + '>' : '—';
+    $('adTplWarn').hidden = !unknown.length;
+    $('adTplWarn').textContent = unknown.length ? (lang === 'th' ? 'ระบบไม่รู้จัก จะถูกส่งไปทั้งอย่างนั้น: ' : 'Not recognised, will be sent as typed: ') + unknown.join(' ') : '';
+    Array.prototype.forEach.call(document.querySelectorAll('.ad-sender'), function (p) {
+      p.hidden = !mailFrom; p.querySelector('b').textContent = mailFrom;
+    });
+  }
+  ['adSubject', 'adBody'].forEach(function (id) { $(id).addEventListener('input', preview); });
+
   function load() {
     say('loading');
     return call({ action: 'queue' }).then(function (b) {
       queue = Array.isArray(b.queue) ? b.queue : [];
       links = Array.isArray(b.links) ? b.links : [];
       mailReady = b.mail_ready === true;
+      mailFrom = typeof b.mail_from === 'string' ? b.mail_from : '';
       if (b.template && !$('adSubject').dataset.loaded) {
         $('adSubject').value = b.template.subject || '';
         $('adBody').value = b.template.body || '';
         $('adSubject').dataset.loaded = '1';
       }
+      preview();
       $('adSignin').hidden = true; $('adPanel').hidden = false;
       showUntil();
       say(null); render(); loadStats();

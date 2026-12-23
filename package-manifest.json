@@ -16258,13 +16258,13 @@
     },
     {
       "path": "apps/website/README.md",
-      "bytes": 25481,
-      "sha256": "d9eac8708160da8c0baad460c550d86447fe4ed09c76e6d5214b7e1210472e9c"
+      "bytes": 25737,
+      "sha256": "8579c5bc74cede65016661b11637f23a7e2d109c07052a3a8fc694c6f3d425e8"
     },
     {
       "path": "apps/website/admin.html",
-      "bytes": 16599,
-      "sha256": "564c76fc9cd26ff223ca0cb8ccf4630ef61526ed37128ea33cc31dc0e0e93931"
+      "bytes": 17504,
+      "sha256": "e36540ee984af13c6e8af11981dc11cb50123ea637d35218b5dccdea8e241d52"
     },
     {
       "path": "apps/website/assets/brand/icon-bowl-red.svg",
@@ -16373,8 +16373,8 @@
     },
     {
       "path": "apps/website/css/admin.css",
-      "bytes": 11468,
-      "sha256": "4ad62a493d36d61631b0ee616ac92da3a740407931e596472698677f9aacde08"
+      "bytes": 12020,
+      "sha256": "a315fd7fe07d72781fd7febe60ba1610239c8dc6db71e3522e1196a588868ef7"
     },
     {
       "path": "apps/website/css/register.css",
@@ -16403,8 +16403,8 @@
     },
     {
       "path": "apps/website/js/admin.js",
-      "bytes": 26370,
-      "sha256": "4d6f45b196005a213ec9af8413cabd85cd8e832625b003fd451bbcb042d1fb5b"
+      "bytes": 27994,
+      "sha256": "eeea5d1573e1ac7cb463878f24a319e4aada6355e9246009d5f0b3ae75e8eee3"
     },
     {
       "path": "apps/website/js/analytics.js",
@@ -19873,8 +19873,8 @@
     },
     {
       "path": "supabase/functions/alpha-admin/index.ts",
-      "bytes": 12517,
-      "sha256": "50304df94f30232285b217c5337a8ac0485dee093042d36dc83a360ec47e1825"
+      "bytes": 12568,
+      "sha256": "e3a9b3deefc81902698f68fdb1b099a476045dad0585c2eacd7cb74f9f5b29c6"
     },
     {
       "path": "supabase/functions/alpha-auto-invite/index.ts",
