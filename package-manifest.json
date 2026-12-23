@@ -18698,8 +18698,8 @@
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 10771,
-      "sha256": "1a0cf34276fa852be75510a93d690c2780f011a8ea29bdb2149eb17db8923584"
+      "bytes": 10657,
+      "sha256": "461e488f0239961c8e3376d5cb8597da479059248f6ed9886686fb076787d9b1"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",
