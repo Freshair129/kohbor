@@ -344,7 +344,7 @@ export function MinimapPanel({
     {pinnedAlerts}
   </MinimapStage>;
   const mapPane = (
-    <section className="live-map-pane" aria-label={locale === "en" ? "Live minimap and scoreboard" : "แผนที่ย่อสดและสกอร์บอร์ด"}>
+    <section className="live-map-pane" aria-label={locale === "en" ? "Live minimap and scoreboard" : "มินิแมปสดและสกอร์บอร์ด"}>
       {stackedPinned ? (
         <div className={`live-map-body is-pinned${stageOverride ? " is-draft" : ""}`} data-map-edge={mapEdge} data-last-seen={lastSeenLegend ? "legend" : undefined}>
           <div className="live-map-pinned-stack">
@@ -384,7 +384,7 @@ export function MinimapPanel({
   );
 
   return layout === "settings" ? (
-    <section className="live-capture-settings" aria-label={locale === "en" ? "Minimap capture settings" : "ตั้งค่าแผนที่ย่อและการจับภาพ"}>
+    <section className="live-capture-settings" aria-label={locale === "en" ? "Minimap capture settings" : "ตั้งค่ามินิแมปและการจับภาพ"}>
       {actions}
     </section>
   ) : layout === "pinned" ? (

@@ -52,14 +52,14 @@ export const sideName = (side: string) => (side === "dire" ? "Dire" : "Radiant")
 
 export function Pending({ ctx }: { ctx: TabContext }) {
   if (ctx.loading) return <StateNote reason={t(ctx.locale, "กำลังอ่านข้อมูลแมตช์…", "Reading match data…")} />;
-  return <StateNote reason={t(ctx.locale, "ยังไม่มีสรุปแมตช์ของรีเพลย์นี้ (กำลังแยกข้อมูลหรือแยกไม่สำเร็จ)", "No digest for this replay yet (still parsing or parsing failed)")} />;
+  return <StateNote reason={t(ctx.locale, "ยังไม่มีสรุปแมตช์ของรีเพลย์นี้ (กำลังวิเคราะห์ข้อมูลหรือวิเคราะห์ไม่สำเร็จ)", "No digest for this replay yet (still parsing or parsing failed)")} />;
 }
 
 /** Net-worth and experience lead per minute with kill marks. A minute without all ten heroes is a gap. */
 function LeadChart({ ctx, kind }: { ctx: TabContext; kind: "nw" | "xp" }) {
   const lead = useMemo(() => buildLeadSeries(ctx.digest), [ctx.digest]);
   const rows = lead[kind];
-  const title = kind === "nw" ? t(ctx.locale, "ส่วนต่างมูลค่าสุทธิ (Radiant − Dire)", "Net-worth lead (Radiant − Dire)") : t(ctx.locale, "ส่วนต่างค่าประสบการณ์ (Radiant − Dire)", "Experience lead (Radiant − Dire)");
+  const title = kind === "nw" ? t(ctx.locale, "ส่วนต่าง Net worth (Radiant − Dire)", "Net-worth lead (Radiant − Dire)") : t(ctx.locale, "ส่วนต่าง XP (Radiant − Dire)", "Experience lead (Radiant − Dire)");
   const known = rows.filter(row => row.lead !== null);
   if (lead.state !== "available" || known.length === 0) return <section className="a01-module"><header><h3>{title}</h3><SourceBadge locale={ctx.locale} /></header><StateNote reason={lead.reason ?? t(ctx.locale, "ไม่มีค่าครบทั้ง 10 ฮีโร่", "No minute has all ten heroes")} /></section>;
   const max = Math.max(1, ...known.map(row => Math.abs(row.lead as number)));
@@ -78,7 +78,7 @@ function LeadChart({ ctx, kind }: { ctx: TabContext; kind: "nw" | "xp" }) {
       {kills.map((seconds, index) => { const px = x(seconds / 60); return px >= 0 && px <= 600 ? <path key={index} className="a01-mark" d={`M${px - 3},132 L${px + 3},132 L${px},126 Z`} /> : null; })}
       {known.map(row => <circle key={row.minute} className="a01-hit" cx={x(row.minute)} cy={y(row.lead as number)} r="6" onClick={() => ctx.onSeek(row.minute * 60)}><title>{`${row.minute}m · ${row.lead}`}</title></circle>)}
     </svg>
-    <ul className="a01-legend"><li>{t(ctx.locale, "เหนือเส้นกลาง = Radiant นำ · ใต้เส้น = Dire นำ · ▲ = การสังหาร · ช่องว่าง = นาทีที่ฮีโร่ไม่ครบ 10 คน", "Above the line = Radiant leads · below = Dire leads · ▲ = a kill · gap = minute without all ten heroes")}</li></ul>
+    <ul className="a01-legend"><li>{t(ctx.locale, "เหนือเส้นกลาง = Radiant นำ · ใต้เส้น = Dire นำ · ▲ = คิล · ช่องว่าง = นาทีที่ฮีโร่ไม่ครบ 10 คน", "Above the line = Radiant leads · below = Dire leads · ▲ = a kill · gap = minute without all ten heroes")}</li></ul>
   </section>;
 }
 
@@ -115,7 +115,7 @@ function ScoreboardTable({ ctx, view, compact = false }: { ctx: TabContext; view
     {(["radiant", "dire"] as const).map(side => <div key={side} className="a01-table-wrap"><table data-side={side}>
       <caption>{sideName(side)}</caption>
       <thead><tr><th scope="col">{t(locale, "ฮีโร่", "Hero")}</th>
-        {view === "standard" ? <><th scope="col">Lv</th><th scope="col">K/D/A</th><th scope="col">NW</th><th scope="col">LH/DN</th><th scope="col">GPM</th>{!compact && <th scope="col">{t(locale, "ไอเท็ม", "Items")}</th>}</>
+        {view === "standard" ? <><th scope="col">Lv</th><th scope="col">K/D/A</th><th scope="col">NW</th><th scope="col">LH/DN</th><th scope="col">GPM</th>{!compact && <th scope="col">{t(locale, "ไอเทม", "Items")}</th>}</>
           : <><th scope="col">{t(locale, "ดาเมจใส่ฮีโร่", "Hero damage")}</th><th scope="col">{t(locale, "ดาเมจที่ได้รับ", "Damage received")}</th><th scope="col">{t(locale, "ทองที่เสียจากการตาย", "Death loss")}</th></>}
       </tr></thead>
       <tbody>{board[side].rows.map((row: any) => <tr key={row.heroId ?? row.slot} data-selected={ctx.selectedHeroIds.includes(row.heroId ?? "")} onClick={() => row.heroId && ctx.onSelectHero(row.heroId)}>
@@ -126,7 +126,7 @@ function ScoreboardTable({ ctx, view, compact = false }: { ctx: TabContext; view
           {cell(row.standard.netWorth, locale)}
           <td>{row.standard.lastHits.value ?? "—"} / {row.standard.denies.value ?? "—"}{row.standard.lastHits.final && <sup className="a01-final">{t(locale, "สุดท้าย", "final")}</sup>}</td>
           {cell(row.standard.gpm, locale)}
-          {!compact && <td>{!row.standard.items.known ? <span className="a01-unknown" title={row.standard.items.reason ?? undefined}>—</span> : row.standard.items.rows.length === 0 ? t(locale, "ไม่มีไอเท็ม", "No items")
+          {!compact && <td>{!row.standard.items.known ? <span className="a01-unknown" title={row.standard.items.reason ?? undefined}>—</span> : row.standard.items.rows.length === 0 ? t(locale, "ไม่มีไอเทม", "No items")
             : <ul className="a01-items">{row.standard.items.rows.map((item: { id: string; iconName: string | null; purchaseMinute: number | null }, index: number) => <li key={index} title={item.id}><img src={heroIcon("item", item.iconName ?? item.id)} alt={item.id} />{item.purchaseMinute !== null && <small>{item.purchaseMinute}m</small>}</li>)}</ul>}</td>}
         </> : <>{cell(row.damage.dealt, locale)}{cell(row.damage.received, locale)}{cell(row.damage.deathLoss, locale)}</>}
       </tr>)}
@@ -151,12 +151,12 @@ export function ScoreboardTab({ ctx }: { ctx: TabContext }) {
         {id === "standard" ? t(locale, "มาตรฐาน", "Standard") : id === "damage" ? t(locale, "ดาเมจ", "Damage") : t(locale, "ซัพพอร์ต", "Support")}</button>)}
     </div></div>
     {view === "support" ? <SupportPurchases digest={ctx.digest} /> : <ScoreboardTable ctx={ctx} view={view} />}
-    <p className="a01-caption">{t(locale, "คอลัมน์ที่ไบนารีรีเพลย์ไม่มี (ดาเมจอาคาร การรักษา บัฟ ส่วนร่วมการสังหาร) ยังไม่แสดงในช่วงนี้", "Columns the replay does not carry (building damage, healing, buffs, kill contribution) are not shown in this phase")}</p>
+    <p className="a01-caption">{t(locale, "คอลัมน์ที่ไบนารีรีเพลย์ไม่มี (ดาเมจอาคาร การรักษา บัฟ ส่วนร่วมในคิล) ยังไม่แสดงในช่วงนี้", "Columns the replay does not carry (building damage, healing, buffs, kill contribution) are not shown in this phase")}</p>
   </div>;
 }
 
 const KIND_TEXT: Record<LogEventKind, [string, string]> = {
-  kill: ["สังหารฮีโร่", "Hero kill"], building: ["อาคาร", "Building"], roshan: ["Roshan", "Roshan"], tormentor: ["Tormentor", "Tormentor"], rune: ["รูน", "Rune"],
+  kill: ["คิลฮีโร่", "Hero kill"], building: ["อาคาร", "Building"], roshan: ["Roshan", "Roshan"], tormentor: ["Tormentor", "Tormentor"], rune: ["รูน", "Rune"],
 };
 
 export function LogTab({ ctx }: { ctx: TabContext }) {
@@ -182,7 +182,7 @@ export function LogTab({ ctx }: { ctx: TabContext }) {
       </div>
       {log.reason && <StateNote reason={log.reason} />}
       {log.withoutTime > 0 && <p className="a01-caption">{t(locale, `${log.withoutTime} เหตุการณ์ไม่มีเวลา จึงไม่ถูกจัดลำดับ`, `${log.withoutTime} events have no time and are left out of the order`)}</p>}
-      {!allTen && <p className="a01-caption">{t(locale, "กรองตามฮีโร่ที่เลือก (การสังหารที่ผู้ฆ่าหรือเหยื่อเป็นฮีโร่ที่เลือก)", "Filtered by the selected heroes (kills where the killer or the victim is selected)")}</p>}
+      {!allTen && <p className="a01-caption">{t(locale, "กรองตามฮีโร่ที่เลือก (คิลที่ผู้ฆ่าหรือเหยื่อเป็นฮีโร่ที่เลือก)", "Filtered by the selected heroes (kills where the killer or the victim is selected)")}</p>}
       {shown.length === 0 ? <StateNote reason={t(locale, "ไม่มีเหตุการณ์ตามตัวกรองนี้", "No events match this filter")} /> : <ol className="a01-events">
         {shown.map((event, index) => <li key={`${event.kind}-${event.time}-${index}`} data-kind={event.kind}>
           <button type="button" onClick={() => ctx.onSeek(event.time)} title={t(locale, "ย้ายแถบเวลา", "Move the scrubber")}>{clockText(event.time)}</button>
@@ -191,7 +191,7 @@ export function LogTab({ ctx }: { ctx: TabContext }) {
           <button type="button" className="a01-link" onClick={() => ctx.onOpenInPlayback(event.time)}>{t(locale, "เปิดใน Playback", "Open in Playback")}</button>
         </li>)}
       </ol>}
-      <p className="a01-caption">{t(locale, "ไอเท็ม บายแบ็ก หยุดเกม และแชตไม่แสดงในช่วงนี้ และไม่อ่านแชตหรือชื่อผู้เล่นอื่น", "Items, buybacks, pauses and chat are not shown in this phase; other players' chat and names are never read")}</p>
+      <p className="a01-caption">{t(locale, "ไอเทม บายแบ็ก หยุดเกม และแชตไม่แสดงในช่วงนี้ และไม่อ่านแชตหรือชื่อผู้เล่นอื่น", "Items, buybacks, pauses and chat are not shown in this phase; other players' chat and names are never read")}</p>
     </section> : <section className="a01-module a01-kills" data-module="log-kills">
       <header><h3>{t(locale, "ใครฆ่าใคร", "Killer by victim")}</h3><SourceBadge locale={locale} /></header>
       {kills.state === "unknown" ? <StateNote reason={kills.reason ?? "—"} /> : <div className="a01-table-wrap"><table>
@@ -259,7 +259,7 @@ export function GraphsTab({ ctx }: { ctx: TabContext }) {
 
 const LAYERS = [
   { id: "movement", th: "การเคลื่อนที่", en: "Movement" },
-  { id: "deaths", th: "ตายและสังหาร", en: "Deaths and kills" },
+  { id: "deaths", th: "Deaths และ Kills", en: "Deaths and kills" },
   { id: "vision", th: "วิชั่น", en: "Vision" },
   { id: "objectives", th: "เป้าหมาย", en: "Objectives" },
 ] as const;
@@ -297,7 +297,7 @@ export function MapsTab({ ctx }: { ctx: TabContext }) {
       </div>
       <div className="a01-seg" role="group" aria-label={t(locale, "จัดวางแผนที่", "Map arrangement")}>
         <button type="button" aria-pressed={perTeam} disabled={!canSplit} onClick={() => setTwo(on => !on)}
-          title={canSplit ? undefined : t(locale, "ใช้ได้กับเลเยอร์การเคลื่อนที่และตายและสังหาร", "Available for the movement and deaths layers")}>{t(locale, "สองแผนที่ (ต่อทีม)", "Two maps (per team)")}</button>
+          title={canSplit ? undefined : t(locale, "ใช้ได้กับเลเยอร์การเคลื่อนที่และ Deaths และ Kills", "Available for the movement and deaths layers")}>{t(locale, "สองแผนที่ (ต่อทีม)", "Two maps (per team)")}</button>
       </div>
       <span className="a01-range">{ctx.range ? t(locale, `ช่วงเวลา ${clockText(ctx.range[0])}–${clockText(ctx.range[1])}`, `Range ${clockText(ctx.range[0])}–${clockText(ctx.range[1])}`) : t(locale, "ทั้งแมตช์ · ลากช่วงเวลาที่แถบเวลาเพื่อจำกัด", "Whole match · brush a range on the scrubber to limit")}</span>
     </div>

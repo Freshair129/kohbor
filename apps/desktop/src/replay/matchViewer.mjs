@@ -109,7 +109,7 @@ export function mountMatchView(root, bundle, { locale, markup, style, icon, stat
   const needsModifierReparse = modifierDataNeedsReparse(bundleSchema);
   const missingStatusNote = locale === "en"
     ? "Re-parse this replay with the new engine to include permanent buffs, auras and stack counts."
-    : "ต้องแยกรีเพลย์อีกครั้งด้วยเอนจินรุ่นใหม่ เพื่อแสดงบัฟถาวร ออร่า และจำนวนสแต็ก";
+    : "ต้องวิเคราะห์รีเพลย์อีกครั้งด้วยเอนจินรุ่นใหม่ เพื่อแสดงบัฟถาวร ออร่า และจำนวนสแต็ก";
   const template = window.document.createElement("template");
   template.innerHTML = markup;
   for (const element of template.content.querySelectorAll("[aria-label],[title]")) {
@@ -591,7 +591,7 @@ export function mountMatchView(root, bundle, { locale, markup, style, icon, stat
     const icd = s => { const v = h.icd[s] && h.icd[s][Math.floor(t)]; return v ? [Math.max(0, v[0] - frac), v[1]] : [0, 0]; };
     const item = (s, kind) => { const v = bySlot[s]; if (!v) return iconSlot(kind, null); const [cd, cl] = icd(s); return iconSlot(kind, nameOf(v[0]), {src: iconSrc(v[0]), cd, cl, ch: v[1] || ""}); };
     const f = findAt(h, t), nv = bySlot[16];
-    const neutral = nv ? (() => { const [cd, cl] = icd(16); return iconSlot("nt", nameOf(nv[0]), {src: iconSrc(nv[0]), cd, cl, extra: "ไอเทมป่า" + (f ? ` · enchantment ${f[2]} ระดับ ${f[3]} · ดรอปล่าสุด ${clk(f[0])}` : "")}); })() : iconSlot("nt", null);
+    const neutral = nv ? (() => { const [cd, cl] = icd(16); return iconSlot("nt", nameOf(nv[0]), {src: iconSrc(nv[0]), cd, cl, extra: "Neutral item" + (f ? ` · enchantment ${f[2]} ระดับ ${f[3]} · ดรอปล่าสุด ${clk(f[0])}` : "")}); })() : iconSlot("nt", null);
     const teamKey = h.team === 2 ? "radiant" : "dire";
     const cardWidth = Number.parseFloat(css(teamKey === "radiant" ? "--an-r-card-w" : "--an-d-card-w"))
       || Number.parseFloat(css("--an-card-w")) || 344;
@@ -604,7 +604,7 @@ export function mountMatchView(root, bundle, { locale, markup, style, icon, stat
       <div class="top" ${rowAttr("top")}><span class="nm">${esc(h.name ?? "—")}</span><span class="kd num" title="Kill / Death">${kills}/${deaths}</span><span class="num" title="Last hit / Deny">${fmt(lh)}/${fmt(dn)}</span><span class="num nw" title="Net worth">${Number.isFinite(nw) ? (nw >= 10000 ? (nw / 1000).toFixed(1) + "k" : fmt(nw)) : "—"}</span>${hdCell}</div>
       ${barsHTML(h, t, i, alive, hp, mhp, mp, mmp, rowAttr("bars"))}
       <div class="row ab" ${rowAttr("ab")}>${abil}<span class="mods">${S.display?.show?.status === false ? "" : visibleStatusHTML(modLayout)}${S.display?.show?.status !== false && modLayout.hiddenCount ? `<button type="button" class="status-overflow" data-status-overflow="${esc(String(h.pid))}" aria-label="${locale === "en" ? `Show ${modLayout.hiddenCount} more effects` : `แสดงสถานะเพิ่ม ${modLayout.hiddenCount} รายการ`}">${modLayout.overflow}</button>` : ""}</span></div>
-      <div class="row it" ${rowAttr("it")}>${[0, 1, 2, 3, 4, 5].map(s => item(s, "it")).join("")}<span class="bp">${[6, 7, 8].map(s => item(s, "bk")).join("")}</span>${item(15, "tp")}${neutral}${f && nv ? `<span class="enh" title="Enchantment ของไอเทมป่า">${esc(f[2])} ${f[3]}</span>` : ""}<span class="gold num" title="ทองในมือ">${fmt(gold)}</span></div>
+      <div class="row it" ${rowAttr("it")}>${[0, 1, 2, 3, 4, 5].map(s => item(s, "it")).join("")}<span class="bp">${[6, 7, 8].map(s => item(s, "bk")).join("")}</span>${item(15, "tp")}${neutral}${f && nv ? `<span class="enh" title="Enchantment ของ Neutral item">${esc(f[2])} ${f[3]}</span>` : ""}<span class="gold num" title="ทองในมือ">${fmt(gold)}</span></div>
       ${statsHTML(h, i, rowAttr("st"))}
       ${derivedHTML(h, i, t, rowAttr("dv"))}`;
   }
@@ -1172,7 +1172,7 @@ export function mountMatchView(root, bundle, { locale, markup, style, icon, stat
       const k = tlHit(x, y); let html = null, px = x, py = y;
       if (k){
         html = `<b>${esc(k.hero.name)}</b> · ${k.items.length} ชิ้น<div class="tl-tip-items">` +
-          k.items.map(b => `<div><img src="${iconSrc(b[1])}" alt=""><span class="num">${clk(b[0])}</span>${esc(nameOf(b[1]))}${b[2] === "find" ? ` <span style="color:var(--good)">(ไอเทมป่า · ${esc(b[3])} ${b[4]})</span>` : isConsumableItem(patchData, b[1]) ? ' <span style="color:var(--muted)">(ของใช้)</span>' : ""}</div>`).join("") + "</div>";
+          k.items.map(b => `<div><img src="${iconSrc(b[1])}" alt=""><span class="num">${clk(b[0])}</span>${esc(nameOf(b[1]))}${b[2] === "find" ? ` <span style="color:var(--good)">(Neutral item · ${esc(b[3])} ${b[4]})</span>` : isConsumableItem(patchData, b[1]) ? ' <span style="color:var(--muted)">(ของใช้)</span>' : ""}</div>`).join("") + "</div>";
         px = k.x; py = k.y - BUB;
       } else if (x > LABEL){
         const row = Math.floor((y - TOP) / ROW), h = TL.rows[row];

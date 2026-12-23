@@ -118,7 +118,7 @@ function ObjectiveAlertSettings({ locale }: { locale: Locale }) {
           <table className="objective-settings-table">
             <thead>
               <tr>
-                <th scope="col">{locale === "th" ? "วัตถุประสงค์" : "Objective"}</th>
+                <th scope="col">{"Objective"}</th>
                 <th scope="col">{copy.leadTimeSlot(1)}</th>
                 <th scope="col">{copy.leadTimeSlot(2)}</th>
                 <th scope="col">{copy.leadTimeHelp}</th>

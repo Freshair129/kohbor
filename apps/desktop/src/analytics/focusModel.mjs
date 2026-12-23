@@ -9,7 +9,7 @@ export const UNKNOWN_MARK = "—";
 /** Phase boundaries of UI-029 (DEC-ANALYTICS-V2 decision 7): 10:00 and 25:00. `from` null = from the first sample; `to` null = to the match end. */
 export const FOCUS_PHASES = Object.freeze([
   { id: "start", th: "ก่อนเริ่ม", en: "Start", from: null, to: 0 },
-  { id: "laning", th: "ช่วงยืนเลน", en: "Laning", from: 0, to: 600 },
+  { id: "laning", th: "Laning", en: "Laning", from: 0, to: 600 },
   { id: "mid", th: "กลางเกม", en: "Mid", from: 600, to: 1500 },
   { id: "late", th: "ท้ายเกม", en: "Late", from: 1500, to: null },
 ]);
@@ -17,19 +17,19 @@ export const FOCUS_PHASES = Object.freeze([
 /** The per-minute series values of the recap. `key` is the digest `series_per_min` field. */
 export const RECAP_METRICS = Object.freeze([
   { id: "level", key: "lvl", th: "เลเวล", en: "Level" },
-  { id: "netWorth", key: "nw", th: "มูลค่าสุทธิ", en: "Net worth" },
-  { id: "lastHits", key: "lh", th: "ลาสต์ฮิต", en: "Last hits" },
-  { id: "denies", key: "dn", th: "ดีไนย์", en: "Denies" },
-  { id: "kills", key: "k", th: "สังหาร (K)", en: "Kills (K)" },
-  { id: "deaths", key: "d", th: "ตาย (D)", en: "Deaths (D)" },
+  { id: "netWorth", key: "nw", th: "Net worth", en: "Net worth" },
+  { id: "lastHits", key: "lh", th: "Last hits", en: "Last hits" },
+  { id: "denies", key: "dn", th: "Denies", en: "Denies" },
+  { id: "kills", key: "k", th: "Kills (K)", en: "Kills (K)" },
+  { id: "deaths", key: "d", th: "Deaths (D)", en: "Deaths (D)" },
 ]);
 
 export const NEEDS_PICK = Object.freeze({
   th: "ไม่ทราบฮีโร่ของฉันในแมตช์นี้ — เลือกฮีโร่หนึ่งตัวที่แถบด้านบนเพื่อดูโฟกัส",
   en: "Own hero unknown for this match — pick one hero in the bar above to focus on",
 });
-export const OLD_DIGEST_REASON = "ดิเจสต์รุ่นเก่าไม่มีค่ารายนาทีนี้ / this digest was written before the per-minute series extension";
-export const SERIES_MISSING_REASON = "ไม่มีค่ารายนาทีของฮีโร่นี้ในดิเจสต์ / no per-minute series for this hero in the digest";
+export const OLD_DIGEST_REASON = "ข้อมูลสรุปแมตช์รุ่นเก่าไม่มีค่ารายนาทีนี้ / this digest was written before the per-minute series extension";
+export const SERIES_MISSING_REASON = "ไม่มีค่ารายนาทีของฮีโร่นี้ในข้อมูลสรุปแมตช์ / no per-minute series for this hero in the digest";
 export const NO_DIGEST_REASON = "ยังไม่มีสรุปแมตช์ของรีเพลย์นี้ / no digest for this replay yet";
 export const DEATHS_MISSING_REASON = "ไม่มีรายการตายในรีเพลย์นี้ / the replay carries no death list";
 export const GOLD_LOST_REASON = "ไม่มีค่าทองที่เสียในรีเพลย์รุ่นนี้ (ต้อง schema 3.3 ขึ้นไป) / gold lost is not recorded (needs schema 3.3 or newer)";
@@ -76,7 +76,7 @@ function seriesValue(row, key) {
   if (finite(value) && value >= 0) return known(value);
   const reason = row[`${key}_reason`];
   if (typeof reason === "string" && reason.length > 0) return unknown(reason);
-  return unknown(key in row ? "ค่านี้ไม่มีในดิเจสต์ / the digest has no value here" : OLD_DIGEST_REASON);
+  return unknown(key in row ? "ค่านี้ไม่มีในข้อมูลสรุปแมตช์ / the digest has no value here" : OLD_DIGEST_REASON);
 }
 
 /**
@@ -131,7 +131,7 @@ const pick = (locale, th, en) => (locale === "th" ? th : en);
 /** Table view of the recap: one row per phase, one column per value, plus the items bought in the phase. */
 export function recapTable(model, locale = "en") {
   if (model.state !== "available") return { columns: [], rows: [] };
-  const columns = [pick(locale, "ช่วง", "Phase"), ...RECAP_METRICS.map(metric => pick(locale, metric.th, metric.en)), pick(locale, "ไอเท็มที่ซื้อ", "Items bought")];
+  const columns = [pick(locale, "ช่วง", "Phase"), ...RECAP_METRICS.map(metric => pick(locale, metric.th, metric.en)), pick(locale, "ไอเทมที่ซื้อ", "Items bought")];
   const rows = model.phases.map(phase => [
     pick(locale, phase.th, phase.en),
     ...RECAP_METRICS.map(metric => (phase.metrics[metric.id].value === null ? UNKNOWN_MARK : String(Math.round(phase.metrics[metric.id].value)))),

@@ -467,9 +467,9 @@ export function nextRuneLabel(labels: readonly CountdownLabel[]): CountdownLabel
 export function objectiveShortName(objective: CountdownObjective, locale: "th" | "en"): string {
   const th = locale === "th";
   switch (objective) {
-    case "power_rune": return th ? "รูนพลัง" : "Power";
-    case "bounty_rune": return th ? "รูนทอง" : "Bounty";
-    case "wisdom_rune": return th ? "รูนปัญญา" : "Wisdom";
-    case "lotus": return th ? "บัว" : "Lotus";
+    case "power_rune": return th ? "Power rune" : "Power";
+    case "bounty_rune": return th ? "Bounty rune" : "Bounty";
+    case "wisdom_rune": return th ? "Wisdom rune" : "Wisdom";
+    case "lotus": return "Lotus";
   }
 }

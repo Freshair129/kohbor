@@ -129,10 +129,10 @@ export function ReplayHeatmapPanel({ locale, entries, openBundle, onClose, onOpe
   };
 
   return (
-    <section className="analytics-heatmap a01-heat" aria-label={t(locale, "แผนที่ความร้อนข้ามแมตช์", "Cross-match heatmap")}>
+    <section className="analytics-heatmap a01-heat" aria-label={t(locale, "Heatmap ข้ามแมตช์", "Cross-match heatmap")}>
       <div className="a01-heat-side" hidden={!filterOpen} id="a01-heatmap-filter">
         <header className="a01-heat-head">
-          <strong>{t(locale, "ฮีทแมปข้ามแมตช์ (แพตช์เดียว)", "Cross-match heatmap (one patch)")}</strong>
+          <strong>{t(locale, "Heatmap ข้ามแมตช์ (แพตช์เดียว)", "Cross-match heatmap (one patch)")}</strong>
           {onClose && <button type="button" onClick={onClose}>{t(locale, "ปิด", "Close")}</button>}
         </header>
         <p role="note" className="a01-caption">{HEATMAP_SOURCE_LABEL[locale]}</p>
@@ -176,7 +176,7 @@ export function ReplayHeatmapPanel({ locale, entries, openBundle, onClose, onOpe
           {shown.result.skipped.length > 0 && <p role="status" className="a01-caption">{t(locale, `ข้าม ${shown.result.skipped.length} แมตช์ (ไม่ทราบฮีโร่ของคุณ)`, `${shown.result.skipped.length} matches skipped (own hero unknown)`)}</p>}
           {shown.result.outside + shown.result.pinsOutside > 0 && <p role="status" className="a01-caption">{t(locale, `จุดนอกแผนที่ ${shown.result.outside + shown.result.pinsOutside} จุดไม่ถูกวาด`, `${shown.result.outside + shown.result.pinsOutside} points outside the map were not drawn`)}</p>}
           <canvas ref={canvas} width={CANVAS} height={CANVAS} className="a01-heat-canvas" data-clickable={onOpenMatch ? "true" : undefined} onClick={openFromPin}
-            aria-label={t(locale, "ฮีทแมปและจุดตายรวมหลายแมตช์", "Merged heatmap and death pins across matches")} />
+            aria-label={t(locale, "Heatmap และจุดตายรวมหลายแมตช์", "Merged heatmap and death pins across matches")} />
           <p className="a01-caption">{t(locale, "ค่าปรับแผนที่ 7.42 ยังไม่ได้ตรวจกับรีเพลย์ 7.42 ความคลาดเคลื่อนที่คาดไว้ราว 4 พิกเซล ห้ามอ้างว่าแม่นยำทางภาพ", "The 7.42 map calibration is not validated against a 7.42 replay (expected error about 4 px); do not read it as visually exact.")} {DEATH_PIN_SOURCE}</p>
           {onOpenMatch && <ul className="a01-heat-matches" aria-label={t(locale, "แมตช์ในแผนที่นี้", "Matches in this map")}>
             {shown.result.used.map(key => { const entry = entries.find(item => item.match_id === key); const time = entry ? replayEntryTimeMs(entry) : null;
@@ -187,7 +187,7 @@ export function ReplayHeatmapPanel({ locale, entries, openBundle, onClose, onOpe
           <div className="a01-state a01-heat-empty" role="status">
             <i className="a01-state-mark" aria-hidden="true">i</i>
             <p className="a01-state-text">
-              <span>{ready.length === 0 ? t(locale, "ยังไม่มีรีเพลย์ที่พร้อมดู แยกรีเพลย์ในแท็บแมตช์ก่อน", "No replay is ready yet. Parse a replay on the Matches section first.") : t(locale, "ยังไม่ได้เลือกแมตช์", "No match selected yet")}</span>
+              <span>{ready.length === 0 ? t(locale, "ยังไม่มีรีเพลย์ที่พร้อมดู วิเคราะห์รีเพลย์ในแท็บแมตช์ก่อน", "No replay is ready yet. Parse a replay on the Matches section first.") : t(locale, "ยังไม่ได้เลือกแมตช์", "No match selected yet")}</span>
               {ready.length > 0 && <small>{t(locale, "ติ๊กแมตช์ทางซ้ายอย่างน้อยหนึ่งรายการ แล้วกด “แสดง”", "Tick at least one match on the left, then press “Show”")}</small>}
             </p>
           </div>

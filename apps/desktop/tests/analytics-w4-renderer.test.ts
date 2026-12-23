@@ -101,7 +101,7 @@ test("reference charts resolve only points present in the selected match and dig
     name: "Axe · nw", points: [{ x: 0, y: 100 }, { x: 1, y: 120 }, { x: 2, y: 140 }],
   });
   assert.deepEqual(resolve({ ref: "advantage_per_min", metric: "nw" }), {
-    name: "ส่วนต่างมูลค่าสุทธิ · Radiant", points: [{ x: 0, y: 50 }],
+    name: "ส่วนต่าง Net worth · Radiant", points: [{ x: 0, y: 50 }],
   });
   assert.equal(resolve({ ref: "hero_series", hero: "missing", metric: "nw" }), null);
 });

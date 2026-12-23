@@ -48,7 +48,7 @@ export function PerformanceView({ locale, model }: { locale: Locale; model: Perf
       </tr>)}</tbody>
     </table></div>
     <LeftOut locale={locale} model={model} />
-    <p className="a01-caption">{t(locale, "ค่าที่ไม่มีในดิเจสต์ถูกตัดออกจากค่าเฉลี่ยและมัธยฐาน และนับเป็นไม่ทราบ ไม่ใช่ศูนย์ ค่าที่มีน้อยกว่า 3 ค่าจะไม่แสดงค่าเฉลี่ยและมัธยฐาน · ตัวเลขทั้งหมดมาจากแมตช์ของฉันเองในเครื่องนี้", "A value the digest does not carry is left out of the mean and median and counted as unknown, never zero; a metric with fewer than 3 known values shows no mean or median · every number comes from my own matches on this PC")}</p>
+    <p className="a01-caption">{t(locale, "ค่าที่ไม่มีในข้อมูลสรุปแมตช์ถูกตัดออกจากค่าเฉลี่ยและมัธยฐาน และนับเป็นไม่ทราบ ไม่ใช่ศูนย์ ค่าที่มีน้อยกว่า 3 ค่าจะไม่แสดงค่าเฉลี่ยและมัธยฐาน · ตัวเลขทั้งหมดมาจากแมตช์ของฉันเองในเครื่องนี้", "A value the digest does not carry is left out of the mean and median and counted as unknown, never zero; a metric with fewer than 3 known values shows no mean or median · every number comes from my own matches on this PC")}</p>
   </section>;
 }
 

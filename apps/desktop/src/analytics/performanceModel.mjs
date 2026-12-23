@@ -8,11 +8,11 @@ export const N_PERF_MIN = 3;
 
 /** The values the Overview and Scoreboard already show for the own hero at the end of the match. `key` is the summary metric. */
 export const PERF_METRICS = Object.freeze([
-  { id: "netWorth", key: "nw", th: "มูลค่าสุทธิ", en: "Net worth" },
-  { id: "lastHits", key: "lh", th: "ลาสต์ฮิต", en: "Last hits" },
-  { id: "kills", key: "k", th: "สังหาร (K)", en: "Kills (K)" },
-  { id: "deaths", key: "d", th: "ตาย (D)", en: "Deaths (D)" },
-  { id: "assists", key: "a", th: "ช่วยสังหาร (A)", en: "Assists (A)" },
+  { id: "netWorth", key: "nw", th: "Net worth", en: "Net worth" },
+  { id: "lastHits", key: "lh", th: "Last hits", en: "Last hits" },
+  { id: "kills", key: "k", th: "Kills (K)", en: "Kills (K)" },
+  { id: "deaths", key: "d", th: "Deaths (D)", en: "Deaths (D)" },
+  { id: "assists", key: "a", th: "Assists (A)", en: "Assists (A)" },
   { id: "heroDamage", key: "heroDamage", th: "ดาเมจใส่ฮีโร่", en: "Hero damage dealt" },
 ]);
 
@@ -42,7 +42,7 @@ function classify(current, entryRow) {
   if (theirs !== null && own !== null && theirs >= own) return { kind: "skip" };
   if (!text(entryRow.own_hero)) return { kind: "left_out", why: reason("ไม่ทราบฮีโร่ของฉันในแมตช์นี้", "own hero unknown in this match") };
   if (theirs === null) return { kind: "left_out", why: reason("ไม่ทราบวันที่ จึงบอกไม่ได้ว่าเก่ากว่า", "date unknown, so it cannot be told to be older") };
-  if (entryRow.status?.state !== "ready") return { kind: "left_out", why: reason("รีเพลย์ยังไม่พร้อม (ไม่มีดิเจสต์)", "replay not ready (no digest)") };
+  if (entryRow.status?.state !== "ready") return { kind: "left_out", why: reason("รีเพลย์ยังไม่พร้อม (ไม่มีข้อมูลสรุปแมตช์)", "replay not ready (no digest)") };
   if (!text(entryRow.patch)) return { kind: "left_out", why: reason("ไม่ทราบแพตช์", "unknown patch") };
   if (entryRow.patch !== current.patch) return { kind: "left_out", why: reason(`แพตช์ ${entryRow.patch} ไม่ตรงกับ ${current.patch}`, `patch ${entryRow.patch} differs from ${current.patch}`) };
   return { kind: "eligible" };
@@ -93,7 +93,7 @@ export function buildPerformanceView({ current, library, digests }) {
     const digest = digests?.[row.match_id];
     if (digest === undefined) { pending += 1; continue; }
     const metrics = digest === null ? null : ownMetrics(digest, current.ownHeroId);
-    if (!metrics) { const why = reason("อ่านดิเจสต์ของแมตช์นี้ไม่ได้", "digest of this match could not be read"); leftOut.push({ matchId: row.match_id, reason: why.text, reasonTh: why.th, reasonEn: why.en }); continue; }
+    if (!metrics) { const why = reason("อ่านข้อมูลสรุปของแมตช์นี้ไม่ได้", "digest of this match could not be read"); leftOut.push({ matchId: row.match_id, reason: why.text, reasonTh: why.th, reasonEn: why.en }); continue; }
     counted.push({ matchId: row.match_id, metrics });
   }
   const found = counted.length + leftOut.length;

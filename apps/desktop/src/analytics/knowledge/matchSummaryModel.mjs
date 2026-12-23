@@ -100,7 +100,7 @@ function heroCard(hero, laneRows) {
       ? laneDigest.outcome_reason
       : laneDigest?.outcome == null ? "lane outcome is not available in the digest" : null,
     kda: { k: metrics.k, d: metrics.d, a: metrics.a },
-    economyLabel: metrics.nw.value !== null ? "มูลค่าสุทธิ" : goldEarned.value !== null ? "ทองที่หาได้" : "มูลค่าสุทธิ",
+    economyLabel: metrics.nw.value !== null ? "Net worth" : goldEarned.value !== null ? "ทองที่หาได้" : "Net worth",
     economy,
   };
 }

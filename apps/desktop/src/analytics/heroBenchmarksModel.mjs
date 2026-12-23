@@ -1,11 +1,11 @@
 import { bracketLabel } from "../draft/draftColumnModel.ts";
 
 export const HERO_BENCHMARK_METRICS = Object.freeze([
-  { key: "gold_per_min", label: "ทองต่อนาที", observedKey: "gpm" },
-  { key: "xp_per_min", label: "ประสบการณ์ต่อนาที", observedKey: "xpm" },
-  { key: "last_hits_per_min", label: "ครีปที่สังหารต่อนาที", observedKey: "lhpm" },
-  { key: "hero_damage_per_min", label: "ความเสียหายต่อฮีโร่ต่อนาที", observedKey: "hdpm" },
-  { key: "kills_per_min", label: "สังหารต่อนาที", observedKey: "kpm" },
+  { key: "gold_per_min", label: "GPM", observedKey: "gpm" },
+  { key: "xp_per_min", label: "XPM", observedKey: "xpm" },
+  { key: "last_hits_per_min", label: "Last hits ต่อนาที", observedKey: "lhpm" },
+  { key: "hero_damage_per_min", label: "ดาเมจต่อฮีโร่ต่อนาที", observedKey: "hdpm" },
+  { key: "kills_per_min", label: "Kills ต่อนาที", observedKey: "kpm" },
 ]);
 
 function validPoint(point) {

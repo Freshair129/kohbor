@@ -5,8 +5,8 @@ import { buildingLabel, isSeekableBuildingTime, sortBuildingsByDestroyedAt } fro
 test("building ids resolve to lane, tier, barracks, Ancient, and filler labels", () => {
   assert.equal(buildingLabel("dota_goodguys_tower2_bot"), "ป้อม T2 · เลนล่าง");
   assert.equal(buildingLabel("dota_goodguys_tower3_mid"), "ป้อม T3 · เลนกลาง");
-  assert.equal(buildingLabel("good_rax_melee_mid"), "ค่ายทหารประชิด · เลนกลาง");
-  assert.equal(buildingLabel("bad_rax_range_bot"), "ค่ายทหารระยะไกล · เลนล่าง");
+  assert.equal(buildingLabel("good_rax_melee_mid"), "Barracks ประชิด · เลนกลาง");
+  assert.equal(buildingLabel("bad_rax_range_bot"), "Barracks ระยะไกล · เลนล่าง");
   assert.equal(buildingLabel("dota_goodguys_fort"), "Ancient (ป้อมหลัก)");
   assert.equal(buildingLabel("good_filler"), "อาคารเสริม");
 });

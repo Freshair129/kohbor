@@ -134,20 +134,20 @@ const heatTable = model => ({
 });
 
 export const MOVEMENT_HEATMAP = {
-  id: "movement-heatmap", th: "ฮีทแมปการเคลื่อนที่", en: "Movement heatmap", scope: "both",
+  id: "movement-heatmap", th: "Heatmap การเคลื่อนที่", en: "Movement heatmap", scope: "both",
   needs: [hasPositions, hasCalibration], source: SOURCE_REPLAY, minSample: 30,
   build: heatModel, draw: heatDraw, legend: heatLegend, table: heatTable,
 };
 
 export const TIME_BRUSHED_HEATMAP = {
-  id: "time-brushed-heatmap", th: "ฮีทแมปตามช่วงเวลา", en: "Time-brushed heatmap", scope: "match",
+  id: "time-brushed-heatmap", th: "Heatmap ตามช่วงเวลา", en: "Time-brushed heatmap", scope: "match",
   needs: [hasPositions, hasCalibration, { field: "time range", present: (_data, filters) => Array.isArray(filters?.range), reason: "ยังไม่ได้เลือกช่วงเวลาที่แถบเวลา / no range brushed on the scrubber" }],
   source: SOURCE_REPLAY, minSample: 30,
   build: heatModel, draw: heatDraw, legend: heatLegend, table: heatTable,
 };
 
 export const DEATH_KILL_MAP = {
-  id: "death-kill-map", th: "แผนที่การตายและการสังหาร", en: "Death and kill map", scope: "both",
+  id: "death-kill-map", th: "แผนที่การตายและคิล", en: "Death and kill map", scope: "both",
   needs: [hasPositions, hasCalibration, { field: "deaths[]", present: data => Array.isArray(data?.match?.deaths) }],
   source: SOURCE_REPLAY, minSample: 1,
   build(data, filters) {
@@ -244,7 +244,7 @@ export const OBJECTIVE_STRIP = {
 };
 
 export const ADVANTAGE_RIVER = {
-  id: "advantage-river", th: "แม่น้ำความได้เปรียบ", en: "Advantage river", scope: "match",
+  id: "advantage-river", th: "กราฟความได้เปรียบ", en: "Advantage river", scope: "match",
   needs: [{ field: "heroes[].series_per_min", present: data => (data?.digest?.heroes ?? []).some(hero => Array.isArray(hero?.series_per_min)) }],
   source: SOURCE_REPLAY, minSample: 3,
   build(data, filters) {
@@ -260,8 +260,8 @@ export const ADVANTAGE_RIVER = {
     return [{ shape: "poly", points: model.points.map(row => [(row.minute - first) / span, model.max === 0 ? 0.5 : 0.5 - 0.5 * (row.lead / model.max)]), hue: "river" }, { shape: "line", x1: 0, y1: 0.5, x2: 1, y2: 0.5, hue: "axis" }];
   },
   legend: () => [
-    { id: "up", th: "เหนือเส้นกลาง = Radiant นำมูลค่าสุทธิ", en: "Above the line = Radiant leads net worth" },
-    { id: "down", th: "ใต้เส้นกลาง = Dire นำมูลค่าสุทธิ", en: "Below the line = Dire leads net worth" },
+    { id: "up", th: "เหนือเส้นกลาง = Radiant นำ Net worth", en: "Above the line = Radiant leads net worth" },
+    { id: "down", th: "ใต้เส้นกลาง = Dire นำ Net worth", en: "Below the line = Dire leads net worth" },
     { id: "gap", th: "นาทีที่ฮีโร่ไม่ครบ 10 คนไม่ถูกวาด", en: "Minutes without all ten heroes are left out" },
   ],
   table: model => ({ columns: ["นาที / minute", "Radiant − Dire (net worth)"], rows: model.points.map(row => [row.minute, row.lead]) }),

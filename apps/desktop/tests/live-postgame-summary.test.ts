@@ -214,11 +214,11 @@ test("post-game panel explains Dota download, manual picking, and a reachable la
   assert.match(runtime, /HIDDEN_STATUS_POLL_MS/);
   assert.match(runtime, /runtime_get_status/);
   const copy = readFileSync(new URL("../src/live/copy.ts", import.meta.url), "utf8");
-  assert.match(copy, /stateNotFound: "ยังไม่แยก"/);
+  assert.match(copy, /stateNotFound: "ยังไม่วิเคราะห์"/);
   assert.match(copy, /stateQueued: "พบแล้ว · รอคิว"/);
-  assert.match(copy, /stateParsing: "กำลังแยก"/);
+  assert.match(copy, /stateParsing: "กำลังวิเคราะห์"/);
   assert.match(copy, /stateReady: "พร้อมดู"/);
-  assert.match(copy, /stateFailed: "แยกไม่สำเร็จ"/);
+  assert.match(copy, /stateFailed: "วิเคราะห์ไม่สำเร็จ"/);
 });
 
 test("replay-fetch states have Thai and English labels at 12px and fit the bounded status box", () => {
@@ -384,7 +384,7 @@ test("cached benchmark comparisons appear only with existing opt-in enabled", ()
     ] } },
   };
   assert.deepEqual(summary.postGameSummaryModel(input, "en").heroHeader.benchmarkComparisons, [
-    { key: "gold_per_min", label: "ทองต่อนาที", percentile: 75, value: "520" },
+    { key: "gold_per_min", label: "GPM", percentile: 75, value: "520" },
   ]);
 });
 

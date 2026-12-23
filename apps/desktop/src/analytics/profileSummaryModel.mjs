@@ -24,8 +24,8 @@ const WHY_SUMMARY = Object.freeze({
   noDate: I.WHY.noDate,
   noHero: I.WHY.noHero,
   noAverage: reason(`ค่าเฉลี่ยเคลื่อนที่ต้องมีอย่างน้อย ${MOVING_AVERAGE_WINDOW} แมตช์ จึงยังไม่วาด`, `The moving average needs at least ${MOVING_AVERAGE_WINDOW} matches, so it is not drawn yet`),
-  noSide: reason("ไม่ทราบฝั่งของฉัน (ไม่มีฮีโร่ของฉันในดิเจสต์)", "own side unknown (own hero not in the digest)"),
-  noMode: reason("ดิเจสต์ไม่บันทึกโหมดเกม", "the digest does not record the game mode"),
+  noSide: reason("ไม่ทราบฝั่งของฉัน (ไม่มีฮีโร่ของฉันในข้อมูลสรุปแมตช์)", "own side unknown (own hero not in the digest)"),
+  noMode: reason("ข้อมูลสรุปแมตช์ไม่บันทึกโหมดเกม", "the digest does not record the game mode"),
   noDuration: I.WHY.noDuration,
   noRoleLane: reason("ไฟล์รีเพลย์ไม่มีบทบาทและเลนของผู้เล่น จึงไม่คำนวณ", "the replay file does not carry role and lane, so nothing is computed"),
 });
@@ -95,11 +95,11 @@ export function buildProfileTrends({ rows, digests, patch = null, heroId = null 
   const { counted, read, leftOut } = I.readDigests(usable, early, digests);
   const base = I.shared(scope, { heroId, counted: counted.length, read, total: usable.length, leftOut, state: "ready" });
   if (read < usable.length) {
-    const why = reason("กำลังอ่านดิเจสต์ของแมตช์…", "Reading the digests of the matches…");
+    const why = reason("กำลังอ่านข้อมูลสรุปของแมตช์…", "Reading the digests of the matches…");
     return { ...base, state: "loading", reason: why.text, reasonTh: why.th, reasonEn: why.en, series: {} };
   }
   if (counted.length === 0) {
-    const why = reason("ไม่มีแมตช์ที่มีดิเจสต์พร้อมในขอบเขตนี้ จึงไม่วาดแนวโน้ม", "No match with a ready digest in this scope, so no trend is drawn");
+    const why = reason("ไม่มีแมตช์ที่มีข้อมูลสรุปพร้อมในขอบเขตนี้ จึงไม่วาดแนวโน้ม", "No match with a ready digest in this scope, so no trend is drawn");
     return { ...base, state: "no_digest", reason: why.text, reasonTh: why.th, reasonEn: why.en, series: {} };
   }
   const dated = counted.filter(item => finite(item.row.dateMs));
@@ -205,7 +205,7 @@ export function buildProfileBreakdown({ rows, digests, patch = null, heroId = nu
       sideItems.push({ row, key: digest ? ownSide(digest, row.ownHero) : null });
       modeItems.push({ row, key: digest ? modeOf(digest) : null });
     }
-    splits.push(splitOf({ id: "side", th: "ฝั่ง", en: "Side" }, SIDES, sideItems, reason("ไม่ทราบฝั่ง: รีเพลย์ยังไม่พร้อม อ่านดิเจสต์ไม่ได้ หรือไม่ทราบฮีโร่ของฉัน", "side unknown: replay not ready, digest unreadable, or own hero unknown")));
+    splits.push(splitOf({ id: "side", th: "ฝั่ง", en: "Side" }, SIDES, sideItems, reason("ไม่ทราบฝั่ง: รีเพลย์ยังไม่พร้อม อ่านข้อมูลสรุปแมตช์ไม่ได้ หรือไม่ทราบฮีโร่ของฉัน", "side unknown: replay not ready, digest unreadable, or own hero unknown")));
     const modes = [...new Set(modeItems.map(item => item.key).filter(key => key !== null))];
     const count = mode => modeItems.filter(item => item.key === mode).length;
     modes.sort((a, b) => count(b) - count(a) || (String(a) < String(b) ? -1 : 1));

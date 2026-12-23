@@ -555,7 +555,7 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
                 "overlay-layout": <LayoutEditor locale={displayLocale} />,
                 "minimap-capture": (
                   <>
-                    <section className="shell-capture-settings" aria-label={displayLocale === "th" ? "ตั้งค่าแผนที่ย่อและการจับภาพ" : "Minimap and capture settings"}>
+                    <section className="shell-capture-settings" aria-label={displayLocale === "th" ? "ตั้งค่ามินิแมปและการจับภาพ" : "Minimap and capture settings"}>
                       <MinimapPanel locale={displayLocale === "en" ? "en" : "th"} layout="settings" />
                     </section>
                     <LastSeenSetting locale={displayLocale} />

@@ -98,7 +98,7 @@ export function ProfileHeroesView({ locale, model, rowsById, openHero, onOpenHer
       })}</ul>
     </div>}
     <LeftOut locale={locale} model={model} />
-    <p className="a01-caption">{t(locale, "อัตราชนะนับเฉพาะแมตช์ที่ทราบผล · ค่าที่ไม่มีในดิเจสต์ถูกตัดออกจากค่าเฉลี่ยและนับเป็นไม่ทราบ ไม่ใช่ศูนย์ · ทุกตัวเลขมาจากแมตช์ของฉันเองในเครื่องนี้", "Win rate counts only matches with a known result · a value the digest does not carry is left out of the mean and counted as unknown, never zero · every number comes from my own matches on this PC")}</p>
+    <p className="a01-caption">{t(locale, "อัตราชนะนับเฉพาะแมตช์ที่ทราบผล · ค่าที่ไม่มีในข้อมูลสรุปแมตช์ถูกตัดออกจากค่าเฉลี่ยและนับเป็นไม่ทราบ ไม่ใช่ศูนย์ · ทุกตัวเลขมาจากแมตช์ของฉันเองในเครื่องนี้", "Win rate counts only matches with a known result · a value the digest does not carry is left out of the mean and counted as unknown, never zero · every number comes from my own matches on this PC")}</p>
   </Module>;
 }
 
@@ -132,7 +132,7 @@ export function ProfileRecordsView({ locale, model, onOpenMatch }: { locale: Loc
       </tr>)}</tbody>
     </table></div>
     <LeftOut locale={locale} model={model} />
-    <p className="a01-caption">{t(locale, `เทียบจาก ${model.counted} แมตช์ที่มีดิเจสต์ · ค่าที่ไม่มีในดิเจสต์ถูกตัดออกและนับเป็นไม่ทราบ ไม่ใช่ศูนย์ · ทุกตัวเลขมาจากแมตช์ของฉันเองในเครื่องนี้`, `Compared over ${model.counted} matches with a digest · a value the digest does not carry is left out and counted as unknown, never zero · every number comes from my own matches on this PC`)}</p>
+    <p className="a01-caption">{t(locale, `เทียบจาก ${model.counted} แมตช์ที่มีข้อมูลสรุป · ค่าที่ไม่มีในข้อมูลสรุปแมตช์ถูกตัดออกและนับเป็นไม่ทราบ ไม่ใช่ศูนย์ · ทุกตัวเลขมาจากแมตช์ของฉันเองในเครื่องนี้`, `Compared over ${model.counted} matches with a digest · a value the digest does not carry is left out and counted as unknown, never zero · every number comes from my own matches on this PC`)}</p>
   </Module>;
 }
 

@@ -24,8 +24,8 @@ export function displayHeroName(value: string | null | undefined): string {
 
 export function statusText(status: ReplayStatus, locale: Locale) {
   const labels: Record<ReplayStatus["state"], [string, string]> = {
-    available: ["ยังไม่แยก", "Not parsed"], queued: ["รอคิว", "Queued"], parsing: ["กำลังแยก", "Parsing"],
-    ready: ["พร้อมดู", "Ready to view"], needs_pack: ["ยังไม่มีข้อมูลประกอบ", "Required data unavailable"], failed: ["แยกไม่สำเร็จ", "Parsing failed"],
+    available: ["ยังไม่วิเคราะห์", "Not parsed"], queued: ["รอคิว", "Queued"], parsing: ["กำลังวิเคราะห์", "Parsing"],
+    ready: ["พร้อมดู", "Ready to view"], needs_pack: ["ยังไม่มีข้อมูลประกอบ", "Required data unavailable"], failed: ["วิเคราะห์ไม่สำเร็จ", "Parsing failed"],
     evicted: ["นำข้อมูลรีเพลย์ออกแล้ว", "Replay data removed"],
   };
   const label = labels[status.state]; return locale === "th" ? label[0] : label[1];

@@ -55,7 +55,7 @@ export function createAnalyticsChartResolver(
         const y = finiteNumber(row[key]) ? row[key] : null;
         return x !== null ? [{ x, y }] : [];
       });
-      return points.length ? { name: key === "radiant_xp_diff" ? "ส่วนต่าง XP · Radiant" : "ส่วนต่างมูลค่าสุทธิ · Radiant", points } : null;
+      return points.length ? { name: key === "radiant_xp_diff" ? "ส่วนต่าง XP · Radiant" : "ส่วนต่าง Net worth · Radiant", points } : null;
     }
 
     if (reference.ref !== "hero_series" || !bundle?.match || !Array.isArray(bundle.match.heroes)) return null;

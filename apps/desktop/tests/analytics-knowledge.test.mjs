@@ -65,9 +65,9 @@ test("new replay metrics render an em dash for null or invalid values", () => {
 
 test("hero comparison tab uses reader-facing Thai labels for engine metrics", async () => {
   const source = await readFile(new URL("../src/analytics/knowledge/index.tsx", import.meta.url), "utf8");
-  assert.match(source, /\["ความเสียหายต่อฮีโร่", "hero_damage"\]/);
-  assert.match(source, /\["ทองที่หาได้\/นาที", "rates\.gpm"\]/);
-  assert.doesNotMatch(source, /\["ฮีโร่ดาเมจ \(HD\)"|\["ทองที่หาได้\/นาที \(GPM\)"/);
+  assert.match(source, /\["ดาเมจต่อฮีโร่", "hero_damage"\]/);
+  assert.match(source, /\["GPM", "rates\.gpm"\]/);
+  assert.doesNotMatch(source, /\["ฮีโร่ดาเมจ \(HD\)"|\["GPM \(GPM\)"/);
   assert.doesNotMatch(source, /attacker-side damage ไม่มีใน bundle/);
 });
 
