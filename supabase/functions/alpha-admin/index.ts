@@ -1,7 +1,7 @@
 // Kohbor alpha admin. POST with the caller's Supabase Auth access token and {action, ...}.
 // Deploy with verify_jwt on. The caller comes only from the verified token; the database functions
 // refuse anyone not listed in public.alpha_admins. Never logs the token, emails, links or user ids.
-//   {action:"queue"}                                  -> {queue, links, template, mail_ready}
+//   {action:"queue"}                                  -> {queue, links, template, mail_ready, mail_from}
 //   {action:"set_invited", users:[uuid], invited}     -> {changed}
 //   {action:"set_template", subject, body}            -> {template}
 //   {action:"test_mail"}                              -> {sent:true}   (template to the admin's own address)
@@ -132,7 +132,7 @@ Deno.serve(async (req: Request) => {
     if (l.error) return failed(l.error, origin);
     const t = await db.rpc("alpha_admin_get_template", { p_admin: admin });
     if (t.error) return failed(t.error, origin);
-    return reply(200, { queue: q.data ?? [], links: l.data ?? [], template: (t.data ?? [])[0] ?? null, mail_ready: mailAccount() !== null }, origin);
+    return reply(200, { queue: q.data ?? [], links: l.data ?? [], template: (t.data ?? [])[0] ?? null, mail_ready: mailAccount() !== null, mail_from: mailAccount()?.user ?? null }, origin);
   }
 
   if (body.action === "set_invited") {
@@ -201,6 +201,8 @@ Deno.serve(async (req: Request) => {
         if (sent.length) await client.reset();
         await client.send(account.user, p.email, buildMessage({ fromName: FROM_NAME, from: account.user, to: p.email, subject: fill(template.subject, vars), body: fill(template.body, vars), date: new Date(), id: crypto.randomUUID() }));
         sent.push(p.user_id);
+        // Record the sender. A failure here must not count the mail, already gone, as unsent.
+        await db.rpc("alpha_mark_sent_from", { p_user: p.user_id, p_from: account.user });
       } catch {
         await db.rpc("alpha_admin_revoke_link", { p_admin: admin, p_link_id: linkId });
         failedIds.push(p.user_id);

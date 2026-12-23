@@ -99,5 +99,51 @@
   .ad-settings-grid { grid-template-columns: minmax(0, 1fr); }
   .ad-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ad-stat b { font-size: 1.375rem; }
-  .ad-table th:nth-child(3), .ad-table td:nth-child(3), .ad-table th:nth-child(4), .ad-table td:nth-child(4) { display: none; }
 }
+
+/* Queue table: the queue tab uses the whole screen, the other tabs keep their width. */
+.ad-main { width: min(1440px, 100%); }
+.ad-main > *, #adPanel > :not([data-pane="people"]) { max-width: 1040px; margin-inline: auto; }
+.ad-main[data-tab="people"] > #adPanel { max-width: none; }
+.ad-session { color: var(--ink2); font-size: 0.8125rem; }
+.ad-session b { font-family: var(--mono); font-weight: 400; }
+.ad-link { min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--ink2); font: inherit; text-decoration: underline; cursor: pointer; }
+.ad-senders { margin: 0 0 8px; }
+.ad-senders:empty { display: none; }
+.ad-queue { table-layout: fixed; }
+.ad-queue td, .ad-queue th { overflow: hidden; text-overflow: ellipsis; }
+.ad-queue .c-no { width: 56px; } .ad-queue .c-name { width: 160px; } .ad-queue .c-joined, .ad-queue .c-inv { width: 140px; }
+.ad-queue .c-status { width: 104px; } .ad-queue .c-from { width: 112px; } .ad-queue .c-dl { width: 96px; } .ad-queue .c-act { width: 250px; }
+.ad-cut { display: block; overflow: hidden; text-overflow: ellipsis; }
+.ad-sub { display: none; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; color: var(--muted); font: 0.75rem var(--mono); }
+.ad-from { font: 0.8125rem var(--mono); color: var(--ink2); }
+.ad-muted { color: var(--muted); font-size: 0.8125rem; }
+.ad-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 1279px) {
+  .ad-queue .c-name, .ad-queue .c-inv, .ad-queue .c-from, .ad-queue .c-joined { display: none; }
+  .ad-queue .c-status { width: 176px; } .ad-queue .c-act { width: 148px; }
+  .ad-sub { display: block; }
+  .ad-queue .c-status .ad-sub { white-space: normal; }
+  .ad-queue .ad-acts { flex-direction: column; }
+}
+@media (max-width: 640px) {
+  .ad-queue, .ad-queue tbody, .ad-queue tr, .ad-queue td { display: block; width: auto; }
+  .ad-queue .c-name, .ad-queue .c-inv, .ad-queue .c-from, .ad-queue .c-joined { display: none; }
+  .ad-queue thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ad-queue tr { margin-bottom: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+  .ad-queue td, .ad-queue .c-no, .ad-queue .c-status, .ad-queue .c-dl, .ad-queue .c-act { width: auto; padding: 4px 0; border: 0; white-space: normal; }
+  .ad-queue .ad-cut { overflow-wrap: anywhere; }
+  .ad-queue td.c-dl::before { content: attr(data-label) " "; font-family: var(--font); color: var(--muted); }
+  .ad-queue .ad-acts { flex-direction: row; } .ad-queue .ad-acts > * { flex: 1; min-height: 40px; }
+  .ad-filter label, .ad-filter input[type="search"] { width: 100%; }
+}
+
+/* Sending address and the filled-in mail preview. */
+.ad-sender { margin: 0 0 8px; }
+.ad-sender b { font-family: var(--mono); font-weight: 400; color: var(--ink2); overflow-wrap: anywhere; }
+.ad-tplwarn { color: var(--warning); }
+h3.ad-field { font-size: 0.875rem; }
+.ad-preview { padding: 12px; border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+.ad-preview p { margin: 0 0 8px; }
+.ad-pv-subject { font-weight: 600; }
+.ad-preview .ad-pv-body { margin: 0; white-space: pre-wrap; font-size: 0.875rem; color: var(--ink2); }

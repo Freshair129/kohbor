@@ -49,6 +49,9 @@ Deno.serve(async (request: Request) => {
     async setInvited(userId: string) {
       const { data, error } = await api.rpc("alpha_auto_set_invited", { p_user: userId });
       if (error || !Array.isArray(data) || data.length !== 1) throw new Error("mark_invited_failed");
+      // Record the sender. The mail has gone, so a failure here is ignored.
+      const from = mailAccount()?.user;
+      if (from) await api.rpc("alpha_mark_sent_from", { p_user: userId, p_from: from });
     },
     async recordRun(sent: number, failed: number, lastError: string | null) {
       const { error } = await api.rpc("alpha_auto_record_run", { p_sent: sent, p_failed: failed, p_error: lastError });
