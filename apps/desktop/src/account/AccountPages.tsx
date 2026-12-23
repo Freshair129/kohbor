@@ -1,5 +1,5 @@
 import { gateCopy, signOutBlockedByMatch } from "./gate";
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import {
   accountSnapshotFromLegacy,
   guestAccountPort,
@@ -34,12 +34,14 @@ function sessionDate(value: string | null, locale: AccountLocale): string | null
   return accountCopy(locale, "acct.signed_in_on", { date: new Intl.DateTimeFormat(locale === "th" ? "th-TH" : "en", { dateStyle: "medium" }).format(date) });
 }
 
-export function AccountPage({ account, locale, back, port: suppliedPort, liveMatch }: {
+export function AccountPage({ account, locale, back, port: suppliedPort, liveMatch, devices }: {
   account: AccountView;
   locale: AccountLocale;
   back: () => void;
   port?: AccountPort;
   liveMatch?: boolean;
+  /** The device list, shown to a signed-in account. */
+  devices?: ReactNode;
 }) {
   const port = suppliedPort ?? guestAccountPort;
   const portSnapshot = useAccountSnapshot(port);
@@ -289,6 +291,8 @@ export function AccountPage({ account, locale, back, port: suppliedPort, liveMat
         <button type="button" data-action="sign-out-here" disabled={actionDisabled(false) || signOutBlockedByMatch(snapshot)} aria-describedby={signOutBlockedByMatch(snapshot) ? "signout-match-reason" : undefined} onClick={() => void run(() => port.signOutHere())}>{t("acct.signout")}</button>
         {signOutBlockedByMatch(snapshot) && <p id="signout-match-reason" className="account-disabled-reason">{gateCopy(locale, "g8.reason")}</p>}
       </div>}
+
+      {model.screenId === "A7" && authOnly && devices}
 
       {model.screenId === "A7" && !authOnly && <div className="account-page-grid">
         <section className="account-card">

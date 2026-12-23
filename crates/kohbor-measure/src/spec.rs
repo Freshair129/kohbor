@@ -157,7 +157,7 @@ pub fn utc_minute(epoch_secs: u64) -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{m:02}Z")
 }
 
-fn is_version(text: &str) -> bool {
+pub(crate) fn is_version(text: &str) -> bool {
     if text.is_empty() || text.len() > 32 {
         return false;
     }
@@ -185,7 +185,7 @@ pub(crate) fn is_installation_id(text: &str) -> bool {
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
-fn is_time(text: &str) -> bool {
+pub(crate) fn is_time(text: &str) -> bool {
     let b = text.as_bytes();
     b.len() == 17
         && b[4] == b'-'
@@ -278,11 +278,17 @@ pub fn build_payload(
     Ok(body)
 }
 
-fn object<'a>(v: &'a Value, what: &'static str) -> Result<&'a Map<String, Value>, DropReason> {
+pub(crate) fn object<'a>(
+    v: &'a Value,
+    what: &'static str,
+) -> Result<&'a Map<String, Value>, DropReason> {
     v.as_object().ok_or(DropReason::WrongType(what))
 }
 
-fn exact_keys(map: &Map<String, Value>, allowed: &[&'static str]) -> Result<(), DropReason> {
+pub(crate) fn exact_keys(
+    map: &Map<String, Value>,
+    allowed: &[&'static str],
+) -> Result<(), DropReason> {
     for key in map.keys() {
         if !allowed.contains(&key.as_str()) {
             return Err(DropReason::UnknownField(key.clone()));
@@ -296,7 +302,11 @@ fn exact_keys(map: &Map<String, Value>, allowed: &[&'static str]) -> Result<(), 
     Ok(())
 }
 
-fn str_in(map: &Map<String, Value>, key: &'static str, allowed: &[&str]) -> Result<(), DropReason> {
+pub(crate) fn str_in(
+    map: &Map<String, Value>,
+    key: &'static str,
+    allowed: &[&str],
+) -> Result<(), DropReason> {
     let s = map[key].as_str().ok_or(DropReason::WrongType(key))?;
     if allowed.contains(&s) {
         Ok(())
@@ -317,7 +327,7 @@ fn check_stat(v: &Value, name: &'static str, max: f64) -> Result<(), DropReason>
     }
 }
 
-fn check_envelope_head(m: &Map<String, Value>) -> Result<(), DropReason> {
+pub(crate) fn check_envelope_head(m: &Map<String, Value>) -> Result<(), DropReason> {
     if !is_installation_id(
         m["installation_id"]
             .as_str()
@@ -388,6 +398,10 @@ pub fn validate_payload(body: &str) -> Result<(), DropReason> {
 
 /// Closed-list check of a control body: `{"kind":"consent",...}` or `{"kind":"delete",...}`.
 pub fn validate_control_body(body: &str) -> Result<(), DropReason> {
+    validate_control_for(body, PURPOSE)
+}
+
+pub(crate) fn validate_control_for(body: &str, purpose: &str) -> Result<(), DropReason> {
     let v: Value = serde_json::from_str(body).map_err(|_| DropReason::NotJson)?;
     let m = object(&v, "body")?;
     match m.get("kind").and_then(Value::as_str) {
@@ -404,7 +418,7 @@ pub fn validate_control_body(body: &str) -> Result<(), DropReason> {
                 ],
             )?;
             check_envelope_head(m)?;
-            str_in(m, "purpose", &[PURPOSE])?;
+            str_in(m, "purpose", &[purpose])?;
             str_in(m, "state", &["granted", "revoked"])?;
             if m["consent_version"].as_u64().filter(|n| *n >= 1).is_none() {
                 return Err(DropReason::BadVersion);
@@ -420,7 +434,7 @@ pub fn validate_control_body(body: &str) -> Result<(), DropReason> {
             ) {
                 return Err(DropReason::BadInstallationId);
             }
-            str_in(m, "purpose", &[PURPOSE])
+            str_in(m, "purpose", &[purpose])
         }
         _ => Err(DropReason::BadValue("kind")),
     }
