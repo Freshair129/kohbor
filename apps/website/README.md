@@ -248,6 +248,8 @@ Production 2026-12-23, later ("invited today" box on the admin page): `kohbor-si
 
 Vercel Web Analytics (owner request 2026-12-23): `index`, `register`, `get` and `changelog` load `js/analytics.js` and `/_vercel/insights/script.js`; `login` and `admin` do not. `js/analytics.js` removes the address's query (except `utm_*`) and fragment before anything is sent, so the download key and sign-in codes stay in the browser. The CSP `connect-src` includes `'self'` for this. The pages' privacy wording states that visits are counted. Numbers are in the Vercel dashboard, project `kohbor-site-prototype`, Analytics.
 
+Production 2026-12-23, visit counting: `kohbor-site-prototype-o4gbj9x1p`, from `62792f5e`; it replaced `kohbor-site-prototype-exulbi6xm`. Checked on the live site: the script and the view request answer 200, and the address sent had no fragment and only `utm_*` in its query.
+
 ## Owner decisions this needs
 
 - Accept or change the design, and every line of Thai and English copy.
