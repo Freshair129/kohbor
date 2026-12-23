@@ -242,6 +242,8 @@ returns only to addresses on the Supabase redirect allow-list, which is kept nar
 
 Production 2026-12-23 (screenshots section and the 5-minute wording on the admin page): `kohbor-site-prototype-pbstfg7o8`, from branch `web/real-screenshots-20261223` at `d0196fc3` before it was merged; it replaced `kohbor-site-prototype-hjoc8izmn`. Rollback: `vercel promote` the earlier address. Deploy `main` again only after that branch is merged, or these changes come off the site.
 
+Production 2026-12-23, later ("invited today" box on the admin page): `kohbor-site-prototype-exulbi6xm`, from `253dac12`; it replaced `kohbor-site-prototype-pbstfg7o8`.
+
 ## Owner decisions this needs
 
 - Accept or change the design, and every line of Thai and English copy.
