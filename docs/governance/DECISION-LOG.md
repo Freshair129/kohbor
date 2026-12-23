@@ -1483,3 +1483,11 @@ Source: the owner's request, verbatim: "ช่วยทำส่วนของ�
 **Agent readings, not owner words:** the installer offers English only (it offered English and Thai); "setting" is read as the setup program; the website keeps Thai as its own default, and `login.html` follows the `lang` value the app sends; a player with no saved settings file, including an existing install, now gets English.
 
 **Not covered:** overlay text that is Thai only today (in-game orb, draft strip, critical-warning strip); the invitation email template. **Not decided here:** a merge, a website deployment or a release. Native app and installer evidence are NOT_RUN.
+
+## 2026-12-24 — Owner decision DEC-VOICE-C6-CLIP-RIGHTS-20261224 (rights answer for the three C6 clips)
+
+**Owner words (chat, recorded by an agent):** "ตอบแล้ว ใช้ได้", answering "ทีมสิทธิ์ตอบเรื่องคลิป RWANG ที่ตัดไปใส่ในแอปแล้วหรือยัง".
+
+**Decided:** `interface-got-it.wav`, `interface-no.wav` and `interface-blocked.wav` may be used; the wait for the rights team in DEC-VOICE-C6-BUILD-RELEASE-20261221 ends for these three files only.
+
+**Not covered:** other RWANG clips and the corpus (DEC-CRITICAL-MEDIA unchanged). The rights team's written answer and its terms are not on file.

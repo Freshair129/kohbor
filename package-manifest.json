@@ -288,8 +288,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/resources/interface-sfx/README.md",
-      "bytes": 3286,
-      "sha256": "3a42de2d5e024a0380f97a848060de7edf5cf2a0ca22735a75ca078aea3fe587"
+      "bytes": 3470,
+      "sha256": "fc7846d7a6daae9821f8fd810ef0851be930749fd2a6868963aca507e3ce4d2a"
     },
     {
       "path": "apps/desktop/src-tauri/resources/interface-sfx/interface-blocked.wav",
@@ -16518,8 +16518,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 488276,
-      "sha256": "0e53bee17b2a0a9b951edaacd279bec4edd5b6474aade9e6f5bb09cd535005ff"
+      "bytes": 490331,
+      "sha256": "442b19bb5a6998f2de98170e74724989b73932f246a979c174a106eedfcf7b4f"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -18783,8 +18783,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 335820,
-      "sha256": "be808e15f944cc817171f4274a143c27e9dcf0740f8e7db59e20a040e9c38d50"
+      "bytes": 336532,
+      "sha256": "8c93436f65bdb40b69239ba6c1ba71c27a850fb05dcba34f73a69b505fa269d0"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",

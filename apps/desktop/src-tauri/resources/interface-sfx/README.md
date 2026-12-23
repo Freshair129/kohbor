@@ -19,6 +19,9 @@ each file starts and ends at zero amplitude.
 
 Nobody has listened to these files yet (evidence class: source and synthetic checks only).
 
+Rights: the owner reported on 2026-12-24 that the rights team answered and the three spoken files may be used
+(DEC-VOICE-C6-CLIP-RIGHTS-20261224). This covers these three files only.
+
 ## Regenerate
 
 The open tone (deterministic sine tones; without an argument the script writes only `interface-open.wav` here):
