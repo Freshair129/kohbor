@@ -16258,8 +16258,8 @@
     },
     {
       "path": "apps/website/README.md",
-      "bytes": 23203,
-      "sha256": "a94c2f276862971d2fbdf2bfc047fe156a1dfd19625801185839416426095208"
+      "bytes": 24028,
+      "sha256": "12a492a2be6a3ab018372e6b4848052fc293f02e06324f1b8a169dd7c3d68456"
     },
     {
       "path": "apps/website/admin.html",
@@ -16368,8 +16368,8 @@
     },
     {
       "path": "apps/website/changelog.html",
-      "bytes": 48866,
-      "sha256": "5e8adb587a39e5534873e7ccbb9404ade3053f17807696af54d792a612ed2294"
+      "bytes": 48970,
+      "sha256": "af254c36e0162103966f5d9d2c05bed92419470e855d10d26b01f8295775a68f"
     },
     {
       "path": "apps/website/css/admin.css",
@@ -16388,18 +16388,23 @@
     },
     {
       "path": "apps/website/get.html",
-      "bytes": 10337,
-      "sha256": "7958f96df6ee259e574c10ee7f70432e56d65dc2add8110a3078c1a785b0ddad"
+      "bytes": 10441,
+      "sha256": "855e39f5733fed78e4ec200782d89a9022aa2a18ac238cd3134982850d107aeb"
     },
     {
       "path": "apps/website/index.html",
-      "bytes": 83157,
-      "sha256": "a6b80a39138d53ced253fdc0254db2901f9650f10c13bb492cfd2140d2dad61e"
+      "bytes": 83448,
+      "sha256": "61cd1c275eba121be01f69ea3bc8a71eff2d247339e69be5081ac0fe5f5fa9c4"
     },
     {
       "path": "apps/website/js/admin.js",
       "bytes": 18623,
       "sha256": "32cb104c55e8179a8f4c09ca11ed6f09826b96aec0b8641ae019dfc46acd6294"
+    },
+    {
+      "path": "apps/website/js/analytics.js",
+      "bytes": 683,
+      "sha256": "f08388039c5fb0cfe2989a2a651e8ed3de882c3982dc53716b93bc032df16cd0"
     },
     {
       "path": "apps/website/js/changelog.js",
@@ -16448,8 +16453,8 @@
     },
     {
       "path": "apps/website/register.html",
-      "bytes": 15632,
-      "sha256": "48b307e884be02e9a125111cea7dc7281d139f344ff0e049d614a1c79cafe1cb"
+      "bytes": 15879,
+      "sha256": "036e87f90240eaca0cb8790baa97295dd317fe2b7e5cf3c07a1a5f4b5c184bc1"
     },
     {
       "path": "apps/website/serve.mjs",
@@ -16483,8 +16488,8 @@
     },
     {
       "path": "apps/website/vercel.json",
-      "bytes": 976,
-      "sha256": "22bfa0e46e24cd4dcde5c766e5c4da71014a345d8b30966686c1b9394e66a0bb"
+      "bytes": 983,
+      "sha256": "442862fa4813d1d05c4cfb3f1aefdf89d7c561cfaaffa6549f7087ba007cde95"
     },
     {
       "path": "contracts/audio-outcome.schema.json",
