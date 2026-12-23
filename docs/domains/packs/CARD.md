@@ -1,10 +1,10 @@
 ---
 domain: packs
 tier: A
-card_version: 3
-verified_at_commit: a8b636b
-verified_on: 2026-11-25
-verified_by: "Codex worker; reviewed listed source changes, not human or owner approval"
+card_version: 4
+verified_at_commit: f98e792a
+verified_on: 2026-12-24
+verified_by: "Claude session (agent). Every card line checked against its cited source at f98e792a; document diffs read; decision, requirement and log diffs searched for pack content only; code read where a line depends on it, not line by line. No tests run. Not owner approval."
 ---
 
 # Domain card: packs (verified package store and authoring tool)
@@ -18,10 +18,10 @@ A map, not evidence. Decisions: `contracts/decisions.json`. Requirements: `contr
 - **Format source and references.** `docs/design/MEDIA-PACK-SPEC.md` is the pack format source (MP-03, MP-06, MP-07, MP-09); `PACKAGE-FORMAT-REVIEW.md` and `EVENT-AUDIO-SPEC.md` remain references with stale claims listed in section 6. Sprint 2 and S3-8 are delivery references. Requirements: MEDIA-004, MEDIA-006, MEDIA-007, MEDIA-008 (`docs/design/MEDIA-PACK-SPEC.md`; `docs/design/PACKAGE-FORMAT-REVIEW.md`; `docs/design/EVENT-AUDIO-SPEC.md`; `docs/delivery/SPRINT-ROADMAP.md`).
 - **Must not touch.** The event catalog and detectors, arbitration, native audio, and the host critical path (`events-audio`). Renderer pack panels (`ui-overlay`). Pack audio and banner sources: they live outside the repository under `packs-src:` and `lab:` and are never described by path here.
 - **Interfaces.**
-  - `events-audio`: builds the prewarm table from verified installed bindings, applies tier fallback, and passes observed own hero to `VariantSelector::select_for_hero` (`apps/desktop/src-tauri/src/media/prewarm.rs`, `apps/desktop/src-tauri/src/audio/engine.rs`; DEC-HERO-PACK-SNIPER-ULT).
+  - `events-audio`: builds the prewarm table from verified installed bindings, applies tier fallback, and passes observed own hero to `VariantSelector::select_for_hero` (`apps/desktop/src-tauri/src/media/prewarm.rs`, `apps/desktop/src-tauri/src/media/selection.rs`, `apps/desktop/src-tauri/src/audio/engine.rs`; DEC-HERO-PACK-SNIPER-ULT).
   - `banner-lab`: hands a clip folder and a mapping file to `kohbor-pack-build`; output stays outside the repository.
   - `commerce`: owns the proposed Store-pack delivery design; local import integrity is not purchase entitlement, and no store service or sale is built (MEDIA-008; DEC-COMMERCE-INTENT; `docs/design/STORE-PACK-DELIVERY.md`).
-  - `ui-overlay`: the pack manager panel in `apps/desktop/src/packs.ts` calls the host commands `media_inspect`, `media_install`, `media_activate`.
+  - `ui-overlay`: the Packs page lives in `apps/desktop/src/packs/` (install dialog, library, loadout, event map) and calls the `media_*` host commands of `apps/desktop/src-tauri/src/commands.rs`; `apps/desktop/src/packs.ts` only parses host results and builds requests.
   - `governance`: integration owner of shared contracts, `contracts/product-identity.json` and the decision records.
 
 ## 2. Owner decisions (ids only; text in contracts/decisions.json)
@@ -43,12 +43,12 @@ A map, not evidence. Decisions: `contracts/decisions.json`. Requirements: `contr
 - Signature and publisher authority remain open under DEC-PACK-CRYPTO; package integrity does not establish publisher authority.
 - Cross-package banner add-ons remain unbuilt (DEC-PACK-BANNER-ADDON).
 - Installed packs can be removed through `Store::uninstall` and `media_uninstall`; the store refuses active, committed or pending loadout/activation entries, and the host service refuses during an active match; pack and loadout changes wait for their real result and tell the Packs page when they end ([S3-5 section 4](../../design/S3-5-HOST-CRITICAL-PATH.md); [MEDIA-PACK-SPEC](../../design/MEDIA-PACK-SPEC.md) uninstall section; `crates/kohbor-pack/src/store.rs`; `apps/desktop/src-tauri/src/media/service.rs`).
-- Catalog entries marked `proposed_unavailable` remain unavailable pending detector captures; catalog status alone is not live evidence (DEC-MULTI-PACK; `contracts/event-catalog.json`).
-- Critical alerts still require authorized media (DEC-CRITICAL-MEDIA); current-build owner/native acceptance is pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE).
+- `clutch_kill`, `posthumous_kill` and `comeback_kill` stay `proposed_unavailable` pending detector captures; `first_blood` is `active` in the catalog but the host reports it `EVENT_UNAVAILABLE`, so catalog status alone does not show that a clip can play (DEC-MULTI-PACK; DEC-EVENT-AUDIO; `contracts/event-catalog.json`; `apps/desktop/src-tauri/src/media/inventory.rs`).
+- A critical event is ready only when the SHA-256 of every audio file its binding can play is listed in [critical-media-authorized.json](../../../contracts/critical-media-authorized.json) (DEC-CRITICAL-MEDIA); current-build owner/native acceptance is pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE).
 - Store sale is a future Commerce phase: the delivery design is proposed, no service or sale is built, and paid-capability authority remains open; once bought or granted, a pack stays playable offline (DEC-COMMERCE-INTENT; DEC-STORE-SCOPE; DEC-MON-PACK-RELATION-20261211; DEC-MON-ENTITLEMENT-AUTHORITY; `docs/design/STORE-PACK-DELIVERY.md`; `docs/delivery/SPRINT-ROADMAP.md`).
 - General-public rights review remains with the owner and rights team; no rights clearance is recorded (DEC-POSITIONING-20261125; DEC-COMMERCE-INTENT).
-- DEC-BUILTIN-PACKS-20261130 specifies three bundled owner-installed packs and records that this conflicts with the unchanged real-person-voice exclusion in `AGENTS.md`; resolving that policy conflict remains owner work (DEC-BUILTIN-PACKS-20261130; `AGENTS.md`).
-- Unverified: source/test claims outside the artefacts reviewed here and non-pack contract history remain unchecked (`tools/validate_domains.py`).
+- Three announcer packs ship built in: the host installs them on start, a pack the player removed is not reinstalled, and the package files stay out of git. The decision knowingly departs from the real-person-voice exclusion in `AGENTS.md`, whose text is the owner's to edit (DEC-BUILTIN-PACKS-20261130; `apps/desktop/src-tauri/src/media/builtin.rs`; `AGENTS.md`).
+- Unverified: this review ran no tests and made no native, live or acoustic check (`state.json` last_handoff; DEC-NATIVE-EVIDENCE).
 
 ## 4. Open questions (no DEC id)
 
@@ -64,8 +64,8 @@ Machine list with `reviewed_sha256`: `state.json`. The multi-pack loadout contra
 - The event engine's observed own-hero input maps to `apps/desktop/src-tauri/src/audio/engine.rs` (DEC-HERO-PACK-SNIPER-ULT).
 - Contracts: the three media schemas and `fixtures/media-*.json`.
 - Design for the host side of install: `docs/design/S3-5-HOST-CRITICAL-PATH.md` (owned by `events-audio`).
-- The Packs page's local event recap is defined in [EVENT-AUDIO-SPEC](../../design/EVENT-AUDIO-SPEC.md#local-match-recap), separately from Overview own-match history (MEM-006).
-- Closed-alpha distribution scope is in the alpha entry of [DECISION-LOG](../../governance/DECISION-LOG.md); general-public rights remain an owner/rightsteam question.
+- The Packs page's local event recap is defined in [EVENT-AUDIO-SPEC](../../design/EVENT-AUDIO-SPEC.md#local-match-recap-h12-d1), separately from Overview own-match history (MEM-006).
+- Closed-alpha distribution scope is DEC-ALPHA-SUPERUSER in [DECISION-LOG](../../governance/DECISION-LOG.md); general-public rights remain an owner/rights team question.
 - Commerce pack delivery is a proposal mapped to `docs/design/STORE-PACK-DELIVERY.md` (DEC-COMMERCE-INTENT; DEC-STORE-SCOPE).
 
 ## 6. Traps and lessons
@@ -76,10 +76,10 @@ Machine list with `reviewed_sha256`: `state.json`. The multi-pack loadout contra
 - The store assumes one writer (the host's single-instance guard); an authoring tool must never write into a live store (`docs/design/EVENT-AUDIO-SPEC.md` section 7.1).
 - Crash tests inject only at step boundaries; power loss and storage-cache failure are not demonstrated and need native evidence (`crates/kohbor-pack/src/store.rs` header, DEC-NATIVE-EVIDENCE).
 - Identity: `container_sha256` is the transport and idempotency check; `descriptor_sha256` is the content identity. Request results survive uninstall within the last-512 window, and install IDs remain monotonic (`crates/kohbor-pack/src/store.rs`; `docs/design/EVENT-AUDIO-SPEC.md` section 7.1).
-- Local integrity never grants publisher or purchase authority, whatever the descriptor says, including package ids such as `store` or `system` (`crates/kohbor-pack/src/trust.rs`, MEDIA-008).
+- Local integrity never grants publisher or purchase authority, whatever the descriptor says, including package ids such as `store` or `system`. Authority comes from the install call: `Store::install` always records `local_import`, also for built-in packs; `Store::install_shipped_with_app` records `system`, but no host code calls it (`crates/kohbor-pack/src/trust.rs`, `crates/kohbor-pack/src/store.rs`, MEDIA-008).
 - Native WebM parsing checks declared size, tracks and duration only; real decodability comes from the renderer probe, which is a separate evidence class (`docs/design/EVENT-AUDIO-SPEC.md` sections 6 and 7.1).
-- The crate does no file I/O for the event catalog: the caller loads `contracts/event-catalog.json`, so a stale catalog copy changes which IDs are inert (`crates/kohbor-pack/src/catalog.rs`, MEDIA-001).
-- Package documents lag the current pack contract: PACKAGE-FORMAT-REVIEW sections 4 and 10 still require a WebM per binding and call audio-only undecided; EVENT-AUDIO-SPEC section 7.1 still says health_danger is unapproved and does not cover descriptor 1.4.2/1.4.3. Follow MEDIA-PACK-SPEC for the current format and report the stale copies (DEC-PACK-AUDIO-OPTIONAL-VISUAL; DEC-CRITICAL-MEDIA; DEC-HERO-PACK-SNIPER-ULT).
+- The crate does no file I/O for the event catalog: the caller passes it in. The app compiles `contracts/event-catalog.json` into the executable, so an old build has the old catalog and treats newer event IDs as inert (`crates/kohbor-pack/src/catalog.rs`, `apps/desktop/src-tauri/src/host.rs`, MEDIA-001).
+- Package documents lag the code. PACKAGE-FORMAT-REVIEW sections 10 and 11 still require a WebM per binding and call audio-only undecided. EVENT-AUDIO-SPEC section 7 stops at a proposed descriptor 1.4.1, and section 7.1 says records are never evicted, although uninstall removes them. MEDIA-PACK-SPEC MP-03 still calls 1.4.1 a proposal; the reader admits 1.3.0 and 1.4.0 to 1.4.3. For accepted versions follow `crates/kohbor-pack/src/descriptor.rs` and report the stale copies (DEC-PACK-AUDIO-OPTIONAL-VISUAL; DEC-HERO-PACK-SNIPER-ULT).
 
 ## 7. Who may write, how to claim, how to ask
 

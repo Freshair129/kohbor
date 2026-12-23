@@ -18783,13 +18783,13 @@
     },
     {
       "path": "docs/domains/packs/CARD.md",
-      "bytes": 11990,
-      "sha256": "6c9b9bc2de7fd968893907c493fdc376c2c28dd2a480a3ba04ad550c1aa38806"
+      "bytes": 13220,
+      "sha256": "0627e4f246f1cc1b13ada926bb9a380867543e959634b3b624c11c9f2bb7fbd3"
     },
     {
       "path": "docs/domains/packs/state.json",
-      "bytes": 4986,
-      "sha256": "2fb7b9a0d5f2ded1b4a68e795679a4b9751be988c7ad2bfa6e06e001e48b3a65"
+      "bytes": 5670,
+      "sha256": "6f1334c674d051bf49dfb4f507559bdbf53b06d39d04997b33d9ff5c6bacffce"
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
