@@ -18273,8 +18273,8 @@
     },
     {
       "path": "docs/design/STORE-PACK-DELIVERY.md",
-      "bytes": 43104,
-      "sha256": "667066133de9c46d0403cdbd294002528d21e66820b29ae35091acc89f3cf08e"
+      "bytes": 43165,
+      "sha256": "9c471f9167f02bd5cf21798a223def68f378018229d7bb70099ab4a4df85ce1b"
     },
     {
       "path": "docs/design/TOPBAR-SPEC.md",
@@ -18638,48 +18638,48 @@
     },
     {
       "path": "docs/domains/account/CARD.md",
-      "bytes": 7113,
-      "sha256": "79d54d83328864c0090b719528b835abc42cad9a5c408eba88772a1db97d66c3"
+      "bytes": 8210,
+      "sha256": "efe4026de953cc68c4db93cc3a1996109afcd499c27948ca64c3e1b942883455"
     },
     {
       "path": "docs/domains/account/state.json",
-      "bytes": 4411,
-      "sha256": "8ef3025b720427c780b4fd709ba1b293da3bbb99c984b87633d84200026cb163"
+      "bytes": 4661,
+      "sha256": "0d756bceead37b1da56075a79d73f1635e7205b0882f4883f22f07789861442e"
     },
     {
       "path": "docs/domains/banner-lab/CARD.md",
-      "bytes": 9333,
-      "sha256": "c0f0e7598ef3794fa69fee4cb10c56ca1d2ed848557022b8a9417db92be9aea0"
+      "bytes": 9768,
+      "sha256": "a2621488da5f111189aefde4836c05d57be2f384c3d3cd1c13b34a64216e7d93"
     },
     {
       "path": "docs/domains/banner-lab/state.json",
-      "bytes": 5968,
-      "sha256": "9666d907a663a346c15a51afd40fe958909439520d913542a9bbc3554f3a2331"
+      "bytes": 6002,
+      "sha256": "7417220476c3f0e53c1594e3e09fe49df2d901fbfdf19b3822a707c9574d2b3d"
     },
     {
       "path": "docs/domains/commerce/CARD.md",
-      "bytes": 6996,
-      "sha256": "a4c4f4a70eec189fd8ce2879b5b3508ee7356d4d31b970eddea643affbe7f41a"
+      "bytes": 7742,
+      "sha256": "43d86865e5f699fe55051db5430eefa9a87453ca8dd5e57c866192de67e160df"
     },
     {
       "path": "docs/domains/commerce/state.json",
-      "bytes": 4353,
-      "sha256": "efcfc812472920d8db366d48c105bde2243c00e7b4794e089a4b7d6684c9da8a"
+      "bytes": 5195,
+      "sha256": "f83ce9652949347d7ca7f2383e2f3882408ceed50383971a403be13eb87a3b82"
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
-      "bytes": 11314,
-      "sha256": "b317c073b4eb05407efb50b1a02832ac053e21c40826e6b096bfeb51fa5aa244"
+      "bytes": 12033,
+      "sha256": "a2d4fa31fcb99a6883ed86fd211d300bda8a800e1816a75bf6bf3c053aa17384"
     },
     {
       "path": "docs/domains/events-audio/state.json",
-      "bytes": 6444,
-      "sha256": "f72b755743dd1c04d5db68046ee5b6257907670947c6dddcca08f38762e61349"
+      "bytes": 6813,
+      "sha256": "8891df35e17c85ef618675f39a5e9b06d90bac601f7169af9c37ab9467061c34"
     },
     {
       "path": "docs/domains/governance/CARD.md",
-      "bytes": 6203,
-      "sha256": "fba3f4fde4e23ac76eda00313756d29f47d12f7c551ab102a60ea7c18d887c6a"
+      "bytes": 6304,
+      "sha256": "8f06ea37576faa8b426ae9e2e7c2126426273338842e7e0324351fc8c9fed755"
     },
     {
       "path": "docs/domains/governance/CHARTER.json",
@@ -18688,28 +18688,28 @@
     },
     {
       "path": "docs/domains/governance/state.json",
-      "bytes": 7140,
-      "sha256": "f8fd7dfb3971c9f284b28f4e05851836506b6961e29abd028a65d82a4181d379"
+      "bytes": 7109,
+      "sha256": "61ff4fc2a2961c473748d56e40e72495280a4255b5cb7fffc38a8bcc11591ee4"
     },
     {
       "path": "docs/domains/host-core/CARD.md",
-      "bytes": 7645,
-      "sha256": "ca6acc596bef3a05e5009cd30bb592f4b00abd31f78af0bf7f35b42e73c48922"
+      "bytes": 8098,
+      "sha256": "b81d050f7d8367bbf8573ae7864493496a7aaea851e5f63a6e46eb8411328135"
     },
     {
       "path": "docs/domains/host-core/state.json",
-      "bytes": 8707,
-      "sha256": "fee3b3be71e1da504bdb5bd3228fc473a117e1b47068ef2aac8089ada87556bd"
+      "bytes": 9212,
+      "sha256": "3b731621adb615c5128f20020d4bab749d7abcccdc22e2fc2d0562a31baf0e00"
     },
     {
       "path": "docs/domains/local-voice/CARD.md",
-      "bytes": 9396,
-      "sha256": "e5689a9a00a21efc5c23e516b24d8867b57555136b6b29907576cf4ab8396d71"
+      "bytes": 11493,
+      "sha256": "c3b87f46f6cd71d686575477560902685123a7ae0e59662231b2fad2807aae79"
     },
     {
       "path": "docs/domains/local-voice/state.json",
-      "bytes": 7269,
-      "sha256": "e79ecb9fd9c22f5b830a3abbc8b0e3bc89146509cc2470fab1f744aaaa572c8f"
+      "bytes": 8911,
+      "sha256": "a9f5db196262498f3a83265c06a7cb5dc2f17bd8ce0d29744d6356470ab585e1"
     },
     {
       "path": "docs/domains/online-services/CARD.md",
@@ -18723,8 +18723,8 @@
     },
     {
       "path": "docs/domains/packs/CARD.md",
-      "bytes": 11939,
-      "sha256": "ebcba423e78fe0263f787daac046de628799774fc082f2efbed9e4e847aaf3dc"
+      "bytes": 11990,
+      "sha256": "6c9b9bc2de7fd968893907c493fdc376c2c28dd2a480a3ba04ad550c1aa38806"
     },
     {
       "path": "docs/domains/packs/state.json",
@@ -18733,23 +18733,23 @@
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 10657,
-      "sha256": "461e488f0239961c8e3376d5cb8597da479059248f6ed9886686fb076787d9b1"
+      "bytes": 10855,
+      "sha256": "17b1a41342d9b049689fce46a4723588d7148c7b78ca2d387ad7ab88d68e2347"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",
-      "bytes": 8845,
-      "sha256": "3f635d848836e3d58a6873065afd2e0b8441624f0aefa9445190d207bb198f9d"
+      "bytes": 8987,
+      "sha256": "d19493196f04e12bd43fe2431124fe4f534233a356e7ef0a3173e951e05d0397"
     },
     {
       "path": "docs/domains/vision-risk/CARD.md",
-      "bytes": 7752,
-      "sha256": "861db043d3630ab98c940fca9360c3e49b7a2ab71f0df4e59aa24787af1de86a"
+      "bytes": 8204,
+      "sha256": "e145a434a222c87a16f608160c0ffa90e1e43a320bfc885af77399672d7bea4c"
     },
     {
       "path": "docs/domains/vision-risk/state.json",
-      "bytes": 5575,
-      "sha256": "136435a25072f4b0d9651726826060aaf2b9dbcf20f275d4b026be881541fc7c"
+      "bytes": 6251,
+      "sha256": "8c7f89be47968f6ad648d8de6177b4962ef35128af26de36e5fcce1505c0b587"
     },
     {
       "path": "docs/examples/game-data-manifest.sample.json",

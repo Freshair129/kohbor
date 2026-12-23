@@ -16,16 +16,19 @@ A map, not evidence. Authority order: decisions, PRD/SRS, contracts, code and te
 Production lab for event banners (silent WebM with alpha plus a mixed WAV) and for the synthetic announcer voice used by them. The lab is a producer; Kohbor only consumes finished files through the package tool.
 
 - Owns: `lab:fable/**` (the baseline lab and its design system), `lab:voice/**` (announcer-voice pipeline, internal), `lab:studio-mockups/**` and `lab:STUDIO-DESIGN*.md` (banner-studio: design material only, no application code exists), the disposable private copies `lab:fable-*/` and `lab:nk-*/`.
-- Workers (owner decision 2026-11-14, DEC-BANNER-WORKER): the default banner BUILD worker is `gpt-6.1-sol` (profile `sol-xhigh`); `astra-high` is kept for UI design mockups only and is not the banner default; `luna-max` stays the implementation worker; a build by Sol is reviewed by `terra-high`, never by Sol. Taste is not decided by any worker (docs/governance/AGENT-REGISTRY.json).
+- Workers (DEC-BANNER-WORKER): default banner builder is `gpt-6.1-sol` (`sol-xhigh`); `astra-high` is for UI mockups and `luna-max` for implementation. The decision named Terra as reviewer; the current `lab-build` route uses `luna-high` after Terra was refused on the account; taste stays owner-only (`docs/governance/AGENT-REGISTRY.json`).
 - Read-only here: `lab:astra/` (competing lab, not adopted), `lab:nakom-src/` (owner-supplied inputs), `lab:workflow-design/` (design owned by governance), `lab:BRIEF.md` (original contract, facts).
 - Must not touch: anything inside the repository; any package, release or store; shipped lab files outside an owner-approved build (`lab:AGENTS.md` sections 3, 4); the voice clips (mix at one fixed gain only).
 - Interfaces: `packs` (the only entry from the lab into the repo is `kohbor-pack-build` in `crates/kohbor-pack-author`; the tool refuses an output directory inside a git worktree); `events-audio` (the lab reads `contracts/event-catalog.json`, never edits it; an unbound banner is "asset only" with a reason); `ui-overlay` (banner look is not a DEC-VISUALS token; overlay playback of the clips is untested); `governance` (claims, card write-back).
-- Voice boundary: the repository `AGENTS.md` excludes real-person voices and source-brand assets from the product. Voice, voice profile and every output that contains the voice stay outside the repository and outside any package. Rights: owner statement, unverified; handled by the owner's rights team; agents record, never decide.
+- Voice boundary: `AGENTS.md` still excludes real-person voices and source-brand assets from the product (`AGENTS.md`).
+- The lab's synthetic voice pipeline stays internal under `lab:voice`; `DEC-BUILTIN-PACKS-20261130` records a separate owner decision for three installed announcer packs (`lab:AGENTS.md`; `DEC-BUILTIN-PACKS-20261130`).
+- Those VRZO, Nakom and Sniper meme packs are to ship built in and not be sold; package files stay uncommitted and are bundled as installer resources (`docs/design/MEDIA-PACK-SPEC.md`).
+- The decision says this knowingly departs from unchanged `AGENTS.md`; it records the owner's personal acceptance of rights risk, not rights-team clearance (`DEC-BUILTIN-PACKS-20261130`; `DEC-POSITIONING-20261125`).
 - Reading order inside the lab: `lab:AGENTS.md`, then `lab:fable/DESIGN-SYSTEM.md` before touching a banner.
 
 ## 2. Owner decisions (ids only; text lives in contracts/decisions.json)
 
-- Decided: DEC-BANNER-LAB-STYLE, DEC-BANNER-WORKER, DEC-PACK-AUDIO-OPTIONAL-VISUAL, DEC-COMMERCE-INTENT, DEC-MULTI-PACK, DEC-POSITIONING-20261125
+- Decided: DEC-BANNER-LAB-STYLE, DEC-BANNER-WORKER, DEC-PACK-AUDIO-OPTIONAL-VISUAL, DEC-COMMERCE-INTENT, DEC-MULTI-PACK, DEC-POSITIONING-20261125, DEC-BUILTIN-PACKS-20261130
 - DEC-BANNER-LAB-STYLE does NOT approve: DEC-VISUALS tokens, any clip as critical media (DEC-CRITICAL-MEDIA), rights to a voice, shipping any banner. Pipeline in one line: a WebGL2 renderer in headless Edge piped to a pinned ffmpeg, rebuilt by one command (`lab:fable/build.mjs`; `--only` and `--skip-pack` exist), then `kohbor-pack-build`.
 - Decided: DEC-CRITICAL-MEDIA, DEC-EVENT-RUNE-SPAWN, DEC-RISK-DETAIL
 - Open: DEC-VISUALS
@@ -34,7 +37,7 @@ Production lab for event banners (silent WebM with alpha plus a mixed WAV) and f
 
 ## 3. Now / Next / Blocked
 
-- Now: Baseline `lab:fable/` has 10 entries in `lab:fable/src/banners.json`: 6 bound to catalog events, 4 asset-only (listed in `lab:fable/report.json`, key `not_in_mapping`). DEC-BANNER-LAB-STYLE
+- Now: Baseline `lab:fable/` has 20 entries in `lab:fable/src/banners.json`: 16 bound to catalog events, 4 asset-only (listed in `lab:fable/report.json`, key `not_in_mapping`). DEC-BANNER-LAB-STYLE
 - Now: The baseline still renders the old system font; the open-licence font swap exists only in private copies (phase A), phase B re-render is not approved. `lab:AGENTS.md` section 6
 - Now: Banner Studio is a proposal only (increments 1 to 6, owner decides scope and pack count); no code. `lab:STUDIO-DESIGN.md`
 - Next: Owner listens to every mixed WAV and confirms every Thai sentence (agents cannot). DEC-BANNER-LAB-STYLE
@@ -44,7 +47,7 @@ Production lab for event banners (silent WebM with alpha plus a mixed WAV) and f
 - Blocked: `risk_alert` has source detector/admission code, but current host inputs keep the evaluator silent and its critical clip remains not ready pending SHA-256 (`apps/desktop/src-tauri/src/risk_admission.rs`; `contracts/critical-media-authorized.json`; DEC-CRITICAL-MEDIA).
 - Blocked: catalog entries marked `proposed_unavailable` remain unavailable pending detector captures; catalog status alone is not live evidence (`DEC-MULTI-PACK`; `contracts/event-catalog.json`).
 - Blocked: rights review before public release remains with the owner's rights team (`DEC-POSITIONING-20261125`; `DEC-REPLAY-INTEGRATION`).
-- Unverified: every `lab:` workspace claim remains unchecked, and repository-side references were only partially rechecked (`state.json`).
+- Unverified: external `lab:` artefacts have no Git history or reviewed baseline hashes in `state.json`; repository source diffs remain partially rechecked (`lab:`; `state.json`).
 
 ## 4. Open questions (no DEC id yet)
 

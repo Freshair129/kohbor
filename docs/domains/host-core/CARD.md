@@ -17,7 +17,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - R2 review: the lead reads the full diff for the trust-boundary paths named in [AGENT-WORKFLOW section 6](../../delivery/AGENT-WORKFLOW.md); R2 is a review tier, not a write-area list (docs/delivery/AGENT-WORKFLOW.md).
 - Must not touch: `audio/`, `media/`, `host.rs` (`events-audio`); renderer `apps/desktop/src/**` (`ui-overlay`).
 - Interfaces: `events-audio` (intake feed); `ui-overlay` (runtime-status, own-snapshot, settings-patch, Analytics host APIs UI-025/UI-026 and Live minimap UI-027) (docs/design/ANALYTICS-HOST-API.md; DEC-MINIMAP-LAST-SEEN-20261206).
-- Shared integration: `lib.rs` is in this host-core write area but also wires audio, media and the `kohbor-media` scheme; `commands.rs` has no write-area entry (`apps/desktop/src-tauri/src/lib.rs`; Q-HC-3).
+- Shared integration: `lib.rs` is in this host-core write area but also wires account, audio/media, capture, P-HEALTH and voice modules; `commands.rs` is assigned to events-audio (docs/domains/README.md section 1; `apps/desktop/src-tauri/src/lib.rs`).
 
 ## 2. Owner decisions
 
@@ -25,14 +25,15 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - Decided: DEC-REPLAY-INTEGRATION, DEC-REPLAY-AUTO-PARSE, DEC-REPLAY-AUTOFETCH, DEC-POSTGAME-BREAKDOWN, DEC-ANALYTICS-V2, DEC-LANE-EXPECTATION, DEC-UX-REVIEW-20261125 (docs/design/REPLAY-PIPELINE.md; docs/design/LANE-EXPECTATION.md).
 - Proposed: DEC-GSI-INTAKE (docs/design/GSI-INTAKE-SPEC.md).
 - Open: DEC-INTERFACES (contracts/decisions.json).
+- Decided: DEC-GSI-LOCAL-SESSION-20261223 (docs/design/GSI-INTAKE-SPEC.md section 6).
 - A missing settings file means locale `en`; a saved `th` or `en` is never replaced by the default (DEC-APP-LANGUAGE-20261223; apps/desktop/src-tauri/src/intake.rs; apps/desktop/src-tauri/src/settings.rs).
 
 ## 3. Now / Next / Blocked
 
 - GSI intake and host trust-boundary ownership map to [GSI-INTAKE-SPEC](../../design/GSI-INTAKE-SPEC.md), `apps/desktop/src-tauri/src/intake.rs` and `apps/desktop/src-tauri/src/host.rs`; M1 records an auth-rejection visibility gap while runtime status remains `listening`, with no host signal or owner identified (DEC-GSI-INTAKE; docs/delivery/M1-STATUS.md).
+- The no-match-id GSI session rule is a local, in-memory session with no match-history or last-finished record (DEC-GSI-LOCAL-SESSION-20261223; docs/design/GSI-INTAKE-SPEC.md section 6).
 - Replay discovery, parse queue, manual re-parse, retention and host commands map to [REPLAY-PIPELINE](../../design/REPLAY-PIPELINE.md), `apps/desktop/src-tauri/src/replay_library/` and `apps/desktop/src-tauri/src/analytics/` (DEC-REPLAY-AUTO-PARSE; DEC-REPLAY-AUTOFETCH; DEC-REPLAY-INTEGRATION; DEC-POSTGAME-BREAKDOWN).
-- Current-build owner/native acceptance and remaining host gates are pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE).
-- GSI assumptions remain open at their source (GSI-INTAKE-SPEC section 10.1; M1-STATUS); resource ceilings are governed by DEC-RESOURCE-BUDGET-DEFER-20261130 (QUALITY-002).
+- Current-build owner/native acceptance and remaining host gates are pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-NATIVE-EVIDENCE). GSI assumptions remain open at their source (GSI-INTAKE-SPEC section 10.1; M1-STATUS); resource ceilings are governed by DEC-RESOURCE-BUDGET-DEFER-20261130 (QUALITY-002).
 - UI-027 is the implemented read-model contract for last-seen enemy marks, and the Live minimap source plus top-bar dead-state consumer are wired. Remaining qualification is binding AC-5 to a map build under the per-map-build rule and completing full native/live acceptance (UI-027; DEC-MINIMAP-LAST-SEEN-20261206; [TOPBAR-SPEC](../../design/TOPBAR-SPEC.md); `crates/kohbor-gsi/src/last_seen_calibration.json`).
 - DATA-007 implementation and synthetic-test modules are `crates/kohbor-gsi/src/config.rs`, `crates/kohbor-gsi/src/strict_json.rs` and `crates/kohbor-gsi/tests/fifteen_blocks.rs`; generated GSI data views are reached by pointer only: docs/data/README.md and docs/data/spec-view.html (DATA-007; DATA-005).
 - `update_manifest_origin` in `contracts/product-identity.json` is still null although DEC-UPDATE-ENDPOINT is decided; track Q-HC-5 and [UPDATER](../../design/UPDATER.md).
@@ -42,13 +43,13 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 
 - Q-HC-1 (owner: engineering lead, raised 2026-11-12): how to close the slow-drip residual risk on the intake listener; add a revision-conflict code to the error catalog? (docs/delivery/M1-STATUS.md section 4 item 4)
 - Q-HC-2 (owner: governance lead, raised 2026-11-12): should a hero mismatch renew freshness and the sequence? Spec sections 4 and 5 are ambiguous (docs/delivery/M1-STATUS.md section 3.3).
-- Q-HC-3 (owner: governance lead, raised 2026-11-13): who owns `commands.rs` and cross-domain changes to `lib.rs`? `commands.rs` has no write-area entry; the file `lib.rs` is in the host-core write area but wires events-audio and packs (docs/domains/README.md section 1; `apps/desktop/src-tauri/src/lib.rs`).
-- Q-HC-4 (owner: governance lead, raised 2026-11-24): local AGENTS.md says only the display name is decided and technical identity remains unfrozen, while DEC-NAME and the identity contract describe a frozen technical identity (AGENTS.md; contracts/product-identity.json).
+- Q-HC-3 (owner: governance lead, raised 2026-11-13): who owns cross-domain changes to `lib.rs`? `commands.rs` is assigned to events-audio; `lib.rs` remains in host-core's write area while wiring account, audio/media, capture, P-HEALTH and voice modules (docs/domains/README.md section 1; `apps/desktop/src-tauri/src/lib.rs`).
+- Q-HC-4 (owner: governance lead, raised 2026-11-24): AGENTS.md and the naming text in DECISION-LOG say technical identity remains delegated/unfrozen, while the DEC-NAME record, later DECISION-LOG text and product-identity.json say it is frozen (AGENTS.md; contracts/decisions.json; contracts/product-identity.json; docs/governance/DECISION-LOG.md).
 - Q-HC-5 (owner: product owner, raised 2026-11-24): the identity contract leaves the update origin null until the online service is released, while UPDATER and the release runbook name a public endpoint and DEC-UPDATE-ENDPOINT is decided; reconcile which source is binding before updating the manifest (contracts/product-identity.json; docs/design/UPDATER.md; docs/operations/RELEASE-UPDATES.md).
 
 ## 5. Artefacts
 
-Machine list: [state.json](state.json). Governing: GSI-INTAKE-SPEC, M0-PLAN, M1-STATUS (docs/design, docs/delivery). Reference: DERIVED-STATS, REPLAY-PIPELINE, REPLAY-ENGINE-PROVENANCE, ANALYTICS-HOST-API, LANE-EXPECTATION, ANALYTICS-LAYOUT-IMPLEMENTATION, ALPHA-LAUNCH, UPDATER, RELEASE-UPDATES, AGENT-WORKFLOW section 6, product-identity.json, DECISION-LOG.
+Machine list: [state.json](state.json). Governing: GSI-INTAKE-SPEC, M0-PLAN, M1-STATUS (docs/design, docs/delivery). Reference: DERIVED-STATS, REPLAY-PIPELINE, REPLAY-ENGINE-PROVENANCE, ANALYTICS-HOST-API, LANE-EXPECTATION, TOPBAR-SPEC, ANALYTICS-LAYOUT-IMPLEMENTATION, ALPHA-LAUNCH, UPDATER, RELEASE-UPDATES, AGENT-WORKFLOW section 6, product-identity.json, DECISION-LOG (docs/design/TOPBAR-SPEC.md).
 
 ## 6. Traps and lessons
 

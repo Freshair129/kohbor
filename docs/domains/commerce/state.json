@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "domain": "commerce",
   "tier": "B",
-  "verified_at_commit": "423a115a",
+  "verified_at_commit": "a992c131",
   "verified_on": "2026-12-23",
-  "verified_by": "Codex source diff review for commerce; not human or owner approval",
+  "verified_by": "Reviewed all listed-artefact diffs since 423a115a; only ALPHA-LAUNCH changed and its full diff was read. No commerce write-area commits; current code/tests were inspected with targeted reads, not line by line. Not owner approval.",
   "write_areas": [
     "docs/design/STORE-PACK-DELIVERY.md",
     "docs/design/BACKEND-STACK.md"
@@ -37,6 +37,7 @@
     "DEC-STORE-TAKEDOWN",
     "DEC-POSITIONING-20261125",
     "DEC-MON-MODEL-20261211",
+    "DEC-MON-ACCOUNT-REQUIRED-20261211",
     "DEC-MON-HOSTING-SEQUENCE-20261211",
     "DEC-MON-PACK-RELATION-20261211",
     "DEC-MON-CREDIT-POLICY-20261211",
@@ -50,7 +51,7 @@
       "path": "docs/design/STORE-PACK-DELIVERY.md",
       "type": "design",
       "role": "governing",
-      "reviewed_sha256": "667066133de9c46d0403cdbd294002528d21e66820b29ae35091acc89f3cf08e"
+      "reviewed_sha256": "9c471f9167f02bd5cf21798a223def68f378018229d7bb70099ab4a4df85ce1b"
     },
     {
       "path": "docs/design/BACKEND-STACK.md",
@@ -98,7 +99,7 @@
       "path": "docs/design/ALPHA-LAUNCH.md",
       "type": "design",
       "role": "reference",
-      "reviewed_sha256": "8108d1ee112c335b84488a8acc8c1905769ca4dd0ebeb030d3128dd4fa1630b4"
+      "reviewed_sha256": "6060a09f5bf1ef5b273753445c5865c54324822f45f01c30c3f0a479f233aa75"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
@@ -121,15 +122,15 @@
   "open_questions": [
     {
       "id": "Q-COM-1",
-      "owner": "governance lead",
+      "owner": "product owner (acceptance); governance lead (application)",
       "raised": "2026-11-14",
-      "text": "The twelve proposed store requirements (design section 11) and the store allow-list amendment to account rule 26 (design section 3) are applied nowhere. Who applies them, and when, if the owner accepts the design?"
+      "text": "The sixteen proposed store requirements and the store-data allow-list remain proposed and outside the SRS. The design assigns application to the governance lead if the owner accepts it, but section 3 still describes the separate store list as an amendment to account rule 26, while the approved account-data change keeps a separate online-data allow-list. What owner acceptance record triggers adoption, and should section 3 be reconciled before store tables are created? (docs/design/STORE-PACK-DELIVERY.md; docs/design/ACCOUNT-IDENTITY-REVIEW.md; docs/requirements/SRS.md; coord:reports/2026-12-12-cr-online-account-and-server-data.md)"
     }
   ],
   "last_handoff": {
-    "task_id": "governance__domain-cards-20261223",
+    "task_id": "domain-cards-2-20261223",
     "on": "2026-12-23",
-    "summary": "Reviewed commerce-relevant Store, account-gate and owner-risk diffs; mapped the sign-in design drift and open legal-risk note. No source records or requirements were changed."
+    "summary": "Reviewed every state-listed artefact diff from 423a115a to a992c131; ALPHA-LAUNCH was the only changed artefact and its full diff was read. No commerce write-area commits. Cross-checked card claims against decisions, requirements, design, current store code and tests; corrected stale count, account-gate note and Q-COM-1. No tests run; not owner approval."
   },
   "crates": []
 }

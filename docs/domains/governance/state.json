@@ -26,7 +26,9 @@
   "proposed_requirement_ids": [],
   "decision_ids": [
     "DEC-COMMERCE-INTENT",
-    "DEC-NAME"
+    "DEC-NAME",
+    "DEC-DOCS-STRUCTURE-20261201",
+    "DEC-DOC-CODE-WORKFLOW-20261202"
   ],
   "task_id_prefixes": [],
   "artefacts": [
@@ -242,16 +244,11 @@
       "text": "Local AGENTS.md says only the display name is decided and technical identity remains unfrozen, while the structured decision and identity contract say otherwise; reconcile before treating the manifest as frozen. Also reconcile roadmap sprint numbering with REMAINING-SYSTEM-DESIGN section 5 and the A-1..A-9 range with A-10."
     },
     {
-      "id": "Q-GOV-2",
-      "owner": "product owner or lead",
-      "raised": "2026-11-13",
-      "text": "When does --fail-on-stale join the sprint-exit gate, and with which commit limit (default 40)?"
-    },
-    {
       "id": "Q-GOV-3",
       "owner": "governance lead",
       "raised": "2026-11-13",
-      "text": "Two branches that both regenerate package-manifest.json conflict; today's rule: take either side and rerun tools/update_manifest.py --apply."
+      "text": "AGENTS.md assigns shared generated files to one integration owner, while Agent Workflow section 9.1 says every lead writes them on its own branch; confirm the current package-manifest.json rule.",
+      "ref": "AGENTS.md; docs/delivery/AGENT-WORKFLOW.md"
     },
     {
       "id": "Q-GOV-5",
