@@ -16258,13 +16258,13 @@
     },
     {
       "path": "apps/website/README.md",
-      "bytes": 22229,
-      "sha256": "ff8862f9e5cab762d8879353946dc5521c0aeeca2a303e27dbf7711661caadab"
+      "bytes": 22644,
+      "sha256": "dc8f8ad7f4f92bf143c9c839977020d8022134fb9e1ae912ed149a80574df063"
     },
     {
       "path": "apps/website/admin.html",
-      "bytes": 11632,
-      "sha256": "1a77ba6d26472f719b4f0df6caebca8d379aa5bb7c68e5217ea19bbb10101dce"
+      "bytes": 11635,
+      "sha256": "366293c69bd12443ab2e9c5280d61df7ba93b6f0ce591f3ef88812ebc98e549a"
     },
     {
       "path": "apps/website/assets/brand/icon-bowl-red.svg",
@@ -16347,6 +16347,26 @@
       "sha256": "83da5b5a0878cf8043b37f6acd7e973e5d088d7eda03f21040c8f65e8b0b0f02"
     },
     {
+      "path": "apps/website/assets/screens/analytics.jpg",
+      "bytes": 181574,
+      "sha256": "d1a6df1d1cc936fbbd5e8f302edad0fb5bfbdad06ca8a06e65ab3eec7c028e5d"
+    },
+    {
+      "path": "apps/website/assets/screens/draft.jpg",
+      "bytes": 94925,
+      "sha256": "8117d34ed5b9a7576c2753fb0a2410826568d861ce877660590e7a7ab9068a47"
+    },
+    {
+      "path": "apps/website/assets/screens/jungle.jpg",
+      "bytes": 213601,
+      "sha256": "c0d23436f6edf1dff0a27ff748954567d304b7cc33c0ea826484eba4bd87ec33"
+    },
+    {
+      "path": "apps/website/assets/screens/live.jpg",
+      "bytes": 184439,
+      "sha256": "a99024bcb56d5a7b6617e6c1f6fd6d7ea39838193ee01870ce4fb534eb7fcff3"
+    },
+    {
       "path": "apps/website/changelog.html",
       "bytes": 48866,
       "sha256": "5e8adb587a39e5534873e7ccbb9404ade3053f17807696af54d792a612ed2294"
@@ -16363,8 +16383,8 @@
     },
     {
       "path": "apps/website/css/site.css",
-      "bytes": 34350,
-      "sha256": "c01f9e2cbe20f7d20e64e095a5c67a82461474c752308c19967fcf563a5eddb2"
+      "bytes": 35008,
+      "sha256": "7394d64f997ac269e01c42aa9c0d3e40909c03c5279f8a33075eb72f065e1224"
     },
     {
       "path": "apps/website/get.html",
@@ -16373,8 +16393,8 @@
     },
     {
       "path": "apps/website/index.html",
-      "bytes": 78638,
-      "sha256": "50a39e2aead6cf8d45ce59fe250adee18853070e737650d4a3ec2fb1d7add74b"
+      "bytes": 83157,
+      "sha256": "a6b80a39138d53ced253fdc0254db2901f9650f10c13bb492cfd2140d2dad61e"
     },
     {
       "path": "apps/website/js/admin.js",
@@ -18088,8 +18108,8 @@
     },
     {
       "path": "docs/design/ALPHA-LAUNCH.md",
-      "bytes": 16459,
-      "sha256": "618ab854c1e9e7bab0d9f2ff3809e14cc817144e61b4ea3ab8cf2befd86f05b8"
+      "bytes": 16544,
+      "sha256": "6060a09f5bf1ef5b273753445c5865c54324822f45f01c30c3f0a479f233aa75"
     },
     {
       "path": "docs/design/ANALYTICS-HOST-API.md",
@@ -19818,8 +19838,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 15420,
-      "sha256": "98b710ba5fdea91cb45465a1f04fc450ffd9c86a1966174c9e04ec9a24828f19"
+      "bytes": 15577,
+      "sha256": "6610228c8825abc4aa667140918869e4aec723a96024b5671cd0bed1657916d9"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -19985,6 +20005,11 @@
       "path": "supabase/sql/20261223000000_measure_health_delete_counters.sql",
       "bytes": 1255,
       "sha256": "920673df71d1e33e3083ef63e9a806c5e8226a526edfa548616962698bac36f6"
+    },
+    {
+      "path": "supabase/sql/20261223091038_alpha_auto_invite_every_5_minutes.sql",
+      "bytes": 286,
+      "sha256": "98f82118a450a1a953e9ebd375837d90f45099fe181a7b840bc723e8eb1eab5d"
     },
     {
       "path": "supabase/tools/make-invite-codes.mjs",

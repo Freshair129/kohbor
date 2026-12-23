@@ -98,6 +98,8 @@ download button, for example `get.html#` followed by 32 to 64 letters or digits;
 | `serve.mjs` | Local server and the mock mode. Not deployed |
 | `studio.html`, `vendor/`, `js/main.js`, `js/stage.js`, `js/film.js`, `assets/film/poster.jpg`, `assets/heroes/`, `assets/map/`, `assets/mark.svg` | The earlier scroll-film page and the tools that render the film. No page loads them any more. They are left in the repository and excluded from deploys; deleting them is the owner's decision |
 
+`assets/screens/` holds four real captures of the app (Lab builds 0.4.0-alpha.4 and alpha.5, Thai interface, taken 2026-12-12 to 2026-12-22), shown in the `#screens` section of `index.html`. They are cropped to remove the Windows taskbar, and the hero-pick picture is cut to the right-hand panels so no player name or chat is shown. They contain Dota 2 art owned by Valve. Replace them when the interface changes.
+
 ## Design decisions (the author's, for the owner to accept or change)
 
 1. **The friend speaks.** The hero is the approved chair illustration with the approved headline; the friend's lines appear in a
