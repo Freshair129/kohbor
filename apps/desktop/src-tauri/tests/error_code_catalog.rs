@@ -29,7 +29,7 @@ const UNCATALOGUED: &[UncataloguedCode] = &[
     },
     UncataloguedCode {
         code: "DEVICES_CONTROL_WINDOW_ONLY",
-        sources: &["src/devices.rs"],
+        sources: &["src/account_devices.rs"],
         reason: "Guard against other windows; the control window never sees it.",
     },
     UncataloguedCode {

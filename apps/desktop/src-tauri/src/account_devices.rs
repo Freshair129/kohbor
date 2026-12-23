@@ -10,12 +10,10 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
-use tauri::Manager;
-
 use crate::account_supabase::SupabaseAuth;
 use crate::command_error::{CommandError, CommandResult};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
 
 const FILE: &str = "device-share.json";
 const EVERY: Duration = Duration::from_secs(120);
@@ -144,7 +142,8 @@ impl Devices {
     }
 }
 
-pub(crate) fn start(app: &tauri::App<tauri::Wry>, settings_dir: &Path, auth: SupabaseAuth) {
+/// Account-side work on its own thread (CORE-003): no game, overlay or alert path waits for it.
+pub(crate) fn start(settings_dir: &Path, auth: SupabaseAuth) -> Arc<Devices> {
     let devices = Arc::new(Devices::new(settings_dir, Arc::new(auth)));
     let worker = devices.clone();
     let spawned = std::thread::Builder::new()
@@ -163,7 +162,7 @@ pub(crate) fn start(app: &tauri::App<tauri::Wry>, settings_dir: &Path, auth: Sup
             "device heartbeat did not start"
         );
     }
-    app.manage(devices);
+    devices
 }
 
 async fn on_worker(
