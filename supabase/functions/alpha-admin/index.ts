@@ -55,6 +55,28 @@ function mailError(e: unknown, origin: string | null) {
   return reply(502, { error: login ? "mail_login" : "mail_failed" }, origin);
 }
 
+// Site statistics from Vercel Web Analytics. Read with a token the owner stores as a secret; it never reaches the browser.
+const VERCEL_SCOPE = "projectId=prj_82tBdhDBqg3xanOYfVopRzWCwOEV&teamId=team_ffvAb1lASX07dwqLeKwEAhlz";
+
+async function visits(since: Date) {
+  const token = (Deno.env.get("VERCEL_ANALYTICS_TOKEN") ?? "").trim();
+  if (!token) return { analytics: null, analytics_error: "not_configured" };
+  const until = new Date();
+  const ask = async (by: string) => {
+    const res = await fetch(`https://api.vercel.com/v1/query/web-analytics/visits/aggregate?${VERCEL_SCOPE}&by=${by}&since=${since.toISOString()}&until=${until.toISOString()}&limit=100`,
+      { headers: { authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error(`vercel ${res.status}`);
+    const data = (await res.json())?.data;
+    return Array.isArray(data) ? data : [];
+  };
+  try {
+    const [daily, pages, referrers] = await Promise.all([ask("day"), ask("requestPath"), ask("referrerHostname")]);
+    return { analytics: { daily, pages, referrers } };
+  } catch {
+    return { analytics: null, analytics_error: "failed" };
+  }
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
@@ -91,6 +113,16 @@ Deno.serve(async (req: Request) => {
     });
     if (r.error) return failed(r.error, origin);
     return reply(200, { auto_invite: (r.data ?? [])[0] ?? null }, origin);
+  }
+
+  if (body.action === "stats") {
+    const since = typeof body.since === "string" ? new Date(body.since) : null;
+    if (!since || Number.isNaN(since.getTime())) return reply(400, { error: "bad_request" }, origin);
+    // The database call also checks admin rights, so it runs before anything is read from Vercel.
+    const r = await db.rpc("alpha_admin_download_stats", { p_admin: admin, p_since: since.toISOString() });
+    if (r.error) return failed(r.error, origin);
+    const row = (r.data ?? [])[0] as { events: unknown[] | null; first_download: string | null } | undefined;
+    return reply(200, { downloads: row?.events ?? [], first_download: row?.first_download ?? null, ...(await visits(since)) }, origin);
   }
 
   if (body.action === "queue") {
