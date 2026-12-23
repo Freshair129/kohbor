@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "domain": "packs",
   "tier": "A",
-  "verified_at_commit": "a8b636b",
-  "verified_on": "2026-11-25",
-  "verified_by": "Codex; reviewed source references, not human or owner approval",
+  "verified_at_commit": "f98e792a",
+  "verified_on": "2026-12-24",
+  "verified_by": "Claude session (agent). Every card line checked against its cited source at f98e792a; document diffs read; decision, requirement and log diffs searched for pack content only; code read where a line depends on it, not line by line. No tests run. Not owner approval.",
   "write_areas": [
     "crates/kohbor-pack",
     "crates/kohbor-pack-author",
@@ -40,7 +40,8 @@
     "DEC-VOICE-VARIANTS",
     "DEC-MULTI-PACK",
     "DEC-HERO-PACK-SNIPER-ULT",
-    "DEC-POSITIONING-20261125"
+    "DEC-POSITIONING-20261125",
+    "DEC-ALPHA-SUPERUSER"
   ],
   "task_id_prefixes": [
     "S2-",
@@ -63,7 +64,7 @@
       "path": "docs/design/EVENT-AUDIO-SPEC.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "364b17babcfefc7fde17568aacb30592a419ff4ac46a2e561efb40d5b7987d5f"
+      "reviewed_sha256": "adfa4679512d2a07af09ff36f8d90e9be3d313fa908a88a0628ea0b1ef40fad9"
     },
     {
       "path": "docs/delivery/SPRINT-ROADMAP.md",
@@ -75,19 +76,19 @@
       "path": "docs/design/STORE-PACK-DELIVERY.md",
       "type": "spec",
       "role": "neighbour:commerce",
-      "reviewed_sha256": "667066133de9c46d0403cdbd294002528d21e66820b29ae35091acc89f3cf08e"
+      "reviewed_sha256": "9c471f9167f02bd5cf21798a223def68f378018229d7bb70099ab4a4df85ce1b"
     },
     {
       "path": "contracts/decisions.json",
       "type": "registry",
       "role": "reference",
-      "reviewed_sha256": "809be45f989857d7652402f22bc3d9c5b84e720c0712c827935a6400aa5eab0f"
+      "reviewed_sha256": "442b19bb5a6998f2de98170e74724989b73932f246a979c174a106eedfcf7b4f"
     },
     {
       "path": "contracts/requirements.json",
       "type": "registry",
       "role": "reference",
-      "reviewed_sha256": "3d8edeb5753d5064dcc96c295085f68ed6cabb465ca54e3bde61b5f92bc63460"
+      "reviewed_sha256": "a2480f84dd603ab896409fe5a438a4f6dc400149cecd519fac9a5469a75f1728"
     },
     {
       "path": "contracts/media-manifest.schema.json",
@@ -135,16 +136,27 @@
       "role": "neighbour:ui-overlay"
     },
     {
+      "path": "apps/desktop/src/packs",
+      "type": "code",
+      "role": "neighbour:ui-overlay"
+    },
+    {
       "path": "docs/governance/DECISION-LOG.md",
       "type": "process",
       "role": "reference",
-      "reviewed_sha256": "b7d2fb01a38b12511533852f81330f71cb63999f695027817ecf3504ce6146d7"
+      "reviewed_sha256": "8c93436f65bdb40b69239ba6c1ba71c27a850fb05dcba34f73a69b505fa269d0"
     },
     {
       "path": "contracts/loadout.schema.json",
       "type": "schema",
       "role": "source-of-truth",
       "reviewed_sha256": "c300aeec775757440cb36bee8bcd2c485af88e3a2a4907e19a523962d0ffe769"
+    },
+    {
+      "path": "contracts/critical-media-authorized.json",
+      "type": "registry",
+      "role": "reference",
+      "reviewed_sha256": "2f3d7b081fd44890f7b3afec60779aa4b26e79e1c10292507c12401f68d627b4"
     },
     {
       "path": "crates/kohbor-pack/src/catalog.rs",
@@ -161,9 +173,9 @@
   ],
   "open_questions": [],
   "last_handoff": {
-    "task_id": "tech-debt-p18-cards-20261221",
-    "on": "2026-12-21",
-    "summary": "Reviewed listed packs artefacts; updated hero resolution, uninstall, commerce boundaries and stale documentation mappings. Lead to refresh review metadata."
+    "task_id": "packs-card-review-20261224",
+    "on": "2026-12-24",
+    "summary": "Full review at the owner's request. Corrected the Packs page mapping, the hero selector path, critical readiness, event availability, the built-in pack line, authority classes, the catalog note, one broken link and the list of stale document copies. No tests run; not owner approval."
   },
   "crates": [
     "kohbor-pack",
