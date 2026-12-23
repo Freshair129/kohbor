@@ -17,22 +17,14 @@ interface PanelProps {
   onToggleLog: () => void;
 }
 
-/**
- * The P-HEALTH panel (MEASURE-001): default off; the consent text, field list, recipient and the provider-IP
- * sentence come from the host; one click grants, one click revokes (keep or delete). Presentational: the
- * container below owns the host calls.
- */
-export function HealthMeasurePanel({ view, locale, busy, failed, showLog, onGrant, onRevoke, onToggleLog }: PanelProps) {
+/** The consent text beside every place the switch is offered: all of it comes from the host. */
+export function HealthConsentText({ view, locale }: { view: HealthView; locale: Locale }) {
   const text = HEALTH_MEASURE_COPY[locale];
-  const headingId = useId();
-  const state = healthState(view);
   const copy = view.copy;
-  if (state === "hidden" || copy === null) return null;
-  const rows = sentLogRows(view);
+  if (copy === null) return null;
   const retention = view.retention;
   return (
-    <section className="settings-preferences-card health-measure" aria-labelledby={headingId}>
-      <h3 id={headingId}>{text.section}</h3>
+    <>
       <p className="health-measure-draft" role="note">{copy.draftNotice}</p>
       {locale === "en" && <p className="muted">{text.englishNotice}</p>}
       <dl className="health-measure-terms">
@@ -53,6 +45,41 @@ export function HealthMeasurePanel({ view, locale, busy, failed, showLog, onGran
         <div><dd>{copy.revoke}</dd></div>
         <div><dd>{copy.declining}</dd></div>
       </dl>
+    </>
+  );
+}
+
+/** The local sent-log, exactly as sent. */
+export function HealthSentLog({ view, locale }: { view: HealthView; locale: Locale }) {
+  const text = HEALTH_MEASURE_COPY[locale];
+  const rows = sentLogRows(view);
+  return (
+    <>
+      <p className="muted">{text.sentLogNote}</p>
+      {rows.length === 0 ? <p className="muted">{text.sentLogEmpty}</p> : (
+        <ul className="health-measure-log" aria-label={view.copy?.sentLogLink}>
+          {rows.map((row, index) => <li key={`${row.time}-${index}`}><strong>{row.time} · {row.kind}</strong><br />{row.body}</li>)}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/**
+ * The P-HEALTH panel (MEASURE-001): default off; the consent text, field list, recipient and the provider-IP
+ * sentence come from the host; one click grants, one click revokes (keep or delete). Presentational: the
+ * container below owns the host calls.
+ */
+export function HealthMeasurePanel({ view, locale, busy, failed, showLog, onGrant, onRevoke, onToggleLog }: PanelProps) {
+  const text = HEALTH_MEASURE_COPY[locale];
+  const headingId = useId();
+  const state = healthState(view);
+  const copy = view.copy;
+  if (state === "hidden" || copy === null) return null;
+  return (
+    <section className="settings-preferences-card health-measure" aria-labelledby={headingId}>
+      <h3 id={headingId}>{text.section}</h3>
+      <HealthConsentText view={view} locale={locale} />
       <p className="health-measure-status" role="status">
         {state === "on" ? text.statusOn : state === "delete_pending" ? text.statusDeletePending : text.statusOff}
       </p>
@@ -68,16 +95,7 @@ export function HealthMeasurePanel({ view, locale, busy, failed, showLog, onGran
         )}
         <button type="button" aria-expanded={showLog} onClick={onToggleLog}>{showLog ? text.sentLogHide : copy.sentLogLink}</button>
       </div>
-      {showLog && (
-        <>
-          <p className="muted">{text.sentLogNote}</p>
-          {rows.length === 0 ? <p className="muted">{text.sentLogEmpty}</p> : (
-            <ul className="health-measure-log" aria-label={copy.sentLogLink}>
-              {rows.map((row, index) => <li key={`${row.time}-${index}`}><strong>{row.time} · {row.kind}</strong><br />{row.body}</li>)}
-            </ul>
-          )}
-        </>
-      )}
+      {showLog && <HealthSentLog view={view} locale={locale} />}
       {failed && <p role="alert">{text.saveFailed}</p>}
     </section>
   );

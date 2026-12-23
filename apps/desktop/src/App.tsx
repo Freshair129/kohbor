@@ -25,6 +25,7 @@ import { OverviewPage } from "./overview/OverviewPage";
 import { NewsSettings } from "./overview/NewsSettings";
 import { GameDataDeliverySetting } from "./settings/GameDataDeliverySetting";
 import { HealthMeasureSetting } from "./settings/HealthMeasureSetting";
+import { HealthOffer } from "./measure/HealthOffer";
 import { OpenDotaSettings } from "./overview/OpenDotaSettings";
 import { PacksPage } from "./packs/PacksPage";
 import { StorePage } from "./store/StorePage";
@@ -634,6 +635,11 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
           presence: text.shell.presence }}
         currentPage={activePage} navigate={(page) => setActivePage(page)} />
       <VolumeToast locale={displayLocale} />
+      <HealthOffer
+        locale={displayLocale}
+        signedIn={account.state === "online" || account.state === "offline"}
+        blocked={status === null || hostLost || accountHandoffBlocked !== false || showGsiFirstRun}
+      />
       {showGsiFirstRun && status && !hostLost && (
         <GsiFirstRunDialog
           locale={displayLocale}

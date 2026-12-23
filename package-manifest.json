@@ -1368,8 +1368,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 38076,
-      "sha256": "5e1ca81d032b2573a197b0ec688d264e2b9ce0ab937611d97ea957afb6c1715b"
+      "bytes": 38365,
+      "sha256": "6338dcd35bfb52930a9fee71eab7ed158c4a7d40167994b9047e1109976d5b17"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -13418,8 +13418,8 @@
     },
     {
       "path": "apps/desktop/src/copy.ts",
-      "bytes": 160897,
-      "sha256": "7f4d1f161f42305b0aba8afc1f2d385d27512061001d875fe51d81a6c077f68a"
+      "bytes": 161281,
+      "sha256": "198933fa57cca85d93ea3c71412eabc4910ea638cc99bfd073759350848e4f5a"
     },
     {
       "path": "apps/desktop/src/critical-stack.css",
@@ -14397,19 +14397,29 @@
       "sha256": "da87ddc5cf3c50c3846971b78cb04854c97875544bd6483456ba6727930b7d6e"
     },
     {
+      "path": "apps/desktop/src/measure/HealthOffer.tsx",
+      "bytes": 4358,
+      "sha256": "d393988163df2f88e36d5e2f45168f0492e0b8ab3c5750a4628d1a2596c0caa5"
+    },
+    {
       "path": "apps/desktop/src/measure/healthClient.ts",
       "bytes": 1272,
       "sha256": "aafe1e660329b4bda360c30f72430c5abcca3af01af64e99225ed92faaff2c21"
     },
     {
       "path": "apps/desktop/src/measure/healthModel.d.mts",
-      "bytes": 1091,
-      "sha256": "3f953d2511d9b53ec3208e86e83aadc522e45aeae62bf66f2c54368bbdf2c1cb"
+      "bytes": 1231,
+      "sha256": "27d6d68dded15e4e3909e2a883c7da26ab1791cead7a4709d5359ef0b905845c"
     },
     {
       "path": "apps/desktop/src/measure/healthModel.mjs",
-      "bytes": 3896,
-      "sha256": "d4782d89cc5ef5bc5cff0628ce43fa49d197925d67d40a1f90232b3ab1f8abea"
+      "bytes": 4342,
+      "sha256": "74aa507edba6019afac4edb4a202385706e2ff4490aa3a301327acfb3219e230"
+    },
+    {
+      "path": "apps/desktop/src/measure/healthOffer.css",
+      "bytes": 312,
+      "sha256": "9d869a5770c94a4c1284e45432e6425c381a4e9796616fff7b98c1b845395b66"
     },
     {
       "path": "apps/desktop/src/mediaPackSummaries.ts",
@@ -14873,8 +14883,8 @@
     },
     {
       "path": "apps/desktop/src/settings/HealthMeasureSetting.tsx",
-      "bytes": 5266,
-      "sha256": "1cf70c6fd266ef29099819af900b389e696fe95986a6ddcea55f54364ed2b773"
+      "bytes": 5854,
+      "sha256": "4d5c288a0091bf153f650df44e1799be3b02b1096054d38780f2e63cc6c65544"
     },
     {
       "path": "apps/desktop/src/settings/HeroCardDisplaySettings.tsx",
@@ -15640,6 +15650,11 @@
       "path": "apps/desktop/tests/health-measure.test.ts",
       "bytes": 7475,
       "sha256": "c84139f571e838fb811462d42fce006b56077f73b56233499796378e937bd465"
+    },
+    {
+      "path": "apps/desktop/tests/health-offer.test.ts",
+      "bytes": 4535,
+      "sha256": "c44660e4ec283ca9450a77b809b1f4b1060066b12b231060786d0dfede57eba4"
     },
     {
       "path": "apps/desktop/tests/hero-card-view.test.ts",
@@ -18593,8 +18608,8 @@
     },
     {
       "path": "docs/domains/online-services/CARD.md",
-      "bytes": 5508,
-      "sha256": "37779292cfdbad8fe79e7b643ed8feb9a64e8aaa767bfdb60e9ee2616116d078"
+      "bytes": 5527,
+      "sha256": "94128c0a3002bb9543aac907b4edb833f6da7413975dc365a916e0b415aced06"
     },
     {
       "path": "docs/domains/online-services/state.json",
