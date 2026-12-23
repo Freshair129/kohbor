@@ -13863,8 +13863,8 @@
     },
     {
       "path": "apps/desktop/src/lab/MatchRecorderChip.tsx",
-      "bytes": 1538,
-      "sha256": "ec097a3506032e83eac351ecbb723389dd47a80a63ad73d1f8463cf1c340db05"
+      "bytes": 1660,
+      "sha256": "9fb349617df79b16c5eb8868113f4db68d0524846c1608140e8864449271a6f3"
     },
     {
       "path": "apps/desktop/src/lab/MatchRecorderPanel.tsx",
@@ -15113,8 +15113,8 @@
     },
     {
       "path": "apps/desktop/src/shell/header.css",
-      "bytes": 11456,
-      "sha256": "2fa32e4ac65918cbf34bc0e9ff9289610e13a46f59ff51837e47eaf1f9fb14de"
+      "bytes": 11744,
+      "sha256": "456d9c5838c3043dab27bdeb6a905c3c26e8b12575d1dce3036dd19f8cc58615"
     },
     {
       "path": "apps/desktop/src/shell/railPreference.ts",

@@ -31,6 +31,7 @@ export function MatchRecorderChip({ standalone = false }: { standalone?: boolean
         <span className="chip-glyph" aria-hidden="true" />
         <span className="shell-status-chip-text">
           <span className="shell-status-chip-label">{model.label}</span>
+          <span className="shell-status-chip-short">{model.variant === "recording" ? "REC" : "บันทึก"}</span>
         </span>
       </span>
     </li>

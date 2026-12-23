@@ -94,7 +94,9 @@
 .app[data-page="live"] .shell-status-line[data-fit~="detail"] .shell-status-chip-separator,
 .app[data-page="live"] .shell-status-line[data-fit~="detail"] .shell-status-chip-detail { display: none; }
 .app[data-page="live"] .shell-status-line[data-fit~="evidence"] .shell-status-item--ui-evidence .shell-status-chip-label { display: none; }
+.app[data-page="live"] .shell-status-line[data-fit~="evidence"] .shell-status-item--match-recorder .shell-status-chip-label { display: none; }
 .app[data-page="live"] .shell-status-line[data-fit~="evidence"] .shell-status-item--ui-evidence .shell-status-chip-short { display: inline; }
+.app[data-page="live"] .shell-status-line[data-fit~="evidence"] .shell-status-item--match-recorder .shell-status-chip-short { display: inline; }
 .app[data-page="live"] .shell-status-line[data-fit~="capture"] .shell-status-item--capture .shell-status-chip-label { display: none; }
 .app[data-page="live"] .shell-status-line[data-fit~="age"] .shell-status-item--age .shell-status-chip-label { display: none; }
 .app[data-page="live"] .shell-status-line[data-fit~="phase"] .shell-status-item--phase .shell-status-chip-label { display: none; }
