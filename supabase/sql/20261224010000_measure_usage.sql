@@ -1,0 +1,142 @@
+-- Kohbor P-USAGE measurement. NOT applied to any project. Field list and bounds: docs/data/measure-usage-events.json.
+-- Owner direction in chat 2026-12-24 (implement). No decision record yet: apply only after one and after the terms text.
+-- Same pattern as P-HEALTH: schema `measure`, no account id, no Steam id, no IP column, service_role only.
+-- Needs the measure_health migrations (schema measure, measure.has_exact_keys, measure.limits, measure.read_log).
+
+create table measure.usage_consent (
+  installation_id text primary key check (installation_id ~ '^[0-9a-f]{32}$'),
+  state           text not null check (state in ('granted','revoked')),
+  consent_version int  not null check (consent_version >= 1),
+  updated_at      timestamptz not null default now()
+);
+
+create table measure.usage_events (
+  id              bigint generated always as identity primary key,
+  installation_id text not null check (installation_id ~ '^[0-9a-f]{32}$'),
+  event           text not null check (event in ('active_day','app_run','first_run','page_day','module_day','ai_usage_day')),
+  event_time      timestamptz not null,
+  consent_version int  not null check (consent_version >= 1),
+  context         jsonb not null check (measure.has_exact_keys(context, array['app_version','channel'])),
+  data            jsonb not null check (jsonb_typeof(data) = 'object' and pg_column_size(data) <= 8192),
+  received_at     timestamptz not null default now()
+);
+create index usage_events_installation on measure.usage_events (installation_id);
+create index usage_events_time on measure.usage_events (event, event_time);
+
+-- Events accepted per UTC day, per installation ('' is the whole service).
+create table measure.usage_counters (day date not null, key text not null, n int not null, primary key (day, key));
+
+alter table measure.usage_consent  enable row level security;
+alter table measure.usage_events   enable row level security;
+alter table measure.usage_counters enable row level security;
+revoke all on measure.usage_consent, measure.usage_events, measure.usage_counters from public, anon, authenticated;
+
+-- Working values, not owner-decided.
+insert into measure.limits (key, value, note) values
+  ('usage_install_events_per_day', 100,  'accepted P-USAGE events per installation per UTC day'),
+  ('usage_global_events_per_day',  2000, 'accepted P-USAGE events for the whole service per UTC day');
+
+create function measure.submit_usage_consent(p_id text, p_state text, p_version int) returns text
+language plpgsql security definer set search_path = '' as $$
+begin
+  -- A revoke of an existing consent always passes. A new installation counts against the daily service cap.
+  if not exists (select 1 from measure.usage_consent where installation_id = p_id)
+     and (select count(*) from measure.usage_consent where updated_at >= date_trunc('day', now(), 'UTC')) >= 200 then
+    return 'cap_global';
+  end if;
+  insert into measure.usage_consent (installation_id, state, consent_version) values (p_id, p_state, p_version)
+  on conflict (installation_id) do update
+    set state = excluded.state, consent_version = excluded.consent_version, updated_at = now();
+  return 'ok';
+end $$;
+
+create function measure.submit_usage_event(p_id text, p_event text, p_time timestamptz, p_version int, p_context jsonb, p_data jsonb) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_day date := (now() at time zone 'utc')::date;
+  v_inst int; v_glob int; v_got int;
+begin
+  if not exists (select 1 from measure.usage_consent c
+                 where c.installation_id = p_id and c.state = 'granted' and c.consent_version = p_version) then
+    return 'consent_missing';
+  end if;
+  select value into v_inst from measure.limits where key = 'usage_install_events_per_day';
+  select value into v_glob from measure.limits where key = 'usage_global_events_per_day';
+  if v_inst is null or v_glob is null then return 'cap_global'; end if;
+
+  insert into measure.usage_counters as c (day, key, n) values (v_day, p_id, 1)
+  on conflict (day, key) do update set n = c.n + 1 where c.n < v_inst
+  returning c.n into v_got;
+  if v_got is null then return 'cap_installation'; end if;
+  v_got := null;
+  insert into measure.usage_counters as c (day, key, n) values (v_day, '', 1)
+  on conflict (day, key) do update set n = c.n + 1 where c.n < v_glob
+  returning c.n into v_got;
+  if v_got is null then
+    update measure.usage_counters set n = n - 1 where day = v_day and key = p_id;
+    return 'cap_global';
+  end if;
+
+  insert into measure.usage_events (installation_id, event, event_time, consent_version, context, data)
+  values (p_id, p_event, p_time, p_version, p_context, p_data);
+  return 'ok';
+end $$;
+
+create function measure.delete_usage(p_id text) returns int
+language plpgsql security definer set search_path = '' as $$
+declare n int;
+begin
+  delete from measure.usage_events where installation_id = p_id;
+  get diagnostics n = row_count;
+  delete from measure.usage_consent where installation_id = p_id;
+  delete from measure.usage_counters where key = p_id;
+  return n;
+end $$;
+
+-- The only read path for people; every read is logged.
+create function measure.read_usage_events(p_reader text, p_since timestamptz default now() - interval '30 days', p_limit int default 1000)
+returns setof measure.usage_events
+language plpgsql security definer set search_path = '' as $$
+declare lim int := least(greatest(p_limit, 1), 5000); n int;
+begin
+  select count(*) into n from (select 1 from measure.usage_events where event_time >= p_since limit lim) s;
+  insert into measure.read_log (reader, purpose, rows_returned) values (p_reader, 'P-USAGE', n);
+  return query select * from measure.usage_events where event_time >= p_since order by id desc limit lim;
+end $$;
+
+create function measure.prune_usage(p_now timestamptz default now()) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_months int;
+begin
+  select value into v_months from measure.limits where key = 'retention_months';
+  if v_months is null then raise exception 'retention_months missing'; end if;
+  delete from measure.usage_events where received_at < p_now - make_interval(months => v_months);
+  delete from measure.usage_consent where state = 'revoked' and updated_at < p_now - make_interval(months => v_months);
+  delete from measure.usage_counters where day < ((p_now at time zone 'utc')::date - 35);
+end $$;
+
+-- Wrappers in `public` so the Edge Function reaches `measure` without exposing the schema.
+create function public.measure_usage_event(p_id text, p_event text, p_time timestamptz, p_version int, p_context jsonb, p_data jsonb) returns text
+language sql security invoker set search_path = '' as $$ select measure.submit_usage_event(p_id, p_event, p_time, p_version, p_context, p_data) $$;
+create function public.measure_usage_consent(p_id text, p_state text, p_version int) returns text
+language sql security invoker set search_path = '' as $$ select measure.submit_usage_consent(p_id, p_state, p_version) $$;
+create function public.measure_usage_delete(p_id text) returns int
+language sql security invoker set search_path = '' as $$ select measure.delete_usage(p_id) $$;
+
+do $$
+declare f text;
+begin
+  foreach f in array array[
+    'measure.submit_usage_consent(text, text, int)', 'measure.submit_usage_event(text, text, timestamptz, int, jsonb, jsonb)',
+    'measure.delete_usage(text)', 'measure.read_usage_events(text, timestamptz, int)', 'measure.prune_usage(timestamptz)',
+    'public.measure_usage_event(text, text, timestamptz, int, jsonb, jsonb)', 'public.measure_usage_consent(text, text, int)',
+    'public.measure_usage_delete(text)'] loop
+    execute format('revoke all on function %s from public, anon, authenticated', f);
+    execute format('grant execute on function %s to service_role', f);
+  end loop;
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('measure-usage-prune', '33 3 * * *', 'select measure.prune_usage()');
+  else
+    raise notice 'pg_cron not installed: measure.prune_usage is not scheduled';
+  end if;
+end $$;
