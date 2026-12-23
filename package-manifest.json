@@ -16258,8 +16258,8 @@
     },
     {
       "path": "apps/website/README.md",
-      "bytes": 21336,
-      "sha256": "d5351157bf3e60bfffd5e2c436cc0ad147693fc8623fb46df4f9c3ef00fa86d7"
+      "bytes": 22229,
+      "sha256": "ff8862f9e5cab762d8879353946dc5521c0aeeca2a303e27dbf7711661caadab"
     },
     {
       "path": "apps/website/admin.html",
@@ -18088,8 +18088,8 @@
     },
     {
       "path": "docs/design/ALPHA-LAUNCH.md",
-      "bytes": 12339,
-      "sha256": "8108d1ee112c335b84488a8acc8c1905769ca4dd0ebeb030d3128dd4fa1630b4"
+      "bytes": 16459,
+      "sha256": "618ab854c1e9e7bab0d9f2ff3809e14cc817144e61b4ea3ab8cf2befd86f05b8"
     },
     {
       "path": "docs/design/ANALYTICS-HOST-API.md",
@@ -19818,8 +19818,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 15360,
-      "sha256": "06a0e0b3d18b7aed90ee49f1ec0101f0670b8db4d1541706a42b9d522dee0241"
+      "bytes": 15420,
+      "sha256": "98b710ba5fdea91cb45465a1f04fc450ffd9c86a1966174c9e04ec9a24828f19"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",

@@ -27,7 +27,14 @@ is not recorded here as approval of the design or of each line of copy.
 **Production deploy 2026-12-22** (`kohbor-site-prototype-d5w4ayil5`), on the owner's order to go live with the
 Kohbor account sign-in: adds `login.html` and the account step on `register.html`, deployed from the
 `feat/required-signin-alpha6-20261222` branch before its merge (PR 338). The separate Thai and English views of
-`login.html` are in the source and are not deployed yet.
+`login.html` were not part of that deploy.
+
+**Production deploy 2026-12-23** (`kohbor-site-prototype-337mjv2eq`), on the owner's order "deploy หน้าล็อกอินบนเว็บ": the
+separate Thai and English views of `login.html` (`login.html`, `js/login.js`, `css/site.css`) from `main` at `c82ca336`.
+`index.html` was deliberately deployed as it already was in production, so one wording line that was on `main` then ("Power
+rune เกิดใน") did not go live with it. The deployment it replaced is `kohbor-site-prototype-pvr9x31yd`; promoting it is the way back.
+Checked: the live files equal the deployed ones; `login.html` shows both languages in a browser. Not checked: a sign-in
+started from the app.
 
 ## The pages
 
@@ -40,12 +47,13 @@ Kohbor account sign-in: adds `login.html` and the account step on `register.html
 | `changelog.html` | From "What's new" links | Release notes and the feature-by-version table. Updated every release |
 | `admin.html` | Owner only, not linked | Queue management. Not changed by this work |
 
-The flow a tester follows: landing page → sign up with Google → queue ticket → invitation email with a personal link → download
-page → install → connect to Dota 2. Signing in again with the same account shows the current place; it never adds a second entry
+The flow a tester follows: landing page → sign up with Google → queue ticket → set a Kohbor account name and password on the
+same page → invitation email with a personal link → download page → install → sign in from the app (`login.html`) → connect
+to Dota 2. The full description and its sources are in section 0 of `docs/design/ALPHA-LAUNCH.md`. Signing in again with the same account shows the current place; it never adds a second entry
 (`join_alpha_waitlist` ignores a repeat).
 
-No backend, database, Supabase setting or redirect allow-list entry was changed. The pages call the same two functions as before
-(`alpha-waitlist`, `alpha-download`) with the same requests.
+The pages call four functions: `alpha-waitlist` and `alpha-download` (unchanged by the 2026-12-16 redesign), and, since
+2026-12-22, `kohbor-account` (account step of `register.html`) and `kohbor-login` (`login.html`).
 
 ## Run it
 
