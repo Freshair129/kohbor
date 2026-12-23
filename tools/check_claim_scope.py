@@ -28,7 +28,9 @@ Enforced part (owner decision of 2026-12-12, scope E2): a claim opened by ``clai
 (it is "marked"). For marked claims of the current branch ONLY, the run FAILS (exit 1) without ``--enforce`` on: a changed path outside the write
 areas of the marked claims (an unmarked or hand-written ``**`` claim on the same branch does not widen them, and the diff base is taken from the
 marked claims); work after a marked claim was closed (the tree is dirty or HEAD is not its ``last_commit``), always, not only with
-``--include-done``, unless another marked claim on the branch is still active and covers it; and a crash of this tool while the branch has a
+``--include-done``, unless another marked claim on the branch is still active and covers it (on ``main`` this is a NOTE, not a
+failure: the branch is shared and every merge moves HEAD, so a claim closed there cannot say whose later work it sees; owner
+instruction of 2026-12-23); and a crash of this tool while the branch has a
 marked claim in the ledger. Claims without the marker stay report-only. The marker, not a date, decides; ``--sprint-exit`` is not involved. A missing
 ledger or claims folder prints a PROBLEM line every time but does not fail the everyday gate (a fresh clone passes). Hand-edited claim JSON, a removed
 marker and a marked ``**`` write area are not blocked (advisory by design); the last one is reported as vacuous.
@@ -59,6 +61,7 @@ SHARED = [
     "docs/governance/CHANGELOG.md",
 ]
 BS = chr(92)
+SHARED_BRANCH = "main"
 
 
 def git(repo: Path, *args: str) -> str | None:
@@ -450,7 +453,8 @@ def main(argv: list[str] | None = None) -> int:
     mode = "ENFORCED" if opts.enforce else "REPORT-ONLY"
     bad = bool(rep["outside"]) or rep["no_claim"] or "error" in rep or bool(rep["tag_findings"])
     # E2: only marked claims decide; an unmarked claim cannot widen the verdict set and an old closed claim cannot fail a new marked one
-    after_close_fail = bool(rep["marked_after_close"]) and not rep["marked_active"]
+    shared_branch = rep["branch"] == SHARED_BRANCH
+    after_close_fail = bool(rep["marked_after_close"]) and not rep["marked_active"] and not shared_branch
     marked_bad = bool(rep["marked_outside"]) or after_close_fail or ("error" in rep and bool(crash_marked))
     if opts.json:
         print(json.dumps(dict(rep, mode=mode), indent=2, ensure_ascii=False))
@@ -463,7 +467,10 @@ def main(argv: list[str] | None = None) -> int:
         if rep["base_note"]:
             print("NOTE " + rep["base_note"])
         for name in rep["marked_after_close"]:
-            print(f"WORK AFTER CLOSE (registry-checked claim) {name} is closed and the tree is dirty or HEAD is not its last_commit")
+            if shared_branch:
+                print(f"NOTE work after close on {SHARED_BRANCH}: {name} is closed and the tree is dirty or HEAD is not its last_commit (not a failure on the shared branch)")
+            else:
+                print(f"WORK AFTER CLOSE (registry-checked claim) {name} is closed and the tree is dirty or HEAD is not its last_commit")
         for path in rep["marked_outside"]:
             print("OUTSIDE (registry-checked claims) " + path)
         for name in rep["work_after_close"]:
@@ -488,7 +495,7 @@ def main(argv: list[str] | None = None) -> int:
               f"{len(rep['outside'])} outside; {len(rep['tag_findings'])} tag finding(s); branch {rep['branch']}; base {rep['base']} ({rep['base_source']}); claims {', '.join(rep['claims']) or 'none'}")
     if marked_bad and not opts.json:
         print(f"check_claim_scope: FAILED: {len(rep['marked_outside'])} path(s) outside the registry-checked claims, "
-              f"{len(rep['marked_after_close'])} claim(s) with work after close, crash={'error' in rep}; claims {', '.join(rep['marked_claims'])}")
+              f"{0 if shared_branch else len(rep['marked_after_close'])} claim(s) with work after close, crash={'error' in rep}; claims {', '.join(rep['marked_claims'])}")
     return 1 if (bad and opts.enforce) or marked_bad else 0
 
 
