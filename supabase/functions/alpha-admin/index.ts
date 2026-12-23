@@ -201,6 +201,8 @@ Deno.serve(async (req: Request) => {
         if (sent.length) await client.reset();
         await client.send(account.user, p.email, buildMessage({ fromName: FROM_NAME, from: account.user, to: p.email, subject: fill(template.subject, vars), body: fill(template.body, vars), date: new Date(), id: crypto.randomUUID() }));
         sent.push(p.user_id);
+        // Record the sender. A failure here must not count the mail, already gone, as unsent.
+        await db.rpc("alpha_mark_sent_from", { p_user: p.user_id, p_from: account.user });
       } catch {
         await db.rpc("alpha_admin_revoke_link", { p_admin: admin, p_link_id: linkId });
         failedIds.push(p.user_id);
