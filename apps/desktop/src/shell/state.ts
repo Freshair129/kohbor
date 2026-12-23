@@ -3,7 +3,7 @@ import type { RuntimeStatus } from "../types";
 
 export type HeaderTone = "fresh" | "stale" | "unknown" | "off" | "warn";
 
-export type ShellDestination = "overview" | "live" | "packs" | "insights" | "gamedata" | "store" | "status" | "logs" | "settings";
+export type ShellDestination = "overview" | "live" | "packs" | "insights" | "gamedata" | "store" | "status" | "logs" | "support" | "settings";
 export type ShellNavigationGroup = "primary" | "secondary";
 export type ShellNavigationItem = { id: ShellDestination; group: ShellNavigationGroup };
 
@@ -18,6 +18,7 @@ export const SHELL_NAV_ITEMS = [
   { id: "store", group: "primary" },
   { id: "status", group: "secondary" },
   { id: "logs", group: "secondary" },
+  { id: "support", group: "secondary" },
   { id: "settings", group: "secondary" },
 ] as const satisfies readonly ShellNavigationItem[];
 

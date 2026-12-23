@@ -30,6 +30,8 @@ import { HealthOffer } from "./measure/HealthOffer";
 import { OpenDotaSettings } from "./overview/OpenDotaSettings";
 import { PacksPage } from "./packs/PacksPage";
 import { StorePage } from "./store/StorePage";
+import { SupportPage } from "./support/SupportPage";
+import { SUPPORT_COPY } from "./support/copy";
 import { Readiness } from "./Readiness";
 import { DEFAULT_SHELL_DESTINATION, deriveHeaderState, statusLineModel, type ShellDestination } from "./shell/state";
 import { publishHudLocale, usePlayback, useRuntime } from "./runtime";
@@ -120,7 +122,8 @@ export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: A
   const gateLocale = useGateLocale(gatePresent);
   return (
     <GateHost port={accountPort} locale={gateLocale.locale} onLocaleChange={gateLocale.chooseLocale}
-      localeSaveFailed={gateLocale.saveFailed}>
+      localeSaveFailed={gateLocale.saveFailed} reportLabel={SUPPORT_COPY[gateLocale.locale].gateLink}
+      renderSupport={(back) => <SupportPage locale={gateLocale.locale} onBack={back} />}>
       <AppShell devScenarioSwitcher={devScenarioSwitcher} accountPort={accountPort} />
     </GateHost>
   );
@@ -355,7 +358,8 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
   useEffect(() => {
     if (!LAB_BUNDLE) return;
     const report = () => {
-      const rendererPage: UiEvidenceRendererPatch["page"] = activePage;
+      // The evidence page list is closed and has no support page: report it as unknown.
+      const rendererPage: UiEvidenceRendererPatch["page"] = activePage === "support" ? null : activePage;
       const patch: UiEvidenceRendererPatch = {
         page: rendererPage,
         phase_seen: hostLost ? null : status?.session.phase ?? null,
@@ -623,6 +627,8 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
               <h2>{text.shell.logsDeveloperOnly}</h2><button type="button" onClick={() => setActivePage("settings")}>{text.shell.goToSettings}</button>
             </div>
           ))}
+
+          {activePage === "support" && <SupportPage locale={displayLocale === "en" ? "en" : "th"} />}
 
           {activePage === "account" && <AccountPage account={account} locale={displayLocale} port={accountPort}
             liveMatch={accountHandoffBlocked ?? undefined} back={() => navigate(DEFAULT_SHELL_DESTINATION)} />}

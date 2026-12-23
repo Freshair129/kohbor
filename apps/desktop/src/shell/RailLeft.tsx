@@ -21,6 +21,7 @@ function DestinationIcon({ destination }: { destination: ShellDestination }) {
     case "store": return <svg {...common}><path d="M4 9h16l-1 12H5z" /><path d="M9 9a3 3 0 0 1 6 0" /></svg>;
     case "status": return <svg {...common}><path d="M3 12h4l3-7 4 14 3-7h4" /></svg>;
     case "logs": return <svg {...common}><path d="M8 6h12M8 12h12M8 18h12" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></svg>;
+    case "support": return <svg {...common}><path d="M4 4h16v12H9l-5 4z" /><path d="M12 7v4M12 13.5h.01" /></svg>;
     case "settings": return <svg {...common}><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg>;
   }
 }
