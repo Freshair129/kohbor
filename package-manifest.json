@@ -15158,8 +15158,8 @@
     },
     {
       "path": "apps/desktop/src/shell/updateStatusStore.ts",
-      "bytes": 6879,
-      "sha256": "76c712cb8a00870cfcbb5f52a9745a8819784deaa4cf4b1af0e0e442c705d6ea"
+      "bytes": 6999,
+      "sha256": "0929389b253172dffdd68592c78a3ba539b649990f37218e66e37bdda83c9512"
     },
     {
       "path": "apps/desktop/src/shell/useAppVersion.ts",
@@ -16208,8 +16208,8 @@
     },
     {
       "path": "apps/desktop/tests/update.test.ts",
-      "bytes": 13482,
-      "sha256": "ba81771d3f1995daef1693b68fa7bc9095dad17e9e4512a9bdc3f88a64dc811c"
+      "bytes": 14222,
+      "sha256": "04c6ec1731532bd4d118b267ba839fbbc667088eec6320f1748e24f76d38a695"
     },
     {
       "path": "apps/desktop/tests/vite-slow-report.test.ts",

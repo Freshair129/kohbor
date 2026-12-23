@@ -79,7 +79,8 @@ export function createUpdateStatusStore(invoke: UpdateInvoke) {
     }, 300);
     try {
       const reply = parseUpdateReply(await invoke(command, args));
-      publish({ reply, error: false, pending: null });
+      // Keep the actions and the automatic-check toggle: the UI reads them from the snapshot.
+      publish({ ...snapshot, reply, page: null, error: false, pending: null });
     } catch {
       // Keep the last parsed host state and expose only a short localized error line.
       publish({ ...snapshot, error: true, pending: null });
