@@ -3863,7 +3863,7 @@ Only in a build with the Lab feature, only while the Lab gate (KOHBOR_LAB=1) is 
 
 **AC-LAB-004:** Given the switch off and on, synthetic game-state payloads that carry a token, account identifiers, player names and chat at several depths, a temporary folder, small limits, a full queue, a missing and a changed Dota version file, and a recording that ends without a footer; when payloads are admitted; then only with the build feature, the Lab gate and the switch all on are recordings written, no removed value appears in any file, the match id is kept, dropped payloads are counted, limits stop without deleting anything, the builds are stated or marked unavailable, and the release build does not contain the feature.
 
-**Verification:** synthetic, native; procedures TP-20; status NOT_RUN.
+**Verification:** synthetic, native; procedures TP-21; status NOT_RUN.
 
 **Elaboration:** [KOHBOR-LAB.md](../design/KOHBOR-LAB.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
 

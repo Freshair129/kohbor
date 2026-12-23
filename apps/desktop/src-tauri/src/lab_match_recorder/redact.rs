@@ -27,7 +27,31 @@ const STEAM_ID64_MIN: u64 = 76_561_197_960_265_728;
 const STEAM_ID64_MAX: u64 = STEAM_ID64_MIN + u32::MAX as u64;
 
 pub(crate) fn redact(body: &mut Value) {
+    drop_minimap_names(body, false);
     walk(body, false);
+}
+
+/// A minimap entry's `name` is a unit name in the documented examples. It is kept only when it is
+/// one, so removing player names does not rest on that observation.
+fn drop_minimap_names(value: &mut Value, inside: bool) {
+    match value {
+        Value::Object(map) => {
+            if inside {
+                map.retain(|key, child| {
+                    key != "name" || child.as_str().is_some_and(|name| name.starts_with("npc_"))
+                });
+            }
+            for (key, child) in map.iter_mut() {
+                drop_minimap_names(child, inside || key == "minimap");
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                drop_minimap_names(item, inside);
+            }
+        }
+        _ => {}
+    }
 }
 
 fn walk(value: &mut Value, in_player: bool) {

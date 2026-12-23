@@ -2,7 +2,7 @@
 title: "Kohbor Lab: dev-stage event-logic studio (design)"
 doc_id: "KOHBOR-LAB"
 status: draft
-version: "0.1.5"
+version: "0.1.6"
 updated: "2026-12-23"
 authority: "Agent design proposal for owner review; LAB-001 follows the owner instruction recorded 2026-11-24; LAB-002 follows the owner decision in chat 2026-12-11. Changes no unrelated requirement, contract or threshold."
 approval_status: "agent_decision_not_owner_approved"
@@ -381,4 +381,6 @@ When the build has the `lab` feature, the Lab gate is on and the saved Lab switc
 
 ### 11.7 Lab full match recorder (LAB-004, owner approval 2026-12-23)
 
-DEC-LAB-MATCH-RECORDER in the [Decision Log](../governance/DECISION-LOG.md); design `coord:design/full-match-recorder-20261223/` (agent proposals). The recorder takes each admitted payload from the existing GSI intake, without a second GSI configuration and without delaying intake, and writes `header.json`, `gsi.jsonl` and `footer.json` per recording under `lab/match-recorder/matches/`. The switch is off by default and shows a header chip while on; its enable button also turns on the UI evidence switch of 11.6 and says so. A SQLite database built after the match from the recordings, the app log, the UI evidence sets and the replay, an alert trigger for 11.6 and a criterion filter are later slices. Recordings are diagnostic only. Native evidence is NOT_RUN.
+DEC-LAB-MATCH-RECORDER in the [Decision Log](../governance/DECISION-LOG.md); design `coord:design/full-match-recorder-20261223/` (agent proposals). The recorder takes each admitted payload from the existing GSI intake, without a second GSI configuration and without delaying intake, and writes `header.json`, `gsi.jsonl` and `footer.json` per recording under `lab/match-recorder/matches/`. The switch is off by default and shows a header chip while on; its enable button also turns on the UI evidence switch of 11.6 and says so. An alert trigger for 11.6 is a later slice. The recorder keeps a minimap entry's name only when it is a unit name. Recordings are diagnostic only. Native evidence is NOT_RUN.
+
+**Timeline database and signal report.** `tools/lab_timeline.py` (standard library only, no network) rebuilds `lab/match-recorder/kohbor-lab.db` from the recordings, the app log, the UI evidence sets and the replay bundles; the schema is `tools/lab_timeline_schema.sql`. It opens input read-only, counts every line it rejects, removes identifiers and names again while loading, and refuses a database path inside a git work tree. `query` prints the timeline filtered by recording, game clock, source and kind. `report` takes requirement ids and answers per recording with `signal_seen`, `signal_not_seen`, `needs_owner` or `not_run`, using `tools/lab_timeline_signals.json`; it never states a pass or a fail, and an id with no mapped signal is `needs_owner`. Match ids are not printed unless `--show-match-id` is given. The `/kohbor-test` command runs `build` then `report`. Replay rows use the replay's own clock; that it equals the live game clock is unverified. The tool has run on synthetic files only.
