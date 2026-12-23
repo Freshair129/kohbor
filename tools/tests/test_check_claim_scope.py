@@ -144,6 +144,30 @@ class ScopeGitTests(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("WORK AFTER CLOSE (registry-checked claim) new__t.json", out)
 
+    def test_work_after_close_on_main_is_a_note_not_a_failure(self) -> None:
+        # main is shared: every merge moves HEAD, so a claim closed there cannot say whose later work it is.
+        self.git(self.repo, "checkout", "-q", "main")
+        closed_at = self.git(self.repo, "rev-parse", "--short", "HEAD").strip()
+        self.claim("new__t.json", branch="main", status="done", last_commit=closed_at, holder=self.MARKED)
+        self.put("note.txt", "x")  # an untracked file
+        code, out = self.run_tool()
+        self.assertEqual(code, 0, out)
+        self.assertIn("NOTE work after close on main: new__t.json", out)
+        self.assertNotIn("FAILED", out)
+        self.git(self.repo, "add", "-A")
+        self.git(self.repo, "commit", "-q", "-m", "someone else's merge")
+        code, out = self.run_tool()
+        self.assertEqual(code, 0, out)
+        self.assertIn("NOTE work after close on main: new__t.json", out)
+
+    def test_an_active_marked_claim_on_main_still_fails_on_a_path_outside(self) -> None:
+        self.git(self.repo, "checkout", "-q", "main")
+        self.claim("new__t.json", branch="main", holder=self.MARKED)
+        self.put("crates/b/src/lib.rs", "x")
+        code, out = self.run_tool()
+        self.assertEqual(code, 1, out)
+        self.assertIn("OUTSIDE (registry-checked claims) crates/b/src/lib.rs", out)
+
     def test_a_newer_active_marked_claim_covers_the_work_after_the_close_of_an_older_one(self) -> None:
         self.claim("new__a.json", status="done", last_commit="0000000", holder=self.MARKED)
         self.claim("new__b.json", holder=self.MARKED)

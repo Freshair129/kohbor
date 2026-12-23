@@ -1293,6 +1293,20 @@ fn is_reason_code(value: &str) -> bool {
             .all(|byte| byte.is_ascii_uppercase() || byte.is_ascii_digit() || byte == b'_')
 }
 
+const LIBRARY_CHANGED_EVENT: &str = "media://library-changed";
+
+/// Tells the Packs page that a pack job has ended, so that it reads the list again. Sent also
+/// when the job failed: a page opened meanwhile may have given up waiting behind it.
+fn announce_library_change(app: &tauri::AppHandle, install_id: Option<&str>) {
+    let _ = app.emit(LIBRARY_CHANGED_EVENT, json!({ "install_id": install_id }));
+}
+
+/// The install dialog activates an installed pack at once, and the activation announces the
+/// change. Announcing here too would make the page read the list behind that activation.
+fn install_is_the_last_step(result: &Result<Value, String>) -> bool {
+    !matches!(result, Ok(value) if value["status"] == "installed")
+}
+
 fn log_media_result(operation: &'static str, result: &Result<Value, String>) {
     match result {
         Ok(value) => {
@@ -1784,6 +1798,7 @@ pub(crate) fn media_package_summary_bytes(
 
 #[tauri::command(async)]
 pub(crate) fn media_install_bytes(
+    app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     request: tauri::ipc::Request<'_>,
 ) -> CommandResult<Value> {
@@ -1807,21 +1822,29 @@ pub(crate) fn media_install_bytes(
         .commands
         .media_package_bytes(bytes, Some(identity));
     log_media_result("install_bytes", &result);
+    if install_is_the_last_step(&result) {
+        announce_library_change(&app, None);
+    }
     result.map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
 pub(crate) fn media_install(
+    app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     request: Value,
 ) -> CommandResult<Value> {
     let result = state.host.commands.media_install(&request);
     log_media_result("install", &result);
+    if install_is_the_last_step(&result) {
+        announce_library_change(&app, None);
+    }
     result.map_err(CommandError::from)
 }
 
 #[tauri::command(async)]
 pub(crate) fn media_activate(
+    app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     request_id: String,
     install_id: String,
@@ -1832,6 +1855,7 @@ pub(crate) fn media_activate(
         .commands
         .media_activate(&request_id, &install_id, &policy);
     log_media_result("activate", &result);
+    announce_library_change(&app, Some(&install_id));
     result.map_err(CommandError::from)
 }
 
@@ -1843,12 +1867,7 @@ pub(crate) fn media_uninstall(
 ) -> CommandResult<Value> {
     let result = state.host.commands.media_uninstall(&install_id);
     log_media_result("uninstall", &result);
-    if result.is_ok() {
-        let _ = app.emit(
-            "media://library-changed",
-            json!({ "install_id": install_id }),
-        );
-    }
+    announce_library_change(&app, Some(&install_id));
     result.map_err(CommandError::from)
 }
 
@@ -1876,11 +1895,13 @@ pub(crate) fn media_loadout_get(state: tauri::State<'_, AppState>) -> CommandRes
 
 #[tauri::command(async)]
 pub(crate) fn media_loadout_set(
+    app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     request: Value,
 ) -> CommandResult<Value> {
     let result = state.host.commands.media_set_loadout(&request);
     log_media_result("loadout_set", &result);
+    announce_library_change(&app, None);
     result.map_err(CommandError::from)
 }
 
@@ -3113,6 +3134,45 @@ mod audition_result_tests {
         assert_eq!(none.visual_status, "none");
         assert_eq!(none.visual_reason, None);
         assert_eq!(none.video_error_code, None);
+    }
+}
+
+#[cfg(test)]
+mod library_change_tests {
+    use serde_json::json;
+
+    /// A Packs page opened during a slow change gives up reading the list; it reads again when
+    /// the host says that the change has ended, also when it failed.
+    #[test]
+    fn every_slow_pack_change_tells_the_packs_page_when_it_ends() {
+        let source = include_str!("commands.rs");
+        for command in [
+            "media_install_bytes",
+            "media_install",
+            "media_activate",
+            "media_uninstall",
+            "media_loadout_set",
+        ] {
+            let at = source
+                .find(&format!("pub(crate) fn {command}(\n"))
+                .unwrap_or_else(|| panic!("{command} exists"));
+            let body = &source[at..at + source[at..].find("\n}\n").unwrap()];
+            assert!(body.contains("announce_library_change(&app"), "{command}");
+        }
+        let page = include_str!("../../src/packs/PacksPage.tsx");
+        assert!(page.contains(&format!("listen(\"{}\"", super::LIBRARY_CHANGED_EVENT)));
+    }
+
+    #[test]
+    fn an_installed_pack_is_announced_by_the_activation_that_follows() {
+        let installed = Ok(json!({"status": "installed"}));
+        assert!(!super::install_is_the_last_step(&installed));
+        assert!(super::install_is_the_last_step(&Ok(
+            json!({"status": "rejected"})
+        )));
+        assert!(super::install_is_the_last_step(&Err(
+            "MEDIA_INVALID".to_owned()
+        )));
     }
 }
 

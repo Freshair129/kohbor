@@ -58,8 +58,8 @@ pub struct ServiceConfig {
     pub resume_interval_ms: u64,
     /// How long a caller waits for its reply. Set to `DEFAULT_JOB_TIMEOUT` in production.
     /// The service thread is not stopped: a job that outlives this wait still completes.
-    /// A pack check, install or activation waits for its real result instead (see
-    /// `JobKind::waits_for_result`); this is then only how often it looks for a shutdown.
+    /// A pack check and every job that changes the packs wait for their real result instead
+    /// (see `JobKind::waits_for_result`); this is then only how often they look for a shutdown.
     pub job_timeout: Duration,
     /// Zero disables loader sleeps in tests. A positive value enables the 25%
     /// duty-cycle sleep and acts as its minimum millisecond delay.
@@ -379,16 +379,21 @@ enum JobKind {
 }
 
 impl JobKind {
-    /// The steps of installing a pack. Each flushes or reads the whole pack, so a slow disk can
-    /// take any time, and the job finishes even if its caller gave up: answering "unavailable"
-    /// would report a failure that did not happen. The thread always answers or drops the reply.
+    /// The pack check and the jobs that change the installed packs or the loadout. A slow disk, or
+    /// another job in front, can take any time, and the job finishes even if its caller gave up:
+    /// answering "unavailable" would report a failure that did not happen. The thread always
+    /// answers or drops the reply. Reads keep the bounded wait: pages load them at any time.
     fn waits_for_result(&self) -> bool {
         matches!(
             self,
             Self::SummarizePackage(_)
                 | Self::PackageBytes { .. }
                 | Self::Install(_)
+                | Self::Uninstall(_)
                 | Self::Activate { .. }
+                | Self::CancelPendingActivation(_)
+                | Self::LoadoutSet(_)
+                | Self::LoadoutCancel
         )
     }
 }
@@ -3031,6 +3036,66 @@ mod tests {
         assert_eq!(statuses["check"], Ok(json!("valid")));
         assert_eq!(statuses["install"], Ok(json!("installed")));
         assert_eq!(statuses["activate"], Ok(json!("active")));
+        for caller in callers {
+            assert!(caller.join().is_ok(), "caller exits after its result");
+        }
+        finish(service);
+    }
+
+    #[test]
+    fn a_slow_removal_or_loadout_change_reports_its_real_result() {
+        let temp = TempDir::new("slow-loadout");
+        let (service, release, active_id) = held_service(&temp);
+
+        let (result_tx, result_rx) = mpsc::channel();
+        let mut callers = Vec::new();
+        for step in ["remove", "loadout", "cancel loadout", "cancel activation"] {
+            let (handle, tx) = (service.handle.clone(), result_tx.clone());
+            let active_id = active_id.clone();
+            callers.push(thread::spawn(move || {
+                let result = match step {
+                    "remove" => handle.uninstall(&active_id),
+                    "loadout" => handle.set_loadout(&json!({
+                        "schema_version": "1.0.0",
+                        "request_id": "req-slow-loadout-0001",
+                        "install_ids": [active_id],
+                        "event_locks": {},
+                        "match_consistency": false,
+                        "policy": "now_if_idle",
+                    })),
+                    "cancel loadout" => handle.cancel_loadout(),
+                    _ => handle.cancel_pending_activation(&active_id),
+                };
+                let _ = tx.send((step, result));
+            }));
+        }
+        assert_eq!(
+            result_rx.recv_timeout(Duration::from_millis(500)),
+            Err(mpsc::RecvTimeoutError::Timeout),
+            "no change answers while its job is still waiting to run"
+        );
+
+        let _ = release.send(());
+        let mut results = std::collections::BTreeMap::new();
+        for _ in 0..callers.len() {
+            let (step, result) = result_rx
+                .recv_timeout(EVENT_WAIT)
+                .expect("each change answers after the service is free");
+            results.insert(step, result);
+        }
+        let refusal = results["remove"].clone().expect_err("the pack is in use");
+        assert!(refusal.starts_with("UNINSTALL_"), "{refusal}");
+        assert_eq!(
+            results["loadout"].as_ref().map(|v| v["status"].clone()),
+            Ok(json!("active"))
+        );
+        for step in ["cancel loadout", "cancel activation"] {
+            assert_eq!(
+                results[step].as_ref().map(|v| v["cancelled"].clone()),
+                Ok(json!(false)),
+                "{step}"
+            );
+        }
         for caller in callers {
             assert!(caller.join().is_ok(), "caller exits after its result");
         }

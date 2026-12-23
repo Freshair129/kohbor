@@ -608,8 +608,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/commands.rs",
-      "bytes": 107394,
-      "sha256": "f76507c406e6bf416806d8661f8fc8d72cf002c8b541e8952a115c2f7add4be6"
+      "bytes": 109890,
+      "sha256": "c60a1bc06148cad6abbf1a83e46a3e4294387f21be7effe1d143aa4e7105e237"
     },
     {
       "path": "apps/desktop/src-tauri/src/containment.rs",
@@ -1073,8 +1073,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/media/service.rs",
-      "bytes": 179271,
-      "sha256": "6c7d1886a408b5420e2a131918509eb2ec07aafdf4b7d4e061d45c3dd298edfd"
+      "bytes": 182050,
+      "sha256": "f3a65cb27ad5e48cff2252701deb87a9b2ec02f91c702d071a54f7e58e280adb"
     },
     {
       "path": "apps/desktop/src-tauri/src/minimap_recorder/mod.rs",
@@ -18238,8 +18238,8 @@
     },
     {
       "path": "docs/design/S3-5-HOST-CRITICAL-PATH.md",
-      "bytes": 56594,
-      "sha256": "ada4f8d9087cc876849e8fd73f449b5a78251b325f9149334ed21c5c6f4a0dd9"
+      "bytes": 57426,
+      "sha256": "4ca24cb5b131ed1ada822931eb1d090883cfe63f3d11e0eda4cea6270c6ff27a"
     },
     {
       "path": "docs/design/S4-OBSERVATION-BOUNDARY.md",
@@ -18663,13 +18663,13 @@
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
-      "bytes": 11450,
-      "sha256": "81d17945ed12984c92bea67ac1d0416e6c2e99b6d8b27e386a12b5b68aae2042"
+      "bytes": 11784,
+      "sha256": "16770939bd5c2d111ca44414ab7221732709ce90355feb45e13ac62b99e5aae8"
     },
     {
       "path": "docs/domains/events-audio/state.json",
-      "bytes": 6783,
-      "sha256": "b277c4ea3ba1a7ffa8771278265903e600e739e166143133ccd9d67e0d9dfd2f"
+      "bytes": 6813,
+      "sha256": "8891df35e17c85ef618675f39a5e9b06d90bac601f7169af9c37ab9467061c34"
     },
     {
       "path": "docs/domains/governance/CARD.md",
@@ -18718,8 +18718,8 @@
     },
     {
       "path": "docs/domains/packs/CARD.md",
-      "bytes": 11840,
-      "sha256": "9f2b3280444f698526d681994ebda3537c8eb1f4fa4f41eba94cd16afff52983"
+      "bytes": 11990,
+      "sha256": "6c9b9bc2de7fd968893907c493fdc376c2c28dd2a480a3ba04ad550c1aa38806"
     },
     {
       "path": "docs/domains/packs/state.json",
@@ -18758,8 +18758,8 @@
     },
     {
       "path": "docs/governance/AGENT-REGISTRY-DESIGN.md",
-      "bytes": 44382,
-      "sha256": "5490a4d54b9b1bf25f1d0449874c2772f857692972a94bf656147f5ca8d0891d"
+      "bytes": 44537,
+      "sha256": "cdd4c764e3c7791be23e8805509a47aba9ed363cf94c64e8730073e32a47153e"
     },
     {
       "path": "docs/governance/AGENT-REGISTRY.json",
@@ -18773,8 +18773,8 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 57782,
-      "sha256": "07e0cbbd757c7dbc41480fec3326f7335de32a038abf0fa9168fb3f9f8428df8"
+      "bytes": 58413,
+      "sha256": "4dd8ab65a6fdbb6aec465a0868e61512d8a701f825fbfe01b45585002da0462c"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
@@ -19848,8 +19848,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 16046,
-      "sha256": "a0edf3c81a7a2c68dfd6c8f8a08f03ad35549b6262c62a9f54498d32cf3c8c0a"
+      "bytes": 16174,
+      "sha256": "7202b7cc423b83345c627c9c5fd17ae271e2804934053f8e28166ba1b5f73796"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -20032,6 +20032,11 @@
       "sha256": "5ba40d827d57da2964f44515b7cf636fb266c01c98b515660bfd34bc8af8266a"
     },
     {
+      "path": "supabase/sql/20261223104440_alpha_auto_invite_timeout.sql",
+      "bytes": 581,
+      "sha256": "d77ecc336735b22ae73e34beddf94ccdab364fb33bd1da9aed0a6d8cd290ee1a"
+    },
+    {
       "path": "supabase/tools/make-invite-codes.mjs",
       "bytes": 6031,
       "sha256": "6a5736ab9556cf613abf40ae4ef2073f2c02bbb4719c81b5a615c52f3321df1a"
@@ -20093,8 +20098,8 @@
     },
     {
       "path": "tools/check_claim_scope.py",
-      "bytes": 27271,
-      "sha256": "15cf8e60a06764b221fddffc1d8ae36347491d3e96985e25626dec5bd7160b8b"
+      "bytes": 27805,
+      "sha256": "1c3992a32f18de1da441e31c2147ce204085d535620714c9b0447a6acf246400"
     },
     {
       "path": "tools/claim.py",
@@ -20483,8 +20488,8 @@
     },
     {
       "path": "tools/tests/test_check_claim_scope.py",
-      "bytes": 25522,
-      "sha256": "4fea95b2475f940a0a026e4397b879073c97c140359c0ee6b8b7b5a46a93397d"
+      "bytes": 26873,
+      "sha256": "d0374ad8cb8cd2eb11b5ca1404bf4732bdda12a3cb358c8c323051c9d543ebd8"
     },
     {
       "path": "tools/tests/test_claim_and_who.py",
