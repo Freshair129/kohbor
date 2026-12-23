@@ -19853,8 +19853,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 16046,
-      "sha256": "a0edf3c81a7a2c68dfd6c8f8a08f03ad35549b6262c62a9f54498d32cf3c8c0a"
+      "bytes": 16174,
+      "sha256": "7202b7cc423b83345c627c9c5fd17ae271e2804934053f8e28166ba1b5f73796"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -20035,6 +20035,11 @@
       "path": "supabase/sql/20261223101859_alpha_sent_from.sql",
       "bytes": 2169,
       "sha256": "5ba40d827d57da2964f44515b7cf636fb266c01c98b515660bfd34bc8af8266a"
+    },
+    {
+      "path": "supabase/sql/20261223104440_alpha_auto_invite_timeout.sql",
+      "bytes": 581,
+      "sha256": "d77ecc336735b22ae73e34beddf94ccdab364fb33bd1da9aed0a6d8cd290ee1a"
     },
     {
       "path": "supabase/tools/make-invite-codes.mjs",

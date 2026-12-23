@@ -85,3 +85,5 @@ Still not built, and each must exist before invitees send data: the aggregate jo
 `sql/20261223095625_alpha_download_events.sql` (download history for the admin dashboard) applied 2026-12-23 and checked in a rolled-back transaction; `alpha-admin` version 8 adds the `stats` action.
 
 `sql/20261223101859_alpha_sent_from.sql` (sender mailbox per invitation) with its changes to `alpha-admin` and `alpha-auto-invite` was applied and deployed 2026-12-23 (`alpha-admin` version 9, `alpha-auto-invite` version 3); the 10:25 UTC scheduled run answered 200.
+
+`sql/20261223104440_alpha_auto_invite_timeout.sql` raises the invite job's wait from pg_net's 5 s to 60 s; applied 2026-12-23.
