@@ -182,6 +182,8 @@ pub fn build_table<H: Hook>(store: &Store<H>, pause: &dyn Fn()) -> (Arc<PrewarmT
 - **Location (DECIDED).** `<app_data_dir>/media` (F9), created by `Store::open`. Catalog: `Catalog::from_json` over `include_str!` of `contracts/event-catalog.json`; `Limits::default()`.
 - **Owner.** `media-service` opens it after startup, never on the UI or engine thread. If `open` fails the service stays in `StoreUnavailable`: commands answer `Err("MEDIA_INVALID")`, the engine keeps the empty table, and status reports `not_ready / MEDIA_INVALID`.
 - **Commands (DECIDED; `#[tauri::command(async)]`, like `gsi_setup`).** Each sends a job on a bounded channel (4) with a one-shot reply and waits; a full channel answers `Err("CAPABILITY_UNAVAILABLE")`.
+- **How long a command waits (as built, 2026-12-23).** A read gives up after ten seconds with `Err("CAPABILITY_UNAVAILABLE")`. The package check and every command that changes the installed packs or the loadout (install, activate, uninstall, set or cancel the loadout, cancel a pending activation) wait for their real result, however long the disk takes, and end early only with `Err("CANCELLED")` at shutdown (`JobKind::waits_for_result` in `media/service.rs`).
+- **End of a change (as built, 2026-12-23).** When an activation, uninstall or loadout change ends, also when it fails, and when an install ends without an installed pack, the host sends `media://library-changed`, and the Packs page reads the list again. A successful install is announced by the activation that follows it (`announce_library_change` in `commands.rs`).
 
 | Command | Argument | Result | Store call |
 | --- | --- | --- | --- |

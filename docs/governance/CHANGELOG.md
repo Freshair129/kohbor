@@ -13,6 +13,7 @@ authority: "Documentation changelog of the baseline. Each entry reports a change
 
 ## 0.3.8 — 2026-11-21
 
+- 2026-12-23: S3-5-HOST-CRITICAL-PATH section 4 states how long the pack commands wait and when the host announces the end of a pack change; the packs card points to it. No requirement changed.
 - 2026-12-23: LAB-004 and DEC-LAB-MATCH-RECORDER added (Lab-only full match recorder, owner approval in chat, recorded by an agent); SECURITY-PRIVACY 0.3.15, KOHBOR-LAB 0.1.5, TP-20.
 - 2026-12-23: DEC-APP-LANGUAGE-20261223 (Thai and English chosen separately; the installer and the app start in English) recorded in DECISION-LOG and decisions.json; UX-SPEC 0.3.18 and UPDATER 0.1.1 updated. No requirement changed.
 - 2026-12-22: VOICE-006 statement and EVENT-AUDIO-SPEC 0.3.15 section 4: a C6 interface sound may be a short fixed spoken word of the announcer voice; the open cue stays non-spoken, at most 0.25 s, the others at most 1 s (DEC-VOICE-006-C6-SPOKEN-20261222).
