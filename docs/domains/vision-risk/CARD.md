@@ -2,9 +2,9 @@
 domain: vision-risk
 tier: B
 card_version: 4
-verified_at_commit: 25120d82
-verified_on: 2026-12-01
-verified_by: "PM subagent (OpenBot), source read only; not human or owner approval"
+verified_at_commit: a992c131 # docs/domains/README.md
+verified_on: 2026-12-23 # docs/domains/README.md
+verified_by: "Governing docs and card claims checked; code diffs sampled, not read line by line; not owner approval" # docs/domains/README.md
 ---
 
 # Vision and risk: screen capture, observation boundary, risk and alert policy
@@ -14,13 +14,13 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 ## 1. Purpose and boundary
 
 - Owns: `crates/kohbor-capture`, `kohbor-capture-native`, `kohbor-vision`, `kohbor-risk`, `kohbor-minimap-cv`, `kohbor-game-assets`, and host paths `apps/desktop/src-tauri/src/capture_host.rs`, `minimap_recorder/`, `topbar_cv.rs`, `risk_admission.rs` and `risk_test_cue.rs`. Minimap spike map: `tools/spikes/minimap-hero-id/README.md` (LAB-001; DATA-005).
-- Hard rule: an enemy field is never filled without an admitted sighting; unknown stays unknown (DATA-005; AGENTS.md; docs/design/REMAINING-SYSTEM-DESIGN.md Sprint 5 exit gate).
+- Hard rule: enemy visibility and position stay unknown unless admitted capture provides them, or the UI-027 last-seen path admits the GSI minimap block; do not infer hidden fields (DATA-005; docs/data/gsi-blocks.json; docs/data/capture-findings.json).
 - Must not touch: host-core R2 files (settings, status, containment) without a `host-core` claim; the critical warning path except the admission wiring named in design task 6.4 of REMAINING-SYSTEM-DESIGN (`events-audio`).
 - Interfaces: `host-core` (frame slot, runtime-status capture phases, settings categories); `events-audio` (critical path); `ui-overlay` (map region, markers, enemy column).
 
 ## 2. Owner decisions
 
-- Decided: DEC-SESSION-MONITOR (the map-dominant monitor that capture serves); DEC-RISK-DETAIL (decided 2026-11-30); DEC-TOPBAR-CV (decided 2026-11-22, amended 2026-12-01); DEC-GANK-TEST-CUE-20261130.
+- Decided: DEC-SESSION-MONITOR (the map-dominant monitor that capture serves); DEC-RISK-DETAIL (decided 2026-11-30); DEC-TOPBAR-CV (decided 2026-11-22, amended 2026-12-12); DEC-MINIMAP-LAST-SEEN-20261206; DEC-GANK-TEST-CUE-20261130.
 - Decided: DEC-LAB-DEBUG-CLIPS (Lab-only, local, off by default, unredacted clips stop at 1 GB without automatic deletion; DEC-LAB-DEBUG-CLIPS).
 - Provisional: DEC-RESOURCE-BUDGET (GPU allowed for the vision path; no RAM or VRAM limit until the first measured baseline; see docs/design/REMAINING-SYSTEM-DESIGN.md section 1.7).
 - Open: DEC-MODELS, DEC-GAME-DATA.
@@ -34,9 +34,9 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - Detector/model readiness and certified classes remain open at their decision sources (DEC-MODELS; DEC-GAME-DATA); risk admission rules and the audible state are recorded in DEC-RISK-DETAIL and [RISK-ADMISSION-SPEC](../../design/RISK-ADMISSION-SPEC.md) (ALERT-003).
 - Audible vision warnings still require authorized warning media (DEC-CRITICAL-MEDIA); the audible gate state and the separate test-only cue are described only in DEC-RISK-DETAIL and DEC-GANK-TEST-CUE-20261130 (`apps/desktop/src-tauri/src/risk_admission.rs`; `apps/desktop/src-tauri/src/risk_test_cue.rs`).
 - AC-5 measured PASS for the 1920x1080 `p1080-default-v3` 280 px crop: median 0.613 px, maximum 1.141 px; the owner checked the marks in-game on 2026-12-07. The active record has `map_build=null`, so it does not yet qualify UI-027 under the per-map-build rule; binding and full UI-027 native/live acceptance remain open. Native/live capture acceptance and detector accuracy remain pending in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (UI-027; DEC-MINIMAP-LAST-SEEN-20261206; DEC-NATIVE-EVIDENCE; LAB-001; `crates/kohbor-gsi/src/last_seen_calibration.json`).
-- No capture-cost, FPS-loss or detector-quality result is established here; measurement gates map to [REMAINING-SYSTEM-DESIGN](../../design/REMAINING-SYSTEM-DESIGN.md) (QUALITY-003; QUALITY-004).
-- Full re-verification at 4f72fc1e is incomplete: 11 changed write-area files and 5 changed artefacts since 25120d82 were not all re-read; the marker remains at 25120d82 (CARDS-REFRESH-B).
-- The in-game top-bar read and UI-027 dead-mark consumer are wired in source: `capture_host.rs` uses `topbar_cv` and forwards observed dead enemy slots through the last-seen intake gate. VISION-005 native/live accuracy and full UI-027 acceptance remain NOT_RUN. Consumer C1 still waits for a RISK-ADMISSION-SPEC 0.2.0 amendment under DEC-RISK-DETAIL (DEC-TOPBAR-CV; VISION-005; UI-027; [TOPBAR-SPEC](../../design/TOPBAR-SPEC.md); docs/design/RISK-ADMISSION-SPEC.md).
+- No capture-cost, FPS-loss or detector-quality result is established here; measurement gates map to [REMAINING-SYSTEM-DESIGN](../../design/REMAINING-SYSTEM-DESIGN.md) (QUALITY-003; QUALITY-004). VISION-005 native/live accuracy and full UI-027 acceptance remain NOT_RUN; Consumer C1 still waits for a RISK-ADMISSION-SPEC 0.2.0 amendment under DEC-RISK-DETAIL (DEC-TOPBAR-CV; VISION-005; UI-027; docs/design/RISK-ADMISSION-SPEC.md).
+- The host refactor moved the top-bar and UI-027 dead-mark consumer into `capture_host/worker_analysis.rs`; `state.json` still lists `capture_host.rs` but not the child module paths, so write-area coverage needs reconciliation (UI-027; state.json; apps/desktop/src-tauri/src/capture_host/worker_analysis.rs).
+- The 2026-12-12 DEC-TOPBAR-CV amendment permits consent-gated derived-fact upload after online release, but TOPBAR-SPEC still bans network and VISION-005 AC still says no network; align source text (DEC-TOPBAR-CV; docs/design/TOPBAR-SPEC.md; docs/requirements/SRS.md).
 
 ## 4. Open questions
 
@@ -55,7 +55,7 @@ Machine list: [state.json](state.json). Primary sources: REMAINING-SYSTEM-DESIGN
 - Exhausting the 10% job cap stops audio and alert threads too, so the video path must never push the job to the cap (docs/design/REMAINING-SYSTEM-DESIGN.md section 1.6).
 - No predicted paths and no correction from time decay (DEC-SESSION-MONITOR safe interim; contracts/decisions.json DEC-RISK-DETAIL).
 - A template or reference image derived from game assets is DEC-GAME-DATA provenance and a rights question for the owner (docs/design/REMAINING-SYSTEM-DESIGN.md section 1.5).
-- The default crop (p1080-default-v2, inner map without the grey frame) is validated in `Inner` mode: texture only, so a textured non-minimap image can read as live; only the user's crop confirmation says it is the map (crates/kohbor-minimap-cv structural_check_mode; MVP-1 fix2).
+- The default p1080-default-v3 crop includes the grey frame and uses `Framed`; legacy p1080-default-v2 uses `Inner` texture-only validation, so a textured non-minimap crop may pass v2 and crop confirmation remains the map admission gate (apps/desktop/src-tauri/src/capture_host.rs; apps/desktop/src-tauri/src/capture_host/tests.rs; crates/kohbor-minimap-cv).
 - 30 fps is a design target, not a requirement; the badge shows the measured rate (docs/design/REMAINING-SYSTEM-DESIGN.md baseline check).
 
 ## 7. Who may write, how to claim, how to ask

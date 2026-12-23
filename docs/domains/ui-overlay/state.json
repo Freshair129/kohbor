@@ -112,7 +112,8 @@
     "DEC-PRO-PLAYER-CARD",
     "DEC-ANALYTICS-PARITY-20261211",
     "DEC-DESIGN-SYSTEM-20261203",
-    "DEC-UI007-TAP-START-20261209"
+    "DEC-UI007-TAP-START-20261209",
+    "DEC-APP-LANGUAGE-20261223"
   ],
   "task_id_prefixes": [],
   "artefacts": [
@@ -206,6 +207,11 @@
       "type": "spec",
       "role": "reference",
       "reviewed_sha256": "a932796f545549086a625193c04e6a000d8dd810959f917383c36e5f883d8c37"
+    },
+    {
+      "path": "docs/design/HERO-BENCHMARKS.md",
+      "type": "spec",
+      "role": "reference"
     },
     {
       "path": "docs/design/REPLAY-ENGINE-PROVENANCE.md",

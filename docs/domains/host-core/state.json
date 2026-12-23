@@ -34,9 +34,11 @@
   ],
   "proposed_requirement_ids": [],
   "decision_ids": [
+    "DEC-APP-LANGUAGE-20261223",
     "DEC-GSI-INTAKE",
     "DEC-GSI-FIFTEEN-BLOCKS-20261205",
     "DEC-GSI-DIFF-DUPLICATES-20261205",
+    "DEC-GSI-LOCAL-SESSION-20261223",
     "DEC-INTERFACES",
     "DEC-NAME",
     "DEC-NATIVE-EVIDENCE",
@@ -51,7 +53,8 @@
     "DEC-UX-REVIEW-20261125",
     "DEC-OWN-SNAPSHOT-OBSERVED-20261201",
     "DEC-RESOURCE-BUDGET-DEFER-20261130",
-    "DEC-MINIMAP-LAST-SEEN-20261206"
+    "DEC-MINIMAP-LAST-SEEN-20261206",
+    "DEC-PATCH-742-DATA-20261206"
   ],
   "task_id_prefixes": [
     "S0-"
@@ -203,6 +206,11 @@
       "reviewed_sha256": "a09dda28fd2f1922f22f856c298d3c4ceee121d729f6ba6a860d0a9412549be5"
     },
     {
+      "path": "docs/design/TOPBAR-SPEC.md",
+      "type": "spec",
+      "role": "reference"
+    },
+    {
       "path": "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
       "type": "design",
       "role": "neighbour:ui-overlay",
@@ -236,17 +244,17 @@
     },
     {
       "id": "Q-HC-3",
-      "question": "Who owns commands.rs and cross-domain changes to lib.rs; commands.rs has no write-area entry, while lib.rs is in host-core write_areas but also wires events-audio and packs.",
+      "question": "Who owns cross-domain changes to lib.rs? commands.rs is assigned to events-audio; lib.rs remains in host-core write_areas while wiring account, audio/media, capture, P-HEALTH and voice modules (docs/domains/README.md section 1; apps/desktop/src-tauri/src/lib.rs).",
       "owner": "governance lead",
       "raised": "2026-11-13",
-      "ref": "apps/desktop/src-tauri/src/lib.rs"
+      "ref": "docs/domains/README.md section 1; apps/desktop/src-tauri/src/lib.rs"
     },
     {
       "id": "Q-HC-4",
       "owner": "governance lead",
       "raised": "2026-11-24",
-      "question": "Local AGENTS.md says only the display name is decided and technical identity remains unfrozen, while the structured decision and identity contract describe a frozen technical identity.",
-      "ref": "AGENTS.md; contracts/product-identity.json"
+      "question": "AGENTS.md and the naming text in DECISION-LOG say technical identity remains delegated/unfrozen, while the DEC-NAME record, later DECISION-LOG text and product-identity.json say it is frozen (AGENTS.md; contracts/decisions.json; contracts/product-identity.json; docs/governance/DECISION-LOG.md).",
+      "ref": "AGENTS.md; contracts/decisions.json; contracts/product-identity.json; docs/governance/DECISION-LOG.md"
     },
     {
       "id": "Q-HC-5",

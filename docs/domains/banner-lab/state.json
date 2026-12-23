@@ -20,6 +20,7 @@
   "proposed_requirement_ids": [],
   "decision_ids": [
     "DEC-BANNER-LAB-STYLE",
+    "DEC-BUILTIN-PACKS-20261130",
     "DEC-BANNER-WORKER",
     "DEC-PACK-AUDIO-OPTIONAL-VISUAL",
     "DEC-COMMERCE-INTENT",

@@ -1,10 +1,10 @@
 ---
 domain: commerce
 tier: B
-card_version: 8
-verified_at_commit: 423a115a
-verified_on: 2026-12-23
-verified_by: "Codex source diff review for commerce; not human or owner approval"
+card_version: 9 # docs/domains/README.md
+verified_at_commit: a992c131 # docs/domains/README.md
+verified_on: 2026-12-23 # docs/domains/README.md
+verified_by: "Reviewed all listed-artefact diffs since 423a115a; only ALPHA-LAUNCH changed and its full diff was read. No commerce write-area commits; current code/tests were inspected with targeted reads, not line by line. Not owner approval." # docs/domains/README.md
 ---
 
 # Commerce: store, wallet, payments, entitlement
@@ -20,7 +20,7 @@ Since 2026-12-12 the design also covers a deferred commerce module, three separa
 ## 2. Owner intent (a statement, not a design)
 
 - 2026-11-13, owner statement: Kohbor has a store system (none exists in the repository) and the owner plans to produce announcer packs in volume to earn revenue; rights and licensing are handled by the owner's rights team, an owner statement that is unverified and not a rights grant (DEC-COMMERCE-INTENT).
-- 2026-11-14, owner request ("เขียนเอกสาร", relayed by the coordinating session): write the store and pack delivery design as a document only. This authorised that one document. It authorised nothing else and did not widen the agent policy for this domain.
+- 2026-11-14, owner request ("เขียนเอกสาร", relayed by the coordinating session): write the store and pack delivery design as a document only. This authorised that one document. It authorised nothing else and did not widen the agent policy for this domain (docs/design/STORE-PACK-DELIVERY.md).
 - It authorises no payment provider, price, wallet or catalog implementation, hosting deployment, paid service or sale; later scope decisions do not authorize implementation or spend (DEC-COMMERCE-INTENT; DEC-STORE-SCOPE; DEC-MON-HOSTING-SEQUENCE-20261211).
 - Engineering finishes pack production tooling first (DEC-COMMERCE-INTENT, safe interim).
 
@@ -29,11 +29,11 @@ Since 2026-12-12 the design also covers a deferred commerce module, three separa
 - Store, wallet and payments are deferred service capabilities; design exists, but implementation and operations need separate owner authorization (docs/product/FEATURE-CATALOG.md; DEC-COMMERCE-INTENT).
 - A "Control: Store" destination (catalog, wallet, inventory, history) stays visible with an honest unavailable state and never gates local gameplay (docs/design/UX-SPEC.md section 2).
 - Store service and sale remain unavailable; the Developer-mode preview maps to [StorePage](../../../apps/desktop/src/store/StorePage.tsx), with current owner gates in [SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md) (DEC-COMMERCE-INTENT; DEC-STORE-SCOPE; DEC-POSITIONING-20261125).
-- No commerce backend or payment flow exists; the desktop's `StorePage` is a Developer-mode preview. CMP-ENTITLEMENT is not scheduled; see `contracts/requirements.json` for SUB-001 and WALLET-001/002 and the design for proposed store requirements (DEC-MON-HOSTING-SEQUENCE-20261211; docs/design/STORE-PACK-DELIVERY.md).
+- The store UI is a Developer-mode preview with disabled buy and top-up controls; the roadmap records no backend, payments, prices, sale or wallet authority (apps/desktop/src/store/StorePage.tsx; apps/desktop/tests/store-skeleton.test.ts; docs/delivery/SPRINT-ROADMAP.md).
+- CMP-ENTITLEMENT is a deferred design component; SUB-001 and WALLET-001/002 target M7/later, have no implementation references and remain NOT_RUN (docs/design/SDD.md; contracts/requirements.json).
 - A new commerce backend or payment integration needs owner authorization and a product/contract decision; a build request does not authorize a paid service (docs/governance/DECISION-LOG.md; AGENTS.md).
-- Integrity is not purchase entitlement; a local import never gains store authority (MEDIA-008).
-- Recommended default for a later store: signature plus entitlement, no encryption (docs/design/PACKAGE-FORMAT-REVIEW.md section 7).
-- The Kohbor account service shares nothing with the owner's earlier product; STORE-PACK-DELIVERY's optional-sign-in note for the alpha conflicts with the later gate trigger (docs/design/ACCOUNT-IDENTITY-REVIEW.md section 2.2; DEC-REQUIRED-SIGNIN-GATE-20261216; docs/design/STORE-PACK-DELIVERY.md; docs/product/FEATURE-CATALOG.md).
+- Integrity is not purchase entitlement; a local import never gains store authority (MEDIA-008). Recommended default for a later store: signature plus entitlement, no encryption (docs/design/PACKAGE-FORMAT-REVIEW.md section 7).
+- The Kohbor account service is separate from the owner's earlier product. ALPHA-LAUNCH section 0 now describes a required-signin build and explicitly says its check was source-based, not end-to-end (docs/design/ACCOUNT-IDENTITY-REVIEW.md section 2.2; docs/design/STORE-PACK-DELIVERY.md; DEC-REQUIRED-SIGNIN-GATE-20261216; docs/design/ALPHA-LAUNCH.md section 0).
 
 ## 4. Blocked by
 
@@ -46,7 +46,7 @@ The 2026-12-22 owner note says no qualified legal or privacy review was commissi
 - DEC-STORE-SCOPE is partly decided: announcer packs first, then subscription and credits; buying and downloading require the account, with remaining details in the decision record (DEC-STORE-SCOPE; DEC-MON-HOSTING-SEQUENCE-20261211; DEC-MON-ACCOUNT-REQUIRED-20261211).
 - DEC-STORE-HOSTING is provisional: alpha/beta hosting details are recorded; the production host and pack object storage remain open (DEC-STORE-HOSTING).
 - Open: DEC-STORE-OFFLINE-POLICY, DEC-STORE-PAYMENT-PROVIDER, DEC-STORE-CURRENCY-TAX, DEC-STORE-REFUND, DEC-STORE-REVENUE-SHARE, DEC-STORE-RECORDS, DEC-STORE-TAKEDOWN (docs/design/STORE-PACK-DELIVERY.md section 13; contracts/decisions.json).
-- Recommended defaults are in section 13. Q-COM-1 in [state.json](state.json) is the follow-up for governance (docs/design/STORE-PACK-DELIVERY.md).
+- Sixteen proposed STORE requirements, including the store-data allow-list, remain outside the SRS. The design assigns application to the governance lead after owner acceptance; Q-COM-1 tracks the missing acceptance record and the wording against the separate account-data allow-list (docs/design/STORE-PACK-DELIVERY.md; docs/requirements/SRS.md; docs/design/ACCOUNT-IDENTITY-REVIEW.md; [state.json](state.json)).
 
 ## 6. Artefacts
 

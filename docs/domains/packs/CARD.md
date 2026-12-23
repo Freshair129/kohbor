@@ -13,7 +13,8 @@ A map, not evidence. Decisions: `contracts/decisions.json`. Requirements: `contr
 
 ## 1. Purpose and boundary
 
-- **Owns.** `crates/kohbor-pack` (descriptor, container reader, media profile checks, trust assessment, `Store`: install, activation, crash recovery, resolve, multi-pack loadout). `crates/kohbor-pack-author` (tool `kohbor-pack-build`). `contracts/media-manifest.schema.json`, `contracts/media-install-request.schema.json`, `contracts/media-install-result.schema.json`, `contracts/loadout.schema.json` and the `fixtures/media-*.json` files with their rows in `fixtures/index.json`.
+- **Owns.** `crates/kohbor-pack` (descriptor, container reader, media profile checks, trust assessment, `Store`: install, activation, crash recovery, resolve, multi-pack loadout) and `crates/kohbor-pack-author` (tool `kohbor-pack-build`); the three media schemas and `fixtures/media-*.json` (`state.json`; `docs/domains/README.md`).
+- `contracts/loadout.schema.json` is mapped as a source-of-truth artefact, but it is not a listed write area; shared contracts stay with the governance integration owner (`state.json`; `AGENTS.md`).
 - **Format source and references.** `docs/design/MEDIA-PACK-SPEC.md` is the pack format source (MP-03, MP-06, MP-07, MP-09); `PACKAGE-FORMAT-REVIEW.md` and `EVENT-AUDIO-SPEC.md` remain references with stale claims listed in section 6. Sprint 2 and S3-8 are delivery references. Requirements: MEDIA-004, MEDIA-006, MEDIA-007, MEDIA-008 (`docs/design/MEDIA-PACK-SPEC.md`; `docs/design/PACKAGE-FORMAT-REVIEW.md`; `docs/design/EVENT-AUDIO-SPEC.md`; `docs/delivery/SPRINT-ROADMAP.md`).
 - **Must not touch.** The event catalog and detectors, arbitration, native audio, and the host critical path (`events-audio`). Renderer pack panels (`ui-overlay`). Pack audio and banner sources: they live outside the repository under `packs-src:` and `lab:` and are never described by path here.
 - **Interfaces.**
