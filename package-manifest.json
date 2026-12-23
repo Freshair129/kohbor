@@ -19853,8 +19853,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 16174,
-      "sha256": "7202b7cc423b83345c627c9c5fd17ae271e2804934053f8e28166ba1b5f73796"
+      "bytes": 16893,
+      "sha256": "6ecd22531ac1f092b64fb37a461e01aeadfee2167dac182ee8296244a052bab6"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -20040,6 +20040,16 @@
       "path": "supabase/sql/20261223104440_alpha_auto_invite_timeout.sql",
       "bytes": 581,
       "sha256": "d77ecc336735b22ae73e34beddf94ccdab364fb33bd1da9aed0a6d8cd290ee1a"
+    },
+    {
+      "path": "supabase/sql/20261224000000_kohbor_devices.sql",
+      "bytes": 4930,
+      "sha256": "25eb8161d6cb0706504a3a6939d874c4b640f586497178fbba286cec6c25ba7d"
+    },
+    {
+      "path": "supabase/sql/tests/kohbor_devices.test.sql",
+      "bytes": 3804,
+      "sha256": "3d10ee12892de0d255812a412048520c7a9b503466c335f8c5bccd71935faa53"
     },
     {
       "path": "supabase/tools/make-invite-codes.mjs",
