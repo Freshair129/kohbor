@@ -1368,8 +1368,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tests/error_code_catalog.rs",
-      "bytes": 42995,
-      "sha256": "a806ac039d9b83ceb030007e7f8eda32beabddac20f647998a9d81e9b1ed9c65"
+      "bytes": 30898,
+      "sha256": "3781b63c42515e792057fe9e7e9c5dccdb7c83c3b76e24b1e2cd6d67a04c41f8"
     },
     {
       "path": "apps/desktop/src-tauri/tests/evidence_receipts.rs",
@@ -16498,8 +16498,8 @@
     },
     {
       "path": "contracts/error-catalog.json",
-      "bytes": 14098,
-      "sha256": "f6d2494eb5c9e3d37665a53b18bccac909b30c17c5d4557308746b739973bba8"
+      "bytes": 32909,
+      "sha256": "860e26c5c1babbd0beabc691c65b6f8ded732db70f718fe888c1276db052535c"
     },
     {
       "path": "contracts/event-catalog.json",
