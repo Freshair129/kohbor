@@ -14,7 +14,7 @@ export const ANALYTICS_SECTIONS = Object.freeze([
   { id: "matches", th: "แมตช์", en: "Matches", built: true },
   { id: "profile", th: "โปรไฟล์", en: "Profile", built: true },
   { id: "heroes", th: "ฮีโร่", en: "Heroes", built: false },
-  { id: "visual-lab", th: "ห้องวิชวล", en: "Visual Lab", built: false },
+  { id: "visual-lab", th: "Visual Lab", en: "Visual Lab", built: false },
 ]);
 
 export const PROFILE_VIEWS = Object.freeze([
@@ -91,7 +91,7 @@ export function phasePresets(durationSeconds) {
     return { from, to: to === null ? end : (end === null ? to : Math.min(to, end)) };
   };
   return [
-    { id: "laning", th: "ช่วงยืนเลน", en: "Laning", range: clip(0, 600) },
+    { id: "laning", th: "Laning", en: "Laning", range: clip(0, 600) },
     { id: "mid", th: "กลางเกม", en: "Mid", range: clip(600, 1500) },
     { id: "late", th: "ท้ายเกม", en: "Late", range: clip(1500, null) },
   ];
@@ -130,7 +130,7 @@ export function buildLeadSeries(digest) {
   const sides = ["radiant", "dire"];
   const complete = heroes.length === 10 && sides.every(side => heroes.filter(hero => hero.side === side).length === 5);
   if (!complete) {
-    return { state: "unknown", reason: "ต้องมีฮีโร่ครบ 10 คนในดิเจสต์ / needs all ten heroes in the digest", nw: [], xp: [] };
+    return { state: "unknown", reason: "ต้องมีฮีโร่ครบ 10 คนในข้อมูลสรุปแมตช์ / needs all ten heroes in the digest", nw: [], xp: [] };
   }
   const minutes = new Set();
   for (const hero of heroes) for (const point of hero.points) minutes.add(point.minute);
@@ -201,7 +201,7 @@ export function buildEventLog(digest) {
     events,
     withoutTime,
     deathsKnown: deaths !== null,
-    reason: deaths === null && events.length === 0 ? "ไม่มีเหตุการณ์ในดิเจสต์ / no events in the digest" : null,
+    reason: deaths === null && events.length === 0 ? "ไม่มีเหตุการณ์ในข้อมูลสรุปแมตช์ / no events in the digest" : null,
   };
 }
 
@@ -301,7 +301,7 @@ function damageReceived(digest, heroId, final) {
   const value = hero?.damage_received ?? hero?.final?.damage_received;
   const raw = typeof value === "object" && value !== null ? value.value : value;
   if (finite(raw)) return { value: raw, reason: null, final };
-  return { value: null, reason: "ต้องแยกรีเพลย์ด้วยเอนจินรุ่นใหม่", final };
+  return { value: null, reason: "ต้องวิเคราะห์รีเพลย์ด้วยเอนจินรุ่นใหม่", final };
 }
 
 function teamTotals(rows, atEnd) {
@@ -322,12 +322,12 @@ function teamTotals(rows, atEnd) {
 
 /** Graph catalogue (UI-033). `key` is the digest series_per_min field; absent in every row means "not in this replay version". */
 export const GRAPH_DEFS = Object.freeze([
-  { id: "nw", th: "มูลค่าสุทธิ", en: "Net worth", key: "nw" },
-  { id: "xp", th: "ค่าประสบการณ์", en: "Experience", key: "xp" },
+  { id: "nw", th: "Net worth", en: "Net worth", key: "nw" },
+  { id: "xp", th: "XP", en: "Experience", key: "xp" },
   { id: "lvl", th: "เลเวล", en: "Level", key: "lvl" },
   { id: "kda", th: "K/D/A (แสดงเฉพาะ K)", en: "K/D/A (K only)", key: "k" },
-  { id: "deaths", th: "ตาย", en: "Deaths", key: "d" },
-  { id: "lh", th: "ลาสต์ฮิต", en: "Last hits", key: "lh" },
+  { id: "deaths", th: "Deaths", en: "Deaths", key: "d" },
+  { id: "lh", th: "Last hits", en: "Last hits", key: "lh" },
   { id: "hd", th: "ดาเมจใส่ฮีโร่", en: "Hero damage dealt", key: "hd" },
   { id: "dr", th: "ดาเมจที่ได้รับ", en: "Damage received", key: "dr", needsSchema: "3.4" },
 ]);

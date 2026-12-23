@@ -131,10 +131,10 @@ function itemPlace(slot: ItemTile["slot"], locale: "th" | "en") {
   }
   if (slot.startsWith("backpack")) {
     const number = Number(slot.slice("backpack".length)) + 1;
-    return locale === "th" ? `ช่องเป้ B${number}` : `Backpack slot B${number}`;
+    return locale === "th" ? `ช่อง Backpack B${number}` : `Backpack slot B${number}`;
   }
-  return slot === "neutral" ? (locale === "th" ? "ช่องไอเท็มกลาง" : "Neutral item slot")
-    : (locale === "th" ? "ช่องวาร์ป" : "Teleport slot");
+  return slot === "neutral" ? (locale === "th" ? "ช่อง Neutral item" : "Neutral item slot")
+    : (locale === "th" ? "ช่อง TP" : "Teleport slot");
 }
 
 function itemDescription(tile: ItemTile, locale: "th" | "en") {
@@ -250,9 +250,9 @@ export function OwnLoadout({ model, locale, gsiSetup }: {
   const itemGroups = presentation.items ? groupItemSlots(presentation.items) : null;
   const abilityRows = presentation.abilities?.length ? splitAbilityRows(presentation.abilities) : null;
 
-  return <section className="deck-loadout" aria-label={th ? "ไอเท็มและสกิล" : "Items and abilities"}>
-    <section className={`deck-loadout-section${model.items.stale ? " is-stale" : ""}`} aria-label={th ? "ไอเท็ม" : "Items"}>
-      <header><h2>{th ? "ไอเท็ม" : "Items"}</h2>{model.items.stale && <small>{old(model.items.ageMs)}</small>}</header>
+  return <section className="deck-loadout" aria-label={th ? "ไอเทมและสกิล" : "Items and abilities"}>
+    <section className={`deck-loadout-section${model.items.stale ? " is-stale" : ""}`} aria-label={th ? "ไอเทม" : "Items"}>
+      <header><h2>{th ? "ไอเทม" : "Items"}</h2>{model.items.stale && <small>{old(model.items.ageMs)}</small>}</header>
       {itemGroups ? <>
         <div className="deck-inventory-layout">
           <div className="deck-inventory" aria-label={th ? "ช่องหลัก 6 ช่อง" : "Six main item slots"}>
@@ -269,7 +269,7 @@ export function OwnLoadout({ model, locale, gsiSetup }: {
               reducedMotion={reducedMotion} stale={model.items.stale} />}
           </div>
         </div>
-        <div className="deck-backpack" aria-label={th ? "ช่องเป้ 3 ช่อง" : "Three backpack slots"}>
+        <div className="deck-backpack" aria-label={th ? "Backpack 3 ช่อง" : "Three backpack slots"}>
           {itemGroups.backpack.map((tile, index) => <ItemSlotTile key={tile.slot} tile={tile} locale={locale} shape="backpack"
             label={`B${index + 1}`} cooldown={tracks[cooldownTrackKey("item", contextKey, tile.slot, tile.rawId)]} nowMs={nowMs}
             reducedMotion={reducedMotion} stale={model.items.stale} />)}

@@ -1008,11 +1008,11 @@ export function MockScenarioSwitcher() {
                 <option value="not_found">Not found / ยังไม่พบ</option>
                 <option value="available">Found / พบแล้ว</option>
                 <option value="queued">Queued / รอคิว</option>
-                <option value="parsing">Parsing / กำลังแยก</option>
+                <option value="parsing">Parsing / กำลังวิเคราะห์</option>
                 <option value="ready">Ready · Stage 2 / พร้อมดู · Stage 2</option>
-                <option value="failed">Failed / แยกไม่สำเร็จ</option>
+                <option value="failed">Failed / วิเคราะห์ไม่สำเร็จ</option>
                 <option value="needs_pack">Needs pack / ต้องมีชุดข้อมูล</option>
-                <option value="auto_parse_off">Auto-parse off / ปิดแยกอัตโนมัติ</option>
+                <option value="auto_parse_off">Auto-parse off / ปิดวิเคราะห์อัตโนมัติ</option>
                 <option value="off">Fetch off / ปิดดึงรีเพลย์</option>
                 <option value="waiting_for_match_end">Waiting for match end / รอแมตช์จบ</option>
                 <option value="looking_up">Looking up / กำลังค้นหา</option>

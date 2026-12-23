@@ -27,7 +27,7 @@ export function deckCopy(locale: Locale) {
     statsHeading: english ? "More stats" : "ค่าสถานะอื่น",
     statLabels: english
       ? ["Gold", "K / D / A", "LH / DN", "GPM / XPM", "Items", "Cooldowns"]
-      : ["ทอง", "K / D / A", "LH / DN", "GPM / XPM", "ไอเท็ม", "คูลดาวน์"],
+      : ["ทอง", "K / D / A", "LH / DN", "GPM / XPM", "ไอเทม", "คูลดาวน์"],
     allies: english ? "ทีมเดียวกัน · ALLIES" : "ทีมเดียวกัน",
     enemies: english ? "ศัตรู · ENEMIES" : "ศัตรู",
     enemyCaption: english ? "Enemies: minimap vision required — not enabled in this version" : "ศัตรู: ต้องใช้ภาพจากแผนที่ — ยังไม่เปิดใช้ในรุ่นนี้",

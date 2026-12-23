@@ -23,8 +23,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 25003,
-      "sha256": "258e99b25e2a7f64fccd25fcb795a822c3fec7f67c6f4510017a4e18357d61c5"
+      "bytes": 25369,
+      "sha256": "ef17ef21ba334005f9acb7ac6570b8153826300bc2e132e8c7dc917fb6f0b80a"
     },
     {
       "path": "Cargo.lock",
@@ -1408,8 +1408,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 38717,
-      "sha256": "65b1fa06c19d17e65425e7623a06e6929571ae078da4d1df69112ea3af64ec91"
+      "bytes": 38711,
+      "sha256": "fba895c83c5fd48912e6d92c6b55af8f9aeea5cd4bd0a42d55e3487f549e0f39"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -1458,8 +1458,8 @@
     },
     {
       "path": "apps/desktop/src/ObjectiveSettings.tsx",
-      "bytes": 7994,
-      "sha256": "26e6fe1489f434578fe069c4fa05773013ad3a4636f42bb1f6700bd733c7cd7f"
+      "bytes": 7935,
+      "sha256": "8c021d2d8c413d2d900c05028309fc7b9cfbb6c1e48b7880a8776d2cf356c083"
     },
     {
       "path": "apps/desktop/src/OverlayChip.tsx",
@@ -1628,8 +1628,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/AnalyticsPage.tsx",
-      "bytes": 109783,
-      "sha256": "7f95b05d8038dbdf420d9641f930082d6ac92adeb8d85358f1e532795d176015"
+      "bytes": 109809,
+      "sha256": "c6e8de1347900aa5510dafbcf861486c503bea6c9a631974d92e19c4d438ca4e"
     },
     {
       "path": "apps/desktop/src/analytics/AnalyticsSettings.tsx",
@@ -1638,13 +1638,13 @@
     },
     {
       "path": "apps/desktop/src/analytics/BuildsLanesTabs.tsx",
-      "bytes": 30013,
-      "sha256": "66388afe99bddca1e97b6fcbef19e392d685bdfa03c84c76f1f8c37afa2a6c4a"
+      "bytes": 29893,
+      "sha256": "5494e59c801a2ea078b2adea3c47a6550ca1b6f76922315b43d41c1e9ae2964e"
     },
     {
       "path": "apps/desktop/src/analytics/FocusTab.tsx",
       "bytes": 18849,
-      "sha256": "74b8cbf24acb99b02bf717105e50fed90f2779c27c0d0eecd25040ba117a7e51"
+      "sha256": "65264c319bc7d6948a6ebf0e6d6c31731017f8a3f8cd87f9e71224aa09e8a541"
     },
     {
       "path": "apps/desktop/src/analytics/LaneReviewPage.tsx",
@@ -1653,8 +1653,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/MatchLibraryList.tsx",
-      "bytes": 8541,
-      "sha256": "2753a3066021baa17d92bd53c09a954d158035f0bc9e3940f6b92de59976d4e0"
+      "bytes": 8595,
+      "sha256": "cc62c84df12594e7751ee12b818de49c4a30b54bee15da93e11e7e7c531fd970"
     },
     {
       "path": "apps/desktop/src/analytics/MatchPage.tsx",
@@ -1663,18 +1663,18 @@
     },
     {
       "path": "apps/desktop/src/analytics/MatchTabs.tsx",
-      "bytes": 32014,
-      "sha256": "912241626b1d79a5105f50b6afebcffe262779877ddf7ba64fdbd7e1619ba06b"
+      "bytes": 31898,
+      "sha256": "340a4410c817cd86aec8bda07d571360e123e995648974428dd1bc0e9b860867"
     },
     {
       "path": "apps/desktop/src/analytics/ModuleFigure.tsx",
-      "bytes": 6242,
-      "sha256": "e495f9eb834c909e144963bf54abf41c246916adff638dfb0ac05633ae185c1e"
+      "bytes": 6260,
+      "sha256": "6c5632edceaab30b5cdab5397ec66fa14dff4948d12ed6a20c12b98d18e777a4"
     },
     {
       "path": "apps/desktop/src/analytics/PerformanceTab.tsx",
-      "bytes": 7262,
-      "sha256": "49560c1a7fcc4c24aa933ab7ee5bdaaef3e4a3e65d0c21473e4b4d753d11440b"
+      "bytes": 7286,
+      "sha256": "dda525d06e260790bd745cf869e89c96956802aa6d76be00a9aef03eaa306b62"
     },
     {
       "path": "apps/desktop/src/analytics/ProfileSection.tsx",
@@ -1683,13 +1683,13 @@
     },
     {
       "path": "apps/desktop/src/analytics/ProfileSummaryViews.tsx",
-      "bytes": 25467,
-      "sha256": "160be261dc9140e1c4c316147cd661e25cfae7b18eb8e87dd3bf6bf9bdeeb6a9"
+      "bytes": 25515,
+      "sha256": "52e447025553d6358c99828d788643e11427fdc302d68257903c5d79617a0ac9"
     },
     {
       "path": "apps/desktop/src/analytics/ProfileViews.tsx",
-      "bytes": 18229,
-      "sha256": "c3e94018b680bfa54a928b95eea8d6e12145aeec5f3b54085f66f1b3e54bc353"
+      "bytes": 18286,
+      "sha256": "045c541fab50fabaff926cbb26d78a48c9332ac204f72a056abe8fb8991bbcd6"
     },
     {
       "path": "apps/desktop/src/analytics/ProviderControls.css",
@@ -1708,8 +1708,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/analyticsChart.ts",
-      "bytes": 17093,
-      "sha256": "bf6fc3235695b84772a1203f41643d351f75f84478f3f0ffa0b1aba7445c5fd9"
+      "bytes": 17070,
+      "sha256": "a177fb136d4428652272cc14e7d33152228f33d981d3293e8250d2d9e9f1f1b8"
     },
     {
       "path": "apps/desktop/src/analytics/analyticsLayoutModel.d.mts",
@@ -1748,8 +1748,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/buildingLabels.mjs",
-      "bytes": 2309,
-      "sha256": "21c26b1e8775af21a4d47c06c3ed6327761f35731f010d18fdb8766727f6b8a8"
+      "bytes": 2294,
+      "sha256": "e5f75dd40cd0820789bf58b1b937ec79953689c672ee5017230c735d03a641f4"
     },
     {
       "path": "apps/desktop/src/analytics/buildsLanesModel.d.mts",
@@ -1758,8 +1758,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/buildsLanesModel.mjs",
-      "bytes": 26416,
-      "sha256": "d82a0b9bd006ecff95764fcc54d7e411cd0dfed9566fd76905eed3bc5defbd51"
+      "bytes": 26413,
+      "sha256": "bee4c91f72bcf7ef80886d9b5df6dc6a38bff1e5e554221105b41e1668ba864f"
     },
     {
       "path": "apps/desktop/src/analytics/focusModel.d.mts",
@@ -1768,8 +1768,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/focusModel.mjs",
-      "bytes": 12869,
-      "sha256": "9a212bd040dc248f83d66da63efeff2799068e577fc9476820b47cd7f1a9c3d8"
+      "bytes": 12847,
+      "sha256": "cc42fb4f5bbe317f0e8a0bcf09650933890b7adf67af4a625ec63026420aa5be"
     },
     {
       "path": "apps/desktop/src/analytics/heroBenchmarksModel.d.mts",
@@ -1778,8 +1778,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/heroBenchmarksModel.mjs",
-      "bytes": 5387,
-      "sha256": "2cb5efc51936bd42bd33e038fa835408828fa2b04748c6045faeaefb549e5c8b"
+      "bytes": 5253,
+      "sha256": "0a26f03f34006030d121eaabd62fc41b72c116bb0c3e2b585427f35b6518b49c"
     },
     {
       "path": "apps/desktop/src/analytics/heroCardView.d.mts",
@@ -1813,8 +1813,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/knowledge/index.tsx",
-      "bytes": 65471,
-      "sha256": "fd092a7451f8ef3c4f3b99e1f61740b8db9af554a480e071d287bc08eece5e68"
+      "bytes": 65164,
+      "sha256": "2f9faabe8f0807aa210f88a866f53fd87de2e4d295b8fad4a5dba82342084d9a"
     },
     {
       "path": "apps/desktop/src/analytics/knowledge/knowledge.css",
@@ -1823,13 +1823,13 @@
     },
     {
       "path": "apps/desktop/src/analytics/knowledge/matchSummaryModel.d.mts",
-      "bytes": 4492,
-      "sha256": "661b78d080a76f30146740b4d7a8be461dd65fdc40d7e995046e9032012d3240"
+      "bytes": 4468,
+      "sha256": "11c54cd80297894e12a0ebd66e1ac04fdde001cb225e311055933b56241015da"
     },
     {
       "path": "apps/desktop/src/analytics/knowledge/matchSummaryModel.mjs",
-      "bytes": 17415,
-      "sha256": "7982c6fd9a56e3b4122ede2147beae18c57d9e0ad7fca43529e6277c8acc35ac"
+      "bytes": 17367,
+      "sha256": "84cf35d8e3848a52b47b2de8c52942962d306120c45c3c10520099ffec4020cf"
     },
     {
       "path": "apps/desktop/src/analytics/knowledge/opponentsModel.d.mts",
@@ -1858,8 +1858,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/matchPageModel.mjs",
-      "bytes": 20641,
-      "sha256": "9a078266ec66a107e0a4b3f2db5268b80e9e4ca0da0a89ad6ff80342fc6d8cd7"
+      "bytes": 20587,
+      "sha256": "bd592efdc00459444737e9c2070130241dd198a7792c5a21ca27334d4f184ad8"
     },
     {
       "path": "apps/desktop/src/analytics/performanceModel.d.mts",
@@ -1868,8 +1868,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/performanceModel.mjs",
-      "bytes": 9272,
-      "sha256": "0c4c32bea5affae76381b23d6af7a1a54444f45052641eebda0bc9289115f874"
+      "bytes": 9227,
+      "sha256": "aa5ca3c6eb703deba64fcc776a420c4e61d296651c345ea8fff047d16eb09e92"
     },
     {
       "path": "apps/desktop/src/analytics/profileRows.ts",
@@ -1883,8 +1883,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/profileSummaryModel.mjs",
-      "bytes": 15514,
-      "sha256": "f5859565ab34cbe47b2b4633258111384dcfe750186a026284ee6a5f9ad13275"
+      "bytes": 15604,
+      "sha256": "db574871efbde856f37c912bcdac0b7e09d519f90149680083b864f2c078dcab"
     },
     {
       "path": "apps/desktop/src/analytics/profileViewsModel.d.mts",
@@ -1893,8 +1893,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/profileViewsModel.mjs",
-      "bytes": 18342,
-      "sha256": "8acbf0a9768c0da7ea81019bc18b42067c496294b3cb56cf1eeec51c7d804772"
+      "bytes": 18411,
+      "sha256": "f36d79822baf946572b7ef009c4db2e8d1c3a1bb8570207085e26ecd976cdec1"
     },
     {
       "path": "apps/desktop/src/analytics/provider-model.d.mts",
@@ -1923,8 +1923,8 @@
     },
     {
       "path": "apps/desktop/src/analytics/visualModules.mjs",
-      "bytes": 17527,
-      "sha256": "e096d192284c5d31ee87c7185a1b780b2cd81cc63f9878a3f00bd24c6cc0a1af"
+      "bytes": 17437,
+      "sha256": "c34f5d229beabb45e2302b37396c597fd11a27c8b79cb841f38917e837d42846"
     },
     {
       "path": "apps/desktop/src/assets/brand/kohbor-rail-mark.svg",
@@ -13458,8 +13458,8 @@
     },
     {
       "path": "apps/desktop/src/copy.ts",
-      "bytes": 161281,
-      "sha256": "198933fa57cca85d93ea3c71412eabc4910ea638cc99bfd073759350848e4f5a"
+      "bytes": 161257,
+      "sha256": "12bc6baef733b4a0ed67035b190c95f575b855ec6547821071d090d1dbc5934b"
     },
     {
       "path": "apps/desktop/src/critical-stack.css",
@@ -13498,8 +13498,8 @@
     },
     {
       "path": "apps/desktop/src/deck/OwnLoadout.tsx",
-      "bytes": 19894,
-      "sha256": "dfbe27fda9e3836372b177ed62a0f257819fcdd912dec6f4c9695f79a6120c68"
+      "bytes": 19843,
+      "sha256": "2cf3aa54e338f45531e71d6c9013b7f37948bdfc8f0a6f0957cd88ff1e35cdaf"
     },
     {
       "path": "apps/desktop/src/deck/abilityName.ts",
@@ -13518,8 +13518,8 @@
     },
     {
       "path": "apps/desktop/src/deck/copy.ts",
-      "bytes": 3103,
-      "sha256": "9e6be020746e31fc828ae638e4f748b70a95e3ebbb173a57330d1a6587e5b6b0"
+      "bytes": 3100,
+      "sha256": "e5820276b099db88f498af2110f09c94d9d85b024f1c007d809a3a9bc8d24c2b"
     },
     {
       "path": "apps/desktop/src/deck/deck.css",
@@ -13983,8 +13983,8 @@
     },
     {
       "path": "apps/desktop/src/live/HeroCard.tsx",
-      "bytes": 42027,
-      "sha256": "ac95be22e3f3b177d33e6c90b80aa7222615237ebadb94a796c898ad3cd2fa6e"
+      "bytes": 41767,
+      "sha256": "10cd7565e6b260f6c78ff8c767eb7f53ab961029feb593f749a4267b92d133fe"
     },
     {
       "path": "apps/desktop/src/live/HeroCardPopover.tsx",
@@ -14023,13 +14023,13 @@
     },
     {
       "path": "apps/desktop/src/live/MinimapPanel.tsx",
-      "bytes": 21509,
-      "sha256": "b99eb173578c566d0f7ea2820fe545c86a62504548c12522a7e7599a43369780"
+      "bytes": 21497,
+      "sha256": "414f00cb0abf6875525019fcf2ce7c672a22c85e4f8d4a4263afe25696b5fb08"
     },
     {
       "path": "apps/desktop/src/live/MinimapStage.tsx",
-      "bytes": 3360,
-      "sha256": "992873b67e7c21195c9024e816cecb12e4ea73847743fbd1987f6cbf2f485790"
+      "bytes": 3354,
+      "sha256": "248f7edb90762f3c05da5c36cd52ee8c196cb973ebd9b4bb328c95d847885a72"
     },
     {
       "path": "apps/desktop/src/live/PinnedPanels.tsx",
@@ -14093,8 +14093,8 @@
     },
     {
       "path": "apps/desktop/src/live/captureRecovery.ts",
-      "bytes": 4607,
-      "sha256": "3e358935eee1f362344a9521b76eec42e35436618d6fd0ee882aae33f497c2a0"
+      "bytes": 4601,
+      "sha256": "143dcdf54d3f09cca0b8148610b28375afb56159a4ea1b0c7b10043899efc716"
     },
     {
       "path": "apps/desktop/src/live/collection.ts",
@@ -14103,8 +14103,8 @@
     },
     {
       "path": "apps/desktop/src/live/copy.ts",
-      "bytes": 26188,
-      "sha256": "44286436a1d41205622d497b00e7aa735ce7620906f090697be9f8447b9bd9f2"
+      "bytes": 26160,
+      "sha256": "e08ee6b9eb19ef6efde879f42e95395c1f3d077b08ec32db7ddefbae8a4a5519"
     },
     {
       "path": "apps/desktop/src/live/dotaIconSet.ts",
@@ -14178,8 +14178,8 @@
     },
     {
       "path": "apps/desktop/src/live/lastSeenModel.ts",
-      "bytes": 9654,
-      "sha256": "56c9ddcd70d90be4784a2d8de5b4a9e6ce085baa820d83dd7184fc979335aae5"
+      "bytes": 9648,
+      "sha256": "f28c5faaceabd14a1b28b7098c01688332ad19b05a70cd8639f3ad1919b502d8"
     },
     {
       "path": "apps/desktop/src/live/live.css",
@@ -14228,8 +14228,8 @@
     },
     {
       "path": "apps/desktop/src/live/objectiveCountdownModel.ts",
-      "bytes": 26024,
-      "sha256": "b7edcc6817d1dc426cb24c3118720f4718698a38662b64575cfaebedc00f0a2b"
+      "bytes": 25974,
+      "sha256": "5798a6740c1aae357896e13a12220b9b52b400107985133fb49addca97770466"
     },
     {
       "path": "apps/desktop/src/live/pinnedPanelsModel.ts",
@@ -14238,8 +14238,8 @@
     },
     {
       "path": "apps/desktop/src/live/postGameSummaryModel.ts",
-      "bytes": 28286,
-      "sha256": "3a5530743a75b5d2e60d331e1e58cb2a49f1d59ce7a9699ae67547a776592d6a"
+      "bytes": 28230,
+      "sha256": "1bd0a048e7b0663ecae7761885af168a0a71ee1aa54e99e80c7ddd53fd3af1bb"
     },
     {
       "path": "apps/desktop/src/live/pregameDashboardModel.ts",
@@ -14283,8 +14283,8 @@
     },
     {
       "path": "apps/desktop/src/live/secondMonitorCards.ts",
-      "bytes": 10901,
-      "sha256": "afc7bf1e7ff0d9f5373b816b72176b6323691f4f3b4c91d104c3b4e19d8e3eba"
+      "bytes": 10842,
+      "sha256": "468d84f7fdf047e11f36916c2672114283a2deb07af6861b487e8ddfb5f78c1d"
     },
     {
       "path": "apps/desktop/src/live/secondMonitorLayout.ts",
@@ -14293,8 +14293,8 @@
     },
     {
       "path": "apps/desktop/src/live/secondMonitorModel.ts",
-      "bytes": 10288,
-      "sha256": "5d227bd472bfafd27b3b0cf8abe7e032d93d8bb8868eabff7fab2f6a0ac21683"
+      "bytes": 10285,
+      "sha256": "c180798bb4e38429867d40eb386abc8ceeaa23182c7c50314c129aaf72bd9710"
     },
     {
       "path": "apps/desktop/src/live/statIcons/assets.ts",
@@ -14503,8 +14503,8 @@
     },
     {
       "path": "apps/desktop/src/mock/harness.tsx",
-      "bytes": 51444,
-      "sha256": "233bbc547264e407abc73be7dc2bf28fd19c0a07e9aa81c90458854afc6464b7"
+      "bytes": 51498,
+      "sha256": "d55c713561feeae52479bd7b318d1b30c6e1538e3e05368db90ed062199f4da2"
     },
     {
       "path": "apps/desktop/src/mock/hudState.ts",
@@ -14813,8 +14813,8 @@
     },
     {
       "path": "apps/desktop/src/replay/ReplayHeatmapPanel.tsx",
-      "bytes": 15546,
-      "sha256": "548a0a4517b52cff7d2c2d88ceaf731966e5415b748b5f6a7620dd5960e162fe"
+      "bytes": 15510,
+      "sha256": "5b15d145fc1cc585dd0deb0367be302e3d08c9d0b493885ae540979d07a17c33"
     },
     {
       "path": "apps/desktop/src/replay/ReplayJungleSection.tsx",
@@ -14883,8 +14883,8 @@
     },
     {
       "path": "apps/desktop/src/replay/matchViewer.mjs",
-      "bytes": 128288,
-      "sha256": "cf9e213d967387dab024046f8497e2efca601d5f413391240d6b8112f4267239"
+      "bytes": 128271,
+      "sha256": "b5bae7ac22341014ee3c13d9f6a2ccb3d16c66a35ccd70cd4f7bfd04a3e7dff0"
     },
     {
       "path": "apps/desktop/src/replay/matchViewerCopy.d.mts",
@@ -14893,8 +14893,8 @@
     },
     {
       "path": "apps/desktop/src/replay/matchViewerCopy.mjs",
-      "bytes": 36889,
-      "sha256": "2a2917f388ac9f177b0f8f87f6d6f2e73fa5fa9d66c4a1e534ef487c65e68a61"
+      "bytes": 37208,
+      "sha256": "ce7840740e9412a9807db8d8b0e1e7b308efc4c74198e7065be574dcb4f76f63"
     },
     {
       "path": "apps/desktop/src/replay/replayLibraryClient.ts",
@@ -15228,8 +15228,8 @@
     },
     {
       "path": "apps/desktop/src/store/storeModel.ts",
-      "bytes": 9381,
-      "sha256": "c025770712996ee5f9c477b8e517e34cf8df911753016a325846228d4ff9ea13"
+      "bytes": 9372,
+      "sha256": "c0944720b64bbc855b5add3452cc77449b830ad96cd7af063a25efd5406c5084"
     },
     {
       "path": "apps/desktop/src/styles.css",
@@ -15338,8 +15338,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-knowledge.test.mjs",
-      "bytes": 9706,
-      "sha256": "1e6b23c971778c48d79caca9c0417f6073db1a4fe3dc8fb0a24d39ef37005aec"
+      "bytes": 9600,
+      "sha256": "30a5a5f40c9d4a3cd3f6e8fc7866b21bb353410958d4c4394c5f46238d20c95d"
     },
     {
       "path": "apps/desktop/tests/analytics-layout.test.mjs",
@@ -15358,8 +15358,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-p01-render.test.ts",
-      "bytes": 6684,
-      "sha256": "b329c9fe43aafab65d708e4ae2dcdde1e60d596b5d00479f4b6f98c0e1aa6641"
+      "bytes": 6669,
+      "sha256": "812f5708661d60a26c511922b073b7d8bddc6e58a30949795f2864abea4b8fee"
     },
     {
       "path": "apps/desktop/tests/analytics-performance-model.test.ts",
@@ -15413,8 +15413,8 @@
     },
     {
       "path": "apps/desktop/tests/analytics-w4-renderer.test.ts",
-      "bytes": 6836,
-      "sha256": "93f728af31814641b6be074acea7b7e8be2881697fb6929495a676a968a95b79"
+      "bytes": 6813,
+      "sha256": "2c6a8d0f8fc8fd03593de6c65d04bdaf0273ec3ef942b24b2d2795474ac48f5b"
     },
     {
       "path": "apps/desktop/tests/analytics.test.ts",
@@ -15448,8 +15448,8 @@
     },
     {
       "path": "apps/desktop/tests/building-labels.test.mjs",
-      "bytes": 2171,
-      "sha256": "23e3956643e7e5c1e6ccf210427b83ce355f9324246f44d1329f9686b15e2d19"
+      "bytes": 2141,
+      "sha256": "98b751200528a15a6a00cb4a985dd20242b53ba0277c0db6d97eac811304f4c2"
     },
     {
       "path": "apps/desktop/tests/builtin-packs-booster.test.ts",
@@ -15503,8 +15503,8 @@
     },
     {
       "path": "apps/desktop/tests/deck-state.test.ts",
-      "bytes": 7645,
-      "sha256": "4272b4764004b3e0ca5d9f89494402fba89aa3f07e43aab86c4081784d58b508"
+      "bytes": 7639,
+      "sha256": "bbbe705f8e08f6e839037587d73b49d485c894aac2e8fb75e31cf8261597a693"
     },
     {
       "path": "apps/desktop/tests/derived-stats.test.ts",
@@ -15843,8 +15843,8 @@
     },
     {
       "path": "apps/desktop/tests/live-postgame-summary.test.ts",
-      "bytes": 51897,
-      "sha256": "5d1ceda5d9ed11b1f7943655b5dea7c174d3600557d805e2374111b800a45b76"
+      "bytes": 51924,
+      "sha256": "9b561d07e61c38063b1e1c25ecdd8b05720a9ae2de8027970d4232ecb79fdfc9"
     },
     {
       "path": "apps/desktop/tests/live-pregame-dashboard.test.ts",
@@ -15858,8 +15858,8 @@
     },
     {
       "path": "apps/desktop/tests/live-recovery.test.ts",
-      "bytes": 5492,
-      "sha256": "c83f803860193369222141d95e02f32d18b2dacf5a51345431e2e3521660b4fa"
+      "bytes": 5486,
+      "sha256": "316cb846783ff2b2da191fc49df13b129e613ea2178fe16fbb924f32ae93ce71"
     },
     {
       "path": "apps/desktop/tests/live-reduced-card.test.ts",
@@ -15913,8 +15913,8 @@
     },
     {
       "path": "apps/desktop/tests/match-copy.test.ts",
-      "bytes": 2201,
-      "sha256": "1b8ee21ef2dad63f95dec0f36be2a0649de2456435fed5cfb4fc2b6f0191b133"
+      "bytes": 2327,
+      "sha256": "331ed642f4e104080d22b039709328f32c3332e22cd1d657c08e87bb53eac453"
     },
     {
       "path": "apps/desktop/tests/match-portrait-crop.test.mjs",
@@ -15928,13 +15928,13 @@
     },
     {
       "path": "apps/desktop/tests/match-summary-model.test.mjs",
-      "bytes": 17647,
-      "sha256": "18e68465f95d8699f1c7bd6150f381f9f7a5b6e6c0b7d1f3dd88fdba04bdc347"
+      "bytes": 17623,
+      "sha256": "ec4af5e38544dedc0dde734a44a114c59138ceb57cd525fa2337d79d43ab50f8"
     },
     {
       "path": "apps/desktop/tests/match-viewer-status.test.mjs",
-      "bytes": 5161,
-      "sha256": "33eee02aac9f04d94ef86b0acfefb581f382d036a0495ea706c5512a04a6ab54"
+      "bytes": 5179,
+      "sha256": "abb5f6f4de7cc24744075d2d771b945bdfcf37bbeee0f1c6177665c7d0c40970"
     },
     {
       "path": "apps/desktop/tests/matchRecap.test.ts",
@@ -16113,13 +16113,13 @@
     },
     {
       "path": "apps/desktop/tests/round2.test.ts",
-      "bytes": 18129,
-      "sha256": "673f76bbbb470c80e541cd853f302695a68726108d7a25649e86e25e9ed32f4b"
+      "bytes": 18123,
+      "sha256": "356cbba7164d5237fe6c5765487a031f50bc2d20bfdac1baafc1a879d66a8dc4"
     },
     {
       "path": "apps/desktop/tests/settings-layout.test.ts",
-      "bytes": 12577,
-      "sha256": "f90706be3d7babeb812e8c6fb5f5058f20f09a885c074dc67cf96f870fb6edf7"
+      "bytes": 12595,
+      "sha256": "8a1c1c5748f7c7c736b1c075d6e8bd308bac6d37ecdec1d1133202879d88def1"
     },
     {
       "path": "apps/desktop/tests/settings-topbar.test.ts",
@@ -16363,8 +16363,8 @@
     },
     {
       "path": "apps/website/index.html",
-      "bytes": 78687,
-      "sha256": "03e2e9b2aebd9a913af6dcc3e8fed1487b1fc116675c176883d476becb2b8ab5"
+      "bytes": 78677,
+      "sha256": "6c53bc2323f3e981b5ddcbc74d1e1c2bdd407b91595c2335a3b4a3960a29d423"
     },
     {
       "path": "apps/website/js/admin.js",

@@ -161,7 +161,7 @@ export function secondMonitorCopy(locale: "th" | "en") {
     level: th ? "เลเวล" : "Lv",
     alive: th ? "มีชีวิต" : "Alive",
     dead: (seconds: string) => th ? `ตาย · เกิดใหม่ ${seconds} วิ` : `Dead · respawn ${seconds} s`,
-    more: th ? "ไอเท็ม สกิล ทอง KDA" : "Items, skills, gold, KDA",
+    more: th ? "ไอเทม สกิล ทอง KDA" : "Items, skills, gold, KDA",
     source: {
       draft: th ? "ชื่อ: ดราฟต์" : "Name: draft",
       lifePending: th ? "เป็น/ตาย: รอการอ่านแถบบน" : "Alive/dead: awaiting top-bar read",

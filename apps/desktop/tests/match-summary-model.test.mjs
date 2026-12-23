@@ -25,7 +25,7 @@ test("builds the complete summary header, hero cards, scoreboards, totals, item 
   });
   assert.equal(view.cards.radiant[0].heroId, "npc_dota_hero_axe");
   assert.equal(view.cards.radiant[0].laneResult, "ชนะเลน · เกณฑ์ชั่วคราว");
-  assert.equal(view.cards.radiant[0].economyLabel, "มูลค่าสุทธิ");
+  assert.equal(view.cards.radiant[0].economyLabel, "Net worth");
   assert.equal(view.cards.radiant[0].economy.value, 1000);
   assert.equal(view.cards.radiant[2].laneResult, null);
   assert.equal(view.cards.radiant[2].laneResultReason, "match ended before 10:00");

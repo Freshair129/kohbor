@@ -179,8 +179,8 @@ export function cardCopy(locale: "th" | "en") {
   return {
     ourTeam: th ? "ทีมเรา" : "Our team",
     enemyTeam: th ? "ฝั่งตรงข้าม" : "Enemy team",
-    radiant: th ? "เรเดียนท์" : "Radiant",
-    dire: th ? "ไดร์" : "Dire",
+    radiant: "Radiant",
+    dire: "Dire",
     enemyMark: th ? "ศัตรู" : "Enemy",
     you: th ? "คุณ" : "You",
     hp: "HP",

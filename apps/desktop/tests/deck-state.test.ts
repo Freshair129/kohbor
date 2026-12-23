@@ -77,7 +77,7 @@ test("intentional idle capture is waiting during draft and before pregame captur
   for (const phase of ["none", "draft", "pregame", "live"] as const) {
     const state = deriveDeckState(input({ phase, capturePhase: "idle", captureReason: "waiting_for_game" }));
     assert.equal(state.state, "standby", phase);
-    assert.equal(state.reason.th, "รอเกมเริ่ม — แผนที่ย่อจะแสดงเมื่อเข้าช่วงก่อนเริ่มเกม");
+    assert.equal(state.reason.th, "รอเกมเริ่ม — มินิแมปจะแสดงเมื่อเข้าช่วงก่อนเริ่มเกม");
   }
   assert.equal(deriveDeckState(input({ phase: "post_game", capturePhase: "idle", captureReason: "waiting_for_game" })).state, "debrief");
   assert.equal(deriveDeckState(input({ snapshotAvailability: "stale", capturePhase: "idle", captureReason: "waiting_for_game" })).state, "stale");

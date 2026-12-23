@@ -15,10 +15,10 @@ export const HEROES_METRICS = Object.freeze(PERF_METRICS.filter(def => def.id !=
 export const RECORD_METRICS = Object.freeze(PERF_METRICS.map(def => Object.freeze({ ...def, direction: def.id === "deaths" ? "lower" : "higher" })));
 
 const WHY = Object.freeze({
-  notReady: reason("รีเพลย์ยังไม่พร้อม (ไม่มีดิเจสต์)", "replay not ready (no digest)"),
+  notReady: reason("รีเพลย์ยังไม่พร้อม (ไม่มีข้อมูลสรุปแมตช์)", "replay not ready (no digest)"),
   noHero: reason("ไม่ทราบฮีโร่ของฉันในแมตช์นี้", "own hero unknown in this match"),
   noPatch: reason("ไม่ทราบแพตช์", "unknown patch"),
-  noDigest: reason("อ่านดิเจสต์ของแมตช์นี้ไม่ได้", "digest of this match could not be read"),
+  noDigest: reason("อ่านข้อมูลสรุปของแมตช์นี้ไม่ได้", "digest of this match could not be read"),
   noDate: reason("ไม่ทราบวันที่", "date unknown"),
   noResult: reason("ไม่ทราบผลแพ้ชนะ", "result unknown"),
   noDuration: reason("ไม่ทราบความยาวแมตช์", "duration unknown"),
@@ -173,11 +173,11 @@ export function buildProfileHeroes({ rows, digests, patch = null, heroId = null 
   const { counted, read, leftOut } = readDigests(usable, early, digests);
   const base = shared(scope, { heroId, counted: counted.length, read, total: usable.length, leftOut, state: "ready" });
   if (read < usable.length) {
-    const why = reason("กำลังอ่านดิเจสต์ของแมตช์…", "Reading the digests of the matches…");
+    const why = reason("กำลังอ่านข้อมูลสรุปของแมตช์…", "Reading the digests of the matches…");
     return { ...base, state: "loading", reason: why.text, reasonTh: why.th, reasonEn: why.en, heroes: [] };
   }
   if (counted.length === 0) {
-    const why = reason("ไม่มีแมตช์ที่มีดิเจสต์พร้อมในขอบเขตนี้", "No match with a ready digest in this scope");
+    const why = reason("ไม่มีแมตช์ที่มีข้อมูลสรุปพร้อมในขอบเขตนี้", "No match with a ready digest in this scope");
     return { ...base, state: "no_digest", reason: why.text, reasonTh: why.th, reasonEn: why.en, heroes: [] };
   }
   const byHero = new Map();
@@ -208,11 +208,11 @@ export function buildProfileRecords({ rows, digests, patch = null, heroId = null
   const { counted, read, leftOut } = readDigests(usable, early, digests);
   const base = shared(scope, { heroId, counted: counted.length, read, total: usable.length, leftOut, state: "ready" });
   if (read < usable.length) {
-    const why = reason("กำลังอ่านดิเจสต์ของแมตช์…", "Reading the digests of the matches…");
+    const why = reason("กำลังอ่านข้อมูลสรุปของแมตช์…", "Reading the digests of the matches…");
     return { ...base, state: "loading", reason: why.text, reasonTh: why.th, reasonEn: why.en, records: [] };
   }
   if (counted.length === 0) {
-    const why = reason("ไม่มีแมตช์ที่มีดิเจสต์พร้อมในขอบเขตนี้ จึงไม่แสดงสถิติ", "No match with a ready digest in this scope, so no record is shown");
+    const why = reason("ไม่มีแมตช์ที่มีข้อมูลสรุปพร้อมในขอบเขตนี้ จึงไม่แสดงสถิติ", "No match with a ready digest in this scope, so no record is shown");
     return { ...base, state: "no_digest", reason: why.text, reasonTh: why.th, reasonEn: why.en, records: [] };
   }
   const records = RECORD_METRICS.map(def => {

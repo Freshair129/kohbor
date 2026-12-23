@@ -48,7 +48,7 @@ export function ModuleFigure({ locale, def, result, mapUrl = null, aspect = "map
   if (result.state !== "ok") {
     const hint = result.state === "small_sample"
       ? t(locale, "เลือกฮีโร่เพิ่มหรือขยายช่วงเวลาที่แถบเวลา", "Select more heroes or widen the time range on the scrubber")
-      : t(locale, "ข้อมูลส่วนนี้ไม่อยู่ในรีเพลย์ ลองแมตช์อื่นหรือแยกรีเพลย์ใหม่", "This data is not in the replay: try another match or re-parse it");
+      : t(locale, "ข้อมูลส่วนนี้ไม่อยู่ในรีเพลย์ ลองแมตช์อื่นหรือวิเคราะห์รีเพลย์ใหม่", "This data is not in the replay: try another match or re-parse it");
     return <section className="a01-module" data-module={def.id} data-state={result.state} data-mark={mark} data-sub={sub ? "true" : undefined}>
       <header><h3>{title}</h3>{sub}<SourceBadge locale={locale} /></header>
       <StateNote reason={result.reason} hint={hint} />

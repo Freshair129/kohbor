@@ -80,9 +80,9 @@ const MAIN_SLOTS = [0, 1, 2, 3, 4, 5];
 const BACKPACK_SLOTS = [6, 7, 8];
 const TP_SLOT = 15;
 const NEUTRAL_SLOT = 16;
-const MISSING_INV = "ไม่มีบันทึกไอเท็มในรีเพลย์รุ่นนี้ / the inventory log is not in this replay version";
+const MISSING_INV = "ไม่มีบันทึกไอเทมในรีเพลย์รุ่นนี้ / the inventory log is not in this replay version";
 const MISSING_BUYS = "ไม่มีบันทึกการซื้อในรีเพลย์รุ่นนี้ / the purchase log is not in this replay version";
-const NO_PURCHASE_ROW = "ไม่มีแถวการซื้อของไอเท็มนี้ในรีเพลย์ / no purchase row for this item in the replay";
+const NO_PURCHASE_ROW = "ไม่มีแถวการซื้อของไอเทมนี้ในรีเพลย์ / no purchase row for this item in the replay";
 
 function groupOfSlot(slot) {
   if (MAIN_SLOTS.includes(slot)) return "main";
@@ -128,7 +128,7 @@ export function buildItemSummary(match, digest, time, heroIds = null) {
     const snapshot = Array.isArray(hero?.inv) ? snapshotAt(hero.inv, time) : null;
     const base = { heroId: entry.id, hero: entry.hero, side: entry.side };
     if (!Array.isArray(hero?.inv)) return { ...base, known: false, reason: MISSING_INV, main: [], backpack: [], tp: null, neutral: null };
-    if (snapshot === null) return { ...base, known: false, reason: "ไม่มีภาพไอเท็มก่อนเวลานี้ / no inventory snapshot at or before this time", main: [], backpack: [], tp: null, neutral: null };
+    if (snapshot === null) return { ...base, known: false, reason: "ไม่มีภาพไอเทมก่อนเวลานี้ / no inventory snapshot at or before this time", main: [], backpack: [], tp: null, neutral: null };
     const slots = snapshot[1].filter(slot => Array.isArray(slot) && Number.isInteger(slot[0]) && itemIdOk(slot[1])).map(slot => ({ slot: slot[0], id: slot[1], charges: finite(slot[2]) && slot[2] > 0 ? slot[2] : null }));
     slots.sort((a, b) => a.slot - b.slot);
     const buys = purchaseRows(hero);
@@ -160,7 +160,7 @@ export function buildItemSummary(match, digest, time, heroIds = null) {
     if (neutralItem) {
       const finds = findRows(hero).filter(row => row.id === neutralItem.id && (!finite(time) || row.time <= time));
       const find = finds.length > 0 ? finds[finds.length - 1] : null;
-      neutral = { ...neutralItem, foundAt: find?.time ?? null, enchant: find?.enchant ?? null, tier: find?.tier ?? null, foundReason: find ? null : "ไม่มีแถวการได้ไอเท็มป่าชิ้นนี้ / no neutral-find row for this item" };
+      neutral = { ...neutralItem, foundAt: find?.time ?? null, enchant: find?.enchant ?? null, tier: find?.tier ?? null, foundReason: find ? null : "ไม่มีแถวการได้ Neutral item ชิ้นนี้ / no neutral-find row for this item" };
     }
     return {
       ...base,
@@ -190,7 +190,7 @@ export function itemSummaryTable(model) {
     if (items.length === 0) rows.push([hero.hero, "—", "no items", UNKNOWN_MARK, UNKNOWN_MARK]);
     for (const item of items) rows.push([hero.hero, item.group, item.name, item.slot, item.boughtAt === null ? UNKNOWN_MARK : gameClock(item.boughtAt)]);
   }
-  return { columns: ["ฮีโร่ / hero", "กลุ่ม / group", "ไอเท็ม / item", "ช่อง / slot", "ซื้อเมื่อ / bought"], rows };
+  return { columns: ["ฮีโร่ / hero", "กลุ่ม / group", "ไอเทม / item", "ช่อง / slot", "ซื้อเมื่อ / bought"], rows };
 }
 
 /**
@@ -234,7 +234,7 @@ export function purchaseTimelineTable(model) {
     if (!hero.known) { rows.push([hero.hero, UNKNOWN_MARK, UNKNOWN_MARK, UNKNOWN_MARK]); continue; }
     for (const event of hero.events) rows.push([hero.hero, gameClock(event.time), event.kind === "neutral" ? `${event.name} (${event.enchant ?? UNKNOWN_MARK}${event.tier ? ` · T${event.tier}` : ""})` : event.name, event.kind]);
   }
-  return { columns: ["ฮีโร่ / hero", "เวลา / time", "ไอเท็ม / item", "ชนิด / kind"], rows };
+  return { columns: ["ฮีโร่ / hero", "เวลา / time", "ไอเทม / item", "ชนิด / kind"], rows };
 }
 
 function levelAt(series, t0, time) {
@@ -361,14 +361,14 @@ export function buildLaneSummary(match, world, digest, ownSide = null) {
       const totals = { nw5: sumKnown(rows.map(r => r.m5.nw)), nw10: sumKnown(rows.map(r => r.m10.nw)), lh10: sumKnown(rows.map(r => r.m10.lh)), dn10: sumKnown(rows.map(r => r.m10.dn)) };
       return [side, { rows, totals, tower: towerStatus(world, digest, side, lane), reason: rows.length === 0 ? "ไม่มีฮีโร่ที่จัดเข้าเลนนี้ฝั่งนี้ / no hero was assigned to this lane on this side" : null }];
     }));
-    const lead = finite(row?.nw_diff_10) ? { value: row.nw_diff_10, side: row.nw_diff_10 > 0 ? "radiant" : row.nw_diff_10 < 0 ? "dire" : null, reason: null } : { value: null, side: null, reason: typeof row?.nw_diff_10_reason === "string" ? row.nw_diff_10_reason : "ไม่มีส่วนต่างมูลค่าสุทธิ ณ 10:00 ในดิเจสต์ / no net-worth difference at 10:00 in the digest" };
+    const lead = finite(row?.nw_diff_10) ? { value: row.nw_diff_10, side: row.nw_diff_10 > 0 ? "radiant" : row.nw_diff_10 < 0 ? "dire" : null, reason: null } : { value: null, side: null, reason: typeof row?.nw_diff_10_reason === "string" ? row.nw_diff_10_reason : "ไม่มีส่วนต่าง Net worth ณ 10:00 ในข้อมูลสรุปแมตช์ / no net-worth difference at 10:00 in the digest" };
     return {
       lane,
       outcome: {
         value: outcome,
         label: laneBadgeLabel(outcome),
         experimental: true,
-        reason: outcome ? null : (typeof row?.outcome_reason === "string" ? row.outcome_reason : "ไม่มีผลเลนในดิเจสต์ / the lane outcome is not in the digest"),
+        reason: outcome ? null : (typeof row?.outcome_reason === "string" ? row.outcome_reason : "ไม่มีผลเลนในข้อมูลสรุปแมตช์ / the lane outcome is not in the digest"),
       },
       lead,
       radiant: sides.radiant,

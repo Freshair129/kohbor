@@ -24,7 +24,7 @@ export interface MatchSummaryHeroCard {
   laneResult: string | null;
   laneResultReason: string | null;
   kda: { k: MatchSummaryMetric; d: MatchSummaryMetric; a: MatchSummaryMetric };
-  economyLabel: "มูลค่าสุทธิ" | "ทองที่หาได้";
+  economyLabel: "Net worth" | "ทองที่หาได้";
   economy: MatchSummaryMetric;
 }
 export interface MatchSummaryItem {

@@ -130,7 +130,7 @@ test("each no-image minimap state has one short Thai status line", () => {
 test("local capture stops retain their reason plate and idle fallback does not invent a loading game", () => {
   assert.equal(deriveMinimapState(steam({ minimap_state: "live" }), capture("live"), true), "unsupported");
   assert.equal(deriveMinimapState(steam({ minimap_state: "occluded" }), capture("stale", "occluded"), true), "unsupported");
-  const waiting = "รอเกมเริ่ม — แผนที่ย่อจะแสดงเมื่อเข้าช่วงก่อนเริ่มเกม";
+  const waiting = "รอเกมเริ่ม — มินิแมปจะแสดงเมื่อเข้าช่วงก่อนเริ่มเกม";
   assert.equal(minimapPlaceholderText("loading", "th", waiting), waiting);
 });
 

@@ -22,10 +22,10 @@ const num = (value: number | null) => (value === null ? UNKNOWN_MARK : Math.roun
 /** The block-level legends. Every block has one and a table view (UI-040). */
 const RECAP_LEGEND: readonly LegendItem[] = [
   { id: "read", th: "ค่ารายนาทีที่นาทีเต็มสุดท้ายของช่วง — ไม่ประมาณค่าระหว่างนาที", en: "Per-minute values read at the last whole minute of the phase; nothing is interpolated" },
-  { id: "unknown", th: "— = รีเพลย์หรือดิเจสต์รุ่นนี้ไม่มีค่า (ไม่ใช่ศูนย์) เลื่อนเมาส์ดูเหตุผล", en: "— = this replay or digest does not carry the value (not zero); hover for the reason" },
+  { id: "unknown", th: "— = รีเพลย์หรือข้อมูลสรุปแมตช์รุ่นนี้ไม่มีค่า (ไม่ใช่ศูนย์) เลื่อนเมาส์ดูเหตุผล", en: "— = this replay or digest does not carry the value (not zero); hover for the reason" },
 ];
 const DEATH_LEGEND: readonly LegendItem[] = [
-  { id: "rows", th: "ดาเมจ = [เวลา, ต้นทาง, สกิล/ไอเท็ม, ประเภท, ค่า] ตามที่รีเพลย์บันทึก ฮีล = [เวลา, ต้นทาง, สกิล/ไอเท็ม, ค่า]", en: "Damage = [time, source, inflictor, type, amount] as recorded; heals = [time, source, inflictor, amount]" },
+  { id: "rows", th: "ดาเมจ = [เวลา, ต้นทาง, สกิล/ไอเทม, ประเภท, ค่า] ตามที่รีเพลย์บันทึก ฮีล = [เวลา, ต้นทาง, สกิล/ไอเทม, ค่า]", en: "Damage = [time, source, inflictor, type, amount] as recorded; heals = [time, source, inflictor, amount]" },
   { id: "killer", th: "ไม่ระบุผู้ฆ่า = ไม่ทราบ ไม่เดา", en: "No named killer is shown as unknown, never guessed" },
 ];
 
@@ -84,7 +84,7 @@ function PhaseCard({ ctx, phase }: { ctx: TabContext; phase: FocusPhase }) {
       })}
     </dl>
     <div className="a01-focus-bought">
-      <strong>{t(locale, "ไอเท็มที่ซื้อในช่วงนี้", "Items bought in this phase")}</strong>
+      <strong>{t(locale, "ไอเทมที่ซื้อในช่วงนี้", "Items bought in this phase")}</strong>
       {!phase.items.known ? <span className="a01-unknown" title={phase.items.reason ?? undefined}>{UNKNOWN_MARK} <small>{phase.items.reason}</small></span>
         : phase.items.rows.length === 0 ? <span className="a01-caption">{t(locale, "ไม่มีการซื้อที่บันทึกในช่วงนี้", "No recorded purchase in this phase")}</span>
           : <ul className="a01-loadout">{phase.items.rows.map((event, index) => <li key={`${event.id}-${event.time}-${index}`} className="a01-loadout-item" data-kind={event.kind} title={`${clockText(Math.max(0, event.time))} · ${event.name}`}>
@@ -124,14 +124,14 @@ function DeathRow({ ctx, death, chosen, onChoose }: { ctx: TabContext; death: Fo
     {chosen ? <div className="a01-focus-death-rows">
       <div className="a01-table-wrap"><table>
         <caption>{t(locale, "ดาเมจ", "Damage")}</caption>
-        <thead><tr>{[t(locale, "เวลา", "Time"), t(locale, "ต้นทาง", "Source"), t(locale, "สกิล/ไอเท็ม", "Inflictor"), t(locale, "ประเภท", "Type"), t(locale, "ค่า", "Amount")].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+        <thead><tr>{[t(locale, "เวลา", "Time"), t(locale, "ต้นทาง", "Source"), t(locale, "สกิล/ไอเทม", "Inflictor"), t(locale, "ประเภท", "Type"), t(locale, "ค่า", "Amount")].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
         <tbody>{death.hits.length === 0
           ? <tr><td colSpan={5} className="a01-unknown">{UNKNOWN_MARK} <small>{t(locale, "ไม่มีแถวดาเมจของการตายนี้", "no damage rows were recorded for this death")}</small></td></tr>
           : death.hits.map((hit, index) => <tr key={index}><td>{clockText(hit.time)}</td><td>{who(hit.source)}</td><td>{hit.inflictor ?? UNKNOWN_MARK}</td><td>{typeof hit.type === "string" ? hit.type : UNKNOWN_MARK}</td><td>{num(hit.amount)}</td></tr>)}</tbody>
       </table></div>
       <div className="a01-table-wrap"><table>
         <caption>{t(locale, "ฮีล", "Heals")}</caption>
-        <thead><tr>{[t(locale, "เวลา", "Time"), t(locale, "ต้นทาง", "Source"), t(locale, "สกิล/ไอเท็ม", "Inflictor"), t(locale, "ค่า", "Amount")].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+        <thead><tr>{[t(locale, "เวลา", "Time"), t(locale, "ต้นทาง", "Source"), t(locale, "สกิล/ไอเทม", "Inflictor"), t(locale, "ค่า", "Amount")].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
         <tbody>{death.heals.length === 0
           ? <tr><td colSpan={4} className="a01-caption">{t(locale, "ไม่มีแถวฮีลที่บันทึก", "no heal rows recorded")}</td></tr>
           : death.heals.map((heal, index) => <tr key={index}><td>{clockText(heal.time)}</td><td>{who(heal.source)}</td><td>{heal.inflictor ?? UNKNOWN_MARK}</td><td>{num(heal.amount)}</td></tr>)}</tbody>
@@ -171,7 +171,7 @@ function MapBlock({ ctx, heroId }: { ctx: TabContext; heroId: string }) {
     <div className="a01-toolbar"><h3>{t(locale, "แผนที่", "Map")}</h3><span className="a01-range">{caption}</span></div>
     <div className="a01-figures">
       {figure(ctx, movement, ids, "map", t(locale, "การเคลื่อนที่", "Movement"), "ring")}
-      {figure(ctx, DEATH_KILL_MAP, ids, "map", t(locale, "จุดตายและจุดสังหาร", "Death and kill pins"), "diamond")}
+      {figure(ctx, DEATH_KILL_MAP, ids, "map", t(locale, "จุดตายและจุดคิล", "Death and kill pins"), "diamond")}
     </div>
     <ul className="a01-legend" aria-label={t(locale, "คำอธิบายสัญลักษณ์", "Legend")}>
       <li><span>{t(locale, "ความเข้มคือเวลาที่อยู่ตรงนั้น เฉพาะฮีโร่นี้และช่วงเวลาที่เลือก", "Intensity is time spent there, for this hero and the selected range only")}</span></li>

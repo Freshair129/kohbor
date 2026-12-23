@@ -37,7 +37,7 @@ export function MinimapStage({ source, hasFrame, covered, stageRef, children, lo
     return () => window.clearTimeout(timer);
   }, [machine.view, machine.frameReady, machine.revealId, machine.reducedMotion]);
   return <div ref={stageRef} className="live-map-stage minimap-stage" data-state={view} data-frame-ready={hasFrame}
-    data-reduced-motion={machine.reducedMotion} data-threat={threat} data-stale={stale} aria-label={locale === "th" ? "แผนที่ย่อ" : "Minimap"}>
+    data-reduced-motion={machine.reducedMotion} data-threat={threat} data-stale={stale} aria-label={locale === "th" ? "มินิแมป" : "Minimap"}>
     {children}
     {showCover && <div className="minimap-cover" key={machine.revealId} onAnimationEnd={event => {
       if (event.target === event.currentTarget && event.animationName === "kb-fade-cover") finish();

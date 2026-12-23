@@ -177,7 +177,7 @@ export function ProfileTrendsView({ locale, model, metric, onMetric, onOpenMatch
       {series.averageReason && <p className="a01-caption a01-unknown" data-average-reason>{locale === "th" ? series.averageReasonTh : series.averageReasonEn}</p>}
     </>}
     <LeftOut locale={locale} model={model} />
-    <p className="a01-caption">{t(locale, `ลำดับแมตช์ตามวันที่ในแพตช์ ${model.patch ?? UNKNOWN_MARK} · ค่าที่ไม่มีในดิเจสต์ถูกตัดออกและนับเป็นไม่ทราบ ไม่ใช่ศูนย์ · ทุกตัวเลขมาจากแมตช์ของฉันเองในเครื่องนี้`, `Matches in date order within patch ${model.patch ?? UNKNOWN_MARK} · a value the digest does not carry is left out and counted as unknown, never zero · every number comes from my own matches on this PC`)}</p>
+    <p className="a01-caption">{t(locale, `ลำดับแมตช์ตามวันที่ในแพตช์ ${model.patch ?? UNKNOWN_MARK} · ค่าที่ไม่มีในข้อมูลสรุปแมตช์ถูกตัดออกและนับเป็นไม่ทราบ ไม่ใช่ศูนย์ · ทุกตัวเลขมาจากแมตช์ของฉันเองในเครื่องนี้`, `Matches in date order within patch ${model.patch ?? UNKNOWN_MARK} · a value the digest does not carry is left out and counted as unknown, never zero · every number comes from my own matches on this PC`)}</p>
   </Module>;
 }
 
@@ -213,7 +213,7 @@ export function ProfileBreakdownView({ locale, model, rowsById, zone, modeName, 
     {model.splits.map(split => <section key={split.id} className="a01-split" data-split={split.id} data-state={split.state}>
       <h4>{t(locale, split.th, split.en)}</h4>
       {split.state === "loading" || split.unknown === null
-        ? <p className="a01-caption a01-unknown" role="status">{t(locale, `กำลังอ่านดิเจสต์ ${model.progress.read} จาก ${model.progress.total} แมตช์…`, `Reading digests: ${model.progress.read} of ${model.progress.total} matches…`)}</p>
+        ? <p className="a01-caption a01-unknown" role="status">{t(locale, `กำลังอ่านข้อมูลสรุปแมตช์ ${model.progress.read} จาก ${model.progress.total} แมตช์…`, `Reading digests: ${model.progress.read} of ${model.progress.total} matches…`)}</p>
         : <div className="a01-table-wrap"><table>
           <caption>{t(locale, `ผลของ ${split.total} แมตช์ แยกตาม${split.th}`, `Results of ${split.total} matches by ${split.en.toLowerCase()}`)}</caption>
           <thead><tr>

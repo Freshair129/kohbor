@@ -13,6 +13,11 @@ has passed a native acceptance test; the RTM records that.
 
 ## [Unreleased]
 
+### Changed
+- Thai text: game terms that were translated word for word now stay in English, for example Denies, Net worth,
+  Backpack, Neutral item, Objective and the rune names. "ไอเทม", "มินิแมป" and "วิเคราะห์รีเพลย์" are now spelled the
+  same way across the screens changed. Consent texts are unchanged.
+
 ## [0.4.0-alpha.7] — 2026-12-22
 
 Built from `main` at commit 54166bb8, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 to 0.4.0-alpha.6 update in the app. This is a Lab build. The check of this release is the installer's file check and synthetic tests; the Game Data page was not checked on a real install before release.

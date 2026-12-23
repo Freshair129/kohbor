@@ -23,7 +23,7 @@ export function buildingLabel(value) {
   const rax = RAX_ID.exec(id);
   if (rax) {
     const kind = rax[1] === "melee" ? "ประชิด" : "ระยะไกล";
-    return `ค่ายทหาร${kind} · ${LANES[rax[2]]}`;
+    return `Barracks ${kind} · ${LANES[rax[2]]}`;
   }
 
   if (ANCIENT_IDS.has(id)) return "Ancient (ป้อมหลัก)";

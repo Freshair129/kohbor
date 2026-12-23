@@ -84,9 +84,9 @@ function friendlyAnalyticsError(reason: unknown, locale: Locale, fallback: strin
 function toolCallLine(name: unknown, locale: Locale) {
   if (name === "get_deaths") return t(locale, "กำลังอ่านเหตุการณ์เสียชีวิตจากเครื่อง", "Reading death events on this device");
   if (name === "get_hero_card" || name === "get_hero_series") return t(locale, "กำลังอ่านข้อมูลฮีโร่จากเครื่อง", "Reading hero details on this device");
-  if (name === "get_items") return t(locale, "กำลังอ่านไอเท็มจากเครื่อง", "Reading items on this device");
+  if (name === "get_items") return t(locale, "กำลังอ่านไอเทมจากเครื่อง", "Reading items on this device");
   if (name === "get_lane") return t(locale, "กำลังอ่านข้อมูลเลนจากเครื่อง", "Reading lane details on this device");
-  if (name === "get_objectives") return t(locale, "กำลังอ่านวัตถุประสงค์จากเครื่อง", "Reading objectives on this device");
+  if (name === "get_objectives") return t(locale, "กำลังอ่าน Objective จากเครื่อง", "Reading objectives on this device");
   if (name === "get_phase_stats") return t(locale, "กำลังอ่านผลงานตามช่วงจากเครื่อง", "Reading phase statistics on this device");
   if (name === "get_teamfight") return t(locale, "กำลังอ่านข้อมูลการปะทะจากเครื่อง", "Reading teamfight details on this device");
   if (name === "read_saved_analysis") return t(locale, "กำลังอ่านบทวิเคราะห์ที่บันทึกไว้", "Reading a saved analysis");
@@ -569,11 +569,11 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
   async function parseSelectedEntry(entry: ReplayLibraryEntry | null) {
     if (!entry || !["parse", "retry"].includes(analyticsReplayAction(entry.status) ?? "")) return;
     try { await libraryClient.parse(entry.match_id); void refresh(); }
-    catch { setError(t(locale, "เริ่มแยกรีเพลย์ไม่ได้", "Could not parse the replay")); }
+    catch { setError(t(locale, "เริ่มวิเคราะห์รีเพลย์ไม่ได้", "Could not parse the replay")); }
   }
   async function pickDem() {
     try { const path = await libraryClient.pick(); if (path) { await libraryClient.parse(path); void refresh(); } }
-    catch { setError(t(locale, "เลือกหรือแยก .dem ไม่สำเร็จ", "Could not select or parse the .dem file")); }
+    catch { setError(t(locale, "เลือกหรือวิเคราะห์ .dem ไม่สำเร็จ", "Could not select or parse the .dem file")); }
   }
   function openLibraryList() {
     setFilterNow(Date.now());
@@ -1320,7 +1320,7 @@ export function AnalyticsPage({ locale, onOpenReplay, onOpenHeroCardSettings, re
             mapsPanel={<ReplayHeatmapPanel locale={locale} entries={rows} openBundle={matchId => libraryClient.open(matchId)} onOpenMatch={matchId => openMatchFromProfile(matchId, "maps")} />} />
         </section>}
         {section === "matches" && !bundle && <div className="analytics-empty" role="status">{state === "empty" ? t(locale, "ยังไม่มีรีเพลย์ในคลัง", "No replays in the library") : selected?.status.state === "parsing" || selected?.status.state === "queued" ? t(locale, statusText(selected.status, "th"), statusText(selected.status, "en")) : t(locale, "เลือกรีเพลย์ที่พร้อมดู", "Select a replay that is ready to view")}</div>}
-        {section === "matches" && selected?.status.state === "failed" && <p className="analytics-error" role="status">{t(locale, "แยกรีเพลย์ไม่สำเร็จ ตรวจสอบไฟล์แล้วลองอีกครั้งได้", "Replay parsing failed. Check the file and try again.")}</p>}
+        {section === "matches" && selected?.status.state === "failed" && <p className="analytics-error" role="status">{t(locale, "วิเคราะห์รีเพลย์ไม่สำเร็จ ตรวจสอบไฟล์แล้วลองอีกครั้งได้", "Replay parsing failed. Check the file and try again.")}</p>}
         {section === "matches" && bundle && <MatchPage locale={locale} bundle={bundle} digest={knowledge?.digest ?? null} loading={!knowledge && !!selectedId}
           tab={matchTab} onTab={chooseMatchTab} ownHeroId={ownHero ?? selected?.own_hero ?? knowledge?.own_hero_id ?? null} time={currentTime} onSeek={seek}
           onOpenInPlayback={openInPlayback} calibration={summaryMapCalibration as never} dateText={selected ? thaiDate(selected, locale) : null} performance={performanceSource} jungleHashLinked={selected?.status.state === "ready" && Boolean(selected.bundle_hash)}

@@ -105,7 +105,7 @@ const timeText = (seconds: unknown) => {
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 };
 const profileLane = (hero: KnowledgeHero) => hero.lane?.lane ?? null;
-const phaseLabel = (phase: string) => ({ laning: "ช่วงยืนเลน", mid: "ช่วงกลางเกม", late: "ช่วงท้ายเกม" }[phase] ?? "ช่วงที่ไม่ทราบ");
+const phaseLabel = (phase: string) => ({ laning: "Laning", mid: "ช่วงกลางเกม", late: "ช่วงท้ายเกม" }[phase] ?? "ช่วงที่ไม่ทราบ");
 const objectiveIcon = (group: string) => group === "buildings" ? "▣" : group === "wards" ? "◉" : "◆";
 const localSummaryIcon = iconResolver(BUNDLED.icons);
 
@@ -124,7 +124,7 @@ function ItemRows({ value, emptyLabel = "— ไม่ทราบ" }: { value: 
   return <ul className="a2k-item-rows">{rows.map((item, index) => {
     const rawName = [item.name_th, item.display_name, item.name].find((name) => typeof name === "string" && !/^(npc_|item_)/i.test(name)) as string | undefined;
     const time = item.time_s ?? item.acquired_at_s ?? item.t;
-    return <li key={index}><span aria-hidden="true">◈</span><span>{rawName ?? "ไอเท็ม"}</span><time>{timeText(time)}</time></li>;
+    return <li key={index}><span aria-hidden="true">◈</span><span>{rawName ?? "ไอเทม"}</span><time>{timeText(time)}</time></li>;
   })}</ul>;
 }
 
@@ -135,8 +135,8 @@ export function AdvantageChart({ digest, onSeek }: Pick<KnowledgePanelProps, "di
   const height = 190;
   const pad = 18;
   const series = [
-    { key: "radiant_nw_diff", label: "ส่วนต่างมูลค่าสุทธิ", color: "var(--ally)" },
-    { key: "radiant_xp_diff", label: "ส่วนต่างประสบการณ์", color: "var(--warning)" },
+    { key: "radiant_nw_diff", label: "ส่วนต่าง Net worth", color: "var(--ally)" },
+    { key: "radiant_xp_diff", label: "ส่วนต่าง XP", color: "var(--warning)" },
   ];
   const points = series.map(({ key }) => rows.map((row) => typeof row[key] === "number" ? row[key] as number : null));
   const finite = points.flat().filter((value): value is number => value !== null && Number.isFinite(value));
@@ -156,7 +156,7 @@ export function AdvantageChart({ digest, onSeek }: Pick<KnowledgePanelProps, "di
   const axisValue = (value: number) => `${value > 0 ? "+" : ""}${Math.round(value).toLocaleString("th-TH")}`;
   return <section className="a2k-chart" aria-label="กราฟความได้เปรียบตามเวลา">
     <div className="a2k-chart__legend">{series.map((item) => <span key={item.key}><i style={{ background: item.color }} />{item.label}</span>)}</div>
-    {noAdvantageSamples && <p>— ไม่ทราบ · {digest?.advantage_per_min_reason ?? "ไม่มีตัวอย่างความได้เปรียบใน digest"}</p>}
+    {noAdvantageSamples && <p>— ไม่ทราบ · {digest?.advantage_per_min_reason ?? "ไม่มีตัวอย่างความได้เปรียบในข้อมูลสรุปแมตช์"}</p>}
     <div className="a2k-chart__sides"><span>Radiant นำ</span><span>Dire นำ</span></div>
     <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label="กราฟส่วนต่าง Radiant ต่อ Dire">
       {!noAdvantageSamples && <>
@@ -171,7 +171,7 @@ export function AdvantageChart({ digest, onSeek }: Pick<KnowledgePanelProps, "di
         return <polyline key={`${item.key}-${index}`} points={coords} fill="none" stroke={item.color} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />;
       }))}
       {rows.map((row) => typeof row.minute === "number" && <rect key={`seek-${row.minute}`} x={pad + (row.minute * (width - pad * 2)) / Math.max(rows.length - 1, 1) - 4} y={pad} width="8" height={height - pad * 2} fill="transparent" role="button" tabIndex={0} aria-label={`ไปนาที ${row.minute}`} onClick={() => onSeek?.(row.minute * 60)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onSeek?.(row.minute * 60); }} />)}
-      {killMarkers.map((marker) => <g key={marker.eventRef} role="button" tabIndex={0} aria-label={`${marker.side === "radiant" ? "Radiant" : "Dire"} สังหารที่ ${timeText(marker.time)}`} onClick={() => onSeek?.(marker.time)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onSeek?.(marker.time); }}>
+      {killMarkers.map((marker) => <g key={marker.eventRef} role="button" tabIndex={0} aria-label={`${marker.side === "radiant" ? "Radiant" : "Dire"} ได้คิลที่ ${timeText(marker.time)}`} onClick={() => onSeek?.(marker.time)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onSeek?.(marker.time); }}>
         <circle cx={pad + (marker.time / duration) * (width - pad * 2)} cy={zeroY} r="5" fill={marker.side === "radiant" ? "var(--ally)" : "var(--enemy)"} stroke="var(--surface)" strokeWidth="2" />
         <title>{marker.side === "radiant" ? "Radiant" : "Dire"} · {timeText(marker.time)}</title>
       </g>)}
@@ -189,14 +189,14 @@ export function HeroSeriesChart({ digest, onSeek }: Pick<KnowledgePanelProps, "d
   const width = 560;
   const height = 150;
   const pad = 18;
-  if (!selected) return <section className="a2k-chart a2k-hero-series" aria-label="เส้นมูลค่าสุทธิและเลเวลรายฮีโร่"><h3>รายฮีโร่</h3><p>— ไม่ทราบ · {model.reason}</p></section>;
+  if (!selected) return <section className="a2k-chart a2k-hero-series" aria-label="เส้น Net worth และเลเวลรายฮีโร่"><h3>รายฮีโร่</h3><p>— ไม่ทราบ · {model.reason}</p></section>;
   const lastMinute = selected.points.reduce((max, point) => Math.max(max, point.minute), 0);
   const lines = [
-    { key: "nw" as const, label: "มูลค่าสุทธิ", color: "var(--ally)" },
+    { key: "nw" as const, label: "Net worth", color: "var(--ally)" },
     { key: "lvl" as const, label: "เลเวล", color: "var(--warning)" },
-    { key: "xp" as const, label: "ประสบการณ์", color: "var(--text-2)" },
+    { key: "xp" as const, label: "XP", color: "var(--text-2)" },
   ];
-  return <section className="a2k-chart a2k-hero-series" aria-label="เส้นมูลค่าสุทธิและเลเวลรายฮีโร่">
+  return <section className="a2k-chart a2k-hero-series" aria-label="เส้น Net worth และเลเวลรายฮีโร่">
     <h3>รายฮีโร่</h3>
     <div className="a2k-hero-series__picker" role="group" aria-label="เลือกฮีโร่">
       {model.heroes.map((hero) => <button key={hero.heroId} type="button" className={hero.heroId === selected.heroId ? "is-selected" : ""} aria-pressed={hero.heroId === selected.heroId} onClick={() => setSelectedId(hero.heroId)} title={hero.known ? undefined : hero.reason ?? undefined}>
@@ -212,11 +212,11 @@ export function HeroSeriesChart({ digest, onSeek }: Pick<KnowledgePanelProps, "d
       const format = (value: number) => Math.round(value).toLocaleString("th-TH");
       return <div key={line.key} className="a2k-hero-series__line">
         <div className="a2k-chart__legend"><span><i style={{ background: line.color }} />{selected.hero ?? selected.heroId} · {line.label}</span></div>
-        {finite.length === 0 ? <p>— ไม่ทราบ · {firstReason ?? "ไม่มีตัวอย่างใน digest"}</p> : <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`${line.label} ของ ${selected.hero ?? selected.heroId}`}>
+        {finite.length === 0 ? <p>— ไม่ทราบ · {firstReason ?? "ไม่มีตัวอย่างในข้อมูลสรุปแมตช์"}</p> : <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`${line.label} ของ ${selected.hero ?? selected.heroId}`}>
           <text className="a2k-chart__y-label" x={pad} y={pad + 4}>{format(domain[1])}</text>
           <text className="a2k-chart__y-label" x={pad} y={height - pad}>{format(domain[0])}</text>
           {buildLineSegments(values, width - pad * 2, height - pad * 2, domain).map((segment, index) => <polyline key={index} points={segment.map(({ x, y }) => `${x + pad},${y + pad}`).join(" ")} fill="none" stroke={line.color} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />)}
-          {values.map((value, minute) => <rect key={minute} x={pad + (minute * (width - pad * 2)) / Math.max(lastMinute, 1) - 4} y={pad} width="8" height={height - pad * 2} fill="transparent" role="button" tabIndex={0} aria-label={`${line.label} นาที ${minute}: ${value === null ? "— ไม่ทราบ" : format(value)}`} onClick={() => onSeek?.(minute * 60)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onSeek?.(minute * 60); }}><title>{`นาที ${minute} · ${value === null ? `— ไม่ทราบ · ${selected.points.find((point) => point.minute === minute)?.[line.key].reason ?? "ไม่มีแถวนาทีนี้ใน digest"}` : format(value)}`}</title></rect>)}
+          {values.map((value, minute) => <rect key={minute} x={pad + (minute * (width - pad * 2)) / Math.max(lastMinute, 1) - 4} y={pad} width="8" height={height - pad * 2} fill="transparent" role="button" tabIndex={0} aria-label={`${line.label} นาที ${minute}: ${value === null ? "— ไม่ทราบ" : format(value)}`} onClick={() => onSeek?.(minute * 60)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onSeek?.(minute * 60); }}><title>{`นาที ${minute} · ${value === null ? `— ไม่ทราบ · ${selected.points.find((point) => point.minute === minute)?.[line.key].reason ?? "ไม่มีแถวนาทีนี้ในข้อมูลสรุปแมตช์"}` : format(value)}`}</title></rect>)}
         </svg>}
         {finite.length > 0 && finite.length < values.length && <small>ช่วงที่ไม่มีตัวเลขหมายถึงรีเพลย์ไม่มีข้อมูลในนาทีนั้น · {firstReason ?? ""}</small>}
       </div>;
@@ -242,7 +242,7 @@ export function KillMatrix({ digest }: Pick<KnowledgePanelProps, "digest">) {
         <tfoot><tr><th scope="row">ตายรวม</th>{model.columns.map((column) => <td key={column.heroId}>{model.victimTotals[column.heroId]}</td>)}<td /></tr></tfoot>
       </table>
     </div>
-    {model.skippedDeaths > 0 && <small>ข้าม {model.skippedDeaths} เหตุการณ์ตายที่ผู้ตายไม่อยู่ในรายชื่อฮีโร่ของ digest</small>}
+    {model.skippedDeaths > 0 && <small>ข้าม {model.skippedDeaths} เหตุการณ์ตายที่ผู้ตายไม่อยู่ในรายชื่อฮีโร่ของข้อมูลสรุปแมตช์</small>}
   </section>;
 }
 
@@ -300,7 +300,7 @@ export function LaneCards({ digest, onSeek, compact = false, compactLimit = 2 }:
     return <article key={lane} className="a2k-lane-card">
       <header><strong>{LANE_NAMES[lane]}</strong><span>{laneBadgeLabel(row?.outcome ?? null)}</span></header>
       <div className="a2k-lane-card__teams">{(["radiant", "dire"] as const).map((side) => <p key={side}><b>{SIDE_NAMES[side]}</b> {(row?.[side] ?? []).map((hero: any) => hero.name ?? hero.hero).join(" · ") || "— ไม่ทราบ"}</p>)}</div>
-      <dl><dt>มูลค่าสุทธิต่างกัน ณ 10:00</dt><dd>{valueAt(row?.nw_diff_10)}</dd><dt>ประสบการณ์ต่างกัน ณ 10:00</dt><dd>{valueAt(row?.xp_diff_10)}</dd></dl>
+      <dl><dt>Net worth ต่างกัน ณ 10:00</dt><dd>{valueAt(row?.nw_diff_10)}</dd><dt>XP ต่างกัน ณ 10:00</dt><dd>{valueAt(row?.xp_diff_10)}</dd></dl>
       <section className="a2k-lane-reading" aria-label="คะแนนเลนเทียบค่าคาดหมาย">
         <header><strong>คะแนนเลนของเกาะเบาะ</strong><span>ทดลอง · เกณฑ์ชั่วคราว</span></header>
         <dl><dt>คะแนนจริง · มุม Radiant</dt><dd>{score}</dd>
@@ -375,7 +375,7 @@ function BuildingLosses({ digest, mapCalibration, onSeek, mapImageUrl, compact =
     </li>)}</ul> : !buildingsKnown
       ? <p className="a2k-building-losses__unknown">— ไม่ทราบ · {digest?.objectives?.buildings_reason ?? "objective tracks are missing"}</p>
       : unknownCount > 0 ? <p className="a2k-building-losses__unknown">— ไม่ทราบ · สถานะอาคาร {unknownCount} รายการไม่ทราบ</p>
-        : <p className="a2k-building-losses__unknown">ไม่พบอาคารที่ถูกทำลายใน digest</p>}
+        : <p className="a2k-building-losses__unknown">ไม่พบอาคารที่ถูกทำลายในข้อมูลสรุปแมตช์</p>}
     {unknownCount > 0 && destroyed.length > 0 && <small className="a2k-building-losses__unknown">ไม่ทราบสถานะอาคาร {unknownCount} รายการ · {buildings.find((item: any) => item.destroyed == null)?.destroyed_reason ?? "ไม่มีตัวอย่าง health ที่ใช้ยืนยันสถานะ"}</small>}
   </section>;
 }
@@ -393,7 +393,7 @@ function TeamfightSummary({ digest, onSeek, compact = false, compactLimit = 2 }:
       const eventTitle = `${timeLabel} · ${eventLabel}`;
       return <li key={fight.n} title={eventTitle}><span aria-hidden="true">⚔</span>{start !== null ? <button type="button" title={timeLabel} onClick={() => onSeek?.(start)}>{timeLabel}</button> : <span>{timeLabel}</span>}<span title={eventLabel}>{eventLabel}</span></li>;
     })}{compact && fights.length > visible.length && <li className="a2k-postgame-more" title={`มีจังหวะสำคัญเพิ่มเติม ${fights.length - visible.length} รายการ`}>+{fights.length - visible.length} จังหวะ</li>}</ul>
-    {compact && fights.length === 0 && <p className="a2k-building-losses__unknown">— ไม่ทราบ · ไม่มีทีมไฟต์ใน digest</p>}
+    {compact && fights.length === 0 && <p className="a2k-building-losses__unknown">— ไม่ทราบ · ไม่มีทีมไฟต์ในข้อมูลสรุปแมตช์</p>}
   </section>;
 }
 
@@ -492,7 +492,7 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
     {on("header") && <><header className="a2k-summary__header">
       <div><h2>สรุปแมตช์</h2><strong className={`a2k-summary__winner is-${header.winner ?? "unknown"}`}>{header.winnerText}</strong></div>
       <div className="a2k-summary__facts">
-        <span>คะแนนสังหาร · Radiant <b title={metricTitle(header.kills.radiant)}>{metricText(header.kills.radiant)}</b> : <b title={metricTitle(header.kills.dire)}>{metricText(header.kills.dire)}</b> Dire</span>
+        <span>Kills · Radiant <b title={metricTitle(header.kills.radiant)}>{metricText(header.kills.radiant)}</b> : <b title={metricTitle(header.kills.dire)}>{metricText(header.kills.dire)}</b> Dire</span>
         <span>เวลา {timeText(header.durationSeconds)}</span>
         <span title={gameModeReason}>โหมด {gameMode ?? "— ไม่ทราบ"}</span>
         <span title={header.patchReason ?? undefined}>แพตช์ {header.patch ?? "— ไม่ทราบ"}</span>
@@ -517,14 +517,14 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
               <span className="a2k-summary__hero-side">{sideNames[side]}</span>
               <span className="a2k-summary__lane" title={hero.laneReason ?? undefined}>{hero.lane ? LANE_NAMES[hero.lane] ?? "— ไม่ทราบ" : "— ไม่ทราบเลน"}</span>
               <span className={`a2k-summary__lane-result${hero.laneResult ? "" : " is-unknown"}`} title={hero.laneResultReason ?? undefined}>{hero.laneResult ?? "— ไม่ทราบผลเลน"}</span>
-              <span className="a2k-summary__kda" aria-label="สังหาร ตาย ช่วยเหลือ">
+              <span className="a2k-summary__kda" aria-label="Kills Deaths Assists">
                 <b title={metricTitle(hero.kda.k)}>{metricText(hero.kda.k)}</b> /
                 <b title={metricTitle(hero.kda.d)}>{metricText(hero.kda.d)}</b> /
                 <b title={metricTitle(hero.kda.a)}>{metricText(hero.kda.a)}</b>
               </span>
               <span className="a2k-summary__economy"><span>{hero.economyLabel}</span><b title={metricTitle(hero.economy)}>{metricText(hero.economy)}</b></span>
             </article>;
-          }) : <p className="a2k-summary__unknown">— ไม่ทราบ · ไม่มีข้อมูลฮีโร่ของทีมนี้ใน digest</p>}</div>
+          }) : <p className="a2k-summary__unknown">— ไม่ทราบ · ไม่มีข้อมูลฮีโร่ของทีมนี้ในข้อมูลสรุปแมตช์</p>}</div>
         </div>
       </section>)}
     </section>}
@@ -545,7 +545,7 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
         return <section className={`a2k-scoreboard is-${side}`} key={side} aria-label={`ตาราง ${sideNames[side]}`}>
           <h4>{sideNames[side]}</h4>
           <div className="a2k-scoreboard__scroll" role="region" aria-label={`เลื่อนตาราง ${sideNames[side]} ในแนวนอน`} tabIndex={0}>
-            <table><thead><tr><th>ฮีโร่</th><th>K</th><th>D</th><th>A</th><th>NW</th><th>LH / DN</th><th>GPM / XPM</th><th>Hero damage</th><th>ทองที่เสียจากการตาย</th><th>ไอเท็มสุดท้าย · นาทีที่ซื้อ</th></tr></thead>
+            <table><thead><tr><th>ฮีโร่</th><th>K</th><th>D</th><th>A</th><th>NW</th><th>LH / DN</th><th>GPM / XPM</th><th>Hero damage</th><th>ทองที่เสียจากการตาย</th><th>ไอเทมสุดท้าย · นาทีที่ซื้อ</th></tr></thead>
               <tbody>{team.rows.map((row, index) => <tr key={row.heroId ?? `${side}-${index}`}>
                 <th scope="row"><span className="a2k-scoreboard__hero">{row.heroIconName ? <img src={localSummaryIcon("hero", row.heroIconName)} alt="" aria-hidden="true" /> : <span className="a2k-summary__hero-icon-unknown" aria-hidden="true">?</span>}{row.hero ?? "— ไม่ทราบ"}</span></th>
                 <td title={metricTitle(row.metrics.k)}>{metricText(row.metrics.k)}</td>
@@ -556,7 +556,7 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
                 <td title={`${metricTitle(row.metrics.gpm) ?? ""} ${metricTitle(row.metrics.xpm) ?? ""}`.trim() || undefined}>{metricText(row.metrics.gpm)} / {metricText(row.metrics.xpm)}</td>
                 <td title={metricTitle(row.metrics.heroDamage)}>{metricText(row.metrics.heroDamage)}</td>
                 <td title={metricTitle(row.deathLoss)}>{metricText(row.deathLoss)}</td>
-                <td>{!row.itemsKnown ? <span title={row.itemsReason ?? undefined}>— ไม่ทราบ</span> : row.items.length === 0 ? "ไม่มีไอเท็มในช่องที่บันทึก" :
+                <td>{!row.itemsKnown ? <span title={row.itemsReason ?? undefined}>— ไม่ทราบ</span> : row.items.length === 0 ? "ไม่มีไอเทมในช่องที่บันทึก" :
                   <ul className="a2k-scoreboard__items">{row.items.map((item, itemIndex) => <li key={`${item.id}-${itemIndex}`} title={item.id}>
                     <img src={localSummaryIcon("item", item.iconName ?? item.id)} alt={item.id} />
                     {item.purchaseMinute !== null && <span>{item.purchaseMinute}m</span>}
@@ -601,10 +601,10 @@ export function MatchSummaryTab({ digest, loading, onSeek, mapCalibration, ownHe
 
     {on("teamfights") && <TeamfightSummary digest={digest} onSeek={onSeek} />}
 
-    {on("objectives") && <section className="a2k-objectives"><h3>วัตถุประสงค์</h3>
+    {on("objectives") && <section className="a2k-objectives"><h3>Objective</h3>
       {unknownBuildingCount > 0 && <small>ไม่ทราบสถานะอาคาร {unknownBuildingCount} รายการ</small>}
       {objectiveGroups.length === 0 ? <p>{Array.isArray(digest.objectives?.wards) && Array.isArray(digest.objectives?.other_tracks)
-        ? "ไม่พบวอร์ดหรือวัตถุประสงค์อื่นใน digest"
+        ? "ไม่พบวอร์ดหรือ Objective อื่นในข้อมูลสรุปแมตช์"
         : `— ไม่ทราบ · ${digest.objectives?.wards_reason ?? digest.objectives?.other_tracks_reason ?? "objective tracks are missing"}`}</p> : objectiveGroups.map((group) => <details key={group.id}>
         <summary>{group.label} ({group.items.length})</summary><ul className="a2k-event-rows">{group.items.map((item: any, index: number) => {
           const time = item.destroyed_at_s ?? item.start_s ?? item.t;
@@ -634,22 +634,22 @@ export function PostGameMatchSummaryBlocks({ digest, onSeek, ownHeroId, compact 
     <OpponentsSection digest={digest} ownHeroId={ownHeroId} />
     <div className="a2k-postgame-main-row">
       <div className="a2k-postgame-chart"><h3 className="a2k-postgame-chart-title">ความได้เปรียบ</h3><AdvantageChart digest={digest} onSeek={onSeek} /></div>
-      <section className="a2k-postgame-scoreboard" aria-label="ตารางฮีโร่ทั้งสิบพร้อมไอเท็ม">
+      <section className="a2k-postgame-scoreboard" aria-label="ตารางฮีโร่ทั้งสิบพร้อมไอเทม">
         <h3>ตารางฮีโร่ · 10 คน</h3>
-        <table className="a2k-postgame-score-table"><thead><tr><th>ฮีโร่</th><th>K/D/A</th><th>NW</th><th>ไอเท็ม</th></tr></thead>
+        <table className="a2k-postgame-score-table"><thead><tr><th>ฮีโร่</th><th>K/D/A</th><th>NW</th><th>ไอเทม</th></tr></thead>
           <tbody>{rows.map(({ side, row, key }) => <tr key={key}>
             <th scope="row"><span className={`a2k-postgame-score-side is-${side}`} title={SIDE_NAMES[side]}>{side === "radiant" ? "R" : "D"}</span>
               {row.heroIconName ? <img className="a2k-postgame-score-hero-icon" src={localSummaryIcon("hero", row.heroIconName)} alt="" aria-hidden="true" /> : null}
               <span className="a2k-postgame-score-hero" title={heroName(row)}>{heroName(row)}</span></th>
             <td title={[row.metrics.k.reason, row.metrics.d.reason, row.metrics.a.reason].filter(Boolean).join(" · ") || undefined}>{score(row.metrics.k)} / {score(row.metrics.d)} / {score(row.metrics.a)}</td>
             <td title={row.metrics.nw.reason ?? undefined}>{score(row.metrics.nw)}</td>
-            <td>{!row.itemsKnown ? <span title={row.itemsReason ?? undefined}>— ไม่ทราบ</span> : row.items.length === 0 ? "ไม่มีไอเท็ม" : <span className="a2k-postgame-score-items">
+            <td>{!row.itemsKnown ? <span title={row.itemsReason ?? undefined}>— ไม่ทราบ</span> : row.items.length === 0 ? "ไม่มีไอเทม" : <span className="a2k-postgame-score-items">
               {row.items.slice(0, 2).map((item, index) => <img key={`${item.id}-${index}`} src={localSummaryIcon("item", item.iconName ?? item.id)} alt="" title={item.id} aria-hidden="true" />)}
               {row.items.length > 2 && <span>+{row.items.length - 2}</span>}
             </span>}</td>
           </tr>)}</tbody>
         </table>
-        {rows.length < 10 && <small className="a2k-postgame-more">— ไม่ทราบ · digest มีข้อมูล {rows.length} จาก 10 ฮีโร่</small>}
+        {rows.length < 10 && <small className="a2k-postgame-more">— ไม่ทราบ · ข้อมูลสรุปแมตช์มี {rows.length} จาก 10 ฮีโร่</small>}
       </section>
     </div>
     <div className="a2k-postgame-details-row">
@@ -669,11 +669,11 @@ export function HeroComparisonTab({ digest, selectedHeroId, opponentHeroId, onSe
   const opponent = heroes.find((hero) => hero.id === opponentHeroId) ?? heroes.find((hero) => hero.side !== selected?.side && hero.lane?.lane === lane) ?? heroes.find((hero) => hero.side !== selected?.side);
   const rows = matchupRows(heroes.map((hero) => ({ ...hero, lane: profileLane(hero) })));
   const comparisonRows = [
-    ["ครีปที่สังหาร ณ 10:00", "at_10.lh"], ["ครีปที่ปฏิเสธ ณ 10:00", "at_10.dn"],
-    ["มูลค่าสุทธิ ณ 10:00", "at_10.nw"], ["ประสบการณ์ ณ 10:00", "at_10.xp"],
-    ["มูลค่าสุทธิ/นาที", "rates.nw_per_min"], ["ประสบการณ์/นาที", "rates.xpm"],
-    ["ความเสียหายต่อฮีโร่", "hero_damage"], ["ทองที่หาได้/นาที", "rates.gpm"],
-    ["สังหาร / เสียชีวิต", "final"], ["เวลาที่เสียชีวิต (วินาที)", "dead_s"],
+    ["Last hits ณ 10:00", "at_10.lh"], ["Denies ณ 10:00", "at_10.dn"],
+    ["Net worth ณ 10:00", "at_10.nw"], ["XP ณ 10:00", "at_10.xp"],
+    ["Net worth/นาที", "rates.nw_per_min"], ["XPM", "rates.xpm"],
+    ["ดาเมจต่อฮีโร่", "hero_damage"], ["GPM", "rates.gpm"],
+    ["Kills / Deaths", "final"], ["เวลาที่เสียชีวิต (วินาที)", "dead_s"],
     ["รูนที่เก็บ", "runes"], ["ทีมไฟต์ที่เข้าร่วม", "teamfights_present"],
   ] as const;
   const readMetric = (hero: KnowledgeHero | undefined, path: string) => {
@@ -692,7 +692,7 @@ export function HeroComparisonTab({ digest, selectedHeroId, opponentHeroId, onSe
       <table><thead><tr><th>ข้อมูลเปรียบเทียบ</th><th>{selected.hero}</th><th>{opponent?.hero ?? "คู่เทียบไม่ทราบ"}</th></tr></thead><tbody>{comparisonRows.map(([label, path]) => <tr key={label}><th>{label}</th><td>{readMetric(selected, path)}</td><td>{readMetric(opponent, path)}</td></tr>)}
       </tbody></table>
       <div className="a2k-phase-table"><h3>เปรียบเทียบตามช่วง</h3>{["laning", "mid", "late"].map((phase) => <p key={phase}><b>{phaseLabel(phase)}</b> · {selected.hero}: สังหาร {valueAt((selected.phases as any)?.[phase]?.k)} / เสียชีวิต {valueAt((selected.phases as any)?.[phase]?.d)} · {opponent?.hero ?? "คู่เทียบไม่ทราบ"}: สังหาร {valueAt((opponent?.phases as any)?.[phase]?.k)} / เสียชีวิต {valueAt((opponent?.phases as any)?.[phase]?.d)}</p>)}</div>
-      <section className="a2k-comparison-items"><h3>ไอเท็ม</h3><div><strong>{selected.hero}</strong><ItemRows value={selected.items ?? selected.final_items} /></div><div><strong>{opponent?.hero ?? "คู่เทียบไม่ทราบ"}</strong><ItemRows value={opponent?.items ?? opponent?.final_items} /></div></section>
+      <section className="a2k-comparison-items"><h3>ไอเทม</h3><div><strong>{selected.hero}</strong><ItemRows value={selected.items ?? selected.final_items} /></div><div><strong>{opponent?.hero ?? "คู่เทียบไม่ทราบ"}</strong><ItemRows value={opponent?.items ?? opponent?.final_items} /></div></section>
     </section>}
     <section><h3>การจับคู่ตามเลน</h3>{rows.filter((row) => row.heroes.length > 0).map((row) => <p key={row.lane}><b>{LANE_NAMES[row.lane]}</b> · {row.heroes.map((hero) => hero.hero).join(" ↔ ")}</p>)}</section>
   </div>;

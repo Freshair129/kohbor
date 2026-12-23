@@ -52,7 +52,7 @@ test("only schema 3.0 and 3.1 require a re-parse note", () => {
   assert.equal(modifierDataNeedsReparse("3.2"), false);
   const viewer = readFileSync(new URL("../src/replay/matchViewer.mjs", import.meta.url), "utf8");
   assert.match(viewer, /Re-parse this replay with the new engine/);
-  assert.match(viewer, /ต้องแยกรีเพลย์อีกครั้งด้วยเอนจินรุ่นใหม่/);
+  assert.match(viewer, /ต้องวิเคราะห์รีเพลย์อีกครั้งด้วยเอนจินรุ่นใหม่/);
 });
 
 test("new modifier names resolve only to matching local ability icons", () => {

@@ -73,7 +73,7 @@ export function Frame({ locale, id, title, sub, table, legend, children, pill }:
 export function Missing({ locale, id, title, reason, hint }: { locale: Locale; id: string; title: string; reason: string; hint?: string }) {
   return <section className="a01-module" data-module={id} data-state="missing_field">
     <header><h3>{title}</h3><SourceBadge locale={locale} /></header>
-    <StateNote reason={reason} hint={hint ?? t(locale, "ข้อมูลส่วนนี้ไม่อยู่ในรีเพลย์ ลองแมตช์อื่นหรือแยกรีเพลย์ใหม่", "This data is not in the replay: try another match or re-parse it")} />
+    <StateNote reason={reason} hint={hint ?? t(locale, "ข้อมูลส่วนนี้ไม่อยู่ในรีเพลย์ ลองแมตช์อื่นหรือวิเคราะห์รีเพลย์ใหม่", "This data is not in the replay: try another match or re-parse it")} />
   </section>;
 }
 
@@ -122,7 +122,7 @@ function ItemGroup({ items, locale }: { items: readonly HeldItem[]; locale: Loca
 export function BuildsSummary({ ctx, heroIds, ownSide }: { ctx: TabContext; heroIds: string[] | null; ownSide: Side | null }) {
   const { locale } = ctx;
   const model = useMemo(() => buildItemSummary(ctx.bundle.match, ctx.digest, ctx.time, heroIds), [ctx.bundle.match, ctx.digest, ctx.time, heroIds]);
-  const title = t(locale, "ไอเท็ม ณ เวลานี้", "Items at this time");
+  const title = t(locale, "ไอเทม ณ เวลานี้", "Items at this time");
   if (model.state !== "available") return <Missing locale={locale} id="builds-summary" title={title} reason={model.reason ?? "—"} />;
   const neutralOf = (item: NonNullable<(typeof model.heroes)[number]["neutral"]>) => <div className="a01-neutral">
     <ul className="a01-loadout"><li className="a01-loadout-item" data-kind="neutral" title={item.name}>
@@ -131,17 +131,17 @@ export function BuildsSummary({ ctx, heroIds, ownSide }: { ctx: TabContext; hero
   </div>;
   return <Frame locale={locale} id="builds-summary" title={title} sub={clockText(ctx.time)} table={itemSummaryTable(model)} legend={[
     ...SIDE_LEGEND,
-    { id: "time", th: "ตัวเลขใต้ไอคอน = เวลาที่ซื้อ (แถวการซื้อล่าสุดของไอเท็มเดียวกัน ณ เวลานี้) · — = ไม่มีแถวการซื้อ", en: "Number under an icon = purchase time (latest purchase row of the same item up to this time) · — = no purchase row" },
+    { id: "time", th: "ตัวเลขใต้ไอคอน = เวลาที่ซื้อ (แถวการซื้อล่าสุดของไอเทมเดียวกัน ณ เวลานี้) · — = ไม่มีแถวการซื้อ", en: "Number under an icon = purchase time (latest purchase row of the same item up to this time) · — = no purchase row" },
   ]}>
     <div className="a01-table-wrap"><table className="a01-builds">
-      <thead><tr><th scope="col">{t(locale, "ฮีโร่", "Hero")}</th><th scope="col">{t(locale, "ไอเท็ม", "Items")}</th><th scope="col">{t(locale, "กระเป๋า", "Backpack")}</th><th scope="col">TP</th><th scope="col">{t(locale, "ไอเท็มป่า", "Neutral")}</th></tr></thead>
+      <thead><tr><th scope="col">{t(locale, "ฮีโร่", "Hero")}</th><th scope="col">{t(locale, "ไอเทม", "Items")}</th><th scope="col">{t(locale, "Backpack", "Backpack")}</th><th scope="col">TP</th><th scope="col">{t(locale, "Neutral item", "Neutral")}</th></tr></thead>
       <tbody>{model.heroes.map(hero => <tr key={hero.heroId} data-selected={ctx.selectedHeroIds.includes(hero.heroId)} onClick={() => ctx.onSelectHero(hero.heroId)}>
         <HeroCell heroId={hero.heroId} hero={hero.hero} side={hero.side} ownSide={ownSide} ctx={ctx} />
         {hero.known ? <>
           <td><ItemGroup items={hero.main} locale={locale} /></td>
           <td><ItemGroup items={hero.backpack} locale={locale} /></td>
           <td>{hero.tp ? <ItemGroup items={[hero.tp]} locale={locale} /> : <span className="a01-unknown">{UNKNOWN_MARK}</span>}</td>
-          <td>{hero.neutral ? neutralOf(hero.neutral) : <span className="a01-unknown" title={t(locale, "ไม่มีไอเท็มป่าติดตัว ณ เวลานี้", "No neutral item equipped at this time")}>{UNKNOWN_MARK}</span>}</td>
+          <td>{hero.neutral ? neutralOf(hero.neutral) : <span className="a01-unknown" title={t(locale, "ไม่มี Neutral item ติดตัว ณ เวลานี้", "No neutral item equipped at this time")}>{UNKNOWN_MARK}</span>}</td>
         </> : <td colSpan={4} className="a01-unknown" title={hero.reason ?? undefined}>{UNKNOWN_MARK} <small>{hero.reason}</small></td>}
       </tr>)}</tbody>
     </table></div>
@@ -154,14 +154,14 @@ export function BuildsTimeline({ ctx, heroIds, ownSide }: { ctx: TabContext; her
   const title = t(locale, "ไทม์ไลน์การซื้อ", "Purchase timeline");
   if (model.state !== "available") return <Missing locale={locale} id="builds-timeline" title={title} reason={model.reason ?? "—"} />;
   const chip = (event: TimelineEvent, index: number) => <li key={`${event.id}-${event.time}-${index}`} className="a01-loadout-item" data-kind={event.kind}
-    title={`${gameClock(event.time)} · ${event.name}${event.kind === "neutral" ? ` · ${t(locale, "ไอเท็มป่า", "neutral")}${event.tier ? ` T${event.tier}` : ""}${event.enchant ? ` · ${event.enchant}` : ""}` : ""}`}>
+    title={`${gameClock(event.time)} · ${event.name}${event.kind === "neutral" ? ` · ${t(locale, "Neutral item", "neutral")}${event.tier ? ` T${event.tier}` : ""}${event.enchant ? ` · ${event.enchant}` : ""}` : ""}`}>
     <img src={icons("item", event.icon)} alt={event.name} />
     <small>{gameClock(event.time)}</small>
     {event.kind === "neutral" ? <i className="a01-charges">{`N${event.tier ?? ""}`}</i> : null}
   </li>;
   return <Frame locale={locale} id="builds-timeline" title={title} sub={t(locale, `ช่วงละ ${model.bandSeconds / 60} นาที`, `${model.bandSeconds / 60}-minute bands`)} table={purchaseTimelineTable(model)} legend={[
     ...SIDE_LEGEND,
-    { id: "neutral", th: "ป้าย N + เลข = ไอเท็มป่าที่ได้ (ระดับ) · วางเมื่อเวลาที่แสดง", en: "Tag N + number = a neutral item found (tier), at the time shown" },
+    { id: "neutral", th: "ป้าย N + เลข = Neutral item ที่ได้ (ระดับ) · วางเมื่อเวลาที่แสดง", en: "Tag N + number = a neutral item found (tier), at the time shown" },
     { id: "bands", th: "คอลัมน์คือช่วงเวลา ทุกการซื้อที่บันทึกอยู่ในตาราง", en: "Columns are time bands; every recorded purchase is listed in the table view" },
   ]}>
     <div className="a01-table-wrap"><table className="a01-timeline" style={{ ["--a01-bands" as string]: model.bands.length }}>
@@ -212,7 +212,7 @@ export function BuildsTab({ ctx, initialView = "summary" }: { ctx: TabContext; i
     {view === "summary" ? <BuildsSummary ctx={ctx} heroIds={heroIds} ownSide={ownSide} />
       : view === "timeline" ? <BuildsTimeline ctx={ctx} heroIds={heroIds} ownSide={ownSide} />
         : <BuildsAbilities ctx={ctx} heroIds={heroIds} ownSide={ownSide} />}
-    <p className="a01-caption">{t(locale, "ข้อมูลมาจากบันทึกไอเท็มและการซื้อในรีเพลย์เท่านั้น · ค่าที่ไม่มีแสดง “—” พร้อมเหตุผล ไม่ใช่ศูนย์ · ยังไม่อ่านทาเลนต์", "Data comes only from the replay's inventory and purchase logs · a value the replay lacks shows “—” with its reason, never zero · talents are not read yet")}</p>
+    <p className="a01-caption">{t(locale, "ข้อมูลมาจากบันทึกไอเทมและการซื้อในรีเพลย์เท่านั้น · ค่าที่ไม่มีแสดง “—” พร้อมเหตุผล ไม่ใช่ศูนย์ · ยังไม่อ่านทาเลนต์", "Data comes only from the replay's inventory and purchase logs · a value the replay lacks shows “—” with its reason, never zero · talents are not read yet")}</p>
   </div>;
 }
 
@@ -242,7 +242,7 @@ function LaneStatsCard({ ctx, model, card, ownSide }: { ctx: TabContext; model: 
     const block = card[side];
     return <table key={side} data-side={side}>
       <caption><SideMark side={side} ownSide={ownSide} />{sideName(side)}</caption>
-      <thead><tr><th scope="col">{t(locale, "ฮีโร่", "Hero")}</th><th scope="col">NW 5′</th><th scope="col">NW 10′</th><th scope="col">LH/DN 5′</th><th scope="col">LH/DN 10′</th><th scope="col" title={t(locale, "สังหาร / ตาย / แอสซิสต์ สะสมถึง 10:00", "Kills / deaths / assists up to 10:00")}>K/D/A 10′</th></tr></thead>
+      <thead><tr><th scope="col">{t(locale, "ฮีโร่", "Hero")}</th><th scope="col">NW 5′</th><th scope="col">NW 10′</th><th scope="col">LH/DN 5′</th><th scope="col">LH/DN 10′</th><th scope="col" title={t(locale, "Kills / Deaths / Assists สะสมถึง 10:00", "Kills / deaths / assists up to 10:00")}>K/D/A 10′</th></tr></thead>
       <tbody>{block.rows.length === 0 ? <tr><td colSpan={6} className="a01-unknown" title={block.reason ?? undefined}>{UNKNOWN_MARK} <small>{block.reason}</small></td></tr>
         : block.rows.map((row: LaneHeroRow) => <tr key={row.heroId} data-selected={ctx.selectedHeroIds.includes(row.heroId)} onClick={() => ctx.onSelectHero(row.heroId)}>
           <HeroCell heroId={row.heroId} hero={row.hero} side={side} ownSide={ownSide} ctx={ctx} />
@@ -265,7 +265,7 @@ function LaneStatsCard({ ctx, model, card, ownSide }: { ctx: TabContext; model: 
     <ul className="a01-lane-meta">
       <TowerText side="radiant" ownSide={ownSide} card={card} locale={locale} />
       <TowerText side="dire" ownSide={ownSide} card={card} locale={locale} />
-      <li title={lead.reason ?? undefined}>{lead.side ? <SideMark side={lead.side} ownSide={ownSide} /> : <span aria-hidden="true" className="a01-chip-shape a01-chip-spacer" />}{t(locale, "ส่วนต่างมูลค่าสุทธิ ณ 10:00", "Net-worth lead at 10:00")}:{" "}
+      <li title={lead.reason ?? undefined}>{lead.side ? <SideMark side={lead.side} ownSide={ownSide} /> : <span aria-hidden="true" className="a01-chip-shape a01-chip-spacer" />}{t(locale, "ส่วนต่าง Net worth ณ 10:00", "Net-worth lead at 10:00")}:{" "}
         <b className={lead.value === null ? "a01-unknown" : undefined}>{lead.value === null ? UNKNOWN_MARK : lead.side ? `${sideName(lead.side)} +${Math.abs(Math.round(lead.value)).toLocaleString()}` : "0"}</b>
         {lead.value === null && <small>{lead.reason}</small>}</li>
     </ul>

@@ -422,7 +422,7 @@ function replayPanel(entry: HistoryEntry | null, replay: PostGameReplayInput | n
   return {
     headline: [
       { label: locale === "th" ? "จำนวนครั้งที่ตาย" : "Deaths", value: fmt(numberField(replay.headline.deaths), locale) },
-      { label: locale === "th" ? "มูลค่าสุทธิ" : "Net worth", value: fmt(numberField(replay.headline.netWorth), locale) },
+      { label: "Net worth", value: fmt(numberField(replay.headline.netWorth), locale) },
     ],
     openMatchKey: expectedMatchKey,
   };

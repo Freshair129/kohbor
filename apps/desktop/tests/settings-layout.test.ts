@@ -27,7 +27,7 @@ function declarations(css: string, selector: string): string[] {
 }
 
 test("automatic replay setting copy is present in Thai and English", () => {
-  assert.equal(copy("th").shell.replayAutoParseLabel, "แยกรีเพลย์อัตโนมัติ");
+  assert.equal(copy("th").shell.replayAutoParseLabel, "วิเคราะห์รีเพลย์อัตโนมัติ");
   assert.match(copy("th").shell.replayAutoParseHelp, /หลังออกจากแมตช์/u);
   assert.equal(copy("en").shell.replayAutoParseLabel, "Parse replays automatically");
   assert.match(copy("en").shell.replayAutoParseHelp, /after you leave the match/i);

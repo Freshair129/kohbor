@@ -108,7 +108,7 @@ test("destroyed buildings sort by time and reuse readable labels for list and mi
     show: new Set(["buildings"]),
   }));
   const list = out.match(/<ul class="a2k-building-losses__list">([\s\S]*?)<\/ul>/)?.[1] ?? "";
-  assert.ok(list.indexOf("ค่ายทหารประชิด · เลนกลาง") < list.indexOf("ป้อม T2 · เลนล่าง"));
+  assert.ok(list.indexOf("Barracks ประชิด · เลนกลาง") < list.indexOf("ป้อม T2 · เลนล่าง"));
   assert.ok(list.indexOf("ป้อม T2 · เลนล่าง") < list.indexOf("unknown_fortification_x · —"));
   assert.match(out, /aria-label="Radiant · ป้อม T2 · เลนล่าง · 02:00"/);
   assert.match(out, /title="Radiant · ป้อม T2 · เลนล่าง · 02:00"/);

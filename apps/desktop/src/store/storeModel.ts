@@ -88,7 +88,7 @@ export const PREVIEW_CATALOG_ITEMS: readonly CatalogItem[] = [
     voiceAuthor: "ผู้พากย์ตัวอย่าง กลุ่ม A",
     category: "announcer",
     language: "ไทย (TH)",
-    description: "ชุดเสียงพากย์สังเคราะห์ต้นแบบสำหรับการแข่งขัน Dota 2 ประกอบด้วยการแจ้งเตือน First Blood, Multi-kill, และจังหวะสังหารหลัก",
+    description: "ชุดเสียงพากย์สังเคราะห์ต้นแบบสำหรับการแข่งขัน Dota 2 ประกอบด้วยการแจ้งเตือน First Blood, Multi-kill, และจังหวะคิลหลัก",
     samples: [
       { id: "sp-a-1", name: "First Blood (ตัวอย่าง A)", durationSec: 2.4 },
       { id: "sp-a-2", name: "Double Kill (ตัวอย่าง A)", durationSec: 1.8 },
