@@ -147,6 +147,7 @@ fn redaction_removes_identifiers_everywhere_and_keeps_game_names_and_match_ids()
         "league": {"match_id": "9000000001",
                    "radiant": {"name": "Team", "players": [{"account_id": 5, "name": "League Person"}]}},
         "map": {"matchid": "9000000001"},
+        "minimap": {"o0": {"name": "npc_dota_hero_luna"}, "o1": {"name": "Minimap Person"}},
         "hero": {"team2": {"player0": {"name": "npc_dota_hero_axe"}}},
         "items": {"team2": {"player0": {"slot0": {"name": "item_blink"}}}},
         "abilities": {"ability0": {"name": "axe_berserkers_call"}},
@@ -168,6 +169,7 @@ fn redaction_removes_identifiers_everywhere_and_keeps_game_names_and_match_ids()
         "Keyed Person",
         "Listed Person",
         "League Person",
+        "Minimap Person",
         "39734273",
         "36060",
         "765611980000000",
@@ -190,6 +192,7 @@ fn redaction_removes_identifiers_everywhere_and_keeps_game_names_and_match_ids()
     assert_eq!(payload["league"]["match_id"], "9000000001");
     assert_eq!(payload["player"]["kills"], 3);
     assert_eq!(payload["events"][0]["player_id"], 3);
+    assert_eq!(payload["minimap"]["o0"]["name"], "npc_dota_hero_luna");
     assert_eq!(
         payload["hero"]["team2"]["player0"]["name"],
         "npc_dota_hero_axe"

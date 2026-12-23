@@ -1,0 +1,59 @@
+{
+  "schema": "kohbor.lab-timeline-signals",
+  "schema_version": 1,
+  "note": "Which recorded signals relate to which requirement in contracts/requirements.json. A signal is not an acceptance result. An id that is not listed here is reported as needs_owner. 'when' is the recorded condition that would trigger the signals; null means the recording cannot show whether it happened.",
+  "criteria": {
+    "ALERT-006": {
+      "when": null,
+      "signals": [{ "log": "capture_host/enemy_missing" }],
+      "owner": "Only the engine's count-based enemy_missing event is visible here. Check by ear and eye that the notice reached you, that it came only after an enemy was gone for more than 5 s, once per hero and episode, and respected the audio cooldown."
+    },
+    "ALERT-008": {
+      "when": { "gsi_clock": 90 },
+      "signals": [{ "log": "objectives/objective_alert_shown" }],
+      "owner": "The card's look and place, whether each alert matched the game's real spawn time, your objective switches and lead times, and behaviour across pauses and clock jumps."
+    },
+    "LAB-003": {
+      "when": { "log": "gsi/phase_changed", "ui_evidence_on": true },
+      "signals": [{ "ui": "*" }],
+      "owner": "Open the evidence sets yourself and check that the image roles match your monitors and the pictures show what they claim."
+    },
+    "LAB-004": {
+      "when": { "recording": true },
+      "signals": [
+        { "gsi": "map.game_state" },
+        { "log": "lab/match_recording_started" },
+        { "log": "lab/match_recording_stopped" }
+      ],
+      "owner": "The header chip while recording, the limits, and that no removed value is in the raw files (the tool redacts again at load, so it cannot show what is on disk)."
+    },
+    "MEDIA-002": {
+      "when": null,
+      "signals": [
+        { "log": "audio/clip_preempted" },
+        { "log": "audio/clip_dropped", "where": { "outcome": "channel_busy" } }
+      ],
+      "owner": "By ear: the higher-ranked clip starts at once, the old one fades out under it, and a lower or equal rank stays silent."
+    },
+    "UI-002": {
+      "when": null,
+      "signals": [{ "ui": "*", "layout_mode": "field" }],
+      "owner": "Look at the ten hero slots, the arrangement and clipping on the Live page. A signal exists only if the LAB-003 capture was on and the Live page was open."
+    },
+    "UI-010": {
+      "when": { "gsi_state": ["DOTA_GAMERULES_STATE_HERO_SELECTION", "DOTA_GAMERULES_STATE_STRATEGY_TIME"] },
+      "signals": [{ "log": "draft/column_window_placed" }],
+      "owner": "The column's content, position, text size and labels. It needs its own on/off switch and public statistics consent."
+    },
+    "UI-012": {
+      "when": { "gsi_state": ["DOTA_GAMERULES_STATE_HERO_SELECTION", "DOTA_GAMERULES_STATE_STRATEGY_TIME", "DOTA_GAMERULES_STATE_TEAM_SHOWCASE"] },
+      "signals": [{ "log": "capture_host/draft_bar_identified", "min": { "identified": 1 } }],
+      "owner": "Whether the identified heroes were the right ones and each unknown slot showed a reason. Supported only at 1920x1080, 100% scale."
+    },
+    "UI-016": {
+      "when": null,
+      "signals": [{ "ui": "*", "layout_mode": "pinned" }],
+      "owner": "The minimap and two card rows on the second monitor without clipping, and the side you chose. A signal exists only if the LAB-003 capture was on and the Live page was open."
+    }
+  }
+}
