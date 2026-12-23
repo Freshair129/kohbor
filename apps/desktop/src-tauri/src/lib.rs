@@ -55,6 +55,7 @@ pub mod settings;
 mod show_hotkey;
 pub mod status;
 mod steam;
+mod support;
 // In-game top-bar reader core (DEC-TOPBAR-CV): pure logic, not wired into the capture host yet.
 #[allow(dead_code)]
 mod topbar_cv;
@@ -123,6 +124,7 @@ macro_rules! with_common_commands {
             gamedata_delivery::gamedata_delivery_get,
             gamedata_delivery::gamedata_delivery_refresh,
             gamedata_delivery::gamedata_delivery_prefs_set,
+            support::support_report_build,
             steam::launch_dota,
             steam::steam_status,
             commands::log_tail,

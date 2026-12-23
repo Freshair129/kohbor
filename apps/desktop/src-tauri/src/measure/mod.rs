@@ -35,6 +35,7 @@ use tauri::Manager;
 use crate::command_error::{CommandError, CommandResult};
 use crate::intake::{self, Runtime};
 
+pub(crate) use phase::{map_phase, phase_label};
 pub(crate) use service::Service;
 
 /// How often the worker looks for something to send. A request is made only when the crate allows it.
@@ -63,7 +64,7 @@ impl service::Env for HostEnv {
 }
 
 /// The channel of this build, from the build features and the version suffix.
-fn channel() -> Channel {
+pub(crate) fn channel() -> Channel {
     if cfg!(feature = "lab") {
         Channel::Lab
     } else if env!("CARGO_PKG_VERSION").contains("-alpha") {
@@ -74,7 +75,7 @@ fn channel() -> Channel {
 }
 
 #[cfg(windows)]
-fn windows_build() -> Option<u32> {
+pub(crate) fn windows_build() -> Option<u32> {
     let key = winreg::RegKey::predef(winreg::enums::HKEY_LOCAL_MACHINE)
         .open_subkey(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion")
         .ok()?;
@@ -83,7 +84,7 @@ fn windows_build() -> Option<u32> {
 }
 
 #[cfg(not(windows))]
-fn windows_build() -> Option<u32> {
+pub(crate) fn windows_build() -> Option<u32> {
     None
 }
 

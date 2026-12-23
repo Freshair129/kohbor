@@ -15,7 +15,7 @@ import {
 
 test("the two-rail navigation keeps the agreed destinations and one active item", () => {
   assert.deepEqual(SHELL_NAV_ITEMS.map((item) => item.id), [
-    "overview", "live", "packs", "insights", "gamedata", "store", "status", "logs", "settings",
+    "overview", "live", "packs", "insights", "gamedata", "store", "status", "logs", "support", "settings",
   ]);
   assert.equal(SHELL_NAV_ITEMS.findIndex((item) => item.id === "gamedata"), SHELL_NAV_ITEMS.findIndex((item) => item.id === "insights") + 1);
   assert.equal(DEFAULT_SHELL_DESTINATION, "live");

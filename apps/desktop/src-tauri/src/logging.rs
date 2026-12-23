@@ -2024,6 +2024,14 @@ pub fn emit_frontend(level: Level, module: &str, event: &str, msg: &str, fields:
         logger.log_frontend_at(Instant::now(), level, module, event, msg, fields)
     })
 }
+/// The entries held in memory (this run only).
+pub(crate) fn entries() -> Vec<LogEntry> {
+    GLOBAL
+        .get()
+        .map(|logger| logger.entries())
+        .unwrap_or_default()
+}
+
 pub fn tail(since_seq: Option<u64>, limit: Option<u32>) -> Value {
     GLOBAL
         .get()

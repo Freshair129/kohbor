@@ -11,7 +11,7 @@ const LANGUAGES = [["en", "English"], ["th", "ไทย"]] as const;
  * shell, see GateHost). Presentational: every decision is made by `resolveGateScreen`. The Thai
  * wording is unreviewed (see gate.ts).
  */
-export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, onCancel, onClose, onDrag, notice, g10, onLocaleChange }: {
+export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, onCancel, onClose, onDrag, notice, g10, onLocaleChange, report: onReport }: {
   screen: GateScreenId;
   locale: GateLocale;
   validityDays: number;
@@ -26,6 +26,8 @@ export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, on
   g10: "guest" | null;
   /** Save another app language. Absent hides the language buttons. */
   onLocaleChange?: (locale: GateLocale) => void;
+  /** Link to the problem report form. Absent hides it. */
+  report?: { label: string; open: () => void };
 }) {
   const t = (key: Parameters<typeof gateCopy>[1], values?: Record<string, string | number>) => gateCopy(locale, key, values);
   const heading = useRef<HTMLHeadingElement | null>(null);
@@ -78,6 +80,7 @@ export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, on
           )}
         </div>
         {notice !== null && <p className="gate-reason" role="status">{notice}</p>}
+        {onReport && <button type="button" className="gate-report" onClick={onReport.open}>{onReport.label}</button>}
         {onLocaleChange && (
           <div className="gate-language" role="group" aria-label={t("form.language")}>
             {LANGUAGES.map(([code, name]) => (

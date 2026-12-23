@@ -9,7 +9,7 @@ export function useUpdateStatus() {
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 
   useEffect(() => {
-    // Mount only reads status. Automatic checks require an explicit session-only opt-in.
+    // Reads the status, then checks for a newer version unless the player switched that off.
     void store.mount();
     return () => store.unmount();
   }, [store]);

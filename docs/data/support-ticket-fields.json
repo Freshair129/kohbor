@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "note": "Closed list of the Kohbor support report (stage A: copied by the user, nothing is sent). Read by apps/desktop/src-tauri/src/support and the support page tests. An unlisted log module or event is counted as \"other\"; an unknown value is \"unknown\".",
+  "reference": {
+    "prefix": "KBR-",
+    "length": 6,
+    "alphabet": "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+  },
+  "types": ["bug", "suggestion", "help"],
+  "areas": ["display", "audio", "dota_connection", "detection", "packs", "pack_content", "voice", "account", "install_update", "online", "store", "website", "unsure"],
+  "title_chars": {
+    "min": 3,
+    "max": 120
+  },
+  "body_chars": {
+    "min": 10,
+    "max": 4000
+  },
+  "locales": ["th", "en"],
+  "core_fields": ["report_ref", "type", "area", "app_version", "locale", "title", "body"],
+  "diagnostics_fields": ["commit", "channel", "windows_build", "game_phase", "gsi", "capture", "update", "recent_errors"],
+  "channel": ["alpha", "lab", "stable"],
+  "game_phase": ["idle", "draft", "pregame", "live", "postgame", "unknown"],
+  "gsi": ["listening", "receiving", "stale", "not_configured", "unavailable", "GSI_SECRET_UNAVAILABLE", "GSI_PORT_UNAVAILABLE", "GSI_PORT_EXHAUSTED", "GSI_GAME_NOT_FOUND", "GSI_CONFIG_WRITE_FAILED", "GSI_CONFIG_CONFLICT", "unknown"],
+  "capture": ["idle", "live", "paused", "unsupported", "stale", "coverage_unavailable", "calibrating", "lost", "unknown"],
+  "update": ["not_configured", "idle", "checking", "up_to_date", "available", "downloading", "ready", "installing", "failed", "NETWORK", "SIGNATURE", "BACKEND_UNAVAILABLE", "BAD_RESPONSE", "unknown"],
+  "recent_errors": {
+    "row_fields": ["module", "event", "count", "last_minute"],
+    "max_rows": 20,
+    "levels": ["error", "warn"],
+    "modules": ["account", "analytics", "app", "audio", "capture_host", "draft", "enemy_timers", "gsi", "history", "hud", "lab", "lab_ui_evidence", "layout", "logging", "measure", "media", "mixer", "news", "objectives", "opendota", "orb", "overlay", "panic", "portraits", "renderer", "replay", "resources", "steam", "test", "voice"],
+    "events": ["activation_detected", "admission_rejected", "ai_ledger_write_failed", "alert_worker_unavailable", "analytics_match_result_conflict", "atomic_temp_remove_failed", "audio_prefs_write_failed", "autofetch_worker_spawn_failed", "background_worker_spawn_failed", "booster_worker_unavailable", "browser_open_result", "build_failed", "builtin_packs_skipped", "builtin_packs_state_unwritten", "bundle_eviction_restore_failed", "cache_delete_failed", "cache_remove_failed", "cache_save_failed", "cache_write_failed", "callback_failed", "capture_exclusion_failed", "capture_loop_panicked", "click_through_failed", "click_through_unavailable", "clip_variant_invalid", "com_unavailable", "containment_failed", "content_visibility_ack_failed", "data_dir_create_failed", "device_lost", "device_open_failed", "device_open_panicked", "diagnostic_write_failed", "diagnostic_writer_spawn_failed", "engine_start_failed", "exact", "exit_restore_unavailable", "frame_rollback_failed", "frontend", "frontend_rate_limited", "gate_record_not_saved", "gate_record_remove_failed", "grabber_open_failed", "hide_failed", "host_thread_unavailable", "hotkey_register_failed", "hotkey_thread_start_failed", "index_write_failed", "initial_status_update_failed", "intake_unavailable", "intent_table_degraded", "lab_debug_clip_cap_reached", "lab_debug_clip_failed", "lab_debug_clips_start_failed", "lab_ui_evidence_cap_reached", "lab_ui_evidence_run_budget_reached", "lab_ui_evidence_start_failed", "lab_ui_evidence_stop_timeout", "lane_history_corrupt", "lane_history_read_failed", "lane_history_write_failed", "layout_emit_failed", "layout_invalid", "ledger_save_failed", "log_entries_dropped", "log_storage_unavailable", "manifest_write_failed", "marker_temp_remove_failed", "match_history_unreadable", "match_history_write_failed", "match_recap_corrupt", "match_recap_read_failed", "match_recap_write_failed", "match_recorder_start_failed", "match_recorder_stop_timeout", "match_recording_not_started", "match_result_conflict", "media_store_open_failed", "meta_rollback_failed", "meta_write_failed", "minimap_recorder_start_failed", "minimap_recorder_stopped", "no_activate_lost", "no_activate_unavailable", "operation_result", "output_gate_watcher_unavailable", "panel_unplaceable", "panic", "perf_write_failed", "placement_failed", "placement_unavailable", "pointer_input_unavailable", "portrait_unavailable", "prefs_invalid", "prefs_migration_write_failed", "prefs_reset_failed", "prefs_unavailable", "prefs_write_failed", "ptt_hotkey_register_failed", "queued_dem_remove_failed", "quota_ledger_save_failed", "recovery_unreadable", "recovery_write_failed", "redirect", "refresh_failed", "refresh_token_remove_failed", "request_rejected", "restore_deferred", "restore_failed", "retention_prefs_rollback_failed", "risk_test_cue_unavailable", "risk_test_cue_worker_unavailable", "rotation", "runtime_persist_failed", "runtime_state_recovered", "sampler_failed", "sampler_unavailable", "server_logout_failed", "set_failed", "set_refused", "setup_failed", "setup_result", "show_failed", "show_hotkey_change_failed", "show_hotkey_register_failed", "sign_in_blocked_live_match", "sign_in_loopback_bind_failed", "sign_in_rng_failed", "staged_file_remove_failed", "start_failed", "state_emit_failed", "state_write_failed", "status_emit_failed", "status_mirror_unavailable", "status_priority_unavailable", "status_probe_unavailable", "status_reply_failed", "status_update_failed", "stored_token_discarded", "thread_start_failed", "thread_unavailable", "title_unavailable", "token_exchange_failed", "tombstone_restore_failed", "tray_unavailable", "visibility_snapshot_schedule_failed", "visibility_unavailable", "voice_stop_timed_out", "window_map_failed", "window_map_lost", "window_mapping_skipped", "window_unavailable", "window_worker_unavailable", "worker_not_started", "writer_panicked", "zorder_reassert_failed"]
+  }
+}
