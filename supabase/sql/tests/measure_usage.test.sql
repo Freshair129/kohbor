@@ -14,11 +14,38 @@ begin
   assert public.measure_usage_consent(iid, 'granted', 1) = 'ok';
   assert public.measure_usage_event(iid, 'app_run', now(), 2, ctx, '{"minutes":1}') = 'consent_missing', 'version';
   assert public.measure_usage_event(iid, 'app_run', now(), 1, ctx, '{"minutes":1}') = 'ok';
-  assert public.measure_usage_event(iid, 'app_run', now(), 1, ctx, '{"minutes":1}') = 'ok';
-  assert public.measure_usage_event(iid, 'app_run', now(), 1, ctx, '{"minutes":1}') = 'cap_installation';
+  assert public.measure_usage_event(iid, 'app_run', now(), 1, ctx, '{"minutes":1}') = 'ok', 'resend';
+  assert public.measure_usage_event(iid, 'app_run', now(), 1, ctx, '{"minutes":2}') = 'ok', 'resend took no quota';
+  assert public.measure_usage_event(iid, 'app_run', now(), 1, ctx, '{"minutes":3}') = 'cap_installation';
   assert (select count(*) from measure.read_usage_events('test')) = 2;
   assert public.measure_usage_delete(iid) = 2;
   assert public.measure_usage_event(iid, 'app_run', now(), 1, ctx, '{"minutes":1}') = 'consent_missing', 'after delete';
+end $$;
+reset role;
+
+-- A key outside the list is refused by the table itself.
+do $$ begin
+  begin
+    insert into measure.usage_events (installation_id, event, event_time, consent_version, context, data)
+    values (repeat('c', 32), 'active_day', now(), 1, '{"app_version":"0.4.0","channel":"alpha"}', '{"day":"2026-12-24","note":"x"}');
+    assert false, 'extra key refused';
+  exception when check_violation then null; end;
+end $$;
+
+-- Old installations toggling today do not use up the cap for new ones.
+insert into measure.usage_consent (installation_id, state, consent_version, created_at)
+  select lpad(to_hex(g), 32, '0'), 'granted', 1, now() - interval '2 days' from generate_series(1, 200) g;
+set role service_role;
+do $$ begin
+  assert public.measure_usage_consent(repeat('d', 32), 'granted', 1) = 'ok', 'old rows do not count';
+end $$;
+reset role;
+insert into measure.usage_consent (installation_id, state, consent_version)
+  select lpad(to_hex(g), 32, '0'), 'granted', 1 from generate_series(1000, 1198) g;
+set role service_role;
+do $$ begin
+  assert public.measure_usage_consent(repeat('e', 32), 'granted', 1) = 'cap_global', '200 new today';
+  assert public.measure_usage_consent(repeat('d', 32), 'revoked', 1) = 'ok', 'existing passes at the cap';
 end $$;
 reset role;
 set role anon;

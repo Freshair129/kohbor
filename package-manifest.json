@@ -19868,8 +19868,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 17424,
-      "sha256": "afd2e5119a51d5466c0d8f4ba3008b123196cfd9584b9c650e51c06cfef6ffac"
+      "bytes": 17508,
+      "sha256": "224d8d95ec6d595f6e641dd0b9658b4e5684628160448481174c70f3b56e20d5"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -20073,23 +20073,23 @@
     },
     {
       "path": "supabase/sql/20261224000000_kohbor_devices.sql",
-      "bytes": 4930,
-      "sha256": "25eb8161d6cb0706504a3a6939d874c4b640f586497178fbba286cec6c25ba7d"
+      "bytes": 5673,
+      "sha256": "52b56abba19b3e173c0bdc84c631f2d8c162a28baacc7eb549acfc0f0b85f81d"
     },
     {
       "path": "supabase/sql/20261224010000_measure_usage.sql",
-      "bytes": 8111,
-      "sha256": "d7234c7d6a28ef5139745a9e326348ed216e082a957cde7e7440e614e0115f3e"
+      "bytes": 9716,
+      "sha256": "e4ca5d2f2fc2890f9feb060654a838b8688fe5e8b066ac75eda6df228883e387"
     },
     {
       "path": "supabase/sql/tests/kohbor_devices.test.sql",
-      "bytes": 3804,
-      "sha256": "3d10ee12892de0d255812a412048520c7a9b503466c335f8c5bccd71935faa53"
+      "bytes": 4472,
+      "sha256": "335fc6ea9b6b5d663ff6274c2307d1af50f3579c261f8a3f4cc52bd6278787b1"
     },
     {
       "path": "supabase/sql/tests/measure_usage.test.sql",
-      "bytes": 1804,
-      "sha256": "9c5c23d1af60a078460ad489e96608d3d86dcc2748bca3859864096ffe8d0b2c"
+      "bytes": 3194,
+      "sha256": "803e5220481754228011c6c3d5590a7ed6db065ef02535d8301725fe696441c5"
     },
     {
       "path": "supabase/tools/make-invite-codes.mjs",

@@ -7,6 +7,7 @@ create table measure.usage_consent (
   installation_id text primary key check (installation_id ~ '^[0-9a-f]{32}$'),
   state           text not null check (state in ('granted','revoked')),
   consent_version int  not null check (consent_version >= 1),
+  created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
 );
 
@@ -17,9 +18,23 @@ create table measure.usage_events (
   event_time      timestamptz not null,
   consent_version int  not null check (consent_version >= 1),
   context         jsonb not null check (measure.has_exact_keys(context, array['app_version','channel'])),
-  data            jsonb not null check (jsonb_typeof(data) = 'object' and pg_column_size(data) <= 8192),
-  received_at     timestamptz not null default now()
+  data            jsonb not null check (pg_column_size(data) <= 8192),
+  received_at     timestamptz not null default now(),
+  -- Second layer behind the function's own validation: exactly the listed keys per event.
+  check (case event
+           when 'active_day'   then measure.has_exact_keys(data, array['day'])
+           when 'first_run'    then measure.has_exact_keys(data, array['day'])
+           when 'app_run'      then measure.has_exact_keys(data, array['minutes'])
+           when 'page_day'     then measure.has_exact_keys(data, array['day','page','seconds','controls'])
+           when 'module_day'   then measure.has_exact_keys(data, array['day','modules'])
+           when 'ai_usage_day' then measure.has_exact_keys(data, array['day','surface','route','provider','model','actions',
+             'calls','calls_failed','calls_cancelled','input_tokens','output_tokens','cache_read_tokens','cache_write_tokens',
+             'reasoning_tokens','cost_nano_usd','cost_complete','digest_tokens_est','history_tokens_est','tool_calls',
+             'duration_ms','first_byte_ms_median','prompt_version'])
+         end)
 );
+-- The app resends the same bytes when an answer is lost; that must not count twice.
+create unique index usage_events_once on measure.usage_events (installation_id, event, event_time, md5(data::text));
 create index usage_events_installation on measure.usage_events (installation_id);
 create index usage_events_time on measure.usage_events (event, event_time);
 
@@ -39,9 +54,9 @@ insert into measure.limits (key, value, note) values
 create function measure.submit_usage_consent(p_id text, p_state text, p_version int) returns text
 language plpgsql security definer set search_path = '' as $$
 begin
-  -- A revoke of an existing consent always passes. A new installation counts against the daily service cap.
+  -- An existing installation always passes. Only installations first seen today count against the cap.
   if not exists (select 1 from measure.usage_consent where installation_id = p_id)
-     and (select count(*) from measure.usage_consent where updated_at >= date_trunc('day', now(), 'UTC')) >= 200 then
+     and (select count(*) from measure.usage_consent where created_at >= date_trunc('day', now(), 'UTC')) >= 200 then
     return 'cap_global';
   end if;
   insert into measure.usage_consent (installation_id, state, consent_version) values (p_id, p_state, p_version)
@@ -59,6 +74,12 @@ begin
   if not exists (select 1 from measure.usage_consent c
                  where c.installation_id = p_id and c.state = 'granted' and c.consent_version = p_version) then
     return 'consent_missing';
+  end if;
+  -- A resend of a stored event is answered as stored and takes no quota.
+  if exists (select 1 from measure.usage_events e
+             where e.installation_id = p_id and e.event = p_event and e.event_time = p_time
+               and md5(e.data::text) = md5(p_data::text)) then
+    return 'ok';
   end if;
   select value into v_inst from measure.limits where key = 'usage_install_events_per_day';
   select value into v_glob from measure.limits where key = 'usage_global_events_per_day';
@@ -78,7 +99,8 @@ begin
   end if;
 
   insert into measure.usage_events (installation_id, event, event_time, consent_version, context, data)
-  values (p_id, p_event, p_time, p_version, p_context, p_data);
+  values (p_id, p_event, p_time, p_version, p_context, p_data)
+  on conflict (installation_id, event, event_time, md5(data::text)) do nothing;
   return 'ok';
 end $$;
 

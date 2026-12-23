@@ -58,6 +58,20 @@ set role service_role;
 do $$ begin assert (select sum(devices) from public.kohbor_login_locations()) = 1, 'aggregate'; end $$;
 reset role;
 
+-- The timer removes a device not seen for 90 days; a heartbeat does not.
+update public.kohbor_devices set last_seen = now() - interval '91 days';
+set role service_role;
+do $$ begin assert public.kohbor_devices_prune() = 1, 'pruned'; end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","session_id":"10000000-0000-0000-0000-000000000001"}', false);
+select public.kohbor_device_seen('Gaming PC', 'windows', null);
+do $$ begin
+  begin perform public.kohbor_devices_prune(); assert false, 'prune is not for users';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
 -- Signing out removes the session and its stored row.
 delete from auth.sessions where id = '10000000-0000-0000-0000-000000000001';
 do $$ begin assert (select count(*) from public.kohbor_devices) = 0, 'cascade'; end $$;

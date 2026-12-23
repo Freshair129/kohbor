@@ -54,13 +54,37 @@ begin
   on conflict (session_id) do update
     set label = excluded.label, platform = excluded.platform, app_version = excluded.app_version,
         ip = excluded.ip, country = excluded.country, last_seen = now();
-
-  -- Working value: a device not seen for 90 days loses its stored label, IP and country.
-  delete from public.kohbor_devices where last_seen < now() - interval '90 days';
 end;
 $$;
 revoke all on function public.kohbor_device_seen(text, text, text) from public, anon;
 grant execute on function public.kohbor_device_seen(text, text, text) to authenticated;
+
+-- Working value: a device not seen for 90 days loses its stored label, IP and country. Run on a timer, so it
+-- happens also when nobody sends a heartbeat.
+create function public.kohbor_devices_prune()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare n integer;
+begin
+  delete from public.kohbor_devices where last_seen < pg_catalog.now() - interval '90 days';
+  get diagnostics n = row_count;
+  return n;
+end;
+$$;
+revoke all on function public.kohbor_devices_prune() from public, anon, authenticated;
+grant execute on function public.kohbor_devices_prune() to service_role;
+
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('kohbor-devices-prune', '43 3 * * *', 'select public.kohbor_devices_prune()');
+  else
+    raise notice 'pg_cron not installed: public.kohbor_devices_prune is not scheduled';
+  end if;
+end $$;
 
 -- The caller's own list: every live session (a token exists), with what the device reported if it did.
 create function public.kohbor_device_list()
