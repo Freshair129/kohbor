@@ -16263,8 +16263,8 @@
     },
     {
       "path": "apps/website/admin.html",
-      "bytes": 11635,
-      "sha256": "366293c69bd12443ab2e9c5280d61df7ba93b6f0ce591f3ef88812ebc98e549a"
+      "bytes": 11781,
+      "sha256": "bc7f1bdd2208abbcab4a10f5c0f850bd7c688e83ad3efb9149a664b4cc3334bb"
     },
     {
       "path": "apps/website/assets/brand/icon-bowl-red.svg",
@@ -16373,8 +16373,8 @@
     },
     {
       "path": "apps/website/css/admin.css",
-      "bytes": 5172,
-      "sha256": "2cc0a42256e6bc63f707f0237bf8699a0fc3ab5d9b08f7d06b40e7f214537e4d"
+      "bytes": 5238,
+      "sha256": "e6e13e65f0cce73c983770a54f0bf373ded0152d8d5b86663294b2a9ac09110d"
     },
     {
       "path": "apps/website/css/register.css",
@@ -16398,8 +16398,8 @@
     },
     {
       "path": "apps/website/js/admin.js",
-      "bytes": 18430,
-      "sha256": "5243473b702487cccc71b6026efdb6dffdeae722f5fa84383b23245e3c32d410"
+      "bytes": 18623,
+      "sha256": "32cb104c55e8179a8f4c09ca11ed6f09826b96aec0b8641ae019dfc46acd6294"
     },
     {
       "path": "apps/website/js/changelog.js",

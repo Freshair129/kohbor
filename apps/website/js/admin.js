@@ -142,6 +142,8 @@
     var waiting = queue.filter(function (q) { return !q.invited_at; });
     $('stWaiting').textContent = String(waiting.length);
     $('stInvited').textContent = String(queue.length - waiting.length);
+    var today = new Date().toDateString();
+    $('stToday').textContent = String(queue.filter(function (q) { return q.invited_at && new Date(q.invited_at).toDateString() === today; }).length);
     $('adMailSetup').hidden = mailReady;
     $('adSend').disabled = !mailReady || busy || !waiting.length;
     $('adTest').disabled = !mailReady || busy;
