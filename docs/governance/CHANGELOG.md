@@ -13,6 +13,7 @@ authority: "Documentation changelog of the baseline. Each entry reports a change
 
 ## 0.3.8 — 2026-11-21
 
+- 2026-12-23: S3-5-HOST-CRITICAL-PATH section 4 states how long the pack commands wait and when the host announces the end of a pack change; the packs card points to it. No requirement changed.
 - 2026-12-23: `tools/check_claim_scope.py` no longer fails the gate for work after a claim was closed when the branch is `main`; it prints a NOTE (main is shared, so later work cannot be attributed to the closed claim). Other branches and paths outside an active claim still fail. This loosens the enforced part of E2, on the owner's instruction in chat (recorded by an agent); AGENT-REGISTRY-DESIGN note added; DECISION-LOG not edited.
 - 2026-12-23: LAB-004 and DEC-LAB-MATCH-RECORDER added (Lab-only full match recorder, owner approval in chat, recorded by an agent); SECURITY-PRIVACY 0.3.15, KOHBOR-LAB 0.1.5, TP-20.
 - 2026-12-23: DEC-APP-LANGUAGE-20261223 (Thai and English chosen separately; the installer and the app start in English) recorded in DECISION-LOG and decisions.json; UX-SPEC 0.3.18 and UPDATER 0.1.1 updated. No requirement changed.
