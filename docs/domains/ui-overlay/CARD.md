@@ -1,7 +1,7 @@
 ---
 domain: ui-overlay
 tier: B
-card_version: 5
+card_version: 6
 verified_at_commit: 25120d82
 verified_on: 2026-12-01
 verified_by: "PM subagent (OpenBot), source read only; not human or owner approval"
@@ -34,6 +34,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - The Store is a Developer-mode preview; DEC-COMMERCE-INTENT records intent only, and the store, wallet and payments service remain later and unbuilt ([SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md); DEC-COMMERCE-INTENT).
 - Overlay, layout editor and objective-alert modules map to `apps/desktop/src-tauri/src/overlay.rs`, `apps/desktop/src/layoutEditor/`, `apps/desktop/src/HudStage.tsx` and [S6-OVERLAY-SLICE](../../design/S6-OVERLAY-SLICE.md); banner direction is the 1280x480 clip master and 640x240 stage, while code, S6 and [REMAINING-SYSTEM-DESIGN](../../design/REMAINING-SYSTEM-DESIGN.md) still list 720x220 and native safe-area measurement remains open (UI-001, UI-015; ALERT-008; DEC-DESIGN-SYSTEM-20261203).
 - Current-build owner/native acceptance, Windows measurements and source-wide implementation review remain pending; UI-045 renderer and local-voice host source/test paths exist without an evidence receipt, and native/acoustic acceptance is unrecorded ([SPRINT-ROADMAP](../../delivery/SPRINT-ROADMAP.md); UI-045; DEC-NATIVE-EVIDENCE; QUALITY-003; CARDS-REFRESH-B).
+- Language: the app default is English; the sign-in gate window has the switch and `apps/desktop/src/appLocale.ts` saves the choice and tells the other windows; some in-game overlay text is still Thai only (DEC-APP-LANGUAGE-20261223; DECISION-LOG).
 
 ## 4. Open questions
 

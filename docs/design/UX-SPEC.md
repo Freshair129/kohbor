@@ -2,8 +2,8 @@
 title: "User Experience Specification"
 doc_id: "UX-SPEC"
 status: draft
-version: "0.3.17"
-updated: "2026-12-12"
+version: "0.3.18"
+updated: "2026-12-23"
 baseline: "DEC-BASELINE"
 owner_role: "UX owner; people not assigned"
 approval_status: "not_approved"
@@ -18,7 +18,7 @@ This contract carries **DEC-BASELINE** behavior under [Document control](../gove
 
 A first visual proposal (tokens, mark, Command Deck Overview/Live and overlay artboards) is in [VISUAL-DESIGN-PROPOSAL](VISUAL-DESIGN-PROPOSAL.md) under DEC-VISUALS; it is not approved. **Final neutral mockups, design tokens, artwork and motion/audio assets are not supplied.** Create these and record design decisions before visual acceptance. Fixtures do not establish live data, native geometry or resource compliance.
 
-Logical destinations below do not prescribe URL paths, file names or IPC identifiers. Those belong in the implementation contracts. User-facing copy supports Thai; English technical identifiers must not leak into ordinary states without a useful explanation.
+Logical destinations below do not prescribe URL paths, file names or IPC identifiers. Those belong in the implementation contracts. User-facing copy supports Thai and English, chosen one at a time. The app starts in English and the sign-in window offers the switch; the saved choice applies to the app and is passed to the sign-in web page (DEC-APP-LANGUAGE-20261223); English technical identifiers must not leak into ordinary states without a useful explanation.
 
 ## 2. Window and route inventory
 

@@ -428,11 +428,23 @@ mod tests {
     }
 
     #[test]
+    fn a_first_run_language_choice_is_saved_and_later_defaults_do_not_replace_it() {
+        let dir = data_dir();
+        assert_eq!(get(&dir).unwrap()["locale"], "en");
+        assert_eq!(
+            patch(&dir, &request(json!(1), "th")).unwrap()["locale"],
+            "th"
+        );
+        assert_eq!(get(&dir).unwrap()["locale"], "th");
+        assert_eq!(intake::load_settings(&dir)["locale"], "th");
+    }
+
+    #[test]
     fn missing_files_keep_defaults_and_corrupt_files_are_rejected() {
         let dir = data_dir();
         assert_eq!(
             get(&dir).unwrap(),
-            json!({"revision": 1, "locale": "th", "replay_auto_fetch_enabled": false})
+            json!({"revision": 1, "locale": "en", "replay_auto_fetch_enabled": false})
         );
         let path = intake::settings_path(&dir);
         let corrupt = b"{not json";

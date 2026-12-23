@@ -13,6 +13,12 @@ has passed a native acceptance test; the RTM records that.
 
 ## [Unreleased]
 
+### Changed
+
+- The app now starts in English. The sign-in window has an English / ไทย switch, and the choice is kept for the whole app. A player who never changed any setting will see English after the update.
+- The sign-in web page shows one language at a time, following the app's language.
+- The installer is in English only.
+
 ## [0.4.0-alpha.7] — 2026-12-22
 
 Built from `main` at commit 54166bb8, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 to 0.4.0-alpha.6 update in the app. This is a Lab build. The check of this release is the installer's file check and synthetic tests; the Game Data page was not checked on a real install before release.

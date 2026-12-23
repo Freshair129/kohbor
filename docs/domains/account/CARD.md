@@ -1,7 +1,7 @@
 ---
 domain: account
 tier: A
-card_version: 6
+card_version: 7
 verified_at_commit: 4f72fc1e
 verified_on: 2026-12-14
 verified_by: "Claude Sonnet 5.5 coordinating session with Luna worker; source read of files changed since the previous marker, not human or owner approval"
@@ -42,6 +42,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - BLOCKED for deployment, not for the local build: production hosting and who pays (DEC-ACCOUNT-ORIGIN); the owner creates the Kohbor-only Google project and consent screen (DEC-GOOGLE-PROJECT).
 - BLOCKED for any hosted sharing: a lawyer must confirm the legal items (DEC-PRIVACY-LEGAL).
 - OWNER FOLLOW-UP: confirm the Kohbor Google project/production access; no fallback provider is selected; session and limit values remain owner choices. Online service has no guest path, while alpha sign-in stays optional (DEC-GOOGLE-PROJECT; DEC-SIGNIN-FALLBACK; DEC-MON-ACCOUNT-REQUIRED-20261211; docs/design/ACCOUNT-IDENTITY-REVIEW.md section 4.2).
+- The app opens the website sign-in page with its saved language as `lang`; the page shows Thai or English, not both (DEC-APP-LANGUAGE-20261223; apps/desktop/src-tauri/src/account_supabase.rs; apps/website/login.html).
 
 ## 4. Open questions
 

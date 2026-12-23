@@ -1,7 +1,7 @@
 ---
 domain: host-core
 tier: B
-card_version: 5
+card_version: 6
 verified_at_commit: 25120d82
 verified_on: 2026-12-01
 verified_by: "PM subagent (OpenBot), source read only; not human or owner approval"
@@ -25,6 +25,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - Decided: DEC-REPLAY-INTEGRATION, DEC-REPLAY-AUTO-PARSE, DEC-REPLAY-AUTOFETCH, DEC-POSTGAME-BREAKDOWN, DEC-ANALYTICS-V2, DEC-LANE-EXPECTATION, DEC-UX-REVIEW-20261125 (docs/design/REPLAY-PIPELINE.md; docs/design/LANE-EXPECTATION.md).
 - Proposed: DEC-GSI-INTAKE (docs/design/GSI-INTAKE-SPEC.md).
 - Open: DEC-INTERFACES (contracts/decisions.json).
+- A missing settings file means locale `en`; a saved `th` or `en` is never replaced by the default (DEC-APP-LANGUAGE-20261223; apps/desktop/src-tauri/src/intake.rs; apps/desktop/src-tauri/src/settings.rs).
 
 ## 3. Now / Next / Blocked
 
