@@ -4459,6 +4459,40 @@
       "closure_evidence": "Closed by the VOICE-006 statement and EVENT-AUDIO-SPEC 0.3.15 applied with this record."
     },
     {
+      "id": "DEC-VOICE-C6-CLIP-RIGHTS-20261224",
+      "status": "decided",
+      "milestone": "M5",
+      "blocks": "Whether the three C6 spoken cues cut from the RWANG synthetic voice (interface-got-it.wav, interface-no.wav, interface-blocked.wav) may stay in git, the app resources and builds (VOICE-006).",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-24",
+      "channel": "owner answer in the engineering chat session to an agent's question; recorded by an agent.",
+      "owner_words": "\"ตอบแล้ว ใช้ได้\" (answer to the question \"ทีมสิทธิ์ตอบเรื่องคลิป RWANG ที่ตัดไปใส่ในแอปแล้วหรือยัง\")",
+      "decision": "The rights team has answered about the three RWANG-cut C6 clips placed in the app, and they may be used. This ends, for these three files only, the condition in DEC-VOICE-C6-BUILD-RELEASE-20261221 that no cut clip goes into git, the app resources or a build before the rights team answers.",
+      "reason": "The three clips were already on main and in tagged releases while the record still showed no answer.",
+      "alternatives_considered": [
+        "Remove the three clips from the build until an answer: not needed after this answer."
+      ],
+      "affected_need_ids": [
+        "PN-006"
+      ],
+      "affected_requirement_ids": [
+        "VOICE-006"
+      ],
+      "not_decided": [
+        "Rights for any other RWANG clip or for the RWANG corpus as a whole (DEC-CRITICAL-MEDIA is unchanged)",
+        "The rights team's own written answer, its date and its terms are not on file; only the owner's report of it is",
+        "Native, live and acoustic evidence (NOT_RUN)"
+      ],
+      "related": [
+        "DEC-VOICE-C6-BUILD-RELEASE-20261221",
+        "DEC-VOICE-006-C6-SPOKEN-20261222",
+        "DEC-CRITICAL-MEDIA"
+      ],
+      "safe_interim": "The three files stay as they are.",
+      "closure_evidence": "This record."
+    },
+    {
       "id": "DEC-GSI-LOCAL-SESSION-20261223",
       "status": "decided",
       "milestone": "M1",
