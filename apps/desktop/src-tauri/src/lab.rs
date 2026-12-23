@@ -14,6 +14,11 @@ pub(crate) mod minimap_recorder;
 #[path = "lab_debug_clips/mod.rs"]
 pub(crate) mod debug_clips;
 
+// LAB-004: full match recorder. Lab builds only; off unless KOHBOR_LAB=1 and its saved switch.
+#[cfg(feature = "lab")]
+#[path = "lab_match_recorder/mod.rs"]
+pub(crate) mod match_recorder;
+
 // LAB-003: UI evidence sets (pure core, W2; not wired yet).
 #[cfg(feature = "lab")]
 #[path = "lab_ui_evidence/mod.rs"]
@@ -123,6 +128,8 @@ pub mod dev {
             }
         }
         initialize_ui_evidence(app);
+        // After UI evidence, so a recording can name that run.
+        initialize_match_recorder(app);
         let Ok(dir) = data_dir_path(app) else {
             return;
         };
@@ -1092,6 +1099,125 @@ pub mod dev {
         }
     }
 
+    /// The LAB-003 facts a match recording names. Kept here so only this file reaches into UI evidence.
+    #[cfg(feature = "lab")]
+    fn apply_match_recorder(data_dir: &Path) -> Result<(), &'static str> {
+        use super::match_recorder::{dota_build, recorder, service};
+        static IDENTITY: OnceLock<std::sync::Arc<recorder::RunIdentity>> = OnceLock::new();
+        let settings = recorder::Settings {
+            kohbor_build: std::sync::Arc::new(|| {
+                serde_json::to_value(super::ui_evidence::host::build_record()).unwrap_or_default()
+            }),
+            dota_build: std::sync::Arc::new(|| {
+                dota_build::read(crate::intake::locate_game().ok().as_deref())
+            }),
+            ui_run_id: std::sync::Arc::new(|| {
+                super::ui_evidence::service::status().and_then(|status| status.run_id)
+            }),
+            identity: std::sync::Arc::clone(IDENTITY.get_or_init(Default::default)),
+            limits: recorder::Limits::default(),
+        };
+        service::apply(
+            data_dir,
+            enabled(),
+            settings,
+            std::sync::Arc::new(|| {
+                (
+                    crate::util::unix_ms(),
+                    super::ui_evidence::view_capture::monotonic_ms(),
+                )
+            }),
+        )
+    }
+
+    #[cfg(feature = "lab")]
+    fn initialize_match_recorder(app: &tauri::AppHandle) {
+        let Ok(data_dir) = data_dir_path(app) else {
+            return;
+        };
+        if let Err(code) = apply_match_recorder(&data_dir) {
+            crate::log_warn!(
+                "lab",
+                "match_recorder_start_failed",
+                "match recorder could not start",
+                code = code
+            );
+        }
+    }
+
+    #[cfg(not(feature = "lab"))]
+    fn initialize_match_recorder(_app: &tauri::AppHandle) {}
+
+    #[tauri::command(async)]
+    pub fn lab_match_recorder_status(
+        app: tauri::AppHandle,
+        window: tauri::WebviewWindow,
+    ) -> CommandResult<Value> {
+        require_control_window(&window)?;
+        #[cfg(feature = "lab")]
+        {
+            require()?;
+            Ok(super::match_recorder::service::status_value(
+                &data_dir_path(&app)?,
+            ))
+        }
+        #[cfg(not(feature = "lab"))]
+        {
+            let _ = app;
+            Err("CAPABILITY_UNAVAILABLE".into())
+        }
+    }
+
+    #[tauri::command(async)]
+    pub fn lab_match_recorder_set(
+        app: tauri::AppHandle,
+        window: tauri::WebviewWindow,
+        enabled: bool,
+    ) -> CommandResult<Value> {
+        require_control_window(&window)?;
+        #[cfg(feature = "lab")]
+        {
+            require()?;
+            let data_dir = data_dir_path(&app)?;
+            super::match_recorder::config::save(&data_dir, enabled)
+                .map_err(|_| CommandError::from("MATCH_RECORDER_CONFIG_WRITE_FAILED"))?;
+            apply_match_recorder(&data_dir).map_err(CommandError::from)?;
+            Ok(super::match_recorder::service::status_value(&data_dir))
+        }
+        #[cfg(not(feature = "lab"))]
+        {
+            let _ = (app, enabled);
+            Err("CAPABILITY_UNAVAILABLE".into())
+        }
+    }
+
+    #[tauri::command(async)]
+    pub fn lab_match_recorder_open_folder(
+        app: tauri::AppHandle,
+        window: tauri::WebviewWindow,
+    ) -> CommandResult<()> {
+        require_control_window(&window)?;
+        #[cfg(feature = "lab")]
+        {
+            require()?;
+            let root = super::match_recorder::config::root(&data_dir_path(&app)?);
+            // Opening never creates the folder: nothing exists until a game was recorded.
+            if !root.is_dir() {
+                return Err("MATCH_RECORDER_FOLDER_MISSING".into());
+            }
+            std::process::Command::new("explorer.exe")
+                .arg(root)
+                .spawn()
+                .map(|_| ())
+                .map_err(|_| CommandError::from("MATCH_RECORDER_FOLDER_OPEN_FAILED"))
+        }
+        #[cfg(not(feature = "lab"))]
+        {
+            let _ = app;
+            Err("CAPABILITY_UNAVAILABLE".into())
+        }
+    }
+
     #[cfg(feature = "lab")]
     fn minimap_recorder_service(
         app: &tauri::AppHandle,
@@ -1524,6 +1650,29 @@ pub mod dev {
     }
     #[tauri::command(async)]
     pub fn lab_minimap_recorder_open_folder(
+        _app: tauri::AppHandle,
+        _window: tauri::WebviewWindow,
+    ) -> CommandResult<()> {
+        Err(UNAVAILABLE.into())
+    }
+    #[tauri::command(async)]
+    pub fn lab_match_recorder_status(
+        _app: tauri::AppHandle,
+        _window: tauri::WebviewWindow,
+    ) -> CommandResult<Value> {
+        Err(UNAVAILABLE.into())
+    }
+    #[tauri::command(async)]
+    pub fn lab_match_recorder_set(
+        _app: tauri::AppHandle,
+        _window: tauri::WebviewWindow,
+        enabled: bool,
+    ) -> CommandResult<Value> {
+        let _ = enabled;
+        Err(UNAVAILABLE.into())
+    }
+    #[tauri::command(async)]
+    pub fn lab_match_recorder_open_folder(
         _app: tauri::AppHandle,
         _window: tauri::WebviewWindow,
     ) -> CommandResult<()> {

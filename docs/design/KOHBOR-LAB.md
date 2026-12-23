@@ -2,8 +2,8 @@
 title: "Kohbor Lab: dev-stage event-logic studio (design)"
 doc_id: "KOHBOR-LAB"
 status: draft
-version: "0.1.4"
-updated: "2026-12-20"
+version: "0.1.5"
+updated: "2026-12-23"
 authority: "Agent design proposal for owner review; LAB-001 follows the owner instruction recorded 2026-11-24; LAB-002 follows the owner decision in chat 2026-12-11. Changes no unrelated requirement, contract or threshold."
 approval_status: "agent_decision_not_owner_approved"
 ---
@@ -379,3 +379,6 @@ Status on 2026-12-22 (source and synthetic evidence only; nothing has run native
 
 When the build has the `lab` feature, the Lab gate is on and the saved Lab switch is on, a UI or phase event (or the Lab capture button) saves one evidence set under `lab/ui-evidence/`: the monitor that shows Dota 2, the monitor that shows Kohbor (one image when shared) and the control window's rendered view, plus one record and an entry in an append-only hash-chained index. Two monitors give two monitor images; one monitor gives one shared image; an image that cannot be taken is listed with a reason and has no file. There is no timer trigger. Limits, ids, the data model and the owner's manual test flow are in the design. Sets are unredacted, local only, diagnostic only; debug clips (LAB-002) and the minimap recorder (LAB-001) are unchanged.
 
+### 11.7 Lab full match recorder (LAB-004, owner approval 2026-12-23)
+
+DEC-LAB-MATCH-RECORDER in the [Decision Log](../governance/DECISION-LOG.md); design `coord:design/full-match-recorder-20261223/` (agent proposals). The recorder takes each admitted payload from the existing GSI intake, without a second GSI configuration and without delaying intake, and writes `header.json`, `gsi.jsonl` and `footer.json` per recording under `lab/match-recorder/matches/`. The switch is off by default and shows a header chip while on; its enable button also turns on the UI evidence switch of 11.6 and says so. A SQLite database built after the match from the recordings, the app log, the UI evidence sets and the replay, an alert trigger for 11.6 and a criterion filter are later slices. Recordings are diagnostic only. Native evidence is NOT_RUN.

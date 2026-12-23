@@ -11,6 +11,7 @@ const LAB_BUNDLE = import.meta.env.DEV || import.meta.env.VITE_KOHBOR_LAB === "1
 const LabPanel = LAB_BUNDLE ? lazy(() => import("./lab/Lab").then((m) => ({ default: m.Lab }))) : null;
 if (LAB_BUNDLE) markLabBundle();
 const LabUiEvidenceChip = LAB_BUNDLE ? lazy(() => import("./lab/UiEvidenceChip").then((m) => ({ default: m.UiEvidenceChip }))) : null;
+const LabMatchRecorderChip = LAB_BUNDLE ? lazy(() => import("./lab/MatchRecorderChip").then((m) => ({ default: m.MatchRecorderChip }))) : null;
 import { Deck } from "./deck/Deck";
 import { GsiSetupCard } from "./shell/GsiSetupCard";
 import { GsiFirstRunDialog } from "./shell/GsiFirstRunDialog";
@@ -468,9 +469,10 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
           <div className="shell-page-head-tools">
             {activePage === "insights" && analyticsDetail === null && <div className="analytics-shell-tools" data-analytics-shell-tools />}
             {/* Owner decision 2026-11-23 item 5: no GSI/game status chips on the Overview; every other page keeps them. */}
-            {activePage !== "overview" && <StatusLine model={statusModel} label={text.shell.statusLineLabel} hostLostMessage={`${text.hostLost} — ${text.hostOutdated}`} onNavigate={navigate} trailingItem={LabUiEvidenceChip === null ? undefined : <Suspense fallback={null}><LabUiEvidenceChip /></Suspense>} />}
+            {activePage !== "overview" && <StatusLine model={statusModel} label={text.shell.statusLineLabel} hostLostMessage={`${text.hostLost} — ${text.hostOutdated}`} onNavigate={navigate} trailingItem={LabUiEvidenceChip === null ? undefined : <Suspense fallback={null}><LabUiEvidenceChip />{LabMatchRecorderChip !== null && <LabMatchRecorderChip />}</Suspense>} />}
             {/* Lab only: the Overview has no status chips, but the evidence chip must still show while the feature is on. */}
             {activePage === "overview" && LabUiEvidenceChip !== null && <Suspense fallback={null}><LabUiEvidenceChip standalone /></Suspense>}
+            {activePage === "overview" && LabMatchRecorderChip !== null && <Suspense fallback={null}><LabMatchRecorderChip standalone /></Suspense>}
             {activePage === "live" && steamStatus?.dota_running === false && !steamStatus.launch_pending && <div className="shell-live-start-control">
               <StartDotaBar status={steamStatus} control={launch} showSteamName={steamName.show} locale={displayLocale} />
             </div>}
