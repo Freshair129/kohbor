@@ -55,6 +55,7 @@ export function UiEvidenceChip({ standalone = false }: { standalone?: boolean })
         <span className="chip-glyph" aria-hidden="true" />
         <span className="shell-status-chip-text">
           <span className="shell-status-chip-label">{model.label}</span>
+          <span className="shell-status-chip-short">Lab</span>
         </span>
       </span>
     </li>

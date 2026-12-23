@@ -5,6 +5,16 @@ import { dirname, join } from "node:path";
 
 const SIZES = [[1920, 1040], [1420, 760], [1280, 720], [960, 1032], [1080, 1880], [800, 600], [640, 480], [480, 400], [400, 720]];
 const EXTRA_INFO_SIZES = [[380, 360], [1000, 600]];
+// Header and voice dock cases: a Lab build with the evidence chip on and the microphone not yet allowed
+// (the longest header and dock content). 960x1040 is half of a 1920x1080 monitor.
+const HEADER_SIZES = [[1920, 1080], [1420, 760], [1280, 720], [960, 1040], [800, 600], [640, 480], [480, 400]];
+// Dota 2 known closed puts the Start button in the header (the idle board).
+const CLOSED_SIZES = [[1920, 1080], [960, 1040], [480, 400]];
+// Runs before the page, so the app's first steam_status read already sees the synthetic reply.
+const dotaClosedScript = `(() => { let internals; Object.defineProperty(window, "__TAURI_INTERNALS__", { configurable: true, get: () => internals, set: (value) => {
+  const invoke = value.invoke.bind(value);
+  value.invoke = async (command, args) => command === "steam_status" ? { steam_running: true, dota_running: false, persona_name: null, gsi: "waiting", game_phase: "none", launch_pending: false, minimap_state: "not_running" } : invoke(command, args);
+  internals = value; } }); })()`;
 const DRAFT_FIELD_SIZES = new Set(["1920x1040", "1420x760", "1280x720", "960x1032", "1080x1880", "800x600"]);
 const DRAFT_INFO = "draft below its 280x420 centre floor: outside this change";
 const EDGES = [
@@ -222,6 +232,76 @@ async function openPopoverCase(width, height, index) {
   return data;
 }
 
+// Synthetic Lab replies so the header carries the evidence chip; never a real host or real evidence.
+const labEvidenceScript = `(() => {
+  const internals = window.__TAURI_INTERNALS__; if (!internals) return false;
+  const invoke = internals.invoke.bind(internals);
+  const triggers = Object.fromEntries(["phaseChanged","draftScreenChanged","idleHeadlineChanged","liveLayoutChanged","windowSettled","popoverOpened","topologyChanged","stateDisagreement","rendererSilent","manual","interval"].map(k => [k, true]));
+  const snapshot = { enabled: true, source: "saved_setting", environmentNotice: null, runId: null, setsSaved: 0, bytesThisRun: 0, totalBytes: 0, totalCapBytes: 1, skipCounts: {}, lastError: null, internalErrorCount: 0, lastSetTime: null, currentTopologyClass: null, runBudgetReached: false, capReached: false, viewerStale: false };
+  const status = { config: { enabled: true, triggers, intervalSeconds: 60 }, effective: { enabled: true, source: "saved", environmentNotice: null }, configProblem: null, rendererReportsRejected: 0, rendererReportRejectionReason: null, service: { snapshot, evidenceRootName: "ui-evidence", viewerReady: false } };
+  internals.invoke = async (command, args) => command === "lab_ui_evidence_status" ? status : invoke(command, args);
+  return true;
+})()`;
+
+const headerExpression = `(() => {
+  const line = document.querySelector('header.shell-page-header .shell-status-line');
+  if (!line) return { error: 'status line missing' };
+  const items = [...line.querySelectorAll('li.shell-status-item')];
+  const boxes = items.map(li => ({ id: li.dataset.statusId, rect: li.getBoundingClientRect(), chip: li.firstElementChild }));
+  const overlaps = [];
+  for (let i = 1; i < boxes.length; i++) if (boxes[i].rect.left < boxes[i - 1].rect.right - 0.5) overlaps.push(boxes[i - 1].id + '/' + boxes[i].id);
+  const spilling = boxes.filter(b => b.chip.scrollWidth > b.chip.clientWidth + 1).map(b => b.id);
+  const hidden = boxes.filter(b => b.rect.width < 1 || b.rect.height < 1).map(b => b.id);
+  const next = line.parentElement.querySelector('.shell-live-start-control, .sm-toggle');
+  const right = Math.max(...boxes.map(b => b.rect.right));
+  const underControl = next && right > next.getBoundingClientRect().left + 0.5 ? right - next.getBoundingClientRect().left : 0;
+  const dock = document.querySelector('.voice-hud');
+  const d = dock?.getBoundingClientRect() ?? null;
+  const covered = !d ? [] : [...document.querySelectorAll('.deck-field-region [data-testid^="live-hero-card-"]')].filter(card => {
+    const c = card.getBoundingClientRect();
+    return Math.min(c.right, d.right) - Math.max(c.left, d.left) > 1 && Math.min(c.bottom, d.bottom) - Math.max(c.top, d.top) > 1;
+  }).map(card => card.dataset.testid);
+  const dockOnScreen = !!d && d.width > 0 && d.left >= -0.5 && d.right <= innerWidth + 0.5 && d.bottom <= innerHeight + 0.5;
+  return { fit: line.dataset.fit ?? null, ids: boxes.map(b => b.id), overlaps, spilling, hidden, underControl, covered, dockOnScreen, dockText: dock?.textContent ?? null };
+})()`;
+
+async function openHeaderCase(width, height, index, { dotaClosed = false } = {}) {
+  const injected = dotaClosed ? await cdp("Page.addScriptToEvaluateOnNewDocument", { source: dotaClosedScript }) : null;
+  await cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+  const url = new URL(targetUrl);
+  url.searchParams.set("roster", "10");
+  url.searchParams.set("mockVoice", "consent_off");
+  await cdp("Page.navigate", { url: url.href });
+  // With Dota closed the page shows the idle board, which has no field layout to wait for.
+  if (!dotaClosed) await waitForLayout();
+  const loaded = Date.now() + 10_000;
+  while (Date.now() < loaded && !await evaluate(`!!document.querySelector('header.shell-page-header .shell-status-line')`)) await new Promise(resolve => setTimeout(resolve, 100));
+  await hideMockPanel();
+  await evaluate(labEvidenceScript);
+  const end = Date.now() + 10_000;
+  while (Date.now() < end && !await evaluate(`!!document.querySelector('[data-status-id="ui-evidence"]')`)) await new Promise(resolve => setTimeout(resolve, 100));
+  await new Promise(resolve => setTimeout(resolve, 300));
+  await hideMockPanel();
+  const data = await evaluate(headerExpression);
+  if (injected) await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: injected.identifier });
+  if (data.error) throw new Error(data.error);
+  const assertions = [
+    { name: "evidence chip present", pass: data.ids.includes("ui-evidence"), detail: data.ids.join(",") },
+    { name: "status chips do not overlap", pass: data.overlaps.length === 0, detail: data.overlaps.join(", ") },
+    { name: "chip text stays inside its chip", pass: data.spilling.length === 0, detail: data.spilling.join(", ") },
+    { name: "no status chip disappears", pass: data.hidden.length === 0, detail: data.hidden.join(", ") },
+    { name: "status chips stay clear of the controls", pass: data.underControl === 0, detail: `${data.underControl}px` },
+    { name: "voice dock on screen", pass: data.dockOnScreen },
+    { name: "voice dock covers no hero card", pass: data.covered.length === 0, detail: data.covered.join(", ") },
+  ];
+  if (dotaClosed) assertions.push({ name: "Start Dota button in the header", pass: await evaluate(`!!document.querySelector('.shell-page-head-tools .shell-live-start-control button')`) });
+  const name = dotaClosed ? "header-dota-closed" : "header";
+  const screenshot = await captureShot(`${String(index).padStart(2, "0")}-${name}-${width}x${height}.png`);
+  const failed = assertions.filter(a => !a.pass);
+  log(`${name} ${width}x${height}: ${failed.length ? `FAIL ${failed.map(a => `${a.name} (${a.detail ?? ""})`).join("; ")}` : "PASS"}; fit ${data.fit ?? "none"}`);
+  return { window: { width, height }, roster: name, ...data, assertions, ...(screenshot ? { screenshot } : {}) };
+}
+
 let exitCode = 0;
 let cases = [];
 try {
@@ -249,10 +329,14 @@ try {
   for (const [w, h] of EXTRA_INFO_SIZES) cases.push(await openCase(w, h, "10", ++index));
   for (const [w, h] of SIZES) cases.push(await openCase(w, h, "draft3", ++index));
   for (const [w, h] of [[800, 600], [480, 400]]) cases.push(await openPopoverCase(w, h, ++index));
+  for (const [w, h] of HEADER_SIZES) cases.push(await openHeaderCase(w, h, ++index));
+  for (const [w, h] of CLOSED_SIZES) cases.push(await openHeaderCase(w, h, ++index, { dotaClosed: true }));
 } catch (error) {
   exitCode = 2;
   log(`HARNESS ERROR: ${error?.stack ?? error}`);
 } finally {
+  // The spawned msedge.exe can hand over to another process, so ask the browser itself to close.
+  try { if (socket) await cdp("Browser.close"); } catch { /* already gone */ }
   try { socket?.close(); } catch { /* already closed */ }
   for (const item of pending.values()) { clearTimeout(item.timer); item.reject(new Error("Edge closed")); }
   pending.clear();
@@ -260,7 +344,8 @@ try {
     child.kill();
     await new Promise(resolve => { const timer = setTimeout(resolve, 3000); child.once("exit", () => { clearTimeout(timer); resolve(); }); });
   }
-  await rm(profileDir, { recursive: true, force: true });
+  // Edge can hold its profile lockfile for a moment after it exits.
+    await rm(profileDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {});
   const failedCases = cases.flatMap(c => (c.assertions ?? []).filter(a => !a.pass).map(a => ({
     case: `${c.roster} ${c.window.width}x${c.window.height}${c.popoverAssertions ? " popover" : ""}`,
     assertion: a.name,

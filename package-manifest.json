@@ -1368,8 +1368,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 38065,
-      "sha256": "a09805f5813178e79078bc547da4db167042cda491ec965ce5904446dcd8e3c2"
+      "bytes": 38076,
+      "sha256": "5e1ca81d032b2573a197b0ec688d264e2b9ce0ab937611d97ea957afb6c1715b"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -1448,8 +1448,8 @@
     },
     {
       "path": "apps/desktop/src/VoiceHud.tsx",
-      "bytes": 11665,
-      "sha256": "6d47b114ed372c71439c43ae9d5adb8e6d7680706fb24bbbc9011e401d8cadc7"
+      "bytes": 11682,
+      "sha256": "55f192e5f3e891b1c0eff32d3d1c2a32e0aed8bae403936f34cfb6916f471050"
     },
     {
       "path": "apps/desktop/src/VoiceSettings.tsx",
@@ -13833,8 +13833,8 @@
     },
     {
       "path": "apps/desktop/src/lab/UiEvidenceChip.tsx",
-      "bytes": 2604,
-      "sha256": "e0fe0561b9e2fb1e7dac1a26220462a2f20033b704030c82191ecb536648ed15"
+      "bytes": 2667,
+      "sha256": "0c309e8c226b74dd58d8cb789eb9a1850a71bcbc5fa701e6a5975f8616be9063"
     },
     {
       "path": "apps/desktop/src/lab/UiEvidencePanel.tsx",
@@ -14988,13 +14988,13 @@
     },
     {
       "path": "apps/desktop/src/shell/StatusFooter.tsx",
-      "bytes": 3547,
-      "sha256": "23b0c4ca789056650b4332844809c5bac6ecd8761e603d15ff6aa17763ea8d83"
+      "bytes": 3796,
+      "sha256": "e50bfa805a3a3a059a143afb0e44c671640621e681ef871e26662ca2fc9d5a7d"
     },
     {
       "path": "apps/desktop/src/shell/StatusLine.tsx",
-      "bytes": 2649,
-      "sha256": "6ac413ab5a05fdd0160ebf47fbcae215d2418767eeb4818af1eab12ad0c74563"
+      "bytes": 2741,
+      "sha256": "54b88de41abf4c583ea743d04e12b7e7601cb5fdac4a7c0a5fbc78c6fb6b9c10"
     },
     {
       "path": "apps/desktop/src/shell/UpdateControl.tsx",
@@ -15048,8 +15048,8 @@
     },
     {
       "path": "apps/desktop/src/shell/header.css",
-      "bytes": 10730,
-      "sha256": "6644927c12edeaafad610f44bd7b630f308a6cf67174e0054d1ae0b2f46350f4"
+      "bytes": 11416,
+      "sha256": "5010b68b56f22c2c8b337079ac7b19e01fee738e3268086ba2a19ec28be4831b"
     },
     {
       "path": "apps/desktop/src/shell/railPreference.ts",
@@ -15062,9 +15062,14 @@
       "sha256": "afb631c24c8a00fd5583ac7d44c0a2d41cdf6845799263f270a0ab99020ad83a"
     },
     {
+      "path": "apps/desktop/src/shell/statusFit.ts",
+      "bytes": 1944,
+      "sha256": "f870d05a89ff21abf8351afbb1568a15f5ec73648cbe4841a7946ab7ce04c7f8"
+    },
+    {
       "path": "apps/desktop/src/shell/statusFooter.css",
-      "bytes": 2017,
-      "sha256": "9ef974860de442c6f413b9cd462492b17907d50629e5384ee9957d0c82532e62"
+      "bytes": 2149,
+      "sha256": "f35683cf7c921a2a0aa96a633081576e22dfa33955c96c60175bccb92c602b94"
     },
     {
       "path": "apps/desktop/src/shell/statusFooterModel.ts",
@@ -15188,8 +15193,8 @@
     },
     {
       "path": "apps/desktop/src/voiceHud.css",
-      "bytes": 7045,
-      "sha256": "0963b4fe47cdd21d3b1d4b2d30f7d69b6735a91b58403d3a0a83d172c9cbb18e"
+      "bytes": 8050,
+      "sha256": "422b5e6750baac47fd9c1a2d04ee2511e4f5d9c3a59d75dbb49ce5469f4917fb"
     },
     {
       "path": "apps/desktop/src/voiceHudModel.ts",
@@ -15548,13 +15553,13 @@
     },
     {
       "path": "apps/desktop/tests/fit/README.md",
-      "bytes": 1035,
-      "sha256": "f8a4206a975d598884d8531275bb610cc7c365f9a4e23135f3bbefcb2308230d"
+      "bytes": 1195,
+      "sha256": "ffcfb9ddec48e35da17371a3c10cfffd4a872e61cd3e9637c10a6873a473d798"
     },
     {
       "path": "apps/desktop/tests/fit/live-fit.mjs",
-      "bytes": 20893,
-      "sha256": "0fdb4d44ca6f56c983dbdd2f24e42909f005b7e1d470b8d4a5ecfcd4b69cef0d"
+      "bytes": 28315,
+      "sha256": "b6b84e9fb83de2c9ef3c7d96c7014d75c4ba814ab40729f10b7aa55d4d95b049"
     },
     {
       "path": "apps/desktop/tests/fixtures/analyticsBundleFixture.mjs",
@@ -15733,8 +15738,8 @@
     },
     {
       "path": "apps/desktop/tests/live-header-one-row.test.ts",
-      "bytes": 3990,
-      "sha256": "839197112c085bfcc04251f036f7875cf5a8146de568558e70499dc727d8aac9"
+      "bytes": 4885,
+      "sha256": "5f8a30f0f405007dc1a7c4faab5ebf979449ca568624a91e83e20ff2a5c797e4"
     },
     {
       "path": "apps/desktop/tests/live-hero-card.test.ts",
@@ -16053,8 +16058,8 @@
     },
     {
       "path": "apps/desktop/tests/shell-footer.test.ts",
-      "bytes": 1759,
-      "sha256": "6536a65ccec98a5f617569e97fb636cf7240da30d3e8c33e788e0fe3ef393297"
+      "bytes": 2616,
+      "sha256": "affb17df23646cce00fbca07554fa68d7838f60d8050198b196814321187da03"
     },
     {
       "path": "apps/desktop/tests/shell-state.test.ts",
