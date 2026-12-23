@@ -1368,8 +1368,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tests/error_code_catalog.rs",
-      "bytes": 42995,
-      "sha256": "a806ac039d9b83ceb030007e7f8eda32beabddac20f647998a9d81e9b1ed9c65"
+      "bytes": 30898,
+      "sha256": "3781b63c42515e792057fe9e7e9c5dccdb7c83c3b76e24b1e2cd6d67a04c41f8"
     },
     {
       "path": "apps/desktop/src-tauri/tests/evidence_receipts.rs",
@@ -16258,8 +16258,8 @@
     },
     {
       "path": "apps/website/README.md",
-      "bytes": 21336,
-      "sha256": "d5351157bf3e60bfffd5e2c436cc0ad147693fc8623fb46df4f9c3ef00fa86d7"
+      "bytes": 22229,
+      "sha256": "ff8862f9e5cab762d8879353946dc5521c0aeeca2a303e27dbf7711661caadab"
     },
     {
       "path": "apps/website/admin.html",
@@ -16373,8 +16373,8 @@
     },
     {
       "path": "apps/website/index.html",
-      "bytes": 78677,
-      "sha256": "6c53bc2323f3e981b5ddcbc74d1e1c2bdd407b91595c2335a3b4a3960a29d423"
+      "bytes": 78638,
+      "sha256": "50a39e2aead6cf8d45ce59fe250adee18853070e737650d4a3ec2fb1d7add74b"
     },
     {
       "path": "apps/website/js/admin.js",
@@ -16498,8 +16498,8 @@
     },
     {
       "path": "contracts/error-catalog.json",
-      "bytes": 14098,
-      "sha256": "f6d2494eb5c9e3d37665a53b18bccac909b30c17c5d4557308746b739973bba8"
+      "bytes": 32909,
+      "sha256": "860e26c5c1babbd0beabc691c65b6f8ded732db70f718fe888c1276db052535c"
     },
     {
       "path": "contracts/event-catalog.json",
@@ -18088,8 +18088,8 @@
     },
     {
       "path": "docs/design/ALPHA-LAUNCH.md",
-      "bytes": 12339,
-      "sha256": "8108d1ee112c335b84488a8acc8c1905769ca4dd0ebeb030d3128dd4fa1630b4"
+      "bytes": 16459,
+      "sha256": "618ab854c1e9e7bab0d9f2ff3809e14cc817144e61b4ea3ab8cf2befd86f05b8"
     },
     {
       "path": "docs/design/ANALYTICS-HOST-API.md",
@@ -19818,8 +19818,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 15360,
-      "sha256": "06a0e0b3d18b7aed90ee49f1ec0101f0670b8db4d1541706a42b9d522dee0241"
+      "bytes": 15420,
+      "sha256": "98b710ba5fdea91cb45465a1f04fc450ffd9c86a1966174c9e04ec9a24828f19"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
