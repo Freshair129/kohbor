@@ -1,14 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState } from "react";
+import { announceLocale, requestId } from "./appLocale";
 import type { Locale } from "./copy";
 import type { UserSettingsView } from "./types";
 
 export type SettingsNotice = "load_failed" | "conflict" | "refresh_failed" | "save_failed";
-
-function requestId(): string {
-  if (typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
-  return `settings-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
-}
 
 function errorCode(error: unknown): string {
   if (typeof error === "string") return error.trim();
@@ -64,6 +60,7 @@ export function useSettings() {
           },
         });
         setSettings(updated);
+        announceLocale(updated.locale);
       } catch (error) {
         const conflict = errorCode(error) === "VERSION_UNSUPPORTED";
         try {

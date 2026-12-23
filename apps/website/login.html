@@ -12,20 +12,26 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
 </head>
-<body class="room-c">
+<body class="room-c"
+  data-title-th="เข้าสู่ระบบ · เกาะเบาะ Kohbor"
+  data-title-en="Sign in · Kohbor">
   <main class="login">
     <form id="lgForm" class="card" aria-labelledby="lgH" novalidate>
+      <div class="lang" role="group" aria-label="ภาษา / Language">
+        <button type="button" data-set-lang="th" lang="th" aria-pressed="true">ไทย</button>
+        <button type="button" data-set-lang="en" lang="en" aria-pressed="false">EN</button>
+      </div>
       <img src="assets/brand/icon-bowl-red.svg" alt="" width="56" height="56">
-      <h1 id="lgH">เข้าสู่ระบบเกาะเบาะ<span class="en-sub">Sign in to Kohbor</span></h1>
-      <label class="field"><span>ชื่อบัญชี · Account name</span>
+      <h1 id="lgH"><span class="th">เข้าสู่ระบบเกาะเบาะ</span><span class="en">Sign in to Kohbor</span></h1>
+      <label class="field"><span><span class="th">ชื่อบัญชี</span><span class="en">Account name</span></span>
         <input id="lgName" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
       </label>
-      <label class="field"><span>รหัสผ่าน · Password</span>
+      <label class="field"><span><span class="th">รหัสผ่าน</span><span class="en">Password</span></span>
         <input id="lgPass" type="password" autocomplete="current-password" maxlength="128">
       </label>
-      <button type="submit" class="btn btn-bone btn-block" id="lgGo">เข้าสู่ระบบ · Sign in</button>
+      <button type="submit" class="btn btn-bone btn-block" id="lgGo"><span class="th">เข้าสู่ระบบ</span><span class="en">Sign in</span></button>
       <p id="lgMsg" class="msg" role="status" aria-live="polite"></p>
-      <p class="again"><a href="register.html">สมัครบัญชี หรือลืมรหัสผ่าน · Create an account or reset the password</a></p>
+      <p class="again"><a href="register.html"><span class="th">สมัครบัญชี หรือลืมรหัสผ่าน</span><span class="en">Create an account or reset the password</span></a></p>
     </form>
   </main>
   <script src="js/login.js" defer></script>

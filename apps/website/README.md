@@ -26,7 +26,8 @@ is not recorded here as approval of the design or of each line of copy.
 
 **Production deploy 2026-12-22** (`kohbor-site-prototype-d5w4ayil5`), on the owner's order to go live with the
 Kohbor account sign-in: adds `login.html` and the account step on `register.html`, deployed from the
-`feat/required-signin-alpha6-20261222` branch before its merge (PR 338).
+`feat/required-signin-alpha6-20261222` branch before its merge (PR 338). The separate Thai and English views of
+`login.html` are in the source and are not deployed yet.
 
 ## The pages
 
@@ -35,6 +36,7 @@ Kohbor account sign-in: adds `login.html` and the account step on `register.html
 | `index.html` | Everyone | Landing page: what Kohbor is, one match in seven moments, every feature with an honest status label, what it refuses to do, what goes online, how to join, what's new, questions |
 | `register.html` | From every "join the queue" button | Consent, then Google sign-in through Supabase Auth, then a queue ticket (place in the queue, or "invited") |
 | `get.html#<key>` | Only from the emailed invitation link | Asks the download function for a short-lived installer link and starts the download. No page links here (owner decision in `docs/design/ALPHA-LAUNCH.md`) |
+| `login.html` | Opened by the desktop app | Account name and password, then back to the app. Thai and English are separate views: `?lang=` from the app, else the site's saved choice, else Thai |
 | `changelog.html` | From "What's new" links | Release notes and the feature-by-version table. Updated every release |
 | `admin.html` | Owner only, not linked | Queue management. Not changed by this work |
 

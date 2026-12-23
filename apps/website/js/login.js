@@ -1,6 +1,6 @@
 // Sign-in page opened by the desktop app. The password goes to the kohbor-login function; this page
 // gets a one-time code that only the app can use, and hands it to the app on this PC (127.0.0.1).
-// Nothing is stored. No cookies, no tracking.
+// Only the chosen language is stored (localStorage). No cookies, no tracking.
 (function () {
   'use strict';
   var SB = 'https://wmmvawvfnwdfzxvumlfc.supabase.co';
@@ -12,13 +12,33 @@
   // The address the code goes to is built here from a number only; the link cannot choose a host.
   var fromApp = /^[0-9]{4,5}$/.test(port) && +port >= 1024 && +port <= 65535 && TOKEN.test(state) && TOKEN.test(challenge);
   var TEXT = {
-    open: 'เปิดหน้านี้จากแอปเกาะเบาะ กดปุ่ม Login with Kohbor · Open this page from the Kohbor app.',
-    wait: 'กำลังตรวจ… · Checking…',
-    bad_credentials: 'ชื่อบัญชีหรือรหัสผ่านไม่ถูกต้อง · The account name or password is not right.',
-    too_many: 'ลองบ่อยเกินไป รอสักครู่ · Too many tries. Wait a while.',
-    unavailable: 'ระบบบัญชีไม่ตอบ ลองใหม่ · The account service did not answer. Try again.'
+    open: { th: 'เปิดหน้านี้จากแอปเกาะเบาะ โดยกดปุ่ม Login with Kohbor', en: 'Open this page from the Kohbor app, with its Login with Kohbor button.' },
+    wait: { th: 'กำลังตรวจ…', en: 'Checking…' },
+    bad_credentials: { th: 'ชื่อบัญชีหรือรหัสผ่านไม่ถูกต้อง', en: 'The account name or password is not right.' },
+    too_many: { th: 'ลองบ่อยเกินไป รอสักครู่', en: 'Too many tries. Wait a while.' },
+    unavailable: { th: 'ระบบบัญชีไม่ตอบ ลองใหม่', en: 'The account service did not answer. Try again.' }
   };
-  function say(key) { $('lgMsg').textContent = TEXT[key] || TEXT.unavailable; }
+  // The language: what the app asked for (?lang=), else what was last chosen on this site, else Thai.
+  var root = document.documentElement;
+  var lang = q.get('lang');
+  if (lang !== 'th' && lang !== 'en') {
+    try { lang = localStorage.getItem('kohbor.lang') === 'en' ? 'en' : 'th'; } catch (e) { lang = 'th'; }
+  }
+  var shown = null;
+  function say(key) {
+    shown = key;
+    $('lgMsg').textContent = key ? (TEXT[key] || TEXT.unavailable)[lang] : '';
+  }
+  function setLang(l) {
+    lang = l; root.dataset.lang = l; root.lang = l;
+    try { localStorage.setItem('kohbor.lang', l); } catch (e) { /* private mode */ }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === l)); });
+    var title = document.body.getAttribute('data-title-' + l);
+    if (title) document.title = title;
+    say(shown);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.addEventListener('click', function () { setLang(b.dataset.setLang); }); });
+  setLang(lang);
   if (!fromApp) { say('open'); $('lgGo').disabled = true; }
   var busy = false;
   $('lgForm').addEventListener('submit', function (e) {

@@ -154,6 +154,10 @@
 .gate-actions button { min-height: var(--target-min); padding: 8px 16px; border: 1px solid var(--line-strong); border-radius: var(--r-control); background: var(--raised); color: var(--text); font: inherit; cursor: pointer; }
 .gate-actions .gate-primary { min-height: 44px; border-color: var(--accent); background: var(--accent); color: var(--ground); font-weight: 700; }
 .gate-actions button:disabled { border-style: dashed; opacity: .68; cursor: default; }
+.gate-language { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.gate-language button { min-width: 88px; min-height: var(--target-min); padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: var(--r-control); background: transparent; color: var(--text-2); font: inherit; cursor: pointer; }
+.gate-language button[aria-pressed="true"] { background: var(--raised); color: var(--text); font-weight: 700; }
+.gate-language button:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .gate-g10 { color: var(--text-2); font-size: var(--fs-detail); line-height: var(--lh-thai); }
 .gate-g10 p { margin: 0; }
 .gate-g10-title { font-weight: 700; }

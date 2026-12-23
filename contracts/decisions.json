@@ -4463,6 +4463,25 @@
         "DEC-GSI-INTAKE",
         "DEC-SESSION"
       ]
+    },
+    {
+      "id": "DEC-APP-LANGUAGE-20261223",
+      "status": "decided",
+      "milestone": "M1",
+      "blocks": "Which languages the sign-up and download pages, the installer and the app's first window offer, and the app's default language.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-23",
+      "channel": "owner request relayed verbatim by the coordinating session, then an owner reply in the implementing session chat, 2026-12-23; recorded by an agent.",
+      "owner_words": "ช่วยทำส่วนของการเลือกภาษาเป็นภาษาไทยกับอังกฤษแยกกันโดยเพิ่มภาษาอังกฤษคู่ขนานเข้าไปในตัวเว็บไซต์ในกระบวนการสมัครดาวน์โหลดและพอโหลดแอปพลิเคชันติดตั้ง setting ขอเป็นภาษาอังกฤษหน้า pop up แรกเป็นภาษาอังกฤษแล้วก็มีให้กดเปลี่ยนภาษาซึ่งการเปลี่ยนภาษาตรงนั้นคือตัวกำหนดภาษาเริ่มต้นของแอปพลิเคชันที่จะตั้งนั้น / เอาเข้า alpha 8",
+      "decision": "Thai and English are separate views on the sign-up and download pages. The installer is in English. The first app window opens in English with a language switch; the choice is saved and is the app default. Included in 0.4.0-alpha.8. English-only installer, the website's own Thai default and English for installs without a saved settings file are agent readings. The approval does not cover a merge, a deployment or a release.",
+      "reason": "Owner request.",
+      "alternatives_considered": [
+        "Keep Thai as the app default (rejected by the request)."
+      ],
+      "affected_need_ids": [],
+      "affected_requirement_ids": [],
+      "related": []
     }
   ]
 }

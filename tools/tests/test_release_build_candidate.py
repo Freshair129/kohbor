@@ -136,7 +136,7 @@ class BuildCandidateTests(unittest.TestCase):
         self.assertTrue(override["bundle"]["active"])
         self.assertEqual(override["bundle"]["targets"], ["nsis"])
         self.assertTrue(override["bundle"]["createUpdaterArtifacts"])
-        self.assertEqual(override["bundle"]["windows"]["nsis"]["languages"], ["English", "Thai"])
+        self.assertEqual(override["bundle"]["windows"]["nsis"]["languages"], ["English"])
 
     def test_rejects_malformed_expected_cargo_lock_hash(self) -> None:
         stderr = io.StringIO()

@@ -293,7 +293,7 @@ fn runtime_path(dir: &Path) -> PathBuf {
 }
 
 pub(crate) fn default_settings() -> Value {
-    json!({"schema_version": "1.0.0", "revision": 1, "locale": "th",
+    json!({"schema_version": "1.0.0", "revision": 1, "locale": "en",
            "replay_auto_fetch_enabled": false,
            "topbar_reader_enabled": true,
            "gsi": {"game_dir": null, "port": null, "config_sha256": null, "token_ref": null}})

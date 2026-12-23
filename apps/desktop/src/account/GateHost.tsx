@@ -27,7 +27,13 @@ function acknowledgeG10(): void {
  * With a gate that is not open it replaces the shell with a gate screen. The native side stays the
  * authority: this only reflects it, and polls for transitions while a gate exists.
  */
-export function GateHost({ port, locale, children }: { port: AccountPort; locale: GateLocale; children?: ReactNode }) {
+export function GateHost({ port, locale, onLocaleChange, localeSaveFailed = false, children }: {
+  port: AccountPort;
+  locale: GateLocale;
+  onLocaleChange?: (locale: GateLocale) => void;
+  localeSaveFailed?: boolean;
+  children?: ReactNode;
+}) {
   const snapshot = useAccountSnapshot(port);
   const gate = snapshot.gate;
   const present = gate !== undefined;
@@ -55,6 +61,7 @@ export function GateHost({ port, locale, children }: { port: AccountPort; locale
       <GateScreen
         screen={screen}
         locale={locale}
+        onLocaleChange={onLocaleChange}
         validityDays={GATE_VALIDITY_DAYS}
         g10={screen === "G1" && !g10Seen ? "guest" : null}
         onSignIn={() => { dismiss(); void port.signIn(); }}
@@ -62,7 +69,8 @@ export function GateHost({ port, locale, children }: { port: AccountPort; locale
         onCancel={() => { void port.cancelHandoff(); }}
         onClose={() => port.closeWindow?.()}
         onDrag={() => port.dragWindow?.()}
-        notice={snapshot.notice === "cancelled" || snapshot.requestFailed ? gateCopy(locale, "form.failed") : null}
+        notice={localeSaveFailed ? gateCopy(locale, "form.language_failed")
+          : snapshot.notice === "cancelled" || snapshot.requestFailed ? gateCopy(locale, "form.failed") : null}
       />
     );
   }

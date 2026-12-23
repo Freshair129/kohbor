@@ -178,3 +178,15 @@ test("G4b and G10 never add a dialog", async () => {
   const html = render(React.createElement(hostModule.GateHost, { port, locale: "th" }, shell));
   assert.doesNotMatch(html, /role="(alert)?dialog"|aria-modal/);
 });
+
+test("every gate screen offers both languages and marks the current one", () => {
+  for (const screen of ["G1", "G2", "G3", "G5", "G6", "G7"]) {
+    for (const locale of ["en", "th"]) {
+      const html = render(React.createElement(screenModule.GateScreen, { ...screenProps(screen), locale, onLocaleChange: () => {} }));
+      assert.match(html, />English<\/button>/);
+      assert.match(html, />ไทย<\/button>/);
+      assert.match(html, new RegExp(`lang="${locale}"[^>]*aria-pressed="true"`));
+      assert.equal(html.match(/aria-pressed="true"/g)?.length, 1);
+    }
+  }
+});

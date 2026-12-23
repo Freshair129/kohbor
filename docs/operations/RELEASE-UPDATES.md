@@ -16,6 +16,7 @@ This runbook prepares a signed NSIS installer and its Tauri updater manifest. Th
 ## Version and signing rules
 
 - Every release must have a strictly higher SemVer than the latest version already offered to users. The updater rejects equal or older versions. The release version is read from the workspace `Cargo.toml`; pass the currently offered version as the required `--previous-version` to `build_candidate.py`, which checks SemVer 2.0 precedence including prerelease identifiers.
+- The NSIS installer is in English only (`tools/release/release.conf.json`, DEC-APP-LANGUAGE-20261223).
 - The NSIS installer is per-user (`currentUser`) so passive updates do not need elevation. It uses the small WebView2 download bootstrapper; if the Evergreen runtime is missing, initial installation needs internet access.
 - The owner keeps the updater private key and password on the owner's machine. In the owner's PowerShell session, set either `TAURI_SIGNING_PRIVATE_KEY` or `TAURI_SIGNING_PRIVATE_KEY_PATH`, plus `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, from the owner's protected secret source. Do not put values in command arguments, scripts, files, logs, screenshots or chat. The build helper checks only that the required names are set and passes the environment to Tauri.
 - Check variable names without displaying values:

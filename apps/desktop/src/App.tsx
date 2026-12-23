@@ -48,6 +48,7 @@ import { accountPortForEnvironment } from "./account/tauriAccountPort";
 import { useAccount, useAccountSnapshot } from "./account/useAccount";
 import { GateHost } from "./account/GateHost";
 import { useGateLocale } from "./account/useGateLocale";
+import { DEFAULT_LOCALE } from "./appLocale";
 import { VolumeToast } from "./VolumeToast";
 import { OrbSettings } from "./orb/OrbSettings";
 import { DraftSettings } from "./draft/DraftSettings";
@@ -115,7 +116,8 @@ export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: A
   const gatePresent = useAccountSnapshot(accountPort).gate !== undefined;
   const gateLocale = useGateLocale(gatePresent);
   return (
-    <GateHost port={accountPort} locale={gateLocale}>
+    <GateHost port={accountPort} locale={gateLocale.locale} onLocaleChange={gateLocale.chooseLocale}
+      localeSaveFailed={gateLocale.saveFailed}>
       <AppShell devScenarioSwitcher={devScenarioSwitcher} accountPort={accountPort} />
     </GateHost>
   );
@@ -165,7 +167,7 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
   const latestHostLost = useRef(hostLost);
   latestStatus.current = status;
   latestHostLost.current = hostLost;
-  const displayLocale: Locale = settings?.locale ?? "th";
+  const displayLocale: Locale = settings?.locale ?? DEFAULT_LOCALE;
   const text = copy(displayLocale);
   const headerState = deriveHeaderState(
     status,
