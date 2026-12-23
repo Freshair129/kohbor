@@ -808,8 +808,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/host.rs",
-      "bytes": 56106,
-      "sha256": "5b3cbcbfc3bdbf4ea0d52216fffc773e664ac0b6dab9e3dd001c3ac4cdf097b2"
+      "bytes": 59359,
+      "sha256": "5fc4a1c69e524a2532c50ab5ea27fd66ec89143f41bc8f8764ec17c38cf10a28"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/ids.rs",
@@ -1093,8 +1093,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/opendota.rs",
-      "bytes": 58806,
-      "sha256": "21eac1cb27843ab5f4767908255a8464eeba328eea303af2ad94fc873aafc259"
+      "bytes": 77979,
+      "sha256": "ea9a4b7d1149c469d49b28dcbb39641ed578bf6bff59694b8069309e7683eb12"
     },
     {
       "path": "apps/desktop/src-tauri/src/orb/host.rs",
@@ -1208,8 +1208,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/update.rs",
-      "bytes": 46837,
-      "sha256": "e5b85c1a1d1188c8fc2d2f8778c297d755f9353ecbab7dafc3066ccde4b6dd90"
+      "bytes": 46841,
+      "sha256": "e8b5aac7c5d100a4f90dba6a4ac0c58cdca0086950956add47a34cabbbd51da0"
     },
     {
       "path": "apps/desktop/src-tauri/src/update/plugin.rs",
@@ -13883,8 +13883,8 @@
     },
     {
       "path": "apps/desktop/src/lab/uiEvidenceModel.ts",
-      "bytes": 13494,
-      "sha256": "08e0f7d6dd53d7bca981e4304b790400d15cc4109222323d062a13b93ed987de"
+      "bytes": 13633,
+      "sha256": "7cf1e006abf0778240828c57ce9c038e87d802eaa56dd881187888debd71e69f"
     },
     {
       "path": "apps/desktop/src/lab/uiEvidenceReporter.ts",
@@ -15073,13 +15073,13 @@
     },
     {
       "path": "apps/desktop/src/shell/updateCopy.ts",
-      "bytes": 6745,
-      "sha256": "9353061e39ffb44f63c87190a689c5eae63092386cc7aaecc83d56247f058338"
+      "bytes": 6768,
+      "sha256": "1c53f93c207b5d0e1cb27670798634ddb797bb17bcb05a7371b07e838f34341e"
     },
     {
       "path": "apps/desktop/src/shell/updateModel.ts",
-      "bytes": 7732,
-      "sha256": "047883ea0a28c52c3bd40cadfa2179f9b17785d2f84c2a1883ed2e59a8877534"
+      "bytes": 7739,
+      "sha256": "e565a6e33fece132b6f9be653a911b86a0974cfc220bddc59c7a0b312aab6e02"
     },
     {
       "path": "apps/desktop/src/shell/updateStatusStore.ts",
@@ -15560,6 +15560,11 @@
       "path": "apps/desktop/tests/fixtures/analyticsBundleFixture.mjs",
       "bytes": 5978,
       "sha256": "6bbced0f0166ac7b4d26bdc33d95ac94f3296e8c32b9359560646cec86124b1e"
+    },
+    {
+      "path": "apps/desktop/tests/fixtures/lab-ui-evidence-status.json",
+      "bytes": 1611,
+      "sha256": "ba3abfccca22c55cd631ee5ff1235243776f5807adf6735941cbdcae26f15ffb"
     },
     {
       "path": "apps/desktop/tests/fixtures/layout-clamp-cases.json",
@@ -16103,13 +16108,13 @@
     },
     {
       "path": "apps/desktop/tests/ui-evidence.test.ts",
-      "bytes": 18285,
-      "sha256": "96d0c41a05007ddf56de378ff95b4aafa524937016913256fcc7951902ca214e"
+      "bytes": 19037,
+      "sha256": "bde11bd3f62b69674fcba6f988310a6ac217c1410bea1170b39146ec352e509b"
     },
     {
       "path": "apps/desktop/tests/update-release-page.test.ts",
-      "bytes": 4996,
-      "sha256": "d43f15b9f2acf59235560696726943fb78cecbcd1dfdd1e8ba6f4e6494e154bd"
+      "bytes": 5004,
+      "sha256": "404e6d5cdbaf76ccfe722de8d44c50b8f2b633f6eda4677ae2793653ee5b75d6"
     },
     {
       "path": "apps/desktop/tests/update.test.ts",

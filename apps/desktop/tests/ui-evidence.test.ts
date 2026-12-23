@@ -78,6 +78,7 @@ function serviceSnapshot(overrides: Record<string, unknown> = {}) {
     totalCapBytes: 1_000_000_000,
     skipCounts: { spacing: 2 },
     lastError: null,
+    observerError: null,
     internalErrorCount: 0,
     lastSetTime: "2026-12-22T12:35:00.000Z",
     currentTopologyClass: "two_monitor_split",
@@ -87,6 +88,16 @@ function serviceSnapshot(overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
 }
+
+// The fixture is the host's reply: a Rust test in lab_ui_evidence/host.rs builds the same value, so a field or
+// skip reason added on either side fails one of the two tests instead of silently blanking the Lab UI.
+test("the status parser accepts the reply the host actually builds", () => {
+  const reply = JSON.parse(readFileSync(new URL("./fixtures/lab-ui-evidence-status.json", import.meta.url), "utf8")) as unknown;
+  const status = parseUiEvidenceStatus(reply);
+  assert.ok(status, "the host reply must parse, or the chip and the screen reporter never start");
+  assert.equal(status.service?.snapshot.observerError, "UI_EVIDENCE_OBSERVER_FAILED");
+  assert.equal(status.service?.snapshot.skipCounts.no_capture, 1);
+});
 
 test("buildReport maps renderer state to closed enums, numbers and booleans only", () => {
   const report = buildReport({

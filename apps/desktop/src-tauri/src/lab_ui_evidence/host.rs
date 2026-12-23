@@ -784,11 +784,26 @@ mod windows {
     }
 }
 
+/// SHA-256 and size of the running executable, read once: an evidence run is bound to its artifact by these.
+fn exe_identity() -> (Option<String>, Option<u64>) {
+    static IDENTITY: OnceLock<(Option<String>, Option<u64>)> = OnceLock::new();
+    IDENTITY
+        .get_or_init(|| match std::env::current_exe().and_then(std::fs::read) {
+            Ok(bytes) => (
+                Some(crate::util::sha256_hex(&bytes)),
+                Some(bytes.len() as u64),
+            ),
+            Err(_) => (None, None),
+        })
+        .clone()
+}
+
 fn build_info() -> BuildInfo {
     let version = crate::version::AppVersion::current();
     let git = version.git_commit.as_deref();
     let git_dirty = git.map(|value| value.ends_with("-dirty"));
     let git_sha_short = git.map(|value| value.strip_suffix("-dirty").unwrap_or(value).to_owned());
+    let (exe_sha256, exe_bytes) = exe_identity();
     BuildInfo {
         app_version: version.version.to_owned(),
         git_sha_short,
@@ -800,8 +815,8 @@ fn build_info() -> BuildInfo {
         } else {
             BuildProfile::Debug
         },
-        exe_sha256: None,
-        exe_bytes: None,
+        exe_sha256,
+        exe_bytes,
         machine_tag: None,
         os_build: None,
         environment: SwitchEnvironment {
@@ -1424,6 +1439,74 @@ mod tests {
         let serialized = value.to_string();
         assert!(!serialized.contains("SENTINEL_HOME_PATH"));
         assert!(!serialized.contains("SENTINEL_WINDOW_TITLE"));
+    }
+
+    #[test]
+    fn the_run_record_is_bound_to_the_running_executable() {
+        let build = build_info();
+        let exe = std::env::current_exe().expect("test executable path");
+        let bytes = fs::read(&exe).expect("test executable is readable");
+        assert_eq!(build.exe_bytes, Some(bytes.len() as u64));
+        assert_eq!(
+            build.exe_sha256.as_deref(),
+            Some(crate::util::sha256_hex(&bytes).as_str())
+        );
+    }
+
+    #[test]
+    fn status_value_is_the_reply_the_screen_parser_is_tested_against() {
+        let load = ConfigLoad {
+            config: UiEvidenceConfig {
+                enabled: true,
+                ..UiEvidenceConfig::default()
+            },
+            problem: None,
+        };
+        // Every field is named, so a new one does not compile until the shared fixture has it too.
+        let snapshot = StatusSnapshot {
+            enabled: true,
+            source: "saved_setting".to_owned(),
+            environment_notice: None,
+            run_id: Some("20261223T000000Z-uie-nosha-01234".to_owned()),
+            sets_saved: 3,
+            bytes_this_run: 1_500_000,
+            total_bytes: 12_000_000,
+            total_cap_bytes: 1_000_000_000,
+            skip_counts: [
+                "disabled",
+                "duplicate",
+                "kind_cap",
+                "spacing",
+                "rate",
+                "busy",
+                "auto_sets",
+                "manual_sets",
+                "run_bytes",
+                "total_cap",
+                "flap_suppressed",
+                "no_capture",
+            ]
+            .into_iter()
+            .map(|reason| (reason.to_owned(), 1))
+            .collect(),
+            last_error: Some("UI_EVIDENCE_OBSERVER_FAILED".to_owned()),
+            observer_error: Some("UI_EVIDENCE_OBSERVER_FAILED".to_owned()),
+            internal_error_count: 1,
+            last_set_time: Some("2026-12-23T00:00:00.000Z".to_owned()),
+            current_topology_class: Some("kohbor_only".to_owned()),
+            run_budget_reached: false,
+            cap_reached: false,
+            viewer_stale: false,
+        };
+        let mut value = status_value(&load, None, Some(snapshot), Path::new("ui-evidence"), true);
+        // The rejection counters come from a process-wide store that other tests also write.
+        value["rendererReportsRejected"] = json!(0);
+        value["rendererReportRejectionReason"] = Value::Null;
+        let fixture: Value = serde_json::from_str(include_str!(
+            "../../../tests/fixtures/lab-ui-evidence-status.json"
+        ))
+        .expect("status fixture is JSON");
+        assert_eq!(value, fixture);
     }
 
     #[test]

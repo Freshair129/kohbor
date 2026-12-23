@@ -38,8 +38,8 @@ function recorder(replies: Record<string, unknown>) {
 
 test("release page reply parser is strict", () => {
   assert.deepEqual(
-    parseReleasePageReply({ opened: true, reason: null, url: "https://github.com/Freshair129/kohbor/releases/latest" }),
-    { opened: true, reason: null, url: "https://github.com/Freshair129/kohbor/releases/latest" },
+    parseReleasePageReply({ opened: true, reason: null, url: "https://kohbor-site-prototype.vercel.app/changelog.html" }),
+    { opened: true, reason: null, url: "https://kohbor-site-prototype.vercel.app/changelog.html" },
   );
   assert.deepEqual(parseReleasePageReply({ opened: false, reason: "MATCH_ACTIVE", url: null }), { opened: false, reason: "MATCH_ACTIVE", url: null });
   for (const bad of [null, [], {}, { opened: "yes", reason: null, url: null }, { opened: true, reason: 1, url: null }, { opened: true, reason: null, url: 5 }, { opened: true, reason: null, url: null, extra: 1 }]) {
@@ -58,14 +58,14 @@ test("release page messages: opened, match refusal, any other failure, nothing y
 test("store: mounting only reads the status, opening the page is an explicit user action", async () => {
   const { calls, invoke } = recorder({
     update_status: NOT_CONFIGURED,
-    update_open_release_page: { opened: true, reason: null, url: "https://github.com/Freshair129/kohbor/releases/latest" },
+    update_open_release_page: { opened: true, reason: null, url: "https://kohbor-site-prototype.vercel.app/changelog.html" },
   });
   const store = createUpdateStatusStore(invoke as never);
   await store.mount();
   assert.deepEqual(calls, ["update_status"], "no automatic check or page open on mount");
   await store.openReleasePage();
   assert.deepEqual(calls, ["update_status", "update_open_release_page"]);
-  assert.deepEqual(store.getSnapshot().page, { opened: true, reason: null, url: "https://github.com/Freshair129/kohbor/releases/latest" });
+  assert.deepEqual(store.getSnapshot().page, { opened: true, reason: null, url: "https://kohbor-site-prototype.vercel.app/changelog.html" });
   assert.equal(store.getSnapshot().pending, null);
 });
 
