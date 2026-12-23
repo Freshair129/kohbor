@@ -2,7 +2,7 @@
   "schema_version": "1.3.0",
   "spec_version": "0.3.6",
   "status": "draft",
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "all_new_build_evidence": "NOT_RUN",
   "target_milestone_rule": "Earliest docs/delivery/SDP.md milestone that must deliver an implementation of the requirement. Planning metadata only: it does not change scope, priority or acceptance, and final release acceptance remains M8.",
   "requirements": [
@@ -11369,6 +11369,78 @@
         "docs/design/SDD.md",
         "docs/design/KOHBOR-LAB.md",
         "docs/design/DDD.md"
+      ],
+      "primary_design_component_id": "CMP-RECORDER",
+      "diagram_ids": [],
+      "diagram_refs": []
+    },
+    {
+      "id": "LAB-004",
+      "title": "Lab-only full match recorder",
+      "module": "lab",
+      "scope": "extension",
+      "priority": "P1",
+      "target_milestone": "M3",
+      "basis": "owner_instruction",
+      "decision_basis": "Owner instruction and approval in chat 2026-12-23 (record everything of a played match and filter later; keep the match id on this PC to join the replay; record the run id and the Kohbor and Dota builds for querying), DEC-LAB-MATCH-RECORDER, recorded by an agent in DECISION-LOG.md",
+      "statement": "Only in a build with the Lab feature, only while the Lab gate (KOHBOR_LAB=1) is on, and only while the Lab recorder switch is on (off by default, saved per device, with a visible header chip while it is on), Kohbor shall record each played game to local app data `lab/match-recorder/`: every admitted game-state payload with its wall-clock time, after removal of the authentication token, account identifiers, player names, chat text and wearables; and a header and footer that state the run id, the recording id, the Kohbor build (version, short revision, dirty state, executable SHA-256), the installed Dota build read from the game files at the start and the end of the recording, the drop count and the stop reason. The match id is kept. Recordings are never uploaded, never logged with content or a path, and never committed. Saving is limited per recording and in total; at a limit saving stops and nothing is deleted automatically. Recordings are diagnostic only and are never acceptance evidence of any class.",
+      "failure_behavior": "With the build feature, the Lab gate or the switch off, nothing is created and nothing runs. Recording never delays the game-state intake: a full queue drops the payload and counts it. A missing footer means the recording ended for an unknown reason. A Dota build that cannot be read is stated as unavailable, and a change between start and end is stated; no remembered or default value is used. A write failure or a limit stops the recording and states why.",
+      "acceptance": {
+        "scenario_id": "AC-LAB-004",
+        "given": "the switch off and on, synthetic game-state payloads that carry a token, account identifiers, player names and chat at several depths, a temporary folder, small limits, a full queue, a missing and a changed Dota version file, and a recording that ends without a footer",
+        "when": "payloads are admitted",
+        "then": "only with the build feature, the Lab gate and the switch all on are recordings written, no removed value appears in any file, the match id is kept, dropped payloads are counted, limits stop without deleting anything, the builds are stated or marked unavailable, and the release build does not contain the feature"
+      },
+      "verification": {
+        "required_evidence": [
+          "synthetic",
+          "native"
+        ],
+        "new_build_status": "NOT_RUN",
+        "procedure_refs": [
+          "docs/quality/TEST-PLAN.md"
+        ],
+        "implementation_refs": [
+          "apps/desktop/src-tauri/src/lab_match_recorder/mod.rs",
+          "apps/desktop/src-tauri/src/lab_match_recorder/config.rs",
+          "apps/desktop/src-tauri/src/lab_match_recorder/dota_build.rs",
+          "apps/desktop/src-tauri/src/lab_match_recorder/recorder.rs",
+          "apps/desktop/src-tauri/src/lab_match_recorder/redact.rs",
+          "apps/desktop/src-tauri/src/lab_match_recorder/service.rs",
+          "apps/desktop/src-tauri/src/lab_match_recorder/tests.rs",
+          "apps/desktop/src-tauri/src/intake.rs",
+          "apps/desktop/src-tauri/src/lab.rs",
+          "apps/desktop/src-tauri/src/lib.rs",
+          "apps/desktop/src-tauri/tests/command_acl.rs",
+          "apps/desktop/src-tauri/tests/lab_match_recorder_release_gate.rs",
+          "apps/desktop/src/lab/matchRecorderModel.ts",
+          "apps/desktop/src/lab/MatchRecorderPanel.tsx",
+          "apps/desktop/src/lab/MatchRecorderChip.tsx",
+          "apps/desktop/src/lab/labRuntime.ts",
+          "apps/desktop/tests/match-recorder.test.ts"
+        ],
+        "evidence_refs": [],
+        "procedure_ids": [
+          "TP-20"
+        ]
+      },
+      "contract_refs": [],
+      "spec_refs": [
+        "docs/design/KOHBOR-LAB.md",
+        "docs/security/SECURITY-PRIVACY.md",
+        "docs/governance/DECISION-LOG.md"
+      ],
+      "open_decisions": [],
+      "implementation_freedom": "Record from the existing intake only; do not add upload, telemetry, automatic deletion, another GSI configuration, database work while the game runs, or any use of a recording as acceptance evidence. File and database layout follow the design.",
+      "product_need_ids": [
+        "PN-002"
+      ],
+      "design_component_ids": [
+        "CMP-RECORDER"
+      ],
+      "design_refs": [
+        "docs/design/SDD.md",
+        "docs/design/KOHBOR-LAB.md"
       ],
       "primary_design_component_id": "CMP-RECORDER",
       "diagram_ids": [],

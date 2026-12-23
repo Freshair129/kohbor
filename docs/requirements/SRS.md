@@ -3851,6 +3851,24 @@ Only in a build with the Lab feature, only while the Lab gate (KOHBOR_LAB=1) is 
 
 **Implementation freedom:** Capture only the two monitors and the control window's view named in the statement, with existing or spike-confirmed dependencies; do not add video, a timer trigger, redaction, upload, telemetry, automatic deletion, OCR or image comparison, a capture-host change, or any use of the images as acceptance evidence.
 
+#### LAB-004 — Lab-only full match recorder
+
+**Scope:** extension · **Priority:** P1 · **Target milestone:** M3 · **Basis:** owner_instruction / Owner instruction and approval in chat 2026-12-23 (record everything of a played match and filter later; keep the match id on this PC to join the replay; record the run id and the Kohbor and Dota builds for querying), DEC-LAB-MATCH-RECORDER, recorded by an agent in DECISION-LOG.md
+
+**Product needs:** PN-002 · **Primary design:** CMP-RECORDER · **Design components:** CMP-RECORDER
+
+Only in a build with the Lab feature, only while the Lab gate (KOHBOR_LAB=1) is on, and only while the Lab recorder switch is on (off by default, saved per device, with a visible header chip while it is on), Kohbor shall record each played game to local app data `lab/match-recorder/`: every admitted game-state payload with its wall-clock time, after removal of the authentication token, account identifiers, player names, chat text and wearables; and a header and footer that state the run id, the recording id, the Kohbor build (version, short revision, dirty state, executable SHA-256), the installed Dota build read from the game files at the start and the end of the recording, the drop count and the stop reason. The match id is kept. Recordings are never uploaded, never logged with content or a path, and never committed. Saving is limited per recording and in total; at a limit saving stops and nothing is deleted automatically. Recordings are diagnostic only and are never acceptance evidence of any class.
+
+**Failure behavior:** With the build feature, the Lab gate or the switch off, nothing is created and nothing runs. Recording never delays the game-state intake: a full queue drops the payload and counts it. A missing footer means the recording ended for an unknown reason. A Dota build that cannot be read is stated as unavailable, and a change between start and end is stated; no remembered or default value is used. A write failure or a limit stops the recording and states why.
+
+**AC-LAB-004:** Given the switch off and on, synthetic game-state payloads that carry a token, account identifiers, player names and chat at several depths, a temporary folder, small limits, a full queue, a missing and a changed Dota version file, and a recording that ends without a footer; when payloads are admitted; then only with the build feature, the Lab gate and the switch all on are recordings written, no removed value appears in any file, the match id is kept, dropped payloads are counted, limits stop without deleting anything, the builds are stated or marked unavailable, and the release build does not contain the feature.
+
+**Verification:** synthetic, native; procedures TP-20; status NOT_RUN.
+
+**Elaboration:** [KOHBOR-LAB.md](../design/KOHBOR-LAB.md), [SECURITY-PRIVACY.md](../security/SECURITY-PRIVACY.md), [DECISION-LOG.md](../governance/DECISION-LOG.md)
+
+**Implementation freedom:** Record from the existing intake only; do not add upload, telemetry, automatic deletion, another GSI configuration, database work while the game runs, or any use of a recording as acceptance evidence. File and database layout follow the design.
+
 ### ONLINE
 
 #### ONLINE-001 — Kohbor Online opt-in

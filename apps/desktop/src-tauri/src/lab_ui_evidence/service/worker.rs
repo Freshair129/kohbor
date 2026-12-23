@@ -1873,11 +1873,6 @@ impl Worker {
                 .kohbor_hide_overlays_from_capture
                 .clone(),
         };
-        let sha_known = build.git_sha_short.is_some() && build.git_dirty.is_some();
-        let features = BuildFeatures {
-            lab: true,
-            demo: true,
-        };
         let config = ConfigRecord {
             triggers: self
                 .config
@@ -1899,26 +1894,7 @@ impl Worker {
             run_kind: "app_launch".to_owned(),
             started_at_utc: started_at_utc.clone(),
             started_unix_ms: self.deps.clock.unix_ms(),
-            build: BuildRecord {
-                app_version: build.app_version.clone(),
-                git_sha_short: Nullable(if sha_known {
-                    build.git_sha_short.clone()
-                } else {
-                    None
-                }),
-                git_dirty: Nullable(if sha_known { build.git_dirty } else { None }),
-                source_revision_full: Nullable(build.source_revision_full.clone()),
-                build_date: Nullable(build.build_date.clone()),
-                profile: build.profile,
-                features,
-                exe_sha256: Nullable(build.exe_sha256.clone()),
-                exe_sha256_state: if build.exe_sha256.is_some() {
-                    ExeSha256State::Hashed
-                } else {
-                    ExeSha256State::Unreadable
-                },
-                exe_bytes: Nullable(build.exe_bytes),
-            },
+            build: build.record(),
             machine: MachineRecord {
                 machine_tag: Nullable(build.machine_tag.clone()),
                 os_build: Nullable(build.os_build.clone()),

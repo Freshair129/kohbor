@@ -2177,6 +2177,9 @@ pub fn run() {
             lab::dev::lab_minimap_recorder_set,
             lab::dev::lab_minimap_recorder_delete,
             lab::dev::lab_minimap_recorder_open_folder,
+            lab::dev::lab_match_recorder_status,
+            lab::dev::lab_match_recorder_set,
+            lab::dev::lab_match_recorder_open_folder,
             lab::dev::lab_ui_evidence_status,
             lab::dev::lab_ui_evidence_report,
             lab::dev::lab_ui_evidence_set,
@@ -2212,6 +2215,12 @@ pub fn run() {
                     );
                     logging::flush();
                 };
+                // First, so the footer of a recording in progress is written.
+                #[cfg(feature = "lab")]
+                {
+                    shutdown_step("lab_match_recorder");
+                    lab::match_recorder::service::shutdown();
+                }
                 shutdown_step("capture_host");
                 capture_host::stop();
                 crate::log_info!("app", "exit", "Kohbor is exiting");

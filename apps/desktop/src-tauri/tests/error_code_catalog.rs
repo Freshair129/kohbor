@@ -539,6 +539,11 @@ const UNCATALOGUED: &[UncataloguedCode] = &[
         reason: "Pre-existing host literal; catalog amendment is outside this guard.",
     },
     UncataloguedCode {
+        code: "MATCH_RECORDER_FOLDER_MISSING",
+        sources: &["src/lab.rs"],
+        reason: "LAB-004 Lab-only host literal; catalog amendment is outside this guard.",
+    },
+    UncataloguedCode {
         code: "UI_EVIDENCE_ALREADY_RUNNING",
         sources: &["src/lab.rs"],
         reason: "LAB-003 Lab-only host literal; catalog amendment is outside this guard.",

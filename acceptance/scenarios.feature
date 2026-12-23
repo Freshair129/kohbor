@@ -1122,6 +1122,13 @@ Feature: Brand-neutral desktop companion target behavior
     Then only with the build feature, the Lab gate and the switch all on are sets written, each with exactly the image roles of its topology, every missing image listed with a reason and no file, ids matching the grammar and surviving renaming through the fields and hashes inside the files, spacing, rate and cap limits skipping or stopping without deleting anything, the index verifying up to every simulated crash point, host facts and renderer reports kept separate, no trigger driven by a timer, and the release build not containing the feature
     And failure behavior is: With the build feature, the Lab gate or the saved switch off, nothing is created and nothing runs. An image that cannot be captured, or that is a single colour, is not written and is listed with its reason; the rest of the set is saved, and no empty, black or placeholder file stands in for it. A busy worker, a spacing rule or a limit skips the trigger without waiting and counts it. A write failure or a full disk removes the unfinished set, stops saving for the run and reports it once. A crash never invalidates sets saved earlier. A renderer report that is invalid is rejected; one that is stale or contradicts the host is stored as such and never presented as a host fact. Unknown values are null with the reason, never a default that looks like a measurement.
 
+  @LAB-004 @extension
+  Scenario: AC-LAB-004 Lab-only full match recorder
+    Given the switch off and on, synthetic game-state payloads that carry a token, account identifiers, player names and chat at several depths, a temporary folder, small limits, a full queue, a missing and a changed Dota version file, and a recording that ends without a footer
+    When payloads are admitted
+    Then only with the build feature, the Lab gate and the switch all on are recordings written, no removed value appears in any file, the match id is kept, dropped payloads are counted, limits stop without deleting anything, the builds are stated or marked unavailable, and the release build does not contain the feature
+    And failure behavior is: With the build feature, the Lab gate or the switch off, nothing is created and nothing runs. Recording never delays the game-state intake: a full queue drops the payload and counts it. A missing footer means the recording ended for an unknown reason. A Dota build that cannot be read is stated as unavailable, and a change between start and end is stated; no remembered or default value is used. A write failure or a limit stops the recording and states why.
+
   @ONLINE-001 @deferred
   Scenario: AC-ONLINE-001 Kohbor Online opt-in
     Given a signed-in account that has not accepted Kohbor Online

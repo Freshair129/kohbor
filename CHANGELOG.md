@@ -74,6 +74,8 @@ Built from `main` at commit d7028ff8, with the updater key introduced in 0.4.0-a
   digest read (#285, measurement for O-9; no match id or digest content); the pure core, topology probe and
   verify/pack tool for the automatic UI evidence sets of LAB-003 (#284, #286, #287). The Lab panel now has a switch
   for the capture (LAB-003, #336, #340, #345, #348); images of the Dota and Kohbor screens are saved on this PC only.
+  A Lab switch records every played game in full (LAB-004): game-state data with the Kohbor and Dota build, without
+  account ids, player names or chat, saved on this PC only.
 - Website: a new public landing page with sign-up, download and the 20-second film (#250). It is not part of the app.
 
 ### Changed

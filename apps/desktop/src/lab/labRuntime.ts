@@ -12,6 +12,8 @@ import {
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import { createReporter, UI_EVIDENCE_REPORTER_PULSE_MS } from "./uiEvidenceReporter.ts";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
+import { parseMatchRecorderStatus, type MatchRecorderStatus } from "./matchRecorderModel.ts";
+// @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import { parseMinimapRecorderStatus, type MinimapRecorderStatus } from "./minimapRecorderModel.ts";
 // @ts-ignore Node's built-in TypeScript loader requires the explicit source extension.
 import { parseDescription, parseTrace, type Description, type Trace } from "./labModel.ts";
@@ -239,6 +241,25 @@ export async function labUiEvidenceOpenViewer(): Promise<void> {
 export async function labUiEvidenceDeleteRun(runId: string): Promise<void> {
   await invoke<unknown>("lab_ui_evidence_delete_run", { runId });
   if (lastUiEvidenceRunSnapshot?.runId === runId) lastUiEvidenceRunSnapshot = null;
+}
+
+export async function labMatchRecorderStatus(): Promise<MatchRecorderStatus | null> {
+  if (!hostAvailable()) return null;
+  try {
+    return parseMatchRecorderStatus(await invoke<unknown>("lab_match_recorder_status"));
+  } catch {
+    return null;
+  }
+}
+
+export async function labMatchRecorderSet(enabled: boolean): Promise<MatchRecorderStatus> {
+  const status = parseMatchRecorderStatus(await invoke<unknown>("lab_match_recorder_set", { enabled }));
+  if (status === null) throw new Error("MATCH_RECORDER_BAD_RESPONSE");
+  return status;
+}
+
+export async function labMatchRecorderOpenFolder(): Promise<void> {
+  await invoke<void>("lab_match_recorder_open_folder");
 }
 
 function requestEvidenceAnimationFrame(callback: () => void): void {
