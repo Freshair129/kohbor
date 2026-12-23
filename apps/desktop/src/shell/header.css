@@ -86,57 +86,49 @@
 }
 .app[data-page="live"] .shell-status-chip-text { white-space: nowrap; }
 
-/* At 12px Command Deck text, 680px leaves room for the widest fixed labels
-   and realistic status values in both locales with the title and controls. */
-@container live-shell-tools (max-width: 680px) {
-  .app[data-page="live"] .shell-status-chip-separator,
-  .app[data-page="live"] .shell-status-chip-detail { display: none; }
+/* The chips never shrink into each other: statusFit.ts measures the line and adds one data-fit token per
+   step until they fit. Each chip keeps its full text in its tooltip. */
+.shell-status-chip-short { display: none; }
+.app[data-page="live"] .shell-page-head-tools .shell-status-items { flex: none; max-width: none; }
+.app[data-page="live"] .shell-page-head-tools .shell-status-item { flex: none; }
+.app[data-page="live"] .shell-status-line[data-fit~="detail"] .shell-status-chip-separator,
+.app[data-page="live"] .shell-status-line[data-fit~="detail"] .shell-status-chip-detail { display: none; }
+.app[data-page="live"] .shell-status-line[data-fit~="evidence"] .shell-status-item--ui-evidence .shell-status-chip-label { display: none; }
+.app[data-page="live"] .shell-status-line[data-fit~="evidence"] .shell-status-item--ui-evidence .shell-status-chip-short { display: inline; }
+.app[data-page="live"] .shell-status-line[data-fit~="capture"] .shell-status-item--capture .shell-status-chip-label { display: none; }
+.app[data-page="live"] .shell-status-line[data-fit~="age"] .shell-status-item--age .shell-status-chip-label { display: none; }
+.app[data-page="live"] .shell-status-line[data-fit~="phase"] .shell-status-item--phase .shell-status-chip-label { display: none; }
+.app[data-page="live"] .shell-status-line[data-fit~="gsi"] .shell-status-item--gsi .shell-status-chip-label { display: none; }
+.app[data-page="live"] .shell-status-line[data-fit~="dot"] .shell-status-item .shell-status-chip-label,
+.app[data-page="live"] .shell-status-line[data-fit~="dot"] .shell-status-item .shell-status-chip-short { display: none; }
+.app[data-page="live"] .shell-status-line[data-fit~="dot"] .shell-status-item .chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  min-width: 12px;
+  height: 12px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  gap: 0;
 }
-@container live-shell-tools (max-width: 640px) {
-  .app[data-page="live"] .shell-status-item--capture .shell-status-chip-label { display: none; }
+.app[data-page="live"] .shell-status-line[data-fit~="dot"] .shell-status-items { gap: 0; }
+.app[data-page="live"] .shell-status-line[data-fit~="dot"] .shell-status-item .chip-glyph {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--muted);
+  font-size: 0;
 }
-@container live-shell-tools (max-width: 600px) {
-  .app[data-page="live"] .shell-status-item--age .shell-status-chip-label { display: none; }
-}
-@container live-shell-tools (max-width: 560px) {
-  .app[data-page="live"] .shell-status-item--phase .shell-status-chip-label { display: none; }
-}
-@container live-shell-tools (max-width: 520px) {
-  .app[data-page="live"] .shell-status-item--gsi .shell-status-chip-label { display: none; }
-}
-@container live-shell-tools (max-width: 440px) {
-  .app[data-page="live"] .shell-status-chip-label,
-  .app[data-page="live"] .shell-status-chip-separator,
-  .app[data-page="live"] .shell-status-chip-detail { display: none; }
-  .app[data-page="live"] .shell-status-item .chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 12px;
-    min-width: 12px;
-    height: 12px;
-    padding: 0;
-    overflow: hidden;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    box-shadow: none;
-    gap: 0;
-  }
-  .app[data-page="live"] .shell-status-items { gap: 0; }
-  .app[data-page="live"] .shell-status-item .chip-glyph {
-    width: 12px;
-    height: 12px;
-    border: 0;
-    border-radius: 50%;
-    background: var(--muted);
-    font-size: 0;
-  }
-  .app[data-page="live"] .shell-status-item .chip-fresh .chip-glyph { background: var(--accent); }
-  .app[data-page="live"] .shell-status-item .chip-stale .chip-glyph { background: var(--stale); }
-  .app[data-page="live"] .shell-status-item .chip-warn .chip-glyph { background: var(--warning); }
-  .app[data-page="live"] .shell-status-item .chip-glyph::before { content: none; }
-}
+.app[data-page="live"] .shell-status-line[data-fit~="dot"] .shell-status-item .chip-fresh .chip-glyph { background: var(--accent); }
+.app[data-page="live"] .shell-status-line[data-fit~="dot"] .shell-status-item .chip-stale .chip-glyph { background: var(--stale); }
+.app[data-page="live"] .shell-status-line[data-fit~="dot"] .shell-status-item .chip-warn .chip-glyph { background: var(--warning); }
+.app[data-page="live"] .shell-status-line[data-fit~="dot"] .shell-status-item .chip-glyph::before { content: none; }
 @container live-shell-tools (max-width: 400px) {
   .app[data-page="live"] .shell-page-head-tools { gap: 0; }
   .app[data-page="live"] .shell-page-head-tools > .shell-status-line { gap: 0; }

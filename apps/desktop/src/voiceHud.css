@@ -1,6 +1,13 @@
 /* Voice agent HUD dock: bottom right above the status bar, every page. Colours come from the Command Deck tokens only. */
 .voice-hud { position: fixed; z-index: 25; right: 56px; bottom: 36px; display: grid; gap: 8px; width: min(380px, calc(100vw - 120px)); max-height: min(78vh, 620px); overflow: auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); box-shadow: 0 8px 28px var(--ground); font-size: 12px; line-height: 1.5; }
 .voice-hud[data-expanded="false"] { width: auto; max-width: min(420px, calc(100vw - 120px)); padding: 5px 8px; border-radius: 18px; gap: 4px; background: color-mix(in srgb, var(--surface) 92%, transparent); }
+/* Live: the collapsed chip sits in the status bar, so it never covers a hero card. The open panel still floats. */
+.app[data-page="live"] .voice-hud[data-expanded="false"] { position: static; display: flex; flex: 0 1 auto; align-items: center; min-width: 0; max-width: none; overflow: hidden; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; gap: 6px; }
+.app[data-page="live"] .voice-hud[data-expanded="false"] .voice-hud-chip { min-height: 24px; padding: 0 4px; }
+.app[data-page="live"] .voice-hud[data-expanded="false"] .voice-hud-link { flex: none; min-height: 24px; padding: 0 8px; white-space: nowrap; }
+@media (max-width: 1420px) { .app[data-page="live"] .voice-hud[data-expanded="false"] .voice-hud-link { display: none; } }
+@media (max-width: 820px) { .app[data-page="live"] .voice-hud[data-expanded="false"] kbd { display: none; } }
+@media (max-width: 640px) { .app[data-page="live"] .voice-hud[data-expanded="false"] .voice-hud-chip-text { display: none; } }
 .voice-hud kbd { padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--ground); color: var(--text-2); font: 11px/1.6 var(--font-mono, Consolas, monospace); white-space: nowrap; }
 .voice-hud button { font: inherit; color: inherit; cursor: pointer; }
 .voice-hud-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--stale); }

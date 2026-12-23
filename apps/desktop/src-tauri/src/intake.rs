@@ -535,7 +535,7 @@ impl Shared {
         let active = self.phase.is_some()
             || self.ownership.is_some()
             || self.epoch.is_some()
-            || self.sessions.current().is_some();
+            || self.sessions.epoch().is_some();
         if !active {
             return false;
         }
@@ -1094,7 +1094,7 @@ impl Shared {
         });
         let ownership_verified = self.ownership == Some(Ownership::Verified)
             && admitted.ownership == Ownership::Verified
-            && admitted.match_id.is_some()
+            && self.identifies_game(admitted)
             && self.epoch.is_some();
         crate::hero_stats::host::DraftObservation {
             phase,
@@ -1207,6 +1207,12 @@ impl Shared {
         })
     }
 
+    /// The session epoch belongs to this payload's game: the payload names its match, or the
+    /// session is a local one. A missing id inside a match that has one is not evidence.
+    fn identifies_game(&self, admitted: &Admitted) -> bool {
+        admitted.match_id.is_some() || self.sessions.is_local()
+    }
+
     /// Private capture eligibility from the latest admitted payload. An old epoch
     /// carried over from an earlier match is not evidence for an unidentified draft.
     pub(crate) fn draft_bar_allowed(&self) -> bool {
@@ -1215,7 +1221,7 @@ impl Shared {
             Some(Outcome::Admitted(admitted))
                 if admitted.draft_bar_phase
                     && admitted.ownership == Ownership::Verified
-                    && admitted.match_id.is_some()
+                    && self.identifies_game(admitted)
         ) && self.epoch.is_some()
     }
 
@@ -1264,7 +1270,7 @@ impl Shared {
     }
 
     pub(crate) fn event_detector_running(&self, source_age_ms: Option<u64>) -> bool {
-        let Some(current_epoch) = self.sessions.current().map(|session| session.epoch) else {
+        let Some(current_epoch) = self.sessions.epoch() else {
             return false;
         };
         source_age_ms.is_some_and(|age| age <= FRESH_MAX_AGE_MS)
@@ -1406,7 +1412,7 @@ impl Shared {
                     Outcome::Admitted(admitted)
                         if admitted.ownership == Ownership::Verified
                             && admitted.draft_bar_phase
-                            && admitted.match_id.is_some() =>
+                            && self.identifies_game(admitted) =>
                     {
                         admitted.draft_screen
                     }
@@ -1513,7 +1519,7 @@ impl Shared {
         }
         match &outcome {
             Outcome::Admitted(admitted) if admitted.ownership == Ownership::Verified => {
-                if let Some(epoch) = self.sessions.current().map(|session| session.epoch) {
+                if let Some(epoch) = self.sessions.epoch() {
                     let at_ms = duration_ms(arrival.saturating_duration_since(self.started_at));
                     let tick = tick_from_admitted(admitted, at_ms, epoch, true);
                     let ultimate_context =
@@ -1554,7 +1560,10 @@ impl Shared {
             Outcome::Admitted(admitted) if admitted.ownership == Ownership::Verified => {
                 self.record_history(admitted, body);
             }
-            Outcome::NotPlaying | Outcome::Unsupported(_) => self.leave_history(),
+            Outcome::NotPlaying | Outcome::Unsupported(_) => {
+                self.sessions.leave();
+                self.leave_history();
+            }
             Outcome::Admitted(_) | Outcome::Rejected(_) => {}
         }
         if let Outcome::Admitted(admitted) = &outcome {
@@ -1582,7 +1591,7 @@ impl Shared {
             Outcome::Admitted(admitted)
                 if admitted.ownership == Ownership::Verified
                     && admitted.draft_bar_phase
-                    && admitted.match_id.is_some() =>
+                    && self.identifies_game(admitted) =>
             {
                 admitted.draft_screen
             }
@@ -3775,6 +3784,7 @@ mod tests {
         s.sessions = SessionTracker::restore(key, persisted);
         let tok = s.token.clone().unwrap();
         let mut body = in_game(&tok);
+        assert_eq!(s.accept(&body, Instant::now(), Some(owner())), 200);
         body["map"].as_object_mut().unwrap().remove("matchid");
         assert_eq!(s.accept(&body, Instant::now(), Some(owner())), 200);
         assert_eq!(s.ownership, Some(Ownership::Verified));
@@ -4471,5 +4481,210 @@ mod s1_6_tests {
             .collect();
         assert!(!s.detected_events().is_empty());
         assert_eq!(after, existing);
+    }
+}
+
+/// Games whose payloads name no match, for example solo Play vs Bots
+/// (DEC-GSI-LOCAL-SESSION-20261223, GSI-INTAKE-SPEC §6).
+#[cfg(test)]
+mod local_session_tests {
+    use super::tests::{in_game, menu, owner, shared_with_token};
+    use super::*;
+
+    /// A game payload with `map.matchid` replaced, or removed when `match_id` is `None`.
+    fn game(token: &str, match_id: Option<&str>, state: &str, kills: i64) -> Value {
+        let mut body = in_game(token);
+        match match_id {
+            Some(id) => body["map"]["matchid"] = json!(id),
+            None => {
+                body["map"].as_object_mut().unwrap().remove("matchid");
+            }
+        }
+        body["map"]["game_state"] = json!(state);
+        body["map"]["clock_time"] = json!(600);
+        body["player"]["kills"] = json!(kills);
+        body["player"]["deaths"] = json!(0);
+        body["player"]["assists"] = json!(0);
+        body
+    }
+
+    fn live(token: &str, match_id: Option<&str>, kills: i64) -> Value {
+        game(
+            token,
+            match_id,
+            "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS",
+            kills,
+        )
+    }
+
+    /// Post-game with a winner; the own team of `in_game` is radiant.
+    fn post_game(token: &str, match_id: Option<&str>, kills: i64) -> Value {
+        let mut body = game(token, match_id, "DOTA_GAMERULES_STATE_POST_GAME", kills);
+        body["map"]["win_team"] = json!("dire");
+        body
+    }
+
+    fn post(s: &mut Shared, body: &Value, at: Instant) {
+        assert_eq!(s.accept(body, at, Some(owner())), 200);
+    }
+
+    fn session(s: &Shared) -> Value {
+        let sample = crate::containment::Sample {
+            cpu_percent: None,
+            working_set_bytes: None,
+            process_count: None,
+        };
+        let media = ("not_ready", Some("MEDIA_UNMAPPED"));
+        crate::status::build(s, &sample, false, 1, media)["session"].clone()
+    }
+
+    const NO_MATCH_ID: [Option<&str>; 3] = [Some("0"), Some(""), None];
+
+    #[test]
+    fn game_without_a_match_id_is_followed_as_a_local_session() {
+        for match_id in NO_MATCH_ID {
+            let mut s = shared_with_token();
+            let token = s.token.clone().unwrap();
+            let start = Instant::now();
+
+            let draft = game(&token, match_id, "DOTA_GAMERULES_STATE_HERO_SELECTION", 0);
+            post(&mut s, &draft, start);
+            assert_eq!(session(&s), json!({"phase": "draft", "session_epoch": 1}));
+            assert!(s.draft_bar_allowed(), "{match_id:?}");
+            assert_eq!(
+                s.draft_column_observation_at(start).session_epoch,
+                Some(1),
+                "{match_id:?}"
+            );
+
+            post(
+                &mut s,
+                &live(&token, match_id, 0),
+                start + Duration::from_millis(500),
+            );
+            post(
+                &mut s,
+                &live(&token, match_id, 1),
+                start + Duration::from_millis(1000),
+            );
+            assert_eq!(session(&s), json!({"phase": "live", "session_epoch": 1}));
+            assert!(s.event_detector_running(Some(0)), "{match_id:?}");
+            assert!(
+                s.detected_events()
+                    .iter()
+                    .any(|e| e.id == EventId::HeroKill),
+                "{match_id:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn game_without_a_match_id_writes_nothing_to_match_history() {
+        let mut s = shared_with_token();
+        let token = s.token.clone().unwrap();
+        let start = Instant::now();
+        post(&mut s, &live(&token, None, 3), start);
+        post(
+            &mut s,
+            &post_game(&token, None, 3),
+            start + Duration::from_millis(500),
+        );
+        post(&mut s, &menu(&token), start + Duration::from_millis(1000));
+        assert!(s.match_history().entries().is_empty());
+        assert!(s.last_finished_match.is_none());
+    }
+
+    /// The match before must keep its row whether it finished or was left early.
+    #[test]
+    fn game_without_a_match_id_after_a_match_leaves_that_match_alone() {
+        for first_finished in [true, false] {
+            let mut s = shared_with_token();
+            let token = s.token.clone().unwrap();
+            let start = Instant::now();
+            let at = |ms| start + Duration::from_millis(ms);
+            post(&mut s, &live(&token, Some("8000000001"), 6), at(0));
+            if first_finished {
+                post(&mut s, &post_game(&token, Some("8000000001"), 6), at(100));
+            }
+            post(&mut s, &menu(&token), at(200));
+            let entries = s.match_history().entries();
+            assert_eq!(entries.len(), 1);
+            let finished_record = s.last_finished_match.clone();
+
+            post(&mut s, &live(&token, Some("0"), 20), at(300));
+            assert_eq!(session(&s), json!({"phase": "live", "session_epoch": 2}));
+            assert_eq!(s.current_match_id_for_epoch(1), None);
+            post(&mut s, &post_game(&token, Some("0"), 20), at(400));
+            post(&mut s, &menu(&token), at(500));
+
+            assert_eq!(
+                s.match_history().entries(),
+                entries,
+                "finished={first_finished}"
+            );
+            assert_eq!(s.last_finished_match, finished_record);
+        }
+    }
+
+    #[test]
+    fn restored_session_is_not_continued_by_a_game_without_a_match_id() {
+        let key = [7; 32];
+        let mut previous = SessionTracker::new(key);
+        previous.observe(Some("8000000001"), owner(), || "session".into());
+        let mut s = shared_with_token();
+        s.sessions = SessionTracker::restore(key, previous.persisted());
+        let token = s.token.clone().unwrap();
+        post(&mut s, &live(&token, None, 2), Instant::now());
+        assert_eq!(session(&s), json!({"phase": "live", "session_epoch": 2}));
+        assert!(s.sessions.current().is_none());
+        assert!(s.match_history().entries().is_empty());
+    }
+
+    #[test]
+    fn each_game_without_a_match_id_gets_its_own_session() {
+        let mut s = shared_with_token();
+        let token = s.token.clone().unwrap();
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        post(&mut s, &live(&token, None, 0), at(0));
+        post(&mut s, &menu(&token), at(100));
+        post(&mut s, &live(&token, None, 5), at(200));
+        assert_eq!(session(&s), json!({"phase": "live", "session_epoch": 2}));
+        assert!(
+            s.detected_events()
+                .iter()
+                .all(|e| e.id != EventId::HeroKill),
+            "the second game starts from its own baseline"
+        );
+    }
+
+    #[test]
+    fn missing_match_id_and_reconnect_keep_the_match_session() {
+        let mut s = shared_with_token();
+        let token = s.token.clone().unwrap();
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        post(&mut s, &live(&token, Some("8000000001"), 0), at(0));
+        post(&mut s, &live(&token, None, 0), at(100));
+        assert_eq!(session(&s), json!({"phase": "live", "session_epoch": 1}));
+        assert!(!s.draft_bar_allowed());
+        post(&mut s, &menu(&token), at(200));
+        post(&mut s, &live(&token, Some("8000000001"), 0), at(300));
+        assert_eq!(session(&s), json!({"phase": "live", "session_epoch": 1}));
+    }
+
+    #[test]
+    fn a_match_id_ends_the_local_session() {
+        let mut s = shared_with_token();
+        let token = s.token.clone().unwrap();
+        let start = Instant::now();
+        post(&mut s, &live(&token, None, 0), start);
+        post(
+            &mut s,
+            &live(&token, Some("8000000001"), 0),
+            start + Duration::from_millis(100),
+        );
+        assert_eq!(session(&s), json!({"phase": "live", "session_epoch": 2}));
+        assert!(s.sessions.current().is_some());
     }
 }

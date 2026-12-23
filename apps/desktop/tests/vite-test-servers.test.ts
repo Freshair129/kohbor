@@ -33,3 +33,18 @@ test("the helper gives each server its own cache folder, no HMR socket, and remo
   assert.equal(existsSync(cacheA), false);
   assert.equal(existsSync(cacheB), false);
 });
+
+// Vite skips null values when it merges inline options with vite.config.ts, so `server: { watch: null }` alone
+// has no effect: every server then opened about 3,000 file watches, one blocking call each, and passed the
+// 60 s module-runner limit when the files were not in the disk cache.
+test("the helper really turns the file watcher off, also when a test passes its own plugins", async () => {
+  const servers = await Promise.all([createTestViteServer(), createTestViteServer({ plugins: [{ name: "test-plugin" }] })]);
+  try {
+    for (const server of servers) {
+      assert.equal(server.config.server.watch, null);
+    }
+    assert.ok(servers[1].config.plugins.some((plugin) => plugin.name === "test-plugin"));
+  } finally {
+    await Promise.all(servers.map((server) => server.close()));
+  }
+});

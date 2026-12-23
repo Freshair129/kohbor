@@ -14,10 +14,21 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
-import { createServer, type InlineConfig, type ViteDevServer } from "vite";
+import { createServer, type InlineConfig, type Plugin, type ViteDevServer } from "vite";
 import { watchSlowStep, type SlowStepOptions } from "./slowStepReport.ts";
 
 export const desktopRoot = new URL("../..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+
+// Vite skips null values when it merges inline options with a config file, so `watch: null` has to be set after
+// that merge. Otherwise each server opens about 3,000 file watches, one blocking call each: under a second when
+// the files are in the disk cache, longer than the 60 s limit when they are not (after the Rust tests of a gate).
+const watcherOff: Plugin = {
+  name: "kohbor-test-watcher-off",
+  enforce: "post",
+  config(config) {
+    config.server = { ...config.server, watch: null };
+  },
+};
 
 // Records the SSR module fetches, so a slow load can say which modules it was waiting for.
 function trackFetches(server: ViteDevServer): () => Record<string, unknown> {
@@ -54,8 +65,9 @@ export async function createTestViteServer(overrides: InlineConfig = {}, slow: S
       logLevel: "silent",
       cacheDir,
       optimizeDeps: { noDiscovery: true, include: [] },
-      server: { middlewareMode: true, hmr: false, watch: null },
+      server: { middlewareMode: true, hmr: false },
       ...overrides,
+      plugins: [watcherOff, ...(overrides.plugins ?? [])],
     }), slow);
     const detail = trackFetches(server);
     const load = server.ssrLoadModule.bind(server);

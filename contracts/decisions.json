@@ -4457,6 +4457,35 @@
       "draft_ref": "docs/governance/records/2026-12-22-cr-c6-spoken-cues.md",
       "safe_interim": "PR 327 put the three spoken files in main; synthetic tests only.",
       "closure_evidence": "Closed by the VOICE-006 statement and EVENT-AUDIO-SPEC 0.3.15 applied with this record."
+    },
+    {
+      "id": "DEC-GSI-LOCAL-SESSION-20261223",
+      "status": "decided",
+      "milestone": "M1",
+      "blocks": "How a game whose payloads name no match (map.matchid absent, empty or \"0\", for example solo Play vs Bots) is followed: session start and end, the Live view, event cues and timers, and match history.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-23",
+      "channel": "owner reply in the lead session chat, 2026-12-23, relayed verbatim to the implementing agent session; recorded by an agent.",
+      "owner_words": "A ใช้ได้ ไม่เก็บประวัติ",
+      "decision": "Option A. The owner was shown: a local session, in which cards, map, event sounds and timers work as in any match and nothing is written to match history, with a new rule row in GSI-INTAKE-SPEC section 6; and that the defect where a game without a match id inherits the previous match's session is fixed in the same work. Rule: a verified admitted payload without a match id starts a local session (new session_epoch) unless it falls inside a match that has an id. The local session has no match key, so no match-history entry and no last-finished-match record is written; it is memory only and is not resumed after an app restart; it ends when the player leaves the game, the game window or process is lost, or a payload names a match. The approval does not cover a merge.",
+      "reason": "A solo bot game showed the Idle Board for the whole game because no session started without a match id (LAB-003 W11 run, 2026-12-23, finding F3).",
+      "alternatives_considered": [
+        "Publish the phase without a session (rejected: needs a runtime-status schema change, and event sounds, timers and capture stay off).",
+        "Stay off and say on the Idle Board that the game cannot be followed (rejected: a solo bot game stays unusable)."
+      ],
+      "affected_need_ids": [
+        "PN-002"
+      ],
+      "affected_requirement_ids": [
+        "DATA-004",
+        "MEM-006",
+        "UI-002"
+      ],
+      "related": [
+        "DEC-GSI-INTAKE",
+        "DEC-SESSION"
+      ]
     }
   ]
 }

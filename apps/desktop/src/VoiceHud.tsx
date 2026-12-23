@@ -121,7 +121,7 @@ export function VoiceHudView({ locale, status, live, lastTurn, binding, expanded
   if (!expanded) {
     return (
       <div className="voice-hud" data-expanded="false" data-tone={tone} role="region" aria-label={copy.region}>
-        <button type="button" className="voice-hud-chip" onClick={onExpand} aria-label={`${copy.expand}: ${headline}`}>
+        <button type="button" className="voice-hud-chip" onClick={onExpand} title={headline} aria-label={`${copy.expand}: ${headline}`}>
           <span className="voice-hud-dot" aria-hidden="true" />
           <span className="voice-hud-chip-text">{headline}</span>
           <kbd>{binding}</kbd>

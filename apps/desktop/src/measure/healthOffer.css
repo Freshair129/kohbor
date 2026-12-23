@@ -1,0 +1,5 @@
+.health-offer-dialog { width: min(560px, 100%); }
+.health-offer { padding: 0; }
+.health-offer .muted { margin: 0; font-size: 12px; }
+.health-offer-answers { justify-content: flex-end; position: sticky; bottom: 0; padding: 8px 0 0; background: var(--surface); }
+.health-offer-answers button { min-width: 140px; }

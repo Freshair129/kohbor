@@ -93,6 +93,10 @@ Where information is incomplete, resolve the named decision into a concrete neut
 3. A repository document cites a coord file only through the logical root `coord:`, never an absolute drive path. A coord file is not evidence of approval by itself.
 4. Once a decision text is transcribed into DECISION-LOG and decisions.json, the coord original may carry a first line "transcribed into <DEC id> on <date>; the repository record governs" (a ledger edit by the lead).
 
+## Change record for DEC-GSI-LOCAL-SESSION-20261223 (2026-12-23, same baseline version)
+
+The 2026-12-23 owner decision (recorded by an agent) adds DEC-GSI-LOCAL-SESSION-20261223: a game whose payloads name no match is followed as a local session with no match-history entry. GSI-INTAKE-SPEC section 6 gains the local-session row and the row for a missing match id after leaving or restarting, and DDD names both session-start evidences. PN-002; DATA-004, MEM-006 and UI-002 keep their text. No contract, schema or diagram changes, and the runtime-state format is unchanged, so no migration; rolling back restores the earlier behavior. Native and live evidence remain NOT_RUN.
+
 ## Change record for DEC-MEASURE-HEALTH-20261221 (2026-12-21, same baseline version)
 
 Governance assigns requirement ids for the P-HEALTH-only approval recorded as DEC-MEASURE-HEALTH-20261221: product need PN-024 and requirements MEASURE-001 (separate default-off consent), MEASURE-002 (closed event DTO and send gate) and MEASURE-003 (revoke, delete and installation id rotation) under CMP-ONLINE and CMP-PERFORMANCE, with verification procedure TP-20. The ids are an agent draft for the owner's review; their target milestone M5 and the split into three requirements are the drafting agent's entries, not owner picks. SECURITY-PRIVACY gains a P-HEALTH row in the route matrix and a short consent section, and its diagnostics row names the one exception; the PRD, SDD allocation and TEST-PLAN are aligned. SRS, RTM and Gherkin are regenerated from the registry. The other three purposes stay not approved and have no id; DEC-RETENTION and DEC-PRIVACY-LEGAL stay open; no code is authorised. Evidence is NOT_RUN.

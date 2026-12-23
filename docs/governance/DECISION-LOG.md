@@ -1463,3 +1463,13 @@ Source: owner answers in the chat question dialog of the lead session, 2026-12-2
 **Not decided here:** the limit of at most 1 s for the other three cues comes from the draft wording, not from a separate owner answer (the bundled files are 862 ms, 637 ms and 703 ms); the loader still refuses only a file over 2 s; native, live and acoustic evidence (NOT_RUN).
 
 - DEC-PRIVACY-LEGAL and DEC-VALVE-POLICY, owner notes of 2026-12-22 (owner words in chat, recorded by an agent; not legal advice, not a review, not Valve permission): the owner chose the path that hires no one and asks no one for permission, so the project proceeds without a qualified legal or privacy review and without asking Valve for a written position. Both entries stay open: no review happened and Valve has not been asked, so no claim of compliance or permission is made, and the owner carries the risk. Scope stays the invite-only alpha under DEC-MEASURE-HEALTH-20261221; public sign-up, sale and hosted sharing are not approved by this note.
+
+## 2026-12-23 — Owner decision DEC-GSI-LOCAL-SESSION-20261223 (a game without a match id is followed as a local session)
+
+Source: the owner's reply in the lead session chat, 2026-12-23, verbatim: "A ใช้ได้ ไม่เก็บประวัติ"; relayed to the implementing agent session and recorded by an agent. Machine record: `contracts/decisions.json`. Design: GSI-INTAKE-SPEC section 6. Requirements touched: DATA-004, MEM-006, UI-002.
+
+**Decided (owner), as the lead reads it:** option A. A game whose payloads name no match (for example solo Play vs Bots) gets a local session: cards, map, event sounds and timers work as in any match, and nothing is written to match history. The match-history overwrite defect found with it (such a game inheriting the previous match's session) is fixed in the same work.
+
+**Why:** in the LAB-003 W11 run of 2026-12-23 a solo bot game showed the Idle Board for the whole game (finding F3). **Not selected:** publishing the phase without a session; saying on the Idle Board that the game cannot be followed.
+
+**Not decided here:** a merge. The MEM-006 wording ("one entry per own match") is not edited; an entry needs the keyed match hash, which such a game does not have. The post-game summary record of a local session is not kept, because it is keyed by the match hash. Native and live evidence are NOT_RUN.
