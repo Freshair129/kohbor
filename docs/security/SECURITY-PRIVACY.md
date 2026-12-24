@@ -2,8 +2,8 @@
 title: "Security and Privacy Specification"
 doc_id: "SECURITY-PRIVACY"
 status: "draft"
-version: "0.3.16"
-updated: "2026-12-23"
+version: "0.3.17"
+updated: "2026-12-24"
 owner: "Product Owner"
 approval_status: "not_approved"
 authority: "DEC-BASELINE; elaborates admission, consent, data flow, authority and protection for the requirements that cite it in contracts/requirements.json. PRD/SRS and recorded decisions govern; it adds no permission or data flow beyond those the recorded decisions allow."
@@ -35,6 +35,7 @@ This document specifies target behavior, not a verified implementation. Naming a
 | Lab debug clips (LAB-002): unredacted scoreboard crops that can show other players' names and avatars and part of the owner's screen, with `clip.json` numbers | Lab builds only, both launch switches set; local folder `lab/lab-debug-clips/` | Forbidden | Forbidden | Forbidden; never uploaded | Forbidden | Forbidden: clips stay on the PC and are never uploaded |
 | Lab UI evidence sets (LAB-003): unredacted whole-monitor images of the monitor that shows Dota 2 and the monitor that shows Kohbor, and the control window's rendered view, that can show other players' names and avatars, chat, the owner's name and any other program on those monitors, with a state record of enumerations and numbers | Lab builds only, Lab gate on and the saved Lab switch on; local folder `lab/ui-evidence/` | Forbidden | Forbidden | Forbidden; never uploaded | Forbidden | Forbidden: sets stay on the PC and are never uploaded |
 | Lab match recordings (LAB-004): admitted game-state payloads of a played game with the match id, without token, account identifiers, player names or chat, with the run and build identifiers | Lab builds only, Lab gate on and the saved recorder switch on; local folder `lab/match-recorder/` | Forbidden | Forbidden | Forbidden; never uploaded | Forbidden | Forbidden: recordings stay on the PC and are never uploaded |
+| Device reporting (DEC-DEVICE-LIST-20261224; invite-only alpha only): fixed label, platform, app version and time; IP address and country added by the server | Account page, own sessions only | Forbidden | Forbidden | Kohbor account service, only while the player has switched reporting on | Forbidden | Forbidden |
 | Static persona and fixed instructions with no player data | Local configuration | Permitted | Unnecessary | Unnecessary | Forbidden | Permitted |
 | Own hero ID from admitted GSI for public hero statistics (the approved ceiling also allows an optional manually chosen bracket; the current pick-card route sends the own hero ID only and no bracket, STATS-004) | Native public statistics adapter | Separate advice projection above | Separate relay projection below | Forbidden | Permitted only with separate explicit consent | Forbidden |
 | Selected replay hero ID for OpenDota benchmarks, plus the player's chosen bracket (1–8) only under the second opt-in `benchmarks_bracket_on`; optional parameterless public hero list for ID mapping | Native benchmark adapter; percentile comparison stays local | Forbidden | Forbidden | Forbidden | Permitted only with separate benchmarks consent (`benchmarks_on`); the benchmark request contains the hero ID, and `bracket=<n>` only when `benchmarks_bracket_on` is also on and a bracket is chosen, while `/api/heroes` has no parameters (STATS-005) | Forbidden |
@@ -48,7 +49,7 @@ Public-profile enrichment is a separate optional integration. Its request fields
 
 ## Separate consent states
 
-Maintain independent settings and cancellation generations for cloud context, public hero statistics, microphone, peer sharing, social presence, profile linking, Kohbor Online (live counsel and analytics digests), agent memory, voice audio to a server and improvement use.
+Maintain independent settings and cancellation generations for cloud context, public hero statistics, microphone, peer sharing, social presence, profile linking, Kohbor Online (live counsel and analytics digests), agent memory, voice audio to a server, improvement use and device reporting.
 
 Cloud context defaults off. Sign-in, entering a provider key, selecting a provider and pressing Ask do not grant consent. Present the purpose and exact permitted field groups beside the opt-in. Persist this preference locally. Construct a purpose-built projection; do not serialize a complete game object and then attempt to remove sensitive fields. An explicit cloud selection with consent off returns a local alternative or unavailable. Automatic provider selection must skip cloud.
 
@@ -148,6 +149,14 @@ Leave immediately clears local credentials and peer state and invalidates pendin
 
 Owner decision DEC-MEASURE-HEALTH-20261221 approves the change request for this one purpose only; the field list, screen, send gate, revoke and delete are MEASURE-001 to MEASURE-003, and the full draft text is [the proposal](../governance/proposals/CR-PRODUCT-MEASUREMENT-CONSENT-PROPOSAL.md) (Part 2). The switch is off by default and separate from every other consent; nothing is sent during a draft, pregame or live match. The consent text must say that the hosting provider sees the sender's IP address and keeps it in its own logs for a period Kohbor does not control; Kohbor's own tables and functions store no IP. The platform-log retention of the hosting plan is re-checked and recorded before the switch is shown to any invitee and on any plan change; `auth.sessions.ip` is a table outside that period. Alpha scope is at most 20 invitees and no purchases. Public sign-up, purchases, any stored IP, minors and the other three purposes (`P-USAGE`, `P-DETECT-FEEDBACK`, `P-DETECT-SAMPLES`) are not approved. This is not legal advice; `DEC-PRIVACY-LEGAL` and `DEC-RETENTION` stay open and the retention numbers are working values.
 
+### Device list and reporting (invite-only alpha)
+
+Owner decision DEC-DEVICE-LIST-20261224 ([record](../governance/records/2026-12-24-dec-device-list.md); its entry in `contracts/decisions.json` and the PEER-009 wording are still to be applied). A separate switch on the Account page, off by default and kept per account. Sign-in and every other consent leave it off. While on, the PC sends every 2 minutes the fixed label "Windows PC", the platform and the app version to Kohbor's own Supabase project; the server adds the time, and the IP address and country taken from the request. Kohbor keeps the latest values per signed-in session, with no history of past addresses or times, to show the account its own devices and to plan server locations (country counts only). Rows not seen for 90 days are deleted daily. Switching off removes that PC's row; if the PC is offline, the removal is retried while signed in. Independently of this switch, the hosting provider keeps the request IP in its sign-in session table and its platform logs. The traffic-data retention question (DEC-AUDIT-PACK-A-20261215, D3) stays open and public sign-up is not covered. This is not legal advice.
+
+Screen text (Thai): ถ้าเปิด แอปจะส่งให้เซิร์ฟเวอร์บัญชี Kohbor (Supabase) ทุก 2 นาที: ชื่อกลาง “Windows PC”, รุ่นแอป และเวลาที่ออนไลน์ โดยเซิร์ฟเวอร์จะบันทึก IP และประเทศของคุณ เพื่อให้คุณดูอุปกรณ์ของตัวเอง และให้ Kohbor วางแผนตำแหน่งเซิร์ฟเวอร์ เก็บไม่เกิน 90 วัน ปิดแล้วข้อมูลของเครื่องนี้จะถูกลบ
+
+Screen text (English): When on, the app sends the Kohbor account server (Supabase) every 2 minutes: the fixed name “Windows PC”, the app version and the time it is online. The server records your IP and country, so you can see your own devices and Kohbor can plan where to put servers. Kept at most 90 days; switching off removes this PC's record.
+
 ### Kohbor Online consent *(Deferred: applies when the online service is released.)*
 
 Kohbor Online is offered once at account creation and again from settings. The screen has two unticked boxes, one per purpose: *live counsel* (live state during a match, only while a counsel feature is on) and *analytics* (the match digest after a match). Beside each: the exact field groups, why, where they are stored, what never leaves, and the recipient (Kohbor's own server and each model vendor in use). Neither is pre-ticked; signing in, buying a subscription or credits and pressing a button elsewhere do not grant them; declining both leaves a signed-in account with packs and social only. Revoking is as easy as granting. Revoking increments the generation before new work is admitted, stops uploads at once, discards late responses and asks whether to keep or delete the stored history. The consent version is stored on both sides; a changed purpose, field group or vendor category raises the version and asks again.
@@ -215,6 +224,7 @@ Inspect actual outbound payloads and filesystem writes during success, failure, 
 | Version | Date | Change |
 |---|---|---|
 | 0.3.15 | 2026-12-23 | DEC-LAB-MATCH-RECORDER adds the Lab-only match recording route (LAB-004): local game-state payloads with the match id, identifiers and chat removed, saved switch, stop at limit without deletion, never uploaded. |
+| 0.3.17 | 2026-12-24 | DEC-DEVICE-LIST-20261224 adds opt-in device reporting that keeps the latest IP address and country per signed-in session (invite-only alpha). |
 | 0.3.16 | 2026-12-23 | DEC-LAB-MATCH-RECORDER slice 3 (owner: build it, chat 2026-12-23): the local timeline tool and what the `/kohbor-test` command lets an agent read. No new upload route and no new stored field. |
 | 0.3.14 | 2026-12-21 | DEC-GAMEDATA-DELIVERY-20261220 and DEC-GAMEDATA-TEXT-IMAGES-20261221 add the public game-data delivery route (UPDATE-006 cooldown tables, UPDATE-007 Game Data names and images): one fixed origin, signed manifest, one Settings switch on by default with disclosure, no request during a match for names and images. Specified, not built. |
 | 0.3.10 | 2026-12-11 | DEC-LAB-DEBUG-CLIPS adds the Lab-only debug clip route (LAB-002): local unredacted scoreboard crops, two launch switches, stop at cap without deletion. |
