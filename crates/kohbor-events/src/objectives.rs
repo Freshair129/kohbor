@@ -311,7 +311,9 @@ impl ObjectiveScheduler {
     }
 
     /// Observe one admitted frame. Missing pause state, stale gaps, and frames
-    /// outside active unpaused play clear the clock edge before it can fire.
+    /// outside active play clear the clock edge before it can fire. A paused
+    /// frame never fires, but keeps its clock as the edge so an occurrence
+    /// reached on the first frame after the pause is not lost.
     pub fn observe(
         &mut self,
         clock_seconds: Option<i64>,
@@ -328,11 +330,17 @@ impl ObjectiveScheduler {
             self.resync_clock();
             return None;
         };
-        if stale_gap || !game_in_progress || paused != Some(false) {
+        if stale_gap || !game_in_progress || paused.is_none() {
             self.resync_clock();
             return None;
         }
-        let previous = self.previous_clock_seconds.replace(current)?;
+        let edge = self.previous_clock_seconds.replace(current);
+        if paused == Some(true) {
+            return None;
+        }
+        // Pre-game frames are not in progress, so the first frame at the horn
+        // has no earlier edge. Without one here the 0:00 spawn never fires.
+        let previous = edge.or_else(|| (0..=1).contains(&current).then_some(-1))?;
         let step = current.saturating_sub(previous);
         if step <= 0 || step > MAX_FORWARD_STEP_SECONDS {
             return None;
@@ -653,6 +661,31 @@ mod tests {
             observe(&mut s, 900, true, false),
             vec![(ObjectiveId::Tormentor, ObjectivePhase::Spawn, 900)]
         );
+    }
+
+    #[test]
+    fn the_horn_frame_fires_the_zero_spawn_once_after_pregame() {
+        for first in [0, 1] {
+            let mut s = scheduler();
+            assert!(observe(&mut s, -1, false, false).is_empty());
+            assert!(observe(&mut s, first, true, false).contains(&(
+                ObjectiveId::BountyRune,
+                ObjectivePhase::Spawn,
+                0
+            )));
+            assert!(observe(&mut s, first + 1, true, false).is_empty());
+        }
+        // Joining later never replays the horn.
+        let mut late = scheduler();
+        assert!(observe(&mut late, 2, true, false).is_empty());
+    }
+
+    #[test]
+    fn an_occurrence_reached_on_the_first_frame_after_a_pause_fires() {
+        let mut s = scheduler();
+        let _ = observe(&mut s, 89, true, false);
+        assert!(observe(&mut s, 89, true, true).is_empty());
+        assert!(!observe(&mut s, 90, true, false).is_empty());
     }
 
     #[test]

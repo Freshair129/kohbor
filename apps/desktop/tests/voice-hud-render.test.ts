@@ -153,9 +153,16 @@ test("the dock has a close button in both sizes, but not while a turn runs", asy
 
 test("a closed dock stays away until the voice status changes or a turn starts", () => {
   const hidden = hudModel.dockHidden;
-  assert.equal(hidden({ closed: null, tone: "consent_off", busy: false }), false);
-  assert.equal(hidden({ closed: "consent_off", tone: "consent_off", busy: false }), true);
-  assert.equal(hidden({ closed: "consent_off", tone: "unknown", busy: false }), true, "no flash before the status loads");
-  assert.equal(hidden({ closed: "consent_off", tone: "ready", busy: false }), false);
-  assert.equal(hidden({ closed: "consent_off", tone: "consent_off", busy: true }), false);
+  assert.equal(hidden({ closed: null, tone: "consent_off", busy: false, expanded: false }), false);
+  assert.equal(hidden({ closed: "consent_off", tone: "consent_off", busy: false, expanded: false }), true);
+  assert.equal(hidden({ closed: "consent_off", tone: "unknown", busy: false, expanded: false }), true, "no flash before the status loads");
+  assert.equal(hidden({ closed: "consent_off", tone: "ready", busy: false, expanded: false }), false);
+  assert.equal(hidden({ closed: "consent_off", tone: "consent_off", busy: true, expanded: false }), false);
+  // Models warm up on every start; that must not undo the player's choice.
+  assert.equal(hidden({ closed: "ready", tone: "loading", busy: false, expanded: false }), true);
+  assert.equal(hidden({ closed: "loading", tone: "ready", busy: false, expanded: false }), true);
+  assert.equal(hidden({ closed: "ready", tone: "busy", busy: false, expanded: false }), true, "status and live are read separately");
+  assert.equal(hidden({ closed: "ready", tone: "failed", busy: false, expanded: false }), false);
+  // The result of a turn stays up, although the dock was closed.
+  assert.equal(hidden({ closed: "ready", tone: "ready", busy: false, expanded: true }), false);
 });

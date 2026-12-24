@@ -1518,8 +1518,8 @@
     },
     {
       "path": "apps/desktop/src/VoiceHud.tsx",
-      "bytes": 13123,
-      "sha256": "fc969071caca29ee31cf40fffd6ad07053756b975be82b38e2a7b9d5f6cc0136"
+      "bytes": 13261,
+      "sha256": "fb15eee8bf5276c02e7fa6e4e7cfb3e40f8272030741f5fd40d3e1966f121af5"
     },
     {
       "path": "apps/desktop/src/VoiceSettings.tsx",
@@ -15343,8 +15343,8 @@
     },
     {
       "path": "apps/desktop/src/voiceHudModel.ts",
-      "bytes": 28885,
-      "sha256": "8ce02d5e407baeeb1d0407571705bb42c7cfc9cca5cc9496391d3ff329de060c"
+      "bytes": 29321,
+      "sha256": "ed292a6168d5586b7470e425687b9fcc7ef128c5aa7f8d217e00226651b937bc"
     },
     {
       "path": "apps/desktop/src/voiceModel.ts",
@@ -16308,8 +16308,8 @@
     },
     {
       "path": "apps/desktop/tests/voice-hud-render.test.ts",
-      "bytes": 10777,
-      "sha256": "0c106795dcb62331054728c63b3f49015d174edc70a33c9c5d2e4029577300ea"
+      "bytes": 11528,
+      "sha256": "6f6e58b0ea773adc8c79a49fcc5e8f536587927a8af9ea49b079c9b3e2df3464"
     },
     {
       "path": "apps/desktop/tests/voice-hud.test.ts",
@@ -17053,8 +17053,8 @@
     },
     {
       "path": "crates/kohbor-events/src/objectives.rs",
-      "bytes": 32092,
-      "sha256": "5262ce2589876097cdd415006c3e0b86b17e7bbddff1d75ee22b2b6b8207601d"
+      "bytes": 33462,
+      "sha256": "09052bdda2bf5cca6f930e36c2e0038a9cc7ed2e74370b950fdf650cd17e5472"
     },
     {
       "path": "crates/kohbor-events/src/trace.rs",
