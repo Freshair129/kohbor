@@ -1124,9 +1124,9 @@ Feature: Brand-neutral desktop companion target behavior
 
   @LAB-004 @extension
   Scenario: AC-LAB-004 Lab-only full match recorder
-    Given the switch off and on, synthetic game-state payloads that carry a token, account identifiers, player names and chat at several depths, a temporary folder, small limits, a full queue, a missing and a changed Dota version file, and a recording that ends without a footer
+    Given the switch off and on, synthetic game-state payloads that carry a token, account identifiers, player names and chat at several depths, `previously` and `added` blocks and minimap marks of heroes and of other units, a temporary folder, small limits, a full queue, a missing and a changed Dota version file, and a recording that ends without a footer
     When payloads are admitted
-    Then only with the build feature, the Lab gate and the switch all on are recordings written, no removed value appears in any file, the match id is kept, dropped payloads are counted, limits stop without deleting anything, the builds are stated or marked unavailable, and the release build does not contain the feature
+    Then only with the build feature, the Lab gate and the switch all on are recordings written, no removed value appears in any file, the `previously` and `added` blocks and the marks that are not heroes are absent and the header names them, the match id is kept, dropped payloads are counted, limits stop without deleting anything, the builds are stated or marked unavailable, and the release build does not contain the feature
     And failure behavior is: With the build feature, the Lab gate or the switch off, nothing is created and nothing runs. Recording never delays the game-state intake: a full queue drops the payload and counts it. A missing footer means the recording ended for an unknown reason. A Dota build that cannot be read is stated as unavailable, and a change between start and end is stated; no remembered or default value is used. A write failure or a limit stops the recording and states why.
 
   @ONLINE-001 @deferred

@@ -39,6 +39,7 @@ mod tests {
                 game_clock_seconds: Some(120),
                 phase: "live".to_owned(),
                 capture_age_ms: 12,
+                captured_utc_ms: Some(1_767_225_600_123),
                 crop_rect: RectData {
                     x: 0,
                     y: 800,
@@ -177,6 +178,8 @@ mod tests {
         );
         assert_eq!(manifest_value["dropped_frames"], 2);
         assert!(index.contains("\"game_clock_seconds\":120"));
+        // Wall-clock time of the picture, to set it beside the payload that arrived then.
+        assert!(index.contains("\"captured_utc_ms\":1767225600123"));
         assert!(index.contains("\"session_epoch\":7"));
         assert!(index.contains("\"stale\":false"));
         let row: Value = serde_json::from_str(index.lines().next().unwrap()).unwrap();
@@ -675,6 +678,9 @@ pub struct FrameMetadata {
     pub game_clock_seconds: Option<i64>,
     pub phase: String,
     pub capture_age_ms: u64,
+    /// Wall-clock time of the picture, in the same unit as a LAB-004 line's `ts_utc_ms`.
+    #[serde(default)]
+    pub captured_utc_ms: Option<u64>,
     pub crop_rect: RectData,
     pub capture_size: Dimensions,
     pub stale: bool,
@@ -756,6 +762,7 @@ struct FrameIndexEntry<'a> {
     session_epoch: u64,
     phase: &'a str,
     capture_age_ms: u64,
+    captured_utc_ms: Option<u64>,
     crop_rect: RectData,
     capture_size: Dimensions,
     stale: bool,
@@ -908,6 +915,7 @@ impl RecordingStore {
             session_epoch: sample.metadata.session_epoch,
             phase: &sample.metadata.phase,
             capture_age_ms: sample.metadata.capture_age_ms,
+            captured_utc_ms: sample.metadata.captured_utc_ms,
             crop_rect: sample.metadata.crop_rect,
             capture_size: sample.metadata.capture_size,
             stale: sample.metadata.stale,
@@ -1760,7 +1768,7 @@ pub fn recording_enabled() -> bool {
     service().is_some_and(|service| service.control.enabled.load(Ordering::Acquire))
 }
 
-fn unix_time_ms() -> u64 {
+pub(crate) fn unix_time_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()

@@ -28,8 +28,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 28595,
-      "sha256": "f34b5cb394a00f4faec5dde9a97da5fe52fda07d11c80bf85694ff95b44244c9"
+      "bytes": 28774,
+      "sha256": "b87463bcf1e24f93c3f9bb6ef69db8ff95f205713691a3fdd216fa1ca7e90591"
     },
     {
       "path": "Cargo.lock",
@@ -93,8 +93,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 162992,
-      "sha256": "52f8f610e091c4138ad89b1f45bee798c24620eea64fe4dae4fe5d27b793791f"
+      "bytes": 163180,
+      "sha256": "69a83c6b9bc2892cb3d67ed48731f7fefa5b2555172ca3ff0e156806d1f02cd7"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -578,8 +578,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/worker_analysis.rs",
-      "bytes": 18653,
-      "sha256": "a6b463efd554ebd8e353595d0ce62f684a5a90251fa9b10a1b368c34ff6cfc16"
+      "bytes": 18948,
+      "sha256": "c10e6a9014cf9fadd943175ca826f9fa570a6a842c659e9eee315b5953c21f26"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/worker_diag.rs",
@@ -803,13 +803,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/mod.rs",
-      "bytes": 723,
-      "sha256": "2908e06a4bb0d3138b2a9577c1ff7f90dcaaea62f12faab8c9534d7ce75c6dbe"
+      "bytes": 744,
+      "sha256": "0af3092bc9a768a927bf26dd20240d7f6d5b4e3cbfa288cfa100d3c611d4fab6"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/recorder.rs",
-      "bytes": 17017,
-      "sha256": "be998349fb668c21a97d51978f2bbf181b7c0a5251e1b6579d638ee70ad96740"
+      "bytes": 17115,
+      "sha256": "60005a6292b71a7699d21c9c392ffd8a3a550af7bbf3b96720b479949cd62d52"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/redact.rs",
@@ -822,9 +822,14 @@
       "sha256": "1cb493bf97a08b1c06f2bb88bec45b42f537d96de5510376d468e11a64f94fba"
     },
     {
+      "path": "apps/desktop/src-tauri/src/lab_match_recorder/slim.rs",
+      "bytes": 1011,
+      "sha256": "299ccf8697f46a38c895029bf70fbe0924ea25f7858929b5f5ccce2b0d5f4f69"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/tests.rs",
-      "bytes": 22508,
-      "sha256": "597736dee354d5874740a6657d99042fc5136790b23d6a0b2b41cdec19deb6bf"
+      "bytes": 24338,
+      "sha256": "5cf14028d23ec1911c514f63f1d20ff2bc225c6d4987cf470a1cdeac8943579f"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/budget.rs",
@@ -1093,8 +1098,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/minimap_recorder/mod.rs",
-      "bytes": 69009,
-      "sha256": "10a0751c8aa57241c9038f05d366add4089f449da05ccc6d04d263cc5de1f544"
+      "bytes": 69485,
+      "sha256": "334f4b50434432df2c3f7944fa3210ce6f9105e4c3ccd4609a195ff94e6a6d07"
     },
     {
       "path": "apps/desktop/src-tauri/src/mixer/mod.rs",
@@ -16598,8 +16603,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 490331,
-      "sha256": "442b19bb5a6998f2de98170e74724989b73932f246a979c174a106eedfcf7b4f"
+      "bytes": 492210,
+      "sha256": "ef3ea1d5b648dfbacc6328da5460ec3403b13ba2abb61f73591e09632a0ad547"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16723,8 +16728,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 657445,
-      "sha256": "a2480f84dd603ab896409fe5a438a4f6dc400149cecd519fac9a5469a75f1728"
+      "bytes": 658018,
+      "sha256": "925d7db68fb864e354f8edc50879b7fe018f87eec648f8215bff6a76717c3463"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -18283,8 +18288,8 @@
     },
     {
       "path": "docs/design/KOHBOR-LAB.md",
-      "bytes": 51856,
-      "sha256": "58857281496f2f26074b50bb5d631df11797cc0d5fdc28b46769c133ce8c25f2"
+      "bytes": 52549,
+      "sha256": "0512d2f3e11031747f4f357893220b6a239159111f2e9ea6a4cec6209430589a"
     },
     {
       "path": "docs/design/LANE-EXPECTATION.md",
@@ -18768,8 +18773,8 @@
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
-      "bytes": 12244,
-      "sha256": "8841f71f33a6573488ef7f65cd43ba0f8bfaf01f62191a5d53f4ba8b0cfdfca6"
+      "bytes": 12480,
+      "sha256": "927a85380d08cc247107ee0a3df5b098043994cd0eb0bc10d8dbfdb0cf5ed9c6"
     },
     {
       "path": "docs/domains/events-audio/state.json",
@@ -18843,8 +18848,8 @@
     },
     {
       "path": "docs/domains/vision-risk/CARD.md",
-      "bytes": 8204,
-      "sha256": "e145a434a222c87a16f608160c0ffa90e1e43a320bfc885af77399672d7bea4c"
+      "bytes": 8289,
+      "sha256": "d76a0b338a8a94e4d0c4140725ca43b0545574a3bfc5706fb54645e37efd466a"
     },
     {
       "path": "docs/domains/vision-risk/state.json",
@@ -18878,13 +18883,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 58881,
-      "sha256": "a717ddf15c63fbec3458a852482e91dc7d50c165c07870da65647a6d0b3adeec"
+      "bytes": 59095,
+      "sha256": "d5aea43f2666047a2c1b6fb83b1b5d637748f80bda697b0592845a484c8387ec"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 336532,
-      "sha256": "8c93436f65bdb40b69239ba6c1ba71c27a850fb05dcba34f73a69b505fa269d0"
+      "bytes": 338049,
+      "sha256": "a25aa3d5b775d81d98d00ef5fd989e03f8ff823dccb432058bea6d79b9e1b4c8"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -19178,13 +19183,13 @@
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 119293,
-      "sha256": "3d8c56b6621afb5c42f3ace686a4cb102554dc5d4fde829937896461bb4404e1"
+      "bytes": 119347,
+      "sha256": "71db047ae974eb53e631119db387b9ee6580e91183d833f953e6bab33ca4989e"
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 460488,
-      "sha256": "12978a913524e23fcdc7ce2defbc11db89e2d09a4e31aa3f24033f86b44bc619"
+      "bytes": 460994,
+      "sha256": "bcb028f0c2175e8f040df0dd426b370a039a6ffe9c392c1cdbea93f21f5f2357"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",

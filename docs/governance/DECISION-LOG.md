@@ -1491,3 +1491,13 @@ Source: the owner's request, verbatim: "ช่วยทำส่วนของ�
 **Decided:** `interface-got-it.wav`, `interface-no.wav` and `interface-blocked.wav` may be used; the wait for the rights team in DEC-VOICE-C6-BUILD-RELEASE-20261221 ends for these three files only.
 
 **Not covered:** other RWANG clips and the corpus (DEC-CRITICAL-MEDIA unchanged). The rights team's written answer and its terms are not on file.
+
+## 2026-12-24 — Owner decision DEC-LAB-RECORDING-NO-REPEATS (what a Lab match recording leaves out)
+
+**Owner words (chat, recorded by an agent):** "คือที่บอกว่าให้เก็บมาก่อนเท่าที่เก็บได้ใช่แต่ไม่ได้หมายถึงให้เก็บซ้ำบางอย่าง" and "เราจะดึงมาเก็บเองทำไม", answering the lead session's question whether to stop storing repeated values and creep positions. The purpose the owner gave for the recordings: "แค่จะเอามาดูอินดิเคตว่าจุดที่ตายใน JSI กับจุดที่ตายจริงๆมันเหลื่อมกันแค่ไหน".
+
+**Decided:** a LAB-004 recording does not store what repeats or what can be taken from the replay when it is wanted.
+
+**Chosen by the agent, open to the owner:** leave out the `previously` and `added` blocks and every minimap mark that is not a hero; keep the other blocks, to show what GSI said at that moment; name the left-out parts in the header. A LAB-001 frame row also states the wall-clock time of the picture, so it can be set beside the payload that arrived then.
+
+**Not decided here:** the frame rate and the storage limits of LAB-001, the limits of LAB-004, and deleting any stored recording. Structured copy in `contracts/decisions.json`; requirement [LAB-004](../requirements/SRS.md).

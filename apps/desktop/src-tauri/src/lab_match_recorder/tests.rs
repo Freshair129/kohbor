@@ -291,6 +291,53 @@ fn the_switch_is_off_by_default_and_a_corrupt_file_keeps_it_off() {
 }
 
 #[test]
+fn a_recording_leaves_out_repeats_and_every_minimap_mark_but_heroes() {
+    let data = TempDir::new();
+    let mut recorder = recorder(&data.0);
+    let (sink, rx, _) = sink(8);
+    let mut payload = body(LIVE, Some("9000000001"));
+    payload["previously"] = json!({"map": {"clock_time": 11}});
+    payload["added"] = json!({"minimap": {"o9": true}});
+    payload["abilities"] = json!({"ability0": {"name": "axe_berserkers_call"}});
+    payload["minimap"] = json!({
+        "o0": {"unitname": "npc_dota_hero_axe", "xpos": 1, "ypos": 2},
+        "o1": {"unitname": "npc_dota_creep_goodguys_melee", "xpos": 3, "ypos": 4},
+        "o2": {"unitname": "npc_dota_observer_wards", "xpos": 5, "ypos": 6},
+        "o3": {"name": "npc_dota_hero_zuus", "xpos": 7, "ypos": 8},
+        "o4": {"image": "minimap_plaincircle", "xpos": 9, "ypos": 10}
+    });
+    offer(&sink, &payload);
+    let mut menu = body(LIVE, None);
+    menu["player"] = json!({});
+    offer(&sink, &menu);
+    drain(&mut recorder, &rx);
+
+    let capture = &captures(&data.0)[0];
+    let written = lines(capture);
+    let stored = &written[0]["body"];
+    assert!(stored.get("previously").is_none(), "{stored}");
+    assert!(stored.get("added").is_none(), "{stored}");
+    let marks: Vec<&str> = stored["minimap"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(marks, ["o0", "o3"]);
+    assert_eq!(stored["minimap"]["o0"]["xpos"], 1);
+    assert_eq!(
+        stored["abilities"]["ability0"]["name"],
+        "axe_berserkers_call"
+    );
+    assert_eq!(stored["map"]["clock_time"], 12);
+    // A reader must be able to tell left out from unknown.
+    assert_eq!(
+        read_json(&capture.join("header.json"))["omitted"],
+        json!(["previously", "added", "minimap_non_hero"])
+    );
+}
+
+#[test]
 fn a_game_writes_header_redacted_lines_and_footer() {
     let data = TempDir::new();
     let (sink, rx, _) = sink(16);

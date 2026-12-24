@@ -13,6 +13,7 @@ authority: "Documentation changelog of the baseline. Each entry reports a change
 
 ## 0.3.8 — 2026-11-21
 
+- 2026-12-24: DEC-LAB-RECORDING-NO-REPEATS (owner words in chat, recorded by an agent): LAB-004 statement leaves out repeats and non-hero minimap marks; LAB-001 frame rows state the capture time; KOHBOR-LAB 0.1.8.
 - 2026-12-24: LAB-004 recordings are stored gzip-compressed (header `schema_version` 2, `gsi.jsonl.gz`); limits and requirement text unchanged; KOHBOR-LAB 0.1.7, events-audio card.
 - 2026-12-23: S3-5-HOST-CRITICAL-PATH section 4 states how long the pack commands wait and when the host announces the end of a pack change; the packs card points to it. No requirement changed.
 - 2026-12-23: `tools/check_claim_scope.py` no longer fails the gate for work after a claim was closed when the branch is `main`; it prints a NOTE (main is shared, so later work cannot be attributed to the closed claim). Other branches and paths outside an active claim still fail. This loosens the enforced part of E2, on the owner's instruction in chat (recorded by an agent); AGENT-REGISTRY-DESIGN note added; DECISION-LOG not edited.

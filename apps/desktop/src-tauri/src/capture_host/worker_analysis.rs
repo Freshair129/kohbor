@@ -234,6 +234,11 @@ where
                             game_clock_seconds: recorder_snapshot.game_clock_seconds,
                             phase: "live".to_owned(),
                             capture_age_ms: now_ms.saturating_sub(candidate.acquired_at_ms),
+                            captured_utc_ms: Some(
+                                crate::lab::minimap_recorder::unix_time_ms().saturating_sub(
+                                    now_ms.saturating_sub(candidate.acquired_at_ms),
+                                ),
+                            ),
                             crop_rect: crate::lab::minimap_recorder::RectData {
                                 x: crop_rect.x,
                                 y: crop_rect.y,

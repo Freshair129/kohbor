@@ -3057,6 +3057,27 @@
       "evidence": []
     },
     {
+      "id": "DEC-LAB-RECORDING-NO-REPEATS",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "What a LAB-004 recording leaves out of each game-state payload.",
+      "owner_role": "product owner",
+      "safe_interim": "Recordings made before this decision keep every block; nothing already stored is changed or deleted.",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-24",
+      "channel": "owner words in chat 2026-12-24 \"คือที่บอกว่าให้เก็บมาก่อนเท่าที่เก็บได้ใช่แต่ไม่ได้หมายถึงให้เก็บซ้ำบางอย่าง\" ... \"เราจะดึงมาเก็บเองทำไม\", answering the lead session's question whether to stop storing repeats and creep positions",
+      "reason": "A recording is for setting what GSI delivered beside what really happened: \"แค่จะเอามาดูอินดิเคตว่าจุดที่ตายใน JSI กับจุดที่ตายจริงๆมันเหลื่อมกันแค่ไหน\".",
+      "decision": "(1) A recording does not store what repeats or what can be taken from the replay when it is wanted. (2) Read by the agent as: leave out the `previously` and `added` blocks and every minimap mark that is not a hero; the header names what was left out. (3) The other blocks stay, to show what GSI said at that moment. The exact list in (2) and (3) was chosen by the agent and is open to the owner.",
+      "related": [
+        "DEC-LAB-MATCH-RECORDER"
+      ],
+      "affected_requirement_ids": [
+        "LAB-004"
+      ],
+      "closure_evidence": "Owner words in chat 2026-12-24, recorded by an agent. Synthetic test only; native evidence NOT_RUN.",
+      "evidence": []
+    },
+    {
       "id": "DEC-PRIVACY-CONSENT-20261209",
       "status": "decided",
       "milestone": "M3",
