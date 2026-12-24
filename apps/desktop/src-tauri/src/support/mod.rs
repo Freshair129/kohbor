@@ -17,30 +17,13 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use tauri::Manager;
 
-use crate::account_supabase::{FunctionError, SupabaseAuth};
 use crate::intake::{self, IntakeState};
 use kohbor_measure::GamePhase;
-use service::{Gate, Tickets};
+use service::Gate;
+pub(crate) use service::{Account, CallError, Reply, Tickets};
 
 const FIRST_AFTER: Duration = Duration::from_secs(20);
 const EVERY: Duration = Duration::from_secs(15);
-
-impl service::Account for SupabaseAuth {
-    fn user_id(&self) -> Option<String> {
-        SupabaseAuth::user_id(self)
-    }
-    fn has_stored_session(&self) -> bool {
-        SupabaseAuth::has_stored_session(self)
-    }
-    fn call(&self, user: &str, body: &[u8]) -> Result<service::Reply, FunctionError> {
-        self.function("support-ticket", user, body)
-            .map(|reply| service::Reply {
-                status: reply.status,
-                body: reply.body,
-                retry_after: reply.retry_after,
-            })
-    }
-}
 
 /// `Idle` only says the intake holds no phase. With no fresh payload, a running Dota 2 (or a process list that
 /// cannot be read) may be a match the app does not see, so the phase is unknown then. `dota` is
@@ -59,9 +42,9 @@ fn gate_for(phase: GamePhase, fresh: bool, dota: impl FnOnce() -> Option<Option<
 pub(crate) fn init(
     app: &tauri::App,
     settings_dir: &Path,
-    auth: SupabaseAuth,
+    account: Arc<dyn Account>,
     runtime: Arc<intake::Runtime>,
-) {
+) -> Arc<Tickets> {
     let gate = move || {
         let (phase, fresh) = {
             let shared = intake::lock(&runtime.shared);
@@ -82,12 +65,10 @@ pub(crate) fn init(
     };
     let tickets = Arc::new(Tickets::new(
         store::Store::new(settings_dir),
-        Arc::new(auth.clone()),
+        account,
         Box::new(gate),
         Box::new(clock),
     ));
-    let on_sign_out = tickets.clone();
-    auth.on_sign_out(move || on_sign_out.purge());
     let worker = tickets.clone();
     let spawned = std::thread::Builder::new()
         .name("support-queue".to_owned())
@@ -105,7 +86,8 @@ pub(crate) fn init(
             "support queue worker did not start"
         );
     }
-    app.manage(tickets);
+    app.manage(tickets.clone());
+    tickets
 }
 
 /// Control window only, off the UI thread. `null` for any other window.
