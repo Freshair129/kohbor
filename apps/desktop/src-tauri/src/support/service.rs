@@ -13,7 +13,6 @@ use super::diagnostics::Diagnostics;
 use super::payload::{self, Image, Item, CONSENT_VERSION};
 use super::report;
 use super::store::{Cache, Store, Summary};
-use crate::account_supabase::FunctionError;
 use crate::util::lock;
 
 const MAX_QUEUE: usize = 5;
@@ -38,11 +37,18 @@ pub(crate) struct Reply {
 }
 
 /// The signed-in account, as much as this module needs.
+/// Why the account side did not call, or got no answer.
+pub(crate) enum CallError {
+    /// No session, or the session belongs to another account.
+    SignedOut,
+    Unavailable,
+}
+
 pub(crate) trait Account: Send + Sync {
     fn user_id(&self) -> Option<String>;
     fn has_stored_session(&self) -> bool;
     /// Calls `support-ticket` for `user` and no other account.
-    fn call(&self, user: &str, body: &[u8]) -> Result<Reply, FunctionError>;
+    fn call(&self, user: &str, body: &[u8]) -> Result<Reply, CallError>;
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -198,8 +204,8 @@ impl Tickets {
 
     fn call(&self, user: &str, body: &[u8]) -> Result<Value, Failure> {
         let reply = self.account.call(user, body).map_err(|error| match error {
-            FunctionError::SignedOut => Failure::SignIn,
-            FunctionError::Unavailable => Failure::Transient,
+            CallError::SignedOut => Failure::SignIn,
+            CallError::Unavailable => Failure::Transient,
         })?;
         let body: Option<Value> = serde_json::from_slice(&reply.body).ok();
         match reply.status {
