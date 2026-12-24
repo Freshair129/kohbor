@@ -10,12 +10,16 @@ import { loadTsx } from "./onboarding-tsx.mjs";
 const checklistModel = await import("../src/onboarding/setupChecklistModel.ts");
 const steamModel = await import("../src/steam/model.ts");
 const stepper = await loadTsx("../src/onboarding/Stepper.tsx", ["Stepper"], {});
+const exitMotion = await import("../src/onboarding/exitMotion.ts");
+const presence = await loadTsx("../src/onboarding/Presence.tsx", ["Presence"], { "./exitMotion": exitMotion });
 const note = await loadTsx("../src/onboarding/ModeNote.tsx", ["ModeNote"], { "../copy": { onboardingCopy } });
 const { SetupChecklist } = await loadTsx("../src/onboarding/SetupChecklist.tsx", ["SetupChecklist"], {
   "../copy": { onboardingCopy, reason },
   "./setupChecklistModel": checklistModel,
   "./ModeNote": note,
   "./Stepper": stepper,
+  "./Presence": presence,
+  "./exitMotion": exitMotion,
   "../steam/model": steamModel,
 }) as { SetupChecklist: React.ComponentType<Record<string, unknown>> };
 
@@ -50,25 +54,41 @@ test("compact is one bar with the step, its action and Open", () => {
   assert.ok(html.includes(en.closed.start) && html.includes(en.checklist.open));
 });
 
-test("after install the display mode step is current, takes the screen's place and offers Continue", () => {
+test("after install the step is Open Dota 2; the display mode note is not current yet", () => {
   const html = render(2, "closed", { noteSeen: false });
-  assert.match(html, /aria-current="step"><span class="setup-step-mark" aria-hidden="true">2<\/span><span class="setup-step-label">Display mode/);
-  assert.ok(html.includes(en.mode.title) && html.includes(`>${en.mode.continue}<`));
-  assert.ok(!html.includes(en.closed.title) && !html.includes(en.closed.start));
+  assert.match(html, /aria-current="step"><span class="setup-step-mark" aria-hidden="true">2<\/span><span class="setup-step-label">Open Dota 2/);
+  assert.ok(html.includes(en.closed.start) && html.includes(en.mode.link));
+  assert.ok(!html.includes(en.mode.title) && !html.includes(`>${en.mode.continue}<`));
+});
+
+test("with Dota 2 seen running the display mode step is current and says it is set in the game", () => {
+  const html = render(3, "waiting", { noteSeen: false });
+  assert.match(html, /aria-current="step"><span class="setup-step-mark" aria-hidden="true">3<\/span><span class="setup-step-label">Set display mode in game/);
+  assert.ok(html.includes(en.mode.title) && html.includes(en.mode.how.replace(">", "&gt;")) && html.includes(en.mode.minimap) && html.includes(`>${en.mode.continue}<`));
+  assert.ok(!html.includes(en.waiting.title));
   assert.doesNotMatch(html, /autofocus/);
 });
 
-test("continuing marks the display mode read, never done", () => {
-  const html = render(2, "closed");
-  assert.ok(html.includes(en.closed.title) && html.includes(en.closed.start));
-  assert.match(html, /data-state="noted"><span class="setup-step-mark" aria-hidden="true">2<\/span>/);
+test("continuing marks the display mode read, never done, and data never waits for it", () => {
+  const html = render(3, "waiting");
+  assert.ok(html.includes(en.waiting.title));
+  assert.match(html, /data-state="noted"><span class="setup-step-mark" aria-hidden="true">3<\/span>/);
   assert.ok(html.includes(en.checklist.state.noted));
-  assert.deepEqual(checklistModel.stepperStates("done", true, false), ["done", "noted", "done", "done"]);
-  assert.deepEqual(checklistModel.stepperStates("done", false, false), ["done", "todo", "done", "done"]);
-  assert.deepEqual(checklistModel.stepperStates(3, false, true), ["done", "current", "done", "todo"]);
+  assert.deepEqual(checklistModel.stepperStates("done", true, false), ["done", "done", "noted", "done"]);
+  assert.deepEqual(checklistModel.stepperStates("done", false, false), ["done", "done", "todo", "done"]);
+  assert.deepEqual(checklistModel.stepperStates(3, false, true), ["done", "done", "current", "todo"]);
+  const received = render("done", "received", { noteSeen: false });
+  assert.ok(received.includes(en.received.done) && !received.includes(en.mode.title));
 });
 
-test("compact offers Continue while the display mode step is open", () => {
+test("a rejected token or missing data is never hidden behind the display mode step", () => {
+  for (const screen of ["rejected", "nodata"] as const) {
+    const html = render(3, screen, { noteSeen: false });
+    assert.ok(html.includes(en[screen].title) && !html.includes(en.mode.title), screen);
+  }
+});
+
+test("compact offers Continue while the display mode step is current", () => {
   const html = render(3, "waiting", { compact: true, noteSeen: false });
   assert.ok(html.includes(`>${en.mode.continue}<`) && html.includes(en.checklist.open));
   assert.ok(!html.includes(en.waiting.noData));

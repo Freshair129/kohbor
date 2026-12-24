@@ -601,7 +601,7 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
                 {LabPanel && <Suspense fallback={null}><LabPanel /></Suspense>}
               </div>
               <AboutPanel view={version} locale={displayLocale}>
-                <SetupStatusRow locale={displayLocale} onReplay={onboarding.replay} onNoteSeen={onboarding.noteSeen} />
+                <SetupStatusRow locale={displayLocale} onReplay={onboarding.replay} />
                 <UpdateControl appVersion={version} locale={displayLocale} snapshot={update} check={update.check} install={update.install} openReleasePage={update.openReleasePage} />
               </AboutPanel>
             </div>

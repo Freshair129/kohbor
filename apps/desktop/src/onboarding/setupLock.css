@@ -7,13 +7,13 @@
     radial-gradient(60% 55% at 22% 24%, color-mix(in srgb, var(--brand) 34%, transparent), transparent 70%),
     radial-gradient(55% 50% at 80% 82%, color-mix(in srgb, var(--text) 9%, transparent), transparent 68%),
     var(--glass-scrim);
-  -webkit-backdrop-filter: var(--glass-backdrop-3);
-  backdrop-filter: var(--glass-backdrop-3);
+  -webkit-backdrop-filter: var(--glass-backdrop-3) brightness(0.8);
+  backdrop-filter: var(--glass-backdrop-3) brightness(0.8);
   animation: setup-fade 240ms ease-out both;
 }
 .setup-lock-card {
   margin: auto; display: flex; flex-direction: column; gap: 18px; width: min(580px, 100%); padding: 28px; border: 1px solid transparent; border-radius: 28px;
-  background: var(--glass-specular) padding-box, linear-gradient(var(--glass-fill-2), var(--glass-fill-2)) padding-box, var(--glass-edge) border-box;
+  background: var(--glass-specular) padding-box, linear-gradient(var(--setup-card-fill), var(--setup-card-fill)) padding-box, var(--glass-edge) border-box;
   box-shadow: var(--glass-highlight-strong), var(--glass-lowlight), var(--glass-shadow-3);
   animation: setup-in 420ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
 }
@@ -24,21 +24,43 @@
 .setup-lock-actions button { min-height: 44px; padding: 8px 22px; border-radius: 999px; cursor: pointer; }
 .setup-lock-foot select { border-radius: 999px; }
 
-/* Shared by the lock and the checklist: content that changes rises in, a pressed button gives way. */
-.setup-enter { animation: setup-in 320ms cubic-bezier(0.22, 1.2, 0.36, 1) both; }
-:is(.setup-lock, .setup-checklist, .setup-status-row) button:not(.setup-link) { transition: transform 140ms cubic-bezier(0.22, 1.5, 0.36, 1), background-color 160ms ease, border-color 160ms ease; }
-:is(.setup-lock, .setup-checklist, .setup-status-row) button:not(.setup-link):hover:not(:disabled) { transform: translateY(-1px); }
+/* A little more see-through than the shared glass levels. Small text on it uses --text-2, not --muted. */
+:is(.setup-lock, .setup-checklist, .setup-status-row, .setup-ghost) { --setup-card-fill: color-mix(in srgb, var(--surface) 66%, transparent); --setup-panel-fill: color-mix(in srgb, var(--surface) 64%, transparent); }
+:root[data-glass="off"] :is(.setup-lock, .setup-checklist, .setup-status-row, .setup-ghost), .app[data-glass="off"] :is(.setup-lock, .setup-checklist, .setup-status-row, .setup-ghost) { --setup-card-fill: var(--raised); --setup-panel-fill: var(--raised); }
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) { :is(.setup-lock, .setup-checklist, .setup-status-row, .setup-ghost) { --setup-card-fill: var(--raised); --setup-panel-fill: var(--raised); } }
+
+/* Shared by the lock and the checklist: content that changes rises in, a pointed-at control lifts and glows. */
+.setup-enter { animation: setup-in 320ms cubic-bezier(0.22, 1.2, 0.36, 1) 60ms both; }
+.setup-ghost, .setup-ghost * { animation: none !important; transition: none !important; }
+:is(.setup-lock, .setup-checklist, .setup-status-row) button:not(.setup-link) { transition: transform 180ms cubic-bezier(0.22, 1.5, 0.36, 1), box-shadow 220ms ease, background-color 160ms ease, border-color 160ms ease; }
+:is(.setup-lock, .setup-checklist, .setup-status-row) button:not(.setup-link):hover:not(:disabled) { transform: translateY(-1px) scale(1.04); box-shadow: 0 0 18px color-mix(in srgb, var(--text) 28%, transparent); }
+:is(.setup-lock, .setup-checklist, .setup-status-row) button.primary:hover:not(:disabled) { box-shadow: 0 0 24px color-mix(in srgb, var(--brand-hover) 80%, transparent); }
 :is(.setup-lock, .setup-checklist, .setup-status-row) button:not(.setup-link):active:not(:disabled) { transform: scale(0.96); }
+:is(.setup-lock-card, .setup-check-body, .mode-note) { transition: scale 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease; }
+:is(.setup-lock-card, .setup-check-body, .mode-note):hover { scale: 1.008; box-shadow: var(--glass-highlight-strong), 0 0 32px color-mix(in srgb, var(--brand-hover) 30%, transparent), var(--glass-shadow-3); }
+
+/* A thin light that crosses a card now and then: about 1.4 s in every 8 s. */
+:is(.setup-lock-card, .setup-check-body) { position: relative; }
+.setup-checklist[data-compact] .setup-check-body { position: absolute; }
+:is(.setup-lock-card, .setup-check-body)::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, color-mix(in srgb, var(--text) 7%, transparent) 50%, transparent 58%) no-repeat;
+  background-size: 260% 100%; background-position: 180% 0;
+  animation: setup-shimmer 8s ease-in-out 900ms infinite;
+}
+@keyframes setup-shimmer { 0% { background-position: 180% 0; } 18%, 100% { background-position: -80% 0; } }
+/* Nothing to see in a hidden window, so nothing runs there. */
+:root[data-window-hidden] :is(.setup-lock-card, .setup-check-body)::after { animation: none; }
 @keyframes setup-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes setup-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .setup-lock, .setup-lock-card, .setup-enter { animation: none !important; }
-  :is(.setup-lock, .setup-checklist, .setup-status-row) button { transition: none !important; transform: none !important; }
+  .setup-lock, .setup-lock-card, .setup-enter, :is(.setup-lock-card, .setup-check-body)::after { animation: none !important; }
+  :is(.setup-lock, .setup-checklist, .setup-status-row) button, :is(.setup-lock-card, .setup-check-body, .mode-note) { transition: none !important; transform: none !important; scale: none !important; }
 }
 /* Solid where glass is off or cannot blur, so the page behind never shows through. */
 .app[data-glass="off"] .setup-lock { background: var(--ground); }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) { .setup-lock { background: var(--ground); } }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .setup-lock { background: var(--ground); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .setup-lock { background: var(--ground); } :is(.setup-lock, .setup-checklist, .setup-status-row, .setup-ghost) { --setup-card-fill: var(--raised); --setup-panel-fill: var(--raised); } }
 
 /* While the step is up the rails are inert, and look it. */
 .app > .shell-rail[inert] { opacity: 0.28; pointer-events: none; }

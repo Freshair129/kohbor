@@ -2,6 +2,7 @@
 // `gsi_setup` call. Every install surface goes through `setup` here, so the stored state follows it.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RuntimeStatus } from "../types";
+import { setExitInstant } from "./exitMotion";
 import { readGsiSetupFacts, type GsiSetupFacts } from "./gsiFacts";
 import {
   lockConfirmed, lockPending, newRun, onboardingView, reduceRun,
@@ -72,7 +73,18 @@ export function useOnboarding({ status, hostLost, setup }: {
   const input: OnboardingInput = { status, hostLost, facts, stored, run, otherModalOpen };
   // An install state that depends on the facts is not decided before the first answer.
   const view: OnboardingView = factsRead ? onboardingView(input) : { kind: "none" };
+  // A match or a lost host takes the surfaces away at once.
+  const phase = status?.session.phase;
+  setExitInstant(hostLost || phase === "draft" || phase === "pregame" || phase === "live" || phase === "post_game");
   const holdsOffers = status !== null && !hostLost && (!factsRead || lockPending(input));
+
+  // The shimmer stops while the window is hidden.
+  useEffect(() => {
+    const mark = () => document.documentElement.toggleAttribute("data-window-hidden", document.hidden);
+    mark();
+    document.addEventListener("visibilitychange", mark);
+    return () => document.removeEventListener("visibilitychange", mark);
+  }, []);
 
   const haveStatus = status !== null;
   const polling = view.kind !== "none";

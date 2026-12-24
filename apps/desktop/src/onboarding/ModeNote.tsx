@@ -20,11 +20,12 @@ export function ModeNote({ locale, open, onOpen, onGotIt, asStep }: {
           <li>{text.use}</li>
           <li>{text.avoid}</li>
           <li>{text.untested}</li>
+          {/* Named with the one feature it affects; the rest of the app does not require it. */}
+          <li>{text.minimap}</li>
         </ul>
       </div>
       <details>
         <summary>{text.more}</summary>
-        <p>{text.minimap}</p>
         <p>{text.noGameData}</p>
       </details>
       <p>{text.how}</p>

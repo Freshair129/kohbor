@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { onboardingCopy, reason, type Locale } from "../copy";
 import type { RunEvent, LockScreen } from "./onboardingModel";
 import type { OnboardingLeave } from "./onboardingStorage";
+import { useExitMotion } from "./exitMotion";
+import { Presence } from "./Presence";
 import { stepperStates } from "./setupChecklistModel";
 import { inertAround, lockKey } from "./setupLockModel";
 import { Stepper } from "./Stepper";
@@ -31,6 +33,7 @@ export function SetupLock({ locale, screen, failure, onInstall, onLeave, send, o
   const heading = useRef<HTMLHeadingElement | null>(null);
   const reporting = useRef(report);
   reporting.current = report;
+  const exit = useExitMotion<HTMLDivElement>();
 
   useEffect(() => {
     const element = root.current;
@@ -62,7 +65,7 @@ export function SetupLock({ locale, screen, failure, onInstall, onLeave, send, o
   }, [send]);
 
   return (
-    <div className="setup-lock" ref={root} role="dialog" aria-modal="true" aria-labelledby="setup-lock-title" data-setup-lock="">
+    <div className="setup-lock" ref={(element) => { root.current = element; exit(element); }} role="dialog" aria-modal="true" aria-labelledby="setup-lock-title" data-setup-lock="">
       {report ? (
         <div className="setup-lock-report">{renderSupport(() => setReport(false))}</div>
       ) : (
@@ -112,11 +115,11 @@ export function SetupLockBody({ locale, screen, failure, headingRef, onInstall, 
       <Stepper direction="row" label={text.checklist.title} steps={text.checklist.steps}
         states={stepperStates(1, false, false)} stateText={text.checklist.state} />
       <div role={problem ? "alert" : busy ? "status" : undefined}>
-        <div key={screen} className="setup-enter">
+        <Presence key={screen}>
         <h2 id="setup-lock-title" tabIndex={-1} ref={headingRef}>{text[screen].title}</h2>
         <p>{text[screen].body}</p>
         {failure !== null && <p className="setup-lock-failure">{reason(failure, locale)}</p>}
-        </div>
+        </Presence>
       </div>
       {busy && <span className="setup-lock-busy" aria-hidden="true" />}
       <div className="setup-lock-actions">

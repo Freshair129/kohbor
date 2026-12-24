@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { onboardingCopy, reason, type Locale } from "../copy";
 import type { useDotaLauncher } from "../steam/hooks";
 import { deriveLaunchView, type SteamStatus } from "../steam/model";
+import { useExitMotion } from "./exitMotion";
 import { ModeNote } from "./ModeNote";
+import { Presence } from "./Presence";
 import type { ChecklistScreen, ChecklistStep, RunEvent } from "./onboardingModel";
-import { noteApplies, stepperStates } from "./setupChecklistModel";
+import { displayStepCurrent, noteApplies, stepperStates } from "./setupChecklistModel";
 import { Stepper } from "./Stepper";
 import "./setupChecklist.css";
 
@@ -35,15 +37,17 @@ export function SetupChecklist({ compact, ...props }: SetupChecklistProps & { co
   const root = useRef<HTMLElement | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [noteReopened, setNoteReopened] = useState(false);
-  const noteOpen = noteApplies(step) && (!noteSeen || noteReopened);
+  const noteCurrent = displayStepCurrent(step, screen, noteSeen);
+  const noteOpen = noteCurrent || (noteApplies(step) && noteReopened);
+  const exit = useExitMotion<HTMLElement>();
 
   // A compact checklist opens once by itself for the unread note; focus does not move.
   const autoOpened = useRef(false);
   useEffect(() => {
-    if (!compact || autoOpened.current || noteSeen || !noteApplies(step)) return;
+    if (!compact || autoOpened.current || !noteCurrent) return;
     autoOpened.current = true;
     setExpanded(true);
-  }, [compact, noteSeen, step]);
+  }, [compact, noteCurrent]);
 
   // One polite message per completed step, nothing on polling.
   const [announcement, setAnnouncement] = useState("");
@@ -53,8 +57,8 @@ export function SetupChecklist({ compact, ...props }: SetupChecklistProps & { co
     previousStep.current = step;
     if (before === step || before === "unknown" || step === "unknown") return;
     const order = (value: 1 | 2 | 3 | "done") => (value === "done" ? 4 : value);
-    // Host steps 1, 2 and 3 are stepper entries 1, 3 and 4; the display mode entry never completes.
-    const completed = [0, 2, 3][order(step) - 2] ?? 0;
+    // Host steps 1, 2 and 3 are stepper entries 1, 2 and 4; the display mode entry never completes.
+    const completed = [0, 1, 3][order(step) - 2] ?? 0;
     if (order(step) > order(before)) setAnnouncement(`✓ ${text.checklist.steps[completed]}`);
   }, [step, text]);
 
@@ -67,18 +71,18 @@ export function SetupChecklist({ compact, ...props }: SetupChecklistProps & { co
   const open = !compact || expanded;
   const close = () => setExpanded(false);
   return (
-    <aside ref={root} className="setup-checklist" data-compact={compact || undefined} data-open={open || undefined}
+    <aside ref={(element) => { root.current = element; exit(element); }} className="setup-checklist" data-compact={compact || undefined} data-open={open || undefined}
       aria-label={text.checklist.title}
       onFocus={() => { hadFocus.current = true; }}
       onBlur={(event) => { if (event.relatedTarget && !root.current?.contains(event.relatedTarget as Node)) hadFocus.current = false; }}
       onKeyDown={(event) => { if (event.key === "Escape" && compact && expanded) { event.stopPropagation(); close(); } }}>
       <span className="setup-sr" role="status">{announcement}</span>
-      {compact && <ChecklistBar {...props} noteOpen={noteOpen} onGotIt={() => { setNoteReopened(false); onNoteSeen(); }}
+      {compact && <ChecklistBar {...props} noteCurrent={noteCurrent} onGotIt={onNoteSeen}
         expanded={expanded} onToggle={() => setExpanded((value) => !value)} />}
       {open && (
-        <ChecklistBody {...props} headingRef={heading} noteOpen={noteOpen}
+        <ChecklistBody {...props} headingRef={heading} noteOpen={noteOpen} noteCurrent={noteCurrent}
           onOpenNote={() => setNoteReopened(true)}
-          onGotIt={() => { setNoteReopened(false); onNoteSeen(); }}
+          onGotIt={() => { setNoteReopened(false); if (noteCurrent) onNoteSeen(); }}
           onHide={compact ? close : onHide} />
       )}
     </aside>
@@ -109,16 +113,16 @@ function useActions({ locale, screen, busy, steamStatus, launch, onInstall, onHi
   return { actions: actions[screen] };
 }
 
-function ChecklistBar(props: SetupChecklistProps & { noteOpen: boolean; onGotIt: () => void; expanded: boolean; onToggle: () => void }) {
-  const { locale, screen, noteOpen, onGotIt, expanded, onToggle } = props;
+function ChecklistBar(props: SetupChecklistProps & { noteCurrent: boolean; onGotIt: () => void; expanded: boolean; onToggle: () => void }) {
+  const { locale, screen, noteCurrent, onGotIt, expanded, onToggle } = props;
   const text = onboardingCopy[locale];
   const { actions } = useActions(props);
   // While the display mode step is open, the bar offers to move past it, not the host's action.
-  const primary: Action | undefined = expanded ? undefined : noteOpen ? { label: text.mode.continue, run: onGotIt, primary: true } : actions[0];
+  const primary: Action | undefined = expanded ? undefined : noteCurrent ? { label: text.mode.continue, run: onGotIt, primary: true } : actions[0];
   return (
     <div className="setup-check-bar">
       <strong>{text.checklist.title}</strong>
-      <span>{noteOpen ? text.checklist.steps[1] : screen === "unknown" ? "—" : text[screen].title}</span>
+      <span>{noteCurrent ? text.checklist.steps[2] : screen === "unknown" ? "—" : text[screen].title}</span>
       {primary && <button type="button" className={primary.primary ? "primary" : undefined} disabled={primary.disabled} onClick={primary.run}>{primary.label}</button>}
       <button type="button" aria-expanded={expanded} onClick={onToggle}>{expanded ? text.checklist.hide : text.checklist.open}</button>
     </div>
@@ -128,24 +132,28 @@ function ChecklistBar(props: SetupChecklistProps & { noteOpen: boolean; onGotIt:
 export function ChecklistBody(props: SetupChecklistProps & {
   headingRef?: React.Ref<HTMLHeadingElement>;
   noteOpen: boolean;
+  noteCurrent: boolean;
   onOpenNote: () => void;
   onGotIt: () => void;
 }) {
-  const { locale, step, screen, failure, noteSeen, headingRef, noteOpen, onOpenNote, onGotIt, onHide } = props;
+  const { locale, step, screen, failure, noteSeen, headingRef, noteOpen, noteCurrent, onOpenNote, onGotIt, onHide } = props;
+  const exit = useExitMotion<HTMLDivElement>();
   const text = onboardingCopy[locale];
   const { actions } = useActions(props);
   return (
-    <div className="setup-check-body">
+    <div className="setup-check-body" ref={exit}>
       <header>
         <h2 tabIndex={-1} ref={headingRef}>{text.checklist.title}</h2>
         <button type="button" className="setup-link" onClick={onHide}>{text.checklist.hide}</button>
       </header>
       <Stepper direction="column" label={text.checklist.title} steps={text.checklist.steps}
-        states={stepperStates(step, noteSeen, noteOpen)} stateText={text.checklist.state} />
+        states={stepperStates(step, noteSeen, noteCurrent)} stateText={text.checklist.state} />
       {noteApplies(step) && !noteOpen && <ModeNote locale={locale} open={false} onOpen={onOpenNote} onGotIt={onGotIt} />}
-      {/* One step at a time: the open display mode step takes the place of the host's screen. */}
-      <div key={noteOpen ? "display" : screen} className="setup-enter">
-        {noteOpen ? <ModeNote locale={locale} open asStep onOpen={onOpenNote} onGotIt={onGotIt} /> : (
+      {/* While the display mode step is current it takes the place of the host's screen; read early or
+          again, it sits above that screen. */}
+      {noteOpen && <Presence key="mode"><ModeNote locale={locale} open asStep={noteCurrent} onOpen={onOpenNote} onGotIt={onGotIt} /></Presence>}
+      {!noteCurrent && (
+        <Presence key={screen}>
           <div className="setup-check-screen">
             {screen === "unknown" ? <p>—</p> : (
               <>
@@ -160,8 +168,8 @@ export function ChecklistBody(props: SetupChecklistProps & {
               ))}
             </div>
           </div>
-        )}
-      </div>
+        </Presence>
+      )}
       {failure !== null && failure !== "GSI_CONFIG_CONFLICT" && <p className="setup-check-failure" role="alert">{reason(failure, locale)}</p>}
     </div>
   );
