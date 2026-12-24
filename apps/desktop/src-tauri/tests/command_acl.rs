@@ -274,10 +274,6 @@ const LABEL_GUARDED: &[LabelGuardGroup] = &[
     LabelGuardGroup {
         path: "src/lab.rs",
         commands: &[
-            "lab_minimap_recorder_status",
-            "lab_minimap_recorder_set",
-            "lab_minimap_recorder_delete",
-            "lab_minimap_recorder_open_folder",
             "lab_match_recorder_status",
             "lab_match_recorder_set",
             "lab_match_recorder_open_folder",

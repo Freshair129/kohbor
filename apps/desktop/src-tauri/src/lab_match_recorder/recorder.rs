@@ -3,6 +3,7 @@
 use super::dota_build::DotaBuild;
 use super::redact::redact;
 use super::service::{Message, Packet};
+use super::slim::{slim, OMITTED};
 use flate2::write::GzEncoder;
 use flate2::Compression;
 use kohbor_gsi::Phase;
@@ -242,6 +243,7 @@ impl Recorder {
             return;
         };
         redact(&mut packet.body);
+        slim(&mut packet.body);
         let line = Line {
             seq: active.written,
             ts_utc_ms: packet.unix_ms,
@@ -346,6 +348,7 @@ impl Recorder {
             "kohbor_build": self.settings.kohbor_build(),
             "dota_build": (self.settings.dota_build)(),
             "os_build": null,
+            "omitted": OMITTED,
         }))
         .map_err(|_| "write_failed")?;
         let header_bytes = header.len() as u64;

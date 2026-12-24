@@ -21,6 +21,8 @@
 //! deleted automatically (LAB-001 precedent), except this feature's own unfinished `.partial`
 //! folders at start.
 
+mod files;
+
 use crate::draft_bar::SLOT_COUNT;
 use crate::scoreboard_reader::{EdgeEvent, PanelCheck, PanelRowStat, ScoreboardFrame};
 use serde_json::{json, Map, Value};
@@ -34,7 +36,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 /// Second launch switch (the first is `KOHBOR_LAB=1`). Read only in this module.
 pub(crate) const ENV_SWITCH: &str = "KOHBOR_LAB_DEBUG_CLIPS";
-/// Folder under `<app-data>/lab/`, sibling of `minimap-recordings`.
+/// Folder under `<app-data>/lab/`.
 pub(crate) const FOLDER: &str = "lab-debug-clips";
 
 /// Pre-trigger frames: 8 x 300 ms = 2.4 s covers the 2-sample opening edge, the +1 s refresh read
@@ -629,12 +631,12 @@ impl ClipWriter {
     /// Create the root (refusing a link or a file there), drop this feature's stale `.partial`
     /// folders and find the next clip number. Never touches anything else.
     fn prepare(&mut self) -> Result<(), String> {
-        if !super::minimap_recorder::safe_directory_if_present(&self.root)
+        if !files::safe_directory_if_present(&self.root)
             .map_err(|_| "LAB_DEBUG_CLIP_PATH_INVALID".to_owned())?
         {
             fs::create_dir_all(&self.root).map_err(|_| "LAB_DEBUG_CLIP_WRITE_FAILED".to_owned())?;
         }
-        if !super::minimap_recorder::safe_directory(&self.root) {
+        if !files::safe_directory(&self.root) {
             return Err("LAB_DEBUG_CLIP_PATH_INVALID".to_owned());
         }
         let entries =
@@ -646,8 +648,7 @@ impl ClipWriter {
                 continue;
             };
             highest = highest.max(number);
-            if name.ends_with(".partial") && super::minimap_recorder::safe_directory(&entry.path())
-            {
+            if name.ends_with(".partial") && files::safe_directory(&entry.path()) {
                 remove_own_partial(&entry.path());
             }
         }
@@ -663,7 +664,7 @@ impl ClipWriter {
         if let Some(total) = self.total_bytes {
             return Ok(total);
         }
-        let total = super::minimap_recorder::directory_bytes(&self.root)
+        let total = files::directory_bytes(&self.root)
             .map_err(|_| "LAB_DEBUG_CLIP_READ_FAILED".to_owned())?;
         self.total_bytes = Some(total);
         self.clips_since_scan = 0;
@@ -741,13 +742,8 @@ fn frame_file(index: usize) -> String {
 fn write_clip_files(dir: &Path, folder: &str, job: &ClipJob) -> Result<u64, String> {
     let mut bytes = 0_u64;
     for (index, frame) in job.frames.iter().enumerate() {
-        let png = super::minimap_recorder::encode_png_bgra(
-            frame.width,
-            frame.height,
-            frame.stride,
-            &frame.pixels,
-        )
-        .map_err(|_| "LAB_DEBUG_CLIP_ENCODE_FAILED".to_owned())?;
+        let png = files::encode_png_bgra(frame.width, frame.height, frame.stride, &frame.pixels)
+            .map_err(|_| "LAB_DEBUG_CLIP_ENCODE_FAILED".to_owned())?;
         crate::atomic::write(&dir.join(frame_file(index)), &png)
             .map_err(|_| "LAB_DEBUG_CLIP_WRITE_FAILED".to_owned())?;
         bytes += png.len() as u64;
