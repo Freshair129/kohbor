@@ -26,7 +26,7 @@ impl Account for Fake {
     fn has_stored_session(&self) -> bool {
         *lock(&self.stored)
     }
-    fn call(&self, user: &str, body: &[u8]) -> Result<Reply, FunctionError> {
+    fn call(&self, user: &str, body: &[u8]) -> Result<Reply, CallError> {
         lock(&self.calls).push((user.to_owned(), String::from_utf8(body.to_vec()).unwrap()));
         let hold = lock(&self.hold).take();
         if let Some((started, release)) = hold {
@@ -35,7 +35,7 @@ impl Account for Fake {
         }
         let (status, body) = lock(&self.replies)
             .pop_front()
-            .ok_or(FunctionError::Unavailable)?;
+            .ok_or(CallError::Unavailable)?;
         Ok(Reply {
             status,
             body: body.into_bytes(),

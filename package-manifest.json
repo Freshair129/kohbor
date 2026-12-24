@@ -1463,8 +1463,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 40685,
-      "sha256": "6868760e498987dff28765f08558254e19f7c4a516a871d3cc56668c2842a2b0"
+      "bytes": 40626,
+      "sha256": "910df61ca11ebcdb26e0ba3303411222ac9565cc7749fe2feceac0e048d0dcd7"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -15078,8 +15078,8 @@
     },
     {
       "path": "apps/desktop/src/shell/AccountFlyout.tsx",
-      "bytes": 6081,
-      "sha256": "37570108bb9cd3b61b5587819efa3c3be3c98999981900c47f2cc98918e787cd"
+      "bytes": 6053,
+      "sha256": "5b1926f66db859364cba142581c95ff6d3b359aeec4d35095b69f674fdc08c23"
     },
     {
       "path": "apps/desktop/src/shell/FooterVersion.tsx",
@@ -15143,8 +15143,8 @@
     },
     {
       "path": "apps/desktop/src/shell/accountFlyoutModel.ts",
-      "bytes": 995,
-      "sha256": "180dbb913b7d2988f07859939ba986984007b07a8212150a399f11291eb5c10b"
+      "bytes": 636,
+      "sha256": "c62f28632256b8e83ac57a048ce6a617e6a30a4846449a8c00b774ef78c93795"
     },
     {
       "path": "apps/desktop/src/shell/appVersionModel.ts",
@@ -16288,8 +16288,8 @@
     },
     {
       "path": "apps/desktop/tests/support-tickets.test.ts",
-      "bytes": 4513,
-      "sha256": "f8c70b91832c155a22618e6f581dbaba856c267fd50168cb629e96ab3f46e775"
+      "bytes": 4014,
+      "sha256": "c02ca92b8a8660ca41798c8332831656fc7d537e7db8916095cc2c1592007239"
     },
     {
       "path": "apps/desktop/tests/support.test.ts",
@@ -18188,8 +18188,8 @@
     },
     {
       "path": "docs/delivery/AGENT-WORKFLOW.md",
-      "bytes": 31670,
-      "sha256": "e29f04cb96644fe40416e275ea5f2078b77ed2d8daa54346fd5a722d3246edff"
+      "bytes": 32029,
+      "sha256": "e201d03d887d4d226db1febfbcc70b225e68702c33debe88dacfbd73a1a2f12a"
     },
     {
       "path": "docs/delivery/M0-PLAN.md",
@@ -20342,6 +20342,11 @@
       "sha256": "3b676a3b9b15a6209950b4ccc16186c0abfcb85e27034b6f8509f2ad131de587"
     },
     {
+      "path": "tools/board.py",
+      "bytes": 9330,
+      "sha256": "49c0dfee026fb9b1867f2b5105d3f412ece2eebdeed2f987307b18344b21a3bf"
+    },
+    {
       "path": "tools/build_diagram_atlas.py",
       "bytes": 15660,
       "sha256": "f8d4889a0d4bd9b5c1dadf5469a2c2b3465066d88347a83d69e5a8d1591bc5a4"
@@ -20752,6 +20757,11 @@
       "sha256": "6723d935acca16002b1561e58dab5d5ebbfad016a12855169eb4514ed6c2e4f4"
     },
     {
+      "path": "tools/tests/test_board.py",
+      "bytes": 4922,
+      "sha256": "f340b0532a90b3e5d5edbd19adf70bfcb47838527da72fad360b28e9c1b13284"
+    },
+    {
       "path": "tools/tests/test_check_claim_scope.py",
       "bytes": 26873,
       "sha256": "d0374ad8cb8cd2eb11b5ca1404bf4732bdda12a3cb358c8c323051c9d543ebd8"
@@ -20897,6 +20907,11 @@
       "sha256": "7a238f958811260c56b02b97e816ca014b04cad46d303462039b40998e29f271"
     },
     {
+      "path": "tools/tests/test_update_manifest_branch.py",
+      "bytes": 4431,
+      "sha256": "7021f68fe8df05e0e3fe684bc73c304c4f7b4966924a478829baabc04f8ecc6c"
+    },
+    {
       "path": "tools/tests/test_validate_agents.py",
       "bytes": 31592,
       "sha256": "46f082fddcc579af92232597f543e861011677aea7e7dcef65337bc7d81f9f11"
@@ -20913,8 +20928,8 @@
     },
     {
       "path": "tools/update_manifest.py",
-      "bytes": 11699,
-      "sha256": "0c5aed902493b0d6f505b6063926afcffef6a30c0a5078395a5d041099a311d2"
+      "bytes": 13828,
+      "sha256": "5ac3c53a1c3668f9815bf0ec1c31de3c197d6c2f0f9c067d675c5e31e93875f2"
     },
     {
       "path": "tools/validate_agents.py",
