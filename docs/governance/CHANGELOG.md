@@ -13,6 +13,7 @@ authority: "Documentation changelog of the baseline. Each entry reports a change
 
 ## 0.3.8 — 2026-11-21
 
+- 2026-12-24: LAB-004 recordings are stored gzip-compressed (header `schema_version` 2, `gsi.jsonl.gz`); limits and requirement text unchanged; KOHBOR-LAB 0.1.7, events-audio card.
 - 2026-12-23: S3-5-HOST-CRITICAL-PATH section 4 states how long the pack commands wait and when the host announces the end of a pack change; the packs card points to it. No requirement changed.
 - 2026-12-23: `tools/check_claim_scope.py` no longer fails the gate for work after a claim was closed when the branch is `main`; it prints a NOTE (main is shared, so later work cannot be attributed to the closed claim). Other branches and paths outside an active claim still fail. This loosens the enforced part of E2, on the owner's instruction in chat (recorded by an agent); AGENT-REGISTRY-DESIGN note added; DECISION-LOG not edited.
 - 2026-12-23: LAB-004 slice 3: the local timeline database and signal report (`tools/lab_timeline.py`, `/kohbor-test`); KOHBOR-LAB 0.1.6, SECURITY-PRIVACY 0.3.16. The LAB-004 test procedure is renumbered TP-21 because TP-20 was already P-HEALTH. No requirement text changed.
