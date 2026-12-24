@@ -1511,3 +1511,16 @@ Source: the owner's request, verbatim: "ช่วยทำส่วนของ�
 **Kept:** recordings already on disk (deleting them needs a written decision), the offline tools that read them, and the live minimap capture of the Live page.
 
 **Consequence, stated by the agent:** UI-027 calibration is per map build; a new AC-5 measurement needs a way to collect frames again. Structured copy in `contracts/decisions.json`.
+
+## 2026-12-24 — Owner answers on support tickets (DEC-SUPPORT-TICKETS-20261224)
+
+**Owner words (chat, recorded by an agent):**
+- "A ก่อน, B1 ถ้าทัน", answering "alpha.9 เอา ticket ถึงขั้นไหน?".
+- "อนุมัติตามเสนอ", answering "อนุมัติ B1 ตามที่เสนอใน T2–T9 ไหม?". The terms shown with the question: tickets tied to the Kohbor account, invitees only and at most 20; sending is that ticket's consent and device details need their own tick; the owner is the only reader; delete 180 days after close, device details after 90; written during a match, sent after it; `online-services` holds the web and admin page; no ticket text to an external AI; reply-time targets internal. The answer did not cover running the migration, deploying or releasing.
+- "รวมเข้า B1", answering whether to add image attachments to B1 (up to 3 images was proposed in the same message).
+- "เปิดเซิร์ฟเวอร์รับข้อมูลทิกเก็ตได้เลย" (order to open the server; done the same day).
+- "ทำทั้งสองอย่าง", answering "ให้ผมเผยแพร่แท็บ admin และเปิด+merge PR เอกสารตามที่ PM สั่งไหม?" (publish the admin web tab; open and merge the PR that adds these texts).
+
+**Differences between the answers and what was built, open to the owner:** the approved terms name the owner as the only reader, but the screen text and the server also allow admins the owner appoints. The limit of 20 invitees was not checked as enforced. The screen wording, its English form and the image lines have not been approved.
+
+**Not decided here:** requirement ids, SRS and RTM rows; legal review; public sign-up.
