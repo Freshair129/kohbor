@@ -1,9 +1,12 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
+import { emit } from "@tauri-apps/api/event";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { useLayoutEffect, useRef, useState } from "react";
 import { liveMockRequested } from "./mockMode";
 import { createCanvasPainter, createPreviewPipeline, unknownPreviewMetrics } from "./preview";
 import { DEFAULT_CANVAS_FRAME } from "./canvasBox";
 import { clearPreviewMetrics, publishPreviewMetrics } from "./previewMetricsStore";
+import { createFrameReceiver, MINIMAP_ACK_EVENT } from "./minimapReceiver";
 
 export function useMinimap(calibrationGeneration: number | null, enabled: boolean) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -65,7 +68,16 @@ export function useMinimap(calibrationGeneration: number | null, enabled: boolea
       });
     } else {
       channel = new Channel<ArrayBuffer>();
-      channel.onmessage = onFrame;
+      const webview = getCurrentWebview().label;
+      channel.onmessage = createFrameReceiver({
+        receive: onFrame,
+        isDisposed: () => disposed,
+        acknowledge: () => {
+          void emit(MINIMAP_ACK_EVENT, webview).catch((failure: unknown) => {
+            if (!disposed) setError(String(failure));
+          });
+        },
+      });
       void invoke<void>("minimap_subscribe", { onFrame: channel }).catch((failure: unknown) => {
         if (!disposed) setError(String(failure));
       });
