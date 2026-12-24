@@ -13508,8 +13508,8 @@
     },
     {
       "path": "apps/desktop/src/copy.ts",
-      "bytes": 176055,
-      "sha256": "bbf5585f2403e47a9c09c3a90eec61d2c6f23496ef75223dafced085449c63c8"
+      "bytes": 176096,
+      "sha256": "18d0f850fd823a34258cd01696c0b48ce964ad32b6947f3a7d2e83e2e3c27888"
     },
     {
       "path": "apps/desktop/src/critical-stack.css",
@@ -14553,8 +14553,8 @@
     },
     {
       "path": "apps/desktop/src/mock/harness.tsx",
-      "bytes": 52749,
-      "sha256": "197278ada4986f488604f56e5514ae72c7ba0d16a9ec49983d772f111f6dbe60"
+      "bytes": 52824,
+      "sha256": "0b8d29066f6ef10f00cb6a031da5d182db104a8b1ae8d73bee934aac4dc69654"
     },
     {
       "path": "apps/desktop/src/mock/hudState.ts",
@@ -14588,23 +14588,28 @@
     },
     {
       "path": "apps/desktop/src/onboarding/ModeNote.tsx",
-      "bytes": 1369,
-      "sha256": "a10e0b48355634d02f94dff333bd856d6504bc71a470e318747ea9e21549713c"
+      "bytes": 1303,
+      "sha256": "7dcdd81cadf314f638c77d91bb22883989b0bc5170719891733bf418226525d3"
     },
     {
       "path": "apps/desktop/src/onboarding/SetupChecklist.tsx",
-      "bytes": 8525,
-      "sha256": "327a8a55865bc1f628f5d821bb3b5de871be2a000b3f1f1b79400d309161fd88"
+      "bytes": 8589,
+      "sha256": "768d0b277cf3bf1bfd0160a12c050c5af394588a48ad2bf7eb905cafda39ac10"
     },
     {
       "path": "apps/desktop/src/onboarding/SetupLock.tsx",
-      "bytes": 7108,
-      "sha256": "e5bf28a83cf5f54b64c8c838e1d85a67c68223668dcc2ed06a416bb413637ba5"
+      "bytes": 7159,
+      "sha256": "412bf3b9d802b010d8e273ad8aaf3eeb868f55998de2b2c31cec3a73de9f3662"
     },
     {
       "path": "apps/desktop/src/onboarding/SetupStatusRow.tsx",
       "bytes": 705,
       "sha256": "3b36065f0960525ecfee54443f65a88778c38c47dd941aa3ac67ee859577843c"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/Stepper.tsx",
+      "bytes": 1116,
+      "sha256": "4a6d3ad782ea70dfc2ae0f30eb10676c0747b7512da905eff1e5ee3c2ac6b7ca"
     },
     {
       "path": "apps/desktop/src/onboarding/gsiFacts.ts",
@@ -14628,23 +14633,28 @@
     },
     {
       "path": "apps/desktop/src/onboarding/setupChecklist.css",
-      "bytes": 3711,
-      "sha256": "37ec08f127e8adf58dbd197f91898559468b47a5d5ae93d079ba8e9c4bc7fad6"
+      "bytes": 4105,
+      "sha256": "ba7e7938d0140319d0d3fd67272284cac4170c851dbed97a3b7c0d195bee76ed"
     },
     {
       "path": "apps/desktop/src/onboarding/setupChecklistModel.ts",
-      "bytes": 1029,
-      "sha256": "6a24c173f0ae4fac29e9ee1363f8137cece7eca96fd891eb3cde1b1d48887b78"
+      "bytes": 1646,
+      "sha256": "f48424bf1d09e45bd5d6033a0d9243e9956edf4660fcb505b83235c738a0d2c2"
     },
     {
       "path": "apps/desktop/src/onboarding/setupLock.css",
-      "bytes": 1917,
-      "sha256": "aaa8e5b3429fe69dff72237e8838764fc852efc0457414cefe06d7a4a0e53899"
+      "bytes": 4011,
+      "sha256": "8c3529c0e5092eb4d96021aafd9028b265b0b2a7a98829868eb3d5191cdca6ac"
     },
     {
       "path": "apps/desktop/src/onboarding/setupLockModel.ts",
       "bytes": 1981,
       "sha256": "150080076a59ec8832bf5abc1b30744c52baaa79f35b48422f4cdfe756c8eab9"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/stepper.css",
+      "bytes": 3538,
+      "sha256": "ece67290fc3983554ca8b3285434fbe9c2fe3079d77d14a14ad553f91591b3dd"
     },
     {
       "path": "apps/desktop/src/onboarding/useOnboarding.ts",
@@ -16113,8 +16123,8 @@
     },
     {
       "path": "apps/desktop/tests/onboarding-checklist-render.test.ts",
-      "bytes": 4006,
-      "sha256": "1ce89c30bef312f0c573819bc6d7e453dddef8d2d6dcaa3240041a6cf6535c64"
+      "bytes": 4972,
+      "sha256": "f2fd92909f0f224fcb849cc244d60774ca86371f71ef5d0d711ef2cc657c41d1"
     },
     {
       "path": "apps/desktop/tests/onboarding-copy.test.ts",
@@ -16128,8 +16138,8 @@
     },
     {
       "path": "apps/desktop/tests/onboarding-lock-render.test.ts",
-      "bytes": 3663,
-      "sha256": "f90d1b79141b006347ef7f5e0b9e22cad3d9cc25e7447c53148b5c52f457b105"
+      "bytes": 3892,
+      "sha256": "bbc67360bee4982376ba5e893ffaa0b3cd699198103c12331a62ac50fc7e3a80"
     },
     {
       "path": "apps/desktop/tests/onboarding-mode-note.test.ts",
@@ -18928,8 +18938,8 @@
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 11274,
-      "sha256": "c199f431d8f3180256a548842b5c4800f2cf7f85b1a85a59d8d16fb294da52c4"
+      "bytes": 11347,
+      "sha256": "e9310fe3dbbb872e1686f7cb8e3bd4d1f016fa0d8a38030f53945ac612b48087"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",

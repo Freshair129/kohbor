@@ -9,9 +9,13 @@ import { loadTsx } from "./onboarding-tsx.mjs";
 
 // Synthetic only: a rendered string is not WebView2 or screen-reader evidence.
 const lockModel = await import("../src/onboarding/setupLockModel.ts");
+const stepper = await loadTsx("../src/onboarding/Stepper.tsx", ["Stepper"], {});
+const checklistModel = await import("../src/onboarding/setupChecklistModel.ts");
 const { SetupLock, SetupLockBody } = await loadTsx("../src/onboarding/SetupLock.tsx", ["SetupLock", "SetupLockBody"], {
   "../copy": { onboardingCopy, reason },
   "./setupLockModel": lockModel,
+  "./Stepper": stepper,
+  "./setupChecklistModel": checklistModel,
 }) as { SetupLock: React.ComponentType<Record<string, unknown>>; SetupLockBody: React.ComponentType<Record<string, unknown>> };
 
 const SCREENS: LockScreen[] = ["welcome", "resume", "busy", "notfound", "nosteam", "multiple", "write", "port", "secret", "conflict", "escape"];

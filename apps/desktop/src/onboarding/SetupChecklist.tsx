@@ -4,7 +4,8 @@ import type { useDotaLauncher } from "../steam/hooks";
 import { deriveLaunchView, type SteamStatus } from "../steam/model";
 import { ModeNote } from "./ModeNote";
 import type { ChecklistScreen, ChecklistStep, RunEvent } from "./onboardingModel";
-import { noteApplies, stepState } from "./setupChecklistModel";
+import { noteApplies, stepperStates } from "./setupChecklistModel";
+import { Stepper } from "./Stepper";
 import "./setupChecklist.css";
 
 export interface SetupChecklistProps {
@@ -52,8 +53,9 @@ export function SetupChecklist({ compact, ...props }: SetupChecklistProps & { co
     previousStep.current = step;
     if (before === step || before === "unknown" || step === "unknown") return;
     const order = (value: 1 | 2 | 3 | "done") => (value === "done" ? 4 : value);
-    const completed = order(step) - 1;
-    if (order(step) > order(before)) setAnnouncement(`✓ ${text.checklist.steps[completed - 1]}`);
+    // Host steps 1, 2 and 3 are stepper entries 1, 3 and 4; the display mode entry never completes.
+    const completed = [0, 2, 3][order(step) - 2] ?? 0;
+    if (order(step) > order(before)) setAnnouncement(`✓ ${text.checklist.steps[completed]}`);
   }, [step, text]);
 
   // If the pressed button disappeared, keep focus in the checklist.
@@ -71,7 +73,8 @@ export function SetupChecklist({ compact, ...props }: SetupChecklistProps & { co
       onBlur={(event) => { if (event.relatedTarget && !root.current?.contains(event.relatedTarget as Node)) hadFocus.current = false; }}
       onKeyDown={(event) => { if (event.key === "Escape" && compact && expanded) { event.stopPropagation(); close(); } }}>
       <span className="setup-sr" role="status">{announcement}</span>
-      {compact && <ChecklistBar {...props} expanded={expanded} onToggle={() => setExpanded((value) => !value)} />}
+      {compact && <ChecklistBar {...props} noteOpen={noteOpen} onGotIt={() => { setNoteReopened(false); onNoteSeen(); }}
+        expanded={expanded} onToggle={() => setExpanded((value) => !value)} />}
       {open && (
         <ChecklistBody {...props} headingRef={heading} noteOpen={noteOpen}
           onOpenNote={() => setNoteReopened(true)}
@@ -103,19 +106,20 @@ function useActions({ locale, screen, busy, steamStatus, launch, onInstall, onHi
     hostlost: [{ label: text.hostlost.report, run: onReport }],
     unknown: [],
   };
-  return { actions: actions[screen], start };
+  return { actions: actions[screen] };
 }
 
-function ChecklistBar(props: SetupChecklistProps & { expanded: boolean; onToggle: () => void }) {
-  const { locale, screen, expanded, onToggle } = props;
+function ChecklistBar(props: SetupChecklistProps & { noteOpen: boolean; onGotIt: () => void; expanded: boolean; onToggle: () => void }) {
+  const { locale, screen, noteOpen, onGotIt, expanded, onToggle } = props;
   const text = onboardingCopy[locale];
   const { actions } = useActions(props);
-  const primary = expanded ? undefined : actions[0];
+  // While the display mode step is open, the bar offers to move past it, not the host's action.
+  const primary: Action | undefined = expanded ? undefined : noteOpen ? { label: text.mode.continue, run: onGotIt, primary: true } : actions[0];
   return (
     <div className="setup-check-bar">
       <strong>{text.checklist.title}</strong>
-      <span>{screen === "unknown" ? "—" : text[screen].title}</span>
-      {primary && <button type="button" disabled={primary.disabled} onClick={primary.run}>{primary.label}</button>}
+      <span>{noteOpen ? text.checklist.steps[1] : screen === "unknown" ? "—" : text[screen].title}</span>
+      {primary && <button type="button" className={primary.primary ? "primary" : undefined} disabled={primary.disabled} onClick={primary.run}>{primary.label}</button>}
       <button type="button" aria-expanded={expanded} onClick={onToggle}>{expanded ? text.checklist.hide : text.checklist.open}</button>
     </div>
   );
@@ -127,52 +131,38 @@ export function ChecklistBody(props: SetupChecklistProps & {
   onOpenNote: () => void;
   onGotIt: () => void;
 }) {
-  const { locale, step, screen, failure, headingRef, noteOpen, onOpenNote, onGotIt, onHide } = props;
+  const { locale, step, screen, failure, noteSeen, headingRef, noteOpen, onOpenNote, onGotIt, onHide } = props;
   const text = onboardingCopy[locale];
-  const { actions, start } = useActions(props);
-  // While the note offers Start Dota 2, the step below does not repeat it.
-  const noteStarts = noteOpen && screen === "closed";
-  const shown = noteStarts ? actions.filter((action) => action.label !== text.closed.start) : actions;
-  const marks = { done: "✓", current: "●", todo: "○", unknown: "—" } as const;
+  const { actions } = useActions(props);
   return (
     <div className="setup-check-body">
       <header>
         <h2 tabIndex={-1} ref={headingRef}>{text.checklist.title}</h2>
         <button type="button" className="setup-link" onClick={onHide}>{text.checklist.hide}</button>
       </header>
-      {noteOpen && typeof step === "number" ? (
-        <p className="setup-check-next">{text.checklist.next(step, text.checklist.steps.length)}</p>
-      ) : (
-        <ol className="setup-check-steps">
-          {text.checklist.steps.map((label, index) => {
-            const state = stepState(step, (index + 1) as 1 | 2 | 3);
-            return (
-              <li key={label} data-state={state} aria-current={state === "current" ? "step" : undefined}>
-                <span aria-hidden="true">{marks[state]}</span> {label}
-                <span className="setup-sr">: {text.checklist.state[state]}</span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-      {noteApplies(step) && (
-        <ModeNote locale={locale} open={noteOpen} onOpen={onOpenNote} onGotIt={onGotIt} start={noteStarts ? start : undefined} />
-      )}
-      <div className="setup-check-screen">
-        {screen === "unknown" ? <p>—</p> : (
-          <>
-            <strong>{text[screen].title}</strong>
-            <p>{text[screen].body}</p>
-          </>
+      <Stepper direction="column" label={text.checklist.title} steps={text.checklist.steps}
+        states={stepperStates(step, noteSeen, noteOpen)} stateText={text.checklist.state} />
+      {noteApplies(step) && !noteOpen && <ModeNote locale={locale} open={false} onOpen={onOpenNote} onGotIt={onGotIt} />}
+      {/* One step at a time: the open display mode step takes the place of the host's screen. */}
+      <div key={noteOpen ? "display" : screen} className="setup-enter">
+        {noteOpen ? <ModeNote locale={locale} open asStep onOpen={onOpenNote} onGotIt={onGotIt} /> : (
+          <div className="setup-check-screen">
+            {screen === "unknown" ? <p>—</p> : (
+              <>
+                <strong>{text[screen].title}</strong>
+                <p>{text[screen].body}</p>
+              </>
+            )}
+            <div className="setup-check-actions">
+              {actions.map((action) => (
+                <button key={action.label} type="button" className={action.primary ? "primary" : undefined}
+                  disabled={action.disabled} onClick={action.run}>{action.label}</button>
+              ))}
+            </div>
+          </div>
         )}
-        {failure !== null && failure !== "GSI_CONFIG_CONFLICT" && <p className="setup-check-failure" role="alert">{reason(failure, locale)}</p>}
-        <div className="setup-check-actions">
-          {shown.map((action) => (
-            <button key={action.label} type="button" className={action.primary ? "primary" : undefined}
-              disabled={action.disabled} onClick={action.run}>{action.label}</button>
-          ))}
-        </div>
       </div>
+      {failure !== null && failure !== "GSI_CONFIG_CONFLICT" && <p className="setup-check-failure" role="alert">{reason(failure, locale)}</p>}
     </div>
   );
 }

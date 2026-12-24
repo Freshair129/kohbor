@@ -1,14 +1,45 @@
 /* The step covers the content column only: both rails stay visible (and inert). */
 .shell-main { position: relative; }
-.setup-lock { position: absolute; inset: 0; z-index: 40; display: flex; overflow: auto; padding: 24px; background: var(--ground); color: var(--text); }
-.setup-lock-card { margin: auto; display: flex; flex-direction: column; gap: 16px; width: min(560px, 100%); padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+/* Glass over the inert page: the page behind is blurred and darkened, with the brand washes of the field. */
+.setup-lock {
+  position: absolute; inset: 0; z-index: 40; display: flex; overflow: auto; padding: 24px; color: var(--text);
+  background:
+    radial-gradient(60% 55% at 22% 24%, color-mix(in srgb, var(--brand) 34%, transparent), transparent 70%),
+    radial-gradient(55% 50% at 80% 82%, color-mix(in srgb, var(--text) 9%, transparent), transparent 68%),
+    var(--glass-scrim);
+  -webkit-backdrop-filter: var(--glass-backdrop-3);
+  backdrop-filter: var(--glass-backdrop-3);
+  animation: setup-fade 240ms ease-out both;
+}
+.setup-lock-card {
+  margin: auto; display: flex; flex-direction: column; gap: 18px; width: min(580px, 100%); padding: 28px; border: 1px solid transparent; border-radius: 28px;
+  background: var(--glass-specular) padding-box, linear-gradient(var(--glass-fill-2), var(--glass-fill-2)) padding-box, var(--glass-edge) border-box;
+  box-shadow: var(--glass-highlight-strong), var(--glass-lowlight), var(--glass-shadow-3);
+  animation: setup-in 420ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
 .setup-lock-card h2 { margin: 0 0 8px; font-size: 22px; outline: none; }
 .setup-lock-card p { margin: 0; line-height: 1.55; color: var(--text-2); }
-.setup-lock-card .setup-lock-failure { margin-top: 8px; color: var(--stale); }
-.setup-lock-steps { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--muted); }
-.setup-lock-steps li[aria-current] { color: var(--text); font-weight: 700; }
-.setup-lock-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.setup-lock-actions button { min-height: 40px; padding: 6px 16px; cursor: pointer; }
+.setup-lock-card .setup-lock-failure { margin-top: 8px; color: var(--warning); }
+.setup-lock-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.setup-lock-actions button { min-height: 44px; padding: 8px 22px; border-radius: 999px; cursor: pointer; }
+.setup-lock-foot select { border-radius: 999px; }
+
+/* Shared by the lock and the checklist: content that changes rises in, a pressed button gives way. */
+.setup-enter { animation: setup-in 320ms cubic-bezier(0.22, 1.2, 0.36, 1) both; }
+:is(.setup-lock, .setup-checklist, .setup-status-row) button:not(.setup-link) { transition: transform 140ms cubic-bezier(0.22, 1.5, 0.36, 1), background-color 160ms ease, border-color 160ms ease; }
+:is(.setup-lock, .setup-checklist, .setup-status-row) button:not(.setup-link):hover:not(:disabled) { transform: translateY(-1px); }
+:is(.setup-lock, .setup-checklist, .setup-status-row) button:not(.setup-link):active:not(:disabled) { transform: scale(0.96); }
+@keyframes setup-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes setup-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .setup-lock, .setup-lock-card, .setup-enter { animation: none !important; }
+  :is(.setup-lock, .setup-checklist, .setup-status-row) button { transition: none !important; transform: none !important; }
+}
+/* Solid where glass is off or cannot blur, so the page behind never shows through. */
+.app[data-glass="off"] .setup-lock { background: var(--ground); }
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) { .setup-lock { background: var(--ground); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .setup-lock { background: var(--ground); } }
+
 /* While the step is up the rails are inert, and look it. */
 .app > .shell-rail[inert] { opacity: 0.28; pointer-events: none; }
 .setup-lock-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 12px; }

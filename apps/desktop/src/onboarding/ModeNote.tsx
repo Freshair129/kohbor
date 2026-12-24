@@ -1,13 +1,13 @@
 import { onboardingCopy, type Locale } from "../copy";
 
 /** Advice about the Dota 2 display mode. It never says which mode is in use and blocks nothing. */
-export function ModeNote({ locale, open, onOpen, onGotIt, start }: {
+export function ModeNote({ locale, open, onOpen, onGotIt, asStep }: {
   locale: Locale;
   open: boolean;
   onOpen: () => void;
   onGotIt: () => void;
-  /** Start Dota 2 belongs to the note only while Dota 2 is closed. */
-  start?: { disabled: boolean; run: () => void };
+  /** As a step of the stepper the way on is "Continue"; on Status it only closes the note. */
+  asStep?: boolean;
 }) {
   const text = onboardingCopy[locale].mode;
   if (!open) return <button type="button" className="setup-link mode-note-link" onClick={onOpen}>{text.link}</button>;
@@ -29,8 +29,7 @@ export function ModeNote({ locale, open, onOpen, onGotIt, start }: {
       </details>
       <p>{text.how}</p>
       <div className="setup-check-actions">
-        {start && <button type="button" className="primary" disabled={start.disabled} onClick={start.run}>{text.start}</button>}
-        <button type="button" onClick={onGotIt}>{text.gotIt}</button>
+        <button type="button" className={asStep ? "primary" : undefined} onClick={onGotIt}>{asStep ? text.continue : text.gotIt}</button>
       </div>
     </section>
   );

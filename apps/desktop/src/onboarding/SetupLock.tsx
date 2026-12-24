@@ -2,7 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { onboardingCopy, reason, type Locale } from "../copy";
 import type { RunEvent, LockScreen } from "./onboardingModel";
 import type { OnboardingLeave } from "./onboardingStorage";
+import { stepperStates } from "./setupChecklistModel";
 import { inertAround, lockKey } from "./setupLockModel";
+import { Stepper } from "./Stepper";
 import "./setupLock.css";
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -107,15 +109,14 @@ export function SetupLockBody({ locale, screen, failure, headingRef, onInstall, 
   const problem = !["welcome", "resume", "busy", "escape"].includes(screen);
   return (
     <div className="setup-lock-card">
-      <ol className="setup-lock-steps" aria-label={text.checklist.title}>
-        {text.checklist.steps.map((step, index) => (
-          <li key={step} aria-current={index === 0 ? "step" : undefined}><span aria-hidden="true">{index + 1}</span> {step}</li>
-        ))}
-      </ol>
+      <Stepper direction="row" label={text.checklist.title} steps={text.checklist.steps}
+        states={stepperStates(1, false, false)} stateText={text.checklist.state} />
       <div role={problem ? "alert" : busy ? "status" : undefined}>
+        <div key={screen} className="setup-enter">
         <h2 id="setup-lock-title" tabIndex={-1} ref={headingRef}>{text[screen].title}</h2>
         <p>{text[screen].body}</p>
         {failure !== null && <p className="setup-lock-failure">{reason(failure, locale)}</p>}
+        </div>
       </div>
       {busy && <span className="setup-lock-busy" aria-hidden="true" />}
       <div className="setup-lock-actions">

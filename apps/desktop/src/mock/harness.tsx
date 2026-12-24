@@ -137,7 +137,7 @@ function currentStatus(): RuntimeStatus {
     }
   }
   // GSI that was never set up cannot report a match.
-  if (mockGsiNotConfigured) status.session.phase = "none";
+  if (mockGsiNotConfigured || new URLSearchParams(window.location.search).get("mockPhase") === "none") status.session.phase = "none";
   if (mockGsiNotConfigured && mockGsiInstalled) {
     status.intake.state = "listening";
     status.intake.last_admitted_age_ms = null;
