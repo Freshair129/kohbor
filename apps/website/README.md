@@ -264,6 +264,8 @@ The queue and settings tabs show the sending address (`alpha-admin` returns `mai
 
 Production 2026-12-23, sending address and mail preview: `kohbor-site-prototype-1e8hl8qag`, from `78980a3c`, with `alpha-admin` version 11; it replaced `kohbor-site-prototype-d3fmdhcd7`.
 
+Production 2026-12-25 05:34 (UTC+7), hourly overview and command center on the admin page: `kohbor-site-prototype-29ndhm7sr`, from `a1652627` (PR 436); it replaced `kohbor-site-prototype-drsws7kyk` (production since 2026-12-24 21:51). Rollback: `vercel promote` the earlier address. Before the deploy, the live pages, scripts and styles differed from `main` only in the admin files; after it they all matched. The owner signed in and reported that the admin page works well (2026-12-25); the tester handoff's step-by-step table is not filled in.
+
 ## Owner decisions this needs
 
 - Accept or change the design, and every line of Thai and English copy.
