@@ -35,3 +35,15 @@ test("the renderer and the host use the same acknowledgement event", () => {
   const host = readFileSync(new URL("../src-tauri/src/capture_host.rs", import.meta.url), "utf8");
   assert.ok(host.includes(`const FRAME_ACK_EVENT: &str = "${MINIMAP_ACK_EVENT}";`));
 });
+
+test("the minimap panel receives through the acknowledging receiver", () => {
+  const hook = readFileSync(new URL("../src/live/useMinimap.ts", import.meta.url), "utf8");
+  assert.match(hook, /channel\.onmessage = createFrameReceiver\(\{/);
+  assert.match(hook, /emit\(MINIMAP_ACK_EVENT, webview\)/);
+});
+
+test("the host applies subscriptions in the order the renderer asked", () => {
+  // An async command may run two quick subscribes in reverse order, leaving a disposed channel in place.
+  const host = readFileSync(new URL("../src-tauri/src/capture_host.rs", import.meta.url), "utf8");
+  assert.match(host, /#\[tauri::command\]\r?\npub\(crate\) fn minimap_subscribe\(/);
+});

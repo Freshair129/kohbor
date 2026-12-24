@@ -2489,7 +2489,10 @@ pub(crate) async fn capture_retry() -> CommandResult<CaptureConfig> {
     Ok(config)
 }
 
-#[tauri::command(async)]
+// Synchronous on purpose: these run in the order the renderer sent them. On the async
+// pool two quick subscribes can finish in reverse order, and the disposed channel would
+// then replace the live one.
+#[tauri::command]
 pub(crate) fn minimap_subscribe(
     webview: tauri::Webview,
     on_frame: Channel<InvokeResponseBody>,
