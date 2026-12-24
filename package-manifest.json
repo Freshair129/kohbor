@@ -13514,7 +13514,7 @@
     {
       "path": "apps/desktop/src/copy.ts",
       "bytes": 176055,
-      "sha256": "ca45599a9093ea51efd59cd85729e22811a20e55c37efb241981196847abba97"
+      "sha256": "2a206d087617bbdcee619c19128b80a7f270e8fc0200085c5abad0b5f9db1f1b"
     },
     {
       "path": "apps/desktop/src/critical-stack.css",
@@ -14593,8 +14593,8 @@
     },
     {
       "path": "apps/desktop/src/onboarding/SetupChecklist.tsx",
-      "bytes": 9045,
-      "sha256": "bce3d02491d86da56430e9bc2569b383ae677a457bf8d6addfa882580ef0f6d1"
+      "bytes": 9187,
+      "sha256": "6337f50f901a6b9fcb7d01f2a14bbc1357d9fad2939d1dab1fc33c6941471e99"
     },
     {
       "path": "apps/desktop/src/onboarding/SetupLock.tsx",
@@ -14623,8 +14623,8 @@
     },
     {
       "path": "apps/desktop/src/onboarding/onboardingModel.ts",
-      "bytes": 11370,
-      "sha256": "589112c9dc816673f8c3e952eeb9656e3aebcf9abf284301c1a9b55b8ce8e44d"
+      "bytes": 11523,
+      "sha256": "af65db5cb900ae5481d731698b534fb774715e5f30e5648b9278b07c31c4db16"
     },
     {
       "path": "apps/desktop/src/onboarding/onboardingStorage.ts",
@@ -16148,8 +16148,8 @@
     },
     {
       "path": "apps/desktop/tests/onboarding-model.test.ts",
-      "bytes": 16430,
-      "sha256": "3dd9ad6fd76c43d5ee391e9087b2b2677015990ab16aa3f0b081dc0f3cd1196e"
+      "bytes": 16786,
+      "sha256": "b256ab3afb40b1368a343b0d584162d6c8fc55e3708d8797a8a5288f0071bc28"
     },
     {
       "path": "apps/desktop/tests/onboarding-storage.test.ts",

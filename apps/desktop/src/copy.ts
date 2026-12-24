@@ -1205,7 +1205,7 @@ export const onboardingCopy = {
       report: "Report a problem",
     },
     received: {
-      title: "Kohbor is receiving data from Dota 2",
+      title: "Kohbor has received data from Dota 2",
       body: "Setup is complete. You can see this guide again from the Status page.",
       done: "Done",
     },

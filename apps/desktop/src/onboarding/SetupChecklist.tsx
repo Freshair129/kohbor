@@ -118,7 +118,9 @@ function ChecklistBar(props: SetupChecklistProps & { noteCurrent: boolean; onGot
   const text = onboardingCopy[locale];
   const { actions } = useActions(props);
   // While the display mode step is open, the bar offers to move past it, not the host's action.
-  const primary: Action | undefined = expanded ? undefined : noteCurrent ? { label: text.mode.continue, run: onGotIt, primary: true } : actions[0];
+  const primary: Action | undefined = expanded ? undefined : noteCurrent ? { label: text.mode.continue, run: onGotIt, primary: true }
+    // Replacing the file rotates the token: only the open panel, which shows the warning, offers it.
+    : screen === "conflict" ? undefined : actions[0];
   return (
     <div className="setup-check-bar">
       <strong>{text.checklist.title}</strong>

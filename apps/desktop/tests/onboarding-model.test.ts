@@ -318,3 +318,13 @@ test("other offers wait while the lock is shown or only waits for a modal", () =
 test("Done closes a checklist that was opened from Status", () => {
   assert.equal(apply(newRun(null), { type: "replay" }, { type: "replay_closed" }).replay, false);
 });
+
+test("data received once does not hide a failing intake", () => {
+  const heard = { first_data: true, config_file: "match" } as const;
+  const view = onboardingView(input({
+    status: status("unavailable", "GSI_PORT_UNAVAILABLE"),
+    facts: facts(heard),
+    stored: stored({ started: true }),
+  }));
+  assert.deepEqual(list(view), [1, "install"]);
+});

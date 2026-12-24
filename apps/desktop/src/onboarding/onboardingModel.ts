@@ -224,7 +224,8 @@ function checklistView({ status, facts, stored, run }: OnboardingInput & { statu
   if (facts === null) {
     return state === "not_configured" || state === "unavailable" ? install() : show("unknown", "unknown");
   }
-  if (facts.first_data && facts.config_file === "match") return show("done", "received");
+  // Data that arrived once does not mean the game is heard now: a port or secret failure wins.
+  if (facts.first_data && facts.config_file === "match" && state !== "unavailable" && state !== "not_configured") return show("done", "received");
   if (facts.config_file === "changed") return show(1, "conflict");
   if (facts.config_file === "absent" || facts.config_file === "not_recorded") return install();
   if (facts.config_file === "unknown") return show("unknown", "unknown");
