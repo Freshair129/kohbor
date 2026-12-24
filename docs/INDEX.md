@@ -54,7 +54,7 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 
 | Document | Type | Status / approval | Governs or elaborates | Reader |
 | --- | --- | --- | --- | --- |
-| [Event and Audio Specification](design/EVENT-AUDIO-SPEC.md) | spec | draft 0.3.10; DEC-EVENT-AUDIO decided as proposed 2026-11-30 (agent decision accepted by the owner) | M2 canonical event catalog, health-danger rule, audio priority/preemption, outcome reasons, media decode checks and install contracts (DEC-EVENT-AUDIO, DEC-HEALTH-DANGER; MEDIA, ALERT-001/006/007/008) | Engineering, media, QA |
+| [Event and Audio Specification](design/EVENT-AUDIO-SPEC.md) | spec | draft 0.3.16; DEC-EVENT-AUDIO decided as proposed 2026-11-30 (agent decision accepted by the owner) | M2 canonical event catalog, health-danger rule, audio priority/preemption, outcome reasons, media decode checks and install contracts (DEC-EVENT-AUDIO, DEC-HEALTH-DANGER; MEDIA, ALERT-001/006/007/008) | Engineering, media, QA |
 | [S3-5 Host Critical Warning Path](design/S3-5-HOST-CRITICAL-PATH.md) | design | draft 0.1.2, agent decision, not owner approved | Design and task breakdown of the host critical warning path (ALERT-001, ALERT-007, MEDIA-004..008, QUALITY-001) | Engineering, media |
 | [S3-1 Windows Native Audio Spike](delivery/spikes/S3-1-AUDIO-SPIKE.md) | evidence (spike) | draft 0.1.0, not approved | Windows audio output library choice and what ran (silence only; QUALITY-001, MEDIA-005) | Engineering, media |
 | [Kohbor Lab](design/KOHBOR-LAB.md) | design | draft 0.1.1, agent decision, not owner approved | Dev-only event-logic studio: signal inspector, bounded profile schema, replay sandbox, clip pairing, export, embedded-default precedence (LAB-001) | Engineering, UX, product owner |
@@ -64,8 +64,8 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 
 | Document | Type | Status / approval | Governs or elaborates | Reader |
 | --- | --- | --- | --- | --- |
-| [Media Package Specification](design/MEDIA-PACK-SPEC.md) | spec | draft 0.4.1, not approved | Media formats, trust, installation and playback lifecycle (ALERT, MEDIA; DEC-PACK-AUDIO-OPTIONAL-VISUAL, DEC-PACK-BANNER-ADDON) | Media, engineering, QA |
-| [Package Format Review](design/PACKAGE-FORMAT-REVIEW.md) | review | draft 0.1.0, agent review, not approved | Whether a package needs its own file type, signature and encryption options | Engineering, product owner |
+| [Media Package Specification](design/MEDIA-PACK-SPEC.md) | spec | draft 0.4.2, not approved | Media formats, trust, installation and playback lifecycle (ALERT, MEDIA; DEC-PACK-AUDIO-OPTIONAL-VISUAL, DEC-PACK-BANNER-ADDON) | Media, engineering, QA |
+| [Package Format Review](design/PACKAGE-FORMAT-REVIEW.md) | review | draft 0.1.1, agent review, not approved | Whether a package needs its own file type, signature and encryption options | Engineering, product owner |
 | [Third-party Data](governance/THIRD-PARTY-DATA.md) | record | draft 0.1.0, not approved | Data files copied into the repository and third-party models fetched outside it: origin, hash, use, authorisation and what is not established (item price table for the HUD net worth, bundled Match view game images, OpenThai Edge STT model licence notice) | Engineering, owner, rights |
 | [Built-in announcer packs](../apps/desktop/src-tauri/resources/builtin-packs/README.md) | notes | no front matter | The three announcer packs shipped with the app, pinned by `manifest.json`; package files are not in git (DEC-BUILTIN-PACKS-20261130) | Engineering, release |
 | [Lab sound effects](../apps/desktop/src-tauri/resources/lab-sfx/README.md) | notes | no front matter | Original non-voice lab effects compiled into the app, with hashes and use; origin is a rights question for the owner | Engineering, owner, rights |
