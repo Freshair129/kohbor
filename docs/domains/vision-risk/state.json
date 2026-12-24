@@ -13,7 +13,6 @@
     "crates/kohbor-minimap-cv/**",
     "crates/kohbor-game-assets/**",
     "apps/desktop/src-tauri/src/capture_host.rs",
-    "apps/desktop/src-tauri/src/minimap_recorder/**",
     "apps/desktop/src-tauri/src/topbar_cv.rs",
     "apps/desktop/src-tauri/src/risk_admission.rs",
     "apps/desktop/src-tauri/src/risk_test_cue.rs"
@@ -33,7 +32,6 @@
     "DATA-006",
     "QUALITY-004",
     "QUALITY-005",
-    "LAB-001",
     "LAB-002"
   ],
   "proposed_requirement_ids": [],
@@ -128,11 +126,6 @@
       "type": "code",
       "role": "source-of-truth",
       "reviewed_sha256": "a6b463efd554ebd8e353595d0ce62f684a5a90251fa9b10a1b368c34ff6cfc16"
-    },
-    {
-      "path": "apps/desktop/src-tauri/src/minimap_recorder",
-      "type": "code",
-      "role": "source-of-truth"
     },
     {
       "path": "crates/kohbor-gsi/src/last_seen_calibration.json",

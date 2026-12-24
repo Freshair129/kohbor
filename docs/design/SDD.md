@@ -223,7 +223,7 @@ For UI-011 and MEDIA-009, allocate a native mixer module. One host COM thread ow
 | Record played games in full, Lab only (LAB-004). | The build feature, the Lab gate, the saved recorder switch; admitted payloads from intake through a bounded queue to a writer thread; identifiers and chat removed; header and footer with run and build identifiers; limits stop without deletion. |
 | Join match recordings into a local timeline and report which signals were seen for requirement ids (LAB-004). | Recording folders, app log, UI evidence sets, replay bundles; owner-run `tools/lab_timeline.py` or `/kohbor-test`. | A SQLite file under `lab/match-recorder/`, rebuilt on each run, and a report that states signals, never acceptance. | Separate from the app process; reads input read-only; a rejected line is counted; no network. |
 
-**Primary SRS allocation:** `OBS-001`, `OBS-002`, `OBS-003`, `OBS-004`, `OBS-005`, `LAB-001`, `LAB-002`, `LAB-003`, `LAB-004`.
+**Primary SRS allocation:** `OBS-001`, `OBS-002`, `OBS-003`, `OBS-004`, `OBS-005`, `LAB-002`, `LAB-003`, `LAB-004`.
 
 **Collaborating components:** CMP-INGEST, CMP-VISION, CMP-MEDIA, CMP-READMODEL, CMP-PERFORMANCE.
 
