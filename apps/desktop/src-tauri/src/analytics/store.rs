@@ -1,4 +1,10 @@
 use super::context::{HISTORY_ESTIMATED_BYTES_PER_TOKEN, HISTORY_TOKEN_BUDGET};
+use super::conversations::{self, ConversationTotals, MessageRole, MessageStatus, UserView};
+use super::ids;
+use super::usage::{
+    self, ActionKind, ContextEstimate, RequestAudit, RequestObservation, RequestStatus, Route,
+    StopReason,
+};
 use crate::util::lock;
 use crate::util::unix_ms as now_ms;
 use crate::util::unix_ms as now_unix_ms;
@@ -11,7 +17,6 @@ use std::sync::{Arc, Mutex};
 
 const PREFS_SCHEMA: u32 = 2;
 pub(crate) const CONSENT_TEXT_VERSION: u32 = 3;
-const MAX_CHAT_BYTES: u64 = 4 * 1024 * 1024;
 const MAX_LEDGER_ROWS: usize = 200;
 const SYSTEM_NOTE: &str = "สรุปแมตช์.md";
 const MAX_REPORT_BYTES: u64 = 128 * 1024;
@@ -533,22 +538,123 @@ impl AnalyticsStore {
 
     pub(crate) fn ledger(&self) -> Result<Vec<LedgerRow>, &'static str> {
         self.ensure_root()?;
-        match fs::read(self.root.join("ledger.json")) {
-            Ok(bytes) if bytes.len() <= 128 * 1024 => {
-                serde_json::from_slice(&bytes).map_err(|_| "ledger_invalid")
-            }
-            Ok(_) => Err("ledger_invalid"),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
-            Err(_) => Err("storage_unavailable"),
+        let _guard = lock(&self.write_gate);
+        if let Err(code) = usage::migrate_legacy(&self.root) {
+            crate::log_warn!(
+                "analytics",
+                "usage_legacy_migration_failed",
+                "legacy usage migration failed and will be retried"
+            );
+            return Err(code);
         }
+        let rows = match usage::ledger_rows(&self.root, MAX_LEDGER_ROWS) {
+            Ok(rows) => rows,
+            Err(code) => {
+                crate::log_warn!(
+                    "analytics",
+                    "usage_read_failed",
+                    "usage ledger could not be read"
+                );
+                return Err(code);
+            }
+        };
+        Ok(rows
+            .into_iter()
+            .map(|row| LedgerRow {
+                time_unix_ms: row.time_unix_ms,
+                provider: row.provider,
+                endpoint_class: row.endpoint_class,
+                model: row.model,
+                bytes_sent: row.bytes_sent,
+                bytes_received: row.bytes_received,
+                input_tokens: row.input_tokens,
+                cache_read_tokens: row.cache_read_tokens,
+                cache_creation_tokens: row.cache_creation_tokens,
+                output_tokens: row.output_tokens,
+                status: row.status,
+            })
+            .collect())
     }
 
+    #[allow(dead_code)]
     pub(crate) fn add_ledger(&self, row: LedgerRow) -> Result<(), &'static str> {
-        let mut rows = self.ledger()?;
-        rows.insert(0, row);
-        rows.truncate(MAX_LEDGER_ROWS);
-        let bytes = serde_json::to_vec_pretty(&rows).map_err(|_| "ledger_write_failed")?;
-        atomic::write(&self.root.join("ledger.json"), &bytes).map_err(|_| "ledger_write_failed")
+        let call_id = ids::uuid_v7_at(row.time_unix_ms)?;
+        let action_id = ids::uuid_v7_at(row.time_unix_ms.saturating_add(1))?;
+        let request = RequestAudit {
+            action_id: &action_id,
+            action_kind: ActionKind::ChatQuestion,
+            route: if row.endpoint_class == "loopback" {
+                Route::ByokLoopback
+            } else {
+                Route::ByokCloud
+            },
+            provider: &row.provider,
+            model_requested: &row.model,
+        };
+        let line = usage::from_request(
+            &request,
+            RequestObservation {
+                call_id,
+                seq: 0,
+                attempt: 0,
+                started_at_ms: row.time_unix_ms,
+                first_byte_ms: None,
+                duration_ms: None,
+                status: RequestStatus::from_code(&row.status),
+                stop_reason: StopReason::Unknown,
+                tool_calls: Default::default(),
+                bytes_sent: row.bytes_sent,
+                bytes_received: row.bytes_received,
+                context_est: ContextEstimate {
+                    digest_tokens: 0,
+                    history_tokens: 0,
+                    history_messages_sent: 0,
+                    history_messages_total: 0,
+                },
+                prompt_version: None,
+                knowledge_version: None,
+            },
+            &super::providers::anthropic::Usage {
+                input_tokens: row.input_tokens,
+                cache_read_input_tokens: row.cache_read_tokens,
+                cache_creation_input_tokens: row.cache_creation_tokens,
+                output_tokens: row.output_tokens,
+            },
+        );
+        self.append_usage(&line)
+    }
+
+    pub(crate) fn append_usage(&self, line: &usage::UsageLine) -> Result<(), &'static str> {
+        self.ensure_root()?;
+        let _guard = lock(&self.write_gate);
+        if let Err(code) = usage::migrate_legacy(&self.root) {
+            crate::log_warn!(
+                "analytics",
+                "usage_legacy_migration_failed",
+                "legacy usage migration failed and will be retried"
+            );
+            let _ = code;
+        }
+        usage::append(&self.root, line)
+    }
+
+    pub(crate) fn append_usage_for_match(
+        &self,
+        match_id: &str,
+        line: &usage::UsageLine,
+    ) -> Result<(), &'static str> {
+        self.ensure_root()?;
+        let _guard = lock(&self.write_gate);
+        if let Err(code) = usage::migrate_legacy(&self.root) {
+            crate::log_warn!(
+                "analytics",
+                "usage_legacy_migration_failed",
+                "legacy usage migration failed and will be retried"
+            );
+            let _ = code;
+        }
+        usage::append(&self.root, line)?;
+        self.rebuild_conversation_projections_unlocked(&self.match_dir(match_id)?)
     }
 
     pub(crate) fn match_key(&self, match_id: &str) -> Result<String, &'static str> {
@@ -936,6 +1042,7 @@ impl AnalyticsStore {
         })
     }
 
+    #[allow(dead_code)]
     pub(crate) fn append_chat(
         &self,
         match_id: &str,
@@ -951,33 +1058,33 @@ impl AnalyticsStore {
         }
         let _guard = lock(&self.write_gate);
         let directory = self.match_dir(match_id)?;
-        fs::create_dir_all(&directory).map_err(|_| "storage_unavailable")?;
-        let path = directory.join("chat.json");
-        let mut messages: Vec<Value> = match fs::metadata(&path) {
-            Ok(metadata) if metadata.len() > MAX_CHAT_BYTES => return Err("chat_too_large"),
-            Ok(_) => serde_json::from_slice(&fs::read(&path).map_err(|_| "storage_unavailable")?)
-                .map_err(|_| "chat_invalid")?,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Vec::new(),
-            Err(_) => return Err("storage_unavailable"),
-        };
-        messages.push(json!({"provider":provider,"model":model,"message":message}));
-        let bytes = serde_json::to_vec(&messages).map_err(|_| "storage_unavailable")?;
-        if bytes.len() as u64 > MAX_CHAT_BYTES {
-            return Err("chat_too_large");
+        let turn = transcript_turn(&message);
+        if let Some(turn) = turn {
+            let role = turn["role"].as_str().ok_or("chat_invalid")?;
+            let text = turn["content"].as_str().ok_or("chat_invalid")?;
+            let _ = conversations::append_legacy_display_message(
+                &directory,
+                provider,
+                model,
+                role,
+                text,
+                now_ms(),
+            )?;
+        } else {
+            let _ = conversations::ensure_active(&directory, now_ms())?;
         }
-        atomic::write(&path, &bytes).map_err(|_| "storage_unavailable")?;
-        Ok(messages)
+        self.rebuild_conversation_projections_unlocked(&directory)?;
+        let snapshot = conversations::ensure_active(&directory, now_ms())?;
+        Ok(conversations::provider_history(&snapshot))
     }
 
     pub(crate) fn chat(&self, match_id: &str) -> Result<Vec<Value>, &'static str> {
-        let path = self.match_dir(match_id)?.join("chat.json");
-        match fs::metadata(&path) {
-            Ok(metadata) if metadata.len() > MAX_CHAT_BYTES => Err("chat_too_large"),
-            Ok(_) => serde_json::from_slice(&fs::read(path).map_err(|_| "storage_unavailable")?)
-                .map_err(|_| "chat_invalid"),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
-            Err(_) => Err("storage_unavailable"),
-        }
+        let _guard = lock(&self.write_gate);
+        let directory = self.match_dir(match_id)?;
+        let _ = conversations::ensure_active(&directory, now_ms())?;
+        self.rebuild_conversation_projections_unlocked(&directory)?;
+        let snapshot = conversations::ensure_active(&directory, now_ms())?;
+        Ok(conversations::provider_history(&snapshot))
     }
 
     pub(crate) fn chat_transcript(&self, match_id: &str) -> Result<Vec<Value>, &'static str> {
@@ -997,15 +1104,158 @@ impl AnalyticsStore {
             return Err("note_invalid");
         }
         let _guard = lock(&self.write_gate);
-        let history = self.chat(match_id)?;
+        let directory = self.match_dir(match_id)?;
+        let snapshot = conversations::ensure_active(&directory, now_ms())?;
+        let history = conversations::provider_history(&snapshot);
         let history_bytes = serde_json::to_vec(&history).map_err(|_| "chat_invalid")?;
         if history_bytes.len() / HISTORY_ESTIMATED_BYTES_PER_TOKEN <= HISTORY_TOKEN_BUDGET {
             return Err("history_budget_not_exceeded");
         }
         let note_id = self.write_note_unlocked(match_id, "Chat recap", summary)?;
-        let chat_path = self.match_dir(match_id)?.join("chat.json");
-        atomic::write(&chat_path, b"[]").map_err(|_| "chat_reset_failed")?;
+        let _ = conversations::archive_active_and_create(&directory, now_ms())?;
         Ok(note_id)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn append_user_message(
+        &self,
+        match_id: &str,
+        action_id: &str,
+        text: &str,
+        scrubber_time_s: Option<f64>,
+        selected_hero: Option<String>,
+        provider: &str,
+        model: &str,
+    ) -> Result<(), &'static str> {
+        let _guard = lock(&self.write_gate);
+        let directory = self.match_dir(match_id)?;
+        conversations::append_user(
+            &directory,
+            action_id,
+            text,
+            UserView {
+                scrubber_time_s,
+                selected_hero,
+            },
+            provider,
+            model,
+            now_ms(),
+        )?;
+        self.rebuild_conversation_projections_unlocked(&directory)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn finish_chat_action(
+        &self,
+        match_id: &str,
+        action_id: &str,
+        text: &str,
+        status: MessageStatus,
+        provider: &str,
+        model: &str,
+        note_ids: Vec<String>,
+    ) -> Result<(), &'static str> {
+        let _guard = lock(&self.write_gate);
+        let directory = self.match_dir(match_id)?;
+        let projection = match usage::action_usage(&self.root, action_id) {
+            Ok(projection) => Some(projection.message_projection()),
+            Err(code) => {
+                crate::log_warn!(
+                    "analytics",
+                    "usage_projection_failed",
+                    "chat action completed without a usage projection"
+                );
+                let _ = code;
+                None
+            }
+        };
+        conversations::append_assistant(
+            &directory,
+            action_id,
+            text,
+            status,
+            provider,
+            model,
+            note_ids,
+            projection,
+            now_ms(),
+        )?;
+        self.rebuild_conversation_projections_unlocked(&directory)
+    }
+
+    fn rebuild_conversation_projections_unlocked(
+        &self,
+        match_dir: &Path,
+    ) -> Result<(), &'static str> {
+        let snapshots = conversations::snapshots(match_dir)?;
+        for snapshot in snapshots {
+            let action_ids = snapshot
+                .messages
+                .iter()
+                .filter(|message| message.role == MessageRole::User)
+                .filter_map(|message| message.action_id.clone())
+                .collect::<std::collections::BTreeSet<_>>()
+                .into_iter()
+                .collect::<Vec<_>>();
+            let action_usage = match usage::all_action_usage(&self.root, &action_ids) {
+                Ok(action_usage) => action_usage,
+                Err(code) => {
+                    crate::log_warn!(
+                        "analytics",
+                        "usage_projection_failed",
+                        "conversation totals retained because usage could not be read"
+                    );
+                    let _ = code;
+                    if snapshot.meta.message_count != snapshot.messages.len() as u64 {
+                        conversations::update_totals(
+                            &snapshot.directory,
+                            snapshot.meta.totals.clone(),
+                        )?;
+                    }
+                    continue;
+                }
+            };
+            let usages = action_ids
+                .iter()
+                .filter_map(|id| action_usage.get(id))
+                .collect::<Vec<_>>();
+            let calls = usages.iter().map(|usage| usage.calls).sum::<u64>();
+            let input_tokens = sum_action_field(usages.iter().copied(), calls, |usage| usage.input);
+            let output_tokens =
+                sum_action_field(usages.iter().copied(), calls, |usage| usage.output);
+            let cache_read_tokens =
+                sum_action_field(usages.iter().copied(), calls, |usage| usage.cache_read);
+            let cache_write_tokens =
+                sum_action_field(usages.iter().copied(), calls, |usage| usage.cache_write);
+            let cost_complete = calls > 0
+                && usages
+                    .iter()
+                    .filter(|usage| usage.calls > 0)
+                    .all(|usage| usage.cost_complete);
+            let cost_nano_usd = cost_complete.then(|| {
+                usages
+                    .iter()
+                    .filter(|usage| usage.calls > 0)
+                    .filter_map(|usage| usage.cost_nano_usd)
+                    .fold(0_u64, u64::saturating_add)
+            });
+            let totals = ConversationTotals {
+                actions: action_ids.len() as u64,
+                calls,
+                input_tokens,
+                output_tokens,
+                cache_read_tokens,
+                cache_write_tokens,
+                cost_nano_usd,
+                cost_complete,
+            };
+            if snapshot.meta.message_count != snapshot.messages.len() as u64
+                || snapshot.meta.totals != totals
+            {
+                conversations::update_totals(&snapshot.directory, totals)?;
+            }
+        }
+        Ok(())
     }
 
     pub(crate) fn list_notes(
@@ -1120,6 +1370,21 @@ impl AnalyticsStore {
     }
 }
 
+fn sum_action_field<'a>(
+    usages: impl Iterator<Item = &'a usage::ActionUsage>,
+    calls: u64,
+    field: impl Fn(&usage::ActionUsage) -> Option<u64>,
+) -> Option<u64> {
+    if calls == 0 {
+        return None;
+    }
+    let mut total = 0_u64;
+    for action in usages.filter(|usage| usage.calls > 0) {
+        total = total.saturating_add(field(action)?);
+    }
+    Some(total)
+}
+
 fn valid_sha256(value: &str) -> bool {
     value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
@@ -1227,7 +1492,7 @@ fn validate_preferences(settings: &AnalyticsPreferences) -> Result<(), &'static 
     Ok(())
 }
 
-fn valid_provider_id(provider: &str) -> bool {
+pub(crate) fn valid_provider_id(provider: &str) -> bool {
     if super::providers::registry::spec(provider).is_some() {
         return true;
     }
@@ -1617,6 +1882,176 @@ mod tests {
         let _ = fs::remove_dir_all(dir);
     }
 
+    #[test]
+    fn conversation_projections_rebuild_from_message_and_usage_files() {
+        let dir = root();
+        let store = store(&dir);
+        let action_id = "018f5e3d-7a00-7000-8000-000000000001";
+        let call_id = "018f5e3d-7a00-7000-8000-000000000002";
+        store
+            .append_user_message(
+                "9001",
+                action_id,
+                "visible question",
+                Some(42.0),
+                Some("axe".into()),
+                "anthropic",
+                "claude-opus-5-5",
+            )
+            .unwrap();
+        let request = RequestAudit {
+            action_id,
+            action_kind: ActionKind::ChatQuestion,
+            route: Route::ByokCloud,
+            provider: "anthropic",
+            model_requested: "claude-opus-5-5",
+        };
+        let line = usage::from_request(
+            &request,
+            RequestObservation {
+                call_id: call_id.into(),
+                seq: 0,
+                attempt: 0,
+                started_at_ms: now_ms(),
+                first_byte_ms: Some(1),
+                duration_ms: Some(5),
+                status: RequestStatus::Success,
+                stop_reason: StopReason::End,
+                tool_calls: Default::default(),
+                bytes_sent: 10,
+                bytes_received: 20,
+                context_est: ContextEstimate {
+                    digest_tokens: 2,
+                    history_tokens: 3,
+                    history_messages_sent: 1,
+                    history_messages_total: 1,
+                },
+                prompt_version: Some(4),
+                knowledge_version: Some(6),
+            },
+            &super::super::providers::anthropic::Usage {
+                input_tokens: Some(4),
+                cache_read_input_tokens: None,
+                cache_creation_input_tokens: None,
+                output_tokens: Some(2),
+            },
+        );
+        store.append_usage_for_match("9001", &line).unwrap();
+        store
+            .finish_chat_action(
+                "9001",
+                action_id,
+                "visible answer",
+                MessageStatus::Complete,
+                "anthropic",
+                "claude-opus-5-5",
+                Vec::new(),
+            )
+            .unwrap();
+
+        let match_dir = store.match_dir("9001").unwrap();
+        let snapshot = conversations::ensure_active(&match_dir, now_ms()).unwrap();
+        let meta_path = snapshot.directory.join("meta.json");
+        let mut corrupted: Value = serde_json::from_slice(&fs::read(&meta_path).unwrap()).unwrap();
+        corrupted["message_count"] = json!(99);
+        corrupted["totals"] = json!({"actions":0,"calls":0,"input_tokens":null,"output_tokens":null,"cache_read_tokens":null,"cache_write_tokens":null,"cost_nano_usd":null,"cost_complete":false});
+        atomic::write(&meta_path, &serde_json::to_vec(&corrupted).unwrap()).unwrap();
+
+        assert_eq!(store.chat_transcript("9001").unwrap().len(), 2);
+        let repaired: conversations::ConversationMeta =
+            serde_json::from_slice(&fs::read(meta_path).unwrap()).unwrap();
+        assert_eq!(repaired.message_count, 2);
+        assert_eq!(repaired.totals.actions, 1);
+        assert_eq!(repaired.totals.calls, 1);
+        assert_eq!(repaired.totals.input_tokens, Some(4));
+        assert_eq!(repaired.totals.output_tokens, Some(2));
+        assert_eq!(repaired.totals.cost_nano_usd, None);
+        assert!(!repaired.totals.cost_complete);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn corrupt_legacy_ledger_does_not_hide_assistant_action_usage() {
+        let dir = root();
+        let store = store(&dir);
+        let action_id = "018f5e3d-7a00-7000-8000-000000000001";
+        let call_id = "018f5e3d-7a00-7000-8000-000000000002";
+        store
+            .append_user_message(
+                "9001",
+                action_id,
+                "visible question",
+                None,
+                None,
+                "anthropic",
+                "claude-opus-5-5",
+            )
+            .unwrap();
+        fs::write(store.root().join("ledger.json"), b"not json").unwrap();
+        let request = RequestAudit {
+            action_id,
+            action_kind: ActionKind::ChatQuestion,
+            route: Route::ByokCloud,
+            provider: "anthropic",
+            model_requested: "claude-opus-5-5",
+        };
+        let line = usage::from_request(
+            &request,
+            RequestObservation {
+                call_id: call_id.into(),
+                seq: 0,
+                attempt: 0,
+                started_at_ms: 1_767_225_600_123,
+                first_byte_ms: Some(10),
+                duration_ms: Some(20),
+                status: RequestStatus::Success,
+                stop_reason: StopReason::End,
+                tool_calls: Default::default(),
+                bytes_sent: 50,
+                bytes_received: 75,
+                context_est: ContextEstimate {
+                    digest_tokens: 2,
+                    history_tokens: 3,
+                    history_messages_sent: 1,
+                    history_messages_total: 1,
+                },
+                prompt_version: Some(4),
+                knowledge_version: Some(6),
+            },
+            &super::super::providers::anthropic::Usage {
+                input_tokens: Some(4),
+                cache_read_input_tokens: None,
+                cache_creation_input_tokens: None,
+                output_tokens: Some(2),
+            },
+        );
+        store.append_usage_for_match("9001", &line).unwrap();
+        store
+            .finish_chat_action(
+                "9001",
+                action_id,
+                "visible answer",
+                MessageStatus::Complete,
+                "anthropic",
+                "claude-opus-5-5",
+                Vec::new(),
+            )
+            .unwrap();
+
+        let match_dir = store.match_dir("9001").unwrap();
+        let snapshot = conversations::ensure_active(&match_dir, now_ms()).unwrap();
+        let assistant = snapshot.messages.last().unwrap();
+        let projected_usage = assistant
+            .usage
+            .as_ref()
+            .expect("usage projection is present");
+        assert_eq!(projected_usage["calls"], 1);
+        assert_eq!(projected_usage["input"], 4);
+        assert_eq!(projected_usage["output"], 2);
+        assert!(store.root().join("ledger.json").exists());
+        let _ = fs::remove_dir_all(dir);
+    }
+
     fn write_v1_settings(dir: &Path, raw: &[u8]) -> PathBuf {
         let analytics = dir.join("analytics");
         fs::create_dir_all(&analytics).unwrap();
@@ -1902,12 +2337,117 @@ mod tests {
     }
 
     #[test]
+    fn transcript_survives_a_corrupt_usage_line_without_rewriting_it() {
+        let dir = root();
+        let store = store(&dir);
+        store
+            .append_user_message(
+                "9001",
+                "018f5e3d-7a00-7000-8000-000000000001",
+                "visible question",
+                None,
+                None,
+                "anthropic",
+                "claude-opus-5-5",
+            )
+            .unwrap();
+        let path = store.root().join("usage/2026-01.jsonl");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let bad_line = b"{\"v\":1,\"unknown\":true}\n";
+        fs::write(&path, bad_line).unwrap();
+
+        let transcript = store.chat_transcript("9001").unwrap();
+
+        assert_eq!(transcript.len(), 1);
+        assert_eq!(transcript[0]["content"], "visible question");
+        assert!(fs::read(&path).unwrap().starts_with(bad_line));
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn concurrent_usage_appends_remain_complete_and_non_interleaved() {
+        let dir = root();
+        let store = store(&dir);
+        let mut threads = Vec::new();
+        for index in 0..32_u64 {
+            let store = store.clone();
+            threads.push(std::thread::spawn(move || {
+                store
+                    .add_ledger(LedgerRow {
+                        time_unix_ms: 1_767_225_600_123 + index,
+                        provider: "anthropic".into(),
+                        endpoint_class: "cloud".into(),
+                        model: "claude-opus-5-5".into(),
+                        bytes_sent: index,
+                        bytes_received: index + 1,
+                        input_tokens: None,
+                        cache_read_tokens: None,
+                        cache_creation_tokens: None,
+                        output_tokens: None,
+                        status: "success".into(),
+                    })
+                    .unwrap();
+            }));
+        }
+        for thread in threads {
+            thread.join().unwrap();
+        }
+
+        let rows = store.ledger().unwrap();
+        let raw = fs::read_to_string(store.root().join("usage/2026-01.jsonl")).unwrap();
+        assert_eq!(rows.len(), 32);
+        assert_eq!(raw.lines().count(), 32);
+        assert!(raw
+            .lines()
+            .all(|line| serde_json::from_str::<Value>(line).is_ok()));
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn deleting_match_data_keeps_monthly_usage_lines() {
+        let dir = root();
+        let store = store(&dir);
+        store
+            .append_user_message(
+                "9001",
+                "018f5e3d-7a00-7000-8000-000000000001",
+                "visible question",
+                None,
+                None,
+                "anthropic",
+                "claude-opus-5-5",
+            )
+            .unwrap();
+        store
+            .add_ledger(LedgerRow {
+                time_unix_ms: 1_767_225_600_123,
+                provider: "anthropic".into(),
+                endpoint_class: "cloud".into(),
+                model: "claude-opus-5-5".into(),
+                bytes_sent: 20,
+                bytes_received: 30,
+                input_tokens: Some(4),
+                cache_read_tokens: None,
+                cache_creation_tokens: None,
+                output_tokens: Some(3),
+                status: "success".into(),
+            })
+            .unwrap();
+        let match_key = store.match_key("9001").unwrap();
+
+        assert!(store.delete_match_data_by_key(&match_key).unwrap());
+        assert!(store.root().join("usage/2026-01.jsonl").exists());
+        assert_eq!(store.ledger().unwrap().len(), 1);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
     fn ledger_contains_metadata_only() {
         let dir = root();
         let store = store(&dir);
         store
             .add_ledger(LedgerRow {
-                time_unix_ms: 1,
+                time_unix_ms: 1_767_225_600_123,
                 provider: "anthropic".into(),
                 endpoint_class: "cloud".into(),
                 model: "claude-opus-5-5".into(),
@@ -1920,12 +2460,29 @@ mod tests {
                 status: "success".into(),
             })
             .unwrap();
-        let bytes = fs::read(store.root().join("ledger.json")).unwrap();
+        let bytes = fs::read(store.root().join("usage/2026-01.jsonl")).unwrap();
         let raw = String::from_utf8(bytes).unwrap();
-        for secret in ["sk-ant", "question", "markdown", "prompt", "match_id"] {
+        for secret in [
+            "sk-ant",
+            "question-marker",
+            "answer-marker",
+            "note-marker",
+            "match-marker",
+        ] {
             assert!(!raw.contains(secret));
         }
-        assert_eq!(store.ledger().unwrap().len(), 1);
+        let rows = store.ledger().unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].provider, "anthropic");
+        assert_eq!(rows[0].endpoint_class, "cloud");
+        assert_eq!(rows[0].model, "claude-opus-5-5");
+        assert_eq!(rows[0].bytes_sent, 20);
+        assert_eq!(rows[0].bytes_received, 30);
+        assert_eq!(rows[0].input_tokens, Some(4));
+        assert_eq!(rows[0].cache_creation_tokens, Some(1));
+        assert_eq!(rows[0].output_tokens, Some(3));
+        assert_eq!(rows[0].status, "success");
+        assert!(!store.root().join("ledger.json").exists());
         let _ = fs::remove_dir_all(dir);
     }
 }

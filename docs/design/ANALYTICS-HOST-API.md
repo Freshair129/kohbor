@@ -2,8 +2,8 @@
 title: "Analytics host API for W4"
 doc_id: "ANALYTICS-HOST-API"
 status: draft
-version: "0.1.0"
-updated: "2026-11-29"
+version: "0.2.0"
+updated: "2026-12-24"
 owner_role: "Engineering lead (host-core, ui-overlay)"
 approval_status: "not_approved"
 authority: "Implementation note of the Analytics host wire shapes; elaborates UI-025 and UI-026. The requirement registry and the code govern; this note changes no requirement or contract."
@@ -12,6 +12,28 @@ authority: "Implementation note of the Analytics host wire shapes; elaborates UI
 # Analytics host API for W4
 
 This note records the host wire shapes affected by W3. Existing Analytics Tauri invoke arguments use camelCase; the Game Data commands below use snake_case as declared by their command wrappers. JSON reply fields and event payloads use the names shown below.
+
+## Local conversation and usage storage
+
+```text
+analytics/
+  settings.json
+  usage/
+    YYYY-MM.jsonl
+  <match_key>/
+    conversations/
+      <conversation_id>/
+        meta.json
+        messages.jsonl
+```
+
+The Analytics host stores conversation text with its match and usage accounting in monthly files without match identity. A conversation folder is named by its client-created UUIDv7. `meta.json` is rewritten atomically; `messages.jsonl` has one display-text line per message. A submitted chat question is appended before a provider request. When the action ends, one assistant line records the display text received so far and its `complete`, `cancelled` or `failed` status. Provider thinking, tool-call blocks and tool results stay in memory for that action and are not persisted. Appends share the Analytics store write lock; an incomplete final JSONL line is ignored on read and truncated before the next append. Message count and usage totals in `meta.json` are projections rebuilt from the files when they disagree.
+
+Each provider HTTP request, including retries and model-list connection tests, appends one closed-code usage line to `usage/YYYY-MM.jsonl`, using the UTC month of `started_at_ms`. Usage lines contain request metadata, measured bytes/timing, reported token counts and nullable cost/version values; they never contain question or answer text, notes, keys, endpoints or paths, match identity, heroes or players. At most 24 monthly files are retained; a newly created 25th month removes the oldest file while keeping the just-appended month. The existing `analytics_ledger_list` command maps the newest 200 calls back to its existing row shape. Migrated `v: 0` ledger rows remain part of global usage totals and the existing ledger reply; they are never attributed to a conversation's totals.
+
+Migration is lazy and idempotent. On the first usage access, `ledger.json` rows are copied to monthly JSONL as `v: 0` records with the legacy fields only and no IDs. On first chat access for a match, `chat.json` becomes one conversation with UUIDv7 message IDs, preserved row order, null creation/action IDs, and the same display-text extraction used by the transcript. It is active when there is no active conversation already; if `chat.json` is unmatched beside existing conversations, it is imported as archived so a downgrade and later upgrade preserve both histories. Rows without display text are skipped. Each migration writes and flushes its new files, reads them back and compares counts before removing the old file. Conversation creation and chat migration stage complete folders before publishing UUID folders; retries recognize already-published rows, and both old files remain in place when migration fails. A malformed usage line is skipped by projections and left untouched; a torn final line is repaired on the next append.
+
+`analytics_chat_submit`, `analytics_chat_transcript`, `analytics_chat_start_from_summary` and `analytics_ledger_list` keep their existing request and reply shapes. Starting a chat from a recap archives the current conversation, creates a new active conversation and writes the same recap note as before; it no longer erases the archived text. Report reply cost fields are unchanged.
 
 ## Changed command replies
 
@@ -121,7 +143,7 @@ Request and immediate reply are unchanged:
 "<request-id>"
 ```
 
-Earlier turns remain in the local transcript, including tool calls and tool results. Provider request snapshots retain their text turns and remove earlier `tool_use` / `tool_result` or function-call pairs. Tool blocks from the active request remain until that request finishes. The history-token budget is applied to this projected snapshot.
+The transcript contains only user and assistant display text. Earlier actions are sent as plain text turns without thinking or tool blocks. Tool-call and tool-result blocks from the active action remain in memory until that action finishes. Anthropic builds its system content and tool definitions once per action and reuses them for every call in its tool loop; tool blocks are finalized before each returned assistant turn is added to that action's in-memory history, including empty thinking blocks. When a provider rejects tools, the action retries from prior stored history plus the current question without tools or earlier in-action turns. The history-token budget is applied to the projected provider request.
 
 ### `match_history_clear`
 

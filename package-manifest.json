@@ -357,6 +357,11 @@
       "sha256": "cdcaf7274a26f35b0f59de572c60ec2b72739c1e30c80f120b370491c132edd0"
     },
     {
+      "path": "apps/desktop/src-tauri/src/analytics/conversations.rs",
+      "bytes": 36659,
+      "sha256": "d9c8bc67173df27703a8345c41ea763e8afd77adff97b4572e6c91bf85176e6f"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/analytics/data/lane-expectation-constants.json",
       "bytes": 1784,
       "sha256": "be1bb238ee4b92db110c48723a01a2236cbeb0c51d5b37d9327e059164ea181a"
@@ -365,6 +370,11 @@
       "path": "apps/desktop/src-tauri/src/analytics/data/lane-expectation-table.json",
       "bytes": 179,
       "sha256": "4e4de8be7783805305afad9107fa72fc5adda749723db286ddf406ef154fee8c"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/analytics/ids.rs",
+      "bytes": 1952,
+      "sha256": "ad6537791b9f3c3505d4e0abc6814afeef174c5b5685ecadf9dea23b3f075309"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/jungle_zones.rs",
@@ -388,8 +398,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/mod.rs",
-      "bytes": 408,
-      "sha256": "f4aba0374f8f495140c5f89fb0bd1fb161993f64e8078fde12ff319d478e3dc7"
+      "bytes": 447,
+      "sha256": "3f14443aa7a6cc33ec231ee926eaf921e4e22cbf9d11f1ec54cf35840cb343d6"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/protocol.rs",
@@ -398,8 +408,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/providers/anthropic.rs",
-      "bytes": 44549,
-      "sha256": "f1013a7077e7aa7e06faa0f0a9dea6523fd2b72f1a3e6b2b91ea9a911861b2b2"
+      "bytes": 45305,
+      "sha256": "987dda94b57f5fbbc5ce332942d3dd226482439d85628e181f05ef992713ac64"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/providers/endpoint.rs",
@@ -423,13 +433,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/service.rs",
-      "bytes": 104866,
-      "sha256": "82c444e843c6a8204882a076f8f9ec534d130385a555bab692b411a9ae19476c"
+      "bytes": 144077,
+      "sha256": "b4a3087be90730d6db07ab96ba2ac17141d1d1f9b39d46dee796735e8f121989"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/store.rs",
-      "bytes": 71264,
-      "sha256": "3985f3b7ed98b67da648da54595b056fb75ad7b3e46d5aa2b5e3615f15b92e91"
+      "bytes": 91206,
+      "sha256": "c5366523746f303da0399174b48f0745a400c7255266ea3eb240045a36d44c5a"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/tools.rs",
@@ -440,6 +450,11 @@
       "path": "apps/desktop/src-tauri/src/analytics/transport.rs",
       "bytes": 19886,
       "sha256": "6dbdccb3385880a808dbb498387c2cc8ae1d505baa361216f6da1f39260ec4d2"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/analytics/usage.rs",
+      "bytes": 40842,
+      "sha256": "477e739694ab33933db5093971ffaf0ab2965290bb009ccd829aafaa9c117a8c"
     },
     {
       "path": "apps/desktop/src-tauri/src/atomic.rs",
@@ -18128,8 +18143,8 @@
     },
     {
       "path": "docs/design/ANALYTICS-HOST-API.md",
-      "bytes": 12065,
-      "sha256": "c72d7d9dd68973eadd9ef50cdd95d7831f939e35388ce24ce619a25d7d8d8c16"
+      "bytes": 15686,
+      "sha256": "d76d35b069cf3449c14b5d0602e33e213b0d8b450084ca08c2b288de84dc7ece"
     },
     {
       "path": "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
@@ -18693,8 +18708,8 @@
     },
     {
       "path": "docs/domains/host-core/CARD.md",
-      "bytes": 8098,
-      "sha256": "b81d050f7d8367bbf8573ae7864493496a7aaea851e5f63a6e46eb8411328135"
+      "bytes": 8556,
+      "sha256": "7f7270d8158732e3ad9ebddd9c17b44132be0f7fa1c857e28a9995ba85150092"
     },
     {
       "path": "docs/domains/host-core/state.json",
@@ -19088,8 +19103,8 @@
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
-      "bytes": 47206,
-      "sha256": "98346a9892fa5bc7fad4af63685b85033e36d601823c9fe00158d2ea3c058d45"
+      "bytes": 47743,
+      "sha256": "92f9102febdf02b08f70701c966947ef633e474a449814e4427da4f776e73534"
     },
     {
       "path": "fixtures/audio-outcome-admitted-valid.json",

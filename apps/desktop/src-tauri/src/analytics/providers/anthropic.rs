@@ -44,12 +44,53 @@ pub(crate) struct RequestInput<'a> {
     pub(crate) tools: &'a [Value],
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct StaticRequestParts {
+    system: Value,
+    tools: Vec<Value>,
+}
+
 pub(crate) struct OutgoingRequest {
     pub(crate) headers: Vec<(String, String)>,
     pub(crate) body: Vec<u8>,
 }
 
 pub(crate) fn build_request(input: &RequestInput<'_>) -> Result<OutgoingRequest, &'static str> {
+    let static_parts = static_request_parts(input)?;
+    build_request_with_static(input, &static_parts, true)
+}
+
+pub(crate) fn static_request_parts(
+    input: &RequestInput<'_>,
+) -> Result<StaticRequestParts, &'static str> {
+    if input.key.is_empty() || input.key.len() > 512 || !input.key.is_ascii() {
+        return Err("key_invalid");
+    }
+    let clean = |value: &str| value.replace(input.key, "[redacted]");
+    let system = json!([
+        {"type":"text","text":clean(input.rules)},
+        {"type":"text","text":clean(input.digest),"cache_control":{"type":"ephemeral","ttl":"1h"}},
+        {"type":"text","text":clean(input.session),"cache_control":{"type":"ephemeral"}}
+    ]);
+    let tools = input
+        .tools
+        .iter()
+        .map(|tool| {
+            let mut tool = tool.clone();
+            if let Some(object) = tool.as_object_mut() {
+                object.insert("eager_input_streaming".into(), json!(true));
+            }
+            tool
+        })
+        .collect();
+    Ok(StaticRequestParts { system, tools })
+}
+
+pub(crate) fn build_request_with_static(
+    input: &RequestInput<'_>,
+    static_parts: &StaticRequestParts,
+    include_tools: bool,
+) -> Result<OutgoingRequest, &'static str> {
     if input.key.is_empty() || input.key.len() > 512 || !input.key.is_ascii() {
         return Err("key_invalid");
     }
@@ -82,28 +123,10 @@ pub(crate) fn build_request(input: &RequestInput<'_>) -> Result<OutgoingRequest,
     body.insert("model".into(), json!(input.model.as_str()));
     body.insert("max_tokens".into(), json!(16000));
     body.insert("stream".into(), json!(true));
-    body.insert(
-        "system".into(),
-        json!([
-            {"type":"text","text":clean(input.rules)},
-            {"type":"text","text":clean(input.digest),"cache_control":{"type":"ephemeral","ttl":"1h"}},
-            {"type":"text","text":clean(input.session),"cache_control":{"type":"ephemeral"}}
-        ]),
-    );
+    body.insert("system".into(), static_parts.system.clone());
     body.insert("messages".into(), Value::Array(messages));
-    if !input.tools.is_empty() {
-        let tools = input
-            .tools
-            .iter()
-            .map(|tool| {
-                let mut tool = tool.clone();
-                if let Some(object) = tool.as_object_mut() {
-                    object.insert("eager_input_streaming".into(), json!(true));
-                }
-                tool
-            })
-            .collect::<Vec<_>>();
-        body.insert("tools".into(), json!(tools));
+    if include_tools && !static_parts.tools.is_empty() {
+        body.insert("tools".into(), json!(static_parts.tools));
         body.insert("tool_choice".into(), json!({"type":"auto"}));
     }
     body.insert("output_config".into(), json!({"effort":"medium"}));
