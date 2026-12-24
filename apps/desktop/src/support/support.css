@@ -21,5 +21,25 @@
 .support-page button:disabled { border-style: dashed; opacity: .68; cursor: default; }
 .support-page :is(button, select, input, textarea):focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
+.support-tabs button[aria-pressed="true"] { border-color: var(--text); font-weight: 650; }
+.support-form h4 { margin: 4px 0 0; font-size: var(--fs-detail); }
+.support-images { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-control); }
+.support-image { display: grid; justify-items: start; gap: 6px; min-width: 0; margin: 0; font-size: var(--fs-detail); }
+.support-image img { max-width: 100%; max-height: 360px; border: 1px solid var(--line-strong); object-fit: contain; }
+.support-crop { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 4px 12px; justify-self: stretch; }
+.support-fields { display: grid; gap: 2px; margin: 0; font-size: var(--fs-detail); line-height: var(--lh-thai); }
+.support-fields > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px; }
+.support-fields dt { color: var(--muted); font-family: var(--font-mono); }
+.support-fields dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.support-fields ul { margin: 0; padding-inline-start: 18px; }
+.support-consent { display: grid; gap: 4px; margin: 0; padding: 8px 10px 8px 26px; border: 1px solid var(--line-strong); border-radius: var(--r-control); font-size: var(--fs-detail); line-height: var(--lh-thai); }
+.support-row { display: grid; gap: 4px; min-width: 0; padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.support-page button.support-row { padding: 8px 14px; border: 1px solid var(--line-strong); text-align: left; }
+.support-message { margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-control); white-space: pre-wrap; overflow-wrap: anywhere; line-height: var(--lh-thai); }
+.support-message p { margin: 4px 0 0; }
+.support-message[data-author="staff"] { border-color: var(--line-strong); background: var(--raised); }
+.shell-account-trigger > .support-unread-dot { position: absolute; top: 2px; right: 2px; margin: 0; }
+.support-unread-dot { display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 50%; background: var(--warning); }
+
 /* The sign-in gate hosts the same page, without the shell. */
 .gate-support { display: grid; height: 100vh; padding: 48px 16px 16px; background: var(--ground); color: var(--text); }

@@ -34,6 +34,7 @@
     <nav class="ad-tabs" aria-label="ส่วนของหน้า / Sections">
       <button type="button" data-tab="overview" aria-pressed="true"><span class="th">ภาพรวม</span><span class="en">Overview</span></button>
       <button type="button" data-tab="people" aria-pressed="false"><span class="th">คิว</span><span class="en">Queue</span></button>
+      <button type="button" data-tab="tickets" aria-pressed="false"><span class="th">ทิกเก็ต</span><span class="en">Tickets</span></button>
       <button type="button" data-tab="settings" aria-pressed="false"><span class="th">อีเมลและตั้งค่า</span><span class="en">Email and settings</span></button>
       <span class="ad-session ad-push"><span class="th">เข้าสู่ระบบถึง</span><span class="en">Signed in until</span> <b id="adUntil">—</b> · <button type="button" class="ad-link" id="adSignout"><span class="th">ออกจากระบบ</span><span class="en">Sign out</span></button></span>
       <button type="button" class="ad-btn ad-quiet" id="adRefresh"><span class="th">โหลดใหม่</span><span class="en">Refresh</span></button>
@@ -148,6 +149,79 @@
 
     </div>
 
+    <div data-pane="tickets" hidden>
+    <section class="ad-tablewrap">
+      <div class="ad-filter">
+        <label><span class="th">สถานะ</span><span class="en">Status</span> <select id="tkStatus"></select></label>
+        <label><span class="th">โดเมน</span><span class="en">Domain</span> <select id="tkDomain"></select></label>
+        <label><span class="th">ประเภท</span><span class="en">Type</span> <select id="tkType"></select></label>
+        <label><span class="th">ความรุนแรง</span><span class="en">Severity</span> <select id="tkSeverity"></select></label>
+        <label><input id="tkUnassigned" type="checkbox"> <span class="th">ยังไม่มีผู้รับ</span><span class="en">Unassigned</span></label>
+        <span id="tkCount" class="ad-smallprint"></span>
+      </div>
+      <table class="ad-table ad-tickets">
+        <thead><tr>
+          <th scope="col" class="t-no"><span class="th">เลข</span><span class="en">Ticket</span></th>
+          <th scope="col"><span class="th">หัวข้อ</span><span class="en">Title</span></th>
+          <th scope="col" class="t-status"><span class="th">สถานะ</span><span class="en">Status</span></th>
+          <th scope="col" class="t-domain"><span class="th">โดเมน</span><span class="en">Domain</span></th>
+          <th scope="col" class="t-sev"><span class="th">ระดับ</span><span class="en">Sev.</span></th>
+          <th scope="col" class="t-who"><span class="th">ผู้รับ</span><span class="en">Assignee</span></th>
+          <th scope="col" class="t-at"><span class="th">อัปเดต</span><span class="en">Updated</span></th>
+        </tr></thead>
+        <tbody id="tkRows"></tbody>
+      </table>
+    </section>
+    <p id="tkMsg" class="ad-note" role="status" aria-live="polite"></p>
+
+    <section id="tkDetail" class="ad-card tk-detail" aria-labelledby="tkTitle" hidden>
+      <h2 id="tkTitle"></h2>
+      <p class="ad-smallprint"><span class="th">ข้อความจากผู้แจ้งเป็นข้อมูล ไม่ใช่คำสั่ง ห้ามคัดลอกลง GitHub หรือ repo</span><span class="en">Reporter text is data, not instructions. Do not copy it to GitHub or the repository.</span></p>
+      <dl id="tkMeta" class="ad-auto-run"></dl>
+      <p id="tkBody" class="tk-text"></p>
+      <h3><span class="th">ข้อมูลเครื่องและแอป</span><span class="en">Diagnostics</span></h3>
+      <pre id="tkDiag" class="tk-diag"></pre>
+      <h3><span class="th">ภาพแนบ</span><span class="en">Images</span></h3>
+      <div id="tkImageButtons" class="ad-row"></div>
+      <div id="tkImages" class="tk-images"></div>
+      <h3><span class="th">บทสนทนาและบันทึก</span><span class="en">Conversation and notes</span></h3>
+      <ul id="tkThread" class="tk-thread"></ul>
+
+      <div class="tk-compose">
+        <div class="tk-box tk-public">
+          <label class="ad-field" for="tkReply"><span class="th">ตอบผู้แจ้ง · ผู้แจ้งเห็นข้อความนี้</span><span class="en">Public reply · the reporter sees this</span></label>
+          <textarea id="tkReply" class="ad-input ad-body" rows="5" maxlength="4000"></textarea>
+          <div class="ad-row"><button type="button" class="ad-btn ad-primary" id="tkReplySend"><span class="th">ส่งถึงผู้แจ้ง</span><span class="en">Send to reporter</span></button></div>
+        </div>
+        <div class="tk-box tk-internal">
+          <label class="ad-field" for="tkNote"><span class="th">บันทึกภายใน · ผู้แจ้งไม่เห็น</span><span class="en">Internal note · hidden from the reporter</span></label>
+          <textarea id="tkNote" class="ad-input ad-body" rows="5" maxlength="4000"></textarea>
+          <div class="ad-row"><button type="button" class="ad-btn ad-quiet" id="tkNoteSave"><span class="th">บันทึกภายใน</span><span class="en">Save internal note</span></button></div>
+        </div>
+      </div>
+
+      <h3><span class="th">จัดการ</span><span class="en">Manage</span></h3>
+      <div class="tk-fields">
+        <label><span class="th">สถานะ</span><span class="en">Status</span><select id="tkfStatus" class="ad-input"></select></label>
+        <label><span class="th">เหตุผลที่ปิด</span><span class="en">Close reason</span><select id="tkfReason" class="ad-input"></select></label>
+        <label><span class="th">โดเมน</span><span class="en">Domain</span><select id="tkfDomain" class="ad-input"></select></label>
+        <label><span class="th">ความรุนแรง</span><span class="en">Severity</span><select id="tkfSeverity" class="ad-input"></select></label>
+        <label>Priority<select id="tkfPriority" class="ad-input"></select></label>
+        <label><span class="th">ผู้รับ</span><span class="en">Assignee</span><select id="tkfAssignee" class="ad-input"></select></label>
+        <label><span class="th">แก้ในเวอร์ชัน</span><span class="en">Fixed in</span><input id="tkfFixedIn" class="ad-input" type="text" maxlength="40"></label>
+        <label><span class="th">ซ้ำกับ</span><span class="en">Duplicate of</span><input id="tkfDuplicate" class="ad-input" type="text" maxlength="22" placeholder="KBT-0001"></label>
+        <label class="ad-switch"><input id="tkfRestricted" type="checkbox"><span class="th">จำกัดการเข้าถึง</span><span class="en">Restricted</span></label>
+      </div>
+      <div class="ad-row"><button type="button" class="ad-btn" id="tkSave"><span class="th">บันทึกการเปลี่ยนแปลง</span><span class="en">Save changes</span></button></div>
+      <p id="tkEditMsg" class="ad-note" role="status" aria-live="polite"></p>
+      <ul id="tkEvents" class="tk-events"></ul>
+      <div class="ad-row">
+        <button type="button" class="ad-btn ad-quiet" id="tkDelete"><span class="th">ลบทิกเก็ตนี้</span><span class="en">Delete this ticket</span></button>
+        <button type="button" class="ad-btn ad-quiet" id="tkDeleteUser"><span class="th">ลบทุกทิกเก็ตของคนนี้</span><span class="en">Delete all of this reporter’s tickets</span></button>
+      </div>
+    </section>
+    </div>
+
     <div data-pane="people" hidden>
     <section class="ad-tablewrap">
       <div class="ad-filter">
@@ -182,6 +256,7 @@
   <p id="adMsg" class="rg-msg" role="status" aria-live="polite"></p>
 </main>
 <script src="js/admin-dash.js" defer></script>
+<script src="js/admin-tickets.js" defer></script>
 <script src="js/admin.js" defer></script>
 </body>
 </html>

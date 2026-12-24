@@ -4,8 +4,10 @@ import type { AccountPort, AccountView } from "../account/accountView";
 import type { AppVersionView } from "./appVersionModel";
 import { accountFlyoutItems, type AccountFlyoutAction } from "./accountFlyoutModel";
 import { logUiState } from "../logs/frontend";
+import { SUPPORT_COPY } from "../support/copy";
+import { confirmSignOut, useUnreadTickets } from "../support/ticketStatus";
 
-export type AccountFlyoutDestination = "account" | "settings";
+export type AccountFlyoutDestination = "account" | "tickets" | "settings";
 
 export function AccountFlyout({ account, port, version, steamName, showSteamName, locale, labels, currentPage, navigate }: {
   account: AccountView;
@@ -33,6 +35,8 @@ export function AccountFlyout({ account, port, version, steamName, showSteamName
   const menu = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Partial<Record<AccountFlyoutAction, HTMLButtonElement | null>>>({});
   const stateText = labels.presence[account.state];
+  const unread = useUnreadTickets(account.canSignOut, state.open);
+  const ticketText = SUPPORT_COPY[locale].tickets;
 
   const apply = (key: string) => {
     const next = reduceAccountMenu(state, key, items.length);
@@ -63,17 +67,18 @@ export function AccountFlyout({ account, port, version, steamName, showSteamName
 
   const activate = (action: AccountFlyoutAction) => {
     apply("select");
-    if (action === "account" || action === "settings") navigate(action);
+    if (action === "account" || action === "tickets" || action === "settings") navigate(action);
     if (action === "signIn") {
       navigate("account");
       void port.signIn().catch(() => { logUiState("command_failed", { surface: "account", action: "sign_in" }); });
     }
-    if (action === "signOut") void port.signOut().catch(() => { logUiState("command_failed", { surface: "account", action: "sign_out" }); });
+    if (action === "signOut") void confirmSignOut(locale).then((agreed) => (agreed ? port.signOut() : undefined)).catch(() => { logUiState("command_failed", { surface: "account", action: "sign_out" }); });
     trigger.current?.focus();
   };
 
   const labelFor = (action: AccountFlyoutAction) => ({
     account: labels.account,
+    tickets: ticketText.mine,
     settings: labels.settings,
     signIn: labels.signIn,
     signOut: labels.signOut,
@@ -81,7 +86,7 @@ export function AccountFlyout({ account, port, version, steamName, showSteamName
 
   return (
     <div className="shell-account">
-      <button ref={trigger} type="button" className="shell-account-trigger" aria-label={`${labels.button}: ${stateText}`}
+      <button ref={trigger} type="button" className="shell-account-trigger" aria-label={`${labels.button}: ${stateText}${unread ? `, ${ticketText.unread}` : ""}`}
         aria-haspopup="menu" aria-expanded={state.open} aria-controls="shell-account-menu"
         aria-current={currentPage === "account" ? "page" : undefined}
         onClick={() => apply("toggle")} onKeyDown={(event) => {
@@ -89,6 +94,7 @@ export function AccountFlyout({ account, port, version, steamName, showSteamName
         }}>
         <span className="shell-account-avatar" aria-hidden="true">{account.displayName?.slice(0, 1) || "?"}</span>
         <span className="shell-account-presence" aria-hidden="true" />
+        {unread && <span className="support-unread-dot" aria-hidden="true" />}
       </button>
       {state.open && <div ref={menu} id="shell-account-menu" className="shell-account-menu" role="menu" aria-label={labels.menu}
         onKeyDown={handleKeyDown}>
@@ -104,7 +110,7 @@ export function AccountFlyout({ account, port, version, steamName, showSteamName
           role="menuitem" tabIndex={-1} aria-current={action === "account" && currentPage === "account" ? "page" : undefined}
           onFocus={() => setState((current) => current.index === index ? current : { ...current, index })}
           onClick={() => activate(action)}>
-          <span>{labelFor(action)}</span><span aria-hidden="true">›</span>
+          <span>{action === "tickets" && unread && <span className="support-unread-dot" aria-hidden="true" />}{labelFor(action)}</span><span aria-hidden="true">›</span>
         </button>)}
         <div className="shell-account-version" role="presentation">
           <span>{labels.version}: {version.compact}</span>

@@ -6,6 +6,8 @@
 
 use std::collections::HashMap;
 
+use serde_json::{json, Value};
+
 use crate::logging::{Level, LogEntry};
 
 use super::spec;
@@ -29,6 +31,29 @@ pub(crate) struct Diagnostics {
     pub capture: String,
     pub update: String,
     pub recent_errors: Vec<ErrorRow>,
+}
+
+impl Diagnostics {
+    /// The object a ticket carries: the same closed field list as the copied text.
+    pub(crate) fn to_json(&self) -> Value {
+        let recent: Vec<Value> = self
+            .recent_errors
+            .iter()
+            .map(|row| {
+                json!({ "module": row.module, "event": row.event, "count": row.count, "last_minute": row.last_minute })
+            })
+            .collect();
+        json!({
+            "commit": self.commit,
+            "channel": self.channel,
+            "windows_build": self.windows_build,
+            "game_phase": self.game_phase,
+            "gsi": self.gsi,
+            "capture": self.capture,
+            "update": self.update,
+            "recent_errors": recent,
+        })
+    }
 }
 
 /// What the host knows, before the allow-list is applied. `None` means not known.
@@ -143,7 +168,6 @@ mod tests {
     use super::*;
     use crate::logging::{collect_test_logs, Fields};
     use crate::support::report::{build, Draft};
-    use serde_json::json;
 
     const PRIVATE: [&str; 6] = [
         "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln",

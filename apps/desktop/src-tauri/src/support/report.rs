@@ -1,4 +1,4 @@
-//! Builds the exact text the user copies (support report, stage A). Nothing is stored or sent.
+//! Checks a report draft and builds the exact text the user copies. Nothing is stored or sent here.
 
 use std::fmt::Write as _;
 
@@ -23,7 +23,7 @@ pub(crate) struct Draft {
 }
 
 /// Line endings normalised, other control characters removed, ends trimmed.
-fn clean(text: &str) -> String {
+pub(crate) fn clean(text: &str) -> String {
     text.replace("\r\n", "\n")
         .chars()
         .map(|c| if c == '\r' { '\n' } else { c })
@@ -33,7 +33,7 @@ fn clean(text: &str) -> String {
         .to_owned()
 }
 
-fn valid_ref(value: &str) -> bool {
+pub(crate) fn valid_ref(value: &str) -> bool {
     value
         .strip_prefix(spec().reference.prefix.as_str())
         .is_some_and(|code| {
@@ -53,13 +53,15 @@ pub(crate) fn new_ref() -> Option<String> {
     Some(spec().reference.prefix.chars().chain(code).collect())
 }
 
-/// The report text, or `None` when the draft is outside the closed list or the length limits.
-/// `diagnostics` is called only when the user ticked the box.
-pub(crate) fn build(
-    draft: &Draft,
-    app_version: &str,
-    diagnostics: impl FnOnce() -> Diagnostics,
-) -> Option<(String, String)> {
+/// A draft that passed the closed list and the length limits, with its reference.
+pub(crate) struct Checked {
+    pub report_ref: String,
+    pub title: String,
+    pub body: String,
+}
+
+/// `None` when the draft is outside the closed list or the length limits.
+pub(crate) fn check(draft: &Draft) -> Option<Checked> {
     let spec = spec();
     let title = clean(&draft.title).replace(['\n', '\t'], " ");
     let body = clean(&draft.body);
@@ -75,12 +77,30 @@ pub(crate) fn build(
         Some(existing) if valid_ref(existing) => existing.clone(),
         _ => new_ref()?,
     };
+    Some(Checked {
+        report_ref,
+        title,
+        body,
+    })
+}
+
+/// The text the user copies.
+pub(crate) fn text(
+    draft: &Draft,
+    checked: &Checked,
+    app_version: &str,
+    diagnostics: Option<&Diagnostics>,
+) -> String {
+    let Checked {
+        report_ref,
+        title,
+        body,
+    } = checked;
     let mut text = format!(
         "Kohbor report {report_ref}\ntype: {}\narea: {}\napp_version: {app_version}\nlocale: {}\ntitle: {title}\n\nbody:\n{body}\n",
         draft.kind, draft.area, draft.locale
     );
-    if draft.include_diagnostics {
-        let d = diagnostics();
+    if let Some(d) = diagnostics {
         let _ = write!(
             text,
             "\ndiagnostics:\ncommit: {}\nchannel: {}\nwindows_build: {}\ngame_phase: {}\ngsi: {}\ncapture: {}\nupdate: {}\n",
@@ -99,7 +119,19 @@ pub(crate) fn build(
             }
         }
     }
-    Some((report_ref, text))
+    text
+}
+
+/// The reference and the report text. `diagnostics` is called only when the user ticked the box.
+pub(crate) fn build(
+    draft: &Draft,
+    app_version: &str,
+    diagnostics: impl FnOnce() -> Diagnostics,
+) -> Option<(String, String)> {
+    let checked = check(draft)?;
+    let diagnostics = draft.include_diagnostics.then(diagnostics);
+    let text = text(draft, &checked, app_version, diagnostics.as_ref());
+    Some((checked.report_ref, text))
 }
 
 #[cfg(test)]
