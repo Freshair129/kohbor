@@ -11,13 +11,18 @@
 //! pack that was seen and is no longer installed was removed by the player and is never
 //! reinstalled. A rejected pack is not remembered, so it is retried on each start and is
 //! rejected again by the store's stored request result (same request id).
+//!
+//! Once, on a new install or the first start after an update from an older version, every
+//! built-in pack is equipped. The state file records it, and the player's choices are never
+//! overridden afterwards.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use kohbor_pack::store::{
-    ActivationPolicy, ActivationState, InstallRequest, NoHook, Status, Store,
+    ActivationPolicy, ActivationState, InstallRequest, LoadoutDesired, LoadoutStatus, NoHook,
+    Status, Store, MAX_EQUIPPED_PACKS,
 };
 use serde_json::{json, Value};
 
@@ -122,6 +127,8 @@ pub enum SyncReport {
 struct State {
     /// (package_id, container_sha256) of every built-in pack seen installed.
     offered: BTreeSet<(String, String)>,
+    /// The default loadout was equipped; optional in the file, absent means not yet.
+    default_loadout_applied: bool,
 }
 
 fn read_state(path: &Path) -> Result<State, ()> {
@@ -134,7 +141,13 @@ fn read_state(path: &Path) -> Result<State, ()> {
     if value.get("schema_version").and_then(Value::as_str) != Some(STATE_SCHEMA) {
         return Err(());
     }
-    let mut state = State::default();
+    let mut state = State {
+        default_loadout_applied: value
+            .get("default_loadout_applied")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        ..State::default()
+    };
     for entry in value.get("offered").and_then(Value::as_array).ok_or(())? {
         let package_id = entry.get("package_id").and_then(Value::as_str).ok_or(())?;
         let sha = entry
@@ -157,6 +170,7 @@ fn write_state(path: &Path, state: &State) -> std::io::Result<()> {
     let bytes = serde_json::to_vec_pretty(&json!({
         "schema_version": STATE_SCHEMA,
         "offered": offered,
+        "default_loadout_applied": state.default_loadout_applied,
     }))
     .map_err(std::io::Error::other)?;
     crate::atomic::write(path, &bytes)
@@ -232,6 +246,23 @@ pub fn sync(
         };
         outcomes.push((pack.package_id.clone(), outcome));
     }
+    let had_active = store.active().is_some();
+    let complete = outcomes.iter().all(|(_, outcome)| {
+        matches!(
+            outcome,
+            PackOutcome::Installed(_)
+                | PackOutcome::AlreadyInstalled
+                | PackOutcome::RemovedByPlayer
+        )
+    });
+    let mut activated = None;
+    if complete && !state.default_loadout_applied && equip_default(store, packs, activation) {
+        state.default_loadout_applied = true;
+        changed = true;
+        if !had_active {
+            activated = store.active().map(|active| active.install_id);
+        }
+    }
     if changed {
         if let Err(error) = write_state(state_path, &state) {
             crate::log_warn!(
@@ -242,7 +273,7 @@ pub fn sync(
             );
         }
     }
-    let mut activated = None;
+    // With an incomplete set the default loadout waits, but the app still needs a voice.
     if store.active().is_none() {
         if let Some(install_id) = newly_installed.first() {
             let request = format!("req_builtin_activate_{}", install_id);
@@ -262,6 +293,66 @@ pub fn sync(
         packs: outcomes,
         activated,
     }
+}
+
+/// Equip every installed built-in pack in manifest order, then what the player had
+/// equipped while slots remain. Event locks and match consistency stay as they are.
+/// True when the store took the loadout, at once or deferred until the match ends.
+fn equip_default(
+    store: &mut Store<NoHook>,
+    packs: &[BuiltinPack],
+    activation: &ActivationState,
+) -> bool {
+    let current = store
+        .pending_loadout()
+        .unwrap_or_else(|| store.loadout())
+        .clone();
+    let records = store.records();
+    let mut chosen: Vec<(String, String)> = packs
+        .iter()
+        .filter_map(|pack| {
+            let equipped = current
+                .equipped
+                .iter()
+                .find(|equipped| equipped.package_id == pack.package_id);
+            let install_id = match equipped {
+                Some(equipped) => equipped.install_id.clone(),
+                None => records
+                    .iter()
+                    .filter(|record| record.package_id == pack.package_id)
+                    .max_by_key(|record| record.revision)?
+                    .install_id
+                    .clone(),
+            };
+            Some((pack.package_id.clone(), install_id))
+        })
+        .collect();
+    if chosen.is_empty() {
+        return false;
+    }
+    for equipped in &current.equipped {
+        if !chosen.iter().any(|(id, _)| id == &equipped.package_id) {
+            chosen.push((equipped.package_id.clone(), equipped.install_id.clone()));
+        }
+    }
+    chosen.truncate(MAX_EQUIPPED_PACKS);
+    let desired = LoadoutDesired {
+        install_ids: chosen
+            .into_iter()
+            .map(|(_, install_id)| install_id)
+            .collect(),
+        event_locks: current.event_locks,
+        match_consistency: current.match_consistency,
+    };
+    matches!(
+        store.set_loadout(
+            "req_builtin_default_loadout",
+            &desired,
+            ActivationPolicy::NowIfIdle,
+            activation,
+        ),
+        Ok(result) if result.status != LoadoutStatus::Rejected
+    )
 }
 
 /// Log one line per pack (and one for a skipped run) without paths.
@@ -293,7 +384,7 @@ pub fn log_report(report: &SyncReport) {
                 crate::log_info!(
                     "audio",
                     "builtin_pack_activated",
-                    "no pack was active, so the first built-in pack was activated",
+                    "no pack was active, so a built-in pack was activated",
                     install_id = install_id.clone(),
                 );
             }
@@ -430,7 +521,7 @@ mod tests {
     }
 
     #[test]
-    fn does_not_activate_when_another_pack_is_already_active() {
+    fn upgrade_keeps_a_player_pack_equipped_after_the_built_ins() {
         let mut world = world("builtin-keep-active");
         let other_dir = TempDir::new("builtin-other");
         let other = fixture(&other_dir, "player-pack");
@@ -439,7 +530,65 @@ mod tests {
         let id = installed.record.unwrap().install_id;
         crate::media::prewarm::test_support::activate(&mut world.store, "req-player-act", &id);
         run(&mut world);
-        assert_eq!(world.store.active().unwrap().install_id, id);
+        assert_eq!(
+            equipped(&world),
+            ["builtin-test-a", "builtin-test-b", "player-pack"]
+        );
+    }
+
+    fn equipped(world: &World) -> Vec<String> {
+        world
+            .store
+            .loadout()
+            .equipped
+            .iter()
+            .map(|pack| pack.package_id.clone())
+            .collect()
+    }
+
+    #[test]
+    fn fresh_install_equips_every_built_in_pack_in_manifest_order() {
+        let mut world = world("builtin-fresh-loadout");
+        run(&mut world);
+        assert_eq!(equipped(&world), ["builtin-test-a", "builtin-test-b"]);
+    }
+
+    #[test]
+    fn upgrade_with_one_active_built_in_equips_the_others_once() {
+        let mut world = world("builtin-upgrade");
+        run(&mut world);
+        // What an older version left behind: one pack active, no record of a default loadout.
+        let first = world.store.loadout().equipped[0].install_id.clone();
+        crate::media::prewarm::test_support::activate(&mut world.store, "req-old-single", &first);
+        let mut state = read_state(&world.state).unwrap();
+        state.default_loadout_applied = false;
+        write_state(&world.state, &state).unwrap();
+        assert_eq!(equipped(&world), ["builtin-test-a"]);
+        run(&mut world);
+        assert_eq!(equipped(&world), ["builtin-test-a", "builtin-test-b"]);
+    }
+
+    #[test]
+    fn a_later_start_does_not_undo_the_player_choice() {
+        let mut world = world("builtin-once");
+        run(&mut world);
+        let second = world.store.loadout().equipped[1].install_id.clone();
+        crate::media::prewarm::test_support::activate(&mut world.store, "req-player-one", &second);
+        run(&mut world);
+        assert_eq!(equipped(&world), ["builtin-test-b"]);
+    }
+
+    #[test]
+    fn an_incomplete_set_is_not_recorded_as_applied() {
+        let mut world = world("builtin-incomplete");
+        let file = world.dir.join(&world.packs[1].file);
+        let bytes = std::fs::read(&file).unwrap();
+        std::fs::remove_file(&file).unwrap();
+        run(&mut world);
+        assert_eq!(equipped(&world), ["builtin-test-a"]);
+        std::fs::write(&file, bytes).unwrap();
+        run(&mut world);
+        assert_eq!(equipped(&world), ["builtin-test-a", "builtin-test-b"]);
     }
 
     #[test]
@@ -452,6 +601,9 @@ mod tests {
             .into_iter()
             .find(|record| record.package_id == "builtin-test-b")
             .unwrap();
+        // The player takes it out of the loadout first: an equipped pack cannot be removed.
+        let kept = world.store.loadout().equipped[0].install_id.clone();
+        crate::media::prewarm::test_support::activate(&mut world.store, "req-player-keep", &kept);
         world
             .store
             .uninstall(&removable.install_id)

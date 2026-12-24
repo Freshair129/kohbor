@@ -22,6 +22,7 @@ Built from `main` after commit 09159012, with the updater key introduced in 0.4.
 - First-use setup: after sign-in, a guided screen installs the Dota 2 connection file (GSI) and waits for the first game data, with a checklist that stays until done. It tells you to use borderless window mode (#425).
 - An update button on the right rail while a newer version is known, the version in the status bar, and a check at start that is on by default and can be switched off in Settings (#405).
 - Report a problem: build a report to copy, or send it as a ticket with images, after you agree to what is sent. "My tickets" shows its status, also during a match (#406, #416, #419).
+- The three announcer packs that ship with the app are all switched on by default, on a new install and once after this update (packs you removed stay removed).
 - A device list on the Account page. It sends nothing until you switch it on; while on it records this device's app version, country and IP address (#408, #415).
 - Lab: a match timeline database and signal report (#401).
 

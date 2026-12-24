@@ -28,8 +28,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 31089,
-      "sha256": "d3b18d56ea9b20541a716d2e0453f1697d1e977291a2e5544f1e1b1427c7be68"
+      "bytes": 31250,
+      "sha256": "de38081f02f218d86cd6b7244af2efd737b4a557e8af96f8d3c69347894f956e"
     },
     {
       "path": "Cargo.lock",
@@ -1073,8 +1073,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/media/builtin.rs",
-      "bytes": 20101,
-      "sha256": "efe07529364033c460dec6d14e6248503bebb5fe9287fd82aef833691f0917a1"
+      "bytes": 25917,
+      "sha256": "5ece8ae53d3081b526f069b3af4eabd776b218d4bc4ad22b604fe273ed413668"
     },
     {
       "path": "apps/desktop/src-tauri/src/media/inventory.rs",
@@ -16628,8 +16628,8 @@
     },
     {
       "path": "apps/website/changelog.html",
-      "bytes": 56442,
-      "sha256": "6a07f977aa456bac39f5ad398abdd76c835210de219bf95b400151c07948d26c"
+      "bytes": 56990,
+      "sha256": "a8143c2195df2b237d1202327f758d3da86d556639b8ef34026c07147a9105c0"
     },
     {
       "path": "apps/website/css/admin.css",
@@ -18473,8 +18473,8 @@
     },
     {
       "path": "docs/design/MEDIA-PACK-SPEC.md",
-      "bytes": 28765,
-      "sha256": "36a3e45df7a03f685efdf7db70d654a3a26e56467ffe8358aee9e7cac2fe3619"
+      "bytes": 29315,
+      "sha256": "500ca5f448c57bf6a8e21b1c724e010e9bf628fd2f944e51995e99eca1f384de"
     },
     {
       "path": "docs/design/MINIMAP-RUNE-ROSHAN-OVERLAY.md",
@@ -19063,8 +19063,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 341230,
-      "sha256": "f46f5695599abdb1931063933844336fd11b1fe7b3861d1b8ebbf7fcfc30bccd"
+      "bytes": 342077,
+      "sha256": "973a392f8bc56bbecd9678dad901f2b4042f3ad8eeb0cbcbe0451f9f5f56ad31"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
