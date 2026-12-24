@@ -334,8 +334,8 @@ pub(crate) fn clean_exit() {
     }
 }
 
-/// Test builds only: stops the calling thread the way a defect would, to prove the evidence.
-#[cfg(any(feature = "demo", debug_assertions))]
+/// Debug builds only: stops the calling thread the way a defect would, to prove the evidence.
+#[cfg(debug_assertions)]
 pub(crate) fn simulate_fault(at: Stage) {
     let Ok(wanted) = std::env::var("KOHBOR_SIMULATE") else {
         return;
@@ -420,6 +420,16 @@ mod tests {
         assert_eq!(logged.len(), 1, "{logged:?}");
         assert_eq!(logged[0].0, "first_screen_missing");
         assert_eq!(logged[0].1["stage"], "setup_complete");
+    }
+
+    #[test]
+    fn fault_simulation_is_compiled_into_debug_builds_only() {
+        // Release builds are Lab builds, and `lab` implies `demo`: a feature gate would ship it.
+        let gated = "#[cfg(debug_assertions)]\n";
+        let definition = include_str!("mod.rs").replace('\r', "");
+        assert!(definition.contains(&format!("{gated}pub(crate) fn simulate_fault(")));
+        let call = include_str!("../lib.rs").replace('\r', "");
+        assert!(call.contains(&format!("{gated}            diag::simulate_fault(")));
     }
 
     #[test]

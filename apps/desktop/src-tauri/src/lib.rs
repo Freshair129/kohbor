@@ -1764,7 +1764,7 @@ pub fn run() {
                 }
             }
             diag::stage(diag::Stage::Window);
-            #[cfg(any(feature = "demo", debug_assertions))]
+            #[cfg(debug_assertions)]
             diag::simulate_fault(diag::Stage::Window);
             let dir = data_dir(app).inspect_err(|_error| {
                 crate::log_error!("app", "setup_failed", "APP_DATA_DIR_UNAVAILABLE");

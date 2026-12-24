@@ -61,4 +61,4 @@ Local only; nothing is sent anywhere. Recorded: stage names, app version, except
 
 ## Simulating a fault
 
-Debug and demo builds only: `KOHBOR_SIMULATE=hang@window_and_tray` blocks the main thread for 12 s during startup; `KOHBOR_SIMULATE=crash@window_and_tray` raises an access violation there.
+Debug builds only (`debug_assertions`; not in any release build, Lab builds included): `KOHBOR_SIMULATE=hang@window_and_tray` blocks the main thread for 12 s during startup; `KOHBOR_SIMULATE=crash@window_and_tray` raises an access violation there.
