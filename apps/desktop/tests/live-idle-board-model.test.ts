@@ -342,3 +342,14 @@ test("liveFieldKind: ten-card field only in draft, pregame, live, post_game; idl
   assert.equal(kind("post_game", { summaryClosed: true }), "idle");
   assert.equal(kind("live", { summaryClosed: true }), "idle");
 });
+
+test("the setup checklist removes only the three repeated actions, not the headline", () => {
+  for (const patch of [{ gsi: "not_installed" }, { steam: steam({ dota_running: false }) }, { launchBusy: true }]) {
+    const plain = view(patch);
+    const shown = view({ ...patch, setupActionShown: true });
+    assert.equal(shown.action, null);
+    assert.ok(plain.action);
+    assert.deepEqual(shown.headline, plain.headline);
+  }
+  assert.equal(view({ gsi: "stale", setupActionShown: true }).action?.kind, "open_status");
+});

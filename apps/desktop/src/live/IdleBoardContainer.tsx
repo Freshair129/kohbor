@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { reason } from "../copy";
 import type { ShellDestination } from "../shell/state";
 import { gsiPhase } from "../shell/gsiSetupModel";
+import { SetupActionShown } from "../onboarding/setupAction";
 import type { SteamStatus } from "../steam/model";
 import type { useDotaLauncher } from "../steam/hooks";
 import type { RuntimeStatus } from "../types";
@@ -36,10 +37,11 @@ export function IdleBoardContainer({ locale, status, hostLost, steamStatus, laun
   const packs = useMediaListing();
   const [installing, setInstalling] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const setupActionShown = useContext(SetupActionShown);
   const launchBusy = launch ? launch.state.pending || launch.state.awaitingStatus : false;
   const view = idleBoardModel({
     locale, now: new Date(), hostLost, gsi: hostLost ? null : gsiPhase(status), steam: steamStatus, launchBusy,
-    historyState, history, hostRecord, replay,
+    historyState, history, hostRecord, replay, setupActionShown,
     pack: { listing: packs.state, active: packs.listing?.active != null, media: hostLost ? null : status?.media.state ?? null },
   });
   useEffect(() => {

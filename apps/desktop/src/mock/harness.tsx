@@ -1,3 +1,4 @@
+import type { GsiSetupFacts } from "../onboarding/gsiFacts";
 import { useEffect, useRef, useState } from "react";
 import ownSnapshotFixtureRaw from "../../../../fixtures/own-fresh-at-boundary.json?raw";
 import runtimeStatusFixtureRaw from "../../../../fixtures/runtime-status-live-valid.json?raw";
@@ -39,6 +40,21 @@ const statusFixture = JSON.parse(runtimeStatusFixtureRaw) as RuntimeStatus;
 const snapshotFixture = parseOwnSnapshot(JSON.parse(ownSnapshotFixtureRaw));
 if (!snapshotFixture) throw new Error("Invalid synthetic own snapshot fixture");
 const mockGsiNotConfigured = new URLSearchParams(window.location.search).get("mockGsi") === "not_configured";
+// First-use setup scenarios (?mockGsi=not_configured with mockSetup=<error code>, mockLookup=, mockDota=): synthetic only.
+const mockSetupError = new URLSearchParams(window.location.search).get("mockSetup");
+let mockGsiInstalled = false;
+function mockGsiSetupFacts(): GsiSetupFacts {
+  const params = new URLSearchParams(window.location.search);
+  const absent = mockGsiNotConfigured && !mockGsiInstalled;
+  return {
+    schema_version: "1.0.0",
+    game_lookup: (params.get("mockLookup") as GsiSetupFacts["game_lookup"] | null) ?? "found",
+    config_file: absent ? "not_recorded" : "match",
+    dota_start: (params.get("mockDota") as GsiSetupFacts["dota_start"] | null) ?? "closed",
+    first_data: !mockGsiNotConfigured,
+    auth_rejected_age_ms: null,
+  };
+}
 // Synthetic-only Debrief sample: fake values for layout review, never live game data or acceptance evidence.
 const MOCK_DEBRIEF_EPOCH = 3;
 const MOCK_DEBRIEF_MATCH_KEY = "b".repeat(64);
@@ -120,7 +136,12 @@ function currentStatus(): RuntimeStatus {
       status.intake.last_admitted_age_ms = mockDeckScenario === "stale" ? 3_200 : 32;
     }
   }
-  if (mockGsiNotConfigured) {
+  // GSI that was never set up cannot report a match.
+  if (mockGsiNotConfigured || new URLSearchParams(window.location.search).get("mockPhase") === "none") status.session.phase = "none";
+  if (mockGsiNotConfigured && mockGsiInstalled) {
+    status.intake.state = "listening";
+    status.intake.last_admitted_age_ms = null;
+  } else if (mockGsiNotConfigured) {
     status.intake.state = "not_configured";
     status.intake.port = null;
     status.intake.generation = null;
@@ -768,7 +789,12 @@ export function installMockHarness() {
         publishMockHudLayout();
         return structuredClone(mockLayoutDocument);
       }
-      if (command === "gsi_setup") return null;
+      if (command === "gsi_setup") {
+        if (mockSetupError) throw mockSetupError;
+        mockGsiInstalled = true;
+        return null;
+      }
+      if (command === "gsi_setup_facts") return mockGsiSetupFacts();
       if (command === "set_muted") {
         if (typeof args.muted !== "boolean") throw new Error("set_muted requires a boolean");
         muted = args.muted;
