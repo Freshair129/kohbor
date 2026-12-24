@@ -75,5 +75,6 @@ test("every command the screens call is registered", () => {
     .flatMap((name) => [...source(`../src/support/${name}`).matchAll(/"(support_[a-z_]+)"/g)].map((match) => match[1]));
   assert.ok(called.length >= 8);
   for (const command of called) assert.ok(lib.includes(`support::${command},`), command);
-  assert.match(lib, /support::init\(app, &settings_dir, account_auth\.clone\(\), runtime\.clone\(\)\);/);
+  assert.match(lib, /account_support::init\(app, &settings_dir, runtime\.clone\(\)\);/);
+  assert.match(source("../src-tauri/src/account_support.rs"), /support::init\(app, settings_dir, Arc::new\(auth\.clone\(\)\), runtime\)/);
 });

@@ -69,6 +69,8 @@ test("Thai and English copy have the same keys and keep the Dota terms in Englis
 test("the feature has one way out: the host's support-ticket function", () => {
   const web = readdirSync(new URL("../src/support/", import.meta.url)).map((name) => source(`../src/support/${name}`));
   const host = readdirSync(new URL("../src-tauri/src/support/", import.meta.url)).map((name) => source(`../src-tauri/src/support/${name}`));
+  // CORE-003: the call itself lives in the account-side module.
+  host.push(source("../src-tauri/src/account_support.rs"));
   for (const text of web) {
     assert.doesNotMatch(text, /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|https?:\/\/|<a\s|window\.open/);
     assert.doesNotMatch(text, /access_?token|refresh_?token|Authorization|dangerouslySetInnerHTML/i);
