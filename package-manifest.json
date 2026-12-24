@@ -18074,7 +18074,7 @@
     {
       "path": "docs/INDEX.md",
       "bytes": 51971,
-      "sha256": "75ab2999f3385828d93cda5fa48d78c643fdf97c67052ad989af32a57e169cfa"
+      "sha256": "a1926241dbf520d9f7420ab2013e0c906daae305accd6810053dcf8671620795"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -18263,8 +18263,8 @@
     },
     {
       "path": "docs/design/EVENT-AUDIO-SPEC.md",
-      "bytes": 47764,
-      "sha256": "adfa4679512d2a07af09ff36f8d90e9be3d313fa908a88a0628ea0b1ef40fad9"
+      "bytes": 48249,
+      "sha256": "017fc1f9c98e69449de86cbd77d383b56e4bce005bc9b06567fcf89e74b3276d"
     },
     {
       "path": "docs/design/GSI-INTAKE-SPEC.md",
@@ -18293,8 +18293,8 @@
     },
     {
       "path": "docs/design/MEDIA-PACK-SPEC.md",
-      "bytes": 28634,
-      "sha256": "b39e6c2e18b3158825232f7c3f578a5c39f5af16697faf446f9f32cda2a59667"
+      "bytes": 28765,
+      "sha256": "36a3e45df7a03f685efdf7db70d654a3a26e56467ffe8358aee9e7cac2fe3619"
     },
     {
       "path": "docs/design/MINIMAP-RUNE-ROSHAN-OVERLAY.md",
@@ -18303,8 +18303,8 @@
     },
     {
       "path": "docs/design/PACKAGE-FORMAT-REVIEW.md",
-      "bytes": 28919,
-      "sha256": "712ccef2a69d0b60a202cd0c61c0374c56228945660ce25732cea9118645568c"
+      "bytes": 29341,
+      "sha256": "acf5a8cf1862b2ee92b5aad2c7b4a8984c726095dae819310e3f391267fda3aa"
     },
     {
       "path": "docs/design/POSITION-DANGER-SIGNAL.md",
@@ -18823,13 +18823,13 @@
     },
     {
       "path": "docs/domains/packs/CARD.md",
-      "bytes": 13220,
-      "sha256": "0627e4f246f1cc1b13ada926bb9a380867543e959634b3b624c11c9f2bb7fbd3"
+      "bytes": 13177,
+      "sha256": "fcb92b67e442676f80568d639922ae534c05e58b6281ac602b3164ec0fca4006"
     },
     {
       "path": "docs/domains/packs/state.json",
-      "bytes": 5670,
-      "sha256": "6f1334c674d051bf49dfb4f507559bdbf53b06d39d04997b33d9ff5c6bacffce"
+      "bytes": 5567,
+      "sha256": "e3d39cc1c2f1a754523a6fce43f981634156f1495988892e70a4058335344356"
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
@@ -18878,8 +18878,8 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 58881,
-      "sha256": "a717ddf15c63fbec3458a852482e91dc7d50c165c07870da65647a6d0b3adeec"
+      "bytes": 59139,
+      "sha256": "348f1754f089146a85d358ac3e5a90e94e4424c7590b02a23301a956d3473736"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",

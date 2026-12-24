@@ -2,8 +2,8 @@
 title: "Event and Audio Specification (M2)"
 doc_id: "EVENT-AUDIO-SPEC"
 status: draft
-version: "0.3.15"
-updated: "2026-12-22"
+version: "0.3.16"
+updated: "2026-12-24"
 authority: "DEC-BASELINE; elaborates MEDIA-001..008, ALERT-001, ALERT-007, VOICE-006, QUALITY-001, QUALITY-007 under DEC-EVENT-AUDIO and DEC-HEALTH-DANGER"
 owner_role: "Integration owner (catalog, arbitration, formats); product owner (health danger, mute)"
 approval_status: "agent_decided_owner_accepted_2026-11-30"
@@ -291,7 +291,7 @@ Activation does not wait for probes of mappings that are not critical. Critical 
 
 **Package layout (format profile 1).**
 
-- **Descriptor.** The descriptor is the first ZIP entry, `descriptor.json`. The established reader accepts 1.3.0 and 1.4.0; 1.3.0 makes `silent_visual_path` optional (an audio-only binding plays audio and shows no banner; DEC-PACK-AUDIO-OPTIONAL-VISUAL). Proposed 1.4.1 adds optional per-variant `caption` (trimmed plain text of 1 to 200 Unicode scalar values with no control characters or line breaks), preserves caption-free 1.3.0 and 1.4.0 packs, and requires owner approval before integration. Authors should supply NFC text. Captions are display text only and are not proof of spoken content.
+- **Descriptor.** The descriptor is the first ZIP entry, `descriptor.json`. The reader accepts 1.3.0, 1.4.0, 1.4.1, 1.4.2 and 1.4.3; [MEDIA-PACK-SPEC](MEDIA-PACK-SPEC.md) MP-03 defines what each version adds. 1.3.0 makes `silent_visual_path` optional (an audio-only binding plays audio and shows no banner; DEC-PACK-AUDIO-OPTIONAL-VISUAL). 1.4.1 adds optional per-variant `caption` (trimmed plain text of 1 to 200 Unicode scalar values with no control characters or line breaks), and preserves caption-free 1.3.0 and 1.4.0 packs (approved by the owner, [contract approvals of 2026-11-20](../governance/records/2026-11-20-contract-approvals.md)). Authors should supply NFC text. Captions are display text only and are not proof of spoken content.
 - **Inventory.** Its `files` array is the payload inventory.
 - **Event registry.** Its `bindings` array is the event registry. The MP-03 elements are therefore sections of one bounded (≤2 MiB) document, not separate files.
 - **Field naming.** `bindings[].event_id` names a catalog ID. It is the event *type*; the per-occurrence identifier in events is `instance_id`.
@@ -324,7 +324,7 @@ The Windows transport framing (named pipe, 16 KiB frames, handshake) stays with 
 - **Install and activation are two calls.** `Store::install` returns `installed` or `rejected` and never `active`; `Store::activate` and `Store::resume_deferred` return `active`, `deferred` (reason `ACTIVATION_DEFERRED`) or `activation_error`. A retry of an install never re-runs activation.
 - **First activation is never deferred (owner decision, 2026-11-19).** A match or a playback lease defers only a switch away from an existing active revision, which stays usable (AC-MEDIA-007). With no active revision there is nothing to keep usable. So `NowIfIdle` and `AfterMatch` activate at once even while a match is active, and the host swaps the new table into the engine immediately. Before this rule, a pack installed mid-match stayed silent for the whole match.
 - **Reasons.** `DISK_PRESSURE` is used for any recoverable write failure (install or activation); `SOURCE_INVALID` for a digest mismatch and for a reused request ID with different content (`RequestConflict`); `MEDIA_INVALID` for every other rejection. The specific local reason (`RejectReason`) is kept apart from the contract code.
-- **Idempotency window.** Request results are kept for the last 512 requests; an evicted request ID is treated as new (an already-installed identity still returns `installed` with its record). Records are never evicted.
+- **Idempotency window.** Request results are kept for the last 512 requests; an evicted request ID is treated as new (an already-installed identity still returns `installed` with its record). This window never evicts installed records; only an uninstall removes a record ([MEDIA-PACK-SPEC](MEDIA-PACK-SPEC.md#local-uninstall)).
 - **Tier lookup.** The store resolves exactly: `resolve(event, Some(n))` returns only the binding with tier `n` and `resolve(event, None)` only the tier-less binding. The host applies the owner's rule of section 2 in its prewarm table (S3-5-HOST-CRITICAL-PATH, design P6): the highest bound tier not above the occurrence, else the tier-less binding; a chosen clip that is invalid is reported as `invalid_media` and never replaced by a weaker tier.
 - **Unknown or non-mappable event IDs are inert** for packages of the same major taxonomy (older, equal or newer minor); they are verified like the rest and never played. A different major is rejected (`VERSION_UNSUPPORTED`).
 - **Names.** A container or descriptor path is `UnsafePath` for a `..`/`.` segment, a segment ending in a dot or space, a `:`, a Windows device stem (CON, PRN, AUX, NUL, COM1–9, LPT1–9) or a segment over 255 bytes; duplicates are compared case-insensitively.
@@ -344,6 +344,7 @@ The Windows transport framing (named pipe, 16 KiB frames, handshake) stays with 
 
 ## Change history
 
+- **2026-12-24 (documentation only):** section 7 lists the descriptor versions that the reader accepts and the owner approval of 1.4.1; section 7.1 states that an uninstall removes an installed record. No rule changed (0.3.16).
 - **2026-12-22 (owner decision DEC-VOICE-006-C6-SPOKEN-20261222):** a C6 interface sound may be a short fixed spoken word of the announcer voice; the open cue stays non-spoken, at most 0.25 s; the other cues at most 1 s (0.3.15).
 - **2026-12-21 (owner decision DEC-VOICE-006-C6-DETAILS-20261221):** details of the C6 interface sound closed after its first tests: no visual state and no cut by a package-revision change, session change follows C5, a natural end is reported finished without a record. One sentence added to the C6 paragraph of section 4 and to VOICE-006. Synthetic tests only; native, live and acoustic evidence NOT_RUN.
 - **2026-12-20 (owner decision DEC-VOICE-006-TURN-CANCEL-20261220):** a qualified critical alert cancels an active Voice turn in every phase and closes the microphone; sentence added to the Preemption paragraph of section 4 and to VOICE-006. Announcer behaviour is unchanged. Synthetic tests only; native, live and acoustic evidence NOT_RUN.
