@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { accountFlyoutItems } from "../src/shell/accountFlyoutModel.ts";
+import { accountFlyoutItems, isSignedIn } from "../src/shell/accountFlyoutModel.ts";
 import { SUPPORT_COPY } from "../src/support/copy.ts";
 import {
   base64Bytes,
@@ -56,8 +56,8 @@ test("the consent lines state the retention, the log period, the readers and the
 });
 
 test("My tickets is offered only to a signed-in account", () => {
-  assert.deepEqual(accountFlyoutItems({ canSignIn: false, canSignOut: true }), ["account", "tickets", "settings", "signOut"]);
-  assert.deepEqual(accountFlyoutItems({ canSignIn: true, canSignOut: false }), ["account", "settings", "signIn"]);
+  assert.deepEqual(accountFlyoutItems({ state: "online", canSignIn: false, canSignOut: true }), ["account", "tickets", "settings", "signOut"]);
+  assert.deepEqual(accountFlyoutItems({ state: "guest", canSignIn: true, canSignOut: false }), ["account", "settings", "signIn"]);
 });
 
 test("sending needs the review screen, and the sign-in screen only copies", () => {
@@ -77,4 +77,12 @@ test("every command the screens call is registered", () => {
   for (const command of called) assert.ok(lib.includes(`support::${command},`), command);
   assert.match(lib, /account_support::init\(app, &settings_dir, runtime\.clone\(\)\);/);
   assert.match(source("../src-tauri/src/account_support.rs"), /support::init\(app, settings_dir, Arc::new\(auth\.clone\(\)\), runtime\)/);
+});
+
+test("a match blocks sign-out but not the tickets: the account is still signed in", () => {
+  assert.deepEqual(accountFlyoutItems({ state: "online", canSignIn: false, canSignOut: false }), ["account", "tickets", "settings"]);
+  assert.equal(isSignedIn({ state: "online" }), true);
+  assert.equal(isSignedIn({ state: "offline" }), true);
+  assert.equal(isSignedIn({ state: "expired" }), false);
+  assert.equal(isSignedIn({ state: "guest" }), false);
 });

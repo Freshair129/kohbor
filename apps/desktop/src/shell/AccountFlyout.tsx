@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { reduceAccountMenu, type AccountMenuState } from "../account/menuModel";
 import type { AccountPort, AccountView } from "../account/accountView";
 import type { AppVersionView } from "./appVersionModel";
-import { accountFlyoutItems, type AccountFlyoutAction } from "./accountFlyoutModel";
+import { accountFlyoutItems, isSignedIn, type AccountFlyoutAction } from "./accountFlyoutModel";
 import { logUiState } from "../logs/frontend";
 import { SUPPORT_COPY } from "../support/copy";
 import { confirmSignOut, useUnreadTickets } from "../support/ticketStatus";
@@ -29,13 +29,13 @@ export function AccountFlyout({ account, port, version, steamName, showSteamName
   currentPage: string;
   navigate: (page: AccountFlyoutDestination) => void;
 }) {
-  const items = useMemo(() => accountFlyoutItems(account), [account.canSignIn, account.canSignOut]);
+  const items = useMemo(() => accountFlyoutItems(account), [account.state, account.canSignIn, account.canSignOut]);
   const [state, setState] = useState<AccountMenuState>({ open: false, index: 0 });
   const trigger = useRef<HTMLButtonElement | null>(null);
   const menu = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Partial<Record<AccountFlyoutAction, HTMLButtonElement | null>>>({});
   const stateText = labels.presence[account.state];
-  const unread = useUnreadTickets(account.canSignOut, state.open);
+  const unread = useUnreadTickets(isSignedIn(account), state.open);
   const ticketText = SUPPORT_COPY[locale].tickets;
 
   const apply = (key: string) => {
