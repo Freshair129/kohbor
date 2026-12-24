@@ -68,5 +68,5 @@ test("the shell mounts the offer behind sign-in, never during a match or beside 
   const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
   assert.match(app, /<HealthOffer\s/);
   assert.match(app, /signedIn=\{account\.state === "online" \|\| account\.state === "offline"\}/);
-  assert.match(app, /blocked=\{status === null \|\| hostLost \|\| accountHandoffBlocked !== false \|\| showGsiFirstRun\}/);
+  assert.match(app, /blocked=\{status === null \|\| hostLost \|\| accountHandoffBlocked !== false \|\| onboarding\.holdsOffers\}/);
 });

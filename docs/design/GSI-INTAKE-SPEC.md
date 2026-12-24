@@ -2,7 +2,7 @@
 title: "Game-State Intake Specification (M1)"
 doc_id: "GSI-INTAKE-SPEC"
 status: draft
-version: "0.3.10"
+version: "0.3.11"
 updated: "2026-12-24"
 authority: "DEC-BASELINE; elaborates CORE-004, CORE-005, DATA-001..004 and DATA-007 under DEC-GSI-INTAKE, DEC-GSI-FIFTEEN-BLOCKS-20261205 and DEC-GSI-DIFF-DUPLICATES-20261205"
 owner_role: "Integration owner; people not assigned"
@@ -243,7 +243,7 @@ DPAPI failure at startup sets intake to `unavailable` (`GSI_SECRET_UNAVAILABLE`)
 
 ### 9.1 First-use setup facts
 
-`gsi_setup_facts` is a read-only command for the first-use setup steps. It is separate from the runtime status because it reads files and is called only while those steps need it. No requirement or decision record covers it yet; the change request is a draft outside the repository (`coord:design/onboarding-20261224/`). The renderer does not call it yet.
+`gsi_setup_facts` is a read-only command for the first-use setup steps. It is separate from the runtime status because it reads files and is called only while those steps need it. No requirement or decision record covers it yet; the change request is a draft outside the repository (`coord:design/onboarding-20261224/`). The control window calls it from the first-use setup (`apps/desktop/src/onboarding/`): after the first runtime status, every 3 s while the lock or checklist is shown, and after `gsi_setup`.
 
 It returns exactly `schema_version` (`1.0.0`) and the five fields below. It MUST NOT return or log a path, hash, token, process id or name, and it writes nothing.
 

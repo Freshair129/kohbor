@@ -3,6 +3,8 @@ import test from "node:test";
 import { parseGsiSetupFacts, readGsiSetupFacts, type GsiSetupFacts } from "../src/onboarding/gsiFacts.ts";
 import {
   gsiNeverSetUp,
+  lockConfirmed,
+  lockPending,
   newRun,
   onboardingView,
   reduceRun,
@@ -297,4 +299,22 @@ test("only the exact facts shape is read; the host test asserts the same literal
     assert.equal(parseGsiSetupFacts(bad), null, JSON.stringify(bad));
   }
   assert.equal(await readGsiSetupFacts(async () => { throw new Error("no host"); }), null);
+});
+
+test("after the host confirms, a later listener fault does not bring the lock back", () => {
+  const run = shown({ type: "install_pressed" }, { type: "install_returned", code: null });
+  const ok = input({ status: status("listening"), facts: installed(), stored: started, run });
+  assert.equal(lockConfirmed(ok), true);
+  const ended = apply(run, { type: "confirmed" });
+  const later = input({ status: status("unavailable", "GSI_PORT_UNAVAILABLE"), facts: installed(), stored: started, run: ended });
+  assert.deepEqual(list(onboardingView(later)), [1, "install"]);
+});
+
+test("other offers wait while the lock is shown or only waits for a modal", () => {
+  assert.equal(lockPending(input({ otherModalOpen: true })), true);
+  assert.equal(lockPending(input({ status: status("listening"), facts: installed() })), false);
+});
+
+test("Done closes a checklist that was opened from Status", () => {
+  assert.equal(apply(newRun(null), { type: "replay" }, { type: "replay_closed" }).replay, false);
 });

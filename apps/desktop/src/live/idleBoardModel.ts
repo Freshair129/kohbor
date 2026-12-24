@@ -151,6 +151,8 @@ export interface IdleBoardInput {
   hostRecord: LastFinishedMatchView | null;
   replay: { ready: boolean; matchKey: string | null } | null;
   pack: { listing: "loading" | "ok" | "unreadable" | "failed"; active: boolean; media: "ready" | "not_ready" | "unavailable" | null };
+  /** The setup checklist offers install or Start Dota 2: the board keeps its headline without the button. */
+  setupActionShown?: boolean;
 }
 
 export interface IdleAction {
@@ -237,6 +239,7 @@ const TONE: Record<IdleHeadlineKind, IdleTone> = {
 
 function actionFor(kind: IdleHeadlineKind, input: IdleBoardInput): IdleAction | null {
   const text = COPY[input.locale];
+  if (input.setupActionShown && (kind === "gsi_missing" || kind === "dota_closed" || kind === "launching")) return null;
   switch (kind) {
     case "gsi_missing":
       return { kind: "install_gsi", label: gsiCopy(input.locale).action, disabled: false, reason: null };

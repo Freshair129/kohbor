@@ -59,6 +59,8 @@ export interface OnboardingRun {
   lockShown: boolean;
   /** The player left the lock in this run. */
   left: boolean;
+  /** The host confirmed the install; a later listener fault does not bring the lock back. */
+  confirmed: boolean;
   /** Opened from "Show setup steps again" on Status. */
   replay: boolean;
   escapeOpen: boolean;
@@ -86,6 +88,7 @@ export function newRun(atStart: StoredOnboarding): OnboardingRun {
     atStart,
     lockShown: false,
     left: false,
+    confirmed: false,
     replay: false,
     escapeOpen: false,
     nodataOpen: false,
@@ -104,6 +107,10 @@ export type RunEvent =
   /** "Remind me next time", "No Dota 2 on this PC" or "Continue without Dota 2". */
   | { type: "left" }
   | { type: "replay" }
+  /** The host listens with the owned file while the lock was up. */
+  | { type: "confirmed" }
+  /** "Done", or "Use Kohbor first": the checklist opened from Status closes. */
+  | { type: "replay_closed" }
   | { type: "no_data_pressed" };
 
 export function reduceRun(run: OnboardingRun, event: RunEvent): OnboardingRun {
@@ -132,6 +139,10 @@ export function reduceRun(run: OnboardingRun, event: RunEvent): OnboardingRun {
       return { ...run, left: true, escapeOpen: false, attempt: { kind: "idle" } };
     case "replay":
       return { ...run, replay: true };
+    case "confirmed":
+      return run.confirmed ? run : { ...run, confirmed: true, escapeOpen: false, attempt: { kind: "idle" } };
+    case "replay_closed":
+      return run.replay ? { ...run, replay: false } : run;
     case "no_data_pressed":
       return { ...run, nodataOpen: true };
   }
@@ -146,7 +157,7 @@ export function gsiNeverSetUp(status: RuntimeStatus, facts: GsiSetupFacts | null
 }
 
 /** The listener is up with the owned file: the host's confirmation of an install. */
-function listening(status: RuntimeStatus): boolean {
+export function listening(status: RuntimeStatus): boolean {
   const { state } = status.intake;
   return state === "listening" || state === "receiving" || state === "stale";
 }
@@ -160,7 +171,7 @@ function storedAllowsLock(atStart: StoredOnboarding): boolean {
 }
 
 function lockOpen({ status, facts, run, otherModalOpen }: OnboardingInput & { status: RuntimeStatus }): boolean {
-  if (run.left) return false;
+  if (run.left || run.confirmed) return false;
   if (!run.lockShown) return !otherModalOpen && gsiNeverSetUp(status, facts) && storedAllowsLock(run.atStart);
   // Once shown it ends only on the host's confirmation or the player leaving, so a failure stays
   // on screen even after the file was written (a port failure records the file first).
@@ -234,6 +245,19 @@ function checklistView({ status, facts, stored, run }: OnboardingInput & { statu
       return show(3, run.nodataOpen ? "nodata" : "waiting");
     }
   }
+}
+
+/** The lock is shown, or waits only for another modal: other first-run offers wait for it. */
+export function lockPending(input: OnboardingInput): boolean {
+  if (input.status === null || input.hostLost) return false;
+  return onboardingView({ ...input, otherModalOpen: false }).kind === "lock";
+}
+
+/** The lock is up and the host now confirms the install: end it for this run. */
+export function lockConfirmed({ status, run }: OnboardingInput): boolean {
+  if (status === null || !run.lockShown || run.confirmed || run.left) return false;
+  const { kind } = run.attempt;
+  return kind !== "running" && kind !== "failed" && listening(status);
 }
 
 /** First match wins. The sign-in gate replaces the shell, so it is not asked here. */

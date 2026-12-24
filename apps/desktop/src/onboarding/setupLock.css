@@ -1,0 +1,18 @@
+/* The step covers the content column only: both rails stay visible (and inert). */
+.shell-main { position: relative; }
+.setup-lock { position: absolute; inset: 0; z-index: 40; display: flex; overflow: auto; padding: 24px; background: var(--ground); color: var(--text); }
+.setup-lock-card { margin: auto; display: flex; flex-direction: column; gap: 16px; width: min(560px, 100%); padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.setup-lock-card h2 { margin: 0 0 8px; font-size: 22px; outline: none; }
+.setup-lock-card p { margin: 0; line-height: 1.55; color: var(--text-2); }
+.setup-lock-card .setup-lock-failure { margin-top: 8px; color: var(--stale); }
+.setup-lock-steps { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--muted); }
+.setup-lock-steps li[aria-current] { color: var(--text); font-weight: 700; }
+.setup-lock-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.setup-lock-actions button { min-height: 40px; padding: 6px 16px; cursor: pointer; }
+.setup-primary { border-color: var(--accent); }
+.setup-lock-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 12px; }
+.setup-link { border: 0; background: transparent; box-shadow: none; color: var(--text-2); text-decoration: underline; cursor: pointer; }
+.setup-lock-report { width: 100%; min-height: 0; overflow: auto; }
+.setup-lock-busy { width: 24px; height: 24px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: setup-spin 0.9s linear infinite; }
+@keyframes setup-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .setup-lock-busy { animation: none; } }
