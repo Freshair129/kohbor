@@ -35,6 +35,7 @@
     sendOne: ['ส่งคำเชิญ', 'Send invite'],
     resend: ['ส่งลิงก์ใหม่', 'Send new link'],
     confirmSend: ['ส่งอีเมลเชิญพร้อมลิงก์ดาวน์โหลดให้ {n} คน จาก Gmail ที่ตั้งไว้?', 'Email {n} people their own download link from the configured Gmail?'],
+    confirmAuto: ['เปิดคำเชิญอัตโนมัติ? ระบบจะส่งอีเมลเชิญคนในคิวเองทุก 5 นาที ไม่เกิน {n} คนต่อ 24 ชั่วโมง', 'Turn on automatic invites? Up to {n} people per 24 hours will be emailed without asking.'],
     confirmResend: ['ส่งลิงก์ใหม่ให้คนนี้? ลิงก์เก่าของเขาจะใช้ไม่ได้อีก', 'Send this person a new link? Their old link will stop working.'],
     sending: ['กำลังส่ง… {n} คน', 'Sending… {n} left'],
     sentAll: ['ส่งคำเชิญแล้ว {n} คน', 'Sent {n} invites.'],
@@ -59,10 +60,12 @@
 
   var session = null, renewing = null, token = null, queue = [], links = [], batch = [], batchNote = null, mailReady = false, mailFrom = '', busy = false, autoBusy = false;
   var notes = {};
-  var stats = null, statsOld = false, range = '7', asTable = false;
+  // Download times (all of them), site statistics (for the range in view), tickets and the invite job.
+  var events = null, firstDownload = null, web = null, webError = 'loading', statsOld = false, webSeq = 0;
+  var auto = null, tickets = null, hasTemplate = false, actionLog = [];
 
   function setLang(l) {
-    lang = l; root.dataset.lang = l; root.lang = l; store.set(window.localStorage, 'kohbor.lang', l);
+    lang = l; window.KohborCharts.setLang(l); root.dataset.lang = l; root.lang = l; store.set(window.localStorage, 'kohbor.lang', l);
     Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === l)); });
     if (shown) say(shown);
     if (batchNote) $('adBatchMsg').textContent = t(batchNote[0], batchNote[1]);
@@ -119,6 +122,8 @@
   function signedOut(k) {
     session = null; store.del(window.localStorage, SESSION);
     window.KohborTickets.clear();
+    window.KohborCommand.clear();
+    events = null; firstDownload = null; web = null; webError = 'loading'; auto = null; tickets = null; actionLog = []; queue = []; links = []; webSeq++;
     token = null; $('adPanel').hidden = true; $('adSignin').hidden = false; $('adGoogle').disabled = false; say(k);
   }
 
@@ -186,10 +191,11 @@
         $('adBody').value = b.template.body || '';
         $('adSubject').dataset.loaded = '1';
       }
+      hasTemplate = !!(b.template && b.template.subject && b.template.body);
       preview();
       $('adSignin').hidden = true; $('adPanel').hidden = false;
       showUntil();
-      say(null); render(); loadStats();
+      say(null); render(); loadStats(); loadEvents(); loadTicketSummary();
       return call({ action: 'get_auto' }).then(function (settings) {
         renderAuto(settings.auto_invite);
         render();
@@ -199,6 +205,7 @@
 
   function renderAuto(settings) {
     if (!settings) return;
+    auto = settings;
     $('adAutoEnabled').checked = settings.enabled === true;
     $('adAutoCap').value = String(Number(settings.daily_cap) || 20);
     $('adAutoLastRun').textContent = settings.last_run_at ? fmt(settings.last_run_at) : t('autoNever');
@@ -216,7 +223,8 @@
     $('adAutoEnabled').disabled = autoBusy;
     $('adAutoCap').disabled = autoBusy;
     $('adAutoSave').disabled = autoBusy;
-    window.KohborDash.render({ lang: lang, range: range, asTable: asTable, queue: queue, links: links, stats: stats, statsOld: statsOld });
+    window.KohborDash.render({ queue: queue, links: links, events: events, firstDownload: firstDownload, web: web, webError: webError, statsOld: statsOld });
+    renderCommand();
     var body = $('adRows'); body.textContent = '';
     var shownRows = queue.filter(matches);
     $('fCount').textContent = shownRows.length + ' / ' + queue.length;
@@ -299,20 +307,79 @@
     return !text || ((q.email || '') + ' ' + (q.name || '')).toLowerCase().indexOf(text) >= 0;
   }
 
-  // Visits and daily downloads. An older server answers bad_request; the rest of the page still works.
+  // Site statistics for the range in view. An older server answers bad_request; the rest of the page still works.
   function loadStats() {
-    var since = new Date(Date.now() - (range === 'all' ? 90 : Number(range)) * 864e5);
-    if (range === '1') { since = new Date(); since.setHours(0, 0, 0, 0); }
-    var asked = range;
-    return call({ action: 'stats', since: since.toISOString() }).then(function (b) {
-      if (asked !== range) return;
-      stats = b; statsOld = false; render();
+    var seq = ++webSeq;
+    web = null; webError = 'loading'; render();
+    return call({ action: 'stats', since: window.KohborDash.webSince().toISOString() }).then(function (b) {
+      if (seq !== webSeq) return;
+      web = b.analytics || null; webError = web ? null : b.analytics_error || 'failed'; statsOld = false; render();
     }, function (e) {
       var k = e && e.message;
       if (k === 'expired' || k === 'forbidden') { signedOut(k); return; }
-      stats = null; statsOld = true; render();
+      if (seq !== webSeq) return;
+      web = null; webError = 'failed'; statsOld = true; render();
     });
   }
+  // Every download time the server has (the log began on 2026-12-23). The lifetime total minus these is the
+  // number with no time, so none may be cut off.
+  function loadEvents() {
+    return call({ action: 'stats', since: '2026-01-01T00:00:00.000Z' }).then(function (b) {
+      events = Array.isArray(b.downloads) ? b.downloads : []; firstDownload = b.first_download || null; render();
+    }, function (e) {
+      var k = e && e.message;
+      if (k === 'expired' || k === 'forbidden') { signedOut(k); return; }
+      events = null; firstDownload = null; render();
+    });
+  }
+  // Counts for the command center. A failure leaves them unknown and the rest of the page as it is.
+  function loadTicketSummary() {
+    return call({ action: 'list' }, 'support-admin').then(function (b) {
+      tickets = Array.isArray(b.tickets) ? b.tickets : null; render();
+    }, function () { tickets = null; render(); });
+  }
+
+  function renderCommand() {
+    window.KohborCommand.render({
+      queue: queue, links: links, auto: auto, events: events, firstDownload: firstDownload, web: web, webError: webError,
+      mailReady: mailReady, mailFrom: mailFrom, hasTemplate: hasTemplate, tickets: tickets, log: actionLog, busy: busy || autoBusy,
+      actions: actions
+    });
+  }
+  function record(th, en) { actionLog.unshift({ at: Date.now(), text: function () { return lang === 'th' ? th : en; } }); }
+  function commandNote(k, n) { noteIn('ccMsg', k, n); }
+  var actions = {
+    setAuto: function (enabled, cap) {
+      if (!Number.isInteger(cap) || cap < 1 || cap > 400) { commandNote('autoBadCap'); return; }
+      var turningOn = enabled && !(auto && auto.enabled);
+      if (turningOn && !window.confirm(t('confirmAuto', cap))) return;
+      autoBusy = true; render();
+      call({ action: 'set_auto', enabled: enabled, daily_cap: cap }).then(function (b) {
+        renderAuto(b.auto_invite);
+        record('ตั้งคำเชิญอัตโนมัติ: ' + (enabled ? 'เปิด' : 'ปิด') + ' เพดาน ' + cap, 'Automatic invites: ' + (enabled ? 'on' : 'off') + ', cap ' + cap);
+        commandNote('autoSaved');
+      }, failIn('ccMsg')).then(function () { autoBusy = false; render(); });
+    },
+    invite: function () {
+      var ids = queue.filter(function (q) { return !q.invited_at && q.email; }).slice(0, 20).map(function (q) { return q.user_id; });
+      if (!ids.length) { commandNote('none'); return; }
+      if (!window.confirm(t('confirmSend', ids.length))) return;
+      sendInvites(ids, 'ccMsg', function (sent, failedCount) { record('ส่งคำเชิญ ' + sent + ' คน' + (failedCount ? ' (ส่งไม่สำเร็จบางคน)' : ''), 'Sent ' + sent + ' invites' + (failedCount ? ' (some failed)' : '')); });
+    },
+    testMail: function () {
+      call({ action: 'test_mail' }).then(function () { record('ส่งอีเมลทดสอบถึงตัวเอง', 'Sent a test mail'); commandNote('testSent'); render(); }, failIn('ccMsg'));
+    },
+    refresh: function () { commandNote(null); load(); },
+    go: function (tab, filter) {
+      if (tab === 'tickets') {
+        ['tkStatus', 'tkDomain', 'tkType', 'tkSeverity'].forEach(function (id) { $(id).value = ''; });
+        $('tkUnassigned').checked = false;
+        if (filter && filter.status) $('tkStatus').value = filter.status;
+      }
+      document.querySelector('[data-tab="' + tab + '"]').click(); window.scrollTo(0, 0);
+    },
+    overview: function (patch) { actions.go('overview'); window.KohborDash.show(patch); }
+  };
 
   function press(selector, attr, value) {
     Array.prototype.forEach.call(document.querySelectorAll(selector), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute(attr) === value)); });
@@ -326,10 +393,6 @@
       if (tab === 'tickets') window.KohborTickets.load();
     });
   });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-range]'), function (b) {
-    b.addEventListener('click', function () { range = b.getAttribute('data-range'); press('[data-range]', 'data-range', range); stats = null; statsOld = false; render(); loadStats(); });
-  });
-  $('adAsTable').addEventListener('click', function () { asTable = !asTable; $('adAsTable').setAttribute('aria-pressed', String(asTable)); render(); });
   ['fStatus', 'fDate', 'fText'].forEach(function (id) { $(id).addEventListener('input', render); });
 
   function setInvited(ids, invited, btn) {
@@ -369,14 +432,15 @@
   });
 
   // Send in groups of 20 (the function's limit per request), one group after another.
-  function sendInvites(ids) {
+  function sendInvites(ids, noteId, done) {
+    var out = noteId || 'adSendMsg';
     if (busy || !ids.length) return;
     busy = true; render();
     var sent = 0, failed = 0, rest = ids.slice();
     function next() {
       if (!rest.length) return Promise.resolve();
       var group = rest.splice(0, 20);
-      noteIn('adSendMsg', 'sending', rest.length + group.length);
+      noteIn(out, 'sending', rest.length + group.length);
       return call({ action: 'invite', users: group }).then(function (b) {
         var changed = {};
         (b.changed || []).forEach(function (c) { changed[c.user_id] = c.invited_at; });
@@ -388,8 +452,9 @@
       });
     }
     next().then(function () {
-      noteIn('adSendMsg', failed ? 'sentSome' : 'sentAll', sent);
-    }, failIn('adSendMsg')).then(function () { busy = false; load(); });
+      noteIn(out, failed ? 'sentSome' : 'sentAll', sent);
+      if (done) done(sent, failed);
+    }, failIn(out)).then(function () { busy = false; load(); });
   }
 
   $('adSend').addEventListener('click', function () {
@@ -419,6 +484,7 @@
 
   $('adRefresh').addEventListener('click', function () { load(); if (document.querySelector('.ad-main').dataset.tab === 'tickets') window.KohborTickets.load(); });
 
+  window.KohborDash.init({ onRange: function () { if (token) loadStats(); } });
   window.KohborTickets.init({ call: function (body) { return call(body, 'support-admin'); }, signedOut: signedOut, lang: lang });
 
   $('adAutoSave').addEventListener('click', function () {
@@ -456,6 +522,8 @@
   });
 
   setLang(lang);
+  // Times, waits and the job warning move on while the tab is open.
+  setInterval(function () { if (token) renderCommand(); }, 60000);
 
   // Coming back from Google.
   var q = new URLSearchParams(location.search);

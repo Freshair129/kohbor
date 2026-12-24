@@ -45,7 +45,7 @@ started from the app.
 | `get.html#<key>` | Only from the emailed invitation link | Asks the download function for a short-lived installer link and starts the download. No page links here (owner decision in `docs/design/ALPHA-LAUNCH.md`) |
 | `login.html` | Opened by the desktop app | Account name and password, then back to the app. Thai and English are separate views: `?lang=` from the app, else the site's saved choice, else Thai |
 | `changelog.html` | From "What's new" links | Release notes and the feature-by-version table. Updated every release |
-| `admin.html` | Owner only, not linked | Queue management. Not changed by this work |
+| `admin.html` | Owner only, not linked | Overview, command center, queue, tickets and email settings. See "Admin page" below |
 
 The flow a tester follows: landing page → sign up with Google → queue ticket → set a Kohbor account name and password on the
 same page → invitation email with a personal link → download page → install → sign in from the app (`login.html`) → connect
@@ -252,7 +252,7 @@ Production 2026-12-23, visit counting: `kohbor-site-prototype-o4gbj9x1p`, from `
 
 ## Admin dashboard
 
-`admin.html` has three tabs: overview (period filter today / 7 / 30 / all, four totals, by-day chart, queue donut, funnel of the period's sign-ups, site visits), queue (filter by status, day, text) and email settings. `js/admin-dash.js` draws the SVG charts. It needs the `stats` action of the `alpha-admin` function and `supabase/sql/20261223095625_alpha_download_events.sql`; without them the page still works and says what is missing. Site visits also need the Supabase secret `VERCEL_ANALYTICS_TOKEN` (the owner creates it). Visit days are UTC days.
+`admin.html` has five tabs: overview, command center, queue (filter by status, day, text), tickets and email settings. Overview: a range (24 hours, today, yesterday, 7 days, 30 days, all, or one picked day), split by hour or by day, four totals that choose what is charted, a time-of-day card, queue donut, funnel of the period's sign-ups and site visits. All buckets are Thai time (UTC+7); Vercel visit days are UTC days and have no hourly figure. A download is a gate pass with a recorded time (`alpha_download_events`, from 2026-12-23); a period before that log is drawn as unknown, not zero. Command center (`js/admin-command.js`): what needs attention now, one card per part of the back office, scheduled jobs (only the automatic invite job reports its runs) and a list of what the page cannot do yet. It calls only actions the server already has. `js/admin-charts.js` holds the Thai-time helpers and SVG charts, `js/admin-dash.js` the overview. They need the `stats` action of the `alpha-admin` function and `supabase/sql/20261223095625_alpha_download_events.sql`; without them the page still works and says what is missing. Site visits also need the Supabase secret `VERCEL_ANALYTICS_TOKEN` (the owner creates it).
 
 Production 2026-12-23, admin dashboard: `kohbor-site-prototype-ow730fc97`, from `42f9fa18`; it replaced `kohbor-site-prototype-o4gbj9x1p`. The signed-in view was not checked on the live site.
 

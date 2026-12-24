@@ -33,6 +33,7 @@
   <div id="adPanel" hidden>
     <nav class="ad-tabs" aria-label="ส่วนของหน้า / Sections">
       <button type="button" data-tab="overview" aria-pressed="true"><span class="th">ภาพรวม</span><span class="en">Overview</span></button>
+      <button type="button" data-tab="command" aria-pressed="false"><span class="th">ศูนย์สั่งการ</span><span class="en">Command center</span><span class="ad-badge" id="ccBadge" hidden></span></button>
       <button type="button" data-tab="people" aria-pressed="false"><span class="th">คิว</span><span class="en">Queue</span></button>
       <button type="button" data-tab="tickets" aria-pressed="false"><span class="th">ทิกเก็ต</span><span class="en">Tickets</span></button>
       <button type="button" data-tab="settings" aria-pressed="false"><span class="th">อีเมลและตั้งค่า</span><span class="en">Email and settings</span></button>
@@ -40,30 +41,63 @@
       <button type="button" class="ad-btn ad-quiet" id="adRefresh"><span class="th">โหลดใหม่</span><span class="en">Refresh</span></button>
     </nav>
 
-    <div data-pane="overview">
-      <div class="ad-filter" role="group" aria-label="ช่วงเวลา / Period">
-        <button type="button" data-range="1" aria-pressed="false"><span class="th">วันนี้</span><span class="en">Today</span></button>
-        <button type="button" data-range="7" aria-pressed="true"><span class="th">7 วัน</span><span class="en">7 days</span></button>
-        <button type="button" data-range="30" aria-pressed="false"><span class="th">30 วัน</span><span class="en">30 days</span></button>
-        <button type="button" data-range="all" aria-pressed="false"><span class="th">ทั้งหมด</span><span class="en">All</span></button>
+    <div data-pane="overview" id="paneOverview">
+      <div class="ad-filterbar">
+        <div class="ad-filter" id="fRange" role="group" aria-label="ช่วงเวลา / Period">
+          <button type="button" data-range="h24" aria-pressed="false"><span class="th">24 ชม.</span><span class="en">24 h</span></button>
+          <button type="button" data-range="today" aria-pressed="false"><span class="th">วันนี้</span><span class="en">Today</span></button>
+          <button type="button" data-range="yest" aria-pressed="false"><span class="th">เมื่อวาน</span><span class="en">Yesterday</span></button>
+          <button type="button" data-range="d7" aria-pressed="false"><span class="th">7 วัน</span><span class="en">7 days</span></button>
+          <button type="button" data-range="d30" aria-pressed="false"><span class="th">30 วัน</span><span class="en">30 days</span></button>
+          <button type="button" data-range="all" aria-pressed="false"><span class="th">ทั้งหมด</span><span class="en">All</span></button>
+          <label class="ad-date" id="lblDay"><span class="th">เลือกวัน</span><span class="en">Pick a day</span> <input type="date" id="fDay"></label>
+        </div>
+        <div class="ad-filter" id="fBucket" role="group" aria-label="แบ่งตาม / Bucket">
+          <button type="button" data-bucket="hour" aria-pressed="false"><span class="th">รายชั่วโมง</span><span class="en">Hourly</span></button>
+          <button type="button" data-bucket="day" aria-pressed="false"><span class="th">รายวัน</span><span class="en">Daily</span></button>
+        </div>
+        <span class="ad-pill"><span class="th">เวลาไทย (UTC+7)</span><span class="en">Thai time (UTC+7)</span></span>
       </div>
+      <p class="ad-smallprint" id="rangeText"></p>
       <section class="ad-stats" aria-label="สรุป / Summary">
-        <div class="ad-stat"><span class="th">ผู้เข้าชมเว็บ</span><span class="en">Site visitors</span><b id="kpiVisit">—</b><small id="kpiVisitSub"></small></div>
-        <div class="ad-stat"><span class="th">ลงทะเบียน</span><span class="en">Sign-ups</span><b id="kpiJoin">—</b><small id="kpiJoinSub"></small></div>
-        <div class="ad-stat"><span class="th">เชิญแล้ว</span><span class="en">Invited</span><b id="kpiInv">—</b><small id="kpiInvSub"></small></div>
-        <div class="ad-stat"><span class="th">ดาวน์โหลด</span><span class="en">Downloads</span><b id="kpiGot">—</b><small id="kpiGotSub"></small></div>
+        <button type="button" class="ad-stat" data-measure="visit" aria-pressed="false"><span class="th">ผู้เข้าชมเว็บ</span><span class="en">Site visitors</span><b id="kpiVisit">—</b><small id="kpiVisitSub"></small></button>
+        <button type="button" class="ad-stat" data-measure="join" aria-pressed="false"><span class="th">ลงทะเบียน</span><span class="en">Sign-ups</span><b id="kpiJoin">—</b><small id="kpiJoinSub"></small></button>
+        <button type="button" class="ad-stat" data-measure="inv" aria-pressed="false"><span class="th">เชิญแล้ว</span><span class="en">Invited</span><b id="kpiInv">—</b><small id="kpiInvSub"></small></button>
+        <button type="button" class="ad-stat" data-measure="got" aria-pressed="false"><span class="th">ดาวน์โหลด (ผ่านด่าน)</span><span class="en">Downloads (gate passes)</span><b id="kpiGot">—</b><small id="kpiGotSub"></small></button>
+      </section>
+      <p class="ad-smallprint"><span class="th">กดที่ตัวเลขเพื่อดูตัวนั้นในกราฟ</span><span class="en">Press a figure to chart it</span></p>
+      <section class="ad-card ad-block">
+        <div class="ad-tablehead"><h2 id="timeTitle"></h2><div class="ad-tools"><button type="button" class="ad-btn ad-quiet ad-small" id="btnCompare" aria-pressed="false"><span class="th">เทียบ 3 อย่าง</span><span class="en">Compare three</span></button><button type="button" class="ad-btn ad-quiet ad-small" id="btnTimeTable" aria-pressed="false"><span class="th">ดูเป็นตาราง</span><span class="en">Show as table</span></button></div></div>
+        <ul id="timeLegend" class="ad-legend"></ul>
+        <div id="chTime"></div>
+        <p id="timeNote" class="ad-smallprint"></p>
+      </section>
+      <section class="ad-card ad-block">
+        <div class="ad-tablehead"><h2 id="hodTitle"></h2><div class="ad-tools" id="hodTools"><button type="button" class="ad-btn ad-quiet ad-small" data-hod="sum" aria-pressed="true"><span class="th">รวมทุกวัน</span><span class="en">All days</span></button><button type="button" class="ad-btn ad-quiet ad-small" data-hod="dow" aria-pressed="false"><span class="th">แยกวันในสัปดาห์</span><span class="en">By weekday</span></button><button type="button" class="ad-btn ad-quiet ad-small" id="btnHodTable" aria-pressed="false"><span class="th">ดูเป็นตาราง</span><span class="en">Show as table</span></button></div></div>
+        <div id="hodFacts" class="facts"></div>
+        <div id="chHod"></div>
+        <p id="hodNote" class="ad-smallprint"></p>
       </section>
       <div class="ad-grid">
-        <section class="ad-card ad-wide"><div class="ad-tablehead"><h2><span class="th">รายวัน</span><span class="en">By day</span></h2><button type="button" class="ad-btn ad-quiet ad-small" id="adAsTable" aria-pressed="false"><span class="th">ดูเป็นตาราง</span><span class="en">Show as table</span></button></div><ul id="chDailyLegend" class="ad-legend"></ul><div id="chDaily" class="ad-chart"></div><p id="chSince" class="ad-smallprint"></p></section>
         <section class="ad-card ad-donutcard"><h2><span class="th">สถานะคิวตอนนี้</span><span class="en">Queue now</span></h2><div id="chStatus" class="ad-chart"></div></section>
-        <section class="ad-card"><h2><span class="th">คนที่ลงทะเบียนในช่วงนี้ ไปถึงขั้นไหน</span><span class="en">How far this period's sign-ups got</span></h2><div id="chFunnel" class="ad-chart"></div></section>
+        <section class="ad-card"><h2><span class="th">คนที่ลงทะเบียนในช่วงนี้ ไปถึงขั้นไหน</span><span class="en">How far this period's sign-ups got</span></h2><div id="chFunnel"></div></section>
       </div>
       <p id="webNote" class="ad-note"></p>
       <div id="webCards" class="ad-grid" hidden>
-        <section class="ad-card ad-wide"><h2><span class="th">ผู้เข้าชมรายวัน (วันแบบ UTC)</span><span class="en">Visitors by day (UTC days)</span></h2><div id="chVisits" class="ad-chart"></div></section>
-        <section class="ad-card"><h2><span class="th">หน้าที่ถูกเปิด (ครั้ง)</span><span class="en">Pages (views)</span></h2><div id="chPages" class="ad-chart"></div></section>
-        <section class="ad-card"><h2><span class="th">มาจากไหน (คน)</span><span class="en">Where from (visitors)</span></h2><div id="chRefs" class="ad-chart"></div></section>
+        <section class="ad-card"><h2><span class="th">หน้าที่ถูกเปิด (ครั้ง)</span><span class="en">Pages (views)</span></h2><div id="chPages"></div></section>
+        <section class="ad-card"><h2><span class="th">มาจากไหน (คน)</span><span class="en">Where from (visitors)</span></h2><div id="chRefs"></div></section>
       </div>
+      <div id="adTip" class="ad-tip" role="status" hidden></div>
+    </div>
+
+    <div data-pane="command" hidden>
+      <p class="ad-smallprint"><span class="th">ตอนนี้</span><span class="en">Now</span> <b id="ccNowTh"></b> <span class="th">เวลาไทย</span><span class="en">Thai time</span> · <b id="ccNowUtc"></b> UTC · <span class="th">เพดานคำเชิญอัตโนมัตินับ 24 ชั่วโมงย้อนหลัง</span><span class="en">The automatic invite cap counts the past 24 hours</span></p>
+      <p id="ccMsg" class="ad-note" role="status" aria-live="polite"></p>
+      <section class="ad-card ad-block"><h2><span class="th">ต้องดูตอนนี้</span><span class="en">Needs you now</span></h2><ul id="ccAtt" class="att"></ul></section>
+      <div id="ccCards" class="ad-grid"></div>
+      <section class="ad-card ad-block"><h2><span class="th">งานตามเวลา</span><span class="en">Scheduled jobs</span></h2><div class="ad-tablewrap"><table id="ccJobs" class="ad-table"></table></div><p class="ad-smallprint"><span class="th">“—” = หน้านี้ยังอ่านประวัติงานนั้นไม่ได้</span><span class="en">“—” = this page cannot read that job's history yet</span></p></section>
+      <section class="ad-card ad-block"><h2><span class="th">สิ่งที่เพิ่งทำในรอบนี้</span><span class="en">Done on this page</span></h2><ul id="ccLog" class="log"></ul></section>
+      <section class="ad-card ad-block"><h2><span class="th">ยังดูหรือสั่งจากหน้านี้ไม่ได้</span><span class="en">Not possible from this page yet</span></h2><div class="ad-tablewrap"><table id="ccGaps" class="ad-table"></table></div></section>
     </div>
 
     <div data-pane="settings" hidden>
@@ -255,7 +289,9 @@
 
   <p id="adMsg" class="rg-msg" role="status" aria-live="polite"></p>
 </main>
+<script src="js/admin-charts.js" defer></script>
 <script src="js/admin-dash.js" defer></script>
+<script src="js/admin-command.js" defer></script>
 <script src="js/admin-tickets.js" defer></script>
 <script src="js/admin.js" defer></script>
 </body>
