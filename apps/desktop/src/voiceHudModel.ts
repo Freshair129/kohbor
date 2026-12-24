@@ -443,12 +443,21 @@ export function dockExpanded(input: DockModeInput): boolean {
 }
 
 /**
- * Whether a dock the player closed stays away. It returns when the voice status differs from the one it
- * was closed on, or when a turn runs. "unknown" keeps it away so it does not flash before the first load.
+ * Whether the status still counts as the one the dock was closed on. "unknown" and "busy" are passing
+ * states, and models warm up ("loading") on every start before they are "ready" again.
  */
-export function dockHidden(input: { closed: DockTone | null; tone: DockTone; busy: boolean }): boolean {
-  if (input.closed === null || input.busy) return false;
-  return input.tone === input.closed || input.tone === "unknown";
+export function sameAsClosed(closed: DockTone, tone: DockTone): boolean {
+  const settled = (value: DockTone) => (value === "loading" ? "ready" : value);
+  return tone === "unknown" || tone === "busy" || settled(tone) === settled(closed);
+}
+
+/**
+ * Whether a dock the player closed stays away. It returns when the voice status differs from the one it
+ * was closed on, and for a turn: while it runs and while its result is still up.
+ */
+export function dockHidden(input: { closed: DockTone | null; tone: DockTone; busy: boolean; expanded: boolean }): boolean {
+  if (input.closed === null || input.busy || input.expanded) return false;
+  return sameAsClosed(input.closed, input.tone);
 }
 
 // ---------------------------------------------------------------------------------------------
