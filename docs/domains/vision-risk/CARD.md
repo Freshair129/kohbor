@@ -57,6 +57,7 @@ Machine list: [state.json](state.json). Primary sources: REMAINING-SYSTEM-DESIGN
 - A template or reference image derived from game assets is DEC-GAME-DATA provenance and a rights question for the owner (docs/design/REMAINING-SYSTEM-DESIGN.md section 1.5).
 - The default p1080-default-v3 crop includes the grey frame and uses `Framed`; legacy p1080-default-v2 uses `Inner` texture-only validation, so a textured non-minimap crop may pass v2 and crop confirmation remains the map admission gate (apps/desktop/src-tauri/src/capture_host.rs; apps/desktop/src-tauri/src/capture_host/tests.rs; crates/kohbor-minimap-cv).
 - 30 fps is a design target, not a requirement; the badge shows the measured rate (docs/design/REMAINING-SYSTEM-DESIGN.md baseline check).
+- Tauri keeps each channel message until the webview fetches it, with no limit: the minimap frame stream keeps one subscriber per webview and skips frames once 3 are unacknowledged; native check NOT_RUN (apps/desktop/src-tauri/src/capture_host.rs; apps/desktop/src/live/minimapReceiver.ts).
 
 ## 7. Who may write, how to claim, how to ask
 
