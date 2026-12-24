@@ -1,0 +1,32 @@
+{
+  "schema_version": "0.1.0",
+  "purpose": "P-USAGE",
+  "status": "implementation_choice_not_recorded_as_decision",
+  "note": "Single home of the P-USAGE payload fields. Source: the owner's direction in chat 2026-12-24 to implement; the field list comes from an agent draft (coord:design/back-office-20261224/CR-MEASUREMENT-STEP2-DRAFT.md) that has no decision record yet. supabase/functions/measure-usage validates against it and its test reads this file. Never carried: pointer position, key codes, typed text, question or answer text, conversation or call ids, keys, hosts, typed model names, screen content, game state, match id, hero, hardware, account id, Steam id, IP.",
+  "envelope": ["event", "time", "installation_id", "consent_version", "context", "data"],
+  "time": "UTC minute, YYYY-MM-DDTHH:MMZ",
+  "installation_id": "32 lowercase hex characters, random, its own id for this purpose",
+  "max_body_bytes": 8192,
+  "context_keys": ["app_version", "channel"],
+  "enums": {
+    "channel": ["stable", "alpha", "lab"],
+    "page": ["overview", "live", "packs", "insights", "gamedata", "store", "status", "logs", "settings", "account", "overlay"],
+    "module": ["audio_alerts", "packs", "account", "gsi", "analytics", "gamedata", "capture_vision", "overlay_ui", "voice", "measure", "update"],
+    "surface": ["analytics_chat"],
+    "route": ["byok_cloud", "byok_loopback"],
+    "provider": ["anthropic", "openai", "openrouter", "gemini", "grok", "deepseek", "qwen", "ollama", "litellm", "custom"],
+    "tool": ["get_deaths", "get_hero_card", "get_hero_series", "get_items", "get_lane", "get_objectives", "get_phase_stats", "get_teamfight", "write_note"]
+  },
+  "controls": [],
+  "models": [],
+  "registries_note": "controls (control ids) and models (rate card ids) are empty until the app ships those lists: until then page_day is accepted only with an empty controls map and ai_usage_day only with model \"other\".",
+  "events": {
+    "active_day": ["day"],
+    "app_run": ["minutes"],
+    "first_run": ["day"],
+    "page_day": ["day", "page", "seconds", "controls"],
+    "module_day": ["day", "modules"],
+    "ai_usage_day": ["day", "surface", "route", "provider", "model", "actions", "calls", "calls_failed", "calls_cancelled", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "reasoning_tokens", "cost_nano_usd", "cost_complete", "digest_tokens_est", "history_tokens_est", "tool_calls", "duration_ms", "first_byte_ms_median", "prompt_version"]
+  },
+  "bounds": {"minutes_max": 1440, "seconds_max": 86400, "control_ids_max": 100, "control_count_max": 9999, "count_max": 100000, "tokens_max": 10000000000, "cost_nano_usd_max": 1000000000000000, "ms_max": 3600000, "duration_min_calls": 5}
+}

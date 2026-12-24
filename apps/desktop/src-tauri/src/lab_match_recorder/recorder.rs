@@ -3,6 +3,8 @@
 use super::dota_build::DotaBuild;
 use super::redact::redact;
 use super::service::{Message, Packet};
+use flate2::write::GzEncoder;
+use flate2::Compression;
 use kohbor_gsi::Phase;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -16,6 +18,10 @@ use std::sync::{Arc, OnceLock};
 pub(crate) const FOOTER_RESERVE: u64 = 4_096;
 /// GSI sends a heartbeat every second while the game runs, so this much silence means it is gone.
 pub(crate) const IDLE_MS: u64 = 60_000;
+/// On a recorded match, level 6 made the lines about 10 times smaller at about 0.25 ms each.
+const GZIP_LEVEL: u32 = 6;
+/// More than one line can grow by when it does not compress (block headers and the flush marker).
+const LINE_OVERHEAD: u64 = 64;
 const RANDOM_ALPHABET: &[u8; 32] = b"0123456789abcdefghjkmnpqrstvwxyz";
 
 #[derive(Clone, Copy)]
@@ -84,11 +90,28 @@ pub(crate) struct Snapshot {
     pub(crate) last_error: Option<&'static str>,
 }
 
+/// The recording file, counting what reaches it: the caps are about bytes on disk.
+struct Counted {
+    file: fs::File,
+    bytes: u64,
+}
+
+impl Write for Counted {
+    fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
+        let taken = self.file.write(buffer)?;
+        self.bytes += taken as u64;
+        Ok(taken)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.file.flush()
+    }
+}
+
 struct Active {
     dir: PathBuf,
-    file: fs::File,
+    stream: GzEncoder<Counted>,
     header_bytes: u64,
-    bytes: u64,
     /// Bytes of the other recordings when this one started.
     others: u64,
     written: u64,
@@ -230,7 +253,12 @@ impl Recorder {
             return;
         };
         bytes.push(b'\n');
-        let own = active.header_bytes + active.bytes + bytes.len() as u64 + FOOTER_RESERVE;
+        // The line's compressed size is not known yet, so it is counted as plain text.
+        let own = active.header_bytes
+            + active.stream.get_ref().bytes
+            + bytes.len() as u64
+            + LINE_OVERHEAD
+            + FOOTER_RESERVE;
         let limit = if own > limits.per_recording {
             Some("size_limit")
         } else if active.others + own > limits.total {
@@ -242,18 +270,23 @@ impl Recorder {
             self.block(reason, packet.unix_ms);
             return;
         }
-        if active.file.write_all(&bytes).is_err() {
+        // A sync flush per line: whatever was written can be read even if the app dies.
+        let stored = active
+            .stream
+            .write_all(&bytes)
+            .and_then(|()| active.stream.flush());
+        if stored.is_err() {
             self.drops.fetch_add(1, Ordering::Relaxed);
             self.snapshot.last_error = Some("write_failed");
             self.block("write_failed", packet.unix_ms);
             return;
         }
-        active.bytes += bytes.len() as u64;
         active.written += 1;
-        self.snapshot.total_bytes = Some(active.others + active.header_bytes + active.bytes);
+        let on_disk = active.header_bytes + active.stream.get_ref().bytes;
+        self.snapshot.total_bytes = Some(active.others + on_disk);
         if let Some(recording) = self.snapshot.recording.as_mut() {
             recording.packets_written = active.written;
-            recording.bytes = active.header_bytes + active.bytes;
+            recording.bytes = on_disk;
         }
     }
 
@@ -304,7 +337,7 @@ impl Recorder {
         self.snapshot.run_id = Some(run_id.clone());
         let header = serde_json::to_vec_pretty(&json!({
             "schema": "kohbor.match-recording",
-            "schema_version": 1,
+            "schema_version": 2,
             "capture_id": capture_id,
             "run_id": run_id,
             "ui_run_id": (self.settings.ui_run_id)(),
@@ -327,7 +360,7 @@ impl Recorder {
         let file = fs::OpenOptions::new()
             .create_new(true)
             .append(true)
-            .open(dir.join("gsi.jsonl"))
+            .open(dir.join("gsi.jsonl.gz"))
             .map_err(|_| "write_failed")?;
         self.snapshot.recording = Some(Recording {
             capture_id,
@@ -339,16 +372,15 @@ impl Recorder {
         crate::log_info!("lab", "match_recording_started", "match recording started");
         Ok(Active {
             dir,
-            file,
+            stream: GzEncoder::new(Counted { file, bytes: 0 }, Compression::new(GZIP_LEVEL)),
             header_bytes,
-            bytes: 0,
             others,
             written: 0,
         })
     }
 
     fn finish(&mut self, reason: &'static str, unix_ms: u64) {
-        let Some(active) = self.game.as_mut().and_then(|game| game.active.take()) else {
+        let Some(mut active) = self.game.as_mut().and_then(|game| game.active.take()) else {
             return;
         };
         let dropped = self.drops.swap(0, Ordering::Relaxed);
@@ -365,7 +397,10 @@ impl Recorder {
                 "steam_build_id": end.steam_build_id,
             },
         }));
-        let synced = active.file.sync_all();
+        let synced = active
+            .stream
+            .try_finish()
+            .and_then(|()| active.stream.get_ref().file.sync_all());
         let written = footer
             .map_err(io::Error::other)
             .and_then(|bytes| crate::atomic::write(&active.dir.join("footer.json"), &bytes));

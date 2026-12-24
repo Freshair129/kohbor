@@ -13,6 +13,14 @@ has passed a native acceptance test; the RTM records that.
 
 ## [Unreleased]
 
+### Changed
+
+- Lab: a match recording is now stored compressed (about 10 times smaller on one measured match), so the 500 MB per-match limit is no longer reached by a long game. Earlier plain recordings are still read by the timeline tool. Synthetic tests only; not yet checked in a live match.
+
+### Fixed
+
+- Lab: when a recording stops at a limit or on a write error, the chip and the panel no longer say the match was not recorded.
+
 ## [0.4.0-alpha.8] — 2026-12-23
 
 Built from `main` at commit 62f6c5e5, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 to 0.4.0-alpha.7 update in the app. This is a Lab build. Unless an entry says otherwise, the items below were checked with synthetic tests and a browser preview only, not in the installed app or a live match.

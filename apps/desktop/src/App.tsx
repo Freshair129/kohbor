@@ -47,6 +47,7 @@ import { updateCopy } from "./shell/updateCopy";
 import { useDeveloperMode } from "./shell/useDeveloperMode";
 import { LogsTab } from "./logs/LogsTab";
 import { AccountPage } from "./account/AccountPages";
+import { DevicesCard } from "./account/DevicesCard";
 import { type AccountPort } from "./account/accountView";
 import { accountPortForEnvironment } from "./account/tauriAccountPort";
 import { useAccount, useAccountSnapshot } from "./account/useAccount";
@@ -631,7 +632,8 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
           {activePage === "support" && <SupportPage locale={displayLocale === "en" ? "en" : "th"} />}
 
           {activePage === "account" && <AccountPage account={account} locale={displayLocale} port={accountPort}
-            liveMatch={accountHandoffBlocked ?? undefined} back={() => navigate(DEFAULT_SHELL_DESTINATION)} />}
+            liveMatch={accountHandoffBlocked ?? undefined} back={() => navigate(DEFAULT_SHELL_DESTINATION)}
+            devices={<DevicesCard locale={displayLocale === "en" ? "en" : "th"} />} />}
         </section>
         <StatusFooter dock={<VoiceHud locale={displayLocale} onOpenSettings={openVoiceSettings} />}
           version={<FooterVersion appVersion={version} locale={displayLocale} snapshot={update} check={update.check} openReleasePage={update.openReleasePage} />}

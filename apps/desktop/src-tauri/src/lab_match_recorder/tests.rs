@@ -5,9 +5,11 @@ use super::dota_build::{self, DotaBuild};
 use super::recorder::{Limits, Recorder, RunIdentity, Settings, FOOTER_RESERVE, IDLE_MS};
 use super::redact::redact;
 use super::service::{self, Message, Sink};
+use flate2::read::GzDecoder;
 use kohbor_gsi::admission::admit;
 use serde_json::{json, Value};
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver};
@@ -119,12 +121,41 @@ fn read_json(path: &Path) -> Value {
     serde_json::from_slice(&fs::read(path).unwrap()).unwrap()
 }
 
-fn lines(capture: &Path) -> Vec<Value> {
-    fs::read_to_string(capture.join("gsi.jsonl"))
-        .unwrap()
-        .lines()
+/// The decompressed recording and whether the gzip stream was closed properly.
+fn unpacked(capture: &Path) -> (String, bool) {
+    let file = fs::File::open(capture.join("gsi.jsonl.gz")).unwrap();
+    let mut bytes = Vec::new();
+    let complete = GzDecoder::new(file).read_to_end(&mut bytes).is_ok();
+    (String::from_utf8(bytes).unwrap(), complete)
+}
+
+fn parsed(text: &str) -> Vec<Value> {
+    text.lines()
         .map(|line| serde_json::from_str(line).unwrap())
         .collect()
+}
+
+fn lines(capture: &Path) -> Vec<Value> {
+    let (text, complete) = unpacked(capture);
+    assert!(complete, "a stopped recording is a complete gzip stream");
+    parsed(&text)
+}
+
+/// A payload whose extra text barely compresses, so size caps are reached.
+fn noisy(seed: u64, match_id: &str) -> Value {
+    const ALPHABET: &[u8; 64] = b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_";
+    let mut state = seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1;
+    let text: String = (0..600)
+        .map(|_| {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            ALPHABET[(state >> 58) as usize] as char
+        })
+        .collect();
+    let mut body = body(LIVE, Some(match_id));
+    body["map"]["noise"] = json!(text);
+    body
 }
 
 #[test]
@@ -289,7 +320,7 @@ fn a_game_writes_header_redacted_lines_and_footer() {
 
     let header = read_json(&capture.join("header.json"));
     assert_eq!(header["schema"], "kohbor.match-recording");
-    assert_eq!(header["schema_version"], 1);
+    assert_eq!(header["schema_version"], 2);
     assert_eq!(header["capture_id"], capture_id);
     assert_eq!(header["run_id"], run_id);
     assert_eq!(header["ui_run_id"], "20260101T000000Z-uie-nosha-00000");
@@ -309,7 +340,8 @@ fn a_game_writes_header_redacted_lines_and_footer() {
         assert_eq!(line["body"]["map"]["matchid"], "9000000001");
         assert_eq!(line.as_object().unwrap().len(), 4);
     }
-    let raw = fs::read_to_string(capture.join("gsi.jsonl")).unwrap();
+    assert!(!capture.join("gsi.jsonl").exists(), "no plain copy");
+    let (raw, _) = unpacked(capture);
     for secret in [TOKEN, STEAM_ID, "Synthetic Person", "39734273"] {
         assert!(!raw.contains(secret));
     }
@@ -394,10 +426,13 @@ fn a_recording_that_never_stopped_has_no_footer() {
     let mut recorder = recorder(&data.0);
     offer(&sink, &body(LIVE, Some("9000000001")));
     drain(&mut recorder, &rx);
-    drop(recorder);
     let capture = &captures(&data.0)[0];
+    // A crash leaves the stream open, yet every payload already written can be read.
+    let (text, complete) = unpacked(capture);
+    assert!(!complete);
+    assert_eq!(parsed(&text).len(), 1);
+    drop(recorder);
     assert!(capture.join("header.json").is_file());
-    assert_eq!(lines(capture).len(), 1);
     assert!(
         !capture.join("footer.json").exists(),
         "no footer means ended unknown"
@@ -430,7 +465,8 @@ fn folder_bytes(root: &Path) -> u64 {
     captures(root)
         .iter()
         .flat_map(|capture| fs::read_dir(capture).unwrap())
-        .map(|file| file.unwrap().metadata().unwrap().len())
+        // Not `DirEntry::metadata`: Windows reports a stale size there for a file still open.
+        .map(|file| fs::metadata(file.unwrap().path()).unwrap().len())
         .sum()
 }
 
@@ -438,14 +474,14 @@ fn folder_bytes(root: &Path) -> u64 {
 fn the_recording_cap_stops_writing_and_deletes_nothing() {
     let data = TempDir::new();
     let (sink, rx, _) = sink(64);
-    let cap = FOOTER_RESERVE + 1_600;
+    let cap = FOOTER_RESERVE + 3_000;
     let limits = Limits {
         per_recording: cap,
         total: 1_000_000,
     };
     let mut recorder = Recorder::new(data.0.clone(), settings(limits), Arc::default());
-    for _ in 0..20 {
-        offer(&sink, &body(LIVE, Some("9000000001")));
+    for seed in 0..20 {
+        offer(&sink, &noisy(seed, "9000000001"));
     }
     drain(&mut recorder, &rx);
     let found = captures(&data.0);
@@ -474,15 +510,15 @@ fn the_total_cap_stops_writing_and_refuses_new_recordings() {
     let old = data.0.join("matches").join("older");
     fs::create_dir_all(&old).unwrap();
     fs::write(old.join("gsi.jsonl"), vec![b'x'; 2_000]).unwrap();
-    let cap = 2_000 + FOOTER_RESERVE + 1_200;
+    let cap = 2_000 + FOOTER_RESERVE + 2_400;
     let limits = Limits {
         per_recording: 1_000_000,
         total: cap,
     };
     let (sink, rx, _) = sink(64);
     let mut recorder = Recorder::new(data.0.clone(), settings(limits), Arc::default());
-    for _ in 0..20 {
-        offer(&sink, &body(LIVE, Some("9000000001")));
+    for seed in 0..20 {
+        offer(&sink, &noisy(seed, "9000000001"));
     }
     drain(&mut recorder, &rx);
     assert!(folder_bytes(&data.0) <= cap);
@@ -505,6 +541,31 @@ fn the_total_cap_stops_writing_and_refuses_new_recordings() {
     drain(&mut refused, &rx);
     assert_eq!(captures(&data.0).len(), 2);
     assert_eq!(refused.snapshot().blocked, Some("total_size_limit"));
+}
+
+#[test]
+fn the_cap_counts_the_compressed_bytes_on_disk() {
+    let data = TempDir::new();
+    let (sink, rx, _) = sink(64);
+    // Forty alike payloads are far over this cap as plain text and far under it compressed.
+    let cap = FOOTER_RESERVE + 4_000;
+    let limits = Limits {
+        per_recording: cap,
+        total: 1_000_000,
+    };
+    let mut recorder = Recorder::new(data.0.clone(), settings(limits), Arc::default());
+    for _ in 0..40 {
+        offer(&sink, &body(LIVE, Some("9000000001")));
+    }
+    drain(&mut recorder, &rx);
+    let snapshot = recorder.snapshot();
+    assert_eq!(snapshot.blocked, None);
+    assert_eq!(snapshot.total_bytes, Some(folder_bytes(&data.0)));
+    assert_eq!(snapshot.recording.unwrap().bytes, folder_bytes(&data.0));
+    let capture = &captures(&data.0)[0];
+    let (text, _) = unpacked(capture);
+    assert_eq!(parsed(&text).len(), 40);
+    assert!(text.len() as u64 > cap);
 }
 
 #[test]
