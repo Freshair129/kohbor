@@ -1521,6 +1521,8 @@ Source: the owner's request, verbatim: "ช่วยทำส่วนของ�
 - "เปิดเซิร์ฟเวอร์รับข้อมูลทิกเก็ตได้เลย" (order to open the server; done the same day).
 - "ทำทั้งสองอย่าง", answering "ให้ผมเผยแพร่แท็บ admin และเปิด+merge PR เอกสารตามที่ PM สั่งไหม?" (publish the admin web tab; open and merge the PR that adds these texts).
 
-**Differences between the answers and what was built, open to the owner:** the approved terms name the owner as the only reader, but the screen text and the server also allow admins the owner appoints. The limit of 20 invitees was not checked as enforced. The screen wording, its English form and the image lines have not been approved.
+**Owner answer on readers (2026-12-24, lead chat, recorded by an agent):** "เจ้าของและผู้ดูแลที่แต่งตั้ง", answering whether readers are the owner only (the approved terms) or the owner and appointed admins (the screen text and the server). This amends the term "the owner is the only reader"; the screen text and the server stay as they are. Source: coordination ledger `reports/2026-12-24-pm-decisions-alpha9.md` (sha256 `0828fd580788d1432ebc89a5370af65adcc9c5294a6a2a1d2e0edce9e32c9287` when read).
+
+**Open to the owner:** the limit of 20 invitees was not checked as enforced. The screen wording, its English form and the image lines have not been approved.
 
 **Not decided here:** requirement ids, SRS and RTM rows; legal review; public sign-up.
