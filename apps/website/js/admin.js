@@ -70,6 +70,7 @@
     render();
     showUntil();
     preview();
+    window.KohborTickets.setLang(l);
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.addEventListener('click', function () { setLang(b.dataset.setLang); }); });
 
@@ -117,14 +118,15 @@
 
   function signedOut(k) {
     session = null; store.del(window.localStorage, SESSION);
+    window.KohborTickets.clear();
     token = null; $('adPanel').hidden = true; $('adSignin').hidden = false; $('adGoogle').disabled = false; say(k);
   }
 
-  function call(body) {
-    return fresh().then(function () { return send(body); });
+  function call(body, fn) {
+    return fresh().then(function () { return send(body, fn || 'alpha-admin'); });
   }
-  function send(body) {
-    return fetch(SB + '/functions/v1/alpha-admin', {
+  function send(body, fn) {
+    return fetch(SB + '/functions/v1/' + fn, {
       method: 'POST',
       headers: { 'content-type': 'application/json', apikey: KEY, authorization: 'Bearer ' + token },
       body: JSON.stringify(body),
@@ -132,8 +134,10 @@
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (b) {
         if (r.ok) return b;
-        var known = { mail_not_configured: 1, mail_login: 1, mail_failed: 1, bad_request: 1 };
-        throw new Error(r.status === 401 ? 'expired' : r.status === 403 ? 'forbidden' : known[b && b.error] ? b.error : 'unavailable');
+        var known = { mail_not_configured: 1, mail_login: 1, mail_failed: 1, bad_request: 1, not_found: 1, conflict: 1 };
+        var error = new Error(r.status === 401 ? 'expired' : r.status === 403 ? 'forbidden' : known[b && b.error] ? b.error : 'unavailable');
+        error.reason = b && b.reason;
+        throw error;
       });
     }, function () { throw new Error('unavailable'); });
   }
@@ -319,6 +323,7 @@
       document.querySelector('.ad-main').dataset.tab = tab;
       Array.prototype.forEach.call(document.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== tab; });
       render();
+      if (tab === 'tickets') window.KohborTickets.load();
     });
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-range]'), function (b) {
@@ -412,7 +417,9 @@
       .then(function () { btn.disabled = !mailReady; });
   });
 
-  $('adRefresh').addEventListener('click', function () { load(); });
+  $('adRefresh').addEventListener('click', function () { load(); if (document.querySelector('.ad-main').dataset.tab === 'tickets') window.KohborTickets.load(); });
+
+  window.KohborTickets.init({ call: function (body) { return call(body, 'support-admin'); }, signedOut: signedOut, lang: lang });
 
   $('adAutoSave').addEventListener('click', function () {
     var cap = Number($('adAutoCap').value);

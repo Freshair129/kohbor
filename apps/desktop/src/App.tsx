@@ -297,8 +297,10 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
             ? text.settings.saveFailed
             : null;
 
+  const [supportEntry, setSupportEntry] = useState<{ view: "new" | "tickets" }>({ view: "new" });
   const navigate = (destination: ShellDestination) => {
     setSettingsEntryPoint(null);
+    if (destination === "support") setSupportEntry({ view: "new" });
     setActivePage(destination);
   };
   const openReplaySettings = () => {
@@ -627,7 +629,8 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
             </div>
           ))}
 
-          {activePage === "support" && <SupportPage locale={displayLocale === "en" ? "en" : "th"} />}
+          {activePage === "support" && <SupportPage locale={displayLocale === "en" ? "en" : "th"}
+            key={account.canSignOut ? "in" : "out"} canSend={account.canSignOut} entry={supportEntry} />}
 
           {activePage === "account" && <AccountPage account={account} locale={displayLocale} port={accountPort}
             liveMatch={accountHandoffBlocked ?? undefined} back={() => navigate(DEFAULT_SHELL_DESTINATION)}
@@ -653,7 +656,11 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
           settings: text.shell.destinations.settings, signIn: text.shell.signIn, signOut: text.shell.signOut,
           version: text.shell.version, friends: text.shell.friends, friendsNotYet: text.shell.friendsNotYet,
           presence: text.shell.presence }}
-        currentPage={activePage} navigate={(page) => setActivePage(page)} />
+        currentPage={activePage} navigate={(page) => {
+          if (page !== "tickets") { setActivePage(page); return; }
+          setSupportEntry({ view: "tickets" });
+          setActivePage("support");
+        }} />
       <VolumeToast locale={displayLocale} />
       <HealthOffer
         locale={displayLocale}
