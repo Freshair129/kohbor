@@ -47,14 +47,12 @@ test("status line maps live GSI, phase, age and capture values and routes setup 
       gamePhase: "ระยะเกม",
       gameAge: "ข้อมูลเกม",
       capture: "จับภาพ",
-      minimapRecording: "เปิดบันทึกภาพมินิแมป (Lab)",
       gsiSetup: "ตั้งค่า GSI",
     },
     gsi: { label: "กำลังรับข้อมูล", tone: "fresh" },
     phase: { label: "กำลังเล่น", tone: "fresh" },
     gameAge: "1.2 วิ",
     capture: { label: "ภาพสด · ทำงาน", tone: "fresh" },
-    minimapRecording: true,
     deck: { label: "แสดงสถานะ", tone: "fresh", reason: "ข้อมูลจากสถานะปัจจุบัน" },
     setupAvailable: true,
     hostLost: false,
@@ -66,7 +64,6 @@ test("status line maps live GSI, phase, age and capture values and routes setup 
     { id: "phase", label: "ระยะเกม: กำลังเล่น", tone: "fresh" },
     { id: "age", label: "ข้อมูลเกม: 1.2 วิ", tone: "unknown" },
     { id: "capture", label: "จับภาพ · ภาพสด · ทำงาน", tone: "fresh" },
-    { id: "recording", label: "เปิดบันทึกภาพมินิแมป (Lab)", tone: "warn" },
     { id: "deck", label: "แสดงสถานะ", tone: "fresh", detail: "ข้อมูลจากสถานะปัจจุบัน" },
   ]);
   assert.deepEqual(model.setupAction, { label: "ตั้งค่า GSI", destination: "status" });
@@ -92,12 +89,11 @@ test("header state remains explicitly unknown before GSI and capture data arrive
 });
 
 const closedChipInput = {
-  labels: { gsi: "GSI", gamePhase: "ระยะเกม", gameAge: "ข้อมูลเกม", capture: "จับภาพ", minimapRecording: "เปิดบันทึกภาพมินิแมป (Lab)", gsiSetup: "ตั้งค่า GSI" },
+  labels: { gsi: "GSI", gamePhase: "ระยะเกม", gameAge: "ข้อมูลเกม", capture: "จับภาพ", gsiSetup: "ตั้งค่า GSI" },
   gsi: { label: "รอข้อมูล", tone: "unknown" as const },
   phase: { label: "—", tone: "unknown" as const },
   gameAge: "—",
   capture: { label: "—", tone: "unknown" as const },
-  minimapRecording: false,
   deck: { label: "รอเกม", tone: "unknown" as const, reason: "—" },
   setupAvailable: true,
   hostLost: false,
@@ -110,10 +106,6 @@ test("UI-002: Dota 2 closed hides phase, age, capture and deck chips but keeps G
   assert.deepEqual(model.items.map((item) => item.id), ["gsi"]);
   assert.deepEqual(model.setupAction, { label: "ตั้งค่า GSI", destination: "status" });
   assert.equal(statusLineModel({ ...closedChipInput, setupAvailable: false }).setupAction, null);
-});
-
-test("UI-002: the Lab recording chip stays while Dota 2 is closed", () => {
-  assert.deepEqual(chipIds({ ...closedChipInput, minimapRecording: true }), ["gsi", "recording"]);
 });
 
 test("UI-002: unknown Dota 2 state or a lost host shows every chip", () => {

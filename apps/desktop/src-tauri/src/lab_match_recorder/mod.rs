@@ -11,6 +11,7 @@ pub(crate) mod dota_build;
 pub(crate) mod recorder;
 pub(crate) mod redact;
 pub(crate) mod service;
+pub(crate) mod slim;
 
 #[cfg(test)]
 mod tests;

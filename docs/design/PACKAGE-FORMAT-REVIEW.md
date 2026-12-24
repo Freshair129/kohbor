@@ -1,15 +1,17 @@
 ---
 title: "Package Format Review"
 doc_id: "PACKAGE-FORMAT-REVIEW"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
-updated: "2026-11-12"
+updated: "2026-12-24"
 owner: "Product owner"
 approval_status: "not_approved"
 authority: "Agent review for the product owner on whether a package needs its own file type, signature and encryption; PROPOSED. It decides nothing; MEDIA-PACK-SPEC and DECISION-LOG govern the pack format."
 ---
 
 # Package Format Review
+
+**Status note (2026-12-24).** The text below is the review as written on 2026-11-12. After it, the owner allowed audio-only bindings (DEC-PACK-AUDIO-OPTIONAL-VISUAL), so finding F1 in section 10 and question 2 in section 11 are answered: a binding does not need a silent WebM. DEC-PACK-FORMAT, which covers the file extension, is still a proposal. For the current format read [MEDIA-PACK-SPEC](MEDIA-PACK-SPEC.md) MP-03.
 
 Independent agent review (product, security, build and maintenance cost) of the owner's challenge: *why does a media package need its own file type at all, when a folder of WAV files mapped by ID would do?* This is an agent review, not a human, security or legal review. It decides the first-release rules in section 9; the owner confirms the points in section 11.
 

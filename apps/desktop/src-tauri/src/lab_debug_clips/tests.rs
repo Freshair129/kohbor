@@ -303,7 +303,7 @@ fn a_clip_writes_ten_numbered_pngs_and_a_sidecar_with_exact_pixels() {
         assert_eq!((width, height), (frame.width, frame.height));
         assert_eq!(rgba, bgra_to_rgba(&frame.pixels), "frame {index} lossless");
     }
-    let on_disk = super::super::minimap_recorder::directory_bytes(&dir).unwrap();
+    let on_disk = super::files::directory_bytes(&dir).unwrap();
     assert_eq!(saved.bytes, on_disk, "reported bytes equal the files");
     let sidecar: Value = serde_json::from_slice(&fs::read(dir.join("clip.json")).unwrap()).unwrap();
     assert_eq!(sidecar["frames"].as_array().unwrap().len(), 10);
@@ -870,9 +870,7 @@ fn synthetic_cost_of_the_capture_copy_and_one_png_encode() {
         .collect();
     copies.sort();
     let started = Instant::now();
-    let png =
-        super::super::minimap_recorder::encode_png_bgra(SB_WIDTH, SB_HEIGHT, SB_WIDTH * 4, &source)
-            .unwrap();
+    let png = super::files::encode_png_bgra(SB_WIDTH, SB_HEIGHT, SB_WIDTH * 4, &source).unwrap();
     let encode = started.elapsed();
     eprintln!(
         "LAB_DEBUG_CLIPS_COST synthetic profile={} copy_p50_us={} copy_p99_us={} encode_ms={} png_bytes={}",

@@ -13,6 +13,9 @@ authority: "Documentation changelog of the baseline. Each entry reports a change
 
 ## 0.3.8 — 2026-11-21
 
+- 2026-12-24: DEC-LAB-RECORDING-NO-REPEATS and DEC-LAB-MINIMAP-RECORDER-REMOVED (owner words in chat, recorded by an agent): LAB-004 leaves out repeats and minimap marks other than heroes and lane creeps; LAB-001 removed with TP-16 and UAT-15; UI-002 no longer names its chip; KOHBOR-LAB 0.1.9.
+- 2026-12-24: AGENTS.md gains "Tester handoff at the end of a session": after a merge the session writes a tester handoff (what was done, steps, AC/SC, result table) from the template in the coordination ledger. Owner direction in chat (recorded by an agent). No requirement changed.
+- 2026-12-24: MEDIA-PACK-SPEC 0.4.2 and EVENT-AUDIO-SPEC 0.3.16 name the pack descriptor versions that the reader accepts and the owner approval of 1.4.1; PACKAGE-FORMAT-REVIEW 0.1.1 notes that audio-only bindings were decided later. No requirement changed.
 - 2026-12-24: LAB-004 recordings are stored gzip-compressed (header `schema_version` 2, `gsi.jsonl.gz`); limits and requirement text unchanged; KOHBOR-LAB 0.1.7, events-audio card.
 - 2026-12-23: S3-5-HOST-CRITICAL-PATH section 4 states how long the pack commands wait and when the host announces the end of a pack change; the packs card points to it. No requirement changed.
 - 2026-12-23: `tools/check_claim_scope.py` no longer fails the gate for work after a claim was closed when the branch is `main`; it prints a NOTE (main is shared, so later work cannot be attributed to the closed claim). Other branches and paths outside an active claim still fail. This loosens the enforced part of E2, on the owner's instruction in chat (recorded by an agent); AGENT-REGISTRY-DESIGN note added; DECISION-LOG not edited.

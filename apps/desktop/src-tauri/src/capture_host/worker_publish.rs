@@ -204,10 +204,6 @@ where
         payload["phase_detail"] = json!(self.phase_detail.as_deref());
         payload["grab_ms_mean"] = json!(self.grab_duration.mean_ms(now));
         payload["analysis_ms_mean"] = json!(self.analysis_duration.mean_ms(now));
-        #[cfg(feature = "lab")]
-        {
-            payload["minimap_recording"] = json!(crate::lab::minimap_recorder::recording_enabled());
-        }
         if self.last_logged_status != Some((phase, phase_reason)) {
             self.last_logged_status = Some((phase, phase_reason));
             crate::log_info!(

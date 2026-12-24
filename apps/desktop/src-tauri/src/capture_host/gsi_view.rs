@@ -120,16 +120,6 @@ impl GsiSnapshot {
     }
 }
 
-/// GSI snapshot plus the Lab recorder's intake snapshot, read together.
-#[cfg(feature = "lab")]
-pub(super) type RecorderRead = Arc<
-    dyn Fn() -> (
-            GsiSnapshot,
-            Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>,
-        ) + Send
-        + Sync,
->;
-
 /// Read-only accessor for the own-hero facts.
 pub(super) type DeadMarkSink =
     dyn Fn(&[String], crate::hero_stats::counters::Side, u64) + Send + Sync;
@@ -138,19 +128,13 @@ pub(super) type DeadMarkSink =
 pub struct GsiView {
     pub(super) read: Arc<dyn Fn() -> GsiSnapshot + Send + Sync>,
     dead_mark: Arc<DeadMarkSink>,
-    #[cfg(feature = "lab")]
-    recorder_read: Option<RecorderRead>,
 }
 
 impl GsiView {
-    // A Lab build wires the host through `with_minimap_recorder`; tests still use `new`.
-    #[cfg_attr(feature = "lab", allow(dead_code))]
     pub fn new(read: impl Fn() -> GsiSnapshot + Send + Sync + 'static) -> Self {
         Self {
             read: Arc::new(read),
             dead_mark: Arc::new(|_, _, _| {}),
-            #[cfg(feature = "lab")]
-            recorder_read: None,
         }
     }
 
@@ -175,45 +159,8 @@ impl GsiView {
         }
     }
 
-    #[cfg(feature = "lab")]
-    pub fn with_minimap_recorder(
-        read: impl Fn() -> (
-                GsiSnapshot,
-                Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>,
-            ) + Send
-            + Sync
-            + 'static,
-    ) -> Self {
-        let paired: Arc<
-            dyn Fn() -> (
-                    GsiSnapshot,
-                    Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>,
-                ) + Send
-                + Sync,
-        > = Arc::new(read);
-        let gsi_read = Arc::clone(&paired);
-        Self {
-            read: Arc::new(move || gsi_read().0),
-            dead_mark: Arc::new(|_, _, _| {}),
-            recorder_read: Some(paired),
-        }
-    }
-
     pub fn read(&self) -> GsiSnapshot {
         (self.read)()
-    }
-
-    #[cfg(feature = "lab")]
-    pub(super) fn read_with_minimap_recorder(
-        &self,
-    ) -> (
-        GsiSnapshot,
-        Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>,
-    ) {
-        self.recorder_read
-            .as_ref()
-            .map(|read| read())
-            .unwrap_or_else(|| ((self.read)(), None))
     }
 }
 

@@ -247,7 +247,7 @@ These are integration/source facts, not acceptance claims. `source` means the ch
 
 ### Owner-blocked
 
-- **Pending owner —** verify Analytics providers with real keys; collect and label about 25 minimap recordings; obtain the coach's reviewed expert lane table; make the Store commerce decisions; complete the rights review for bundled game art/data before public release (DEC-REPLAY-INTEGRATION item 3).
+- **Pending owner —** verify Analytics providers with real keys; collect and label about 25 minimap recordings (the Lab recorder was removed on 2026-12-24); obtain the coach's reviewed expert lane table; make the Store commerce decisions; complete the rights review for bundled game art/data before public release (DEC-REPLAY-INTEGRATION item 3).
 
 ### Follow-ups
 
