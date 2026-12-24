@@ -45,7 +45,11 @@ test("the chip shows only while the switch is on and says in Thai what is happen
   assert.match(matchRecorderChipModel(status())!.label, /รอเกม/);
   assert.match(matchRecorderChipModel(status({ running: false }))!.label, /ยังไม่ทำงาน/);
   assert.match(matchRecorderChipModel(status({ capReached: true }))!.label, /พื้นที่เต็ม/);
-  assert.match(matchRecorderChipModel(status({ blocked: "size_limit" }))!.label, /ไม่ได้บันทึกแมตช์นี้/);
+  // At the size limit the match so far is saved, so the chip must not say it was not recorded.
+  const full = matchRecorderChipModel(status({ blocked: "size_limit" }))!.label;
+  assert.match(full, /ถึงเพดานต่อแมตช์/);
+  assert.doesNotMatch(full, /ไม่ได้บันทึก/);
+  assert.match(matchRecorderChipModel(status({ blocked: "write_failed" }))!.label, /เขียนไฟล์ไม่สำเร็จ/);
 });
 
 test("enabling turns UI evidence on first, keeps its triggers, and still records if evidence fails", async () => {
