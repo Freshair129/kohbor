@@ -990,6 +990,285 @@ export const gsiFirstRunCopy = {
   },
 } as const;
 
+/**
+ * First-use GSI setup (design D). Draft text: the owner corrects it in a test build. The lock and
+ * the checklist share the screen keys; button labels are named by their action.
+ */
+export const onboardingCopy = {
+  th: {
+    welcome: {
+      title: "เชื่อมต่อ Kohbor กับ Dota 2",
+      body: "Kohbor จะเขียนไฟล์ตั้งค่า GSI หนึ่งไฟล์ลงในโฟลเดอร์ Dota 2 เพื่อให้เกมส่งข้อมูลแมตช์มาที่เครื่องนี้ ไม่แก้ไฟล์ของแอปอื่น",
+      install: "ติดตั้งไฟล์ GSI",
+      leave: "ตั้งค่าตอนนี้ไม่ได้",
+    },
+    resume: {
+      title: "เชื่อมต่อ Dota 2 ต่อ",
+      body: "ปิด Kohbor ไปก่อนติดตั้งไฟล์ GSI ยังไม่มีการเขียนไฟล์",
+      install: "ติดตั้งไฟล์ GSI",
+      leave: "ตั้งค่าตอนนี้ไม่ได้",
+    },
+    busy: {
+      title: "กำลังติดตั้งไฟล์ GSI…",
+      body: "กำลังหา Dota 2 ในคลัง Steam และเขียนไฟล์",
+      busy: "กำลังติดตั้ง…",
+    },
+    notfound: {
+      title: "ไม่พบ Dota 2",
+      body: "ไม่พบ Dota 2 ในคลัง Steam ของเครื่องนี้ ถ้าเพิ่งติดตั้ง ให้เปิด Steam แล้วลองอีกครั้ง ถ้ายังไม่มี ใช้แอปต่อได้เลย",
+      retry: "ลองอีกครั้ง",
+      withoutDota: "ใช้ต่อโดยไม่มี Dota 2",
+    },
+    nosteam: {
+      title: "ไม่พบ Steam",
+      body: "ไม่พบ Steam ของบัญชี Windows นี้ เปิด Steam หนึ่งครั้งแล้วลองอีกครั้ง",
+      retry: "ลองอีกครั้ง",
+      withoutDota: "ใช้ต่อโดยไม่มี Dota 2",
+    },
+    multiple: {
+      title: "พบ Dota 2 มากกว่าหนึ่งที่",
+      body: "Kohbor รุ่นนี้ยังเลือกให้ไม่ได้ ถ้าไม่ได้ใช้ทั้งสองที่ ให้ถอนการติดตั้งออกหนึ่งที่ใน Steam แล้วลองอีกครั้ง",
+      retry: "ลองอีกครั้ง",
+      leave: "ตั้งค่าตอนนี้ไม่ได้",
+    },
+    write: {
+      title: "เขียนไฟล์ GSI ไม่ได้",
+      body: "ตรวจพื้นที่ว่างในดิสก์และสิทธิ์เขียนของโฟลเดอร์ Dota 2 แล้วลองอีกครั้ง ไฟล์เดิมไม่เปลี่ยน",
+      retry: "ลองอีกครั้ง",
+      leave: "ตั้งค่าตอนนี้ไม่ได้",
+    },
+    port: {
+      title: "ไม่มีพอร์ตว่างสำหรับรับข้อมูลเกม",
+      body: "โปรแกรมอื่นใช้พอร์ตที่ Kohbor ต้องใช้อยู่ (3000–3010) ปิดโปรแกรมนั้นแล้วลองอีกครั้ง",
+      retry: "ลองอีกครั้ง",
+      leave: "ตั้งค่าตอนนี้ไม่ได้",
+    },
+    secret: {
+      title: "ใช้ที่เก็บข้อมูลลับของ Windows ไม่ได้",
+      body: "ออกจากระบบ Windows แล้วเข้าใหม่ จากนั้นเปิด Kohbor อีกครั้ง การลองซ้ำที่หน้านี้ไม่ช่วย",
+      continue: "ใช้ต่อโดยยังไม่ตั้งค่า",
+      report: "แจ้งปัญหา",
+    },
+    conflict: {
+      title: "มีไฟล์ GSI ของ Kohbor อยู่แล้ว แต่เนื้อหาไม่ตรง",
+      body: "ไฟล์ถูกแก้จากนอกแอป หรือเหลือจากการติดตั้งครั้งก่อน ถ้าแทนที่ สิ่งที่แก้ไว้จะหายไปและจะออกโทเค็นใหม่ ถ้ามีคนอื่นใช้เครื่องนี้ด้วยบัญชี Windows อื่น Kohbor ของคนนั้นจะไม่ได้รับข้อมูลเกมอีก หลังจากนั้นให้เปิด Dota 2 ใหม่",
+      replace: "แทนที่ไฟล์",
+      keep: "เก็บไฟล์ไว้ ตั้งค่าทีหลัง",
+    },
+    escape: {
+      title: "ใช้ Kohbor โดยยังไม่มีข้อมูลเกมใช่ไหม",
+      body: "หน้าสด HUD และการแจ้งเตือนในเกมจะยังไม่ทำงานจนกว่าจะตั้งค่า GSI ส่วนแพ็กเสียง ข่าว และการตั้งค่ายังใช้ได้ ตั้งค่าทีหลังได้ที่หน้าสถานะ",
+      back: "กลับไปตั้งค่า",
+      later: "เตือนอีกครั้งเมื่อเปิดแอป",
+      noDota: "เครื่องนี้ไม่มี Dota 2",
+    },
+    install: {
+      title: "ยังไม่ได้ติดตั้งไฟล์ GSI",
+      body: "Kohbor ต้องใช้ไฟล์นี้เพื่อรับข้อมูลแมตช์",
+      install: "ติดตั้งไฟล์ GSI",
+    },
+    closed: {
+      title: "ติดตั้งไฟล์ GSI แล้ว",
+      body: "เปิด Dota 2 เมื่อพร้อม เกมจะอ่านไฟล์นี้ตอนเปิด",
+      start: "เริ่ม Dota 2",
+      useFirst: "ใช้ Kohbor ก่อน",
+    },
+    running: {
+      title: "ปิดแล้วเปิด Dota 2 ใหม่หนึ่งครั้ง",
+      body: "Dota 2 เปิดอยู่ก่อนติดตั้งไฟล์ ถ้ากำลังเล่นแมตช์อยู่ ให้เล่นจบก่อน Kohbor จะไม่ปิดเกมให้",
+      useFirst: "ใช้ Kohbor ก่อน",
+    },
+    unknownDota: {
+      title: "ถ้า Dota 2 เปิดอยู่ ให้ปิดแล้วเปิดใหม่",
+      body: "Kohbor ไม่ทราบว่า Dota 2 เปิดเมื่อไร เกมอ่านไฟล์ GSI ตอนเปิดเท่านั้น",
+    },
+    waiting: {
+      title: "Dota 2 เปิดแล้ว รอแมตช์แรก",
+      body: "ข้อมูลเกมมักเริ่มเข้ามาตอนโหลดแมตช์ ไม่ใช่ที่เมนูหลัก ไม่ต้องเปิดหน้านี้รอ",
+      noData: "เล่นแล้วแต่ยังไม่มีข้อมูล",
+    },
+    nodata: {
+      title: "เล่นแมตช์แล้วแต่ยังไม่มีข้อมูล",
+      body: "ปิดแล้วเปิด Dota 2 ใหม่หนึ่งครั้ง ถ้ายังไม่ได้ ให้ติดตั้งไฟล์อีกครั้ง หรือแจ้งปัญหา",
+      reinstall: "ติดตั้งไฟล์อีกครั้ง",
+      report: "แจ้งปัญหา",
+    },
+    rejected: {
+      title: "Dota 2 ใช้ไฟล์ GSI เก่าอยู่",
+      body: "Kohbor ได้รับข้อมูลที่โทเค็นไม่ตรง ปิดแล้วเปิด Dota 2 ใหม่หนึ่งครั้ง ถ้ายังเป็นอยู่ ให้ติดตั้งไฟล์อีกครั้ง",
+      reinstall: "ติดตั้งไฟล์อีกครั้ง",
+      report: "แจ้งปัญหา",
+    },
+    received: {
+      title: "Kohbor ได้รับข้อมูลจาก Dota 2 แล้ว",
+      body: "ตั้งค่าเสร็จแล้ว ดูขั้นตอนนี้อีกครั้งได้ที่หน้าสถานะ",
+      done: "เสร็จสิ้น",
+    },
+    hostlost: {
+      title: "Kohbor ไม่ตอบสนอง",
+      body: "ตอนนี้ไม่ทราบสถานะการตั้งค่า ถ้าข้อความนี้ไม่หายไป ให้ปิดแล้วเปิด Kohbor ใหม่",
+      report: "แจ้งปัญหา",
+    },
+    checklist: {
+      title: "เริ่มต้นใช้งาน",
+      steps: ["ติดตั้งไฟล์ GSI", "เปิด Dota 2", "เข้าแมตช์"],
+      hide: "ซ่อน",
+      open: "เปิดดู",
+      replay: "ดูขั้นตอนตั้งค่าอีกครั้ง",
+      next: (step: number, total: number) => `ถัดไป: ขั้นที่ ${step} จาก ${total}`,
+    },
+    mode: {
+      title: "ก่อนเล่น: ใช้โหมด Borderless",
+      use: "ใช้: Borderless บนจอหลัก",
+      avoid: "ห้ามใช้: Exclusive Fullscreen เพราะ HUD และการแจ้งเตือนบนจอจะขึ้นทับเกมไม่ได้",
+      untested: "ยังไม่ได้ทดสอบ: Windowed ตำแหน่ง HUD อาจไม่ตรง",
+      more: "ข้อจำกัดอื่น",
+      minimap: "ภาพมินิแมปต้องใช้จอ 1920×1080 และสเกล Windows 100% ด้วย",
+      noGameData: "ตอนดูแมตช์คนอื่นหรือเล่น Custom Game จะไม่มีข้อมูลเกม",
+      how: "เปลี่ยนได้ในการตั้งค่า Video ของ Dota 2 โดย Kohbor ตรวจให้ไม่ได้",
+      start: "เริ่ม Dota 2",
+      gotIt: "เข้าใจแล้ว",
+      link: "โหมดจอของ Dota 2",
+    },
+  },
+  en: {
+    welcome: {
+      title: "Connect Kohbor to Dota 2",
+      body: "Kohbor writes one GSI settings file into the Dota 2 folder so the game can send match data to this computer. Files from other apps are not changed.",
+      install: "Install the GSI file",
+      leave: "I can't set this up now",
+    },
+    resume: {
+      title: "Continue connecting Dota 2",
+      body: "Kohbor was closed before the GSI file was installed. Nothing was written.",
+      install: "Install the GSI file",
+      leave: "I can't set this up now",
+    },
+    busy: {
+      title: "Installing the GSI file…",
+      body: "Finding Dota 2 in your Steam library and writing the file.",
+      busy: "Installing…",
+    },
+    notfound: {
+      title: "Dota 2 was not found",
+      body: "Dota 2 is not in this computer's Steam library. If you have just installed it, open Steam and try again. If not, continue without it.",
+      retry: "Try again",
+      withoutDota: "Continue without Dota 2",
+    },
+    nosteam: {
+      title: "Steam was not found",
+      body: "Kohbor could not find Steam for this Windows account. Open Steam once, then try again.",
+      retry: "Try again",
+      withoutDota: "Continue without Dota 2",
+    },
+    multiple: {
+      title: "More than one Dota 2 was found",
+      body: "This version of Kohbor cannot choose between them. If you do not need both, uninstall one in Steam, then try again.",
+      retry: "Try again",
+      leave: "I can't set this up now",
+    },
+    write: {
+      title: "Could not write the GSI file",
+      body: "Check free disk space and write access to the Dota 2 folder, then try again. Any earlier file is unchanged.",
+      retry: "Try again",
+      leave: "I can't set this up now",
+    },
+    port: {
+      title: "No free port for game data",
+      body: "Other programs are using the ports Kohbor needs (3000–3010). Close one of them, then try again.",
+      retry: "Try again",
+      leave: "I can't set this up now",
+    },
+    secret: {
+      title: "Windows secure storage is not available",
+      body: "Sign out of Windows and back in, then open Kohbor again. Trying again here will not help.",
+      continue: "Continue without setup",
+      report: "Report a problem",
+    },
+    conflict: {
+      title: "A different Kohbor GSI file is already there",
+      body: "It was changed outside this app or is left from an earlier installation. Replacing it removes those changes and issues a new token. If someone else uses this PC with another Windows account, their Kohbor will stop receiving game data. Restart Dota 2 afterwards.",
+      replace: "Replace the file",
+      keep: "Keep the file, set up later",
+    },
+    escape: {
+      title: "Use Kohbor without game data?",
+      body: "The Live page, HUD and game alerts will not work until GSI is set up. Audio packs, news and settings still work. You can set it up later from the Status page.",
+      back: "Back to setup",
+      later: "Remind me next time",
+      noDota: "No Dota 2 on this PC",
+    },
+    install: {
+      title: "The GSI file is not installed",
+      body: "Kohbor needs this file to receive match data.",
+      install: "Install the GSI file",
+    },
+    closed: {
+      title: "GSI file installed",
+      body: "Start Dota 2 when you are ready. The game reads this file when it opens.",
+      start: "Start Dota 2",
+      useFirst: "Use Kohbor first",
+    },
+    running: {
+      title: "Restart Dota 2 once",
+      body: "Dota 2 was already open when the file was installed. If you are in a match, finish it first. Kohbor will not close the game for you.",
+      useFirst: "Use Kohbor first",
+    },
+    unknownDota: {
+      title: "Restart Dota 2 if it is open",
+      body: "Kohbor cannot tell when Dota 2 was started. The game reads the GSI file only when it opens.",
+    },
+    waiting: {
+      title: "Dota 2 is open. Waiting for your first match",
+      body: "Game data usually starts when a match loads, not in the main menu. You do not need to keep this page open.",
+      noData: "I played, but there is still no data",
+    },
+    nodata: {
+      title: "Played a match, but no data arrived?",
+      body: "Restart Dota 2 once. If that does not help, install the file again, or send us a report.",
+      reinstall: "Install the file again",
+      report: "Report a problem",
+    },
+    rejected: {
+      title: "Dota 2 is using an old GSI file",
+      body: "Kohbor received data with the wrong token. Restart Dota 2 once. If this stays, install the file again.",
+      reinstall: "Install the file again",
+      report: "Report a problem",
+    },
+    received: {
+      title: "Kohbor is receiving data from Dota 2",
+      body: "Setup is complete. You can see this guide again from the Status page.",
+      done: "Done",
+    },
+    hostlost: {
+      title: "Kohbor is not responding",
+      body: "The setup status is not known right now. If this message stays, close Kohbor and open it again.",
+      report: "Report a problem",
+    },
+    checklist: {
+      title: "Get started",
+      steps: ["Install the GSI file", "Open Dota 2", "Load into a match"],
+      hide: "Hide",
+      open: "Open",
+      replay: "Show setup steps again",
+      next: (step: number, total: number) => `Next: step ${step} of ${total}`,
+    },
+    mode: {
+      title: "Before you play: use Borderless mode",
+      use: "Use: Borderless, on your main monitor",
+      avoid: "Do not use: Exclusive Fullscreen. The HUD and on-screen alerts cannot appear over the game.",
+      untested: "Not tested: Windowed. The HUD may be in the wrong place.",
+      more: "More limits",
+      minimap: "The minimap picture also needs 1920×1080 and 100% Windows scaling.",
+      noGameData: "Kohbor has no game data while you watch a match or play a custom game.",
+      how: "Change this in the Dota 2 video settings. Kohbor cannot check it for you.",
+      start: "Start Dota 2",
+      gotIt: "Got it",
+      link: "Dota 2 display mode",
+    },
+  },
+} as const;
+
 const MESSAGES = {
   th: {
     languageLabel: "ภาษา",

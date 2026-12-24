@@ -50,6 +50,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 ## 5. Artefacts
 
 Machine list: [state.json](state.json). Governing: GSI-INTAKE-SPEC, M0-PLAN, M1-STATUS (docs/design, docs/delivery). Reference: DERIVED-STATS, REPLAY-PIPELINE, REPLAY-ENGINE-PROVENANCE, ANALYTICS-HOST-API, LANE-EXPECTATION, TOPBAR-SPEC, ANALYTICS-LAYOUT-IMPLEMENTATION, ALPHA-LAUNCH, UPDATER, RELEASE-UPDATES, AGENT-WORKFLOW section 6, product-identity.json, DECISION-LOG (docs/design/TOPBAR-SPEC.md).
+- Read-only facts for the first-use GSI setup steps (`gsi_setup_facts`, `apps/desktop/src-tauri/src/gsi_facts.rs`) have synthetic tests only; no window calls them and no native check has run (docs/design/GSI-INTAKE-SPEC.md section 9.1).
 
 ## 6. Traps and lessons
 

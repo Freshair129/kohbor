@@ -60,6 +60,7 @@ Requirement map: detailed behavior is in UX-SPEC; canonical requirement rows and
 - UI-046: Profile Overview view → [UX-SPEC](../../design/UX-SPEC.md) (UI-046).
 - UI-047: Profile Trends view → [UX-SPEC](../../design/UX-SPEC.md) (UI-047).
 - UI-048: Profile Breakdown view → [UX-SPEC](../../design/UX-SPEC.md) (UI-048).
+- First-use GSI setup: model, stored state and draft copy are in `apps/desktop/src/onboarding/` and `onboardingCopy`, unused by any window; the lock and checklist are not built, and the change request for CORE-001, UI-002 and UI-020 is not applied to the baseline (coord:design/onboarding-20261224/OWNER-CHOICE.md).
 
 ## 6. Traps and lessons
 

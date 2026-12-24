@@ -618,8 +618,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/commands.rs",
-      "bytes": 109890,
-      "sha256": "c60a1bc06148cad6abbf1a83e46a3e4294387f21be7effe1d143aa4e7105e237"
+      "bytes": 110167,
+      "sha256": "670159061b9f1f24b2309f7f6d2563d6c3c65a8393169a2915d83bf4cdf98d7f"
     },
     {
       "path": "apps/desktop/src-tauri/src/containment.rs",
@@ -670,6 +670,11 @@
       "path": "apps/desktop/src-tauri/src/gamedata_store.rs",
       "bytes": 26802,
       "sha256": "8bc9566cf70c3cc60b1e2b149defe5122186ee3da406e01374759134089e7893"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/gsi_facts.rs",
+      "bytes": 13786,
+      "sha256": "a90978bca960602c4d632f5d5d6750d69d94acf4aee0c651f8b68712d27ccd75"
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/benchmarks.rs",
@@ -773,8 +778,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/intake.rs",
-      "bytes": 187909,
-      "sha256": "85ddb8ebdf6f23289c3d8abca8c6bfb48b5c8e7a849ff98bd6f62f3a47b4167d"
+      "bytes": 195541,
+      "sha256": "45c9718cf7e658ebe057e954a600d2ba1f6d5d26a035558de6a6e7fdb2746a01"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab.rs",
@@ -988,8 +993,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 99169,
-      "sha256": "ae45df98e77021bf6a0971e1a3cf9e09c3f4570e5829c3a0aece85ae05b62e41"
+      "bytes": 99223,
+      "sha256": "ccb0309324d7ea74c8b31f8906a41fd11f5f1fea8a082a558c200907a1a243eb"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -13503,8 +13508,8 @@
     },
     {
       "path": "apps/desktop/src/copy.ts",
-      "bytes": 161316,
-      "sha256": "7cde5f6db23f1b2669b7e61ca92cd5d63926681cf2a9f6c37eeae269c0f64523"
+      "bytes": 178180,
+      "sha256": "85851b593bfdeec16a6a5666c8f7daca612bb8a9dc93a3b57acea9c519fa7a68"
     },
     {
       "path": "apps/desktop/src/critical-stack.css",
@@ -14580,6 +14585,21 @@
       "path": "apps/desktop/src/objectivePrefs.ts",
       "bytes": 3139,
       "sha256": "c1b5c58e42741d66edfd75ae284af907bd1b7195dc113e9ec90b6d05deaa98ca"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/gsiFacts.ts",
+      "bytes": 2020,
+      "sha256": "17e0793d328f7895986ddba7ad5c1a540b28536b8a5a1b66037ec3831ba741f5"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/onboardingModel.ts",
+      "bytes": 10138,
+      "sha256": "9a8e5fb3fa8a6d65d872353cc28456df6d772cfb5e94cc45710fda0b5983e211"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/onboardingStorage.ts",
+      "bytes": 3869,
+      "sha256": "4210e806774d6d9235d3eaa932eaec62bb67bdc1cb92f0ab5664aacf7f839be2"
     },
     {
       "path": "apps/desktop/src/orb/OrbSettings.tsx",
@@ -16055,6 +16075,21 @@
       "path": "apps/desktop/tests/objectiveAlert.test.ts",
       "bytes": 5503,
       "sha256": "ce1fc1fd21539fe84b274d96fd7a790426254f1dd676dd9fe2e29237a3b2b5de"
+    },
+    {
+      "path": "apps/desktop/tests/onboarding-copy.test.ts",
+      "bytes": 2683,
+      "sha256": "3334ace0b581288bfe57dbfaedb397b854e9bb89f995c83213d201debab46e23"
+    },
+    {
+      "path": "apps/desktop/tests/onboarding-model.test.ts",
+      "bytes": 15401,
+      "sha256": "a07ed0373d3e3931e13804fd25b54a7dba20492624a33fd4c17802b95746388b"
+    },
+    {
+      "path": "apps/desktop/tests/onboarding-storage.test.ts",
+      "bytes": 3109,
+      "sha256": "afa944a783304b150f9cca329a112724477a76401692db5df9ef3dbedcf594ae"
     },
     {
       "path": "apps/desktop/tests/opponents-model.test.mjs",
@@ -18268,8 +18303,8 @@
     },
     {
       "path": "docs/design/GSI-INTAKE-SPEC.md",
-      "bytes": 30948,
-      "sha256": "68be6f30ddffb6b667ce6524fbe322d020541c741f313069750538f1f5c188d6"
+      "bytes": 33061,
+      "sha256": "2747d4a29bafe0f3bf8756e42f9c2505c88ef4749b29dddd29dc7de9eb8858d7"
     },
     {
       "path": "docs/design/HERO-BENCHMARKS.md",
@@ -18793,8 +18828,8 @@
     },
     {
       "path": "docs/domains/host-core/CARD.md",
-      "bytes": 8098,
-      "sha256": "b81d050f7d8367bbf8573ae7864493496a7aaea851e5f63a6e46eb8411328135"
+      "bytes": 8335,
+      "sha256": "e122c66f963969931ce8572c75472fc7e2f451e72446ec9bf8fd48cf8b3ae111"
     },
     {
       "path": "docs/domains/host-core/state.json",
@@ -18833,8 +18868,8 @@
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 10855,
-      "sha256": "17b1a41342d9b049689fce46a4723588d7148c7b78ca2d387ad7ab88d68e2347"
+      "bytes": 11171,
+      "sha256": "34459c3838bbb9f6c780d98ee690a65601908421503ffdc47c6bd9c8a8ca5ee7"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",

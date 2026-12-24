@@ -2,8 +2,8 @@
 title: "Game-State Intake Specification (M1)"
 doc_id: "GSI-INTAKE-SPEC"
 status: draft
-version: "0.3.9"
-updated: "2026-12-05"
+version: "0.3.10"
+updated: "2026-12-24"
 authority: "DEC-BASELINE; elaborates CORE-004, CORE-005, DATA-001..004 and DATA-007 under DEC-GSI-INTAKE, DEC-GSI-FIFTEEN-BLOCKS-20261205 and DEC-GSI-DIFF-DUPLICATES-20261205"
 owner_role: "Integration owner; people not assigned"
 approval_status: "not_approved"
@@ -219,6 +219,7 @@ Persistence rules:
 - **Runtime-state file.** `<data_directory>/runtime-state.json` is written atomically. `data_directory` comes from DEC-NAME.
   - Content: `schema_version`, `source_generation`, `last_session_epoch`, `current_session` (`session_id`, `match_key`, `owner_key`, `epoch`).
   - `owner_key` is an HMAC of the SteamID64 under the same per-installation secret.
+  - `first_data_config_sha256` (string or null; a missing field reads as null): the recorded hash of the owned configuration for which a payload has been admitted (§9.1).
 
 ## 7. Local secrets
 
@@ -239,6 +240,22 @@ DPAPI failure at startup sets intake to `unavailable` (`GSI_SECRET_UNAVAILABLE`)
 - Version 2.3.0 adds the optional top-level `observed` block, defined as `$defs.observed` in [own-snapshot.schema.json](../../contracts/own-snapshot.schema.json) and parsed by `kohbor_gsi::observed`; the paths it reads are listed in [gsi-read-paths.json](../data/gsi-read-paths.json). It is null unless ownership is verified in pregame or live phases, uses the same 2,000 ms freshness rule, stays local and never carries `player.name`, `player.accountid` or the token; its scope was an owner choice in chat on 2026-12-01, and no decision record exists for it yet.
 - Intake, ownership, session and mode health go into [runtime-status.schema.json](../../contracts/runtime-status.schema.json).
 - Port and configuration preferences go into [user-settings.schema.json](../../contracts/user-settings.schema.json).
+
+### 9.1 First-use setup facts
+
+`gsi_setup_facts` is a read-only command for the first-use setup steps. It is separate from the runtime status because it reads files and is called only while those steps need it. No requirement or decision record covers it yet; the change request is a draft outside the repository (`coord:design/onboarding-20261224/`). The renderer does not call it yet.
+
+It returns exactly `schema_version` (`1.0.0`) and the five fields below. It MUST NOT return or log a path, hash, token, process id or name, and it writes nothing.
+
+| Field | Values | Source |
+| --- | --- | --- |
+| `game_lookup` | `found`, `steam_missing`, `not_found`, `multiple` | The §2.1 lookup with the reason kept; setup still reports one code, `GSI_GAME_NOT_FOUND`. With a game root set (isolated run) it is `found` and Steam is not read |
+| `config_file` | `not_recorded`, `match`, `absent`, `changed`, `unknown` | The owned file at the recorded `gsi.game_dir`, compared with `gsi.config_sha256`. A settings or configuration file that exists but cannot be read is `unknown` |
+| `dota_start` | `closed`, `before_config`, `after_config`, `unknown` | Start time of the `dota2.exe` process against the modified time of the owned file. Equal times, or any failure, are `unknown`. The process is opened with `PROCESS_QUERY_LIMITED_INFORMATION` only; no game memory is read |
+| `first_data` | boolean | A payload has been admitted (menu payloads included) for the recorded configuration. Kept across restarts. Cleared when setup writes a file that was not already on disk with the same bytes |
+| `auth_rejected_age_ms` | integer or null | Time since the latest request with a wrong token in this run; null when there was none |
+
+Two limits: `first_data` starts false on an installation that received data before this field existed; and setup rewrites the owned file even when its bytes do not change, so a running game then reads as `before_config`.
 
 ## 10. M0 capture spike (closes the assumptions)
 

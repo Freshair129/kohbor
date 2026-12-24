@@ -24,6 +24,7 @@ mod game_data;
 mod gamedata_bundle;
 mod gamedata_delivery;
 mod gamedata_store;
+mod gsi_facts;
 mod hero_stats;
 pub mod host;
 mod hotkeys;
@@ -146,6 +147,7 @@ macro_rules! with_common_commands {
             enemy_timers::enemy_timers_set_level,
             commands::last_seen_read_model,
             commands::gsi_setup,
+            commands::gsi_setup_facts,
             commands::settings_get,
             commands::settings_patch,
             commands::topbar_reader_setting_get,

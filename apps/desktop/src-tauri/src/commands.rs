@@ -3,6 +3,7 @@
 
 use crate::audio_prefs::{AudioPrefs, AudioPrefsService};
 use crate::command_error::{CommandError, CommandResult};
+use crate::gsi_facts::{self, GsiSetupFacts};
 use crate::hotkeys::{StartFailure, VolumeStep};
 use crate::intake::lock;
 use crate::{settings, status, AppState};
@@ -1455,6 +1456,12 @@ pub(crate) fn gsi_setup(
         .runtime
         .setup(replace.unwrap_or(false))
         .map_err(CommandError::from)
+}
+
+/// Read-only facts for the first-use GSI setup steps. Nothing private is returned.
+#[tauri::command(async)]
+pub(crate) fn gsi_setup_facts(state: tauri::State<'_, AppState>) -> GsiSetupFacts {
+    gsi_facts::read(&state.runtime)
 }
 
 #[tauri::command(async)]
