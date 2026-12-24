@@ -1526,3 +1526,9 @@ Source: the owner's request, verbatim: "ช่วยทำส่วนของ�
 **Open to the owner:** the limit of 20 invitees was not checked as enforced. The screen wording, its English form and the image lines have not been approved.
 
 **Not decided here:** requirement ids, SRS and RTM rows; legal review; public sign-up.
+
+### Owner decision: all built-in packs equipped by default (DEC-BUILTIN-PACKS-DEFAULT-20261224, 2026-12-24)
+
+**Owner words (lead chat, recorded by an agent):** "ในบิลใหม่ให้ config เหมือนตัวที่ผมใช้นะ เปิดใช้ ann paack 3 อัน อัตโนมัติเป็นค่าเริ่มต้น ไม่ว่าจะมากจากการติดตั้งหมดหรืออัพเดทจากตัวเก่า"
+
+**Agent reading:** the three built-in announcer packs of DEC-BUILTIN-PACKS-20261130 are all equipped, once, on a new install and on an update; the player's later choices stand. It replaces "activate only the first when none is active". The order and any event locks follow the manifest until the owner gives other values.
