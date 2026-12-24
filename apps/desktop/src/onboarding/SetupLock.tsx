@@ -7,7 +7,7 @@ import "./setupLock.css";
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-interface Action { label: string; run: () => void; primary?: boolean; disabled?: boolean }
+interface Action { label: string; run: () => void; primary?: boolean; quiet?: boolean; disabled?: boolean }
 
 /**
  * The first-use setup step (SPEC-D): it covers the control window's content until the GSI file is
@@ -88,16 +88,16 @@ export function SetupLockBody({ locale, screen, failure, headingRef, onInstall, 
   const openLeave = () => send({ type: "leave_pressed" });
   const busy = screen === "busy";
   const actions: Record<LockScreen, Action[]> = {
-    welcome: [{ label: text.welcome.install, run: install, primary: true }, { label: text.welcome.leave, run: openLeave }],
-    resume: [{ label: text.resume.install, run: install, primary: true }, { label: text.resume.leave, run: openLeave }],
+    welcome: [{ label: text.welcome.install, run: install, primary: true }, { label: text.welcome.leave, run: openLeave, quiet: true }],
+    resume: [{ label: text.resume.install, run: install, primary: true }, { label: text.resume.leave, run: openLeave, quiet: true }],
     busy: [{ label: text.busy.busy, run: () => {}, primary: true, disabled: true }],
-    notfound: [{ label: text.notfound.retry, run: install, primary: true }, { label: text.notfound.withoutDota, run: () => onLeave("no_dota") }],
-    nosteam: [{ label: text.nosteam.retry, run: install, primary: true }, { label: text.nosteam.withoutDota, run: () => onLeave("no_dota") }],
-    multiple: [{ label: text.multiple.retry, run: install, primary: true }, { label: text.multiple.leave, run: openLeave }],
-    write: [{ label: text.write.retry, run: install, primary: true }, { label: text.write.leave, run: openLeave }],
-    port: [{ label: text.port.retry, run: install, primary: true }, { label: text.port.leave, run: openLeave }],
+    notfound: [{ label: text.notfound.retry, run: install, primary: true }, { label: text.notfound.withoutDota, run: () => onLeave("no_dota"), quiet: true }],
+    nosteam: [{ label: text.nosteam.retry, run: install, primary: true }, { label: text.nosteam.withoutDota, run: () => onLeave("no_dota"), quiet: true }],
+    multiple: [{ label: text.multiple.retry, run: install, primary: true }, { label: text.multiple.leave, run: openLeave, quiet: true }],
+    write: [{ label: text.write.retry, run: install, primary: true }, { label: text.write.leave, run: openLeave, quiet: true }],
+    port: [{ label: text.port.retry, run: install, primary: true }, { label: text.port.leave, run: openLeave, quiet: true }],
     secret: [{ label: text.secret.continue, run: () => onLeave("later"), primary: true }, { label: text.secret.report, run: onReport }],
-    conflict: [{ label: text.conflict.replace, run: () => onInstall(true) }, { label: text.conflict.keep, run: () => onLeave("later") }],
+    conflict: [{ label: text.conflict.replace, run: () => onInstall(true) }, { label: text.conflict.keep, run: () => onLeave("later"), quiet: true }],
     escape: [
       { label: text.escape.back, run: () => send({ type: "back_pressed" }), primary: true },
       { label: text.escape.later, run: () => onLeave("later") },
@@ -120,7 +120,7 @@ export function SetupLockBody({ locale, screen, failure, headingRef, onInstall, 
       {busy && <span className="setup-lock-busy" aria-hidden="true" />}
       <div className="setup-lock-actions">
         {actions[screen].map((action) => (
-          <button key={action.label} type="button" className={action.primary ? "setup-primary" : undefined}
+          <button key={action.label} type="button" className={action.primary ? "primary" : action.quiet ? "setup-link" : undefined}
             disabled={action.disabled} aria-busy={action.disabled || undefined} onClick={action.run}>{action.label}</button>
         ))}
       </div>

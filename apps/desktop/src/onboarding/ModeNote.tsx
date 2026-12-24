@@ -29,7 +29,7 @@ export function ModeNote({ locale, open, onOpen, onGotIt, start }: {
       </details>
       <p>{text.how}</p>
       <div className="setup-check-actions">
-        {start && <button type="button" className="setup-primary" disabled={start.disabled} onClick={start.run}>{text.start}</button>}
+        {start && <button type="button" className="primary" disabled={start.disabled} onClick={start.run}>{text.start}</button>}
         <button type="button" onClick={onGotIt}>{text.gotIt}</button>
       </div>
     </section>

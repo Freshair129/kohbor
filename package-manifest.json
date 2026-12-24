@@ -14588,18 +14588,18 @@
     },
     {
       "path": "apps/desktop/src/onboarding/ModeNote.tsx",
-      "bytes": 1375,
-      "sha256": "d50bb0e13786a1c61f7b417624212745a7216be084355b087752f49eb139f3b6"
+      "bytes": 1369,
+      "sha256": "a10e0b48355634d02f94dff333bd856d6504bc71a470e318747ea9e21549713c"
     },
     {
       "path": "apps/desktop/src/onboarding/SetupChecklist.tsx",
-      "bytes": 8531,
-      "sha256": "25559a2acaa98e4d6df795b11de84a929ad35cff04e3c4f742d6212146bd2873"
+      "bytes": 8525,
+      "sha256": "327a8a55865bc1f628f5d821bb3b5de871be2a000b3f1f1b79400d309161fd88"
     },
     {
       "path": "apps/desktop/src/onboarding/SetupLock.tsx",
-      "bytes": 6963,
-      "sha256": "d05bc5e8e2a3d80f14ae6004d1e00b87dbd3dea35d7fd861e8e6a8dd69a507a6"
+      "bytes": 7108,
+      "sha256": "e5bf28a83cf5f54b64c8c838e1d85a67c68223668dcc2ed06a416bb413637ba5"
     },
     {
       "path": "apps/desktop/src/onboarding/SetupStatusRow.tsx",
@@ -14638,8 +14638,8 @@
     },
     {
       "path": "apps/desktop/src/onboarding/setupLock.css",
-      "bytes": 1837,
-      "sha256": "bf61cde7afef8ed1cb11edcfd402d8259f4c97ecde1f0b4d62ed9e7d9647a165"
+      "bytes": 1917,
+      "sha256": "aaa8e5b3429fe69dff72237e8838764fc852efc0457414cefe06d7a4a0e53899"
     },
     {
       "path": "apps/desktop/src/onboarding/setupLockModel.ts",

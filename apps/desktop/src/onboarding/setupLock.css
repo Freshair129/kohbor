@@ -9,7 +9,8 @@
 .setup-lock-steps li[aria-current] { color: var(--text); font-weight: 700; }
 .setup-lock-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .setup-lock-actions button { min-height: 40px; padding: 6px 16px; cursor: pointer; }
-.setup-primary { border-color: var(--accent); }
+/* While the step is up the rails are inert, and look it. */
+.app > .shell-rail[inert] { opacity: 0.28; pointer-events: none; }
 .setup-lock-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 12px; }
 .setup-link { border: 0; background: transparent; box-shadow: none; color: var(--text-2); text-decoration: underline; cursor: pointer; }
 .setup-lock-report { width: 100%; min-height: 0; overflow: auto; }

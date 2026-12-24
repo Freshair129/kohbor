@@ -168,7 +168,7 @@ export function ChecklistBody(props: SetupChecklistProps & {
         {failure !== null && failure !== "GSI_CONFIG_CONFLICT" && <p className="setup-check-failure" role="alert">{reason(failure, locale)}</p>}
         <div className="setup-check-actions">
           {shown.map((action) => (
-            <button key={action.label} type="button" className={action.primary ? "setup-primary" : undefined}
+            <button key={action.label} type="button" className={action.primary ? "primary" : undefined}
               disabled={action.disabled} onClick={action.run}>{action.label}</button>
           ))}
         </div>
