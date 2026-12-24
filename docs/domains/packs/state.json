@@ -52,19 +52,19 @@
       "path": "docs/design/MEDIA-PACK-SPEC.md",
       "type": "spec",
       "role": "governing",
-      "reviewed_sha256": "b39e6c2e18b3158825232f7c3f578a5c39f5af16697faf446f9f32cda2a59667"
+      "reviewed_sha256": "36a3e45df7a03f685efdf7db70d654a3a26e56467ffe8358aee9e7cac2fe3619"
     },
     {
       "path": "docs/design/PACKAGE-FORMAT-REVIEW.md",
       "type": "review",
       "role": "governing",
-      "reviewed_sha256": "712ccef2a69d0b60a202cd0c61c0374c56228945660ce25732cea9118645568c"
+      "reviewed_sha256": "acf5a8cf1862b2ee92b5aad2c7b4a8984c726095dae819310e3f391267fda3aa"
     },
     {
       "path": "docs/design/EVENT-AUDIO-SPEC.md",
       "type": "spec",
       "role": "reference",
-      "reviewed_sha256": "adfa4679512d2a07af09ff36f8d90e9be3d313fa908a88a0628ea0b1ef40fad9"
+      "reviewed_sha256": "017fc1f9c98e69449de86cbd77d383b56e4bce005bc9b06567fcf89e74b3276d"
     },
     {
       "path": "docs/delivery/SPRINT-ROADMAP.md",
@@ -173,9 +173,9 @@
   ],
   "open_questions": [],
   "last_handoff": {
-    "task_id": "packs-card-review-20261224",
+    "task_id": "pack-format-docs-20261224",
     "on": "2026-12-24",
-    "summary": "Full review at the owner's request. Corrected the Packs page mapping, the hero selector path, critical readiness, event availability, the built-in pack line, authority classes, the catalog note, one broken link and the list of stale document copies. No tests run; not owner approval."
+    "summary": "Brought MEDIA-PACK-SPEC, EVENT-AUDIO-SPEC and PACKAGE-FORMAT-REVIEW in line with the code and the recorded approvals, after the full card review of the same day. Not owner approval."
   },
   "crates": [
     "kohbor-pack",
