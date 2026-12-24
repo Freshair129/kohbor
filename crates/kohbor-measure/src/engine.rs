@@ -14,6 +14,30 @@ use crate::spec::{
     DropReason, HealthEvent, CONSENT_VERSION, PURPOSE,
 };
 
+/// What differs between consented purposes. Everything else (consent state, send gate, queue, sent-log,
+/// revoke and delete) is the same engine, one instance and one stored state per purpose.
+#[derive(Debug, Clone, Copy)]
+pub struct Rules {
+    pub purpose: &'static str,
+    pub consent_version: u32,
+    /// Closed-list check of one event body of this purpose.
+    pub validate_event: fn(&str) -> Result<(), DropReason>,
+    /// Closed-list check of a consent or delete body of this purpose.
+    pub validate_control: fn(&str) -> Result<(), DropReason>,
+}
+
+pub const HEALTH_RULES: Rules = Rules {
+    purpose: PURPOSE,
+    consent_version: CONSENT_VERSION,
+    validate_event: validate_payload,
+    validate_control: validate_control_body,
+};
+
+/// State written before the field existed belongs to P-HEALTH.
+fn health_purpose() -> String {
+    PURPOSE.to_owned()
+}
+
 /// Local queue bound by count. Recorded in `docs/data/measure-health-events.json` (MEASURE-002); the queue values (200 items, 7 days, back-off 30-900 s, sent-log 50) are owner-accepted 2026-12-22 (chat, agent-recorded).
 pub const MAX_QUEUE_EVENTS: usize = 200;
 /// Local queue bound by age: older events are dropped, not sent late.
@@ -93,6 +117,9 @@ pub struct SentRecord {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Persisted {
     schema: u32,
+    /// The purpose this state belongs to; state of another purpose is never taken over.
+    #[serde(default = "health_purpose")]
+    purpose: String,
     enabled: bool,
     /// Version the player accepted. Stored state without it loads as 0, which switches consent off (N1).
     #[serde(default)]
@@ -110,9 +137,10 @@ pub struct Persisted {
 }
 
 impl Persisted {
-    fn fresh(installation_id: String) -> Self {
+    fn fresh(purpose: &str, installation_id: String) -> Self {
         Self {
             schema: 1,
+            purpose: purpose.to_owned(),
             enabled: false,
             consent_version: 0,
             consent_retention: None,
@@ -126,19 +154,27 @@ impl Persisted {
     }
 
     /// Loads stored state. Anything missing, unparsable or inconsistent gives a fresh, switched-off state.
-    pub fn load(json: Option<&str>, mut new_id: impl FnMut() -> String) -> Self {
+    pub fn load(json: Option<&str>, new_id: impl FnMut() -> String) -> Self {
+        Self::load_for(&HEALTH_RULES, json, new_id)
+    }
+
+    pub fn load_for(rules: &Rules, json: Option<&str>, mut new_id: impl FnMut() -> String) -> Self {
         let parsed = json.and_then(|j| serde_json::from_str::<Self>(j).ok());
         match parsed {
-            Some(mut p) if p.schema == 1 && is_installation_id(&p.installation_id) => {
+            Some(mut p)
+                if p.schema == 1
+                    && p.purpose == rules.purpose
+                    && is_installation_id(&p.installation_id) =>
+            {
                 let id = p.installation_id.clone();
                 p.queue.retain(|q| {
-                    validate_payload(&q.body).is_ok()
+                    (rules.validate_event)(&q.body).is_ok()
                         && body_id(&q.body).as_deref() == Some(id.as_str())
                 });
                 p.sent_log.truncate(SENT_LOG_CAP);
                 p
             }
-            _ => Self::fresh(new_id()),
+            _ => Self::fresh(rules.purpose, new_id()),
         }
     }
 
@@ -230,6 +266,7 @@ pub enum FinishOutcome {
 }
 
 pub struct Measure {
+    rules: Rules,
     st: Persisted,
     limits: Limits,
     retention: Option<RetentionCheck>,
@@ -243,21 +280,36 @@ pub struct Measure {
 
 impl Measure {
     pub fn new(
+        st: Persisted,
+        limits: Limits,
+        retention: Option<RetentionCheck>,
+        new_id: Box<dyn FnMut() -> String + Send>,
+    ) -> Self {
+        Self::with_rules(HEALTH_RULES, st, limits, retention, new_id)
+    }
+
+    /// `st` must come from [`Persisted::load_for`] with the same rules.
+    pub fn with_rules(
+        rules: Rules,
         mut st: Persisted,
         limits: Limits,
         retention: Option<RetentionCheck>,
         new_id: Box<dyn FnMut() -> String + Send>,
     ) -> Self {
+        // State of another purpose carries no consent here.
+        if st.purpose != rules.purpose {
+            st = Persisted::fresh(rules.purpose, random_installation_id());
+        }
         let mut dirty = false;
         let retention_key = retention
             .as_ref()
             .map(|r| (r.plan.clone(), r.platform_log_days));
-        let version_stale = st.consent_version != CONSENT_VERSION;
+        let version_stale = st.consent_version != rules.consent_version;
         let retention_stale = retention_key.is_some() && st.consent_retention != retention_key;
         // A granted notice whose own version is missing or not the current one means the stored consent
         // cannot be trusted either: events must not flow without a matching notice on the server.
         let notice_stale = matches!(&st.control, Some(c) if c.kind == ControlKind::ConsentGranted
-            && c.version != CONSENT_VERSION);
+            && c.version != rules.consent_version);
         if st.enabled && (version_stale || retention_stale || notice_stale) {
             // A raised consent_version, or a retention record that differs from the one the consent was given
             // under, turns the purpose off until the player answers again (MEASURE-001). Missing stored
@@ -274,12 +326,13 @@ impl Measure {
         // F2: a granted notice that was never sent must not go out under a newer consent_version than the
         // one the player accepted. Drop it; the player is asked again and a new notice is made on grant.
         if matches!(&st.control, Some(c) if c.kind == ControlKind::ConsentGranted
-            && (c.version != CONSENT_VERSION || retention_stale))
+            && (c.version != rules.consent_version || retention_stale))
         {
             st.control = None;
             dirty = true;
         }
         Self {
+            rules,
             st,
             limits,
             retention,
@@ -303,7 +356,9 @@ impl Measure {
 
     /// Whether events are accepted and may be sent: switched on, current consent version, retention recorded.
     pub fn is_on(&self) -> bool {
-        self.st.enabled && self.st.consent_version == CONSENT_VERSION && self.retention.is_some()
+        self.st.enabled
+            && self.st.consent_version == self.rules.consent_version
+            && self.retention.is_some()
     }
 
     pub fn delete_pending(&self) -> bool {
@@ -346,7 +401,7 @@ impl Measure {
             return Err(GrantError::DeletePending);
         }
         self.st.enabled = true;
-        self.st.consent_version = CONSENT_VERSION;
+        self.st.consent_version = self.rules.consent_version;
         self.st.consent_retention = self
             .retention
             .as_ref()
@@ -355,7 +410,7 @@ impl Measure {
         self.st.control = Some(Control {
             kind: ControlKind::ConsentGranted,
             time_secs: now_secs,
-            version: CONSENT_VERSION,
+            version: self.rules.consent_version,
         });
         self.reset_send_state();
         self.dirty = true;
@@ -398,15 +453,28 @@ impl Measure {
     }
 
     pub fn record(&mut self, event: &HealthEvent, now_secs: u64) -> RecordOutcome {
+        self.record_with(now_secs, |time, id, version| {
+            build_payload(event, time, id, version)
+        })
+    }
+
+    /// Queues the body `build` makes from (time, installation id, consent version), if the purpose is on and
+    /// the body passes this purpose's closed list.
+    pub(crate) fn record_with(
+        &mut self,
+        now_secs: u64,
+        build: impl FnOnce(&str, &str, u32) -> Result<String, DropReason>,
+    ) -> RecordOutcome {
         if !self.is_on() {
             return RecordOutcome::Dropped(DroppedBecause::NotConsented);
         }
-        let body = match build_payload(
-            event,
+        let built = build(
             &utc_minute(now_secs),
             &self.st.installation_id,
-            CONSENT_VERSION,
-        ) {
+            self.rules.consent_version,
+        )
+        .and_then(|body| (self.rules.validate_event)(&body).map(|()| body));
+        let body = match built {
             Ok(b) => b,
             Err(e) => return RecordOutcome::Dropped(DroppedBecause::Invalid(e)),
         };
@@ -458,13 +526,13 @@ impl Measure {
             if c.kind == ControlKind::ConsentGranted && !self.is_on() {
                 return None;
             }
-            let body = control_body(&self.st.installation_id, &c);
+            let body = control_body(self.rules.purpose, &self.st.installation_id, &c);
             // The same closed-list check as the server applies; a failure here is a bug, so hold rather than send.
-            validate_control_body(&body).ok()?;
+            (self.rules.validate_control)(&body).ok()?;
             (TicketKind::Control(c.kind), body, None)
         } else if self.is_on() {
             let q = self.st.queue.front()?;
-            validate_payload(&q.body).ok()?;
+            (self.rules.validate_event)(&q.body).ok()?;
             (TicketKind::Event, q.body.clone(), Some(q.key))
         } else {
             return None;
@@ -552,12 +620,12 @@ impl Measure {
     }
 }
 
-fn control_body(id: &str, c: &Control) -> String {
+fn control_body(purpose: &str, id: &str, c: &Control) -> String {
     match c.kind {
         ControlKind::ConsentGranted | ControlKind::ConsentRevoked => serde_json::json!({
             "kind": "consent",
             "installation_id": id,
-            "purpose": PURPOSE,
+            "purpose": purpose,
             "state": if c.kind == ControlKind::ConsentGranted { "granted" } else { "revoked" },
             // A saved revoke never carries version 0: the body must stay valid (N2).
             "consent_version": if c.kind == ControlKind::ConsentGranted { c.version } else { c.version.max(1) },
@@ -565,7 +633,7 @@ fn control_body(id: &str, c: &Control) -> String {
         })
         .to_string(),
         ControlKind::Delete => {
-            serde_json::json!({ "kind": "delete", "installation_id": id, "purpose": PURPOSE })
+            serde_json::json!({ "kind": "delete", "installation_id": id, "purpose": purpose })
                 .to_string()
         }
     }

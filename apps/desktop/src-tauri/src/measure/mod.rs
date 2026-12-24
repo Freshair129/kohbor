@@ -17,6 +17,7 @@ mod phase;
 mod service;
 mod store;
 mod transport;
+pub(crate) mod usage;
 
 #[cfg(test)]
 mod tests;
@@ -35,6 +36,7 @@ use tauri::Manager;
 use crate::command_error::{CommandError, CommandResult};
 use crate::intake::{self, Runtime};
 
+pub(crate) use phase::{map_phase, phase_label};
 pub(crate) use service::Service;
 
 /// How often the worker looks for something to send. A request is made only when the crate allows it.
@@ -63,7 +65,7 @@ impl service::Env for HostEnv {
 }
 
 /// The channel of this build, from the build features and the version suffix.
-fn channel() -> Channel {
+pub(crate) fn channel() -> Channel {
     if cfg!(feature = "lab") {
         Channel::Lab
     } else if env!("CARGO_PKG_VERSION").contains("-alpha") {
@@ -74,7 +76,7 @@ fn channel() -> Channel {
 }
 
 #[cfg(windows)]
-fn windows_build() -> Option<u32> {
+pub(crate) fn windows_build() -> Option<u32> {
     let key = winreg::RegKey::predef(winreg::enums::HKEY_LOCAL_MACHINE)
         .open_subkey(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion")
         .ok()?;
@@ -83,7 +85,7 @@ fn windows_build() -> Option<u32> {
 }
 
 #[cfg(not(windows))]
-fn windows_build() -> Option<u32> {
+pub(crate) fn windows_build() -> Option<u32> {
     None
 }
 
@@ -146,7 +148,7 @@ pub(crate) fn start(app: &tauri::App<tauri::Wry>, settings_dir: &Path, runtime: 
             started: Instant::now(),
             runtime,
         }),
-        Box::new(transport::WinHttpTransport),
+        Box::new(transport::WinHttpTransport(transport::ENDPOINT_PATH)),
     ));
     if store::Store::new(settings_dir).take_crash_marker() {
         if let Some(context) = context() {
@@ -164,6 +166,20 @@ pub(crate) fn start(app: &tauri::App<tauri::Wry>, settings_dir: &Path, runtime: 
         record_previous_run(&service, &perf_store, context);
     }
     perf::set_sampling(service.is_on());
+    let usage = Arc::new(usage::UsageService::open(
+        settings_dir,
+        kohbor_measure::UsageContext {
+            app_version: env!("CARGO_PKG_VERSION").to_owned(),
+            channel: channel(),
+        },
+        store::Store::read_retention(&dirs),
+        Box::new(HostEnv {
+            started: Instant::now(),
+            runtime: runtime_for_failures.clone(),
+        }),
+        Box::new(transport::WinHttpTransport(transport::USAGE_ENDPOINT_PATH)),
+    ));
+    let usage_worker = usage.clone();
     install_panic_marker(settings_dir);
     let worker = service.clone();
     let handle = app.handle().clone();
@@ -203,6 +219,11 @@ pub(crate) fn start(app: &tauri::App<tauri::Wry>, settings_dir: &Path, runtime: 
                     }
                 }
                 worker.tick();
+                // Run length is counted in whole minutes.
+                if ticks.is_multiple_of(PERF_SAVE_TICKS) {
+                    usage_worker.add_run_seconds(TICK.as_secs() * u64::from(PERF_SAVE_TICKS));
+                }
+                usage_worker.tick();
             }
         });
     if spawned.is_err() {
@@ -213,6 +234,7 @@ pub(crate) fn start(app: &tauri::App<tauri::Wry>, settings_dir: &Path, runtime: 
         );
     }
     app.manage(service);
+    app.manage(usage);
 }
 
 fn require_control(webview: &tauri::Webview) -> CommandResult<()> {
