@@ -7,6 +7,7 @@ mod account_gate;
 #[allow(dead_code)]
 mod account_host;
 mod account_supabase;
+mod account_support;
 mod analytics;
 pub mod atomic;
 mod audio;
@@ -2025,7 +2026,7 @@ pub fn run() {
             account_supabase::start_as_login_window(app, &account_auth);
             app.manage(account_auth.clone());
             app.manage(account_devices::start(&settings_dir, account_auth.clone()));
-            support::init(app, &settings_dir, account_auth.clone(), runtime.clone());
+            account_support::init(app, &settings_dir, runtime.clone());
             account_auth.start_refresh_loop();
             let match_history = intake::lock(&runtime.shared).match_history();
             let news = news::NewsService::open(&settings_dir);

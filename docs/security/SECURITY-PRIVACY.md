@@ -2,7 +2,7 @@
 title: "Security and Privacy Specification"
 doc_id: "SECURITY-PRIVACY"
 status: "draft"
-version: "0.3.17"
+version: "0.3.18"
 updated: "2026-12-24"
 owner: "Product Owner"
 approval_status: "not_approved"
@@ -32,6 +32,7 @@ This document specifies target behavior, not a verified implementation. Naming a
 | Private friendships, blocks, presence and invitations | Account UI | Forbidden | Only separately specified proof/ticket exchange | Private bounded records | Forbidden | Not sent to the online data store (they stay in the account service) |
 | Diagnostic paths, logs and performance samples | Local diagnostics | Forbidden | Forbidden | No automatic upload | Forbidden | No automatic upload; only counter-level operational logs with no content, tokens or IP history beyond the edge's short window. The one exception is the closed `P-HEALTH` set in the next row |
 | Product-health measurement `P-HEALTH` (MEASURE-001 to MEASURE-003; DEC-MEASURE-HEALTH-20261221; invite-only alpha only): crash code and module, failure reason codes, per-session median and p95 of CPU percent, RAM, frame time and detection latency, and app version, Windows build, channel, GPU vendor and tier, RAM and screen-size buckets, with `installation_id`, `consent_version`, event name and UTC minute | Local sent-log of the exact bytes sent | Forbidden | Forbidden | Forbidden; no account id or Steam id | Forbidden | Permitted only with the separate default-off `P-HEALTH` consent, never during draft, pregame or a live match; recipient is Kohbor's own Supabase project only; the hosting provider also sees the request IP in its own logs. `P-USAGE`, `P-DETECT-FEEDBACK` and `P-DETECT-SAMPLES` are not approved: Forbidden |
+| Support ticket `P-SUPPORT` (invite-only alpha): type, area, title, body, report reference, app version, locale, and later replies; the separately ticked diagnostics of `docs/data/support-ticket-fields.json`; up to 3 images the user attaches, linked to the Kohbor account | Queue file per unsent ticket (images included) and a cached "My tickets" list in the app data folder; removed at sign-out | Forbidden | Forbidden | Forbidden | Forbidden | Permitted only when the user presses "Agree and send" on the review of that ticket or reply; recipient is Kohbor's own Supabase project; not an online-service (Kohbor Online) consent |
 | Lab debug clips (LAB-002): unredacted scoreboard crops that can show other players' names and avatars and part of the owner's screen, with `clip.json` numbers | Lab builds only, both launch switches set; local folder `lab/lab-debug-clips/` | Forbidden | Forbidden | Forbidden; never uploaded | Forbidden | Forbidden: clips stay on the PC and are never uploaded |
 | Lab UI evidence sets (LAB-003): unredacted whole-monitor images of the monitor that shows Dota 2 and the monitor that shows Kohbor, and the control window's rendered view, that can show other players' names and avatars, chat, the owner's name and any other program on those monitors, with a state record of enumerations and numbers | Lab builds only, Lab gate on and the saved Lab switch on; local folder `lab/ui-evidence/` | Forbidden | Forbidden | Forbidden; never uploaded | Forbidden | Forbidden: sets stay on the PC and are never uploaded |
 | Lab match recordings (LAB-004): admitted game-state payloads of a played game with the match id, without token, account identifiers, player names or chat, with the run and build identifiers | Lab builds only, Lab gate on and the saved recorder switch on; local folder `lab/match-recorder/` | Forbidden | Forbidden | Forbidden; never uploaded | Forbidden | Forbidden: recordings stay on the PC and are never uploaded |
@@ -157,6 +158,30 @@ Screen text (Thai): ถ้าเปิด แอปจะส่งให้เ�
 
 Screen text (English): When on, the app sends the Kohbor account server (Supabase) every 2 minutes: the fixed name “Windows PC”, the app version and the time it is online. The server records your IP and country, so you can see your own devices and Kohbor can plan where to put servers. Kept at most 90 days; switching off removes this PC's record.
 
+### Support tickets (`P-SUPPORT`, invite-only alpha)
+
+Consent is per ticket and is not remembered: nothing is sent before "Agree and send" on a review that shows every field and image as it will be sent. Diagnostics are a separate box, not ticked in advance. No setting, sign-in or other consent sends a ticket. A ticket agreed to during a match waits in a queue on the PC and is sent after the match; a queued ticket can be cancelled.
+
+Fields: the closed list in [support-ticket-fields.json](../data/support-ticket-fields.json). The server links the ticket to the signed-in account. Recipient: Kohbor's own Supabase project; readers are the project owner and the admins in the project's admin list, through the admin web page. Each admin open is logged. The hosting provider sees the sender's IP address, approximate location and TLS fingerprint in its platform logs (about 1 day on the plan checked on 2026-12-24; re-check on a plan change). Kohbor stores no IP in the ticket.
+
+Keep and delete: the ticket is deleted 180 days after it is closed; diagnostics and images 90 days after it is closed; the admin read log after 12 months; the reference of a deleted ticket (account id and report reference) after 12 months. An open ticket has no end date. The user can delete a ticket at any time, which removes its images; deleting the account removes its tickets. Provider backups expire on the provider's schedule.
+
+Screen text (from `apps/desktop/src/support/copy.ts`):
+
+Thai:
+- ส่งให้ Kohbor และเก็บในโปรเจกต์ Supabase ของ Kohbor ผู้อ่านคือเจ้าของโครงการและผู้ดูแลที่เจ้าของแต่งตั้ง
+- ทิกเก็ตผูกกับบัญชี Kohbor ของคุณ จึงรู้ว่าใครแจ้งและตอบกลับได้ ข้อมูลนี้แยกจากรายงานสุขภาพแอป
+- Supabase เห็น IP, ตำแหน่งโดยประมาณ และลายนิ้วมือ TLS ของการเชื่อมต่อ และเก็บใน log ของตนประมาณ 1 วัน Kohbor ไม่บันทึก IP ลงในทิกเก็ต
+- ลบหลังปิดเรื่อง 180 วัน ข้อมูลเครื่องและแอปลบหลัง 90 วัน คุณลบทิกเก็ตได้ทุกเมื่อ ข้อมูลสำรองหมดตามรอบของผู้ให้บริการ
+- (with images) ภาพลบหลังปิดเรื่อง 90 วัน หรือทันทีเมื่อคุณลบทิกเก็ต
+
+English (agent translation, not reviewed):
+- Sent to Kohbor and stored in Kohbor's Supabase project. The project owner and admins the owner appoints read it.
+- The ticket is linked to your Kohbor account, so we know who sent it and can reply. It is kept apart from app health reports.
+- Supabase sees your IP address, approximate location and TLS fingerprint and keeps them in its logs for about 1 day. Kohbor does not put your IP in the ticket.
+- Deleted 180 days after the ticket is closed; app and computer details after 90 days. You can delete a ticket at any time. Provider backups expire on the provider's schedule.
+- (with images) Images are deleted 90 days after the ticket is closed, or at once when you delete the ticket.
+
 ### Kohbor Online consent *(Deferred: applies when the online service is released.)*
 
 Kohbor Online is offered once at account creation and again from settings. The screen has two unticked boxes, one per purpose: *live counsel* (live state during a match, only while a counsel feature is on) and *analytics* (the match digest after a match). Beside each: the exact field groups, why, where they are stored, what never leaves, and the recipient (Kohbor's own server and each model vendor in use). Neither is pre-ticked; signing in, buying a subscription or credits and pressing a button elsewhere do not grant them; declining both leaves a signed-in account with packs and social only. Revoking is as easy as granting. Revoking increments the generation before new work is admitted, stops uploads at once, discards late responses and asks whether to keep or delete the stored history. The consent version is stored on both sides; a changed purpose, field group or vendor category raises the version and asks again.
@@ -225,6 +250,7 @@ Inspect actual outbound payloads and filesystem writes during success, failure, 
 |---|---|---|
 | 0.3.15 | 2026-12-23 | DEC-LAB-MATCH-RECORDER adds the Lab-only match recording route (LAB-004): local game-state payloads with the match id, identifiers and chat removed, saved switch, stop at limit without deletion, never uploaded. |
 | 0.3.17 | 2026-12-24 | DEC-DEVICE-LIST-20261224 adds opt-in device reporting that keeps the latest IP address and country per signed-in session (invite-only alpha). |
+| 0.3.18 | 2026-12-24 | Adds the support-ticket route and `P-SUPPORT` consent for what main already sends (DEC-SUPPORT-TICKETS-20261224). |
 | 0.3.16 | 2026-12-23 | DEC-LAB-MATCH-RECORDER slice 3 (owner: build it, chat 2026-12-23): the local timeline tool and what the `/kohbor-test` command lets an agent read. No new upload route and no new stored field. |
 | 0.3.14 | 2026-12-21 | DEC-GAMEDATA-DELIVERY-20261220 and DEC-GAMEDATA-TEXT-IMAGES-20261221 add the public game-data delivery route (UPDATE-006 cooldown tables, UPDATE-007 Game Data names and images): one fixed origin, signed manifest, one Settings switch on by default with disclosure, no request during a match for names and images. Specified, not built. |
 | 0.3.10 | 2026-12-11 | DEC-LAB-DEBUG-CLIPS adds the Lab-only debug clip route (LAB-002): local unredacted scoreboard crops, two launch switches, stop at cap without deletion. |
