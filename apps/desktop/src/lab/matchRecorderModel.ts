@@ -44,12 +44,20 @@ export function parseMatchRecorderStatus(value: unknown): MatchRecorderStatus | 
   return value as unknown as MatchRecorderStatus;
 }
 
+/** Why the game being heard is not, or is no longer, recorded. What was written before a stop is kept. */
+export function blockedText(code: string): string {
+  if (code === "size_limit") return "บันทึกแมตช์หยุด: ถึงเพดานต่อแมตช์";
+  if (code === "total_size_limit") return "บันทึกแมตช์หยุด: พื้นที่เต็ม";
+  if (code === "write_failed") return "บันทึกแมตช์หยุด: เขียนไฟล์ไม่สำเร็จ";
+  return `ไม่ได้บันทึกแมตช์นี้: ${code}`;
+}
+
 /** The header chip shows while the switch is on. */
 export function matchRecorderChipModel(status: MatchRecorderStatus | null) {
   if (status === null || !status.enabled) return null;
   if (!status.running) return { variant: "start_problem", label: "บันทึกแมตช์เปิดอยู่แต่ยังไม่ทำงาน (Lab)" };
   if (status.capReached) return { variant: "cap_reached", label: "บันทึกแมตช์หยุด: พื้นที่เต็ม (Lab)" };
-  if (status.blocked !== null) return { variant: "blocked", label: `ไม่ได้บันทึกแมตช์นี้: ${status.blocked} (Lab)` };
+  if (status.blocked !== null) return { variant: "blocked", label: `${blockedText(status.blocked)} (Lab)` };
   if (status.recording !== null) return { variant: "recording", label: "กำลังบันทึกแมตช์ (Lab)" };
   return { variant: "armed", label: "บันทึกแมตช์เปิดอยู่ รอเกม (Lab)" };
 }

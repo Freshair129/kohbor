@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { commandErrorCode, enableMatchRecorder, type MatchRecorderStatus } from "./matchRecorderModel";
+import { blockedText, commandErrorCode, enableMatchRecorder, type MatchRecorderStatus } from "./matchRecorderModel";
 import { formatUiEvidenceBytes } from "./uiEvidenceModel";
 import {
   labMatchRecorderOpenFolder,
@@ -92,7 +92,7 @@ export function MatchRecorderPanel() {
           <dt>ข้อผิดพลาดล่าสุด</dt><dd>{status.lastError ?? status.configProblem ?? "—"}</dd>
         </dl>
         {status.capReached && <p role="alert">พื้นที่บันทึกเต็มแล้ว ระบบหยุดเขียนและไม่ลบไฟล์เดิมให้</p>}
-        {status.blocked !== null && <p role="alert">ไม่ได้บันทึกแมตช์ปัจจุบัน: {status.blocked}</p>}
+        {status.blocked !== null && <p role="alert">{blockedText(status.blocked)}</p>}
       </>}
       {error !== null && <p role="alert">{error}</p>}
     </section>
