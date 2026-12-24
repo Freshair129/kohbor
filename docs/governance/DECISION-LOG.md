@@ -805,6 +805,15 @@ Recorded by the PM agent (Dek Kohbor, OpenBot). The owner said "ตัดสิ�
 - **Rights of the lab effects:** "ลิขสิทไม่ต้องห่วง"; the owner asked not to be asked again. An owner statement, not a rights clearance.
 - **DEC-VISUALS:** the answer named it without a decision, so nothing is decided from it. Separately, the owner's 2026-11-20 decision for the application UI ("Command Deck", app shell with two rails) was transcribed as an acknowledgement entry from the promoted record. It does not close DEC-VISUALS: logo and brand mark, the unmeasured token values, pixel approval of the screens and native focus and safe-area evidence remain open.
 
+### Owner answers of 2026-12-02 relayed by the assistant agent Rwang and confirmed by the owner: usable risk and DEC-VISUALS
+
+Recorded by the PM agent (Dek Kohbor, OpenBot). The assistant agent Rwang (อาหวัง) sent two answers in writing; the PM asked the owner directly in chat whether they were the owner's own words and the owner answered "คำพูดผมจริง". Machine record: an amendment of `DEC-M4A-DEMO-SUBSET-20261201` and an `owner_statements` entry in `DEC-VISUALS` in `contracts/decisions.json`.
+
+- **Words 1 (relayed text):** "\"risk ใช้งานได้\" ต้องรับรองตัวตนศัตรูก่อน ไม่อนุมัติทางลัดข้อมูล minimap ที่ขัด DATA-005". Effect: usable risk needs certified enemy identity first; the GSI minimap shortcut is not approved; the declared M4a subset does not change (audible missing-gank cue and enemy identity stay unavailable). Not decided: whether the demo waits for certification; the certification threshold, dataset and detector.
+- **Words 2 (relayed text):** "ยังไม่เห็น pitch board หรือ design board จึงยังไม่ตัดสิน DEC-VISUALS และอย่าปิด DEC-VISUALS จนกว่าบอสจะอนุมัติ". Effect: DEC-VISUALS stays open and undecided. The PM could not find files named pitch board or design board; it sent the Command Deck artboards (`docs/design/visuals/command-deck/index.html`, 8 pages) and the owner asked to see those. Which files the owner means is not recorded.
+- Pull requests 99, 100 and 101 were merged on the owner's yes in chat ("ใช่ ผมอนุมัติ merge #99, #100, #101 ตามลำดับ").
+- Added to the record on 2026-12-25 from pull request 102, which had not been merged; the wording above is unchanged. The later amendment of `DEC-M4A-DEMO-SUBSET-20261201` dated 2026-12-13 states what "risk must be usable" means for the demo.
+
 ### Owner answers of 2026-12-03 (brand board, design-system choices, UI-018 note, player card)
 
 Recorded by the PM agent (Dek Kohbor, OpenBot). Machine record: the new decision `DEC-DESIGN-SYSTEM-20261203` and an acknowledgement entry in `DEC-VISUALS` in `contracts/decisions.json`. The owner's words are in chat; the owner has not read this wording line by line.
