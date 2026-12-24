@@ -50,8 +50,41 @@
     <span class="en">Changes in each version released to testers. This is a closed alpha: new versions come through your existing download link and as an in-app update.</span>
   </p>
 
+  <section class="rg-card cl-rel" id="v0.4.0-alpha.9">
+    <div class="cl-head"><h2>0.4.0-alpha.9</h2><span class="cl-date">24 Dec 2026</span><span class="cl-tag"><span class="th">ล่าสุด</span><span class="en">Latest</span></span></div>
+    <p class="cl-note">
+      <span class="th"><b>ผู้ที่ใช้ 0.4.0-alpha.1 ถึง alpha.8 อัปเดตในแอปไม่ได้</b> เพราะปุ่มดาวน์โหลดอัปเดตในรุ่นเหล่านั้นกดไม่ได้ ให้ดาวน์โหลดตัวติดตั้งแล้วรันทับของเดิม</span>
+      <span class="en"><b>0.4.0-alpha.1 to alpha.8 cannot update in the app</b>: the Download update button is disabled in those versions. Download the installer and run it over the old version.</span>
+    </p>
+    <h3><span class="th">เพิ่มใหม่</span><span class="en">Added</span></h3>
+    <ul>
+      <li><span class="th">หลังเข้าสู่ระบบครั้งแรก แอปพาติดตั้งไฟล์เชื่อมต่อ Dota 2 (GSI) และรอข้อมูลจากเกม พร้อมเช็กลิสต์จนกว่าจะครบ</span><span class="en">First-use setup installs the Dota 2 connection file (GSI), waits for the first game data and keeps a checklist until done.</span></li>
+      <li><span class="th">ปุ่มอัปเดตบนแถบด้านขวา เลขรุ่นที่แถบสถานะ และตรวจหาอัปเดตตอนเปิดแอป (ปิดได้ในหน้าตั้งค่า)</span><span class="en">An update button on the right rail, the version in the status bar and a check at start (can be switched off in Settings).</span></li>
+      <li><span class="th">แจ้งปัญหา: คัดลอกรายงาน หรือส่งเป็นตั๋วพร้อมรูปหลังยินยอม และดูสถานะได้ใน My tickets</span><span class="en">Report a problem: copy a report, or send it as a ticket with images after you agree, and follow it in My tickets.</span></li>
+      <li><span class="th">รายการอุปกรณ์ในหน้า Account ปิดไว้ก่อน เมื่อเปิดจะบันทึกเวอร์ชันแอป ประเทศ และ IP ของเครื่องนี้</span><span class="en">A device list on the Account page, off by default. When on, it records this device's app version, country and IP address.</span></li>
+    </ul>
+    <h3><span class="th">เปลี่ยนแปลง</span><span class="en">Changed</span></h3>
+    <ul>
+      <li><span class="th">แถบสถานะเสียงมีปุ่มปิด และเมื่อปิดแล้วจะไม่เด้งกลับมา</span><span class="en">The voice status dock has a close button, and stays closed.</span></li>
+      <li><span class="th">เครื่องมือ Lab: ไฟล์บันทึกแมตช์เล็กลงและบีบอัด เอาตัวบันทึกภาพมินิแมปออก</span><span class="en">Lab: smaller, compressed match recordings; the minimap frame recorder is removed.</span></li>
+    </ul>
+    <h3><span class="th">แก้ไข</span><span class="en">Fixed</span></h3>
+    <ul>
+      <li><span class="th">ปุ่มดาวน์โหลดอัปเดตในแอปกดไม่ได้</span><span class="en">The in-app Download update button was always disabled.</span></li>
+      <li><span class="th">หน่วยความจำอาจเพิ่มขึ้นเรื่อย ๆ ขณะอ่านมินิแมปจนแอปค้าง</span><span class="en">Memory could keep growing while the minimap was read, until the app froze.</span></li>
+      <li><span class="th">การลบแพ็กหรือเปลี่ยนชุดเสียงรอผลจริงก่อนแจ้ง</span><span class="en">Removing a pack or changing the loadout waits for the real result.</span></li>
+      <li><span class="th">เสียงเตือน objective ตอนเริ่มเกมและหลังพักเกมไม่หายอีก</span><span class="en">The horn and post-pause objective alerts are no longer dropped.</span></li>
+    </ul>
+    <h3><span class="th">ข้อจำกัดที่รู้แล้ว</span><span class="en">Known limits</span></h3>
+    <ul>
+      <li><span class="th">การแก้หน่วยความจำลองในแมตช์สั้นครั้งเดียว ยังไม่ได้ลองสลับหน้าระหว่างแมตช์ และสาเหตุของอาการเดิมยังเป็นข้อสันนิษฐาน</span><span class="en">The memory fix was tried in one short match only, switching pages during a match was not tried, and the cause of the earlier incident is suspected, not proven.</span></li>
+      <li><span class="th">หน้าตั้งค่าครั้งแรกยังไม่ได้ลองกับบัญชี Windows ใหม่ และยังไม่ได้ทดสอบโหมด Full Screen</span><span class="en">First-use setup was not tried on a new Windows account, and Full Screen mode is untested.</span></li>
+      <li><span class="th">ยังไม่ได้ส่งตั๋วจากแอปที่ติดตั้งจริง และยังไม่ได้ลองรายการอุปกรณ์กับการเข้าสู่ระบบจริง</span><span class="en">No ticket has been sent from an installed app, and the device list has not been used with a real sign-in.</span></li>
+    </ul>
+  </section>
+
   <section class="rg-card cl-rel" id="v0.4.0-alpha.8">
-    <div class="cl-head"><h2>0.4.0-alpha.8</h2><span class="cl-date">23 Dec 2026</span><span class="cl-tag"><span class="th">ล่าสุด</span><span class="en">Latest</span></span></div>
+    <div class="cl-head"><h2>0.4.0-alpha.8</h2><span class="cl-date">23 Dec 2026</span></div>
     <p class="cl-note">
       <span class="th">ถ้าคุณใช้ 0.4.0-alpha.3 ถึง alpha.7 อยู่ เปิดหน้า About แล้วกดตรวจหาอัปเดต ติดตั้งตอนที่ไม่ได้อยู่ในดราฟต์หรือแมตช์ หลังอัปเดตแอปอาจเป็นภาษาอังกฤษ เปลี่ยนกลับเป็นไทยได้ในหน้าตั้งค่า</span>
       <span class="en">If you have 0.4.0-alpha.3 to alpha.7, open About and check for updates. Install it when you are out of a draft or match. The app may be in English after the update; you can switch back to Thai in Settings.</span>
@@ -244,25 +277,28 @@
   <h2 class="cl-section" id="features"><span class="th">ฟีเจอร์ในแต่ละเวอร์ชัน</span><span class="en">Features by version</span></h2>
   <div class="cl-tablewrap">
     <table>
-      <thead><tr><th><span class="th">ฟีเจอร์</span><span class="en">Feature</span></th><th>alpha.1</th><th>alpha.3</th><th>alpha.4</th><th>alpha.5</th><th>alpha.6</th><th>alpha.7</th><th>alpha.8</th></tr></thead>
+      <thead><tr><th><span class="th">ฟีเจอร์</span><span class="en">Feature</span></th><th>alpha.1</th><th>alpha.3</th><th>alpha.4</th><th>alpha.5</th><th>alpha.6</th><th>alpha.7</th><th>alpha.8</th><th>alpha.9</th></tr></thead>
       <tbody>
-        <tr><td><span class="th">เสียงพากย์และแพ็กเสียง</span><span class="en">Announcer voices and packs</span></td><td class="ok">●</td><td class="ok"><span class="th">● สูงสุด 4 แพ็ก</span><span class="en">● up to 4 packs</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">แนะนำฮีโร่ตอนดราฟต์</span><span class="en">Draft hero suggestions</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">เตือนรูนและ HP ต่ำ</span><span class="en">Rune and low-HP alerts</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">มาตรวัดความเสี่ยง</span><span class="en">Risk meter</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">ล็อกอิน Google</span><span class="en">Google sign-in</span></td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
-        <tr><td><span class="th">เข้าสู่ระบบด้วยบัญชี Kohbor (บังคับ)</span><span class="en">Kohbor account sign-in (required)</span></td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">หน้าภาพรวม</span><span class="en">Overview</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">หน้า Live แบบไม่ต้องเลื่อน และสรุปหลังเกม</span><span class="en">No-scroll Live and post-game summary</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">โหมดจอที่สอง</span><span class="en">Second-monitor mode</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">คลังรีเพลย์</span><span class="en">Replay library</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">หน้าวิเคราะห์</span><span class="en">Analytics</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">ผู้ช่วย AI</span><span class="en">AI assistant</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">หน้าตั้งค่าแบบใหม่</span><span class="en">New Settings page</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">อัปเดตในแอป</span><span class="en">In-app updates</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">สรุปหลังเกมแบบละเอียด</span><span class="en">Post-game breakdown</span></td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
-        <tr><td><span class="th">ดึงรีเพลย์จาก OpenDota</span><span class="en">Replay fetch from OpenDota</span></td><td class="no">—</td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
-        <tr><td><span class="th">ข้อมูลเกม: ป่า และ เลน</span><span class="en">Game Data: Jungle and Lane</span></td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">เสียงพากย์และแพ็กเสียง</span><span class="en">Announcer voices and packs</span></td><td class="ok">●</td><td class="ok"><span class="th">● สูงสุด 4 แพ็ก</span><span class="en">● up to 4 packs</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">แนะนำฮีโร่ตอนดราฟต์</span><span class="en">Draft hero suggestions</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">เตือนรูนและ HP ต่ำ</span><span class="en">Rune and low-HP alerts</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">มาตรวัดความเสี่ยง</span><span class="en">Risk meter</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">ล็อกอิน Google</span><span class="en">Google sign-in</span></td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+        <tr><td><span class="th">เข้าสู่ระบบด้วยบัญชี Kohbor (บังคับ)</span><span class="en">Kohbor account sign-in (required)</span></td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">หน้าภาพรวม</span><span class="en">Overview</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">หน้า Live แบบไม่ต้องเลื่อน และสรุปหลังเกม</span><span class="en">No-scroll Live and post-game summary</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">โหมดจอที่สอง</span><span class="en">Second-monitor mode</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">คลังรีเพลย์</span><span class="en">Replay library</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">หน้าวิเคราะห์</span><span class="en">Analytics</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">ผู้ช่วย AI</span><span class="en">AI assistant</span></td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">หน้าตั้งค่าแบบใหม่</span><span class="en">New Settings page</span></td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">อัปเดตในแอป</span><span class="en">In-app updates</span></td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">สรุปหลังเกมแบบละเอียด</span><span class="en">Post-game breakdown</span></td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">ดึงรีเพลย์จาก OpenDota</span><span class="en">Replay fetch from OpenDota</span></td><td class="no">—</td><td class="no">—</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td><td class="pv">◐</td></tr>
+        <tr><td><span class="th">ข้อมูลเกม: ป่า และ เลน</span><span class="en">Game Data: Jungle and Lane</span></td><td class="no">—</td><td class="no">—</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">ตั้งค่าครั้งแรกแบบพาทำ</span><span class="en">Guided first-use setup</span></td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">แจ้งปัญหาและส่งตั๋ว</span><span class="en">Report a problem and tickets</span></td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="ok">●</td></tr>
+        <tr><td><span class="th">รายการอุปกรณ์</span><span class="en">Device list</span></td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="pv">◐</td></tr>
       </tbody>
     </table>
   </div>

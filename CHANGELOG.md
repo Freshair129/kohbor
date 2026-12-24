@@ -13,15 +13,41 @@ has passed a native acceptance test; the RTM records that.
 
 ## [Unreleased]
 
+## [0.4.0-alpha.9] — 2026-12-24
+
+Built from `main` after commit 09159012, with the updater key introduced in 0.4.0-alpha.3. **Installs of 0.4.0-alpha.1 to alpha.8 cannot update in the app** (the Download update button is disabled in those builds): download the installer and run it over the old version. This is a Lab build. Unless an entry says otherwise, the items below were checked with automated tests and a browser preview only, not in the installed app or a live match.
+
+### Added
+
+- First-use setup: after sign-in, a guided screen installs the Dota 2 connection file (GSI) and waits for the first game data, with a checklist that stays until done. It tells you to use borderless window mode (#425).
+- An update button on the right rail while a newer version is known, the version in the status bar, and a check at start that is on by default and can be switched off in Settings (#405).
+- Report a problem: build a report to copy, or send it as a ticket with images, after you agree to what is sent. "My tickets" shows its status, also during a match (#406, #416, #419).
+- A device list on the Account page. It sends nothing until you switch it on; while on it records this device's app version, country and IP address (#408, #415).
+- Lab: a match timeline database and signal report (#401).
+
 ### Changed
 
+- The voice status dock has a close button, and a closed dock stays closed (#392, #412).
 - Lab match recordings leave out repeated blocks and minimap marks other than heroes and lane creeps.
 - The Lab minimap frame recorder is removed. Recordings already on disk stay.
-- Lab: a match recording is now stored compressed (about 10 times smaller on one measured match), so the 500 MB per-match limit is no longer reached by a long game. Earlier plain recordings are still read by the timeline tool. Synthetic tests only; not yet checked in a live match.
+- Lab: a match recording is now stored compressed (about 10 times smaller on one measured match), so the 500 MB per-match limit is no longer reached by a long game. Earlier plain recordings are still read by the timeline tool.
 
 ### Fixed
 
+- The in-app Download update button was always disabled (#403).
+- Memory could keep growing while the minimap was read, until the app froze (#423).
+- Removing a pack or changing the loadout now waits for the real result (#400).
+- The horn and post-pause objective alerts are no longer dropped (#412).
 - Lab: when a recording stops at a limit or on a write error, the chip and the panel no longer say the match was not recorded.
+
+### Known limits
+
+- The memory fix was tried in one short match only (memory flat for about 16 minutes, the minimap kept moving). Switching pages during a match was not tried, and the cause of the earlier memory incident is suspected, not proven.
+- The first-use screen has not been tried on a new Windows user account, and the advice about Full Screen is untested.
+- GSI worked without the Steam launch option `-gamestateintegration` on one PC that had used the option before; a clean PC is untested.
+- No ticket has been sent from an installed app.
+- The device list has not been used with a real sign-in.
+- The Lab recording changes were checked with synthetic tests only.
 
 ## [0.4.0-alpha.8] — 2026-12-23
 
