@@ -1,0 +1,31 @@
+.setup-stepper { --mark: 30px; display: flex; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--text-2); }
+.setup-stepper li { position: relative; display: flex; align-items: center; min-width: 0; }
+.setup-stepper[data-direction="row"] li { flex: 1 1 0; flex-direction: column; gap: 6px; text-align: center; }
+.setup-stepper[data-direction="column"] { --mark: 24px; flex-direction: column; gap: 14px; }
+.setup-stepper[data-direction="column"] li { gap: 10px; }
+.setup-stepper li[data-state="current"] { color: var(--text); font-weight: 700; }
+.setup-stepper li[data-state="done"], .setup-stepper li[data-state="noted"] { color: var(--text-2); }
+
+.setup-step-mark { position: relative; z-index: 1; display: grid; flex: none; place-items: center; box-sizing: border-box; width: var(--mark); height: var(--mark); border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--text-2); font-weight: 700; transition: background-color 260ms ease, border-color 260ms ease; }
+li[data-state="current"] > .setup-step-mark { border-color: var(--brand-hover); background: var(--brand); color: var(--brand-ink); animation: setup-ring 900ms ease-out 2; }
+li[data-state="done"] > .setup-step-mark { border-color: var(--text); background: var(--text); color: var(--ground); animation: setup-pop 420ms cubic-bezier(0.22, 1.5, 0.36, 1) both; }
+/* Read, not verified: a dashed ring and the number stay; no tick. */
+li[data-state="noted"] > .setup-step-mark { border-style: dashed; border-color: var(--text-2); }
+.setup-step-mark svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.setup-step-mark path { stroke-dasharray: 14; animation: setup-draw 380ms 180ms ease-out both; }
+
+/* The line to the next step: the track, and a fill that grows once this step is passed. */
+.setup-stepper li:not(:last-child)::before, .setup-stepper li:not(:last-child)::after { position: absolute; content: ""; border-radius: 2px; }
+.setup-stepper li:not(:last-child)::before { background: var(--line); }
+.setup-stepper li:not(:last-child)::after { background: var(--text-2); transform: scale(0); transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.setup-stepper[data-direction="row"] li:not(:last-child)::before, .setup-stepper[data-direction="row"] li:not(:last-child)::after { top: calc(var(--mark) / 2 - 1px); left: calc(50% + var(--mark) / 2 + 6px); width: calc(100% - var(--mark) - 12px); height: 2px; transform-origin: left; }
+.setup-stepper[data-direction="column"] li:not(:last-child)::before, .setup-stepper[data-direction="column"] li:not(:last-child)::after { top: calc(var(--mark) + 2px); left: calc(var(--mark) / 2 - 1px); width: 2px; height: 10px; transform-origin: top; }
+.setup-stepper li:is([data-state="done"], [data-state="noted"]):not(:last-child)::after { transform: scale(1); animation: setup-fill 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes setup-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-hover) 70%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
+@keyframes setup-pop { from { transform: scale(0.6); } to { transform: scale(1); } }
+@keyframes setup-draw { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
+@keyframes setup-fill { from { transform: scale(0); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .setup-step-mark, .setup-step-mark path, .setup-stepper li::after { animation: none !important; transition: none !important; }
+}

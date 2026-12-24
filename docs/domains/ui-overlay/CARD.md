@@ -60,6 +60,7 @@ Requirement map: detailed behavior is in UX-SPEC; canonical requirement rows and
 - UI-046: Profile Overview view → [UX-SPEC](../../design/UX-SPEC.md) (UI-046).
 - UI-047: Profile Trends view → [UX-SPEC](../../design/UX-SPEC.md) (UI-047).
 - UI-048: Profile Breakdown view → [UX-SPEC](../../design/UX-SPEC.md) (UI-048).
+- First-use GSI setup (glass lock and checklist with a four-step stepper; the third step, the display mode set inside Dota 2, is advice and is never marked done) is in `apps/desktop/src/onboarding/`; it replaces the one-time GSI dialog, the copy is a draft, it was checked in the mock preview only, and the change request for CORE-001, UI-002 and UI-020 is approved by the owner but not applied to the baseline (coord:design/onboarding-20261224/OWNER-CHOICE.md, coord:design/onboarding-20261224/CONTROLLED-TEXT-PATCH.md).
 
 ## 6. Traps and lessons
 

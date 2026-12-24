@@ -153,56 +153,6 @@ const UNCATALOGUED: &[UncataloguedCode] = &[
         reason: "This literal occurs only in the cfg(test) round3_tests module.",
     },
     UncataloguedCode {
-        code: "MINIMAP_RECORDER_CONFIG_INVALID",
-        sources: &["src/minimap_recorder/mod.rs"],
-        reason: "Lab tooling only; feature-gated Lab modules or dev commands are omitted from release builds.",
-    },
-    UncataloguedCode {
-        code: "MINIMAP_RECORDER_CONFIG_WRITE_FAILED",
-        sources: &["src/minimap_recorder/mod.rs"],
-        reason: "Lab tooling only; feature-gated Lab modules or dev commands are omitted from release builds.",
-    },
-    UncataloguedCode {
-        code: "MINIMAP_RECORDING_ACTIVE",
-        sources: &["src/minimap_recorder/mod.rs"],
-        reason: "Lab tooling only; feature-gated Lab modules or dev commands are omitted from release builds.",
-    },
-    UncataloguedCode {
-        code: "MINIMAP_RECORDING_FRAME_INVALID",
-        sources: &["src/minimap_recorder/mod.rs"],
-        reason: "Lab tooling only; feature-gated Lab modules or dev commands are omitted from release builds.",
-    },
-    UncataloguedCode {
-        code: "MINIMAP_RECORDING_MATCH_INVALID",
-        sources: &["src/minimap_recorder/mod.rs"],
-        reason: "Lab tooling only; feature-gated Lab modules or dev commands are omitted from release builds.",
-    },
-    UncataloguedCode {
-        code: "MINIMAP_RECORDING_NOT_FOUND",
-        sources: &["src/minimap_recorder/mod.rs"],
-        reason: "Lab tooling only; feature-gated Lab modules or dev commands are omitted from release builds.",
-    },
-    UncataloguedCode {
-        code: "MINIMAP_RECORDING_PATH_INVALID",
-        sources: &["src/minimap_recorder/mod.rs"],
-        reason: "Lab tooling only; feature-gated Lab modules or dev commands are omitted from release builds.",
-    },
-    UncataloguedCode {
-        code: "MINIMAP_RECORDING_READ_FAILED",
-        sources: &["src/minimap_recorder/mod.rs"],
-        reason: "Lab tooling only; feature-gated Lab modules or dev commands are omitted from release builds.",
-    },
-    UncataloguedCode {
-        code: "MINIMAP_RECORDING_STORAGE_CAP",
-        sources: &["src/minimap_recorder/mod.rs"],
-        reason: "Lab tooling only; feature-gated Lab modules or dev commands are omitted from release builds.",
-    },
-    UncataloguedCode {
-        code: "MINIMAP_RECORDING_WRITE_FAILED",
-        sources: &["src/minimap_recorder/mod.rs"],
-        reason: "Lab tooling only; feature-gated Lab modules or dev commands are omitted from release builds.",
-    },
-    UncataloguedCode {
         code: "MONITOR_SIZE_OUT_OF_RANGE",
         sources: &["src/lab.rs"],
         reason: "Lab tooling only; feature-gated Lab modules or dev commands are omitted from release builds.",

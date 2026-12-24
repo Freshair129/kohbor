@@ -28,18 +28,18 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 28595,
-      "sha256": "f34b5cb394a00f4faec5dde9a97da5fe52fda07d11c80bf85694ff95b44244c9"
+      "bytes": 31385,
+      "sha256": "87cb0d9caa76617b32e57847331a1d08a626683a9440bbd6cc1d192412b2be58"
     },
     {
       "path": "Cargo.lock",
       "bytes": 136756,
-      "sha256": "27767acc11cb5becbb18026cfd28621067f04d7a850b3785094011319ddc222c"
+      "sha256": "6c38417bc87dcca249a9cc34c74be3364f69b43e87afb00d37c1804d93ddc032"
     },
     {
       "path": "Cargo.toml",
       "bytes": 1028,
-      "sha256": "095ed203f3fcc1a36b9b5a9e63a9d533e1677e15c963d4550a7e593fa6dd3aa8"
+      "sha256": "4507bb13e7b6e6c567f861dc80a00a199d8e66f4d4794a21ddc1b277c5460ace"
     },
     {
       "path": "GUIDE-TH.md",
@@ -93,8 +93,8 @@
     },
     {
       "path": "acceptance/scenarios.feature",
-      "bytes": 162992,
-      "sha256": "52f8f610e091c4138ad89b1f45bee798c24620eea64fe4dae4fe5d27b793791f"
+      "bytes": 162221,
+      "sha256": "a1ecdd2c0b8f028020e3d1249899c3bb5ebbcb2f3ee2452e5057891ee780b230"
     },
     {
       "path": "acceptance/spec-validation.json",
@@ -114,7 +114,7 @@
     {
       "path": "apps/desktop/package.json",
       "bytes": 866,
-      "sha256": "685c8c1f106bbd67aaed7e42986faabff8708c666daf60707c165816ce7fc2ce"
+      "sha256": "e706174a6bfb3414ab97e18f9eb949b77fa6c0eb84ea0b7f0bf03851a6fea2b7"
     },
     {
       "path": "apps/desktop/pnpm-lock.yaml",
@@ -348,8 +348,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/account_supabase.rs",
-      "bytes": 78904,
-      "sha256": "e8ddc1b1e337013e3e68425a962f51dce547e213f64445bfce8b01212a050679"
+      "bytes": 82652,
+      "sha256": "0a43ad508742d2609ca83ee42abe9ff42fd2ed8462ade683aa8082b2cb87839a"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/account_support.rs",
+      "bytes": 1355,
+      "sha256": "1101f994ee93cdfca8522218b47f472f4d429f59650822efc7045e982843ea08"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/coach_review.rs",
@@ -362,11 +367,6 @@
       "sha256": "cdcaf7274a26f35b0f59de572c60ec2b72739c1e30c80f120b370491c132edd0"
     },
     {
-      "path": "apps/desktop/src-tauri/src/analytics/conversations.rs",
-      "bytes": 36659,
-      "sha256": "d9c8bc67173df27703a8345c41ea763e8afd77adff97b4572e6c91bf85176e6f"
-    },
-    {
       "path": "apps/desktop/src-tauri/src/analytics/data/lane-expectation-constants.json",
       "bytes": 1784,
       "sha256": "be1bb238ee4b92db110c48723a01a2236cbeb0c51d5b37d9327e059164ea181a"
@@ -375,11 +375,6 @@
       "path": "apps/desktop/src-tauri/src/analytics/data/lane-expectation-table.json",
       "bytes": 179,
       "sha256": "4e4de8be7783805305afad9107fa72fc5adda749723db286ddf406ef154fee8c"
-    },
-    {
-      "path": "apps/desktop/src-tauri/src/analytics/ids.rs",
-      "bytes": 1952,
-      "sha256": "ad6537791b9f3c3505d4e0abc6814afeef174c5b5685ecadf9dea23b3f075309"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/jungle_zones.rs",
@@ -403,8 +398,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/mod.rs",
-      "bytes": 447,
-      "sha256": "3f14443aa7a6cc33ec231ee926eaf921e4e22cbf9d11f1ec54cf35840cb343d6"
+      "bytes": 408,
+      "sha256": "f4aba0374f8f495140c5f89fb0bd1fb161993f64e8078fde12ff319d478e3dc7"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/protocol.rs",
@@ -413,8 +408,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/providers/anthropic.rs",
-      "bytes": 45305,
-      "sha256": "987dda94b57f5fbbc5ce332942d3dd226482439d85628e181f05ef992713ac64"
+      "bytes": 44549,
+      "sha256": "f1013a7077e7aa7e06faa0f0a9dea6523fd2b72f1a3e6b2b91ea9a911861b2b2"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/providers/endpoint.rs",
@@ -438,13 +433,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/service.rs",
-      "bytes": 144077,
-      "sha256": "b4a3087be90730d6db07ab96ba2ac17141d1d1f9b39d46dee796735e8f121989"
+      "bytes": 104866,
+      "sha256": "82c444e843c6a8204882a076f8f9ec534d130385a555bab692b411a9ae19476c"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/store.rs",
-      "bytes": 91206,
-      "sha256": "c5366523746f303da0399174b48f0745a400c7255266ea3eb240045a36d44c5a"
+      "bytes": 71264,
+      "sha256": "3985f3b7ed98b67da648da54595b056fb75ad7b3e46d5aa2b5e3615f15b92e91"
     },
     {
       "path": "apps/desktop/src-tauri/src/analytics/tools.rs",
@@ -455,11 +450,6 @@
       "path": "apps/desktop/src-tauri/src/analytics/transport.rs",
       "bytes": 19886,
       "sha256": "6dbdccb3385880a808dbb498387c2cc8ae1d505baa361216f6da1f39260ec4d2"
-    },
-    {
-      "path": "apps/desktop/src-tauri/src/analytics/usage.rs",
-      "bytes": 40842,
-      "sha256": "477e739694ab33933db5093971ffaf0ab2965290bb009ccd829aafaa9c117a8c"
     },
     {
       "path": "apps/desktop/src-tauri/src/atomic.rs",
@@ -553,13 +543,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host.rs",
-      "bytes": 88578,
-      "sha256": "a373476c93c1e1b02b539c05f2da8a5200f921ab8aab0d649947ec1a94edc7e3"
+      "bytes": 90604,
+      "sha256": "3ec111bad104517cb0b5044bea656ccd9f35efb92e7f6a43e52210b63e8ba355"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/config.rs",
-      "bytes": 24521,
-      "sha256": "c0614dadab3f4d887cbbc3d9b6b761914090418dea3fdabce5569d9416a1f377"
+      "bytes": 24292,
+      "sha256": "6dec138a84c483f0e83077d0a286605613e5e111d68d116b349691ba62f1d239"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/draft_bar.rs",
@@ -568,8 +558,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/gsi_view.rs",
-      "bytes": 8293,
-      "sha256": "31bd33cef39ffa0cb96698d2e4e94ca98ba8b9b0bc7cba08767d2524250580e3"
+      "bytes": 6652,
+      "sha256": "6880d3240122ce6922deb6bb63ae8b8a33eb4fa721a611ba56af657cb8404c07"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/pacing.rs",
@@ -583,8 +573,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/tests.rs",
-      "bytes": 229145,
-      "sha256": "9793c9f04a1d160ba43cd80a0afdda9ddae3135f03a5a9af31527cbb1fb93523"
+      "bytes": 230713,
+      "sha256": "81556aa322a1b1bfb9fc6c97ac6552bd1d2bd725904acb1e4b2f902913486c50"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/topbar_scoreboard.rs",
@@ -593,8 +583,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/worker_analysis.rs",
-      "bytes": 18653,
-      "sha256": "a6b463efd554ebd8e353595d0ce62f684a5a90251fa9b10a1b368c34ff6cfc16"
+      "bytes": 13937,
+      "sha256": "30bc3e0480e980da098f4ba3973887ed63f6c0670ca31dc10b524358fcd27b1d"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/worker_diag.rs",
@@ -613,8 +603,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/worker_publish.rs",
-      "bytes": 11089,
-      "sha256": "a6c79501e8154d733f976e54ba1b341fb702c09165deb7279849a5759775476d"
+      "bytes": 11138,
+      "sha256": "ba3c8bfab3b430510f8b937d7171b8c2640726abc00346516409acffe6fb0e55"
     },
     {
       "path": "apps/desktop/src-tauri/src/capture_host/worker_scoreboard.rs",
@@ -633,8 +623,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/commands.rs",
-      "bytes": 109890,
-      "sha256": "c60a1bc06148cad6abbf1a83e46a3e4294387f21be7effe1d143aa4e7105e237"
+      "bytes": 110167,
+      "sha256": "670159061b9f1f24b2309f7f6d2563d6c3c65a8393169a2915d83bf4cdf98d7f"
     },
     {
       "path": "apps/desktop/src-tauri/src/containment.rs",
@@ -648,8 +638,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/draft_bar.rs",
-      "bytes": 118433,
-      "sha256": "c66befa1b9083e40b14bcb92474f86666714890a13394dcfb23f6b92c32c458b"
+      "bytes": 114295,
+      "sha256": "000fc2e7b53fed6b989ffa7b281f36d94c6c81fec895aef0e3969ebe84d49622"
     },
     {
       "path": "apps/desktop/src-tauri/src/draft_bar_hero_ident_probe.inc",
@@ -685,6 +675,11 @@
       "path": "apps/desktop/src-tauri/src/gamedata_store.rs",
       "bytes": 26802,
       "sha256": "8bc9566cf70c3cc60b1e2b149defe5122186ee3da406e01374759134089e7893"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/gsi_facts.rs",
+      "bytes": 13786,
+      "sha256": "a90978bca960602c4d632f5d5d6750d69d94acf4aee0c651f8b68712d27ccd75"
     },
     {
       "path": "apps/desktop/src-tauri/src/hero_stats/benchmarks.rs",
@@ -788,23 +783,28 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/intake.rs",
-      "bytes": 187909,
-      "sha256": "85ddb8ebdf6f23289c3d8abca8c6bfb48b5c8e7a849ff98bd6f62f3a47b4167d"
+      "bytes": 189655,
+      "sha256": "5caeacc80a9b8324f28847c6a4d8831a322539d68b600e6dda1d7ed4be5cce31"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab.rs",
-      "bytes": 68435,
-      "sha256": "4ad75f79491efb82594d0dd2983ac90ee6d7ec4ae8e09cd1ee5f79d2eb3c2b20"
+      "bytes": 63649,
+      "sha256": "ccd7765906c466add79b55eaf62e510667ddece1e9b1176a4e33ae18a4e9be8b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lab_debug_clips/files.rs",
+      "bytes": 5086,
+      "sha256": "c006f068dbb51836a9a50cf2f8f6e352d5ad03cdae413ded9b1e0d9c21deed73"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_debug_clips/mod.rs",
-      "bytes": 38094,
-      "sha256": "2018de3e88e48506941b4671332fc06f990b1931c6f309cbbf00e2e26dd791f6"
+      "bytes": 37916,
+      "sha256": "ddceff36bfd06fb1a622e5e1495db7804f67f4f458127d38b3938686daae872f"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_debug_clips/tests.rs",
-      "bytes": 31417,
-      "sha256": "ba65d86fb77d139dcb32465c7590e60cd7928f3264ff2d1df79325270d2a58cc"
+      "bytes": 31360,
+      "sha256": "eefce2d9e79cba61567d9c74ac3a438ae8d30f65d8e17ba1890054d0b25aaed2"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/config.rs",
@@ -818,13 +818,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/mod.rs",
-      "bytes": 723,
-      "sha256": "2908e06a4bb0d3138b2a9577c1ff7f90dcaaea62f12faab8c9534d7ce75c6dbe"
+      "bytes": 744,
+      "sha256": "0af3092bc9a768a927bf26dd20240d7f6d5b4e3cbfa288cfa100d3c611d4fab6"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/recorder.rs",
-      "bytes": 17017,
-      "sha256": "be998349fb668c21a97d51978f2bbf181b7c0a5251e1b6579d638ee70ad96740"
+      "bytes": 17115,
+      "sha256": "60005a6292b71a7699d21c9c392ffd8a3a550af7bbf3b96720b479949cd62d52"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/redact.rs",
@@ -837,9 +837,14 @@
       "sha256": "1cb493bf97a08b1c06f2bb88bec45b42f537d96de5510376d468e11a64f94fba"
     },
     {
+      "path": "apps/desktop/src-tauri/src/lab_match_recorder/slim.rs",
+      "bytes": 1288,
+      "sha256": "21465a583cc02a87a9be63eb3d1cdb20b80a4fefff16f1d65d6a663903655626"
+    },
+    {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/tests.rs",
-      "bytes": 22508,
-      "sha256": "597736dee354d5874740a6657d99042fc5136790b23d6a0b2b41cdec19deb6bf"
+      "bytes": 24581,
+      "sha256": "687409a1c1fde77bb657da857ca75f710c8e88c6d9ad8143a138e09def56e2cd"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/budget.rs",
@@ -1003,8 +1008,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lib.rs",
-      "bytes": 99169,
-      "sha256": "ae45df98e77021bf6a0971e1a3cf9e09c3f4570e5829c3a0aece85ae05b62e41"
+      "bytes": 98916,
+      "sha256": "dd7efebd8079b47c3294d76b87521e34d747ec4b97795eb1199b4d6214b5ce3d"
     },
     {
       "path": "apps/desktop/src-tauri/src/logging.rs",
@@ -1068,8 +1073,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/media/builtin.rs",
-      "bytes": 20101,
-      "sha256": "efe07529364033c460dec6d14e6248503bebb5fe9287fd82aef833691f0917a1"
+      "bytes": 25917,
+      "sha256": "5ece8ae53d3081b526f069b3af4eabd776b218d4bc4ad22b604fe273ed413668"
     },
     {
       "path": "apps/desktop/src-tauri/src/media/inventory.rs",
@@ -1105,11 +1110,6 @@
       "path": "apps/desktop/src-tauri/src/media/service.rs",
       "bytes": 182050,
       "sha256": "f3a65cb27ad5e48cff2252701deb87a9b2ec02f91c702d071a54f7e58e280adb"
-    },
-    {
-      "path": "apps/desktop/src-tauri/src/minimap_recorder/mod.rs",
-      "bytes": 69009,
-      "sha256": "10a0751c8aa57241c9038f05d366add4089f449da05ccc6d04d263cc5de1f544"
     },
     {
       "path": "apps/desktop/src-tauri/src/mixer/mod.rs",
@@ -1263,18 +1263,38 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/support/diagnostics.rs",
-      "bytes": 7785,
-      "sha256": "4ac57e93b3f2802ccf44b69695a52e7d1d15da8a03124e73a374bdb4dbdcef47"
+      "bytes": 8545,
+      "sha256": "8d051e13a3aee3a6c5859577397833d1793d7ae70e35f3643a73d0ea480d8905"
     },
     {
       "path": "apps/desktop/src-tauri/src/support/mod.rs",
-      "bytes": 3645,
-      "sha256": "db417d59dd7070190ab128525a8c41d968abdb08e7dddcb18702d9214c8bd0ba"
+      "bytes": 10309,
+      "sha256": "9144425ac715ef64990c54abfa030c4b644b6a7a4bf5c3bd344b3c30d6de7dd3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/support/payload.rs",
+      "bytes": 5324,
+      "sha256": "1dd96b1b20161396fe6191dd0a978dbc0ebf31277ac327022e82002f6d1a832e"
     },
     {
       "path": "apps/desktop/src-tauri/src/support/report.rs",
-      "bytes": 7968,
-      "sha256": "ab9fdd07fad76a456bcefd2530bb34cb84d5e3b9bcb1452ce239228023a8c2da"
+      "bytes": 8745,
+      "sha256": "f8d5f6ea81c2d6c1f28f1a3011bec0bdb9d8ef9a8b57214da4d0f3d4fa21b9f1"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/support/service.rs",
+      "bytes": 27645,
+      "sha256": "a43f138e73574c2f29c6178fe7e7c1df4fbbbe857aba613b0ae2241cb4ad10bc"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/support/service_tests.rs",
+      "bytes": 15653,
+      "sha256": "13b725e8cd23973bc202b6e726d3232ba7805d20797a801b1a6e8afcb65a760d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/support/store.rs",
+      "bytes": 4220,
+      "sha256": "b5716685b3f94cb7baf651ecbed921e7aec307e890afe59f92c1e4216a02e0ba"
     },
     {
       "path": "apps/desktop/src-tauri/src/topbar_cv.rs",
@@ -1403,8 +1423,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tests/command_acl.rs",
-      "bytes": 28212,
-      "sha256": "d468e7945099c62ed2949abaa0954a5ff1b01a319b4bd05f2d85c197261f8de5"
+      "bytes": 28038,
+      "sha256": "c7223af8fb352319aa1ed137e89ff068b3d785b387dbec22544cf50a43ec8c9d"
     },
     {
       "path": "apps/desktop/src-tauri/tests/command_registration.rs",
@@ -1413,8 +1433,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/tests/error_code_catalog.rs",
-      "bytes": 31309,
-      "sha256": "4205ea378a1eac782844b981db6eaccda24688f472d82a65bf5baa4b3f23b9f5"
+      "bytes": 28901,
+      "sha256": "fdf6f027224fea795c3bee7f3f63581cfba04af13891a8784d2b97d1dbdd1777"
     },
     {
       "path": "apps/desktop/src-tauri/tests/evidence_receipts.rs",
@@ -1453,8 +1473,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 40428,
-      "sha256": "261499a119ed8cb4e18bf446236e25ea69b062138d4d52241dfaffc7aa6d193f"
+      "bytes": 40729,
+      "sha256": "e8a9470779737a7f1364438c57bbbd976f4b308f2861d926d07c21e7410dc23b"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -1563,8 +1583,8 @@
     },
     {
       "path": "apps/desktop/src/account/AccountPages.tsx",
-      "bytes": 30535,
-      "sha256": "f31da225b851a4899acd7b8ff7922c9cb0e858a54d0526b61741c330c91b8a06"
+      "bytes": 30751,
+      "sha256": "33d6af0f8c074c05c055099fd0e93743087dd790946247061b600c57ac27db90"
     },
     {
       "path": "apps/desktop/src/account/DevicesCard.tsx",
@@ -13518,8 +13538,8 @@
     },
     {
       "path": "apps/desktop/src/copy.ts",
-      "bytes": 161316,
-      "sha256": "7cde5f6db23f1b2669b7e61ca92cd5d63926681cf2a9f6c37eeae269c0f64523"
+      "bytes": 176055,
+      "sha256": "2a206d087617bbdcee619c19128b80a7f270e8fc0200085c5abad0b5f9db1f1b"
     },
     {
       "path": "apps/desktop/src/critical-stack.css",
@@ -13918,8 +13938,8 @@
     },
     {
       "path": "apps/desktop/src/lab/Lab.tsx",
-      "bytes": 13042,
-      "sha256": "d5f5e5b37d1b84fce5eed62cf3c5dc7cec999e1505a40aaccc0c01cc3de40497"
+      "bytes": 12948,
+      "sha256": "82de8334c7e8567b9db0a286580336ba341d7b8218c5799ee4786a12e3993953"
     },
     {
       "path": "apps/desktop/src/lab/MatchRecorderChip.tsx",
@@ -13930,11 +13950,6 @@
       "path": "apps/desktop/src/lab/MatchRecorderPanel.tsx",
       "bytes": 5723,
       "sha256": "3de70c6e7d7eac121e59bb37fb4963c083f420a1be9ef7ff05440e6f8ce435b7"
-    },
-    {
-      "path": "apps/desktop/src/lab/MinimapRecorderPanel.tsx",
-      "bytes": 6418,
-      "sha256": "c7828e53b07ddcb922923cc5935371d63dc031348b816f266a3a6c7ed73f7365"
     },
     {
       "path": "apps/desktop/src/lab/OverlayEditor.tsx",
@@ -13983,18 +13998,13 @@
     },
     {
       "path": "apps/desktop/src/lab/labRuntime.ts",
-      "bytes": 13302,
-      "sha256": "4b52b4b9a99856d1a97a48a4d44cab5a23f6bd9ebf34b067dcd6df7818b8d0c0"
+      "bytes": 12011,
+      "sha256": "cb3e9b1dbb7bf14f05e461ccd94ba560c9d3fe5eaa4ec830a61e7eba489744c5"
     },
     {
       "path": "apps/desktop/src/lab/matchRecorderModel.ts",
       "bytes": 5166,
       "sha256": "1b43627f3d113192b87ef4a3c8759e67c7ca2f6cfa20ae321bb3f0f24ebefccd"
-    },
-    {
-      "path": "apps/desktop/src/lab/minimapRecorderModel.ts",
-      "bytes": 4071,
-      "sha256": "9f1309fce8c63bdc8a62e8421cc4336d2fd41f956e6d7f07145397abad0bd817"
     },
     {
       "path": "apps/desktop/src/lab/uiEvidenceModel.ts",
@@ -14058,8 +14068,8 @@
     },
     {
       "path": "apps/desktop/src/live/IdleBoardContainer.tsx",
-      "bytes": 3432,
-      "sha256": "adb0fbc5ddfa94fc0fd0cede2ba3b2e4b70dcec586145be88c2b8f807ff590d9"
+      "bytes": 3581,
+      "sha256": "3f188f5fc8141e38739af16b13be54e25ef4d446151a887a52bc09cbbe745bc7"
     },
     {
       "path": "apps/desktop/src/live/LastSeenMarks.tsx",
@@ -14223,8 +14233,8 @@
     },
     {
       "path": "apps/desktop/src/live/idleBoardModel.ts",
-      "bytes": 20733,
-      "sha256": "0f96345d1fe4b134de9f59637a2e57d2b7ff70dc488805477769b4506d2e6825"
+      "bytes": 20994,
+      "sha256": "247f268edfd739fe2c2f88cf88e4c00d7f4b7d06d985e7babcb8166483b6afa8"
     },
     {
       "path": "apps/desktop/src/live/index.ts",
@@ -14265,6 +14275,11 @@
       "path": "apps/desktop/src/live/minimapPresentation.ts",
       "bytes": 816,
       "sha256": "878f3c670c3e206b827a411071aa08c65b164535259d15d7a181f763e7a4dcda"
+    },
+    {
+      "path": "apps/desktop/src/live/minimapReceiver.ts",
+      "bytes": 599,
+      "sha256": "256abfe5b4436e88f68cf75adabf6720289b397897ce4f23adc46e2f63781036"
     },
     {
       "path": "apps/desktop/src/live/minimapStage.css",
@@ -14388,13 +14403,13 @@
     },
     {
       "path": "apps/desktop/src/live/state.ts",
-      "bytes": 11975,
-      "sha256": "eb8df7be87f302bd14dc665e911d5dd94d7e1a779dcefb14d910f610a0452ae7"
+      "bytes": 11789,
+      "sha256": "4fe902459b8870456f84563258068f3a02ed242307858ea15d1300752479df63"
     },
     {
       "path": "apps/desktop/src/live/types.ts",
-      "bytes": 2299,
-      "sha256": "858958d0b4911796fd0840b36e7256abc70a48df941d03bf3be364d0ffda5ce7"
+      "bytes": 2269,
+      "sha256": "53c0be1f37287eb019bcf8460998dce26f7262d8203f3879d71694f691a22c38"
     },
     {
       "path": "apps/desktop/src/live/useCanvasBox.ts",
@@ -14428,8 +14443,8 @@
     },
     {
       "path": "apps/desktop/src/live/useMinimap.ts",
-      "bytes": 3268,
-      "sha256": "36e40ad40f551dbb74ed49b440bb8d459e073585e9c68c07fa5a2199978eb4a1"
+      "bytes": 3771,
+      "sha256": "1ef27b79950b2b8e32bc86cfe10c5eda3aee9f419f403958b3aa0c7ea7df7477"
     },
     {
       "path": "apps/desktop/src/live/useObjectiveReadModel.ts",
@@ -14563,8 +14578,8 @@
     },
     {
       "path": "apps/desktop/src/mock/harness.tsx",
-      "bytes": 51498,
-      "sha256": "d55c713561feeae52479bd7b318d1b30c6e1538e3e05368db90ed062199f4da2"
+      "bytes": 52824,
+      "sha256": "0b8d29066f6ef10f00cb6a031da5d182db104a8b1ae8d73bee934aac4dc69654"
     },
     {
       "path": "apps/desktop/src/mock/hudState.ts",
@@ -14595,6 +14610,91 @@
       "path": "apps/desktop/src/objectivePrefs.ts",
       "bytes": 3139,
       "sha256": "c1b5c58e42741d66edfd75ae284af907bd1b7195dc113e9ec90b6d05deaa98ca"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/ModeNote.tsx",
+      "bytes": 1405,
+      "sha256": "495c5931231d99b45c8b48f6f14e6b8faa2d80102572f491ed27545978decb85"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/Presence.tsx",
+      "bytes": 396,
+      "sha256": "1d6a802fa89b2905cb96f663b0be4a3c6e67a3fc363d78aac67d68e2365e5045"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/SetupChecklist.tsx",
+      "bytes": 9187,
+      "sha256": "6337f50f901a6b9fcb7d01f2a14bbc1357d9fad2939d1dab1fc33c6941471e99"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/SetupLock.tsx",
+      "bytes": 7329,
+      "sha256": "6296f15ccdfb8e2bc1570695cf7eca69d9bc14e83be0fe97682c17a000cd49bf"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/SetupStatusRow.tsx",
+      "bytes": 921,
+      "sha256": "63a0bd3d305e87f6a639e192e702921a4ea0ad6f9b7e6baced6fe6667e6f6023"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/Stepper.tsx",
+      "bytes": 1116,
+      "sha256": "4a6d3ad782ea70dfc2ae0f30eb10676c0747b7512da905eff1e5ee3c2ac6b7ca"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/exitMotion.ts",
+      "bytes": 3210,
+      "sha256": "315f150b596434300655d71a183014e99555f02f7b50832ee238f90d8a1730ff"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/gsiFacts.ts",
+      "bytes": 2020,
+      "sha256": "17e0793d328f7895986ddba7ad5c1a540b28536b8a5a1b66037ec3831ba741f5"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/onboardingModel.ts",
+      "bytes": 11523,
+      "sha256": "af65db5cb900ae5481d731698b534fb774715e5f30e5648b9278b07c31c4db16"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/onboardingStorage.ts",
+      "bytes": 3869,
+      "sha256": "4210e806774d6d9235d3eaa932eaec62bb67bdc1cb92f0ab5664aacf7f839be2"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/setupAction.ts",
+      "bytes": 212,
+      "sha256": "e4961e92ab09e2317affd54d76fbf93eabee7a3d11ce221736fdcab90d775061"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/setupChecklist.css",
+      "bytes": 4155,
+      "sha256": "99ac2ad5bdb6ec8e09e47eeb708cc822e9a69296559dbe09d3a0c685856a6bcd"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/setupChecklistModel.ts",
+      "bytes": 1993,
+      "sha256": "e6bf42d20f541716fc0f4ac16bd37b195eab503cc7c05968df7ae37c3f10cb80"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/setupLock.css",
+      "bytes": 6724,
+      "sha256": "2ffe5ceced8179a884fa9460b04201494c5a2ad19d2d0bbe21b320f04d4ea794"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/setupLockModel.ts",
+      "bytes": 1981,
+      "sha256": "150080076a59ec8832bf5abc1b30744c52baaa79f35b48422f4cdfe756c8eab9"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/stepper.css",
+      "bytes": 3561,
+      "sha256": "09ab77d97cbe5f5a75ae275b743fe54dce0b73e78ff5b63c4d3bccadbf2b3878"
+    },
+    {
+      "path": "apps/desktop/src/onboarding/useOnboarding.ts",
+      "bytes": 5670,
+      "sha256": "9dfadc5c7a550d3f84536f0ccab04f0676e4744b7ba6508f409a8eb517a7b0b4"
     },
     {
       "path": "apps/desktop/src/orb/OrbSettings.tsx",
@@ -15078,8 +15178,8 @@
     },
     {
       "path": "apps/desktop/src/shell/AccountFlyout.tsx",
-      "bytes": 5467,
-      "sha256": "18f978a76127b9bbe8423db1b385f8a1493cbf4c89631462f033f83d74dcf348"
+      "bytes": 6081,
+      "sha256": "37570108bb9cd3b61b5587819efa3c3be3c98999981900c47f2cc98918e787cd"
     },
     {
       "path": "apps/desktop/src/shell/FooterVersion.tsx",
@@ -15090,11 +15190,6 @@
       "path": "apps/desktop/src/shell/GameSelector.tsx",
       "bytes": 4903,
       "sha256": "bfda373b132e419807203ae990146b4053e178244e5e7d4b445fb381c3161a3c"
-    },
-    {
-      "path": "apps/desktop/src/shell/GsiFirstRunDialog.tsx",
-      "bytes": 2801,
-      "sha256": "c9ee60b23d5fecb28ea1e1121666636b9862845fd0f9e757c151cc7e0bc8d5e0"
     },
     {
       "path": "apps/desktop/src/shell/GsiSetupCard.tsx",
@@ -15143,8 +15238,8 @@
     },
     {
       "path": "apps/desktop/src/shell/accountFlyoutModel.ts",
-      "bytes": 521,
-      "sha256": "218a41c5d8c8aecb56279f067f8dd4e9d26f11aca2253d71bacdef8efb145528"
+      "bytes": 995,
+      "sha256": "180dbb913b7d2988f07859939ba986984007b07a8212150a399f11291eb5c10b"
     },
     {
       "path": "apps/desktop/src/shell/appVersionModel.ts",
@@ -15167,19 +15262,14 @@
       "sha256": "cce07d9b0dc7d333e3c95517c6e694bda28146e5a1c667c434b70dfd5b43e97a"
     },
     {
-      "path": "apps/desktop/src/shell/gsiFirstRunDialog.css",
-      "bytes": 604,
-      "sha256": "613ee655620e96c7606fda9e0e3d31ff65db3535043386eda96a7c0c79eb7d9f"
-    },
-    {
       "path": "apps/desktop/src/shell/gsiSetup.css",
       "bytes": 2341,
       "sha256": "9ccdca467ee62e8e7cfd77bdc5dc5f2a52360667080b2fa647397401aeabe86a"
     },
     {
       "path": "apps/desktop/src/shell/gsiSetupModel.ts",
-      "bytes": 5803,
-      "sha256": "b44eddd630f946ba7ffcd877587e848aa171c8a1c95c4d2b2677882ffa503418"
+      "bytes": 5037,
+      "sha256": "6bd3420ab1169d06be50841e8a0eef3a99c73cb1b9ae20c53fc0b61b44544d17"
     },
     {
       "path": "apps/desktop/src/shell/header.css",
@@ -15198,8 +15288,8 @@
     },
     {
       "path": "apps/desktop/src/shell/state.ts",
-      "bytes": 7717,
-      "sha256": "10393682574d4910e697956da57fcca2100ac36413b56929170fac63dcd48203"
+      "bytes": 7469,
+      "sha256": "52b07fa65a0a6843cbafd95a994a17e1614ee762325755ee82dc09107b51f899"
     },
     {
       "path": "apps/desktop/src/shell/statusFit.ts",
@@ -15312,24 +15402,54 @@
       "sha256": "87f45bb7d6d107299c66a768385ad1ad739f5809140955fc9566a10c4bd91d98"
     },
     {
+      "path": "apps/desktop/src/support/ImagePicker.tsx",
+      "bytes": 4453,
+      "sha256": "b3579a199ae2314f1eef8304c86e197490d5efe077d18ecadbcb4bb9c5c57d1a"
+    },
+    {
+      "path": "apps/desktop/src/support/MyTickets.tsx",
+      "bytes": 9396,
+      "sha256": "3a1a05405bd1ff6c21a5e6e6163a7ad65882d4134f72b5b952fa53a6c7de5606"
+    },
+    {
+      "path": "apps/desktop/src/support/SendReview.tsx",
+      "bytes": 1898,
+      "sha256": "b520fd0c6a757bc0ec87f36ce49dc1ab5cd17d896ec3d4fea39069daa762dd6e"
+    },
+    {
       "path": "apps/desktop/src/support/SupportPage.tsx",
-      "bytes": 5933,
-      "sha256": "543a7b743a7a41fc1a9dc10bc40686ea64c3fdca3d71e353af7e799fcaba59a0"
+      "bytes": 12164,
+      "sha256": "19372584dccb66c6cb904d6437295d07fb440a47e1b69de734dfdb88606d5bb3"
     },
     {
       "path": "apps/desktop/src/support/copy.ts",
-      "bytes": 7005,
-      "sha256": "36ca8e0b9447ecfb5b294bd3ae6d261fcba7f8413e92ddeb9c07f9e51f722279"
+      "bytes": 21811,
+      "sha256": "95db84b24ac59c4589020fb9aaf8df82345a2870bf9a14065f9308184d6c1a96"
+    },
+    {
+      "path": "apps/desktop/src/support/images.ts",
+      "bytes": 2016,
+      "sha256": "638cb26b4668613f7307a5216a7c8004b3261fb1b7933a71c06f4cfc3e029e10"
     },
     {
       "path": "apps/desktop/src/support/support.css",
-      "bytes": 2933,
-      "sha256": "fe62a85904c4090fb71de9199be52a60dc0bd908ad6672aacea20dc18812809e"
+      "bytes": 5082,
+      "sha256": "fda3ef01da43cbacc13590925833a544df46e6621d5133a53068c5444f291ba2"
     },
     {
       "path": "apps/desktop/src/support/supportModel.ts",
       "bytes": 2868,
       "sha256": "86b2f61195c564aa1f01704a6e0eb8c1cddb4661b6494d72cbf22b08504888af"
+    },
+    {
+      "path": "apps/desktop/src/support/ticketModel.ts",
+      "bytes": 4381,
+      "sha256": "da52911f612cc5fad9754086e4c77eff53cdfb98c478aebe95b987b4ea5ffa81"
+    },
+    {
+      "path": "apps/desktop/src/support/ticketStatus.ts",
+      "bytes": 1727,
+      "sha256": "b52ae59a9ea5d2dcb9398afab3299ce949bed4f961377f538b411e0eb12e00c0"
     },
     {
       "path": "apps/desktop/src/types.ts",
@@ -15792,11 +15912,6 @@
       "sha256": "63a4e9303f6ec3f5c8d0af0977993289a4e7bd73cf0ffe92d1181508fce0920f"
     },
     {
-      "path": "apps/desktop/tests/gsi-first-run.test.ts",
-      "bytes": 3274,
-      "sha256": "19b2fb2ecf020f6323387a2a21874e4452f479e1f1b59240fe5673cf8f1693d4"
-    },
-    {
       "path": "apps/desktop/tests/gsi-setup-model.test.ts",
       "bytes": 5899,
       "sha256": "f336917a63a8b24a21a32bfb043f3a85d4bdaf903596eea5809ce5561ff30403"
@@ -15808,8 +15923,8 @@
     },
     {
       "path": "apps/desktop/tests/health-offer.test.ts",
-      "bytes": 4535,
-      "sha256": "c44660e4ec283ca9450a77b809b1f4b1060066b12b231060786d0dfede57eba4"
+      "bytes": 4543,
+      "sha256": "9d1c90b57dffdd1bd44fae86e089aa8acb8a63e7db03dfbc04dbd2a83d3bbf61"
     },
     {
       "path": "apps/desktop/tests/hero-card-view.test.ts",
@@ -15928,8 +16043,8 @@
     },
     {
       "path": "apps/desktop/tests/live-idle-board-model.test.ts",
-      "bytes": 20236,
-      "sha256": "564a906df0e102a3f58aa2b5ce704f499248973ebf445d317f6d55eb5f67c106"
+      "bytes": 20762,
+      "sha256": "f4b814cd31b3bac98d68094ee82cd568bea23a76a4013c1ab3762002bb53b710"
     },
     {
       "path": "apps/desktop/tests/live-idle-board-render.test.ts",
@@ -16003,8 +16118,8 @@
     },
     {
       "path": "apps/desktop/tests/live.test.ts",
-      "bytes": 17661,
-      "sha256": "4b0ea7ff1cc10f938e6661446c92dde93930c8b3467a76f055509b57fdf9930f"
+      "bytes": 17267,
+      "sha256": "a82c9ce05253398cee3857a2d10714ea8b75b1ef2ec993f66ede90471087ba47"
     },
     {
       "path": "apps/desktop/tests/logs.test.ts",
@@ -16062,14 +16177,54 @@
       "sha256": "f294f465258d7f7591bc6220ad110f88e5b47d7722d8190119e5a57c67dc2f92"
     },
     {
-      "path": "apps/desktop/tests/minimap-recorder-model.test.ts",
-      "bytes": 2908,
-      "sha256": "476c13afa25ee3b5ef5838409c71927908615480776ed9a01d6d7185d0ef8920"
+      "path": "apps/desktop/tests/minimap-receiver.test.ts",
+      "bytes": 2201,
+      "sha256": "18e7fe6e886f12bcc4f692b88621af8c0cb111cffb5d71880a9c3a31d8ab21ab"
     },
     {
       "path": "apps/desktop/tests/objectiveAlert.test.ts",
       "bytes": 5503,
       "sha256": "ce1fc1fd21539fe84b274d96fd7a790426254f1dd676dd9fe2e29237a3b2b5de"
+    },
+    {
+      "path": "apps/desktop/tests/onboarding-checklist-render.test.ts",
+      "bytes": 6197,
+      "sha256": "9284cabe76d86b3de0aa108b13d9a95212cc8001ad32bbee87f6cfee7b8400f5"
+    },
+    {
+      "path": "apps/desktop/tests/onboarding-copy.test.ts",
+      "bytes": 2683,
+      "sha256": "3334ace0b581288bfe57dbfaedb397b854e9bb89f995c83213d201debab46e23"
+    },
+    {
+      "path": "apps/desktop/tests/onboarding-lock-keyboard.test.ts",
+      "bytes": 2279,
+      "sha256": "2f554b648b4ccafd73d52b14597edf02d3ff8c8779cbbd23b056c2e256f7ad52"
+    },
+    {
+      "path": "apps/desktop/tests/onboarding-lock-render.test.ts",
+      "bytes": 4128,
+      "sha256": "fd22458caa93497e59fce1376f67f805c9ec85ba65019a5d5664fe1078e2de59"
+    },
+    {
+      "path": "apps/desktop/tests/onboarding-mode-note.test.ts",
+      "bytes": 931,
+      "sha256": "2e511b8d9e0174d244e2ab9916baa7e6bb3638e189bc8257321770294bbdce56"
+    },
+    {
+      "path": "apps/desktop/tests/onboarding-model.test.ts",
+      "bytes": 16786,
+      "sha256": "b256ab3afb40b1368a343b0d584162d6c8fc55e3708d8797a8a5288f0071bc28"
+    },
+    {
+      "path": "apps/desktop/tests/onboarding-storage.test.ts",
+      "bytes": 3109,
+      "sha256": "afa944a783304b150f9cca329a112724477a76401692db5df9ef3dbedcf594ae"
+    },
+    {
+      "path": "apps/desktop/tests/onboarding-tsx.mjs",
+      "bytes": 1468,
+      "sha256": "b5c32c3bbf4b609a2a3790f8c1c9cd87c4e942ccbecdf83e2640fcd4461a46cc"
     },
     {
       "path": "apps/desktop/tests/opponents-model.test.mjs",
@@ -16243,8 +16398,8 @@
     },
     {
       "path": "apps/desktop/tests/shell-state.test.ts",
-      "bytes": 7348,
-      "sha256": "2212d33ba9885a744cfe4b7d0ad3a971c0ca7ba180dc47094ee8ef6f029f0375"
+      "bytes": 6815,
+      "sha256": "e1178def84e0b73625a8fa57ebd241dfaefa6c5b8309d7d7685437a849242f1d"
     },
     {
       "path": "apps/desktop/tests/show-hotkey.test.ts",
@@ -16262,9 +16417,14 @@
       "sha256": "accb912c3a9ede23c7089cc781b29886d4d6fa92c4b6023155988c47cac872f1"
     },
     {
+      "path": "apps/desktop/tests/support-tickets.test.ts",
+      "bytes": 4635,
+      "sha256": "866c3f4d3ab394205aaff85c095d76326320eca0d258ab214fafc3d42edb775f"
+    },
+    {
       "path": "apps/desktop/tests/support.test.ts",
-      "bytes": 4390,
-      "sha256": "1278c40efada49fd74290b67edaa279c4430b3cc370aff80f487e4fd280742cb"
+      "bytes": 5018,
+      "sha256": "ae18aa4792afad0b90a73b1b3ef6dd8e61bb9d3036432d89398efc92251064c6"
     },
     {
       "path": "apps/desktop/tests/support/slowStepReport.ts",
@@ -16363,8 +16523,8 @@
     },
     {
       "path": "apps/website/admin.html",
-      "bytes": 17504,
-      "sha256": "e36540ee984af13c6e8af11981dc11cb50123ea637d35218b5dccdea8e241d52"
+      "bytes": 24279,
+      "sha256": "aa9ee0ae6444cf037c3318fd53e6cbc1105d6846ffecdccc5520feb016f05fce"
     },
     {
       "path": "apps/website/assets/brand/icon-bowl-red.svg",
@@ -16468,13 +16628,13 @@
     },
     {
       "path": "apps/website/changelog.html",
-      "bytes": 48970,
-      "sha256": "af254c36e0162103966f5d9d2c05bed92419470e855d10d26b01f8295775a68f"
+      "bytes": 57482,
+      "sha256": "953075499853a2c58871a3053db1170ae979872f4e4c0477f75c0abb97cbe70a"
     },
     {
       "path": "apps/website/css/admin.css",
-      "bytes": 12020,
-      "sha256": "a315fd7fe07d72781fd7febe60ba1610239c8dc6db71e3522e1196a588868ef7"
+      "bytes": 14299,
+      "sha256": "f6882c8f71801fc9260b91aff1fc3785f18af62c478950371dbc6c9ecfe17e2d"
     },
     {
       "path": "apps/website/css/register.css",
@@ -16502,9 +16662,14 @@
       "sha256": "07bddd35f8afcb5930a504bfb5232e8a10da591b5c8acf1c50fe669ae739dff5"
     },
     {
+      "path": "apps/website/js/admin-tickets.js",
+      "bytes": 17057,
+      "sha256": "ac2bfd6035a2597f0cd74e720342fc955d4b86a06803d536f9d59450d6aedc49"
+    },
+    {
       "path": "apps/website/js/admin.js",
-      "bytes": 27994,
-      "sha256": "eeea5d1573e1ac7cb463878f24a319e4aada6355e9246009d5f0b3ae75e8eee3"
+      "bytes": 28464,
+      "sha256": "cc09ebcba53c38a9a4dce483504f32ca3d561b217c5b25b0f807d7675edca7d6"
     },
     {
       "path": "apps/website/js/analytics.js",
@@ -16613,8 +16778,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 490331,
-      "sha256": "442b19bb5a6998f2de98170e74724989b73932f246a979c174a106eedfcf7b4f"
+      "bytes": 493836,
+      "sha256": "50356f01cafb147c117cedb7211bf7be228ac692c864bfa3685e7a8e8f1682ea"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -16723,8 +16888,8 @@
     },
     {
       "path": "contracts/product-needs.json",
-      "bytes": 16167,
-      "sha256": "fa32c7e3c525f0a5e9e04237d6699571146f119554e2a8fc1a4c101579b40496"
+      "bytes": 16148,
+      "sha256": "376e1cba85ada6946671775562289259e8cbe442ec3b33ae80856a878ef10695"
     },
     {
       "path": "contracts/replay-bundle.schema.json",
@@ -16738,8 +16903,8 @@
     },
     {
       "path": "contracts/requirements.json",
-      "bytes": 657445,
-      "sha256": "a2480f84dd603ab896409fe5a438a4f6dc400149cecd519fac9a5469a75f1728"
+      "bytes": 653630,
+      "sha256": "02c0e74c28bb4c979c1cafb4ff1a120a2ea7ea7c9c9510d51c2b5bde0085ca1b"
     },
     {
       "path": "contracts/runtime-status.schema.json",
@@ -18098,8 +18263,8 @@
     },
     {
       "path": "docs/data/README.md",
-      "bytes": 9452,
-      "sha256": "78ff4f478c4d1d3f601e06195f8e53e9f6a489e90e8b01069e9b57456d204c1c"
+      "bytes": 9569,
+      "sha256": "7d930c871e518150bec891dbc6dadd220a14e1de659fe39175acaca7606355da"
     },
     {
       "path": "docs/data/capture-findings.json",
@@ -18148,13 +18313,13 @@
     },
     {
       "path": "docs/data/support-ticket-fields.json",
-      "bytes": 6014,
-      "sha256": "fd3b00161887fae1b4985841868dd7a612822bcdd1ce3daa353cd38d01c667bc"
+      "bytes": 6055,
+      "sha256": "2637ebe78496829a54aa2efe1e5b1f231c4bd90ba3e3fdd48d1f97a20ce347ea"
     },
     {
       "path": "docs/delivery/AGENT-WORKFLOW.md",
-      "bytes": 31670,
-      "sha256": "e29f04cb96644fe40416e275ea5f2078b77ed2d8daa54346fd5a722d3246edff"
+      "bytes": 32029,
+      "sha256": "e201d03d887d4d226db1febfbcc70b225e68702c33debe88dacfbd73a1a2f12a"
     },
     {
       "path": "docs/delivery/M0-PLAN.md",
@@ -18173,8 +18338,8 @@
     },
     {
       "path": "docs/delivery/SPRINT-ROADMAP.md",
-      "bytes": 39549,
-      "sha256": "3e203fe3ec258f18691dd4589416aaa4154b8db2955259e7e6da8b24ba3b0c12"
+      "bytes": 39594,
+      "sha256": "39c27555a068482a2a18be409393e0a542d47aa9adbfe6805af369b9fda95894"
     },
     {
       "path": "docs/delivery/evidence/m1-live-2026-11-11-draft.png",
@@ -18243,8 +18408,8 @@
     },
     {
       "path": "docs/design/ANALYTICS-HOST-API.md",
-      "bytes": 15686,
-      "sha256": "d76d35b069cf3449c14b5d0602e33e213b0d8b450084ca08c2b288de84dc7ece"
+      "bytes": 12065,
+      "sha256": "c72d7d9dd68973eadd9ef50cdd95d7831f939e35388ce24ce619a25d7d8d8c16"
     },
     {
       "path": "docs/design/ANALYTICS-LAYOUT-IMPLEMENTATION.md",
@@ -18283,8 +18448,8 @@
     },
     {
       "path": "docs/design/GSI-INTAKE-SPEC.md",
-      "bytes": 30948,
-      "sha256": "68be6f30ddffb6b667ce6524fbe322d020541c741f313069750538f1f5c188d6"
+      "bytes": 33216,
+      "sha256": "2398f5db5416383c97c55aea5faa6af8dbe6fe909afcadb40e0059b61dad1a0e"
     },
     {
       "path": "docs/design/HERO-BENCHMARKS.md",
@@ -18298,8 +18463,8 @@
     },
     {
       "path": "docs/design/KOHBOR-LAB.md",
-      "bytes": 51856,
-      "sha256": "58857281496f2f26074b50bb5d631df11797cc0d5fdc28b46769c133ce8c25f2"
+      "bytes": 48070,
+      "sha256": "5d21386a775a63043186017c826a1b873c8485252f164924a1eb0f54b451b7c3"
     },
     {
       "path": "docs/design/LANE-EXPECTATION.md",
@@ -18308,8 +18473,8 @@
     },
     {
       "path": "docs/design/MEDIA-PACK-SPEC.md",
-      "bytes": 28765,
-      "sha256": "36a3e45df7a03f685efdf7db70d654a3a26e56467ffe8358aee9e7cac2fe3619"
+      "bytes": 29315,
+      "sha256": "500ca5f448c57bf6a8e21b1c724e010e9bf628fd2f944e51995e99eca1f384de"
     },
     {
       "path": "docs/design/MINIMAP-RUNE-ROSHAN-OVERLAY.md",
@@ -18378,8 +18543,8 @@
     },
     {
       "path": "docs/design/SDD.md",
-      "bytes": 42299,
-      "sha256": "11da18fac761d75ab333c485c07268aef368ddd6b6f8eccf4b7e2ecd2f8ba9f8"
+      "bytes": 42288,
+      "sha256": "daddb903c2a1f78d4b69b3450cbf6f532f041e4ee246b61c5461214c9abf9ec2"
     },
     {
       "path": "docs/design/SHARING-MODEL-REVIEW.md",
@@ -18753,8 +18918,8 @@
     },
     {
       "path": "docs/domains/account/CARD.md",
-      "bytes": 8210,
-      "sha256": "efe4026de953cc68c4db93cc3a1996109afcd499c27948ca64c3e1b942883455"
+      "bytes": 8528,
+      "sha256": "9ce990f9f6955de540df21d2a6626c4f64b8a1b4747d7700fb17073c0ce0a043"
     },
     {
       "path": "docs/domains/account/state.json",
@@ -18783,8 +18948,8 @@
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
-      "bytes": 12244,
-      "sha256": "8841f71f33a6573488ef7f65cd43ba0f8bfaf01f62191a5d53f4ba8b0cfdfca6"
+      "bytes": 12483,
+      "sha256": "b485f76b7efd9e0e43672488a1a28127d7f087a063faa7dd87cbb7ca9255c9ca"
     },
     {
       "path": "docs/domains/events-audio/state.json",
@@ -18808,8 +18973,8 @@
     },
     {
       "path": "docs/domains/host-core/CARD.md",
-      "bytes": 8556,
-      "sha256": "c1f5a3fee1230e4c318713f037b2fa1314a80fc3533e0c2ddf06ccab409f49d3"
+      "bytes": 8335,
+      "sha256": "e122c66f963969931ce8572c75472fc7e2f451e72446ec9bf8fd48cf8b3ae111"
     },
     {
       "path": "docs/domains/host-core/state.json",
@@ -18828,8 +18993,8 @@
     },
     {
       "path": "docs/domains/online-services/CARD.md",
-      "bytes": 5764,
-      "sha256": "bac4751b9dd434c0672538fdd3a7b0254b76ebd99e4b3cba292aea67361864aa"
+      "bytes": 5806,
+      "sha256": "127bf982b5484931f62008ab6e096ad9f4b53dc6228f8166f688ff687328f29b"
     },
     {
       "path": "docs/domains/online-services/state.json",
@@ -18848,8 +19013,8 @@
     },
     {
       "path": "docs/domains/ui-overlay/CARD.md",
-      "bytes": 10855,
-      "sha256": "17b1a41342d9b049689fce46a4723588d7148c7b78ca2d387ad7ab88d68e2347"
+      "bytes": 11377,
+      "sha256": "c12ed9a3af2c1d5b7b005817e39181c207775f89d08322d06555356e9636c59b"
     },
     {
       "path": "docs/domains/ui-overlay/state.json",
@@ -18858,13 +19023,13 @@
     },
     {
       "path": "docs/domains/vision-risk/CARD.md",
-      "bytes": 8204,
-      "sha256": "e145a434a222c87a16f608160c0ffa90e1e43a320bfc885af77399672d7bea4c"
+      "bytes": 8431,
+      "sha256": "6cbdbb37c63ea4e48d222f2977ad48a342f2134ad626360a9f1e9d87461861b4"
     },
     {
       "path": "docs/domains/vision-risk/state.json",
-      "bytes": 6251,
-      "sha256": "8c7f89be47968f6ad648d8de6177b4962ef35128af26de36e5fcce1505c0b587"
+      "bytes": 6054,
+      "sha256": "56fd788a76555ae6352d85b267d730b855694304d6c3e404a80662d52ea41582"
     },
     {
       "path": "docs/examples/game-data-manifest.sample.json",
@@ -18893,13 +19058,13 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 59423,
-      "sha256": "021692ac439c0bd74b39e98ccea1cb9e51599f764fa4baab96363b3f9e8f6377"
+      "bytes": 59718,
+      "sha256": "12f502da887c71b4252b7d719a8213b83ca00368a7e0d4b0ba0b28e63c4ab35d"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 336532,
-      "sha256": "8c93436f65bdb40b69239ba6c1ba71c27a850fb05dcba34f73a69b505fa269d0"
+      "bytes": 342077,
+      "sha256": "973a392f8bc56bbecd9678dad901f2b4042f3ad8eeb0cbcbe0451f9f5f56ad31"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -19168,8 +19333,8 @@
     },
     {
       "path": "docs/product/PRD.md",
-      "bytes": 22142,
-      "sha256": "e84445c778ddbbf6ddc93de6f510997098cc98e94b72e0fe21e8b80bd3f24abb"
+      "bytes": 22133,
+      "sha256": "d025fc8a1c3cbd0ce6d518bc6ff9913f7eeb4157ff9d939f41fd279223fa6904"
     },
     {
       "path": "docs/product/USE-CASES.md",
@@ -19188,28 +19353,28 @@
     },
     {
       "path": "docs/quality/TEST-PLAN.md",
-      "bytes": 22098,
-      "sha256": "534f619b9bc2122e20712fcff9f90d9e767fc8424134239c9a53ec5a633ee716"
+      "bytes": 21854,
+      "sha256": "8e79d5492e20947e83604e09ec33f011359f0c4dc8f21ee651f38163b90c781c"
     },
     {
       "path": "docs/quality/UAT-PLAN.md",
-      "bytes": 11547,
-      "sha256": "4658ea78aab9451ee157c944818c4d8b0270b38fc67ebe2ef9f17cd98dc2e7c5"
+      "bytes": 11132,
+      "sha256": "8fb9691455850df81fdb8f382fe827967bda337a0fc4d9858efa5c7835713680"
     },
     {
       "path": "docs/requirements/RTM.csv",
-      "bytes": 119293,
-      "sha256": "3d8c56b6621afb5c42f3ace686a4cb102554dc5d4fde829937896461bb4404e1"
+      "bytes": 118551,
+      "sha256": "2d0456b18a8a7d903824b0e7da425ffd299dbc965a32952d7ae4798351d041fc"
     },
     {
       "path": "docs/requirements/SRS.md",
-      "bytes": 460488,
-      "sha256": "12978a913524e23fcdc7ce2defbc11db89e2d09a4e31aa3f24033f86b44bc619"
+      "bytes": 458128,
+      "sha256": "c25f9a50eb9818f38148cb100a504667173e6c2972f58e7a3d1077ac871f19ca"
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
-      "bytes": 50515,
-      "sha256": "c541a5da82faadd7dee0ae55eb885c7624efedd89c58e0d5c95960f3e7841a18"
+      "bytes": 54293,
+      "sha256": "eb0d43cb1217b3113d8ec00951e6e529043248cbb11e21e4b5b40169bfb1cbfe"
     },
     {
       "path": "fixtures/audio-outcome-admitted-valid.json",
@@ -19973,8 +20138,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 18326,
-      "sha256": "f12b6ca48536bdc7ebbd587e88165a28d973916219146925b8a62d1bd6618882"
+      "bytes": 20307,
+      "sha256": "0dd31b8c2b140390372293762a7eb7f0327ab0a6777ef450c2abbf7827e443fd"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -19995,6 +20160,11 @@
       "path": "supabase/functions/_shared/session.ts",
       "bytes": 975,
       "sha256": "ec9f86e15299def53c4715df17e81d4fc18f20e1328e4fadf5de3056a5c2c361"
+    },
+    {
+      "path": "supabase/functions/_shared/support.ts",
+      "bytes": 1897,
+      "sha256": "e2b2a8b879fa14757f2415530f0aaae0c20816b6ed8d0317ff56d6b1a56827ff"
     },
     {
       "path": "supabase/functions/alpha-admin/index.ts",
@@ -20092,6 +20262,46 @@
       "sha256": "cd446ec41a3aaea368ce94329e43dbe8037ff50089e50cf3fc19f339aa44b653"
     },
     {
+      "path": "supabase/functions/support-admin/handler.ts",
+      "bytes": 5553,
+      "sha256": "e5cfd889264471724e8d92a7f03687c62d187e7f31b18fa9ce3bbe0ff3c7dd68"
+    },
+    {
+      "path": "supabase/functions/support-admin/index.ts",
+      "bytes": 2403,
+      "sha256": "3ac23a4f493859c98204cff85f3bcf8c3851dd89635adc105ecdf427124e4c98"
+    },
+    {
+      "path": "supabase/functions/support-prune/index.ts",
+      "bytes": 1064,
+      "sha256": "825aa437c1a4c73d1824f63926e557c0a0506ef59b028c89dc5eebf48a709b10"
+    },
+    {
+      "path": "supabase/functions/support-prune/run.ts",
+      "bytes": 814,
+      "sha256": "9a3192da772037b4e319794949bd979d2e38c646f8d19c4f234de29ff3276d1d"
+    },
+    {
+      "path": "supabase/functions/support-ticket/handler.ts",
+      "bytes": 6410,
+      "sha256": "deb07fd3560cc16d0a6d6cd5ad829f8f54a05be146e2381b7f286131a036ea79"
+    },
+    {
+      "path": "supabase/functions/support-ticket/index.ts",
+      "bytes": 1612,
+      "sha256": "dad19d1235a3cfeb82c3cb239722bb3ad69d7a1fd17d01042f17bd22c4bec5e9"
+    },
+    {
+      "path": "supabase/functions/support-ticket/validate.test.mjs",
+      "bytes": 11020,
+      "sha256": "a557c7e19092d035724d4acecaa57edbc8f5d7edb2b127921a60de65cddf8619"
+    },
+    {
+      "path": "supabase/functions/support-ticket/validate.ts",
+      "bytes": 13200,
+      "sha256": "d795ea3ec8f740ef896e30ddaba57758c434b691afb31d52623abbb3f353bd88"
+    },
+    {
       "path": "supabase/sql/20261122040048_supabase_close_data_api.sql",
       "bytes": 1120,
       "sha256": "a6d7932ba6fed99f0001b5ec3bc5d7d90e92221d2ba1f5b53a4d390eccbd42f5"
@@ -20187,6 +20397,11 @@
       "sha256": "4a5aa1fc30e6b3785dea563a58f5d9b1763c5f297278fa2652e7cb4fadaaccb0"
     },
     {
+      "path": "supabase/sql/20261224020000_support_tickets.sql",
+      "bytes": 43059,
+      "sha256": "f0bc07fa0d8c62c864b8a9a50ff4fa320b01d9c042ebe9fdbf69d034c7d45e98"
+    },
+    {
       "path": "supabase/sql/tests/kohbor_devices.test.sql",
       "bytes": 4787,
       "sha256": "98bf5c8407047c80e323c5edb83f9b0ea43522672aa1f6de7bb1d0bb60f51e67"
@@ -20195,6 +20410,11 @@
       "path": "supabase/sql/tests/measure_usage.test.sql",
       "bytes": 5282,
       "sha256": "58cd13d65d88362072b2052d038e5ffa2a02c565069cf3a743ee570945954543"
+    },
+    {
+      "path": "supabase/sql/tests/support_tickets.test.sql",
+      "bytes": 18014,
+      "sha256": "7d26aa5e468a27203f72e4654b08a80405ca7ac1360eacf1c85da7aac89da26d"
     },
     {
       "path": "supabase/tools/make-invite-codes.mjs",
@@ -20250,6 +20470,11 @@
       "path": "tools/banner-warmup/gen-warmup.mjs",
       "bytes": 6602,
       "sha256": "3b676a3b9b15a6209950b4ccc16186c0abfcb85e27034b6f8509f2ad131de587"
+    },
+    {
+      "path": "tools/board.py",
+      "bytes": 9330,
+      "sha256": "49c0dfee026fb9b1867f2b5105d3f412ece2eebdeed2f987307b18344b21a3bf"
     },
     {
       "path": "tools/build_diagram_atlas.py",
@@ -20662,6 +20887,11 @@
       "sha256": "6723d935acca16002b1561e58dab5d5ebbfad016a12855169eb4514ed6c2e4f4"
     },
     {
+      "path": "tools/tests/test_board.py",
+      "bytes": 4922,
+      "sha256": "f340b0532a90b3e5d5edbd19adf70bfcb47838527da72fad360b28e9c1b13284"
+    },
+    {
       "path": "tools/tests/test_check_claim_scope.py",
       "bytes": 26873,
       "sha256": "d0374ad8cb8cd2eb11b5ca1404bf4732bdda12a3cb358c8c323051c9d543ebd8"
@@ -20807,6 +21037,11 @@
       "sha256": "7a238f958811260c56b02b97e816ca014b04cad46d303462039b40998e29f271"
     },
     {
+      "path": "tools/tests/test_update_manifest_branch.py",
+      "bytes": 4431,
+      "sha256": "7021f68fe8df05e0e3fe684bc73c304c4f7b4966924a478829baabc04f8ecc6c"
+    },
+    {
       "path": "tools/tests/test_validate_agents.py",
       "bytes": 31592,
       "sha256": "46f082fddcc579af92232597f543e861011677aea7e7dcef65337bc7d81f9f11"
@@ -20823,8 +21058,8 @@
     },
     {
       "path": "tools/update_manifest.py",
-      "bytes": 11699,
-      "sha256": "0c5aed902493b0d6f505b6063926afcffef6a30c0a5078395a5d041099a311d2"
+      "bytes": 13828,
+      "sha256": "5ac3c53a1c3668f9815bf0ec1c31de3c197d6c2f0f9c067d675c5e31e93875f2"
     },
     {
       "path": "tools/validate_agents.py",

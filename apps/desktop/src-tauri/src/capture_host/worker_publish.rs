@@ -204,10 +204,6 @@ where
         payload["phase_detail"] = json!(self.phase_detail.as_deref());
         payload["grab_ms_mean"] = json!(self.grab_duration.mean_ms(now));
         payload["analysis_ms_mean"] = json!(self.analysis_duration.mean_ms(now));
-        #[cfg(feature = "lab")]
-        {
-            payload["minimap_recording"] = json!(crate::lab::minimap_recorder::recording_enabled());
-        }
         if self.last_logged_status != Some((phase, phase_reason)) {
             self.last_logged_status = Some((phase, phase_reason));
             crate::log_info!(
@@ -219,6 +215,7 @@ where
             );
         }
         if now.saturating_duration_since(self.last_info_summary) >= Duration::from_secs(30) {
+            let stream = stream_counts(&lock(frame_subscribers()));
             crate::log_info!(
                 "capture_host",
                 "summary",
@@ -231,6 +228,9 @@ where
                 cycle_ms_max = self.cycle_duration.max_ms(now),
                 lookup_ms_mean = self.lookup_duration.mean_ms(now),
                 timeouts_per_s = self.grab_timeouts.rate(now),
+                frame_subscribers = stream.0,
+                frames_in_flight = stream.1,
+                frames_skipped = stream.2,
                 phase = phase
             );
             self.last_info_summary = now;

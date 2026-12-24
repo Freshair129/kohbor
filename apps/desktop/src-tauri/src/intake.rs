@@ -198,6 +198,13 @@ pub struct Shared {
     sequence: u64,
     last_admitted: Option<(Instant, Outcome)>,
     auth_reject_log: AuthRejectLogLimiter,
+    /// Arrival of the latest request with a wrong token in this run (first-use setup facts).
+    last_auth_rejected: Option<Instant>,
+    /// Hash of the owned configuration as recorded in settings: at startup and after each setup.
+    config_sha256: Option<String>,
+    /// Hash of the owned configuration that a payload has been admitted for. Persisted in
+    /// `runtime-state.json`, so "data has arrived" survives a restart.
+    first_data_config_sha256: Option<String>,
     last_loadout: OwnLoadout,
     /// Every other GSI field of the latest admitted payload (own-snapshot 2.3.0 `observed`); memory only.
     last_observed: Option<ObservedExtras>,
@@ -402,12 +409,22 @@ fn single_component(name: &str) -> bool {
     )
 }
 
-/// Find exactly one game installation among the given Steam libraries.
+/// Where the game is, with the three ways of not finding it kept apart for first-use setup.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum GameLookup {
+    Found(PathBuf),
+    /// No Steam installation is registered for this Windows account.
+    SteamMissing,
+    NotFound,
+    Multiple,
+}
+
+/// Look for exactly one game installation among the given Steam libraries.
 ///
 /// The Steam path in the registry and the same library listed in
 /// `libraryfolders.vdf` usually differ in case and separators, so candidates are
 /// compared by their resolved location, not by spelling.
-fn find_game(libraries: impl IntoIterator<Item = PathBuf>) -> Result<PathBuf, &'static str> {
+fn search_libraries(libraries: impl IntoIterator<Item = PathBuf>) -> GameLookup {
     let mut found: Vec<(PathBuf, PathBuf)> = Vec::new();
     for lib in libraries {
         if !lib.is_absolute() {
@@ -438,26 +455,38 @@ fn find_game(libraries: impl IntoIterator<Item = PathBuf>) -> Result<PathBuf, &'
         }
     }
     match found.as_slice() {
-        [(_, game)] => Ok(game.clone()),
+        [] => GameLookup::NotFound,
+        [(_, game)] => GameLookup::Found(game.clone()),
+        _ => GameLookup::Multiple,
+    }
+}
+
+/// `search_libraries` as setup reports it: one code for every way of not finding the game.
+pub(crate) fn find_game(
+    libraries: impl IntoIterator<Item = PathBuf>,
+) -> Result<PathBuf, &'static str> {
+    match search_libraries(libraries) {
+        GameLookup::Found(game) => Ok(game),
         _ => Err("GSI_GAME_NOT_FOUND"),
     }
 }
 
-/// Locate exactly one game installation (GSI-INTAKE-SPEC §2.1).
-pub fn locate_game() -> Result<PathBuf, &'static str> {
+/// The lookup for `libraries`, where `None` means no Steam installation.
+pub(crate) fn look_up_libraries(libraries: Option<Vec<PathBuf>>) -> GameLookup {
+    libraries.map_or(GameLookup::SteamMissing, search_libraries)
+}
+
+/// The Steam libraries of the current user; `None` when no Steam installation is registered.
+fn steam_libraries() -> Option<Vec<PathBuf>> {
     #[cfg(windows)]
     let steam: PathBuf = {
         let hkcu = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER);
-        let key = hkcu
-            .open_subkey(r"Software\Valve\Steam")
-            .map_err(|_| "GSI_GAME_NOT_FOUND")?;
-        let p: String = key
-            .get_value("SteamPath")
-            .map_err(|_| "GSI_GAME_NOT_FOUND")?;
+        let key = hkcu.open_subkey(r"Software\Valve\Steam").ok()?;
+        let p: String = key.get_value("SteamPath").ok()?;
         PathBuf::from(p)
     };
     #[cfg(not(windows))]
-    let steam: PathBuf = return Err("GSI_GAME_NOT_FOUND");
+    let steam: PathBuf = return None;
     let mut libs = vec![steam.clone()];
     if let Ok(text) = fs::read_to_string(steam.join("steamapps/libraryfolders.vdf")) {
         for line in text.lines() {
@@ -469,11 +498,26 @@ pub fn locate_game() -> Result<PathBuf, &'static str> {
             }
         }
     }
-    find_game(libs)
+    Some(libs)
+}
+
+/// Locate exactly one game installation (GSI-INTAKE-SPEC §2.1).
+pub fn locate_game() -> Result<PathBuf, &'static str> {
+    steam_libraries().map_or(Err("GSI_GAME_NOT_FOUND"), find_game)
+}
+
+/// `locate_game` with the reason kept.
+pub(crate) fn look_up_game() -> GameLookup {
+    look_up_libraries(steam_libraries())
 }
 
 fn gsi_dir(game: &Path) -> PathBuf {
     game.join("game/dota/cfg/gamestate_integration")
+}
+
+/// The owned configuration file below a game directory.
+pub(crate) fn owned_config_path(game: &Path) -> PathBuf {
+    gsi_dir(game).join(owned_config_name())
 }
 
 fn owned_config_name() -> String {
@@ -734,6 +778,13 @@ impl Shared {
             (Some(k), None) => (SessionTracker::new(k), true),
             (None, _) => (SessionTracker::new([0; 32]), false),
         };
+        let config_sha256 = load_settings(&data_dir)["gsi"]["config_sha256"]
+            .as_str()
+            .map(str::to_owned);
+        let first_data_config_sha256 = rt
+            .as_ref()
+            .and_then(|v| v["first_data_config_sha256"].as_str())
+            .map(str::to_owned);
         let token = if secret_ok {
             token_from(&data_dir)
         } else {
@@ -753,6 +804,9 @@ impl Shared {
             sequence: 0,
             last_admitted: None,
             auth_reject_log: AuthRejectLogLimiter::default(),
+            last_auth_rejected: None,
+            config_sha256,
+            first_data_config_sha256,
             last_loadout: OwnLoadout::unknown(),
             last_observed: None,
             blink: crate::booster::BlinkDetector::default(),
@@ -937,7 +991,8 @@ impl Shared {
     fn persist_runtime(&self) {
         let v = json!({"schema_version": "1.0.0", "source_generation": self.generation,
                        "sessions": self.sessions.persisted(),
-                       "last_finished_match": self.last_finished_match});
+                       "last_finished_match": self.last_finished_match,
+                       "first_data_config_sha256": self.first_data_config_sha256});
         if write_json_atomic(&runtime_path(&self.data_dir), &v).is_err() {
             crate::log_warn!(
                 "gsi",
@@ -960,6 +1015,29 @@ impl Shared {
         self.last_objective_diagnostic = None;
         self.reset_detector();
         self.persist_runtime();
+    }
+
+    pub(crate) fn data_dir(&self) -> &Path {
+        &self.data_dir
+    }
+
+    /// Whether a payload has been admitted for the current owned configuration.
+    pub(crate) fn first_data_seen(&self) -> bool {
+        self.config_sha256.is_some() && self.first_data_config_sha256 == self.config_sha256
+    }
+
+    /// Time since the latest wrong token in this run; `None` when there was none.
+    pub(crate) fn auth_rejected_age_ms_at(&self, now: Instant) -> Option<u64> {
+        self.last_auth_rejected
+            .map(|at| duration_ms(now.saturating_duration_since(at)).min(MAX_SAFE_INTEGER_MS))
+    }
+
+    /// Record, once per owned configuration, that data has arrived for it.
+    fn record_first_data(&mut self) {
+        if self.config_sha256.is_some() && !self.first_data_seen() {
+            self.first_data_config_sha256 = self.config_sha256.clone();
+            self.persist_runtime();
+        }
     }
 
     /// Own snapshot (own-snapshot 2.3.0) for the latest admitted payload.
@@ -1155,63 +1233,6 @@ impl Shared {
         view
     }
 
-    /// Read-only projection for Lab's minimap recorder. It is available only for a fresh,
-    /// verified live payload. A known match ID reuses the same install-keyed session hash as
-    /// match history; an absent ID leaves the hash unknown so the recorder marks its epoch
-    /// fallback explicitly instead of reusing stale match identity.
-    #[cfg(feature = "lab")]
-    pub(crate) fn minimap_recorder_snapshot_at(
-        &self,
-        now: Instant,
-    ) -> Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot> {
-        let epoch = self.epoch?;
-        if self.last_age_ms_at(now)? > FRESH_MAX_AGE_MS
-            || self.phase != Some(Phase::Live)
-            || self.ownership != Some(Ownership::Verified)
-        {
-            return None;
-        }
-        let Some((_, Outcome::Admitted(admitted))) = self.last_admitted.as_ref() else {
-            return None;
-        };
-        if admitted.phase != Phase::Live || admitted.ownership != Ownership::Verified {
-            return None;
-        }
-        let match_hash = admitted.match_id.as_ref().and_then(|_| {
-            self.sessions
-                .current()
-                .filter(|session| session.epoch == epoch)
-                .map(|session| session.match_key.clone())
-        });
-        Some(crate::lab::minimap_recorder::RecorderIntakeSnapshot {
-            session_epoch: epoch,
-            match_hash,
-            game_clock_seconds: admitted
-                .map
-                .clock_time
-                .value()
-                .copied()
-                .filter(|seconds| *seconds >= 0),
-            team_side: admitted.team.map(|team| match team {
-                Team::Radiant => crate::hero_stats::counters::Side::Radiant,
-                Team::Dire => crate::hero_stats::counters::Side::Dire,
-            }),
-            own_hero_x: self
-                .last_observed
-                .as_ref()
-                .and_then(|observed| observed.hero.xpos.value().copied()),
-            own_hero_y: self
-                .last_observed
-                .as_ref()
-                .and_then(|observed| observed.hero.ypos.value().copied()),
-            own_hero_alive: admitted.hero.alive.value().copied(),
-            map_paused: self
-                .last_observed
-                .as_ref()
-                .and_then(|observed| observed.map.paused.value().copied()),
-        })
-    }
-
     /// The session epoch belongs to this payload's game: the payload names its match, or the
     /// session is a local one. A missing id inside a match that has one is not evidence.
     fn identifies_game(&self, admitted: &Admitted) -> bool {
@@ -1337,6 +1358,7 @@ impl Shared {
         };
         let presented = body.pointer("/auth/token").and_then(Value::as_str);
         if !presented.is_some_and(|t| token_matches(&token, t)) {
+            self.last_auth_rejected = Some(arrival);
             match self.auth_reject_log.observe(arrival) {
                 AuthRejectLogAction::First => crate::log_warn!(
                     "gsi",
@@ -1603,6 +1625,7 @@ impl Shared {
             _ => None,
         };
         self.last_admitted = Some((arrival, outcome));
+        self.record_first_data();
         self.last_loadout = loadout;
         self.last_observed = observed_extras;
         if self.phase != previous_phase {
@@ -1955,7 +1978,7 @@ impl Runtime {
         *lock(&self.game_root) = Some(root);
     }
 
-    fn game_root(&self) -> Option<PathBuf> {
+    pub(crate) fn game_root(&self) -> Option<PathBuf> {
         lock(&self.game_root).clone()
     }
 
@@ -2127,16 +2150,28 @@ impl Runtime {
             data_blocks: &DATA_BLOCKS,
         };
         let text = cfg.render().map_err(|_| "GSI_CONFIG_WRITE_FAILED")?;
+        let written_sha256 = sha256_hex(text.as_bytes());
+        // A deleted or edited file that is written again can have the recorded bytes (same
+        // port and token), so the hash alone cannot show that it was gone.
+        let was_on_disk =
+            fs::read(&target).is_ok_and(|existing| sha256_hex(&existing) == written_sha256);
         atomic::write(&target, text.as_bytes()).map_err(|_| "GSI_CONFIG_WRITE_FAILED")?;
+        if !was_on_disk {
+            let mut s = lock(&self.shared);
+            if s.first_data_config_sha256.take().is_some() {
+                s.persist_runtime();
+            }
+        }
         settings["revision"] = json!(revision);
         settings["gsi"] = json!({
             "game_dir": game.to_string_lossy(),
             "port": port,
-            "config_sha256": sha256_hex(text.as_bytes()),
+            "config_sha256": written_sha256,
             "token_ref": "dpapi:gsi-token",
         });
         write_json_atomic(&settings_path(&dir), &settings)
             .map_err(|_| "GSI_CONFIG_WRITE_FAILED")?;
+        lock(&self.shared).config_sha256 = Some(written_sha256);
         Ok(port)
     }
 }
@@ -2671,90 +2706,6 @@ mod tests {
         assert_eq!(s.accept(&menu("x"), Instant::now(), None), 401);
         assert!(s.last_admitted.is_none());
         assert_eq!(s.snapshot()["availability"], "unknown");
-    }
-
-    #[cfg(feature = "lab")]
-    #[test]
-    fn minimap_recorder_snapshot_returns_current_hashed_match_clock_and_side_only_while_fresh_live()
-    {
-        let mut shared = shared_with_token();
-        let token = shared.token.clone().unwrap();
-        let mut live = in_game(&token);
-        live["map"]["matchid"] = json!("8000000001");
-        live["map"]["clock_time"] = json!(321);
-        live["map"]["paused"] = json!(false);
-        live["hero"]["xpos"] = json!(1234);
-        live["hero"]["ypos"] = json!(-4321);
-        live["hero"]["alive"] = json!(true);
-        let received_at = Instant::now();
-        assert_eq!(shared.accept(&live, received_at, Some(owner())), 200);
-
-        let snapshot = shared
-            .minimap_recorder_snapshot_at(received_at + Duration::from_millis(20))
-            .expect("fresh live GSI provides a recorder snapshot");
-        assert_eq!(snapshot.session_epoch, shared.epoch.unwrap());
-        assert_eq!(snapshot.game_clock_seconds, Some(321));
-        assert_eq!(snapshot.own_hero_x, Some(1234));
-        assert_eq!(snapshot.own_hero_y, Some(-4321));
-        assert_eq!(snapshot.own_hero_alive, Some(true));
-        assert_eq!(snapshot.map_paused, Some(false));
-        assert_eq!(
-            snapshot.team_side,
-            Some(crate::hero_stats::counters::Side::Radiant)
-        );
-        assert_eq!(
-            snapshot.match_hash.as_deref(),
-            shared
-                .sessions
-                .current()
-                .map(|session| session.match_key.as_str())
-        );
-        assert_ne!(snapshot.match_hash.as_deref(), Some("8000000001"));
-        assert!(!format!("{snapshot:?}").contains("8000000001"));
-
-        let mut missing_match_id = live.clone();
-        missing_match_id["map"]
-            .as_object_mut()
-            .unwrap()
-            .remove("matchid");
-        assert_eq!(
-            shared.accept(
-                &missing_match_id,
-                received_at + Duration::from_millis(100),
-                Some(owner())
-            ),
-            200
-        );
-        let fallback = shared
-            .minimap_recorder_snapshot_at(received_at + Duration::from_millis(120))
-            .expect("fresh live GSI with an existing epoch provides the fallback snapshot");
-        assert_eq!(fallback.session_epoch, snapshot.session_epoch);
-        assert_eq!(fallback.match_hash, None);
-        assert_eq!(fallback.game_clock_seconds, Some(321));
-
-        let mut unknown = missing_match_id;
-        unknown["hero"].as_object_mut().unwrap().remove("xpos");
-        unknown["hero"].as_object_mut().unwrap().remove("ypos");
-        unknown["hero"].as_object_mut().unwrap().remove("alive");
-        unknown["map"].as_object_mut().unwrap().remove("paused");
-        assert_eq!(
-            shared.accept(
-                &unknown,
-                received_at + Duration::from_millis(200),
-                Some(owner())
-            ),
-            200
-        );
-        let unknown_snapshot = shared
-            .minimap_recorder_snapshot_at(received_at + Duration::from_millis(220))
-            .expect("fresh live payload still admits a recorder snapshot");
-        assert_eq!(unknown_snapshot.own_hero_x, None);
-        assert_eq!(unknown_snapshot.own_hero_y, None);
-        assert_eq!(unknown_snapshot.own_hero_alive, None);
-        assert_eq!(unknown_snapshot.map_paused, None);
-        assert!(shared
-            .minimap_recorder_snapshot_at(received_at + Duration::from_millis(2_301))
-            .is_none());
     }
 
     fn with_minimap(mut body: Value, clock: i64, heroes: &[(&str, i64, i64, i64)]) -> Value {
@@ -3377,6 +3328,97 @@ mod tests {
         let tok = fresh.token.clone().unwrap();
         fresh.accept(&in_game(&tok), Instant::now(), Some(owner()));
         assert_eq!(fresh.epoch, Some(1));
+    }
+
+    fn first_data_on_disk(dir: &Path) -> Value {
+        read_json(&runtime_path(dir)).unwrap()["first_data_config_sha256"].clone()
+    }
+
+    /// A set-up runtime, its data and game directories and the token Dota 2 would send.
+    fn set_up(tag: &str) -> (Arc<Runtime>, PathBuf, PathBuf, String) {
+        let rt = Runtime::new(temp_dir(&format!("{tag}-data")));
+        let game = temp_dir(&format!("{tag}-game"));
+        assert_eq!(rt.install_config(&game, false, |_| Some(3005)), Ok(3005));
+        let (dir, token) = {
+            let shared = lock(&rt.shared);
+            (shared.data_dir.clone(), shared.token.clone().unwrap())
+        };
+        (rt, dir, game, token)
+    }
+
+    #[test]
+    fn first_data_is_stored_once_and_survives_restart() {
+        let (rt, dir, _game, token) = set_up("first-once");
+        assert!(!lock(&rt.shared).first_data_seen());
+        assert_eq!(
+            lock(&rt.shared).accept(&menu(&token), Instant::now(), Some(owner())),
+            200
+        );
+        assert!(lock(&rt.shared).first_data_seen());
+        let stored = first_data_on_disk(&dir);
+        assert_eq!(stored, load_settings(&dir)["gsi"]["config_sha256"]);
+
+        // Later payloads do not write it again.
+        fs::remove_file(runtime_path(&dir)).unwrap();
+        for _ in 0..3 {
+            lock(&rt.shared).accept(&menu(&token), Instant::now(), Some(owner()));
+        }
+        assert!(!runtime_path(&dir).exists());
+        lock(&rt.shared).persist_runtime();
+        drop(rt);
+        assert!(Runtime::new(dir).shared.lock().unwrap().first_data_seen());
+    }
+
+    #[test]
+    fn first_data_clears_when_a_deleted_file_is_written_again() {
+        let (rt, dir, game, token) = set_up("first-clear");
+        lock(&rt.shared).accept(&menu(&token), Instant::now(), Some(owner()));
+        let target = owned_config_path(&game);
+        let before = fs::read(&target).unwrap();
+
+        // Writing over the same bytes keeps the answer.
+        assert_eq!(rt.install_config(&game, false, |_| Some(3005)), Ok(3005));
+        assert!(lock(&rt.shared).first_data_seen());
+
+        fs::remove_file(&target).unwrap();
+        assert_eq!(rt.install_config(&game, false, |_| Some(3005)), Ok(3005));
+        assert_eq!(fs::read(&target).unwrap(), before);
+        assert!(!lock(&rt.shared).first_data_seen());
+        assert_eq!(first_data_on_disk(&dir), Value::Null);
+    }
+
+    #[test]
+    fn first_data_ignores_rejected_payloads() {
+        let (rt, _dir, _game, token) = set_up("first-rejected");
+        let now = Instant::now();
+        let mut shared = lock(&rt.shared);
+        assert_eq!(shared.auth_rejected_age_ms_at(now), None);
+        assert_eq!(shared.accept(&menu("wrong"), now, Some(owner())), 401);
+        assert_eq!(
+            shared.auth_rejected_age_ms_at(now + Duration::from_secs(2)),
+            Some(2_000)
+        );
+        let foreign = json!({"provider": {"appid": 1}, "auth": {"token": token}});
+        assert_eq!(shared.accept(&foreign, now, Some(owner())), 200);
+        assert!(!shared.first_data_seen());
+    }
+
+    #[test]
+    fn old_runtime_state_loads_without_first_data() {
+        let (rt, dir, _game, token) = set_up("first-old");
+        lock(&rt.shared).accept(&in_game(&token), Instant::now(), Some(owner()));
+        let mut old = read_json(&runtime_path(&dir)).unwrap();
+        old.as_object_mut()
+            .unwrap()
+            .remove("first_data_config_sha256");
+        write_json_atomic(&runtime_path(&dir), &old).unwrap();
+        drop(rt);
+
+        let mut restarted = Shared::new(dir);
+        assert!(!restarted.first_data_seen());
+        restarted.accept(&in_game(&token), Instant::now(), Some(owner()));
+        assert_eq!(restarted.epoch, Some(1), "the session counter is kept");
+        assert!(restarted.first_data_seen());
     }
 
     fn fake_library(root: &Path, installdir: &str) -> PathBuf {

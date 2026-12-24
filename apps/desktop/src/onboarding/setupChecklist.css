@@ -1,0 +1,35 @@
+/* A column beside the page; on a narrow page one bar above the footer. */
+.app[data-setup="column"] .shell-main { grid-template-columns: minmax(0, 1fr) 318px; column-gap: 12px; }
+.app[data-setup="column"] .shell-main > .shell-page-header { grid-column: 1 / -1; }
+.app[data-setup="column"] .shell-main > .shell-page-content { grid-column: 1; grid-row: 2; }
+.app[data-setup="column"] .shell-main > .setup-checklist { grid-column: 2; grid-row: 2; }
+.app[data-setup="column"] .shell-main > footer { grid-column: 1 / -1; grid-row: 3; }
+.app[data-setup="bar"] .shell-main { grid-template-rows: auto auto minmax(0, 1fr) 28px; }
+.app[data-setup="bar"] .shell-main > .setup-checklist { grid-row: 2; }
+.app[data-setup="bar"] .shell-main > .shell-page-content { grid-row: 3; }
+.app[data-setup="bar"] .shell-main > footer { grid-row: 4; }
+
+.setup-checklist { position: relative; min-width: 0; min-height: 0; font-size: 12px; color: var(--text); }
+.setup-check-body { display: flex; flex-direction: column; gap: 14px; min-height: 0; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 16px; border: 1px solid transparent; border-radius: 20px; background: var(--glass-specular) padding-box, linear-gradient(var(--setup-panel-fill), var(--setup-panel-fill)) padding-box, var(--glass-edge) border-box; box-shadow: var(--glass-highlight), var(--glass-shadow-1); animation: setup-in 320ms cubic-bezier(0.22, 1.2, 0.36, 1) both; }
+.setup-checklist:not([data-compact]) .setup-check-body { margin-top: 12px; max-height: calc(100% - 12px); }
+/* Opened compact: over the page, which does not move. */
+.setup-checklist[data-compact] .setup-check-body { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: 318px; max-height: calc(100vh - 160px); background: var(--glass-specular) padding-box, linear-gradient(var(--setup-panel-fill), var(--setup-panel-fill)) padding-box, var(--glass-edge) border-box; box-shadow: var(--glass-highlight-strong), var(--glass-shadow-2); -webkit-backdrop-filter: var(--glass-backdrop-2) brightness(0.45); backdrop-filter: var(--glass-backdrop-2) brightness(0.45); }
+.setup-check-bar { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 6px; padding: 4px 6px 4px 16px; border: 1px solid var(--glass-stroke); border-radius: 999px; background: var(--glass-specular), var(--glass-fill-1); box-shadow: var(--glass-highlight); }
+.setup-check-bar span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.setup-check-bar button, .setup-check-actions button { min-height: 32px; padding: 4px 16px; border-radius: 999px; cursor: pointer; }
+.setup-check-body header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.setup-check-body h2 { margin: 0; font-size: 15px; }
+.setup-check-body p { margin: 4px 0 0; line-height: 1.5; color: var(--text-2); }
+.setup-check-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.setup-check-body .setup-check-failure { color: var(--warning); }
+.mode-note { padding: 12px 14px; border: 1px solid var(--warning); border-radius: 16px; background: var(--warning-surface); }
+.mode-note ul { margin: 4px 0; padding-left: 16px; line-height: 1.5; }
+.mode-note summary { cursor: pointer; }
+.mode-note-link { align-self: flex-start; padding: 0; }
+.setup-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.setup-status-row { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 12px; }
+.setup-status-row > button { min-height: 24px; padding: 1px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+.setup-status-row > .mode-note-link { min-height: 18px; padding: 0; }
+/* Above the About panel, so opening it moves nothing. */
+.setup-status-row .mode-note { position: absolute; z-index: 30; bottom: calc(100% + 16px); left: 0; width: 318px; max-height: 60vh; overflow: auto; box-shadow: 0 12px 32px rgb(0 0 0 / 55%); background: var(--surface); }
+@media (prefers-reduced-motion: reduce) { .setup-check-body { animation: none; } }

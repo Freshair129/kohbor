@@ -14,8 +14,13 @@ const LabUiEvidenceChip = LAB_BUNDLE ? lazy(() => import("./lab/UiEvidenceChip")
 const LabMatchRecorderChip = LAB_BUNDLE ? lazy(() => import("./lab/MatchRecorderChip").then((m) => ({ default: m.MatchRecorderChip }))) : null;
 import { Deck } from "./deck/Deck";
 import { GsiSetupCard } from "./shell/GsiSetupCard";
-import { GsiFirstRunDialog } from "./shell/GsiFirstRunDialog";
-import { GSI_FIRST_RUN_STORAGE_KEY, gsiNeedsAttention, gsiPhase, readGsiFirstRunAnswer, shouldShowGsiFirstRun, writeGsiFirstRunAnswer } from "./shell/gsiSetupModel";
+import { gsiNeedsAttention, gsiPhase } from "./shell/gsiSetupModel";
+import { useOnboarding } from "./onboarding/useOnboarding";
+import { SetupLock } from "./onboarding/SetupLock";
+import { SetupChecklist } from "./onboarding/SetupChecklist";
+import { SetupStatusRow } from "./onboarding/SetupStatusRow";
+import { SetupActionShown } from "./onboarding/setupAction";
+import { isCompact, showsSetupAction } from "./onboarding/setupChecklistModel";
 import { deckStateReasonForLocale, deriveDeckState } from "./deck/deckState";
 import { Guide } from "./Guide";
 import { startLiveCollection, useCaptureStatus } from "./live";
@@ -31,6 +36,7 @@ import { OpenDotaSettings } from "./overview/OpenDotaSettings";
 import { PacksPage } from "./packs/PacksPage";
 import { StorePage } from "./store/StorePage";
 import { SupportPage } from "./support/SupportPage";
+import { isSignedIn } from "./shell/accountFlyoutModel";
 import { SUPPORT_COPY } from "./support/copy";
 import { Readiness } from "./Readiness";
 import { DEFAULT_SHELL_DESTINATION, deriveHeaderState, statusLineModel, type ShellDestination } from "./shell/state";
@@ -131,7 +137,9 @@ export function App({ devScenarioSwitcher, accountPort = defaultAccountPort }: A
 }
 
 function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: AppProps) {
-  const { status, snapshot, hostLost, setup } = useRuntime();
+  const { status, snapshot, hostLost, setup: hostSetup } = useRuntime();
+  const onboarding = useOnboarding({ status, hostLost, setup: hostSetup });
+  const setup = onboarding.setup;
   const { settings, loading, saving, notice, changeLocale } = useSettings();
   const glass = useGlassPreference();
   const rail = useRailPreference();
@@ -166,14 +174,6 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
   const [analyticsDetail, setAnalyticsDetail] = useState<AnalyticsReplayDetailsRoute | null>(null);
   const [analyticsRestore, setAnalyticsRestore] = useState<AnalyticsReturnContext | null>(null);
   const [openReplayLibraryNonce, setOpenReplayLibraryNonce] = useState(0);
-  const [showGsiFirstRun, setShowGsiFirstRun] = useState(false);
-  const firstRunDecisionMade = useRef(false);
-  const firstRunEligible = useRef(false);
-  const firstRunShownThisRun = useRef(false);
-  const latestStatus = useRef(status);
-  const latestHostLost = useRef(hostLost);
-  latestStatus.current = status;
-  latestHostLost.current = hostLost;
   const displayLocale: Locale = settings?.locale ?? DEFAULT_LOCALE;
   const text = copy(displayLocale);
   const headerState = deriveHeaderState(
@@ -224,14 +224,12 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
       gamePhase: text.shell.gamePhase,
       gameAge: text.shell.gameAge,
       capture: text.shell.capture,
-      minimapRecording: displayLocale === "th" ? "เปิดบันทึกภาพมินิแมป (Lab)" : "Minimap recording enabled (Lab)",
       gsiSetup: text.shell.gsiSetup,
     },
     gsi: { label: intakeState ? text.readiness.intake[intakeState] : "—", tone: gsiTone },
     phase: { label: phaseLabel, tone: phaseTone },
     gameAge: headerState.gameAge,
     capture: headerState.capture,
-    minimapRecording: capture?.minimap_recording === true,
     deck: { label: displayLocale === "th" ? deckState.labelTh : deckState.labelEn, tone: deckTone[deckState.state], reason: deckReason },
     setupAvailable: setupNeeded,
     hostLost,
@@ -247,35 +245,15 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
     void publishHudLocale(displayLocale);
   }, [displayLocale]);
 
+  const shellMain = useRef<HTMLElement | null>(null);
+  const [compactSetup, setCompactSetup] = useState(false);
   useEffect(() => {
-    if (status === null || hostLost) return;
-    if (!firstRunDecisionMade.current) {
-      firstRunDecisionMade.current = true;
-      const answer = readGsiFirstRunAnswer(() => window.localStorage.getItem(GSI_FIRST_RUN_STORAGE_KEY));
-      firstRunEligible.current = shouldShowGsiFirstRun(gsiPhase(status), answer, firstRunShownThisRun.current);
-    }
-    if (!firstRunEligible.current) return;
-
-    let observer: MutationObserver | null = null;
-    const offerWhenAvailable = () => {
-      if (latestHostLost.current || gsiPhase(latestStatus.current) !== "not_installed") {
-        observer?.disconnect();
-        return;
-      }
-      const otherModalOpen = document.querySelector('dialog[open], [aria-modal="true"]') !== null;
-      if (otherModalOpen) return;
-      if (firstRunShownThisRun.current) return;
-      firstRunShownThisRun.current = true;
-      setShowGsiFirstRun(true);
-      observer?.disconnect();
-    };
-    offerWhenAvailable();
-    if (!firstRunShownThisRun.current) {
-      observer = new MutationObserver(offerWhenAvailable);
-      observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["open", "aria-modal"] });
-    }
-    return () => observer?.disconnect();
-  }, [status !== null, hostLost]);
+    const element = shellMain.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setCompactSetup(isCompact(element.clientWidth)));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -299,8 +277,10 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
             ? text.settings.saveFailed
             : null;
 
+  const [supportEntry, setSupportEntry] = useState<{ view: "new" | "tickets" }>({ view: "new" });
   const navigate = (destination: ShellDestination) => {
     setSettingsEntryPoint(null);
+    if (destination === "support") setSupportEntry({ view: "new" });
     setActivePage(destination);
   };
   const openReplaySettings = () => {
@@ -458,14 +438,18 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
     };
   }, [activePage, hostLost, inMatch, pinnedSide, secondMonitor.side]);
 
+  const checklist = onboarding.view.kind === "checklist" && !onboarding.view.hidden ? onboarding.view : null;
+
   return (
+    <SetupActionShown.Provider value={checklist !== null && showsSetupAction(checklist.screen)}>
     <div className="app glass-field" lang={displayLocale} data-theme="dark" data-glass={glass.level} data-rail={rail.state} data-page={activePage}
       data-live-monitor={pinnedSide ?? undefined} data-match={pinnedSide && inMatch ? "true" : undefined}
-      data-live-match={activePage === "live" && inMatch ? "true" : undefined}>
+      data-live-match={activePage === "live" && inMatch ? "true" : undefined}
+      data-setup={checklist === null ? undefined : compactSetup ? "bar" : "column"}>
       {devScenarioSwitcher && <div className="shell-dev-layer">{devScenarioSwitcher}</div>}
       <RailLeft current={activePage} labels={text.shell.destinations} navigationLabel={text.shell.navigationLabel}
         gameConnection={steamStatus?.gsi ?? "unknown"} locale={displayLocale} railState={rail.state} onToggleRail={rail.toggle} onNavigate={navigate} />
-      <main className="shell-main">
+      <main className="shell-main" ref={shellMain}>
         <header className="shell-page-header" data-analytics-layout={activePage === "insights" && analyticsDetail === null ? "true" : undefined}>
           <div className="shell-page-heading">
             <div className="shell-page-title">
@@ -618,6 +602,7 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
                 {LabPanel && <Suspense fallback={null}><LabPanel /></Suspense>}
               </div>
               <AboutPanel view={version} locale={displayLocale}>
+                <SetupStatusRow locale={displayLocale} onReplay={onboarding.replay} />
                 <UpdateControl appVersion={version} locale={displayLocale} snapshot={update} check={update.check} install={update.install} openReleasePage={update.openReleasePage} />
               </AboutPanel>
             </div>
@@ -629,12 +614,20 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
             </div>
           ))}
 
-          {activePage === "support" && <SupportPage locale={displayLocale === "en" ? "en" : "th"} />}
+          {activePage === "support" && <SupportPage locale={displayLocale === "en" ? "en" : "th"}
+            key={isSignedIn(account) ? "in" : "out"} canSend={isSignedIn(account)} entry={supportEntry} />}
 
           {activePage === "account" && <AccountPage account={account} locale={displayLocale} port={accountPort}
             liveMatch={accountHandoffBlocked ?? undefined} back={() => navigate(DEFAULT_SHELL_DESTINATION)}
             devices={<DevicesCard locale={displayLocale === "en" ? "en" : "th"} />} />}
         </section>
+        {checklist !== null && (
+          <SetupChecklist locale={displayLocale} step={checklist.step} screen={checklist.screen} busy={checklist.busy}
+            failure={checklist.failure} compact={compactSetup} noteSeen={onboarding.stored.mode_note_seen}
+            steamStatus={steamStatus} launch={launch} onInstall={(replace) => { void setup(replace); }}
+            onHide={onboarding.hide} onDone={onboarding.done} onReport={() => navigate("support")}
+            onNoteSeen={onboarding.noteSeen} send={onboarding.send} />
+        )}
         <StatusFooter dock={<VoiceHud locale={displayLocale} onOpenSettings={openVoiceSettings} />}
           version={<FooterVersion appVersion={version} locale={displayLocale} snapshot={update} check={update.check} openReleasePage={update.openReleasePage} />}
           statusLabel={hostLost ? (displayLocale === "th" ? "ออฟไลน์" : "Offline") : footerStateLabel(capture?.phase ?? null, displayLocale)}
@@ -648,6 +641,12 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
             captureTitle: displayLocale === "th" ? "FPS การจับภาพที่โฮสต์รายงาน" : "Capture FPS reported by the host",
             receivedTitle: `${displayLocale === "th" ? "FPS ภาพที่หน้าต่างได้รับ" : "Frames received per second by the window"}. ${previewRateTooltip(displayLocale)}`,
             paintedTitle: `${displayLocale === "th" ? "FPS ภาพที่หน้าต่างวาด" : "Frames painted per second by the window"}. ${previewRateTooltip(displayLocale)}` }} />
+        {onboarding.view.kind === "lock" && (
+          <SetupLock locale={displayLocale} screen={onboarding.view.screen} failure={onboarding.view.failure}
+            onInstall={(replace) => { void setup(replace); }} onLeave={onboarding.leave} send={onboarding.send}
+            onLocale={(locale) => { void changeLocale(locale); }} localeDisabled={loading || !settings || saving}
+            renderSupport={(back) => <SupportPage locale={displayLocale === "en" ? "en" : "th"} onBack={back} />} />
+        )}
       </main>
       <RailRight updater={update} onUpdateDetails={() => navigate("status")} account={account} port={accountPort} version={version} locale={displayLocale}
         steamName={steamPersonaName(steamStatus, steamName.show)} showSteamName={steamName.show}
@@ -655,26 +654,18 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
           settings: text.shell.destinations.settings, signIn: text.shell.signIn, signOut: text.shell.signOut,
           version: text.shell.version, friends: text.shell.friends, friendsNotYet: text.shell.friendsNotYet,
           presence: text.shell.presence }}
-        currentPage={activePage} navigate={(page) => setActivePage(page)} />
+        currentPage={activePage} navigate={(page) => {
+          if (page !== "tickets") { setActivePage(page); return; }
+          setSupportEntry({ view: "tickets" });
+          setActivePage("support");
+        }} />
       <VolumeToast locale={displayLocale} />
       <HealthOffer
         locale={displayLocale}
         signedIn={account.state === "online" || account.state === "offline"}
-        blocked={status === null || hostLost || accountHandoffBlocked !== false || showGsiFirstRun}
+        blocked={status === null || hostLost || accountHandoffBlocked !== false || onboarding.holdsOffers}
       />
-      {showGsiFirstRun && status && !hostLost && (
-        <GsiFirstRunDialog
-          locale={displayLocale}
-          status={status}
-          setup={setup}
-          onDecline={() => {
-            writeGsiFirstRunAnswer(() => window.localStorage.setItem(GSI_FIRST_RUN_STORAGE_KEY, "declined"));
-            setShowGsiFirstRun(false);
-          }}
-          onClose={() => setShowGsiFirstRun(false)}
-          onAccepted={() => writeGsiFirstRunAnswer(() => window.localStorage.setItem(GSI_FIRST_RUN_STORAGE_KEY, "accepted"))}
-        />
-      )}
     </div>
+    </SetupActionShown.Provider>
   );
 }

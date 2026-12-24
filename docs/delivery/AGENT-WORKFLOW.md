@@ -2,8 +2,8 @@
 title: "Agent Workflow"
 doc_id: "AGENT-WORKFLOW"
 status: draft
-version: "0.3.7"
-updated: "2026-12-03"
+version: "0.3.8"
+updated: "2026-12-24"
 authority: "SDP delivery strategy; AGENTS.md work policy. Process only: this page defines no product requirement"
 owner_role: "Engineering lead"
 approval_status: "not_approved"
@@ -227,7 +227,7 @@ Added 2026-11-13 under the owner-approved Domain Steward design (process only: n
 3. Create `<domain>__<task>.json` in `claims\` with "fail if exists" semantics. Fields: `domain`, `task`, `write_area`, `session`, `model`, `started`, `expires` (a day at most), `status`, `branch`, `worktree`, `note`. Only the lead claims; workers are covered by the lead's claim.
 4. An expired claim does not free its area. Check whether the holder session still runs, then ask the owner before taking over.
 5. The ledger is advisory, not a lock: only the exact same claim file name is refused. Qualify `write_area` by branch or worktree, so two claims on different branches do not collide.
-6. Shared integration files (`package-manifest.json`, RTM, the SRS atomic section, `acceptance/spec-validation.json`, `docs/INDEX.md`, `docs/governance/CHANGELOG.md`) are written by every lead on its own branch. They are not exclusive to the governance claim; whoever merges regenerates the generated ones after the merge (`tools/update_manifest.py --apply`, `tools/render_requirements.py`).
+6. Shared integration files (`package-manifest.json`, RTM, the SRS atomic section, `acceptance/spec-validation.json`, `docs/INDEX.md`, `docs/governance/CHANGELOG.md`) are written by every lead on its own branch. They are not exclusive to the governance claim; whoever merges regenerates the generated ones after the merge (`tools/update_manifest.py --apply`, `tools/render_requirements.py`). Exception (owner, 2026-12-24): a feature branch does not change `package-manifest.json`; there `--check` only confirms it was left alone and `--apply` writes nothing. It is refreshed against `main` in a manifest-only branch with `tools/update_manifest.py --apply --full`. `python tools/board.py` shows the work in flight and forecasts conflicts.
 
 ### 9.2 Task end (extends gate step 6, before the commit)
 
@@ -237,7 +237,7 @@ The lead that holds the claim does these in order; a task is not done until `too
 2. `implementation_refs` and `evidence_refs` in the registry; regenerate RTM and SRS.
 3. `contracts/decisions.json` and the decision log, only if the owner decided something.
 4. The card: add new artefacts, refresh `reviewed_sha256` of the artefacts the task read in full, rewrite "Now / Next / Blocked" if it changed, move answered questions out, set `verified_at_commit`. Empty when the task added no artefact and changed no status.
-5. Manifest refresh (`tools/update_manifest.py --apply`).
+5. Manifest: leave it alone on a feature branch (section 9.1, item 6).
 6. Close the claim (`status: done`; the file is kept) and register any branch, worktree or private copy you created.
 7. Memory: write nothing, unless the owner stated a preference about how agents should work.
 

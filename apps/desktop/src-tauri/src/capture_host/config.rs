@@ -176,12 +176,6 @@ impl CaptureConfigStore {
         }
     }
 
-    /// Read only by the Lab minimap recorder hook; the live crop state is the atomic copy.
-    #[cfg(feature = "lab")]
-    pub(super) fn crop_confirmed(&self) -> bool {
-        self.crop_confirmed.load(Ordering::Acquire)
-    }
-
     pub(super) fn get(&self) -> CaptureConfig {
         lock(&self.state).config.clone()
     }

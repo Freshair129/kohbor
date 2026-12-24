@@ -23,6 +23,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 use tauri::ipc::{Channel, InvokeResponseBody};
 use tauri::Emitter;
+use tauri::{Listener as _, Manager as _};
 
 mod config;
 mod draft_bar;
@@ -70,7 +71,9 @@ const RISK_HEARTBEAT_MS: u64 = 1000;
 const PHASE_REASON_OCCLUDED: &str = "occluded";
 
 static CAPTURE_STATUS: OnceLock<Mutex<Option<Value>>> = OnceLock::new();
-static FRAME_SUBSCRIBERS: OnceLock<Mutex<Vec<Channel<InvokeResponseBody>>>> = OnceLock::new();
+static FRAME_SUBSCRIBERS: OnceLock<Mutex<Vec<FrameSubscriber<Channel<InvokeResponseBody>>>>> =
+    OnceLock::new();
+static FRAME_ACK_LISTENER: std::sync::Once = std::sync::Once::new();
 static CAPTURE_CONFIG: OnceLock<Arc<CaptureConfigStore>> = OnceLock::new();
 static FRAME_INVALIDATE_GATE: Mutex<()> = Mutex::new(());
 static HOST_STARTED: AtomicBool = AtomicBool::new(false);
@@ -273,7 +276,7 @@ const DEFAULT_PROFILE_SIDE: u32 = 280;
 /// frame and uses the border-based Framed check that was live in fix1.
 const INNER_PROFILE_NAME: &str = "p1080-default-v2";
 
-fn frame_subscribers() -> &'static Mutex<Vec<Channel<InvokeResponseBody>>> {
+fn frame_subscribers() -> &'static Mutex<Vec<FrameSubscriber<Channel<InvokeResponseBody>>>> {
     FRAME_SUBSCRIBERS.get_or_init(|| Mutex::new(Vec::new()))
 }
 
@@ -1073,14 +1076,79 @@ impl EventSink for tauri::AppHandle {
 }
 
 trait FrameSink {
-    fn send_raw(&mut self, bytes: &[u8]) -> Result<(), ()>;
+    /// `Ok(false)` means the frame was skipped and the subscriber stays.
+    fn send_raw(&mut self, bytes: &[u8]) -> Result<bool, ()>;
 }
 
 impl FrameSink for Channel<InvokeResponseBody> {
-    fn send_raw(&mut self, bytes: &[u8]) -> Result<(), ()> {
+    fn send_raw(&mut self, bytes: &[u8]) -> Result<bool, ()> {
         self.send(InvokeResponseBody::Raw(bytes.to_vec()))
+            .map(|()| true)
             .map_err(|_| ())
     }
+}
+
+/// Frames a webview may hold unacknowledged. Tauri keeps each sent frame until the webview
+/// fetches it, with no limit of its own, so the limit has to be here.
+const MAX_FRAMES_IN_FLIGHT: u32 = 3;
+/// The renderer emits this once per frame it received; the payload is its webview label.
+const FRAME_ACK_EVENT: &str = "kohbor://minimap-ack";
+
+struct FrameSubscriber<S> {
+    webview: String,
+    sink: S,
+    in_flight: u32,
+    skipped: u64,
+}
+
+impl<S: FrameSink> FrameSink for FrameSubscriber<S> {
+    fn send_raw(&mut self, bytes: &[u8]) -> Result<bool, ()> {
+        if self.in_flight >= MAX_FRAMES_IN_FLIGHT {
+            self.skipped = self.skipped.saturating_add(1);
+            return Ok(false);
+        }
+        let handed_over = self.sink.send_raw(bytes)?;
+        if handed_over {
+            self.in_flight += 1;
+        }
+        Ok(handed_over)
+    }
+}
+
+fn subscribe_frames<S>(subscribers: &mut Vec<FrameSubscriber<S>>, webview: &str, sink: S) {
+    // A webview shows one map at a time, so its newest channel replaces the older one.
+    // Dropping the old channel also releases what the renderer buffered for it.
+    subscribers.retain(|subscriber| subscriber.webview != webview);
+    subscribers.push(FrameSubscriber {
+        webview: webview.to_owned(),
+        sink,
+        in_flight: 0,
+        skipped: 0,
+    });
+    while subscribers.len() > MAX_FRAME_SUBSCRIBERS {
+        subscribers.remove(0);
+    }
+}
+
+fn ack_frame<S>(subscribers: &mut [FrameSubscriber<S>], webview: &str) {
+    for subscriber in subscribers.iter_mut().filter(|s| s.webview == webview) {
+        subscriber.in_flight = subscriber.in_flight.saturating_sub(1);
+    }
+}
+
+/// (subscribers, frames in flight, frames skipped); numbers only, for the log.
+fn stream_counts<S>(subscribers: &[FrameSubscriber<S>]) -> (usize, u32, u64) {
+    (
+        subscribers.len(),
+        subscribers
+            .iter()
+            .map(|subscriber| subscriber.in_flight)
+            .sum(),
+        subscribers
+            .iter()
+            .map(|subscriber| subscriber.skipped)
+            .sum(),
+    )
 }
 
 #[derive(Clone)]
@@ -1113,8 +1181,8 @@ fn frame_message(header: &[u8; FRAME_HEADER_LEN], bgra: &[u8]) -> Vec<u8> {
 fn broadcast_frame<S: FrameSink>(subscribers: &mut Vec<S>, message: &[u8]) -> bool {
     let mut sent = false;
     subscribers.retain_mut(|subscriber| match subscriber.send_raw(message) {
-        Ok(()) => {
-            sent = true;
+        Ok(handed_over) => {
+            sent |= handed_over;
             true
         }
         Err(()) => false,
@@ -1250,8 +1318,6 @@ struct CaptureHostWorker<S, C, A, R, E, H> {
     command_generation: u64,
     session_epoch: Option<u64>,
     game_phase: Option<GamePhase>,
-    #[cfg(feature = "lab")]
-    recorder_snapshot: Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>,
     draft_mode: bool,
     draft: Arc<Mutex<DraftBarMemory>>,
     draft_references: fn() -> DraftBarMatcher,
@@ -1379,8 +1445,6 @@ where
             command_generation: commands.generation,
             session_epoch: None,
             game_phase: None,
-            #[cfg(feature = "lab")]
-            recorder_snapshot: None,
             draft_mode: false,
             draft: Arc::new(Mutex::new(DraftBarMemory::default())),
             draft_references: DraftBarMatcher::empty,
@@ -1506,16 +1570,6 @@ where
             self.display.set_interval(interval);
         }
         self.paused = config.paused;
-        #[cfg(feature = "lab")]
-        let (gsi, recorder_snapshot) =
-            catch_unwind(AssertUnwindSafe(|| self.gsi.read_with_minimap_recorder()))
-                .map(|(snapshot, recorder)| (Some(snapshot), recorder))
-                .unwrap_or((None, None));
-        #[cfg(feature = "lab")]
-        {
-            self.recorder_snapshot = recorder_snapshot;
-        }
-        #[cfg(not(feature = "lab"))]
         let gsi = catch_unwind(AssertUnwindSafe(|| self.gsi.read())).ok();
         let was_game_capture_allowed = game_phase_allows_capture(self.game_phase);
         self.game_phase = gsi.as_ref().and_then(|snapshot| snapshot.game_phase);
@@ -2435,15 +2489,22 @@ pub(crate) async fn capture_retry() -> CommandResult<CaptureConfig> {
     Ok(config)
 }
 
-#[tauri::command(async)]
-pub(crate) fn minimap_subscribe(on_frame: Channel<InvokeResponseBody>) -> CommandResult<()> {
-    let mut subscribers = lock(frame_subscribers());
-    subscribers.push(on_frame);
-    // No unsubscribe path exists: keep only the newest subscribers so a remounting
-    // renderer cannot grow this list without bound while no frames are sent.
-    while subscribers.len() > MAX_FRAME_SUBSCRIBERS {
-        subscribers.remove(0);
-    }
+// Synchronous on purpose: these run in the order the renderer sent them. On the async
+// pool two quick subscribes can finish in reverse order, and the disposed channel would
+// then replace the live one.
+#[tauri::command]
+pub(crate) fn minimap_subscribe(
+    webview: tauri::Webview,
+    on_frame: Channel<InvokeResponseBody>,
+) -> CommandResult<()> {
+    FRAME_ACK_LISTENER.call_once(|| {
+        webview.app_handle().listen_any(FRAME_ACK_EVENT, |event| {
+            if let Ok(label) = serde_json::from_str::<String>(event.payload()) {
+                ack_frame(&mut lock(frame_subscribers()), &label);
+            }
+        });
+    });
+    subscribe_frames(&mut lock(frame_subscribers()), webview.label(), on_frame);
     Ok(())
 }
 

@@ -1491,3 +1491,44 @@ Source: the owner's request, verbatim: "ช่วยทำส่วนของ�
 **Decided:** `interface-got-it.wav`, `interface-no.wav` and `interface-blocked.wav` may be used; the wait for the rights team in DEC-VOICE-C6-BUILD-RELEASE-20261221 ends for these three files only.
 
 **Not covered:** other RWANG clips and the corpus (DEC-CRITICAL-MEDIA unchanged). The rights team's written answer and its terms are not on file.
+
+## 2026-12-24 — Owner decision DEC-LAB-RECORDING-NO-REPEATS (what a Lab match recording leaves out)
+
+**Owner words (chat, recorded by an agent):** "คือที่บอกว่าให้เก็บมาก่อนเท่าที่เก็บได้ใช่แต่ไม่ได้หมายถึงให้เก็บซ้ำบางอย่าง" and "เราจะดึงมาเก็บเองทำไม", answering the lead session's question whether to stop storing repeated values and creep positions. The purpose the owner gave for the recordings: "แค่จะเอามาดูอินดิเคตว่าจุดที่ตายใน JSI กับจุดที่ตายจริงๆมันเหลื่อมกันแค่ไหน".
+
+**Decided:** a LAB-004 recording does not store what repeats or what can be taken from the replay when it is wanted.
+
+**Chosen by the agent, open to the owner:** leave out the `previously` and `added` blocks and every minimap mark that is neither a hero nor a lane creep; keep the other blocks, to show what GSI said at that moment; name the left-out parts in the header. Lane creeps were added the same day after the owner asked about using the creep flow; on one recorded match keeping them took the compressed size from 2.6 MB to 5.8 MB.
+
+**Not decided here:** the limits of LAB-004, and deleting any stored recording. Structured copy in `contracts/decisions.json`; requirement [LAB-004](../requirements/SRS.md).
+
+## 2026-12-24 — Owner decision DEC-LAB-MINIMAP-RECORDER-REMOVED (LAB-001 removed)
+
+**Owner words (chat, recorded by an agent):** "ถ้างั้นก็เอาตัวอัด minimap ออกไปเลยถ้ามันไม่ได้ใช้งานแล้วเพราะดูแล้วมันไม่มีอะไรที่จำเป็นเลย".
+
+**Decided:** the Lab minimap frame recorder, its Lab panel, its header chip and requirement LAB-001 are removed. This supersedes the 2026-11-24 instruction "Build the recorder".
+
+**Kept:** recordings already on disk (deleting them needs a written decision), the offline tools that read them, and the live minimap capture of the Live page.
+
+**Consequence, stated by the agent:** UI-027 calibration is per map build; a new AC-5 measurement needs a way to collect frames again. Structured copy in `contracts/decisions.json`.
+
+## 2026-12-24 — Owner answers on support tickets (DEC-SUPPORT-TICKETS-20261224)
+
+**Owner words (chat, recorded by an agent):**
+- "A ก่อน, B1 ถ้าทัน", answering "alpha.9 เอา ticket ถึงขั้นไหน?".
+- "อนุมัติตามเสนอ", answering "อนุมัติ B1 ตามที่เสนอใน T2–T9 ไหม?". The terms shown with the question: tickets tied to the Kohbor account, invitees only and at most 20; sending is that ticket's consent and device details need their own tick; the owner is the only reader; delete 180 days after close, device details after 90; written during a match, sent after it; `online-services` holds the web and admin page; no ticket text to an external AI; reply-time targets internal. The answer did not cover running the migration, deploying or releasing.
+- "รวมเข้า B1", answering whether to add image attachments to B1 (up to 3 images was proposed in the same message).
+- "เปิดเซิร์ฟเวอร์รับข้อมูลทิกเก็ตได้เลย" (order to open the server; done the same day).
+- "ทำทั้งสองอย่าง", answering "ให้ผมเผยแพร่แท็บ admin และเปิด+merge PR เอกสารตามที่ PM สั่งไหม?" (publish the admin web tab; open and merge the PR that adds these texts).
+
+**Owner answer on readers (2026-12-24, lead chat, recorded by an agent):** "เจ้าของและผู้ดูแลที่แต่งตั้ง", answering whether readers are the owner only (the approved terms) or the owner and appointed admins (the screen text and the server). This amends the term "the owner is the only reader"; the screen text and the server stay as they are. Source: coordination ledger `reports/2026-12-24-pm-decisions-alpha9.md` (sha256 `0828fd580788d1432ebc89a5370af65adcc9c5294a6a2a1d2e0edce9e32c9287` when read).
+
+**Open to the owner:** the limit of 20 invitees was not checked as enforced. The screen wording, its English form and the image lines have not been approved.
+
+**Not decided here:** requirement ids, SRS and RTM rows; legal review; public sign-up.
+
+### Owner decision: all built-in packs equipped by default (DEC-BUILTIN-PACKS-DEFAULT-20261224, 2026-12-24)
+
+**Owner words (lead chat, recorded by an agent):** "ในบิลใหม่ให้ config เหมือนตัวที่ผมใช้นะ เปิดใช้ ann paack 3 อัน อัตโนมัติเป็นค่าเริ่มต้น ไม่ว่าจะมากจากการติดตั้งหมดหรืออัพเดทจากตัวเก่า"
+
+**Agent reading:** the three built-in announcer packs of DEC-BUILTIN-PACKS-20261130 are all equipped, once, on a new install and on an update; the player's later choices stand. It replaces "activate only the first when none is active". The order and any event locks follow the manifest until the owner gives other values.

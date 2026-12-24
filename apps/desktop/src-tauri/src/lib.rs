@@ -7,6 +7,7 @@ mod account_gate;
 #[allow(dead_code)]
 mod account_host;
 mod account_supabase;
+mod account_support;
 mod analytics;
 pub mod atomic;
 mod audio;
@@ -24,6 +25,7 @@ mod game_data;
 mod gamedata_bundle;
 mod gamedata_delivery;
 mod gamedata_store;
+mod gsi_facts;
 mod hero_stats;
 pub mod host;
 mod hotkeys;
@@ -130,6 +132,15 @@ macro_rules! with_common_commands {
             gamedata_delivery::gamedata_delivery_refresh,
             gamedata_delivery::gamedata_delivery_prefs_set,
             support::support_report_build,
+            support::support_ticket_review,
+            support::support_ticket_send,
+            support::support_queue_list,
+            support::support_queue_send,
+            support::support_queue_cancel,
+            support::support_tickets_list,
+            support::support_ticket_get,
+            support::support_ticket_reply,
+            support::support_ticket_delete,
             steam::launch_dota,
             steam::steam_status,
             commands::log_tail,
@@ -146,6 +157,7 @@ macro_rules! with_common_commands {
             enemy_timers::enemy_timers_set_level,
             commands::last_seen_read_model,
             commands::gsi_setup,
+            commands::gsi_setup_facts,
             commands::settings_get,
             commands::settings_patch,
             commands::topbar_reader_setting_get,
@@ -1883,17 +1895,6 @@ pub fn run() {
             }
             let gsi_runtime = runtime.clone();
             let dead_mark_runtime = runtime.clone();
-            #[cfg(feature = "lab")]
-            let gsi = capture_host::GsiView::with_minimap_recorder(move || {
-                let now = std::time::Instant::now();
-                let shared = intake::lock(&gsi_runtime.shared);
-                let snapshot = shared.capture_gsi_snapshot_at(now);
-                let recorder = crate::lab::minimap_recorder::recording_enabled()
-                    .then(|| shared.minimap_recorder_snapshot_at(now))
-                    .flatten();
-                (snapshot, recorder)
-            });
-            #[cfg(not(feature = "lab"))]
             let gsi = capture_host::GsiView::new(move || {
                 intake::lock(&gsi_runtime.shared).capture_gsi_snapshot_at(std::time::Instant::now())
             });
@@ -2027,6 +2028,7 @@ pub fn run() {
             account_supabase::start_as_login_window(app, &account_auth);
             app.manage(account_auth.clone());
             app.manage(account_devices::start(&settings_dir, account_auth.clone()));
+            account_support::init(app, &settings_dir, runtime.clone());
             account_auth.start_refresh_loop();
             let match_history = intake::lock(&runtime.shared).match_history();
             let news = news::NewsService::open(&settings_dir);
@@ -2183,10 +2185,6 @@ pub fn run() {
             lab::dev::lab_hud_layout_reset,
             lab::dev::lab_hud_preview,
             lab::dev::lab_reference_image,
-            lab::dev::lab_minimap_recorder_status,
-            lab::dev::lab_minimap_recorder_set,
-            lab::dev::lab_minimap_recorder_delete,
-            lab::dev::lab_minimap_recorder_open_folder,
             lab::dev::lab_match_recorder_status,
             lab::dev::lab_match_recorder_set,
             lab::dev::lab_match_recorder_open_folder,

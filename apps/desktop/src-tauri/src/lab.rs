@@ -5,10 +5,6 @@
 
 use kohbor_events::{Config, Detector, Event, Tick, UltimateContext};
 
-#[cfg(feature = "lab")]
-#[path = "minimap_recorder/mod.rs"]
-pub(crate) mod minimap_recorder;
-
 // LAB-002: scoreboard debug clips. Lab builds only; off unless KOHBOR_LAB_DEBUG_CLIPS=1 too.
 #[cfg(feature = "lab")]
 #[path = "lab_debug_clips/mod.rs"]
@@ -104,16 +100,6 @@ pub mod dev {
     pub fn initialize_saved(app: &tauri::AppHandle) {
         if !enabled() {
             return;
-        }
-        // The minimap recorder service is otherwise created only by a Lab UI command, so a
-        // saved enabled=true recorded nothing after a restart until the status page was opened.
-        #[cfg(feature = "lab")]
-        if minimap_recorder_service(app).is_err() {
-            crate::log_warn!(
-                "lab",
-                "minimap_recorder_start_failed",
-                "minimap recorder could not start"
-            );
         }
         // LAB-002 debug clips: only when KOHBOR_LAB_DEBUG_CLIPS=1 is also set at launch.
         #[cfg(feature = "lab")]
@@ -1218,108 +1204,6 @@ pub mod dev {
         }
     }
 
-    #[cfg(feature = "lab")]
-    fn minimap_recorder_service(
-        app: &tauri::AppHandle,
-    ) -> Result<std::sync::Arc<super::minimap_recorder::RecorderService>, String> {
-        require()?;
-        let data_dir = data_dir_path(app)?;
-        let key = crate::secrets::load_or_create(&data_dir.join("install-key.bin"), || {
-            crate::secrets::random::<32>().map(|key| key.to_vec())
-        })
-        .filter(|key| key.len() == 32)
-        .ok_or_else(|| "INSTALL_KEY_UNAVAILABLE".to_owned())?;
-        super::minimap_recorder::initialize(data_dir, key)
-    }
-
-    #[tauri::command(async)]
-    pub fn lab_minimap_recorder_status(
-        app: tauri::AppHandle,
-        window: tauri::WebviewWindow,
-    ) -> CommandResult<Value> {
-        require_control_window(&window)?;
-        #[cfg(feature = "lab")]
-        {
-            minimap_recorder_service(&app)?
-                .status_value()
-                .map_err(CommandError::from)
-        }
-        #[cfg(not(feature = "lab"))]
-        {
-            let _ = app;
-            Err("CAPABILITY_UNAVAILABLE".into())
-        }
-    }
-
-    #[tauri::command(async)]
-    pub fn lab_minimap_recorder_set(
-        app: tauri::AppHandle,
-        window: tauri::WebviewWindow,
-        enabled: bool,
-        sampling_rate_fps: u8,
-        total_cap_bytes: u64,
-    ) -> CommandResult<Value> {
-        require_control_window(&window)?;
-        #[cfg(feature = "lab")]
-        {
-            let service = minimap_recorder_service(&app)?;
-            service.set_config(super::minimap_recorder::RecorderConfig {
-                enabled,
-                sampling_rate_fps,
-                total_cap_bytes,
-            })?;
-            service.status_value().map_err(CommandError::from)
-        }
-        #[cfg(not(feature = "lab"))]
-        {
-            let _ = (app, enabled, sampling_rate_fps, total_cap_bytes);
-            Err("CAPABILITY_UNAVAILABLE".into())
-        }
-    }
-
-    #[tauri::command(async)]
-    pub fn lab_minimap_recorder_delete(
-        app: tauri::AppHandle,
-        window: tauri::WebviewWindow,
-        match_hash: String,
-    ) -> CommandResult<Value> {
-        require_control_window(&window)?;
-        #[cfg(feature = "lab")]
-        {
-            let service = minimap_recorder_service(&app)?;
-            service.delete_match(&match_hash)?;
-            service.status_value().map_err(CommandError::from)
-        }
-        #[cfg(not(feature = "lab"))]
-        {
-            let _ = (app, match_hash);
-            Err("CAPABILITY_UNAVAILABLE".into())
-        }
-    }
-
-    #[tauri::command(async)]
-    pub fn lab_minimap_recorder_open_folder(
-        app: tauri::AppHandle,
-        window: tauri::WebviewWindow,
-    ) -> CommandResult<()> {
-        require_control_window(&window)?;
-        #[cfg(feature = "lab")]
-        {
-            let service = minimap_recorder_service(&app)?;
-            service.ensure_folder()?;
-            std::process::Command::new("explorer.exe")
-                .arg(service.folder())
-                .spawn()
-                .map(|_| ())
-                .map_err(|_| CommandError::from("MINIMAP_RECORDING_FOLDER_OPEN_FAILED"))
-        }
-        #[cfg(not(feature = "lab"))]
-        {
-            let _ = app;
-            Err("CAPABILITY_UNAVAILABLE".into())
-        }
-    }
-
     #[tauri::command(async)]
     pub fn lab_ui_evidence_status(
         app: tauri::AppHandle,
@@ -1621,38 +1505,6 @@ pub mod dev {
     }
     #[tauri::command(async)]
     pub fn lab_reference_image() -> CommandResult<Option<String>> {
-        Err(UNAVAILABLE.into())
-    }
-    #[tauri::command(async)]
-    pub fn lab_minimap_recorder_status(
-        _app: tauri::AppHandle,
-        _window: tauri::WebviewWindow,
-    ) -> CommandResult<Value> {
-        Err(UNAVAILABLE.into())
-    }
-    #[tauri::command(async)]
-    pub fn lab_minimap_recorder_set(
-        _app: tauri::AppHandle,
-        _window: tauri::WebviewWindow,
-        _enabled: bool,
-        _sampling_rate_fps: u8,
-        _total_cap_bytes: u64,
-    ) -> CommandResult<Value> {
-        Err(UNAVAILABLE.into())
-    }
-    #[tauri::command(async)]
-    pub fn lab_minimap_recorder_delete(
-        _app: tauri::AppHandle,
-        _window: tauri::WebviewWindow,
-        _match_hash: String,
-    ) -> CommandResult<Value> {
-        Err(UNAVAILABLE.into())
-    }
-    #[tauri::command(async)]
-    pub fn lab_minimap_recorder_open_folder(
-        _app: tauri::AppHandle,
-        _window: tauri::WebviewWindow,
-    ) -> CommandResult<()> {
         Err(UNAVAILABLE.into())
     }
     #[tauri::command(async)]

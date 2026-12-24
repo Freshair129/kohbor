@@ -1308,12 +1308,12 @@ struct FakeFrameSink {
 }
 
 impl FrameSink for FakeFrameSink {
-    fn send_raw(&mut self, bytes: &[u8]) -> Result<(), ()> {
+    fn send_raw(&mut self, bytes: &[u8]) -> Result<bool, ()> {
         if self.fail {
             return Err(());
         }
         self.messages.push(bytes.to_vec());
-        Ok(())
+        Ok(true)
     }
 }
 
@@ -3482,6 +3482,48 @@ fn stale_gsi_does_not_consume_events_and_a_new_epoch_readmits_a_key() {
 #[test]
 fn frame_subscribers_are_capped() {
     assert_eq!(MAX_FRAME_SUBSCRIBERS, 8);
+}
+
+#[test]
+fn subscribing_again_from_one_webview_replaces_the_old_subscriber() {
+    let mut subscribers = Vec::new();
+    subscribe_frames(&mut subscribers, "control", FakeFrameSink::default());
+    subscribe_frames(&mut subscribers, "control", FakeFrameSink::default());
+    subscribe_frames(&mut subscribers, "other", FakeFrameSink::default());
+
+    assert_eq!(stream_counts(&subscribers), (2, 0, 0));
+    assert!(broadcast_frame(&mut subscribers, &[1]));
+    assert!(subscribers.iter().all(|s| s.sink.messages.len() == 1));
+}
+
+#[test]
+fn a_webview_that_does_not_acknowledge_gets_no_more_than_the_limit() {
+    let mut subscribers = Vec::new();
+    subscribe_frames(&mut subscribers, "control", FakeFrameSink::default());
+
+    let sent: Vec<bool> = (0..5)
+        .map(|_| broadcast_frame(&mut subscribers, &[1]))
+        .collect();
+
+    assert_eq!(MAX_FRAMES_IN_FLIGHT, 3);
+    assert_eq!(sent, [true, true, true, false, false]);
+    assert_eq!(subscribers[0].sink.messages.len(), 3);
+    assert_eq!(stream_counts(&subscribers), (1, 3, 2));
+}
+
+#[test]
+fn an_acknowledgement_frees_one_frame_of_its_own_webview_only() {
+    let mut subscribers = Vec::new();
+    subscribe_frames(&mut subscribers, "control", FakeFrameSink::default());
+    for _ in 0..3 {
+        broadcast_frame(&mut subscribers, &[1]);
+    }
+
+    ack_frame(&mut subscribers, "other");
+    assert!(!broadcast_frame(&mut subscribers, &[1]));
+    ack_frame(&mut subscribers, "control");
+    assert!(broadcast_frame(&mut subscribers, &[1]));
+    assert!(!broadcast_frame(&mut subscribers, &[1]));
 }
 
 #[test]
