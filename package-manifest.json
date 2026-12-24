@@ -18073,8 +18073,8 @@
     },
     {
       "path": "docs/INDEX.md",
-      "bytes": 51971,
-      "sha256": "a1926241dbf520d9f7420ab2013e0c906daae305accd6810053dcf8671620795"
+      "bytes": 52413,
+      "sha256": "06b8b4254a667a4a4178187b8c20f368556527b5385c0a6773fa2bd87c6f3ff9"
     },
     {
       "path": "docs/archive/POST-MATCH-REPLAY-PREVIEW.md",
@@ -18213,13 +18213,13 @@
     },
     {
       "path": "docs/design/ACCOUNT-IDENTITY-REVIEW.md",
-      "bytes": 33311,
-      "sha256": "78b8ada2e4bed6cc03df17f8d2b578b4e56c2a27736ea5a9b8014abf663cc4a3"
+      "bytes": 33544,
+      "sha256": "891155dacf8aa590c10b90bcd1c2408078fe7037566a7b417b7d984e472f620f"
     },
     {
       "path": "docs/design/ACCOUNT-REGISTRATION-UX.md",
-      "bytes": 67054,
-      "sha256": "b21af04db2d7faf63ec2e274be604fe3cfbfc5ade2c0bd55488a08d8c27243fa"
+      "bytes": 67289,
+      "sha256": "9efee51b2654e211f00facadfef16dc7fb0c65d8282e0ab8e587ad86322ae9a4"
     },
     {
       "path": "docs/design/ALPHA-LAUNCH.md",
@@ -19122,6 +19122,11 @@
       "sha256": "068259e8dd18788bb3aa1bffe77ba30ed04df1a29002db1737298cc8323a1c97"
     },
     {
+      "path": "docs/governance/records/2026-12-24-dec-device-list.md",
+      "bytes": 3147,
+      "sha256": "77471990884ca5039222f0c2fbba19192de47e84d388796653546950de47b649"
+    },
+    {
       "path": "docs/operations/GSI-REPLAY.md",
       "bytes": 6880,
       "sha256": "08873371cea87fe4309a118ac04abd7700ab59166bab7e20ccf7e4a78f424ff8"
@@ -19188,8 +19193,8 @@
     },
     {
       "path": "docs/security/SECURITY-PRIVACY.md",
-      "bytes": 47206,
-      "sha256": "98346a9892fa5bc7fad4af63685b85033e36d601823c9fe00158d2ea3c058d45"
+      "bytes": 49978,
+      "sha256": "b40aa1b489408597853d9e6ed583c4fc97e438b6a3ee725b11585c9dd06bbe77"
     },
     {
       "path": "fixtures/audio-outcome-admitted-valid.json",
