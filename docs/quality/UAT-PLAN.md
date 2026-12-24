@@ -77,9 +77,9 @@ When scheduled, validate PN-014/STATS-001–003 separately under UAT-07. In a cl
 
 **UI-027.** In a Live match, observe a seen enemy leave visibility, then exercise the dead and unknown top-bar states, the last-seen setting, age/fade behavior and stale-clock handling. Record the active calibration's map build and apply the existing per-map-build rule before claiming qualification. The current `map_build=null` AC-5 record does not qualify UI-027; binding remains open. Record native and live observations separately from the AC-5 measurement and use only the existing UI-027 acceptance criteria.
 
-### UAT-15 — Lab minimap recorder
+### UAT-15 — retired
 
-**LAB-001.** Use an isolated Lab test profile and a build with the Lab capability enabled. Check the default-off consent, then enable recording and confirm that only eligible Live/fresh/confirmed minimap crops are written with the specified privacy-safe manifest. After restart, open the Lab page to initialize the recorder service before checking recording; automatic resume is not required by LAB-001. Delete only the selected test recording after the existing confirmation.
+Covered LAB-001, removed on 2026-12-24 (DEC-LAB-MINIMAP-RECORDER-REMOVED).
 
 ### UAT-16 — Replay library recovery
 

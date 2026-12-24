@@ -1498,6 +1498,16 @@ Source: the owner's request, verbatim: "ช่วยทำส่วนของ�
 
 **Decided:** a LAB-004 recording does not store what repeats or what can be taken from the replay when it is wanted.
 
-**Chosen by the agent, open to the owner:** leave out the `previously` and `added` blocks and every minimap mark that is not a hero; keep the other blocks, to show what GSI said at that moment; name the left-out parts in the header. A LAB-001 frame row also states the wall-clock time of the picture, so it can be set beside the payload that arrived then.
+**Chosen by the agent, open to the owner:** leave out the `previously` and `added` blocks and every minimap mark that is neither a hero nor a lane creep; keep the other blocks, to show what GSI said at that moment; name the left-out parts in the header. Lane creeps were added the same day after the owner asked about using the creep flow; on one recorded match keeping them took the compressed size from 2.6 MB to 5.8 MB.
 
-**Not decided here:** the frame rate and the storage limits of LAB-001, the limits of LAB-004, and deleting any stored recording. Structured copy in `contracts/decisions.json`; requirement [LAB-004](../requirements/SRS.md).
+**Not decided here:** the limits of LAB-004, and deleting any stored recording. Structured copy in `contracts/decisions.json`; requirement [LAB-004](../requirements/SRS.md).
+
+## 2026-12-24 — Owner decision DEC-LAB-MINIMAP-RECORDER-REMOVED (LAB-001 removed)
+
+**Owner words (chat, recorded by an agent):** "ถ้างั้นก็เอาตัวอัด minimap ออกไปเลยถ้ามันไม่ได้ใช้งานแล้วเพราะดูแล้วมันไม่มีอะไรที่จำเป็นเลย".
+
+**Decided:** the Lab minimap frame recorder, its Lab panel, its header chip and requirement LAB-001 are removed. This supersedes the 2026-11-24 instruction "Build the recorder".
+
+**Kept:** recordings already on disk (deleting them needs a written decision), the offline tools that read them, and the live minimap capture of the Live page.
+
+**Consequence, stated by the agent:** UI-027 calibration is per map build; a new AC-5 measurement needs a way to collect frames again. Structured copy in `contracts/decisions.json`.

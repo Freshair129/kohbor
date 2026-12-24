@@ -15,7 +15,8 @@ has passed a native acceptance test; the RTM records that.
 
 ### Changed
 
-- Lab only: a match recording no longer stores repeated values or minimap marks other than heroes, so it is far smaller; minimap test pictures now carry the time they were taken.
+- Lab match recordings leave out repeated blocks and minimap marks other than heroes and lane creeps.
+- The Lab minimap frame recorder is removed. Recordings already on disk stay.
 - Lab: a match recording is now stored compressed (about 10 times smaller on one measured match), so the 500 MB per-match limit is no longer reached by a long game. Earlier plain recordings are still read by the timeline tool. Synthetic tests only; not yet checked in a live match.
 
 ### Fixed

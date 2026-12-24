@@ -285,62 +285,6 @@ impl DraftBarMemory {
             .dead_enemy_hero_keys(live_team, now_ms, session_epoch)
     }
 
-    /// Recorder projection contains only complete hero-ID lineups; player fields never leave
-    /// this in-memory roster. Unknown side, missing heroes, duplicate heroes, and invalid IDs
-    /// remain unknown for both teams.
-    #[cfg(any(test, feature = "lab"))]
-    pub(crate) fn recorder_lineups(
-        &self,
-        own_side: Option<crate::hero_stats::counters::Side>,
-    ) -> (Option<Vec<String>>, Option<Vec<String>>) {
-        let Some(own_side) = own_side else {
-            return (None, None);
-        };
-        let (ally_name, enemy_name) = match own_side {
-            crate::hero_stats::counters::Side::Radiant => ("radiant", "dire"),
-            crate::hero_stats::counters::Side::Dire => ("dire", "radiant"),
-        };
-        (
-            self.recorder_side_lineup(ally_name),
-            self.recorder_side_lineup(enemy_name),
-        )
-    }
-
-    #[cfg(any(test, feature = "lab"))]
-    fn recorder_side_lineup(&self, side: &str) -> Option<Vec<String>> {
-        let mut slots: Vec<_> = self
-            .roster
-            .slots
-            .iter()
-            .filter(|slot| slot.side == side)
-            .collect();
-        slots.sort_unstable_by_key(|slot| slot.index);
-        if slots.len() != 5
-            || slots
-                .iter()
-                .enumerate()
-                .any(|(index, slot)| slot.index != index)
-        {
-            return None;
-        }
-        let mut unique = HashSet::with_capacity(5);
-        // A hero held in two or more of the ten slots is unknown on both sides (2026-12-11).
-        let duplicate_mask = crate::draft_roster::duplicate_hero_mask(&self.roster.slots);
-        slots
-            .into_iter()
-            .map(|slot| {
-                let hero_id = slot.hero.value.as_ref()?;
-                if !hero_id.starts_with("npc_dota_hero_")
-                    || duplicate_mask & (1 << slot.slot) != 0
-                    || !unique.insert(hero_id)
-                {
-                    return None;
-                }
-                Some(hero_id.clone())
-            })
-            .collect()
-    }
-
     /// Identify the strip and merge it into the roster. Only for frames of the hero-selection
     /// and strategy-time screens; see [`Self::accept_display_only`] for the team showcase.
     /// Returns the slots whose roster hero was set or replaced (log-only).
@@ -2244,66 +2188,8 @@ pub(crate) mod tests {
         assert_eq!(memory.roster().counts().heroes, 0);
     }
 
-    #[test]
-    fn recorder_lineups_return_only_complete_unique_hero_ids_by_ally_and_enemy_side() {
-        let mut memory = DraftBarMemory::default();
-        for (index, slot) in memory.roster.slots.iter_mut().enumerate() {
-            slot.hero.value = Some(format!("npc_dota_hero_test_{index}"));
-        }
-
-        let (allies, enemies) =
-            memory.recorder_lineups(Some(crate::hero_stats::counters::Side::Radiant));
-        assert_eq!(
-            allies,
-            Some(
-                (0..5)
-                    .map(|index| format!("npc_dota_hero_test_{index}"))
-                    .collect()
-            )
-        );
-        assert_eq!(
-            enemies,
-            Some(
-                (5..10)
-                    .map(|index| format!("npc_dota_hero_test_{index}"))
-                    .collect()
-            )
-        );
-
-        memory.roster.slots[8].hero.value = None;
-        let (allies, enemies) =
-            memory.recorder_lineups(Some(crate::hero_stats::counters::Side::Radiant));
-        assert_eq!(
-            allies,
-            Some(
-                (0..5)
-                    .map(|index| format!("npc_dota_hero_test_{index}"))
-                    .collect()
-            )
-        );
-        assert_eq!(enemies, None);
-        assert!(!format!("{allies:?}{enemies:?}").contains("player_name"));
-    }
-
     /// Owner 2026-12-11: a hero held in two or more of the ten slots, across teams, makes both
     /// lineups unknown; the roster memory keeps the hero.
-    #[test]
-    fn recorder_lineups_treat_a_hero_held_on_both_teams_as_unknown() {
-        let mut memory = DraftBarMemory::default();
-        for (index, slot) in memory.roster.slots.iter_mut().enumerate() {
-            slot.hero.value = Some(format!("npc_dota_hero_test_{index}"));
-        }
-        memory.roster.slots[6].hero.value = Some("npc_dota_hero_test_2".to_owned());
-        let (allies, enemies) =
-            memory.recorder_lineups(Some(crate::hero_stats::counters::Side::Radiant));
-        assert_eq!(allies, None);
-        assert_eq!(enemies, None);
-        assert_eq!(
-            memory.roster.slots[2].hero.value.as_deref(),
-            Some("npc_dota_hero_test_2")
-        );
-    }
-
     /// Owner 2026-12-11: a team-showcase frame is kept for the strip display but is not scored
     /// and does not change held heroes or the roster, even when it shows another known hero in
     /// the slot box. Evidence class: synthetic.

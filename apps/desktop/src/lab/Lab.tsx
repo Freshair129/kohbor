@@ -18,7 +18,6 @@ import { labApplyEdits, labExport, labLastTrace, labStatus, stopLabHudMockEvents
 import { OverlayEditor } from "./OverlayEditor";
 import { HudLayoutEditor } from "./HudLayoutEditor";
 import { MatchRecorderPanel } from "./MatchRecorderPanel";
-import { MinimapRecorderPanel } from "./MinimapRecorderPanel";
 import { UiEvidencePanel } from "./UiEvidencePanel";
 import { LaneReviewPage } from "../analytics/LaneReviewPage";
 import type { Locale } from "../copy";
@@ -154,7 +153,6 @@ function LabStudio({
       <div className="lab-scroll" tabIndex={0} aria-label="Kohbor Lab content">
       <MatchRecorderPanel />
       <UiEvidencePanel />
-      <MinimapRecorderPanel />
       {profileExport !== null && profileExport.status !== "exporting" && (
         <div ref={exportResult}>
           {profileExport.status === "exported" ? (

@@ -1250,8 +1250,6 @@ struct CaptureHostWorker<S, C, A, R, E, H> {
     command_generation: u64,
     session_epoch: Option<u64>,
     game_phase: Option<GamePhase>,
-    #[cfg(feature = "lab")]
-    recorder_snapshot: Option<crate::lab::minimap_recorder::RecorderIntakeSnapshot>,
     draft_mode: bool,
     draft: Arc<Mutex<DraftBarMemory>>,
     draft_references: fn() -> DraftBarMatcher,
@@ -1379,8 +1377,6 @@ where
             command_generation: commands.generation,
             session_epoch: None,
             game_phase: None,
-            #[cfg(feature = "lab")]
-            recorder_snapshot: None,
             draft_mode: false,
             draft: Arc::new(Mutex::new(DraftBarMemory::default())),
             draft_references: DraftBarMatcher::empty,
@@ -1506,16 +1502,6 @@ where
             self.display.set_interval(interval);
         }
         self.paused = config.paused;
-        #[cfg(feature = "lab")]
-        let (gsi, recorder_snapshot) =
-            catch_unwind(AssertUnwindSafe(|| self.gsi.read_with_minimap_recorder()))
-                .map(|(snapshot, recorder)| (Some(snapshot), recorder))
-                .unwrap_or((None, None));
-        #[cfg(feature = "lab")]
-        {
-            self.recorder_snapshot = recorder_snapshot;
-        }
-        #[cfg(not(feature = "lab"))]
         let gsi = catch_unwind(AssertUnwindSafe(|| self.gsi.read())).ok();
         let was_game_capture_allowed = game_phase_allows_capture(self.game_phase);
         self.game_phase = gsi.as_ref().and_then(|snapshot| snapshot.game_phase);

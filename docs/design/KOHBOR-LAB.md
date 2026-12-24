@@ -2,9 +2,9 @@
 title: "Kohbor Lab: dev-stage event-logic studio (design)"
 doc_id: "KOHBOR-LAB"
 status: draft
-version: "0.1.8"
+version: "0.1.9"
 updated: "2026-12-24"
-authority: "Agent design proposal for owner review; LAB-001 follows the owner instruction recorded 2026-11-24; LAB-002 follows the owner decision in chat 2026-12-11. Changes no unrelated requirement, contract or threshold."
+authority: "Agent design proposal for owner review; LAB-001 was removed by the owner decision of 2026-12-24; LAB-002 follows the owner decision in chat 2026-12-11. Changes no unrelated requirement, contract or threshold."
 approval_status: "agent_decision_not_owner_approved"
 ---
 
@@ -332,28 +332,9 @@ With `KOHBOR_LAB=1` in a `lab` or debug build, `lab_hud_layout_get`, `lab_hud_la
 
 Source and test coverage do not verify the rendered editor, native window placement, live event delivery, a Windows display or a real match. No app was started for this change.
 
-### 11.4 Lab minimap frame recorder (LAB-001)
+### 11.4 Lab minimap frame recorder (LAB-001, removed)
 
-The owner instruction to build a Lab tool for minimap test-data collection is recorded in the [Decision Log](../governance/DECISION-LOG.md). The recorder is available through the Lab consent switch only when `lab` is compiled and `KOHBOR_LAB=1`; consent defaults off. It records only the already admitted minimap crop while both capture and GSI phase are live and fresh, the crop is confirmed, and candidate session epoch matches the fresh GSI session. It does not open another capture source, identify heroes or alter UI-016.
-
-The recorder service is initialized lazily by its Lab commands. After an app restart, saved consent alone does not resume recording: the Lab page must call the recorder service (for example, its status command) first. This is an implementation limitation; LAB-001 does not require automatic resume.
-
-One background worker receives `Arc`-backed crop samples through a bounded eight-frame queue. The capture thread uses `try_send` and never encodes or writes. A full queue increments the drop count; later successful frame writes include the current counter in the match manifest. PNG encoding uses the existing `flate2` dependency. Sampling is 1–5 fps (default 2 fps).
-
-The local data root is `<app-data>/lab/minimap-recordings/<match-hash>/`, with configuration at `<app-data>/lab/minimap-recorder.json`. The total cap defaults to 5 GB (5,000,000,000 bytes) and is configurable; one match can store at most 1 GB (1,000,000,000 bytes) of PNG frames, about 64 minutes at 2 frames per second (owner decision 2026-12-08: the earlier 150 MB stopped recordings after about 9.5 minutes, too short for AC-5 samples in every quadrant). A cap stops recording for that match and reports the reason in Lab status and in the application log (`minimap_recorder_stopped`, session epoch and fixed code only). The store keeps running byte totals and rescans the recordings folder only every 120 frames, so a large archive does not slow frame writes. Older recordings are never automatically deleted; Lab asks before deleting only the selected match. The manifest stores only an HMAC-SHA256 derived from the install key and session epoch, safe match metadata, capture settings and frame/drop counts. Each JSONL frame entry stores filename, game clock, epoch, phase, capture age, source crop rectangle, source capture size and stale state. PNGs contain the minimap crop only.
-
-Each frame row now also has `own_hero: {x, y, alive, paused}` when any of those own-hero values is known; unknown properties are `null`, and the whole object is `null` when all four are unknown. Values come from the already-admitted own-hero read model; see [the GSI data specification](../data/README.md) for the source fields. This object contains no hero identifier, player name, account ID or match ID and adds no ally or enemy position. The position and its generated AC-5 samples stay local in this recording folder and are removed when the player deletes that recording; the recorder sends none of them to logs, runtime status, events or the network. Older frame rows without `own_hero` remain readable.
-
-To measure UI-027 AC-5 from a real Lab recording, record a match with the Lab consent switch enabled, then run:
-
-```powershell
-python -I -B tools/last_seen_ac5_from_recording.py <recording-folder>
-python -I -B tools/last_seen_transform_error.py <recording-folder>/last-seen-ac5-samples.jsonl --gate-median-px 4
-```
-
-Review `last-seen-ac5-contact-sheet.png` before using the samples. The second tool still requires at least 20 samples and reports median and maximum error; its median gate remains **4 px**. The recording tool uses the active calibration record and reports sample counts per map quadrant. Its `--self-test` is synthetic and cannot establish AC-5 evidence. Record the crop profile and map build with native results; a missing map-build binding remains subject to the existing UI-027 qualification rule. The sample JSONL and contact sheet are stored beside the recording so deleting it removes them too.
-
-The capture-hook intake snapshot supplies team side, session epoch, game clock and the optional own-hero values above from the current read model; game build remains unknown until an approved view supplies it. Missing or invalid values stay null. Dota's hero-icon toggle and hero-size values are read without writes from the active Steam user's convars file. The host status payload exposes `minimap_recording` for the Live status chip, but its UI consumer remains outside this change's authorized file scope. Each frame row also states `captured_utc_ms`, the wall-clock time of the picture in the same unit as a LAB-004 line's `ts_utc_ms`, because the game clock has whole seconds only (2026-12-24; rows written earlier lack it). The evaluator adapter reads `manifest.json`, `frames.jsonl` and PNG crops; human marker annotations remain a separate input and are never inferred.
+Removed on 2026-12-24 (DEC-LAB-MINIMAP-RECORDER-REMOVED in the [Decision Log](../governance/DECISION-LOG.md)). Recordings made before stay under `<app-data>/lab/minimap-recordings/`; the app no longer reads, lists or deletes them. The offline tools `tools/last_seen_ac5_from_recording.py` and `tools/spikes/minimap-hero-id/` still read such a folder; no part of the app creates a new one.
 
 ### 11.5 Lab scoreboard debug clips (LAB-002, phase A)
 
@@ -377,7 +358,7 @@ Status on 2026-12-22 (source and synthetic evidence only; nothing has run native
 - Kohbor-side images are taken (owner's choice in chat 2026-12-22, “ถ่ายได้เลย”; design decision item 8, option b): Kohbor shows no other player's name today (`player_name` is `not_built`), so the host reports names as not displayed. The work that builds player names must supply the real value; the release gate test fails until it does. Images stay unredacted and can show the owner's own names.
 - `KOHBOR_LAB_UI_EVIDENCE=1` is recorded and ignored; only the saved switch turns capture on. `=0` forces it off.
 
-When the build has the `lab` feature, the Lab gate is on and the saved Lab switch is on, a UI or phase event (or the Lab capture button) saves one evidence set under `lab/ui-evidence/`: the monitor that shows Dota 2, the monitor that shows Kohbor (one image when shared) and the control window's rendered view, plus one record and an entry in an append-only hash-chained index. Two monitors give two monitor images; one monitor gives one shared image; an image that cannot be taken is listed with a reason and has no file. There is no timer trigger. Limits, ids, the data model and the owner's manual test flow are in the design. Sets are unredacted, local only, diagnostic only; debug clips (LAB-002) and the minimap recorder (LAB-001) are unchanged.
+When the build has the `lab` feature, the Lab gate is on and the saved Lab switch is on, a UI or phase event (or the Lab capture button) saves one evidence set under `lab/ui-evidence/`: the monitor that shows Dota 2, the monitor that shows Kohbor (one image when shared) and the control window's rendered view, plus one record and an entry in an append-only hash-chained index. Two monitors give two monitor images; one monitor gives one shared image; an image that cannot be taken is listed with a reason and has no file. There is no timer trigger. Limits, ids, the data model and the owner's manual test flow are in the design. Sets are unredacted, local only, diagnostic only; debug clips (LAB-002) are unchanged.
 
 ### 11.7 Lab full match recorder (LAB-004, owner approval 2026-12-23)
 
@@ -385,6 +366,6 @@ DEC-LAB-MATCH-RECORDER in the [Decision Log](../governance/DECISION-LOG.md); des
 
 Recording format (header `schema_version` 2, 2026-12-24): the payload lines are one gzip stream, level 6, with a sync flush after each line, so a recording cut off by a crash can still be read up to its last written payload. The per-recording and total limits count bytes on disk and are unchanged; the next line is counted at its uncompressed size, so writing stops slightly under a limit. Measured with Python gzip on 4,500 lines sampled from one recorded match: about 10.5 times smaller. `tools/lab_timeline.py` reads this format and the plain `gsi.jsonl` of `schema_version` 1.
 
-Since 2026-12-24 (DEC-LAB-RECORDING-NO-REPEATS) a payload is stored without its `previously` and `added` blocks and without the minimap marks that are not heroes, and the header lists them under `omitted`; a reader must not take a left-out value for an unknown one. A recording is for setting what GSI delivered, and when, beside the replay. Measured with Python gzip on the one recorded match used above: about 3 MB for its first 57 minutes, from 51 MB with everything.
+Since 2026-12-24 (DEC-LAB-RECORDING-NO-REPEATS) a payload is stored without its `previously` and `added` blocks and without the minimap marks that are neither heroes nor lane creeps, and the header lists them under `omitted`; a reader must not take a left-out value for an unknown one. A recording is for setting what GSI delivered, and when, beside the replay. Measured with Python gzip on the one recorded match used above: about 6 MB for its first 57 minutes (about 3 MB without the lane creeps), from 51 MB with everything.
 
 **Timeline database and signal report.** `tools/lab_timeline.py` (standard library only, no network) rebuilds `lab/match-recorder/kohbor-lab.db` from the recordings, the app log, the UI evidence sets and the replay bundles; the schema is `tools/lab_timeline_schema.sql`. It opens input read-only, counts every line it rejects, removes identifiers and names again while loading, and refuses a database path inside a git work tree. `query` prints the timeline filtered by recording, game clock, source and kind. `report` takes requirement ids and answers per recording with `signal_seen`, `signal_not_seen`, `needs_owner` or `not_run`, using `tools/lab_timeline_signals.json`; it never states a pass or a fail, and an id with no mapped signal is `needs_owner`. Match ids are not printed unless `--show-match-id` is given. The `/kohbor-test` command runs `build` then `report`. Replay rows use the replay's own clock; that it equals the live game clock is unverified. The tool has run on synthetic files only.
