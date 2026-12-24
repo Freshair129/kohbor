@@ -131,6 +131,15 @@ macro_rules! with_common_commands {
             gamedata_delivery::gamedata_delivery_refresh,
             gamedata_delivery::gamedata_delivery_prefs_set,
             support::support_report_build,
+            support::support_ticket_review,
+            support::support_ticket_send,
+            support::support_queue_list,
+            support::support_queue_send,
+            support::support_queue_cancel,
+            support::support_tickets_list,
+            support::support_ticket_get,
+            support::support_ticket_reply,
+            support::support_ticket_delete,
             steam::launch_dota,
             steam::steam_status,
             commands::log_tail,
@@ -2018,6 +2027,7 @@ pub fn run() {
             account_supabase::start_as_login_window(app, &account_auth);
             app.manage(account_auth.clone());
             app.manage(account_devices::start(&settings_dir, account_auth.clone()));
+            support::init(app, &settings_dir, account_auth.clone(), runtime.clone());
             account_auth.start_refresh_loop();
             let match_history = intake::lock(&runtime.shared).match_history();
             let news = news::NewsService::open(&settings_dir);

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "note": "Closed list of the Kohbor support report (stage A: copied by the user, nothing is sent). Read by apps/desktop/src-tauri/src/support and the support page tests. An unlisted log module or event is counted as \"other\"; an unknown value is \"unknown\".",
+  "note": "Closed list of the Kohbor support report: copied by the user (stage A), or sent after per-ticket consent as P-SUPPORT (stage B1). Read by apps/desktop/src-tauri/src/support and the support page tests. An unlisted log module or event is counted as \"other\"; an unknown value is \"unknown\".",
   "reference": {
     "prefix": "KBR-",
     "length": 6,

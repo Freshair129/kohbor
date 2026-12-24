@@ -66,14 +66,20 @@ test("Thai and English copy have the same keys and keep the Dota terms in Englis
   assert.match(SUPPORT_COPY.th.areas.display, /Live.*overlay/);
 });
 
-test("nothing in the feature can make a network request", () => {
+test("the feature has one way out: the host's support-ticket function", () => {
   const web = readdirSync(new URL("../src/support/", import.meta.url)).map((name) => source(`../src/support/${name}`));
   const host = readdirSync(new URL("../src-tauri/src/support/", import.meta.url)).map((name) => source(`../src-tauri/src/support/${name}`));
   for (const text of web) {
     assert.doesNotMatch(text, /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|https?:\/\/|<a\s|window\.open/);
+    assert.doesNotMatch(text, /access_?token|refresh_?token|Authorization|dangerouslySetInnerHTML/i);
   }
   for (const text of host) {
-    assert.doesNotMatch(text, /WinHttp|TcpStream|UdpSocket|https?:\/\/|tiny_http|ShellExecute|std::process::Command|std::fs/);
+    assert.doesNotMatch(text, /WinHttp|TcpStream|UdpSocket|https?:\/\/|tiny_http|ShellExecute|std::process::Command|installation_id/);
+  }
+  assert.equal(host.join("").match(/\.function\("support-ticket"/g)?.length, 1);
+  // The stage A builders store nothing and know nothing about sending.
+  for (const name of ["report.rs", "diagnostics.rs"]) {
+    assert.doesNotMatch(source(`../src-tauri/src/support/${name}`), /std::fs|SupabaseAuth/);
   }
 });
 
@@ -86,6 +92,7 @@ test("the page is reachable from the rail and from the sign-in gate", () => {
   assert.match(source("../src/account/GateScreen.tsx"), /className="gate-report"/);
   assert.match(source("../src/account/GateHost.tsx"), /renderSupport/);
   assert.match(page, /invoke<SupportReport \| null>\("support_report_build"/);
-  assert.match(page, /writeText\(report\.text\)/);
+  assert.match(page, /const copyReport = async \(value = report\?\.text\) =>/);
+  assert.match(page, /writeText\(value\)/);
   assert.match(page, /readOnly value=\{report\.text\}/);
 });

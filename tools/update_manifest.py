@@ -37,6 +37,11 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         help="with --apply, write to this path instead (use a temporary path outside the repository for a dry run)",
     )
+    parser.add_argument(
+        "--full",
+        action="store_true",
+        help="compare or refresh the whole manifest on a feature branch too (for a manifest refresh of main)",
+    )
     return parser.parse_args()
 
 
@@ -77,6 +82,49 @@ def repo_root_from_cwd() -> Path:
     if script_root != root:
         raise RuntimeError(f"this script belongs to {script_root}, not the current repository {root}")
     return root
+
+
+def git_line(root: Path, *args: str) -> str | None:
+    """Return the first line git prints, or None when git reports failure."""
+    completed = subprocess.run(
+        ["git", *args], cwd=root, check=False, capture_output=True, text=True, encoding="utf-8", errors="replace"
+    )
+    if completed.returncode != 0:
+        return None
+    return completed.stdout.strip() or None
+
+
+def branch_base(root: Path) -> str | None:
+    """Return where a feature branch left main, or None where the full manifest applies.
+
+    Every branch used to rewrite package-manifest.json, and it was in almost every merge conflict.
+    It is now refreshed on main only. main, a detached HEAD and a repository without main are full.
+    """
+    branch = git_line(root, "symbolic-ref", "-q", "--short", "HEAD")
+    if branch in (None, "main"):
+        return None
+    for ref in ("refs/remotes/origin/main", "refs/heads/main"):
+        base = git_line(root, "merge-base", "HEAD", ref)
+        if base:
+            return base
+    return None
+
+
+def on_branch(root: Path, base: str, check: bool) -> int:
+    """Handle --check and --apply on a feature branch: the manifest must be the one the branch started from."""
+    changed = subprocess.run(
+        ["git", "diff", "--quiet", base, "--", MANIFEST_NAME], cwd=root, check=False, capture_output=True
+    ).returncode
+    if check and changed:
+        print(
+            f"{MANIFEST_NAME} changed on this branch; it is refreshed on main. Undo with:\n"
+            f"  git restore --source={base[:12]} --staged --worktree -- {MANIFEST_NAME}",
+            file=sys.stderr,
+        )
+        return 1
+    verdict = "left alone" if check else "not written"
+    print(f"{MANIFEST_NAME} {verdict}: it is refreshed on main, not on a branch (--full overrides).")
+    return 0
 
 
 def read_manifest(root: Path) -> tuple[dict[str, Any], bytes]:
@@ -257,6 +305,9 @@ def main() -> int:
     try:
         root = repo_root_from_cwd()
         manifest, original = read_manifest(root)
+        base = None if args.full or args.output else branch_base(root)
+        if base:
+            return on_branch(root, base, args.check)
         names = tracked_paths(root)
         records, disappeared = build_records(root, names)
         generated = render_manifest(manifest, records, original)

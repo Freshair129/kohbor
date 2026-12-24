@@ -1,4 +1,5 @@
 import { gateCopy, signOutBlockedByMatch } from "./gate";
+import { confirmSignOut } from "../support/ticketStatus";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import {
   accountSnapshotFromLegacy,
@@ -137,6 +138,10 @@ export function AccountPage({ account, locale, back, port: suppliedPort, liveMat
       return false;
     }
   };
+  /** Tickets still waiting on this PC are deleted by signing out, so ask first. */
+  const signOutHere = () => {
+    void confirmSignOut(locale === "th" ? "th" : "en").then((agreed) => { if (agreed) void run(() => port.signOutHere()); });
+  };
 
   const dismissDialog = () => {
     returnFocus.current = true;
@@ -268,7 +273,7 @@ export function AccountPage({ account, locale, back, port: suppliedPort, liveMat
 
       {(model.screenId === "A4" || model.screenId === "A4e") && <div className="account-card">
         <p>{t("name.not_google")}</p>{nameForm()}
-        <button type="button" className="account-secondary" disabled={!hasPort} onClick={() => void run(() => port.signOutHere())}>{t("acct.signout")}</button>
+        <button type="button" className="account-secondary" disabled={!hasPort} onClick={signOutHere}>{t("acct.signout")}</button>
       </div>}
 
       {model.screenId === "A5" && <div className="account-card">
@@ -288,7 +293,7 @@ export function AccountPage({ account, locale, back, port: suppliedPort, liveMat
         <h2>{locale === "th" ? "เข้าสู่ระบบด้วย Google แล้ว" : "Signed in with Google"}</h2>
         {snapshot.displayName !== null && <dl className="account-kv"><dt>{t("name.label")}</dt><dd>{snapshot.displayName}</dd></dl>}
         <p>{t("signin.receives")}</p>
-        <button type="button" data-action="sign-out-here" disabled={actionDisabled(false) || signOutBlockedByMatch(snapshot)} aria-describedby={signOutBlockedByMatch(snapshot) ? "signout-match-reason" : undefined} onClick={() => void run(() => port.signOutHere())}>{t("acct.signout")}</button>
+        <button type="button" data-action="sign-out-here" disabled={actionDisabled(false) || signOutBlockedByMatch(snapshot)} aria-describedby={signOutBlockedByMatch(snapshot) ? "signout-match-reason" : undefined} onClick={signOutHere}>{t("acct.signout")}</button>
         {signOutBlockedByMatch(snapshot) && <p id="signout-match-reason" className="account-disabled-reason">{gateCopy(locale, "g8.reason")}</p>}
       </div>}
 
@@ -300,7 +305,7 @@ export function AccountPage({ account, locale, back, port: suppliedPort, liveMat
           {snapshot.displayName !== null && !editingName && <dl className="account-kv"><dt>{t("name.label")}</dt><dd>{snapshot.displayName}</dd></dl>}
           {editingName ? nameForm(true) : snapshot.displayName !== null ? <button type="button" className="account-secondary" onClick={() => { setDraftName(snapshot.displayName ?? ""); setEditingName(true); }}>{t("name.change")}</button> : null}
           <p className="account-data-note">{t("acct.signout.c")}</p>
-          <button type="button" data-action="sign-out-here" disabled={actionDisabled(model.actions.signOutHere.disabled)} onClick={() => void run(() => port.signOutHere())}>{t("acct.signout")}</button>
+          <button type="button" data-action="sign-out-here" disabled={actionDisabled(model.actions.signOutHere.disabled)} onClick={signOutHere}>{t("acct.signout")}</button>
         </section>
         <section className="account-card">
           <h2>{model.friendCode.label}</h2>{codeBox(true)}<p>{t("code.explain")}</p>

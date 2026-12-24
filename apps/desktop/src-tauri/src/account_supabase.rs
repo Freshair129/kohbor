@@ -28,6 +28,43 @@ const WEB_LOGIN_URL: &str = "https://kohbor-site-prototype.vercel.app/login.html
 const REFRESH_SKEW: Duration = Duration::from_secs(120);
 const REFRESH_POLL: Duration = Duration::from_secs(15);
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
+/// A function request can carry one image (about 2.9 MB) and a conversation can be long.
+const FUNCTION_LIMITS: HttpLimits = HttpLimits {
+    send_ms: 60_000,
+    receive_ms: 30_000,
+    max_response: 4 * 1024 * 1024,
+    read_error_body: true,
+};
+const DEFAULT_LIMITS: HttpLimits = HttpLimits {
+    send_ms: 15_000,
+    receive_ms: 15_000,
+    max_response: MAX_RESPONSE_BYTES,
+    read_error_body: false,
+};
+
+#[derive(Clone, Copy)]
+struct HttpLimits {
+    send_ms: i32,
+    receive_ms: i32,
+    max_response: usize,
+    /// Auth error bodies are never read. A Kohbor function answers `{"error": code}`, which is.
+    read_error_body: bool,
+}
+
+/// Why a function was not called or did not answer.
+pub(crate) enum FunctionError {
+    /// No session, or the session belongs to another account.
+    SignedOut,
+    Unavailable,
+}
+
+/// What a Kohbor Edge Function answered.
+pub(crate) struct FunctionReply {
+    pub status: u16,
+    pub body: Vec<u8>,
+    /// Seconds from `Retry-After`, when the answer has it.
+    pub retry_after: Option<u64>,
+}
 
 const CALLBACK_OK_PAGE: &str = r#"<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -117,6 +154,8 @@ struct AuthInner {
     /// Lock-free view of "outputs may run" for the output paths (read by a later slice). True when
     /// the gate is disabled, so nothing is ever gated in a default build.
     gate_open: Arc<AtomicBool>,
+    /// Runs after a sign-out, so account-bound local data goes with the session.
+    sign_out_hook: std::sync::OnceLock<Box<dyn Fn() + Send + Sync>>,
 }
 
 /// In-memory gate state. Lock order: `session` before `gate`; `gate` is never held while taking
@@ -220,6 +259,7 @@ enum CallbackFailure {
 struct HttpResponse {
     status: u16,
     body: Vec<u8>,
+    retry_after: Option<u64>,
 }
 
 #[derive(Deserialize)]
@@ -324,6 +364,7 @@ impl SupabaseAuth {
                 cancel_epoch: AtomicU64::new(0),
                 refresh_thread_started: AtomicBool::new(false),
                 shutting_down: AtomicBool::new(false),
+                sign_out_hook: std::sync::OnceLock::new(),
             }),
         }
     }
@@ -400,25 +441,70 @@ impl SupabaseAuth {
         token_subject(session.access_token.as_ref()?.expose())
     }
 
+    /// A current access token, refreshed when needed. It never leaves this module.
+    fn access_token(&self) -> Result<String, &'static str> {
+        let _operation = self
+            .inner
+            .operation
+            .lock()
+            .map_err(|_| "ACCOUNT_UNAVAILABLE")?;
+        self.ensure_session_current()
+            .map_err(|_| "ACCOUNT_UNAVAILABLE")?;
+        let session = self
+            .inner
+            .session
+            .lock()
+            .map_err(|_| "ACCOUNT_UNAVAILABLE")?;
+        let token = session.access_token.as_ref().ok_or("ACCOUNT_SIGNED_OUT")?;
+        Ok(token.expose().to_owned())
+    }
+
+    /// Whether a sign-in is stored on this PC. False after a sign-out or a refused refresh.
+    pub(crate) fn has_stored_session(&self) -> bool {
+        self.inner.refresh_path.exists()
+    }
+
+    /// One listener, set at start-up.
+    pub(crate) fn on_sign_out(&self, hook: impl Fn() + Send + Sync + 'static) {
+        let _ = self.inner.sign_out_hook.set(Box::new(hook));
+    }
+
+    /// Calls one of Kohbor's Edge Functions for the account `user`, and for no other. `name` is always a
+    /// literal of this app, and the access token stays inside this module.
+    pub(crate) fn function(
+        &self,
+        name: &str,
+        user: &str,
+        body: &[u8],
+    ) -> Result<FunctionReply, FunctionError> {
+        let token = self.access_token().map_err(|code| {
+            if code == "ACCOUNT_SIGNED_OUT" {
+                FunctionError::SignedOut
+            } else {
+                FunctionError::Unavailable
+            }
+        })?;
+        if token_subject(&token).as_deref() != Some(user) {
+            return Err(FunctionError::SignedOut);
+        }
+        let response = post(
+            &format!("/functions/v1/{name}"),
+            body,
+            Some(&token),
+            FUNCTION_LIMITS,
+        )
+        .map_err(|_| FunctionError::Unavailable)?;
+        Ok(FunctionReply {
+            status: response.status,
+            body: response.body,
+            retry_after: response.retry_after,
+        })
+    }
+
     /// Calls one of Kohbor's database functions as the signed-in account. `name` is always a literal of this
     /// app, and the access token stays inside this module.
     pub(crate) fn rpc(&self, name: &str, body: &[u8]) -> Result<Vec<u8>, &'static str> {
-        let token = {
-            let _operation = self
-                .inner
-                .operation
-                .lock()
-                .map_err(|_| "ACCOUNT_UNAVAILABLE")?;
-            self.ensure_session_current()
-                .map_err(|_| "ACCOUNT_UNAVAILABLE")?;
-            let session = self
-                .inner
-                .session
-                .lock()
-                .map_err(|_| "ACCOUNT_UNAVAILABLE")?;
-            let token = session.access_token.as_ref().ok_or("ACCOUNT_SIGNED_OUT")?;
-            token.expose().to_owned()
-        };
+        let token = self.access_token()?;
         let response = post_json(&format!("/rest/v1/rpc/{name}"), body, Some(&token))
             .map_err(|_| "ACCOUNT_UNAVAILABLE")?;
         if (200..300).contains(&response.status) {
@@ -766,6 +852,9 @@ impl SupabaseAuth {
             };
         }
         self.gate_forget();
+        if let Some(hook) = self.inner.sign_out_hook.get() {
+            hook();
+        }
         remove_result
     }
 
@@ -1487,8 +1576,17 @@ fn open_system_browser(_url: &str, _shell_execute_code: &mut Option<i32>) -> boo
     false
 }
 
-#[cfg(windows)]
 fn post_json(path: &str, body: &[u8], bearer: Option<&str>) -> Result<HttpResponse, AuthFailure> {
+    post(path, body, bearer, DEFAULT_LIMITS)
+}
+
+#[cfg(windows)]
+fn post(
+    path: &str,
+    body: &[u8],
+    bearer: Option<&str>,
+    limits: HttpLimits,
+) -> Result<HttpResponse, AuthFailure> {
     use std::ffi::c_void;
     use std::ptr;
     use windows::core::PCWSTR;
@@ -1497,7 +1595,8 @@ fn post_json(path: &str, body: &[u8], bearer: Option<&str>) -> Result<HttpRespon
         WinHttpQueryDataAvailable, WinHttpQueryHeaders, WinHttpReadData, WinHttpReceiveResponse,
         WinHttpSendRequest, WinHttpSetOption, WinHttpSetTimeouts,
         WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_FLAG_SECURE, WINHTTP_OPTION_REDIRECT_POLICY,
-        WINHTTP_OPTION_REDIRECT_POLICY_NEVER, WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_QUERY_STATUS_CODE,
+        WINHTTP_OPTION_REDIRECT_POLICY_NEVER, WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_QUERY_RETRY_AFTER,
+        WINHTTP_QUERY_STATUS_CODE,
     };
 
     struct Handle(*mut c_void);
@@ -1530,7 +1629,7 @@ fn post_json(path: &str, body: &[u8], bearer: Option<&str>) -> Result<HttpRespon
     }
     let session = Handle(session);
     unsafe {
-        WinHttpSetTimeouts(session.0, 10_000, 10_000, 15_000, 15_000)
+        WinHttpSetTimeouts(session.0, 10_000, 10_000, limits.send_ms, limits.receive_ms)
             .map_err(|_| AuthFailure::Transport)?;
     }
     let host = wide(SUPABASE_HOST);
@@ -1605,11 +1704,27 @@ fn post_json(path: &str, body: &[u8], bearer: Option<&str>) -> Result<HttpRespon
         .map_err(|_| AuthFailure::Transport)?;
     }
     let status = u16::try_from(status).map_err(|_| AuthFailure::InvalidResponse)?;
-    if !(200..300).contains(&status) {
+    let mut retry = 0u32;
+    let mut retry_bytes = std::mem::size_of::<u32>() as u32;
+    // Absent or written as a date: unknown.
+    let retry_after = unsafe {
+        WinHttpQueryHeaders(
+            request.0,
+            WINHTTP_QUERY_RETRY_AFTER | WINHTTP_QUERY_FLAG_NUMBER,
+            PCWSTR::null(),
+            Some((&mut retry as *mut u32).cast::<c_void>()),
+            &mut retry_bytes,
+            ptr::null_mut(),
+        )
+    }
+    .is_ok()
+    .then(|| u64::from(retry));
+    if !(200..300).contains(&status) && !limits.read_error_body {
         // In particular, never read or expose an Auth error response body.
         return Ok(HttpResponse {
             status,
             body: Vec::new(),
+            retry_after,
         });
     }
     let mut response_body = Vec::new();
@@ -1622,7 +1737,7 @@ fn post_json(path: &str, body: &[u8], bearer: Option<&str>) -> Result<HttpRespon
         if available == 0 {
             break;
         }
-        if response_body.len().saturating_add(available as usize) > MAX_RESPONSE_BYTES {
+        if response_body.len().saturating_add(available as usize) > limits.max_response {
             return Err(AuthFailure::InvalidResponse);
         }
         let mut chunk = vec![0u8; available as usize];
@@ -1642,14 +1757,16 @@ fn post_json(path: &str, body: &[u8], bearer: Option<&str>) -> Result<HttpRespon
     Ok(HttpResponse {
         status,
         body: response_body,
+        retry_after,
     })
 }
 
 #[cfg(not(windows))]
-fn post_json(
+fn post(
     _path: &str,
     _body: &[u8],
     _bearer: Option<&str>,
+    _limits: HttpLimits,
 ) -> Result<HttpResponse, AuthFailure> {
     Err(AuthFailure::Transport)
 }
