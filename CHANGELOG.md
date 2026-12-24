@@ -46,6 +46,7 @@ Built from `main` after commit 09159012, with the updater key introduced in 0.4.
 - The memory fix was tried in one short match only (memory flat for about 16 minutes, the minimap kept moving). Switching pages during a match was not tried, and the cause of the earlier memory incident is suspected, not proven.
 - The first-use screen has not been tried on a new Windows user account, and the advice about Full Screen is untested.
 - GSI worked without the Steam launch option `-gamestateintegration` on one PC that had used the option before; a clean PC is untested.
+- At least one tester reports the app freezing when it is opened. The cause is not found yet, and this release is not known to fix it.
 - No ticket has been sent from an installed app.
 - The device list has not been used with a real sign-in.
 - The Lab recording changes were checked with synthetic tests only.

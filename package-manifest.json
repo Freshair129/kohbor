@@ -28,8 +28,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 31250,
-      "sha256": "de38081f02f218d86cd6b7244af2efd737b4a557e8af96f8d3c69347894f956e"
+      "bytes": 31385,
+      "sha256": "87cb0d9caa76617b32e57847331a1d08a626683a9440bbd6cc1d192412b2be58"
     },
     {
       "path": "Cargo.lock",
@@ -16628,8 +16628,8 @@
     },
     {
       "path": "apps/website/changelog.html",
-      "bytes": 56990,
-      "sha256": "a8143c2195df2b237d1202327f758d3da86d556639b8ef34026c07147a9105c0"
+      "bytes": 57482,
+      "sha256": "953075499853a2c58871a3053db1170ae979872f4e4c0477f75c0abb97cbe70a"
     },
     {
       "path": "apps/website/css/admin.css",
