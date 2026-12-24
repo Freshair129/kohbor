@@ -18,6 +18,7 @@ mod clock;
 mod command_error;
 mod commands;
 pub mod containment;
+mod diag;
 mod draft_bar;
 mod draft_roster;
 mod enemy_timers;
@@ -421,7 +422,26 @@ fn demo_data_dir_override() -> Option<std::path::PathBuf> {
 /// `app.path().app_data_dir()` resolves the roaming data root plus the configured bundle
 /// identifier; the demo override follows the same rule as `data_dir()` below.
 pub fn initialize_logging() {
-    let data_dir = demo_data_dir_override().or_else(|| {
+    logging::initialize(log_data_dir().as_deref());
+}
+
+/// Hang and crash evidence (docs/design/HANG-CRASH-EVIDENCE.md). Only the instance that owns the
+/// single-instance guard may call this: it rewrites the run-state file.
+pub fn start_evidence() {
+    if let Some(data_dir) = log_data_dir() {
+        let version = version::AppVersion::current().version.to_string();
+        diag::start(&data_dir, &version);
+        diag::stage(diag::Stage::Instance);
+    }
+}
+
+/// The run ended on purpose.
+pub fn finish_evidence() {
+    diag::clean_exit();
+}
+
+fn log_data_dir() -> Option<std::path::PathBuf> {
+    demo_data_dir_override().or_else(|| {
         let context: tauri::Context<tauri::Wry> = tauri::generate_context!();
         let identifier = context.config().identifier.clone();
         #[cfg(windows)]
@@ -435,8 +455,7 @@ pub fn initialize_logging() {
                     .map(|home| home.join(".local").join("share"))
             });
         root.map(|path| path.join(identifier))
-    });
-    logging::initialize(data_dir.as_deref());
+    })
 }
 
 /// Place the overlay on the primary monitor. Returns false (and the caller keeps the window hidden)
@@ -1723,6 +1742,11 @@ pub fn run() {
         })
         .register_asynchronous_uri_scheme_protocol("kohbor-media", commands::media_protocol_handler)
         .setup(|app| {
+            let ping = app.handle().clone();
+            diag::attach_event_loop(Box::new(move |answer| {
+                ping.run_on_main_thread(answer).is_ok()
+            }));
+            diag::stage(diag::Stage::SetupBegin);
             // The control window title carries the version (and ` · LAB` in Lab builds) so the owner
             // can tell which exe is running; tauri.conf.json keeps the plain title as the fallback.
             // instance.rs finds the existing window by the title prefix for second-instance focus.
@@ -1739,6 +1763,9 @@ pub fn run() {
                     crate::log_warn!("app", "tray_unavailable", "tray icon not created");
                 }
             }
+            diag::stage(diag::Stage::Window);
+            #[cfg(any(feature = "demo", debug_assertions))]
+            diag::simulate_fault(diag::Stage::Window);
             let dir = data_dir(app).inspect_err(|_error| {
                 crate::log_error!("app", "setup_failed", "APP_DATA_DIR_UNAVAILABLE");
             })?;
@@ -1796,6 +1823,7 @@ pub fn run() {
                 .map(|resources| resources.join("builtin-packs"));
             let voice_dir = dir.clone();
             let warm_dir = dir.clone();
+            diag::stage(diag::Stage::LocalServices);
             let host = host::Host::start(
                 dir,
                 builtin_packs_dir,
@@ -1806,6 +1834,7 @@ pub fn run() {
             .inspect_err(|_error| {
                 crate::log_error!("app", "setup_failed", "HOST_SETUP_FAILED");
             })?;
+            diag::stage(diag::Stage::Host);
             let voice = Arc::new(voice::host::VoiceHost::start_from_data_dir(
                 voice_dir,
                 ptt_hotkey.gate(),
@@ -1895,6 +1924,7 @@ pub fn run() {
             }
             let gsi_runtime = runtime.clone();
             let dead_mark_runtime = runtime.clone();
+            diag::stage(diag::Stage::Voice);
             let gsi = capture_host::GsiView::new(move || {
                 intake::lock(&gsi_runtime.shared).capture_gsi_snapshot_at(std::time::Instant::now())
             });
@@ -1911,6 +1941,7 @@ pub fn run() {
             });
             capture_host::set_topbar_reader_enabled(runtime.topbar_reader_enabled());
             capture_host::start(app.handle().clone(), gsi, resources, settings_dir.clone());
+            diag::stage(diag::Stage::Capture);
             // The reader exposes only the exact GSI screen and the fields needed by its gate.
             let draft_window_slot = hero_stats::host::DraftWindowSlot::default();
             let draft_runtime = runtime.clone();
@@ -2025,12 +2056,14 @@ pub fn run() {
                 fetcher
             };
             app.manage(analytics);
+            diag::stage(diag::Stage::DataServices);
             account_supabase::start_as_login_window(app, &account_auth);
             app.manage(account_auth.clone());
             app.manage(account_devices::start(&settings_dir, account_auth.clone()));
             account_support::init(app, &settings_dir, runtime.clone());
             account_auth.start_refresh_loop();
             let match_history = intake::lock(&runtime.shared).match_history();
+            diag::stage(diag::Stage::Account);
             let news = news::NewsService::open(&settings_dir);
             news.start();
             // UPDATE-007: no request starts during a draft, a pre-game or a match.
@@ -2158,6 +2191,7 @@ pub fn run() {
             }
             #[cfg(any(feature = "lab", debug_assertions))]
             window_style_probe::start_startup_sweep(app.handle().clone());
+            diag::stage(diag::Stage::SetupComplete);
             crate::log_info!("app", "setup_complete", "application setup completed");
             Ok(())
         });
@@ -2209,6 +2243,7 @@ pub fn run() {
                 logging::flush();
             }
             if matches!(event, tauri::RunEvent::Exit) {
+                diag::stage(diag::Stage::Exiting);
                 // One line before each step, flushed (bounded wait), so a hang on quit leaves the
                 // name of the blocked step as the last `shutdown_step` line in the log.
                 let mut step_index: u32 = 0;
@@ -2274,6 +2309,7 @@ pub fn run() {
                 );
                 crate::log_info!("app", "process_exit", "all host threads stopped");
                 logging::flush();
+                diag::clean_exit();
             }
         }),
         Err(_error) => crate::log_error!("app", "build_failed", "TAURI_BUILD_FAILED"),

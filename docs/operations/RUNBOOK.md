@@ -23,6 +23,8 @@ Configuration inventory must include loopback GSI address/token, own integration
 
 Produce local reason-coded events for source invalidity, coverage loss, package rejection, dropped stale work, recording failure and resource unavailability. Bound log volume. Diagnostic export is a deliberate local action and excludes tokens, raw microphone/transcript, peer vitals, account/security data and full raw game payloads.
 
+A frozen or crashed run leaves its startup stage and code addresses in the local logs; keep the PDB of every build given to a tester ([Local hang and crash evidence](../design/HANG-CRASH-EVIDENCE.md)).
+
 Keep operational health distinct from user facts. An unavailable GPU temperature is an em dash; it is not a reason to guess system safety. Do not add telemetry/crash upload to make diagnosis convenient.
 
 ## Installation and recovery

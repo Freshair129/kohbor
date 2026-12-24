@@ -28,7 +28,7 @@ import {
 import type { RuntimeStatus } from "./types";
 import "./styles.css";
 import "./enemyTimers.css";
-import { installFrontendLogging, logUiState } from "./logs/frontend";
+import { installFrontendLogging, logUiState, reportFirstScreen } from "./logs/frontend";
 import { logHostInvoke } from "./logs/host";
 
 const root = document.getElementById("root");
@@ -253,6 +253,9 @@ async function start() {
       )}
     </StrictMode>,
   );
+  if (!overlayView && !hudView && !orbView && !draftView && !timersView) {
+    reportFirstScreen(logHostInvoke, (callback) => { window.requestAnimationFrame(callback); });
+  }
 }
 
 void start();

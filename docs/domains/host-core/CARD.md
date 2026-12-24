@@ -60,6 +60,7 @@ Machine list: [state.json](state.json). Governing: GSI-INTAKE-SPEC, M0-PLAN, M1-
 - Compare Steam library locations by resolved path, not text (docs/delivery/M1-STATUS.md section 3.2).
 - Synthetic payloads stay in `crates/kohbor-gsi/tests`; unknown stays unknown, never a default (docs/delivery/M0-PLAN.md section 6; AGENTS.md).
 - Set the owned `CARGO_TARGET_DIR` in the same command as every cargo call and read the `Cargo.lock` diff after any dependency change (docs/delivery/AGENT-WORKFLOW.md sections 7.2, 7.4).
+- Hang and crash records come from `src/diag`: only the instance that owns the guard may call `start_evidence`, and the PDB of each tester build must be kept or its addresses cannot be read (docs/design/HANG-CRASH-EVIDENCE.md).
 
 ## 7. Who may write, how to claim, how to ask
 

@@ -6,7 +6,7 @@ import { createLogTail } from "../src/logs/tail.ts";
 import {
   shapeFrontendError, createFrontendForwarder, installFrontendLogging, createUiStateLogger,
   buildControlRoutePayload, buildDialogEscapePayload, buildMapFieldPayload,
-  buildObjectiveLeadTimePayload, isUiLogHostSafe, UI_EVENT_FIELDS, UI_EVENT_KINDS, UI_EVENT_LOG_NAMES,
+  buildObjectiveLeadTimePayload, isUiLogHostSafe, reportFirstScreen, UI_EVENT_FIELDS, UI_EVENT_KINDS, UI_EVENT_LOG_NAMES,
 } from "../src/logs/frontend.ts";
 import { DEVELOPER_MODE_DEFAULT, DEVELOPER_MODE_KEY, readDeveloperMode, writeDeveloperMode } from "../src/shell/developerMode.ts";
 import { SHELL_NAV_ITEMS, nextShellDestination } from "../src/shell/state.ts";
@@ -281,4 +281,17 @@ test("frontend forwarding starts only in the control-window path, not overlays, 
   assert.match(main, /const hudView = params\.get\("view"\) === "hud"/);
   const messages = readFileSync(new URL("../src/logs/copy.ts", import.meta.url), "utf8");
   assert.match(messages, /ยังไม่มีบันทึกจากโฮสต์/); assert.match(messages, /บางบรรทัดถูกข้าม/);
+});
+
+test("the first screen is reported once it has been painted, and a failing host is ignored", async () => {
+  const calls: Array<[string, unknown]> = [];
+  const frames: Array<() => void> = [];
+  reportFirstScreen(
+    async (command, args) => { calls.push([command, args]); throw new Error("old host"); },
+    callback => { frames.push(callback); },
+  );
+  assert.equal(calls.length, 0);
+  while (frames.length) frames.shift()!();
+  await Promise.resolve();
+  assert.deepEqual(calls, [["log_frontend", { level: "info", module: "app", msg: "first_screen" }]]);
 });
