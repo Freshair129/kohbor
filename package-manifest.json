@@ -1463,8 +1463,8 @@
     },
     {
       "path": "apps/desktop/src/App.tsx",
-      "bytes": 40626,
-      "sha256": "910df61ca11ebcdb26e0ba3303411222ac9565cc7749fe2feceac0e048d0dcd7"
+      "bytes": 40685,
+      "sha256": "6868760e498987dff28765f08558254e19f7c4a516a871d3cc56668c2842a2b0"
     },
     {
       "path": "apps/desktop/src/AudioHistory.tsx",
@@ -15078,8 +15078,8 @@
     },
     {
       "path": "apps/desktop/src/shell/AccountFlyout.tsx",
-      "bytes": 6053,
-      "sha256": "5b1926f66db859364cba142581c95ff6d3b359aeec4d35095b69f674fdc08c23"
+      "bytes": 6081,
+      "sha256": "37570108bb9cd3b61b5587819efa3c3be3c98999981900c47f2cc98918e787cd"
     },
     {
       "path": "apps/desktop/src/shell/FooterVersion.tsx",
@@ -15143,8 +15143,8 @@
     },
     {
       "path": "apps/desktop/src/shell/accountFlyoutModel.ts",
-      "bytes": 636,
-      "sha256": "c62f28632256b8e83ac57a048ce6a617e6a30a4846449a8c00b774ef78c93795"
+      "bytes": 995,
+      "sha256": "180dbb913b7d2988f07859939ba986984007b07a8212150a399f11291eb5c10b"
     },
     {
       "path": "apps/desktop/src/shell/appVersionModel.ts",
@@ -16288,8 +16288,8 @@
     },
     {
       "path": "apps/desktop/tests/support-tickets.test.ts",
-      "bytes": 4014,
-      "sha256": "c02ca92b8a8660ca41798c8332831656fc7d537e7db8916095cc2c1592007239"
+      "bytes": 4513,
+      "sha256": "f8c70b91832c155a22618e6f581dbaba856c267fd50168cb629e96ab3f46e775"
     },
     {
       "path": "apps/desktop/tests/support.test.ts",

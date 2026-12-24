@@ -31,6 +31,7 @@ import { OpenDotaSettings } from "./overview/OpenDotaSettings";
 import { PacksPage } from "./packs/PacksPage";
 import { StorePage } from "./store/StorePage";
 import { SupportPage } from "./support/SupportPage";
+import { isSignedIn } from "./shell/accountFlyoutModel";
 import { SUPPORT_COPY } from "./support/copy";
 import { Readiness } from "./Readiness";
 import { DEFAULT_SHELL_DESTINATION, deriveHeaderState, statusLineModel, type ShellDestination } from "./shell/state";
@@ -630,7 +631,7 @@ function AppShell({ devScenarioSwitcher, accountPort = defaultAccountPort }: App
           ))}
 
           {activePage === "support" && <SupportPage locale={displayLocale === "en" ? "en" : "th"}
-            key={account.canSignOut ? "in" : "out"} canSend={account.canSignOut} entry={supportEntry} />}
+            key={isSignedIn(account) ? "in" : "out"} canSend={isSignedIn(account)} entry={supportEntry} />}
 
           {activePage === "account" && <AccountPage account={account} locale={displayLocale} port={accountPort}
             liveMatch={accountHandoffBlocked ?? undefined} back={() => navigate(DEFAULT_SHELL_DESTINATION)}
