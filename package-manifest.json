@@ -23,8 +23,8 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 11211,
-      "sha256": "9981c59be19114e21e3fe0482893766f8890a1e14c2eef5e59a2a64ee6e5b2ad"
+      "bytes": 12363,
+      "sha256": "bd84e2c8326502f40e2c1fa7e98c16c90bc75e6cab8b4c0944cbcf74ebfc2eed"
     },
     {
       "path": "CHANGELOG.md",
@@ -18878,8 +18878,8 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 59139,
-      "sha256": "348f1754f089146a85d358ac3e5a90e94e4424c7590b02a23301a956d3473736"
+      "bytes": 59423,
+      "sha256": "021692ac439c0bd74b39e98ccea1cb9e51599f764fa4baab96363b3f9e8f6377"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",

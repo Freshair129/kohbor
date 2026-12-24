@@ -42,6 +42,16 @@ Keep shared contracts and generated files under one integration owner. Before ed
 
 Coordination state lives outside the repository in the coordination ledger `F:\kohbor-coord\` (see its README): one claim file per task, and a registry of branches, worktrees and private copies. Before the first write, list the claims and open yours for your write areas; at the end of the task close it and register what you created. A claim expires only on paper: an expired claim does not free its area, so check that the holder is gone and ask the owner. Deleting a branch, worktree or folder needs the owner's written decision for that item; the janitor report only proposes. Only the owner can delegate approval of code and document work to an agent, and only under a versioned charter that the owner has confirmed (docs/domains/<id>/CHARTER.json with enabled true); if the ledger cannot be read or `DELEGATION-OFF` exists, delegation is off. Even then these stay with the owner: taste, rights and legal questions, merge to main, push or pull request, release, deployment, signing, publishing, payments and paid services, deleting user data or unregistered work, any change to requirements, scope or thresholds, anything outward-facing or irreversible, and any change to a charter or to this file. A delegated approval never grants commit, push, pull request or merge authority. Never record an agent review or an agent-delegated approval as human or owner approval. (The ledger location can be overridden with `KOHBOR_COORD_DIR`.)
 
+## Tester handoff at the end of a session
+
+A merge does not end a session. The owner builds one combined test build from `main` for many sessions, so the tester needs to know what each session changed and what counts as a pass (owner direction, 2026-12-24).
+
+- After your work is merged, copy `F:\kohbor-coord\handoffs\TESTER-TEMPLATE.md` to `handoffs\YYYY-MM-DD-tester-handoff-<topic>.md` in the same ledger, fill it in Thai and give it to the owner. It holds what was done, the steps, the acceptance criteria (AC) of each step, the success criteria (SC) of the whole set and an empty result table.
+- Take button names, spoken lines and trigger conditions from the code on `main`, not from the pull request text. Mark a step that cannot be tried as BLOCKED, never as passed.
+- One handoff covers one session. A side session reports to its parent, and the parent's handoff covers both.
+- If nothing in the work can be seen or heard in the app (documents, test tooling), write no handoff; say so in the closing report.
+- This rule grants no commit, push or merge authority. `handoffs\TEMPLATE.md` is a different form: it hands work to another session.
+
 ## Documentation delegation to the PM
 
 The product owner delegates documentation writing to the PM agent (Dek Kohbor) and to the documentation agents the PM names in its task register. This section changes who may write the files below; it does not change anything else in this file.
