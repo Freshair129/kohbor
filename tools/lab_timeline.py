@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import bisect
 import datetime as dt
+import gzip
 import hashlib
 import json
 import os
@@ -19,6 +20,7 @@ import sys
 import tempfile
 import time
 import traceback
+import zlib
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
@@ -27,7 +29,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))  # `python -I` does not add the script's folder
 import lab_ui_evidence as uie  # noqa: E402
 
-TOOL_VERSION = "1"
+TOOL_VERSION = "2"
 APP_ID = "io.github.freshair129.kohbor"
 SCHEMA_PATH = TOOLS / "lab_timeline_schema.sql"
 SIGNALS_PATH = TOOLS / "lab_timeline_signals.json"
@@ -168,6 +170,19 @@ def get_or_insert(db: sqlite3.Connection, table: str, build_key: str, **values: 
     return row[0] if row else insert(db, table, build_key=build_key, **values)
 
 
+class Tap:
+    """Hashes and counts the bytes of a compressed file as they are read from disk."""
+
+    def __init__(self, source: Any) -> None:
+        self.source, self.digest, self.size = source, hashlib.sha256(), 0
+
+    def read(self, count: int = -1) -> bytes:
+        chunk = self.source.read(count)
+        self.digest.update(chunk)
+        self.size += len(chunk)
+        return chunk
+
+
 # ---------- build ----------
 
 
@@ -234,18 +249,29 @@ class Loader:
         file_id = self.note(kind, path)
         digest = hashlib.sha256()
         size = loaded = rejected = 0
+        compressed = path.suffix == ".gz"
         try:
             with uie._open_regular_file(path, self.data_dir) as source:
-                for number, raw in enumerate(source, start=1):
-                    digest.update(raw)
-                    size += len(raw)
-                    try:
-                        handle_line(file_id, number, uie._decode_json(raw))
-                        loaded += 1
-                    except sqlite3.OperationalError:
-                        raise
-                    except Exception:  # any bad input line is counted, never dropped silently
-                        rejected += 1
+                tap = Tap(source)
+                try:
+                    lines = gzip.GzipFile(fileobj=tap, mode="rb") if compressed else source
+                    for number, raw in enumerate(lines, start=1):
+                        if not compressed:
+                            digest.update(raw)
+                            size += len(raw)
+                        try:
+                            handle_line(file_id, number, uie._decode_json(raw))
+                            loaded += 1
+                        except sqlite3.OperationalError:
+                            raise
+                        except Exception:  # any bad input line is counted, never dropped silently
+                            rejected += 1
+                except (EOFError, gzip.BadGzipFile, zlib.error):  # cut off or damaged stream
+                    rejected += 1
+                if compressed:  # the digest and size describe the file, however far it decompressed
+                    while tap.read(1 << 20):
+                        pass
+                    digest, size = tap.digest, tap.size
         except OSError:
             rejected += 1
         self.note(kind, path, loaded=loaded, rejected=rejected, sha256=digest.hexdigest(), size=size)
@@ -284,7 +310,9 @@ class Loader:
                 self.bad_file("header", header_path)
             self.db.execute("RELEASE header")
 
-        gsi_path = folder / "gsi.jsonl"
+        gsi_path = folder / "gsi.jsonl.gz"
+        if not os.path.lexists(gsi_path):
+            gsi_path = folder / "gsi.jsonl"  # schema_version 1 kept the lines as plain text
         if not os.path.lexists(gsi_path):
             return
         if capture_id is None:
@@ -295,7 +323,7 @@ class Loader:
         self.load_packets(capture_id, gsi_path, footer)
 
     def add_capture(self, header: dict[str, Any], footer: dict[str, Any] | None) -> str:
-        require(header.get("schema") == "kohbor.match-recording" and header.get("schema_version") == 1)
+        require(header.get("schema") == "kohbor.match-recording" and header.get("schema_version") in (1, 2))
         run_id, capture_id, started = header["run_id"], header["capture_id"], header["started_utc_ms"]
         require(RUN_ID.fullmatch(run_id) and CAPTURE_ID.fullmatch(capture_id))
         require(capture_id.startswith(run_id + ".") and is_int(started))

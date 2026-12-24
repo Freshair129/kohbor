@@ -28,8 +28,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 28160,
-      "sha256": "ab936e09caaa35a483e8115b76fc6ce08f67a2bd8d3564144a15a2268158f373"
+      "bytes": 28595,
+      "sha256": "f34b5cb394a00f4faec5dde9a97da5fe52fda07d11c80bf85694ff95b44244c9"
     },
     {
       "path": "Cargo.lock",
@@ -803,13 +803,13 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/mod.rs",
-      "bytes": 720,
-      "sha256": "2ff43e4fda2964fd2267f5adcc000b45d04e553e9dbd6d88e8e0035f48537378"
+      "bytes": 723,
+      "sha256": "2908e06a4bb0d3138b2a9577c1ff7f90dcaaea62f12faab8c9534d7ce75c6dbe"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/recorder.rs",
-      "bytes": 15801,
-      "sha256": "7c3a17f0993b27f637f8322894e92c0d7d1291eede9247e93e732842d3e77fdb"
+      "bytes": 17017,
+      "sha256": "be998349fb668c21a97d51978f2bbf181b7c0a5251e1b6579d638ee70ad96740"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/redact.rs",
@@ -823,8 +823,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_match_recorder/tests.rs",
-      "bytes": 20153,
-      "sha256": "b13514e61e426edf815622d3a85ad339eed9bf95bb2d8b54fb1f0c698307aab1"
+      "bytes": 22508,
+      "sha256": "597736dee354d5874740a6657d99042fc5136790b23d6a0b2b41cdec19deb6bf"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/budget.rs",
@@ -13913,8 +13913,8 @@
     },
     {
       "path": "apps/desktop/src/lab/MatchRecorderPanel.tsx",
-      "bytes": 5774,
-      "sha256": "0a088f1fe106b1d6a5321ca5e8e0780864b4e05078d56016ea3eedf878f798a6"
+      "bytes": 5723,
+      "sha256": "3de70c6e7d7eac121e59bb37fb4963c083f420a1be9ef7ff05440e6f8ce435b7"
     },
     {
       "path": "apps/desktop/src/lab/MinimapRecorderPanel.tsx",
@@ -13973,8 +13973,8 @@
     },
     {
       "path": "apps/desktop/src/lab/matchRecorderModel.ts",
-      "bytes": 4567,
-      "sha256": "3f47fe3cb139e20e88c822a091fcd591506d41cb16c551db15b4d1c6ad0eee19"
+      "bytes": 5166,
+      "sha256": "1b43627f3d113192b87ef4a3c8759e67c7ca2f6cfa20ae321bb3f0f24ebefccd"
     },
     {
       "path": "apps/desktop/src/lab/minimapRecorderModel.ts",
@@ -16013,8 +16013,8 @@
     },
     {
       "path": "apps/desktop/tests/match-recorder.test.ts",
-      "bytes": 4144,
-      "sha256": "d30265768694cd7f758e07ec2a8900d2fa5f941bfa079ab2cce8b3689b927771"
+      "bytes": 4460,
+      "sha256": "ef106fe46033fccf2713763ee1986fb818172a7953eee522157f0850ebfca028"
     },
     {
       "path": "apps/desktop/tests/match-summary-model.test.mjs",
@@ -18283,8 +18283,8 @@
     },
     {
       "path": "docs/design/KOHBOR-LAB.md",
-      "bytes": 51270,
-      "sha256": "e3ec64cd5a59ce85a4d48f2adca6f66a6a3ef47acc12332241bff49293df8c6b"
+      "bytes": 51856,
+      "sha256": "58857281496f2f26074b50bb5d631df11797cc0d5fdc28b46769c133ce8c25f2"
     },
     {
       "path": "docs/design/LANE-EXPECTATION.md",
@@ -18768,8 +18768,8 @@
     },
     {
       "path": "docs/domains/events-audio/CARD.md",
-      "bytes": 12033,
-      "sha256": "a2d4fa31fcb99a6883ed86fd211d300bda8a800e1816a75bf6bf3c053aa17384"
+      "bytes": 12244,
+      "sha256": "8841f71f33a6573488ef7f65cd43ba0f8bfaf01f62191a5d53f4ba8b0cfdfca6"
     },
     {
       "path": "docs/domains/events-audio/state.json",
@@ -18878,8 +18878,8 @@
     },
     {
       "path": "docs/governance/CHANGELOG.md",
-      "bytes": 58700,
-      "sha256": "9c9be5f445a47be334ef0c9e2ad2e8de539334e1aacda07c529beea16bac74f8"
+      "bytes": 58881,
+      "sha256": "a717ddf15c63fbec3458a852482e91dc7d50c165c07870da65647a6d0b3adeec"
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
@@ -20413,8 +20413,8 @@
     },
     {
       "path": "tools/lab_timeline.py",
-      "bytes": 44502,
-      "sha256": "5d40abf9cc3685832ca5b6432bd1efcf95652694e08162bd55cf989d6b55100a"
+      "bytes": 45701,
+      "sha256": "79d74e7840c9ef64d53cad50c6ab7aec310d3692d25f8c86e61b83108e7a74ac"
     },
     {
       "path": "tools/lab_timeline_schema.sql",
@@ -20693,8 +20693,8 @@
     },
     {
       "path": "tools/tests/test_lab_timeline.py",
-      "bytes": 20405,
-      "sha256": "aa2739957385cfb1edf14d4c409fab805ec368326875a8b6e21a66707b258e4c"
+      "bytes": 22336,
+      "sha256": "c1252dc7cd56ba7a858e5edc852dd7c98cceef5e2b527dacf54f5956fe70f28e"
     },
     {
       "path": "tools/tests/test_lab_ui_evidence.py",

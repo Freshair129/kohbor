@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import contextlib
 import datetime as dt
+import gzip
+import hashlib
 import io
 import json
 import os
@@ -13,6 +15,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -145,7 +148,44 @@ class TimelineTests(unittest.TestCase):
         self.assertNotRegex(text, r"\b(PASS|FAIL|PASSED|FAILED)\b")
         return dict(self.rows("SELECT criterion_id, outcome FROM ac_check"))
 
+    def compressed_record(self, data: bytes, footer: dict | None = FOOTER) -> Path:
+        """A version 2 recording: the packets are one gzip stream."""
+        self.record([], footer=footer, header_changes={"schema_version": 2})
+        folder = self.data / f"lab/match-recorder/matches/{CAPTURE}"
+        (folder / "gsi.jsonl").unlink()
+        path = folder / "gsi.jsonl.gz"
+        path.write_bytes(data)
+        return path
+
+    def gsi_ingest(self) -> list[tuple]:
+        return self.rows("SELECT rows_loaded, rows_rejected, bytes, sha256 FROM ingest_file WHERE kind='gsi'")
+
     # --- tests ---
+
+    def test_reads_a_compressed_recording(self) -> None:
+        text = "".join(packet(seq, 500 + seq, body(seq)) + "\n" for seq in range(3))
+        path = self.compressed_record(gzip.compress(text.encode("utf-8")))
+        self.build()
+        self.assertEqual(self.rows("SELECT COUNT(*) FROM gsi_packet"), [(3,)])
+        stored = path.read_bytes()
+        self.assertEqual(self.gsi_ingest(), [(3, 0, len(stored), hashlib.sha256(stored).hexdigest())])
+
+    def test_a_cut_off_compressed_recording_keeps_every_flushed_packet(self) -> None:
+        stream = zlib.compressobj(6, zlib.DEFLATED, 31)
+        data = b"".join(
+            stream.compress((packet(seq, 500 + seq, body(seq)) + "\n").encode("utf-8"))
+            + stream.flush(zlib.Z_SYNC_FLUSH)
+            for seq in range(3))
+        self.compressed_record(data, footer=None)
+        self.build()
+        self.assertEqual(self.rows("SELECT COUNT(*) FROM gsi_packet"), [(3,)])
+        self.assertEqual(self.gsi_ingest()[0][:2], (3, 1))
+
+    def test_a_damaged_compressed_recording_is_counted_as_rejected(self) -> None:
+        self.compressed_record(b"not a gzip stream", footer=None)
+        self.build()
+        self.assertEqual(self.rows("SELECT COUNT(*) FROM gsi_packet"), [(0,)])
+        self.assertEqual(self.gsi_ingest()[0][:2], (0, 1))
 
     def test_ingests_all_four_sources(self) -> None:
         self.ui_run()
