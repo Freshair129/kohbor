@@ -16,6 +16,8 @@
 #   - KOHBOR_HOOK_ENFORCE=1: a failing domain validator, a stale card, a registry problem or a path outside the
 #     claim stops the push. Turning this on is the owner's decision.
 #   - A checkout that does not contain a tool (an older branch) skips that check and says so.
+#   - CLAUDE GUARD, WARNING ONLY: when tools/hooks/claude/install-guard.ps1 has installed the guard, it says if
+#     managed-settings.json is missing or does not parse, or the installed guard differs from this checkout's copy.
 # It never pushes, deletes, resets or changes a file. Pushing itself always needs the owner's instruction
 # (AGENTS.md); this hook does not grant it.
 
@@ -23,6 +25,40 @@ root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 export PYTHONDONTWRITEBYTECODE=1  # the checks must not write __pycache__ into the checkout
 py="${KOHBOR_PYTHON:-python}"
 status=0
+
+# Is the machine-level Claude guard still called and current? Warns only; stdin (the pushed refs) is not touched.
+guard_tripwire() {
+    guard_root="${KOHBOR_GUARD_ROOT:-/c/Program Files/ClaudeCode}"
+    [ -d "$guard_root/kohbor-guard" ] || return 0
+    "$py" -I -B -c '
+import json, os, sys
+root, checkout = sys.argv[1], sys.argv[2]
+def warn(text):
+    print("pre-push: warning: Claude guard: " + text, file=sys.stderr)
+def read(path):
+    with open(path, "rb") as stream:
+        return stream.read().replace(b"\r\n", b"\n")
+settings = os.path.join(root, "managed-settings.json")
+try:
+    data = json.loads(read(settings).decode("utf-8-sig"))
+    if "kohbor_guard.py" not in json.dumps(data.get("hooks", {})):
+        warn(settings + " has no entry for it, so the guard is not called")
+except FileNotFoundError:
+    warn(settings + " is missing, so the guard is not called")
+except (OSError, ValueError, AttributeError):
+    warn(settings + " does not parse; Claude Code may refuse to start")
+source = os.path.join(checkout, "tools", "hooks", "claude", "kohbor_guard.py")
+installed = os.path.join(root, "kohbor-guard", "kohbor_guard.py")
+if os.path.exists(source):
+    try:
+        if read(source) != read(installed):
+            warn("the installed guard differs from the copy in this checkout (an older branch, or run the installer)")
+    except OSError:
+        warn("the installed guard cannot be read")
+' "$guard_root" "$root" </dev/null || echo "pre-push: warning: the Claude guard check could not run" >&2
+}
+
+guard_tripwire || true
 
 # Paths whose change can break the Rust build or its tests.
 rust_git() {
