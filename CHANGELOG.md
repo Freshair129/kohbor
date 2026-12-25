@@ -53,7 +53,7 @@ Built from `main` after commit 09159012, with the updater key introduced in 0.4.
 
 ## [0.4.0-alpha.8] — 2026-12-23
 
-Built from `main` at commit 62f6c5e5, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 to 0.4.0-alpha.7 update in the app. This is a Lab build. Unless an entry says otherwise, the items below were checked with synthetic tests and a browser preview only, not in the installed app or a live match.
+Built from `main` at commit 62f6c5e5, with the updater key introduced in 0.4.0-alpha.3. In-app updates did not work in alpha.1 to alpha.8 (corrected 2026-12-25; see 0.4.0-alpha.9). This is a Lab build. Unless an entry says otherwise, the items below were checked with synthetic tests and a browser preview only, not in the installed app or a live match.
 
 ### Added
 - Language switch: the sign-in window has an English / ไทย switch, and the choice is kept for the whole app (#383).
@@ -90,7 +90,7 @@ Built from `main` at commit 62f6c5e5, with the updater key introduced in 0.4.0-a
 
 ## [0.4.0-alpha.7] — 2026-12-22
 
-Built from `main` at commit 54166bb8, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 to 0.4.0-alpha.6 update in the app. This is a Lab build. The check of this release is the installer's file check and synthetic tests; the Game Data page was not checked on a real install before release.
+Built from `main` at commit 54166bb8, with the updater key introduced in 0.4.0-alpha.3. In-app updates did not work in alpha.1 to alpha.8 (corrected 2026-12-25; see 0.4.0-alpha.9). This is a Lab build. The check of this release is the installer's file check and synthetic tests; the Game Data page was not checked on a real install before release.
 
 ### Fixed
 - Game Data: the installer now carries the names, descriptions and pictures of creeps and neutral units for dataset
@@ -104,7 +104,7 @@ Built from `main` at commit 54166bb8, with the updater key introduced in 0.4.0-a
 
 ## [0.4.0-alpha.6] — 2026-12-22
 
-Built from `main` at commit d7028ff8, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3, 0.4.0-alpha.4 or 0.4.0-alpha.5 update in the app. This is a Lab build: Lab and developer tools are visible. Unless a line says otherwise, each item was checked with synthetic tests and browser previews only; the native check on a real install and in a live match is pending. Pull request numbers are given so each line can be checked.
+Built from `main` at commit d7028ff8, with the updater key introduced in 0.4.0-alpha.3. In-app updates did not work in alpha.1 to alpha.8 (corrected 2026-12-25; see 0.4.0-alpha.9). This is a Lab build: Lab and developer tools are visible. Unless a line says otherwise, each item was checked with synthetic tests and browser previews only; the native check on a real install and in a live match is pending. Pull request numbers are given so each line can be checked.
 
 ### Added
 - **Sign-in is now required, with a Kohbor account** (#238, #338). Create it on the website: sign in there with Google,
@@ -196,7 +196,7 @@ Built from `main` at commit d7028ff8, with the updater key introduced in 0.4.0-a
 
 ## [0.4.0-alpha.5] — 2026-12-16
 
-Built from `main` at commit bfc5fb55, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 or 0.4.0-alpha.4 update in the app. This is a Lab build: Lab and developer tools are visible.
+Built from `main` at commit bfc5fb55, with the updater key introduced in 0.4.0-alpha.3. In-app updates did not work in alpha.1 to alpha.8 (corrected 2026-12-25; see 0.4.0-alpha.9). This is a Lab build: Lab and developer tools are visible.
 
 ### Added
 - Built-in announcer packs: VRZO, Nakom (น้าค่อม) and Sniper meme ship with the app and appear in the pack library
@@ -286,7 +286,7 @@ Built from `main` at commit bfc5fb55, with the updater key introduced in 0.4.0-a
 
 ## [0.4.0-alpha.4] — 2026-11-29
 
-Built from `main` after PR #88, with the updater key introduced in 0.4.0-alpha.3. Installs of 0.4.0-alpha.3 update in the app.
+Built from `main` after PR #88, with the updater key introduced in 0.4.0-alpha.3. In-app updates did not work in alpha.1 to alpha.8 (corrected 2026-12-25; see 0.4.0-alpha.9).
 
 ### Added
 - Game Data (ข้อมูลเกม) module in the left rail, a planning tool used outside the game (UI-025):
@@ -390,8 +390,10 @@ First closed super-user alpha (commit e704af2). Lab build.
 | Sectioned Settings and layout editor | — | Ready | Ready | Ready | Ready | Ready | Ready |
 | Replay fetch via OpenDota (opt-in) | — | — | Preview | Preview | Preview | Preview | Preview |
 | Game Data: Jungle and Lane | — | — | Ready | Ready | Ready | Ready | Ready |
-| In-app signed updates | Ready (old key) | Ready (new key) | Ready | Ready | Ready | Ready | Ready |
+| In-app signed updates | — | — | — | — | — | — | — |
 | Store | — | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) | Preview (Developer mode) |
+
+In-app updates work from 0.4.0-alpha.9. In earlier releases the app could check for an update but the Download update button was disabled (corrected 2026-12-25).
 
 [Unreleased]: https://github.com/Freshair129/kohbor/compare/v0.4.0-alpha.8...main
 [0.4.0-alpha.8]: https://github.com/Freshair129/kohbor/releases/tag/v0.4.0-alpha.8
