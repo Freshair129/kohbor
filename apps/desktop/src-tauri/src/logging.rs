@@ -1259,7 +1259,7 @@ fn redirected_metadata(metadata: &fs::Metadata) -> bool {
     let attributes = 0;
     redirected_directory(metadata.file_type().is_symlink(), attributes)
 }
-fn check_logs_dir(dir: &Path) -> io::Result<()> {
+pub(crate) fn check_logs_dir(dir: &Path) -> io::Result<()> {
     let metadata = fs::symlink_metadata(dir)?;
     if !metadata.is_dir() || redirected_metadata(&metadata) {
         return Err(io::Error::new(

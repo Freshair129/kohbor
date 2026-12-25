@@ -1283,6 +1283,8 @@ fn stop_update_services(app: &tauri::AppHandle, state: &AppState) {
     hud.stop();
     lock(&state.hotkeys).stop();
     state.host.shutdown();
+    // The installer ends this process without the Exit event.
+    crate::diag::clean_exit();
 }
 
 fn is_reason_code(value: &str) -> bool {
@@ -1391,6 +1393,9 @@ pub(crate) fn log_frontend(
         // limiter by flooding warnings before the rate-limited facade.
         return Ok(false);
     };
+    if module == "app" && msg == "first_screen" {
+        crate::diag::first_screen();
+    }
     let fields = match fields {
         Some(Value::Object(fields)) => fields,
         Some(Value::Null) | None => Map::new(),

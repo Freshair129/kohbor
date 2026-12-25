@@ -321,3 +321,11 @@ export function installFrontendLogging(target: EventTarget, invoke: LogInvoke): 
     void forward("unhandledrejection", reason instanceof Error ? reason.message : reason);
   });
 }
+
+/** Tells the host that the first screen is visible (docs/design/HANG-CRASH-EVIDENCE.md). Two frames:
+ * the first callback runs before the paint, the second after it. */
+export function reportFirstScreen(invoke: LogInvoke, frame: (callback: () => void) => void): void {
+  frame(() => frame(() => {
+    void invoke("log_frontend", { level: "info", module: "app", msg: "first_screen" }).catch(() => undefined);
+  }));
+}

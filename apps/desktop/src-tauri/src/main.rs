@@ -14,6 +14,7 @@ fn main() {
         instance::focus_existing();
         return;
     }
+    kohbor_desktop_lib::start_evidence();
     // CORE-002: containment must exist before any WebView or helper process.
     let code = kohbor_desktop_lib::start_with(
         containment::establish,
@@ -24,6 +25,7 @@ fn main() {
         },
     );
     kohbor_desktop_lib::logging::flush();
+    kohbor_desktop_lib::finish_evidence();
     if code != 0 {
         std::process::exit(code);
     }
