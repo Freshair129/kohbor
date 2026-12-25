@@ -36,21 +36,26 @@ async function sha256Hex(text: string): Promise<string> {
   return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// Why a link could not be made. Only fixed words and GitHub status codes: never the token, the repo value or a URL.
+function why(reason: string) { console.error(`release_link_failed ${reason}`); return null; }
+
 async function releaseAssetUrl(): Promise<string | null> {
   const token = Deno.env.get("GITHUB_RELEASES_TOKEN");
   const repo = Deno.env.get("GITHUB_RELEASES_REPO");
-  if (!token || !repo || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) return null;
+  if (!token) return why("token_missing");
+  if (!repo) return why("repo_missing");
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) return why("repo_malformed");
   const gh = { "Authorization": `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "kohbor-alpha-download" };
   const rel = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { ...gh, "Accept": "application/vnd.github+json" } });
-  if (!rel.ok) return null;
+  if (!rel.ok) return why(`latest_release_${rel.status}`);
   const data = await rel.json();
   const assets: Array<{ name: string; url: string }> = Array.isArray(data?.assets) ? data.assets : [];
   const asset = assets.find((a) => /\.(exe|msi)$/i.test(a.name));
-  if (!asset) return null;
+  if (!asset) return why("no_installer_asset");
   const file = await fetch(asset.url, { headers: { ...gh, "Accept": "application/octet-stream" }, redirect: "manual" });
   const loc = file.headers.get("location");
   await file.body?.cancel();
-  return loc && loc.startsWith("https://") ? loc : null;
+  return loc && loc.startsWith("https://") ? loc : why(`asset_${file.status}`);
 }
 
 Deno.serve(async (req: Request) => {
@@ -67,7 +72,7 @@ Deno.serve(async (req: Request) => {
     if (error) return reply(503, { error: "unavailable" }, origin);
     if (!(Array.isArray(rows) && rows.length)) return reply(403, { error: "invalid" }, origin);
     let url: string | null = null;
-    try { url = await releaseAssetUrl(); } catch { url = null; }
+    try { url = await releaseAssetUrl(); } catch { url = why("request_error"); }
     return url ? reply(200, { url }, origin) : reply(503, { error: "not_ready" }, origin);
   }
 
@@ -80,7 +85,7 @@ Deno.serve(async (req: Request) => {
   if (!id) return reply(403, { error: "invalid" }, origin);
 
   let url: string | null = null;
-  try { url = await releaseAssetUrl(); } catch { url = null; }
+  try { url = await releaseAssetUrl(); } catch { url = why("request_error"); }
   if (!url) {
     await db.rpc("refund_alpha_invite", { p_id: id });
     return reply(503, { error: "not_ready" }, origin);

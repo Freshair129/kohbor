@@ -91,3 +91,5 @@ Still not built, and each must exist before invitees send data: the aggregate jo
 `sql/20261223101859_alpha_sent_from.sql` (sender mailbox per invitation) with its changes to `alpha-admin` and `alpha-auto-invite` was applied and deployed 2026-12-23 (`alpha-admin` version 9, `alpha-auto-invite` version 3); the 10:25 UTC scheduled run answered 200.
 
 `sql/20261223104440_alpha_auto_invite_timeout.sql` raises the invite job's wait from pg_net's 5 s to 60 s; applied 2026-12-23.
+
+`alpha-download` logs `release_link_failed <reason>` when it cannot make the installer link (2026-12-23). The reason is a fixed word or a GitHub status code, never the token or a URL.

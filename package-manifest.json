@@ -16518,13 +16518,13 @@
     },
     {
       "path": "apps/website/README.md",
-      "bytes": 25925,
-      "sha256": "cd912185df83902b77c9069f7bcff54e5c06ff47fbf7ae6b914e4e4b364cbb6d"
+      "bytes": 27181,
+      "sha256": "eaf34310e2f513699b7408b7a0adba5b5eb1cfa6e12eea1ebc46d7df8669473d"
     },
     {
       "path": "apps/website/admin.html",
-      "bytes": 24279,
-      "sha256": "aa9ee0ae6444cf037c3318fd53e6cbc1105d6846ffecdccc5520feb016f05fce"
+      "bytes": 28919,
+      "sha256": "ed08c8a2e4412d051a95bfee3974b24beba50e00c6a86f05740126b0bfac9719"
     },
     {
       "path": "apps/website/assets/brand/icon-bowl-red.svg",
@@ -16633,8 +16633,8 @@
     },
     {
       "path": "apps/website/css/admin.css",
-      "bytes": 14299,
-      "sha256": "f6882c8f71801fc9260b91aff1fc3785f18af62c478950371dbc6c9ecfe17e2d"
+      "bytes": 19873,
+      "sha256": "f885601dfb05729cb79b48771f7f6697fcd781b4bbb14c3e24685a2c47cba7d6"
     },
     {
       "path": "apps/website/css/register.css",
@@ -16657,9 +16657,19 @@
       "sha256": "61cd1c275eba121be01f69ea3bc8a71eff2d247339e69be5081ac0fe5f5fa9c4"
     },
     {
+      "path": "apps/website/js/admin-charts.js",
+      "bytes": 19146,
+      "sha256": "4466b36f1f05e464f571fdc1d3faaca8c44aef23c6083fb32bb30ddc6db5a947"
+    },
+    {
+      "path": "apps/website/js/admin-command.js",
+      "bytes": 22537,
+      "sha256": "506273d29e4710df8bd1c023539af1052707ea7ae3fcff98a34b8ab5ab3c1300"
+    },
+    {
       "path": "apps/website/js/admin-dash.js",
-      "bytes": 12591,
-      "sha256": "07bddd35f8afcb5930a504bfb5232e8a10da591b5c8acf1c50fe669ae739dff5"
+      "bytes": 30204,
+      "sha256": "1a95e102975c4ed11fce020ceb9ed928859466df20a3625f40ad5de98c00c00e"
     },
     {
       "path": "apps/website/js/admin-tickets.js",
@@ -16668,8 +16678,8 @@
     },
     {
       "path": "apps/website/js/admin.js",
-      "bytes": 28464,
-      "sha256": "cc09ebcba53c38a9a4dce483504f32ca3d561b217c5b25b0f807d7675edca7d6"
+      "bytes": 32878,
+      "sha256": "8ce72d847fff04b70ebf64e9cc81b893e5af86df2890ae52829289a87671d9a5"
     },
     {
       "path": "apps/website/js/analytics.js",
@@ -16778,8 +16788,8 @@
     },
     {
       "path": "contracts/decisions.json",
-      "bytes": 493836,
-      "sha256": "50356f01cafb147c117cedb7211bf7be228ac692c864bfa3685e7a8e8f1682ea"
+      "bytes": 497455,
+      "sha256": "f1db8f3525a830b8bbfc3e22d4434ede17a98c1608b51daef0b22278539b8705"
     },
     {
       "path": "contracts/design-tokens.json",
@@ -18993,8 +19003,8 @@
     },
     {
       "path": "docs/domains/online-services/CARD.md",
-      "bytes": 5806,
-      "sha256": "127bf982b5484931f62008ab6e096ad9f4b53dc6228f8166f688ff687328f29b"
+      "bytes": 5951,
+      "sha256": "b6d5e27140bb97d10f69f251929e4a454437b12317e51f4396b6ae729cf528c6"
     },
     {
       "path": "docs/domains/online-services/state.json",
@@ -19063,8 +19073,8 @@
     },
     {
       "path": "docs/governance/DECISION-LOG.md",
-      "bytes": 342077,
-      "sha256": "973a392f8bc56bbecd9678dad901f2b4042f3ad8eeb0cbcbe0451f9f5f56ad31"
+      "bytes": 345144,
+      "sha256": "edb68a3518f7d992a2164d58a4a7d0ffe9065544272508958c815c3fbeaf2884"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -20138,8 +20148,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 20307,
-      "sha256": "0dd31b8c2b140390372293762a7eb7f0327ab0a6777ef450c2abbf7827e443fd"
+      "bytes": 20492,
+      "sha256": "ae560f78987c5bbd78845e05d2c399126cac239e9ad9dbab1bef3aebe6009166"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -20188,8 +20198,8 @@
     },
     {
       "path": "supabase/functions/alpha-download/index.ts",
-      "bytes": 4847,
-      "sha256": "0d66a12dd4e4aba10c8c65bdb401f2bb106d5a21464eb37b42459bedadbe2f55"
+      "bytes": 5248,
+      "sha256": "26df88baf4577225a04a7d8c78d5d1aa2f93a6536c3a39ec3fced8b5b0da3a39"
     },
     {
       "path": "supabase/functions/alpha-waitlist/index.ts",
