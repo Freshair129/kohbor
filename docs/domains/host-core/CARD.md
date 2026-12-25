@@ -17,6 +17,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 - R2 review: the lead reads the full diff for the trust-boundary paths named in [AGENT-WORKFLOW section 6](../../delivery/AGENT-WORKFLOW.md); R2 is a review tier, not a write-area list (docs/delivery/AGENT-WORKFLOW.md).
 - Must not touch: `audio/`, `media/`, `host.rs` (`events-audio`); renderer `apps/desktop/src/**` (`ui-overlay`).
 - Interfaces: `events-audio` (intake feed); `ui-overlay` (runtime-status, own-snapshot, settings-patch, Analytics host APIs UI-025/UI-026 and Live minimap UI-027) (docs/design/ANALYTICS-HOST-API.md; DEC-MINIMAP-LAST-SEEN-20261206).
+- Analytics conversations are per-match UUIDv7 folders of display-text JSON Lines, removed with the match; one usage line per provider request goes to UTC-month files that hold no match identity and outlive the match (at most 24 files); old `chat.json` and `ledger.json` migrate on first use ([ANALYTICS-HOST-API](../../design/ANALYTICS-HOST-API.md), `apps/desktop/src-tauri/src/analytics/conversations.rs`, `apps/desktop/src-tauri/src/analytics/usage.rs`).
 - Shared integration: `lib.rs` is in this host-core write area but also wires account, audio/media, capture, P-HEALTH and voice modules; `commands.rs` is assigned to events-audio (docs/domains/README.md section 1; `apps/desktop/src-tauri/src/lib.rs`).
 
 ## 2. Owner decisions

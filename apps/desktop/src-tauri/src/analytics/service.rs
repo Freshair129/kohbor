@@ -3,6 +3,8 @@ use super::context::{
     build_context_blocks, report_stale_reasons, ContextBlocks, HISTORY_ESTIMATED_BYTES_PER_TOKEN,
     HISTORY_TOKEN_BUDGET, PROMPT_VERSION,
 };
+use super::conversations::MessageStatus;
+use super::ids;
 use super::knowledge::{self, KnowledgeInput, KNOWLEDGE_VERSION};
 use super::lane_expectation::{self, CalibrationLane};
 use super::lane_history::{records_from_digest, LaneHistoryStore};
@@ -15,9 +17,13 @@ use super::providers::openai_compat::RequestInput as OpenAiRequestInput;
 use super::providers::{
     AnthropicAdapter, NeutralEvent, OpenAiCompatAdapter, ToolsMode, WireAdapter,
 };
-use super::store::{AnalyticsPreferences, AnalyticsStore, LedgerRow, StoredAiReport};
+use super::store::{AnalyticsPreferences, AnalyticsStore, StoredAiReport};
 use super::tools::{self, ToolContext};
 use super::transport::{Cancellation, Transport, TransportError};
+use super::usage::{
+    self, ActionKind, ContextEstimate, RequestAudit, RequestObservation, RequestStatus, Route,
+    StopReason,
+};
 use crate::match_history::MatchEntry;
 use crate::replay_library::{ReplayBundle, ReplayLibrary};
 use crate::util::lock;
@@ -28,13 +34,20 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tauri::{Emitter, Manager};
 
 const MAX_TOOL_ROUNDS: u8 = 8;
 
 fn tool_round_limit_reached(rounds: u8) -> bool {
     rounds > MAX_TOOL_ROUNDS
+}
+
+fn tool_call_rejected(error: &ApiError) -> bool {
+    matches!(error, ApiError::BadRequest(message) if {
+        let lowered = message.to_ascii_lowercase();
+        lowered.contains("tool") || lowered.contains("function_call")
+    })
 }
 
 #[derive(Clone)]
@@ -48,6 +61,7 @@ pub(crate) struct AnalyticsService {
 
 pub(crate) struct PreparedChat {
     request_id: String,
+    action_id: String,
     match_id: String,
     provider_id: String,
     key: String,
@@ -64,6 +78,7 @@ pub(crate) struct PreparedChat {
     selected_hero: Option<String>,
     scrubber_time_s: Option<f64>,
     report: bool,
+    action_kind: ActionKind,
     history: Vec<Value>,
     history_prefix_len: usize,
     cancellation: Cancellation,
@@ -249,33 +264,128 @@ impl AnalyticsService {
         let mut headers = vec![("accept".to_owned(), "application/json".to_owned())];
         if !key.is_empty() {
             if let Some(name) = header_name {
-                let key = String::from_utf8(key).map_err(|_| "key_invalid")?;
-                headers.push((name.to_owned(), format!("{prefix}{key}")));
+                let header_value = String::from_utf8(key).map_err(|_| "key_invalid")?;
+                headers.push((name.to_owned(), format!("{prefix}{header_value}")));
             }
         }
         let request_endpoint = endpoint.request_endpoint(models_path);
-        let response = self
-            .transport
-            .get(&request_endpoint, &headers, &Cancellation::default())
-            .map_err(|error| match error {
-                TransportError::Cancelled => "cancelled",
-                TransportError::TooLarge => "model_list_too_large",
-                TransportError::Tls | TransportError::Network | TransportError::Timeout => {
-                    if endpoint.is_loopback() {
-                        "local_program_unavailable"
-                    } else {
-                        "model_list_unavailable"
+        let action_id = ids::uuid_v7()?;
+        let call_id = ids::uuid_v7()?;
+        let started_at_ms = now_ms();
+        let started = Instant::now();
+        let sent = headers
+            .iter()
+            .map(|(name, value)| name.len() as u64 + value.len() as u64 + 4)
+            .sum::<u64>();
+        let request_result =
+            self.transport
+                .get(&request_endpoint, &headers, &Cancellation::default());
+        let (result, status, received) = match request_result {
+            Err(error) => {
+                let code = match error {
+                    TransportError::Cancelled => "cancelled",
+                    TransportError::TooLarge => "model_list_too_large",
+                    TransportError::Tls | TransportError::Network | TransportError::Timeout => {
+                        if endpoint.is_loopback() {
+                            "local_program_unavailable"
+                        } else {
+                            "model_list_unavailable"
+                        }
                     }
-                }
-                TransportError::NotSent => "model_list_unavailable",
-            })?;
-        if (300..400).contains(&response.status) {
-            return Err("redirect_refused");
+                    TransportError::NotSent => "model_list_unavailable",
+                };
+                let status = match error {
+                    TransportError::Cancelled => RequestStatus::Cancelled,
+                    TransportError::TooLarge => RequestStatus::StreamInvalid,
+                    TransportError::Tls | TransportError::Network | TransportError::Timeout
+                        if endpoint.is_loopback() =>
+                    {
+                        RequestStatus::LocalProgramUnavailable
+                    }
+                    _ => RequestStatus::NetworkTls,
+                };
+                (Err(code), status, 0)
+            }
+            Ok(response) if (300..400).contains(&response.status) => (
+                Err("redirect_refused"),
+                RequestStatus::StreamError,
+                response.bytes_received,
+            ),
+            Ok(response) if !(200..300).contains(&response.status) => {
+                let status = match response.status {
+                    400 => RequestStatus::Http400,
+                    401 => RequestStatus::Http401,
+                    402 => RequestStatus::Http402,
+                    403 => RequestStatus::Http403,
+                    404 => RequestStatus::Http404,
+                    429 => RequestStatus::RateLimited,
+                    _ => RequestStatus::StreamError,
+                };
+                (
+                    Err("model_list_unavailable"),
+                    status,
+                    response.bytes_received,
+                )
+            }
+            Ok(response) => {
+                let parsed = super::providers::registry::parse_model_list(&response.body);
+                let status = if parsed.is_ok() {
+                    RequestStatus::Success
+                } else {
+                    RequestStatus::StreamInvalid
+                };
+                (parsed, status, response.bytes_received)
+            }
+        };
+        let request = RequestAudit {
+            action_id: &action_id,
+            action_kind: ActionKind::ConnectionTest,
+            route: if endpoint.is_loopback() {
+                Route::ByokLoopback
+            } else {
+                Route::ByokCloud
+            },
+            provider,
+            model_requested: if provider == settings.provider {
+                &settings.model
+            } else {
+                ""
+            },
+        };
+        let usage_line = usage::from_request(
+            &request,
+            RequestObservation {
+                call_id,
+                seq: 0,
+                attempt: 0,
+                started_at_ms,
+                first_byte_ms: None,
+                duration_ms: Some(elapsed_ms(started)),
+                status,
+                stop_reason: StopReason::Unknown,
+                tool_calls: Default::default(),
+                bytes_sent: sent,
+                bytes_received: received,
+                context_est: ContextEstimate {
+                    digest_tokens: 0,
+                    history_tokens: 0,
+                    history_messages_sent: 0,
+                    history_messages_total: 0,
+                },
+                prompt_version: None,
+                knowledge_version: None,
+            },
+            &Usage::default(),
+        );
+        if let Err(code) = self.store.append_usage(&usage_line) {
+            crate::log_warn!(
+                "analytics",
+                "usage_write_failed",
+                "connection test completed without a usage line"
+            );
+            let _ = code;
         }
-        if !(200..300).contains(&response.status) {
-            return Err("model_list_unavailable");
-        }
-        super::providers::registry::parse_model_list(&response.body)
+        result
     }
 
     pub(crate) fn set_provider_endpoint(
@@ -626,10 +736,12 @@ impl AnalyticsService {
             .iter()
             .map(|byte| format!("{byte:02x}"))
             .collect::<String>();
+        let action_id = ids::uuid_v7()?;
         let cancellation = Cancellation::default();
         lock(&self.active).insert(request_id.clone(), cancellation.clone());
         Ok(PreparedChat {
             request_id,
+            action_id,
             match_id: options.match_id,
             provider_id: settings.provider.clone(),
             key,
@@ -646,6 +758,11 @@ impl AnalyticsService {
             selected_hero,
             scrubber_time_s: options.scrubber_time_s,
             report,
+            action_kind: if report {
+                ActionKind::Report
+            } else {
+                ActionKind::ChatQuestion
+            },
             history,
             history_prefix_len,
             cancellation,
@@ -663,8 +780,40 @@ impl AnalyticsService {
         app: tauri::AppHandle,
         match_barrier: Arc<dyn Fn() -> bool + Send + Sync>,
     ) {
+        if !prepared.report
+            && self
+                .store
+                .append_user_message(
+                    &prepared.match_id,
+                    &prepared.action_id,
+                    &prepared.question,
+                    prepared.scrubber_time_s,
+                    prepared.selected_hero.clone(),
+                    &prepared.provider_id,
+                    &prepared.model,
+                )
+                .is_err()
+        {
+            lock(&self.active).remove(&prepared.request_id);
+            self.complete_error(
+                &prepared.request_id,
+                ApiError::Stream("chat_storage_failed".into()),
+                None,
+                Some(&prepared.cancellation),
+                &app,
+            );
+            return;
+        }
         let service = self.clone();
         let request_id = prepared.request_id.clone();
+        let failed_action = (!prepared.report).then(|| {
+            (
+                prepared.match_id.clone(),
+                prepared.action_id.clone(),
+                prepared.provider_id.clone(),
+                prepared.model.clone(),
+            )
+        });
         let thread_request_id = request_id.clone();
         let thread_app = app.clone();
         let spawned = thread::Builder::new()
@@ -690,6 +839,17 @@ impl AnalyticsService {
                 lock(&service.active).remove(&thread_request_id);
             });
         if spawned.is_err() {
+            if let Some((match_id, action_id, provider, model)) = failed_action {
+                let _ = self.store.finish_chat_action(
+                    &match_id,
+                    &action_id,
+                    "",
+                    MessageStatus::Failed,
+                    &provider,
+                    &model,
+                    Vec::new(),
+                );
+            }
             lock(&self.active).remove(&request_id);
             let _ = app.emit(
                 "analytics://complete",
@@ -703,6 +863,8 @@ impl AnalyticsService {
         prepared: &PreparedChat,
         history: &[Value],
         question: Option<&str>,
+        anthropic_static: Option<&super::providers::anthropic::StaticRequestParts>,
+        include_anthropic_tools: bool,
     ) -> Result<OutgoingRequest, &'static str> {
         let history = history_for_request(
             history,
@@ -713,7 +875,7 @@ impl AnalyticsService {
         let volatile = question
             .map(|_| format_volatile(prepared.scrubber_time_s, prepared.selected_hero.as_deref()));
         if prepared.provider_id == "anthropic" {
-            AnthropicAdapter.build(&RequestInput {
+            let input = RequestInput {
                 key: &prepared.key,
                 model: Model::parse(&prepared.model)?,
                 rules: &prepared.context.rules,
@@ -723,7 +885,16 @@ impl AnalyticsService {
                 volatile: volatile.as_deref().unwrap_or(""),
                 history: &history,
                 tools: &prepared.tool_defs,
-            })
+            };
+            if let Some(static_parts) = anthropic_static {
+                super::providers::anthropic::build_request_with_static(
+                    &input,
+                    static_parts,
+                    include_anthropic_tools,
+                )
+            } else {
+                AnthropicAdapter.build(&input)
+            }
         } else {
             OpenAiCompatAdapter.build(&OpenAiRequestInput {
                 provider: &prepared.provider_id,
@@ -739,6 +910,108 @@ impl AnalyticsService {
                 tools_mode: prepared.tools_mode,
             })
         }
+    }
+
+    fn anthropic_static_parts(
+        &self,
+        prepared: &PreparedChat,
+    ) -> Result<Option<super::providers::anthropic::StaticRequestParts>, &'static str> {
+        if prepared.provider_id != "anthropic" {
+            return Ok(None);
+        }
+        let input = RequestInput {
+            key: &prepared.key,
+            model: Model::parse(&prepared.model)?,
+            rules: &prepared.context.rules,
+            digest: &prepared.context.digest,
+            session: &prepared.context.session,
+            question: None,
+            volatile: "",
+            history: &[],
+            tools: &prepared.tool_defs,
+        };
+        super::providers::anthropic::static_request_parts(&input).map(Some)
+    }
+
+    fn tool_rejection_fallback_request(
+        &self,
+        prepared: &PreparedChat,
+        prior_history: &[Value],
+        anthropic_static: Option<&super::providers::anthropic::StaticRequestParts>,
+    ) -> Result<OutgoingRequest, &'static str> {
+        self.build_request(
+            prepared,
+            prior_history,
+            Some(&prepared.question),
+            anthropic_static,
+            false,
+        )
+    }
+
+    fn prepare_tool_rejection_fallback(
+        &self,
+        rejected: &ApiError,
+        prepared: &mut PreparedChat,
+        prior_history: &[Value],
+    ) -> Result<
+        (
+            OutgoingRequest,
+            Option<super::providers::anthropic::StaticRequestParts>,
+        ),
+        &'static str,
+    > {
+        if !tool_call_rejected(rejected) || prepared.tools_mode == ToolsMode::Unsupported {
+            return Err("tool_rejection_not_applicable");
+        }
+
+        prepared.tools_mode = ToolsMode::Unsupported;
+        prepared.tool_defs.clear();
+        let mut session: Value =
+            serde_json::from_str(&prepared.context.session).map_err(|_| "context_invalid")?;
+        session["tool_support"] = Value::from(
+            "provider rejected tool calling; answer from the digest only and state when a needed detail cannot be looked up",
+        );
+        prepared.context.session =
+            serde_json::to_string(&session).map_err(|_| "context_invalid")?;
+
+        let anthropic_static = self.anthropic_static_parts(prepared)?;
+        let fallback = self.tool_rejection_fallback_request(
+            prepared,
+            prior_history,
+            anthropic_static.as_ref(),
+        )?;
+        let body: Value = serde_json::from_slice(&fallback.body).map_err(|_| "request_invalid")?;
+        let messages = body
+            .get("messages")
+            .and_then(Value::as_array)
+            .ok_or("request_invalid")?;
+        prepared.history = messages
+            .iter()
+            .cloned()
+            .map(|message| chat_entry(&prepared.provider_id, &prepared.model, message))
+            .collect();
+        prepared.history_prefix_len = 0;
+        Ok((fallback, anthropic_static))
+    }
+
+    fn context_estimate(
+        &self,
+        prepared: &PreparedChat,
+        history: &[Value],
+    ) -> Result<ContextEstimate, &'static str> {
+        let projected = history_for_request(
+            history,
+            &prepared.provider_id,
+            &prepared.model,
+            prepared.history_prefix_len,
+        )?;
+        Ok(ContextEstimate {
+            digest_tokens: (prepared.context.digest.len() / HISTORY_ESTIMATED_BYTES_PER_TOKEN)
+                as u64,
+            history_tokens: estimate_history_tokens(&projected) as u64,
+            history_messages_sent: projected.len() as u64,
+            history_messages_total: history.len() as u64,
+        })
     }
 
     pub(crate) fn cancel(&self, request_id: &str) {
@@ -1272,11 +1545,53 @@ impl AnalyticsService {
         let mut usage_total = UsageTotal::default();
         let mut bytes_sent = 0_u64;
         let mut bytes_received = 0_u64;
+        let mut display_text = String::new();
         let prior_history = prepared.history.clone();
-        let first = self.build_request(&prepared, &prepared.history, Some(&prepared.question));
+        let mut anthropic_static = match self.anthropic_static_parts(&prepared) {
+            Ok(parts) => parts,
+            Err(code) => {
+                if !prepared.report {
+                    let _ = self.store.finish_chat_action(
+                        &prepared.match_id,
+                        &prepared.action_id,
+                        "",
+                        MessageStatus::Failed,
+                        &prepared.provider_id,
+                        &prepared.model,
+                        Vec::new(),
+                    );
+                }
+                self.complete_error(
+                    &prepared.request_id,
+                    ApiError::Stream(code.into()),
+                    None,
+                    Some(&prepared.cancellation),
+                    app,
+                );
+                return;
+            }
+        };
+        let first = self.build_request(
+            &prepared,
+            &prepared.history,
+            Some(&prepared.question),
+            anthropic_static.as_ref(),
+            true,
+        );
         let mut outgoing = match first {
             Ok(request) => request,
             Err(code) => {
+                if !prepared.report {
+                    let _ = self.store.finish_chat_action(
+                        &prepared.match_id,
+                        &prepared.action_id,
+                        "",
+                        MessageStatus::Failed,
+                        &prepared.provider_id,
+                        &prepared.model,
+                        Vec::new(),
+                    );
+                }
                 self.complete_error(
                     &prepared.request_id,
                     ApiError::Stream(code.into()),
@@ -1296,6 +1611,17 @@ impl AnalyticsService {
                     .cloned()
             })
         else {
+            if !prepared.report {
+                let _ = self.store.finish_chat_action(
+                    &prepared.match_id,
+                    &prepared.action_id,
+                    "",
+                    MessageStatus::Failed,
+                    &prepared.provider_id,
+                    &prepared.model,
+                    Vec::new(),
+                );
+            }
             self.complete_error(
                 &prepared.request_id,
                 ApiError::Stream("request_serialization_failed".into()),
@@ -1305,82 +1631,62 @@ impl AnalyticsService {
             );
             return;
         };
-        let stored_user = chat_entry(&prepared.provider_id, &prepared.model, user_message.clone());
-        prepared.history.push(stored_user);
-        if !prepared.report
-            && self
-                .store
-                .append_chat(
-                    &prepared.match_id,
-                    &prepared.provider_id,
-                    &prepared.model,
-                    user_message,
-                )
-                .is_err()
-        {
-            self.complete_error(
-                &prepared.request_id,
-                ApiError::Stream("chat_storage_failed".into()),
-                None,
-                Some(&prepared.cancellation),
-                app,
-            );
-            return;
-        }
+        prepared.history.push(chat_entry(
+            &prepared.provider_id,
+            &prepared.model,
+            user_message,
+        ));
         let mut tool_rounds = 0_u8;
         let mut final_error: Option<ApiError>;
-        let mut created_note = None;
+        let mut created_notes = Vec::new();
         let mut report_markdown = String::new();
         let mut total_tool_calls = 0_u32;
+        let mut request_seq = 0_u32;
+        let mut next_attempt = 0_u16;
         'conversation: loop {
             if prepared.cancellation.is_cancelled() {
                 final_error = Some(ApiError::Cancelled);
                 break;
             }
+            let context_est = match self.context_estimate(&prepared, &prepared.history) {
+                Ok(estimate) => estimate,
+                Err(code) => {
+                    final_error = Some(ApiError::Stream(code.into()));
+                    break;
+                }
+            };
             let mut streamed = match self.send_request(
                 &outgoing,
                 &prepared,
                 app,
+                request_seq,
+                next_attempt,
+                context_est,
+                &mut display_text,
                 &mut bytes_sent,
                 &mut bytes_received,
             ) {
-                Ok(message) => message,
-                Err(error) => {
-                    let is_tool_rejection = matches!(
-                        &error,
-                        ApiError::BadRequest(message)
-                            if {
-                                let lowered = message.to_ascii_lowercase();
-                                lowered.contains("tool") || lowered.contains("function_call")
+                Ok(message) => {
+                    next_attempt = 0;
+                    message
+                }
+                Err((error, next_attempt_after_failure)) => {
+                    if tool_call_rejected(&error) && prepared.tools_mode != ToolsMode::Unsupported {
+                        let _ = self.remember_tools_mode(&prepared.provider_id, "unsupported");
+                        next_attempt = next_attempt_after_failure;
+                        match self.prepare_tool_rejection_fallback(
+                            &error,
+                            &mut prepared,
+                            &prior_history,
+                        ) {
+                            Ok((without_tools, rebuilt_static)) => {
+                                anthropic_static = rebuilt_static;
+                                outgoing = without_tools;
+                                continue 'conversation;
                             }
-                    );
-                    if is_tool_rejection && prepared.tools_mode != ToolsMode::Unsupported {
-                        prepared.tools_mode = ToolsMode::Unsupported;
-                        prepared.tool_defs.clear();
-                        if let Ok(mut session) =
-                            serde_json::from_str::<Value>(&prepared.context.session)
-                        {
-                            session["tool_support"] = Value::from("provider rejected tool calling; answer from the digest only and state when a needed detail cannot be looked up");
-                            prepared.context.session =
-                                serde_json::to_string(&session).unwrap_or_default();
-                        }
-                        let mode_saved = self
-                            .remember_tools_mode(&prepared.provider_id, "unsupported")
-                            .is_ok();
-                        if mode_saved {
-                            match self.build_request(
-                                &prepared,
-                                &prior_history,
-                                Some(&prepared.question),
-                            ) {
-                                Ok(without_tools) => {
-                                    outgoing = without_tools;
-                                    continue 'conversation;
-                                }
-                                Err(code) => {
-                                    final_error = Some(ApiError::Stream(code.into()));
-                                    break;
-                                }
+                            Err(code) => {
+                                final_error = Some(ApiError::Stream(code.into()));
+                                break;
                             }
                         }
                     }
@@ -1388,28 +1694,16 @@ impl AnalyticsService {
                     break;
                 }
             };
+            request_seq = request_seq.saturating_add(1);
             usage_total.add(&streamed.usage);
-            let tools = finalize_tool_blocks(&mut streamed);
+            let tools = append_assistant_turn(
+                &mut prepared.history,
+                &prepared.provider_id,
+                &prepared.model,
+                &mut streamed,
+            );
             total_tool_calls = total_tool_calls.saturating_add(tools.len() as u32);
             report_markdown.push_str(&text_from_content(&streamed.content));
-            let assistant = json!({"role":"assistant","content":streamed.content});
-            let stored_assistant =
-                chat_entry(&prepared.provider_id, &prepared.model, assistant.clone());
-            prepared.history.push(stored_assistant);
-            if !prepared.report
-                && self
-                    .store
-                    .append_chat(
-                        &prepared.match_id,
-                        &prepared.provider_id,
-                        &prepared.model,
-                        assistant,
-                    )
-                    .is_err()
-            {
-                final_error = Some(ApiError::Stream("chat_storage_failed".into()));
-                break;
-            }
             match streamed.stop_reason.as_deref() {
                 Some("max_tokens") => {
                     final_error = Some(ApiError::MaxTokens);
@@ -1471,7 +1765,7 @@ impl AnalyticsService {
                                 self.store
                                     .write_note(&prepared.match_id, title, markdown)
                                     .map(|id| {
-                                        created_note = Some(id.clone());
+                                        created_notes.push(id.clone());
                                         json!({"saved":true,"id":id})
                                     })
                             } else {
@@ -1509,25 +1803,17 @@ impl AnalyticsService {
                         result_message.clone(),
                     );
                     prepared.history.push(stored_result);
-                    if !prepared.report
-                        && self
-                            .store
-                            .append_chat(
-                                &prepared.match_id,
-                                &prepared.provider_id,
-                                &prepared.model,
-                                result_message,
-                            )
-                            .is_err()
-                    {
-                        final_error = Some(ApiError::Stream("chat_storage_failed".into()));
-                        break;
-                    }
                     if over_round_limit {
                         final_error = Some(ApiError::Stream("tool_round_limit".into()));
                         break;
                     }
-                    match self.build_request(&prepared, &prepared.history, None) {
+                    match self.build_request(
+                        &prepared,
+                        &prepared.history,
+                        None,
+                        anthropic_static.as_ref(),
+                        true,
+                    ) {
                         Ok(next) => {
                             outgoing = next;
                             continue 'conversation;
@@ -1547,6 +1833,32 @@ impl AnalyticsService {
         prepared.key.clear();
         if prepared.cancellation.is_cancelled() {
             final_error = Some(ApiError::Cancelled);
+        }
+        if !prepared.report {
+            let status = if prepared.cancellation.is_cancelled()
+                || matches!(&final_error, Some(ApiError::Cancelled))
+            {
+                MessageStatus::Cancelled
+            } else if final_error.is_some() {
+                MessageStatus::Failed
+            } else {
+                MessageStatus::Complete
+            };
+            if self
+                .store
+                .finish_chat_action(
+                    &prepared.match_id,
+                    &prepared.action_id,
+                    &display_text,
+                    status,
+                    &prepared.provider_id,
+                    &prepared.model,
+                    created_notes.clone(),
+                )
+                .is_err()
+            {
+                final_error = Some(ApiError::Stream("chat_storage_failed".into()));
+            }
         }
         if let Some(error) = final_error {
             let mut payload = json!({"request_id":prepared.request_id,"error":error.renderer_text(),"usage":usage_json(&usage_total),"bytes_sent":bytes_sent,"bytes_received":bytes_received});
@@ -1590,19 +1902,25 @@ impl AnalyticsService {
                 }
                 return;
             }
-            let note_fallback = created_note.is_none();
-            let _ = app.emit("analytics://complete", json!({"request_id":prepared.request_id,"usage":usage_json(&usage_total),"bytes_sent":bytes_sent,"bytes_received":bytes_received,"note_id":created_note,"note_fallback":note_fallback}));
+            let note_fallback = created_notes.is_empty();
+            let note_id = created_notes.last().cloned();
+            let _ = app.emit("analytics://complete", json!({"request_id":prepared.request_id,"usage":usage_json(&usage_total),"bytes_sent":bytes_sent,"bytes_received":bytes_received,"note_id":note_id,"note_fallback":note_fallback}));
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn send_request(
         &self,
         outgoing: &super::protocol::OutgoingRequest,
         prepared: &PreparedChat,
         app: &tauri::AppHandle,
+        seq: u32,
+        attempt_base: u16,
+        context_est: ContextEstimate,
+        display_text: &mut String,
         bytes_sent_total: &mut u64,
         bytes_received_total: &mut u64,
-    ) -> Result<ParsedMessage, ApiError> {
+    ) -> Result<ParsedMessage, (ApiError, u16)> {
         let header_bytes = outgoing
             .headers
             .iter()
@@ -1612,8 +1930,20 @@ impl AnalyticsService {
         let mut attempt = 0_u8;
         loop {
             if prepared.cancellation.is_cancelled() {
-                return Err(ApiError::Cancelled);
+                return Err((
+                    ApiError::Cancelled,
+                    attempt_base.saturating_add(u16::from(attempt)),
+                ));
             }
+            let call_id = ids::uuid_v7().map_err(|code| {
+                (
+                    ApiError::Stream(code.into()),
+                    attempt_base.saturating_add(u16::from(attempt)),
+                )
+            })?;
+            let started_at_ms = now_ms();
+            let started = Instant::now();
+            let mut first_byte_ms = None;
             let mut decoder = if prepared.provider_id == "anthropic" {
                 AnthropicAdapter.new_stream()
             } else {
@@ -1631,6 +1961,10 @@ impl AnalyticsService {
                 outgoing,
                 &prepared.cancellation,
                 &mut |status, chunk| {
+                    if first_byte_ms.is_none() && !chunk.is_empty() {
+                        first_byte_ms =
+                            Some(started.elapsed().as_millis().min(u64::MAX as u128) as u64);
+                    }
                     if !(200..300).contains(&status) {
                         return;
                     }
@@ -1638,12 +1972,15 @@ impl AnalyticsService {
                         return;
                     }
                     match decoder.feed(chunk) {
-                        Ok(events) => emit_neutral_text(
-                            &events,
-                            &prepared.request_id,
-                            &prepared.cancellation,
-                            app,
-                        ),
+                        Ok(events) => {
+                            append_display_text(&events, display_text, &prepared.cancellation);
+                            emit_neutral_text(
+                                &events,
+                                &prepared.request_id,
+                                &prepared.cancellation,
+                                app,
+                            );
+                        }
                         Err(error) => stream_error = Some(error),
                     }
                 },
@@ -1651,31 +1988,64 @@ impl AnalyticsService {
             match response {
                 Ok(response) if response.status >= 200 && response.status < 300 => {
                     if let Some(error) = stream_error {
-                        self.record_ledger(
+                        let parsed = decoder.parsed().clone();
+                        self.record_usage_request(
                             prepared,
+                            &call_id,
+                            seq,
+                            attempt_base.saturating_add(u16::from(attempt)),
+                            started_at_ms,
+                            first_byte_ms,
+                            Some(elapsed_ms(started)),
+                            RequestStatus::StreamInvalid,
+                            StopReason::Unknown,
+                            &parsed.usage,
+                            tool_call_counts(&parsed, &prepared.tool_defs),
+                            context_est.clone(),
                             sent_this,
                             response.bytes_received,
-                            &Usage::default(),
-                            "stream_invalid",
                         );
-                        return Err(ApiError::Stream(error.into()));
+                        return Err((
+                            ApiError::Stream(error.into()),
+                            attempt_base
+                                .saturating_add(u16::from(attempt))
+                                .saturating_add(1),
+                        ));
                     }
                     match decoder.finish() {
-                        Ok(events) => emit_neutral_text(
-                            &events,
-                            &prepared.request_id,
-                            &prepared.cancellation,
-                            app,
-                        ),
+                        Ok(events) => {
+                            append_display_text(&events, display_text, &prepared.cancellation);
+                            emit_neutral_text(
+                                &events,
+                                &prepared.request_id,
+                                &prepared.cancellation,
+                                app,
+                            );
+                        }
                         Err(error) => {
-                            self.record_ledger(
+                            let parsed = decoder.parsed().clone();
+                            self.record_usage_request(
                                 prepared,
+                                &call_id,
+                                seq,
+                                attempt_base.saturating_add(u16::from(attempt)),
+                                started_at_ms,
+                                first_byte_ms,
+                                Some(elapsed_ms(started)),
+                                RequestStatus::StreamInvalid,
+                                StopReason::Unknown,
+                                &parsed.usage,
+                                tool_call_counts(&parsed, &prepared.tool_defs),
+                                context_est.clone(),
                                 sent_this,
                                 response.bytes_received,
-                                &Usage::default(),
-                                "stream_invalid",
                             );
-                            return Err(ApiError::Stream(error.into()));
+                            return Err((
+                                ApiError::Stream(error.into()),
+                                attempt_base
+                                    .saturating_add(u16::from(attempt))
+                                    .saturating_add(1),
+                            ));
                         }
                     }
                     let mut parsed = decoder.parsed().clone();
@@ -1686,34 +2056,62 @@ impl AnalyticsService {
                         } else {
                             ApiError::Stream(safe.chars().take(500).collect())
                         };
-                        self.record_ledger(
+                        self.record_usage_request(
                             prepared,
+                            &call_id,
+                            seq,
+                            attempt_base.saturating_add(u16::from(attempt)),
+                            started_at_ms,
+                            first_byte_ms,
+                            Some(elapsed_ms(started)),
+                            RequestStatus::from_code(status_code(&error)),
+                            StopReason::from_provider(parsed.stop_reason.as_deref()),
+                            &parsed.usage,
+                            tool_call_counts(&parsed, &prepared.tool_defs),
+                            context_est.clone(),
                             sent_this,
                             response.bytes_received,
-                            &parsed.usage,
-                            status_code(&error),
                         );
                         if let Some(delay) = retry_delay_ms(&error, attempt) {
                             *bytes_sent_total = bytes_sent_total.saturating_add(sent_this);
                             *bytes_received_total =
                                 bytes_received_total.saturating_add(response.bytes_received);
                             if wait_cancel(&prepared.cancellation, delay) {
-                                return Err(ApiError::Cancelled);
+                                return Err((
+                                    ApiError::Cancelled,
+                                    attempt_base
+                                        .saturating_add(u16::from(attempt))
+                                        .saturating_add(1),
+                                ));
                             }
                             attempt += 1;
                             continue;
                         }
-                        return Err(error);
+                        return Err((
+                            error,
+                            attempt_base
+                                .saturating_add(u16::from(attempt))
+                                .saturating_add(1),
+                        ));
                     }
                     *bytes_sent_total = bytes_sent_total.saturating_add(sent_this);
                     *bytes_received_total =
                         bytes_received_total.saturating_add(response.bytes_received);
-                    self.record_ledger(
+                    self.record_usage_request(
                         prepared,
+                        &call_id,
+                        seq,
+                        attempt_base.saturating_add(u16::from(attempt)),
+                        started_at_ms,
+                        first_byte_ms,
+                        Some(elapsed_ms(started)),
+                        RequestStatus::Success,
+                        StopReason::from_provider(parsed.stop_reason.as_deref()),
+                        &parsed.usage,
+                        tool_call_counts(&parsed, &prepared.tool_defs),
+                        context_est.clone(),
                         sent_this,
                         response.bytes_received,
-                        &parsed.usage,
-                        "success",
                     );
                     return Ok(parsed);
                 }
@@ -1735,12 +2133,21 @@ impl AnalyticsService {
                             &prepared.key,
                         )
                     };
-                    self.record_ledger(
+                    self.record_usage_request(
                         prepared,
+                        &call_id,
+                        seq,
+                        attempt_base.saturating_add(u16::from(attempt)),
+                        started_at_ms,
+                        first_byte_ms,
+                        Some(elapsed_ms(started)),
+                        RequestStatus::from_code(status_code(&error)),
+                        StopReason::Unknown,
+                        &Usage::default(),
+                        Default::default(),
+                        context_est.clone(),
                         sent_this,
                         response.bytes_received,
-                        &Usage::default(),
-                        status_code(&error),
                     );
                     *bytes_sent_total = bytes_sent_total.saturating_add(sent_this);
                     *bytes_received_total =
@@ -1748,13 +2155,23 @@ impl AnalyticsService {
                     if !(300..400).contains(&response.status) {
                         if let Some(delay) = retry_delay_ms(&error, attempt) {
                             if wait_cancel(&prepared.cancellation, delay) {
-                                return Err(ApiError::Cancelled);
+                                return Err((
+                                    ApiError::Cancelled,
+                                    attempt_base
+                                        .saturating_add(u16::from(attempt))
+                                        .saturating_add(1),
+                                ));
                             }
                             attempt += 1;
                             continue;
                         }
                     }
-                    return Err(error);
+                    return Err((
+                        error,
+                        attempt_base
+                            .saturating_add(u16::from(attempt))
+                            .saturating_add(1),
+                    ));
                 }
                 Err(error) => {
                     let mapped = match error {
@@ -1775,49 +2192,90 @@ impl AnalyticsService {
                     } else {
                         sent_this
                     };
-                    self.record_ledger(prepared, sent, 0, &Usage::default(), status_code(&mapped));
+                    self.record_usage_request(
+                        prepared,
+                        &call_id,
+                        seq,
+                        attempt_base.saturating_add(u16::from(attempt)),
+                        started_at_ms,
+                        first_byte_ms,
+                        Some(elapsed_ms(started)),
+                        RequestStatus::from_code(status_code(&mapped)),
+                        StopReason::Unknown,
+                        &Usage::default(),
+                        Default::default(),
+                        context_est.clone(),
+                        sent,
+                        0,
+                    );
                     *bytes_sent_total = bytes_sent_total.saturating_add(sent);
-                    return Err(mapped);
+                    return Err((
+                        mapped,
+                        attempt_base
+                            .saturating_add(u16::from(attempt))
+                            .saturating_add(1),
+                    ));
                 }
             }
         }
     }
 
-    fn record_ledger(
+    #[allow(clippy::too_many_arguments)]
+    fn record_usage_request(
         &self,
         prepared: &PreparedChat,
+        call_id: &str,
+        seq: u32,
+        attempt: u16,
+        started_at_ms: u64,
+        first_byte_ms: Option<u64>,
+        duration_ms: Option<u64>,
+        status: RequestStatus,
+        stop_reason: StopReason,
+        usage: &Usage,
+        tool_calls: std::collections::BTreeMap<String, u32>,
+        context_est: ContextEstimate,
         sent: u64,
         received: u64,
-        usage: &Usage,
-        status: &str,
     ) {
-        if self
-            .store
-            .add_ledger(LedgerRow {
-                time_unix_ms: now_ms(),
-                provider: prepared.provider_id.clone(),
-                endpoint_class: if prepared.endpoint.is_loopback() {
-                    "loopback".into()
-                } else {
-                    "cloud".into()
-                },
-                model: prepared.model.clone(),
+        let request = RequestAudit {
+            action_id: &prepared.action_id,
+            action_kind: prepared.action_kind,
+            route: if prepared.endpoint.is_loopback() {
+                Route::ByokLoopback
+            } else {
+                Route::ByokCloud
+            },
+            provider: &prepared.provider_id,
+            model_requested: &prepared.model,
+        };
+        let line = usage::from_request(
+            &request,
+            RequestObservation {
+                call_id: call_id.to_owned(),
+                seq,
+                attempt,
+                started_at_ms,
+                first_byte_ms,
+                duration_ms,
+                status,
+                stop_reason,
+                tool_calls,
                 bytes_sent: sent,
                 bytes_received: received,
-                input_tokens: usage.input_tokens,
-                cache_read_tokens: usage.cache_read_input_tokens,
-                cache_creation_tokens: usage.cache_creation_input_tokens,
-                output_tokens: usage.output_tokens,
-                status: status.to_owned(),
-            })
-            .is_err()
-        {
+                context_est,
+                prompt_version: Some(PROMPT_VERSION),
+                knowledge_version: Some(KNOWLEDGE_VERSION),
+            },
+            usage,
+        );
+        if let Err(code) = self.store.append_usage_for_match(&prepared.match_id, &line) {
             crate::log_warn!(
                 "analytics",
-                "ai_ledger_write_failed",
-                "AI analytics ledger write failed",
-                code = "ANALYTICS_AI_LEDGER_WRITE_FAILED"
+                "usage_write_failed",
+                "provider call completed without a usage line"
             );
+            let _ = code;
         }
     }
 
@@ -1937,6 +2395,46 @@ fn text_from_content(content: &[Value]) -> String {
         })
         .collect::<Vec<_>>()
         .join("")
+}
+fn append_display_text(
+    events: &[NeutralEvent],
+    display_text: &mut String,
+    cancellation: &Cancellation,
+) {
+    for event in events {
+        if cancellation.is_cancelled() {
+            break;
+        }
+        if let NeutralEvent::TextDelta(text) = event {
+            display_text.push_str(text);
+        }
+    }
+}
+fn elapsed_ms(started: Instant) -> u64 {
+    started.elapsed().as_millis().min(u64::MAX as u128) as u64
+}
+fn tool_call_counts(
+    parsed: &ParsedMessage,
+    tool_defs: &[Value],
+) -> std::collections::BTreeMap<String, u32> {
+    let allowed = tool_defs
+        .iter()
+        .filter_map(|tool| tool.get("name").and_then(Value::as_str))
+        .collect::<BTreeSet<_>>();
+    let mut counts = std::collections::BTreeMap::new();
+    for block in &parsed.content {
+        let kind = block.get("type").and_then(Value::as_str);
+        if !matches!(kind, Some("tool_use" | "function_call")) {
+            continue;
+        }
+        let Some(name) = block.get("name").and_then(Value::as_str) else {
+            continue;
+        };
+        if allowed.contains(name) {
+            *counts.entry(name.to_owned()).or_insert(0) += 1;
+        }
+    }
+    counts
 }
 fn summary_markdown(digest: &Value) -> String {
     let duration = digest
@@ -2078,6 +2576,18 @@ fn emit_tool_activity(app: &tauri::AppHandle, request_id: &str, name: &str, stat
 
 fn chat_entry(provider: &str, model: &str, message: Value) -> Value {
     json!({"provider":provider,"model":model,"message":message})
+}
+
+fn append_assistant_turn(
+    history: &mut Vec<Value>,
+    provider: &str,
+    model: &str,
+    message: &mut ParsedMessage,
+) -> Vec<Result<Value, &'static str>> {
+    let tools = finalize_tool_blocks(message);
+    let returned_assistant = json!({"role":"assistant","content":message.content.clone()});
+    history.push(chat_entry(provider, model, returned_assistant));
+    tools
 }
 
 fn history_for_request(
@@ -2306,6 +2816,37 @@ mod tests {
         }
     }
 
+    fn usage_prepared(match_id: &str, question: &str, key: &str, endpoint: &str) -> PreparedChat {
+        PreparedChat {
+            request_id: "request-id".into(),
+            action_id: "018f5e3d-7a00-7000-8000-000000000001".into(),
+            match_id: match_id.into(),
+            provider_id: "anthropic".into(),
+            key: key.into(),
+            endpoint: Endpoint::parse(endpoint).unwrap(),
+            model: "claude-opus-5-5".into(),
+            tools_mode: ToolsMode::Supported,
+            tool_defs: tools::definitions(true),
+            context: ContextBlocks {
+                rules: "stable rules".into(),
+                digest: "stable digest".into(),
+                session: "stable session".into(),
+            },
+            digest: json!({}),
+            bundle: None,
+            bundle_hash: "a".repeat(64),
+            own_hero: None,
+            question: question.into(),
+            selected_hero: None,
+            scrubber_time_s: None,
+            report: false,
+            action_kind: ActionKind::ChatQuestion,
+            history: Vec::new(),
+            history_prefix_len: 0,
+            cancellation: Cancellation::default(),
+        }
+    }
+
     #[test]
     fn tool_round_limit_allows_eight_rounds_and_blocks_the_ninth() {
         assert!(!tool_round_limit_reached(8));
@@ -2323,6 +2864,18 @@ mod tests {
 
         let unknown = tool_activity_payload("request-1", "provider-controlled", "failed");
         assert_eq!(unknown["tool"], "unknown");
+    }
+
+    #[test]
+    fn cancelled_stream_does_not_append_late_display_text() {
+        let cancellation = Cancellation::default();
+        cancellation.cancel();
+        let events = vec![NeutralEvent::TextDelta("late answer".into())];
+        let mut display_text = String::new();
+
+        append_display_text(&events, &mut display_text, &cancellation);
+
+        assert!(display_text.is_empty());
     }
 
     #[test]
@@ -2388,6 +2941,233 @@ mod tests {
     }
 
     #[test]
+    fn model_list_result_survives_a_malformed_legacy_ledger() {
+        let directory = root();
+        let analytics = directory.join("analytics");
+        fs::create_dir_all(&analytics).unwrap();
+        fs::write(analytics.join("ledger.json"), b"not json").unwrap();
+        let transport = Arc::new(FakeTransport {
+            chunks: vec![b"{\"data\":[{\"id\":\"model-a\"}]}".to_vec()],
+            ..Default::default()
+        });
+        let service = AnalyticsService::open(&directory, Some([22; 32]), transport);
+        service.store.set_provider_consent("litellm", true).unwrap();
+
+        assert_eq!(service.fetch_models("litellm").unwrap(), vec!["model-a"]);
+        assert!(analytics.join("ledger.json").exists());
+        let path = fs::read_dir(analytics.join("usage"))
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
+        let row: Value = serde_json::from_slice(
+            fs::read(path)
+                .unwrap()
+                .split(|byte| *byte == b'\n')
+                .next()
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(row["action_kind"], "connection_test");
+        assert_eq!(row["model_requested"], "");
+        let _ = fs::remove_dir_all(directory);
+    }
+
+    #[test]
+    fn malformed_legacy_ledger_does_not_discard_chat_or_transcript() {
+        let directory = root();
+        let service = AnalyticsService::open(
+            &directory,
+            Some([23; 32]),
+            Arc::new(FakeTransport::default()),
+        );
+        let action_id = "018f5e3d-7a00-7000-8000-000000000001";
+        service
+            .store
+            .append_user_message(
+                "12345",
+                action_id,
+                "question survives",
+                None,
+                None,
+                "anthropic",
+                "claude-opus-5-5",
+            )
+            .unwrap();
+        fs::write(service.store.root().join("ledger.json"), b"not json").unwrap();
+        let prepared = usage_prepared(
+            "12345",
+            "question survives",
+            "key-marker",
+            "https://api.anthropic.com/v1",
+        );
+        service.record_usage_request(
+            &prepared,
+            "018f5e3d-7a00-7000-8000-000000000002",
+            0,
+            0,
+            1_767_225_600_123,
+            None,
+            Some(1),
+            RequestStatus::Success,
+            StopReason::End,
+            &Usage::default(),
+            Default::default(),
+            ContextEstimate {
+                digest_tokens: 1,
+                history_tokens: 0,
+                history_messages_sent: 0,
+                history_messages_total: 0,
+            },
+            10,
+            20,
+        );
+        service
+            .store
+            .finish_chat_action(
+                "12345",
+                action_id,
+                "answer survives",
+                MessageStatus::Complete,
+                "anthropic",
+                "claude-opus-5-5",
+                Vec::new(),
+            )
+            .unwrap();
+
+        let transcript = service.store.chat_transcript("12345").unwrap();
+        assert_eq!(transcript.len(), 2);
+        assert_eq!(transcript[1]["content"], "answer survives");
+        assert!(service.store.root().join("ledger.json").exists());
+        let _ = fs::remove_dir_all(directory);
+    }
+
+    #[test]
+    fn usage_append_failure_does_not_discard_the_assistant_transcript() {
+        let directory = root();
+        let service = AnalyticsService::open(
+            &directory,
+            Some([24; 32]),
+            Arc::new(FakeTransport::default()),
+        );
+        let action_id = "018f5e3d-7a00-7000-8000-000000000001";
+        service
+            .store
+            .append_user_message(
+                "12345",
+                action_id,
+                "question survives append failure",
+                None,
+                None,
+                "anthropic",
+                "claude-opus-5-5",
+            )
+            .unwrap();
+        fs::write(service.store.root().join("usage"), b"not a directory").unwrap();
+        let prepared = usage_prepared(
+            "12345",
+            "question",
+            "key-marker",
+            "https://api.anthropic.com/v1",
+        );
+        service.record_usage_request(
+            &prepared,
+            "018f5e3d-7a00-7000-8000-000000000002",
+            0,
+            0,
+            1_767_225_600_123,
+            None,
+            Some(1),
+            RequestStatus::Success,
+            StopReason::End,
+            &Usage::default(),
+            Default::default(),
+            ContextEstimate {
+                digest_tokens: 1,
+                history_tokens: 0,
+                history_messages_sent: 0,
+                history_messages_total: 0,
+            },
+            10,
+            20,
+        );
+        service
+            .store
+            .finish_chat_action(
+                "12345",
+                action_id,
+                "answer survives append failure",
+                MessageStatus::Complete,
+                "anthropic",
+                "claude-opus-5-5",
+                Vec::new(),
+            )
+            .unwrap();
+
+        let transcript = service.store.chat_transcript("12345").unwrap();
+        assert_eq!(transcript.len(), 2);
+        assert_eq!(transcript[1]["content"], "answer survives append failure");
+        let _ = fs::remove_dir_all(directory);
+    }
+
+    #[test]
+    fn usage_file_has_no_markers_from_question_key_endpoint_or_match_id() {
+        let directory = root();
+        let service = AnalyticsService::open(
+            &directory,
+            Some([25; 32]),
+            Arc::new(FakeTransport::default()),
+        );
+        let prepared = usage_prepared(
+            "match-marker",
+            "question-marker",
+            "key-marker",
+            "https://endpoint-marker.invalid/path-marker",
+        );
+        service.record_usage_request(
+            &prepared,
+            "018f5e3d-7a00-7000-8000-000000000002",
+            0,
+            0,
+            1_798_000_000_123,
+            None,
+            Some(1),
+            RequestStatus::Success,
+            StopReason::End,
+            &Usage::default(),
+            Default::default(),
+            ContextEstimate {
+                digest_tokens: 1,
+                history_tokens: 0,
+                history_messages_sent: 0,
+                history_messages_total: 0,
+            },
+            10,
+            20,
+        );
+
+        let usage_dir = service.store.root().join("usage");
+        let path = fs::read_dir(&usage_dir)
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
+        let raw = fs::read_to_string(path).unwrap();
+        for marker in [
+            "question-marker",
+            "key-marker",
+            "endpoint-marker",
+            "path-marker",
+            "match-marker",
+        ] {
+            assert!(!raw.contains(marker), "usage file leaked {marker}");
+        }
+        let _ = fs::remove_dir_all(directory);
+    }
+
+    #[test]
     fn cross_provider_history_keeps_text_but_drops_foreign_reasoning_blocks() {
         let previous = chat_entry(
             "openai",
@@ -2428,6 +3208,295 @@ mod tests {
             1
         )
         .is_err());
+    }
+
+    #[test]
+    fn anthropic_tool_loop_reuses_system_and_tools_and_keeps_empty_thinking_blocks_in_memory() {
+        let directory = root();
+        let service = AnalyticsService::open(
+            &directory,
+            Some([31; 32]),
+            Arc::new(FakeTransport::default()),
+        );
+        let prior = chat_entry(
+            "anthropic",
+            "claude-opus-5-5",
+            json!({"role":"user","content":"earlier question"}),
+        );
+        let history = vec![prior.clone()];
+        let prepared = PreparedChat {
+            request_id: "request-id".into(),
+            action_id: "018f5e3d-7a00-7000-8000-000000000001".into(),
+            match_id: "12345".into(),
+            provider_id: "anthropic".into(),
+            key: "sk-ant-test".into(),
+            endpoint: Endpoint::parse("https://api.anthropic.com/v1").unwrap(),
+            model: "claude-opus-5-5".into(),
+            tools_mode: ToolsMode::Supported,
+            tool_defs: tools::definitions(true),
+            context: ContextBlocks {
+                rules: "stable rules".into(),
+                digest: "stable digest".into(),
+                session: "stable session".into(),
+            },
+            digest: json!({}),
+            bundle: None,
+            bundle_hash: "a".repeat(64),
+            own_hero: None,
+            question: "new question".into(),
+            selected_hero: None,
+            scrubber_time_s: None,
+            report: false,
+            action_kind: ActionKind::ChatQuestion,
+            history: history.clone(),
+            history_prefix_len: history.len(),
+            cancellation: Cancellation::default(),
+        };
+
+        let static_parts = service.anthropic_static_parts(&prepared).unwrap();
+        let first = service
+            .build_request(
+                &prepared,
+                &history,
+                Some(&prepared.question),
+                static_parts.as_ref(),
+                true,
+            )
+            .unwrap();
+        let mut streamed = ParsedMessage {
+            content: vec![
+                json!({"type":"thinking","thinking":""}),
+                json!({"type":"tool_use","id":"tool-1","name":"get_lane","input":{},"__partial_json":r#"{"lane":"mid"}"#}),
+            ],
+            stop_reason: Some("tool_use".into()),
+            ..ParsedMessage::default()
+        };
+        let mut continuation_history = history.clone();
+        let tool_results = append_assistant_turn(
+            &mut continuation_history,
+            "anthropic",
+            "claude-opus-5-5",
+            &mut streamed,
+        );
+        assert_eq!(tool_results.len(), 1);
+        assert_eq!(tool_results[0].as_ref().unwrap()["input"]["lane"], "mid");
+        continuation_history.push(chat_entry(
+            "anthropic",
+            "claude-opus-5-5",
+            json!({"role":"user","content":[{"type":"tool_result","tool_use_id":"tool-1","content":"private result"}]}),
+        ));
+        let continuation = service
+            .build_request(
+                &prepared,
+                &continuation_history,
+                None,
+                static_parts.as_ref(),
+                true,
+            )
+            .unwrap();
+        let first_body: Value = serde_json::from_slice(&first.body).unwrap();
+        let continuation_body: Value = serde_json::from_slice(&continuation.body).unwrap();
+        assert_eq!(first_body["system"], continuation_body["system"]);
+        assert_eq!(first_body["tools"], continuation_body["tools"]);
+        assert_eq!(
+            continuation_body["messages"][1]["content"][1]["input"]["lane"],
+            "mid"
+        );
+        assert!(serde_json::to_string(&continuation_body["messages"][1])
+            .unwrap()
+            .find("__partial_json")
+            .is_none());
+        assert_eq!(
+            continuation_body["messages"][1]["content"][0]["thinking"],
+            ""
+        );
+        let _ = fs::remove_dir_all(directory);
+    }
+
+    #[test]
+    fn anthropic_tool_rejection_restarts_without_in_action_history_or_thinking() {
+        let directory = root();
+        let service = AnalyticsService::open(
+            &directory,
+            Some([32; 32]),
+            Arc::new(FakeTransport::default()),
+        );
+        let prior_history = vec![chat_entry(
+            "anthropic",
+            "claude-opus-5-5",
+            json!({"role":"user","content":"prior stored question"}),
+        )];
+        let mut prepared = PreparedChat {
+            request_id: "request-id".into(),
+            action_id: "018f5e3d-7a00-7000-8000-000000000001".into(),
+            match_id: "12345".into(),
+            provider_id: "anthropic".into(),
+            key: "sk-ant-test".into(),
+            endpoint: Endpoint::parse("https://api.anthropic.com/v1").unwrap(),
+            model: "claude-opus-5-5".into(),
+            tools_mode: ToolsMode::Supported,
+            tool_defs: tools::definitions(true),
+            context: ContextBlocks {
+                rules: "stable rules".into(),
+                digest: "stable digest".into(),
+                session: "stable session".into(),
+            },
+            digest: json!({}),
+            bundle: None,
+            bundle_hash: "a".repeat(64),
+            own_hero: None,
+            question: "current question".into(),
+            selected_hero: None,
+            scrubber_time_s: None,
+            report: false,
+            action_kind: ActionKind::ChatQuestion,
+            history: prior_history.clone(),
+            history_prefix_len: prior_history.len(),
+            cancellation: Cancellation::default(),
+        };
+        let static_parts = service.anthropic_static_parts(&prepared).unwrap();
+        let rejected = ApiError::BadRequest("provider rejected tool support".into());
+        assert!(tool_call_rejected(&rejected));
+        prepared.history.extend([
+            chat_entry(
+                "anthropic",
+                "claude-opus-5-5",
+                json!({"role":"assistant","content":[
+                    {"type":"thinking","thinking":"private in action"},
+                    {"type":"tool_use","id":"tool-1","name":"get_lane","input":{"lane":"mid"}}
+                ]}),
+            ),
+            chat_entry(
+                "anthropic",
+                "claude-opus-5-5",
+                json!({"role":"user","content":[
+                    {"type":"tool_result","tool_use_id":"tool-1","content":"in action result"}
+                ]}),
+            ),
+        ]);
+        prepared.tools_mode = ToolsMode::Unsupported;
+        prepared.tool_defs.clear();
+
+        let fallback = service
+            .tool_rejection_fallback_request(&prepared, &prior_history, static_parts.as_ref())
+            .unwrap();
+        let body: Value = serde_json::from_slice(&fallback.body).unwrap();
+        let messages = body["messages"].as_array().unwrap();
+        assert!(body.get("tools").is_none());
+        assert_eq!(messages.len(), 2);
+        assert_eq!(messages[0]["content"], "prior stored question");
+        assert!(messages[1]["content"]
+            .as_str()
+            .unwrap()
+            .contains("current question"));
+        let serialized = serde_json::to_string(&body).unwrap();
+        for transient in ["thinking", "tool_use", "tool_result", "private in action"] {
+            assert!(!serialized.contains(transient));
+        }
+        let _ = fs::remove_dir_all(directory);
+    }
+
+    #[test]
+    fn run_chat_tool_rejection_fallback_rebuilds_system_and_estimates_sent_history() {
+        let directory = root();
+        let service = AnalyticsService::open(
+            &directory,
+            Some([33; 32]),
+            Arc::new(FakeTransport::default()),
+        );
+        let prior_history = vec![chat_entry(
+            "anthropic",
+            "claude-opus-5-5",
+            json!({"role":"user","content":"prior stored question"}),
+        )];
+        let mut prepared = PreparedChat {
+            request_id: "request-id".into(),
+            action_id: "018f5e3d-7a00-7000-8000-000000000001".into(),
+            match_id: "12345".into(),
+            provider_id: "anthropic".into(),
+            key: "sk-ant-test".into(),
+            endpoint: Endpoint::parse("https://api.anthropic.com/v1").unwrap(),
+            model: "claude-opus-5-5".into(),
+            tools_mode: ToolsMode::Supported,
+            tool_defs: tools::definitions(true),
+            context: ContextBlocks {
+                rules: "stable rules".into(),
+                digest: "stable digest".into(),
+                session: r#"{"tool_support":"local read tools are available"}"#.into(),
+            },
+            digest: json!({}),
+            bundle: None,
+            bundle_hash: "a".repeat(64),
+            own_hero: None,
+            question: "current question".into(),
+            selected_hero: None,
+            scrubber_time_s: None,
+            report: false,
+            action_kind: ActionKind::ChatQuestion,
+            history: prior_history.clone(),
+            history_prefix_len: prior_history.len(),
+            cancellation: Cancellation::default(),
+        };
+
+        let current_user = chat_entry(
+            "anthropic",
+            "claude-opus-5-5",
+            json!({"role":"user","content":"current question"}),
+        );
+        prepared.history.push(current_user);
+        prepared.history.extend([
+            chat_entry(
+                "anthropic",
+                "claude-opus-5-5",
+                json!({"role":"assistant","content":[
+                    {"type":"thinking","thinking":"abandoned private reasoning"},
+                    {"type":"tool_use","id":"tool-1","name":"get_lane","input":{"lane":"mid"}}
+                ]}),
+            ),
+            chat_entry(
+                "anthropic",
+                "claude-opus-5-5",
+                json!({"role":"user","content":[
+                    {"type":"tool_result","tool_use_id":"tool-1","content":"abandoned private tool result"}
+                ]}),
+            ),
+        ]);
+        let rejected = ApiError::BadRequest("provider rejected tool support".into());
+        assert!(tool_call_rejected(&rejected));
+
+        let (fallback, rebuilt_static) = service
+            .prepare_tool_rejection_fallback(&rejected, &mut prepared, &prior_history)
+            .unwrap();
+        assert!(rebuilt_static.is_some());
+        assert_eq!(prepared.tools_mode, ToolsMode::Unsupported);
+        assert!(prepared.tool_defs.is_empty());
+        let body: Value = serde_json::from_slice(&fallback.body).unwrap();
+        let system = serde_json::to_string(&body["system"]).unwrap();
+        assert!(system.contains("provider rejected tool calling"));
+        assert!(!system.contains("local read tools are available"));
+        assert!(body.get("tools").is_none());
+        let messages = body["messages"].as_array().unwrap();
+        assert_eq!(messages.len(), 2);
+        assert_eq!(messages[0]["content"], "prior stored question");
+        assert!(messages[1]["content"]
+            .as_str()
+            .unwrap()
+            .contains("current question"));
+        let serialized = serde_json::to_string(&body).unwrap();
+        for transient in ["thinking", "tool_use", "tool_result", "abandoned private"] {
+            assert!(!serialized.contains(transient));
+        }
+
+        let context_est = service
+            .context_estimate(&prepared, &prepared.history)
+            .unwrap();
+        assert_eq!(context_est.history_messages_sent, messages.len() as u64);
+        assert_eq!(context_est.history_messages_total, messages.len() as u64);
+        assert_eq!(
+            context_est.history_tokens,
+            estimate_history_tokens(messages) as u64
+        );
+        let _ = fs::remove_dir_all(directory);
     }
 
     #[test]
