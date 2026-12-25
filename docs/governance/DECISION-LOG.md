@@ -995,6 +995,10 @@ Recorded by an agent from the owner's chat words; structured copies are in `cont
 
 **Not decided here:** payment provider, currency, price, tax, refunds and trial rules; capability gating, which needs its own decision changing rule 8; DEC-PREMIUM stays deferred (M7) and its draft is not an accepted design; the SECURITY-PRIVACY.md rows for screen images and live state still say Forbidden until a CR is approved; retention, jurisdictions, minors, ingest design and budget. No market data was used.
 
+### Owner decision: Kohbor overlays are visible in screenshots and OBS (DEC-OVERLAY-CAPTURE-VISIBLE-20261209, 2026-12-09)
+
+Recorded by an agent. Owner words in chat: "sceen shot ,obs ต้องเห็น เวลาuserแคปไปอวดมันจะได้เห็นkohbor". **Decided:** Kohbor overlay windows must show in screenshots, OBS and other desktop capture. This closes question B5 of the Highground work plan as "visible". **Constraint kept:** Kohbor's own readers (minimap, top bar, draft bar) must not read Kohbor's own overlay pixels. **Not decided:** how own capture is protected (capture the game window instead of the desktop, or mask overlay rectangles); an optional player setting to hide overlays from capture (agent proposal: offered, default visible); the UI-006 wording; rollout. Until implemented, the shipped exclusion in `overlay_capture_exclusion.rs` stays. Added on 2026-12-25, with its entry in `contracts/decisions.json`, from text that had never been committed.
+
 ### Owner decision: three revenue lines with separate entitlements (DEC-MON-MODEL-20261211, 2026-12-11)
 
 Recorded by an agent. Owner words in chat: "รับโมเดล 3 ทางตามที่แนะนำ แล้วบันทึกเป็นมติ", answering decision D-1 of the design package `coord:design/monetization-20261211/` (agent proposal, not approved; no market data; no price or vendor fact verified). Structured copy: `contracts/decisions.json`.
