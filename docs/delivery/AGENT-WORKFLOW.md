@@ -2,8 +2,8 @@
 title: "Agent Workflow"
 doc_id: "AGENT-WORKFLOW"
 status: draft
-version: "0.3.8"
-updated: "2026-12-24"
+version: "0.3.9"
+updated: "2026-12-25"
 authority: "SDP delivery strategy; AGENTS.md work policy. Process only: this page defines no product requirement"
 owner_role: "Engineering lead"
 approval_status: "not_approved"
@@ -284,3 +284,18 @@ Rules:
 egistrygents.md`; AGENT-REGISTRY here lists roles and routes only).
 
 Not yet built: no tool checks board-vs-app drift automatically (`find_feature.py` and the ownership gate are planned in DEC-DOCS-STRUCTURE-20261201).
+
+## 11. Local workflow guard (v0)
+
+A Claude Code hook (`tools/hooks/claude/kohbor_guard.py`), installed by the owner with `install-guard.ps1` (administrator) under `C:\Program Files\ClaudeCode\` as managed settings (owner decisions W3, W5, W6 of 2026-12-25, coord report `2026-12-25-workflow-owner-decisions.md`). It does nothing until installed, and nothing outside a Kohbor checkout, `F:\kohbor-coord` and `F:\cargo-lanes`.
+
+| Rule | What happens |
+| --- | --- |
+| Primary checkout `F:\kohbor` | Denied: file-tool and MCP writes into it, and git commands run there that change its branch or files (commit, switch or checkout away from `main`, rebase, merge or pull without `--ff-only`, am, apply, cherry-pick, revert, reset, restore, clean, rm, mv, stash push/pop/apply). Allowed: linked worktrees inside `.claude\worktrees\`, `.claude\launch.json`, fetch, `pull --ff-only`, `switch main`, read-only git |
+| Guard and Claude settings | Denied: writes to the installed guard folder, `C:\Program Files\ClaudeCode\`, `GUARD-OFF`, `guard-log\`, `~\.claude\settings.json` and `settings.local.json`. The guard source in a worktree stays editable |
+| Release or bundled desktop build (`cargo build --release`, `tauri build`, `tools/release/build_candidate.py`) | For sessions other than the `kohbor-build-desk` agent: logged only for 48 hours after install, then denied, and only if the log already holds a build identified as the build desk. Debug builds, tests, clippy and the gate are not affected |
+| Session start | Prints branch, primary or worktree, the branch's active claim and the guard state |
+
+Every denial and log-only hit is one line in `F:\kohbor-coord\guard-log\YYYYMMDD.jsonl`. **Off switch:** the file `F:\kohbor-coord\GUARD-OFF` (created by the owner) allows everything and is announced at session start. **Removal:** `install-guard.ps1 -Uninstall`. After a change to the guard source the owner runs the installer again; the pre-push hook warns while the two differ.
+
+**It is a reminder against mistakes, not a security boundary.** It does not see: writes made by a script, an interpreter or a .NET call (`python -c`, `[IO.File]::WriteAllText`), shell redirects or copy commands into the primary checkout (only git and the protected paths are read in shell commands), paths held in variables, aliases, a `preview_start` launch command, tools the matcher does not list, sessions whose directory and targets are outside Kohbor, Codex and other agent tools, and anything the owner types in a terminal. If the interpreter it was installed with is moved, the hook fails open: run the installer again.
