@@ -4611,6 +4611,22 @@
       "affected_need_ids": [],
       "affected_requirement_ids": [],
       "related": []
+    },
+    {
+      "id": "DEC-OVERLAY-CAPTURE-VISIBLE-20261209",
+      "status": "decided",
+      "milestone": "M3",
+      "blocks": "Removal of the capture exclusion on Kohbor overlay windows (overlay_capture_exclusion.rs) and the protection of Kohbor's own capture that must replace it.",
+      "owner_role": "product owner",
+      "decided_by": "product_owner",
+      "decided_on": "2026-12-09",
+      "channel": "owner in chat with the lead session 2026-12-09, recorded by an agent",
+      "owner_words": "sceen shot ,obs ต้องเห็น เวลาuserแคปไปอวดมันจะได้เห็นkohbor",
+      "decision": "Kohbor overlay windows must be visible in screenshots, OBS and other desktop capture, so a player who shares a capture shows Kohbor. This answers the open question B5 of the Highground study work plan in favour of visible. Kohbor's own readers (minimap, top bar, draft bar) must not see Kohbor's own overlay pixels; the means is an engineering design still to be chosen and measured.",
+      "not_decided": "How own capture is protected (capture the game window instead of the desktop, or mask overlay rectangles); whether a player setting to hide overlays from capture is offered (agent proposal: yes, default visible); any change to UI-006 text; rollout order.",
+      "related": [
+        "DEC-MINIMAP-LAST-SEEN-20261206"
+      ]
     }
   ]
 }
