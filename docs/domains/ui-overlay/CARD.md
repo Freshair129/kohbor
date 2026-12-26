@@ -14,7 +14,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 ## 1. Purpose and boundary
 
 - Owns: `apps/desktop/src/**`, docs/design/UX-SPEC.md, docs/design/VISUAL-DESIGN-PROPOSAL.md, `contracts/design-tokens.json`, `docs/design/visuals/**` (two DESIGN-NOTES.md files, HTML artboards, canvas files). Renderer modules include Analytics, `EnemyTimersOverlay.tsx`, `VoiceSettings.tsx`, `VoiceHud.tsx`, `AdviceSettings.tsx` and `voiceModel.ts` (`apps/desktop/src/**`).
-- Must not touch: host-core trust-boundary files (intake, secrets, containment, instance, atomic .rs, tauri.conf.json, capability files; docs/delivery/AGENT-WORKFLOW.md section 6). An overlay window needs edits to the last two, so it needs a `host-core` claim and an R2 read.
+- Must not touch: host-core trust-boundary files (intake, secrets, containment, instance, atomic .rs, tauri.conf.json, capability files; docs/governance/AGENT-ROUTING.md section 5). An overlay window needs edits to the last two, so it needs a `host-core` claim and an R2 read.
 - Interfaces: `host-core` (runtime-status, own-snapshot, settings-patch); `events-audio` and `packs` (AudioPanel, AudioHistory, EventBanner, PackPanel and their parsers sit in this write area, behaviour is theirs); `vision-risk` (map, markers); `account` (Share list screens are drawings only); `local-voice` (closed voice state and timing for the passive orb indicator; no microphone control) (VOICE-001, VOICE-005, VOICE-006; UI-045).
 
 ## 2. Owner decisions

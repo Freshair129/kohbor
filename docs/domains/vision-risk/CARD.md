@@ -61,5 +61,5 @@ Machine list: [state.json](state.json). Primary sources: REMAINING-SYSTEM-DESIGN
 
 ## 7. Who may write, how to claim, how to ask
 
-- Open a claim in the coordination ledger (`coord:claims/`, see AGENTS.md) before the first write; new crates, settings categories and runtime-status changes are R2 and go through the lead (docs/delivery/AGENT-WORKFLOW.md section 6).
+- Open a claim in the coordination ledger (`coord:claims/`, see AGENTS.md) before the first write; new crates, settings categories and runtime-status changes are R2 and go through the lead (docs/governance/AGENT-ROUTING.md section 5).
 - Ask: this card, then a read-only consultant over the governing documents, then the owner for models, certified classes, risk parameters and hardware runs (docs/domains/README.md section 3).

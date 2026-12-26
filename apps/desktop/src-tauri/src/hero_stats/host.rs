@@ -1688,6 +1688,7 @@ pub(crate) fn create_window(
 ) -> Option<tauri::WebviewWindow<tauri::Wry>> {
     #[cfg(windows)]
     {
+        crate::log_info!("draft", "window_build_started", "building the draft window");
         let window = tauri::WebviewWindowBuilder::new(
             app,
             "draft",
@@ -1706,6 +1707,7 @@ pub(crate) fn create_window(
         .inner_size(180.0, 488.0)
         .build()
         .ok()?;
+        crate::log_info!("draft", "window_built", "draft window built");
         if let Err(error) = crate::overlay_capture_exclusion::apply(&window) {
             crate::log_warn!("draft", "capture_exclusion_failed", error);
         }
@@ -1734,6 +1736,30 @@ fn apply_no_activate_styles(hwnd: windows::Win32::Foundation::HWND) -> bool {
         let current = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
         let _ = SetWindowLongPtrW(hwnd, GWL_EXSTYLE, (current | required) as isize);
         GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32 & required == required
+    }
+}
+
+#[cfg(test)]
+mod startup_log_tests {
+    /// The other hidden windows log each build step; without these two lines a start that stops
+    /// inside the draft window cannot be told from one that stops after it (issue 426).
+    #[test]
+    fn draft_window_build_is_bracketed_by_log_lines() {
+        let source = include_str!("host.rs");
+        let from = source
+            .find("pub(crate) fn create_window(")
+            .expect("draft window builder");
+        let body = &source[from..];
+        let started = body
+            .find("\"window_build_started\"")
+            .expect("no line before the build");
+        let build = body
+            .find("WebviewWindowBuilder::new")
+            .expect("window build");
+        let built = body
+            .find("\"window_built\"")
+            .expect("no line after the build");
+        assert!(started < build && build < built);
     }
 }
 

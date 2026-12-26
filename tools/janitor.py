@@ -33,7 +33,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-MAX_WORKTREES = 3
+MAX_WORKTREES = 4
 MAX_BRANCHES = 15
 BS = chr(92)
 
