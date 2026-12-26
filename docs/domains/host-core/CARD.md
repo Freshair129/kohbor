@@ -14,7 +14,7 @@ A map, not evidence. Authority: decisions, PRD/SRS, contracts, code and tests, t
 ## 1. Purpose and boundary
 
 - Owns: `crates/kohbor-gsi`, `crates/kohbor-gsi-capture` (dev spike tool), and in `apps/desktop/src-tauri/src` intake, containment, settings, status, instance, secrets, atomic, lib, main, plus `analytics/` and `replay_library/` (state.json; docs/domains/README.md).
-- R2 review: the lead reads the full diff for the trust-boundary paths named in [AGENT-WORKFLOW section 6](../../delivery/AGENT-WORKFLOW.md); R2 is a review tier, not a write-area list (docs/delivery/AGENT-WORKFLOW.md).
+- R2 review: the lead reads the full diff for the trust-boundary paths named in [AGENT-ROUTING section 5](../../governance/AGENT-ROUTING.md); R2 is a review tier, not a write-area list (docs/governance/AGENT-ROUTING.md).
 - Must not touch: `audio/`, `media/`, `host.rs` (`events-audio`); renderer `apps/desktop/src/**` (`ui-overlay`).
 - Interfaces: `events-audio` (intake feed); `ui-overlay` (runtime-status, own-snapshot, settings-patch, Analytics host APIs UI-025/UI-026 and Live minimap UI-027) (docs/design/ANALYTICS-HOST-API.md; DEC-MINIMAP-LAST-SEEN-20261206).
 - Analytics conversations are per-match UUIDv7 folders of display-text JSON Lines, removed with the match; one usage line per provider request goes to UTC-month files that hold no match identity and outlive the match (at most 24 files); old `chat.json` and `ledger.json` migrate on first use ([ANALYTICS-HOST-API](../../design/ANALYTICS-HOST-API.md), `apps/desktop/src-tauri/src/analytics/conversations.rs`, `apps/desktop/src-tauri/src/analytics/usage.rs`).
@@ -60,7 +60,7 @@ Machine list: [state.json](state.json). Governing: GSI-INTAKE-SPEC, M0-PLAN, M1-
 - A failed admission must not renew freshness or consume a sequence number; freshness comes from monotonic arrival time taken after the body is complete (docs/delivery/M1-STATUS.md section 3.2).
 - Compare Steam library locations by resolved path, not text (docs/delivery/M1-STATUS.md section 3.2).
 - Synthetic payloads stay in `crates/kohbor-gsi/tests`; unknown stays unknown, never a default (docs/delivery/M0-PLAN.md section 6; AGENTS.md).
-- Set the owned `CARGO_TARGET_DIR` in the same command as every cargo call and read the `Cargo.lock` diff after any dependency change (docs/delivery/AGENT-WORKFLOW.md sections 7.2, 7.4).
+- Set the owned `CARGO_TARGET_DIR` in the same command as every cargo call and read the `Cargo.lock` diff after any dependency change (docs/governance/records/2026-12-26-agent-workflow-sprint-observations.md sections 7.2, 7.4).
 - Hang and crash records come from `src/diag`: only the instance that owns the guard may call `start_evidence`, and the PDB of each tester build must be kept or its addresses cannot be read (docs/design/HANG-CRASH-EVIDENCE.md).
 
 ## 7. Who may write, how to claim, how to ask

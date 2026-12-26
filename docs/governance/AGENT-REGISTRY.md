@@ -32,16 +32,16 @@ Registry content: 11 profiles, 10 roles (1 human, 9 agent), 15 task types, 16 ro
 
 | Profile | Tool | Model (effort) | Level | Relayed | Source |
 | --- | --- | --- | --- | --- | --- |
-| `claude-session` | claude-code-session | session | owner_chosen | no | docs/delivery/AGENT-WORKFLOW.md section 1 |
-| `sonnet56` | claude-code-session | claude-sonnet-5-6 | owner_chosen | yes | Owner decision 2026-12-26 (model rule and D02), relayed; Thai record coord:design/workflow-index-20261226/set/00-README-TH.md |
-| `haiku55` | claude-code-subagent | claude-haiku-5-5 | owner_chosen | yes | Owner decision 2026-12-26 (model rule and D02), relayed; Thai record coord:design/workflow-index-20261226/set/00-README-TH.md |
-| `fable52-xhigh` | claude-code-session | claude-fable-5-2 (xhigh) | in_use_unconfirmed | yes | Owner decision 2026-12-26 (D21: approval per task), relayed; Thai record coord:design/workflow-index-20261226/set/00-README-TH.md |
+| `claude-session` | claude-code-session | session | owner_chosen | no | docs/delivery/AGENT-WORKFLOW.md 0.3.9 section 1 (git aef3c841) |
+| `sonnet56` | claude-code-session | claude-sonnet-5-6 | owner_chosen | yes | Owner decision 2026-12-26 (model rule and D02), relayed; Thai record docs/governance/records/2026-12-26-governance-owner-decisions.md |
+| `haiku55` | claude-code-subagent | claude-haiku-5-5 | owner_chosen | yes | Owner decision 2026-12-26 (model rule and D02), relayed; Thai record docs/governance/records/2026-12-26-governance-owner-decisions.md |
+| `fable52-xhigh` | claude-code-session | claude-fable-5-2 (xhigh) | in_use_unconfirmed | yes | Owner decision 2026-12-26 (D21: approval per task), relayed; Thai record docs/governance/records/2026-12-26-governance-owner-decisions.md |
 | `sonnet55-high` | claude-code-session | claude-sonnet-5-5 (high) | owner_chosen | yes | Owner instruction 2026-11-13, relayed by the coordinating session (not seen first-hand) |
-| `luna-max` | codex-exec | gpt-6-luna (max) | owner_chosen | no | docs/delivery/AGENT-WORKFLOW.md section 1 (models and max effort are the owner's choice) |
+| `luna-max` | codex-exec | gpt-6-luna (max) | owner_chosen | no | docs/delivery/AGENT-WORKFLOW.md 0.3.9 section 1 (git aef3c841; models and max effort are the owner's choice) |
 | `luna-high` | codex-exec | gpt-6-luna (high) | owner_chosen | yes | owner instruction 2026-11-24 in the lead session, relayed by the lead and recorded by an agent |
 | `astra-high` | codex-exec | gpt-6-astra (high) | in_use_unconfirmed | no | Banner-lab workspace guidance, one trial (card: docs/domains/banner-lab/CARD.md) |
 | `sol-xhigh` | codex-exec | gpt-6.1-sol (xhigh) | owner_chosen | yes | owner message 2026-11-14 after Nakom comparison (relayed by the coordinating session) |
-| `claude-subagent-ro` | claude-code-subagent | session | in_use_unconfirmed | no | docs/delivery/AGENT-WORKFLOW.md section 7.5 |
+| `claude-subagent-ro` | claude-code-subagent | session | in_use_unconfirmed | no | docs/governance/records/2026-12-26-agent-workflow-sprint-observations.md section 7.5 |
 | `local-model` | local-model | local | excluded | no | Domain Steward design section 10 (a proposal, outside the repository; approved as part of decision 1 only in outline) |
 
 | Role | Kind | Claims | Edits cards | Commits |

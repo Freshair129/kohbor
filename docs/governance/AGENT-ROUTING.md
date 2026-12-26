@@ -13,7 +13,7 @@ approval_status: "not_approved"
 
 # Agent Routing: classify and dispatch
 
-Process only; `AGENTS.md` wins on conflict. **[Dxx]** = owner decision or proposed default, recorded in Thai in `coord:design/workflow-index-20261226/set/00-README-TH.md`. Agents read this English copy; the owner reads the Thai copy; a change updates both.
+Process only; `AGENTS.md` wins on conflict. **[Dxx]** = owner decision or proposed default, listed with the owner's words in [the decision record](records/2026-12-26-governance-owner-decisions.md). Agents read this English copy; a Thai owner copy of the draft is in `coord:design/workflow-index-20261226/set/`; a change updates both. Files under `coord:work/`, `coord:procedures/` and `coord:templates/` do not exist yet: they are installed at adoption (AGENT-WORKFLOW section 16); their drafts are in `coord:design/workflow-index-20261226/en/`.
 
 Do sections 0-9 top to bottom, then write a Routing card.
 
@@ -66,7 +66,7 @@ Unsure between levels: use the higher. The Lead may extend the list when a new b
 
 **Reviewer: different session and different model from the author** (owner decision 9, 2026-11-13, still in force). Sonnet author → luna-high read-only at any size. Out of quota: wait or ask the owner; never Sonnet reviewing Sonnet.
 
-**R2 test writer (proposed change to D02, awaiting the owner):** a second Sonnet session instead of luna-high, so that Luna can review while differing in session and model from every author of the Task. Until approved it needs an owner instruction per task, and Luna never reviews tests Luna wrote.
+**R2 test writer (change to D02, approved with the set for the trial, see the decision record):** a second Sonnet session instead of luna-high, so that Luna can review while differing in session and model from every author of the Task. Luna never reviews tests Luna wrote.
 
 ## 6. Breakdown and who plans
 | Level | Written by | When | Must have |
@@ -76,8 +76,8 @@ Unsure between levels: use the higher. The Lead may extend the list when a new b
 | Sub-task (execution plan) | the Task taker | on pickup | steps, files, check per step |
 | Micro-task | `standard` calling a local model | before the call | `coord:templates/MICRO-TASK.md.template`; smallest is a pure function |
 
-- The Planner opens the Task claim (several if areas do not collide) and hands them to Implementers one at a time; child sessions get child claims with `--parent`. S needs no Planner.
-- **Task = one claim.** Tasks of one Feature may share a branch and PR when done one at a time and reviewed in one round.
+- The Planner opens each Task's main claim (several Tasks if areas do not collide) and hands them to Implementers one at a time; child sessions get child claims with `--parent`. S needs no Planner.
+- **Task = one main claim** (child claims opened with `--parent` belong to it). Tasks of one Feature may share a branch and PR when done one at a time and reviewed in one round.
 - Detail only what is about to be done. A Task is split enough when someone who never saw the chat can start it and check pass/fail.
 - Split when results are checked separately or it will not fit one session. Sub-tasks and micro-tasks have no id, status or claim.
 - Epic, Phase, Wave, Sprint are group names with no id or gate.
@@ -87,7 +87,7 @@ Unsure between levels: use the higher. The Lead may extend the list when a new b
 | # | Limit | Enforced by |
 |---|---|---|
 | 1 | Depth 1: a sub-agent starts no sub-agent or session; a child session opens no child session | Claude Code setting (sub-agents only, not enabled) |
-| 2 | At most 3 running at once on the whole machine, of which writers at most 2 (build desk not counted, it writes no feature code: agent's reading); heavy build/test 1 at a time; Ollama model 1 at a time | Claude Code setting, per session (not enabled); the rest the Lead counts |
+| 2 | At most 3 running at once on the whole machine, of which writers at most 2 (build desk not counted, it writes no feature code; see the decision record. Whether long-lived sessions count toward 3 is open); heavy build/test 1 at a time; Ollama model 1 at a time | Claude Code setting, per session (not enabled); the rest the Lead counts |
 | 3 | At most 6 started per Task; more needs the owner. Size S normally 0-2 | Lead counts in the work file |
 | 4 | One writer per worktree and per write area (the area rule is already in `AGENTS.md`) | claim + diff check |
 | 5 | Pass `model` every time; never fork to change tier | nothing yet (CHK-1) |

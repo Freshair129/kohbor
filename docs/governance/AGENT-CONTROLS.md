@@ -13,7 +13,7 @@ approval_status: "not_approved"
 
 # Agent loops and enforcement
 
-Process only; `AGENTS.md` wins on conflict. **[Dxx]** = owner decision or proposed default, recorded in Thai in `coord:design/workflow-index-20261226/set/00-README-TH.md`. Agents read this English copy; the owner reads the Thai copy; a change updates both.
+Process only; `AGENTS.md` wins on conflict. **[Dxx]** = owner decision or proposed default, listed with the owner's words in [the decision record](records/2026-12-26-governance-owner-decisions.md). Agents read this English copy; a Thai owner copy of the draft is in `coord:design/workflow-index-20261226/set/`; a change updates both. Files under `coord:work/`, `coord:procedures/` and `coord:templates/` do not exist yet: they are installed at adoption (AGENT-WORKFLOW section 16); their drafts are in `coord:design/workflow-index-20261226/en/`.
 
 ## Part 1: Loops
 
@@ -103,11 +103,11 @@ Read-only check of `origin/main` aef3c841, this machine and GitHub.
 | delete other branch, worktree, file needs per-item approval | no (`janitor.py` reports) | human; consider a CHK-1 hook |
 | personal data, secrets, logs in scope (AGENT-ROUTING §0) | partly: `validate_domains.py` catches secrets/emails in cards only | restrict read: CHK-7 |
 | outbound messages approved | partly: tool prompts (setting-dependent, unchecked) | restrict send: CHK-7 |
-| claim before write, inside SCOPE | partly: `claim.py` checks role/profile; `check_claim_scope.py` reports at push and gate | enforce at push: CHK-4 |
+| claim before write, inside SCOPE | partly: `claim.py` checks role/profile; the gate fails on a path outside the write areas of a claim opened by `claim.py`; a branch with no claim passes; pre-push reports | enforce at push: CHK-4 |
 | name model; `top` approved (AGENT-ROUTING §4, §7) | no | hook: CHK-1 |
 | depth 1 and 3 at once (AGENT-ROUTING §6.1) | no: Claude Code docs describe settings; untried and unchecked here | CHK-1a; does not cover Codex, OpenBot or the total across sessions |
 | at most 6 per Task | no | Lead counts in the work file; review |
-| release build only by build desk | partly: guard logs | automatic once the agent definition exists (the adoption list in the Thai record) |
+| release build only by build desk | partly: guard logs | automatic once the agent definition exists (AGENT-WORKFLOW section 16) |
 | gate before merge | no, except Rust lint at push | CI + protection: CHK-2, CHK-3 |
 | reviewer differs in session and model (AGENT-ROUTING §5) | partly: `run_record.py check` reports; last record 2026-12-21 | CHK-5 |
 | no lowering thresholds / deleting tests | no | review |
@@ -124,7 +124,7 @@ CHK-1 → CHK-2 → CHK-3 first (closes the costliest or hardest to reverse). Ot
 ## 7. Proposed build tasks (not ordered)
 | Task | Does | AC | Owner must |
 |---|---|---|---|
-| **CHK-1a** dispatch settings | in project settings (names per Claude Code docs, untried and unchecked here): `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`, `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS=3`, deny `Agent(fork)` | a sub-agent cannot start one; a normal 4th cannot start (per the docs `/subtask` forks and resumed sub-agents are not blocked and ultracode is exempt, so counting is still needed); normal work still works; try whether deny `Agent(fork)` has any effect, drop it if not (docs confirm only `Agent(<name>)`); each tried for real | approve the settings change (Q2) |
+| **CHK-1a** dispatch settings | in project settings (names per Claude Code docs, untried and unchecked here): `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`, `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS=3`, deny `Agent(fork)` | a sub-agent cannot start one; a normal 4th cannot start (per the docs `/subtask` forks and resumed sub-agents are not blocked and ultracode is exempt, so counting is still needed); normal work still works; try whether deny `Agent(fork)` has any effect, drop it if not (docs confirm only `Agent(<name>)`); each tried for real. Open: a project `settings.local.json` overrides project settings, so the layer may need to be managed settings | approve the settings change (Q2) |
 | **CHK-1** model hook | guard rule for subagent calls | no `model` = deny; Opus/Fable without that Task's approval file = deny; fork from a `top` session = deny; Sonnet/Haiku pass; the `model` field is a short name (haiku, sonnet, opus, fable), not a full id; tests for all. Hook knows only that the file exists, not that the owner said it | run installer |
 | **CHK-2** CI workflow | `.github/workflows/` runs `gate.py --quick` and checks required PR fields | broken link, empty Documents updated or empty Cause = red (non-bug writes `not a defect`); normal PR green; works without ledger; no secrets, read-only permission | approve PR; check Actions cost/quota |
 | **CHK-3** close bypass | require CHK-2 check, enable `enforce_admins`, separate agent GitHub account that cannot merge | red PR cannot merge even for owner; agent account can open PR, not merge or push `main` | configure and create account (D7 and D2 of 2026-12-25 still open) |
@@ -132,11 +132,10 @@ CHK-1 → CHK-2 → CHK-3 first (closes the costliest or hardest to reverse). Ot
 | **CHK-5** run records | add `--procedure id@version`; sprint-end gate checks reviewer | stores/shows procedure; unknown id rejected; old records readable; same-model reviewer fails | - |
 | **CHK-6** ledger check | script reads work files, combined sheets, procedures, improvement table | catches: duplicate or name-mismatched id, STATE without `next`, sheet without SHA/hash, `active` without `approved_by`, `defect` at `in-test` or later with empty or hypothesis CAUSE, `owner_role` = session id; starts report-only | - |
 | **CHK-7** restrict permissions | list each agent's real permissions, cut to what its procedure needs | read agent's write attempt refused; agent without mail work cannot open mail; sending always asks the owner. Limit: `Workspace only` mode unusable for Claude agents in OpenBot on this machine (2026-12-25 record) | change settings |
-
 | **CHK-8** duplicate index and `verification.md` | feature/requirement index and the `verification.md` generator (DOC-STRUCTURE §1, §6) | regeneration gives the same output; a requirement with no code/test shows empty, not passed | - |
 | **CHK-9** document registry | generator of `DOC-REGISTRY.json` from front matter, plus a check (DOC-STRUCTURE §10) | catches: duplicate or malformed `doc_id`, unknown `doc_type`/tag/status, missing `relations` target, a hand-edited registry (regeneration differs); files without `doc_id` are only reported | - |
 
 `CHK-` avoids clashing with E1-E5 (2026-12-12); compare with that set before starting.
 
 ## 8. Not checked
-No layer was tried for actual refusal; no permission settings of Claude Code, OpenBot or Codex and no guard log were opened; unknown whether `gate.py --quick` runs on GitHub runners; if the repo goes private, check the plan still has branch protection.
+The table was written without trying any layer for actual refusal (the 2026-12-26 agent review later tried the guard and claim checks in a scratch copy); no permission settings of Claude Code, OpenBot or Codex and no guard log were opened; unknown whether `gate.py --quick` runs on GitHub runners; if the repo goes private, check the plan still has branch protection.

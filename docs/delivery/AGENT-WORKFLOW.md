@@ -19,7 +19,7 @@ This page defines the stages of a task and of a delivery when agents build Kohbo
 
 **Design goal (owner direction, 2026-11-11).** The lead spends as little of its quota as possible on reading source code. Workers read and write the code. The lead reads contracts, briefs, reports and gate results, and reads code only where [Agent Routing](../governance/AGENT-ROUTING.md) section 5 requires it.
 
-Related: [Agent Routing](../governance/AGENT-ROUTING.md), [Terms and documents](../governance/DOC-STRUCTURE.md), [Loops and enforcement](../governance/AGENT-CONTROLS.md), [Git policy](../governance/GIT-POLICY.md). **[Dxx]** = owner decision or proposed default, recorded in Thai in `coord:design/workflow-index-20261226/set/00-README-TH.md`, where the Thai owner copy of the new sections also lives; a change updates both.
+Related: [Agent Routing](../governance/AGENT-ROUTING.md), [Terms and documents](../governance/DOC-STRUCTURE.md), [Loops and enforcement](../governance/AGENT-CONTROLS.md), [Git policy](../governance/GIT-POLICY.md). **[Dxx]** = owner decision or proposed default, listed with the owner's words in [the decision record](../governance/records/2026-12-26-governance-owner-decisions.md). A Thai owner copy of the draft is in `coord:design/workflow-index-20261226/set/`; a change updates both. Files under `coord:work/`, `coord:procedures/` and `coord:templates/` do not exist yet: they are installed at adoption (section 16); their drafts are in `coord:design/workflow-index-20261226/en/`.
 
 ## 1. Roles
 | Role | Does | Must not | Registry role |
@@ -62,7 +62,7 @@ Moved to [Agent Routing](../governance/AGENT-ROUTING.md) sections 4 and 7. A tes
 2. **Classify:** Routing card per AGENT-ROUTING; stop at a stop gate.
 3. **Existing work and impact:** record `EXISTING` and `IMPACT` (DOC-STRUCTURE §6).
 4. **Claim:** `python tools/claim.py list`, open yours with `--tag <requirement id>` and `--session-id`. An expired claim is not free.
-5. **Workspace:** the branch's worktree [D10; until `AGENTS.md` changes the old rule applies]. Set `CARGO_TARGET_DIR` to this worktree's lane in every cargo command. Read/review needs no worktree.
+5. **Workspace:** the branch's worktree [D10]. Set `CARGO_TARGET_DIR` to this worktree's lane in every cargo command. Read/review needs no worktree.
 6. **Do:** per brief; tests before code when behaviour has a clear contract; update STATE as you go.
 7. **Verify and record:** pass the gates of AGENT-ROUTING; affected tests and docs in the same PR; finish AGENT-WORKFLOW 9.2 before the last commit (backlog row, `implementation_refs`/`evidence_refs`, regenerate RTM/SRS, domain card, `validate_domains.py` passes) **except closing the claim** (step 10, after merge).
 8. **Queue** if anything is visible or audible in the app: fill the tester handoff, then section 13.
@@ -97,11 +97,11 @@ The commands below are examples: `<worktree>` is the task's worktree, never the 
 The lead launches workers non-interactively and in the background, then continues with the next brief. Brief, log and report files live in a run directory outside the repository. The durable record is the backlog row in SPRINT-ROADMAP.md and the commit.
 
 ```bash
-codex exec -m gpt-6-luna -c model_reasoning_effort=high -s workspace-write -C <worktree> --color never --output-schema tools/agent/worker-report.schema.json -o "$RUN/S1-T2.report.json" - < "$RUN/S1-T2.brief.md" > "$RUN/S1-T2.log" 2>&1
+codex exec -m gpt-6-luna -c model_reasoning_effort=high -s workspace-write -C <worktree> --color never --output-schema tools/agent/worker-report.schema.json -o "$RUN/S1-2.report.json" - < "$RUN/S1-2.brief.md" > "$RUN/S1-2.log" 2>&1
 ```
 
 ```bash
-codex exec -m gpt-6-luna -c model_reasoning_effort=high -s read-only -C <worktree> --color never --output-schema tools/agent/worker-report.schema.json -o "$RUN/S1-T3.report.json" - < "$RUN/S1-T3.brief.md" > "$RUN/S1-T3.log" 2>&1
+codex exec -m gpt-6-luna -c model_reasoning_effort=high -s read-only -C <worktree> --color never --output-schema tools/agent/worker-report.schema.json -o "$RUN/S1-3.report.json" - < "$RUN/S1-3.brief.md" > "$RUN/S1-3.log" 2>&1
 ```
 
 - **Sandbox.** Writers run with `-s workspace-write`; questions and reviews run with `-s read-only`. The user-level Codex default on this machine is wider (`danger-full-access`). The lead passes the narrower mode on every launch. If a build cannot run inside `workspace-write`, the lead reports that to the owner and does not widen the sandbox on its own.
@@ -113,7 +113,7 @@ codex exec -m gpt-6-luna -c model_reasoning_effort=high -s read-only -C <worktre
 
 Risk levels and the R2 path list: [Agent Routing](../governance/AGENT-ROUTING.md) section 5. Gates and escalation: section 8 there. The lead runs the acceptance command itself on the resulting tree; a worker's claim that a check passed is not evidence. A changed path outside SCOPE fails the gate.
 
-The acceptance command is one script, `tools/gate.py` (built in Sprint 0). It runs formatting, lints, tests, the frontend build and the specification validator, prints one line per check and at most 20 lines in total, and writes full logs to a file. Until it exists, the lead runs the commands listed in M1-STATUS section 3.2.
+The acceptance command is one script, `tools/gate.py` (built in Sprint 0). It runs formatting, lints, tests, the frontend build and the specification validator, prints one line per check and at most 20 lines in total, and writes full logs to a file.
 
 **Evidence classes.** A worker run produces source or synthetic evidence. Native observations, live matches, acoustic timing and resource/FPS measurements are separate classes that the owner's machine or certified hardware produces. The gate never converts one class into another.
 
@@ -215,7 +215,7 @@ A Claude Code hook (`tools/hooks/claude/kohbor_guard.py`), installed by the owne
 
 Every denial and log-only hit is one line in `F:\kohbor-coord\guard-log\YYYYMMDD.jsonl`. **Off switch:** the file `F:\kohbor-coord\GUARD-OFF` (created by the owner) allows everything and is announced at session start. **Removal:** `install-guard.ps1 -Uninstall`. After a change to the guard source the owner runs the installer again; the pre-push hook warns while the two differ.
 
-**It is a reminder against mistakes, not a security boundary.** It does not see: writes made by a script, an interpreter or a .NET call (`python -c`, `[IO.File]::WriteAllText`), shell redirects or copy commands into the primary checkout (only git and the protected paths are read in shell commands), paths held in variables, aliases, a `preview_start` launch command, tools the matcher does not list, sessions whose directory and targets are outside Kohbor, Codex and other agent tools, and anything the owner types in a terminal. If the interpreter it was installed with is moved, the hook fails open: run the installer again.
+**It is a reminder against mistakes, not a security boundary.** It does not see: writes made by a script, an interpreter or a .NET call (`python -c`, `[IO.File]::WriteAllText`), shell redirects or copy commands into the primary checkout (only git and the protected paths are read in shell commands), paths held in variables, aliases, a `preview_start` launch command, tools the matcher does not list, `GIT_DIR` pointed at the primary checkout, `git update-ref` on `main` from a linked worktree, a session that declares the `kohbor-build-desk` agent type, scripts that create `GUARD-OFF`, clear `guard-log\` or remove `DELEGATION-OFF` (the last five as reported by an agent review of 2026-12-26), sessions whose directory and targets are outside Kohbor, Codex and other agent tools, and anything the owner types in a terminal. If the interpreter it was installed with is moved, the hook fails open: run the installer again.
 
 ## 12. Delivery
 The owner sees what arrives when in one place: `coord:work/DELIVERY.md` (`coord:templates/DELIVERY.md.template`) [D14].
@@ -223,7 +223,7 @@ The owner sees what arrives when in one place: `coord:work/DELIVERY.md` (`coord:
 - Target week is an estimate. "Fast enough" must be a number before starting.
 - Rows point to requirements and work files, not copies. `docs/delivery/SPRINT-ROADMAP.md` stays the milestone backlog, without dates.
 - Manager edits the table; only the owner marks `accepted`.
-- (Proposed) The Manager reviews at the start of each week; a row past its target week gets the reason and a proposal to the owner: move, cut scope or drop.
+- The Manager reviews at the start of each week (approved with the set for the trial, see the decision record); a row past its target week gets the reason and a proposal to the owner: move, cut scope or drop.
 - A new idea is kept as an issue (not accepted work). The Manager plans a delivery round when no row is ready to start, or on owner instruction.
 
 ## 13. Build queue and test branch [D15]
@@ -235,9 +235,9 @@ Build desk method: `coord:procedures/build-desk.md`.
 5. **Fail or conflict:** that task is removed and returns to its session; rebuild the rest; retest only AC sharing files or behaviour with the removed task, plus AC of R2 tasks.
 6. **Pass:** propose merge from the task's own branch; run the gate on `main` and compare its tree with the test branch. Same = the result holds for that source. Different = record the difference and retest it before release.
 7. **BLOCKED / NOT RUN** (safe default from §8 items 5 and 7): never a pass; the work stays `in-test` and joins the next round; it merges only when the owner explicitly accepts the exception and that is recorded in the handoff.
-8. **`main` breaks after a merge** (proposed): stop the next merge, the Manager tells the owner and proposes a PR reverting that merge for the owner to order, then open a `defect` Task (cause first, AGENT-CONTROLS §2.4).
+8. **`main` breaks after a merge:** stop the next merge, the Manager tells the owner and proposes a PR reverting that merge for the owner to order, then open a `defect` Task (cause first, AGENT-CONTROLS §2.4).
 
-### 13.1 Release and after (draft)
+### 13.1 Release and after
 How to release lives only in `docs/operations/RELEASE-UPDATES.md`; this says who does what next.
 1. **Starts** on owner instruction. The Manager proposes the list of `merged` work to include and has docs-vs-code drift checked first (AGENT-CONTROLS §3).
 2. Work with a server or website: the server side that still serves old apps goes first; the owner deploys and records the post-deploy check.
@@ -254,12 +254,12 @@ Work file: `F:\kohbor-coord\work\<id>.md` (`coord:templates/WORK-ITEM.md.templat
 
 **STATE rules**
 1. Write at the end of each step and before a long wait; commit work in progress often within your authority. Quota ends without warning.
-2. Takeover: read the file, compare `git status` and commits; **if they differ, trust git**; take the claim and record from whom and when.
+2. Takeover: a claim held by another session is taken over only after asking the owner, expired or not (section 9.1 item 4; `AGENTS.md`). Then read the file, compare `git status` and commits; **if they differ, trust git**; take the claim and record from whom and when.
 3. A returning holder reads first; if the claim is someone else's, do not write.
 4. "done" needs command, exit code, SHA, and test count > 0 when the work has tests. A parent cannot close while a child is open.
 5. STATE is short; it is a claim, not evidence.
 
-**Provider stops or quota ends:** close the old worker → record done/left → fallback per AGENT-ROUTING §7 takes over in the same worktree → none suitable: `blocked` with a resume condition. Reasons that live only in chat are lost, so put them in STATE.
+**Provider stops or quota ends:** close the old worker → record done/left → fallback per AGENT-ROUTING §7 takes over in the same worktree under the same Lead claim (another session's claim: STATE rule 2) → none suitable: `blocked` with a resume condition. Reasons that live only in chat are lost, so put them in STATE.
 
 ## 15. Sessions, commits and approvals
 - **Session:** open (bind task id and session id) → work, update STATE → deliver → Lead checks and summarises → archive.
@@ -268,3 +268,18 @@ Work file: `F:\kohbor-coord\work\<id>.md` (`coord:templates/WORK-ITEM.md.templat
 - **Commit:** under the authority the owner gave [D11]; format of branch, worktree, commit, PR, merge: GIT-POLICY only.
 - **Approvals:** record real words, time, scope, recorder in `coord:reports/YYYY-MM-DD-<topic>-owner-decisions.md`.
 - **superpowers** may be used inside a task; Kohbor rules win; R0 needs no plan or full review.
+
+## 16. Adoption
+The set takes effect when it is merged to `main` on the owner's order. These steps are not done on the trial branch.
+
+**To install or do** (drafts and patches: `coord:design/workflow-index-20261226/`):
+1. Ledger: copy `en/procedures/` to `coord:procedures/` and the ledger templates from `en/templates/` (`WORK-ITEM`, `DELIVERY`, `TEST-ROUND`, `MICRO-TASK`, `PROCEDURE`, `LOOP`, `IMPROVEMENTS`, `DOC-REGISTRY`) to `coord:templates/`; create `coord:work/` with `DELIVERY.md`. The ledger's `.gitignore` is an allowlist: add the three folders, or they are not versioned.
+2. Update `coord:handoffs/TESTER-TEMPLATE.md` (`patches/05-ledger-tester-template.diff`): it still says to write after merge. Until then `AGENTS.md` governs: fill it before queuing.
+3. Build desk: create the `kohbor-build-desk` agent definition, its worktree and cargo lane (section 8 item 9 applies until then).
+4. Bring old worktrees within the limit (each removal needs the owner) and align the janitor's limit line.
+5. The owner approves each procedure before it is `active`.
+6. References to old section numbers that only the owner or a later change may edit: `docs/domains/governance/CHARTER.json`.
+7. Known tool gap: `validate_agents.py --brief` rejects a brief that names Haiku, so a `light` brief cannot pass that check until the tool changes.
+
+**Transition rule (PROPOSED, awaiting the owner).** Branches, worktrees and claims that exist when the set takes effect are not violations. The limits apply to new work. Cleanup needs the owner's decision for each item.
+

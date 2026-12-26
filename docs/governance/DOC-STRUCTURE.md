@@ -13,7 +13,7 @@ approval_status: "not_approved"
 
 # Terms, structure and documents
 
-Process only; `AGENTS.md` wins on conflict. **[Dxx]** = owner decision or proposed default, recorded in Thai in `coord:design/workflow-index-20261226/set/00-README-TH.md`. Agents read this English copy; the owner reads the Thai copy; a change updates both.
+Process only; `AGENTS.md` wins on conflict. **[Dxx]** = owner decision or proposed default, listed with the owner's words in [the decision record](records/2026-12-26-governance-owner-decisions.md). Agents read this English copy; a Thai owner copy of the draft is in `coord:design/workflow-index-20261226/set/`; a change updates both. Files under `coord:work/`, `coord:procedures/` and `coord:templates/` do not exist yet: they are installed at adoption (AGENT-WORKFLOW section 16); their drafts are in `coord:design/workflow-index-20261226/en/`.
 
 ## 1. Structure (kept = exists, new = proposed)
 ```text
@@ -119,7 +119,6 @@ Code and docs change in the same PR (`Documents updated` is a required field).
 1. No bulk move, rename or rewrite; add metadata when the content is next edited.
 2. Before the first `docs/features/` folder: add a Features heading to INDEX, assign an owning domain, `git add`, then `tools/update_manifest.py --check`.
 3. `templates/` and `.github/` change in a separate PR.
-4. Stale items found (fix separately): INDEX says 159 requirements, registry has 178; INDEX says AGENT-WORKFLOW 0.3.6, file is 0.3.9; AGENT-WORKFLOW §10 still cites `coord:registry/agents.md`, renamed `openbot-roster.md`.
 
 One folder per feature is borrowed from zuri-ai-docs-lab (owner decision 2026-12-26). A generated `verification.md` will show which code and tests are tied to a requirement; it is **not** a test pass.
 
@@ -130,7 +129,7 @@ One folder per feature is borrowed from zuri-ai-docs-lab (owner decision 2026-12
 | **Headless** | agent that works in the background and reports (AGENT-WORKFLOW §1.1) | sub-agent, `codex exec` |
 | **Session** | a chat the owner can open and talk to (AGENT-WORKFLOW §1.1) | Manager, Build desk |
 | **Memory** | what survives across chats; not chat history (AGENT-WORKFLOW §1.1) | Claude Code memory folder |
-| **Governance** (nickname Governor) | central rules: classify, delivery stages, gates | files AGENT-WORKFLOW, AGENT-ROUTING, DOC-STRUCTURE, AGENT-CONTROLS |
+| **Governance** (nickname Governor) | central rules: classify, delivery stages, gates | files AGENT-WORKFLOW, AGENT-ROUTING, DOC-STRUCTURE, AGENT-CONTROLS, GIT-POLICY |
 | **Procedure** | one role's steps (Antigravity calls this a workflow) | `tester-mail`, `build-desk` |
 | **Workflow** | only a machine-runnable node graph | an OpenBot graph |
 | **Skill** | know-how an agent loads | superpowers |

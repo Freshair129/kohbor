@@ -13,7 +13,7 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 | Document | Type | Status / approval | Governs or elaborates | Reader |
 | --- | --- | --- | --- | --- |
 | [PRD](product/PRD.md) | spec | draft 0.3.9, not approved | Problem, users, 19 product needs (PN-001..PN-017, PN-018, PN-019 provisional), outcomes, priorities and scope | Product, engineering, QA |
-| [SRS](requirements/SRS.md) | spec | draft 0.3.8, not approved | Context, constraints and all 159 atomic software requirements (count from `contracts/requirements.json`, 2026-12-11) | Engineering, QA |
+| [SRS](requirements/SRS.md) | spec | draft 0.3.8, not approved | Context, constraints and all 178 atomic software requirements (count from `contracts/requirements.json`, 2026-12-26) | Engineering, QA |
 | [RTM](requirements/RTM.csv) | registry (generated) | generated from the requirement registry | Need → requirement → design → test → evidence linkage | Engineering, QA, reviewers |
 | [Document Control](governance/DOCUMENT-CONTROL.md) | spec (process) | draft 0.3.8, not approved | Authority, baseline versions, review and change control (DEC-BASELINE) | All contributors |
 | [Decision Log](governance/DECISION-LOG.md) | record | draft 0.3.23, not approved as a document; each entry states its own approval | Delegated choices, owner decisions as recorded, unresolved dependencies | Product, engineering |
@@ -205,6 +205,8 @@ Promoted owner records are copies of coordination-ledger files that hold owner w
 | [Owner decision text for the UI core (Command Deck)](governance/records/2026-11-20-dec-visuals-ui-core.md) | `coord:reports/2026-11-20-dec-visuals-ui-core.md` | ebeadc7a24eb |
 | `coord:design/analytics-domain-20261210/approved-20261211/` | frozen design bundle the owner approved on 2026-12-11: `ANALYTICS-SPEC-20261211.md` (cbb04ee2b554), `ANALYTICS-SITEMAP-20261211.md` (cc4d6ef7889a), `analytics-wireframe-20261211.html` (ae21e7b5bc47), `DRAFT-CR-ANALYTICS-MATCH-PAGE.md` (c056286c3d4c); `SHA256SUMS.txt` lists full hashes; the wireframe uses seeded sample data; design only, no requirement wording | DECISION-LOG, decisions.json, UI-028 to UI-036 | DEC-ANALYTICS-PARITY-20261211 |
 | `coord:reports/2026-12-10-analytics-replay-scope-cut-list.md` | agent report (26 rows); its direction is reversed by DEC-ANALYTICS-PARITY-20261211 for the owner's own matches and profile; rows about other players' data stay out | DECISION-LOG, decisions.json | DEC-ANALYTICS-PARITY-20261211 |
+| [Owner decisions on the Governance set, 2026-12-26](governance/records/2026-12-26-governance-owner-decisions.md) | `coord:reports/2026-12-26-governance-owner-decisions.md` | b267361037fa |
+| [Governance D-numbers and earlier owner words (part 2 of the same record)](governance/records/2026-12-26-governance-owner-decisions.md) | `coord:design/workflow-index-20261226/set/00-README-TH.md` | da8fef8c7e74 |
 | [Change request: item suggestions](governance/records/2026-11-22-cr-item-suggestions.md) | `coord:reports/2026-11-22-cr-item-suggestions.md` | ad3984820033 |
 | [Change request: counter picks](governance/records/2026-11-22-cr-counter-picks.md) | `coord:reports/2026-11-22-cr-counter-picks.md` | 4ecdd4c5ddc8 |
 | [Change request: in-game top-bar CV (DEC-TOPBAR-CV)](governance/records/2026-11-22-cr-ingame-topbar-cv.md) | `coord:reports/2026-11-22-cr-ingame-topbar-cv.md` | b23f77390d19 |
