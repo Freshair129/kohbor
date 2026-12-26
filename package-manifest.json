@@ -7,6 +7,21 @@
   "application_built_or_tested": false,
   "files": [
     {
+      "path": ".claude/agents/kohbor-build-desk.md",
+      "bytes": 1500,
+      "sha256": "f077874e2f6e6bf421f6064c5f6874e129845d23e0c959e393d01ad7c51ab47f"
+    },
+    {
+      "path": ".claude/agents/kohbor-implementer.md",
+      "bytes": 1459,
+      "sha256": "dd30f39a34f27a1719efa3a11691bfcb2cdbe432b159f3a1cb84f5424246a06c"
+    },
+    {
+      "path": ".claude/agents/kohbor-reader.md",
+      "bytes": 891,
+      "sha256": "20dceef7306d3cc7e6836e9259852a3ea4f5b29607ed833eadb8427233d131e9"
+    },
+    {
       "path": ".claude/commands/kohbor-test.md",
       "bytes": 1753,
       "sha256": "e1c1f55162d20b3ca95b492cd6de8cc4dd9ec953d3977e1d88b9378d884e4b7e"
@@ -18368,8 +18383,8 @@
     },
     {
       "path": "docs/delivery/AGENT-WORKFLOW.md",
-      "bytes": 31787,
-      "sha256": "66a27eab09fa240789082267a5a46e99e7758673a831dd8b1a2633633877ce81"
+      "bytes": 32940,
+      "sha256": "6f71b017a11bcc9e707447de79b0bc8f1a600beb633b2c126b7e45e8323fce02"
     },
     {
       "path": "docs/delivery/M0-PLAN.md",
@@ -19098,8 +19113,8 @@
     },
     {
       "path": "docs/governance/AGENT-CONTROLS.md",
-      "bytes": 14023,
-      "sha256": "1defea94af67015e0513a86c47955465ac9ff563fd4d0ebc515ecb1f4b8d8aaf"
+      "bytes": 14543,
+      "sha256": "64c9f6c40d1f1edf2f9690803de2a0e34eb1c1fdd9481e24faee8ad804b1f851"
     },
     {
       "path": "docs/governance/AGENT-REGISTRY-DESIGN.md",
@@ -19108,8 +19123,8 @@
     },
     {
       "path": "docs/governance/AGENT-REGISTRY.json",
-      "bytes": 20193,
-      "sha256": "b0e877459430fa6679b0a7baa577bce91b518403f987d5ce8c9274a95843bf80"
+      "bytes": 20227,
+      "sha256": "d1a76650cc6453d7487f8dfbf87031ce760e7ac5d7143e067d089664e9c0fb01"
     },
     {
       "path": "docs/governance/AGENT-REGISTRY.md",
@@ -19118,8 +19133,8 @@
     },
     {
       "path": "docs/governance/AGENT-ROUTING.md",
-      "bytes": 12904,
-      "sha256": "1366e1904de3d6a7e3ce211d12bfaf66b942080ebd46c4e4677538a4014d5cc0"
+      "bytes": 12976,
+      "sha256": "7e2fe3dd14e6e48bf818e89762d62bc422656559370b0ab696e8493c4d29dc37"
     },
     {
       "path": "docs/governance/CHANGELOG.md",
@@ -19133,8 +19148,8 @@
     },
     {
       "path": "docs/governance/DOC-STRUCTURE.md",
-      "bytes": 13508,
-      "sha256": "cf04d7e39f2846d587eab5dcf0291c29f7073901e24650f3906de54435044b62"
+      "bytes": 13418,
+      "sha256": "8fcd1054362b69dce26ec3f56f3e487223abbe6de962fbccbf3d2b9d8a689ca8"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -20542,6 +20557,11 @@
       "sha256": "aa57f4888dcc2ce68dc9bb9085dcc07f8814ee068118088bb4830b7dc2eb4a97"
     },
     {
+      "path": "tools/agent/review-brief.txt",
+      "bytes": 1599,
+      "sha256": "8232df1adf54e0814641b5020a638bf293f04ff33f68e7deaae3d50611fde6c2"
+    },
+    {
       "path": "tools/agent/worker-report.schema.json",
       "bytes": 3451,
       "sha256": "ae401499f023f8c9e0a0760318d4ab74dd9770b9b76add57b78300edc8a16db2"
@@ -20590,6 +20610,11 @@
       "path": "tools/check_claim_scope.py",
       "bytes": 27805,
       "sha256": "1c3992a32f18de1da441e31c2147ce204085d535620714c9b0447a6acf246400"
+    },
+    {
+      "path": "tools/check_workflow.py",
+      "bytes": 6937,
+      "sha256": "b95d77079da532cfce0889d1327b4ca0367f3d8ad1ebaf38f833092d5c2a19e0"
     },
     {
       "path": "tools/claim.py",
@@ -20753,8 +20778,8 @@
     },
     {
       "path": "tools/hooks/claude/guard_settings.py",
-      "bytes": 9717,
-      "sha256": "6bbf98941209196fae39505f3ecff3c76f13ff8fe753b1a5033c381acb6c5ac5"
+      "bytes": 9755,
+      "sha256": "376cdda9a7a503d84410bc9805f7989e7d7df42167077890f7170a0f3157ac18"
     },
     {
       "path": "tools/hooks/claude/install-guard.ps1",
@@ -20763,8 +20788,8 @@
     },
     {
       "path": "tools/hooks/claude/kohbor_guard.py",
-      "bytes": 42206,
-      "sha256": "f3cdaaada0d99220afef9783e4a11443602c5555f6c4cdf7400ac08aa2cee67a"
+      "bytes": 44037,
+      "sha256": "b49447fa1018bc684e7c5fcda385a68d9669889fcfb60e76f4471ebd4f2c9348"
     },
     {
       "path": "tools/hooks/pre-push.sample",
@@ -21007,6 +21032,11 @@
       "sha256": "6723d935acca16002b1561e58dab5d5ebbfad016a12855169eb4514ed6c2e4f4"
     },
     {
+      "path": "tools/tests/test_agent_definitions.py",
+      "bytes": 2074,
+      "sha256": "e9d1e4fcf5acf3e0e8c9afbfc62bf7419f557e57ea3f4eca1e66aadeaf9ccb5d"
+    },
+    {
       "path": "tools/tests/test_board.py",
       "bytes": 4922,
       "sha256": "f340b0532a90b3e5d5edbd19adf70bfcb47838527da72fad360b28e9c1b13284"
@@ -21015,6 +21045,11 @@
       "path": "tools/tests/test_check_claim_scope.py",
       "bytes": 26873,
       "sha256": "d0374ad8cb8cd2eb11b5ca1404bf4732bdda12a3cb358c8c323051c9d543ebd8"
+    },
+    {
+      "path": "tools/tests/test_check_workflow.py",
+      "bytes": 8686,
+      "sha256": "d809ab99e64795ba7203d0f561b11dc844c9ad6e726979aa410e079e6675c0d8"
     },
     {
       "path": "tools/tests/test_claim_and_who.py",
@@ -21063,8 +21098,8 @@
     },
     {
       "path": "tools/tests/test_kohbor_guard.py",
-      "bytes": 38517,
-      "sha256": "f398360cbffadf7fab515b82181352df10a5e5fcdee89b754432bac48fee559e"
+      "bytes": 41433,
+      "sha256": "5eee9e991dac3e2705b0a190cccac8668ade79078aaac048773eed4f51d3aa17"
     },
     {
       "path": "tools/tests/test_lab_timeline.py",
@@ -21168,8 +21203,8 @@
     },
     {
       "path": "tools/tests/test_validate_agents.py",
-      "bytes": 32548,
-      "sha256": "9523f3ff40eae49cf3d05f1fac7a72edfdfb460e392bdd37574fdaef1e1717ff"
+      "bytes": 33075,
+      "sha256": "6decc95c5dfec0d67edcaa4efc28f0548e41e95ab974851f00b9e07b97c62c7c"
     },
     {
       "path": "tools/tests/test_validate_domains.py",
@@ -21188,8 +21223,8 @@
     },
     {
       "path": "tools/validate_agents.py",
-      "bytes": 40998,
-      "sha256": "79aa74be0ad33cdeeaaac028db3765b47fddf0ddfe25598ed99c56fe3bdc53e5"
+      "bytes": 41395,
+      "sha256": "82aaadf00687431ee660980654016e05def295bdf84e90ee4c3d3a729465e4a5"
     },
     {
       "path": "tools/validate_domains.py",
