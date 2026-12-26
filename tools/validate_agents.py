@@ -210,6 +210,7 @@ def resolve(reg: dict, domains: dict[str, dict], task_type: str, domain: str | N
     return ans
 
 
+REVIEW_LENSES = ("code", "security", "ux-ui")
 BRIEF_KEY_RE = re.compile(r"^([A-Z][A-Z_]+):[ \t]*(.*)$")
 BRIEF_MODEL_RE = re.compile(r"^\s*([A-Za-z0-9._-]+)\s*(?:\(\s*([A-Za-z0-9_-]+)\s*\))?\s*$")
 
@@ -269,6 +270,8 @@ def lint_brief(reg: dict, domains: dict[str, dict], brief: dict[str, str]) -> tu
         problems.append(f"SCOPE {scope[:60]!r} starts with none but adds something to change")
     if not ans["writes"] and scope and explanation is None:
         problems.append(f"SCOPE {scope[:60]!r} names something to change but task type {brief['TASK_TYPE']} is read-only (write SCOPE: none)")
+    if brief["TASK_TYPE"] == "review-diff" and brief.get("LENS") not in REVIEW_LENSES:
+        problems.append(f"LENS {brief.get('LENS', '')!r} must be exactly one of {', '.join(REVIEW_LENSES)} (AGENT-ROUTING section 5)")
     return problems, ans
 
 

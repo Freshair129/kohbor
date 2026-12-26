@@ -203,6 +203,96 @@ class ScopeGitTests(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("crates/b/early.rs", out)
 
+    def commit(self, message: str) -> str:
+        self.git(self.repo, "add", "-A")
+        self.git(self.repo, "commit", "-q", "-m", message)
+        return self.git(self.repo, "rev-parse", "HEAD").strip()
+
+    def merge_new_main(self, published: bool = True, edit_in_merge: bool = False) -> None:
+        """A marked claim opened at the first commit, own work inside it, then main moves on and is merged into the branch."""
+        base = self.git(self.repo, "rev-parse", "main").strip()
+        self.claim("new__t.json", holder=self.MARKED, base_commit=base)
+        self.put("crates/a/mine.rs", "x")
+        self.commit("own work")
+        self.git(self.repo, "checkout", "-q", "main")
+        self.put("docs/from-main.md", "x")
+        moved = self.commit("work of somebody else")
+        if published:
+            self.git(self.repo, "update-ref", "refs/remotes/origin/main", moved)
+        self.git(self.repo, "checkout", "-q", "feat/x")
+        self.git(self.repo, "merge", "-q", "--no-ff", "--no-commit", "main")
+        if edit_in_merge:
+            self.put("docs/from-main.md", "changed while merging")
+        self.commit("merge main")
+
+    def test_files_that_came_with_a_merge_of_main_are_not_this_branchs_work(self) -> None:
+        self.merge_new_main()
+        code, out = self.run_tool()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("OUTSIDE", out)
+        self.assertIn("1 path(s) that came unchanged from origin/main", out)
+        self.assertIn("1 changed, 1 inside", out)
+
+    def test_own_work_outside_the_claim_still_fails_after_a_merge_of_main(self) -> None:
+        self.merge_new_main()
+        self.put("crates/b/other.rs", "x")
+        self.commit("outside")
+        code, out = self.run_tool()
+        self.assertEqual(code, 1, out)
+        self.assertIn("OUTSIDE (registry-checked claims) crates/b/other.rs", out)
+
+    def test_a_file_of_main_changed_in_the_merge_or_later_still_fails(self) -> None:
+        self.merge_new_main(edit_in_merge=True)
+        code, out = self.run_tool()
+        self.assertEqual(code, 1, out)
+        self.assertIn("OUTSIDE (registry-checked claims) docs/from-main.md", out)
+
+    def test_an_uncommitted_change_to_a_file_of_main_still_fails(self) -> None:
+        self.merge_new_main()
+        self.put("docs/from-main.md", "edited, not committed")
+        code, out = self.run_tool()
+        self.assertEqual(code, 1, out)
+        self.assertIn("OUTSIDE (registry-checked claims) docs/from-main.md", out)
+
+    def test_an_unpublished_local_main_excuses_nothing(self) -> None:
+        self.merge_new_main(published=False)
+        code, out = self.run_tool()
+        self.assertEqual(code, 1, out)
+        self.assertIn("docs/from-main.md", out)
+
+    def test_a_merge_of_another_branch_excuses_nothing(self) -> None:
+        self.git(self.repo, "update-ref", "refs/remotes/origin/main", "main")
+        self.claim("new__t.json", holder=self.MARKED, base_commit=self.git(self.repo, "rev-parse", "main").strip())
+        self.git(self.repo, "checkout", "-q", "-b", "feat/other", "main")
+        self.put("docs/other.md", "x")
+        self.commit("other branch")
+        self.git(self.repo, "checkout", "-q", "feat/x")
+        self.put("crates/a/mine.rs", "x")
+        self.commit("own work")
+        self.git(self.repo, "merge", "-q", "--no-ff", "-m", "merge other", "feat/other")
+        code, out = self.run_tool()
+        self.assertEqual(code, 1, out)
+        self.assertIn("docs/other.md", out)
+
+    def test_work_already_on_origin_main_is_not_excused_when_head_is_not_ahead(self) -> None:
+        self.claim("new__t.json", holder=self.MARKED, base_commit=self.git(self.repo, "rev-parse", "main").strip())
+        self.put("crates/b/other.rs", "x")
+        self.git(self.repo, "update-ref", "refs/remotes/origin/main", self.commit("outside"))
+        code, out = self.run_tool()
+        self.assertEqual(code, 1, out)
+        self.assertIn("crates/b/other.rs", out)
+
+    def test_a_claim_base_that_is_not_part_of_the_branch_fails_instead_of_hiding_work(self) -> None:
+        self.put("crates/b/other.rs", "x")
+        here = self.commit("outside")
+        self.put("crates/b/later.rs", "x")
+        ahead = self.commit("a commit the branch does not have")
+        self.git(self.repo, "reset", "-q", "--hard", here)
+        self.claim("new__t.json", holder=self.MARKED, base_commit=ahead)
+        code, out = self.run_tool()
+        self.assertEqual(code, 1, out)
+        self.assertIn("is not part of this branch", out)
+
     def test_a_crash_fails_with_a_marked_claim_on_the_branch_and_not_without_one(self) -> None:
         self.claim("old__t.json", base_commit="deadbeefdeadbeef")  # cannot resolve: the run raises
         code, out = self.run_tool()

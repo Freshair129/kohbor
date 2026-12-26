@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Check the work files and procedures of the coordination ledger (a small part of CHK-6).
+"""Check the work files, procedures, loops, delivery rows and test queue of the coordination ledger (part of CHK-6).
 
 REPORT-ONLY by default: one line per problem, then a count, exit 0. ``--enforce`` exits 1 on a problem. It reads
 files only. It is not part of the gate: the Manager runs it before a build round and at the weekly review.
 
-It checks the form of the files, not their truth: an ``approved_by`` text or a written cause is not verified.
+It checks the form of the files, not their truth: an ``approved_by`` text, a written cause or a success criterion is
+not verified.
 
 Usage:
   python -I tools/check_workflow.py [--coord DIR] [--enforce]
@@ -23,6 +24,8 @@ STATUSES = ("planned", "in-progress", "blocked", "in-test", "accepted", "merged"
 NOT_WORK_FILES = {"DELIVERY.md", "IMPROVEMENTS.md"}
 STATE_KEYS = ("done", "doing", "next", "verify", "watch-out", "open")
 CAUSE_KEYS = ("Symptom", "Cause + evidence", "Why not caught earlier")
+NOT_STARTED = ("planned", "dropped")
+TASK_ID = re.compile(r"\bT-\d{6}-[0-9a-f]{4}\b")
 CAUSE_PLACEHOLDER = "(confirmed | hypothesis = do not fix yet) or RCA link"
 
 
@@ -127,6 +130,95 @@ def check_procedures(coord: Path) -> list[str]:
     return problems
 
 
+def check_loops(coord: Path) -> list[str]:
+    """Loop files name the procedures and loops they run, in order, in a one-line ``uses: [A, B]``."""
+    problems: list[str] = []
+    status: dict[str, str] = {}
+    loops: dict[str, tuple[str, list[str]]] = {}
+    for _, name, front, _ in documents(coord / "procedures", []):  # unreadable files: check_procedures reports them
+        doc_id = front.get("doc_id", "")
+        status[doc_id] = front.get("status", "")
+        if doc_id.startswith("LOOP-"):
+            loops[doc_id] = (name, re.findall(r"[A-Z][A-Z0-9-]+", front.get("uses", "")))
+    for doc_id, (name, uses) in loops.items():
+        if not uses:
+            problems.append(f"{name}: names nothing in 'uses'")
+        for target in uses:
+            if target not in status:
+                problems.append(f"{name}: uses unknown {target}")
+            elif status[doc_id] == "active" and status[target] != "active":
+                problems.append(f"{name}: active but uses {target}, which is {status[target] or 'without status'}")
+
+    done: set[str] = set()
+
+    def walk(doc_id: str, trail: list[str]) -> None:
+        if doc_id in trail:
+            cycle = [*trail[trail.index(doc_id):], doc_id]
+            problems.append(f"{loops[doc_id][0]}: loops use each other: {' -> '.join(cycle)}")
+        elif doc_id not in done:
+            for target in dict.fromkeys(loops[doc_id][1]):
+                if target in loops:
+                    walk(target, [*trail, doc_id])
+            done.add(doc_id)
+
+    for doc_id in loops:
+        walk(doc_id, [])
+    return problems
+
+
+def labelled(section: str, label: str) -> str:
+    """The text after ``**label:**`` or ``**label** (...):`` in a delivery row, up to the next bold label."""
+    found = re.search(rf"\*\*{re.escape(label)}(?::\*\*|\*\*[^:\n]*:)(.*?)(?=\*\*[^*\n]+\*\*|\Z)", section, re.DOTALL)
+    return re.sub(r"[\s/-]+\Z", "", found.group(1)).strip() if found else ""
+
+
+def check_delivery(coord: Path) -> list[str]:
+    path = coord / "work" / "DELIVERY.md"
+    if not path.is_file():
+        return []
+    try:
+        _, sections = read_doc(path)
+    except (OSError, UnicodeError) as error:
+        return [f"work/{path.name}: cannot read ({type(error).__name__})"]
+    problems: list[str] = []
+    status = {file.stem: front.get("status", "") for file, _, front, _ in documents(coord / "work", [])}
+    for heading, section in sections.items():
+        if not heading.startswith("F-"):
+            continue
+        row = f"work/{path.name}: {heading.split()[0]}"
+        started = False
+        for task in dict.fromkeys(TASK_ID.findall(labelled(section, "Task"))):
+            if task not in status:
+                problems.append(f"{row}: {task} has no work file")
+            elif status[task] not in NOT_STARTED:
+                started = True
+        for label, words in (("SC", "SC"), ("Exit gate", "exit gate")):
+            value = labelled(section, label)
+            if started and (not value or value.startswith("ยังไม่กำหนด")):
+                problems.append(f"{row} has started work but no {words}")
+    return problems
+
+
+def check_queue(coord: Path) -> list[str]:
+    """Each Task in-test has exactly one tester handoff with a ``- Task: <id>`` line. Combined sheets do not count."""
+    problems: list[str] = []
+    handoffs: dict[str, int] = {}
+    for path in sorted((coord / "handoffs").glob("*-tester-handoff-*.md")):
+        try:
+            lines = path.read_text(encoding="utf-8-sig").splitlines()
+        except (OSError, UnicodeError) as error:
+            problems.append(f"handoffs/{path.name}: cannot read ({type(error).__name__})")
+            continue
+        for task in {task for line in lines if line.startswith("- Task:") for task in TASK_ID.findall(line)}:
+            handoffs[task] = handoffs.get(task, 0) + 1
+    for path, name, front, _ in documents(coord / "work", []):
+        count = handoffs.get(path.stem, 0)
+        if front.get("status") == "in-test" and count != 1:
+            found = f"has {count} tester handoffs" if count else "is in-test without a tester handoff"
+            problems.append(f"{name}: {path.stem} {found}")
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--coord", type=Path, default=None, help="coordination ledger folder")
@@ -138,7 +230,11 @@ def main(argv: list[str] | None = None) -> int:
     if not (coord / "work").is_dir() and not (coord / "procedures").is_dir():
         print(f"check_workflow: NOT_RUN: no work/ or procedures/ folder under {coord}")
         return 0
-    problems = check_work_files(coord) + check_procedures(coord)
+    problems = [
+        problem
+        for check in (check_work_files, check_procedures, check_loops, check_delivery, check_queue)
+        for problem in check(coord)
+    ]
     for problem in problems:
         print("PROBLEM " + problem)
     works = sum(1 for path in (coord / "work").glob("*.md") if path.name not in NOT_WORK_FILES)

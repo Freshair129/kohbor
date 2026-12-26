@@ -12,6 +12,8 @@ Usage: ``python tools/check_claim_scope.py [--repo DIR] [--coord DIR] [--base RE
   base is ``--base``, else ``KOHBOR_SCOPE_BASE``, else the ``base_commit`` of the earliest claim that has one, else ``main``
   (or ``origin/main``). A closed (``done``) claim counts only with ``--include-done`` and only while the tree is clean and HEAD is its ``last_commit``;
   otherwise it is reported as WORK AFTER CLOSE and covers nothing. A claim that covers the whole checkout makes the check vacuous and says so.
+- A path that came with a merge of main is not this branch's work: with the claim's own base, a committed path is left out when HEAD has exactly
+  what origin/main has at the merge base. A path changed in the merge, later, or in the working tree still counts (owner, 2026-12-27, board A-11).
 - Claims = ``--claim`` files, or every claim file in the coordination ledger whose ``status`` is ``active`` (or ``done``
   when ``--include-done``) and whose ``branch`` is the current branch.
 - A ``write_area`` entry counts as a pattern when it looks like a repository path or glob (``**``, ``*``, ``{a,b}``);
@@ -205,6 +207,24 @@ def changed_paths(repo: Path, bases: "str | list[str] | None") -> tuple[list[str
     return sorted(paths), used, clean
 
 
+def came_from_main(repo: Path, base: str) -> set[str]:
+    """Committed paths since the claim base that this branch did not change: at HEAD they are exactly what origin/main has at the merge base.
+
+    Only the published origin/main counts (a local main can hold unpublished work), only when the claim base is part of it, and not when HEAD itself
+    is already on it: there nothing would be left to check.
+    """
+    upstream = (git(repo, "rev-parse", "--verify", "--quiet", "refs/remotes/origin/main^{commit}") or "").strip()
+    merge_base = (git(repo, "merge-base", "HEAD", upstream) or "").strip() if upstream else ""
+    head = (git(repo, "rev-parse", "HEAD") or "").strip()
+    if not merge_base or merge_base == head or git(repo, "merge-base", "--is-ancestor", base, merge_base) is None:
+        return set()
+    since_base = git(repo, "diff", "--name-only", "--no-renames", "-z", f"{base}...HEAD")
+    own = git(repo, "diff", "--name-only", "--no-renames", "-z", merge_base, "HEAD")
+    if since_base is None or own is None:
+        return set()  # excuse nothing when the comparison cannot be read
+    return set(nul_list(since_base)) - set(nul_list(own)) - set(status_paths(repo)[0])
+
+
 def parse_brief_lines(text: str) -> dict[str, str]:
     out: dict[str, str] = {}
     for line in text.splitlines():
@@ -339,6 +359,9 @@ def run(opts) -> dict:
             break
     if dated and base is None and not override:
         raise RuntimeError(f"the claim's base_commit {dated[0]['base_commit']!r} does not resolve in this repository: the committed changes cannot be checked")
+    if base is not None and marked_valid and git(repo, "merge-base", "--is-ancestor", base, "HEAD") is None:
+        # the diff from such a base starts too late, or is empty, and would hide committed work
+        raise RuntimeError(f"the claim's base_commit {base!r} is not part of this branch: reopen the claim with --base-commit set to a commit the branch contains")
     if base is not None:
         bases = [base]
         if override:
@@ -374,6 +397,9 @@ def run(opts) -> dict:
     regexes = [glob_to_regex(p) for p in patterns]
     shared = [glob_to_regex(p) for p in SHARED]
     paths, used, _ = changed_paths(repo, bases)
+    # a merge of main brings the files of other Tasks; an explicit override asks for more coverage, so nothing is excused then
+    from_main = came_from_main(repo, bases[0]) if base_source == "claim base_commit" else set()
+    paths = [path for path in paths if path not in from_main]
     pool = tagpool.load_pool(repo)
     tag_findings: list[dict[str, str]] = []
     for cname, cdata in branch_claims:
@@ -406,7 +432,7 @@ def run(opts) -> dict:
             "shared_integration_files": shared_hits, "outside": outside, "no_claim": not claims, "work_after_close": work_after_close,
             "claim_branch_mismatch": branch_mismatch, "base_override_ignored": override_ignored, "marked_claims": sorted(set(marked_any)),
             "marked_outside": marked_outside, "marked_after_close": sorted(marked_after_close), "marked_active": bool([1 for _, c in marked_valid if c.get("status") == "active"]),
-            "base_note": base_note}
+            "base_note": base_note, "from_main": sorted(from_main)}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -448,7 +474,7 @@ def main(argv: list[str] | None = None) -> int:
         rep = {"error": repr(exc), "outside": [], "no_claim": True, "changed": 0, "claims": [], "inside": [], "shared_integration_files": [], "ignored_entries": [],
                "branch": "?", "diff": "?", "base": "?", "base_source": "?", "vacuous": False, "work_after_close": [], "claim_branch_mismatch": [],
                "base_override_ignored": None, "tag_findings": [], "tag_pool_errors": [], "marked_claims": crash_marked, "marked_outside": [], "marked_after_close": [],
-               "marked_active": False, "base_note": None}
+               "marked_active": False, "base_note": None, "from_main": []}
     rep["ledger_missing"] = ledger_missing
     mode = "ENFORCED" if opts.enforce else "REPORT-ONLY"
     bad = bool(rep["outside"]) or rep["no_claim"] or "error" in rep or bool(rep["tag_findings"])
@@ -466,6 +492,8 @@ def main(argv: list[str] | None = None) -> int:
             print("PROBLEM check_claim_scope crashed: " + rep["error"])
         if rep["base_note"]:
             print("NOTE " + rep["base_note"])
+        if rep["from_main"]:
+            print(f"NOTE {len(rep['from_main'])} path(s) that came unchanged from origin/main are not counted as this branch's work")
         for name in rep["marked_after_close"]:
             if shared_branch:
                 print(f"NOTE work after close on {SHARED_BRANCH}: {name} is closed and the tree is dirty or HEAD is not its last_commit (not a failure on the shared branch)")
