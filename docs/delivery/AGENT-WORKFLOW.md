@@ -281,5 +281,5 @@ The set takes effect when it is merged to `main` on the owner's order. These ste
 6. References to old section numbers that only the owner or a later change may edit: `docs/domains/governance/CHARTER.json`.
 7. Known tool gap: `validate_agents.py --brief` rejects a brief that names Haiku, so a `light` brief cannot pass that check until the tool changes.
 
-**Transition rule (PROPOSED, awaiting the owner).** Branches, worktrees and claims that exist when the set takes effect are not violations. The limits apply to new work. Cleanup needs the owner's decision for each item.
+**Transition rule (approved by the owner, 2026-12-26; see the decisions record).** Branches, worktrees and claims that exist when the set takes effect are not violations. The limits apply to new work. Cleanup needs the owner's decision for each item.
 

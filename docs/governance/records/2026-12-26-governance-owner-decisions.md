@@ -32,6 +32,10 @@ Workspace: F:\kohbor-wt\governance__adopt-20261226, branch governance/agent-gove
 
 - Fixes approved (chat, "แก้เลย"): fix the blocking findings and contradictions of review round 2 in documents on the trial branch. Tool changes, GitHub protection and settings are not included.
 
+- Transition rule approved (chat). Question: "อนุมัติกฎช่วงเปลี่ยนผ่านที่เสนอไหม" Answer, verbatim: "อนุมัติ". Rule: branches, worktrees and claims that exist when the set takes effect are not violations; limits apply to new work; cleanup needs the owner's decision for each item. No push, pull request or merge was approved by this answer.
+
+(Added to this record after the copy above was made; the sha256 of the ledger file with this line is `d1c48da3c08d3a5c3d6b5f5222e4ebb48d5a33dbf0d7da329a4c8784c0bef4f1`.)
+
 ## Part 2: D-numbers and earlier owner words (excerpt, Thai)
 
 ## 1. เจ้าของตัดสินไว้ก่อนหน้า
