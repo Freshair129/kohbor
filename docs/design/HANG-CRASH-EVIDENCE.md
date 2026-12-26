@@ -2,8 +2,8 @@
 title: "Local hang and crash evidence"
 doc_id: "HANG-CRASH-EVIDENCE"
 status: draft
-version: "0.1.0"
-updated: "2026-12-24"
+version: "0.2.0"
+updated: "2026-12-26"
 owner_role: "Engineering lead (host-core)"
 approval_status: "not_approved"
 authority: "Design of the local records left by a frozen or crashed desktop app. The owner approved the approach in chat on 2026-12-24 (no minidump); this document has not been separately reviewed. It adds no upload and no requirement."
@@ -37,6 +37,14 @@ All lines go to the rotating log in `<data dir>/logs` (see `apps/desktop/src-tau
 | `previous_run_crashed` | at start, one line per record of the crash handler | the record: `crash code=... stage=... at=...` or `alloc_failed size=... stage=...` |
 
 Two small files in the same folder carry this across runs: `run-state.txt` and `crash-last.txt`. Neither is a log file, so log rotation leaves them alone.
+
+## Start-up log lines
+
+For the first 60 s of a run the log writer flushes after every line (`STARTUP_FLUSH_WINDOW` in `logging.rs`). Afterwards information lines are buffered again and reach the file within about a second, warnings and errors at once. Added 2026-12-26: a tester's frozen start stopped the writer thread as well as the main thread, so a log of 33 lines lost its tail in the buffer (issue 426). The watchdog is a thread of the same process and is silent in that case; lines already on disk and `run-state.txt` remain.
+
+The hidden windows each leave lines as they are built. Lab builds log native window styles for the overlay, HUD and timers windows; every build logs `draft` / `window_build_started` and `window_built`. The lines are queued to the writer thread, so the last few microseconds before a stall can still be lost.
+
+Not done: there is no stage between `account` and `setup_complete`, so `run-state.txt` does not say which window was being built.
 
 ## Reading an address
 

@@ -27,6 +27,9 @@ const MAX_FRONTEND_BYTES: usize = 300;
 const MAX_KEY_BYTES: usize = 64;
 const QUEUE_CAPACITY: usize = 4096;
 const FLUSH_TIMEOUT: Duration = Duration::from_millis(200);
+/// While the app starts, every line is flushed: a start that stalls the whole process stops the
+/// writer before its periodic flush (issue 426).
+const STARTUP_FLUSH_WINDOW: Duration = Duration::from_secs(60);
 /// Unit-test flush barrier: waits for the writer thread instead of racing it (hang guard only).
 #[cfg(test)]
 const TEST_FLUSH_BARRIER: Duration = Duration::from_secs(60);
@@ -54,6 +57,29 @@ mod round3_tests {
         let mut registry = SecretRegistry::default();
         registry.register("Ab7+/!qZ");
         registry
+    }
+
+    /// A start that stalls the whole process stops the writer before its periodic flush, so the
+    /// last start-up lines must be on disk already (issue 426).
+    #[test]
+    fn startup_lines_reach_the_file_without_waiting_for_the_periodic_flush() {
+        let data = root("startup-flush");
+        let logger = Logger::new_with_limits(Some(data.clone()), 1024 * 1024, 4, 64);
+        logger.log(Level::Info, "test", "startup_line", "first", Fields::new());
+        // The writer holds the state lock while it appends, writes and flushes, so an entry that
+        // is visible here has been through the whole write.
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !logger.state.lock().unwrap().ring.iter().any(|e| e.event == "startup_line") {
+            assert!(Instant::now() < deadline, "the writer never took the entry");
+            std::thread::yield_now();
+        }
+        let on_disk: String = fs::read_dir(data.join("logs"))
+            .unwrap()
+            .map(|file| fs::read_to_string(file.unwrap().path()).unwrap())
+            .collect();
+        assert!(on_disk.contains("startup_line"), "not flushed: {on_disk:?}");
+        drop(logger);
+        let _ = fs::remove_dir_all(data);
     }
 
     #[test]
@@ -687,6 +713,7 @@ enum WriterCommand {
 }
 struct Sink {
     state: Arc<Mutex<LoggerState>>,
+    started: Instant,
     config: SinkConfig,
     secrets: Arc<Mutex<SecretRegistry>>,
 }
@@ -722,6 +749,7 @@ impl Logger {
         }));
         let sink = Arc::new(Sink {
             state: state.clone(),
+            started: Instant::now(),
             config,
             secrets: secrets.clone(),
         });
@@ -1154,7 +1182,9 @@ impl Sink {
             .and_then(|mut bytes| {
                 bytes.push(b'\n');
                 self.write_line(&mut state, &bytes)?;
-                if matches!(entry.level, Level::Error | Level::Warn) {
+                if matches!(entry.level, Level::Error | Level::Warn)
+                    || self.started.elapsed() < STARTUP_FLUSH_WINDOW
+                {
                     if let Some(writer) = state.writer.as_mut() {
                         writer.flush()?;
                     }
