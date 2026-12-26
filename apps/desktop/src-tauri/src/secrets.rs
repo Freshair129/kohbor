@@ -69,6 +69,18 @@ pub fn load_or_create(path: &Path, generate: impl FnOnce() -> Option<Vec<u8>>) -
     Some(plain)
 }
 
+/// Load a protected secret without creating one. `Ok(None)` means that there is no file. An error means
+/// that a file is there but could not be read or decrypted now, which does not prove that it is bad.
+pub(crate) fn load(path: &Path) -> std::io::Result<Option<Vec<u8>>> {
+    match fs::read(path) {
+        Ok(blob) => unprotect(&blob)
+            .map(Some)
+            .ok_or_else(|| std::io::ErrorKind::InvalidData.into()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
 /// Replace a protected secret (token rotation).
 pub fn store(path: &Path, plain: &[u8]) -> Option<()> {
     let blob = protect(plain)?;
