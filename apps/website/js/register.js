@@ -174,7 +174,7 @@
   });
 
   // A page restored from the back/forward cache after leaving for Google must not stay stuck on "Going to Google…".
-  window.addEventListener('pageshow', function (e) { if (e.persisted && !done) { busy(false); say(null); } });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && !done) { start += 1; busy(false); say(null); } });
 
   // Coming back from Google.
   var q = new URLSearchParams(location.search);

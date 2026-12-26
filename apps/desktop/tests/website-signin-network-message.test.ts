@@ -24,7 +24,8 @@ function openPage(script: string, search: string, fetchStub: (url: string) => Pr
   };
   const left: string[] = [];
   const storage = { getItem: () => "en", setItem() {}, removeItem() {} };
-  const window = { localStorage: storage, sessionStorage: storage, crypto, addEventListener() {} };
+  const window = { localStorage: storage, sessionStorage: storage, crypto,
+    addEventListener: (type: string, run: Handler) => handlers.set(`window:${type}`, run) };
   runInNewContext(readFileSync(new URL(`../../website/js/${script}`, import.meta.url), "utf8"), {
     window, ...window, URLSearchParams, URL, TextEncoder, Uint8Array, btoa, setTimeout: startTimer, clearTimeout, AbortController,
     navigator: { onLine }, fetch: fetchStub, history: { replaceState() {} },
@@ -34,7 +35,7 @@ function openPage(script: string, search: string, fetchStub: (url: string) => Pr
       body: { getAttribute: () => null }, querySelectorAll: () => [], getElementById: element,
     },
   });
-  return { element, left, fire: (key: string) => handlers.get(key)!({ preventDefault() {} }) };
+  return { element, left, fire: (key: string, event = {}) => handlers.get(key)!({ preventDefault() {}, ...event }) };
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
@@ -152,4 +153,33 @@ test("register: the agreement is fixed once the data is being sent", async () =>
     ? Promise.resolve({ ok: true, json: async () => ({ access_token: "synthetic" }) }) : new Promise(() => {}));
   await settle();
   assert.equal(page.element("rgAgree").disabled, true);
+});
+
+test("register: an ended check cannot touch the next one, and going back ends a check", async () => {
+  const answers: { ok: (value: unknown) => void; no: (error: Error) => void }[] = [];
+  const page = openPage("register.js", "", () => new Promise((ok, no) => { answers.push({ ok, no }); }));
+  const agree = page.element("rgAgree");
+  page.fire("rgGoogle:click");
+  await settle();
+  agree.checked = false;
+  page.fire("rgAgree:change");
+  agree.checked = true;
+  page.fire("rgAgree:change");
+  page.fire("rgGoogle:click");
+  await settle();
+  answers[0].no(new TypeError("Failed to fetch"));
+  await settle();
+  assert.match(String(page.element("rgMsg").textContent), /Google/, "the old failure is not shown over the new check");
+  assert.equal(page.element("rgSpin").hidden, false);
+
+  page.fire("window:pageshow", { persisted: true });
+  answers[1].ok({});
+  await settle();
+  assert.deepEqual(page.left, [], "a check from before Back does not leave the page");
+
+  page.fire("rgGoogle:click");
+  await settle();
+  answers[2].ok({});
+  await settle();
+  assert.equal(page.left.length, 1, "a new start still works");
 });
