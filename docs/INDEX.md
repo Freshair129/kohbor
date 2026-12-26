@@ -13,7 +13,7 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 | Document | Type | Status / approval | Governs or elaborates | Reader |
 | --- | --- | --- | --- | --- |
 | [PRD](product/PRD.md) | spec | draft 0.3.9, not approved | Problem, users, 19 product needs (PN-001..PN-017, PN-018, PN-019 provisional), outcomes, priorities and scope | Product, engineering, QA |
-| [SRS](requirements/SRS.md) | spec | draft 0.3.8, not approved | Context, constraints and all 159 atomic software requirements (count from `contracts/requirements.json`, 2026-12-11) | Engineering, QA |
+| [SRS](requirements/SRS.md) | spec | draft 0.3.8, not approved | Context, constraints and all 178 atomic software requirements (count from `contracts/requirements.json`, 2026-12-26) | Engineering, QA |
 | [RTM](requirements/RTM.csv) | registry (generated) | generated from the requirement registry | Need → requirement → design → test → evidence linkage | Engineering, QA, reviewers |
 | [Document Control](governance/DOCUMENT-CONTROL.md) | spec (process) | draft 0.3.8, not approved | Authority, baseline versions, review and change control (DEC-BASELINE) | All contributors |
 | [Decision Log](governance/DECISION-LOG.md) | record | draft 0.3.23, not approved as a document; each entry states its own approval | Delegated choices, owner decisions as recorded, unresolved dependencies | Product, engineering |
@@ -158,7 +158,12 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 
 | Document | Type | Status / approval | Governs or elaborates | Reader |
 | --- | --- | --- | --- | --- |
-| [Agent Workflow](delivery/AGENT-WORKFLOW.md) | spec (process) | draft 0.3.6, not approved | Lead/worker roles, briefs, risk tiers, the acceptance gate, claims and handover | Engineering lead, every agent |
+| [Agent Governance: delivery stages](delivery/AGENT-WORKFLOW.md) | spec (process) | draft 0.4.0, not approved | Roles, life of a task, briefs, delivery and build queue, claims and handover | Engineering lead, every agent |
+| [Agent Routing](governance/AGENT-ROUTING.md) | spec (process) | draft 0.1.0, not approved | Stop gates, task type, size, model tier, risk, gates and escalation, sub-agent limits (proposed) | Every agent |
+| [Terms, structure and documents](governance/DOC-STRUCTURE.md) | spec (process) | draft 0.1.0, not approved | One home per topic, required documents, ids, impact search, terms | Every agent |
+| [Agent loops and enforcement](governance/AGENT-CONTROLS.md) | spec (process) | draft 0.1.0, not approved | How each loop stops; which rule a machine enforces today | Lead, owner |
+| [Git policy](governance/GIT-POLICY.md) | spec (process) | draft 0.1.0, not approved | Branch, worktree, commit, pull request and merge; authority stays in AGENTS.md | Every writing agent |
+| [Agent Workflow 0.3.9 sprint observations](governance/records/2026-12-26-agent-workflow-sprint-observations.md) | record | moved unchanged, no front matter | Cost rules and Sprint 0 to 3 observations | Engineering lead |
 | [Agent Registry, Router and Enforcement](governance/AGENT-REGISTRY.md) | registry | draft 0.2.2, agent proposal, not approved | Profiles, roles, task routes with the owner-evidence level of each, domain policies, who is working now, and what is enforced and what is only reported (source: `AGENT-REGISTRY.json`) | Engineering lead, owner, every agent |
 | [Agent Registry Design](governance/AGENT-REGISTRY-DESIGN.md) | design (process) | draft 0.2.1, agent design, not approved | Review of the first registry draft, the final design (registry schema, router, taxonomy, enforcement ladder) and the implementation plan P1 to P7 (P1 to P6 implemented) | Engineering lead, owner |
 | [Glossary](governance/GLOSSARY.md) | notes | draft 0.2.0, not approved | Requirement, module, component, domain, crate, write area and claim, the primary-domain rule and the generated map | All contributors |
@@ -181,6 +186,12 @@ Documents are grouped by topic cluster. Each table has the columns: **Type** (sp
 | [Documentation changelog](governance/CHANGELOG.md) | changelog | draft 0.1.0, not approved | What changed in the documentation baseline (not the product release changelog of section 10) | Reviewers |
 | [ADR template](../templates/adr.md) | template | no front matter | Decision record template | Contributors |
 | [Feature specification template](../templates/feature-spec.md) | template | no front matter | Feature specification template | Contributors |
+| [Feature template](../templates/feature.md) | template | draft | Feature behaviour (proposed replacement of the specification template) | Contributors |
+| [Design template](../templates/design.md) | template | draft | Feature design | Contributors |
+| [Change request template](../templates/change-request.md) | template | draft | Change request and consent specification | Contributors |
+| [RCA template](../templates/rca.md) | template | draft | Cause analysis written before a fix | Contributors |
+| [Pull request template](../.github/pull_request_template.md) | template | draft | Required pull request fields | Contributors |
+| [Issue template](../.github/ISSUE_TEMPLATE/task.md) | template | draft | Task or bug issue | Contributors |
 
 ## 12. Records and external records
 
@@ -194,6 +205,8 @@ Promoted owner records are copies of coordination-ledger files that hold owner w
 | [Owner decision text for the UI core (Command Deck)](governance/records/2026-11-20-dec-visuals-ui-core.md) | `coord:reports/2026-11-20-dec-visuals-ui-core.md` | ebeadc7a24eb |
 | `coord:design/analytics-domain-20261210/approved-20261211/` | frozen design bundle the owner approved on 2026-12-11: `ANALYTICS-SPEC-20261211.md` (cbb04ee2b554), `ANALYTICS-SITEMAP-20261211.md` (cc4d6ef7889a), `analytics-wireframe-20261211.html` (ae21e7b5bc47), `DRAFT-CR-ANALYTICS-MATCH-PAGE.md` (c056286c3d4c); `SHA256SUMS.txt` lists full hashes; the wireframe uses seeded sample data; design only, no requirement wording | DECISION-LOG, decisions.json, UI-028 to UI-036 | DEC-ANALYTICS-PARITY-20261211 |
 | `coord:reports/2026-12-10-analytics-replay-scope-cut-list.md` | agent report (26 rows); its direction is reversed by DEC-ANALYTICS-PARITY-20261211 for the owner's own matches and profile; rows about other players' data stay out | DECISION-LOG, decisions.json | DEC-ANALYTICS-PARITY-20261211 |
+| [Owner decisions on the Governance set, 2026-12-26](governance/records/2026-12-26-governance-owner-decisions.md) | `coord:reports/2026-12-26-governance-owner-decisions.md` | b267361037fa |
+| [Governance D-numbers and earlier owner words (part 2 of the same record)](governance/records/2026-12-26-governance-owner-decisions.md) | `coord:design/workflow-index-20261226/set/00-README-TH.md` | da8fef8c7e74 |
 | [Change request: item suggestions](governance/records/2026-11-22-cr-item-suggestions.md) | `coord:reports/2026-11-22-cr-item-suggestions.md` | ad3984820033 |
 | [Change request: counter picks](governance/records/2026-11-22-cr-counter-picks.md) | `coord:reports/2026-11-22-cr-counter-picks.md` | 4ecdd4c5ddc8 |
 | [Change request: in-game top-bar CV (DEC-TOPBAR-CV)](governance/records/2026-11-22-cr-ingame-topbar-cv.md) | `coord:reports/2026-11-22-cr-ingame-topbar-cv.md` | b23f77390d19 |

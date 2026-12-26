@@ -280,7 +280,7 @@ class JanitorTests(unittest.TestCase):
         for i in range(4):
             self.run_git(self.repo, "worktree", "add", "-q", str(self.dir / f"w{i}"), "-b", f"wt-branch-{i}")
         rep = self.collect()
-        self.assertTrue(any("worktrees (limit 3)" in f for f in rep["red_flags"]))
+        self.assertTrue(any("worktrees (limit 4)" in f for f in rep["red_flags"]))
 
     def test_missing_origin_blocks_a_proposal_but_is_not_an_error(self) -> None:
         self.run_git(self.repo, "remote", "remove", "origin")

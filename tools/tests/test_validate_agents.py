@@ -343,8 +343,8 @@ class ShippedRegistryTests(unittest.TestCase):
 
     def test_implement_packs(self) -> None:
         a = self.r("implement", "packs")
-        self.assertEqual((a["role"], a["model"], a["effort"], a["sandbox"], a["level"], a["usable"]), ("general-worker", "gpt-6-luna", "max", "workspace-write", "owner_chosen", True))
-        self.assertEqual((a["reviewer"]["role"], a["reviewer"]["model"], a["reviewer"]["model_separation"]), ("test-worker", "claude-sonnet-5-5", "differs"))
+        self.assertEqual((a["role"], a["model"], a["effort"], a["sandbox"], a["level"], a["usable"]), ("general-worker", "claude-sonnet-5-6", None, "workspace-write", "owner_chosen", True))
+        self.assertEqual((a["reviewer"]["role"], a["reviewer"]["model"], a["reviewer"]["model_separation"]), ("test-worker", "gpt-6-luna", "differs"))
 
     def test_review_diff_events_audio(self) -> None:
         a = self.r("review-diff", "events-audio")
@@ -353,7 +353,7 @@ class ShippedRegistryTests(unittest.TestCase):
 
     def test_code_question_host_core(self) -> None:
         a = self.r("code-question", "host-core")
-        self.assertEqual((a["role"], a["model"], a["effort"], a["sandbox"], a["usable"]), ("general-worker", "gpt-6-luna", "max", "read-only", True))
+        self.assertEqual((a["role"], a["model"], a["effort"], a["sandbox"], a["usable"]), ("general-worker", "claude-sonnet-5-6", None, "read-only", True))
 
     def test_lab_build_banner_lab(self) -> None:
         a = self.r("lab-build", "banner-lab")
@@ -373,7 +373,7 @@ class ShippedRegistryTests(unittest.TestCase):
     def test_design_plan_governance(self) -> None:
         a = self.r("design-plan", "governance")
         self.assertIn(a["role"], ("lead", "design-consultant"))
-        self.assertEqual((a["model"], a["effort"], a["level"], a["relayed"], a["usable"]), ("claude-fable-5-2", "xhigh", "owner_chosen", True, True))
+        self.assertEqual((a["model"], a["effort"], a["level"], a["relayed"], a["usable"]), ("claude-sonnet-5-6", None, "owner_chosen", True, True))
         self.assertTrue(any("foundation work" in n for n in a["notes"]))
         self.assertEqual(self.r("design-plan", "packs")["level"], "in_use_unconfirmed")
 
@@ -434,9 +434,10 @@ class BriefTests(unittest.TestCase):
 
     def test_wrong_model_effort_or_role_names_the_route(self) -> None:
         out = self.lint(MODEL="gpt-6.1-terra (high)")
-        self.assertTrue(any("MODEL gpt-6.1-terra differs from gpt-6-luna" in p and "profile luna-max" in p for p in out), out)
-        self.assertTrue(any("effort high differs from max" in p for p in self.lint(MODEL="gpt-6-luna (high)")))
-        self.assertTrue(any("does not state the effort max" in p for p in self.lint(MODEL="gpt-6-luna")))
+        self.assertTrue(any("MODEL gpt-6.1-terra differs from claude-sonnet-5-6" in p and "profile sonnet56" in p for p in out), out)
+        review = {"TASK_TYPE": "review-diff", "ROLE": "test-worker", "SCOPE": "none: you change nothing"}
+        self.assertTrue(any("effort max differs from high" in p for p in self.lint(MODEL="gpt-6-luna (max)", **review)))
+        self.assertTrue(any("does not state the effort high" in p for p in self.lint(MODEL="gpt-6-luna", **review)))
         self.assertTrue(any("ROLE test-worker does not match the route general-worker" in p for p in self.lint(ROLE="test-worker")))
 
     def test_missing_lines_cannot_be_checked(self) -> None:
@@ -472,6 +473,7 @@ class BriefTests(unittest.TestCase):
 
     def test_launch_quotes_the_workspace(self) -> None:
         brief = va.parse_brief(self.sample)
+        brief.update(TASK_TYPE="review-diff", ROLE="test-worker", MODEL="gpt-6-luna (high)", SCOPE="none: you change nothing")  # a codex route
         brief["WORKSPACE"] = "F:/my work; echo injected"
         cmd, _ = va.launch_command(self.reg, self.domains, brief, "F:/kohbor")
         self.assertIn("-C 'F:/my work; echo injected' ", cmd)
@@ -499,7 +501,7 @@ class BriefTests(unittest.TestCase):
         self.assertIn("brief S9-T1: OK", out.getvalue())
         bad = Path(tempfile.mkdtemp(prefix="brief-")) / "bad.txt"
         self.addCleanup(shutil.rmtree, bad.parent, True)
-        bad.write_text(self.sample.replace("gpt-6-luna (max)", "gpt-6.1-sol (xhigh)"), encoding="utf-8")
+        bad.write_text(self.sample.replace("claude-sonnet-5-6", "gpt-6.1-sol (xhigh)"), encoding="utf-8")
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(va.main(["--root", str(REPO_ROOT), "--brief", str(bad)]), 1)
@@ -512,22 +514,31 @@ class BriefTests(unittest.TestCase):
         def boom(*a, **k):
             raise AssertionError("--launch must not start a process")
 
+        # the sample's own route is a Claude session now, so a codex write route is needed to print a command
+        text = self.sample
+        for old, new in (("claude-sonnet-5-6", "gpt-6-luna (high)"), ("general-worker", "test-worker"), ("TASK_TYPE:      implement", "TASK_TYPE:      test-from-contract")):
+            self.assertIn(old, text)
+            text = text.replace(old, new)
+        codex = Path(tempfile.mkdtemp(prefix="brief-")) / "codex.txt"
+        self.addCleanup(shutil.rmtree, codex.parent, True)
+        codex.write_text(text, encoding="utf-8")
+
         saved = (subprocess.run, subprocess.Popen, os.system)
         subprocess.run, subprocess.Popen, os.system = boom, boom, boom
         try:
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
-                code = va.main(["--root", str(REPO_ROOT), "--launch", str(SAMPLE)])
+                code = va.main(["--root", str(REPO_ROOT), "--launch", str(codex)])
         finally:
             subprocess.run, subprocess.Popen, os.system = saved
         self.assertEqual(code, 0)
         cmd = out.getvalue().strip()
-        for part in ("codex exec", "-m gpt-6-luna", "model_reasoning_effort=max", "-s workspace-write", "-C F:/kohbor", "--output-schema tools/agent/worker-report.schema.json", "S9-T1.report.json"):
+        for part in ("codex exec", "-m gpt-6-luna", "model_reasoning_effort=high", "-s workspace-write", "-C F:/kohbor", "--output-schema tools/agent/worker-report.schema.json", "S9-T1.report.json"):
             self.assertIn(part, cmd)
 
     def test_launch_uses_read_only_for_read_only_tasks_and_refuses_other_tools(self) -> None:
         brief = va.parse_brief(self.sample)
-        brief.update(TASK_TYPE="code-question")
+        brief.update(TASK_TYPE="review-diff", ROLE="test-worker", MODEL="gpt-6-luna (high)", SCOPE="none: you change nothing")  # a read-only codex route
         cmd, _ = va.launch_command(self.reg, self.domains, brief, "F:/kohbor")
         self.assertIn("-s read-only", cmd)
         brief.update(DOMAIN="governance", TASK_TYPE="design-plan", ROLE="lead", MODEL="claude-fable-5-2 (xhigh)")
