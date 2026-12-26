@@ -19,7 +19,7 @@ This page defines the stages of a task and of a delivery when agents build Kohbo
 
 **Design goal (owner direction, 2026-11-11).** The lead spends as little of its quota as possible on reading source code. Workers read and write the code. The lead reads contracts, briefs, reports and gate results, and reads code only where [Agent Routing](../governance/AGENT-ROUTING.md) section 5 requires it.
 
-Related: [Agent Routing](../governance/AGENT-ROUTING.md), [Terms and documents](../governance/DOC-STRUCTURE.md), [Loops and enforcement](../governance/AGENT-CONTROLS.md), [Git policy](../governance/GIT-POLICY.md). **[Dxx]** = owner decision or proposed default, listed with the owner's words in [the decision record](../governance/records/2026-12-26-governance-owner-decisions.md). A Thai owner copy of the draft is in `coord:design/workflow-index-20261226/set/`; a change updates both. Files under `coord:work/`, `coord:procedures/` and `coord:templates/` do not exist yet: they are installed at adoption (section 16); their drafts are in `coord:design/workflow-index-20261226/en/`.
+Related: [Agent Routing](../governance/AGENT-ROUTING.md), [Terms and documents](../governance/DOC-STRUCTURE.md), [Loops and enforcement](../governance/AGENT-CONTROLS.md), [Git policy](../governance/GIT-POLICY.md). **[Dxx]** = owner decision or proposed default, listed with the owner's words in [the decision record](../governance/records/2026-12-26-governance-owner-decisions.md). A Thai owner copy of the draft is in `coord:design/workflow-index-20261226/set/`; a change updates both. `coord:work/`, `coord:procedures/` and `coord:templates/` are in the ledger since 2026-12-27; a procedure is in force only with `status: active` (section 16).
 
 ## 1. Roles
 | Role | Does | Must not | Registry role |
@@ -35,7 +35,8 @@ Related: [Agent Routing](../governance/AGENT-ROUTING.md), [Terms and documents](
 
 - **Repo documents** (including `docs/features/`) are written by the Implementer under the Lead's claim. For the PM to write `docs/features/`, the owner must first change `AGENTS.md`.
 - **Planner** is a hat the Lead wears for backlog breakdown, not another agent (AGENT-ROUTING §6).
-- **Procedure:** a role or routine with its own method has a short file in `coord:procedures/` (from `coord:templates/PROCEDURE.md.template`). It may narrow central rules, never widen them.
+- **Procedures** in `coord:procedures/`: Manager `manager`; Lead `lead-planning`, `lead-orchestration`; Implementer `implementer`; Reviewer `reviewer`; Build desk `build-desk`; Reader `reader`; routines `docs-drift`, `design`, `tester-mail`. Agent definitions: `.claude/agents/kohbor-{implementer,reader,build-desk}.md`; reviewer brief: `tools/agent/review-brief.txt`.
+- **Procedure file:** a role or routine with its own method has a short file in `coord:procedures/` (from `coord:templates/PROCEDURE.md.template`). It may narrow central rules, never widen them.
 - Manager and Build desk exist permanently; others are called per task. A small solo task may be Lead and Implementer. A session that opens its own claim is `lead`; a child session uses the claim its parent opened before start.
 
 Model names and routes: [Agent Routing](../governance/AGENT-ROUTING.md) section 7 and the [Agent Registry](../governance/AGENT-REGISTRY.md) (`docs/governance/AGENT-REGISTRY.json`; query with `python tools/validate_agents.py --route <task type> --domain <id>`).
@@ -171,7 +172,7 @@ Source-class evidence only: the validator says nothing about the application.
 
 ### 9.4 Janitor (report only)
 
-`tools/janitor.py` lists branches, worktrees, stashes and registered private copies, joins them with the registry and the claims, and prints a report. It deletes, prunes and resets nothing and has no option to. Items it proposes (merged into main and origin, not checked out, no claim, nothing unpushed) need the owner's written decision for each item; no standing deletion authority exists. Run it at every sprint exit and when a red flag is suspected: any unregistered item, more than 4 worktrees (primary, 2 feature, 1 build desk), more than 15 branches. Reports are stored outside the repository (`registry\janitor-reports\`).
+`tools/janitor.py` lists branches, worktrees, stashes and registered private copies, joins them with the registry and the claims, and prints a report. It deletes, prunes and resets nothing and has no option to. Items it proposes (merged into main and origin, not checked out, no claim, nothing unpushed) need the owner's written decision for each item; no standing deletion authority exists. Run it after the merges of each test round (at the weekly delivery review if no round ran) and when a red flag is suspected: any unregistered item, more than 4 worktrees (primary, 2 feature, 1 build desk), more than 15 branches. Reports are stored outside the repository (`registry\janitor-reports\`).
 
 ### 9.5 Delegated approval (pilot)
 
@@ -197,7 +198,7 @@ Rules:
 3. The author of a doc patch and its drift checker are different sessions, and the checker is a different model when one is available.
 4. Design boards carry a header with the commit they were checked against and a link to `CURRENT-GAP.md`. A board with no header is treated as stale.
 5. A doc agent cannot close a decision, change a requirement, threshold or scope, or mark a board approved. DEC-VISUALS stays owner-only.
-6. A drift check runs at every sprint exit and before an evidence build freeze (frozen build against boards and cards), report only.
+6. A drift check runs after the merges of each test round (at the weekly delivery review if no round ran) and before an evidence build freeze (frozen build against boards and cards), report only.
 7. Standing drift checker for UI docs: the permanent read-only agent `Frontend Steward` (named in the OpenBot agent registry `coord:registry/openbot-roster.md`; AGENT-REGISTRY here lists roles and routes only).
 
 Not yet built: no tool checks board-vs-app drift automatically (`find_feature.py` and the ownership gate are planned in DEC-DOCS-STRUCTURE-20261201).
@@ -249,9 +250,9 @@ How to release lives only in `docs/operations/RELEASE-UPDATES.md`; this says who
 ## 14. Work file, STATE and takeover [D16]
 Work file: `F:\kohbor-coord\work\<id>.md` (`coord:templates/WORK-ITEM.md.template`); when required: DOC-STRUCTURE §3. It names the claim; it does not copy claim data.
 
-**Status:** `planned → in-progress → in-test → accepted → merged`, plus `blocked` (record what it waits for).
+**Status:** `planned → in-progress → in-test → accepted → merged`, plus `blocked` (record what it waits for) and `dropped` (record why).
 - Failed test → back to `in-progress` with the reason in STATE. Work with nothing to try in the app skips `in-test` and `accepted`.
-- Dropped: close the claim with `--status abandoned`, record why.
+- `dropped`: the reason goes in STATE; close the claim with `--status abandoned`.
 
 **STATE rules**
 1. Write at the end of each step and before a long wait; commit work in progress often within your authority. Quota ends without warning.
@@ -271,7 +272,7 @@ Work file: `F:\kohbor-coord\work\<id>.md` (`coord:templates/WORK-ITEM.md.templat
 - **superpowers** may be used inside a task; Kohbor rules win; R0 needs no plan or full review.
 
 ## 16. Adoption
-The set takes effect when it is merged to `main` on the owner's order. These steps are not done on the trial branch.
+The set took effect when it was merged to `main` on the owner's order (PR 444, 2026-12-26). State on 2026-12-27: steps 1, 2 and 7 are done; step 3 has the agent definition, not the worktree and lane; steps 4, 5 and 6 are open.
 
 **To install or do** (drafts and patches: `coord:design/workflow-index-20261226/`):
 1. Ledger: copy `en/procedures/` to `coord:procedures/` and the ledger templates from `en/templates/` (`WORK-ITEM`, `DELIVERY`, `TEST-ROUND`, `MICRO-TASK`, `PROCEDURE`, `LOOP`, `IMPROVEMENTS`, `DOC-REGISTRY`) to `coord:templates/`; create `coord:work/` with `DELIVERY.md`. The ledger's `.gitignore` is an allowlist: add the three folders, or they are not versioned.
@@ -280,7 +281,7 @@ The set takes effect when it is merged to `main` on the owner's order. These ste
 4. Bring old worktrees within the limit (each removal needs the owner) and align the janitor's limit line.
 5. The owner approves each procedure before it is `active`.
 6. References to old section numbers that only the owner or a later change may edit: `docs/domains/governance/CHARTER.json`.
-7. Known tool gap: `validate_agents.py --brief` rejects a brief that names Haiku, so a `light` brief cannot pass that check until the tool changes.
+7. Done: `validate_agents.py --brief` accepts a brief with `TIER: light` that names Haiku, for the task types whose registry route marks that alternative `light`.
 
 **Transition rule (approved by the owner, 2026-12-26; see the decisions record).** Branches, worktrees and claims that exist when the set takes effect are not violations. The limits apply to new work. Cleanup needs the owner's decision for each item.
 

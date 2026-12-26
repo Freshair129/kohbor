@@ -13,7 +13,7 @@ approval_status: "not_approved"
 
 # Agent Routing: classify and dispatch
 
-Process only; `AGENTS.md` wins on conflict. **[Dxx]** = owner decision or proposed default, listed with the owner's words in [the decision record](records/2026-12-26-governance-owner-decisions.md). Agents read this English copy; a Thai owner copy of the draft is in `coord:design/workflow-index-20261226/set/`; a change updates both. Files under `coord:work/`, `coord:procedures/` and `coord:templates/` do not exist yet: they are installed at adoption (AGENT-WORKFLOW section 16); their drafts are in `coord:design/workflow-index-20261226/en/`.
+Process only; `AGENTS.md` wins on conflict. **[Dxx]** = owner decision or proposed default, listed with the owner's words in [the decision record](records/2026-12-26-governance-owner-decisions.md). Agents read this English copy; a Thai owner copy of the draft is in `coord:design/workflow-index-20261226/set/`; a change updates both. `coord:work/`, `coord:procedures/` and `coord:templates/` are in the ledger; what is in force: AGENT-WORKFLOW section 16.
 
 Do sections 0-9 top to bottom, then write a Routing card.
 
@@ -87,10 +87,10 @@ Unsure between levels: use the higher. The Lead may extend the list when a new b
 | # | Limit | Enforced by |
 |---|---|---|
 | 1 | Depth 1: a sub-agent starts no sub-agent or session; a child session opens no child session | Claude Code setting (sub-agents only, not enabled) |
-| 2 | At most 3 running at once on the whole machine, of which writers at most 2 (build desk not counted, it writes no feature code; see the decision record. Whether long-lived sessions count toward 3 is open); heavy build/test 1 at a time; Ollama model 1 at a time | Claude Code setting, per session (not enabled); the rest the Lead counts |
+| 2 | At most 3 running at once on the whole machine, of which writers at most 2 (build desk not counted, it writes no feature code; see the decision record). An open but idle session does not count (owner decision 2026-12-27, `coord:reports/2026-12-27-governance-rollout-owner-decisions.md`); heavy build/test 1 at a time; Ollama model 1 at a time | Claude Code setting, per session (not enabled); the rest the Lead counts |
 | 3 | At most 6 started per Task; more needs the owner. Size S normally 0-2 | Lead counts in the work file |
 | 4 | One writer per worktree and per write area (the area rule is already in `AGENTS.md`) | claim + diff check |
-| 5 | Pass `model` every time; never fork to change tier | nothing yet (CHK-1) |
+| 5 | Pass `model` every time; never fork in Kohbor | guard hook for Claude Code subagent calls (CHK-1, AGENT-WORKFLOW §11), once the owner has installed it |
 
 Claude, Codex and OpenBot count together. Headless is the default; open a watchable session only under the conditions in `coord:procedures/lead-orchestration.md`, which may narrow, never widen.
 According to Claude Code docs, tool settings for depth and concurrency exist, but they are untried and unchecked here (names: AGENT-CONTROLS §7, CHK-1a). Nothing enforces the other limits.

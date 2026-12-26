@@ -13,7 +13,7 @@ approval_status: "not_approved"
 
 # Terms, structure and documents
 
-Process only; `AGENTS.md` wins on conflict. **[Dxx]** = owner decision or proposed default, listed with the owner's words in [the decision record](records/2026-12-26-governance-owner-decisions.md). Agents read this English copy; a Thai owner copy of the draft is in `coord:design/workflow-index-20261226/set/`; a change updates both. Files under `coord:work/`, `coord:procedures/` and `coord:templates/` do not exist yet: they are installed at adoption (AGENT-WORKFLOW section 16); their drafts are in `coord:design/workflow-index-20261226/en/`.
+Process only; `AGENTS.md` wins on conflict. **[Dxx]** = owner decision or proposed default, listed with the owner's words in [the decision record](records/2026-12-26-governance-owner-decisions.md). Agents read this English copy; a Thai owner copy of the draft is in `coord:design/workflow-index-20261226/set/`; a change updates both. `coord:work/`, `coord:procedures/` and `coord:templates/` are in the ledger; what is in force: AGENT-WORKFLOW section 16.
 
 ## 1. Structure (kept = exists, new = proposed)
 ```text

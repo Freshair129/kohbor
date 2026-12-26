@@ -13,7 +13,7 @@ approval_status: "not_approved"
 
 # Agent loops and enforcement
 
-Process only; `AGENTS.md` wins on conflict. **[Dxx]** = owner decision or proposed default, listed with the owner's words in [the decision record](records/2026-12-26-governance-owner-decisions.md). Agents read this English copy; a Thai owner copy of the draft is in `coord:design/workflow-index-20261226/set/`; a change updates both. Files under `coord:work/`, `coord:procedures/` and `coord:templates/` do not exist yet: they are installed at adoption (AGENT-WORKFLOW section 16); their drafts are in `coord:design/workflow-index-20261226/en/`.
+Process only; `AGENTS.md` wins on conflict. **[Dxx]** = owner decision or proposed default, listed with the owner's words in [the decision record](records/2026-12-26-governance-owner-decisions.md). Agents read this English copy; a Thai owner copy of the draft is in `coord:design/workflow-index-20261226/set/`; a change updates both. `coord:work/`, `coord:procedures/` and `coord:templates/` are in the ledger; what is in force: AGENT-WORKFLOW section 16.
 
 ## Part 1: Loops
 
@@ -68,7 +68,7 @@ One mistake must be caught automatically next time: miss → cause → add a che
 ## 3. Other loops (stay manual)
 | | build + owner test | routine | docs drift from code | dispatch (not automated) |
 |---|---|---|---|---|
-| trigger | queue has a ticket, or owner says | procedure `trigger` time | sprint end, before build freeze (AGENT-WORKFLOW §10) and before every release | a `planned` Task with nothing to wait for, or a `blocked` one whose resume condition is met |
+| trigger | queue has a ticket, or owner says | procedure `trigger` time | after the merges of each test round (at the weekly delivery review if no round ran), before build freeze (AGENT-WORKFLOW §10) and before every release | a `planned` Task with nothing to wait for, or a `blocked` one whose resume condition is met |
 | state | combined sheet, handoffs | run records and the procedure's store | report in `coord:reports/` | work files, `claims/`, `DELIVERY.md` |
 | verify | build desk matches SHA and hash, owner tests | procedure checker, owner approves outbound | `validate_domains.py`, `validate_spec.py`, then another agent compares with `main` | `claim.py`, write-area comparison, Manager looks |
 | stop | every item has a result | round's work done | every difference is a Task the owner chose to fix, or has a recorded reason | no ready Task |
@@ -104,7 +104,7 @@ Read-only check of `origin/main` aef3c841, this machine and GitHub.
 | personal data, secrets, logs in scope (AGENT-ROUTING §0) | partly: `validate_domains.py` catches secrets/emails in cards only | restrict read: CHK-7 |
 | outbound messages approved | partly: tool prompts (setting-dependent, unchecked) | restrict send: CHK-7 |
 | claim before write, inside SCOPE | partly: `claim.py` checks role/profile; the gate fails on a path outside the write areas of a claim opened by `claim.py`; a branch with no claim passes; pre-push reports | enforce at push: CHK-4 |
-| name model; `top` approved (AGENT-ROUTING §4, §7) | no | hook: CHK-1 |
+| name model; `top` approved (AGENT-ROUTING §4, §7) | partly, once the owner installs the guard: Claude Code subagent calls only; it sees that an approval file exists, not who wrote it | side sessions, Workflow agents, Codex and OpenBot: review |
 | depth 1 and 3 at once (AGENT-ROUTING §6.1) | no: Claude Code docs describe settings; untried and unchecked here | CHK-1a; does not cover Codex, OpenBot or the total across sessions |
 | at most 6 per Task | no | Lead counts in the work file; review |
 | release build only by build desk | partly: guard logs | automatic once the agent definition exists (AGENT-WORKFLOW section 16) |
@@ -113,8 +113,8 @@ Read-only check of `origin/main` aef3c841, this machine and GitHub.
 | no lowering thresholds / deleting tests | no | review |
 | test result bound to SHA and hash (AGENT-WORKFLOW §13) | no | CHK-6 |
 | docs with code in one PR (DOC-STRUCTURE §6) | no (only broken links and RTM) | CI checks the PR field: CHK-2; content by review |
-| cause before fix (AGENT-CONTROLS §2.4), DEC before code (AGENT-CONTROLS §2.3) | no | CI checks presence: CHK-2, CHK-6; order and correctness by review |
-| STATE, procedure metadata (AGENT-WORKFLOW §14, DOC-STRUCTURE §10) | no | CHK-6 |
+| cause before fix (AGENT-CONTROLS §2.4), DEC before code (AGENT-CONTROLS §2.3) | partly: `check_workflow.py` reports a defect at `in-test` or later without a confirmed cause; DEC: no | CI checks presence: CHK-2, CHK-6; order and correctness by review |
+| STATE, procedure metadata (AGENT-WORKFLOW §14, DOC-STRUCTURE §10) | partly: `check_workflow.py`, report-only, run by the Manager | rest of CHK-6 |
 | memory holds no state, rules or approvals (AGENT-WORKFLOW §1.1) | no | Manager reviews the index monthly (proposed) |
 | tier/size/risk chosen correctly | no, not machine-checkable | review |
 
@@ -125,12 +125,12 @@ CHK-1 → CHK-2 → CHK-3 first (closes the costliest or hardest to reverse). Ot
 | Task | Does | AC | Owner must |
 |---|---|---|---|
 | **CHK-1a** dispatch settings | in project settings (names per Claude Code docs, untried and unchecked here): `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`, `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS=3`, deny `Agent(fork)` | a sub-agent cannot start one; a normal 4th cannot start (per the docs `/subtask` forks and resumed sub-agents are not blocked and ultracode is exempt, so counting is still needed); normal work still works; try whether deny `Agent(fork)` has any effect, drop it if not (docs confirm only `Agent(<name>)`); each tried for real. Open: a project `settings.local.json` overrides project settings, so the layer may need to be managed settings | approve the settings change (Q2) |
-| **CHK-1** model hook | guard rule for subagent calls | no `model` = deny; Opus/Fable without that Task's approval file = deny; fork from a `top` session = deny; Sonnet/Haiku pass; the `model` field is a short name (haiku, sonnet, opus, fable), not a full id; tests for all. Hook knows only that the file exists, not that the owner said it | run installer |
+| **CHK-1** model hook (built 2026-12-27, waits for the installer) | guard rule for subagent calls | no `model` = deny; Opus/Fable without that Task's approval file = deny; every fork = deny; Sonnet/Haiku pass; other names, `inherit` included = deny; tests for all. Hook knows only that the file exists, not that the owner said it | run installer |
 | **CHK-2** CI workflow | `.github/workflows/` runs `gate.py --quick` and checks required PR fields | broken link, empty Documents updated or empty Cause = red (non-bug writes `not a defect`); normal PR green; works without ledger; no secrets, read-only permission | approve PR; check Actions cost/quota |
 | **CHK-3** close bypass | require CHK-2 check, enable `enforce_admins`, separate agent GitHub account that cannot merge | red PR cannot merge even for owner; agent account can open PR, not merge or push `main` | configure and create account (D7 and D2 of 2026-12-25 still open) |
 | **CHK-4** pre-push | install latest; consider `KOHBOR_HOOK_ENFORCE=1` | installed hook equals `pre-push.sample`; out-of-claim push stopped; normal push passes | decide enforce |
-| **CHK-5** run records | add `--procedure id@version`; sprint-end gate checks reviewer | stores/shows procedure; unknown id rejected; old records readable; same-model reviewer fails | - |
-| **CHK-6** ledger check | script reads work files, combined sheets, procedures, improvement table | catches: duplicate or name-mismatched id, STATE without `next`, sheet without SHA/hash, `active` without `approved_by`, `defect` at `in-test` or later with empty or hypothesis CAUSE, `owner_role` = session id; starts report-only | - |
+| **CHK-5** run records | add `--procedure id@version`; gate checks reviewer at the Q2 event (AGENT-WORKFLOW §9.4) | stores/shows procedure; unknown id rejected; old records readable; same-model reviewer fails | - |
+| **CHK-6** ledger check (partly built: `tools/check_workflow.py` does ids, status, `next`, `blocked` reason, cause, `approved_by`; not sheets, the improvement table or `owner_role`) | script reads work files, combined sheets, procedures, improvement table | catches: duplicate or name-mismatched id, STATE without `next`, sheet without SHA/hash, `active` without `approved_by`, `defect` at `in-test` or later with empty or hypothesis CAUSE, `owner_role` = session id; starts report-only | - |
 | **CHK-7** restrict permissions | list each agent's real permissions, cut to what its procedure needs | read agent's write attempt refused; agent without mail work cannot open mail; sending always asks the owner. Limit: `Workspace only` mode unusable for Claude agents in OpenBot on this machine (2026-12-25 record) | change settings |
 | **CHK-8** duplicate index and `verification.md` | feature/requirement index and the `verification.md` generator (DOC-STRUCTURE §1, §6) | regeneration gives the same output; a requirement with no code/test shows empty, not passed | - |
 | **CHK-9** document registry | generator of `DOC-REGISTRY.json` from front matter, plus a check (DOC-STRUCTURE §10) | catches: duplicate or malformed `doc_id`, unknown `doc_type`/tag/status, missing `relations` target, a hand-edited registry (regeneration differs); files without `doc_id` are only reported | - |
