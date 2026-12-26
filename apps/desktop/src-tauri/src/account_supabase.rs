@@ -162,6 +162,9 @@ pub(crate) struct SupabaseAuth {
     inner: Arc<AuthInner>,
 }
 
+#[cfg(test)]
+type TestBrowser = Box<dyn FnMut(&str) + Send>;
+
 struct AuthInner {
     refresh_path: PathBuf,
     match_active: Arc<dyn Fn() -> bool + Send + Sync>,
@@ -186,7 +189,7 @@ struct AuthInner {
     #[cfg(test)]
     test_host: Mutex<Option<TestHost>>,
     #[cfg(test)]
-    test_browser: Mutex<Option<Box<dyn FnMut(&str) + Send>>>,
+    test_browser: Mutex<Option<TestBrowser>>,
 }
 
 /// Path, body and bearer of a request.
