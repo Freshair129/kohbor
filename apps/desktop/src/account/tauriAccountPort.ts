@@ -5,13 +5,15 @@ import {
   type AccountSnapshot,
   type AccountView,
 } from "./accountView";
-import { gateFromNative, signOutBlockedByMatch } from "./gate";
+import { gateFailureFromNative, gateFromNative, setGateFailure, signOutBlockedByMatch, type GateFailure } from "./gate";
 
 export type NativeAccountStatus = {
   state: "signed_out" | "browser_handoff" | "signing_in" | "signed_in" | "service_unavailable";
   displayName: string | null;
   avatarUrl: string | null;
   liveMatchBlocksHandoff: boolean;
+  /** `network`, `service`, `browser` or `storage`, only while `service_unavailable`. */
+  reason?: unknown;
   /** Present only in a build with the required-sign-in flag. */
   gate?: unknown;
 };
@@ -42,10 +44,18 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
   private startupRetries = 0;
   private startupRetryTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly invokeCommand: AccountCommandInvoker;
+  private readonly isOnline: () => boolean;
+  private wasOffline = false;
+  /** Why the last sign-in failed. Kept over the polls until the player acts. */
+  private signInFailure: GateFailure | null = null;
 
-  constructor(invokeCommand: AccountCommandInvoker) {
+  constructor(
+    invokeCommand: AccountCommandInvoker,
+    isOnline: () => boolean = () => typeof navigator === "undefined" || navigator.onLine !== false,
+  ) {
     super();
     this.invokeCommand = invokeCommand;
+    this.isOnline = isOnline;
   }
 
   override get = (): AccountView => {
@@ -82,9 +92,19 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
   };
 
   async refreshStatus(): Promise<void> {
+    // The native side waits longer after each failure; a network that came back ends the wait.
+    const online = this.isOnline();
+    const cameBack = online && this.wasOffline;
+    this.wasOffline = !online;
+    await this.readStatus(cameBack);
+  }
+
+  private async readStatus(retry: boolean): Promise<void> {
     const revision = this.operationRevision;
     try {
-      const status = await this.invokeCommand<NativeAccountStatus>("account_status");
+      const status = await (retry
+        ? this.invokeCommand<NativeAccountStatus>("account_status", { retry })
+        : this.invokeCommand<NativeAccountStatus>("account_status"));
       this.statusRead = true;
       if (revision === this.operationRevision) this.applyStatus(status);
     } catch {
@@ -126,6 +146,7 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
     if (this.snapshot.liveMatch || (state !== "signed_out" && state !== "service_unavailable" && !revokedWithGate)) return;
     const revision = ++this.operationRevision;
     this.avatarUrl = null;
+    this.signInFailure = null;
     this.update({
       ...this.snapshot,
       state: "browser_handoff",
@@ -136,7 +157,9 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
     });
     try {
       const status = await this.invokeCommand<NativeAccountStatus>("account_sign_in");
-      if (revision === this.operationRevision) this.applyStatus(status);
+      if (revision !== this.operationRevision) return;
+      if (status.state === "service_unavailable") this.signInFailure = gateFailureFromNative(status.reason, this.isOnline());
+      this.applyStatus(status);
     } catch {
       if (revision === this.operationRevision) this.markUnavailable();
     }
@@ -197,7 +220,8 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
   }
 
   override async retryConnection(): Promise<void> {
-    await this.refreshStatus();
+    this.signInFailure = null;
+    await this.readStatus(true);
   }
 
   override async signOut(): Promise<void> {
@@ -210,6 +234,14 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
       : status.state === "signing_in" ? "signing_in" : status.state;
     if (gate?.state === "open_offline") state = "signed_in_offline";
     else if (gate?.state === "session_revoked" && state !== "browser_handoff" && state !== "signing_in") state = "session_revoked";
+    let failure = state === "service_unavailable" ? gateFailureFromNative(status.reason, this.isOnline()) : null;
+    if (gate?.state === "sign_in_required" && !gate.open && this.signInFailure !== null
+      && (state === "signed_out" || state === "service_unavailable")) {
+      state = "service_unavailable";
+      failure = this.signInFailure;
+    } else {
+      this.signInFailure = null;
+    }
     this.avatarUrl = status.avatarUrl;
     this.update({
       ...initialSnapshot,
@@ -220,6 +252,7 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
       displayName: status.displayName,
       handoffDeadline: state === "browser_handoff" ? Date.now() + 5 * 60_000 : null,
       requestFailed: state === "service_unavailable",
+      ...(failure ? { failure } : {}),
       ...(gate ? { gate } : {}),
     });
   }
@@ -230,11 +263,15 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
       state: "service_unavailable",
       handoffDeadline: null,
       requestFailed: true,
+      failure: this.isOnline() ? "other" : "offline",
     });
   }
 
-  private update(snapshot: AccountSnapshot): void {
+  private update(next: AccountSnapshot): void {
+    const { failure, ...rest } = next;
+    const snapshot: AccountSnapshot = failure && next.state === "service_unavailable" ? { ...rest, failure } : rest;
     this.snapshot = snapshot;
+    setGateFailure(snapshot.failure ?? null);
     for (const listener of this.listeners) listener();
   }
 }
