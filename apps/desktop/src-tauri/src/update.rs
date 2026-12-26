@@ -355,6 +355,28 @@ impl<B: UpdateBackend> UpdateController<B> {
         }
     }
 
+    /// `install`, plus `recover` when the installer did not start after `stop_services` had
+    /// already stopped the app: nothing works any more, so the caller must end or restart it.
+    #[cfg_attr(not(feature = "updater"), allow(dead_code))]
+    pub(crate) fn install_or_recover(
+        &self,
+        confirm: bool,
+        safety: impl Into<Safety>,
+        stop_services: impl FnOnce() -> BackendResult<()>,
+        recover: impl FnOnce(&'static str),
+    ) -> Value {
+        let stopped = std::cell::Cell::new(false);
+        let reply = self.install(confirm, safety, || {
+            stop_services()?;
+            stopped.set(true);
+            Ok(())
+        });
+        if let Some(reason) = self.failure().filter(|_| stopped.get()) {
+            recover(reason);
+        }
+        reply
+    }
+
     fn begin_check(&self) -> bool {
         let mut data = lock_state(&self.data);
         if !matches!(
@@ -1119,6 +1141,105 @@ mod tests {
         assert_eq!(state(&installed), "installing");
         assert_eq!(calls.installs.load(AtomicOrdering::SeqCst), 1);
         assert_eq!(before.load(AtomicOrdering::SeqCst), 1);
+    }
+
+    fn ready_controller(
+        install: Result<(), &'static str>,
+    ) -> (UpdateController<FakeBackend>, Calls) {
+        let (controller, calls) = controller(Ok(Some(available_info("0.3.1"))), Ok(()), install);
+        block_on(controller.check(false));
+        block_on(controller.download(false));
+        (controller, calls)
+    }
+
+    /// The deadlock of the update path: the HUD thread waits for an answer from the main thread
+    /// while the main thread runs the install and stops the HUD.
+    #[test]
+    fn update_install_never_joins_hud() {
+        use std::sync::mpsc;
+        use std::time::Duration;
+
+        let (ask_tx, ask_rx) = mpsc::channel::<mpsc::Sender<()>>();
+        let (seen_tx, seen_rx) = mpsc::channel();
+        let hud = crate::hud::Controller::spawn("hud-update-test", move |stop| {
+            // Like `is_visible` off the main thread: post a request, then wait without a limit.
+            let (answer_tx, answer_rx) = mpsc::channel();
+            ask_tx.send(answer_tx).unwrap();
+            let _ = answer_rx.recv();
+            let _ = seen_tx.send(stop.recv_timeout(Duration::from_secs(5)).is_ok());
+        })
+        .unwrap();
+        let hud = Arc::new(Mutex::new(hud));
+        let (controller, calls) = ready_controller(Ok(()));
+
+        // This thread plays the main thread: it answers windows only after the install returns.
+        let (done_tx, done_rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            let answer = ask_rx.recv().unwrap();
+            controller.install_or_recover(
+                true,
+                false,
+                || {
+                    crate::hud::stop_shared(&hud);
+                    Ok(())
+                },
+                |_| panic!("the installer started"),
+            );
+            let _ = done_tx.send(());
+            let _ = answer.send(());
+        });
+
+        done_rx
+            .recv_timeout(Duration::from_secs(3))
+            .expect("the install must not wait for a HUD thread that waits for the main thread");
+        assert_eq!(calls.installs.load(AtomicOrdering::SeqCst), 1);
+        assert_eq!(seen_rx.recv_timeout(Duration::from_secs(5)), Ok(true));
+    }
+
+    /// Source guard for the wiring that the test above cannot reach without a Tauri app.
+    #[test]
+    fn update_install_runs_off_the_main_thread_and_shares_the_quit_shutdown() {
+        let commands = include_str!("commands.rs").replace("\r\n", "\n");
+        let command = commands
+            .split("#[tauri::command(async)]\npub(crate) fn update_install(")
+            .nth(1)
+            .expect("update_install must not run on the main thread");
+        let body = &command[..command.find("\n}\n").unwrap()];
+        assert!(body.contains("crate::shutdown_services(&app)"));
+    }
+
+    #[test]
+    fn failed_install_after_the_stop_runs_recovery_once() {
+        let (controller, _) = ready_controller(Err(BACKEND_UNAVAILABLE));
+        let steps = Mutex::new(Vec::new());
+        let reply = controller.install_or_recover(
+            true,
+            false,
+            || {
+                steps.lock().unwrap().push("stopped");
+                Ok(())
+            },
+            |reason| steps.lock().unwrap().push(reason),
+        );
+        assert_eq!(*steps.lock().unwrap(), ["stopped", BACKEND_UNAVAILABLE]);
+        assert_eq!(state(&reply), "failed");
+    }
+
+    #[test]
+    fn recovery_never_runs_while_the_services_are_still_up() {
+        // The backend would fail: only the missing stop keeps recovery from running.
+        let recover = |_: &'static str| panic!("services were not stopped");
+        let (controller, calls) = ready_controller(Err(BACKEND_UNAVAILABLE));
+        controller.install_or_recover(false, false, || Ok(()), recover);
+        controller.install_or_recover(true, true, || Ok(()), recover);
+        for refusal in [MATCH_ACTIVE, MEDIA_BUSY] {
+            let reply = controller.install_or_recover(true, false, || Err(refusal), recover);
+            assert_eq!(state(&reply), "ready");
+        }
+        controller.install_or_recover(true, false, || Err(BAD_RESPONSE), recover);
+        // The state is now `failed`: a second press is refused and must not recover either.
+        controller.install_or_recover(true, false, || Ok(()), recover);
+        assert_eq!(calls.installs.load(AtomicOrdering::SeqCst), 0);
     }
 
     #[test]

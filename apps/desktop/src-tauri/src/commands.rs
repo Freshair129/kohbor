@@ -1228,22 +1228,29 @@ pub(crate) async fn update_download(state: tauri::State<'_, AppState>) -> Comman
     Ok(reply)
 }
 
+/// Off the main thread: the stop steps wait for other threads, and the window must stay alive.
 #[cfg(feature = "updater")]
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn update_install(
     app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     confirm: bool,
 ) -> CommandResult<Value> {
-    let reply = state.updater.install(confirm, update_safety(&state), || {
+    let stop_services = || {
         // Recheck immediately before stopping services in case the match or a media lease began
         // after the IPC call was admitted.
         if let Some(reason) = update_safety(&state).reason() {
             return Err(reason);
         }
-        stop_update_services(&app, &state);
+        crate::shutdown_services(&app);
         Ok(())
-    });
+    };
+    let reply =
+        state
+            .updater
+            .install_or_recover(confirm, update_safety(&state), stop_services, |_| {
+                close_after_failed_install(&app)
+            });
     log_update_action("update_install", &reply);
     Ok(reply)
 }
@@ -1271,20 +1278,35 @@ fn log_update_action(action: &'static str, reply: &Value) {
     );
 }
 
+/// The installer did not start, but every service has stopped, and the updater plugin may already
+/// have hidden the windows and removed the tray icon. Say so, then quit; the player opens Kohbor
+/// again when it suits them. `AppHandle::restart` does not work here: the new process would join
+/// this app's job object, which ends its members with this process (`containment`).
 #[cfg(feature = "updater")]
-fn stop_update_services(app: &tauri::AppHandle, state: &AppState) {
-    crate::capture_host::stop();
-    app.state::<crate::account_supabase::SupabaseAuth>()
-        .shutdown();
-    // Keep the Exit handler's shutdown order so every touched audio session is restored.
-    state.orb.stop_for_exit();
-    state.mixer.shutdown();
-    let mut hud = { std::mem::take(&mut *lock(&state.hud)) };
-    hud.stop();
-    lock(&state.hotkeys).stop();
-    state.host.shutdown();
-    // The installer ends this process without the Exit event.
-    crate::diag::clean_exit();
+fn close_after_failed_install(app: &tauri::AppHandle) {
+    crate::log_warn!(
+        "update",
+        "install_not_started",
+        "installer did not start; the app closes"
+    );
+    crate::logging::flush();
+    #[cfg(windows)]
+    {
+        use windows::core::w;
+        use windows::Win32::UI::WindowsAndMessaging::{
+            MessageBoxW, MB_ICONWARNING, MB_OK, MB_SETFOREGROUND,
+        };
+        // SAFETY: both texts are static and there is no owner window.
+        unsafe {
+            MessageBoxW(
+                None,
+                w!("ติดตั้งอัปเดตไม่สำเร็จ Kohbor จะปิดตัวลง กรุณาเปิด Kohbor ใหม่อีกครั้ง"),
+                w!("Kohbor"),
+                MB_OK | MB_ICONWARNING | MB_SETFOREGROUND,
+            );
+        }
+    }
+    app.exit(0);
 }
 
 fn is_reason_code(value: &str) -> bool {

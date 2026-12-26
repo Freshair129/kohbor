@@ -576,7 +576,7 @@ impl Controller {
         }
     }
 
-    fn spawn(
+    pub(crate) fn spawn(
         name: &str,
         worker: impl FnOnce(Receiver<()>) + Send + 'static,
     ) -> std::io::Result<Self> {
@@ -590,8 +590,9 @@ impl Controller {
         })
     }
 
-    /// Stop and join, for callers that run while the event loop is alive (the updater path).
-    #[cfg_attr(not(feature = "updater"), allow(dead_code))]
+    /// Stop and join. Tests only: on the main thread this join can wait for ever (see
+    /// `stop_for_exit`), so no shipped path may use it.
+    #[cfg(test)]
     pub(crate) fn stop(&mut self) {
         if let Some(stop) = self.stop.take() {
             let _ = stop.send(());
@@ -601,8 +602,8 @@ impl Controller {
         }
     }
 
-    /// Application exit: only signal the state thread, never join it. A tick may be inside a
-    /// window call (`primary_monitor`, `is_visible`) that the exiting event loop never answers,
+    /// Application exit and update install: only signal the state thread, never join it. A tick
+    /// may be inside a window call (`primary_monitor`, `is_visible`) that the event loop never answers,
     /// so a join could hold the exit forever (same rule as `orb::host` and `hero_stats::host`).
     /// The detached thread owns its `AppHandle`, `Runtime` and window clones, so nothing it
     /// touches is freed under it; it either stops at its next stop check or ends with the process.
@@ -612,6 +613,11 @@ impl Controller {
         }
         drop(self.join.take());
     }
+}
+
+/// The HUD step of the shared shutdown (quit and update install): signal only, never join.
+pub(crate) fn stop_shared(controller: &std::sync::Mutex<Controller>) {
+    crate::intake::lock(controller).stop_for_exit();
 }
 
 fn run_state_thread(
