@@ -1,6 +1,7 @@
 // Closed-list validation for the P-SUPPORT reporter requests. The lists follow docs/data/support-ticket-fields.json;
 // validate.test.mjs checks this file against it. An unknown key anywhere, a missing key or a wrong type rejects
-// the whole request.
+// the whole request. The one exception: a diagnostics module or event name this server does not list, but which is
+// shaped like a name, is stored as "other", so a newer app does not lose its ticket. The sent name is dropped.
 export const SPEC = {
   types: ["bug", "suggestion", "help"],
   areas: ["display", "audio", "dota_connection", "detection", "packs", "pack_content", "voice", "account", "install_update", "online", "store", "website", "unsure"],
@@ -34,11 +35,14 @@ const APP_VERSION = /^[0-9A-Za-z.+-]{1,40}$/;
 const COMMIT = /^[0-9a-fA-F]{7,40}(-dirty)?$/;
 const BUILD = /^\d{1,7}$/;
 const MINUTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/;
+const NAME = /^[a-z][a-z0-9_]{0,63}$/;
 
 export type Obj = Record<string, unknown>;
 export const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 export const exact = (o: Obj, keys: readonly string[]) => Object.keys(o).length === keys.length && keys.every((k) => Object.hasOwn(o, k));
 const oneOf = (v: unknown, list: readonly string[]) => typeof v === "string" && list.includes(v);
+/** The listed name, "other" for any other well-formed one, or null. */
+const listedName = (v: unknown, list: readonly string[]) => (typeof v !== "string" || !NAME.test(v) ? null : list.includes(v) ? v : "other");
 
 /** Characters are counted as Postgres counts them (code points). NUL and lone surrogates cannot be stored. */
 export function text(v: unknown, min: number, max: number): v is string {
@@ -72,11 +76,12 @@ function diagnostics(d: unknown): Diagnostics | null {
   const rows: Diagnostics["recent_errors"] = [];
   for (const r of d.recent_errors) {
     if (!isObj(r) || !exact(r, limits.row_fields)) return null;
-    if (r.module !== "other" && !oneOf(r.module, limits.modules)) return null;
-    if (r.event !== "other" && !oneOf(r.event, limits.events)) return null;
+    const module = listedName(r.module, limits.modules);
+    const event = listedName(r.event, limits.events);
+    if (!module || !event) return null;
     if (!Number.isInteger(r.count) || (r.count as number) < 1 || (r.count as number) > 4294967295) return null;
     if (r.last_minute !== "unknown" && !(typeof r.last_minute === "string" && MINUTE.test(r.last_minute))) return null;
-    rows.push({ module: r.module as string, event: r.event as string, count: r.count as number, last_minute: r.last_minute as string });
+    rows.push({ module, event, count: r.count as number, last_minute: r.last_minute as string });
   }
   // Rebuilt in the listed order, so the content hash does not depend on the sender's key order.
   return {

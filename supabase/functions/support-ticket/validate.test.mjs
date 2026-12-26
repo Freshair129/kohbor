@@ -51,12 +51,39 @@ test("rejects anything outside it", () => {
     { action: "create", ticket, diagnostics: { ...diagnostics, match_id: "1" } },
     { action: "create", ticket, diagnostics: { ...diagnostics, gsi: "C:\\Users\\me" } },
     { action: "create", ticket, diagnostics: { ...diagnostics, recent_errors: [{ ...row, message: "token" }] } },
-    { action: "create", ticket, diagnostics: { ...diagnostics, recent_errors: [{ ...row, event: "secret" }] } },
     { action: "create", ticket, diagnostics: { ...diagnostics, recent_errors: Array(21).fill(row) } },
     { action: "attach", ticket_no: "KBT-0001", position: 4, mime: "image/png", data_base64: png },
     { action: "attach", ticket_no: "KBT-0001", position: 1, mime: "image/gif", data_base64: png },
     { action: "get", ticket_no: "1" }, { action: "reply", ticket_no: "KBT-0001", message_ref: "x", body: "x" },
   ]) assert.equal(parseRequest(bad), null, JSON.stringify(bad)?.slice(0, 120));
+});
+
+// A newer app may know a name this server does not. The ticket is kept; the name itself is dropped.
+test("an unknown but well-formed module or event is stored as other", async () => {
+  const row = diagnostics.recent_errors[0];
+  const rows = (...r) => ({ action: "create", ticket, diagnostics: { ...diagnostics, recent_errors: r } });
+  for (const [sent, stored] of [
+    [{ ...row, event: "secret" }, { ...row, event: "other" }],
+    [{ ...row, module: "somchai_pc" }, { ...row, module: "other" }],
+    [{ ...row, module: "somchai_pc", event: "a".repeat(64) }, { ...row, module: "other", event: "other" }],
+  ]) assert.deepEqual(parseRequest(rows(sent))?.diagnostics.recent_errors, [stored]);
+
+  let args;
+  const deps = fake({ support_allowed: true, support_create: (a) => { args = a; return { status: "ok", ticket_no: "KBT-0001", created: true }; } });
+  const a = await send(deps, rows(row, { ...row, event: "somchai_secret" }));
+  assert.equal(a.status, 200);
+  assert.deepEqual(args.p_diagnostics.recent_errors, [row, { ...row, event: "other" }]);
+  assert.ok(!JSON.stringify([args, a]).includes("somchai"));
+
+  // Anything that is not shaped like a name still rejects the whole request, as does a bad row.
+  for (const name of ["", "Secret", "two words", "a-b", "a.b", "1abc", "_abc", "abc\n", "C:\\Users\\me", "me@example.com", "ก", "a".repeat(65), 7, null, ["audio"]]) {
+    for (const key of ["module", "event"]) assert.equal(parseRequest(rows({ ...row, [key]: name })), null, `${key} ${JSON.stringify(name)}`);
+  }
+  for (const bad of [{ event: "secret", message: "x" }, { event: "secret", count: 0 }, { event: "secret", last_minute: "now" }]) {
+    assert.equal(parseRequest(rows({ ...row, ...bad })), null, JSON.stringify(bad));
+  }
+  // Every listed name has that shape, so the shape rule never turns a listed name away.
+  for (const listed of [...spec.recent_errors.modules, ...spec.recent_errors.events]) assert.match(listed, /^[a-z][a-z0-9_]{0,63}$/);
 });
 
 test("images: magic bytes and size", () => {
