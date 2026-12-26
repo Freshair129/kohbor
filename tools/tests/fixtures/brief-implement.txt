@@ -1,5 +1,5 @@
 TASK_ID:        S9-T1
-MODEL:          gpt-6-luna (max)
+MODEL:          claude-sonnet-5-6
 PATTERN:        L-R step 1
 GOAL:           Sample brief used by the tests.
 WORKSPACE:      F:\kohbor, branch sample, single writer: this task

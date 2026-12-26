@@ -1,21 +1,22 @@
-# Decision record template
+<!-- DRAFT template (2026-12-26). -->
+<!-- Draft for one decision. The home is DECISION-LOG.md + contracts/decisions.json (integration owner applies it). -->
+## DEC-<TOPIC>-<YYYYMMDD>: <title>
 
-decision_id:
-title:
-status: proposed
-date:
-decision_maker:
-affected_requirements:
-affected_contracts:
+- Status: proposed
+- Decided by: <name the real person, or "not decided">
+- Owner words and record (coord:reports/...):
+- Supersedes: DEC id or none
+- Affects: requirement ids / contracts / documents
 
-## Context and evidence
+### Context and evidence
 
-## Options and consequences
+### Options
+1. <option>: consequence
+2. <option>: consequence
 
-## Selected decision and boundaries
+### Decision and boundaries
+What is allowed, and what is still not allowed. Which drawbacks are accepted.
 
-## Compatibility, migration and rollback
+### Compatibility, rollback and how to verify
 
-## Verification and closure evidence
-
-## Explicit unresolved questions
+### Still open

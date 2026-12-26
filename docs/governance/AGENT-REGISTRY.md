@@ -28,12 +28,14 @@ The machine-readable source is [AGENT-REGISTRY.json](AGENT-REGISTRY.json) (schem
 Refresh: `python tools/validate_agents.py --write-doc`. The check fails when this block differs from the JSON.
 
 <!-- GENERATED:agent-registry (python tools/validate_agents.py --write-doc) -->
-Registry content: 9 profiles, 9 roles (1 human, 8 agent), 15 task types, 16 routes, 4 domain policies. Stationed agents: 0.
+Registry content: 11 profiles, 10 roles (1 human, 9 agent), 15 task types, 16 routes, 4 domain policies. Stationed agents: 0.
 
 | Profile | Tool | Model (effort) | Level | Relayed | Source |
 | --- | --- | --- | --- | --- | --- |
 | `claude-session` | claude-code-session | session | owner_chosen | no | docs/delivery/AGENT-WORKFLOW.md section 1 |
-| `fable52-xhigh` | claude-code-session | claude-fable-5-2 (xhigh) | owner_chosen | yes | Owner instruction 2026-11-13, relayed by the coordinating session (not seen first-hand) |
+| `sonnet56` | claude-code-session | claude-sonnet-5-6 | owner_chosen | yes | Owner decision 2026-12-26 (model rule and D02), relayed; Thai record coord:design/workflow-index-20261226/set/00-README-TH.md |
+| `haiku55` | claude-code-subagent | claude-haiku-5-5 | owner_chosen | yes | Owner decision 2026-12-26 (model rule and D02), relayed; Thai record coord:design/workflow-index-20261226/set/00-README-TH.md |
+| `fable52-xhigh` | claude-code-session | claude-fable-5-2 (xhigh) | in_use_unconfirmed | yes | Owner decision 2026-12-26 (D21: approval per task), relayed; Thai record coord:design/workflow-index-20261226/set/00-README-TH.md |
 | `sonnet55-high` | claude-code-session | claude-sonnet-5-5 (high) | owner_chosen | yes | Owner instruction 2026-11-13, relayed by the coordinating session (not seen first-hand) |
 | `luna-max` | codex-exec | gpt-6-luna (max) | owner_chosen | no | docs/delivery/AGENT-WORKFLOW.md section 1 (models and max effort are the owner's choice) |
 | `luna-high` | codex-exec | gpt-6-luna (high) | owner_chosen | yes | owner instruction 2026-11-24 in the lead session, relayed by the lead and recorded by an agent |
@@ -52,6 +54,7 @@ Registry content: 9 profiles, 9 roles (1 human, 8 agent), 15 task types, 16 rout
 | `lab-reviewer` | agent | no | no | no |
 | `design-consultant` | agent | no | no | no |
 | `consultant` | agent | no | no | no |
+| `build-desk` | agent | yes | no | yes |
 | `delegate-approver` | agent | no | no | no |
 
 | Task type | Writes | Pattern | Review |
@@ -74,20 +77,20 @@ Registry content: 9 profiles, 9 roles (1 human, 8 agent), 15 task types, 16 rout
 
 | Task type | Domain | Role | Profile | Reviewer | Level | Relayed |
 | --- | --- | --- | --- | --- | --- | --- |
-| `implement` | * | `general-worker` | `luna-max` | `test-worker` (sonnet55-high) | owner_chosen | no |
-| `doc-fixture-tooling` | * | `general-worker` | `luna-max` | none | owner_chosen | no |
-| `code-question` | * | `general-worker` | `luna-max` | none | owner_chosen | no |
+| `implement` | * | `general-worker` | `sonnet56` | `test-worker` (luna-high) | owner_chosen | yes |
+| `doc-fixture-tooling` | * | `general-worker` | `sonnet56` | none | owner_chosen | yes |
+| `code-question` | * | `general-worker` | `sonnet56` | none | owner_chosen | yes |
 | `test-from-contract` | * | `test-worker` | `luna-high` | none | owner_chosen | no |
 | `defect-repro` | * | `test-worker` | `luna-high` | none | owner_chosen | no |
 | `harness` | * | `test-worker` | `luna-high` | none | owner_chosen | no |
 | `review-diff` | * | `test-worker` | `luna-high` | none | owner_chosen | no |
 | `lab-build` | banner-lab | `lab-worker` | `sol-xhigh` | `test-worker` (luna-high) | owner_chosen | yes |
 | `lab-review` | banner-lab | `lab-reviewer` | `sol-xhigh` | none | in_use_unconfirmed | no |
-| `design-plan` | * | `design-consultant` | `fable52-xhigh` | none | in_use_unconfirmed | no |
-| `design-plan` | governance | `lead` | `fable52-xhigh` | none | owner_chosen | yes |
+| `design-plan` | * | `design-consultant` | `fable52-xhigh` | none | in_use_unconfirmed | yes |
+| `design-plan` | governance | `lead` | `sonnet56` | none | owner_chosen | yes |
 | `consult` | * | `consultant` | `claude-subagent-ro` | none | in_use_unconfirmed | no |
 | `card-backfill` | * | `consultant` | `claude-subagent-ro` | none | in_use_unconfirmed | no |
-| `governance-change` | governance | `lead` | `sonnet55-high` | `test-worker` (luna-high) | owner_chosen | yes |
+| `governance-change` | governance | `lead` | `sonnet56` | `test-worker` (luna-high) | owner_chosen | yes |
 | `integrate` | * | `lead` | `claude-session` | none | owner_chosen | no |
 | `approve` | governance | `delegate-approver` | none | none | proposed | no |
 
