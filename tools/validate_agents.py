@@ -240,6 +240,9 @@ def lint_brief(reg: dict, domains: dict[str, dict], brief: dict[str, str]) -> tu
         prof = _find(reg["profiles"], "id", alt["profile"]) or {}
         expected.append((alt["role"], alt["profile"], prof.get("model"), prof.get("effort"), "an alternative of the route"))
     role_matches = [e for e in expected if e[0] == brief["ROLE"]]
+    if brief.get("TIER") == "light":  # AGENT-ROUTING section 4: an alternative marked light needs no owner instruction
+        light = {(a["role"], a["profile"]) for a in ans.get("alternatives", []) if a.get("tier") == "light"}
+        role_matches = [(*e[:4], "the light alternative of the route") for e in role_matches if e[:2] in light] or role_matches
     if not role_matches:
         problems.append(f"ROLE {brief['ROLE']} does not match the route {ans['role']} (profile {ans['profile']}) for {brief['TASK_TYPE']} in {brief['DOMAIN']}")
         return problems, ans
@@ -255,7 +258,7 @@ def lint_brief(reg: dict, domains: dict[str, dict], brief: dict[str, str]) -> tu
         problems.append(f"MODEL effort {got_effort} differs from {effort} of {where} (profile {profile_id})")
     if effort and not got_effort:
         problems.append(f"MODEL does not state the effort {effort} of {where} (profile {profile_id})")
-    if where == "the route":
+    if where in ("the route", "the light alternative of the route"):
         if not ans["usable"]:
             problems.append(f"the route is {ans['level']}: it needs an owner instruction before use")
     else:

@@ -461,6 +461,17 @@ class BriefTests(unittest.TestCase):
         out = self.lint(DOMAIN="governance", TASK_TYPE="governance-change", ROLE="general-worker", MODEL="gpt-6-luna (max)")
         self.assertTrue(any("uses an alternative of the route" in p for p in out), out)
 
+    LIGHT = {"TASK_TYPE": "doc-fixture-tooling", "MODEL": "claude-haiku-5-5"}
+
+    def test_a_light_brief_may_use_the_light_alternative(self) -> None:
+        self.assertEqual(self.lint(TIER="light", **self.LIGHT), [])
+
+    def test_haiku_without_the_tier_line_is_rejected(self) -> None:
+        self.assertTrue(any("claude-haiku-5-5" in p for p in self.lint(**self.LIGHT)))
+
+    def test_light_never_covers_code(self) -> None:
+        self.assertTrue(self.lint(TIER="light", TASK_TYPE="implement", MODEL="claude-haiku-5-5"))
+
     def test_model_line_must_name_exactly_one_model(self) -> None:
         for bad in ("gpt-6-luna (max) MALICIOUS", "gpt-6-luna (max) | gpt-6.1-terra (high)", "gpt-6-luna (max); rm -rf x"):
             with self.subTest(bad=bad):
