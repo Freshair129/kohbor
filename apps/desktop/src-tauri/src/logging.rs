@@ -69,7 +69,14 @@ mod round3_tests {
         // The writer holds the state lock while it appends, writes and flushes, so an entry that
         // is visible here has been through the whole write.
         let deadline = Instant::now() + Duration::from_secs(5);
-        while !logger.state.lock().unwrap().ring.iter().any(|e| e.event == "startup_line") {
+        while !logger
+            .state
+            .lock()
+            .unwrap()
+            .ring
+            .iter()
+            .any(|e| e.event == "startup_line")
+        {
             assert!(Instant::now() < deadline, "the writer never took the entry");
             std::thread::yield_now();
         }

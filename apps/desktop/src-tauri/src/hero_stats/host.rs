@@ -1746,11 +1746,19 @@ mod startup_log_tests {
     #[test]
     fn draft_window_build_is_bracketed_by_log_lines() {
         let source = include_str!("host.rs");
-        let from = source.find("pub(crate) fn create_window(").expect("draft window builder");
+        let from = source
+            .find("pub(crate) fn create_window(")
+            .expect("draft window builder");
         let body = &source[from..];
-        let started = body.find("\"window_build_started\"").expect("no line before the build");
-        let build = body.find("WebviewWindowBuilder::new").expect("window build");
-        let built = body.find("\"window_built\"").expect("no line after the build");
+        let started = body
+            .find("\"window_build_started\"")
+            .expect("no line before the build");
+        let build = body
+            .find("WebviewWindowBuilder::new")
+            .expect("window build");
+        let built = body
+            .find("\"window_built\"")
+            .expect("no line after the build");
         assert!(started < build && build < built);
     }
 }
