@@ -478,9 +478,19 @@ class BriefTests(unittest.TestCase):
                 self.assertTrue(any("must name exactly one model" in p for p in self.lint(MODEL=bad)), bad)
 
     def test_read_only_task_must_not_name_a_scope_to_change(self) -> None:
-        self.assertEqual(self.lint(TASK_TYPE="review-diff", ROLE="test-worker", MODEL="gpt-6-luna (high)", SCOPE="none: you change nothing"), [])
+        self.assertEqual(self.lint(TASK_TYPE="review-diff", ROLE="test-worker", LENS="code", MODEL="gpt-6-luna (high)", SCOPE="none: you change nothing"), [])
         out = self.lint(TASK_TYPE="review-diff", ROLE="test-worker", MODEL="gpt-6-luna (high)", SCOPE="edit tools/example.py")
         self.assertTrue(any("is read-only" in p for p in out), out)
+
+    def test_a_review_names_one_known_lens(self) -> None:
+        base = dict(TASK_TYPE="review-diff", ROLE="test-worker", MODEL="gpt-6-luna (high)", SCOPE="none")
+        for lens in ("code", "security", "ux-ui"):
+            with self.subTest(lens=lens):
+                self.assertEqual(self.lint(LENS=lens, **base), [])
+        for lens in (None, "", "speed", "code, security", "<code | security | ux-ui>"):
+            with self.subTest(lens=lens):
+                self.assertTrue(any("LENS" in p for p in self.lint(LENS=lens, **base)))
+        self.assertEqual(self.lint(LENS=None), [])  # only a review needs it
 
     def test_launch_quotes_the_workspace(self) -> None:
         brief = va.parse_brief(self.sample)
@@ -492,7 +502,7 @@ class BriefTests(unittest.TestCase):
         self.assertIn("-C F:/plain ", va.launch_command(self.reg, self.domains, brief, "F:/kohbor")[0])
 
     def test_none_followed_by_more_scope_is_still_a_write_scope(self) -> None:
-        base = dict(TASK_TYPE="review-diff", ROLE="test-worker", MODEL="gpt-6-luna (high)")
+        base = dict(TASK_TYPE="review-diff", ROLE="test-worker", LENS="code", MODEL="gpt-6-luna (high)")
         for bad in ("none, edit tools/claim.py", "n/a, tools/claim.py", "none: crates/a/x.rs"):
             with self.subTest(bad=bad):
                 self.assertTrue(any("adds something to change" in p for p in self.lint(SCOPE=bad, **base)), bad)

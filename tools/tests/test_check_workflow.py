@@ -159,6 +159,119 @@ class ProcedureTests(Ledger):
         self.assert_one(cw.check_procedures(self.coord), "duplicate doc_id")
 
 
+def loop(doc_id: str, uses: str, status: str = "draft", approved_by: str = "none") -> str:
+    return procedure(doc_id, status, approved_by).replace("\n---\n\n", f"\nuses: {uses}\n---\n\n", 1)
+
+
+class LoopTests(Ledger):
+    def put_loop(self, name: str, uses: str, status: str = "draft") -> None:
+        approved_by = "owner, records/x.md" if status == "active" else "none"
+        self.put(f"procedures/loop-{name}.md", loop(f"LOOP-{name.upper()}", uses, status, approved_by))
+
+    def test_known_references_pass(self) -> None:
+        self.put("procedures/reader.md", procedure(status="active", approved_by="owner, records/x.md"))
+        self.put_loop("task", "[PROC-READER]", "active")
+        self.put_loop("delivery", "[LOOP-TASK, PROC-READER]   # in order", "active")
+        self.assertEqual(cw.check_loops(self.coord), [])
+
+    def test_unknown_reference(self) -> None:
+        self.put_loop("task", "[PROC-NOWHERE]")
+        self.assert_one(cw.check_loops(self.coord), "uses unknown PROC-NOWHERE")
+
+    def test_a_loop_without_references(self) -> None:
+        for uses in ("[]", ""):
+            with self.subTest(uses=uses):
+                self.put_loop("task", uses)
+                self.assert_one(cw.check_loops(self.coord), "names nothing in 'uses'")
+
+    def test_active_loop_uses_a_file_that_is_not_active(self) -> None:
+        self.put("procedures/reader.md", procedure())
+        self.put_loop("task", "[PROC-READER]", "active")
+        self.assert_one(cw.check_loops(self.coord), "active but uses PROC-READER, which is draft")
+        self.put_loop("task", "[PROC-READER]", "draft")
+        self.assertEqual(cw.check_loops(self.coord), [])
+
+    def test_a_cycle_is_reported_once(self) -> None:
+        self.put_loop("a", "[LOOP-B]")
+        self.put_loop("b", "[LOOP-C]")
+        self.put_loop("c", "[LOOP-B]")
+        self.assert_one(cw.check_loops(self.coord), "LOOP-B -> LOOP-C -> LOOP-B")
+
+    def test_a_loop_that_uses_itself(self) -> None:
+        self.put_loop("a", "[LOOP-A]")
+        self.assert_one(cw.check_loops(self.coord), "LOOP-A -> LOOP-A")
+
+
+ROW = "F-261227-0001"
+
+
+class DeliveryTests(Ledger):
+    def rows(self, status: str = "in-progress", sc: str = "3 of 3", gate: str = "TestRun", tasks: str = f"[[{TASK}]] P01") -> list[str]:
+        self.put(f"work/{TASK}.md", work(status=status))
+        self.put(
+            "work/DELIVERY.md",
+            f"# x\n\n| {ROW} | y |\n\n## {ROW} name\n- **Task:** {tasks}\n- **SC:** {sc}\n- **Exit gate:** {gate}\n",
+        )
+        return cw.check_delivery(self.coord)
+
+    def test_a_complete_row_passes(self) -> None:
+        self.assertEqual(self.rows(), [])
+
+    def test_started_work_needs_sc_and_exit_gate(self) -> None:
+        for value in ("", "ยังไม่กำหนด", "ยังไม่กำหนดตัวเลข (ดู ROADMAP)"):
+            with self.subTest(value=value):
+                self.assert_one(self.rows(sc=value), f"{ROW} has started work but no SC")
+                self.assert_one(self.rows(gate=value), f"{ROW} has started work but no exit gate")
+
+    def test_the_owner_template_wording_is_read(self) -> None:
+        self.put(f"work/{TASK}.md", work(status="in-progress"))
+        self.put("work/DELIVERY.md", f"## {ROW} n\n- **Requirement:** CORE-001 / **Task:** [[{TASK}]]\n- **SC** (all works when): 3 of 3\n- **Exit gate:** x\n")
+        self.assertEqual(cw.check_delivery(self.coord), [])
+
+    def test_text_below_the_label_counts(self) -> None:
+        self.assertEqual(self.rows(sc="\n  1. 3 of 3 updates"), [])
+
+    def test_a_row_that_has_not_started_may_be_empty(self) -> None:
+        for status in ("planned", "dropped"):
+            with self.subTest(status=status):
+                self.assertEqual(self.rows(status=status, sc="", gate=""), [])
+
+    def test_a_task_without_a_work_file(self) -> None:
+        self.assert_one(self.rows(tasks=f"[[{TASK}]], [[T-261227-ffff]]"), "T-261227-ffff has no work file")
+
+    def test_no_delivery_file(self) -> None:
+        self.assertEqual(cw.check_delivery(self.coord), [])
+
+
+class QueueTests(Ledger):
+    def queue(self, *handoffs: str, status: str = "in-test") -> list[str]:
+        (self.coord / "handoffs").mkdir(exist_ok=True)
+        self.put(f"work/{TASK}.md", work(status=status))
+        for number, line in enumerate(handoffs):
+            self.put(f"handoffs/2026-12-27-tester-handoff-{number}.md", f"# x\n\n{line}\n")
+        return cw.check_queue(self.coord)
+
+    def test_one_handoff_passes(self) -> None:
+        self.assertEqual(self.queue(f"- Task: {TASK}"), [])
+
+    def test_no_handoff(self) -> None:
+        self.assert_one(self.queue(), f"{TASK} is in-test without a tester handoff")
+
+    def test_a_mention_in_other_text_does_not_count(self) -> None:
+        self.assert_one(self.queue(f"see {TASK}"), "without a tester handoff")
+
+    def test_two_handoffs(self) -> None:
+        self.assert_one(self.queue(f"- Task: {TASK}", f"- Task: T-261227-ffff, {TASK}"), "2 tester handoffs")
+
+    def test_the_combined_sheet_does_not_count(self) -> None:
+        self.assertEqual(self.queue(f"- Task: {TASK}"), [])
+        self.put("handoffs/2026-12-27-test-round-1.md", f"- Task: {TASK}\n")
+        self.assertEqual(cw.check_queue(self.coord), [])
+
+    def test_other_statuses_need_none(self) -> None:
+        self.assertEqual(self.queue(status="in-progress"), [])
+
+
 class CliTests(Ledger):
     def run_main(self, *argv: str) -> tuple[int, str]:
         out = io.StringIO()
@@ -174,6 +287,14 @@ class CliTests(Ledger):
         self.assertIn("unknown status", out)
         self.assertIn("1 problem(s)", out)
         self.assertEqual(self.run_main("--enforce")[0], 1)
+
+    def test_main_runs_the_loop_delivery_and_queue_checks(self) -> None:
+        self.put("procedures/loop-task.md", loop("LOOP-TASK", "[PROC-NOWHERE]"))
+        self.put(f"work/{TASK}.md", work(status="in-test"))
+        self.put("work/DELIVERY.md", f"## {ROW} n\n- **Task:** [[{TASK}]]\n- **SC:** 3\n- **Exit gate:**\n")
+        _, out = self.run_main()
+        for text in ("uses unknown", "no exit gate", "without a tester handoff", "3 problem(s)"):
+            self.assertIn(text, out)
 
     def test_a_missing_ledger_is_not_run(self) -> None:
         self.coord = self.coord / "nowhere"
