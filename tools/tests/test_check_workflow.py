@@ -89,6 +89,10 @@ class WorkFileTests(Ledger):
     def test_blocked_needs_a_reason(self) -> None:
         self.assert_one(self.work_problems(status="blocked", state="next:\nopen:\n"), "no reason for blocked")
 
+    def test_dropped_needs_a_reason(self) -> None:
+        self.assert_one(self.work_problems(status="dropped", state="next:\nopen:\n"), "no reason for dropped")
+        self.assertEqual(self.work_problems(status="dropped", state="next:\nopen: the owner chose P03 instead\n"), [])
+
     def test_a_defect_in_test_needs_a_confirmed_cause(self) -> None:
         for status in ("in-test", "accepted", "merged"):
             for cause in (

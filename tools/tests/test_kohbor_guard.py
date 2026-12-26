@@ -638,11 +638,11 @@ class AgentModelTests(Layout):
             self.assert_allowed(self.agent(subagent_type=name), name)
 
     def test_sonnet_and_haiku_pass(self) -> None:
-        for model in ("sonnet", "haiku"):
+        for model in ("sonnet", "haiku", "Sonnet", "claude-sonnet-5-6", "claude-haiku-5-5"):
             self.assert_allowed(self.agent(model=model), model)
 
     def test_inherit_and_unknown_models_are_denied(self) -> None:
-        for model in ("inherit", "default", "best"):
+        for model in ("inherit", "default", "best", "not-haiku", "sonnet-like", "x/sonnet"):
             self.assert_denied(self.agent(model=model), "agent-model", model)
 
     def test_top_needs_the_approval_file_of_that_task(self) -> None:

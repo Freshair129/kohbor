@@ -105,8 +105,8 @@ def check_work_files(coord: Path) -> list[str]:
             problems.append(f"{name}: unknown status {status!r}")
         if status in ("in-progress", "in-test") and not field(state, "next", STATE_KEYS):
             problems.append(f"{name}: no next step in STATE (status {status})")
-        if status == "blocked" and not field(state, "open", STATE_KEYS):
-            problems.append(f"{name}: no reason for blocked after 'open:' in STATE")
+        if status in ("blocked", "dropped") and not field(state, "open", STATE_KEYS):
+            problems.append(f"{name}: no reason for {status} after 'open:' in STATE")
         defect = re.search(r"\bTYPE:\s*defect\b", sections.get("ROUTE", ""))
         if defect and status in ("in-test", "accepted", "merged") and not cause_confirmed(sections.get("CAUSE", "")):
             problems.append(f"{name}: cause not confirmed (defect with status {status})")

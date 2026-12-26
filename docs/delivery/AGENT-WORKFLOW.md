@@ -252,7 +252,7 @@ Work file: `F:\kohbor-coord\work\<id>.md` (`coord:templates/WORK-ITEM.md.templat
 
 **Status:** `planned → in-progress → in-test → accepted → merged`, plus `blocked` (record what it waits for) and `dropped` (record why).
 - Failed test → back to `in-progress` with the reason in STATE. Work with nothing to try in the app skips `in-test` and `accepted`.
-- `dropped`: the reason goes in STATE; close the claim with `--status abandoned`.
+- `dropped`: the reason goes in STATE after `open:`; close the claim with `--status abandoned`.
 
 **STATE rules**
 1. Write at the end of each step and before a long wait; commit work in progress often within your authority. Quota ends without warning.
