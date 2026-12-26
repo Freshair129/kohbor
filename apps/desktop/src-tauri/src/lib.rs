@@ -2253,8 +2253,14 @@ pub fn run() {
 
 /// Stop every service, in the one order that quit and update install share. The installer ends the
 /// process without the `Exit` event, so a service that is not stopped here is lost on that path.
-/// May run off the main thread, and more than once (a failed install, then the exit).
+/// May run off the main thread. Runs once: a second caller (quit during an install, or the exit after
+/// a failed install) waits for the first, so the process cannot end while services still stop.
 fn shutdown_services(handle: &tauri::AppHandle) {
+    static DONE: std::sync::Once = std::sync::Once::new();
+    DONE.call_once_force(|_| stop_services_in_order(handle));
+}
+
+fn stop_services_in_order(handle: &tauri::AppHandle) {
     diag::stage(diag::Stage::Exiting);
     // One line before each step, flushed (bounded wait), so a hang on quit leaves the
     // name of the blocked step as the last `shutdown_step` line in the log.

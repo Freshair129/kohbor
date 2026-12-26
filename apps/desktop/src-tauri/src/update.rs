@@ -1209,6 +1209,10 @@ mod tests {
             .expect("update_install must not run on the main thread");
         let body = &command[..command.find("\n}\n").unwrap()];
         assert!(body.contains("crate::shutdown_services(&app)"));
+        // Quit during an install must wait for the running shutdown, not race it.
+        let host = include_str!("lib.rs").replace("\r\n", "\n");
+        let shutdown = host.split("\nfn shutdown_services(").nth(1).unwrap();
+        assert!(shutdown[..shutdown.find("\n}\n").unwrap()].contains("call_once"));
     }
 
     #[test]
