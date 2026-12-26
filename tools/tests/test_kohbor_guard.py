@@ -622,6 +622,59 @@ class SessionStartTests(Layout):
         self.assertIn("this session is the build desk", self.start(self.app, agent_type="kohbor-build-desk"))
 
 
+class AgentModelTests(Layout):
+    """CHK-1: a subagent call names a model; a top model needs the owner's approval file for the task."""
+
+    def agent(self, cwd: Path | None = None, **tool_input) -> str:
+        return self.call("Agent", {"description": "d", "prompt": "p", **tool_input}, cwd or self.app)
+
+    def test_a_call_without_a_model_is_denied(self) -> None:
+        self.assert_denied(self.agent(subagent_type="Explore"), "agent-model")
+        self.assert_denied(self.agent(), "agent-model")
+        self.assert_denied(self.call("Task", {"prompt": "p"}, self.app), "agent-model")
+
+    def test_kohbor_definitions_carry_their_own_model(self) -> None:
+        for name in ("kohbor-reader", "kohbor-implementer"):
+            self.assert_allowed(self.agent(subagent_type=name), name)
+
+    def test_sonnet_and_haiku_pass(self) -> None:
+        for model in ("sonnet", "haiku"):
+            self.assert_allowed(self.agent(model=model), model)
+
+    def test_top_needs_the_approval_file_of_that_task(self) -> None:
+        prompt = "TASK: T-261227-1a2b"
+        for model in ("opus", "fable", "claude-opus-5-6"):
+            self.assert_denied(self.agent(model=model, prompt=prompt), "agent-model", model)
+        write(self.coord / "approvals" / "top" / "T-261227-1a2b.md", "owner words")
+        self.assert_allowed(self.agent(model="opus", prompt=prompt))
+        self.assert_denied(self.agent(model="opus", prompt="TASK: T-261227-ffff"), "agent-model")
+
+    def test_a_definition_cannot_be_raised_to_top(self) -> None:
+        self.assert_denied(self.agent(subagent_type="kohbor-reader", model="opus"), "agent-model")
+
+    def test_a_fork_is_denied(self) -> None:
+        self.assert_denied(self.agent(subagent_type="fork", model="sonnet"), "agent-model")
+
+    def test_the_log_does_not_hold_the_prompt(self) -> None:
+        self.agent(prompt="PROMPT-MARKER")
+        self.assertEqual([row["rule"] for row in self.log()], ["agent-model"])
+        self.assertNotIn("PROMPT-MARKER", json.dumps(self.log()))
+
+    def test_other_projects_are_untouched(self) -> None:
+        self.assert_allowed(self.agent(cwd=self.other))
+        self.assert_allowed(self.agent(cwd=self.other, subagent_type="fork"))
+        self.assertEqual(self.log(), [])
+
+    def test_the_off_switch_covers_this_rule(self) -> None:
+        write(self.coord / "GUARD-OFF", "")
+        self.assert_allowed(self.agent())
+
+    def test_the_installed_matcher_covers_agent_calls(self) -> None:
+        self.assertRegex("Agent", helper.MATCHER)
+        self.assertRegex("Task", helper.MATCHER)
+        self.assertNotRegex("AgentOther", helper.MATCHER)
+
+
 class SettingsHelperTests(unittest.TestCase):
     def setUp(self) -> None:
         temp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
@@ -672,7 +725,7 @@ class SettingsHelperTests(unittest.TestCase):
             "mcp__plugin_desktop-commander_desktop-commander__start_process",
         ):
             self.assertTrue(re.search(helper.MATCHER, name), name)
-        for name in ("Read", "Grep", "Glob", "Agent", "mcp__linear__EditComment", "mcp__drive__create_file"):
+        for name in ("Read", "Grep", "Glob", "TaskStop", "mcp__linear__EditComment", "mcp__drive__create_file"):
             self.assertFalse(re.search(helper.MATCHER, name), name)
 
     def test_an_invalid_file_is_refused_and_left_alone(self) -> None:

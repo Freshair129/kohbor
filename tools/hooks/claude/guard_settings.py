@@ -19,7 +19,7 @@ import tempfile
 
 MARKER = "kohbor_guard.py"
 MATCHER = (
-    r"^(Bash|PowerShell|Monitor|Edit|Write|NotebookEdit|mcp__terminal__run_in_terminal|"
+    r"^(Bash|PowerShell|Monitor|Edit|Write|NotebookEdit|Agent|Task|mcp__terminal__run_in_terminal|"  # Task: old name of Agent
     r"mcp__.+__(write_file|edit_file|edit_block|create_directory|move_file|write_pdf|start_process|"
     r"interact_with_process))$"
 )

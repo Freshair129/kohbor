@@ -34,6 +34,11 @@ BUILD_DESK = "kohbor-build-desk"
 MAIN_BRANCH = "main"
 EXCERPT_LIMIT = 200
 MAX_DEPTH = 4
+# Subagent calls (CHK-1). Current docs name the tool `Agent`; `Task` is its older name and is matched too.
+AGENT_TOOLS = ("Agent", "Task")
+MODEL_IN_DEFINITION = ("kohbor-implementer", "kohbor-reader")
+TOP_MODELS = ("opus", "fable")
+TASK_ID = re.compile(r"T-\d{6}-[0-9a-f]{4}")
 
 DENY_TEXT = {
     "primary-checkout": (
@@ -49,6 +54,7 @@ DENY_TEXT = {
         "release and bundled desktop builds are made by the kohbor-build-desk session only. Use a debug build "
         "or tools/gate.py, or ask the build desk for a test exe."
     ),
+    "agent-model": "{detail} (docs/governance/AGENT-ROUTING.md sections 4 and 6.1).",
     "guard-error": (
         "the guard failed on this call and it looks like a protected write or a history rewrite, so it is "
         "stopped. Tell the owner; see guard-log in the coordination ledger."
@@ -834,12 +840,35 @@ def deny(guard: Guard, data: dict, rule: str, detail: str, excerpt: str) -> str:
     )
 
 
+def agent_call_problem(guard: Guard, tool_input: dict) -> str:
+    """Why this subagent call may not run ("" = allowed). Only the call's own fields are read."""
+    kind = str(tool_input.get("subagent_type") or "")
+    model = str(tool_input.get("model") or "").strip().lower()
+    if kind == "fork":
+        return "a fork keeps the caller's model; write a brief and name another subagent_type and a model"
+    if any(top in model for top in TOP_MODELS):
+        for task in TASK_ID.findall(str(tool_input.get("prompt") or "")):
+            if os.path.isfile(os.path.join(guard.coord, "approvals", "top", task + ".md")):
+                return ""
+        return (
+            f"model {model} is a top model: the owner approves it per task. Name the task id (T-yymmdd-xxxx) in "
+            "the prompt after approvals/top/<task id>.md in the ledger holds the owner's words"
+        )
+    if model or kind in MODEL_IN_DEFINITION:
+        return ""
+    return "a subagent call without a model inherits this session's model; pass model: haiku or sonnet"
+
+
 def evaluate(guard: Guard, data: dict) -> str:
     """The PreToolUse decision: a deny document, or "" to leave the call to the normal permission flow."""
     tool = str(data.get("tool_name") or "")
     tool_input = data.get("tool_input") if isinstance(data.get("tool_input"), dict) else {}
     cwd = resolve(data.get("cwd"), None, guard.home)
     in_scope = cwd is not None and guard.in_scope(cwd)
+    if tool in AGENT_TOOLS:
+        problem = agent_call_problem(guard, tool_input) if in_scope and not guard.off() else ""
+        excerpt = f"subagent_type={tool_input.get('subagent_type')} model={tool_input.get('model')}"
+        return deny(guard, data, "agent-model", problem, excerpt) if problem else ""
     shell_call = command_of(tool, tool_input, cwd, guard)
 
     if shell_call is None:
