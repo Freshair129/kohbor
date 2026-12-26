@@ -13,6 +13,8 @@ approval_status: "not_approved"
 
 # Agent Governance: delivery stages
 
+> **Scope.** This is the Governance set: the governor that the agent system works under. It is not the whole agent system. Each agent role's prompt, each agent's own workflow and the sub-workflows for smaller jobs are a separate set, designed to be used together with this one. A document in that set may add detail; it may not relax a rule here.
+
 This page defines the stages of a task and of a delivery when agents build Kohbor. It applies the SDP delivery strategy and the AGENTS.md work policy; where they differ, those documents win. The sprint plan is in SPRINT-ROADMAP.md.
 
 **Design goal (owner direction, 2026-11-11).** The lead spends as little of its quota as possible on reading source code. Workers read and write the code. The lead reads contracts, briefs, reports and gate results, and reads code only where [Agent Routing](../governance/AGENT-ROUTING.md) section 5 requires it.
