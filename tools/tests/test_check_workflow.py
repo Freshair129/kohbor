@@ -102,6 +102,16 @@ class WorkFileTests(Ledger):
                     problems = self.work_problems(status=status, route="TYPE: defect / CONTEXT: x", cause=cause)
                     self.assert_one(problems, "cause not confirmed")
 
+    def test_a_negated_or_unstated_cause_is_not_confirmed(self) -> None:
+        for text in ("hypothesis, not confirmed yet", "unconfirmed", "not classified; a source read only"):
+            with self.subTest(text=text):
+                cause = f"## CAUSE\nSymptom: x\nCause + evidence: {text}\n"
+                self.assert_one(self.work_problems(status="in-test", route="TYPE: defect", cause=cause), "cause not confirmed")
+
+    def test_a_link_to_an_rca_counts_as_a_cause(self) -> None:
+        cause = "## CAUSE\nSymptom: x\nCause + evidence: docs/rca/2026-12-27-freeze.md\n"
+        self.assertEqual(self.work_problems(status="in-test", route="TYPE: defect", cause=cause), [])
+
     def test_a_confirmed_cause_or_an_earlier_status_passes(self) -> None:
         cause = "## CAUSE\nSymptom: x\nCause + evidence: confirmed, the first hypothesis was wrong; log line 3\n"
         self.assertEqual(self.work_problems(status="in-test", route="TYPE: defect", cause=cause), [])

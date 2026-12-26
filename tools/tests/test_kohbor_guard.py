@@ -641,6 +641,10 @@ class AgentModelTests(Layout):
         for model in ("sonnet", "haiku"):
             self.assert_allowed(self.agent(model=model), model)
 
+    def test_inherit_and_unknown_models_are_denied(self) -> None:
+        for model in ("inherit", "default", "best"):
+            self.assert_denied(self.agent(model=model), "agent-model", model)
+
     def test_top_needs_the_approval_file_of_that_task(self) -> None:
         prompt = "TASK: T-261227-1a2b"
         for model in ("opus", "fable", "claude-opus-5-6"):

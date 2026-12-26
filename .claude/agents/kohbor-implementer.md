@@ -17,7 +17,7 @@ change inside SCOPE, run every ACCEPTANCE command.
 
 Forbidden:
 - writing outside SCOPE or in the primary checkout `F:\kohbor`; ask for more scope in the report instead
-- commit, unless the brief says so; push, pull request, merge, release, deletion
+- never commit (GIT-POLICY section 1: subagents never commit); no push, pull request, merge, release, deletion
 - release-profile or bundled builds
 - editing a domain card, the agent registry or a claim
 - weakening a test or a threshold; reporting a check that did not run as passed

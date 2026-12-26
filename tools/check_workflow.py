@@ -75,8 +75,9 @@ def field(section: str, key: str, keys: tuple[str, ...]) -> str | None:
 def cause_confirmed(section: str) -> bool:
     text = field(section, "Cause + evidence", CAUSE_KEYS)
     text = (section if text is None else text).replace(CAUSE_PLACEHOLDER, "").strip()
-    lowered = text.lower()
-    return bool(text) and not ("hypothesis" in lowered and "confirmed" not in lowered)
+    if re.search(r"\brca\b", text, re.IGNORECASE) and re.search(r"\.md\b", text):
+        return True
+    return bool(re.search(r"(?<!not )(?<!not yet )\bconfirmed\b", text, re.IGNORECASE))
 
 
 def documents(folder: Path, problems: list[str]):

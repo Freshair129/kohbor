@@ -38,6 +38,7 @@ MAX_DEPTH = 4
 AGENT_TOOLS = ("Agent", "Task")
 MODEL_IN_DEFINITION = ("kohbor-implementer", "kohbor-reader")
 TOP_MODELS = ("opus", "fable")
+WORK_MODELS = ("haiku", "sonnet")
 TASK_ID = re.compile(r"T-\d{6}-[0-9a-f]{4}")
 
 DENY_TEXT = {
@@ -854,9 +855,9 @@ def agent_call_problem(guard: Guard, tool_input: dict) -> str:
             f"model {model} is a top model: the owner approves it per task. Name the task id (T-yymmdd-xxxx) in "
             "the prompt after approvals/top/<task id>.md in the ledger holds the owner's words"
         )
-    if model or kind in MODEL_IN_DEFINITION:
+    if any(work in model for work in WORK_MODELS) or (not model and kind in MODEL_IN_DEFINITION):
         return ""
-    return "a subagent call without a model inherits this session's model; pass model: haiku or sonnet"
+    return "a subagent call without a named model inherits this session's model; pass model: haiku or sonnet"
 
 
 def evaluate(guard: Guard, data: dict) -> str:
