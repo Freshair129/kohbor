@@ -63,6 +63,8 @@ Not done: there is no stage between `account` and `setup_complete`, so `run-stat
 
 2026-12-24, debug build on Windows 11 with a separate data folder: a 12 s hang at `window_and_tray` was logged at 5,001 ms with its stack and as recovered at 12,011 ms; a simulated access violation left its record and the next start reported it; `dbghelp` named `simulate_fault` and `std::sys::thread::windows::sleep` from the logged offsets. Stack overflow and failed allocation are checked by child-process unit tests only. No release build was made.
 
+2026-12-26, start-up flush: unit test only (a line reaches the file without the periodic flush; it failed before the change), with the desktop library tests (2554 passed, 23 ignored) and `gate.py --rust-only`. Not tried against a real stall or in a packaged build.
+
 ## Privacy
 
 Local only; nothing is sent anywhere. Recorded: stage names, app version, exception code, allocation size and code addresses (module file names without folders). No memory contents, no minidump. This is not the consented `P-HEALTH` measurement and does not feed it.
