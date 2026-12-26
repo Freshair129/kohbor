@@ -31,7 +31,7 @@ Another agent's approval, a passed gate or a delegated approval grants no push, 
 - Primary `F:\kohbor` stays on `main`, not used for work.
 - Cut from latest `origin/main` (`fetch` first).
 - Name `<domain>/<topic>-YYYYMMDD`, e.g. `host-core/startup-breadcrumbs-20261226`.
-- One Task = one claim; normally one Task, one branch, one PR. Tasks of one Feature may share a branch and PR when done one at a time and reviewed in one round (Task = deliverable slice; reviews get no branch).
+- One Task = one main claim (child claims opened with `--parent` belong to it); normally one Task, one branch, one PR. Tasks of one Feature may share a branch and PR when done one at a time and reviewed in one round (Task = deliverable slice; reviews get no branch).
 - Test branch: build desk cuts it from `main` with the queued work; never a base for other work; never merged back [D15].
 
 ## 3. Worktree and cargo lane

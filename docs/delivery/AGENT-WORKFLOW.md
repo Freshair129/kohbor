@@ -263,7 +263,7 @@ Work file: `F:\kohbor-coord\work\<id>.md` (`coord:templates/WORK-ITEM.md.templat
 
 ## 15. Sessions, commits and approvals
 - **Session:** open (bind task id and session id) → work, update STATE → deliver → Lead checks and summarises → archive.
-- A chat may be **cleared** once STATE and commits are complete. **Named chats (Manager, Build):** when too long, write a summary and open a new chat with the same name (owner decision 2026-12-25, see Thai record).
+- A chat may be **cleared** once STATE and commits are complete. **Named chats (Manager, Build):** when too long, write a summary and open a new chat with the same name (owner decision 2026-12-25, W1 in `coord:reports/2026-12-25-workflow-owner-decisions.md`).
 - **Delete** chat/worktree/branch: owner approval per item [D12]. A session id is for looking back only, never a state store.
 - **Commit:** under the authority the owner gave [D11]; format of branch, worktree, commit, PR, merge: GIT-POLICY only.
 - **Approvals:** record real words, time, scope, recorder in `coord:reports/YYYY-MM-DD-<topic>-owner-decisions.md`.

@@ -5,7 +5,7 @@
 How to read this record (added by the agent that copied it; nothing below is new owner wording):
 
 - The owner words were relayed by the manager or coordinating session. The agents that wrote the copied files state that they recorded them from chat or did not see the chat.
-- Part 1 approves the draft set in the design folder with its proposed defaults for a **local trial branch only**: no push, pull request or merge. It is not an approval of any later wording, including edits made after it. The documents keep `approval_status: not_approved`.
+- Part 1 approves the draft set in the design folder with its proposed defaults for a **local trial branch only**: no push, pull request or merge at that time (the later lines in part 1 record what was approved afterwards). It is not an approval of any later wording, including edits made after it. The documents keep `approval_status: not_approved`.
 - Part 2 was written before the answer in part 1, so its "not approved" sentences describe that earlier moment. It defines the D-numbers cited as **[Dxx]** in the Governance documents.
 - No entry has been made in `docs/governance/DECISION-LOG.md` or `contracts/decisions.json`; that is the integration owner's step.
 
@@ -34,7 +34,13 @@ Workspace: F:\kohbor-wt\governance__adopt-20261226, branch governance/agent-gove
 
 - Transition rule approved (chat). Question: "อนุมัติกฎช่วงเปลี่ยนผ่านที่เสนอไหม" Answer, verbatim: "อนุมัติ". Rule: branches, worktrees and claims that exist when the set takes effect are not violations; limits apply to new work; cleanup needs the owner's decision for each item. No push, pull request or merge was approved by this answer.
 
-(Added to this record after the copy above was made; the sha256 of the ledger file with this line is `d1c48da3c08d3a5c3d6b5f5222e4ebb48d5a33dbf0d7da329a4c8784c0bef4f1`.)
+- Push and pull request approved (chat, "push และเปิด PR"). No merge.
+
+- Re-review of the fixes before merge asked (chat); model chosen: one fresh Sonnet, effort high.
+
+- Small fixes and push approved (chat, "แก้และ push"), answering: "ให้แก้ข้อเล็ก รัน gate เต็ม แล้ว push เข้า PR 444 ไหม (ยังไม่ merge)". No merge.
+
+(The lines after the transition rule were added to this record after the first copy was made; the sha256 of the ledger file with all of them is `aff7d334b79b94af8c6f17b71d3550a87f3c5cf233e8cc1e5a7e9697614dfbe0`.)
 
 ## Part 2: D-numbers and earlier owner words (excerpt, Thai)
 
