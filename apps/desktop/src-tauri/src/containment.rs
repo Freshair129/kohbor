@@ -1,7 +1,8 @@
 //! Process containment and resource sampling (CORE-002, QUALITY-002, SDD §14).
 //!
 //! The job is created and the host assigned to it before any WebView or helper
-//! process exists; children inherit membership (no breakaway flags are set).
+//! process exists; children inherit membership. Breakaway is allowed only while the update
+//! installer starts (`set_child_breakaway`), after every service has stopped.
 
 use std::sync::OnceLock;
 
@@ -101,19 +102,10 @@ mod imp {
         }
 
         fn configure_limits(&mut self) -> Result<(), ()> {
-            let job = self.job.as_ref().ok_or(())?.0;
-            unsafe {
-                let mut ext = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
-                ext.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-                SetInformationJobObject(
-                    job,
-                    JobObjectExtendedLimitInformation,
-                    &ext as *const _ as *const c_void,
-                    size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
-                )
-                .map_err(|_| ())?;
-            }
-            Ok(())
+            set_limits(
+                self.job.as_ref().ok_or(())?.0,
+                JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+            )
         }
 
         fn assign(&mut self) -> Result<(), ()> {
@@ -125,6 +117,20 @@ mod imp {
         }
     }
 
+    fn set_limits(job: HANDLE, flags: JOB_OBJECT_LIMIT) -> Result<(), ()> {
+        let mut ext = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+        ext.BasicLimitInformation.LimitFlags = flags;
+        unsafe {
+            SetInformationJobObject(
+                job,
+                JobObjectExtendedLimitInformation,
+                &ext as *const _ as *const c_void,
+                size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
+            )
+            .map_err(|_| ())
+        }
+    }
+
     /// Create, configure and join the job. Must run before the WebView is created.
     pub fn establish() -> Result<(), &'static str> {
         let mut backend = RealBackend::default();
@@ -133,6 +139,18 @@ mod imp {
             let _ = JOB.set(job);
         }
         Ok(())
+    }
+
+    /// Let new child processes start outside the job (`true`), or contain them again (`false`).
+    /// Only for the update installer, which must outlive this process. The kill-on-close limit and
+    /// the CPU cap stay, and processes already in the job stay in it.
+    #[cfg_attr(not(feature = "updater"), allow(dead_code))]
+    pub fn set_child_breakaway(allowed: bool) -> Result<(), ()> {
+        let mut flags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        if allowed {
+            flags |= JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK;
+        }
+        set_limits(job().ok_or(())?, flags)
     }
 
     fn job() -> Option<HANDLE> {
@@ -204,6 +222,10 @@ mod imp {
     pub fn establish() -> Result<(), &'static str> {
         Err("unsupported-platform")
     }
+    #[cfg_attr(not(feature = "updater"), allow(dead_code))]
+    pub fn set_child_breakaway(_: bool) -> Result<(), ()> {
+        Err(())
+    }
     pub fn cpu_time_100ns() -> Option<u64> {
         None
     }
@@ -216,6 +238,8 @@ mod imp {
 }
 
 pub use imp::establish;
+#[cfg(any(feature = "updater", test))]
+pub(crate) use imp::set_child_breakaway;
 
 /// Per-second sampler state: normalized CPU from job accounting deltas.
 pub struct Sampler {
@@ -469,5 +493,105 @@ mod tests {
             !t.update(&s(Some(1.0), u64::MAX)),
             "no memory limit exists: a large Working Set must not throttle"
         );
+    }
+}
+
+#[cfg(all(test, windows))]
+mod breakaway_tests {
+    use super::{establish, set_child_breakaway};
+    use std::path::Path;
+    use std::process::{Command, Stdio};
+    use std::time::{Duration, Instant};
+    use windows::Win32::Foundation::{CloseHandle, WAIT_TIMEOUT};
+    use windows::Win32::System::Threading::{
+        OpenProcess, TerminateProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
+    };
+
+    const OUTPUT_ENV: &str = "KOHBOR_TEST_JOB_OWNER_OUTPUT";
+
+    fn start_child() -> u32 {
+        Command::new("ping.exe")
+            .args(["-n", "60", "127.0.0.1"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap()
+            .id()
+    }
+
+    /// Whether the process ends within `wait`.
+    fn ends_within(pid: u32, wait: Duration) -> bool {
+        // SAFETY: the handle is closed below.
+        unsafe {
+            let Ok(process) = OpenProcess(PROCESS_SYNCHRONIZE, false, pid) else {
+                return true;
+            };
+            let result = WaitForSingleObject(process, wait.as_millis() as u32);
+            let _ = CloseHandle(process);
+            result != WAIT_TIMEOUT
+        }
+    }
+
+    fn end(pid: u32) {
+        // SAFETY: the handle is closed below; the pid is a child that this test started.
+        unsafe {
+            if let Ok(process) = OpenProcess(PROCESS_TERMINATE, false, pid) {
+                let _ = TerminateProcess(process, 0);
+                let _ = CloseHandle(process);
+            }
+        }
+    }
+
+    /// Not a check of its own: the process that the test below starts. It joins the real job, so
+    /// the test runner never does.
+    #[test]
+    fn job_owner_process() {
+        let Some(output) = std::env::var_os(OUTPUT_ENV) else {
+            return;
+        };
+        establish().unwrap();
+        let before = start_child();
+        set_child_breakaway(true).unwrap();
+        let allowed = start_child();
+        set_child_breakaway(false).unwrap();
+        let after = start_child();
+        std::fs::write(Path::new(&output), format!("{before} {allowed} {after}")).unwrap();
+        // The process end closes the only job handle, as it does when the installer has started.
+        std::process::exit(0);
+    }
+
+    #[test]
+    fn only_a_child_started_during_breakaway_survives_the_app() {
+        let output =
+            std::env::temp_dir().join(format!("kohbor-breakaway-{}.txt", std::process::id()));
+        let status = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "containment::breakaway_tests::job_owner_process",
+                "--test-threads=1",
+            ])
+            .env(OUTPUT_ENV, &output)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .unwrap();
+        let pids = std::fs::read_to_string(&output).expect("the job owner started its children");
+        let _ = std::fs::remove_file(&output);
+        let pids: Vec<u32> = pids.split(' ').map(|pid| pid.parse().unwrap()).collect();
+
+        let started = Instant::now();
+        let before_ended = ends_within(pids[0], Duration::from_secs(10));
+        let after_ended = ends_within(pids[2], Duration::from_secs(10));
+        let allowed_ended = ends_within(pids[1], Duration::from_secs(1));
+        let elapsed = started.elapsed();
+        pids.iter().copied().for_each(end);
+
+        assert!(status.success());
+        assert!(elapsed < Duration::from_secs(30), "ping itself had ended");
+        assert!(before_ended, "a child started before must end with the app");
+        assert!(!allowed_ended, "the installer must outlive the app");
+        assert!(after_ended, "containment must return after a failed start");
     }
 }

@@ -357,19 +357,21 @@ impl<B: UpdateBackend> UpdateController<B> {
 
     /// `install`, plus `recover` when the installer did not start after `stop_services` had
     /// already stopped the app: nothing works any more, so the caller must end or restart it.
+    /// `before_launch` runs last; its error skips the installer and also leads to `recover`.
     #[cfg_attr(not(feature = "updater"), allow(dead_code))]
     pub(crate) fn install_or_recover(
         &self,
         confirm: bool,
         safety: impl Into<Safety>,
         stop_services: impl FnOnce() -> BackendResult<()>,
+        before_launch: impl FnOnce() -> BackendResult<()>,
         recover: impl FnOnce(&'static str),
     ) -> Value {
         let stopped = std::cell::Cell::new(false);
         let reply = self.install(confirm, safety, || {
             stop_services()?;
             stopped.set(true);
-            Ok(())
+            before_launch()
         });
         if let Some(reason) = self.failure().filter(|_| stopped.get()) {
             recover(reason);
@@ -1183,6 +1185,7 @@ mod tests {
                     crate::hud::stop_shared(&hud);
                     Ok(())
                 },
+                || Ok(()),
                 |_| panic!("the installer started"),
             );
             let _ = done_tx.send(());
@@ -1219,9 +1222,27 @@ mod tests {
                 steps.lock().unwrap().push("stopped");
                 Ok(())
             },
+            || Ok(()),
             |reason| steps.lock().unwrap().push(reason),
         );
         assert_eq!(*steps.lock().unwrap(), ["stopped", BACKEND_UNAVAILABLE]);
+        assert_eq!(state(&reply), "failed");
+    }
+
+    /// An installer that would be killed with the app is never started.
+    #[test]
+    fn refused_breakaway_skips_the_installer_and_recovers() {
+        let (controller, calls) = ready_controller(Ok(()));
+        let recovered = Mutex::new(Vec::new());
+        let reply = controller.install_or_recover(
+            true,
+            false,
+            || Ok(()),
+            || Err(BACKEND_UNAVAILABLE),
+            |reason| recovered.lock().unwrap().push(reason),
+        );
+        assert_eq!(calls.installs.load(AtomicOrdering::SeqCst), 0);
+        assert_eq!(*recovered.lock().unwrap(), [BACKEND_UNAVAILABLE]);
         assert_eq!(state(&reply), "failed");
     }
 
@@ -1230,15 +1251,16 @@ mod tests {
         // The backend would fail: only the missing stop keeps recovery from running.
         let recover = |_: &'static str| panic!("services were not stopped");
         let (controller, calls) = ready_controller(Err(BACKEND_UNAVAILABLE));
-        controller.install_or_recover(false, false, || Ok(()), recover);
-        controller.install_or_recover(true, true, || Ok(()), recover);
+        controller.install_or_recover(false, false, || Ok(()), || Ok(()), recover);
+        controller.install_or_recover(true, true, || Ok(()), || Ok(()), recover);
         for refusal in [MATCH_ACTIVE, MEDIA_BUSY] {
-            let reply = controller.install_or_recover(true, false, || Err(refusal), recover);
+            let reply =
+                controller.install_or_recover(true, false, || Err(refusal), || Ok(()), recover);
             assert_eq!(state(&reply), "ready");
         }
-        controller.install_or_recover(true, false, || Err(BAD_RESPONSE), recover);
+        controller.install_or_recover(true, false, || Err(BAD_RESPONSE), || Ok(()), recover);
         // The state is now `failed`: a second press is refused and must not recover either.
-        controller.install_or_recover(true, false, || Ok(()), recover);
+        controller.install_or_recover(true, false, || Ok(()), || Ok(()), recover);
         assert_eq!(calls.installs.load(AtomicOrdering::SeqCst), 0);
     }
 

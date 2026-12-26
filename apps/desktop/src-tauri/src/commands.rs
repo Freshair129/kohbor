@@ -1245,12 +1245,34 @@ pub(crate) fn update_install(
         crate::shutdown_services(&app);
         Ok(())
     };
-    let reply =
-        state
-            .updater
-            .install_or_recover(confirm, update_safety(&state), stop_services, |_| {
-                close_after_failed_install(&app)
-            });
+    let reply = state.updater.install_or_recover(
+        confirm,
+        update_safety(&state),
+        stop_services,
+        || {
+            // The app's job ends its members with this process, so the installer must start
+            // outside it. If Windows refuses, do not start an installer that would be killed.
+            crate::containment::set_child_breakaway(true).map_err(|()| {
+                crate::log_warn!(
+                    "update",
+                    "breakaway_refused",
+                    "installer cannot outlive the app; not started"
+                );
+                crate::update::BACKEND_UNAVAILABLE
+            })
+        },
+        |_| {
+            // First, so that nothing else can start outside the job (CORE-002).
+            if crate::containment::set_child_breakaway(false).is_err() {
+                crate::log_warn!(
+                    "update",
+                    "breakaway_not_withdrawn",
+                    "job limits could not be restored; the app closes"
+                );
+            }
+            close_after_failed_install(&app);
+        },
+    );
     log_update_action("update_install", &reply);
     Ok(reply)
 }
