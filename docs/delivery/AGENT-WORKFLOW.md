@@ -199,7 +199,7 @@ Rules:
 4. Design boards carry a header with the commit they were checked against and a link to `CURRENT-GAP.md`. A board with no header is treated as stale.
 5. A doc agent cannot close a decision, change a requirement, threshold or scope, or mark a board approved. DEC-VISUALS stays owner-only.
 6. A drift check runs after the merges of each test round (at the weekly delivery review if no round ran) and before an evidence build freeze (frozen build against boards and cards), report only.
-7. Standing drift checker for UI docs: the permanent read-only agent `Frontend Steward` (named in the OpenBot agent registry `coord:registry/openbot-roster.md`; AGENT-REGISTRY here lists roles and routes only).
+7. Standing drift checker for UI docs: the permanent read-only agent `Frontend Steward` (named in the agent roster `coord:registry/agent-roster.json`; AGENT-REGISTRY here lists roles and routes only).
 
 Not yet built: no tool checks board-vs-app drift automatically (`find_feature.py` and the ownership gate are planned in DEC-DOCS-STRUCTURE-20261201).
 
