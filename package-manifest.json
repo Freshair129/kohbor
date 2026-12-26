@@ -18383,8 +18383,8 @@
     },
     {
       "path": "docs/delivery/AGENT-WORKFLOW.md",
-      "bytes": 32940,
-      "sha256": "6f71b017a11bcc9e707447de79b0bc8f1a600beb633b2c126b7e45e8323fce02"
+      "bytes": 33329,
+      "sha256": "387b7fdc1a5a0f6f3875be368ed6917e7adda32ced03ab249ad688983ddb0985"
     },
     {
       "path": "docs/delivery/M0-PLAN.md",
@@ -19113,8 +19113,8 @@
     },
     {
       "path": "docs/governance/AGENT-CONTROLS.md",
-      "bytes": 14543,
-      "sha256": "64c9f6c40d1f1edf2f9690803de2a0e34eb1c1fdd9481e24faee8ad804b1f851"
+      "bytes": 14732,
+      "sha256": "f1331cc6166fac1ce503bab50320a0d69d121890b10b8dcce2fc2910a544beec"
     },
     {
       "path": "docs/governance/AGENT-REGISTRY-DESIGN.md",
@@ -19133,8 +19133,8 @@
     },
     {
       "path": "docs/governance/AGENT-ROUTING.md",
-      "bytes": 12976,
-      "sha256": "7e2fe3dd14e6e48bf818e89762d62bc422656559370b0ab696e8493c4d29dc37"
+      "bytes": 14248,
+      "sha256": "136946ddb39ef128566b5b42f3766b3362afb8662fafa5d0eb261d88807679a3"
     },
     {
       "path": "docs/governance/CHANGELOG.md",
@@ -19148,8 +19148,8 @@
     },
     {
       "path": "docs/governance/DOC-STRUCTURE.md",
-      "bytes": 13418,
-      "sha256": "8fcd1054362b69dce26ec3f56f3e487223abbe6de962fbccbf3d2b9d8a689ca8"
+      "bytes": 13947,
+      "sha256": "f67ba29c4a8540776c8118591d8a99592a2150963f486c00e05184524450b9be"
     },
     {
       "path": "docs/governance/DOCUMENT-CONTROL.md",
@@ -20558,8 +20558,8 @@
     },
     {
       "path": "tools/agent/review-brief.txt",
-      "bytes": 1599,
-      "sha256": "8232df1adf54e0814641b5020a638bf293f04ff33f68e7deaae3d50611fde6c2"
+      "bytes": 1810,
+      "sha256": "1f1c5cfb565605842d3e30d4b59f65adf9c82760602a42815baf2c4f01433785"
     },
     {
       "path": "tools/agent/worker-report.schema.json",
@@ -20608,13 +20608,13 @@
     },
     {
       "path": "tools/check_claim_scope.py",
-      "bytes": 27805,
-      "sha256": "1c3992a32f18de1da441e31c2147ce204085d535620714c9b0447a6acf246400"
+      "bytes": 30161,
+      "sha256": "7df1e6a13990c9d7da9dba54461a516a41304ca8935c750c46abc8af57cc8758"
     },
     {
       "path": "tools/check_workflow.py",
-      "bytes": 6937,
-      "sha256": "b95d77079da532cfce0889d1327b4ca0367f3d8ad1ebaf38f833092d5c2a19e0"
+      "bytes": 11381,
+      "sha256": "b66d72c900d98cdb9fc30f014b1cd5a59fde9db63b3eb25e7ab5b09eb29688a5"
     },
     {
       "path": "tools/claim.py",
@@ -21043,13 +21043,13 @@
     },
     {
       "path": "tools/tests/test_check_claim_scope.py",
-      "bytes": 26873,
-      "sha256": "d0374ad8cb8cd2eb11b5ca1404bf4732bdda12a3cb358c8c323051c9d543ebd8"
+      "bytes": 31378,
+      "sha256": "42931f6b99113bc0a75c8861115d6b901cc9cdcd97b52b3cb83f76820611d457"
     },
     {
       "path": "tools/tests/test_check_workflow.py",
-      "bytes": 8686,
-      "sha256": "d809ab99e64795ba7203d0f561b11dc844c9ad6e726979aa410e079e6675c0d8"
+      "bytes": 14549,
+      "sha256": "ceffb6a5989eca590f5000d11d07bd01aa4a4010e733ecf62606648be6e1d01e"
     },
     {
       "path": "tools/tests/test_claim_and_who.py",
@@ -21203,8 +21203,8 @@
     },
     {
       "path": "tools/tests/test_validate_agents.py",
-      "bytes": 33075,
-      "sha256": "6decc95c5dfec0d67edcaa4efc28f0548e41e95ab974851f00b9e07b97c62c7c"
+      "bytes": 33721,
+      "sha256": "34e4b649e6eeaff9963cb70d9cdb4cc24d0070d21154f98f88b10c18e38daabb"
     },
     {
       "path": "tools/tests/test_validate_domains.py",
@@ -21223,8 +21223,8 @@
     },
     {
       "path": "tools/validate_agents.py",
-      "bytes": 41395,
-      "sha256": "82aaadf00687431ee660980654016e05def295bdf84e90ee4c3d3a729465e4a5"
+      "bytes": 41663,
+      "sha256": "a716d89067066495c978259081129dd64be05c7944861248600c81d72c0e2d89"
     },
     {
       "path": "tools/validate_domains.py",
