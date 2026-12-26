@@ -43,11 +43,13 @@
   };
   // A request that got no answer at all, unlike an answer that says no.
   function noAnswer() { throw new Error(navigator.onLine === false ? 'offline' : 'blocked'); }
-  // Any answer counts, so the reply is not read. A silent network counts as no answer after 8 seconds.
+  // Only a definite failure to connect stops the player. Any answer counts, so the reply is not read, and
+  // a network that is still silent after 15 seconds may only be slow: go on to Google.
   function reachable() {
-    var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 8000);
-    return fetch(SB + '/auth/v1/health', { mode: 'no-cors', credentials: 'omit', cache: 'no-store', signal: stop.signal })
-      .then(function () { clearTimeout(timer); }, function () { clearTimeout(timer); noAnswer(); });
+    return Promise.race([
+      fetch(SB + '/auth/v1/health', { mode: 'no-cors', credentials: 'omit', cache: 'no-store' }).catch(noAnswer),
+      new Promise(function (resolve) { setTimeout(resolve, 15000); })
+    ]);
   }
   var accountShown = null, token = null, accountName = null;
   function accountSay(key) { accountShown = key; $('rgAccountMsg').textContent = key ? (ACCOUNT_TEXT[key] || ACCOUNT_TEXT.unavailable)[lang] : ''; }
@@ -101,8 +103,11 @@
   function say(key) { shown = key; $('rgMsg').textContent = key ? TEXT[key][lang] : ''; }
 
   var agree = $('rgAgree'), go = $('rgGoogle');
+  var working = false;
   function busy(on) {
+    working = on;
     $('rgSpin').hidden = !on;
+    agree.disabled = on;
     go.disabled = on || !agree.checked;
     go.setAttribute('aria-busy', String(on));
   }
@@ -140,10 +145,10 @@
     return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
-  agree.addEventListener('change', function () { go.disabled = !agree.checked; });
+  agree.addEventListener('change', function () { go.disabled = working || !agree.checked; });
 
   go.addEventListener('click', function () {
-    if (!agree.checked) return;
+    if (working || !agree.checked) return;
     if (!window.crypto || !crypto.subtle) { say('nocrypto'); return; }
     var verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
     store.set(window.sessionStorage, VERIFIER, verifier);
@@ -152,6 +157,7 @@
     crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (d) {
       return reachable().then(function () { return d; });
     }).then(function (d) {
+      if (!agree.checked) { busy(false); say(null); return; }
       var redirect = location.origin + location.pathname;
       location.assign(SB + '/auth/v1/authorize?provider=google' +
         '&redirect_to=' + encodeURIComponent(redirect) +

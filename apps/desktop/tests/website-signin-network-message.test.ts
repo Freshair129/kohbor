@@ -8,7 +8,8 @@ import { runInNewContext } from "node:vm";
 
 type Handler = (event: unknown) => void;
 
-function openPage(script: string, search: string, fetchStub: (url: string) => Promise<unknown>, onLine = true) {
+function openPage(script: string, search: string, fetchStub: (url: string) => Promise<unknown>, onLine = true,
+  startTimer: (run: () => void, ms: number) => unknown = setTimeout) {
   const elements = new Map<string, Record<string, unknown>>();
   const handlers = new Map<string, Handler>();
   const element = (id: string) => {
@@ -25,7 +26,7 @@ function openPage(script: string, search: string, fetchStub: (url: string) => Pr
   const storage = { getItem: () => "en", setItem() {}, removeItem() {} };
   const window = { localStorage: storage, sessionStorage: storage, crypto, addEventListener() {} };
   runInNewContext(readFileSync(new URL(`../../website/js/${script}`, import.meta.url), "utf8"), {
-    window, ...window, URLSearchParams, URL, TextEncoder, Uint8Array, btoa, setTimeout, clearTimeout, AbortController,
+    window, ...window, URLSearchParams, URL, TextEncoder, Uint8Array, btoa, setTimeout: startTimer, clearTimeout, AbortController,
     navigator: { onLine }, fetch: fetchStub, history: { replaceState() {} },
     location: { search, hash: "", origin: "https://site.test", pathname: "/x.html", assign: (url: string) => left.push(url) },
     document: {
@@ -79,6 +80,47 @@ test("register: any answer from the service, even a refusal, continues to Google
   await settle();
   assert.equal(page.left.length, 1);
   assert.match(page.left[0], /\/auth\/v1\/authorize\?provider=google/);
+});
+
+test("register: taking the agreement back while the service is checked stops the redirect", async () => {
+  let answer = (_: unknown) => {};
+  let checks = 0;
+  const page = openPage("register.js", "", () => { checks += 1; return new Promise((resolve) => { answer = resolve; }); });
+  const agree = page.element("rgAgree"), go = page.element("rgGoogle");
+  page.fire("rgGoogle:click");
+  await settle();
+  const locked = agree.disabled;
+  agree.checked = false;
+  page.fire("rgAgree:change");
+  answer({});
+  await settle();
+  assert.deepEqual(page.left, [], "no redirect without the agreement");
+  assert.equal(locked, true, "the agreement cannot be changed during the check");
+  assert.equal(agree.disabled, false);
+  assert.equal(go.disabled, true);
+
+  agree.checked = true;
+  page.fire("rgAgree:change");
+  page.fire("rgGoogle:click");
+  await settle();
+  page.fire("rgAgree:change");
+  assert.equal(go.disabled, true, "a change of the tick must not enable the button during the check");
+  page.fire("rgGoogle:click");
+  await settle();
+  assert.equal(checks, 2, "one check for each start, never two at a time");
+});
+
+test("register: a slow network is not called blocked and may continue to Google", async () => {
+  const timers: { run: () => void; ms: number }[] = [];
+  const page = openPage("register.js", "", () => new Promise(() => {}), true,
+    (run, ms) => { timers.push({ run, ms }); return 0; });
+  page.fire("rgGoogle:click");
+  await settle();
+  assert.deepEqual(page.left, []);
+  assert.deepEqual(timers.map((timer) => timer.ms), [15_000]);
+  timers[0].run();
+  await settle();
+  assert.equal(page.left.length, 1);
 });
 
 test("register: coming back from Google on a blocked network says why", async () => {
