@@ -89,18 +89,18 @@ test("register: taking the agreement back while the service is checked stops the
   const agree = page.element("rgAgree"), go = page.element("rgGoogle");
   page.fire("rgGoogle:click");
   await settle();
-  const locked = agree.disabled;
+  assert.notEqual(agree.disabled, true, "the agreement can be taken back during the check");
   agree.checked = false;
   page.fire("rgAgree:change");
-  answer({});
-  await settle();
-  assert.deepEqual(page.left, [], "no redirect without the agreement");
-  assert.equal(locked, true, "the agreement cannot be changed during the check");
-  assert.equal(agree.disabled, false);
-  assert.equal(go.disabled, true);
-
+  assert.equal(page.element("rgSpin").hidden, true, "taking it back ends the wait at once");
+  assert.equal(page.element("rgMsg").textContent, "");
   agree.checked = true;
   page.fire("rgAgree:change");
+  assert.equal(go.disabled, false, "the player may start again");
+  answer({});
+  await settle();
+  assert.deepEqual(page.left, [], "an ended check never redirects, even when the box is ticked again");
+
   page.fire("rgGoogle:click");
   await settle();
   page.fire("rgAgree:change");
@@ -127,4 +127,29 @@ test("register: coming back from Google on a blocked network says why", async ()
   const page = openPage("register.js", "?code=synthetic", refused);
   await settle();
   assert.match(String(page.element("rgMsg").textContent), /another network/);
+});
+
+test("register: taking the agreement back after Google sends nothing to the test queue", async () => {
+  const asked: string[] = [];
+  let answer = (_: unknown) => {};
+  const page = openPage("register.js", "?code=synthetic", (url: unknown) => {
+    asked.push(String(url));
+    return new Promise((resolve) => { answer = resolve; });
+  });
+  await settle();
+  const agree = page.element("rgAgree");
+  agree.checked = false;
+  page.fire("rgAgree:change");
+  answer({ ok: true, json: async () => ({ access_token: "synthetic" }) });
+  await settle();
+  assert.equal(asked.length, 1, asked.join(" "));
+  assert.match(asked[0], /grant_type=pkce/);
+  assert.equal(page.element("rgMsg").textContent, "");
+});
+
+test("register: the agreement is fixed once the data is being sent", async () => {
+  const page = openPage("register.js", "?code=synthetic", (url: unknown) => String(url).includes("grant_type=pkce")
+    ? Promise.resolve({ ok: true, json: async () => ({ access_token: "synthetic" }) }) : new Promise(() => {}));
+  await settle();
+  assert.equal(page.element("rgAgree").disabled, true);
 });

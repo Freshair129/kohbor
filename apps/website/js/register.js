@@ -103,11 +103,11 @@
   function say(key) { shown = key; $('rgMsg').textContent = key ? TEXT[key][lang] : ''; }
 
   var agree = $('rgAgree'), go = $('rgGoogle');
-  var working = false;
+  var working = false, start = 0;
   function busy(on) {
     working = on;
+    if (!on) agree.disabled = false;
     $('rgSpin').hidden = !on;
-    agree.disabled = on;
     go.disabled = on || !agree.checked;
     go.setAttribute('aria-busy', String(on));
   }
@@ -145,24 +145,32 @@
     return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
-  agree.addEventListener('change', function () { go.disabled = working || !agree.checked; });
+  // The agreement can be taken back until the data is sent; that ends whatever is still waiting.
+  agree.addEventListener('change', function () {
+    if (working && !agree.checked) { start += 1; busy(false); say(null); }
+    go.disabled = working || !agree.checked;
+  });
 
   go.addEventListener('click', function () {
     if (working || !agree.checked) return;
     if (!window.crypto || !crypto.subtle) { say('nocrypto'); return; }
     var verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
     store.set(window.sessionStorage, VERIFIER, verifier);
+    var mine = start += 1;
     busy(true);
     say('redirect');
     crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (d) {
       return reachable().then(function () { return d; });
     }).then(function (d) {
-      if (!agree.checked) { busy(false); say(null); return; }
+      if (mine !== start) return;
       var redirect = location.origin + location.pathname;
       location.assign(SB + '/auth/v1/authorize?provider=google' +
         '&redirect_to=' + encodeURIComponent(redirect) +
         '&code_challenge=' + b64url(new Uint8Array(d)) + '&code_challenge_method=s256');
-    }).catch(function (e) { busy(false); say(e && (e.message === 'blocked' || e.message === 'offline') ? e.message : 'nocrypto'); });
+    }).catch(function (e) {
+      if (mine !== start) return;
+      busy(false); say(e && (e.message === 'blocked' || e.message === 'offline') ? e.message : 'nocrypto');
+    });
   });
 
   // A page restored from the back/forward cache after leaving for Google must not stay stuck on "Going to Google…".
@@ -180,6 +188,7 @@
   store.del(window.sessionStorage, VERIFIER);
   if (!verifier) { say('expired'); return; }
   agree.checked = true;
+  var joining = start += 1;
   busy(true);
   say('working');
 
@@ -191,6 +200,8 @@
   }).catch(noAnswer).then(function (res) {
     return res.json().catch(function () { return {}; }).then(function (s) {
       if (!res.ok || !s || typeof s.access_token !== 'string') throw new Error('signin');
+      if (joining !== start) return;
+      agree.disabled = true;
       var email = s.user && typeof s.user.email === 'string' ? s.user.email : null;
       return fetch(SB + '/functions/v1/alpha-waitlist', {
         method: 'POST',
@@ -210,5 +221,5 @@
         });
       });
     });
-  }).catch(function (e) { busy(false); say(e && e.message === 'signin' ? 'expired' : e && (e.message === 'blocked' || e.message === 'offline') ? e.message : 'unavailable'); });
+  }).catch(function (e) { if (joining !== start) return; busy(false); say(e && e.message === 'signin' ? 'expired' : e && (e.message === 'blocked' || e.message === 'offline') ? e.message : 'unavailable'); });
 })();
