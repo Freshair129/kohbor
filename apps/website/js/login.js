@@ -16,6 +16,8 @@
     wait: { th: 'กำลังตรวจ…', en: 'Checking…' },
     bad_credentials: { th: 'ชื่อบัญชีหรือรหัสผ่านไม่ถูกต้อง', en: 'The account name or password is not right.' },
     too_many: { th: 'ลองบ่อยเกินไป รอสักครู่', en: 'Too many tries. Wait a while.' },
+    offline: { th: 'เครื่องนี้ไม่ได้ต่ออินเทอร์เน็ต ต่อแล้วลองอีกครั้ง', en: 'This device is not connected to the internet. Connect and try again.' },
+    blocked: { th: 'เครือข่ายนี้ติดต่อระบบบัญชีเกาะเบาะไม่ได้ ลองเครือข่ายอื่น เช่น เน็ตมือถือ', en: 'This network does not reach the Kohbor account service. Try another network, such as your phone\'s.' },
     unavailable: { th: 'ระบบบัญชีไม่ตอบ ลองใหม่', en: 'The account service did not answer. Try again.' }
   };
   // The language: what the app asked for (?lang=), else what was last chosen on this site, else Thai.
@@ -52,6 +54,9 @@
       headers: { 'content-type': 'application/json', apikey: KEY },
       body: JSON.stringify({ login: login, password: password, challenge: challenge }),
       credentials: 'omit'
+    }).catch(function () {
+      // No answer at all, unlike an answer that says no.
+      throw new Error(navigator.onLine === false ? 'offline' : 'blocked');
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (w) {
         if (!r.ok || typeof w.code !== 'string') throw new Error(w.error || 'unavailable');

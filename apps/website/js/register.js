@@ -22,6 +22,8 @@
     redirect: { th: 'กำลังไปที่ Google…', en: 'Going to Google…' },
     cancelled: { th: 'ยังไม่ได้ลงทะเบียน การลงชื่อเข้าใช้ Google ถูกยกเลิกหรือไม่สำเร็จ กดลงทะเบียนเพื่อลองอีกครั้ง', en: 'Not signed up. Google sign-in was cancelled or failed. Press sign up to try again.' },
     expired: { th: 'การลงชื่อเข้าใช้หมดเวลา กดลงทะเบียนอีกครั้ง', en: 'The sign-in expired. Press sign up again.' },
+    offline: { th: 'เครื่องนี้ไม่ได้ต่ออินเทอร์เน็ต ต่อแล้วลองอีกครั้ง', en: 'This device is not connected to the internet. Connect and try again.' },
+    blocked: { th: 'เครือข่ายนี้ติดต่อระบบบัญชีเกาะเบาะไม่ได้ ลองเครือข่ายอื่น เช่น เน็ตมือถือ', en: 'This network does not reach the Kohbor account service. Try another network, such as your phone\'s.' },
     unavailable: { th: 'ระบบคิวไม่ตอบ ยังไม่ได้ลงทะเบียน ลองใหม่อีกครั้งในอีกสักครู่', en: 'The queue service did not answer, so you are not signed up yet. Try again in a moment.' },
     nocrypto: { th: 'เบราว์เซอร์นี้ใช้ลงทะเบียนไม่ได้ ลองเบราว์เซอร์อื่น', en: 'This browser cannot sign up. Try another browser.' }
   };
@@ -35,8 +37,18 @@
     name_fixed: { th: 'เปลี่ยนชื่อบัญชีไม่ได้', en: 'The account name cannot be changed.' },
     too_many: { th: 'ลองบ่อยเกินไป รอสักครู่แล้วลองใหม่', en: 'Too many tries. Wait a while and try again.' },
     signin: { th: 'หมดเวลา โหลดหน้านี้ใหม่แล้วลงชื่อเข้าใช้ Google อีกครั้ง', en: 'This took too long. Reload the page and sign in with Google again.' },
+    offline: { th: 'เครื่องนี้ไม่ได้ต่ออินเทอร์เน็ต ต่อแล้วลองอีกครั้ง', en: 'This device is not connected to the internet. Connect and try again.' },
+    blocked: { th: 'เครือข่ายนี้ติดต่อระบบบัญชีเกาะเบาะไม่ได้ ลองเครือข่ายอื่น เช่น เน็ตมือถือ', en: 'This network does not reach the Kohbor account service. Try another network, such as your phone\'s.' },
     unavailable: { th: 'ระบบบัญชีไม่ตอบ ลองใหม่อีกครั้ง', en: 'The account service did not answer. Try again.' }
   };
+  // A request that got no answer at all, unlike an answer that says no.
+  function noAnswer() { throw new Error(navigator.onLine === false ? 'offline' : 'blocked'); }
+  // Any answer counts, so the reply is not read. A silent network counts as no answer after 8 seconds.
+  function reachable() {
+    var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 8000);
+    return fetch(SB + '/auth/v1/health', { mode: 'no-cors', credentials: 'omit', cache: 'no-store', signal: stop.signal })
+      .then(function () { clearTimeout(timer); }, function () { clearTimeout(timer); noAnswer(); });
+  }
   var accountShown = null, token = null, accountName = null;
   function accountSay(key) { accountShown = key; $('rgAccountMsg').textContent = key ? (ACCOUNT_TEXT[key] || ACCOUNT_TEXT.unavailable)[lang] : ''; }
   function accountCall(body) {
@@ -45,7 +57,7 @@
       headers: { 'content-type': 'application/json', apikey: KEY, authorization: 'Bearer ' + token },
       body: JSON.stringify(body),
       credentials: 'omit'
-    }).then(function (r) {
+    }).catch(noAnswer).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (w) {
         if (!r.ok) throw new Error(typeof w.error === 'string' ? w.error : 'unavailable');
         return w;
@@ -138,11 +150,13 @@
     busy(true);
     say('redirect');
     crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (d) {
+      return reachable().then(function () { return d; });
+    }).then(function (d) {
       var redirect = location.origin + location.pathname;
       location.assign(SB + '/auth/v1/authorize?provider=google' +
         '&redirect_to=' + encodeURIComponent(redirect) +
         '&code_challenge=' + b64url(new Uint8Array(d)) + '&code_challenge_method=s256');
-    }).catch(function () { busy(false); say('nocrypto'); });
+    }).catch(function (e) { busy(false); say(e && (e.message === 'blocked' || e.message === 'offline') ? e.message : 'nocrypto'); });
   });
 
   // A page restored from the back/forward cache after leaving for Google must not stay stuck on "Going to Google…".
@@ -168,7 +182,7 @@
     headers: { 'content-type': 'application/json', apikey: KEY },
     body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
     credentials: 'omit'
-  }).then(function (res) {
+  }).catch(noAnswer).then(function (res) {
     return res.json().catch(function () { return {}; }).then(function (s) {
       if (!res.ok || !s || typeof s.access_token !== 'string') throw new Error('signin');
       var email = s.user && typeof s.user.email === 'string' ? s.user.email : null;
@@ -177,7 +191,7 @@
         headers: { 'content-type': 'application/json', apikey: KEY, authorization: 'Bearer ' + s.access_token },
         body: '{}',
         credentials: 'omit'
-      }).then(function (r) {
+      }).catch(noAnswer).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (w) {
           if (!r.ok) throw new Error(r.status === 401 ? 'signin' : 'unavailable');
           done = { email: email, position: typeof w.queue_position === 'number' ? w.queue_position : null, invited: w.invited === true };
@@ -190,5 +204,5 @@
         });
       });
     });
-  }).catch(function (e) { busy(false); say(e && e.message === 'signin' ? 'expired' : 'unavailable'); });
+  }).catch(function (e) { busy(false); say(e && e.message === 'signin' ? 'expired' : e && (e.message === 'blocked' || e.message === 'offline') ? e.message : 'unavailable'); });
 })();
