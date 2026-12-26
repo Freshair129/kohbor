@@ -182,13 +182,17 @@ struct AuthInner {
     gate_open: Arc<AtomicBool>,
     /// Runs after a sign-out, so account-bound local data goes with the session.
     sign_out_hook: std::sync::OnceLock<Box<dyn Fn() + Send + Sync>>,
-    /// Stands in for the refresh request, so no test needs the network.
+    /// Stand in for the account host and the browser, so no test reaches either.
     #[cfg(test)]
-    refresh_reply: Mutex<Option<RefreshReply>>,
+    test_host: Mutex<Option<TestHost>>,
+    #[cfg(test)]
+    test_browser: Mutex<Option<Box<dyn FnMut(&str) + Send>>>,
 }
 
+/// Path, body and bearer of a request.
 #[cfg(test)]
-type RefreshReply = Box<dyn FnMut(&[u8]) -> Result<HttpResponse, AuthFailure> + Send>;
+type TestHost =
+    Box<dyn FnMut(&str, &[u8], Option<&str>) -> Result<HttpResponse, AuthFailure> + Send>;
 
 /// In-memory gate state. Lock order: `session` before `gate`; `gate` is never held while taking
 /// `session`, and no network call is made under either lock.
@@ -463,7 +467,9 @@ impl SupabaseAuth {
                 shutting_down: AtomicBool::new(false),
                 sign_out_hook: std::sync::OnceLock::new(),
                 #[cfg(test)]
-                refresh_reply: Mutex::new(None),
+                test_host: Mutex::new(None),
+                #[cfg(test)]
+                test_browser: Mutex::new(None),
             }),
         }
     }
@@ -670,6 +676,9 @@ impl SupabaseAuth {
                 }
             }
             Err(AuthFailure::RefreshRejected) => {}
+            // The service answers but does not take the saved sign-in, for a reason this version does
+            // not know. A new sign-in is the way out; the saved token stays until it is replaced.
+            Err(AuthFailure::Service | AuthFailure::InvalidResponse) => {}
             Err(failure) => return self.unavailable(failure),
         }
 
@@ -748,7 +757,7 @@ impl SupabaseAuth {
             return self.snapshot(Some("signed_out"));
         }
         let mut shell_execute_code = None;
-        let browser_opened = open_system_browser(&url, &mut shell_execute_code);
+        let browser_opened = self.open_browser(&url, &mut shell_execute_code);
         account_log(
             if browser_opened {
                 crate::logging::Level::Info
@@ -783,7 +792,7 @@ impl SupabaseAuth {
             Err(failure) => {
                 // The web page may have been stuck on a network that does not reach the account
                 // service. An empty request to the same host tells; any answer means it is reached.
-                let failure = match post_json("/auth/v1/health", &[], None) {
+                let failure = match self.send("/auth/v1/health", &[], None, DEFAULT_LIMITS) {
                     Err(unreachable @ AuthFailure::Unreachable(_)) => unreachable,
                     _ => failure,
                 };
@@ -804,7 +813,7 @@ impl SupabaseAuth {
             Ok(body) => body,
             Err(_) => return self.snapshot(Some("service_unavailable")),
         };
-        let response = match post_json("/functions/v1/kohbor-login", &body, None) {
+        let response = match self.send("/functions/v1/kohbor-login", &body, None, DEFAULT_LIMITS) {
             Ok(response) if (200..300).contains(&response.status) => response,
             Ok(response) => {
                 account_log(
@@ -952,7 +961,9 @@ impl SupabaseAuth {
             return Err("ACCOUNT_SIGN_OUT_FAILED");
         };
         // Refresh first when there is no usable access token. Failure does not prevent local
-        // token deletion below.
+        // token deletion below. A waiting time after an earlier failure does not apply: without an
+        // access token the server would keep the session alive.
+        self.retry_now();
         let _ = self.ensure_session_current();
         let access = match self.inner.session.lock() {
             Ok(session) => session
@@ -963,7 +974,11 @@ impl SupabaseAuth {
         };
         // The server request is best effort when offline. Local sign-out always removes the
         // protected refresh token, so the app cannot silently restore this session next launch.
-        if post_json("/auth/v1/logout?scope=local", &[], access.as_deref()).is_err() {
+        let path = "/auth/v1/logout?scope=local";
+        if self
+            .send(path, &[], access.as_deref(), DEFAULT_LIMITS)
+            .is_err()
+        {
             crate::log_warn!(
                 "account",
                 "server_logout_failed",
@@ -1108,7 +1123,12 @@ impl SupabaseAuth {
             refresh_token: &refresh_token,
         })
         .map_err(|_| AuthFailure::InvalidResponse)?;
-        let response = match self.request_refresh(&body) {
+        let response = match self.send(
+            "/auth/v1/token?grant_type=refresh_token",
+            &body,
+            None,
+            REFRESH_LIMITS,
+        ) {
             Ok(response) => response,
             Err(failure) => return self.refresh_undecided(failure, None),
         };
@@ -1185,17 +1205,35 @@ impl SupabaseAuth {
         Ok(())
     }
 
-    fn request_refresh(&self, body: &[u8]) -> Result<HttpResponse, AuthFailure> {
+    /// The requests of a sign-in, a refresh and a sign-out.
+    fn send(
+        &self,
+        path: &str,
+        body: &[u8],
+        bearer: Option<&str>,
+        limits: HttpLimits,
+    ) -> Result<HttpResponse, AuthFailure> {
         #[cfg(test)]
-        if let Some(reply) = self.inner.refresh_reply.lock().expect("reply").as_mut() {
-            return reply(body);
+        {
+            let _ = limits;
+            match self.inner.test_host.lock().expect("host").as_mut() {
+                Some(host) => host(path, body, bearer),
+                None => Err(AuthFailure::Transport),
+            }
         }
-        post(
-            "/auth/v1/token?grant_type=refresh_token",
-            body,
-            None,
-            REFRESH_LIMITS,
-        )
+        #[cfg(not(test))]
+        post(path, body, bearer, limits)
+    }
+
+    fn open_browser(&self, url: &str, shell_execute_code: &mut Option<i32>) -> bool {
+        #[cfg(test)]
+        {
+            let _ = shell_execute_code;
+            let mut browser = self.inner.test_browser.lock().expect("browser");
+            browser.as_mut().map(|open| open(url)).is_some()
+        }
+        #[cfg(not(test))]
+        open_system_browser(url, shell_execute_code)
     }
 
     fn persist_refresh_token(&self, refresh_token: &str) -> Result<(), AuthFailure> {
@@ -1757,6 +1795,7 @@ fn token_exchange_fields(http_status: u16) -> Map<String, Value> {
 }
 
 #[cfg(windows)]
+#[cfg_attr(test, allow(dead_code))]
 fn open_system_browser(url: &str, shell_execute_code: &mut Option<i32>) -> bool {
     use windows::core::{w, PCWSTR};
     use windows::Win32::UI::Shell::ShellExecuteW;
@@ -2546,7 +2585,10 @@ mod tests {
     ) -> Seen {
         let seen = Seen::default();
         let log = seen.clone();
-        *auth.inner.refresh_reply.lock().unwrap() = Some(Box::new(move |body| {
+        *auth.inner.test_host.lock().unwrap() = Some(Box::new(move |path, body, _| {
+            if !path.contains("grant_type=refresh_token") {
+                return reply(204, "");
+            }
             let body: serde_json::Value = serde_json::from_slice(body).unwrap();
             let mut log = log.lock().unwrap();
             log.push(body["refresh_token"].as_str().unwrap().to_owned());
@@ -2785,6 +2827,89 @@ mod tests {
         assert_eq!(status["state"], "signed_out");
         assert_eq!(status["gate"]["state"], "sign_in_required");
         assert!(auth.inner.refresh_path.exists(), "the file is kept");
+    }
+
+    /// A refusal without a known code must not lock the player out: neither within the 30 days nor
+    /// after them can a retry help.
+    #[cfg(windows)]
+    #[test]
+    fn an_undecided_refusal_lets_the_player_sign_in_again_and_keeps_the_old_token_until_then() {
+        use std::io::{Read, Write};
+        for (index, body) in [
+            r#"{"error_code":"unexpected_new_code"}"#,
+            r#"{"error":"invalid_grant","error_description":"m"}"#,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let auth = saved_sign_in(&format!("sign-in-again-{index}"), 40);
+            let path = auth.inner.refresh_path.clone();
+            *auth.inner.test_host.lock().unwrap() = Some(Box::new(move |url, _, _| {
+                if url.contains("kohbor-login") {
+                    rotated("synthetic-new-sign-in")
+                } else {
+                    reply(400, body)
+                }
+            }));
+            assert_eq!(json(&auth)["gate"]["state"], "verify_required");
+            let opened = std::sync::Arc::new(std::sync::Mutex::new(None));
+            let kept = opened.clone();
+            *auth.inner.test_browser.lock().unwrap() = Some(Box::new(move |url| {
+                *kept.lock().unwrap() = crate::secrets::load(&path).unwrap();
+                let value = |name: &str| {
+                    let start = url.find(&format!("{name}=")).unwrap() + name.len() + 1;
+                    url[start..].split('&').next().unwrap().to_owned()
+                };
+                let (port, state) = (value("port"), value("state"));
+                std::thread::spawn(move || {
+                    let mut page =
+                        std::net::TcpStream::connect(format!("127.0.0.1:{port}")).unwrap();
+                    write!(
+                        page,
+                        "GET /callback?s={state}&code=synthetic HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"
+                    )
+                    .unwrap();
+                    let _ = page.read_to_end(&mut Vec::new());
+                });
+            }));
+            let status = serde_json::to_value(auth.sign_in()).unwrap();
+            assert_eq!(
+                opened.lock().unwrap().as_deref(),
+                Some(OLD.as_bytes()),
+                "the browser opens while the old token is still saved: {body}"
+            );
+            assert_eq!(status["state"], "signed_in");
+            assert_eq!(status["gate"]["state"], "open");
+            assert_eq!(
+                token_on_disk(&auth).as_deref(),
+                Some("synthetic-new-sign-in")
+            );
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn sign_out_during_a_back_off_still_ends_the_session_on_the_server() {
+        let auth = saved_sign_in("sign-out-back-off", 1);
+        let calls = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let log = calls.clone();
+        *auth.inner.test_host.lock().unwrap() = Some(Box::new(move |path, _, bearer| {
+            let mut log = log.lock().unwrap();
+            log.push((path.to_owned(), bearer.map(str::to_owned)));
+            if log.len() == 1 {
+                reply(503, "")
+            } else {
+                rotated("synthetic-new-token")
+            }
+        }));
+        auth.status();
+        assert!(auth.pace().wait.is_some());
+        assert_eq!(auth.sign_out(), Ok(()));
+        let calls = calls.lock().unwrap();
+        let (path, bearer) = calls.last().unwrap();
+        assert!(path.contains("/logout"));
+        assert_eq!(bearer.as_deref(), Some("a"));
+        assert_eq!(token_on_disk(&auth), None);
     }
 
     #[cfg(windows)]
