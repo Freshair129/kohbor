@@ -9,7 +9,7 @@ import { runInNewContext } from "node:vm";
 type Handler = (event: unknown) => void;
 
 function openPage(script: string, search: string, fetchStub: (url: string) => Promise<unknown>, onLine = true,
-  startTimer: (run: () => void, ms: number) => unknown = setTimeout) {
+  startTimer: (run: () => void, ms: number) => unknown = setTimeout, stopTimer: (id: unknown) => void = (id) => clearTimeout(id as number)) {
   const elements = new Map<string, Record<string, unknown>>();
   const handlers = new Map<string, Handler>();
   const element = (id: string) => {
@@ -27,7 +27,7 @@ function openPage(script: string, search: string, fetchStub: (url: string) => Pr
   const window = { localStorage: storage, sessionStorage: storage, crypto,
     addEventListener: (type: string, run: Handler) => handlers.set(`window:${type}`, run) };
   runInNewContext(readFileSync(new URL(`../../website/js/${script}`, import.meta.url), "utf8"), {
-    window, ...window, URLSearchParams, URL, TextEncoder, Uint8Array, btoa, setTimeout: startTimer, clearTimeout, AbortController,
+    window, ...window, URLSearchParams, URL, TextEncoder, Uint8Array, btoa, setTimeout: startTimer, clearTimeout: stopTimer, AbortController,
     navigator: { onLine }, fetch: fetchStub, history: { replaceState() {} },
     location: { search, hash: "", origin: "https://site.test", pathname: "/x.html", assign: (url: string) => left.push(url) },
     document: {
@@ -182,4 +182,64 @@ test("register: an ended check cannot touch the next one, and going back ends a 
   answers[2].ok({});
   await settle();
   assert.equal(page.left.length, 1, "a new start still works");
+});
+
+const silent = () => new Promise(() => {});
+const signedIn = { ok: true, json: async () => ({ access_token: "synthetic" }) };
+
+/** Comes back from Google with timers held; `expire` runs the limit of the request that is waiting now. */
+async function returnFromGoogle(fetchStub: (url: string) => Promise<unknown>) {
+  const timers = new Map<number, { run: () => void; ms: number }>();
+  let last = 0;
+  const page = openPage("register.js", "?code=synthetic", fetchStub, true,
+    (run, ms) => { timers.set(last += 1, { run, ms }); return last; }, (id) => timers.delete(id as number));
+  await settle();
+  const expire = async () => {
+    assert.deepEqual([...timers.values()].map((timer) => timer.ms), [30_000], "one limit, for the request that is waiting");
+    const [id, timer] = [...timers][0];
+    timers.delete(id);
+    timer.run();
+    await settle();
+  };
+  return { page, timers, expire };
+}
+
+function assertFree(page: ReturnType<typeof openPage>) {
+  assert.equal(page.element("rgSpin").hidden, true, "the wait ends");
+  assert.equal(page.element("rgAgree").disabled, false, "the agreement is not locked");
+  assert.equal(page.element("rgGoogle").disabled, false, "the player can try again");
+}
+
+test("register: a sign-in service that never answers ends the wait and sends nothing to the queue", async () => {
+  const asked: string[] = [];
+  let answer = (_: unknown) => {};
+  const { page, expire } = await returnFromGoogle((url) => {
+    asked.push(String(url));
+    return new Promise((resolve) => { answer = resolve; });
+  });
+  await expire();
+  assertFree(page);
+  assert.match(String(page.element("rgMsg").textContent), /not signed up yet/);
+  answer(signedIn);
+  await settle();
+  assert.equal(asked.length, 1, "a late answer does not join the queue");
+});
+
+test("register: a queue that never answers ends the wait and does not claim the sign-up failed", async () => {
+  const { page, expire } = await returnFromGoogle((url) => String(url).includes("grant_type=pkce") ? Promise.resolve(signedIn) : silent());
+  assert.equal(page.element("rgAgree").disabled, true);
+  await expire();
+  assertFree(page);
+  assert.match(String(page.element("rgMsg").textContent), /keep your place/);
+  assert.doesNotMatch(String(page.element("rgMsg").textContent), /not signed up/i);
+});
+
+test("register: a queue answer that never finishes ends the wait too, and a finished one leaves no limit", async () => {
+  const stuck = await returnFromGoogle(async (url) => String(url).includes("grant_type=pkce") ? signedIn : { ok: true, json: silent });
+  await stuck.expire();
+  assertFree(stuck.page);
+  assert.match(String(stuck.page.element("rgMsg").textContent), /keep your place/);
+  const fine = await returnFromGoogle(async (url) => String(url).includes("grant_type=pkce") ? signedIn : { ok: true, json: async () => ({ queue_position: 7 }) });
+  assert.equal(fine.page.element("rgNum").textContent, "7");
+  assert.equal(fine.timers.size, 0);
 });

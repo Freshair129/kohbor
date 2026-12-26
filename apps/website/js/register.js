@@ -25,6 +25,7 @@
     offline: { th: 'เครื่องนี้ไม่ได้ต่ออินเทอร์เน็ต ต่อแล้วลองอีกครั้ง', en: 'This device is not connected to the internet. Connect and try again.' },
     blocked: { th: 'เครือข่ายนี้ติดต่อระบบบัญชีเกาะเบาะไม่ได้ ลองเครือข่ายอื่น เช่น เน็ตมือถือ', en: 'This network does not reach the Kohbor account service. Try another network, such as your phone\'s.' },
     unavailable: { th: 'ระบบคิวไม่ตอบ ยังไม่ได้ลงทะเบียน ลองใหม่อีกครั้งในอีกสักครู่', en: 'The queue service did not answer, so you are not signed up yet. Try again in a moment.' },
+    late: { th: 'ระบบคิวตอบช้าเกินไป กดลงทะเบียนอีกครั้งเพื่อดูผล ถ้าลงทะเบียนไปแล้ว ลำดับเดิมยังอยู่', en: 'The queue service is taking too long. Press sign up again to check. If you are already in the queue, you keep your place.' },
     nocrypto: { th: 'เบราว์เซอร์นี้ใช้ลงทะเบียนไม่ได้ ลองเบราว์เซอร์อื่น', en: 'This browser cannot sign up. Try another browser.' }
   };
   var ACCOUNT_TEXT = {
@@ -50,6 +51,14 @@
       fetch(SB + '/auth/v1/health', { mode: 'no-cors', credentials: 'omit', cache: 'no-store' }).catch(noAnswer),
       new Promise(function (resolve) { setTimeout(resolve, 15000); })
     ]);
+  }
+  // Ends the wait for a service that never finishes its answer. The request itself may still arrive.
+  function inTime(work, reason) {
+    var timer;
+    return Promise.race([
+      work,
+      new Promise(function (resolve, reject) { timer = setTimeout(function () { reject(new Error(reason)); }, 30000); })
+    ]).then(function (v) { clearTimeout(timer); return v; }, function (e) { clearTimeout(timer); throw e; });
   }
   var accountShown = null, token = null, accountName = null;
   function accountSay(key) { accountShown = key; $('rgAccountMsg').textContent = key ? (ACCOUNT_TEXT[key] || ACCOUNT_TEXT.unavailable)[lang] : ''; }
@@ -192,7 +201,7 @@
   busy(true);
   say('working');
 
-  fetch(SB + '/auth/v1/token?grant_type=pkce', {
+  inTime(fetch(SB + '/auth/v1/token?grant_type=pkce', {
     method: 'POST',
     headers: { 'content-type': 'application/json', apikey: KEY },
     body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
@@ -200,26 +209,36 @@
   }).catch(noAnswer).then(function (res) {
     return res.json().catch(function () { return {}; }).then(function (s) {
       if (!res.ok || !s || typeof s.access_token !== 'string') throw new Error('signin');
-      if (joining !== start) return;
-      agree.disabled = true;
-      var email = s.user && typeof s.user.email === 'string' ? s.user.email : null;
-      return fetch(SB + '/functions/v1/alpha-waitlist', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', apikey: KEY, authorization: 'Bearer ' + s.access_token },
-        body: '{}',
-        credentials: 'omit'
-      }).catch(noAnswer).then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (w) {
-          if (!r.ok) throw new Error(r.status === 401 ? 'signin' : 'unavailable');
-          done = { email: email, position: typeof w.queue_position === 'number' ? w.queue_position : null, invited: w.invited === true };
-          say(null);
-          busy(false);
-          renderDone();
-          $('rgDoneH').focus();
-          token = s.access_token;
-          openAccount();
-        });
-      });
+      return s;
     });
-  }).catch(function (e) { if (joining !== start) return; busy(false); say(e && e.message === 'signin' ? 'expired' : e && (e.message === 'blocked' || e.message === 'offline') ? e.message : 'unavailable'); });
+  }), 'unavailable').then(function (s) {
+    if (joining !== start) return;
+    agree.disabled = true;
+    var email = s.user && typeof s.user.email === 'string' ? s.user.email : null;
+    // A late answer may follow a sign-up that did go through, so its message must not say it failed.
+    return inTime(fetch(SB + '/functions/v1/alpha-waitlist', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', apikey: KEY, authorization: 'Bearer ' + s.access_token },
+      body: '{}',
+      credentials: 'omit'
+    }).catch(noAnswer).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (w) {
+        if (!r.ok) throw new Error(r.status === 401 ? 'signin' : 'unavailable');
+        return w;
+      });
+    }), 'late').then(function (w) {
+      done = { email: email, position: typeof w.queue_position === 'number' ? w.queue_position : null, invited: w.invited === true };
+      say(null);
+      busy(false);
+      renderDone();
+      $('rgDoneH').focus();
+      token = s.access_token;
+      openAccount();
+    });
+  }).catch(function (e) {
+    if (joining !== start) return;
+    busy(false);
+    var why = e && e.message;
+    say(why === 'signin' ? 'expired' : why === 'blocked' || why === 'offline' || why === 'late' ? why : 'unavailable');
+  });
 })();
