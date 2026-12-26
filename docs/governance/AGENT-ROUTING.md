@@ -66,6 +66,18 @@ Unsure between levels: use the higher. The Lead may extend the list when a new b
 
 **Reviewer: different session and different model from the author** (owner decision 9, 2026-11-13, still in force). Sonnet author → luna-high read-only at any size. Out of quota: wait or ask the owner; never Sonnet reviewing Sonnet.
 
+**Review lenses** (owner, 2026-12-27, `coord:design/governance-rollout-20261227/DELIVERY-LOOP-SPEC-TH.md` section 7). A Task uses every row that fits.
+| Work | Lens |
+|---|---|
+| R0 | none, except tier T1 documents |
+| R1 | `code` |
+| R2 | `code` and `security` |
+| R1 or R2 that changes what the player sees or presses | also `ux-ui` |
+
+- Every lens checks GOAL, SCOPE, AC and evidence class first. `code`: bad or missing input, order and concurrency, tests that pass without the change, documents. `security`: user data leaving the machine and its consent, secrets in files or logs, permissions, unchecked outside input, signatures, state after a failure. `ux-ui`: the design the owner accepted, loading, empty, unknown and error states, Thai text, keyboard use, Command Deck; it needs screenshots, else it says "source read only", and it does not judge taste.
+- One reviewer session per lens, all on the same commit, none reads another's report first. The Lead waits for every lens, sends the Implementer one answered list, and re-reviews only the lens that found something or that the fix touches. A missing report is not a pass; no free slot (§6.1) means queue, not skip.
+- The Lead rejects or parks a high-severity security finding only with the owner's decision.
+
 **R2 test writer (change to D02, approved with the set for the trial, see the decision record):** a second Sonnet session instead of luna-high, so that Luna can review while differing in session and model from every author of the Task. Luna never reviews tests Luna wrote.
 
 ## 6. Breakdown and who plans

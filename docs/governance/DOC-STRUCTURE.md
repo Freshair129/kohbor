@@ -53,6 +53,7 @@ F:\kohbor-coord  (ledger)
 | Milestone backlog | `docs/delivery/SPRINT-ROADMAP.md` |
 | Status of current work / who holds it | `coord:work/<id>.md` / `claims/` |
 | Procedure | `coord:procedures/<name>.md` |
+| Loop: who follows whom, what is handed over, when it stops | `coord:procedures/loop-<name>.md`; the order lives only there |
 | RCA, reviews, dated reports | `coord:reports/` |
 | Problems not yet worked | GitHub issue |
 | Test results | combined sheet in `coord:handoffs/`; requirement evidence is a commit-bound receipt cited in the RTM |
@@ -131,6 +132,7 @@ One folder per feature is borrowed from zuri-ai-docs-lab (owner decision 2026-12
 | **Memory** | what survives across chats; not chat history (AGENT-WORKFLOW §1.1) | Claude Code memory folder |
 | **Governance** (nickname Governor) | central rules: classify, delivery stages, gates | files AGENT-WORKFLOW, AGENT-ROUTING, DOC-STRUCTURE, AGENT-CONTROLS, GIT-POLICY |
 | **Procedure** | one role's steps (Antigravity calls this a workflow) | `tester-mail`, `build-desk` |
+| **Loop** | who follows whom, what is handed over, when it goes back or stops; people or agents walk it | `LOOP-TASK` |
 | **Workflow** | only a machine-runnable node graph | an OpenBot graph |
 | **Skill** | know-how an agent loads | superpowers |
 | **Routine** | a schedule that starts a procedure or workflow | mail rounds, 4 windows a day |
@@ -148,12 +150,12 @@ One folder per feature is borrowed from zuri-ai-docs-lab (owner decision 2026-12
 
 ## 10. Document id, metadata and registry (proposed, owner asked 2026-12-26, not approved)
 **The one id is the existing `doc_id`** (about half of the `.md` files on `main` have it, no duplicate seen; no tool checks it).
-- `UPPER-KEBAB`, unique, never renamed or reused, no sequence numbers like `FEAT-001` (`validate_domains.py` rejects them in cards). Procedures and workflows use the same field (`PROC-TESTER-MAIL`, `WF-<SLUG>`); there is no second id field.
+- `UPPER-KEBAB`, unique, never renamed or reused, no sequence numbers like `FEAT-001` (`validate_domains.py` rejects them in cards). Procedures, loops and workflows use the same field (`PROC-TESTER-MAIL`, `LOOP-<SLUG>`, `WF-<SLUG>`); there is no second id field.
 
 | Field | Rule |
 |---|---|
 | `doc_id`, `title` | as above |
-| `doc_type` | exactly one: `policy`, `governance`, `procedure`, `workflow`, `template`, `requirement`, `feature`, `design`, `decision`, `change-request`, `rca`, `test`, `runbook`, `data-spec`, `report`, `record` |
+| `doc_type` | exactly one: `policy`, `governance`, `procedure`, `loop`, `workflow`, `template`, `requirement`, `feature`, `design`, `decision`, `change-request`, `rca`, `test`, `runbook`, `data-spec`, `report`, `record` |
 | `tags` | zero or more from a short list kept in the registry schema; never replaces `doc_type`, `domain` or `status` |
 | `domain` | id from the domain registry |
 | `status` | `draft` / `active` / `suspended` / `superseded` / `retired` |
@@ -164,10 +166,12 @@ One folder per feature is borrowed from zuri-ai-docs-lab (owner decision 2026-12
 | `relations` | stored in one direction; back links are generated |
 | `supersedes`, `superseded_by` | `doc_id@version` |
 | `lang`, `paths` | Thai and English copies share one `doc_id`; `paths: {en, th}`; agents read `en` |
-| `trigger` | procedure/workflow only: routine and time, event, or "owner instruction" |
+| `trigger` | procedure/loop/workflow only: routine and time, event, or "owner instruction" |
+| `uses` | loop only, one line `[A, B]`: the procedures and loops it runs, in order; a procedure never points back |
 
 - **Registry:** `docs/governance/DOC-REGISTRY.json`, generated from front matter, **never hand-edited** (shape: `coord:templates/DOC-REGISTRY.json.template`). `docs/INDEX.md` stays the only index people read. Non-markdown items (e.g. OpenBot graphs) register with a `location`.
 - **Backfill:** add when the file is next edited; no mass edit. Ledger documents use the same fields. Generator and check are CHK-9 (AGENT-CONTROLS); not built.
+- **Approved so far** (owner, 2026-12-27): `doc_type: loop`, `LOOP-` ids and `uses`. The rest of this section is still proposed.
 - `active` requires `approved_by`; a new version replaces only when `active`. Old procedure versions stay at `coord:procedures/archive/<doc_id>@<version>.md`.
 - **Who ran a procedure** comes from run records (`tools/run_record.py`); meanwhile put `doc_id@version` in `--note`.
 

@@ -199,7 +199,7 @@ Rules:
 4. Design boards carry a header with the commit they were checked against and a link to `CURRENT-GAP.md`. A board with no header is treated as stale.
 5. A doc agent cannot close a decision, change a requirement, threshold or scope, or mark a board approved. DEC-VISUALS stays owner-only.
 6. A drift check runs after the merges of each test round (at the weekly delivery review if no round ran) and before an evidence build freeze (frozen build against boards and cards), report only.
-7. Standing drift checker for UI docs: the permanent read-only agent `Frontend Steward` (named in the OpenBot agent registry `coord:registry/openbot-roster.md`; AGENT-REGISTRY here lists roles and routes only).
+7. Standing drift checker for UI docs: the permanent read-only agent `Frontend Steward` (named in the agent roster `coord:registry/agent-roster.json`; AGENT-REGISTRY here lists roles and routes only).
 
 Not yet built: no tool checks board-vs-app drift automatically (`find_feature.py` and the ownership gate are planned in DEC-DOCS-STRUCTURE-20261201).
 
@@ -220,7 +220,8 @@ Every denial and log-only hit is one line in `F:\kohbor-coord\guard-log\YYYYMMDD
 **It is a reminder against mistakes, not a security boundary.** It does not see: writes made by a script, an interpreter or a .NET call (`python -c`, `[IO.File]::WriteAllText`), shell redirects or copy commands into the primary checkout (only git and the protected paths are read in shell commands), paths held in variables, aliases, a `preview_start` launch command, tools the matcher does not list, `GIT_DIR` pointed at the primary checkout, `git update-ref` on `main` from a linked worktree, a session that declares the `kohbor-build-desk` agent type, scripts that create `GUARD-OFF`, clear `guard-log\` or remove `DELEGATION-OFF` (the last five as reported by an agent review of 2026-12-26), sessions whose directory and targets are outside Kohbor, agents started by the Workflow tool, side sessions, Codex, OpenBot and other agent tools, and anything the owner types in a terminal. For a top model the hook knows only that the approval file exists, not who wrote it or what it covers. If the interpreter it was installed with is moved, the hook fails open: run the installer again.
 
 ## 12. Delivery
-The owner sees what arrives when in one place: `coord:work/DELIVERY.md` (`coord:templates/DELIVERY.md.template`) [D14].
+The owner sees what arrives when in one place: `coord:work/DELIVERY.md` (`coord:templates/DELIVERY.md.template`) [D14]. The order of steps and handovers: `coord:procedures/loop-delivery.md`, once `active`.
+- The owner approves SC and exit gate before a row is broken down (owner, 2026-12-27).
 - One row = one thing the owner can use or see, with AC, SC, target week, exit gate and owner tasks.
 - Target week is an estimate. "Fast enough" must be a number before starting.
 - Rows point to requirements and work files, not copies. `docs/delivery/SPRINT-ROADMAP.md` stays the milestone backlog, without dates.
@@ -229,10 +230,10 @@ The owner sees what arrives when in one place: `coord:work/DELIVERY.md` (`coord:
 - A new idea is kept as an issue (not accepted work). The Manager plans a delivery round when no row is ready to start, or on owner instruction.
 
 ## 13. Build queue and test branch [D15]
-Build desk method: `coord:procedures/build-desk.md`.
+Build desk method: `coord:procedures/build-desk.md`; steps and handovers: `coord:procedures/loop-test-round.md`, once `active`.
 1. **Queue ticket = tester handoff** (`coord:handoffs/TESTER-TEMPLATE.md`), filled before queuing; button names, spoken lines and conditions from the code at that commit; add branch, commit, R, expected owner minutes. Anything checkable without opening the app is not queued.
 2. The ticket commit must match STATE, else the build desk rejects it.
-3. The build desk merges the queue into a test branch, builds once, issues one combined sheet; at most 2 rounds a day (cap, not target). Never base other work on the test branch.
+3. The build desk announces what is built together, alone or later, why, and the owner minutes, and waits for the owner to confirm the time (owner, 2026-12-27). It then merges the queue into a test branch, builds once, issues one combined sheet; at most 2 rounds a day (cap, not target). Never base other work on the test branch.
 4. **A result is bound to** the test branch SHA, the file SHA-256 and the list of merged commits. A test build result is not release-build evidence.
 5. **Fail or conflict:** that task is removed and returns to its session; rebuild the rest; retest only AC sharing files or behaviour with the removed task, plus AC of R2 tasks.
 6. **Pass:** propose merge from the task's own branch; run the gate on `main` and compare its tree with the test branch. Same = the result holds for that source. Different = record the difference and retest it before release.
