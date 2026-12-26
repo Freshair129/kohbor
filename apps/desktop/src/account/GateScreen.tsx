@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { gateCopy, type GateLocale, type GateScreenId } from "./gate";
+import { gateCopy, gateWaitText, type GateFailure, type GateLocale, type GateScreenId } from "./gate";
 import logoMark from "../assets/brand/kohbor-rail-mark.svg";
 import "./account.css";
 
@@ -11,7 +11,7 @@ const LANGUAGES = [["en", "English"], ["th", "ไทย"]] as const;
  * shell, see GateHost). Presentational: every decision is made by `resolveGateScreen`. The Thai
  * wording is unreviewed (see gate.ts).
  */
-export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, onCancel, onClose, onDrag, notice, g10, onLocaleChange, report: onReport }: {
+export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, onCancel, onClose, onDrag, notice, failure, g10, onLocaleChange, report: onReport }: {
   screen: GateScreenId;
   locale: GateLocale;
   validityDays: number;
@@ -22,6 +22,8 @@ export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, on
   onDrag: () => void;
   /** A short line when the last sign-in did not finish. */
   notice: string | null;
+  /** Why the account service was not reached; G3 and G5 name it. */
+  failure?: GateFailure;
   /** One-time "this version needs sign-in" notice for an existing guest tester, above G1. */
   g10: "guest" | null;
   /** Save another app language. Absent hides the language buttons. */
@@ -36,8 +38,8 @@ export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, on
   const content = {
     G1: { title: t("g1.title"), body: t("g1.body"), live: false },
     G2: { title: t("g2.title"), body: t("g2.body"), live: true },
-    G3: { title: t("g3.title"), body: t("g3.body"), live: true },
-    G5: { title: t("g5.title"), body: t("g5.body", { v: validityDays }), live: true },
+    G3: { ...gateWaitText("G3", locale, failure, validityDays), live: true },
+    G5: { ...gateWaitText("G5", locale, failure, validityDays), live: true },
     G6: { title: t("g6.title"), body: t("g6.body"), live: true },
     G7: { title: t("g7.title"), body: t("g7.body"), live: true },
   }[screen];
@@ -66,11 +68,16 @@ export function GateScreen({ screen, locale, validityDays, onSignIn, onRetry, on
           {screen === "G2" && (
             <button type="button" className="gate-secondary" onClick={onCancel}>{t("g2.cancel")}</button>
           )}
-          {screen === "G3" && (
-            <button type="button" className="gate-primary" onClick={onRetry}>{t("g3.action")}</button>
-          )}
+          {/* The connection was fine, only the browser part was not finished: start it again. */}
+          {screen === "G3" && (failure === "browser"
+            ? <button type="button" className="gate-primary" onClick={onSignIn}>{t("g1.action")}</button>
+            : <button type="button" className="gate-primary" onClick={onRetry}>{t("g3.action")}</button>)}
           {screen === "G5" && (
             <button type="button" className="gate-primary" onClick={onRetry}>{t("g5.action")}</button>
+          )}
+          {/* The service may refuse the saved sign-in for good, and then no retry helps. */}
+          {screen === "G5" && (failure === "service" || failure === "browser") && (
+            <button type="button" className="gate-secondary" onClick={onSignIn}>{t("g1.action")}</button>
           )}
           {screen === "G7" && (
             <>

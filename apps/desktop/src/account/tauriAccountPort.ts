@@ -5,7 +5,7 @@ import {
   type AccountSnapshot,
   type AccountView,
 } from "./accountView";
-import { gateFailureFromNative, gateFromNative, setGateFailure, signOutBlockedByMatch, type GateFailure } from "./gate";
+import { gateFailureFromNative, gateFromNative, signOutBlockedByMatch, type GateFailure } from "./gate";
 
 export type NativeAccountStatus = {
   state: "signed_out" | "browser_handoff" | "signing_in" | "signed_in" | "service_unavailable";
@@ -269,9 +269,7 @@ export class TauriAccountPort extends GuestAccountPort implements AccountPort {
 
   private update(next: AccountSnapshot): void {
     const { failure, ...rest } = next;
-    const snapshot: AccountSnapshot = failure && next.state === "service_unavailable" ? { ...rest, failure } : rest;
-    this.snapshot = snapshot;
-    setGateFailure(snapshot.failure ?? null);
+    this.snapshot = failure && next.state === "service_unavailable" ? { ...rest, failure } : rest;
     for (const listener of this.listeners) listener();
   }
 }

@@ -182,32 +182,30 @@ export const GATE_COPY = {
 
 export type GateCopyKey = keyof typeof GATE_COPY.en;
 
-/**
- * The reason G3 and G5 speak about. GateScreen asks for text by key only, so the account port sets
- * the reason here just before it publishes a snapshot. One window has one account port.
- */
-let shownFailure: GateFailure | null = null;
-
-export function setGateFailure(failure: GateFailure | null): void {
-  shownFailure = failure;
-}
-
-/** G3 and G5 say "connect to the internet". That is true only without a network. */
-function failureText(locale: GateLocale, key: GateCopyKey): string | null {
-  if (shownFailure === null || shownFailure === "offline") return null;
-  const text = GATE_COPY[locale];
-  switch (key) {
-    case "g3.title": return text["fail.title"];
-    case "g3.body": return text[`fail.${shownFailure}`];
-    case "g5.title": return text["fail.check"];
-    case "g5.body": return `${text[`fail.${shownFailure}`]} ${text["fail.data"]}`;
-    default: return null;
-  }
-}
-
 export function gateCopy(locale: GateLocale, key: GateCopyKey, values: Record<string, string | number> = {}): string {
-  const template: string = failureText(locale, key) ?? GATE_COPY[locale][key];
+  const template: string = GATE_COPY[locale][key];
   return template.replace(/\{(\w+)\}/g, (_match, name: string) => String(values[name] ?? ""));
+}
+
+/** True when G3 or G5 names the reason itself. Their own text, "connect to the internet", is for `offline`. */
+export function gateExplainsFailure(screen: GateScreenId, failure: GateFailure | undefined): failure is Exclude<GateFailure, "offline"> {
+  return (screen === "G3" || screen === "G5") && failure !== undefined && failure !== "offline";
+}
+
+/** Title and body of the two screens that wait for the account service. */
+export function gateWaitText(
+  screen: "G3" | "G5", locale: GateLocale, failure: GateFailure | undefined, validityDays: number,
+): { title: string; body: string } {
+  const first = screen === "G3";
+  if (!gateExplainsFailure(screen, failure)) {
+    return {
+      title: gateCopy(locale, first ? "g3.title" : "g5.title"),
+      body: gateCopy(locale, first ? "g3.body" : "g5.body", { v: validityDays }),
+    };
+  }
+  const reason = gateCopy(locale, `fail.${failure}`);
+  return first ? { title: gateCopy(locale, "fail.title"), body: reason }
+    : { title: gateCopy(locale, "fail.check"), body: `${reason} ${gateCopy(locale, "fail.data")}` };
 }
 
 export type GateNotice = { id: "G4b" | "pending"; text: string };
