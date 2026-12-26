@@ -42,6 +42,14 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.addEventListener('click', function () { setLang(b.dataset.setLang); }); });
   setLang(lang);
   if (!fromApp) { say('open'); $('lgGo').disabled = true; }
+  // Ends the wait for a service that never finishes its answer; an answer after that is not used.
+  function inTime(work) {
+    var timer;
+    return Promise.race([
+      work,
+      new Promise(function (resolve, reject) { timer = setTimeout(function () { reject(new Error('unavailable')); }, 30000); })
+    ]).then(function (v) { clearTimeout(timer); return v; }, function (e) { clearTimeout(timer); throw e; });
+  }
   var busy = false;
   $('lgForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -49,7 +57,7 @@
     if (!fromApp || busy || !login || !password) return;
     busy = true; $('lgGo').disabled = true; say('wait');
     $('lgPass').value = '';
-    fetch(SB + '/functions/v1/kohbor-login', {
+    inTime(fetch(SB + '/functions/v1/kohbor-login', {
       method: 'POST',
       headers: { 'content-type': 'application/json', apikey: KEY },
       body: JSON.stringify({ login: login, password: password, challenge: challenge }),
@@ -60,8 +68,10 @@
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (w) {
         if (!r.ok || typeof w.code !== 'string') throw new Error(w.error || 'unavailable');
-        location.assign('http://127.0.0.1:' + port + '/callback?s=' + state + '&code=' + encodeURIComponent(w.code));
+        return w.code;
       });
+    })).then(function (code) {
+      location.assign('http://127.0.0.1:' + port + '/callback?s=' + state + '&code=' + encodeURIComponent(code));
     }).catch(function (err) {
       busy = false; $('lgGo').disabled = false; say(err && err.message);
     });

@@ -187,13 +187,12 @@ test("register: an ended check cannot touch the next one, and going back ends a 
 const silent = () => new Promise(() => {});
 const signedIn = { ok: true, json: async () => ({ access_token: "synthetic" }) };
 
-/** Comes back from Google with timers held; `expire` runs the limit of the request that is waiting now. */
-async function returnFromGoogle(fetchStub: (url: string) => Promise<unknown>) {
+/** A page whose timers are held; `expire` runs the one limit that is waiting. */
+function heldPage(script: string, search: string, fetchStub: (url: string) => Promise<unknown>) {
   const timers = new Map<number, { run: () => void; ms: number }>();
   let last = 0;
-  const page = openPage("register.js", "?code=synthetic", fetchStub, true,
+  const page = openPage(script, search, fetchStub, true,
     (run, ms) => { timers.set(last += 1, { run, ms }); return last; }, (id) => timers.delete(id as number));
-  await settle();
   const expire = async () => {
     assert.deepEqual([...timers.values()].map((timer) => timer.ms), [30_000], "one limit, for the request that is waiting");
     const [id, timer] = [...timers][0];
@@ -202,6 +201,12 @@ async function returnFromGoogle(fetchStub: (url: string) => Promise<unknown>) {
     await settle();
   };
   return { page, timers, expire };
+}
+
+async function returnFromGoogle(fetchStub: (url: string) => Promise<unknown>) {
+  const held = heldPage("register.js", "?code=synthetic", fetchStub);
+  await settle();
+  return held;
 }
 
 function assertFree(page: ReturnType<typeof openPage>) {
@@ -249,4 +254,58 @@ test("register: a queue answer that never finishes ends the wait too, and a fini
   const fine = await returnFromGoogle(async (url) => String(url).includes("grant_type=pkce") ? signedIn : { ok: true, json: async () => ({ queue_position: 7 }) });
   assert.equal(fine.page.element("rgNum").textContent, "7");
   assert.equal(fine.timers.size, 0);
+});
+
+test("login: a service that never answers ends the wait, and its late code does not leave the page", async () => {
+  let answer = (_: unknown) => {};
+  const { page, timers, expire } = heldPage("login.js", fromApp, () => new Promise((resolve) => { answer = resolve; }));
+  const submit = async () => {
+    page.element("lgName").value = "mali";
+    page.element("lgPass").value = "synthetic";
+    page.fire("lgForm:submit");
+    await settle();
+  };
+  await submit();
+  assert.equal(page.element("lgGo").disabled, true);
+  await expire();
+  assert.equal(page.element("lgGo").disabled, false, "the player can try again");
+  assert.match(String(page.element("lgMsg").textContent), /did not answer/);
+  answer({ ok: true, json: async () => ({ code: "late" }) });
+  await settle();
+  assert.deepEqual(page.left, [], "a late code is not used");
+  await submit();
+  answer({ ok: true, json: async () => ({ code: "fresh" }) });
+  await settle();
+  assert.equal(page.left.length, 1);
+  assert.match(page.left[0], /code=fresh$/);
+  assert.equal(timers.size, 0);
+});
+
+test("register: saving the password on a service that never answers ends the wait and can be repeated", async () => {
+  const saves: ((value: unknown) => void)[] = [];
+  const { page, expire } = heldPage("register.js", "?code=synthetic", (...call: unknown[]) => {
+    const url = String(call[0]);
+    if (url.includes("grant_type=pkce")) return Promise.resolve(signedIn);
+    if (url.includes("alpha-waitlist")) return Promise.resolve({ ok: true, json: async () => ({ queue_position: 7 }) });
+    if (String((call[1] as { body: string }).body).includes('"get"')) return Promise.resolve({ ok: true, json: async () => ({ login: null }) });
+    return new Promise((resolve) => { saves.push(resolve); });
+  });
+  await settle();
+  page.element("rgName").value = "mali";
+  page.element("rgPass").value = page.element("rgPass2").value = "synthetic-pass";
+  page.fire("rgAccount:submit");
+  await settle();
+  assert.equal(page.element("rgSave").disabled, true);
+  await expire();
+  assert.equal(page.element("rgSave").disabled, false, "the player can try again");
+  assert.match(String(page.element("rgAccountMsg").textContent), /did not answer/);
+  assert.equal(page.element("rgPass").value, "synthetic-pass", "nothing has to be typed again");
+  saves[0]({ ok: true, json: async () => ({ login: "mali" }) });
+  await settle();
+  assert.match(String(page.element("rgAccountMsg").textContent), /did not answer/, "a late answer does not change the page");
+  page.fire("rgAccount:submit");
+  await settle();
+  saves[1]({ ok: true, json: async () => ({ login: "mali" }) });
+  await settle();
+  assert.match(String(page.element("rgAccountMsg").textContent), /^Saved/);
 });

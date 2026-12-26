@@ -63,7 +63,7 @@
   var accountShown = null, token = null, accountName = null;
   function accountSay(key) { accountShown = key; $('rgAccountMsg').textContent = key ? (ACCOUNT_TEXT[key] || ACCOUNT_TEXT.unavailable)[lang] : ''; }
   function accountCall(body) {
-    return fetch(SB + '/functions/v1/kohbor-account', {
+    return inTime(fetch(SB + '/functions/v1/kohbor-account', {
       method: 'POST',
       headers: { 'content-type': 'application/json', apikey: KEY, authorization: 'Bearer ' + token },
       body: JSON.stringify(body),
@@ -73,7 +73,7 @@
         if (!r.ok) throw new Error(typeof w.error === 'string' ? w.error : 'unavailable');
         return w;
       });
-    });
+    }));
   }
   function renderAccount() {
     $('rgHave').hidden = !accountName;
