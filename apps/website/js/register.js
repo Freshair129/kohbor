@@ -25,7 +25,7 @@
     offline: { th: 'เครื่องนี้ไม่ได้ต่ออินเทอร์เน็ต ต่อแล้วลองอีกครั้ง', en: 'This device is not connected to the internet. Connect and try again.' },
     blocked: { th: 'เครือข่ายนี้ติดต่อระบบบัญชีเกาะเบาะไม่ได้ ลองเครือข่ายอื่น เช่น เน็ตมือถือ', en: 'This network does not reach the Kohbor account service. Try another network, such as your phone\'s.' },
     unavailable: { th: 'ระบบคิวไม่ตอบ ยังไม่ได้ลงทะเบียน ลองใหม่อีกครั้งในอีกสักครู่', en: 'The queue service did not answer, so you are not signed up yet. Try again in a moment.' },
-    late: { th: 'ระบบคิวตอบช้าเกินไป กดลงทะเบียนอีกครั้งเพื่อดูผล ถ้าลงทะเบียนไปแล้ว ลำดับเดิมยังอยู่', en: 'The queue service is taking too long. Press sign up again to check. If you are already in the queue, you keep your place.' },
+    late: { th: 'ระบบตอบช้าเกินไป กดลงทะเบียนอีกครั้งเพื่อดูผล ถ้าลงทะเบียนไปแล้ว ลำดับเดิมยังอยู่', en: 'This is taking too long. Press sign up again to check. If you are already in the queue, you keep your place.' },
     nocrypto: { th: 'เบราว์เซอร์นี้ใช้ลงทะเบียนไม่ได้ ลองเบราว์เซอร์อื่น', en: 'This browser cannot sign up. Try another browser.' }
   };
   var ACCOUNT_TEXT = {
@@ -53,11 +53,11 @@
     ]);
   }
   // Ends the wait for a service that never finishes its answer. The request itself may still arrive.
-  function inTime(work, reason) {
+  function inTime(work) {
     var timer;
     return Promise.race([
       work,
-      new Promise(function (resolve, reject) { timer = setTimeout(function () { reject(new Error(reason)); }, 30000); })
+      new Promise(function (resolve, reject) { timer = setTimeout(function () { reject(new Error('late')); }, 30000); })
     ]).then(function (v) { clearTimeout(timer); return v; }, function (e) { clearTimeout(timer); throw e; });
   }
   var accountShown = null, token = null, accountName = null;
@@ -211,7 +211,7 @@
       if (!res.ok || !s || typeof s.access_token !== 'string') throw new Error('signin');
       return s;
     });
-  }), 'unavailable').then(function (s) {
+  })).then(function (s) {
     if (joining !== start) return;
     agree.disabled = true;
     var email = s.user && typeof s.user.email === 'string' ? s.user.email : null;
@@ -226,7 +226,7 @@
         if (!r.ok) throw new Error(r.status === 401 ? 'signin' : 'unavailable');
         return w;
       });
-    }), 'late').then(function (w) {
+    })).then(function (w) {
       done = { email: email, position: typeof w.queue_position === 'number' ? w.queue_position : null, invited: w.invited === true };
       say(null);
       busy(false);

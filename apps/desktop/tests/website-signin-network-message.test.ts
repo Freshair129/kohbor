@@ -219,19 +219,26 @@ test("register: a sign-in service that never answers ends the wait and sends not
   });
   await expire();
   assertFree(page);
-  assert.match(String(page.element("rgMsg").textContent), /not signed up yet/);
+  assert.match(String(page.element("rgMsg").textContent), /^This is taking too long/, "the queue was not asked, so it is not named");
   answer(signedIn);
   await settle();
   assert.equal(asked.length, 1, "a late answer does not join the queue");
 });
 
 test("register: a queue that never answers ends the wait and does not claim the sign-up failed", async () => {
-  const { page, expire } = await returnFromGoogle((url) => String(url).includes("grant_type=pkce") ? Promise.resolve(signedIn) : silent());
+  let answer = (_: unknown) => {};
+  const { page, expire } = await returnFromGoogle((url) => String(url).includes("grant_type=pkce") ? Promise.resolve(signedIn)
+    : new Promise((resolve) => { answer = resolve; }));
   assert.equal(page.element("rgAgree").disabled, true);
   await expire();
   assertFree(page);
   assert.match(String(page.element("rgMsg").textContent), /keep your place/);
   assert.doesNotMatch(String(page.element("rgMsg").textContent), /not signed up/i);
+  answer({ ok: true, json: async () => ({ queue_position: 7 }) });
+  await settle();
+  assertFree(page);
+  assert.match(String(page.element("rgMsg").textContent), /keep your place/, "a late answer does not change the page");
+  assert.notEqual(page.element("rgNum").textContent, "7");
 });
 
 test("register: a queue answer that never finishes ends the wait too, and a finished one leaves no limit", async () => {
