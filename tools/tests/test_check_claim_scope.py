@@ -282,6 +282,17 @@ class ScopeGitTests(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("crates/b/other.rs", out)
 
+    def test_a_claim_base_that_is_not_part_of_the_branch_fails_instead_of_hiding_work(self) -> None:
+        self.put("crates/b/other.rs", "x")
+        here = self.commit("outside")
+        self.put("crates/b/later.rs", "x")
+        ahead = self.commit("a commit the branch does not have")
+        self.git(self.repo, "reset", "-q", "--hard", here)
+        self.claim("new__t.json", holder=self.MARKED, base_commit=ahead)
+        code, out = self.run_tool()
+        self.assertEqual(code, 1, out)
+        self.assertIn("is not part of this branch", out)
+
     def test_a_crash_fails_with_a_marked_claim_on_the_branch_and_not_without_one(self) -> None:
         self.claim("old__t.json", base_commit="deadbeefdeadbeef")  # cannot resolve: the run raises
         code, out = self.run_tool()

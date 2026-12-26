@@ -359,6 +359,9 @@ def run(opts) -> dict:
             break
     if dated and base is None and not override:
         raise RuntimeError(f"the claim's base_commit {dated[0]['base_commit']!r} does not resolve in this repository: the committed changes cannot be checked")
+    if base is not None and marked_valid and git(repo, "merge-base", "--is-ancestor", base, "HEAD") is None:
+        # the diff from such a base starts too late, or is empty, and would hide committed work
+        raise RuntimeError(f"the claim's base_commit {base!r} is not part of this branch: reopen the claim with --base-commit set to a commit the branch contains")
     if base is not None:
         bases = [base]
         if override:
