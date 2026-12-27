@@ -84,7 +84,7 @@ test('revokes the failed invite link, marks the other two invited, returns count
     const res = await call(db, {
       newKey: () => `secret-link-key-${++keyNumber}`,
       openMail: async () => ({
-        async send(_from, to) { sentTo.push(to); if (to === people[1].email) throw new Error('synthetic send failure'); },
+        async send(_from, to) { sentTo.push(to); if (to === people[1].email) throw Object.assign(new Error('synthetic send failure'), { code: 550 }); },
         async reset() {},
         async quit() {},
       }),
@@ -109,7 +109,8 @@ const count = (db, name) => db.calls.filter(call => call[0] === name).length;
 const lastRun = db => db.calls.filter(call => call[0] === 'recordRun').at(-1);
 
 // A timed-out reply may still arrive and be read as the answer to the next command, so the connection cannot be reused.
-for (const code of [0, 421]) {
+// A socket error has no reply code.
+for (const code of [0, 421, undefined, 'ECONNRESET']) {
   test(`stops the run when the mail connection is lost (code ${code}) and issues no more links`, async () => {
     const db = makeDb({ people: three() });
     let resets = 0;

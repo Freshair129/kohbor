@@ -26,9 +26,9 @@ async function markInvited(db, userId) {
   return false;
 }
 
-// No usable reply (timeout, closed, garbled: code 0) or "service closing" (421). A late reply would be read as the answer
-// to the next command, so the connection is not used again.
-const connectionLost = error => error?.code === 0 || error?.code === 421;
+// Only a refusal (a 4xx or 5xx reply other than 421 "service closing") leaves a connection that can be used again. After a
+// timeout or a socket error a late reply would be read as the answer to the next command.
+const connectionLost = error => !(error?.code >= 400 && error.code <= 599) || error.code === 421;
 
 export async function handleAutoInvite(request, {
   db,
