@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Run the repository's configured automated checks.
 
-Usage: ``python tools/gate.py [--quick | --rust-only | --rust-lint]``. The default runs the full gate;
+Usage: ``python tools/gate.py [--quick | --rust-only | --rust-lint] [--release-features]``. The default runs the full gate;
 ``--quick`` runs specification validation and checks that do not build;
 ``--rust-only`` runs the three Rust checks; ``--rust-lint`` runs format and
-clippy without the tests (the pre-push hook uses it). Each
+clippy without the tests (the pre-push hook uses it).
+``--release-features`` adds clippy and the desktop tests with the features of a
+release build; it is off by default. Each
 check is summarized on stdout and its complete output is kept in a temp log.
 """
 
@@ -30,6 +32,10 @@ ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "apps" / "desktop"
 
 
+# The features a release build is made with. The workspace checks do not turn them on.
+RELEASE_FEATURES = "lab,updater,required-signin"
+
+
 def sprint_exit_args(enabled: bool) -> dict[str, list[str]]:
     """Extra arguments of the document and process checks. Empty unless --sprint-exit: the everyday gate accepts what it always did."""
     if not enabled:
@@ -44,6 +50,11 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="sprint-exit mode (owner decision 5, 2026-11-13): stale cards, registry consistency and claim scope FAIL the gate "
         "instead of being reported; the everyday gate is unchanged",
+    )
+    parser.add_argument(
+        "--release-features",
+        action="store_true",
+        help=f"also run clippy and the desktop tests with the features of a release build ({RELEASE_FEATURES}); the everyday gate is unchanged",
     )
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument(
@@ -61,7 +72,10 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="run spec validation and fast checks; omit Rust and frontend builds",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.release_features and (args.quick or args.rust_lint):
+        parser.error("--release-features builds and tests: use it alone or with --rust-only")
+    return args
 
 
 def external_temp_dir() -> Path:
@@ -308,6 +322,19 @@ def rust_lint_command() -> list[str]:
     return ["{tool:cargo}", "check", "--workspace", "--all-targets"]
 
 
+def cargo_build_checks(*, rust_lint: bool, release_features: bool) -> list[tuple[str, list[str]]]:
+    """The checks that compile, in the order they run in one Cargo lane."""
+    checks = [("Rust clippy/check", rust_lint_command())]
+    if not rust_lint:
+        checks.append(("Rust workspace tests", ["{tool:cargo}", "test", "--workspace"]))
+    if release_features:
+        scope = ["-p", "kohbor-desktop"]
+        features = ["--features", RELEASE_FEATURES]
+        checks.append(("Rust clippy (release features)", ["{tool:cargo}", "clippy", *scope, "--all-targets", *features, "--", "-D", "warnings"]))
+        checks.append(("Rust tests (release features)", ["{tool:cargo}", "test", *scope, "--lib", *features]))
+    return checks
+
+
 def summarize(results: list[dict[str, object]], log_path: Path, log: BinaryIO) -> int:
     """Print the verdict line and return the exit status: a selected FAIL or SKIP is not a pass."""
     selected_failures = sum(
@@ -362,11 +389,9 @@ def main() -> int:
             required_tool="cargo",
         )
         if not args.quick:
-            cargo_build_checks = [("Rust clippy/check", rust_lint_command())]
-            if not args.rust_lint:
-                cargo_build_checks.append(("Rust workspace tests", ["{tool:cargo}", "test", "--workspace"]))
+            build_checks = cargo_build_checks(rust_lint=args.rust_lint, release_features=args.release_features)
             if shutil.which("cargo") is None:
-                for name, command_args in cargo_build_checks:
+                for name, command_args in build_checks:
                     run_check(
                         results,
                         log_path,
@@ -378,7 +403,7 @@ def main() -> int:
             else:
                 target, target_error = cargo_target_dir()
                 if target is None:
-                    for name, _ in cargo_build_checks:
+                    for name, _ in build_checks:
                         skip_result(results, log, name, target_error)
                 else:
                     cargo_env = os.environ.copy()
@@ -386,7 +411,7 @@ def main() -> int:
                     cargo_env["CARGO_TARGET_DIR"] = str(target)
                     try:
                         with cargo_lane_lock(target):
-                            for name, command_args in cargo_build_checks:
+                            for name, command_args in build_checks:
                                 run_check(
                                     results,
                                     log_path,
@@ -398,7 +423,7 @@ def main() -> int:
                                 )
                     except (BlockingIOError, OSError) as exc:
                         reason = str(exc) or f"cannot initialize Cargo lane at {target}"
-                        for name, _ in cargo_build_checks:
+                        for name, _ in build_checks:
                             skip_result(results, log, name, reason)
 
         if args.rust_only or args.rust_lint:

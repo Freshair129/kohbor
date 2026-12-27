@@ -33,5 +33,45 @@ class SprintExitTests(unittest.TestCase):
         self.assertNotIn('"run_record.py"), "check", "--enforce"', source)
 
 
+class ReleaseFeatureTests(unittest.TestCase):
+    """The feature set of a release build is checked only on request: what the everyday gate accepts is the owner's decision."""
+
+    FEATURES = "lab,updater,required-signin"
+
+    def flags(self, *argv: str) -> object:
+        with mock.patch.object(sys, "argv", ["gate.py", *argv]):
+            return gate.parse_args()
+
+    def test_the_everyday_gate_runs_the_same_rust_checks_as_before(self) -> None:
+        self.assertFalse(self.flags().release_features)
+        self.assertEqual(
+            gate.cargo_build_checks(rust_lint=False, release_features=False),
+            [("Rust clippy/check", gate.rust_lint_command()), ("Rust workspace tests", ["{tool:cargo}", "test", "--workspace"])],
+        )
+        self.assertEqual(
+            gate.cargo_build_checks(rust_lint=True, release_features=False), [("Rust clippy/check", gate.rust_lint_command())]
+        )
+
+    def test_the_flag_adds_clippy_and_tests_with_the_release_features(self) -> None:
+        self.assertTrue(self.flags("--release-features").release_features)
+        extra = gate.cargo_build_checks(rust_lint=False, release_features=True)[2:]
+        self.assertEqual(
+            extra,
+            [
+                (
+                    "Rust clippy (release features)",
+                    ["{tool:cargo}", "clippy", "-p", "kohbor-desktop", "--all-targets", "--features", self.FEATURES, "--", "-D", "warnings"],
+                ),
+                ("Rust tests (release features)", ["{tool:cargo}", "test", "-p", "kohbor-desktop", "--lib", "--features", self.FEATURES]),
+            ],
+        )
+
+    def test_the_flag_needs_a_mode_that_builds_and_tests(self) -> None:
+        for mode in ("--quick", "--rust-lint"):
+            with self.subTest(mode=mode), mock.patch("sys.stderr"), self.assertRaises(SystemExit):
+                self.flags(mode, "--release-features")
+        self.assertTrue(self.flags("--rust-only", "--release-features").release_features)
+
+
 if __name__ == "__main__":
     unittest.main()
