@@ -13,7 +13,7 @@ export interface AccountDeps {
   /** False when the throttle refuses another availability check. */
   checkAllowed(userId: string): Promise<boolean>;
   nameTaken(name: string): Promise<boolean>;
-  /** "taken" when another account got the name first. */
+  /** "taken" when the name is in use or this account already has a name; the caller reads the name again to tell which. */
   claimName(userId: string, name: string): Promise<"ok" | "taken">;
   setPassword(userId: string, password: string): Promise<"ok" | "weak">;
 }
@@ -47,7 +47,12 @@ export async function handleAccount(input: unknown, caller: Caller, deps: Accoun
     }
     if ((await deps.setPassword(caller.userId, password)) === "weak") return err(400, "bad_password");
     if (current === null) {
-      if ((await deps.claimName(caller.userId, name)) === "taken") return err(409, "taken");
+      if ((await deps.claimName(caller.userId, name)) === "taken") {
+        // An earlier request of the same person may have saved a name since the read above.
+        const saved = await deps.currentName(caller.userId);
+        if (saved === null) return err(409, "taken");
+        if (saved !== name) return err(409, "name_fixed");
+      }
       current = name;
     }
     return { status: 200, body: { login: current } };
