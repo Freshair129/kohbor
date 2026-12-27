@@ -17,6 +17,19 @@ async function record(db, sent, failed, error) {
   }
 }
 
+// The mail has gone, so an unmarked person would get another one on the next run.
+const MARK_TRIES = 3;
+async function markInvited(db, userId) {
+  for (let i = 0; i < MARK_TRIES; i += 1) {
+    try { await db.setInvited(userId); return true; } catch { /* try again */ }
+  }
+  return false;
+}
+
+// No usable reply (timeout, closed, garbled: code 0) or "service closing" (421). A late reply would be read as the answer
+// to the next command, so the connection is not used again.
+const connectionLost = error => error?.code === 0 || error?.code === 421;
+
 export async function handleAutoInvite(request, {
   db,
   getMailAccount,
@@ -85,6 +98,10 @@ export async function handleAutoInvite(request, {
         continue;
       }
 
+      if (attemptedSends > 0) {
+        try { await client.reset(); } catch { lastError = 'mail_connection_lost'; break; }
+      }
+
       let linkId;
       let key;
       try {
@@ -98,7 +115,6 @@ export async function handleAutoInvite(request, {
       }
 
       try {
-        if (attemptedSends > 0) await client.reset();
         attemptedSends += 1;
         const vars = { name: typeof person.name === 'string' ? person.name : '', email: person.email, link: `${SITE}/get.html#${key}` };
         await client.send(account.user, person.email, buildMessage({
@@ -110,15 +126,17 @@ export async function handleAutoInvite(request, {
           date: new Date(),
           id: crypto.randomUUID(),
         }));
-      } catch {
+      } catch (error) {
         failed += 1;
-        lastError ??= 'mail_send_failed';
+        const lost = connectionLost(error);
+        if (lost) lastError = 'mail_connection_lost'; else lastError ??= 'mail_send_failed';
         try { await db.revokeLink(linkId); } catch { lastError = 'link_revoke_failed'; }
+        if (lost) break;
         continue;
       }
 
       sent += 1;
-      try { await db.setInvited(person.user_id); } catch { lastError ??= 'mark_invited_failed'; }
+      if (!(await markInvited(db, person.user_id))) { lastError = 'mark_invited_failed'; break; }
     }
   } finally {
     try { await client.quit(); } catch { /* keep the run result private and continue reporting */ }
