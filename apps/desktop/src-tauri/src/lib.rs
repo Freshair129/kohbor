@@ -2243,78 +2243,91 @@ pub fn run() {
                 logging::flush();
             }
             if matches!(event, tauri::RunEvent::Exit) {
-                diag::stage(diag::Stage::Exiting);
-                // One line before each step, flushed (bounded wait), so a hang on quit leaves the
-                // name of the blocked step as the last `shutdown_step` line in the log.
-                let mut step_index: u32 = 0;
-                let mut shutdown_step = |step: &'static str| {
-                    step_index += 1;
-                    crate::log_info!(
-                        "app",
-                        "shutdown_step",
-                        "shutdown step",
-                        step = step,
-                        index = step_index
-                    );
-                    logging::flush();
-                };
-                // First, so the footer of a recording in progress is written.
-                #[cfg(feature = "lab")]
-                {
-                    shutdown_step("lab_match_recorder");
-                    lab::match_recorder::service::shutdown();
-                }
-                shutdown_step("capture_host");
-                capture_host::stop();
-                crate::log_info!("app", "exit", "Kohbor is exiting");
-                shutdown_step("analytics");
-                handle.state::<analytics::AnalyticsService>().cancel_all();
-                let state = handle.state::<AppState>();
-                shutdown_step("supabase");
-                handle.state::<account_supabase::SupabaseAuth>().shutdown();
-                // Orb first (no new clicks), then put every touched audio session back (MEDIA-009).
-                shutdown_step("orb");
-                state.orb.stop_for_exit();
-                shutdown_step("hero_stats");
-                state.hero_stats.stop_for_exit();
-                shutdown_step("opendota");
-                state.opendota.stop_for_exit();
-                shutdown_step("replay_auto_fetch");
-                state.replay_auto_fetch.stop_for_exit();
-                // Push-to-talk first (no new edges), then the voice worker, bounded: a stuck
-                // worker is reported once and never holds the exit.
-                shutdown_step("ptt_hotkey");
-                state.ptt_hotkey.stop_for_exit();
-                shutdown_step("voice");
-                if state.voice.stop_for_exit(voice::worker::STOP_JOIN_BOUND)
-                    == voice::worker::StopOutcome::TimedOut
-                {
-                    crate::log_warn!("app", "voice_stop_timed_out", "voice worker stop timed out");
-                }
-                shutdown_step("mixer");
-                state.mixer.shutdown();
-                // Signal only: joining the HUD thread could wait on a window call that the
-                // exiting event loop never answers (app hang on quit, 2026-12-11).
-                shutdown_step("hud");
-                intake::lock(&state.hud).stop_for_exit();
-                shutdown_step("hotkeys");
-                intake::lock(&state.hotkeys).stop();
-                shutdown_step("host");
-                state.host.shutdown();
-                crate::log_info!(
-                    "app",
-                    "shutdown_complete",
-                    "shutdown complete",
-                    steps = step_index
-                );
-                crate::log_info!("app", "process_exit", "all host threads stopped");
-                logging::flush();
-                diag::clean_exit();
+                shutdown_services(handle);
             }
         }),
         Err(_error) => crate::log_error!("app", "build_failed", "TAURI_BUILD_FAILED"),
     }
     logging::flush();
+}
+
+/// Stop every service, in the one order that quit and update install share. The installer ends the
+/// process without the `Exit` event, so a service that is not stopped here is lost on that path.
+/// May run off the main thread. Runs once: a second caller (quit during an install, or the exit after
+/// a failed install) waits for the first, so the process cannot end while services still stop.
+fn shutdown_services(handle: &tauri::AppHandle) {
+    static DONE: std::sync::Once = std::sync::Once::new();
+    DONE.call_once_force(|_| stop_services_in_order(handle));
+}
+
+fn stop_services_in_order(handle: &tauri::AppHandle) {
+    diag::stage(diag::Stage::Exiting);
+    // One line before each step, flushed (bounded wait), so a hang on quit leaves the
+    // name of the blocked step as the last `shutdown_step` line in the log.
+    let mut step_index: u32 = 0;
+    let mut shutdown_step = |step: &'static str| {
+        step_index += 1;
+        crate::log_info!(
+            "app",
+            "shutdown_step",
+            "shutdown step",
+            step = step,
+            index = step_index
+        );
+        logging::flush();
+    };
+    // First, so the footer of a recording in progress is written.
+    #[cfg(feature = "lab")]
+    {
+        shutdown_step("lab_match_recorder");
+        lab::match_recorder::service::shutdown();
+    }
+    shutdown_step("capture_host");
+    capture_host::stop();
+    crate::log_info!("app", "exit", "Kohbor is exiting");
+    shutdown_step("analytics");
+    handle.state::<analytics::AnalyticsService>().cancel_all();
+    let state = handle.state::<AppState>();
+    shutdown_step("supabase");
+    handle.state::<account_supabase::SupabaseAuth>().shutdown();
+    // Orb first (no new clicks), then put every touched audio session back (MEDIA-009).
+    shutdown_step("orb");
+    state.orb.stop_for_exit();
+    shutdown_step("hero_stats");
+    state.hero_stats.stop_for_exit();
+    shutdown_step("opendota");
+    state.opendota.stop_for_exit();
+    shutdown_step("replay_auto_fetch");
+    state.replay_auto_fetch.stop_for_exit();
+    // Push-to-talk first (no new edges), then the voice worker, bounded: a stuck
+    // worker is reported once and never holds the exit.
+    shutdown_step("ptt_hotkey");
+    state.ptt_hotkey.stop_for_exit();
+    shutdown_step("voice");
+    if state.voice.stop_for_exit(voice::worker::STOP_JOIN_BOUND)
+        == voice::worker::StopOutcome::TimedOut
+    {
+        crate::log_warn!("app", "voice_stop_timed_out", "voice worker stop timed out");
+    }
+    shutdown_step("mixer");
+    state.mixer.shutdown();
+    // Signal only: joining the HUD thread could wait on a window call that an exiting or busy
+    // event loop never answers (app hang on quit, 2026-12-11).
+    shutdown_step("hud");
+    hud::stop_shared(&state.hud);
+    shutdown_step("hotkeys");
+    intake::lock(&state.hotkeys).stop();
+    shutdown_step("host");
+    state.host.shutdown();
+    crate::log_info!(
+        "app",
+        "shutdown_complete",
+        "shutdown complete",
+        steps = step_index
+    );
+    crate::log_info!("app", "process_exit", "all host threads stopped");
+    logging::flush();
+    diag::clean_exit();
 }
 
 #[cfg(test)]
