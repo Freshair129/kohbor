@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import sys
 import unittest
 from pathlib import Path
@@ -71,6 +73,37 @@ class ReleaseFeatureTests(unittest.TestCase):
             with self.subTest(mode=mode), mock.patch("sys.stderr"), self.assertRaises(SystemExit):
                 self.flags(mode, "--release-features")
         self.assertTrue(self.flags("--rust-only", "--release-features").release_features)
+
+    def checks_run_by_main(self, *argv: str) -> list[str]:
+        """Names of the checks main() starts, with every check replaced by a recorder."""
+        started: list[str] = []
+
+        def record(results: list, log_path: object, log: object, *, name: str, **_: object) -> None:
+            started.append(name)
+
+        with (
+            mock.patch.object(sys, "argv", ["gate.py", "--rust-only", *argv]),
+            mock.patch.object(gate, "run_check", record),
+            mock.patch.object(gate, "cargo_target_dir", return_value=(Path("unused"), "")),
+            mock.patch.object(gate, "cargo_lane_lock", lambda target: contextlib.nullcontext()),
+            mock.patch.object(gate.shutil, "which", return_value="cargo"),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            gate.main()
+        return started
+
+    def test_main_passes_the_flag_on(self) -> None:
+        everyday = ["Rust format", "Rust clippy/check", "Rust workspace tests"]
+        self.assertEqual(self.checks_run_by_main(), everyday)
+        self.assertEqual(
+            self.checks_run_by_main("--release-features"),
+            everyday + ["Rust clippy (release features)", "Rust tests (release features)"],
+        )
+
+    def test_the_features_are_those_of_the_release_build(self) -> None:
+        source = (Path(gate.__file__).parent / "release" / "build_candidate.py").read_text(encoding="utf-8")
+        self.assertIn(f'"{self.FEATURES}"', source)
+        self.assertEqual(gate.RELEASE_FEATURES, self.FEATURES)
 
 
 if __name__ == "__main__":
