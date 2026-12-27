@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -74,14 +75,16 @@ class ReleaseFeatureTests(unittest.TestCase):
                 self.flags(mode, "--release-features")
         self.assertTrue(self.flags("--rust-only", "--release-features").release_features)
 
-    def checks_run_by_main(self, *argv: str) -> list[str]:
-        """Names of the checks main() starts, with every check replaced by a recorder."""
-        started: list[str] = []
+    def checks_run_by_main(self, *argv: str) -> list[tuple[str, list[str]]]:
+        """Names and arguments of the checks main() starts, with every check replaced by a recorder."""
+        started: list[tuple[str, list[str]]] = []
 
-        def record(results: list, log_path: object, log: object, *, name: str, **_: object) -> None:
-            started.append(name)
+        def record(results: list, log_path: object, log: object, *, name: str, args: list[str], **_: object) -> None:
+            started.append((name, args))
 
         with (
+            tempfile.TemporaryDirectory() as temp,
+            mock.patch.object(gate, "external_temp_dir", return_value=Path(temp)),
             mock.patch.object(sys, "argv", ["gate.py", "--rust-only", *argv]),
             mock.patch.object(gate, "run_check", record),
             mock.patch.object(gate, "cargo_target_dir", return_value=(Path("unused"), "")),
@@ -93,12 +96,9 @@ class ReleaseFeatureTests(unittest.TestCase):
         return started
 
     def test_main_passes_the_flag_on(self) -> None:
-        everyday = ["Rust format", "Rust clippy/check", "Rust workspace tests"]
-        self.assertEqual(self.checks_run_by_main(), everyday)
-        self.assertEqual(
-            self.checks_run_by_main("--release-features"),
-            everyday + ["Rust clippy (release features)", "Rust tests (release features)"],
-        )
+        for argv, on in (((), False), (("--release-features",), True)):
+            with self.subTest(argv=argv):
+                self.assertEqual(self.checks_run_by_main(*argv)[1:], gate.cargo_build_checks(rust_lint=False, release_features=on))
 
     def test_the_features_are_those_of_the_release_build(self) -> None:
         source = (Path(gate.__file__).parent / "release" / "build_candidate.py").read_text(encoding="utf-8")
