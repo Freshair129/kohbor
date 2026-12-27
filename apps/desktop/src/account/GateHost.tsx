@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { AccountPort } from "./accountView";
-import { GATE_POLL_MS, GATE_VALIDITY_DAYS, gateCopy, gateNotice, resolveGateScreen, type GateLocale } from "./gate";
+import { GATE_POLL_MS, GATE_VALIDITY_DAYS, gateCopy, gateExplainsFailure, gateNotice, resolveGateScreen, type GateLocale } from "./gate";
 import { GateScreen } from "./GateScreen";
 import { useAccountSnapshot } from "./useAccount";
 import "./account.css";
@@ -84,7 +84,9 @@ export function GateHost({ port, locale, onLocaleChange, localeSaveFailed = fals
         onClose={() => port.closeWindow?.()}
         onDrag={() => port.dragWindow?.()}
         report={renderSupport && reportLabel ? { label: reportLabel, open: () => setReporting(true) } : undefined}
+        failure={snapshot.failure}
         notice={localeSaveFailed ? gateCopy(locale, "form.language_failed")
+          : gateExplainsFailure(screen, snapshot.failure) ? null
           : snapshot.notice === "cancelled" || snapshot.requestFailed ? gateCopy(locale, "form.failed") : null}
       />
     );

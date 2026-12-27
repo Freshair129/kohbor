@@ -22,7 +22,10 @@
     redirect: { th: 'กำลังไปที่ Google…', en: 'Going to Google…' },
     cancelled: { th: 'ยังไม่ได้ลงทะเบียน การลงชื่อเข้าใช้ Google ถูกยกเลิกหรือไม่สำเร็จ กดลงทะเบียนเพื่อลองอีกครั้ง', en: 'Not signed up. Google sign-in was cancelled or failed. Press sign up to try again.' },
     expired: { th: 'การลงชื่อเข้าใช้หมดเวลา กดลงทะเบียนอีกครั้ง', en: 'The sign-in expired. Press sign up again.' },
+    offline: { th: 'เครื่องนี้ไม่ได้ต่ออินเทอร์เน็ต ต่อแล้วลองอีกครั้ง', en: 'This device is not connected to the internet. Connect and try again.' },
+    blocked: { th: 'เครือข่ายนี้ติดต่อระบบบัญชีเกาะเบาะไม่ได้ ลองเครือข่ายอื่น เช่น เน็ตมือถือ', en: 'This network does not reach the Kohbor account service. Try another network, such as your phone\'s.' },
     unavailable: { th: 'ระบบคิวไม่ตอบ ยังไม่ได้ลงทะเบียน ลองใหม่อีกครั้งในอีกสักครู่', en: 'The queue service did not answer, so you are not signed up yet. Try again in a moment.' },
+    late: { th: 'ระบบตอบช้าเกินไป กดลงทะเบียนอีกครั้งเพื่อดูผล ถ้าลงทะเบียนไปแล้ว ลำดับเดิมยังอยู่', en: 'This is taking too long. Press sign up again to check. If you are already in the queue, you keep your place.' },
     nocrypto: { th: 'เบราว์เซอร์นี้ใช้ลงทะเบียนไม่ได้ ลองเบราว์เซอร์อื่น', en: 'This browser cannot sign up. Try another browser.' }
   };
   var ACCOUNT_TEXT = {
@@ -35,22 +38,42 @@
     name_fixed: { th: 'เปลี่ยนชื่อบัญชีไม่ได้', en: 'The account name cannot be changed.' },
     too_many: { th: 'ลองบ่อยเกินไป รอสักครู่แล้วลองใหม่', en: 'Too many tries. Wait a while and try again.' },
     signin: { th: 'หมดเวลา โหลดหน้านี้ใหม่แล้วลงชื่อเข้าใช้ Google อีกครั้ง', en: 'This took too long. Reload the page and sign in with Google again.' },
+    offline: { th: 'เครื่องนี้ไม่ได้ต่ออินเทอร์เน็ต ต่อแล้วลองอีกครั้ง', en: 'This device is not connected to the internet. Connect and try again.' },
+    blocked: { th: 'เครือข่ายนี้ติดต่อระบบบัญชีเกาะเบาะไม่ได้ ลองเครือข่ายอื่น เช่น เน็ตมือถือ', en: 'This network does not reach the Kohbor account service. Try another network, such as your phone\'s.' },
     unavailable: { th: 'ระบบบัญชีไม่ตอบ ลองใหม่อีกครั้ง', en: 'The account service did not answer. Try again.' }
   };
+  // A request that got no answer at all, unlike an answer that says no.
+  function noAnswer() { throw new Error(navigator.onLine === false ? 'offline' : 'blocked'); }
+  // Only a definite failure to connect stops the player. Any answer counts, so the reply is not read, and
+  // a network that is still silent after 15 seconds may only be slow: go on to Google.
+  function reachable() {
+    return Promise.race([
+      fetch(SB + '/auth/v1/health', { mode: 'no-cors', credentials: 'omit', cache: 'no-store' }).catch(noAnswer),
+      new Promise(function (resolve) { setTimeout(resolve, 15000); })
+    ]);
+  }
+  // Ends the wait for a service that never finishes its answer. The request itself may still arrive.
+  function inTime(work) {
+    var timer;
+    return Promise.race([
+      work,
+      new Promise(function (resolve, reject) { timer = setTimeout(function () { reject(new Error('late')); }, 30000); })
+    ]).then(function (v) { clearTimeout(timer); return v; }, function (e) { clearTimeout(timer); throw e; });
+  }
   var accountShown = null, token = null, accountName = null;
   function accountSay(key) { accountShown = key; $('rgAccountMsg').textContent = key ? (ACCOUNT_TEXT[key] || ACCOUNT_TEXT.unavailable)[lang] : ''; }
   function accountCall(body) {
-    return fetch(SB + '/functions/v1/kohbor-account', {
+    return inTime(fetch(SB + '/functions/v1/kohbor-account', {
       method: 'POST',
       headers: { 'content-type': 'application/json', apikey: KEY, authorization: 'Bearer ' + token },
       body: JSON.stringify(body),
       credentials: 'omit'
-    }).then(function (r) {
+    }).catch(noAnswer).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (w) {
         if (!r.ok) throw new Error(typeof w.error === 'string' ? w.error : 'unavailable');
         return w;
       });
-    });
+    }));
   }
   function renderAccount() {
     $('rgHave').hidden = !accountName;
@@ -89,7 +112,10 @@
   function say(key) { shown = key; $('rgMsg').textContent = key ? TEXT[key][lang] : ''; }
 
   var agree = $('rgAgree'), go = $('rgGoogle');
+  var working = false, start = 0;
   function busy(on) {
+    working = on;
+    if (!on) agree.disabled = false;
     $('rgSpin').hidden = !on;
     go.disabled = on || !agree.checked;
     go.setAttribute('aria-busy', String(on));
@@ -128,25 +154,36 @@
     return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
-  agree.addEventListener('change', function () { go.disabled = !agree.checked; });
+  // The agreement can be taken back until the data is sent; that ends whatever is still waiting.
+  agree.addEventListener('change', function () {
+    if (working && !agree.checked) { start += 1; busy(false); say(null); }
+    go.disabled = working || !agree.checked;
+  });
 
   go.addEventListener('click', function () {
-    if (!agree.checked) return;
+    if (working || !agree.checked) return;
     if (!window.crypto || !crypto.subtle) { say('nocrypto'); return; }
     var verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
     store.set(window.sessionStorage, VERIFIER, verifier);
+    var mine = start += 1;
     busy(true);
     say('redirect');
     crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (d) {
+      return reachable().then(function () { return d; });
+    }).then(function (d) {
+      if (mine !== start) return;
       var redirect = location.origin + location.pathname;
       location.assign(SB + '/auth/v1/authorize?provider=google' +
         '&redirect_to=' + encodeURIComponent(redirect) +
         '&code_challenge=' + b64url(new Uint8Array(d)) + '&code_challenge_method=s256');
-    }).catch(function () { busy(false); say('nocrypto'); });
+    }).catch(function (e) {
+      if (mine !== start) return;
+      busy(false); say(e && (e.message === 'blocked' || e.message === 'offline') ? e.message : 'nocrypto');
+    });
   });
 
   // A page restored from the back/forward cache after leaving for Google must not stay stuck on "Going to Google…".
-  window.addEventListener('pageshow', function (e) { if (e.persisted && !done) { busy(false); say(null); } });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && !done) { start += 1; busy(false); say(null); } });
 
   // Coming back from Google.
   var q = new URLSearchParams(location.search);
@@ -160,35 +197,48 @@
   store.del(window.sessionStorage, VERIFIER);
   if (!verifier) { say('expired'); return; }
   agree.checked = true;
+  var joining = start += 1;
   busy(true);
   say('working');
 
-  fetch(SB + '/auth/v1/token?grant_type=pkce', {
+  inTime(fetch(SB + '/auth/v1/token?grant_type=pkce', {
     method: 'POST',
     headers: { 'content-type': 'application/json', apikey: KEY },
     body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
     credentials: 'omit'
-  }).then(function (res) {
+  }).catch(noAnswer).then(function (res) {
     return res.json().catch(function () { return {}; }).then(function (s) {
       if (!res.ok || !s || typeof s.access_token !== 'string') throw new Error('signin');
-      var email = s.user && typeof s.user.email === 'string' ? s.user.email : null;
-      return fetch(SB + '/functions/v1/alpha-waitlist', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', apikey: KEY, authorization: 'Bearer ' + s.access_token },
-        body: '{}',
-        credentials: 'omit'
-      }).then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (w) {
-          if (!r.ok) throw new Error(r.status === 401 ? 'signin' : 'unavailable');
-          done = { email: email, position: typeof w.queue_position === 'number' ? w.queue_position : null, invited: w.invited === true };
-          say(null);
-          busy(false);
-          renderDone();
-          $('rgDoneH').focus();
-          token = s.access_token;
-          openAccount();
-        });
-      });
+      return s;
     });
-  }).catch(function (e) { busy(false); say(e && e.message === 'signin' ? 'expired' : 'unavailable'); });
+  })).then(function (s) {
+    if (joining !== start) return;
+    agree.disabled = true;
+    var email = s.user && typeof s.user.email === 'string' ? s.user.email : null;
+    // A late answer may follow a sign-up that did go through, so its message must not say it failed.
+    return inTime(fetch(SB + '/functions/v1/alpha-waitlist', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', apikey: KEY, authorization: 'Bearer ' + s.access_token },
+      body: '{}',
+      credentials: 'omit'
+    }).catch(noAnswer).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (w) {
+        if (!r.ok) throw new Error(r.status === 401 ? 'signin' : 'unavailable');
+        return w;
+      });
+    })).then(function (w) {
+      done = { email: email, position: typeof w.queue_position === 'number' ? w.queue_position : null, invited: w.invited === true };
+      say(null);
+      busy(false);
+      renderDone();
+      $('rgDoneH').focus();
+      token = s.access_token;
+      openAccount();
+    });
+  }).catch(function (e) {
+    if (joining !== start) return;
+    busy(false);
+    var why = e && e.message;
+    say(why === 'signin' ? 'expired' : why === 'blocked' || why === 'offline' || why === 'late' ? why : 'unavailable');
+  });
 })();

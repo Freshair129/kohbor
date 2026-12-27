@@ -16,6 +16,8 @@
     wait: { th: 'กำลังตรวจ…', en: 'Checking…' },
     bad_credentials: { th: 'ชื่อบัญชีหรือรหัสผ่านไม่ถูกต้อง', en: 'The account name or password is not right.' },
     too_many: { th: 'ลองบ่อยเกินไป รอสักครู่', en: 'Too many tries. Wait a while.' },
+    offline: { th: 'เครื่องนี้ไม่ได้ต่ออินเทอร์เน็ต ต่อแล้วลองอีกครั้ง', en: 'This device is not connected to the internet. Connect and try again.' },
+    blocked: { th: 'เครือข่ายนี้ติดต่อระบบบัญชีเกาะเบาะไม่ได้ ลองเครือข่ายอื่น เช่น เน็ตมือถือ', en: 'This network does not reach the Kohbor account service. Try another network, such as your phone\'s.' },
     unavailable: { th: 'ระบบบัญชีไม่ตอบ ลองใหม่', en: 'The account service did not answer. Try again.' }
   };
   // The language: what the app asked for (?lang=), else what was last chosen on this site, else Thai.
@@ -40,6 +42,14 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.addEventListener('click', function () { setLang(b.dataset.setLang); }); });
   setLang(lang);
   if (!fromApp) { say('open'); $('lgGo').disabled = true; }
+  // Ends the wait for a service that never finishes its answer; an answer after that is not used.
+  function inTime(work) {
+    var timer;
+    return Promise.race([
+      work,
+      new Promise(function (resolve, reject) { timer = setTimeout(function () { reject(new Error('unavailable')); }, 30000); })
+    ]).then(function (v) { clearTimeout(timer); return v; }, function (e) { clearTimeout(timer); throw e; });
+  }
   var busy = false;
   $('lgForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -47,16 +57,21 @@
     if (!fromApp || busy || !login || !password) return;
     busy = true; $('lgGo').disabled = true; say('wait');
     $('lgPass').value = '';
-    fetch(SB + '/functions/v1/kohbor-login', {
+    inTime(fetch(SB + '/functions/v1/kohbor-login', {
       method: 'POST',
       headers: { 'content-type': 'application/json', apikey: KEY },
       body: JSON.stringify({ login: login, password: password, challenge: challenge }),
       credentials: 'omit'
+    }).catch(function () {
+      // No answer at all, unlike an answer that says no.
+      throw new Error(navigator.onLine === false ? 'offline' : 'blocked');
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (w) {
         if (!r.ok || typeof w.code !== 'string') throw new Error(w.error || 'unavailable');
-        location.assign('http://127.0.0.1:' + port + '/callback?s=' + state + '&code=' + encodeURIComponent(w.code));
+        return w.code;
       });
+    })).then(function (code) {
+      location.assign('http://127.0.0.1:' + port + '/callback?s=' + state + '&code=' + encodeURIComponent(code));
     }).catch(function (err) {
       busy = false; $('lgGo').disabled = false; say(err && err.message);
     });

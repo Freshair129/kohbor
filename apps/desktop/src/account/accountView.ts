@@ -1,4 +1,4 @@
-import type { GateSnapshot } from "./gate";
+import type { GateFailure, GateSnapshot } from "./gate";
 
 export type AccountUiState =
   | "signed_out"
@@ -45,6 +45,8 @@ export type AccountSnapshot = {
   requestFailed: boolean;
   /** Required-sign-in gate view. Absent unless the native status carries one (flag-on builds only). */
   gate?: GateSnapshot;
+  /** Why the account service was not reached. Only while `service_unavailable`. */
+  failure?: GateFailure;
 };
 
 export type AccountActionResult =

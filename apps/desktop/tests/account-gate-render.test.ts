@@ -190,3 +190,34 @@ test("every gate screen offers both languages and marks the current one", () => 
     }
   }
 });
+
+const failedPort = async (gateState: string, reason?: string) => {
+  const port = new TauriAccountPort(async () => ({
+    state: "service_unavailable", displayName: null, avatarUrl: null, liveMatchBlocksHandoff: false, reason, gate: nativeGate(gateState),
+  }) as never, () => reason !== undefined);
+  await port.refreshStatus();
+  return port;
+};
+const hostHtml = (port: unknown) => render(React.createElement(hostModule.GateHost, { port, locale: "en" }, shell));
+
+test("G5 offers a new sign-in when the service refused, and only a retry when it was not reached", async () => {
+  const refused = hostHtml(await failedPort("verify_required", "service"));
+  assert.match(refused, />Try to connect again<\/button>/);
+  assert.match(refused, />Login with Kohbor<\/button>/);
+  assert.doesNotMatch(hostHtml(await failedPort("verify_required", "network")), /Login with Kohbor/);
+});
+
+test("G3 starts the sign-in again directly after an unfinished browser sign-in", async () => {
+  const html = hostHtml(await failedPort("sign_in_required", "browser"));
+  assert.match(html, />Login with Kohbor<\/button>/);
+  assert.doesNotMatch(html, /Try to connect again/);
+});
+
+test("the general failure line shows only when the screen does not name the reason", async () => {
+  const line = "Sign-in did not finish. Try again.";
+  assert.ok(!hostHtml(await failedPort("sign_in_required", "network")).includes(line));
+  assert.ok(!hostHtml(await failedPort("verify_required", "service")).includes(line));
+  const offline = hostHtml(await failedPort("sign_in_required"));
+  assert.match(offline, /You need a connection for the first sign-in/);
+  assert.ok(offline.includes(line));
+});

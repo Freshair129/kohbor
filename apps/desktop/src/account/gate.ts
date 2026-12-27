@@ -20,6 +20,9 @@ export type GateSnapshot = {
   matchActive: boolean;
 };
 
+/** Why the last account check or sign-in did not finish. Everything but `offline` has its own text. */
+export type GateFailure = "offline" | "network" | "service" | "browser" | "storage" | "other";
+
 export type GateScreenId = "G1" | "G2" | "G3" | "G5" | "G6" | "G7";
 export type GateLocale = "th" | "en";
 
@@ -51,6 +54,13 @@ export function gateFromNative(raw: unknown): GateSnapshot | undefined {
     networkNeeded: value.networkNeeded === true,
     matchActive: value.matchActive === true,
   };
+}
+
+/** The reason to show, from the native word and what this PC says about its network. */
+export function gateFailureFromNative(reason: unknown, online: boolean): GateFailure {
+  if (reason === "service" || reason === "browser" || reason === "storage") return reason;
+  if (!online) return "offline";
+  return reason === "network" ? "network" : "other";
 }
 
 /** Which gate screen to show, or null when the shell should render. */
@@ -100,6 +110,14 @@ export const GATE_COPY = {
     "g3.title": "ต้องต่อเน็ตเพื่อเข้าสู่ระบบครั้งแรก",
     "g3.body": "ต่ออินเทอร์เน็ตแล้วลองอีกครั้ง หลังจากนั้นเปิดแอปได้แม้ไม่มีเน็ต",
     "g3.action": "ลองเชื่อมต่ออีกครั้ง",
+    "fail.title": "เข้าสู่ระบบไม่สำเร็จ",
+    "fail.check": "ตรวจสอบบัญชีไม่สำเร็จ",
+    "fail.network": "แอปติดต่อระบบบัญชีเกาะเบาะไม่ได้ ถ้าเปิดเว็บอื่นได้ ให้ลองเครือข่ายอื่น เช่น เน็ตมือถือ ถ้าเปิดไม่ได้ ให้ตรวจอินเทอร์เน็ตก่อน",
+    "fail.service": "ระบบบัญชีเกาะเบาะมีปัญหาอยู่ อีกสักครู่ค่อยลองใหม่",
+    "fail.browser": "การเข้าสู่ระบบในเบราว์เซอร์ยังไม่เสร็จ ลองอีกครั้ง",
+    "fail.storage": "อ่านหรือบันทึกการเข้าสู่ระบบในเครื่องนี้ไม่ได้ ลองอีกครั้ง",
+    "fail.other": "มีบางอย่างผิดพลาด ลองอีกครั้ง",
+    "fail.data": "ข้อมูลในเครื่องของคุณยังอยู่ครบ",
     "g4b.line": "ต้องต่อเน็ตเพื่อตรวจสอบบัญชีภายใน {n} วัน",
     "g5.title": "ต้องต่อเน็ตเพื่อตรวจสอบบัญชี",
     "g5.body": "ไม่ได้ตรวจสอบบัญชีนานเกิน {v} วันแล้ว ต่อเน็ตสักครั้งแล้วใช้งานต่อได้ ข้อมูลในเครื่องของคุณยังอยู่ครบ",
@@ -131,6 +149,14 @@ export const GATE_COPY = {
     "g3.title": "You need a connection for the first sign-in",
     "g3.body": "Connect to the internet and try again. After that the app opens without a connection.",
     "g3.action": "Try to connect again",
+    "fail.title": "Sign-in did not finish",
+    "fail.check": "Your account could not be checked",
+    "fail.network": "Kohbor cannot reach its account service. If other websites open, try another network, such as your phone's. If they do not, check your internet first.",
+    "fail.service": "The Kohbor account service has a problem right now. Try again in a little while.",
+    "fail.browser": "Sign-in was not finished in the browser. Try again.",
+    "fail.storage": "Kohbor could not read or save your sign-in on this PC. Try again.",
+    "fail.other": "Something went wrong. Try again.",
+    "fail.data": "Your data on this PC is all still here.",
     "g4b.line": "Connect to the internet to check your account within {n} days",
     "g5.title": "Connect to check your account",
     "g5.body": "Your account has not been checked for more than {v} days. Connect once and carry on. Your data on this PC is all still here.",
@@ -159,6 +185,27 @@ export type GateCopyKey = keyof typeof GATE_COPY.en;
 export function gateCopy(locale: GateLocale, key: GateCopyKey, values: Record<string, string | number> = {}): string {
   const template: string = GATE_COPY[locale][key];
   return template.replace(/\{(\w+)\}/g, (_match, name: string) => String(values[name] ?? ""));
+}
+
+/** True when G3 or G5 names the reason itself. Their own text, "connect to the internet", is for `offline`. */
+export function gateExplainsFailure(screen: GateScreenId, failure: GateFailure | undefined): failure is Exclude<GateFailure, "offline"> {
+  return (screen === "G3" || screen === "G5") && failure !== undefined && failure !== "offline";
+}
+
+/** Title and body of the two screens that wait for the account service. */
+export function gateWaitText(
+  screen: "G3" | "G5", locale: GateLocale, failure: GateFailure | undefined, validityDays: number,
+): { title: string; body: string } {
+  const first = screen === "G3";
+  if (!gateExplainsFailure(screen, failure)) {
+    return {
+      title: gateCopy(locale, first ? "g3.title" : "g5.title"),
+      body: gateCopy(locale, first ? "g3.body" : "g5.body", { v: validityDays }),
+    };
+  }
+  const reason = gateCopy(locale, `fail.${failure}`);
+  return first ? { title: gateCopy(locale, "fail.title"), body: reason }
+    : { title: gateCopy(locale, "fail.check"), body: `${reason} ${gateCopy(locale, "fail.data")}` };
 }
 
 export type GateNotice = { id: "G4b" | "pending"; text: string };
