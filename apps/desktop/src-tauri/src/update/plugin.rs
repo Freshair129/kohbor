@@ -5,7 +5,7 @@ use super::{
     BAD_RESPONSE, NETWORK, SIGNATURE, UPDATE_ENDPOINT, UPDATE_PUBKEY,
 };
 use crate::util::lock;
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 use tauri_plugin_updater::{Error as PluginError, Update, UpdaterExt};
 
 pub(crate) struct PluginBackend {
