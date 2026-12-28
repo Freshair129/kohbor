@@ -1008,8 +1008,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/service/tests.rs",
-      "bytes": 107751,
-      "sha256": "1193431726511debc434bf84bad24b0221d80c26e0aa10ce8874ab970a708cc0"
+      "bytes": 107881,
+      "sha256": "5c4df5ee71a9ef2545b43554cd90e520069196c251e208519392635915a9e8f6"
     },
     {
       "path": "apps/desktop/src-tauri/src/lab_ui_evidence/service/worker.rs",
@@ -1368,8 +1368,8 @@
     },
     {
       "path": "apps/desktop/src-tauri/src/update/plugin.rs",
-      "bytes": 5215,
-      "sha256": "6b7f44d981a6fc43ab6b65220f06d7858680164bd0659515c8376bef50484024"
+      "bytes": 5203,
+      "sha256": "2b97d68db129ae9f715f69a708f69438f5e1eae78cbaf5f7406e4d3db41cd94a"
     },
     {
       "path": "apps/desktop/src-tauri/src/util.rs",
@@ -16573,8 +16573,8 @@
     },
     {
       "path": "apps/website/README.md",
-      "bytes": 27181,
-      "sha256": "eaf34310e2f513699b7408b7a0adba5b5eb1cfa6e12eea1ebc46d7df8669473d"
+      "bytes": 27675,
+      "sha256": "bff28be16486aa359f9fafb32564be0c02753751e385c258482c5d311318a77c"
     },
     {
       "path": "apps/website/admin.html",
@@ -16718,8 +16718,8 @@
     },
     {
       "path": "apps/website/js/admin-command.js",
-      "bytes": 22537,
-      "sha256": "506273d29e4710df8bd1c023539af1052707ea7ae3fcff98a34b8ab5ab3c1300"
+      "bytes": 22693,
+      "sha256": "fb82c69563a9561cc58dfc068ed03ecd9d2caf4222ed68b89ce0e074f8b73e14"
     },
     {
       "path": "apps/website/js/admin-dash.js",
@@ -18468,8 +18468,8 @@
     },
     {
       "path": "docs/design/ALPHA-LAUNCH.md",
-      "bytes": 16544,
-      "sha256": "6060a09f5bf1ef5b273753445c5865c54324822f45f01c30c3f0a479f233aa75"
+      "bytes": 16791,
+      "sha256": "16b1599a926a638fd0a46fc6f2862d40ccdd32acffbbad59f5fc32f95d7c0c16"
     },
     {
       "path": "docs/design/ANALYTICS-HOST-API.md",
@@ -20238,8 +20238,8 @@
     },
     {
       "path": "supabase/README.md",
-      "bytes": 20492,
-      "sha256": "ae560f78987c5bbd78845e05d2c399126cac239e9ad9dbab1bef3aebe6009166"
+      "bytes": 21443,
+      "sha256": "0b8690dcc0f4aa72848d2ad2ebf78b7ed2c6ac81627ec186c86a84d393ab2adf"
     },
     {
       "path": "supabase/functions/_shared/invite.ts",
@@ -20273,18 +20273,18 @@
     },
     {
       "path": "supabase/functions/alpha-auto-invite/index.ts",
-      "bytes": 3010,
-      "sha256": "a141fde4b679f6d4bbcb47791cc126297f8faa0ce7606fffd238a94a65c9e2c0"
+      "bytes": 3089,
+      "sha256": "4340b40eb55227206ffd93d0c3588bbf46ed50e1f193471a0d6322982f48140e"
     },
     {
       "path": "supabase/functions/alpha-auto-invite/run.mjs",
-      "bytes": 4067,
-      "sha256": "03c61c12e8efd73641a563ffb61f72f557173d826642cb031f199f27afd146ba"
+      "bytes": 4880,
+      "sha256": "da2a51353c01129fc01d8c7ef792f8c5803da13e2a8647e82fea2b8b088beb0a"
     },
     {
       "path": "supabase/functions/alpha-auto-invite/run.test.mjs",
-      "bytes": 4699,
-      "sha256": "7889b57b7e1db876491eddc985af13fd43ae3ed7653874214812ad5725d3c899"
+      "bytes": 7739,
+      "sha256": "80fb253a94d49c4b814b257f148ad7f40cd1512e3e2e41d3cf191fea967b1773"
     },
     {
       "path": "supabase/functions/alpha-download/index.ts",
@@ -20298,8 +20298,8 @@
     },
     {
       "path": "supabase/functions/kohbor-account/handler.ts",
-      "bytes": 2934,
-      "sha256": "29f00b14ae15b3e9d946a8acbda15f34fa337fdacb91c0d14af0695f7ad7ee10"
+      "bytes": 3251,
+      "sha256": "bae69ef40619d70e9753bd9828bf52a879f2e22b87951b46fd54e1137478aabc"
     },
     {
       "path": "supabase/functions/kohbor-account/index.ts",
@@ -20318,8 +20318,8 @@
     },
     {
       "path": "supabase/functions/kohbor-login/login.test.mjs",
-      "bytes": 6878,
-      "sha256": "3b62a9db86dd5bfc9780a80387c5a1049e506b97403f515ab14f9bf355443d1b"
+      "bytes": 8207,
+      "sha256": "62dad8a8cca56c83dfe56324ee9be60665974ddbc2fc631b7e257f25479fe26a"
     },
     {
       "path": "supabase/functions/measure-health/index.ts",
@@ -20502,6 +20502,16 @@
       "sha256": "f0bc07fa0d8c62c864b8a9a50ff4fa320b01d9c042ebe9fdbf69d034c7d45e98"
     },
     {
+      "path": "supabase/sql/20261228000000_alpha_auto_invite_results.sql",
+      "bytes": 7459,
+      "sha256": "0aec4bef33f578497f878435e77ed3a93de4e5ebc3fbe057502e1b146bfb77a3"
+    },
+    {
+      "path": "supabase/sql/tests/alpha_auto_invite.test.sql",
+      "bytes": 7694,
+      "sha256": "7de330fb368eb7c01bd54657bf66305e78a16f39b3e81e59f96c9699f3dd562d"
+    },
+    {
       "path": "supabase/sql/tests/kohbor_devices.test.sql",
       "bytes": 4787,
       "sha256": "98bf5c8407047c80e323c5edb83f9b0ea43522672aa1f6de7bb1d0bb60f51e67"
@@ -20510,6 +20520,26 @@
       "path": "supabase/sql/tests/measure_usage.test.sql",
       "bytes": 5282,
       "sha256": "58cd13d65d88362072b2052d038e5ffa2a02c565069cf3a743ee570945954543"
+    },
+    {
+      "path": "supabase/sql/tests/stub_extensions/pg_cron--1.0.sql",
+      "bytes": 590,
+      "sha256": "49fc62cc2699f6e212d39dfbb580cd39cf8122c5d31977b86f020b16ac765dd1"
+    },
+    {
+      "path": "supabase/sql/tests/stub_extensions/pg_cron.control",
+      "bytes": 50,
+      "sha256": "51fb1a9ca07ee158f2d2f2581eff2903d4934a1a8e19eb28be7b8c2d1d5d4377"
+    },
+    {
+      "path": "supabase/sql/tests/stub_extensions/pg_net--1.0.sql",
+      "bytes": 51,
+      "sha256": "594b21c97b716ba03be30802a24d6de129e5db0c9bd6001faa94c304d63d520f"
+    },
+    {
+      "path": "supabase/sql/tests/stub_extensions/pg_net.control",
+      "bytes": 50,
+      "sha256": "51fb1a9ca07ee158f2d2f2581eff2903d4934a1a8e19eb28be7b8c2d1d5d4377"
     },
     {
       "path": "supabase/sql/tests/support_tickets.test.sql",
@@ -20763,8 +20793,8 @@
     },
     {
       "path": "tools/gate.py",
-      "bytes": 22972,
-      "sha256": "a8e44fdafe7fded5b7dcb9608f3f0c848bc654c213e6733d981bfe246ae2d66b"
+      "bytes": 24263,
+      "sha256": "366567e0925b41cb595e344888f607cdbe41571f0e2d75f5deb290b5df62753a"
     },
     {
       "path": "tools/gen_risk_admission_fixtures.py",
@@ -21083,8 +21113,8 @@
     },
     {
       "path": "tools/tests/test_gate_args.py",
-      "bytes": 1520,
-      "sha256": "8e6dca9fabf01b57254e58856dedabcac1a9e43aa983f1de64ff3ff4b45846a3"
+      "bytes": 5197,
+      "sha256": "6cb0f9136e841f816bbcb7689e0783b8e12eba46677bd71860f606c4f7ec0fb7"
     },
     {
       "path": "tools/tests/test_gsi_replay.py",
