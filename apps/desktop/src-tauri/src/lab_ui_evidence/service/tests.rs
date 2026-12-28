@@ -2526,6 +2526,9 @@ fn collect_files(root: &Path, output: &mut Vec<PathBuf>) {
 
 #[test]
 fn no_service_is_a_nonblocking_noop() {
+    let _global_guard = super::GLOBAL_SLOT_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     assert_eq!(submit(manual_request()), SubmitResult::NoService);
 }
 

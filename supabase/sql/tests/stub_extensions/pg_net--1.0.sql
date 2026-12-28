@@ -1,0 +1,1 @@
+-- Empty stand-in: the tests never send a request.

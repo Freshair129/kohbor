@@ -84,7 +84,7 @@ test('revokes the failed invite link, marks the other two invited, returns count
     const res = await call(db, {
       newKey: () => `secret-link-key-${++keyNumber}`,
       openMail: async () => ({
-        async send(_from, to) { sentTo.push(to); if (to === people[1].email) throw new Error('synthetic send failure'); },
+        async send(_from, to) { sentTo.push(to); if (to === people[1].email) throw Object.assign(new Error('synthetic send failure'), { code: 550 }); },
         async reset() {},
         async quit() {},
       }),
@@ -102,4 +102,66 @@ test('revokes the failed invite link, marks the other two invited, returns count
   for (const secret of [TOKEN, 'owner@gmail.test', ...people.map(person => person.email), 'secret-link-key-1', 'secret-link-key-2', 'secret-link-key-3']) {
     assert.equal(output.includes(secret), false, `console output must not contain ${secret}`);
   }
+});
+
+const three = () => ['1', '2', '3'].map(n => ({ user_id: `user-${n}`, email: `p${n}@example.test`, name: '' }));
+const count = (db, name) => db.calls.filter(call => call[0] === name).length;
+const lastRun = db => db.calls.filter(call => call[0] === 'recordRun').at(-1);
+
+// A timed-out reply may still arrive and be read as the answer to the next command, so the connection cannot be reused.
+// A socket error has no reply code.
+for (const code of [0, 421, undefined, 'ECONNRESET']) {
+  test(`stops the run when the mail connection is lost (code ${code}) and issues no more links`, async () => {
+    const db = makeDb({ people: three() });
+    let resets = 0;
+    const res = await call(db, { openMail: async () => ({
+      async send() { throw Object.assign(new Error('synthetic'), { code }); },
+      async reset() { resets += 1; },
+      async quit() {},
+    }) });
+    assert.deepEqual(await res.json(), { sent: 0, failed: 1 });
+    assert.equal(count(db, 'issueLink'), 1);
+    assert.deepEqual(db.calls.filter(call => call[0] === 'revokeLink'), [['revokeLink', 1]]);
+    assert.equal(resets, 0);
+    assert.deepEqual(lastRun(db), ['recordRun', 0, 1, 'mail_connection_lost']);
+  });
+}
+
+test('checks the connection before issuing the next link', async () => {
+  const db = makeDb({ people: three() });
+  const res = await call(db, { openMail: async () => ({ async send() {}, async reset() { throw new Error('synthetic'); }, async quit() {} }) });
+  assert.deepEqual(await res.json(), { sent: 1, failed: 0 });
+  assert.equal(count(db, 'issueLink'), 1);
+  assert.deepEqual(lastRun(db), ['recordRun', 1, 0, 'mail_connection_lost']);
+});
+
+test('a refused recipient does not stop the others', async () => {
+  const db = makeDb({ people: three() });
+  const res = await call(db, { openMail: async () => ({
+    async send(_from, to) { if (to === 'p1@example.test') throw Object.assign(new Error('synthetic'), { code: 550 }); },
+    async reset() {},
+    async quit() {},
+  }) });
+  assert.deepEqual(await res.json(), { sent: 2, failed: 1 });
+  assert.deepEqual(lastRun(db), ['recordRun', 2, 1, 'mail_send_failed']);
+});
+
+test('tries again to mark a person invited after the mail has gone', async () => {
+  const db = makeDb({ people: three() });
+  let tries = 0;
+  db.setInvited = async () => { tries += 1; if (tries === 1) throw new Error('synthetic'); };
+  const res = await call(db);
+  assert.deepEqual(await res.json(), { sent: 3, failed: 0 });
+  assert.equal(tries, 4);
+  assert.deepEqual(lastRun(db), ['recordRun', 3, 0, null]);
+});
+
+test('stops sending when nobody can be marked invited, and keeps the link that was mailed', async () => {
+  const db = makeDb({ people: three() });
+  db.setInvited = async () => { throw new Error('synthetic'); };
+  const res = await call(db);
+  assert.deepEqual(await res.json(), { sent: 1, failed: 0 });
+  assert.equal(count(db, 'issueLink'), 1);
+  assert.equal(count(db, 'revokeLink'), 0);
+  assert.deepEqual(lastRun(db), ['recordRun', 1, 0, 'mark_invited_failed']);
 });

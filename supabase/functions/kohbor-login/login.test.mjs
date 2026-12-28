@@ -139,6 +139,31 @@ test('an existing name is kept and the same step resets the password', async () 
   assert.equal(d.seen.claimed.length, 0);
 });
 
+// Two presses of Save overlap: both read "no name yet", the first one inserts the name, and the second insert hits
+// the unique key. `after` is the name this account has when it is read again.
+const overlapping = (after) => {
+  const reads = [null, after];
+  return accountDeps({ currentName: async () => reads.shift(), claimName: async () => 'taken' });
+};
+
+test('a repeated save whose name this account already got is a success', async () => {
+  assert.deepEqual(await handleAccount(set, fresh, overlapping('somchai_mid')), { status: 200, body: { login: 'somchai_mid' } });
+});
+
+test('a name that another account has is still taken', async () => {
+  assert.deepEqual(await handleAccount(set, fresh, overlapping(null)), { status: 409, body: { error: 'taken' } });
+});
+
+test('a repeated save with a different name says the name is fixed, not taken', async () => {
+  assert.deepEqual(await handleAccount(set, fresh, overlapping('first_name')), { status: 409, body: { error: 'name_fixed' } });
+});
+
+test('a failed second read is an error, never a success or a taken name', async () => {
+  const reads = [async () => null, async () => { throw new Error('read'); }];
+  const d = accountDeps({ currentName: () => reads.shift()(), claimName: async () => 'taken' });
+  await assert.rejects(handleAccount(set, fresh, d), /read/);
+});
+
 test('IPv6 addresses in one /64 count as one client', () => {
   assert.equal(addressGroup('2001:db8:1:2::1'), addressGroup('2001:0DB8:0001:0002:ffff:ffff:ffff:ffff'));
   assert.notEqual(addressGroup('2001:db8:1:2::1'), addressGroup('2001:db8:1:3::1'));
