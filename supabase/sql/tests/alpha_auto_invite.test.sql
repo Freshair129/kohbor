@@ -22,9 +22,11 @@ insert into public.alpha_waitlist (user_id, joined_at)
   select pg_temp.u(x), now() - interval '10 days' + n * interval '1 minute' from unnest(array['a','b','c','d']) with ordinality t (x, n);
 insert into public.alpha_admins (user_id) values (pg_temp.u('d'));
 update public.alpha_auto_invite set enabled = true, daily_cap = 3;
--- Before the migration: a waiting person whose old link still works must stay in the queue.
+-- Before the migration: c's old link still works, b's was revoked.
 insert into public.alpha_download_links (link_hash, label, user_id, created_at)
   values (repeat('9', 64), 'auto-invite', pg_temp.u('c'), now() - interval '2 days');
+insert into public.alpha_download_links (link_hash, label, user_id, created_at, revoked)
+  values (repeat('8', 64), 'auto-invite', pg_temp.u('b'), now() - interval '2 days', true);
 
 \i supabase/sql/20261228000000_alpha_auto_invite_results.sql
 
@@ -42,12 +44,15 @@ $$;
 do $$
 declare l bigint;
 begin
-  assert pg_temp.due() = 'abc', 'queue order, no admin, old links ignored: ' || pg_temp.due();
+  assert pg_temp.due() = 'ab', 'queue order, no admin, a working old link holds: ' || pg_temp.due();
+  perform public.alpha_admin_set_invited(pg_temp.u('d'), array[pg_temp.u('c')], false);
+  assert pg_temp.due() = 'abc', 'put back by an admin: ' || pg_temp.due();
 
   -- A refused mail does not use the cap; the person waits 1 hour, then 24 hours, then is left out.
   l := pg_temp.issue('a'); perform public.alpha_auto_revoke_link(l);
   assert (select revoked and mail_result = 'failed' from public.alpha_download_links where id = l), 'failure recorded';
   assert pg_temp.due() = 'bc', 'waits after the first failure: ' || pg_temp.due();
+  assert (select mail_result = 'failed' from public.alpha_admin_links(pg_temp.u('d')) k where k.id = l), 'the admin list shows the result';
   assert pg_temp.issue('a') is null, 'no link while waiting';
   perform pg_temp.pass('59 minutes'); assert pg_temp.due() = 'bc', '59 minutes';
   perform pg_temp.pass('2 minutes'); assert pg_temp.due() = 'abc', 'second try after 1 hour';
@@ -102,7 +107,7 @@ do $$
 declare f text;
 begin
   foreach f in array array['alpha_auto_invite_batch()', 'alpha_auto_issue_link(uuid,text)', 'alpha_auto_revoke_link(bigint)',
-                           'alpha_auto_set_invited(uuid)', 'alpha_admin_set_invited(uuid,uuid[],boolean)'] loop
+                           'alpha_auto_set_invited(uuid)', 'alpha_admin_set_invited(uuid,uuid[],boolean)', 'alpha_admin_links(uuid)'] loop
     assert has_function_privilege('service_role', 'public.' || f, 'execute'), f;
     assert not has_function_privilege('anon', 'public.' || f, 'execute') and not has_function_privilege('authenticated', 'public.' || f, 'execute'), f;
   end loop;

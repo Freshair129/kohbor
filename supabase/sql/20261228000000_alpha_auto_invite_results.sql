@@ -7,10 +7,12 @@
 alter table public.alpha_download_links
   add column mail_result text check (mail_result in ('sent', 'failed'));
 
--- Automatic links made before this time are ignored when deciding whether to try the person. Everyone now in
--- the queue starts fresh; "back to queue" on the admin page starts a person fresh again.
+-- Automatic links made before this time are ignored when deciding whether to try the person. "Back to queue"
+-- on the admin page sets it to now. For people already in the queue every earlier link counts, so nobody whose
+-- link still works is mailed again.
 alter table public.alpha_waitlist
-  add column auto_invite_from timestamptz not null default now();
+  add column auto_invite_from timestamptz not null default '-infinity';
+alter table public.alpha_waitlist alter column auto_invite_from set default now();
 
 -- May this waiting person get an automatic mail now?
 -- No while a link of theirs is not revoked: its mail went out or may have gone out.
@@ -138,6 +140,25 @@ begin
     returning w.user_id, w.invited_at;
 end;
 $$;
+
+-- The admin page's link list also returns the result, so that the page can count the cap as the batch does.
+drop function public.alpha_admin_links(uuid);
+create function public.alpha_admin_links(p_admin uuid)
+returns table (id bigint, label text, revoked boolean, created_at timestamptz, downloads integer, last_used_at timestamptz, mail_result text)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.alpha_admin_check(p_admin);
+  return query
+    select l.id, l.label, l.revoked, l.created_at, l.downloads, l.last_used_at, l.mail_result
+      from public.alpha_download_links l
+     order by l.id;
+end;
+$$;
+revoke all on function public.alpha_admin_links(uuid) from public, anon, authenticated;
+grant execute on function public.alpha_admin_links(uuid) to service_role;
 
 -- Mark people invited (p_invited true) or back in the queue (false). Returns the rows changed.
 create or replace function public.alpha_admin_set_invited(p_admin uuid, p_users uuid[], p_invited boolean)

@@ -28,8 +28,8 @@ window.KohborCommand = (function () {
     f.join24 = q.filter(function (x) { return Date.parse(x.joined_at) > now - DAY; }).length;
     f.links = d.links.filter(function (l) { return !l.revoked; }).length;
     f.revoked = d.links.length - f.links;
-    // A failed mail revokes its link and does not use the cap (20261228000000_alpha_auto_invite_results.sql).
-    f.used24 = d.links.filter(function (l) { return l.label === 'auto-invite' && !l.revoked && Date.parse(l.created_at) > now - DAY; }).length;
+    // A failed mail does not use the cap. The field is absent until 20261228000000_alpha_auto_invite_results.sql is applied.
+    f.used24 = d.links.filter(function (l) { return l.label === 'auto-invite' && l.mail_result !== 'failed' && Date.parse(l.created_at) > now - DAY; }).length;
     var a = d.auto;
     f.auto = a ? { enabled: a.enabled === true, cap: Number(a.daily_cap) || 0, lastRun: a.last_run_at ? Date.parse(a.last_run_at) : null, sent: a.last_sent, failed: a.last_failed, error: a.last_error } : null;
     f.gotTimes = d.events ? d.events.map(function (e) { return Date.parse(e.at); }).filter(function (t) { return !isNaN(t); }).sort(function (x, y) { return x - y; }) : null;
