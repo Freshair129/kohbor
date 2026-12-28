@@ -238,7 +238,8 @@ folder was the branch's worktree, which is gone; deploy from `apps/website` in a
 project link and the film files from the ledger folder (done this way for the third preview). Before a deploy, the two film files must be in `assets/film/` (see "What is here"); they
 are not in git, so a deploy made from a clean checkout has no film. A preview address under the project is accepted by the two functions. Google sign-in
 returns only to addresses on the Supabase redirect allow-list, which is kept narrow on purpose
-(`https://kohbor-site-prototype-*-pornpons-projects.vercel.app/**` as recorded on 2026-11-22; not re-read for this work).
+(`docs/design/ALPHA-LAUNCH.md`, "Auth"). Since 2026-12-28 it holds no preview address, so **Google sign-in does not work on a
+preview**. To test one, add that preview's full address, and remove it afterwards; do not add a pattern with `*` in the host.
 
 Production 2026-12-23 (screenshots section and the 5-minute wording on the admin page): `kohbor-site-prototype-pbstfg7o8`, from branch `web/real-screenshots-20261223` at `d0196fc3` before it was merged; it replaced `kohbor-site-prototype-hjoc8izmn`. Rollback: `vercel promote` the earlier address. Deploy `main` again only after that branch is merged, or these changes come off the site.
 
@@ -265,6 +266,8 @@ The queue and settings tabs show the sending address (`alpha-admin` returns `mai
 Production 2026-12-23, sending address and mail preview: `kohbor-site-prototype-1e8hl8qag`, from `78980a3c`, with `alpha-admin` version 11; it replaced `kohbor-site-prototype-d3fmdhcd7`.
 
 Production 2026-12-25 05:34 (UTC+7), hourly overview and command center on the admin page: `kohbor-site-prototype-29ndhm7sr`, from `a1652627` (PR 436); it replaced `kohbor-site-prototype-drsws7kyk` (production since 2026-12-24 21:51). Rollback: `vercel promote` the earlier address. Before the deploy, the live pages, scripts and styles differed from `main` only in the admin files; after it they all matched. The owner signed in and reported that the admin page works well (2026-12-25); the tester handoff's step-by-step table is not filled in.
+
+Production 2026-12-28, the cap count on the admin page leaves out failed mails: `kohbor-site-prototype-a7mlqwzi9`, from `3e216186` (PR 454); it replaced `kohbor-site-prototype-35yoprltr` (production since 2026-12-25 08:38). Rollback: `vercel promote` the earlier address. All 30 published files in git match that commit. The signed-in admin page was not checked.
 
 ## Owner decisions this needs
 
